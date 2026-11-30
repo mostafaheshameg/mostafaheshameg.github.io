@@ -85,6 +85,7 @@ header.top{
 .chip.pos .v{color:var(--pos)} .chip.neg .v{color:var(--neg)}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .dot.pos{background:var(--pos)} .dot.neg{background:var(--neg)}
+.netbadge{display:none;align-items:center;font-size:11px;font-weight:700;color:var(--neg);background:var(--neg-soft);padding:4px 8px;border-radius:9px;margin-inline-end:8px}
 
 /* ---------- search ---------- */
 .searchrow{display:flex;gap:8px;margin:14px 0 4px}
@@ -426,6 +427,7 @@ function renderHome(){
   document.getElementById("view").innerHTML =
     '<header class="top"><div class="wrap"><div class="topbar">'
       + '<h1>دفتر الحساب</h1><div class="spacer"></div>'
+      + '<span class="netbadge" id="netbadge">أوفلاين</span>'
       + '<button class="iconbtn" data-settings aria-label="الإعدادات">'+I.gear+'</button>'
     + '</div></div></header>'
     + '<main class="wrap">'
@@ -687,6 +689,22 @@ function updateAcctRow(){
   if(b) b.textContent=st.label;
 }
 
+/* ---------- network ---------- */
+function netUI(){
+  var off = !navigator.onLine;
+  var b=document.getElementById("netbadge");
+  if(b) b.style.display = off ? "inline-flex" : "none";
+}
+window.addEventListener("online",function(){
+  netUI();
+  if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} }
+  toast("رجعت الشبكة — بنزامن بياناتك");
+});
+window.addEventListener("offline",function(){
+  netUI();
+  toast("مفيش نت — التطبيق شغال وبياناتك بتتسجل على الجهاز");
+});
+
 /* ---------- boot ---------- */
 load();
 applyTheme(getTheme());
@@ -694,6 +712,7 @@ if(window.matchMedia){
   try{ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){ if(getTheme()==="auto") applyTheme("auto"); }); }catch(e){}
 }
 route();
+netUI();
 if(window.MHAuth){
   try{
     var slot=document.createElement("div");
