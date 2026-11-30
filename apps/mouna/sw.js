@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "mouna-v2";
-const RUNTIME = "mouna-rt-v2";
+const VERSION = "mouna-v3";
+const RUNTIME = "mouna-rt-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
