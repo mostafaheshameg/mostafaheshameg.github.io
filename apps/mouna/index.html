@@ -76,6 +76,14 @@ a.chip,button.chip{display:inline-flex;align-items:center;gap:6px;border:1px sol
 .footnote{font-size:12px;color:var(--ink3);text-align:center;margin:22px 0 0}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .site-foot a{color:inherit}
+.chat{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+.bub{max-width:88%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.bub.me{align-self:flex-start;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+.bub.ai{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.notice{background:var(--accent-soft);border-radius:14px;padding:10px 12px;font-size:11.5px;color:var(--ink2);line-height:1.6;margin-top:8px}
+.chatbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;background:var(--bg);padding:10px 0 calc(env(safe-area-inset-bottom) + 6px);border-top:1px solid var(--line)}
+.chatbar input{flex:1;min-width:0;height:var(--tap);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:0 12px;font:inherit;font-size:15px}
+.chatbar .btn{width:auto;padding:0 16px;height:var(--tap);flex:0 0 auto}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
 .toast div{background:#1c1917;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;max-width:88vw;text-align:center}
 .pill{display:inline-block;font-size:11px;font-weight:700;background:var(--neg-soft);color:var(--neg);border-radius:8px;padding:2px 8px}
@@ -267,9 +275,82 @@ function advisorCard(){
     + '<div class="chips" style="margin-top:10px">'
       + '<button class="chip" data-plan>قائمة الشراء ('+pl.list.length+')</button>'
       + '<button class="chip" data-assist>قوللي ميزانيتي</button>'
+      + '<button class="chip" data-ai>اسأل المستشار</button>'
     + '</div></section>';
 }
 
+/* ---------- مستشار المونة (Cloudflare Worker -> Gemini) ---------- */
+var AI_URL="https://mouna-ai.mostafaheshameg.workers.dev/chat";
+var CHATKEY="mouna.chat.v1";
+function chatGet(){ try{ var a=JSON.parse(localStorage.getItem(CHATKEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function chatPut(a){ try{ localStorage.setItem(CHATKEY,JSON.stringify(a.slice(-40))); }catch(e){} }
+function deviceId(){ var v=""; try{ v=localStorage.getItem("mouna.dev")||""; }catch(e){} if(!v){ v="d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); try{ localStorage.setItem("mouna.dev",v); }catch(e){} } return v; }
+function aiContext(){
+  return {
+    items: store.items.slice(0,14).map(function(it){ return {name:it.name,qty:+it.qty||0,unit:it.unit||"",price:+it.price||0,low:isLow(it)}; }),
+    offers: store.offers.slice(-5).map(function(o){ return {title:o.title,price:+o.price||0,store:o.store||""}; }),
+    budget: {amount:+store.budget||0, period: store.budgetPeriod==="week"?"week":"month"},
+    spent: Math.round(periodSpent()),
+    household: hh(),
+    daily: Math.round(dailyAllowance())
+  };
+}
+function bubble(m){ return '<div class="bub '+(m.role==="me"?"me":"ai")+'">'+esc(m.text)+'</div>'; }
+function renderAdvisorPage(){
+  var hist=chatGet();
+  document.getElementById("view").innerHTML =
+    '<header class="top"><div class="wrap"><div class="topbar">'
+      + '<button class="iconbtn" data-home aria-label="رجوع" style="font-size:20px;line-height:1">\u2039</button>'
+      + '<h1 style="font-size:18px">مستشار المونة</h1><div class="spacer"></div>'
+      + '<button class="iconbtn" data-chatclear aria-label="مسح المحادثة" style="font-size:12px">مسح</button>'
+    + '</div></div></header>'
+    + '<main class="wrap">'
+      + '<div class="notice">المستشار شغال بموديل Gemini المجاني من Google. اللي بتكتبه بيتبعت لخدمة Google وممكن يستخدموه لتحسين خدماتهم، فمتكتبش بيانات حساسة. الحد ٢٥ رسالة في اليوم للجهاز.</div>'
+      + '<div class="chat" id="chat">'+(hist.length?hist.map(bubble).join(""):'<div class="bub ai">أهلاً. اسألني عن مونة البيت أو ميزانيتك، مثلاً: "أشتري إيه الأسبوع ده بـ ٣٠٠ جنيه؟"</div>')+'</div>'
+      + '<div class="chatbar">'
+        + '<button class="iconbtn" id="aiMic" aria-label="اتكلم">'+I.mic+'</button>'
+        + '<input id="aiIn" type="text" placeholder="اكتب سؤالك..." autocomplete="off" enterkeyhint="send">'
+        + '<button class="btn" id="aiSend">ابعت</button>'
+      + '</div>'
+      + '<footer class="site-foot"><span dir="ltr">\u00a9 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>'
+    + '</main>';
+
+  var inp=document.getElementById("aiIn"), box=document.getElementById("chat");
+  function addBubble(role,text){ var b=chatGet(); b.push({role:role,text:text}); chatPut(b); box.insertAdjacentHTML("beforeend", bubble({role:role,text:text})); window.scrollTo(0,document.body.scrollHeight); }
+  function send(){
+    var v=(inp.value||"").trim(); if(!v) return;
+    inp.value="";
+    box.insertAdjacentHTML("beforeend", bubble({role:"me",text:v}));
+    var b0=chatGet(); b0.push({role:"me",text:v}); chatPut(b0);
+    var wait=document.createElement("div"); wait.className="bub ai"; wait.id="aiWait"; wait.textContent="...";
+    box.appendChild(wait); window.scrollTo(0,document.body.scrollHeight);
+    fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message:v,context:aiContext(),device:deviceId()})})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }).catch(function(){ return {ok:false,j:{}}; }); })
+      .then(function(o){
+        var w=document.getElementById("aiWait"); if(w&&w.parentNode) w.parentNode.removeChild(w);
+        var txt = (o.ok && o.j && o.j.reply) ? o.j.reply : ((o.j && o.j.message) ? o.j.message : "مش قادر أرد دلوقتي. جرّب تاني بعد شوية.");
+        addBubble("ai",txt);
+      })
+      .catch(function(){
+        var w=document.getElementById("aiWait"); if(w&&w.parentNode) w.parentNode.removeChild(w);
+        addBubble("ai","محتاج نت عشان المستشار يرد. باقي التطبيق شغال من غير نت.");
+      });
+  }
+  document.getElementById("aiSend").addEventListener("click",send);
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); send(); } });
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, mb=document.getElementById("aiMic");
+  if(!SR){ mb.style.display="none"; }
+  else {
+    mb.addEventListener("click",function(){
+      try{
+        var r=new SR(); r.lang="ar-EG"; r.interimResults=false; r.maxAlternatives=1;
+        r.onresult=function(ev){ inp.value=ev.results[0][0].transcript; };
+        r.onerror=function(){ toast("الصوت مش متاح، اكتب سؤالك"); };
+        r.start();
+      }catch(e){ toast("الصوت مش متاح، اكتب سؤالك"); }
+    });
+  }
+}
 function renderPlanPage(){
   var pl=makePlan(), budget=+store.budget||0;
   function row(x){
@@ -646,6 +727,8 @@ function settingsSheet(){
 document.addEventListener("click",function(e){
   if(e.target.closest("[data-plan]")){ location.hash="plan"; renderPlanPage(); return; }
   if(e.target.closest("[data-assist]")){ assistantSheet(); return; }
+  if(e.target.closest("[data-ai]")){ location.hash="advisor"; renderAdvisorPage(); return; }
+  if(e.target.closest("[data-chatclear]")){ chatPut([]); renderAdvisorPage(); return; }
   if(e.target.closest("[data-home]")){ location.hash=""; renderHome(); return; }
   if(e.target.closest("[data-add]")){ addSheet(); return; }
   if(e.target.closest("[data-settings]")){ settingsSheet(); return; }
@@ -668,6 +751,7 @@ if(!store.household){ setTimeout(function(){ if(!sheetEl) onboardSheet(); },200)
 function route(){
   var H=location.hash.replace(/^#\/?/,"");
   if(H==="plan"){ renderPlanPage(); return; }
+  if(H==="advisor"){ renderAdvisorPage(); return; }
   renderHome();
   if(H==="add"){ setTimeout(function(){ addSheet(); },60); }
   var mI=/^item\/(.+)$/.exec(H); if(mI){ setTimeout(function(){ itemSheet(decodeURIComponent(mI[1])); },60); }
