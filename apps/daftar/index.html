@@ -592,11 +592,13 @@ function settingsSheet(){
       + '</div></div>'
     + '<div class="settingsrow"><div><div class="st">نسخة احتياطية</div><div class="sd">نزّل ملف فيه كل الناس والحركات</div></div>'
       + '<button class="btn ghost" id="exportBtn" style="height:42px;padding:0 14px">'+I.down+'تنزيل</button></div>'
+    + '<div class="settingsrow"><div><div class="st">تصدير جدول (CSV)</div><div class="sd">يفتح في إكسل: الناس والحركات</div></div>'
+      + '<button class="btn ghost" id="csvBtn" style="height:42px;padding:0 14px">CSV</button></div>'
     + '<div class="settingsrow"><div><div class="st">استرجاع نسخة</div><div class="sd">اختار ملف النسخة الاحتياطية</div></div>'
       + '<button class="btn ghost" id="importBtn" style="height:42px;padding:0 14px">'+I.up+'استرجاع</button></div>'
     + '<div class="settingsrow"><div><div class="st">مسح كل البيانات</div><div class="sd">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">الدفتر شغال أوفلاين ومحتاجش نت. البيانات متخزنة في المتصفح بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.1 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>');
+    + '<div class="hint">الدفتر شغال أوفلاين ومحتاجش نت. البيانات متخزنة في المتصفح بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.2 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>');
 
   document.getElementById("acctBtn").addEventListener("click",function(){
     if(window.MHAuth){ MHAuth.open(); } else { toast("الحساب مش متاح دلوقتي"); }
@@ -615,6 +617,27 @@ function settingsSheet(){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); },1500);
     toast("النسخة نزلت");
+  });
+  document.getElementById("csvBtn").addEventListener("click",function(){
+    function cell(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
+    var lines=[];
+    lines.push(["الناس"].map(cell).join(","));
+    lines.push(["الاسم","الموبايل","الرصيد"].map(cell).join(","));
+    store.people.forEach(function(p){ lines.push([p.name,p.phone||"",balanceOf(p.id)].map(cell).join(",")); });
+    lines.push("");
+    lines.push(["الحركات"].map(cell).join(","));
+    lines.push(["الاسم","النوع","المبلغ","التاريخ","ملاحظة"].map(cell).join(","));
+    store.tx.forEach(function(t){
+      var p=personById(t.personId);
+      lines.push([p?p.name:"", t.type==="due"?"ليا عليه":"عليا له", t.amount, t.date||"", t.note||""].map(cell).join(","));
+    });
+    var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="daftar-"+todayISO()+".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },1500);
+    toast("الجدول نزل");
   });
   document.getElementById("importBtn").addEventListener("click",function(){
     document.getElementById("importfile").click();
