@@ -455,7 +455,7 @@ function findCooked(text){
   var t=normalize(text), hits=[];
   store.items.forEach(function(it){
     var n=normalize(it.name);
-    if(n && n.length>2 && t.indexOf(n)>-1 && (+it.qty||0)>0) hits.push(it);
+    if(n && n.length>=2 && t.indexOf(n)>-1 && (+it.qty||0)>0) hits.push(it);
   });
   return hits;
 }
