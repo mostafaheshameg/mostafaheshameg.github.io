@@ -204,6 +204,12 @@ li.tx{
 .field input:focus,.field textarea:focus{border-color:var(--accent)}
 .field textarea{height:auto;min-height:52px;padding:14px;resize:none}
 .amountfield input{height:66px;font-size:30px;font-weight:800;text-align:center;letter-spacing:-.5px}
+.quick{display:flex;gap:8px;margin:-4px 0 14px;flex-wrap:wrap}
+.quick button{
+  flex:1;min-width:64px;height:40px;border-radius:12px;background:var(--bg);border:1px solid var(--line);
+  font-weight:700;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums
+}
+.quick button:active{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .seg{display:flex;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:4px}
 .seg button{flex:1;height:44px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -530,6 +536,9 @@ function addTxSheet(personId,type){
   type = type || "due";
   openSheet('<h3 id="sheetTitle">حركة جديدة · '+esc(p.name)+'</h3>'
     + '<div class="field amountfield"><label for="amt">المبلغ بالجنيه</label><input id="amt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>'
+    + '<div class="quick" id="quick">'
+      + [50,100,250,500,1000].map(function(v){ return '<button data-q="'+v+'">'+v+'</button>'; }).join("")
+    + '</div>'
     + '<div class="field"><div class="seg" id="seg">'
       + '<button data-t="due" class="'+(type==="due"?"on due":"")+'">ليا عليه</button>'
       + '<button data-t="owe" class="'+(type==="owe"?"on owe":"")+'">عليا له</button>'
@@ -539,6 +548,11 @@ function addTxSheet(personId,type){
     + '<div class="rowbtns"><button class="btn wide" id="saveTx">حفظ الحركة</button></div>');
   var amt=document.getElementById("amt");
   setTimeout(function(){ amt && amt.focus(); },260);
+  document.getElementById("quick").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-q]"); if(!b) return;
+    var cur=parseFloat(String(amt.value).replace(/[^\d.]/g,""))||0;
+    amt.value=String(cur+parseFloat(b.dataset.q)); amt.focus();
+  });
   document.getElementById("seg").addEventListener("click",function(e){
     var b=e.target.closest("button[data-t]"); if(!b) return;
     type=b.dataset.t;
