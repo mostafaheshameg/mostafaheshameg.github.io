@@ -7,6 +7,7 @@
        getData: () => ({ ...object to store... }),
        applyData: (obj) => { ...restore from cloud copy... },
        container: document.querySelector('#auth-slot'), // optional, else a floating button
+       legacyData: (doc) => null,   // optional: old-format data to migrate when no cloud copy exists
      });
      MHAuth.save();  // call after local data changes (debounced)
    The web config below is public by design. Firestore rules limit each user to their own document. */
@@ -38,6 +39,7 @@
     'auth/popup-closed-by-user': 'اتقفلت نافذة جوجل قبل ما تكمل.',
     'auth/popup-blocked': 'المتصفح منع نافذة جوجل. اسمح بالنوافذ وحاول تاني.',
     'auth/operation-not-allowed': 'الطريقة دي لسه مش متفعّلة.',
+    'auth/web-storage-unsupported': 'المتصفح ده مانع التخزين. جرّب متصفح تاني أو سجّل بالبريد.',
     'auth/unauthorized-domain': 'الدومين ده مش مسموح له بتسجيل الدخول.'
   };
   function errText(e) { return (e && MSG[e.code]) || 'حصلت مشكلة. حاول تاني.'; }
@@ -59,6 +61,7 @@
         var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CONFIG);
         auth = firebase.auth(app); db = firebase.firestore(app);
         auth.onAuthStateChanged(onUser);
+        try { auth.getRedirectResult().catch(function () {}); } catch (e) {}
         return true;
       })
       .catch(function () { loading = null; return false; });
@@ -83,6 +86,12 @@
         applying = true;
         try { opts.applyData(mine.data); } finally { applying = false; }
       } else {
+        var legacy = null;
+        try { legacy = opts.legacyData && snap.exists ? opts.legacyData(snap.data()) : null; } catch (e) {}
+        if (legacy) {
+          applying = true;
+          try { opts.applyData(legacy); } finally { applying = false; }
+        }
         push();
       }
     }).catch(function () { /* offline or rules: local data keeps working */ });
@@ -105,10 +114,19 @@
 
   function ensure() { return load(); }
 
+  var FALLBACK = { 'auth/popup-blocked': 1, 'auth/operation-not-supported-in-this-environment': 1, 'auth/web-storage-unsupported': 1, 'auth/cancelled-popup-request': 0 };
+  var IN_APP = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|musical_ly|TikTok|WhatsApp|; wv\)/i;
+  function inApp() { return IN_APP.test(navigator.userAgent || ''); }
   function google() {
     return ensure().then(function (ok) {
       if (!ok) return { ok: false, text: MSG['auth/network-request-failed'] };
-      return auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function () { return { ok: true }; }, function (e) { return { ok: false, text: errText(e) }; });
+      var provider = new firebase.auth.GoogleAuthProvider();
+      return auth.signInWithPopup(provider).then(function () { return { ok: true }; }, function (e) {
+        if (e && FALLBACK[e.code]) {
+          return auth.signInWithRedirect(provider).then(function () { return { ok: true, text: 'جارٍ التحويل إلى جوجل...' }; }, function (e2) { return { ok: false, text: errText(e2) }; });
+        }
+        return { ok: false, text: errText(e) };
+      });
     });
   }
   function emailIn(email, pass) {
@@ -189,6 +207,12 @@
       var g = el('button', { type: 'button', 'class': 'mha-b alt', text: 'المتابعة بحساب جوجل' });
       g.onclick = function () { show(''); google().then(finish); };
       box.appendChild(g);
+      if (inApp()) {
+        var note = el('p', { text: 'أنت فاتح الصفحة جوه تطبيق (واتساب أو غيره). جوجل ممكن ما تشتغلش هنا. افتح الرابط في متصفح الموبايل (Chrome أو Safari)، أو سجّل بالبريد تحت.' });
+        var cp = el('button', { type: 'button', 'class': 'mha-link', text: 'نسخ رابط الصفحة' });
+        cp.onclick = function () { var u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { show('اتنسخ الرابط. الصقه في المتصفح.', true); }, function () { show(u, true); }); };
+        box.appendChild(note); box.appendChild(cp);
+      }
       box.appendChild(el('div', { 'class': 'mha-sep', text: 'أو بالبريد' }));
       var em = el('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'البريد الإلكتروني', 'aria-label': 'البريد الإلكتروني', dir: 'ltr' });
       var pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'كلمة المرور', 'aria-label': 'كلمة المرور', dir: 'ltr' });
