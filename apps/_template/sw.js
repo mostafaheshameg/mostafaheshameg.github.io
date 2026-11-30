@@ -1,4 +1,4 @@
-/* App shell - offline first. Bump VERSION on every deploy. */
+/* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
 const VERSION = "APPNAME-v1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 const RUNTIME = "APPNAME-rt-v1";
