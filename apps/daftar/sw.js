@@ -1,5 +1,5 @@
 /* دفتر الحساب - offline first */
-const VERSION = "daftar-v7";
+const VERSION = "daftar-v8";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 const RUNTIME = "daftar-rt-v7";
 
