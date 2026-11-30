@@ -84,6 +84,16 @@ a.chip,button.chip{display:inline-flex;align-items:center;gap:6px;border:1px sol
 .chatbar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;background:var(--bg);padding:10px 0 calc(env(safe-area-inset-bottom) + 6px);border-top:1px solid var(--line)}
 .chatbar input{flex:1;min-width:0;height:var(--tap);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:0 12px;font:inherit;font-size:15px}
 .chatbar .btn{width:auto;padding:0 16px;height:var(--tap);flex:0 0 auto}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.catitem{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;text-align:right}
+.catitem .u{font-size:11.5px;color:var(--ink3);font-weight:500}
+.catitem.in{border-color:var(--accent);background:var(--accent-soft)}
+.catitem .q{font-size:11.5px;color:var(--accent);font-weight:800}
+.cookcard{background:var(--pos-soft);border:1px solid transparent;border-radius:16px;padding:12px 14px;margin:12px 0 0}
+.cookcard .t{font-size:13px;font-weight:800;color:var(--pos)}
+.cookcard .l{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.cookcard button{margin-top:8px}
+.sugrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
 .toast div{background:#1c1917;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;max-width:88vw;text-align:center}
 .pill{display:inline-block;font-size:11px;font-weight:700;background:var(--neg-soft);color:var(--neg);border-radius:8px;padding:2px 8px}
@@ -99,6 +109,7 @@ var I={
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.11a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.11A1.7 1.7 0 0 0 19.4 15z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-4 3v-5.5A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/><path d="M9 11h8M9 14h5"/></svg>',
   cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg>'
 };
 var KEY="mouna.v1", THEMEKEY="mouna.theme";
@@ -276,6 +287,8 @@ function advisorCard(){
       + '<button class="chip" data-plan>قائمة الشراء ('+pl.list.length+')</button>'
       + '<button class="chip" data-assist>قوللي ميزانيتي</button>'
       + '<button class="chip" data-ai>اسأل المستشار</button>'
+      + '<button class="chip" data-cook>طبخت النهاردة</button>'
+      + '<button class="chip" data-catalog>كتالوج المنتجات</button>'
     + '</div></section>';
 }
 
@@ -307,6 +320,7 @@ function renderAdvisorPage(){
     + '<main class="wrap">'
       + '<div class="notice">المستشار شغال بموديل Gemini المجاني من Google. اللي بتكتبه بيتبعت لخدمة Google وممكن يستخدموه لتحسين خدماتهم، فمتكتبش بيانات حساسة. الحد ٢٥ رسالة في اليوم للجهاز.</div>'
       + '<div class="chat" id="chat">'+(hist.length?hist.map(bubble).join(""):'<div class="bub ai">أهلاً. اسألني عن مونة البيت أو ميزانيتك، مثلاً: "أشتري إيه الأسبوع ده بـ ٣٠٠ جنيه؟"</div>')+'</div>'
+      + '<div class="sugrow"><button class="chip" id="aiSuggest">اقترح أكل من اللي عندي</button><button class="chip" id="aiCook">طبخت النهاردة…</button></div>'
       + '<div class="chatbar">'
         + '<button class="iconbtn" id="aiMic" aria-label="اتكلم">'+I.mic+'</button>'
         + '<input id="aiIn" type="text" placeholder="اكتب سؤالك..." autocomplete="off" enterkeyhint="send">'
@@ -320,6 +334,17 @@ function renderAdvisorPage(){
   function send(){
     var v=(inp.value||"").trim(); if(!v) return;
     inp.value="";
+    var hits=findCooked(v);
+    if(hits.length){
+      box.insertAdjacentHTML("beforeend", bubble({role:"me",text:v}));
+      var bb=chatGet(); bb.push({role:"me",text:v}); chatPut(bb);
+      cookSheet(hits, function(){
+        var lines=(store.lastCook&&store.lastCook.lines)||[];
+        var b=chatGet(); b.push({role:"ai",text:"اتخصم من المونة: "+lines.join(" · ")+"\nلو غلط دوس تراجع في الصفحة الرئيسية."}); chatPut(b);
+        renderAdvisorPage();
+      });
+      return;
+    }
     box.insertAdjacentHTML("beforeend", bubble({role:"me",text:v}));
     var b0=chatGet(); b0.push({role:"me",text:v}); chatPut(b0);
     var wait=document.createElement("div"); wait.className="bub ai"; wait.id="aiWait"; wait.textContent="...";
@@ -337,6 +362,11 @@ function renderAdvisorPage(){
       });
   }
   document.getElementById("aiSend").addEventListener("click",send);
+  document.getElementById("aiSuggest").addEventListener("click",function(){
+    inp.value="اقترح لي ٣ أكلات مصرية أطبخها من اللي عندي في المونة، وقوللي ناقص إيه بالظبط.";
+    send();
+  });
+  document.getElementById("aiCook").addEventListener("click",function(){ inp.value="طبخت النهاردة "; inp.focus(); });
   inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); send(); } });
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition, mb=document.getElementById("aiMic");
   if(!SR){ mb.style.display="none"; }
@@ -351,6 +381,146 @@ function renderAdvisorPage(){
     });
   }
 }
+/* ---------- كتالوج المنتجات ---------- */
+var CATALOG=[
+["طماطم","كيلو","خضار وفاكهة"],["خيار","كيلو","خضار وفاكهة"],["بطاطس","كيلو","خضار وفاكهة"],["بصل","كيلو","خضار وفاكهة"],["توم","رأس","خضار وفاكهة"],
+["بامية","كيلو","خضار وفاكهة"],["كوسة","كيلو","خضار وفاكهة"],["جزر","كيلو","خضار وفاكهة"],["فلفل أخضر","كيلو","خضار وفاكهة"],["باذنجان","كيلو","خضار وفاكهة"],
+["كرنب","رأس","خضار وفاكهة"],["قرنبيط","رأس","خضار وفاكهة"],["سبانخ","كيلو","خضار وفاكهة"],["ملوخية","كيلو","خضار وفاكهة"],["بقدونس","حزمة","خضار وفاكهة"],
+["كزبرة","حزمة","خضار وفاكهة"],["شبت","حزمة","خضار وفاكهة"],["جرجير","حزمة","خضار وفاكهة"],["خس","رأس","خضار وفاكهة"],["ليمون","كيلو","خضار وفاكهة"],
+["فاصوليا خضراء","كيلو","خضار وفاكهة"],["بسلة","كيلو","خضار وفاكهة"],["بصل أخضر","حزمة","خضار وفاكهة"],["فجل","حزمة","خضار وفاكهة"],["شمندر","كيلو","خضار وفاكهة"],
+["موز","كيلو","خضار وفاكهة"],["تفاح","كيلو","خضار وفاكهة"],["برتقال","كيلو","خضار وفاكهة"],["يوسفي","كيلو","خضار وفاكهة"],["عنب","كيلو","خضار وفاكهة"],
+["مانجو","كيلو","خضار وفاكهة"],["جوافة","كيلو","خضار وفاكهة"],["بطيخ","كيلو","خضار وفاكهة"],["فراولة","كيلو","خضار وفاكهة"],["رمان","كيلو","خضار وفاكهة"],
+["تمر","كيلو","خضار وفاكهة"],["لحمة بقري","كيلو","بروتين"],["لحمة ضاني","كيلو","بروتين"],["كفتة","كيلو","بروتين"],["فراخ","كيلو","بروتين"],
+["بانيه","كيلو","بروتين"],["سجق","كيلو","بروتين"],["كبدة","كيلو","بروتين"],["سمك بلطي","كيلو","بروتين"],["جمبري","كيلو","بروتين"],
+["بيض","دستة","بروتين"],["تونة","علبة","بروتين"],["جبنة بيضاء","كيلو","بروتين"],["جبنة رومي","ربع","بروتين"],["جبنة شيدر","علبة","بروتين"],
+["لبن","لتر","بروتين"],["زبادي","علبة","بروتين"],["قشطة","علبة","بروتين"],["زبدة","علبة","بروتين"],["رز","كيلو","أساسيات"],
+["مكرونة","كيس","أساسيات"],["شعرية","كيس","أساسيات"],["لسان عصفور","كيس","أساسيات"],["دقيق","كيلو","أساسيات"],["سميد","كيلو","أساسيات"],
+["نشا","علبة","أساسيات"],["سكر","كيلو","أساسيات"],["ملح","كيس","أساسيات"],["زيت","لتر","أساسيات"],["زيت زيتون","لتر","أساسيات"],
+["سمنة","علبة","أساسيات"],["عدس أصفر","كيلو","أساسيات"],["عدس بجبة","كيلو","أساسيات"],["فول","كيلو","أساسيات"],["حمص","كيلو","أساسيات"],
+["فاصوليا بيضاء","كيلو","أساسيات"],["لوبيا","كيلو","أساسيات"],["فريك","كيلو","أساسيات"],["شوفان","علبة","أساسيات"],["كورن فليكس","علبة","أساسيات"],
+["صلصة","علبة","معلبات وبقالة"],["معجون طماطم","علبة","معلبات وبقالة"],["فول مدمس","علبة","معلبات وبقالة"],["بسلة معلبة","علبة","معلبات وبقالة"],["ذرة","علبة","معلبات وبقالة"],
+["زيتون","برطمان","معلبات وبقالة"],["مخلل","برطمان","معلبات وبقالة"],["مربى","برطمان","معلبات وبقالة"],["عسل","برطمان","معلبات وبقالة"],["حلاوة طحينية","علبة","معلبات وبقالة"],
+["طحينة","برطمان","معلبات وبقالة"],["نسكافيه","علبة","مشروبات وسناكس"],["شاي","علبة","مشروبات وسناكس"],["قهوة","علبة","مشروبات وسناكس"],["كاكاو","علبة","مشروبات وسناكس"],
+["مياه","كرتونة","مشروبات وسناكس"],["مياه غازية","زجاجة","مشروبات وسناكس"],["عصير","كرتونة","مشروبات وسناكس"],["شيبسي","كيس","مشروبات وسناكس"],["بسكويت","علبة","مشروبات وسناكس"],
+["شوكولاتة","قطعة","مشروبات وسناكس"],["مكسرات","كيلو","مشروبات وسناكس"],["لوز","كيلو","مشروبات وسناكس"],["زبيب","كيلو","مشروبات وسناكس"],["عيش بلدي","رغيف","أساسيات"],
+["فينو","كيس","أساسيات"],["توابل مشكلة","علبة","معلبات وبقالة"],["كمون","كيس","معلبات وبقالة"],["فلفل أسود","كيس","معلبات وبقالة"],["قرفة","كيس","معلبات وبقالة"],
+["ماجي","علبة","معلبات وبقالة"],["خل","زجاجة","معلبات وبقالة"],["كاتشب","زجاجة","معلبات وبقالة"],["مايونيز","زجاجة","معلبات وبقالة"],["مسحوق غسيل","كيس","تنظيف وورق"],
+["صابون","قطعة","تنظيف وورق"],["كلور","زجاجة","تنظيف وورق"],["مناديل","علبة","تنظيف وورق"],["ورق مطبخ","لفة","تنظيف وورق"],["أكياس قمامة","لفة","تنظيف وورق"]
+];
+function catAdd(name,unit){
+  var ex=null; store.items.forEach(function(x){ if(normalize(x.name)===normalize(name)) ex=x; });
+  if(ex){ ex.qty=Math.round(((+ex.qty||0)+1)*100)/100; ex.updatedAt=new Date().toISOString(); }
+  else { store.items.push({id:uid(),name:name,qty:1,unit:unit||"",price:0,threshold:0.5,photo:"",updatedAt:new Date().toISOString()}); }
+  save(); buzz(); toast("اتضاف: "+name);
+}
+function renderCatalogPage(){
+  document.getElementById("view").innerHTML =
+    '<header class="top"><div class="wrap"><div class="topbar">'
+      + '<button class="iconbtn" data-home aria-label="رجوع" style="font-size:20px;line-height:1">\u2039</button>'
+      + '<h1 style="font-size:18px">كتالوج المنتجات</h1><div class="spacer"></div>'
+      + '<span class="count" style="font-size:12px;color:var(--ink3)">'+CATALOG.length+' صنف</span>'
+    + '</div></div></header>'
+    + '<main class="wrap">'
+      + '<div class="hint">دوس على أي صنف يضاف للمونة بكمية ١ — تعدّل الكمية أو السعر بعدها من الصنف نفسه.</div>'
+      + '<label class="f" style="margin-top:10px"><input id="catQ" type="text" placeholder="دور على صنف…" autocomplete="off"></label>'
+      + '<div class="chips" id="catChips"></div>'
+      + '<div class="catgrid" id="catGrid"></div>'
+      + '<footer class="site-foot"><span dir="ltr">\u00a9 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>'
+    + '</main>';
+  var cats=["الكل"]; CATALOG.forEach(function(c){ if(cats.indexOf(c[2])<0) cats.push(c[2]); });
+  var active="الكل", q="";
+  var chips=document.getElementById("catChips"), grid=document.getElementById("catGrid");
+  function inStore(name){ var r=null; store.items.forEach(function(x){ if(normalize(x.name)===normalize(name)) r=x; }); return r; }
+  function draw(){
+    chips.innerHTML=cats.map(function(c){ return '<button class="chip" data-cat="'+esc(c)+'" style="'+(c===active?'background:var(--accent);color:#fff':'')+'">'+esc(c)+'</button>'; }).join("");
+    var t=normalize(q);
+    var list=CATALOG.filter(function(c){ return (active==="الكل"||c[2]===active) && (!t||normalize(c[0]).indexOf(t)>-1); });
+    grid.innerHTML=list.length?list.map(function(c){
+      var ex=inStore(c[0]);
+      return '<div class="catitem'+(ex?' in':'')+'" data-catadd="'+esc(c[0])+'" data-unit="'+esc(c[1])+'" role="button" tabindex="0">'
+        + '<span>'+esc(c[0])+'<br><span class="u">'+esc(c[1])+'</span></span>'
+        + '<span class="q">'+(ex?('✓ '+Math.round((+ex.qty||0)*100)/100):'+')+'</span></div>';
+    }).join(""):'<div class="hint">مفيش نتايج — اكتب اسم تاني أو ضيفه من زرار الإضافة.</div>';
+  }
+  chips.addEventListener("click",function(e){ var b=e.target.closest("[data-cat]"); if(!b) return; active=b.dataset.cat; draw(); });
+  grid.addEventListener("click",function(e){ var b=e.target.closest("[data-catadd]"); if(!b) return; catAdd(b.dataset.catadd, b.dataset.unit); draw(); });
+  document.getElementById("catQ").addEventListener("input",function(e){ q=e.target.value; draw(); });
+  draw();
+}
+
+/* ---------- طبخت النهاردة: خصم من المونة + تراجع ---------- */
+var COOK_RE=/(طبخت|طبخنا|عملت النهاردة|عملنا|سويت|سوية|نضجت|نضج|اتغدينا|اتعشينا|فطرنا|اكلنا|أكلنا)/;
+function findCooked(text){
+  if(!COOK_RE.test(text||"")) return [];
+  var t=normalize(text), hits=[];
+  store.items.forEach(function(it){
+    var n=normalize(it.name);
+    if(n && n.length>2 && t.indexOf(n)>-1 && (+it.qty||0)>0) hits.push(it);
+  });
+  return hits;
+}
+function cookNotice(){
+  var c=store.lastCook;
+  if(!c || !c.lines || !c.lines.length) return "";
+  return '<div class="cookcard"><div class="t">اتخصم من المونة النهاردة</div><div class="l">'+esc(c.lines.join(" · "))+'</div>'
+    + '<button class="chip" data-undo-cook>تراجع</button></div>';
+}
+function applyCook(list){
+  var snap=JSON.parse(JSON.stringify(store.items)), lines=[];
+  list.forEach(function(x){
+    var it=null; store.items.forEach(function(y){ if(y.id===x.id) it=y; });
+    if(!it) return;
+    var amt=+x.amount||0; if(amt<=0) return;
+    var prev=+it.qty||0, now=Math.max(0, Math.round((prev-amt)*100)/100);
+    it.qty=now; it.updatedAt=new Date().toISOString();
+    lines.push(it.name+" "+amt+" "+(it.unit||""));
+  });
+  if(!lines.length) return false;
+  store.lastCook={lines:lines, snap:snap, at:new Date().toISOString()};
+  save(); renderHome(); toast("اتخصم: "+lines.join(" · "));
+  return true;
+}
+function undoCook(){
+  var c=store.lastCook; if(!c||!c.snap) return;
+  store.items=c.snap; store.lastCook=null; save(); renderHome(); toast("رجعنا الكميات زي ما كانت");
+}
+function cookSheet(hits, onDone){
+  var rows=hits.map(function(it,i){
+    var q=+it.qty||0, def=q>1?1:q;
+    return '<label class="f"><span>'+esc(it.name)+' — عندك '+esc(fmtQty(it))+'</span>'
+      + '<input id="ck'+i+'" type="number" inputmode="decimal" step="0.25" min="0" value="'+def+'"></label>';
+  }).join("");
+  openSheet('<h3>طبخت إيه النهاردة؟</h3>'
+    + '<div class="hint">هخصم الكميات دي من المونة. عدّلها لو محتاج، وتقدر ترجع بالتراجع بعدها.</div>'
+    + rows
+    + '<button class="btn" id="ckGo" style="width:100%">اتمم الخصم</button>'
+    + '<button class="chip" id="ckNo" style="width:100%;margin-top:8px">مفيش خصم</button>');
+  sheetEl.querySelector("#ckNo").addEventListener("click",function(){ closeSheet(); });
+  sheetEl.querySelector("#ckGo").addEventListener("click",function(){
+    var list=hits.map(function(it,i){
+      var v=+document.getElementById("ck"+i).value||0;
+      return {id:it.id, amount:v};
+    });
+    closeSheet();
+    if(applyCook(list) && onDone) onDone();
+    else if(onDone) onDone();
+  });
+}
+function cookTextSheet(){
+  openSheet('<h3>طبخت إيه النهاردة؟</h3>'
+    + '<div class="hint">اكتب أو قول: "طبخت رز وفراخ" وأنا أخصم من المونة.</div>'
+    + '<label class="f"><span>الطبخ</span><input id="ckTxt" type="text" placeholder="طبخت رز وفراخ"></label>'
+    + '<button class="btn" id="ckRun" style="width:100%">يلا</button>');
+  sheetEl.querySelector("#ckRun").addEventListener("click",function(){
+    var v=(document.getElementById("ckTxt").value||"").trim();
+    if(!v){ toast("اكتب طبخت إيه"); return; }
+    var hits=findCooked(v);
+    closeSheet();
+    if(!hits.length){ toast("مفيش صنف من المونة اتطابق — ضيفه الأول"); return; }
+    cookSheet(hits, null);
+  });
+}
+
 function renderPlanPage(){
   var pl=makePlan(), budget=+store.budget||0;
   function row(x){
@@ -471,6 +641,7 @@ function renderHome(){
 
   document.getElementById("view").innerHTML =
     '<header class="top"><div class="wrap"><div class="topbar"><h1>مونة البيت</h1><div class="spacer"></div>'
+      + '<button class="iconbtn" data-ai aria-label="مستشار المونة">'+I.chat+'</button>'
       + '<button class="iconbtn" data-settings aria-label="الإعدادات">'+I.gear+'</button></div></div></header>'
     + '<main class="wrap">'
       + '<div class="cards">'
@@ -480,6 +651,7 @@ function renderHome(){
         + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+low.length+' ناقص</div></div>'
       + '</div>'
       + advisorCard()
+      + cookNotice()
       + '<div class="sectionhead"><h2>المونة</h2><span class="count">'+store.items.length+' صنف</span></div>'
       + list + empty + lowHtml + offersHtml
       + '<div class="footnote">كل حاجة محفوظة على موبايلك، والتطبيق شغال من غير نت.'
@@ -571,7 +743,7 @@ function addSheet(pre){
     + '<div class="row2"><label class="f"><span>الكمية</span><input id="aQty" type="number" inputmode="decimal" step="0.25" value="'+(pre.qty==null?"":pre.qty)+'" placeholder="3"></label>'
       + '<label class="f"><span>الوحدة</span><input id="aUnit" type="text" value="'+esc(pre.unit||"")+'" placeholder="كيلو"></label></div>'
     + '<label class="f"><span>السعر كله (اختياري)</span><input id="aPrice" type="number" inputmode="decimal" value="'+(pre.price==null?"":pre.price)+'" placeholder="25"></label>'
-    + '<div class="chips" style="margin-bottom:12px"><button class="chip" id="aPhoto">'+I.cam+' ضيف صورة</button><span class="hint" id="photoNote" style="margin:0"></span></div>'
+    + '<div class="chips" style="margin-bottom:12px"><button class="chip" data-catalog>'+'اختار من الكتالوج</button><button class="chip" id="aPhoto">'+I.cam+' ضيف صورة</button><span class="hint" id="photoNote" style="margin:0"></span></div>'
     + '<input id="photoInput2" type="file" accept="image/*" capture="environment" style="display:none">'
     + '<button class="btn" id="saveAdd" style="width:100%">حفظ الصنف</button>'
     + '<div class="hint">لو دخلت سعر، بيتحسب على مصروف الشهر.</div>');
@@ -728,6 +900,9 @@ document.addEventListener("click",function(e){
   if(e.target.closest("[data-plan]")){ location.hash="plan"; renderPlanPage(); return; }
   if(e.target.closest("[data-assist]")){ assistantSheet(); return; }
   if(e.target.closest("[data-ai]")){ location.hash="advisor"; renderAdvisorPage(); return; }
+  if(e.target.closest("[data-catalog]")){ location.hash="catalog"; renderCatalogPage(); return; }
+  if(e.target.closest("[data-cook]")){ cookTextSheet(); return; }
+  if(e.target.closest("[data-undo-cook]")){ undoCook(); return; }
   if(e.target.closest("[data-chatclear]")){ chatPut([]); renderAdvisorPage(); return; }
   if(e.target.closest("[data-home]")){ location.hash=""; renderHome(); return; }
   if(e.target.closest("[data-add]")){ addSheet(); return; }
@@ -752,6 +927,7 @@ function route(){
   var H=location.hash.replace(/^#\/?/,"");
   if(H==="plan"){ renderPlanPage(); return; }
   if(H==="advisor"){ renderAdvisorPage(); return; }
+  if(H==="catalog"){ renderCatalogPage(); return; }
   renderHome();
   if(H==="add"){ setTimeout(function(){ addSheet(); },60); }
   var mI=/^item\/(.+)$/.exec(H); if(mI){ setTimeout(function(){ itemSheet(decodeURIComponent(mI[1])); },60); }
