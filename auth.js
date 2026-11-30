@@ -260,6 +260,7 @@
     save: save,
     onChange: function (fn) { listeners.push(fn); },
     user: function () { return user; },
-    open: open
+    open: open,
+    signOut: out
   };
 })();
