@@ -123,7 +123,8 @@ li.person:active{transform:scale(.985)}
   text-align:center;padding:34px 18px;border-radius:24px;background:var(--card);
   border:1px dashed var(--line);margin-top:14px
 }
-.empty .art{font-size:40px;line-height:1}
+.empty .art{line-height:0;margin-bottom:4px}
+.empty .art svg{width:54px;height:54px;color:var(--accent);opacity:.85}
 .empty h3{margin:10px 0 4px;font-size:17px}
 .empty p{margin:0;color:var(--ink2);font-size:14px}
 .empty .btn{margin-top:16px}
@@ -361,6 +362,12 @@ var I={
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8M6 14l6-6 6 6"/><path d="M5 4h14"/></svg>'
 };
 
+var A={
+  book:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12h22a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M26 12v44"/><path d="M34 24h7M34 33h7M34 42h4"/></svg>',
+  search:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="28" cy="28" r="14"/><path d="M38.5 38.5L50 50"/></svg>',
+  receipt:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h28v44l-6-4-5 4-5-4-6 4V10z"/><path d="M25 22h14M25 31h14M25 40h8"/></svg>'
+};
+
 /* ---------- routing ---------- */
 function route(){
   var h=location.hash.replace(/^#\/?/,"");
@@ -405,8 +412,8 @@ function renderHome(){
   }).join("")+'</ul>' : "";
 
   var emptyHtml = !store.people.length
-    ? '<div class="empty"><div class="art">📒</div><h3>الدفتر لسه فاضي</h3><p>سجّل أي حد ليك أو عليك فلوس معاه،<br>والرصيد بيتحسب لوحده.</p><button class="btn" data-newperson>ضيف أول شخص</button></div>'
-    : (rows.length===0 ? '<div class="empty"><div class="art">🔍</div><h3>مفيش نتايج</h3><p>جرّب اسم تاني.</p></div>' : "");
+    ? '<div class="empty"><div class="art">'+A.book+'</div><h3>الدفتر لسه فاضي</h3><p>سجّل أي حد ليك أو عليك فلوس معاه،<br>والرصيد بيتحسب لوحده.</p><button class="btn" data-newperson>ضيف أول شخص</button></div>'
+    : (rows.length===0 ? '<div class="empty"><div class="art">'+A.search+'</div><h3>مفيش نتايج</h3><p>جرّب اسم تاني.</p></div>' : "");
 
   document.getElementById("view").innerHTML =
     '<header class="top"><div class="wrap"><div class="topbar">'
@@ -448,7 +455,7 @@ function renderPerson(id){
       + '<div class="amt num">'+money(t.amount)+'</div>'
       + '<button class="del" data-del="'+t.id+'" aria-label="مسح">'+I.trash+'</button>'
       + '</li>';
-  }).join("")+'</ul>' : '<div class="empty"><div class="art">🧾</div><h3>مفيش حركات لسه</h3><p>سجّل أول واحدة وابدأ من هنا.</p></div>';
+  }).join("")+'</ul>' : '<div class="empty"><div class="art">'+A.receipt+'</div><h3>مفيش حركات لسه</h3><p>سجّل أول واحدة وابدأ من هنا.</p></div>';
 
   document.getElementById("view").innerHTML =
     '<header class="top"><div class="wrap"><div class="backrow">'
