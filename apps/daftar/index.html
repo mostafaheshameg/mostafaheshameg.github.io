@@ -243,6 +243,7 @@ li.tx{
 <div class="toast" id="toast"></div>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 
+<script src="https://mostafaheshameg.github.io/auth.js"></script>
 <script>
 (function(){
 "use strict";
@@ -262,6 +263,7 @@ function load(){
 function save(){
   try{ localStorage.setItem(KEY,JSON.stringify(store)); }
   catch(e){ toast("مش قادر أحفظ، مساحة المتصفح مليانة"); }
+  if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} }
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
@@ -572,7 +574,10 @@ function addTxSheet(personId,type){
 
 function settingsSheet(){
   var th=getTheme();
+  var acct=acctState();
   openSheet('<h3 id="sheetTitle">الإعدادات</h3>'
+    + '<div class="settingsrow"><div><div class="st">الحساب</div><div class="sd" id="acctSub">'+esc(acct.sub)+'</div></div>'
+      + '<button class="btn ghost" id="acctBtn" style="height:42px;padding:0 14px">'+esc(acct.label)+'</button></div>'
     + '<div class="settingsrow"><div><div class="st">الشكل</div><div class="sd">فاتح، غامق، أو زي الموبايل</div></div>'
       + '<div class="themeseg" id="thseg">'
         + '<button data-th="auto" class="'+(th==="auto"?"on":"")+'">تلقائي</button>'
@@ -587,6 +592,9 @@ function settingsSheet(){
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
     + '<div class="hint">الدفتر شغال أوفلاين ومحتاجش نت. البيانات متخزنة في المتصفح بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.0</div>');
 
+  document.getElementById("acctBtn").addEventListener("click",function(){
+    if(window.MHAuth){ MHAuth.open(); } else { toast("الحساب مش متاح دلوقتي"); }
+  });
   document.getElementById("thseg").addEventListener("click",function(e){
     var b=e.target.closest("button[data-th]"); if(!b) return;
     setTheme(b.dataset.th);
@@ -659,6 +667,26 @@ document.addEventListener("click",function(e){
   }
 });
 
+/* ---------- cloud sync ---------- */
+var syncedOnce=false;
+function applyCloud(obj){
+  if(!obj || !Array.isArray(obj.people)) return;
+  store={v:1, people:obj.people, tx:Array.isArray(obj.tx)?obj.tx:[]};
+  try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){}
+  route();
+  if(!syncedOnce){ syncedOnce=true; toast("بياناتك اتزامنت من حسابك"); }
+}
+function acctState(){
+  var u=(window.MHAuth && MHAuth.user) ? MHAuth.user() : null;
+  return u ? {on:true, label:"حسابي", sub:(u.email||"متزامن")+" · متزامن بين أجهزتك"} : {on:false, label:"دخول", sub:"مش داخل. سجّل دخولك وبياناتك تتزامن بين أجهزتك."};
+}
+function updateAcctRow(){
+  var st=acctState();
+  var sub=document.getElementById("acctSub"), b=document.getElementById("acctBtn");
+  if(sub) sub.textContent=st.sub;
+  if(b) b.textContent=st.label;
+}
+
 /* ---------- boot ---------- */
 load();
 applyTheme(getTheme());
@@ -666,6 +694,20 @@ if(window.matchMedia){
   try{ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){ if(getTheme()==="auto") applyTheme("auto"); }); }catch(e){}
 }
 route();
+if(window.MHAuth){
+  try{
+    var slot=document.createElement("div");
+    slot.style.display="none";
+    document.body.appendChild(slot);
+    MHAuth.init({
+      appId:"daftar",
+      getData:function(){ return {people:store.people, tx:store.tx}; },
+      applyData:applyCloud,
+      container:slot
+    });
+    MHAuth.onChange(updateAcctRow);
+  }catch(e){}
+}
 if("serviceWorker" in navigator && location.protocol!=="file:"){
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("sw.js").catch(function(){});
