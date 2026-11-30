@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التطبيقات</title>
+<meta name="theme-color" content="#0f766e">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#161a19;--ink2:#5d6663;--line:#e4e2da;--accent:#0f766e;--accent-soft:#e3f2ef;
+--shadow:0 1px 2px rgba(16,24,22,.05),0 8px 24px rgba(16,24,22,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1211;--card:#161c1b;--ink:#eef2f1;--ink2:#a3aeac;--line:#242c2a;--accent:#2dd4bf;--accent-soft:#10302c;
+--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",system-ui,-apple-system,Arial,sans-serif;line-height:1.6;
+padding:calc(env(safe-area-inset-top) + 26px) 16px calc(env(safe-area-inset-bottom) + 30px)}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px;font-weight:800;letter-spacing:-.3px}
+.lead{color:var(--ink2);font-size:14px;margin:0 0 22px}
+a.app{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);
+border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);transition:transform .12s ease}
+a.app:active{transform:scale(.985)}
+.ico{width:54px;height:54px;border-radius:16px;flex:none;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.ico svg{width:28px;height:28px}
+.meta{flex:1;min-width:0}
+.name{font-weight:800;font-size:17px}
+.desc{font-size:13px;color:var(--ink2);margin-top:1px}
+.tag{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 8px;flex:none}
+.foot{color:var(--ink2);font-size:12px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>التطبيقات</h1>
+  <p class="lead">تطبيقات عربية بسيطة، بتشتغل على الموبايل من غير تحميل.</p>
+
+  <a class="app" href="daftar/">
+    <div class="ico"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12h22a4 4 0 0 1 4 4v36a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/><path d="M26 12v44"/><path d="M34 24h7M34 33h7M34 42h4"/></svg></div>
+    <div class="meta">
+      <div class="name">دفتر الحساب</div>
+      <div class="desc">سجّل فلوسك عند الناس وفلوس الناس عندك، والرصيد بيتحسب لوحده.</div>
+    </div>
+    <span class="tag">جديد</span>
+  </a>
+
+  <a class="app" href="../quran/">
+    <div class="ico"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16h14a6 6 0 0 1 6 6v30a5 5 0 0 0-5-5H14z"/><path d="M50 16H36a6 6 0 0 0-6 6v30a5 5 0 0 1 5-5h15z"/></svg></div>
+    <div class="meta">
+      <div class="name">تطبيق القرآن</div>
+      <div class="desc">قراءة وصوت ومواقيت الصلاة، شغال أوفلاين.</div>
+    </div>
+  </a>
+
+  <p class="foot">تطبيق جديد كل يوم إن شاء الله.</p>
+</div>
+</body>
+</html>
