@@ -94,7 +94,7 @@ var I={
   cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg>'
 };
 var KEY="mouna.v1", THEMEKEY="mouna.theme";
-var store={v:1,items:[],buys:[],offers:[],budget:0};
+var store={v:1,items:[],buys:[],offers:[],budget:0,budgetPeriod:"month",household:0};
 var nf=new Intl.NumberFormat("en-US");
 var UNITS=["كيلو","كيلوجرام","كجم","جرام","جم","لتر","كيس","علبة","كرتونة","عبوة","رغيف","دستة","شيكارة","زجاجة","برطمان"];
 function money(n){ return nf.format(Math.round(Math.abs(+n||0)))+" ج.م"; }
@@ -125,6 +125,91 @@ function monthKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMo
 function monthSpend(){ var k=monthKey(); return store.buys.filter(function(b){ return (b.at||"").slice(0,7)===k; }).reduce(function(a,b){ return a+(+b.price||0); },0); }
 function isLow(it){ var th=(it.threshold==null?1:+it.threshold); return (+it.qty||0)<=th; }
 function lowItems(){ return store.items.filter(isLow); }
+function periodKey(){ return store.budgetPeriod==="week"?"week":"month"; }
+function periodRange(){
+  var now=new Date(), start, end;
+  if(periodKey()==="week"){
+    var d=now.getDay(); // 0=الأحد
+    start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-d,0,0,0,0);
+    end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+7,0,0,0,0);
+  } else {
+    start=new Date(now.getFullYear(),now.getMonth(),1,0,0,0,0);
+    end=new Date(now.getFullYear(),now.getMonth()+1,1,0,0,0,0);
+  }
+  return {start:start,end:end};
+}
+function periodSpent(){
+  var r=periodRange(), a=r.start.getTime(), b=r.end.getTime();
+  return store.buys.filter(function(x){ var t=new Date(x.at||0).getTime(); return t>=a && t<b; })
+    .reduce(function(sum,x){ return sum+(+x.price||0); },0);
+}
+function daysLeft(){
+  var r=periodRange(), now=new Date();
+  var ms=r.end.getTime()-now.getTime();
+  return Math.max(1, Math.ceil(ms/86400000));
+}
+function budgetRemaining(){ return Math.max(0,(+store.budget||0)-periodSpent()); }
+function dailyAllowance(){ var b=+store.budget||0; if(b<=0) return 0; return budgetRemaining()/daysLeft(); }
+function hh(){ return Math.max(1,+store.household||1); }
+function hhFactor(){ var n=hh(); if(n<=2) return 1; return Math.min(2, 1+(n-2)*0.25); }
+function suggestQty(it){
+  var th=(it.threshold==null?1:+it.threshold);
+  var target=Math.max(th*2, th+1)*hhFactor();
+  var q=Math.max(0, target-(+it.qty||0));
+  return Math.round(q*4)/4;
+}
+function offerFor(it){
+  var best=null, n=normalize(it.name);
+  store.offers.forEach(function(o){
+    var t=normalize(o.title||"");
+    if(!t || !n) return;
+    if(t.indexOf(n)<0 && n.indexOf(t)<0) return;
+    if(!(+o.price>0)) return;
+    if(!best || +o.price < +best.price) best=o;
+  });
+  return best;
+}
+function buyList(){
+  return lowItems().map(function(it){
+    var q=suggestQty(it), price=+it.price||0, offer=offerFor(it);
+    var cheapest = offer ? (+offer.price>0 && (!price || +offer.price<price)) : false;
+    return {it:it, qty:q, unit:it.unit||"", price:price, offer:offer, cheapest:cheapest,
+            cost:(cheapest? +offer.price : price)*q};
+  });
+}
+function makePlan(){
+  var list=buyList();
+  var total=list.reduce(function(a,x){ return a+(+x.cost||0); },0);
+  var budget=+store.budget||0, remaining=budgetRemaining();
+  var included=[], deferred=[], running=0;
+  var sorted=list.slice().sort(function(a,b){
+    var da=(+a.it.qty||0)-(a.it.threshold==null?1:+a.it.threshold);
+    var db=(+b.it.qty||0)-(b.it.threshold==null?1:+b.it.threshold);
+    return da-db; // الأكثر نقصاً الأول
+  });
+  sorted.forEach(function(x){
+    if(budget<=0){ included.push(x); return; }
+    if(running + x.cost <= remaining){ included.push(x); running+=x.cost; return; }
+    var room=remaining-running;
+    var unitCost = x.qty>0 ? x.cost/x.qty : x.cost;
+    if(unitCost>0 && room>=unitCost){
+      var q=Math.floor((room/unitCost)*4)/4;
+      if(q>0){ var part={it:x.it,qty:q,unit:x.unit,price:x.price,offer:x.offer,cheapest:x.cheapest,cost:unitCost*q,partial:true};
+        included.push(part); running+=part.cost; x=q; }
+    }
+    deferred.push(x);
+  });
+  // توزيع على الأيام
+  var days=daysLeft(), allow=budget>0?remaining/days:0, plan=[], day=1, acc=0, bucket=[];
+  included.forEach(function(x){
+    if(budget>0 && acc + x.cost > allow && bucket.length && day<days){
+      plan.push({day:day, items:bucket, total:acc}); day++; acc=0; bucket=[];
+    }
+    bucket.push(x); acc+=x.cost;
+  });
+  if(bucket.length) plan.push({day:day, items:bucket, total:acc});
+  return {list:list, total:total, included:included, deferred:deferred, days:days, allowance:allow, plan:plan, budget:budget, remaining:remaining};
+}
 
 /* ---------- parsing Egyptian Arabic ---------- */
 function normalize(t){
@@ -167,8 +252,115 @@ function parseSpeech(raw){
 }
 
 /* ---------- views ---------- */
+function advisorCard(){
+  var budget=+store.budget||0, rem=budgetRemaining(), allow=dailyAllowance();
+  var pl=makePlan();
+  var warn = (budget>0 && pl.total>rem) ? '<div class="s" style="color:var(--neg);margin-top:6px">قائمة الشراء أكبر من المتبقي ('+money(pl.total)+' مقابل '+money(rem)+')</div>' : '';
+  return '<section class="card" style="margin:12px 0 0;background:var(--accent-soft);border-color:transparent">'
+    + '<div class="t">مستشار المونة</div>'
+    + (budget>0
+        ? '<div class="v">'+money(allow)+' <span style="font-size:12px;font-weight:600;color:var(--ink2)">في اليوم</span></div>'
+          + '<div class="s">متبقي '+money(rem)+' من '+money(budget)+' · '+daysLeft()+' يوم · '+hh()+' أفراد'+(hh()>1?(' · '+money(allow/hh())+' للفرد'):'')+'</div>'
+        : '<div class="v" style="font-size:16px">حدّد ميزانيتك وأنا أقسّمها عليك</div>'
+          + '<div class="s">من غير ميزانية مش هقدر أقولك تشتري إيه ولا بكام.</div>')
+    + warn
+    + '<div class="chips" style="margin-top:10px">'
+      + '<button class="chip" data-plan>قائمة الشراء ('+pl.list.length+')</button>'
+      + '<button class="chip" data-assist>قوللي ميزانيتي</button>'
+    + '</div></section>';
+}
+
+function renderPlanPage(){
+  var pl=makePlan(), budget=+store.budget||0;
+  function row(x){
+    var offer=x.offer;
+    return '<li class="item" style="cursor:default">'
+      + '<div class="thumb">'+(x.cheapest?'<b style="font-size:13px">أرخص</b>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="11" rx="3"/><path d="M8 9c0-3 1.8-5 4-5s4 2 4 5"/></svg>')+'</div>'
+      + '<div class="meta"><div class="nm">'+esc(x.it.name)+' — '+x.qty+' '+esc(x.unit||"")+(x.partial?' <span class="pill" style="background:var(--accent-soft);color:var(--accent)">كمية مخففة</span>':'')+'</div>'
+      + '<div class="sub">'+(x.cheapest
+          ? 'أرخص عرض محفوظ: '+esc(offer.store||offer.title)+' بـ '+money(offer.price)
+          : (x.price?('بسعرك القديم '+money(x.price)):'مفيش سعر محفوظ'))+'</div></div>'
+      + '<div class="amt">'+money(x.cost)+'</div></li>';
+  }
+  var listHtml = pl.included.length ? '<ul class="items">'+pl.included.map(row).join("")+'</ul>'
+    : '<div class="empty"><h3>مفيش حاجة ناقصة</h3><p>كل الأصناف فوق حد التنبيه.</p></div>';
+  var deferHtml = pl.deferred.length ? '<div class="sectionhead"><h2>مقترح تأجيله</h2><span class="count">'+pl.deferred.length+'</span></div>'
+    + '<ul class="items">'+pl.deferred.map(function(x){
+        return '<li class="item" style="cursor:default"><div class="thumb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="11" rx="3"/><path d="M8 9c0-3 1.8-5 4-5s4 2 4 5"/></svg></div>'
+          + '<div class="meta"><div class="nm">'+esc(x.it.name)+' — '+x.qty+' '+esc(x.unit||"")+'</div>'
+          + '<div class="sub">لو الميزانية سمحت بيه بعد كده</div></div><div class="amt">'+money(x.cost)+'</div></li>';
+      }).join("")+'</ul>' : '';
+  var daysHtml = pl.plan.length ? '<div class="sectionhead"><h2>توزيع على الأيام</h2><span class="count">'+pl.days+' يوم فاضل</span></div>'
+    + pl.plan.map(function(d){
+        return '<div class="card" style="margin-bottom:10px"><div class="t">يوم '+d.day+' · '+money(d.total)+'</div>'
+          + '<div class="sub" style="font-size:13px;color:var(--ink2)">'+d.items.map(function(x){ return esc(x.it.name)+' ('+money(x.cost)+')'; }).join(" · ")+'</div></div>';
+      }).join("") : '';
+  document.getElementById("view").innerHTML =
+    '<header class="top"><div class="wrap"><div class="topbar"><button class="iconbtn" data-home aria-label="رجوع">→</button><div class="spacer"></div><h1>قائمة الشراء</h1></div></div></header>'
+    + '<main class="wrap">'
+      + '<div class="cards"><div class="card"><div class="t">إجمالي القائمة</div><div class="v">'+money(pl.total)+'</div>'
+        + '<div class="s">'+(budget>0?('المتبقي '+money(pl.remaining)):'حدّد ميزانية الأول')+'</div></div>'
+      + '<div class="card"><div class="t">المدخل في الخطة</div><div class="v">'+money(pl.included.reduce(function(a,x){return a+x.cost;},0))+'</div>'
+        + '<div class="s">'+pl.included.length+' صنف</div></div></div>'
+      + listHtml + deferHtml + daysHtml
+      + '<div class="hint">دي خطة بقواعد ثابتة على أسعارك اللي سجلتها وعلى العروض اللي حفظتها، والكميات محسوبة على عدد أفراد البيت ('+hh()+' أفراد) — مش شات ذكاء اصطناعي. لو غيّرت السعر أو حفظت عرض أرخص، الخطة بتتغير معاها.</div>'
+      + '<div class="footnote">© 2026 Mostafa Hesham, all rights reserved · <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a></div>'
+    + '</main>';
+}
+
+function parseCommand(raw){
+  var t=normalize(raw);
+  var hasBudget=/ميزاني|ميزانيه|مصروفي|مصاريفي|budget/.test(t);
+  var num=t.match(/(\d+(?:[.,]\d+)?)/);
+  if(hasBudget && num){
+    return {kind:"budget", amount:parseFloat(num[1].replace(",",".")), period:(/اسبوع|week/.test(t)?"week":"month"), raw:raw};
+  }
+  var p=parseSpeech(raw);
+  if(p.name && (p.qty!=null || p.price!=null)) return {kind:"item", item:p, raw:raw};
+  return {kind:"none", raw:raw};
+}
+
+function assistantSheet(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  openSheet('<h3>قوللي</h3>'
+    + '<div class="hint">تقدر تقول: "ميزانيتي ٣٠٠٠ في الشهر" أو "عندي ٢ كيلو رز بـ ٧٦ جنيه".</div>'
+    + (SR?'<button class="mic" id="mic2">'+I.mic+' اتكلم</button>':'<div class="hint">الصوت مش متاح هنا — اكتب تحت.</div>')
+    + '<label class="f"><span>أو اكتب</span><input id="cmdText" type="text" placeholder="ميزانيتي ٣٠٠٠ في الشهر"></label>'
+    + '<button class="btn" id="runCmd" style="width:100%">نفّذ</button>'
+    + '<div class="hint" id="cmdOut"></div>');
+  function run(text){
+    var c=parseCommand(text||"");
+    var out=document.getElementById("cmdOut");
+    if(c.kind==="budget"){
+      store.budget=c.amount; store.budgetPeriod=c.period; save();
+      out.textContent="تم: ميزانية "+(c.period==="week"?"الأسبوع":"الشهر")+" "+money(c.amount)+" · مسموح "+money(dailyAllowance())+" في اليوم";
+      setTimeout(function(){ closeSheet(); renderHome(); },900);
+      return;
+    }
+    if(c.kind==="item"){
+      closeSheet(); addSheet(c.item);
+      return;
+    }
+    out.textContent="مفهمتش. جرّب: ميزانيتي ٣٠٠٠ في الشهر";
+  }
+  var mic=sheetEl.querySelector("#mic2");
+  if(mic && SR){
+    mic.addEventListener("click",function(){
+      var rec=new SR(); rec.lang="ar-EG"; rec.interimResults=false;
+      mic.classList.add("rec"); mic.textContent="بسمع…";
+      var done=false;
+      rec.onresult=function(e){ done=true; var t=""; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript+" "; document.getElementById("cmdText").value=t.trim(); run(t.trim()); };
+      rec.onerror=function(){ done=true; mic.classList.remove("rec"); mic.innerHTML=I.mic+' اتكلم'; toast("الصوت مش شغال — اكتبها"); };
+      rec.onend=function(){ if(!done){ mic.classList.remove("rec"); mic.innerHTML=I.mic+' اتكلم'; } };
+      try{ rec.start(); }catch(e){ toast("الصوت مش متاح"); }
+    });
+  }
+  sheetEl.querySelector("#runCmd").addEventListener("click",function(){ run(document.getElementById("cmdText").value); });
+}
+
 function renderHome(){
-  var spend=monthSpend(), budget=+store.budget||0, pct=budget>0?Math.min(100,Math.round(spend/budget*100)):0;
+  var spend=periodSpent(), budget=+store.budget||0, pct=budget>0?Math.min(100,Math.round(spend/budget*100)):0;
+  var periodName = periodKey()==="week" ? "مصروف الأسبوع" : "مصروف الشهر";
   var low=lowItems();
   var list = store.items.length ? '<ul class="items">'+store.items.map(function(it){
     var l=isLow(it);
@@ -201,11 +393,12 @@ function renderHome(){
       + '<button class="iconbtn" data-settings aria-label="الإعدادات">'+I.gear+'</button></div></div></header>'
     + '<main class="wrap">'
       + '<div class="cards">'
-        + '<div class="card"><div class="t">مصروف الشهر</div><div class="v">'+money(spend)+'</div>'
+        + '<div class="card"><div class="t">'+periodName+'</div><div class="v">'+money(spend)+'</div>'
           + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"%"):"حدّد ميزانية من الإعدادات")+'</div>'
           + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+'</div>'
         + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+low.length+' ناقص</div></div>'
       + '</div>'
+      + advisorCard()
       + '<div class="sectionhead"><h2>المونة</h2><span class="count">'+store.items.length+' صنف</span></div>'
       + list + empty + lowHtml + offersHtml
       + '<div class="footnote">كل حاجة محفوظة على موبايلك، والتطبيق شغال من غير نت.'
@@ -385,6 +578,18 @@ function searchSheet(id){
   });
 }
 
+function onboardSheet(){
+  openSheet('<h3>البيت فيه كام فرد؟</h3>'
+    + '<div class="hint">بستخدم الرقم ده في الكميات اللي أقولك تشتريها وفي تقسيم الميزانية على الأيام.</div>'
+    + '<div class="chips" style="margin-bottom:14px">'
+      + [1,2,3,4,5,6,7,8].map(function(n){ return '<button class="chip" data-hh="'+n+'">'+n+'</button>'; }).join("")
+    + '</div>'
+    + '<div class="hint">تقدر تغيّرها بعدين من الإعدادات.</div>');
+  sheetEl.querySelectorAll("[data-hh]").forEach(function(b){
+    b.addEventListener("click",function(){ store.household=+b.dataset.hh; save(); closeSheet(); renderHome(); toast("تمام — "+store.household+" أفراد"); });
+  });
+}
+
 function settingsSheet(){
   var th=getTheme();
   var u=(window.MHAuth&&MHAuth.user)?MHAuth.user():null;
@@ -392,7 +597,14 @@ function settingsSheet(){
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الحساب</div>'
       + '<div style="font-size:12.5px;color:var(--ink2)">'+(u?esc(u.email||"متزامن")+" · متزامن بين أجهزتك":"مش داخل. سجّل دخولك والمونة تتزامن.")+'</div></div>'
       + '<button class="btn ghost" id="acctBtn" style="height:42px;padding:0 14px">'+(u?"حسابي":"دخول")+'</button></div>'
-    + '<label class="f"><span>ميزانية الشهر (اختياري)</span><input id="setBudget" type="number" inputmode="decimal" value="'+(+store.budget||"")+'" placeholder="5000"></label>'
+    + '<label class="f"><span>الميزانية</span><input id="setBudget" type="number" inputmode="decimal" value="'+(+store.budget||"")+'" placeholder="5000"></label>'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">عدد الأفراد</div><div style="font-size:12.5px;color:var(--ink2)">بيدخل في الكميات المقترحة</div></div>'
+      + '<div style="display:flex;gap:6px;align-items:center"><button class="btn ghost" data-hhstep="-1" style="height:38px;width:38px;padding:0;font-size:18px">−</button>'
+      + '<div style="min-width:28px;text-align:center;font-weight:800">'+hh()+'</div>'
+      + '<button class="btn ghost" data-hhstep="1" style="height:38px;width:38px;padding:0;font-size:18px">+</button></div></div>'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الميزانية لفترة</div><div style="font-size:12.5px;color:var(--ink2)">شهر أو أسبوع — منها بنحسب المسموح في اليوم</div></div>'
+      + '<div style="display:flex;gap:6px"><button class="btn ghost" data-bp="month" style="height:38px;padding:0 12px;font-size:13px;'+(periodKey()==="month"?"border-color:var(--accent);color:var(--accent)":"")+'">شهر</button>'
+      + '<button class="btn ghost" data-bp="week" style="height:38px;padding:0 12px;font-size:13px;'+(periodKey()==="week"?"border-color:var(--accent);color:var(--accent)":"")+'">أسبوع</button></div></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الشكل</div><div style="font-size:12.5px;color:var(--ink2)">فاتح، غامق، أو زي الموبايل</div></div>'
       + '<div style="display:flex;gap:6px"><button class="btn ghost" data-th="auto" style="height:38px;padding:0 10px;font-size:13px;'+(th==="auto"?"border-color:var(--accent);color:var(--accent)":"")+'">تلقائي</button>'
       + '<button class="btn ghost" data-th="light" style="height:38px;padding:0 10px;font-size:13px;'+(th==="light"?"border-color:var(--accent);color:var(--accent)":"")+'">فاتح</button>'
@@ -403,9 +615,11 @@ function settingsSheet(){
       + '<button class="btn ghost" id="impBtn" style="height:42px;padding:0 14px">استرجاع</button><input id="impFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">الصوت بيشتغل في كروم ومحتاج نت. الصور بتتصغّر وبتتحفظ على جهازك. الإصدار 1.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>');
+    + '<div class="hint">الصوت بيشتغل في كروم ومحتاج نت. الصور بتتصغّر وبتتحفظ على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>');
 
   sheetEl.querySelector("#setBudget").addEventListener("change",function(){ store.budget=+this.value||0; save(); });
+  sheetEl.querySelectorAll("[data-bp]").forEach(function(b){ b.addEventListener("click",function(){ store.budgetPeriod=b.dataset.bp; save(); settingsSheet(); }); });
+  sheetEl.querySelectorAll("[data-hhstep]").forEach(function(b){ b.addEventListener("click",function(){ store.household=Math.max(1,Math.min(20,hh()+(+b.dataset.hhstep))); save(); settingsSheet(); }); });
   sheetEl.querySelector("#acctBtn").addEventListener("click",function(){ closeSheet(); if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
   sheetEl.querySelectorAll("[data-th]").forEach(function(b){ b.addEventListener("click",function(){ setTheme(b.dataset.th); settingsSheet(); }); });
   sheetEl.querySelector("#expBtn").addEventListener("click",function(){
@@ -423,13 +637,16 @@ function settingsSheet(){
   });
   sheetEl.querySelector("#wipeBtn").addEventListener("click",function(){
     var b=this;
-    if(b.dataset.armed==="1"){ store={v:1,items:[],buys:[],offers:[],budget:0}; save(); closeSheet(); renderHome(); toast("اتمسح كله"); return; }
+    if(b.dataset.armed==="1"){ store={v:1,items:[],buys:[],offers:[],budget:0,budgetPeriod:"month",household:0}; save(); closeSheet(); renderHome(); toast("اتمسح كله"); return; }
     b.dataset.armed="1"; b.textContent="متأكد؟";
   });
 }
 
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
+  if(e.target.closest("[data-plan]")){ location.hash="plan"; renderPlanPage(); return; }
+  if(e.target.closest("[data-assist]")){ assistantSheet(); return; }
+  if(e.target.closest("[data-home]")){ location.hash=""; renderHome(); return; }
   if(e.target.closest("[data-add]")){ addSheet(); return; }
   if(e.target.closest("[data-settings]")){ settingsSheet(); return; }
   var s=e.target.closest("[data-search]"); if(s){ searchSheet(s.dataset.search); return; }
@@ -439,22 +656,28 @@ document.addEventListener("click",function(e){
 /* ---------- cloud ---------- */
 function applyCloud(obj){
   if(!obj||!Array.isArray(obj.items)) return;
-  store={v:1,items:obj.items,buys:Array.isArray(obj.buys)?obj.buys:[],offers:Array.isArray(obj.offers)?obj.offers:[],budget:+obj.budget||0};
+  store={v:1,items:obj.items,buys:Array.isArray(obj.buys)?obj.buys:[],offers:Array.isArray(obj.offers)?obj.offers:[],budget:+obj.budget||0,budgetPeriod:obj.budgetPeriod==="week"?"week":"month",household:+obj.household||0};
   try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){}
   renderHome();
 }
 window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } });
 
 /* ---------- boot ---------- */
-load(); applyTheme(getTheme()); renderHome();
-var H=location.hash.replace(/^#\/?/,"");
-if(H==="add"){ setTimeout(function(){ addSheet(); },60); }
-var mI=/^item\/(.+)$/.exec(H); if(mI){ setTimeout(function(){ itemSheet(decodeURIComponent(mI[1])); },60); }
-var mS=/^search\/(.+)$/.exec(H); if(mS){ setTimeout(function(){ searchSheet(decodeURIComponent(mS[1])); },60); }
+load(); applyTheme(getTheme()); route();
+if(!store.household){ setTimeout(function(){ if(!sheetEl) onboardSheet(); },200); }
+function route(){
+  var H=location.hash.replace(/^#\/?/,"");
+  if(H==="plan"){ renderPlanPage(); return; }
+  renderHome();
+  if(H==="add"){ setTimeout(function(){ addSheet(); },60); }
+  var mI=/^item\/(.+)$/.exec(H); if(mI){ setTimeout(function(){ itemSheet(decodeURIComponent(mI[1])); },60); }
+  var mS=/^search\/(.+)$/.exec(H); if(mS){ setTimeout(function(){ searchSheet(decodeURIComponent(mS[1])); },60); }
+}
+window.addEventListener("hashchange",function(){ closeSheet(); route(); });
 if(window.MHAuth){
   try{
     var slot=document.createElement("div"); slot.style.display="none"; document.body.appendChild(slot);
-    MHAuth.init({ appId:"mouna", getData:function(){ return {items:store.items,buys:store.buys,offers:store.offers,budget:store.budget}; }, applyData:applyCloud, container:slot });
+    MHAuth.init({ appId:"mouna", getData:function(){ return {items:store.items,buys:store.buys,offers:store.offers,budget:store.budget,budgetPeriod:store.budgetPeriod,household:store.household}; }, applyData:applyCloud, container:slot });
   }catch(e){}
 }
 if("serviceWorker" in navigator && location.protocol!=="file:"){
