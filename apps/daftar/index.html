@@ -603,3 +603,54 @@ document.getElementById("importfile").addEventListener("change",function(e){
     }catch(err){ toast("الملف مش نسخة صالحة"); }
   };
   r.readAsText(f);
+  e.target.value="";
+});
+
+/* ---------- whatsapp reminder ---------- */
+function remind(id){
+  var p=personById(id); if(!p) return;
+  var b=balanceOf(id);
+  var msg = b>0
+    ? "أهلاً "+p.name+"، تذكير بسيط بحسابنا: فاضل "+money(b)+". شكراً 🙏"
+    : "أهلاً "+p.name+"، تذكير بحسابنا: فاضل لك "+money(Math.abs(b))+" عندي. هظبطه معاك 🙏";
+  var url="https://wa.me/"+(p.phone?p.phone.replace(/^\+/,""):"")+"?text="+encodeURIComponent(msg);
+  window.open(url,"_blank");
+}
+
+/* ---------- events ---------- */
+function buzz(){ if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){} }
+document.addEventListener("click",function(e){
+  var el;
+  if((el=e.target.closest("[data-newperson]"))){ newPersonSheet(); return; }
+  if((el=e.target.closest("[data-settings]"))){ settingsSheet(); return; }
+  if((el=e.target.closest("[data-home]"))){ go(""); return; }
+  if((el=e.target.closest("[data-open]"))){ go("#/p/"+encodeURIComponent(el.dataset.open)); return; }
+  if((el=e.target.closest("[data-addtx]"))){ addTxSheet(el.dataset.addtx, el.dataset.type); return; }
+  if((el=e.target.closest("[data-editperson]"))){ editPersonSheet(el.dataset.editperson); return; }
+  if((el=e.target.closest("[data-remind]"))){ remind(el.dataset.remind); return; }
+  if((el=e.target.closest("[data-del]"))){
+    var tid=el.dataset.del;
+    if(el.dataset.armed==="1"){
+      store.tx=store.tx.filter(function(t){return t.id!==tid;});
+      save(); buzz(); route(); toast("الحركة اتمسحت");
+    } else { el.dataset.armed="1"; el.style.color="var(--neg)"; setTimeout(function(){ el.dataset.armed=""; el.style.color=""; },2500); }
+    return;
+  }
+});
+
+/* ---------- boot ---------- */
+load();
+applyTheme(getTheme());
+if(window.matchMedia){
+  try{ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){ if(getTheme()==="auto") applyTheme("auto"); }); }catch(e){}
+}
+route();
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
