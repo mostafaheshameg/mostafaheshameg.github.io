@@ -1,0 +1,23 @@
+{
+  "name": "دومينو",
+  "short_name": "دومينو",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e2a1c",
+  "theme_color": "#14532d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "description": "دومينو مصري أونلاين - جميع الحقوق محفوظة للمؤلف",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved"
+}
