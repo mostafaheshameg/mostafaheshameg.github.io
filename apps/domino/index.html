@@ -572,7 +572,7 @@ load();applyStyle();if(window.MHAuth)MHAuth.onChange(function(){if(view==="room"
 var q=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);view=q?"room":"home";route();
 if(window.MHAuth){try{MHAuth.init({appId:"domino",getData:function(){return S;},applyData:function(d){if(d&&typeof d.coins==="number"){S.coins=Math.max(S.coins,d.coins);S.best=Math.max(S.best||0,d.best||0);S.owned=Array.from(new Set((S.owned||[]).concat(d.owned||[])));save();}},container:$("#hold")});}catch(e){}}
 window.addEventListener("load",function(){try{if(window.MHX&&window.MHX_DICT)MHX.addDict(window.MHX_DICT);}catch(e){}});
-if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});var _rc=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rc)return;_rc=true;location.reload();});}
 window.__T={get G(){return G},DM:DM,drawGame:drawGame};
 })();
 </script>
