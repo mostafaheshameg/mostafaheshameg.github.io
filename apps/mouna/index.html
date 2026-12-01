@@ -103,6 +103,13 @@ a.chip,button.chip{display:inline-flex;align-items:center;gap:6px;border:1px sol
 <div id="view"></div>
 <script src="/auth.js"></script>
 <script>
+window.MHX_CFG={};
+window.MHX_DICT={"مونة البيت":"Home Pantry","الإعدادات":"Settings","الحساب":"Account","الميزانية":"Budget","عدد الأفراد":"Household size","الميزانية لفترة":"Budget period","الشكل":"Theme","تلقائي":"Auto","فاتح":"Light","غامق":"Dark","شهر":"Month","أسبوع":"Week","نسخة احتياطية":"Backup","تنزيل":"Download","استرجاع نسخة":"Restore backup","استرجاع":"Restore","مسح كل البيانات":"Erase all data","مسح":"Erase","متأكد؟":"Sure?","قائمة الشراء":"Shopping list","إجمالي القائمة":"List total","المدخل في الخطة":"In the plan","مقترح تأجيله":"Suggested to postpone","توزيع على الأيام":"Split across days","ضيف صنف":"Add item","ضيف صورة":"Add photo","الكمية":"Quantity","الوحدة":"Unit","السعر":"Price","الصنف":"Item","حفظ":"Save","حفظ الصنف":"Save item","امسح الصنف":"Delete item","الصنف اتضاف":"Item added","الصنف اتمسح":"Item deleted","النسخة نزلت":"Backup downloaded","النسخة رجعت":"Backup restored","اتمسح كله":"Everything erased","عروض":"Offers","عروض محفوظة":"Saved offers","احفظ العرض":"Save offer","العرض اتحفظ":"Offer saved","ناقص":"Low","أرخص":"Cheapest","متبقي":"Remaining","الطبخ":"Cooking","أصناف":"items","صنف":"item","يوم فاضل":"days left","في اليوم":"per day","النهارده":"Today","امبارح":"Yesterday","رجوع":"Back","كمية مخففة":"Reduced quantity","اتكلم":"Speak","اتكلم تاني":"Speak again","تراجع":"Undo","دخول":"Sign in","حسابي":"My account","الشروط والخصوصية":"Terms & privacy","تنبيهات":"Notifications","فعّل التنبيهات":"Enable notifications","مشاركة القائمة":"Share list","نسخ القائمة":"Copy list","القائمة اتنسخت":"List copied","مفيش حاجة ناقصة":"Nothing is running low","ابعت":"Send","نفّذ":"Run","تمام":"OK","اتحفظ":"Saved","بحث":"Search","الكل":"All","مياه":"Water","خضار وفاكهة":"Fruit & vegetables","تنظيف وورق":"Cleaning & paper","أساسيات":"Basics","قوللي":"Tell me","المحل":"Store","للفرد":"per person"};
+</script>
+<script src="/mh-extras.js?v=1" defer></script>
+<script src="/mh-notify.js?v=1" defer></script>
+
+<script>
 (function(){
 "use strict";
 var I={
@@ -553,6 +560,7 @@ function renderPlanPage(){
         + '<div class="s">'+(budget>0?('المتبقي '+money(pl.remaining)):'حدّد ميزانية الأول')+'</div></div>'
       + '<div class="card"><div class="t">المدخل في الخطة</div><div class="v">'+money(pl.included.reduce(function(a,x){return a+x.cost;},0))+'</div>'
         + '<div class="s">'+pl.included.length+' صنف</div></div></div>'
+      + (pl.included.length?'<div class="row2" style="margin:0 0 12px"><button class="btn" data-planshare style="flex:1;height:46px">مشاركة القائمة</button><button class="btn ghost" data-plancopy style="flex:1;height:46px">نسخ القائمة</button></div>':'')
       + listHtml + deferHtml + daysHtml
       + '<div class="hint">دي خطة بقواعد ثابتة على أسعارك اللي سجلتها وعلى العروض اللي حفظتها، والكميات محسوبة على عدد أفراد البيت ('+hh()+' أفراد) — مش شات ذكاء اصطناعي. لو غيّرت السعر أو حفظت عرض أرخص، الخطة بتتغير معاها.</div>'
       + '<div class="footnote">© 2026 Mostafa Hesham, all rights reserved · <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a></div>'
@@ -843,6 +851,27 @@ function onboardSheet(){
   });
 }
 
+function ntfProv(){
+  if(!window.MHN) return;
+  MHN.provider(function(){
+    var out=[], t=(store.ntfTime||"18:00").split(":"), now=new Date();
+    for(var i=0;i<3;i++){
+      var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,+t[0]||18,+t[1]||0,0,0);
+      var low=lowItems();
+      if(low.length) out.push({id:"low-"+d.getFullYear()+(d.getMonth()+1)+d.getDate(),at:d.getTime(),
+        title:"المونة: "+low.length+" صنف ناقص",body:low.slice(0,4).map(function(x){return x.name;}).join("، ")+(low.length>4?" وغيرهم":"")});
+    }
+    var b=+store.budget||0;
+    if(b>0){ var pc=periodSpent()/b; if(pc>=1) out.push({id:"bud100-"+periodRange().start.getTime(),at:Date.now()-1000,title:"الميزانية خلصت",body:"صرفت "+money(periodSpent())+" من "+money(b)});
+      else if(pc>=0.8) out.push({id:"bud80-"+periodRange().start.getTime(),at:Date.now()-1000,title:"قربت على آخر الميزانية",body:"فاضل "+money(budgetRemaining())+" لـ "+daysLeft()+" يوم"}); }
+    return out;
+  });
+}
+function planText(){
+  var pl=makePlan(); var L=["قائمة المونة ("+new Date().toLocaleDateString("ar-EG")+")"];
+  pl.included.forEach(function(x){ L.push("• "+x.it.name+" — "+x.qty+" "+(x.unit||"")+" (~"+money(x.cost)+")"); });
+  L.push("الإجمالي: "+money(pl.total)); return L.join("\n");
+}
 function settingsSheet(){
   var th=getTheme();
   var u=(window.MHAuth&&MHAuth.user)?MHAuth.user():null;
@@ -862,6 +891,9 @@ function settingsSheet(){
       + '<div style="display:flex;gap:6px"><button class="btn ghost" data-th="auto" style="height:38px;padding:0 10px;font-size:13px;'+(th==="auto"?"border-color:var(--accent);color:var(--accent)":"")+'">تلقائي</button>'
       + '<button class="btn ghost" data-th="light" style="height:38px;padding:0 10px;font-size:13px;'+(th==="light"?"border-color:var(--accent);color:var(--accent)":"")+'">فاتح</button>'
       + '<button class="btn ghost" data-th="dark" style="height:38px;padding:0 10px;font-size:13px;'+(th==="dark"?"border-color:var(--accent);color:var(--accent)":"")+'">غامق</button></div></div>'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1"><div style="font-size:14px;font-weight:700">تنبيهات</div><div style="font-size:12.5px;color:var(--ink2)">لما أصناف تقرّب تخلص، ولما الميزانية تقرّب.</div></div>'
+      + '<button class="btn ghost" id="ntfBtn" style="height:42px;padding:0 14px">'+((window.MHN&&MHN.enabled())?"مفعّل ✓":"فعّل")+'</button></div>'
+    + '<div id="ntfTimeRow" style="display:'+((window.MHN&&MHN.enabled())?'flex':'none')+';align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1;font-size:13px">ميعاد التذكير اليومي</div><input id="ntfTime" type="time" value="'+(store.ntfTime||"18:00")+'" style="height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px"></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">نزّل ملف فيه كل حاجة</div></div>'
       + '<button class="btn ghost" id="expBtn" style="height:42px;padding:0 14px">تنزيل</button></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">استرجاع نسخة</div><div style="font-size:12.5px;color:var(--ink2)">اختار ملف النسخة</div></div>'
@@ -875,6 +907,12 @@ function settingsSheet(){
   sheetEl.querySelectorAll("[data-hhstep]").forEach(function(b){ b.addEventListener("click",function(){ store.household=Math.max(1,Math.min(20,hh()+(+b.dataset.hhstep))); save(); settingsSheet(); }); });
   sheetEl.querySelector("#acctBtn").addEventListener("click",function(){ closeSheet(); if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
   sheetEl.querySelectorAll("[data-th]").forEach(function(b){ b.addEventListener("click",function(){ setTheme(b.dataset.th); settingsSheet(); }); });
+  sheetEl.querySelector("#ntfBtn").addEventListener("click",function(){
+    if(!window.MHN){ toast("الإشعارات مش متاحة دلوقتي"); return; }
+    if(MHN.enabled()){ MHN.off(); toast("التنبيهات اتقفلت"); settingsSheet(); return; }
+    MHN.ask(function(ok){ if(ok){ ntfProv(); settingsSheet(); } });
+  });
+  sheetEl.querySelector("#ntfTime").addEventListener("change",function(){ store.ntfTime=this.value||"18:00"; save(); if(window.MHN&&MHN.sync) MHN.sync(true); });
   sheetEl.querySelector("#expBtn").addEventListener("click",function(){
     var blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
     var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mouna-backup.json"; a.click();
@@ -897,6 +935,8 @@ function settingsSheet(){
 
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
+  if(e.target.closest("[data-planshare]")){ var tx=planText(); if(navigator.share){ navigator.share({text:tx}).catch(function(){}); } else if(navigator.clipboard){ navigator.clipboard.writeText(tx).then(function(){ toast("القائمة اتنسخت"); }); } return; }
+  if(e.target.closest("[data-plancopy]")){ if(navigator.clipboard) navigator.clipboard.writeText(planText()).then(function(){ toast("القائمة اتنسخت"); },function(){ toast("مش قادر أنسخ"); }); return; }
   if(e.target.closest("[data-plan]")){ location.hash="plan"; renderPlanPage(); return; }
   if(e.target.closest("[data-assist]")){ assistantSheet(); return; }
   if(e.target.closest("[data-ai]")){ location.hash="advisor"; renderAdvisorPage(); return; }
@@ -922,6 +962,7 @@ window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save
 
 /* ---------- boot ---------- */
 load(); applyTheme(getTheme()); route();
+window.addEventListener("load",function(){ try{ ntfProv(); if(window.MHX&&window.MHX_DICT) MHX.addDict(window.MHX_DICT); if(window.MHN&&MHN.enabled()) MHN.check(); }catch(e){} });
 if(!store.household){ setTimeout(function(){ if(!sheetEl) onboardSheet(); },200); }
 function route(){
   var H=location.hash.replace(/^#\/?/,"");
