@@ -149,6 +149,74 @@
   }
   function out() { return auth ? auth.signOut() : Promise.resolve(); }
 
+
+  /* ---------- phone number + PIN (free, no SMS) ---------- */
+  var PH = 'https://mh-auth.mostafaheshameg.workers.dev';
+  function phCall(path, body) {
+    return fetch(PH + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }, function () { return { err: 'net' }; })
+      .catch(function () { return { err: 'net' }; });
+  }
+  function phErr(j) {
+    var m = {
+      net: 'مفيش اتصال بالإنترنت.', phone: 'رقم الموبايل مش صحيح. اكتبه زي 01012345678.',
+      pin: 'الرقم السري لازم يكون ٦ أرقام على الأقل (أرقام بس).', exists: 'الرقم ده مسجّل قبل كده. سجّل دخولك.',
+      nouser: 'مفيش حساب بالرقم ده. اعمل حساب جديد.', nf: 'حصلت مشكلة. حاول تاني.', json: 'حصلت مشكلة. حاول تاني.'
+    };
+    if (j && j.err === 'bad') return 'الرقم أو الرقم السري غلط' + (j.left != null ? ' (باقي ' + j.left + ' محاولات).' : '.');
+    if (j && j.err === 'locked') return 'محاولات كتير. استنى ' + (j.mins || 15) + ' دقيقة وحاول تاني.';
+    return (j && m[j.err]) || 'حصلت مشكلة. حاول تاني.';
+  }
+  function fbWith(j) {
+    return ensure().then(function (ok) {
+      if (!ok) return { ok: false, text: MSG['auth/network-request-failed'] };
+      return auth.signInWithEmailAndPassword(j.email, j.fbpw).then(function () { return { ok: true }; }, function (e) {
+        if (e && (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential')) {
+          return auth.createUserWithEmailAndPassword(j.email, j.fbpw).then(function () { return { ok: true }; }, function (e2) { return { ok: false, text: errText(e2) }; });
+        }
+        return { ok: false, text: errText(e) };
+      });
+    });
+  }
+  function phLogin(phone, pin) {
+    return phCall('/login', { phone: phone, pin: pin }).then(function (j) {
+      if (!j.ok) return { ok: false, text: phErr(j) };
+      return fbWith(j);
+    });
+  }
+  function phSignup(phone, pin) {
+    return phCall('/signup', { phone: phone, pin: pin }).then(function (j) {
+      if (!j.ok) return { ok: false, text: phErr(j) };
+      return fbWith(j).then(function (r) { r.recovery = j.recovery; return r; });
+    });
+  }
+  function phLink(phone, pin) {
+    return phCall('/signup', { phone: phone, pin: pin }).then(function (j) {
+      if (!j.ok) return { ok: false, text: phErr(j) };
+      return ensure().then(function () {
+        var cred = firebase.auth.EmailAuthProvider.credential(j.email, j.fbpw);
+        return user.linkWithCredential(cred).then(function () { return { ok: true, recovery: j.recovery }; }, function (e) { return { ok: false, text: errText(e) }; });
+      });
+    });
+  }
+  function phReset(phone, code, pin) {
+    return phCall('/reset', { phone: phone, code: code, pin: pin }).then(function (j) {
+      if (!j.ok) return { ok: false, text: phErr(j) };
+      return fbWith(j).then(function (r) { r.recovery = j.recovery; return r; });
+    });
+  }
+  function linkGoogle() {
+    return ensure().then(function () {
+      return user.linkWithPopup(new firebase.auth.GoogleAuthProvider()).then(function () { return { ok: true, text: 'اتربط حساب جوجل. بقى عندك نسخة احتياطية.' }; }, function (e) {
+        if (e && e.code === 'auth/credential-already-in-use') return { ok: false, text: 'حساب جوجل ده مرتبط بحساب تاني.' };
+        return { ok: false, text: errText(e) };
+      });
+    });
+  }
+  function isPhoneUser() { return !!(user && /@phone\.mh$/.test(user.email || '')); }
+  function hasGoogle() { return !!(user && (user.providerData || []).some(function (p) { return p.providerId === 'google.com'; })); }
+  function phoneText() { return user && user.email ? '+' + user.email.replace('@phone.mh', '') : ''; }
+
   /* ---------- UI ---------- */
   function css() {
     if (document.getElementById('mha-css')) return;
@@ -178,7 +246,8 @@
   }
   function paintBtn() {
     if (!btn) return;
-    btn.textContent = user ? (user.displayName || user.email || 'حسابي').split(' ')[0] : 'تسجيل الدخول';
+    btn.textContent = user ? (isPhoneUser() ? phoneText() : (user.displayName || user.email || 'حسابي').split(' ')[0]) : 'تسجيل الدخول';
+    btn.setAttribute('dir', isPhoneUser() ? 'ltr' : 'rtl');
     btn.setAttribute('aria-label', user ? 'حسابي' : 'تسجيل الدخول');
   }
   function close() { if (sheet) { sheet.remove(); sheet = null; } }
@@ -195,7 +264,19 @@
 
     if (user) {
       box.appendChild(el('h2', { text: 'حسابي' }));
-      box.appendChild(el('p', { text: (user.displayName ? user.displayName + ' · ' : '') + (user.email || '') + '. بياناتك محفوظة ومتزامنة بين أجهزتك.' }));
+      box.appendChild(el('p', { text: (user.displayName ? user.displayName + ' · ' : '') + (isPhoneUser() ? phoneText() : (user.email || '')) + '. بياناتك محفوظة ومتزامنة بين أجهزتك.' }));
+      box.appendChild(msg);
+      if (!hasGoogle()) {
+        if (isPhoneUser()) box.appendChild(el('p', { text: 'مفيش استرجاع تلقائي لحساب الموبايل. اربط جوجل كنسخة احتياطية عشان لو نسيت الرقم السري وضاع كود الاسترداد.' }));
+        var lg = el('button', { type: 'button', 'class': 'mha-b alt', text: 'ربط حساب جوجل (نسخة احتياطية)' });
+        lg.onclick = function () { show(''); linkGoogle().then(function (r) { show(r.text, r.ok); if (r.ok) open(); }); };
+        box.appendChild(lg);
+      }
+      if (!isPhoneUser()) {
+        var ap = el('button', { type: 'button', 'class': 'mha-b alt', text: 'إضافة رقم موبايل ورقم سري للدخول السريع' });
+        ap.onclick = function () { phoneAddView(box, show, close); };
+        box.appendChild(ap);
+      }
       var so = el('button', { type: 'button', 'class': 'mha-b alt', text: 'تسجيل الخروج' });
       so.onclick = function () { out().then(close); };
       box.appendChild(so);
@@ -213,7 +294,16 @@
         cp.onclick = function () { var u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { show('اتنسخ الرابط. الصقه في المتصفح.', true); }, function () { show(u, true); }); };
         box.appendChild(note); box.appendChild(cp);
       }
-      box.appendChild(el('div', { 'class': 'mha-sep', text: 'أو بالبريد' }));
+      box.appendChild(el('div', { 'class': 'mha-sep', text: 'أو' }));
+      var tabs = el('div', { style: 'display:flex;gap:8px;margin:0 0 10px' });
+      var tPh = el('button', { type: 'button', 'class': 'mha-b', text: 'رقم الموبايل', style: 'margin:0' });
+      var tEm = el('button', { type: 'button', 'class': 'mha-b alt', text: 'البريد', style: 'margin:0' });
+      tabs.appendChild(tPh); tabs.appendChild(tEm); box.appendChild(tabs);
+      var phBox = el('div'), emBox = el('div', { style: 'display:none' });
+      phoneForm(phBox, show, finish, close, box);
+      tPh.onclick = function () { phBox.style.display = ''; emBox.style.display = 'none'; tPh.className = 'mha-b'; tEm.className = 'mha-b alt'; show(''); };
+      tEm.onclick = function () { phBox.style.display = 'none'; emBox.style.display = ''; tEm.className = 'mha-b'; tPh.className = 'mha-b alt'; show(''); };
+      box.appendChild(phBox); box.appendChild(emBox);
       var em = el('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'البريد الإلكتروني', 'aria-label': 'البريد الإلكتروني', dir: 'ltr' });
       var pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'كلمة المرور', 'aria-label': 'كلمة المرور', dir: 'ltr' });
       var go = el('button', { type: 'button', 'class': 'mha-b', text: 'دخول' });
@@ -236,11 +326,102 @@
         if (!e) { show('اكتب بريدك الأول وبعدين اضغط نسيت كلمة المرور.'); return; }
         reset(e).then(function (r) { show(r.text, r.ok); });
       };
-      [em, pw, msg, go, sw, fg].forEach(function (n) { box.appendChild(n); });
+      [em, pw, go, sw, fg].forEach(function (n) { emBox.appendChild(n); });
+      box.appendChild(msg);
       var cl = el('button', { type: 'button', 'class': 'mha-link', text: 'إغلاق' }); cl.onclick = close; box.appendChild(cl);
     }
     document.body.appendChild(back);
     var first = box.querySelector('input,button'); if (first) first.focus();
+  }
+
+
+  /* phone UI pieces */
+  var NOTICE = 'مفيش استرجاع تلقائي للرقم السري. هتاخد كود استرداد من ٨ أرقام مرة واحدة، احفظه كويس. لو ضاع الكود ونسيت الرقم السري، الحساب مش هيترجع. الأفضل تربط جوجل كنسخة احتياطية.';
+  function phInputs() {
+    var ph = el('input', { type: 'tel', autocomplete: 'tel', inputmode: 'tel', placeholder: 'رقم الموبايل (01012345678)', 'aria-label': 'رقم الموبايل', dir: 'ltr' });
+    var pin = el('input', { type: 'password', autocomplete: 'current-password', inputmode: 'numeric', maxlength: '12', placeholder: 'الرقم السري (٦ أرقام على الأقل)', 'aria-label': 'الرقم السري', dir: 'ltr' });
+    return [ph, pin];
+  }
+  function recoveryView(box, code, close, msgNode) {
+    box.innerHTML = '';
+    box.appendChild(el('h2', { text: 'كود الاسترداد بتاعك' }));
+    box.appendChild(el('p', { text: 'ده الكود الوحيد اللي يرجّع حسابك لو نسيت الرقم السري. بيظهر مرة واحدة بس. اكتبه أو صوّر الشاشة واحفظه في مكان آمن.' }));
+    box.appendChild(el('div', { dir: 'ltr', style: 'font:800 32px/1.4 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;background:#f1f5f5;color:#1f2a2e;border-radius:12px;padding:12px;margin:0 0 10px', text: code.replace(/(\d{4})(\d{4})/, '$1 $2') }));
+    var m = el('p', { 'class': 'mha-msg', role: 'status' }); 
+    var cp = el('button', { type: 'button', 'class': 'mha-b alt', text: 'نسخ الكود' });
+    cp.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { m.textContent = 'اتنسخ الكود.'; m.className = 'mha-msg ok'; }, function () { m.textContent = 'انسخه بإيدك من الشاشة.'; m.className = 'mha-msg'; }); };
+    var lab = el('label', { style: 'display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px' });
+    var chk = el('input', { type: 'checkbox', style: 'width:22px;min-height:22px;margin:0' });
+    lab.appendChild(chk); lab.appendChild(el('span', { text: 'حفظت الكود في مكان آمن' }));
+    var done = el('button', { type: 'button', 'class': 'mha-b', text: 'تم' });
+    done.onclick = function () { if (!chk.checked) { m.textContent = 'علّم إنك حفظت الكود الأول.'; m.className = 'mha-msg'; return; } close(); };
+    box.appendChild(cp); box.appendChild(lab); box.appendChild(m); box.appendChild(done);
+    if (user && !hasGoogle()) {
+      box.appendChild(el('p', { text: NOTICE }));
+      var lg = el('button', { type: 'button', 'class': 'mha-b alt', text: 'ربط حساب جوجل (نسخة احتياطية)' });
+      lg.onclick = function () { linkGoogle().then(function (r) { m.textContent = r.text; m.className = 'mha-msg' + (r.ok ? ' ok' : ''); }); };
+      box.appendChild(lg);
+    }
+  }
+  function phoneForm(wrap, show, finish, close, box) {
+    var mode = 'in';
+    var f = phInputs(), ph = f[0], pin = f[1];
+    var note = el('p', { text: 'سجّل بسرعة برقم موبايلك ورقم سري. من غير رسايل ومن غير تكلفة.' });
+    var go = el('button', { type: 'button', 'class': 'mha-b', text: 'دخول' });
+    var sw = el('button', { type: 'button', 'class': 'mha-link', text: 'مفيش عندي حساب. إنشاء حساب' });
+    var fg = el('button', { type: 'button', 'class': 'mha-link', text: 'نسيت الرقم السري (عندي كود الاسترداد)' });
+    var warn = el('p', { style: 'display:none;font-size:13px', text: NOTICE });
+    go.onclick = function () {
+      show(''); var p = ph.value, n = pin.value;
+      go.disabled = true;
+      var run = mode === 'in' ? phLogin(p, n) : phSignup(p, n);
+      run.then(function (r) {
+        go.disabled = false;
+        if (r.ok && r.recovery) { recoveryView(box, r.recovery, close); return; }
+        finish(r);
+      });
+    };
+    sw.onclick = function () {
+      mode = mode === 'in' ? 'up' : 'in';
+      go.textContent = mode === 'in' ? 'دخول' : 'إنشاء حساب';
+      sw.textContent = mode === 'in' ? 'مفيش عندي حساب. إنشاء حساب' : 'عندي حساب. تسجيل الدخول';
+      warn.style.display = mode === 'up' ? '' : 'none';
+      pin.setAttribute('autocomplete', mode === 'in' ? 'current-password' : 'new-password'); show('');
+    };
+    fg.onclick = function () { phoneResetView(box, show, close, ph.value); };
+    [note, ph, pin, warn, go, sw, fg].forEach(function (n) { wrap.appendChild(n); });
+  }
+  function phoneResetView(box, show, close, phone) {
+    box.innerHTML = '';
+    var msg = el('p', { 'class': 'mha-msg', role: 'status' });
+    var sh = function (t, ok) { msg.textContent = t || ''; msg.className = 'mha-msg' + (ok ? ' ok' : ''); };
+    box.appendChild(el('h2', { text: 'استرجاع الحساب' }));
+    box.appendChild(el('p', { text: 'اكتب رقمك وكود الاسترداد (٨ أرقام) واختار رقم سري جديد. هتاخد كود استرداد جديد بعدها.' }));
+    var ph = el('input', { type: 'tel', inputmode: 'tel', placeholder: 'رقم الموبايل', dir: 'ltr', 'aria-label': 'رقم الموبايل' }); ph.value = phone || '';
+    var code = el('input', { type: 'text', inputmode: 'numeric', maxlength: '9', placeholder: 'كود الاسترداد (٨ أرقام)', dir: 'ltr', 'aria-label': 'كود الاسترداد', autocomplete: 'off' });
+    var pin = el('input', { type: 'password', autocomplete: 'new-password', inputmode: 'numeric', maxlength: '12', placeholder: 'الرقم السري الجديد (٦ أرقام على الأقل)', dir: 'ltr', 'aria-label': 'الرقم السري الجديد' });
+    var go = el('button', { type: 'button', 'class': 'mha-b', text: 'تغيير الرقم السري' });
+    var bk = el('button', { type: 'button', 'class': 'mha-link', text: 'رجوع' }); bk.onclick = function () { open(); };
+    go.onclick = function () {
+      sh(''); go.disabled = true;
+      phReset(ph.value, code.value, pin.value).then(function (r) { go.disabled = false; if (r.ok) recoveryView(box, r.recovery, close); else sh(r.text); });
+    };
+    [ph, code, pin, msg, go, bk].forEach(function (n) { box.appendChild(n); });
+  }
+  function phoneAddView(box, show, close) {
+    box.innerHTML = '';
+    var msg = el('p', { 'class': 'mha-msg', role: 'status' });
+    var sh = function (t) { msg.textContent = t || ''; msg.className = 'mha-msg'; };
+    box.appendChild(el('h2', { text: 'إضافة رقم موبايل' }));
+    box.appendChild(el('p', { text: 'تقدر تدخل بعدها برقمك والرقم السري على نفس الحساب. ' + NOTICE }));
+    var f = phInputs(); f[1].setAttribute('autocomplete', 'new-password');
+    var go = el('button', { type: 'button', 'class': 'mha-b', text: 'إضافة' });
+    var bk = el('button', { type: 'button', 'class': 'mha-link', text: 'رجوع' }); bk.onclick = function () { open(); };
+    go.onclick = function () {
+      sh(''); go.disabled = true;
+      phLink(f[0].value, f[1].value).then(function (r) { go.disabled = false; if (r.ok) recoveryView(box, r.recovery, close); else sh(r.text); });
+    };
+    [f[0], f[1], msg, go, bk].forEach(function (n) { box.appendChild(n); });
   }
 
   function mount() {
