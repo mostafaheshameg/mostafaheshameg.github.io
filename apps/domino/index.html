@@ -289,39 +289,144 @@ function sndPlace(){tone(150,.07,.2);setTimeout(function(){tone(92,.1,.16,"sine"
 function sndTurn(){tone(660,.06,.06,"sine");}
 function sndWin(){[523,659,784].forEach(function(f,i){setTimeout(function(){tone(f,.15,.12);},i*110);});}
 /* ---------- board layout: snake rows, doubles crosswise, spinner arms ---------- */
-var LU=15;
-function layoutBoard(st){
- var CAP=5,PITCH=4.6,ROWP=3.4,items=[],i,r,sl,dir,sIdx,x,y,t,dbl,ch=st.chain;
- for(i=0;i<ch.length;i++){
-  r=Math.floor(i/CAP);sl=i%CAP;dir=(r%2)?-1:1;sIdx=dir>0?sl:(CAP-1-sl);
-  x=sIdx*PITCH;y=r*ROWP;t=ch[i];dbl=t[0]===t[1];
-  if(dbl)items.push({t:t,i:i,arm:"C",x:x+1.3,y:y-1,w:2,h:4,v:true});
-  else items.push({t:t,i:i,arm:"C",x:x,y:y,w:4,h:2,v:false});
- }
- if(st.spinner){
-  var sp=items[st.spinner.i],cx=sp.x+sp.w/2,cy=sp.y+sp.h/2,j;
-  for(j=0;j<st.spinner.up.length;j++)items.push({t:st.spinner.up[j],i:-1,arm:"U",armIdx:j,x:cx-1,y:cy-6.6-4.6*j,w:2,h:4,v:true});
-  for(j=0;j<st.spinner.dn.length;j++)items.push({t:st.spinner.dn[j],i:-1,arm:"D",armIdx:j,x:cx-1,y:cy+2.6+4.6*j,w:2,h:4,v:true});
- }
- var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
- items.forEach(function(it){x0=Math.min(x0,it.x);y0=Math.min(y0,it.y);x1=Math.max(x1,it.x+it.w);y1=Math.max(y1,it.y+it.h);});
- if(!items.length){x0=y0=0;x1=4;y1=2;}
- return {items:items,x0:x0,y0:y0,w:Math.max(x1-x0,4),h:Math.max(y1-y0,2)};
+/* Domino board layout: two-arm snake from the spinner, every tile edge-to-edge.
+   Pure geometry, no DOM: shared by ui.html (page) and node tests.
+   Units: LU px. Tile long side 4 LU, short side 2 LU. Doubles crosswise.
+   Engine invariant: chain[i][1] touches chain[i+1][0].
+   U arm tiles stored [near,far]; D arm tiles stored [far,near]. */
+var LU = 15, RUN = 5;
+
+function layoutBoard(st) {
+  var ch = st.chain, sp = st.spinner, items = [];
+  if (!ch.length) return { items: items, x0: 0, y0: 0, w: 4, h: 2, tipL: null, tipR: null, tipU: null, tipD: null };
+  var spi = sp ? sp.i : -1;
+
+  // Pivot: the spinner crosswise, else the first tile horizontal.
+  if (sp) items.push({ t: [ch[spi][0], ch[spi][1]], i: spi, arm: "C", x: 0, y: -1, w: 2, h: 4, v: true });
+  else items.push({ t: [ch[0][0], ch[0][1]], i: 0, arm: "C", x: 0, y: 0, w: 4, h: 2, v: false });
+
+  function aabb(a, b) { return a.x < b.x + b.w - 1e-9 && b.x < a.x + a.w - 1e-9 && a.y < b.y + b.h - 1e-9 && b.y < a.y + a.h - 1e-9; }
+  function collides(g) { for (var b = 0; b < items.length; b++) if (aabb(g, items[b])) return true; return false; }
+
+  // Spinner vertical arms: straight stacks, touching edge to edge. Placed before the
+  // L/R walks so the snake turns around them like an obstacle.
+  if (sp) {
+    var j;
+    for (j = 0; j < sp.up.length; j++) items.push({ t: [sp.up[j][1], sp.up[j][0]], i: -1, arm: "U", armIdx: j, x: 0, y: -5 - 4 * j, w: 2, h: 4, v: true });
+    for (j = 0; j < sp.dn.length; j++) items.push({ t: [sp.dn[j][1], sp.dn[j][0]], i: -1, arm: "D", armIdx: j, x: 0, y: 3 + 4 * j, w: 2, h: 4, v: true });
+  }
+
+  // Walk one arm. idxs in path order (nearest the pivot first).
+  // dir: +1 walking right, -1 walking left. near: which stored half faces the pivot (0 for R arm, 1 for L arm).
+  function walk(idxs, dir, near) {
+    var far = near ^ 1, fx = dir > 0 ? (sp ? 2 : 4) : 0, ry = 0, run = 0, lastIt = null;
+    for (var q = 0; q < idxs.length; q++) {
+      var i = idxs[q], t = ch[i], dbl = t[0] === t[1];
+      // obstacle ahead (spinner's vertical arms): turn early, like reaching the board edge
+      if (run > 0 && run < RUN) {
+        var ahead = dbl ? { x: dir > 0 ? fx : fx - 2, y: ry, w: 2, h: 2 } : { x: dir > 0 ? fx : fx - 4, y: ry, w: 4, h: 2 };
+        if (collides(ahead)) run = RUN;
+      }
+      if (run === RUN) { // turn the corner: vertical connector under the previous tile's far half
+        var tx, ty = lastIt ? lastIt.y + lastIt.h : ry + 2;
+        if (lastIt && lastIt.turn) tx = lastIt.x; // stack straight down off a corner
+        else tx = dir > 0 ? fx - 2 : fx;
+        items.push(lastIt = { t: [t[near], t[far]], i: i, arm: "C", x: tx, y: ty, w: 2, h: 4, v: true, turn: true });
+        ry = ty + 4; dir = -dir; fx = dir > 0 ? tx : tx + 2; run = 1; continue;
+      }
+      var d = dir > 0 ? [t[near], t[far]] : [t[far], t[near]];
+      if (dbl) { items.push(lastIt = { t: d, i: i, arm: "C", x: dir > 0 ? fx : fx - 2, y: ry - 1, w: 2, h: 4, v: true }); fx += dir > 0 ? 2 : -2; }
+      else { items.push(lastIt = { t: d, i: i, arm: "C", x: dir > 0 ? fx : fx - 4, y: ry, w: 4, h: 2, v: false }); fx += dir > 0 ? 4 : -4; }
+      run++;
+    }
+    return { dir: dir, fx: fx, ry: ry, run: run, last: lastIt };
+  }
+
+  var idxR = [], idxL = [], k;
+  for (k = spi + 1; k < ch.length; k++) idxR.push(k);
+  if (sp) for (k = spi - 1; k >= 0; k--) idxL.push(k);
+  var tipR = idxR.length ? walk(idxR, 1, 0) : null;
+  var tipL = idxL.length ? walk(idxL, -1, 1) : null;
+
+
+
+  // Repair pass: a crosswise double pokes 1 LU above/below its corridor and can clip a
+  // corner connector; nudge it one LU (never breaks the 2-LU edge contact with neighbors).
+  items.forEach(function (it, a) {
+    if (it.arm !== "C" || it.turn || it.t[0] !== it.t[1] || !it.v) return;
+    var cand = [it.y, it.y - 1, it.y + 1];
+    for (var c = 0; c < cand.length; c++) {
+      var coll = false;
+      for (var b = 0; b < items.length; b++) if (b !== a && aabb({ x: it.x, y: cand[c], w: it.w, h: it.h }, items[b])) { coll = true; break; }
+      if (!coll) { it.y = cand[c]; break; }
+    }
+  });
+
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  items.forEach(function (it) { x0 = Math.min(x0, it.x); y0 = Math.min(y0, it.y); x1 = Math.max(x1, it.x + it.w); y1 = Math.max(y1, it.y + it.h); });
+  return {
+    items: items, x0: x0, y0: y0, w: Math.max(x1 - x0, 4), h: Math.max(y1 - y0, 2),
+    tipL: tipL, tipR: tipR,
+    tipU: sp ? { x: 0, y: -5 - 4 * sp.up.length, w: 2, h: 4, v: true } : null,
+    tipD: sp ? { x: 0, y: 3 + 4 * sp.dn.length, w: 2, h: 4, v: true } : null
+  };
 }
-function endAnchor(st,lay,k){
- var it,sp;
- if(k==="L"){it=lay.items[0];return {x:it.x-4.7,y:it.y+it.h/2-1,v:false};}
- if(k==="R"){it=lay.items[st.chain.length-1];return {x:it.x+it.w+0.7,y:it.y+it.h/2-1,v:false};}
- sp=lay.items[st.spinner.i];
- if(k==="U"){var tu=lay.items.filter(function(o){return o.arm==="U";});var ty=tu.length?Math.min.apply(null,tu.map(function(o){return o.y;})):sp.y;return {x:sp.x+sp.w/2-1,y:ty-4.7,v:true};}
- var td=lay.items.filter(function(o){return o.arm==="D";});var dy=td.length?Math.max.apply(null,td.map(function(o){return o.y+o.h;})):sp.y+sp.h;return {x:sp.x+sp.w/2-1,y:dy+0.7,v:true};
+
+// Where the next tile on an arm tip would land (for ghost markers). dbl: is the hand tile a double.
+function ghostRect(tip, dbl, items) {
+  var dir = tip.dir, fx = tip.fx, ry = tip.ry, l = tip.last;
+  function hits(g) { if (!items) return false; for (var b = 0; b < items.length; b++) { var a = items[b]; if (g.x < a.x + a.w - 1e-9 && a.x < g.x + g.w - 1e-9 && g.y < a.y + a.h - 1e-9 && a.y < g.y + g.h - 1e-9) return true; } return false; }
+  var g;
+  if (dbl) g = { x: dir > 0 ? fx : fx - 2, y: ry - 1, w: 2, h: 4, v: true };
+  else g = { x: dir > 0 ? fx : fx - 4, y: ry, w: 4, h: 2, v: false };
+  if (tip.run === RUN || (tip.run > 0 && hits(g))) {
+    // next tile would turn the corner here
+    if (l) return { x: tip.dir > 0 ? l.x + l.w - 2 : l.x, y: l.y + l.h, w: 2, h: 4, v: true };
+  }
+  if (dbl && hits(g)) g.y += 1;
+  return g;
 }
-function fitPlane(lay){var b=$("#board"),p=$("#plane");if(!b||!p||!lay)return;
- var bw=b.clientWidth-12,bh=b.clientHeight-12;
- var sc=Math.min(bw/(lay.w*LU),bh/(lay.h*LU),1.35);
- var ox=6+(bw-lay.w*LU*sc)/2-lay.x0*LU*sc,oy=6+(bh-lay.h*LU*sc)/2-lay.y0*LU*sc;
+
+// Ghost marker for open end k with hand tile t: {x,y,w,h,v,disp}
+function endAnchor(st, lay, k, t) {
+  var ch = st.chain, sp = st.spinner, dbl = t[0] === t[1], r, p;
+  if (k === "L") {
+    r = ghostRect(lay.tipL || { dir: -1, fx: sp ? 0 : 0, ry: 0, run: 0, last: null }, dbl, lay.items);
+    p = t[1] === ch[0][0] ? [t[0], t[1]] : [t[1], t[0]]; // near = p[1]
+    r.disp = r.v ? [p[1], p[0]] : [p[0], p[1]];
+    return r;
+  }
+  if (k === "R") {
+    r = ghostRect(lay.tipR || { dir: 1, fx: sp ? 2 : 4, ry: 0, run: 0, last: null }, dbl, lay.items);
+    p = t[0] === ch[ch.length - 1][1] ? [t[0], t[1]] : [t[1], t[0]]; // near = p[0]
+    r.disp = r.v ? [p[0], p[1]] : [p[0], p[1]];
+    return r;
+  }
+  if (k === "U") {
+    r = { x: lay.tipU.x, y: lay.tipU.y, w: 2, h: 4, v: true };
+    var ev = sp.up.length ? sp.up[sp.up.length - 1][1] : ch[sp.i][0];
+    p = t[0] === ev ? [t[0], t[1]] : [t[1], t[0]]; // near = p[0], must face down
+    r.disp = [p[1], p[0]];
+    return r;
+  }
+  r = { x: lay.tipD.x, y: lay.tipD.y, w: 2, h: 4, v: true };
+  var ev2 = sp.dn.length ? sp.dn[sp.dn.length - 1][0] : ch[sp.i][0];
+  p = t[1] === ev2 ? [t[0], t[1]] : [t[1], t[0]]; // near = p[1], must face up
+  r.disp = [p[1], p[0]];
+  return r;
+}
+
+
+
+function fitPlane(lay,ghosts){var b=$("#board"),p=$("#plane");if(!b||!p||!lay)return;
+ var x0=lay.x0,y0=lay.y0,x1=lay.x0+lay.w,y1=lay.y0+lay.h;
+ (ghosts||[]).forEach(function(g){x0=Math.min(x0,g.x);y0=Math.min(y0,g.y);x1=Math.max(x1,g.x+g.w);y1=Math.max(y1,g.y+g.h);});
+ var w=x1-x0,h=y1-y0,M=14;
+ var bw=b.clientWidth-2*M,bh=b.clientHeight-2*M;
+ var sc=Math.min(bw/(w*LU),bh/(h*LU),1.35);
+ var ox=M+(bw-w*LU*sc)/2-x0*LU*sc,oy=M+(bh-h*LU*sc)/2-y0*LU*sc;
  p.style.transform="translate("+ox+"px,"+oy+"px) scale("+sc+")";if(G)G.lay=lay;}
-window.addEventListener("resize",function(){if(G&&G.screen==="game"&&G.lay)fitPlane(G.lay);});
+window.addEventListener("resize",function(){if(G&&G.screen==="game"&&G.lay)fitPlane(G.lay,G.ghosts);});
 /* ---------- missions ---------- */
 var MIS=[{id:"p3",t:"العب 3 مباريات",k:"played",g:3,r:20},{id:"w1",t:"اكسب مباراة",k:"won",g:1,r:30},{id:"s3",t:"اكسب 3 مرات ورا بعض",k:"streak",g:3,r:50,life:1},{id:"inv",t:"ادعو صاحبك لغرفة والعب معاه",k:"inv",g:1,r:25}];
 function misVal(m){return m.life?Math.min(S.streak,m.g):Math.min(S.d[m.k]||0,m.g);}
@@ -393,7 +498,9 @@ function drawGame(){if(!G||!G.st)return;var st=G.st,me=G.me,n=st.n;var app=$("#a
    if(lastArm&&it.arm===lastArm&&(it.arm!=="C"?it.armIdx===lastI:it.i===lastI)){cls+=" last";if(seqNew&&phaseWas==="play")cls+=" just";}
    return tileHtml(it.t,cls,'style="left:'+(it.x*LU)+"px;top:"+(it.y*LU)+"px;--ts:"+(2*LU)+'px"');
   }).join("");
-  if(G.pick&&st.phase==="play")G.pick.ends.forEach(function(k){var a=endAnchor(st,lay,k);chain+=tileHtml(G.pick.t,"ghost "+(a.v?"v":"h"),'data-end="'+k+'" style="left:'+(a.x*LU)+"px;top:"+(a.y*LU)+"px;--ts:"+(2*LU)+'px"');});
+  var ghosts=[];
+  if(G.pick&&st.phase==="play")G.pick.ends.forEach(function(k){var a=endAnchor(st,lay,k,G.pick.t);ghosts.push(a);chain+=tileHtml(a.disp,"ghost "+(a.v?"v":"h"),'data-end="'+k+'" style="left:'+(a.x*LU)+"px;top:"+(a.y*LU)+"px;--ts:"+(2*LU)+'px"');});
+  G.ghosts=ghosts;
   chain='<div class="plane" id="plane" style="width:'+(lay.w*LU)+"px;height:"+(lay.h*LU)+'px">'+chain+"</div>";
  }
  var hand=Array.isArray(st.hands[me])?st.hands[me]:[];var legal=st.phase==="play"&&st.turn===me?DM.legal(st,me):[];
@@ -403,7 +510,7 @@ function drawGame(){if(!G||!G.st)return;var st=G.st,me=G.me,n=st.n;var app=$("#a
  var canD=st.phase==="play"&&st.turn===me&&G.mode==="online"&&legal.length===0;
  var acts='<div class="acts">'+(canD&&by>0?'<button class="btn" data-act="draw">اسحب ('+by+')</button>':canD?'<button class="btn" data-act="pass">عدّي</button>':'<div class="sub" style="margin:auto">'+(by?"السحب: "+by+" قطعة":"")+'</div>')+'<button class="btn g" style="width:90px" data-act="leave">خروج</button></div>';
  app.innerHTML='<div class="game"><div class="top"><div class="score">الجولة '+st.round+' · لحد '+st.target+'<br>'+sc+'</div><div class="sp"></div>'+(G.code?'<div class="coins" style="letter-spacing:2px">'+G.code+'</div>':'')+'</div><div class="opps">'+opps+'</div><div class="board" id="board">'+chain+'</div><div class="msg">'+esc(ms)+'</div><div class="hand">'+hh+'</div>'+acts+'</div>';
- if(st.chain.length)fitPlane(lay);
+ if(st.chain.length)fitPlane(lay,ghosts);
  if(seqNew){if(ll&&ll.k==="play")sndPlace();if(st.phase==="play"&&st.turn===me&&phaseWas==="play")sndTurn();}
  G.prevSeq=st.seq;G.prevPhase=st.phase;
  var ex=$("#endov");if(ex)ex.remove();
