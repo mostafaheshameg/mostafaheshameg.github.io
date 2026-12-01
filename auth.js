@@ -292,7 +292,7 @@
       var mode = 'in';
       box.appendChild(el('h2', { text: 'سجّل دخولك' }));
       box.appendChild(el('p', { text: 'اختياري. التطبيق شغال من غير حساب، والحساب بيحفظ بياناتك وبيزامنها بين موبايلك وأي جهاز تاني.' }));
-      var g = el('button', { type: 'button', 'class': 'mha-b alt', text: 'المتابعة بحساب جوجل' });
+      var g = el('button', { type: 'button', 'class': 'mha-b', text: 'المتابعة بحساب جوجل', style: 'font-weight:800;font-size:16px' });
       g.onclick = function () { show(''); google().then(finish); };
       box.appendChild(g);
       if (inApp()) {
@@ -303,7 +303,7 @@
       }
       box.appendChild(el('div', { 'class': 'mha-sep', text: 'أو' }));
       var tabs = el('div', { style: 'display:flex;gap:8px;margin:0 0 10px' });
-      var tEm = el('button', { type: 'button', 'class': 'mha-b', text: 'البريد الإلكتروني', style: 'margin:0' });
+      var tEm = el('button', { type: 'button', 'class': 'mha-b alt', text: 'البريد الإلكتروني', style: 'margin:0' });
       var tPh = el('button', { type: 'button', 'class': 'mha-b alt', text: 'رقم الموبايل', style: 'margin:0' });
       tabs.appendChild(tEm); tabs.appendChild(tPh); box.appendChild(tabs);
       var emBox = el('div'), phBox = el('div', { style: 'display:none' });
