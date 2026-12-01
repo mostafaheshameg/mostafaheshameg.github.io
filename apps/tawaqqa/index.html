@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>توقّع</title>
+<meta name="description" content="لعبة توقعات كورة مجانية بنقاط وهمية. مفيش فلوس حقيقية خالص.">
+<meta name="theme-color" content="#0b1f17">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="توقّع">
+<style>
+:root{--bg:#0b1f17;--bg2:#0f2a1f;--card:#143325;--card2:#1a4030;--ink:#f1f7f3;--ink2:#a9c2b4;--ink3:#7b9a89;--line:#25503c;--gold:#f6c34a;--gold2:#c99a22;--win:#38d98a;--lose:#ff7a6b;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",system-ui,Tahoma,Arial,sans-serif;line-height:1.55;padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+.free{background:linear-gradient(90deg,#1d5b3f,#14402d);color:#dff7e9;font-size:12.5px;text-align:center;padding:7px 10px;border-bottom:1px solid var(--line)}
+header.top{padding:calc(env(safe-area-inset-top) + 12px) 0 8px;display:flex;align-items:center;gap:10px}
+.logo{font-size:22px;font-weight:800;color:var(--gold);letter-spacing:.5px}.sp{flex:1}
+.bal{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:800;color:var(--gold);font-size:15px}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:18px;cursor:pointer}
+.tabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:4px 0 12px}
+.tab{flex:1;border:0;background:none;color:var(--ink2);padding:9px 4px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab.on{background:var(--gold);color:#1b1503}
+.match{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.mt{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:8px}
+.teams{display:flex;align-items:center;gap:8px}
+.team{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:700;text-align:center}
+.badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;border:2px solid rgba(255,255,255,.25)}
+.vs{font-size:12px;color:var(--ink3)}.score{font-size:22px;font-weight:800;color:var(--gold)}
+.odds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.od{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:8px 4px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;min-height:52px}
+.od small{font-size:11px;color:var(--ink3)}.od b{font-size:16px;color:var(--gold)}
+.od.sel{background:var(--gold);border-color:var(--gold)}.od.sel small,.od.sel b{color:#1b1503}
+.od:disabled{opacity:.45;cursor:default}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--ink2)}
+.tag.win{background:#0f3d28;color:var(--win)}.tag.lose{background:#3d1a16;color:var(--lose)}
+.slipbar{position:fixed;inset-inline:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);z-index:20}
+.slipin{max-width:520px;margin:0 auto}
+.slipbtn{width:100%;height:48px;border:0;border-radius:14px;background:var(--gold);color:#1b1503;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.slipbtn.off{background:var(--card2);color:var(--ink3)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.sel-item{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:12px;padding:10px;margin-bottom:8px;font-size:14px}
+.sel-item small{color:var(--ink3);display:block}
+.x{border:0;background:none;color:var(--lose);font-size:18px;cursor:pointer}
+.chips{display:flex;gap:6px;margin:8px 0}.chip{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:8px 0;font-weight:700;cursor:pointer;font-family:inherit}
+input.stake{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;padding:0 12px;font-family:inherit;text-align:center}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:90vh;overflow:auto;border-top:1px solid var(--line)}
+.sheet h3{margin:0 0 10px}
+.btn{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;padding:0 14px;cursor:pointer;font-family:inherit;font-size:14px}
+.btn.gold{background:var(--gold);color:#1b1503;border:0}.btn.danger{background:#7a2a22;border:0}
+.note{font-size:12px;color:var(--ink3);margin:10px 0}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:20px;color:var(--gold)}.stat span{font-size:11.5px;color:var(--ink2)}
+.lb{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.lb .n{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1503;display:grid;place-items:center;font-weight:800;font-size:13px}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 150px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}.toast div{background:#000;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px}
+.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{color:inherit}
+</style>
+</head>
+<body>
+<div class="free">لعبة مجانية 100%. النقاط وهمية ومالهاش قيمة، ومفيش إيداع ولا سحب ولا فلوس حقيقية.</div>
+<div id="app"></div>
+<script src="/auth.js"></script>
+<script>
+(function(){
+"use strict";
+var KEY="tawaqqa.v1",START=1000;
+var st={v:1,bal:START,bets:[],lastGift:"",best:START,names:{}};
+var TEAMS=[["الأهلي","أ",1790,"#c8102e"],["الزمالك","ز",1700,"#f4f4f4"],["بيراميدز","ب",1620,"#2aa5d8"],["سيراميكا","س",1530,"#8a5a2b"],["الاتحاد","ا",1500,"#2f8f4e"],["المصري","م",1520,"#1f7a3c"],
+["ريال مدريد","ر",2050,"#6b6b6b"],["برشلونة","ب",1990,"#a50044"],["أتلتيكو","أ",1900,"#c9342d"],["مان سيتي","م",2080,"#6cabdd"],["ليفربول","ل",2010,"#c8102e"],["أرسنال","أ",1980,"#ef0107"],["تشيلسي","ت",1880,"#034694"],["مان يونايتد","م",1860,"#da291c"],
+["بايرن","ب",2030,"#dc052d"],["دورتموند","د",1880,"#b9a000"],["يوفنتوس","ي",1870,"#444"],["إنتر","إ",1930,"#0a4a99"],["ميلان","م",1880,"#b3121f"],["باريس","ب",1940,"#1a3a73"],["بنفيكا","ب",1780,"#d2232a"],["بورتو","ب",1760,"#13508c"],["أياكس","أ",1740,"#d2122e"],["مصر","م",1700,"#b22222"]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o.bal==="number")st=Object.assign(st,o);}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function probs(h,a){var dr=TEAMS[h][2]-TEAMS[a][2]+60;var pe=1/(1+Math.pow(10,-dr/400));var pd=0.27-0.08*Math.min(1,Math.abs(dr)/400);return {h:(1-pd)*pe,d:pd,a:(1-pd)*(1-pe)};}
+function oddsOf(p){function o(x){return Math.max(1.05,Math.round(100/(x*1.07))/100);}return {h:o(p.h),d:o(p.d),a:o(p.a)};}
+function slate(key){
+  var r=rng(hash("tq"+key)),idx=[],i;for(i=0;i<TEAMS.length;i++)idx.push(i);
+  for(i=idx.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
+  var out=[],hours=[13,14.5,16,17.5,19,20.5,22,23.5];
+  for(i=0;i<8;i++){var h=idx[i*2],a=idx[i*2+1];var p=probs(h,a);var d=new Date(key+"T00:00:00");var mins=Math.round(hours[i]*60);d.setMinutes(mins);
+    out.push({id:key+"-"+i,h:h,a:a,t:d.getTime(),odds:oddsOf(p),p:p});}
+  return out;
+}
+function result(m){
+  var r=rng(hash("res"+m.id)),u=r(),res=u<m.p.h?"h":u<m.p.h+m.p.d?"d":"a",hg,ag;
+  function g(max){return Math.floor(r()*max);}
+  if(res==="d"){hg=g(3);ag=hg;}else if(res==="h"){ag=g(3);hg=ag+1+g(3);}else{hg=g(3);ag=hg+1+g(3);}
+  return {res:res,hg:hg,ag:ag};
+}
+var DUR=30*60*1000;
+function state(m,now){return now<m.t?"open":now<m.t+DUR?"live":"done";}
+function allMatches(){var out=[],d=new Date();for(var k=-1;k<=1;k++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);out=out.concat(slate(dayKey(x)));}return out;}
+var cache=null;function mById(id){if(!cache)cache=allMatches();for(var i=0;i<cache.length;i++)if(cache[i].id===id)return cache[i];var k=id.slice(0,10);return slate(k).filter(function(m){return m.id===id;})[0];}
+function settle(){
+  var now=Date.now(),ch=false;
+  st.bets.forEach(function(b){
+    if(b.status!=="pending")return;
+    var all=true,won=true;
+    b.sel.forEach(function(s){var m=mById(s.m);if(!m||now<m.t+DUR){all=false;return;}var rs=result(m);if(rs.res!==s.pick)won=false;});
+    if(!all)return;
+    b.status=won?"won":"lost";if(won){var pay=Math.round(b.stake*b.odds);st.bal+=pay;b.pay=pay;}ch=true;
+    if(st.bal>st.best)st.best=st.bal;
+  });
+  if(ch)save();
+  return ch;
+}
+function gift(){var k=dayKey();if(st.lastGift!==k&&st.bal<100&&!st.bets.some(function(b){return b.status==="pending";})){st.bal+=500;st.lastGift=k;save();toast("هدية اليوم: +500 نقطة");}}
+var slip=[],tab="today",app=document.getElementById("app");
+function tName(i){return TEAMS[i][0];}
+function badge(i){var t=TEAMS[i];var dark=t[3]==="#f4f4f4";return '<div class="badge" style="background:'+t[3]+';color:'+(dark?"#222":"#fff")+'">'+t[1]+'</div>';}
+function hhmm(t){var d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function inSlip(id,pick){return slip.some(function(s){return s.m===id&&s.pick===pick;});}
+function render(){
+  settle();gift();
+  var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><span class="bal">'+Math.round(st.bal).toLocaleString("en-US")+' نقطة</span><button class="ib" data-more aria-label="المزيد">⋯</button></header>';
+  h+='<div class="tabs"><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">رهاناتي</button><button class="tab'+(tab==="me"?" on":"")+'" data-tab="me">ترتيبي</button></div>';
+  if(tab==="today")h+=viewToday();else if(tab==="bets")h+=viewBets();else h+=viewMe();
+  h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+  if(tab==="today"&&slip.length){var o=slip.length>1?slipOdds():1,mo=slip.length===1?(function(){var m=mById(slip[0].m);return m.odds[slip[0].pick];})():o;
+    h+='<div class="slipbar"><div class="slipin"><button class="slipbtn" data-slip>قسيمة التوقعات ('+slip.length+') · أودز '+mo.toFixed(2)+'</button></div></div>';}
+  var y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
+}
+function slipOdds(){return slip.reduce(function(a,s){return a*mById(s.m).odds[s.pick];},1);}
+function viewToday(){
+  var now=Date.now(),k=dayKey(),ms=slate(k),h='<div class="note" style="margin-top:0">مباريات افتراضية بتقييمات تقريبية للفرق ونتايجها بتتحدد جوه اللعبة، مش نتايج حقيقية.</div>';
+  ms.forEach(function(m){
+    var s=state(m,now),dis=s!=="open";
+    h+='<div class="match"><div class="mt"><span>'+hhmm(m.t)+'</span><span>'+(s==="open"?"مفتوحة للتوقع":s==="live"?"شغالة دلوقتي":"انتهت")+'</span></div><div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
+    if(s==="done"){var r=result(m);h+='<div class="score">'+r.hg+' - '+r.ag+'</div>';}else h+='<div class="vs">ضد</div>';
+    h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="odds">';
+    [["h","فوز "+tName(m.h)],["d","تعادل"],["a","فوز "+tName(m.a)]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(dis?"disabled":"")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+esc(p[0]==="d"?"تعادل":p[0]==="h"?"1":"2")+'</small><b>'+m.odds[p[0]].toFixed(2)+'</b></button>';});
+    h+='</div></div>';
+  });
+  return h;
+}
+function pickLabel(s){var m=mById(s.m);return s.pick==="d"?"تعادل":"فوز "+tName(s.pick==="h"?m.h:m.a);}
+function viewBets(){
+  if(!st.bets.length)return '<div class="match" style="text-align:center"><b>لسه ماعملتش توقعات</b><div class="note">اختار أودز من المباريات وابعت القسيمة.</div></div>';
+  var h="";st.bets.slice().reverse().forEach(function(b){
+    var tg=b.status==="won"?'<span class="tag win">كسبت +'+Math.round(b.pay)+'</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':'<span class="tag">لسه</span>';
+    h+='<div class="match"><div class="mt"><span>'+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
+    b.sel.forEach(function(s){var m=mById(s.m);h+='<div class="sel-item"><div>'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'<small>'+esc(pickLabel(s))+'</small></div></div>';});
+    h+='<div class="note">الرهان '+b.stake+' نقطة · الكسب المتوقع '+Math.round(b.stake*b.odds)+'</div></div>';});
+  return h;
+}
+function viewMe(){
+  var n=st.bets.length,w=st.bets.filter(function(b){return b.status==="won";}).length,l=st.bets.filter(function(b){return b.status==="lost";}).length,rate=w+l?Math.round(w/(w+l)*100):0;
+  var h='<div class="stat"><div><b>'+Math.round(st.bal).toLocaleString("en-US")+'</b><span>رصيدك</span></div><div><b>'+Math.round(st.best).toLocaleString("en-US")+'</b><span>أعلى رصيد</span></div><div><b>'+rate+'%</b><span>نسبة الكسب</span></div></div>';
+  h+='<div class="sectionhead" style="margin:6px 0 8px;font-weight:800">ترتيبك على جهازك</div>';
+  var lv=st.best>=5000?"أسطورة":st.best>=2500?"محترف":st.best>=1500?"متمرس":"مبتدئ";
+  h+='<div class="lb"><span class="n">1</span><div style="flex:1"><b>أنت</b><div class="note" style="margin:0">'+n+' توقع · كسبت '+w+' · خسرت '+l+'</div></div><span class="tag">'+lv+'</span></div>';
+  h+='<div class="note">لوحة الصدارة بين اللاعبين محتاجة سيرفر مشترك، ودي مش متاحة في النسخة دي. الترتيب هنا لتقدمك أنت بس، وبيتزامن مع حسابك لو سجلت دخول.</div>';
+  return h;
+}
+var sheet=null;function openSheet(h){closeSheet();sheet=document.createElement("div");sheet.className="scrim";sheet.innerHTML='<div class="sheet">'+h+'</div>';sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});document.body.appendChild(sheet);return sheet;}
+function closeSheet(){if(sheet){sheet.remove();sheet=null;}}
+function toast(t){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+"</div>";document.body.appendChild(e);setTimeout(function(){e.remove();},1900);}
+var stakeV=50;
+function slipSheet(){
+  var multi=slip.length>1,o=multi?slipOdds():mById(slip[0].m).odds[slip[0].pick];
+  var h='<h3>قسيمة التوقعات</h3><div class="note" style="margin-top:0">نقاط وهمية بس. مفيش فلوس حقيقية.</div>';
+  slip.forEach(function(s,i){var m=mById(s.m);h+='<div class="sel-item"><div>'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'<small>'+esc(pickLabel(s))+' · '+m.odds[s.pick].toFixed(2)+'</small></div><button class="x" data-rm="'+i+'">✕</button></div>';});
+  h+='<div class="note">'+(multi?"قسيمة متعددة: لازم كل التوقعات تتحقق. الأودز "+o.toFixed(2):"قسيمة فردية")+'</div>';
+  h+='<input class="stake" id="stk" type="number" inputmode="numeric" value="'+stakeV+'"><div class="chips"><button class="chip" data-st="10">10</button><button class="chip" data-st="50">50</button><button class="chip" data-st="100">100</button><button class="chip" data-st="max">الكل</button></div>';
+  h+='<div class="row" style="margin:6px 0"><span>الكسب المتوقع</span><b id="win" style="text-align:left;color:var(--gold)"></b></div><button class="slipbtn" id="place">تأكيد التوقع</button>';
+  var s=openSheet(h);
+  function upd(){var v=Math.floor(+s.querySelector("#stk").value||0);s.querySelector("#win").textContent=Math.round(v*o)+" نقطة";}
+  upd();
+  s.querySelector("#stk").addEventListener("input",upd);
+  s.querySelectorAll("[data-st]").forEach(function(b){b.addEventListener("click",function(){var v=b.dataset.st==="max"?Math.floor(st.bal):+b.dataset.st;s.querySelector("#stk").value=v;upd();});});
+  s.querySelectorAll("[data-rm]").forEach(function(b){b.addEventListener("click",function(){slip.splice(+b.dataset.rm,1);closeSheet();render();if(slip.length)slipSheet();});});
+  s.querySelector("#place").addEventListener("click",function(){
+    var v=Math.floor(+s.querySelector("#stk").value||0);
+    if(v<1){toast("اكتب عدد نقاط");return;}if(v>st.bal){toast("رصيدك مش كفاية");return;}
+    var now=Date.now();for(var i=0;i<slip.length;i++){if(now>=mById(slip[i].m).t){toast("فيه مباراة بدأت، شيلها");return;}}
+    st.bal-=v;stakeV=v;st.bets.push({id:Date.now().toString(36),stake:v,odds:+o.toFixed(4),sel:slip.slice(),status:"pending",t:now});
+    slip=[];save();closeSheet();tab="bets";render();toast("اتسجل توقعك");
+  });
+}
+function moreSheet(){
+  var u=(window.MHAuth&&MHAuth.user)?MHAuth.user():null;
+  var s=openSheet('<h3>المزيد</h3><div class="row" style="margin-bottom:12px"><div><b>الحساب</b><div class="note" style="margin:0">'+(u?esc(u.email||"متزامن"):"مش داخل. سجّل دخولك وتقدمك يتزامن.")+'</div></div><button class="btn" id="acct" style="flex:none">'+(u?"حسابي":"دخول")+'</button></div>'
+   +'<div class="row" style="margin-bottom:12px"><div><b>ابدأ من الأول</b><div class="note" style="margin:0">يرجّع رصيدك 1000 ويمسح التوقعات</div></div><button class="btn danger" id="rst" style="flex:none">إعادة</button></div>'
+   +'<div class="note">لعبة مجانية للتسلية. النقاط مالهاش قيمة حقيقية ومينفعش تتحول لفلوس. مفيش إيداع ولا سحب ولا دفع من أي نوع. الفرق وأسماؤها للتسلية والأودز محسوبة جوه اللعبة من تقييمات تقريبية، مش مأخوذة من أي موقع مراهنات.<br><a href="/terms.html" style="color:inherit">الشروط والخصوصية</a></div>');
+  s.querySelector("#acct").addEventListener("click",function(){closeSheet();if(window.MHAuth)MHAuth.open();});
+  var r=s.querySelector("#rst");r.addEventListener("click",function(){if(r.dataset.a==="1"){st={v:1,bal:START,bets:[],lastGift:"",best:START,names:{}};slip=[];save();closeSheet();render();return;}r.dataset.a="1";r.textContent="متأكد؟";setTimeout(function(){r.dataset.a="";r.textContent="إعادة";},2500);});
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  var tb=t.closest("[data-tab]");if(tb){tab=tb.dataset.tab;render();return;}
+  var p=t.closest("[data-pick]");if(p){var a=p.dataset.pick.split("|"),id=a[0],pk=a[1];var i=-1;slip.forEach(function(s,k){if(s.m===id)i=k;});
+    if(i>=0&&slip[i].pick===pk)slip.splice(i,1);else if(i>=0)slip[i].pick=pk;else slip.push({m:id,pick:pk});render();return;}
+  if(t.closest("[data-slip]")){slipSheet();return;}
+  if(t.closest("[data-more]")){moreSheet();return;}
+});
+function applyCloud(o){if(!o||typeof o.bal!=="number")return;st=Object.assign(st,o);try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}render();}
+setInterval(function(){if(!sheet&&settle())render();},30000);
+load();render();
+if(window.MHAuth){try{var sl=document.createElement("div");sl.style.display="none";document.body.appendChild(sl);MHAuth.init({appId:"tawaqqa",getData:function(){return {v:1,bal:st.bal,bets:st.bets,lastGift:st.lastGift,best:st.best};},applyData:applyCloud,container:sl});}catch(e){}}
+if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+})();
+</script>
+</body>
+</html>
