@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "aqsati-v3";
-const RUNTIME = "aqsati-rt-v3";
+const VERSION = "aqsati-v4";
+const RUNTIME = "aqsati-rt-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
