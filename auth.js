@@ -16,7 +16,7 @@
   if (window.MHAuth) return;
   var CONFIG = {
     apiKey: 'AIzaSyDRhZUrlZ3KRVWPn2PTEeJ865aCoHlIGaE',
-    authDomain: 'quran-app-1ef5a.firebaseapp.com',
+    authDomain: 'mostafaheshameg.github.io',
     projectId: 'quran-app-1ef5a',
     storageBucket: 'quran-app-1ef5a.firebasestorage.app',
     messagingSenderId: '515446636390',
