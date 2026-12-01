@@ -206,7 +206,7 @@ function setAuth(u){authState=u?"in":"out";try{localStorage.setItem("tawaqqa.in"
 function gateView(){
   var wait=authState==="wait",off=!window.MHAuth;
   return '<div class="wrap"><div class="gate"><div class="gatelogo"><img src="icon.svg" alt="" width="96" height="96"></div><h1>توقّع</h1><p>توقّع نتايج مباريات حقيقية بنقاط لعب. مجانية 100%، والنقاط مالهاش قيمة ومينفعش تتحول لفلوس.</p>'
-   +(wait?'<div class="note">جاري التحقق من حسابك...</div>':'<button class="slipbtn" data-login style="max-width:320px">'+(off?"محتاج إنترنت للدخول":"سجّل دخولك أو أنشئ حساب")+'</button>'+(IS_WV?'<div class="note" style="margin-top:10px">جوجل بيمنع الدخول من جوه التطبيق. سجّل بالبريد وكلمة المرور (أنشئ حساب جديد أو سجّل دخول)، أو افتح الرابط في Chrome لو عايز تدخل بجوجل.</div>':'')+'<div class="note">الدخول مطلوب لاستخدام اللعبة. حسابك بيحفظ توقعاتك ورصيدك.</div>')
+   +(wait?'<div class="note">جاري التحقق من حسابك...</div>':'<button class="slipbtn" data-login style="max-width:320px">'+(off?"محتاج إنترنت للدخول":"سجّل دخولك أو أنشئ حساب")+'</button>'+(HAS_APP?'<button class="slipbtn" data-glogin style="max-width:320px;margin-top:10px;background:#fff;color:#222">المتابعة بحساب جوجل</button><div class="note" style="margin-top:6px">هيفتح Chrome لتسجيل الدخول وبعدين يرجّعك للتطبيق.</div>':'')+(IS_WV&&!HAS_APP?'<div class="note" style="margin-top:10px">جوجل بيمنع الدخول من جوه التطبيق. سجّل بالبريد وكلمة المرور (أنشئ حساب جديد أو سجّل دخول)، أو افتح الرابط في Chrome لو عايز تدخل بجوجل.</div>':'')+'<div class="note">الدخول مطلوب لاستخدام اللعبة. حسابك بيحفظ توقعاتك ورصيدك.</div>')
    +'<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div></div>';
 }
 function render(){
@@ -245,6 +245,12 @@ function viewToday(){
 try{var rf=(new URLSearchParams(location.search).get("ref")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(rf.length===8)localStorage.setItem("tawaqqa.ref",rf);}catch(e){}
 var IS_WV=/; wv\)|TawaqqaApp/i.test(navigator.userAgent||"");
 if(IS_WV){try{new MutationObserver(function(){document.querySelectorAll("button").forEach(function(b){if(/جوجل/.test(b.textContent||"")&&/المتابعة/.test(b.textContent||""))b.style.display="none";});}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}}
+var HAS_APP=!!(window.AndroidApp&&window.AndroidApp.googleLogin);
+function rnd(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return ("0"+x.toString(16)).slice(-2);}).join("");}
+window.__gsign=function(idt,n){var ok="";try{ok=localStorage.getItem("tawaqqa.gn")||"";}catch(e){}
+  if(!ok||n!==ok){toast("طلب الدخول مش متطابق، جرّب تاني");return;}
+  try{localStorage.removeItem("tawaqqa.gn");}catch(e){}
+  var tries=0;(function go(){if(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth){firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idt)).then(function(){toast("اتسجّل دخولك");}).catch(function(){toast("الدخول بجوجل فشل، جرّب تاني");});}else if(++tries<40)setTimeout(go,250);else toast("الاتصال بالحساب اتأخر، جرّب تاني");})();};
 var redeeming=false;
 function tryRef(){var c="";try{c=localStorage.getItem("tawaqqa.ref")||"";}catch(e){}if(!c||redeeming)return;redeeming=true;
   api("/redeem",{code:c}).then(function(j){try{localStorage.removeItem("tawaqqa.ref");}catch(e){}toast(j.welcome>0?"اتسجلت بدعوة. خدت "+j.welcome+" نقطة هدية":"اتسجلت بدعوة صاحبك");syncing=false;sync();}).catch(function(e){if(e&&e.err){try{localStorage.removeItem("tawaqqa.ref");}catch(x){}}}).then(function(){redeeming=false;});}
@@ -336,6 +342,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-share]")){var u0=inviteLink(),tx="تعالى جرّب توقّع، لعبة توقعات كورة بنقاط لعب مجانية:";if(navigator.share){navigator.share({title:"توقّع",text:tx,url:u0}).catch(function(){});}else{try{navigator.clipboard.writeText(tx+" "+u0);toast("اتنسخ الرابط");}catch(e){toast(u0);}}return;}
   if(t.closest("[data-copyinv]")){try{navigator.clipboard.writeText(inviteLink());toast("اتنسخ الرابط");}catch(e){toast(inviteLink());}return;}
   if(t.closest("[data-saveset]")){api("/admin/settings",{ref_reward:+document.getElementById("st_r").value,welcome:+document.getElementById("st_w").value,daily_cap:+document.getElementById("st_c").value}).then(function(){toast("اتحفظت الإعدادات");loadAdmin();}).catch(function(){toast("قيم غير صالحة (0 لـ 1000، والحد اليومي 1 لـ 100)");});return;}
+  if(t.closest("[data-glogin]")){var gn=rnd();try{localStorage.setItem("tawaqqa.gn",gn);}catch(e){}try{window.AndroidApp.googleLogin(gn);toast("بنفتح Chrome لتسجيل الدخول...");}catch(e){toast("تعذر فتح المتصفح");}return;}
   if(t.closest("[data-retry]")){srvErr=false;sync();render();return;}
   var gr=t.closest("[data-grant]");if(gr){var q2=gr.dataset.grant.split("|"),inp=document.querySelector('[data-amt="'+q2[0]+'"]'),n=Math.floor(+inp.value||0);if(!n||n<0){toast("اكتب عدد صحيح موجب");return;}api("/admin/grant",{uid:q2[0],delta:n*(+q2[1]),note:"admin"}).then(function(j){toast("تم. الرصيد الجديد "+j.bal);loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
   var dt=t.closest("[data-detail]");if(dt&&!t.closest("[data-pick]")){detailSheet(dt.dataset.detail);return;}
