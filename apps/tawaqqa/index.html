@@ -120,7 +120,7 @@ function hhmm(t){var d=new Date(t);return String(d.getHours()).padStart(2,"0")+"
 function inSlip(id,pick){return slip.some(function(s){return s.m===id&&s.pick===pick;});}
 function render(){
   settle();gift();
-  var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><span class="bal">'+Math.round(st.bal).toLocaleString("en-US")+' نقطة</span><button class="ib" data-more aria-label="المزيد">⋯</button></header>';
+  var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><span class="bal">'+Math.round(st.bal).toLocaleString("en-US")+' نقطة</span><button class="ib" data-login aria-label="تسجيل الدخول" style="width:auto;padding:0 12px;font-size:13px">'+((window.MHAuth&&MHAuth.user&&MHAuth.user())?"حسابي":"دخول")+'</button><button class="ib" data-more aria-label="المزيد">⋯</button></header>';
   h+='<div class="tabs"><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">رهاناتي</button><button class="tab'+(tab==="me"?" on":"")+'" data-tab="me">ترتيبي</button></div>';
   if(tab==="today")h+=viewToday();else if(tab==="bets")h+=viewBets();else h+=viewMe();
   h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
@@ -199,12 +199,12 @@ document.addEventListener("click",function(e){
   var p=t.closest("[data-pick]");if(p){var a=p.dataset.pick.split("|"),id=a[0],pk=a[1];var i=-1;slip.forEach(function(s,k){if(s.m===id)i=k;});
     if(i>=0&&slip[i].pick===pk)slip.splice(i,1);else if(i>=0)slip[i].pick=pk;else slip.push({m:id,pick:pk});render();return;}
   if(t.closest("[data-slip]")){slipSheet();return;}
-  if(t.closest("[data-more]")){moreSheet();return;}
+  if(t.closest("[data-login]")){if(window.MHAuth)MHAuth.open();return;}if(t.closest("[data-more]")){moreSheet();return;}
 });
 function applyCloud(o){if(!o||typeof o.bal!=="number")return;st=Object.assign(st,o);try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}render();}
 setInterval(function(){if(!sheet&&settle())render();},30000);
 load();render();
-if(window.MHAuth){try{var sl=document.createElement("div");sl.style.display="none";document.body.appendChild(sl);MHAuth.init({appId:"tawaqqa",getData:function(){return {v:1,bal:st.bal,bets:st.bets,lastGift:st.lastGift,best:st.best};},applyData:applyCloud,container:sl});}catch(e){}}
+if(window.MHAuth){try{var sl=document.createElement("div");sl.style.display="none";document.body.appendChild(sl);MHAuth.init({appId:"tawaqqa",getData:function(){return {v:1,bal:st.bal,bets:st.bets,lastGift:st.lastGift,best:st.best};},applyData:applyCloud,container:sl});if(MHAuth.onChange)MHAuth.onChange(function(){render();});}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 })();
 </script>
