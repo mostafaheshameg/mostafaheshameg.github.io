@@ -52,7 +52,7 @@ input.nm{letter-spacing:0;text-transform:none;font-size:16px}
 .tile.ghost{opacity:.45;outline:3px dashed var(--accent);outline-offset:2px;cursor:pointer;box-shadow:none;animation:gpulse 1.1s ease-in-out infinite}
 @keyframes gpulse{50%{opacity:.18}}
 .tile.last{outline:3px solid var(--accent);outline-offset:1px}
-.tile.spin::before{content:'';position:absolute;inset:-4px;border:2px solid var(--accent);border-radius:14px;opacity:.85;z-index:3;pointer-events:none}
+.enddot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:.75;z-index:2;pointer-events:none;box-shadow:0 0 6px var(--accent)}
 .tile.just{animation:place .38s cubic-bezier(.2,1.3,.4,1)}
 @keyframes place{0%{transform:translateY(-30px) scale(.55);opacity:0}100%{transform:none;opacity:1}}
 .sch{display:inline-block;border-radius:9px;padding:1px 8px;font-weight:800;color:#fff;font-size:12px}
@@ -240,6 +240,7 @@ var DM = (function () {
     var hand = st.hands[seat];
     ms.forEach(function (m) {
       var score = pips(m.t) * 1.0 + (m.t[0] === m.t[1] ? 2 : 0);
+      if (st.chain.length < 5 && (m.end === "U" || m.end === "D")) score -= 3; else if (m.end === "L" || m.end === "R") score += 0.6;
       if (level === "hard" && st.chain.length) {
         var oe = openEnds(st), mv = null;
         for (var oi = 0; oi < oe.length; oi++) if (oe[oi].k === m.end) mv = oe[oi].v;
@@ -500,6 +501,7 @@ function drawGame(){if(!G||!G.st)return;var st=G.st,me=G.me,n=st.n;var app=$("#a
   var ghosts=[];
   if(G.pick&&st.phase==="play")G.pick.ends.forEach(function(k){var a=endAnchor(st,lay,k,G.pick.t);ghosts.push(a);chain+=tileHtml(a.disp,"ghost "+(a.v?"v":"h"),'data-end="'+k+'" style="left:'+(a.x*LU)+"px;top:"+(a.y*LU)+"px;--ts:"+(2*LU)+'px"');});
   G.ghosts=ghosts;
+  if(!G.pick&&st.phase==="play")DM.openEnds(st).forEach(function(e){var a=endAnchor(st,lay,e.k,[0,1]);ghosts.push(a);chain+='<i class="enddot" style="left:'+((a.x+a.w/2)*LU-4)+'px;top:'+((a.y+a.h/2)*LU-4)+'px"></i>';});
   chain='<div class="plane" id="plane" style="width:'+(lay.w*LU)+"px;height:"+(lay.h*LU)+'px">'+chain+"</div>";
  }
  var hand=Array.isArray(st.hands[me])?st.hands[me]:[];var legal=st.phase==="play"&&st.turn===me?DM.legal(st,me):[];
