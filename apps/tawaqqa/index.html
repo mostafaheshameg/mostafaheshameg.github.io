@@ -87,10 +87,14 @@ function strength(c){var rec=(c.records&&c.records[0]&&c.records[0].summary)||""
   return 0.6*ppg+0.4*fp;}
 function probs(sh,sa){var dr=(sh-sa)*260+70;var pe=1/(1+Math.pow(10,-dr/400));var pd=0.27-0.08*Math.min(1,Math.abs(dr)/400);return {h:(1-pd)*pe,d:pd,a:(1-pd)*(1-pe)};}
 function oddsOf(p){function o(x){return Math.max(1.05,Math.round(100/(x*1.07))/100);}return {h:o(p.h),d:o(p.d),a:o(p.a)};}
+function pois(l,k){var p=Math.exp(-l),t=p;for(var i=1;i<=k;i++){p*=l/i;t+=p;}return t;}
+function goalOdds(sh,sa){var d=sh-sa,lh=1.45*Math.exp(0.16*d),la=1.15*Math.exp(-0.16*d),tot=lh+la;
+  var pu=pois(tot,2),po=1-pu,py=(1-Math.exp(-lh))*(1-Math.exp(-la));
+  function o(x){return Math.max(1.05,Math.round(100/(x*1.07))/100);}return {o:o(po),u:o(pu),y:o(py),n:o(1-py)};}
 function parseEv(ev,lg){try{var c=ev.competitions[0],H=null,A=null;c.competitors.forEach(function(x){if(x.homeAway==="home")H=x;else A=x;});if(!H||!A)return null;
   function tm(x){return {n:x.team.shortDisplayName||x.team.displayName,logo:x.team.logo||"",col:"#"+(x.team.color||"2a6a4a")};}
   var ty=ev.status.type,m={id:ev.id,lg:lg,h:tm(H),a:tm(A),t:Date.parse(ev.date),stn:ty.name,state:ty.state,done:!!ty.completed,hg:+H.score||0,ag:+A.score||0};
-  var p=probs(strength(H),strength(A));m.odds=oddsOf(p);return m;}catch(e){return null;}}
+  var sH=strength(H),sA=strength(A),p=probs(sH,sA);m.odds=Object.assign(oddsOf(p),goalOdds(sH,sA));return m;}catch(e){return null;}}
 function fetchDay(lg,d){return fetch(API+lg+"/scoreboard?dates="+ymd(d)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return (j.events||[]).map(function(e){return parseEv(e,lg);}).filter(Boolean);});}
 function loadCache(){try{var o=JSON.parse(localStorage.getItem(SKEY)||"null");if(o&&o.list){LIST=o.list;lastUpd=o.ts||0;LIST.forEach(function(m){KM[m.id]=m;});}}catch(e){}}
 function refresh(){
@@ -120,6 +124,7 @@ function checkResults(){
     if(x.stn==="STATUS_FULL_TIME"||x.stn==="STATUS_FINAL")st.res[id]={res:x.hg>x.ag?"h":x.hg<x.ag?"a":"d",hg:x.hg,ag:x.ag};
     else if(VOIDN[x.stn]||(x.done&&x.stn!=="STATUS_FULL_TIME"))st.res[id]={v:1};});})).then(function(){pend=false;if(settle()){save();render();}else save();});
 }
+function hit(pk,r){if(pk==="h"||pk==="d"||pk==="a")return r.res===pk;var t=r.hg+r.ag;if(pk==="o")return t>=3;if(pk==="u")return t<=2;if(pk==="y")return r.hg>0&&r.ag>0;if(pk==="n")return r.hg===0||r.ag===0;return false;}
 function settle(){
   var ch=false;
   st.bets.forEach(function(b){
@@ -129,7 +134,7 @@ function settle(){
     if(!all)return;
     var live=b.sel.filter(function(s){return !st.res[s.m].v;});
     if(!live.length){b.status="void";st.bal+=b.stake;b.pay=b.stake;}
-    else{var won=live.every(function(s){return st.res[s.m].res===s.pick;});
+    else{var won=live.every(function(s){return hit(s.pick,st.res[s.m]);});
       var odds=live.reduce(function(a,s){var m=mById(s.m);return a*(m&&m.odds?m.odds[s.pick]:1);},1);
       b.status=won?"won":"lost";if(won){var pay=Math.round(b.stake*odds);st.bal+=pay;b.pay=pay;}}
     ch=true;if(st.bal>st.best)st.best=st.bal;
@@ -167,12 +172,14 @@ function viewToday(){
     if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+'</div>';else h+='<div class="vs">ضد</div>';
     h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="odds">';
     [["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+m.odds[p[0]].toFixed(2)+'</b></button>';});
+    h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
+    [["o","+2.5 هدف"],["u","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){if(m.odds[p[0]])h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:10px">'+p[1]+'</small><b>'+m.odds[p[0]].toFixed(2)+'</b></button>';});
     h+='</div></div>';
   });
   h+='<div class="note">'+(lastUpd?"آخر تحديث "+hhmm(lastUpd)+". ":"")+'بيانات المباريات والنتايج من ESPN.</div>';
   return h;
 }
-function pickLabel(s){var m=mById(s.m);return s.pick==="d"?"تعادل":"فوز "+tName(s.pick==="h"?m.h:m.a);}
+function pickLabel(s){var m=mById(s.m),L={d:"تعادل",o:"أكتر من 2.5 هدف",u:"أقل من 2.5 هدف",y:"الاتنين يسجلوا",n:"واحد منهم ما يسجلش"};return L[s.pick]||("فوز "+tName(s.pick==="h"?m.h:m.a));}
 function viewBets(){
   if(!st.bets.length)return '<div class="match" style="text-align:center"><b>لسه ماعملتش توقعات</b><div class="note">اختار أودز من المباريات وابعت القسيمة.</div></div>';
   var h="";st.bets.slice().reverse().forEach(function(b){
