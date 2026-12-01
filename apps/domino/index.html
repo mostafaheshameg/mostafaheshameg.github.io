@@ -417,7 +417,6 @@ function endAnchor(st, lay, k, t) {
 }
 
 
-
 function fitPlane(lay,ghosts){var b=$("#board"),p=$("#plane");if(!b||!p||!lay)return;
  var x0=lay.x0,y0=lay.y0,x1=lay.x0+lay.w,y1=lay.y0+lay.h;
  (ghosts||[]).forEach(function(g){x0=Math.min(x0,g.x);y0=Math.min(y0,g.y);x1=Math.max(x1,g.x+g.w);y1=Math.max(y1,g.y+g.h);});
@@ -574,6 +573,7 @@ var q=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);view=q?"room":"home";rou
 if(window.MHAuth){try{MHAuth.init({appId:"domino",getData:function(){return S;},applyData:function(d){if(d&&typeof d.coins==="number"){S.coins=Math.max(S.coins,d.coins);S.best=Math.max(S.best||0,d.best||0);S.owned=Array.from(new Set((S.owned||[]).concat(d.owned||[])));save();}},container:$("#hold")});}catch(e){}}
 window.addEventListener("load",function(){try{if(window.MHX&&window.MHX_DICT)MHX.addDict(window.MHX_DICT);}catch(e){}});
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+window.__T={get G(){return G},DM:DM,drawGame:drawGame};
 })();
 </script>
 </body>
