@@ -132,13 +132,20 @@
   function emailIn(email, pass) {
     return ensure().then(function (ok) {
       if (!ok) return { ok: false, text: MSG['auth/network-request-failed'] };
-      return auth.signInWithEmailAndPassword(email, pass).then(function () { return { ok: true }; }, function (e) { return { ok: false, text: errText(e) }; });
+      return auth.signInWithEmailAndPassword(email, pass).then(function (cred) {
+        if (cred && cred.user && !cred.user.emailVerified) return { ok: true, text: 'دخلت. لسه مأكدتش بريدك من لينك التأكيد اللي اتبعت لك وقت التسجيل.' };
+        return { ok: true };
+      }, function (e) { return { ok: false, text: errText(e) }; });
     });
   }
   function emailUp(email, pass) {
     return ensure().then(function (ok) {
       if (!ok) return { ok: false, text: MSG['auth/network-request-failed'] };
-      return auth.createUserWithEmailAndPassword(email, pass).then(function () { return { ok: true }; }, function (e) { return { ok: false, text: errText(e) }; });
+      return auth.createUserWithEmailAndPassword(email, pass).then(function (cred) {
+        return cred.user.sendEmailVerification().then(function () {
+          return { ok: true, text: 'اتعمل حسابك. بعتنا لينك تأكيد على بريدك؛ افتحه مرة واحدة عشان بريدك يتأكد.' };
+        }, function () { return { ok: true, text: 'اتعمل حسابك.' }; });
+      }, function (e) { return { ok: false, text: errText(e) }; });
     });
   }
   function reset(email) {
@@ -296,10 +303,10 @@
       }
       box.appendChild(el('div', { 'class': 'mha-sep', text: 'أو' }));
       var tabs = el('div', { style: 'display:flex;gap:8px;margin:0 0 10px' });
-      var tPh = el('button', { type: 'button', 'class': 'mha-b', text: 'رقم الموبايل', style: 'margin:0' });
-      var tEm = el('button', { type: 'button', 'class': 'mha-b alt', text: 'البريد', style: 'margin:0' });
-      tabs.appendChild(tPh); tabs.appendChild(tEm); box.appendChild(tabs);
-      var phBox = el('div'), emBox = el('div', { style: 'display:none' });
+      var tEm = el('button', { type: 'button', 'class': 'mha-b', text: 'البريد الإلكتروني', style: 'margin:0' });
+      var tPh = el('button', { type: 'button', 'class': 'mha-b alt', text: 'رقم الموبايل', style: 'margin:0' });
+      tabs.appendChild(tEm); tabs.appendChild(tPh); box.appendChild(tabs);
+      var emBox = el('div'), phBox = el('div', { style: 'display:none' });
       phoneForm(phBox, show, finish, close, box);
       tPh.onclick = function () { phBox.style.display = ''; emBox.style.display = 'none'; tPh.className = 'mha-b'; tEm.className = 'mha-b alt'; show(''); };
       tEm.onclick = function () { phBox.style.display = 'none'; emBox.style.display = ''; tEm.className = 'mha-b'; tPh.className = 'mha-b alt'; show(''); };
