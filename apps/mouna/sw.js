@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "mouna-v7";
-const RUNTIME = "mouna-rt-v7";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const VERSION = "mouna-v8";
+const RUNTIME = "mouna-rt-v8";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "/mh-extras.js?v=1", "/mh-notify.js?v=1"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
@@ -37,5 +37,14 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(req).then((hit) => {
     const net = fetch(req).then((res) => put(req, res)).catch(() => hit);
     return hit || net;
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ("focus" in c) return c.focus(); }
+    return self.clients.openWindow(url);
   }));
 });
