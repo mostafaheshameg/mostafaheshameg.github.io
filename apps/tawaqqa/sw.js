@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "tawaqqa-v8";
-const RUNTIME = "tawaqqa-rt-v8";
+const VERSION = "tawaqqa-v9";
+const RUNTIME = "tawaqqa-rt-v9";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
