@@ -134,16 +134,11 @@ var DM = (function () {
     st.log = [];
   }
   function ends(st) { if (!st.chain.length) return null; return [st.chain[0][0], st.chain[st.chain.length - 1][1]]; }
-  // Open ends for play: L/R always; plus U/D arms of the spinner (the first double played).
+  // Open ends for play: L/R only. The chain extends in two directions;
+  // the first double (spinner) is crosswise but does NOT open side arms.
   function openEnds(st) {
     if (!st.chain.length) return null;
-    var o = [{ k: "L", v: st.chain[0][0] }, { k: "R", v: st.chain[st.chain.length - 1][1] }];
-    if (st.spinner) {
-      var sp = st.chain[st.spinner.i];
-      o.push({ k: "U", v: st.spinner.up.length ? st.spinner.up[st.spinner.up.length - 1][1] : sp[0] });
-      o.push({ k: "D", v: st.spinner.dn.length ? st.spinner.dn[st.spinner.dn.length - 1][0] : sp[0] });
-    }
-    return o;
+    return [{ k: "L", v: st.chain[0][0] }, { k: "R", v: st.chain[st.chain.length - 1][1] }];
   }
   function eq(a, b) { return (a[0] === b[0] && a[1] === b[1]) || (a[0] === b[1] && a[1] === b[0]); }
   function legal(st, seat) {
@@ -191,11 +186,6 @@ var DM = (function () {
       placed = [tile[0], tile[1]];
       st.chain.push(placed);
       if (placed[0] === placed[1]) st.spinner = { i: 0, up: [], dn: [] };
-    } else if (a.end === "U" || a.end === "D") {
-      var oe2 = openEnds(st), ev = null;
-      for (var oi = 0; oi < oe2.length; oi++) if (oe2[oi].k === a.end) ev = oe2[oi].v;
-      if (a.end === "U") { placed = tile[0] === ev ? [tile[0], tile[1]] : [tile[1], tile[0]]; st.spinner.up.push(placed); }
-      else { placed = tile[1] === ev ? [tile[0], tile[1]] : [tile[1], tile[0]]; st.spinner.dn.push(placed); }
     } else {
       var e = ends(st);
       if (a.end === "L") placed = tile[1] === e[0] ? [tile[0], tile[1]] : [tile[1], tile[0]];
@@ -242,7 +232,7 @@ var DM = (function () {
     var hand = st.hands[seat];
     ms.forEach(function (m) {
       var score = pips(m.t) * 1.0 + (m.t[0] === m.t[1] ? 2 : 0);
-      if (st.chain.length < 5 && (m.end === "U" || m.end === "D")) score -= 3; else if (m.end === "L" || m.end === "R") score += 0.6;
+      if (m.end === "L" || m.end === "R") score += 0.6;
       if (level === "hard" && st.chain.length) {
         var oe = openEnds(st), mv = null;
         for (var oi = 0; oi < oe.length; oi++) if (oe[oi].k === m.end) mv = oe[oi].v;
@@ -292,11 +282,11 @@ function sndPlace(){tone(150,.07,.2);setTimeout(function(){tone(92,.1,.16,"sine"
 function sndTurn(){tone(660,.06,.06,"sine");}
 function sndWin(){[523,659,784].forEach(function(f,i){setTimeout(function(){tone(f,.15,.12);},i*110);});}
 /* ---------- board layout: snake rows, doubles crosswise, spinner arms ---------- */
-/* Domino board layout: two-arm snake from the spinner, every tile edge-to-edge.
+/* Domino board layout: two-direction snake (left and right ends only), every tile
+   edge-to-edge. The first double lies crosswise but opens no side arms.
    Pure geometry, no DOM: shared by ui.html (page) and node tests.
    Units: LU px. Tile long side 4 LU, short side 2 LU. Doubles crosswise.
-   Engine invariant: chain[i][1] touches chain[i+1][0].
-   U arm tiles stored [near,far]; D arm tiles stored [far,near]. */
+   Engine invariant: chain[i][1] touches chain[i+1][0]. */
 var LU = 15, RUN = 5;
 
 function layoutBoard(st) {
@@ -310,14 +300,6 @@ function layoutBoard(st) {
 
   function aabb(a, b) { return a.x < b.x + b.w - 1e-9 && b.x < a.x + a.w - 1e-9 && a.y < b.y + b.h - 1e-9 && b.y < a.y + a.h - 1e-9; }
   function collides(g) { for (var b = 0; b < items.length; b++) if (aabb(g, items[b])) return true; return false; }
-
-  // Spinner vertical arms: straight stacks, touching edge to edge. Placed before the
-  // L/R walks so the snake turns around them like an obstacle.
-  if (sp) {
-    var j;
-    for (j = 0; j < sp.up.length; j++) items.push({ t: [sp.up[j][1], sp.up[j][0]], i: -1, arm: "U", armIdx: j, x: 0, y: -5 - 4 * j, w: 2, h: 4, v: true });
-    for (j = 0; j < sp.dn.length; j++) items.push({ t: [sp.dn[j][1], sp.dn[j][0]], i: -1, arm: "D", armIdx: j, x: 0, y: 3 + 4 * j, w: 2, h: 4, v: true });
-  }
 
   // Walk one arm. idxs in path order (nearest the pivot first).
   // dir: +1 walking right, -1 walking left. near: which stored half faces the pivot (0 for R arm, 1 for L arm).
@@ -369,9 +351,7 @@ function layoutBoard(st) {
   items.forEach(function (it) { x0 = Math.min(x0, it.x); y0 = Math.min(y0, it.y); x1 = Math.max(x1, it.x + it.w); y1 = Math.max(y1, it.y + it.h); });
   return {
     items: items, x0: x0, y0: y0, w: Math.max(x1 - x0, 4), h: Math.max(y1 - y0, 2),
-    tipL: tipL, tipR: tipR,
-    tipU: sp ? { x: 0, y: -5 - 4 * sp.up.length, w: 2, h: 4, v: true } : null,
-    tipD: sp ? { x: 0, y: 3 + 4 * sp.dn.length, w: 2, h: 4, v: true } : null
+    tipL: tipL, tipR: tipR
   };
 }
 
@@ -405,18 +385,7 @@ function endAnchor(st, lay, k, t) {
     r.disp = r.v ? [p[0], p[1]] : [p[0], p[1]];
     return r;
   }
-  if (k === "U") {
-    r = { x: lay.tipU.x, y: lay.tipU.y, w: 2, h: 4, v: true };
-    var ev = sp.up.length ? sp.up[sp.up.length - 1][1] : ch[sp.i][0];
-    p = t[0] === ev ? [t[0], t[1]] : [t[1], t[0]]; // near = p[0], must face down
-    r.disp = [p[1], p[0]];
-    return r;
-  }
-  r = { x: lay.tipD.x, y: lay.tipD.y, w: 2, h: 4, v: true };
-  var ev2 = sp.dn.length ? sp.dn[sp.dn.length - 1][0] : ch[sp.i][0];
-  p = t[1] === ev2 ? [t[0], t[1]] : [t[1], t[0]]; // near = p[1], must face up
-  r.disp = [p[1], p[0]];
-  return r;
+  throw new Error("endAnchor: only L and R ends exist");
 }
 
 
