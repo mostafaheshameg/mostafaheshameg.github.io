@@ -7,8 +7,9 @@
   var FK = "mhn.fired." + APP, OK = "mhn.on." + APP, prov = null, timer = null;
   function get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function supported() { return "Notification" in window; }
-  function perm() { return supported() ? Notification.permission : "unsupported"; }
+  function native() { return !!(window.AndroidApp && window.AndroidApp.schedule); }
+  function supported() { return native() || "Notification" in window; }
+  function perm() { if (native()) return window.AndroidApp.notifOk() ? "granted" : "default"; return supported() ? Notification.permission : "unsupported"; }
   function enabled() { return perm() === "granted" && get(OK, 0) === 1; }
   function show(n) {
     var opt = { body: n.body || "", tag: n.id, icon: "icon.svg", badge: "icon.svg", dir: "rtl", lang: "ar", data: { url: location.href } };
@@ -20,8 +21,20 @@
     }
     try { new Notification(n.title, opt); } catch (e) {}
   }
+  function nativeSync() {
+    var list = []; try { list = prov() || []; } catch (e) {}
+    var fired = get(FK, {}), now = Date.now(), out = [], ch = false;
+    list.forEach(function (n) {
+      if (!n || !n.id || fired[n.id]) return;
+      if (n.at > now && n.at < now + 14 * 86400000) out.push({ id: String(n.id), at: n.at, title: n.title, body: n.body || "" });
+      else if (n.at <= now && now - n.at < 36 * 3600 * 1000) { fired[n.id] = now; ch = true; out.push({ id: String(n.id), at: now + 1500, title: n.title, body: n.body || "" }); }
+    });
+    if (ch) set(FK, fired);
+    try { window.AndroidApp.schedule(JSON.stringify(out)); } catch (e) {}
+  }
   function check() {
     if (!enabled() || !prov) return;
+    if (native()) return nativeSync();
     var list = []; try { list = prov() || []; } catch (e) {}
     var fired = get(FK, {}), now = Date.now(), ch = false;
     list.forEach(function (n) {
@@ -38,8 +51,9 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
   }
   function ask(cb) {
+    if (native() && perm() === "granted") { set(OK, 1); start(); cb && cb(true); return; }
     if (!supported()) { alert("الإشعارات مش مدعومة في المتصفح ده."); return cb && cb(false); }
-    if (perm() === "denied") { alert("الإشعارات مقفولة. افتح إعدادات الموقع أو التطبيق واسمح بالإشعارات."); return cb && cb(false); }
+    if (!native() && perm() === "denied") { alert("الإشعارات مقفولة. افتح إعدادات الموقع أو التطبيق واسمح بالإشعارات."); return cb && cb(false); }
     var bg = document.createElement("div");
     bg.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:120;display:flex;align-items:center;justify-content:center;padding:20px";
     bg.innerHTML = '<div dir="rtl" style="background:var(--card,#fff);color:var(--ink,#111);border-radius:20px;max-width:360px;width:100%;padding:20px;font-family:inherit"><div style="font-size:18px;font-weight:800;margin-bottom:8px">تفعيل التنبيهات؟</div><div style="font-size:14px;line-height:1.7;opacity:.85;margin-bottom:16px">هنبعتلك تذكيرات مفيدة بس (مواعيد وحاجات خلصت). مفيش إعلانات في التنبيهات، وتقدر توقفها في أي وقت. التذكير بيوصل لما التطبيق يكون مفتوح أو شغّال في الخلفية.</div><div style="display:flex;gap:8px"><button id="mhnY" style="flex:1;min-height:44px;border:0;border-radius:12px;background:var(--accent,#2a6);color:#fff;font:700 15px inherit">فعّل</button><button id="mhnN" style="flex:1;min-height:44px;border:1px solid var(--line,#ccc);border-radius:12px;background:transparent;color:inherit;font:700 15px inherit">مش دلوقتي</button></div></div>';
@@ -47,6 +61,11 @@
     bg.querySelector("#mhnN").onclick = function () { bg.remove(); cb && cb(false); };
     bg.querySelector("#mhnY").onclick = function () {
       bg.remove();
+      if (native()) {
+        try { window.AndroidApp.askNotif(); } catch (e) {}
+        var tries = 0, iv = setInterval(function () { tries++; if (perm() === "granted") { clearInterval(iv); set(OK, 1); start(); cb && cb(true); } else if (tries > 40) { clearInterval(iv); cb && cb(false); } }, 1000);
+        return;
+      }
       Notification.requestPermission().then(function (p) { var ok = p === "granted"; set(OK, ok ? 1 : 0); if (ok) { start(); sync(true); show({ id: "welcome", title: "التنبيهات اشتغلت ✓", body: "هنفكّرك بالمهم بس." }); } cb && cb(ok); });
     };
   }
