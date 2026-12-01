@@ -1,4 +1,4 @@
-/* mh-extras.js v1 - shared extras for Mostafa Hesham apps.
+/* mh-extras.js v2 - shared extras for Mostafa Hesham apps.
    Live update banner, offline badge, install button, AR/EN switch, text size, haptics, share.
    (c) 2026 Mostafa Hesham, all rights reserved. */
 (function () {
@@ -92,10 +92,7 @@
   function tr(s) {
     var t = s.trim(); if (!t) return s;
     if (DICT[t] !== undefined) return s.replace(t, DICT[t]);
-    if (!/[\u0600-\u06FF]/.test(s)) return s;
-    var out = s;
-    for (var i = 0; i < KEYS.length; i++) { if (out.indexOf(KEYS[i]) >= 0) out = out.split(KEYS[i]).join(DICT[KEYS[i]]); }
-    return out;
+    return s;
   }
   function doText(n) {
     var v = n.nodeValue; if (!v || !/[\u0600-\u06FF]/.test(v)) return;
