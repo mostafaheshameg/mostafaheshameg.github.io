@@ -432,7 +432,8 @@ function home(){
  $("#app").innerHTML='<div class="wrap">'+head("",0)+'<h1>🁣 دومينو</h1><p class="sub">دومينو مصري أونلاين. العب ضد الكمبيوتر أو مع صحابك بكود غرفة.</p>'
  +'<button class="btn" data-go="play">العب ضد الكمبيوتر</button><button class="btn g" data-go="room">غرفة أصدقاء</button>'
  +'<div class="row" style="margin-top:6px"><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button></div>'
- +'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div></div>'+foot()+'</div>';}
+ +'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div></div>'
+ +'<div class="card"><h3>تنبيهات اللعب</h3><div class="sub" style="margin:0 0 8px">فكّرك بسهرة دومينو يوم الجمعة — تذكير واحد بس في الأسبوع.</div><button class="btn g s" data-act="ntf">'+((window.MHN&&MHN.enabled())?"مفعّل ✓ — إيقاف":"تفعيل")+'</button></div>'+foot()+'</div>';}
 var cfg={n:2,teams:false,lvl:"med"};
 function modeChips(){var m=[[2,false,"2 لاعبين"],[3,false,"3 لاعبين"],[4,false,"4 لاعبين"],[4,true,"فريقين 2 ضد 2"]];
  return '<div class="row">'+m.map(function(x){return '<button class="chip'+(cfg.n===x[0]&&cfg.teams===x[1]?" on":"")+'" data-mode="'+x[0]+(x[1]?"t":"")+'">'+x[2]+'</button>';}).join("")+'</div>';}
@@ -598,13 +599,15 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
   authed(function(idt){fetch(WK+"/join",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:c,name:S.name||"لاعب",idt:idt})}).then(function(r){return r.json();}).then(enter).catch(function(){toast("مفيش نت");});});}
  else if(a==="startRoom"){api("/start",{}).then(function(j){if(j&&j.room){var joined=j.room.seats.filter(function(s){return s&&!s.bot;}).length>1;if(joined){today();S.d.inv=1;save();}setRoom(j.room);}});}
  else if(a==="login"){if(window.MHAuth)MHAuth.open();}
+ else if(a==="ntf"){if(!window.MHN){toast("التنبيهات مش متاحة");}else if(MHN.enabled()){MHN.off();toast("التنبيهات اتقفلت");route();}else{ntfProv();MHN.ask(function(ok){if(ok&&MHN.sync)MHN.sync(true);route();});}}
  else if(a==="share"){var u=location.origin+location.pathname+"?room="+G.code,tx="تعالى نلعب دومينو! كود الغرفة: "+G.code;if(navigator.share)navigator.share({title:"دومينو",text:tx,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(tx+" "+u).then(function(){toast("اتنسخ");});}
  else if(a==="copy"){if(navigator.clipboard)navigator.clipboard.writeText(G.code).then(function(){toast("اتنسخ الكود");});}
 });
 load();applyStyle();if(window.MHAuth)MHAuth.onChange(function(){if(view==="room"&&!G)route();});
 var q=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);view=q?"room":"home";route();
 if(window.MHAuth){try{MHAuth.init({appId:"domino",getData:function(){return S;},applyData:function(d){if(d&&typeof d.coins==="number"){S.coins=Math.max(S.coins,d.coins);S.best=Math.max(S.best||0,d.best||0);S.owned=Array.from(new Set((S.owned||[]).concat(d.owned||[])));save();}},container:$("#hold")});}catch(e){}}
-window.addEventListener("load",function(){try{if(window.MHX&&window.MHX_DICT)MHX.addDict(window.MHX_DICT);}catch(e){}});
+function ntfProv(){if(!window.MHN||!MHN.provider)return;MHN.provider(function(){var d=new Date(),add=(5-d.getDay()+7)%7,t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+add,18,0,0);if(t.getTime()<Date.now())t.setDate(t.getDate()+7);return [{id:"fri-"+t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate(),at:t.getTime(),title:"سهرة دومينو 🁣",body:"الجمعة! افتح غرفة والعب مع أصحابك."}];});}
+window.addEventListener("load",function(){try{if(window.MHX&&window.MHX_DICT)MHX.addDict(window.MHX_DICT);}catch(e){}try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();}catch(e){}});
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});var _rc=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rc)return;_rc=true;location.reload();});}
 window.__T={get G(){return G},DM:DM,drawGame:drawGame};
 })();

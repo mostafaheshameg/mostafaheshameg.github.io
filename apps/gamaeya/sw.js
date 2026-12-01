@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "gamaeya-v4";
-const RUNTIME = "gamaeya-rt-v4";
+const VERSION = "gamaeya-v5";
+const RUNTIME = "gamaeya-rt-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -37,5 +37,18 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(req).then((hit) => {
     const net = fetch(req).then((res) => put(req, res)).catch(() => hit);
     return hit || net;
+  }));
+});
+
+self.addEventListener("push", (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
+  e.waitUntil(self.registration.showNotification(d.title || "جمعيتي", { body: d.body || "", icon: "icon.svg", badge: "icon.svg", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ("focus" in c) return c.focus(); }
+    return self.clients.openWindow(url);
   }));
 });

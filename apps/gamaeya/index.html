@@ -77,6 +77,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 <body>
 <div id="view"></div>
 <script src="/auth.js"></script>
+<script src="/mh-notify.js?v=1" defer></script>
 <script>
 (function(){
 "use strict";
@@ -257,11 +258,13 @@ function settings(){
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الحساب</div><div style="font-size:12.5px;color:var(--ink2)">'+(u?esc(u.email||"متزامن")+" · متزامن بين أجهزتك":"مش داخل. سجّل دخولك وبياناتك تتزامن.")+'</div></div><button class="btn ghost" id="acct" style="height:42px;padding:0 14px">'+(u?"حسابي":"دخول")+'</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الشكل</div></div><div style="display:flex;gap:6px">'+tb("auto","تلقائي")+tb("light","فاتح")+tb("dark","غامق")+'</div></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الجديد في التطبيق'+pillN()+'</div></div><button class="btn ghost" id="wnb" style="height:42px;padding:0 14px">عرض</button></div>'
+   +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">تنبيهات الجمعية</div><div style="font-size:12.5px;color:var(--ink2)">فكّرك أول كل شهر تسجّل الدفعات</div></div><button class="btn ghost" id="ntfBtn" style="height:42px;padding:0 14px">'+((window.MHN&&MHN.enabled())?"مفعّل ✓":"فعّل")+'</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">ملف فيه كل الجمعيات</div></div><button class="btn ghost" id="exp" style="height:42px;padding:0 14px">تنزيل</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">استرجاع نسخة</div></div><button class="btn ghost" id="imp" style="height:42px;padding:0 14px">استرجاع</button><input id="impf" type="file" accept="application/json,.json" style="display:none"></div>'
    +'<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div><button class="btn danger" id="wipe" style="height:42px;padding:0 14px">مسح</button></div>'
    +'<div class="hint">شغال أوفلاين وبياناتك على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a></div>');
   s.querySelector("#wnb").addEventListener("click",function(){closeSheet();whatsNew();});
+  s.querySelector("#ntfBtn").addEventListener("click",function(){if(!window.MHN)return toast("التنبيهات مش متاحة");if(MHN.enabled()){MHN.off();toast("التنبيهات اتقفلت");settings();return;}ntfProv();MHN.ask(function(ok){if(ok&&MHN.sync)MHN.sync(true);settings();});});
   s.querySelector("#acct").addEventListener("click",function(){closeSheet();if(window.MHAuth)MHAuth.open();else toast("الحساب مش متاح دلوقتي");});
   s.querySelectorAll("[data-th]").forEach(function(b){b.addEventListener("click",function(){setTheme(b.dataset.th);settings();});});
   s.querySelector("#exp").addEventListener("click",function(){var bl=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="gamaeya-backup.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("النسخة نزلت");});
@@ -270,6 +273,8 @@ function settings(){
   var w=s.querySelector("#wipe");w.addEventListener("click",function(){if(w.dataset.a==="1"){store={v:1,circles:[]};save();closeSheet();renderHome();toast("اتمسحت");return;}w.dataset.a="1";w.textContent="متأكد؟";setTimeout(function(){w.dataset.a="";w.textContent="مسح";},2500);});
 }
 
+function ntfProv(){if(!window.MHN||!MHN.provider)return;MHN.provider(function(){var d=new Date(),t=new Date(d.getFullYear(),d.getMonth()+1,1,10,0,0);return [{id:"mon-"+t.getFullYear()+"-"+(t.getMonth()+1),at:t.getTime(),title:"جمعيتي: شهر جديد بدأ",body:"سجّل دفعات الشهر وشوف الدور على مين."}];});}
+window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();}catch(e){}});
 function statement(c,sel){
   var L=[c.name+" - "+mLabel(c,sel),"القابض: "+c.members[sel].name+" ("+money(pot(c))+")"+(c.rcv&&c.rcv[sel]?" - استلم يوم "+c.rcv[sel]:""),"المطلوب من كل واحد: "+money(c.amount)+(c.due?" قبل يوم "+c.due:""),""];
   c.members.forEach(function(m){L.push((m.paid&&m.paid[sel]?"✅ ":"⬜ ")+m.name);});

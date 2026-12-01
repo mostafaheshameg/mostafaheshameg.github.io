@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "mouna-v11";
-const RUNTIME = "mouna-rt-v11";
+const VERSION = "mouna-v12";
+const RUNTIME = "mouna-rt-v12";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "/mh-extras.js?v=2", "/mh-notify.js?v=2"];
 
 self.addEventListener("install", (e) => {
@@ -40,6 +40,19 @@ self.addEventListener("fetch", (e) => {
   }));
 });
 
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ("focus" in c) return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
+});
+
+self.addEventListener("push", (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
+  e.waitUntil(self.registration.showNotification(d.title || "مونة البيت", { body: d.body || "", icon: "icon.svg", badge: "icon.svg", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
+});
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || "./";

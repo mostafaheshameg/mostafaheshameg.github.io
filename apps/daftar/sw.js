@@ -1,5 +1,5 @@
 /* دفتر الحساب - offline first */
-const VERSION = "daftar-v12";
+const VERSION = "daftar-v13";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 const RUNTIME = "daftar-rt-v11";
 
@@ -64,4 +64,17 @@ self.addEventListener("fetch", (e) => {
       return hit || net;
     })
   );
+});
+
+self.addEventListener("push", (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
+  e.waitUntil(self.registration.showNotification(d.title || "دفتر الحساب", { body: d.body || "", icon: "icon.svg", badge: "icon.svg", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ("focus" in c) return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });
