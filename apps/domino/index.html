@@ -344,7 +344,7 @@ function layoutBoard(st) {
   }
 
   var idxR = [], idxL = [], k;
-  for (k = spi + 1; k < ch.length; k++) idxR.push(k);
+  for (k = (sp ? spi + 1 : 1); k < ch.length; k++) idxR.push(k);
   if (sp) for (k = spi - 1; k >= 0; k--) idxL.push(k);
   var tipR = idxR.length ? walk(idxR, 1, 0) : null;
   var tipL = idxL.length ? walk(idxL, -1, 1) : null;
