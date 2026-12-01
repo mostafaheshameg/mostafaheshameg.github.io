@@ -96,7 +96,7 @@ var DM = (function () {
   function create(n, teams, target) {
     if (n < 2 || n > 4) n = 2;
     if (n !== 4) teams = false;
-    var st = { n: n, teams: !!teams, target: target || 100, scores: [], round: 0, phase: "play", seq: 0, log: [] };
+    var st = { n: n, teams: !!teams, target: (n === 2 && !teams) ? 101 : 151, scores: [], round: 0, phase: "play", seq: 0, log: [] };
     var k = teams ? 2 : n; for (var i = 0; i < k; i++) st.scores.push(0);
     deal(st, -1); return st;
   }
@@ -230,7 +230,7 @@ var DM = (function () {
   }
   return { create: create, deal: deal, legal: legal, apply: apply, canDraw: canDraw, mustPass: mustPass, nextRound: nextRound, botAction: botAction, view: view, ends: ends, handPips: handPips, teamOf: teamOf, setRng: setRng, eq: eq, pips: pips };
 })();
-
+if (typeof module !== "undefined") module.exports = DM;
 
 var SK="mhd.v1", WK="https://domino-api.mostafaheshameg.workers.dev";
 // Reserved extension point: optional Google Play cosmetic purchases (not implemented, no payments here).
@@ -278,7 +278,7 @@ function roomMenu(){$("#app").innerHTML='<div class="wrap">'+head("غرفة أص
 function misView(){today();$("#app").innerHTML='<div class="wrap">'+head("المهمات اليومية","home")+'<div class="card">'+MIS.map(function(m){var v=misVal(m),ok=v>=m.g,cl=S.d.claimed[m.id];return '<div class="mis"><div class="t">'+m.t+'<small>'+v+' / '+m.g+' · الجايزة '+m.r+' 🪙</small><div class="prog"><i style="width:'+(v/m.g*100)+'%"></i></div></div>'+(cl?'<span class="sub">✓ خدتها</span>':'<button class="btn s'+(ok?'':' g')+'" '+(ok?'':'disabled')+' data-claim="'+m.id+'">خد</button>')+'</div>';}).join("")+'</div><p class="sub">العملات للعب بس: مش بتتشترى بفلوس ومش بتتحوّل لفلوس ومالهاش علاقة بأي رهان. بتصرفها على أشكال القطع والطاولة.</p>'+foot()+'</div>';}
 var ITEMS=[["tile","ivory","قطع عاج",0],["tile","black","قطع سودا",100],["tile","green","قطع خضرا",150],["board","classic","طاولة خضرا",0],["board","night","طاولة ليلي",80],["board","gold","طاولة دهبي",200]];
 function storeView(){$("#app").innerHTML='<div class="wrap">'+head("المتجر","home")+'<div class="card">'+ITEMS.map(function(it){var own=S.owned.indexOf(it[1])>=0,sel=(it[0]==="tile"?S.theme:S.board)===it[1];return '<div class="mis"><div class="t">'+it[2]+'<small>'+(it[0]==="tile"?"شكل القطع":"لون الطاولة")+'</small></div>'+(sel?'<span class="sub">✓ مستخدم</span>':own?'<button class="btn s g" data-use="'+it[1]+'">استخدم</button>':'<button class="btn s'+(S.coins>=it[3]?'':' g')+'" data-buy="'+it[1]+'">'+it[3]+' 🪙</button>')+'</div>';}).join("")+'</div><p class="sub">كل حاجة هنا بالعملات اللي بتكسبها من اللعب بس.</p>'+foot()+'</div>';}
-function rulesView(){$("#app").innerHTML='<div class="wrap">'+head("القواعد (دومينو مصري)","home")+'<div class="card" style="line-height:1.9;font-size:14.5px">• 28 قطعة (من 0-0 لحد 6-6)، كل لاعب 7 قطع.<br>• في لاعبين اتنين: الباقي (14) سحب. في 3 لاعبين: الباقي (7) سحب. في 4 لاعبين: كل القطع اتوزعت ومفيش سحب.<br>• أول جولة: صاحب أعلى دبل (6-6 وبعده 5-5...) بيبدأ بيه. لو مفيش دبل، بيبدأ صاحب أكبر مجموع. الجولات بعدها بيبدأ الفايز.<br>• اللعب ضد عقارب الساعة: ضيف قطعة مطابقة لأي طرف في الخط.<br>• مفيش عندك قطعة؟ تسحب لحد ما تلاقي (لو فيه سحب)، ولو الباقي خلص تعدّي.<br>• الجولة بتخلص لما حد يخلّص قطعه (فايز)، أو تتقفل (محدش يقدر يلعب): يكسب اللي مجموع قطعه أقل.<br>• النقط: مجموع نقط قطع الخصوم. أول واحد (أو فريق في 2 ضد 2) يوصل 100 يكسب المباراة.<br>• لو التقفيل تعادل بين خصمين، الجولة بتتعاد من غير نقط.<br>• اللعب أونلاين: لو عدّى 60 ثانية على دورك بيلعب الكمبيوتر بدالك عشان اللعبة متقفش.</div>'+foot()+'</div>';}
+function rulesView(){$("#app").innerHTML='<div class="wrap">'+head("القواعد (دومينو مصري)","home")+'<div class="card" style="line-height:1.9;font-size:14.5px">• 28 قطعة (من 0-0 لحد 6-6)، كل لاعب 7 قطع.<br>• في لاعبين اتنين: الباقي (14) سحب. في 3 لاعبين: الباقي (7) سحب. في 4 لاعبين: كل القطع اتوزعت ومفيش سحب.<br>• أول جولة: صاحب أعلى دبل (6-6 وبعده 5-5...) بيبدأ بيه. لو مفيش دبل، بيبدأ صاحب أكبر مجموع. الجولات بعدها بيبدأ الفايز.<br>• اللعب ضد عقارب الساعة: ضيف قطعة مطابقة لأي طرف في الخط.<br>• مفيش عندك قطعة؟ تسحب لحد ما تلاقي (لو فيه سحب)، ولو الباقي خلص تعدّي.<br>• الجولة بتخلص لما حد يخلّص قطعه (فايز)، أو تتقفل (محدش يقدر يلعب): يكسب اللي مجموع قطعه أقل.<br>• النقط: مجموع نقط قطع الخصوم. أول واحد (أو فريق في 2 ضد 2) يوصل 101 نقطة في لعب اتنين، أو 151 نقطة في 3 و4 لاعبين و2 ضد 2، يكسب المباراة.<br>• لو التقفيل تعادل بين خصمين، الجولة بتتعاد من غير نقط.<br>• اللعب أونلاين: لو عدّى 60 ثانية على دورك بيلعب الكمبيوتر بدالك عشان اللعبة متقفش.</div>'+foot()+'</div>';}
 /* ---------- local game ---------- */
 function names(n,teams){var a=["أنت"];var b=["كمبيوتر 1","كمبيوتر 2","كمبيوتر 3"];for(var i=1;i<n;i++)a.push(b[i-1]);return a;}
 function startLocal(){var st=DM.create(cfg.n,cfg.teams,100);G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false};S.lvl=cfg.lvl;tick();drawGame();}
