@@ -200,9 +200,9 @@ li.tx{
 .sheet h3{margin:0 0 14px;font-size:19px;font-weight:800}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px;font-weight:600}
-.field input,.field textarea{
+.field input,.field textarea,.field select#pcd{
   width:100%;height:52px;padding:0 14px;border-radius:16px;border:1px solid var(--line);
-  background:var(--bg);outline:none;font-size:16px
+  background:var(--bg);outline:none;font-size:16px;color:var(--ink)
 }
 .field input:focus,.field textarea:focus{border-color:var(--accent)}
 .field textarea{height:auto;min-height:52px;padding:14px;resize:none}
@@ -428,6 +428,36 @@ function stmtPick(id){
   openSheet('<h3 id="sheetTitle">كشف الحساب كصورة</h3><div class="rowbtns"><button class="btn ghost wide" data-sm="30">آخر 30 يوم</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-sm="12">آخر 12 حركة</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-sm="all">كل الحركات (لحد 40)</button></div><div class="hint">الصورة بتتعمل على موبايلك وبتتشارك من غير ما تترفع على أي سيرفر.</div>');
   document.getElementById("sheet").onclick=function(e){var b=e.target.closest("[data-sm]");if(!b)return;closeSheet();stmtImg(id,b.dataset.sm);};
 }
+function ledgerImg(){
+  var R=store.people.map(function(p){return {p:p,b:balanceOf(p.id),late:!!lateOf(p.id)};}).filter(function(r){return r.b!==0;});
+  if(!R.length){toast("مفيش حسابات مفتوحة");return;}
+  R.sort(function(a,b){return Math.abs(b.b)-Math.abs(a.b);});
+  var more=Math.max(0,R.length-14);R=R.slice(0,14);
+  var W=800,H=400+R.length*100+(more?50:0)+90,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+  var ac=(getComputedStyle(document.documentElement).getPropertyValue("--accent")||"#0f766e").trim()||"#0f766e",F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,150);x.direction="rtl";x.textAlign="center";x.fillStyle="#fff";
+  x.font="bold 46px "+F;x.fillText("ملخص الحسابات",W/2,70);x.font="30px "+F;x.fillText(todayISO(),W/2,118);
+  x.fillStyle="#e2f4ec";x.fillRect(40,175,350,130);x.fillStyle="#fbeceb";x.fillRect(410,175,350,130);
+  x.textAlign="center";x.font="30px "+F;x.fillStyle="#3f5a4f";x.fillText("ليك عند الناس",215,218);x.fillStyle="#7a3b36";x.fillText("عليك للناس",585,218);
+  x.font="bold 44px "+F;x.fillStyle="#0b7a52";x.fillText(money(posSum()),215,274);x.fillStyle="#c0392b";x.fillText(money(negSum()),585,274);
+  var y=335;
+  R.forEach(function(r){
+    var pos=r.b>0;x.fillStyle=pos?"#eef8f3":"#fdf1f0";x.fillRect(40,y,W-80,88);
+    var nm=String(r.p.name).slice(0,22);x.textAlign="right";x.fillStyle="#12191d";x.font="bold 38px "+F;x.fillText(nm,W-62,y+57);
+    if(r.late){var nw=x.measureText(nm).width;x.font="bold 26px "+F;x.fillStyle="#c0392b";x.fillText("متأخر",W-62-nw-16,y+55);}
+    x.textAlign="left";x.fillStyle=pos?"#0b7a52":"#c0392b";x.font="bold 34px "+F;x.fillText((pos?"ليك ":"عليك ")+money(r.b),62,y+57);y+=100;
+  });
+  if(more){x.textAlign="center";x.fillStyle="#6b7780";x.font="30px "+F;x.fillText("و"+more+" كمان",W/2,y+28);y+=50;}
+  x.textAlign="center";x.fillStyle="#8a979e";x.font="28px "+F;x.fillText("دفتر الحساب",W/2,H-30);
+  cv.toBlob(function(b){
+    if(!b){toast("مقدرتش أعمل الصورة");return;}
+    var f=null;try{f=new File([b],"accounts.png",{type:"image/png"});}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="accounts.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");
+  },"image/png");
+}
+function posSum(){var s=0;store.people.forEach(function(p){var b=balanceOf(p.id);if(b>0)s+=b;});return s;}
+function negSum(){var s=0;store.people.forEach(function(p){var b=balanceOf(p.id);if(b<0)s-=b;});return s;}
 function stmtImg(id,mode){
   var p=personById(id); if(!p) return;
   var all=txOf(id),L;
@@ -642,6 +672,11 @@ window.addEventListener("hashchange",route);
 
 /* ---------- home ---------- */
 var searchQ="", filt="all";
+var WD=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
+function cdMap(){try{return JSON.parse(localStorage.getItem("daftar.chaseday")||"{}")||{};}catch(e){return {};}}
+function setCD(id,v){try{var m=cdMap();if(v===""||v==null)delete m[id];else m[id]=+v;localStorage.setItem("daftar.chaseday",JSON.stringify(m));}catch(e){}}
+function todayChase(){var m=cdMap(),d=new Date().getDay();return store.people.filter(function(p){return m[p.id]===d&&balanceOf(p.id)>0;});}
+function todayChaseHTML(){var n=todayChase().length;return n?'<div class="chase" data-todaychase="1" style="cursor:pointer"><span>النهارده تكلّم <b>'+n+'</b> '+(n===1?'واحد':n===2?'اتنين':'ناس')+'</span><button type="button" data-todaychase="1">افتح</button></div>':"";}
 function chaseHTML(){
   if(store.people.length<2) return "";
   var best=null,mx=0;
@@ -708,6 +743,7 @@ function renderHome(){
           + '<div class="chip neg"><div class="t"><span class="dot neg"></span>عليك للناس</div><div class="v num">'+money(t.owe)+'</div></div>'
         + '</div>'
       + '</section>'
+      + todayChaseHTML()
       + chaseHTML()
       + (lateCount()>0 ? '<div class="alertbar" data-filt="late">⏰ '+lateCount()+' حساب عدّى ميعاد سداده '+tagNew()+'</div>' : '')
       + (store.tx.length ? (function(){ var ms=monthStats(); return '<div class="stats"><h4>ملخص الشهر '+tagNew()+'</h4>'
@@ -715,6 +751,7 @@ function renderHome(){
           + '<div class="srow"><span>اتسجل عليك الشهر ده</span><b class="num">'+money(ms.b)+'</b></div>'
           + (ms.wn?'<div class="srow"><span>آخر 7 أيام ('+ms.wn+(ms.wn===1?' حركة':ms.wn===2?' حركتين':ms.wn<=10?' حركات':' حركة')+')</span><b class="num">+'+money(ms.wa)+' · −'+money(ms.wb)+'</b></div>':'')
           + (ms.top?'<div class="srow"><span>أكتر واحد عليه فلوس</span><b>'+esc(ms.top.name)+' · '+money(ms.tb)+'</b></div>':'')
+          + (store.people.length>1?'<button class="btn ghost wide" data-ledgerimg="1" style="margin-top:10px;height:40px">شارك الحساب كله كصورة</button>':'')
           + '</div>'; })() : '')
       + (store.people.length>1 ? '<div class="chipsrow">'
           + [["all","الكل"],["pos","ليك عندهم"],["neg","عليك ليهم"],["late","متأخرين"]].map(function(c){ return '<button data-filt="'+c[0]+'" class="'+(filt===c[0]?"on":"")+'">'+c[1]+'</button>'; }).join("")
@@ -807,12 +844,14 @@ function editPersonSheet(id){
   openSheet('<h3 id="sheetTitle">تعديل البيانات</h3>'
     + '<div class="field"><label for="pn">الاسم</label><input id="pn" value="'+esc(p.name)+'" autocomplete="off"></div>'
     + '<div class="field"><label for="pp">رقم الموبايل</label><input id="pp" type="tel" inputmode="tel" dir="ltr" value="'+esc(p.phone||"")+'" placeholder="01xxxxxxxxx"></div>'
+    + '<div class="field"><label for="pcd">يوم أتابعه فيه (اختياري)</label><select id="pcd"><option value="">مفيش</option>'+WD.map(function(w,i){return '<option value="'+i+'"'+(cdMap()[p.id]===i?' selected':'')+'>'+w+'</option>';}).join("")+'</select></div>'
     + '<div class="field"><label for="pcap">سقف السلف (اختياري)</label><input id="pcap" type="text" inputmode="decimal" placeholder="مثلاً 2000" value="'+(capOf(p.id)||"")+'" autocomplete="off"></div>'
     + '<div class="rowbtns"><button class="btn wide" id="savePerson">حفظ التعديل</button></div>'
     + '<div class="rowbtns" style="margin-top:10px"><button class="btn danger wide" id="delPerson">مسح الشخص وكل حركاته</button></div>');
   document.getElementById("savePerson").addEventListener("click",function(){
     var name=document.getElementById("pn").value.trim();
     if(!name){ toast("اكتب الاسم"); return; }
+    (function(){var d=document.getElementById("pcd");if(d)setCD(p.id,d.value);})();
     (function(){var c=document.getElementById("pcap");if(c){var v=parseFloat((c.value||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,""));setCap(p.id,v>0?v:0);}})();
     p.name=name; p.phone=document.getElementById("pp").value.replace(/[^\d+]/g,"");
     save(); closeSheet(); buzz(); renderPerson(p.id);
@@ -1113,6 +1152,14 @@ document.addEventListener("click",function(e){
     return;
   }
   if((el=e.target.closest("[data-rec]"))){ recSheet(el.dataset.rec); return; }
+  if((el=e.target.closest("[data-todaychase]"))){
+    var L=todayChase();if(!L.length)return;
+    if(L.length===1){go("#/p/"+encodeURIComponent(L[0].id));return;}
+    openSheet('<h3 id="sheetTitle">النهارده تكلّم</h3>'+L.map(function(p){return '<div class="settingsrow"><div><div class="st">'+esc(p.name)+'</div><div class="sd">'+money(balanceOf(p.id))+'</div></div><button class="btn ghost" data-gopers="'+p.id+'" style="height:42px;padding:0 14px">افتح</button></div>';}).join(""));
+    return;
+  }
+  if((el=e.target.closest("[data-gopers]"))){ var gid=el.dataset.gopers; closeSheet(); go("#/p/"+encodeURIComponent(gid)); return; }
+  if((el=e.target.closest("[data-ledgerimg]"))){ ledgerImg(); return; }
   if((el=e.target.closest("[data-stmtimg]"))){ stmtPick(el.dataset.stmtimg); return; }
   if((el=e.target.closest("[data-statement]"))){
     var txt=statementText(el.dataset.statement);
