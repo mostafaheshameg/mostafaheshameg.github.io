@@ -28,12 +28,13 @@ window.FNLIB=[["BETADIST","compat","التوزيع التراكمي لبيتا (
     noengine: ["قريبًا: الحاسبة لسه ما بتحسبهاش", "#7a4a00", "#fdebd0"],
     noeval: ["مش بتتحسب هنا (محتاجة بيانات خارجية)", "#555", "#eceff1"]
   };
-  var flt = "all", q = "";
+  var flt = "all", q = "", cat = null;
   function rows() {
     var data = compute(), cats = FNLIB_CATS, h = "", cnt = 0;
     cats.forEach(function (c) {
       var list = data.filter(function (f) {
         if (f.c !== c[0]) return false;
+        if (cat && c[0] !== cat) return false;
         if (flt === "lesson" && f.s !== "lesson") return false;
         if (flt === "soon" && f.s === "lesson") return false;
         if (q) { var s = q.toLowerCase(); if (f.n.toLowerCase().indexOf(s) < 0 && f.d.indexOf(q) < 0) return false; }
@@ -50,22 +51,48 @@ window.FNLIB=[["BETADIST","compat","التوزيع التراكمي لبيتا (
     });
     return { h: h || '<div class="card"><div class="sub">مفيش نتايج للبحث ده.</div></div>', n: cnt };
   }
+  function folders() {
+    var data = compute(), h = "";
+    FNLIB_CATS.forEach(function (c) {
+      var all = data.filter(function (f) { return f.c === c[0]; }); if (!all.length) return;
+      var done = all.filter(function (f) { return f.s === "lesson"; }).length;
+      h += '<div class="entry" data-lcat="' + c[0] + '"><div class="eicon fni">\ud83d\udcc1</div><div><h4>' + c[1] + '</h4><span class="lv">' + all.length + ' دالة · ' + done + ' فيها درس وتمرين</span></div><div class="st">\u2039</div></div>';
+    });
+    return h;
+  }
   function bindRows() {
+    [].forEach.call(document.querySelectorAll("[data-lcat]"), function (el) { el.onclick = function () { cat = el.dataset.lcat; window.libCat(); }; });
     [].forEach.call(document.querySelectorAll("[data-libl]"), function (el) { el.onclick = function () { openLesson(+el.dataset.libl); }; });
   }
   function paint() {
-    var r = rows(), box = document.getElementById("libbox");
+    var box = document.getElementById("libbox");
+    var r = (!cat && !q && flt === "all") ? { h: folders() } : rows();
     if (box) { box.innerHTML = r.h; bindRows(); }
     [].forEach.call(document.querySelectorAll("[data-lf]"), function (b) { b.classList.toggle("on", b.dataset.lf === flt); });
   }
   window.libHome = function () {
+    cat = null; flt = "all"; ret = window.libHome;
     view = "lib"; head("مكتبة الدوال"); document.getElementById("back").style.display = "";
     var data = compute(), n = data.length, withL = data.filter(function (f) { return f.s === "lesson"; }).length;
-    var h = '<div class="card"><h3>مكتبة كل دوال إكسل</h3><div class="sub">' + n + " دالة من إكسل الأصلي مقسمة حسب فئات مايكروسوفت. فيها درس وتمرين: <b>" + withL + "</b>. الباقي بيتضاف بالتدريج، والدوال اللي الحاسبة اللي في التطبيق لسه ما بتحسبهاش عليها علامة واضحة.</div>" +
+    var h = '<div class="card"><h3>مكتبة كل دوال إكسل</h3><div class="sub">' + n + " دالة من إكسل الأصلي مقسمة حسب فئات مايكروسوفت. اختار مجلد الفئة عشان تشوف دوالها، أو دوّر باسم الدالة. فيها درس وتمرين: <b>" + withL + "</b>. الباقي بيتضاف بالتدريج، والدوال اللي الحاسبة اللي في التطبيق لسه ما بتحسبهاش عليها علامة واضحة.</div>" +
       '<input id="libq" placeholder="دوّر باسم الدالة أو بالوصف" autocomplete="off" style="width:100%;margin-top:8px;padding:10px;border:1px solid var(--line,#d9e3dc);border-radius:12px;font-size:15px">' +
       '<div class="row" style="margin-top:8px"><button class="chip" data-lf="all">الكل</button><button class="chip" data-lf="lesson">فيها درس</button><button class="chip" data-lf="soon">قريبًا</button></div></div><div id="libbox"></div>';
     document.getElementById("app").innerHTML = h;
     var inp = document.getElementById("libq"); inp.value = q;
+    inp.addEventListener("input", function () { q = inp.value.trim(); paint(); });
+    [].forEach.call(document.querySelectorAll("[data-lf]"), function (b) { b.onclick = function () { flt = b.dataset.lf; paint(); }; });
+    paint();
+  };
+  window.libCat = function () {
+    var name = ""; FNLIB_CATS.forEach(function (c) { if (c[0] === cat) name = c[1]; });
+    ret = window.libCat; view = "libCat"; head(name); document.getElementById("back").style.display = "";
+    q = ""; flt = "all";
+    var all = compute().filter(function (f) { return f.c === cat; }), done = all.filter(function (f) { return f.s === "lesson"; }).length;
+    var h = '<div class="card"><h3>\ud83d\udcc1 ' + name + '</h3><div class="sub">' + all.length + " دالة · " + done + ' فيها درس وتمرين</div>' +
+      '<input id="libq" placeholder="دوّر في الفئة دي" autocomplete="off" style="width:100%;margin-top:8px;padding:10px;border:1px solid var(--line,#d9e3dc);border-radius:12px;font-size:15px">' +
+      '<div class="row" style="margin-top:8px"><button class="chip" data-lf="all">الكل</button><button class="chip" data-lf="lesson">فيها درس</button><button class="chip" data-lf="soon">قريبًا</button></div></div><div id="libbox"></div>';
+    document.getElementById("app").innerHTML = h;
+    var inp = document.getElementById("libq");
     inp.addEventListener("input", function () { q = inp.value.trim(); paint(); });
     [].forEach.call(document.querySelectorAll("[data-lf]"), function (b) { b.onclick = function () { flt = b.dataset.lf; paint(); }; });
     paint();
