@@ -212,6 +212,8 @@
         <button class="big-btn" id="derbyBtn" style="background:#6a1b9a;">ديربي الروح 🟣</button>
         <p id="derbyRecord" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
         <p id="ultrasLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
+        <button class="big-btn" id="mondialBtn" style="background:#f57f17;">مونديال الحارة 🏆</button>
+        <p id="mondialLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
         <button class="big-btn" id="jglBtn" style="background:#37474f;">تدريب النجم ⚽</button>
         <p id="trophyCase" style="text-align:center;font-size:.75rem;margin:6px 0 0;opacity:.9;"></p>
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
@@ -279,6 +281,16 @@
         </div>
         <p id="pensHint" style="text-align:center;margin:6px 0 2px;font-size:.8rem;">اختار زاوية وشوت! حارس الصقور بيتفرج عليك 👀</p>
         <p id="pensLog" style="text-align:center;margin:2px 0 4px;font-size:.78rem;min-height:1.2em;color:#ffe082;"></p>
+      </div>
+    </div>
+
+    <div class="overlay" id="mondialOv">
+      <div class="panel">
+        <h2>مونديال الحارة 🏆</h2>
+        <p id="mondialRound" style="text-align:center;margin:2px 0 6px;font-size:.85rem;color:#f6c445;"></p>
+        <div id="mondialBracket" style="font-size:.78rem;text-align:center;line-height:1.9;"></div>
+        <button class="big-btn" id="mondialPlay">العب ماتشك ⚽</button>
+        <button class="big-btn" id="mondialClose" style="background:#546e7a;">قفل</button>
       </div>
     </div>
 
@@ -493,6 +505,115 @@ function renderUltrasLine(){
   var u=loadUltras(), lv=ultrasLevel(u.pts);
   el.textContent='الألتراس: '+ULTRAS_NAMES[lv]+' ('+u.pts+' نقطة)'+(lv<5?(' | '+(ULTRAS_PTS[lv+1]-u.pts)+' نقطة للمستوى الجاي'):' 🔥');
 }
+
+/* ---------- مونديال الحارة 🏆 (الجمعة والسبت) ---------- */
+var LS_MONDIAL='match_mondial';
+function isMondialDay(){ var d=new Date().getDay(); return d===5||d===6; }
+function newMondial(){
+  var pool=GAME_DATA.awayPool.slice();
+  for(var i=pool.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  return {week:weekKey(), q:[GAME_DATA.home,pool[0],pool[1],pool[2],GAME_DATA.rival.team,pool[3],pool[4],pool[5]], s:[], f:[], round:0, champ:null, done:false, myOut:false};
+}
+function loadMondial(){
+  try{ var m=JSON.parse(localStorage.getItem(LS_MONDIAL)||'null'); if(m&&m.week===weekKey()&&m.q) return m; }catch(e){}
+  return newMondial();
+}
+function saveMondial(m){ try{ localStorage.setItem(LS_MONDIAL,JSON.stringify(m)); }catch(e){} }
+function simWinner(a,b){ return Math.random()<0.5?a:b; }
+function advanceMondial(md,userWon){
+  var H=GAME_DATA.home;
+  if(md.round===0){ md.s=[userWon?H:md.q[1], simWinner(md.q[2],md.q[3]), simWinner(md.q[4],md.q[5]), simWinner(md.q[6],md.q[7])]; md.round=1; }
+  else if(md.round===1){ md.f=[userWon?H:md.s[1], simWinner(md.s[2],md.s[3])]; md.round=2; }
+  else { md.champ=userWon?H:md.f[1]; md.done=true; }
+  if(!userWon){
+    md.myOut=true;
+    while(!md.done){
+      if(md.round===1){ md.f=[simWinner(md.s[0],md.s[1]), simWinner(md.s[2],md.s[3])]; md.round=2; }
+      else { md.champ=simWinner(md.f[0],md.f[1]); md.done=true; }
+    }
+  }
+}
+function mondialOpp(md){ return md.round===0?md.q[1]:(md.round===1?md.s[1]:md.f[1]); }
+var MONDIAL_ROUNDS=['ربع النهائي','نص النهائي','النهائي'];
+function renderMondialLine(){
+  var el=document.getElementById('mondialLine'); if(!el) return;
+  if(!isMondialDay()){ el.textContent='المونديال بيفتح يوم الجمعة والسبت 🏆'; return; }
+  var md=loadMondial();
+  if(md.done) el.textContent='بطل المونديال: '+md.champ+(md.champ===GAME_DATA.home?' 🏆🎉':'')+' | نسخة جديدة الأسبوع الجاي';
+  else if(md.myOut) el.textContent='خرجت من المونديال.. استنى النسخة الجاية 😔';
+  else el.textContent='المونديال شغال: '+MONDIAL_ROUNDS[md.round]+' ضد '+mondialOpp(md)+' 🔥';
+}
+function renderMondial(){
+  var md=loadMondial();
+  document.getElementById('mondialRound').textContent=md.done?('البطل: '+md.champ+' 🏆'):(md.myOut?'خرجت من البطولة':'الدور الحالي: '+MONDIAL_ROUNDS[md.round]);
+  var H=GAME_DATA.home;
+  function row(a,b,w){
+    var aw=w===a?'✅':'', bw=w===b?'✅':'';
+    return '<div>'+aw+' '+a+' × '+b+' '+bw+'</div>';
+  }
+  var h='<b>ربع النهائي</b>';
+  h+=row(md.q[0],md.q[1],md.s[0]); h+=row(md.q[2],md.q[3],md.s[1]); h+=row(md.q[4],md.q[5],md.s[2]); h+=row(md.q[6],md.q[7],md.s[3]);
+  if(md.s.length){
+    h+='<b style="color:#f6c445;">نص النهائي</b>';
+    h+=row(md.s[0],md.s[1],md.f[0]); h+=row(md.s[2],md.s[3],md.f[1]);
+  }
+  if(md.f.length){
+    h+='<b style="color:#f6c445;">النهائي</b>';
+    h+=row(md.f[0],md.f[1],md.champ);
+  }
+  if(md.champ) h+='<div style="margin-top:4px;font-weight:800;color:#f6c445;">🏆 البطل: '+md.champ+'</div>';
+  document.getElementById('mondialBracket').innerHTML=h;
+  document.getElementById('mondialPlay').style.display=(!md.done&&!md.myOut)?'':'none';
+}
+function startMondialMatch(){
+  var md=loadMondial();
+  newMatch();
+  lastMode='mondial';
+  st.mondial=true;
+  st.level=2+md.round;
+  awayNow=mondialOpp(md);
+  document.getElementById('awayName').textContent=awayNow;
+  askTactics(function(){
+    st.running=true;
+    crowdStart();
+    kickoffComment('مونديال الحارة 🏆 '+MONDIAL_ROUNDS[md.round]+' ضد '+awayNow+'.. الحارة كلها واقفة 🎙️');
+    flash('مونديال الحارة - '+MONDIAL_ROUNDS[md.round]+' 🏆');
+  });
+}
+function endMondial(win){
+  var md=loadMondial(), rnd=md.round;
+  st.endCtx='mondial';
+  advanceMondial(md,win);
+  saveMondial(md);
+  renderMondialLine();
+  if(win){
+    if(md.champ===GAME_DATA.home){
+      st.mondialChamp=true;
+      var tr=loadTrophies(); tr.push({when:Date.now(),mondial:true}); saveTrophies(tr);
+      endTitle.textContent='بطل مونديال الحارة! 🏆🌍';
+      endText.textContent='الشوربجية على قمة الحارة كلها! المونديال دخل الخزانة يا معلم!';
+      endBest.textContent='بطولاتك: '+tr.length+' 🏆';
+      addCredits(250);
+      sDerbyWin();
+    } else {
+      endTitle.textContent='في الطريق للقب! 🔥';
+      endText.textContent='كسبت '+st.my+'-'+st.op+(st.pensNote?(' بالترجيح '+st.pensNote):'')+'. الماتش الجاي ('+MONDIAL_ROUNDS[md.round]+'): '+mondialOpp(md);
+      endBest.textContent='';
+      addCredits(40+rnd*20);
+    }
+    var uls=loadUltras(), ulv0=ultrasLevel(uls.pts);
+    uls.pts+=2; saveUlsSafe(uls);
+    if(ultrasLevel(uls.pts)>ulv0) st.ultrasUp=ultrasLevel(uls.pts);
+    renderUltrasLine();
+  } else {
+    endTitle.textContent='الحارة ودعت المونديال 😔';
+    endText.textContent='خسرت '+st.my+'-'+st.op+(st.pensNote?(' بالترجيح '+st.pensNote):'')+'. البطل: '+md.champ+'. الأسبوع الجاي الحساب يتفتح من جديد!';
+    endBest.textContent='';
+    addCredits(10);
+  }
+  openEnd();
+}
+function saveUlsSafe(u){ saveUltras(u); }
 
 /* ---------- ذاكرة الملعب ---------- */
 var LS_GOALS='match_goals';
@@ -1020,7 +1141,7 @@ function newMatch(pitch){
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,z:0,vz:0,cv:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0,holdT:0},
     controlled:null, controlled2:null, versus:false, stealCd:0, skillCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
-    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1, ultrasUp:0, spotCd:0, pensNote:null, pensWin:false,
+    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1, ultrasUp:0, spotCd:0, pensNote:null, pensWin:false, mondial:false, mondialChamp:false,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
     replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1, tactic:'balance', tacticT:0, tacticTold:false,
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
@@ -2129,6 +2250,11 @@ function journalHeadline(){
   var s=st.stats, starN=star().name.split(' ')[0];
   var R=function(a){ return a[Math.floor(Math.random()*a.length)]; };
   var opp=oppLabel();
+  if(st.endCtx==='mondial'){
+    if(st.mondialChamp) return 'رسمياً: الشوربجية بطل مونديال الحارة! 🏆🌍';
+    if(st.pensNote) return st.pensWin?'المونديال: الشوربجية يحسمها بالترجيح ويكمل المشوار 🎯':'الحارة تودع المونديال بركلات الترجيح 😔';
+    return st.my>st.op?'المونديال: الشوربجية يواصل الزحف نحو اللقب 🏆':'الحارة تودع المونديال.. والعين على النسخة الجاية 😔';
+  }
   if(st.endCtx==='derby'){
     if(st.pensNote) return st.pensWin?'ديربي الروح: الحارة تحسمها بركلات الترجيح! 🎯🔥':'قلب الحارة مكسور.. الصقور يخطفون الديربي بالترجيح 🟣';
     return st.my>st.op?'ديربي الروح: الحارة تذبح الصقور في عقر الديربي! 🔥':'فضيحة الديربي: '+GAME_DATA.rival.captain+' يسرق براءة الحارة! 🟣';
@@ -2155,6 +2281,7 @@ function journalPitchName(){
   return {grass:'ملعب النجيل',night:'الستاد الليلي',beach:'شاطئ الحارة',roof:'سطح العمارة',school:'ساحة المدرسة',street:'شارعنا'}[st.pitch]||'الملعب';
 }
 function journalModeName(){
+  if(st.mondial) return 'مونديال الحارة';
   if(st.derby) return 'ديربي الروح';
   if(st.cup) return 'الدورة الرمضانية';
   if(st.challenge) return 'تحدي النجوم';
@@ -2307,6 +2434,15 @@ function endMatch(){
     endBest.textContent='المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥';
     renderDerbyLine();
     openEnd();
+    return;
+  }
+  if(st.mondial){
+    if(st.my===st.op&&!st.pensNote){
+      st.endCtx='mondial';
+      startPens(function(win,note){ st.pensWin=win; st.pensNote=note; endMondial(win); }, {kit:'#1e88e5', hint:'اختار زاوية وشوت.. الترجيح يحسم المونديال 👀'});
+      return;
+    }
+    endMondial(st.my>st.op);
     return;
   }
   if(st.versus){
@@ -2750,7 +2886,7 @@ function drawUltrasOv(){
 
 /* ---------- ركلات الترجيح في الديربي 🥅 ---------- */
 var LS_PENZ='match_penzones';
-var pens=null, pensKeeperSet=null, pensCanvas=null, pctx=null;
+var pens=null, pensKeeperSet=null, pensKit=null, pensCanvas=null, pctx=null;
 function penZoneXY(z){ var c=z%3, r=Math.floor(z/3); return {x:80+c*80, y:54+r*48}; }
 function pensLoadHist(){ try{ var h=JSON.parse(localStorage.getItem(LS_PENZ)||'[]'); return Array.isArray(h)?h:[]; }catch(e){ return []; } }
 function pensSaveHist(z){ try{ var h=pensLoadHist(); h.push(z); if(h.length>12) h=h.slice(h.length-12); localStorage.setItem(LS_PENZ,JSON.stringify(h)); }catch(e){} }
@@ -2772,7 +2908,7 @@ function pensUI(){
   }
   document.getElementById('pensRounds').textContent=dots;
   document.getElementById('pensZones').style.display=pens.anim||pens.over?'none':'grid';
-  document.getElementById('pensHint').textContent=pens.over?'':(pens.anim?'...':'اختار زاوية وشوت! حارس الصقور بيتفرج عليك 👀');
+  document.getElementById('pensHint').textContent=pens.over?'':(pens.anim?'...':(pens.hint||'اختار زاوية وشوت! حارس الصقور بيتفرج عليك 👀'));
 }
 function drawPens(bx,by,kx,ky,krot){
   if(!pctx){ pensCanvas=document.getElementById('pensCanvas'); pctx=pensCanvas.getContext('2d'); }
@@ -2822,9 +2958,10 @@ function pensDecided(){
   if(pens.round>=5&&pens.my!==pens.op) return true;
   return false;
 }
-function startPens(){
-  pens={round:0, my:0, op:0, shots:[], kicks:[], anim:false, over:false, keeperPick:0};
-  if(!pensKeeperSet){ try{ pensKeeperSet=renderSet({kit:'#6a1b9a',shorts:'#241b2e',skin:SKINS[2],hair:HAIRS[1],style:'short',number:1,name:'صاعقة'}); }catch(e){} }
+function startPens(cb, opts){
+  var kit=(opts&&opts.kit)||'#6a1b9a';
+  pens={round:0, my:0, op:0, shots:[], kicks:[], anim:false, over:false, keeperPick:0, custom:cb||null, hint:(opts&&opts.hint)||null};
+  if(!pensKeeperSet||pensKit!==kit){ pensKit=kit; try{ pensKeeperSet=renderSet({kit:kit,shorts:'#241b2e',skin:SKINS[2],hair:HAIRS[1],style:'short',number:1,name:'حارس'}); }catch(e){} }
   pens.keeperPick=pensPredict();
   document.getElementById('pensLog').textContent='';
   document.getElementById('pensOv').classList.add('open');
@@ -2872,6 +3009,15 @@ function finishPens(){
   var win=pens.my>pens.op;
   st.pensWin=win;
   st.pensNote='('+pens.my+'-'+pens.op+')';
+  if(pens.custom){
+    var cb=pens.custom, note=st.pensNote;
+    if(win){ sDerbyWin(); } else { sBad(); }
+    setTimeout(function(){
+      document.getElementById('pensOv').classList.remove('open');
+      cb(win,note);
+    },900);
+    return;
+  }
   var rv=loadRival();
   if(win){
     rv.w++; rv.level=Math.min(rv.level+1,6);
@@ -3048,6 +3194,21 @@ document.getElementById('derbyBtn').addEventListener('click',function(){
   startOv.classList.remove('open');
   startDerby();
 });
+document.getElementById('mondialBtn').addEventListener('click',function(){
+  ac();
+  if(!isMondialDay()){ flash('المونديال بيفتح يوم الجمعة والسبت بس 🏆🔒'); return; }
+  renderMondial();
+  document.getElementById('mondialOv').classList.add('open');
+});
+document.getElementById('mondialPlay').addEventListener('click',function(){
+  ac(); sWhistle();
+  document.getElementById('mondialOv').classList.remove('open');
+  startOv.classList.remove('open');
+  startMondialMatch();
+});
+document.getElementById('mondialClose').addEventListener('click',function(){
+  ac(); document.getElementById('mondialOv').classList.remove('open');
+});
 document.getElementById('cupBtn').addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
@@ -3060,6 +3221,7 @@ againBtn.addEventListener('click',function(){
   else if(lastMode==='street'){ startStreet(); }
   else if(lastMode==='versus'){ startVersus(); }
   else if(lastMode==='derby'){ startDerby(); }
+  else if(lastMode==='mondial'){ var mdx=loadMondial(); if(mdx.done||mdx.myOut){ startOv.classList.add('open'); } else { renderMondial(); document.getElementById('mondialOv').classList.add('open'); } }
   else if(lastMode==='league'){ var lg2=loadLeague(); if(lg2.round<5){ startLeagueMatch(); } else { startOv.classList.add('open'); } }
   else if(lastMode==='story'){ if(loadStory()>=STORY.length){ startOv.classList.add('open'); } else { startStoryChapter(loadStory()); } }
   else if(lastMode==='cup'&&cup){ startCupMatch(); }
@@ -3073,6 +3235,7 @@ againBtn.addEventListener('click',function(){
   renderShop();
   renderDerbyLine();
   renderUltrasLine();
+  renderMondialLine();
   var tr2=loadTrophies();
   document.getElementById('trophyCase').textContent=tr2.length?('خزانة البطولات: '+'🏆'.repeat(Math.min(tr2.length,5))+' ×'+tr2.length):'خزانة البطولات فاضية.. الدورة الرمضانية مستنياك 🌙';
 })();
