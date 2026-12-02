@@ -2245,11 +2245,158 @@ function mxlBankCase(ci){
  mx$("#mxSkip").onclick=function(){mxlBank();};
 }
 
+/* ---------- v80: اعمل تقرير المدير ---------- */
+var MXL_REP=[
+ {icon:"🛒",t:"تقرير المبيعات الأسبوعي",place:"سوبر ماركت البركة — فرعين",no:"51",stamp:"تقرير للمدير",
+  brief:"المدير عايز تقرير آخر 3 أيام للفرعين. كشف المبيعات تحت، والتقرير فاضي — كل معادلة صح بتملى سطر فيه.",
+  cols:[["اليوم","A"],["الفرع","B"],["المبيعات","C"]],
+  rows:[["السبت","المعادي",5000],["السبت","نصر",4200],["الحد","المعادي",6100],["الحد","نصر",3800],["التلات","المعادي",5500],["التلات","نصر",4600]],
+  qs:[
+   {ask:"أول سطر في التقرير: إجمالي مبيعات فرع المعادي في التلات أيام. اكتب المعادلة في G1.",
+    need:16600,raw:"SUMIF",ans:'=SUMIF(B1:B6,"المعادي",C1:C6)',hint:'=SUMIF(B1:B6,"المعادي",C1:C6)',line:"إجمالي مبيعات المعادي",unit:" جنيه"},
+   {ask:"السطر التاني: كام يوم فرع المعادي باع فيه أكتر من 5000؟ (شرطين مع بعض: الفرع المعادي + مبيعات أكبر من 5000).",
+    need:2,raw:"COUNTIFS",ans:'=COUNTIFS(B1:B6,"المعادي",C1:C6,">5000")',hint:'=COUNTIFS(B1:B6,"المعادي",C1:C6,">5000")',line:"أيام المعادي فوق 5000",unit:" يوم"},
+   {ask:"آخر سطر: حالة الأسبوع. هدف الفرعين مع بعض 25000 — لو الإجمالي عدّى الهدف اكتب \"الأسبوع أخضر\"، غير كده \"الأسبوع محتاج شغل\".",
+    need:"الأسبوع أخضر",raw:"IF",ans:'=IF(SUM(C1:C6)>=25000,"الأسبوع أخضر","الأسبوع محتاج شغل")',hint:'=IF(SUM(C1:C6)>=25000,"الأسبوع أخضر","الأسبوع محتاج شغل")',line:"حالة الأسبوع",unit:""}]},
+ {icon:"☕",t:"تقرير طلبات الكافيه",place:"كافيه الركن — المعادي",no:"23",stamp:"تقرير للمدير",
+  brief:"صاحب الكافيه حاسس إن الدليفري بقى أهم من المحلي بس عايز الرقم يتكلم. كشف طلبات النهارده تحت.",
+  cols:[["الطلب","A"],["النوع","B"],["القيمة","C"]],
+  rows:[["طلب 1","دليفري",250],["طلب 2","محلي",120],["طلب 3","دليفري",300],["طلب 4","دليفري",150],["طلب 5","محلي",90],["طلب 6","دليفري",400]],
+  qs:[
+   {ask:"أول سطر: إجمالي فلوس طلبات الدليفري النهارده. اكتبها في G1.",
+    need:1100,raw:"SUMIF",ans:'=SUMIF(B1:B6,"دليفري",C1:C6)',hint:'=SUMIF(B1:B6,"دليفري",C1:C6)',line:"إجمالي الدليفري",unit:" جنيه"},
+   {ask:"السطر التاني: كام طلب دليفري جه النهارده؟",
+    need:4,raw:"COUNTIF",ans:'=COUNTIF(B1:B6,"دليفري")',hint:'=COUNTIF(B1:B6,"دليفري")',line:"عدد طلبات الدليفري",unit:" طلب"},
+   {ask:"آخر سطر — سؤال صاحب الكافيه نفسه: هل الدليفري جاب أكتر من نص إجمالي النهارده؟ لو أيوه اكتب \"الدليفري هو البطل\"، غير كده \"المحلي أقوى\". (قارن SUMIF الدليفري بنص SUM الكل).",
+    need:"الدليفري هو البطل",raw:"IF",ans:'=IF(SUMIF(B1:B6,"دليفري",C1:C6)>SUM(C1:C6)/2,"الدليفري هو البطل","المحلي أقوى")',hint:'=IF(SUMIF(B1:B6,"دليفري",C1:C6)>SUM(C1:C6)/2,"الدليفري هو البطل","المحلي أقوى")',line:"الدليفري أكتر من النص؟",unit:""}]},
+ {icon:"👗",t:"تقرير أقسام المحل",place:"محل ستايل — ملابس",no:"76",stamp:"تقرير للمدير",
+  brief:"تقرير نهاية الأسبوع لأقسام المحل: أنهي قسم شاغل، وأنهي صنف بيكسر الدنيا.",
+  cols:[["القسم","A"],["الصنف","B"],["الإيراد","C"]],
+  rows:[["رجالي","بدلة",4500],["حريمي","فستان",4000],["أطفال","طقم",3200],["رجالي","قميص",2100],["حريمي","بلوزة",1200]],
+  qs:[
+   {ask:"أول سطر: إجمالي إيراد قسم الحريمي. اكتبه في G1.",
+    need:5200,raw:"SUMIF",ans:'=SUMIF(A1:A5,"حريمي",C1:C5)',hint:'=SUMIF(A1:A5,"حريمي",C1:C5)',line:"إيراد قسم الحريمي",unit:" جنيه"},
+   {ask:"السطر التاني: كام صنف إيراده عدّى 3000؟",
+    need:3,raw:"COUNTIF",ans:'=COUNTIF(C1:C5,">3000")',hint:'=COUNTIF(C1:C5,">3000")',line:"أصناف فوق 3000",unit:" صنف"},
+   {ask:"آخر سطر: متوسط إيراد الصنف الواحد في قسم الرجالي.",
+    need:3300,raw:"AVERAGEIF",ans:'=AVERAGEIF(A1:A5,"رجالي",C1:C5)',hint:'=AVERAGEIF(A1:A5,"رجالي",C1:C5)',line:"متوسط صنف الرجالي",unit:" جنيه"}]},
+ {icon:"🚕",t:"تقرير أسطول التوصيل",place:"شركة وصّل — دليفري",no:"34",stamp:"تقرير للمدير",
+  brief:"المشرف عايز يقارن بين سائقين آخر يومين: مين ياخد حافز الأسبوع؟",
+  cols:[["السائق","A"],["اليوم","B"],["الرحلات","C"],["الإيراد","D"]],
+  rows:[["سيد","السبت",12,1800],["عماد","السبت",9,1305],["سيد","الحد",11,1650],["عماد","الحد",10,1450]],
+  qs:[
+   {ask:"أول سطر: إجمالي رحلات سيد في اليومين. اكتبه في G1.",
+    need:23,raw:"SUMIF",ans:'=SUMIF(A1:A4,"سيد",C1:C4)',hint:'=SUMIF(A1:A4,"سيد",C1:C4)',line:"رحلات سيد",unit:" رحلة"},
+   {ask:"السطر التاني: إجمالي إيراد عماد في اليومين. (عمود الإيراد هو D).",
+    need:2755,raw:"SUMIF",ans:'=SUMIF(A1:A4,"عماد",D1:D4)',hint:'=SUMIF(A1:A4,"عماد",D1:D4)',line:"إيراد عماد",unit:" جنيه"},
+   {ask:"آخر سطر — قرار الحافز: مين جاب إيراد أكتر في اليومين؟ قارن SUMIF سيد بـ SUMIF عماد على عمود الإيراد، واكتب اسم الكسبان.",
+    need:"سيد",raw:"IF",ans:'=IF(SUMIF(A1:A4,"سيد",D1:D4)>SUMIF(A1:A4,"عماد",D1:D4),"سيد","عماد")',hint:'=IF(SUMIF(A1:A4,"سيد",D1:D4)>SUMIF(A1:A4,"عماد",D1:D4),"سيد","عماد")',line:"صاحب الحافز",unit:""}]},
+ {icon:"📚",t:"تقرير المكتبة",place:"مكتبة المعرفة",no:"92",stamp:"تقرير للمدير",
+  brief:"المديرة عايزة تعرف أداء الأسبوع قبل ما تطلب بضاعة جديدة. الهدف كان 10000 جنيه.",
+  cols:[["القسم","A"],["الصنف","B"],["الإيراد","C"]],
+  rows:[["كتب","روايات",2400],["أدوات","أقلام",900],["كتب","مراجعة",3100],["أدوات","كراسات",1200],["كتب","قصص أطفال",1500]],
+  qs:[
+   {ask:"أول سطر: إجمالي إيراد قسم الكتب. اكتبه في G1.",
+    need:7000,raw:"SUMIF",ans:'=SUMIF(A1:A5,"كتب",C1:C5)',hint:'=SUMIF(A1:A5,"كتب",C1:C5)',line:"إيراد قسم الكتب",unit:" جنيه"},
+   {ask:"السطر التاني: كام صنف إيراده أقل من 1000؟ (دول اللي محتاجين مراجعة).",
+    need:1,raw:"COUNTIF",ans:'=COUNTIF(C1:C5,"<1000")',hint:'=COUNTIF(C1:C5,"<1000")',line:"أصناف تحت 1000",unit:" صنف"},
+   {ask:"آخر سطر: حالة الأسبوع. لو إجمالي الأسبوع عدّى 10000 اكتب \"المكتبة عدّت الهدف\"، غير كده \"المكتبة تحت الهدف\". (الحقيقة مهمة حتى لو مش حلوة).",
+    need:"المكتبة تحت الهدف",raw:"IF",ans:'=IF(SUM(C1:C5)>=10000,"المكتبة عدّت الهدف","المكتبة تحت الهدف")',hint:'=IF(SUM(C1:C5)>=10000,"المكتبة عدّت الهدف","المكتبة تحت الهدف")',line:"حالة الأسبوع",unit:""}]}
+];
+function repSetup(cs){
+ var s={};
+ cs.rows.forEach(function(r,i){
+  cs.cols.forEach(function(c,j){s[c[1]+(i+1)]=r[j];});
+ });
+ return s;
+}
+function repDataPaper(cs){
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.place)+' — الكشف</div>'
+ +'<table class="lifetbl"><tr><th class="rn"></th>';
+ cs.cols.forEach(function(c){h+='<th>'+esc(c[0])+'<span class="liferef">'+c[1]+'</span></th>';});
+ h+='</tr>';
+ cs.rows.forEach(function(r,i){
+  h+='<tr><td class="rn">'+(i+1)+'</td>';
+  r.forEach(function(v){h+='<td>'+esc(String(v))+'</td>';});
+  h+='</tr>';
+ });
+ return h+'</table></div>';
+}
+function repReportPaper(cs,done,ci){
+ var h='<div class="lifepaper" style="transform:rotate(-.4deg);border-color:#86efac"><div class="lifehead" style="font-size:13px">📈 تقرير المدير — '+esc(cs.t)+'</div>'
+ +'<table class="lifetbl">';
+ cs.qs.forEach(function(q,qi){
+  var solved=done[ci+"|"+qi];
+  h+='<tr><td>'+esc(q.line)+'</td><td style="text-align:left;direction:rtl;font-weight:700">'+(solved?esc(String(q.need))+esc(q.unit):'<span style="color:#b45309">؟</span>')+'</td></tr>';
+ });
+ return h+'</table></div>';
+}
+function mxlRep(){
+ setV("mxlRep");mxCat=-1;setT("تقرير المدير");setBack(true);
+ var done=(store.rep&&store.rep.done)||{};
+ var dn=0;MXL_REP.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 اعمل تقرير المدير</h3>'
+ +'<div class="sub">المدير طلب تقرير، والتقرير فاضي سطر سطر. كل معادلة صح بتملى سطر فيه قدامك: SUMIF وCOUNTIF وAVERAGEIF وIF — وفي الآخر تقرير كامل جاهز. ('+dn+' من '+MXL_REP.length*3+' سطر)</div></div>';
+ MXL_REP.forEach(function(cs,i){
+  var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxrepc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 أسطر في التقرير'+(cd?' · اتكتب '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlRepCase(ci){
+ var cs=MXL_REP[ci];if(!cs){mxlRep();return;}
+ var done=(store.rep&&store.rep.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ setV("mxlRepCase");mxCat=-1;setT("📈 "+cs.t);setBack(true);
+ if(qi>=3){
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 التقرير خلص ✓</h3><div class="sub">تقرير "'+esc(cs.t)+'" جاهز يتبعت للمدير.</div></div>'
+  +repReportPaper(cs,done,ci)
+  +'<div class="card"><div class="row2"><button class="btn g" id="repBack">قايمة التقارير</button>'+(ci+1<MXL_REP.length?'<button class="btn" id="repNext">التقرير اللي بعده ←</button>':'')+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#repBack").onclick=function(){mxlRep();};
+  var nx=mx$("#repNext");if(nx)nx.onclick=function(){mxlRepCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var h=lifeCSS()+'<div class="card"><span class="chip">📈 '+esc(cs.t)+'</span> <span class="chip">سطر '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +repDataPaper(cs)
+ +repReportPaper(cs,done,ci)
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_REP_CUR={ci:ci,qi:qi,ans:q.ans};
+ var inp=mx$("#mxin");inp.focus();
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"rep",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس السطر ده محتاج تستخدم "+q.raw+".";return;}
+  var raw=repSetup(cs);raw.G1=v;
+  var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
+  var want=q.need,ok=false;
+  if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
+  else{ok=got!=null&&String(got).trim()===String(want).trim();}
+  if(ok){
+   store.rep=store.rep||{done:{}};store.rep.done[ci+"|"+qi]=1;ssave();
+   fb.className="feedback ok";
+   fb.innerHTML="مظبوطة! ✓ السطر اتكتب في التقرير"+(qi<2?"":" — دي كانت آخر سطر")+'<br><button class="btn" id="repGo" style="margin:4px">'+(qi<2?"السطر اللي بعده ←":"اعتماد التقرير ✓")+'</button>';
+   mx$("#repGo").onclick=function(){mxlRepCase(ci);};
+  }
+  else{mistAdd({k:"rep",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="لأ، لسه مش مظبوطة. راجع الكشف كويس.<br>تلميح: "+esc(q.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlRep();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -4703,6 +4850,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxaudit="1"><div class="eicon">🕵️</div><div><h4>المدقق</h4><span class="lv">5 قضايا تدقيق: ورقتين المفروض متطابقين بس فيهم اختلافات مدسوسة — طلّعها بالمعادلات ('+audN+'/15)</span></div><div class="st">‹</div></div>';
  var bnkN=0;var bnkDone=(store.bank&&store.bank.done)||{};for(var bnkI=0;bnkI<MXL_BANK.length;bnkI++){for(var bnkQ=0;bnkQ<3;bnkQ++)if(bnkDone[bnkI+"|"+bnkQ])bnkN++;}
  h+='<div class="entry" data-mxbank="1"><div class="eicon">🏦</div><div><h4>موظف البنك</h4><span class="lv">5 ورديات في قسم الائتمان: اكتب قرار كل طلب قرض بمعادلة — AND وOR وCOUNTIF وSUMIF ('+bnkN+'/15)</span></div><div class="st">‹</div></div>';
+ var repN=0;var repDone=(store.rep&&store.rep.done)||{};for(var repI=0;repI<MXL_REP.length;repI++){for(var repQ=0;repQ<3;repQ++)if(repDone[repI+"|"+repQ])repN++;}
+ h+='<div class="entry" data-mxrep="1"><div class="eicon">📈</div><div><h4>اعمل تقرير المدير</h4><span class="lv">5 تقارير فاضية سطر سطر: كل معادلة صح بتملى سطر — SUMIF وCOUNTIF وAVERAGEIF وIF ('+repN+'/15)</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -4774,6 +4923,8 @@ function bindClicks(){
   var mac=e.target.closest("[data-mxaudc]");if(mac){mxlAuditCase(+mac.dataset.mxaudc);return;}
   var mbk=e.target.closest("[data-mxbank]");if(mbk){mxlBank();return;}
   var mbc=e.target.closest("[data-mxbankc]");if(mbc){mxlBankCase(+mbc.dataset.mxbankc);return;}
+  var mrp=e.target.closest("[data-mxrep]");if(mrp){mxlRep();return;}
+  var mrc=e.target.closest("[data-mxrepc]");if(mrc){mxlRepCase(+mrc.dataset.mxrepc);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
@@ -4808,6 +4959,8 @@ if(OWN){
   if(mxView==="mxlAuditCase"){mxlAudit();return;}
   if(mxView==="mxlBank"){mxlTools();return;}
   if(mxView==="mxlBankCase"){mxlBank();return;}
+  if(mxView==="mxlRep"){mxlTools();return;}
+  if(mxView==="mxlRepCase"){mxlRep();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -4834,5 +4987,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
