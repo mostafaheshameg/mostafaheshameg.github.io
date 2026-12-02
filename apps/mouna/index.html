@@ -701,6 +701,24 @@ function renderHome(){
     + '<button class="fab" data-add>'+I.plus+'ضيف صنف</button>';
 }
 function stepSize(it){ return /كيلو|لتر|kg|جرام/i.test(it.unit||"")?0.25:1; }
+function catList(){ var c=[]; CATALOG.forEach(function(x){ if(c.indexOf(x[2])<0) c.push(x[2]); }); c.push("أخرى"); return c; }
+function catOfName(name){
+  var n=normalize(name), r="";
+  store.items.forEach(function(x){ if(!r && x.cat && normalize(x.name)===n) r=x.cat; });
+  if(!r) CATALOG.forEach(function(c){ if(!r && normalize(c[0])===n) r=c[2]; });
+  return r||"أخرى";
+}
+function mergeStore(o){
+  o=fixStore(o); var add=0, upd=0;
+  o.items.forEach(function(n){
+    var ex=null; store.items.forEach(function(x){ if(normalize(x.name)===normalize(n.name)) ex=x; });
+    if(!ex){ store.items.push(n); add++; }
+    else if((n.updatedAt||"")>(ex.updatedAt||"")){ var id=ex.id; Object.keys(n).forEach(function(k){ ex[k]=n[k]; }); ex.id=id; upd++; }
+  });
+  var ids={}; store.buys.forEach(function(b){ ids[b.id]=1; }); o.buys.forEach(function(b){ if(b.id&&!ids[b.id]) store.buys.push(b); });
+  var oi={}; store.offers.forEach(function(b){ oi[b.id]=1; }); o.offers.forEach(function(b){ if(b.id&&!oi[b.id]) store.offers.push(b); });
+  return {add:add,upd:upd};
+}
 function spendSheet(){
   var by={}; store.buys.forEach(function(b){ var k=(b.at||"").slice(0,7); if(k) by[k]=(by[k]||0)+(+b.price||0); });
   var keys=Object.keys(by).sort().reverse().slice(0,6);
@@ -708,7 +726,12 @@ function spendSheet(){
     return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>'+nm+'</span><b>'+money(by[k])+'</b></div>'; }).join(""):'<div class="hint">لسه مفيش مشتريات متسجلة.</div>';
   var last=store.buys.slice().sort(function(a,b){ return (b.at||"")<(a.at||"")?-1:1; }).slice(0,30).map(function(b){
     return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;font-size:13.5px"><span>'+esc(b.name)+(b.qty?' · '+(Math.round(b.qty*100)/100):'')+'<span style="color:var(--ink3)"> · '+new Date(b.at).toLocaleDateString("ar-EG")+'</span></span><span>'+money(b.price)+'</span></div>'; }).join("");
-  openSheet('<h3>سجل المصروف</h3>'+months+(last?'<h3 style="margin-top:16px;font-size:15px">آخر المشتريات</h3>'+last:''));
+  var mk=monthKey(), cb={}, ct=0;
+  store.buys.forEach(function(b){ if((b.at||"").slice(0,7)===mk){ var c=catOfName(b.name); cb[c]=(cb[c]||0)+(+b.price||0); ct+=(+b.price||0); } });
+  var ck=Object.keys(cb).sort(function(a,b){ return cb[b]-cb[a]; });
+  var cats=ck.length?'<h3 style="margin:0 0 6px;font-size:15px">الشهر ده حسب النوع</h3>'+ck.map(function(c){ var p=ct>0?Math.round(cb[c]/ct*100):0;
+    return '<div style="padding:6px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>'+esc(c)+' · '+p+'٪</span><b>'+money(cb[c])+'</b></div><div class="bar"><i style="width:'+p+'%"></i></div></div>'; }).join("")+'<div style="height:12px"></div>':'';
+  openSheet('<h3>سجل المصروف</h3>'+cats+months+(last?'<h3 style="margin-top:16px;font-size:15px">آخر المشتريات</h3>'+last:''));
 }
 function fmtQty(it){
   var q=(+it.qty||0);
@@ -732,6 +755,7 @@ function itemSheet(id){
     + '<div class="row2"><label class="f"><span>الوحدة</span><input id="eUnit" type="text" value="'+esc(it.unit||"")+'" placeholder="كيلو / كيس / علبة"></label>'
       + '<label class="f"><span>سعر الوحدة</span><input id="ePrice" type="number" inputmode="decimal" value="'+(+it.price||0)+'"></label></div>'
     + '<label class="f"><span>ينبّهني لما الكمية توصل لـ</span><input id="eTh" type="number" inputmode="decimal" step="0.25" value="'+(it.threshold==null?1:+it.threshold)+'"></label>'
+    + '<label class="f"><span>النوع</span><select id="eCat" style="width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit">'+catList().map(function(c){ return '<option'+(c===(it.cat||catOfName(it.name))?' selected':'')+'>'+esc(c)+'</option>'; }).join("")+'</select></label>'
     + '<label class="f"><span>تاريخ الانتهاء (اختياري)</span><input id="eExp" type="date" value="'+esc(it.expiry||"")+'"></label>'
     + '<div class="chips" style="margin-bottom:12px">'
       + '<button class="chip" id="ePhoto">'+I.cam+' صورة</button>'
@@ -760,6 +784,7 @@ function itemSheet(id){
     var np=Math.max(0,Math.min(1e8,+document.getElementById("ePrice").value||0)); if(np!==(+it.price||0)) it.pu=1; it.price=np;
     it.threshold=+document.getElementById("eTh").value||0;
     it.expiry=document.getElementById("eExp").value||"";
+    it.cat=document.getElementById("eCat").value||"";
     it.updatedAt=new Date().toISOString();
     save(); closeSheet(); renderHome(); toast("اتحفظ");
   });
@@ -955,6 +980,8 @@ function settingsSheet(){
       + '<button class="btn ghost" id="expBtn" style="height:42px;padding:0 14px">تنزيل</button></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">ملف إكسل</div><div style="font-size:12.5px;color:var(--ink2)">المونة أو قائمة الشراء</div></div>'
       + '<div style="display:flex;gap:6px"><button class="btn ghost" id="csvItems" style="height:42px;padding:0 12px;font-size:13px">المونة</button><button class="btn ghost" id="csvList" style="height:42px;padding:0 12px;font-size:13px">القائمة</button></div></div>'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مشاركة المونة مع حد في البيت</div><div style="font-size:12.5px;color:var(--ink2)">ابعت الملف، وهو يضمّه على مونته من "ضمّ ملف"</div></div>'
+      + '<div style="display:flex;gap:6px"><button class="btn ghost" id="shareHh" style="height:42px;padding:0 12px;font-size:13px">ابعت</button><button class="btn ghost" id="mergeHh" style="height:42px;padding:0 12px;font-size:13px">ضمّ ملف</button></div><input id="mergeFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">استرجاع نسخة</div><div style="font-size:12.5px;color:var(--ink2)">اختار ملف النسخة</div></div>'
       + '<button class="btn ghost" id="impBtn" style="height:42px;padding:0 14px">استرجاع</button><input id="impFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
@@ -988,6 +1015,20 @@ function settingsSheet(){
     pl.included.forEach(function(x){ rows.push([x.it.name,x.qty,x.unit||"",Math.round(x.cost)]); });
     rows.push(["الإجمالي","","",Math.round(pl.total)]);
     downloadCsv("mouna-shopping-list.csv",rows); toast("الملف نزل");
+  });
+  sheetEl.querySelector("#shareHh").addEventListener("click",function(){
+    var clean=JSON.parse(JSON.stringify(store)); clean.items.forEach(function(x){ delete x.photo; }); delete clean.lastCook;
+    var file=new File([JSON.stringify(clean)],"mouna-share.json",{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){ navigator.share({files:[file],title:"مونة البيت"}).catch(function(){}); }
+    else { var a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download="mouna-share.json"; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },2000); toast("الملف نزل — ابعته على واتساب"); }
+  });
+  var mf=sheetEl.querySelector("#mergeFile");
+  sheetEl.querySelector("#mergeHh").addEventListener("click",function(){ mf.click(); });
+  mf.addEventListener("change",function(){
+    var f=mf.files&&mf.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){ try{ var o=JSON.parse(r.result); if(!o||!Array.isArray(o.items)) throw 0; var m=mergeStore(o); save(); closeSheet(); renderHome(); toast("اتضم: "+m.add+" صنف جديد · "+m.upd+" اتحدّث"); }catch(e){ toast("الملف مش صالح"); } };
+    r.readAsText(f);
   });
   var fi=sheetEl.querySelector("#impFile");
   sheetEl.querySelector("#impBtn").addEventListener("click",function(){ fi.click(); });
