@@ -1450,6 +1450,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxcert="1"><div class="eicon">📜</div><div><h4>شهادة الماكسل</h4><span class="lv">'+(cLv?"شهادتك "+cLv.t+" "+cLv.i+" جاهزة — نزلها وشاركها":"شهادة إتقان باسمك بتترقى مع تقدمك — برونزية لحد دهبية")+'</span></div><div class="st">‹</div></div>';
  var capN=(store.cap&&store.cap.done)?capDone():0,capFin=!!(store.cap&&store.cap.fin);
  h+='<div class="entry" data-mxcap="1"><div class="eicon">🎓</div><div><h4>مشروع التخرج</h4><span class="lv">'+(capFin?"خلّصته — انت خريج الماكسل 🎓":cSt.overall>=50?(capN?"خطوة "+(capN+1)+" من 10 — كمّل مشروعك":"مفتوح ليك: 10 خطوات مترابطة على ميزانية حقيقية"):"بيتفتح عند إتقان 50% (انت "+cSt.overall+"%)")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxlab="1"><div class="eicon">🧪</div><div><h4>معمل الدوال</h4><span class="lv">ملعب حر: غيّر الأرقام والمعادلات وشوف النتايج لحظيا</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
@@ -3210,6 +3211,82 @@ function mxlCap(){
  mx$("#capOk").onclick=submit;
  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
 }
+/* ===== 🧪 معمل الدوال ===== */
+function labCell(ref){var m=/^([A-Z]+)(\d+)$/.exec(ref);return m?{c:m[1],r:+m[2]}:null;}
+function labColNum(c){var n=0;for(var i=0;i<c.length;i++)n=n*26+(c.charCodeAt(i)-64);return n;}
+function labColName(n){var s="";while(n>0){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;}
+function mxlLabList(){
+ setV("mxlLabList");mxCat=-1;setT("معمل الدوال");setBack(true);
+ var h='<div class="card" style="text-align:center"><h3>🧪 معمل الدوال</h3><div class="sub">ملعب حر: غيّر الأرقام أو المعادلات وشوف النتيجة بتتغير قدامك لحظيا — مفيش تصحيح ولا درجات. اختار تجربة جاهزة من تمارين أي قسم، أو افتح جدول فاضي والعب براحتك.</div></div>';
+ h+='<div class="entry" id="labFree"><div class="eicon">🆓</div><div><h4>جدول حر</h4><span class="lv">جدول فاضي A1:D8 — اكتب اللي يجي في دماغك</span></div><div class="st">‹</div></div>';
+ MAXL_DATA.forEach(function(c,ci){
+  var n=(MXL_EX[ci]||[]).length;
+  if(!n)return;
+  h+='<div class="entry" data-labcat="'+ci+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.cat)+'</h4><span class="lv">'+n+' تجارب جاهزة</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+ mx$("#labFree").onclick=function(){labRun("جدول حر",{});};
+ [].forEach.call(document.querySelectorAll("[data-labcat]"),function(b){b.onclick=function(){mxlLabCat(+b.dataset.labcat);};});
+}
+function mxlLabCat(ci){
+ setV("mxlLabCat");mxCat=-1;setT("معمل: "+MAXL_DATA[ci].cat);setBack(true);
+ var c=MAXL_DATA[ci];
+ var h='<div class="card" style="text-align:center"><h3>🧪 '+esc(c.cat)+'</h3><div class="sub">دي نفس تمارين القسم بس مفتوحة للعب: بدّل الأرقام وشوف إيه اللي بيحصل للنتيجة.</div></div>';
+ (MXL_EX[ci]||[]).forEach(function(x,ei){
+  h+='<div class="entry" data-labex="'+ei+'"><div class="eicon">🧪</div><div><h4>تجربة '+(ei+1)+'</h4><span class="lv">'+esc(x.ask.length>60?x.ask.slice(0,60)+"…":x.ask)+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+ [].forEach.call(document.querySelectorAll("[data-labex]"),function(b){b.onclick=function(){
+  var x=MXL_EX[ci][+b.dataset.labex];
+  var raw={};Object.keys(x.setup).forEach(function(k){raw[k]=x.setup[k];});
+  labRun(c.cat+" — تجربة "+(+b.dataset.labex+1),raw);
+ };});
+}
+function labRun(title,setup){
+ setV("mxlLab");mxCat=-1;setT("معمل الدوال");setBack(true);
+ var raw={};Object.keys(setup).forEach(function(k){raw[k]=setup[k];});
+ var maxC=4,maxR=8;
+ Object.keys(raw).forEach(function(k){var p=labCell(k);if(p){var cn=labColNum(p.c);if(cn>maxC)maxC=Math.min(cn,8);if(p.r>maxR)maxR=Math.min(p.r,12);}});
+ var h='<div class="card"><span class="chip">🧪 '+esc(title)+'</span>'
+ +'<div class="sub" style="margin:6px 0">كل خلية قابلة للتعديل — أي خلية تبدأ بـ = بتتحسب فورا ونتيجتها تحت.</div>'
+ +'<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px" dir="ltr"><tr><th style="width:26px"></th>';
+ for(var ci=1;ci<=maxC;ci++)h+='<th style="border:1px solid #d1d5db;background:#f3f4f6;padding:2px">'+labColName(ci)+'</th>';
+ h+='</tr>';
+ for(var r=1;r<=maxR;r++){
+  h+='<tr><th style="border:1px solid #d1d5db;background:#f3f4f6;padding:2px">'+r+'</th>';
+  for(var c2=1;c2<=maxC;c2++){
+   var ref=labColName(c2)+r;
+   var val=raw[ref]!=null?String(raw[ref]):"";
+   h+='<td style="border:1px solid #d1d5db;padding:0"><input class="labcell" data-ref="'+ref+'" value="'+esc(val).replace(/"/g,'&quot;')+'" style="width:100%;border:0;padding:5px 4px;font-size:12px;text-align:left;background:transparent" autocomplete="off" autocapitalize="off" spellcheck="false"></td>';
+  }
+  h+='</tr>';
+ }
+ h+='</table></div><div id="labRes" style="margin-top:8px"></div>'
+ +'<div class="row2"><button class="btn g" id="labReset">🔄 إعادة ضبط</button></div></div>';
+ mx$("#app").innerHTML=h;
+ function recompute(){
+  var sh=null;try{sh=FX.makeSheet(raw);}catch(e){}
+  var out="";
+  Object.keys(raw).forEach(function(k){
+   if(typeof raw[k]==="string"&&raw[k].charAt(0)==="="&&raw[k].length>1){
+    var v=null,err=null;
+    if(sh){try{v=sh.display(k);}catch(e){err="خطأ";}}
+    if(v==null&&!err)err="…";
+    out+='<span class="chip" dir="ltr" style="margin:2px">'+k+' ← '+esc(String(err||v))+'</span>';
+   }
+  });
+  mx$("#labRes").innerHTML=out?'<div class="sub" style="margin-bottom:4px">النتايج الحية:</div>'+out:'<div class="sub">اكتب معادلة في أي خلية (تبدأ بـ =) وهتشوف نتيجتها هنا لحظيا ✨</div>';
+ }
+ [].forEach.call(document.querySelectorAll(".labcell"),function(inp){
+  inp.addEventListener("input",function(){
+   var ref=inp.dataset.ref,v=inp.value;
+   if(v==="")delete raw[ref];else raw[ref]=v;
+   recompute();
+  });
+ });
+ mx$("#labReset").onclick=function(){labRun(title,setup);};
+ recompute();
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -3232,6 +3309,7 @@ function bindClicks(){
   var mbd=e.target.closest("[data-mxbdg]");if(mbd){mxlBdg();return;}
   var mct=e.target.closest("[data-mxcert]");if(mct){mxlCert();return;}
   var mcp=e.target.closest("[data-mxcap]");if(mcp){mxlCap();return;}
+  var mlb=e.target.closest("[data-mxlab]");if(mlb){mxlLabList();return;}
  });
 }
 sload();
@@ -3244,7 +3322,9 @@ if(OWN){
   if(mxView==="mxlSc"){mxlScList();return;}
   if(mxView==="mxlMistRetry"){mxlMist();return;}
   if(mxView==="mxlSrRun"){mxlSr();return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"||mxView==="mxlSr"||mxView==="mxlBdg"||mxView==="mxlCert"||mxView==="mxlCap"){maxlHome();return;}
+  if(mxView==="mxlLab"){mxlLabList();return;}
+  if(mxView==="mxlLabCat"){mxlLabList();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"||mxView==="mxlSr"||mxView==="mxlBdg"||mxView==="mxlCert"||mxView==="mxlCap"||mxView==="mxlLabList"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -3266,5 +3346,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
