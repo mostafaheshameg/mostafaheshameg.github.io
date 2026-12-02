@@ -1024,6 +1024,12 @@
     return _wd(a);
   };
 
+  FUNCS.NA = function () { return ERR("#N/A"); };
+  FUNCS.ISNA = function (a) { return isErr(a[0]) && a[0].err === "#N/A"; };
+  FUNCS.ISERR = function (a) { return isErr(a[0]) && a[0].err !== "#N/A"; };
+  FUNCS.N = function (a) { var v = a[0]; if (typeof v === "number") return v; if (v === true) return 1; return 0; };
+  FUNCS["ERROR.TYPE"] = function (a) { if (!isErr(a[0])) return ERR("#N/A"); var m = { "#NULL!": 1, "#DIV/0!": 2, "#VALUE!": 3, "#REF!": 4, "#NAME?": 5, "#NUM!": 6, "#N/A": 7 }; return m[a[0].err] || ERR("#N/A"); };
+
   // أسماء بديلة بالعربي لبعض الدوال
   FUNCS["جمع"] = FUNCS.SUM; FUNCS["متوسط"] = FUNCS.AVERAGE; FUNCS["أكبر"] = FUNCS.MAX; FUNCS["أصغر"] = FUNCS.MIN; FUNCS["عد"] = FUNCS.COUNT;
   FUNCS["لو"] = FUNCS.IF; FUNCS["عد_لو"] = FUNCS.COUNTIF; FUNCS["جمع_لو"] = FUNCS.SUMIF; FUNCS["طول"] = FUNCS.LEN;
@@ -1060,7 +1066,7 @@
     }
     var f = FUNCS[name];
     if (!f) return ERR("#NAME?");
-    if (name !== "IFERROR" && name !== "IF" && name !== "ISERROR" && name !== "IFNA") for (var i = 0; i < args.length; i++) if (isErr(args[i])) return args[i];
+    if (name !== "IFERROR" && name !== "IF" && name !== "ISERROR" && name !== "IFNA" && name !== "ISNA" && name !== "ISERR" && name !== "ERROR.TYPE") for (var i = 0; i < args.length; i++) if (isErr(args[i])) return args[i];
     var out = f(args);
     if (out && out.list !== undefined && out.map !== undefined) return ERR("#VALUE!");
     return out;
