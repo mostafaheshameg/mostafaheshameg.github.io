@@ -258,6 +258,27 @@
       </div>
     </div>
 
+    <div class="overlay" id="pensOv">
+      <div class="panel" style="max-width:344px;">
+        <h2>ركلات الترجيح 🥅</h2>
+        <p id="pensScore" style="text-align:center;margin:2px 0;font-size:1rem;font-weight:800;color:var(--gold);direction:ltr;">0 - 0</p>
+        <p id="pensRounds" style="text-align:center;margin:2px 0 6px;font-size:.8rem;letter-spacing:2px;direction:ltr;"></p>
+        <div id="pensStage" style="position:relative;width:320px;margin:0 auto;">
+          <canvas id="pensCanvas" width="320" height="210" style="border-radius:10px;display:block;"></canvas>
+          <div id="pensZones" style="position:absolute;left:40px;top:30px;width:240px;height:96px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);">
+            <button data-z="0" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="1" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="2" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="3" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="4" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="5" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+          </div>
+        </div>
+        <p id="pensHint" style="text-align:center;margin:6px 0 2px;font-size:.8rem;">اختار زاوية وشوت! حارس الصقور بيتفرج عليك 👀</p>
+        <p id="pensLog" style="text-align:center;margin:2px 0 4px;font-size:.78rem;min-height:1.2em;color:#ffe082;"></p>
+      </div>
+    </div>
+
     <div class="overlay" id="tacticsOv">
       <div class="panel">
         <h2>خطة الحارة 📋</h2>
@@ -996,7 +1017,7 @@ function newMatch(pitch){
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,z:0,vz:0,cv:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0,holdT:0},
     controlled:null, controlled2:null, versus:false, stealCd:0, skillCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
-    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1, ultrasUp:0, spotCd:0,
+    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1, ultrasUp:0, spotCd:0, pensNote:null, pensWin:false,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
     replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1, tactic:'balance', tacticT:0, tacticTold:false,
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
@@ -2104,7 +2125,10 @@ function journalHeadline(){
   var s=st.stats, starN=star().name.split(' ')[0];
   var R=function(a){ return a[Math.floor(Math.random()*a.length)]; };
   var opp=oppLabel();
-  if(st.endCtx==='derby') return st.my===st.op?'ديربي الروح بلا غالب.. '+GAME_DATA.rival.captain+' يوعد بالحسم 🟣':(st.my>st.op?'ديربي الروح: الحارة تذبح الصقور في عقر الديربي! 🔥':'فضيحة الديربي: '+GAME_DATA.rival.captain+' يسرق براءة الحارة! 🟣');
+  if(st.endCtx==='derby'){
+    if(st.pensNote) return st.pensWin?'ديربي الروح: الحارة تحسمها بركلات الترجيح! 🎯🔥':'قلب الحارة مكسور.. الصقور يخطفون الديربي بالترجيح 🟣';
+    return st.my>st.op?'ديربي الروح: الحارة تذبح الصقور في عقر الديربي! 🔥':'فضيحة الديربي: '+GAME_DATA.rival.captain+' يسرق براءة الحارة! 🟣';
+  }
   if(st.endCtx==='versus') return st.my===st.op?'ديربي الجيران يحسم بالتعادل.. الريماچ قريب 👥':(st.my>st.op?'ديربي الجيران: الأحمر يحسمها في عقر الحارة! 🔴':'ديربي الجيران: الأزرق يسرق البراءة! 🔵');
   if(st.endCtx==='league'){
     if(st.leagueChamp) return 'رسمياً: الشوربجية بطل دوري الحارة! 🏆🎉';
@@ -2150,6 +2174,7 @@ function buildJournal(){
     if(st.my>st.op) body+='تعليق '+capN+' بعد الماتش: "'+R2(['استمتعوا بالليلة.. الجاية مش هتعدي','الماتش اتسرق والحارة كلها شافت','إحنا راجعين أقوى.. دي بداية بس'])+'" ';
     else if(st.my===st.op) body+='تعليق '+capN+' بعد الماتش: "'+R2(['نقطتكم دي هدية.. الريماچ حسم','شفتوا؟ ماحدش يقدر يكسب ديربي الروح بسهولة'])+'" ';
     else body+='تعليق '+capN+' بعد الماتش: "'+R2(['قولنا لكم.. الحارة دي ملعبنا','دي مش براءة.. دي سيادة كاملة','الديربي الجاي أصعب عليكم'])+'" ';
+    if(st.pensNote) body+='الليلة اتحسمت بركلات الترجيح '+st.pensNote+' بعد قمة عصبية. ';
   }
   body+='نجم اللقاء: '+starN+' ('+star().role+'). ';
   if(s.saves>0) body+='حارسنا تصدى لـ'+s.saves+(s.saves===1?' تصويبة خطيرة':' تصويبات خطيرة')+'. ';
@@ -2265,10 +2290,8 @@ function endMatch(){
       addCredits(120);
       sDerbyWin();
     } else if(st.my===st.op){
-      rv.d++;
-      endTitle.textContent='الديربي اتعادل 🤝';
-      endText.textContent=st.my+'-'+st.op+'. '+cap+': الحسم في الريماچ!';
-      addCredits(40);
+      startPens();
+      return;
     } else {
       rv.l++; rv.level=Math.max(1,rv.level-1);
       endTitle.textContent='الصقور خطفوا الديربي 🟣';
@@ -2719,6 +2742,161 @@ function drawUltrasOv(){
     ctx.fillText('الألتراس 🔥',CW/2,y0+hh-3);
   }
 }
+
+/* ---------- ركلات الترجيح في الديربي 🥅 ---------- */
+var LS_PENZ='match_penzones';
+var pens=null, pensKeeperSet=null, pensCanvas=null, pctx=null;
+function penZoneXY(z){ var c=z%3, r=Math.floor(z/3); return {x:80+c*80, y:54+r*48}; }
+function pensLoadHist(){ try{ var h=JSON.parse(localStorage.getItem(LS_PENZ)||'[]'); return Array.isArray(h)?h:[]; }catch(e){ return []; } }
+function pensSaveHist(z){ try{ var h=pensLoadHist(); h.push(z); if(h.length>12) h=h.slice(h.length-12); localStorage.setItem(LS_PENZ,JSON.stringify(h)); }catch(e){} }
+function pensPredict(){
+  var recent=pensLoadHist().slice(-3).concat(pens?pens.shots:[]);
+  if(recent.length>=2){
+    var counts={}, i; for(i=0;i<recent.length;i++){ counts[recent[i]]=(counts[recent[i]]||0)+1; }
+    var best=-1, bc=0; for(var z in counts){ if(counts[z]>bc){ bc=counts[z]; best=+z; } }
+    if(bc>=2&&Math.random()<0.7) return best; /* قرياك يا معلم */
+  }
+  return Math.floor(Math.random()*6);
+}
+function pensUI(){
+  document.getElementById('pensScore').textContent=pens.my+' - '+pens.op;
+  var dots='', i;
+  for(i=0;i<5;i++){
+    var k=pens.kicks[i];
+    dots+=(k?(k.my?(k.op?'🟢🟣':'🟢⚫'):(k.op?'🔴🟣':'🔴⚫')):'⚪⚪')+(i<4?'  ':'');
+  }
+  document.getElementById('pensRounds').textContent=dots;
+  document.getElementById('pensZones').style.display=pens.anim||pens.over?'none':'grid';
+  document.getElementById('pensHint').textContent=pens.over?'':(pens.anim?'...':'اختار زاوية وشوت! حارس الصقور بيتفرج عليك 👀');
+}
+function drawPens(bx,by,kx,ky,krot){
+  if(!pctx){ pensCanvas=document.getElementById('pensCanvas'); pctx=pensCanvas.getContext('2d'); }
+  var g=pctx;
+  g.clearRect(0,0,320,210);
+  /* مدرج */
+  g.fillStyle='#1b3a2a'; g.fillRect(0,0,320,210);
+  var now=performance.now();
+  for(var i=0;i<32;i++){ g.fillStyle=['#f6c445','#e53935','#f5f5f5','#43a047'][i%4]; g.beginPath(); g.arc(5+i*10,8+Math.sin(now/500+i)*1.5,2,0,Math.PI*2); g.fill(); }
+  /* نجيل */
+  g.fillStyle='#2e7d32'; g.fillRect(0,20,320,190);
+  g.fillStyle='rgba(255,255,255,0.05)'; for(var s2=0;s2<4;s2++){ g.fillRect(0,20+s2*48,320,24); }
+  /* الجون */
+  g.strokeStyle='#f5f5f5'; g.lineWidth=4;
+  g.beginPath(); g.moveTo(40,126); g.lineTo(40,30); g.lineTo(280,30); g.lineTo(280,126); g.stroke();
+  g.fillStyle='rgba(255,255,255,0.12)'; g.fillRect(40,30,240,96);
+  /* ضربة الجزاء علامة */
+  g.fillStyle='rgba(255,255,255,.8)'; g.beginPath(); g.arc(160,150,2.5,0,Math.PI*2); g.fill();
+  /* الحارس */
+  if(pensKeeperSet&&pensKeeperSet.frontIdle){
+    g.save(); g.translate(kx,ky); g.rotate(krot||0);
+    g.drawImage(pensKeeperSet.frontIdle,-24,-46,48,48);
+    g.restore();
+  }
+  /* الكورة */
+  g.fillStyle='#fff'; g.beginPath(); g.arc(bx,by,6,0,Math.PI*2); g.fill();
+  g.strokeStyle='#222'; g.lineWidth=1; g.stroke();
+  g.fillStyle='#222'; g.beginPath(); g.arc(bx-1.5,by-1.5,1.6,0,Math.PI*2); g.fill();
+}
+function pensAnimKick(zone, keeperZone, onDone){
+  var t0=performance.now(), dur=420;
+  var from={x:160,y:150}, to=penZoneXY(zone);
+  var kfrom={x:160,y:118}, kto={x:penZoneXY(keeperZone).x, y:penZoneXY(keeperZone).y+62};
+  function fr(now){
+    var t=Math.min(1,(now-t0)/dur), e=t*t*(3-2*t);
+    var bx=from.x+(to.x-from.x)*e, by=from.y+(to.y-from.y)*e-Math.sin(e*Math.PI)*26;
+    var kx=kfrom.x+(kto.x-kfrom.x)*Math.min(1,e*1.3), ky=kfrom.y+(kto.y-kfrom.y)*Math.min(1,e*1.3);
+    var krot=(kto.x>kfrom.x?1:-1)*e*0.9;
+    drawPens(bx,by,kx,ky,krot);
+    if(t<1) requestAnimationFrame(fr); else if(onDone) onDone();
+  }
+  requestAnimationFrame(fr);
+}
+function pensDecided(){
+  var left=5-pens.round;
+  if(pens.my>pens.op+left||pens.op>pens.my+left) return true;
+  if(pens.round>=5&&pens.my!==pens.op) return true;
+  return false;
+}
+function startPens(){
+  pens={round:0, my:0, op:0, shots:[], kicks:[], anim:false, over:false, keeperPick:0};
+  if(!pensKeeperSet){ try{ pensKeeperSet=renderSet({kit:'#6a1b9a',shorts:'#241b2e',skin:SKINS[2],hair:HAIRS[1],style:'short',number:1,name:'صاعقة'}); }catch(e){} }
+  pens.keeperPick=pensPredict();
+  document.getElementById('pensLog').textContent='';
+  document.getElementById('pensOv').classList.add('open');
+  sWhistle();
+  flash('ركلات الترجيح! الديربي مابيخلصش بالتعادل 🥅');
+  drawPens(160,150,160,118,0);
+  pensUI();
+}
+function pensUserShoot(zone){
+  if(!pens||pens.anim||pens.over) return;
+  pens.anim=true; pensUI();
+  var keeperZone=pens.keeperPick;
+  pens.shots.push(zone); pensSaveHist(zone);
+  sKick();
+  var scored=Math.random()<(keeperZone===zone?0.22:(Math.floor(keeperZone/3)===Math.floor(zone/3)&&Math.abs(keeperZone-zone)===1?0.85:0.97));
+  pensAnimKick(zone,keeperZone,function(){
+    if(scored){ pens.my++; sGoal(); }
+    else { sBad(); }
+    var leaning=keeperZone===zone;
+    document.getElementById('pensLog').textContent=scored?'جوووول! في الزاوية صح 🔥':(leaning?'الحارس قرياك.. تصدى! 😤':'الحارس طار ليها.. تصدى!');
+    /* ركلة الصقور */
+    var aiZone=Math.floor(Math.random()*6), myKeeper=Math.floor(Math.random()*6);
+    var upg2=loadUpg();
+    var aiScores=Math.random()>(myKeeper===aiZone?0.55+0.05*upg2.keeper:0.06);
+    setTimeout(function(){
+      pensAnimKick(aiZone,myKeeper,function(){
+        if(aiScores){ pens.op++; document.getElementById('pensLog').textContent+=' | الصقور سجلوا 🟣'; }
+        else { document.getElementById('pensLog').textContent+=' | حارسك تصدى! 🧤🔥'; }
+        pens.kicks[pens.round]={my:scored,op:aiScores};
+        pens.round++;
+        if(pensDecided()||(pens.round>=5&&pens.my!==pens.op)){ finishPens(); return; }
+        if(pens.round>=5&&pens.my===pens.op){ /* موت مفاجئ */ pens.round=4; pens.kicks=pens.kicks.slice(0,4); }
+        pens.keeperPick=pensPredict();
+        pens.anim=false;
+        drawPens(160,150,160,118,0);
+        pensUI();
+      });
+    },500);
+  });
+}
+function finishPens(){
+  pens.over=true;
+  pensUI();
+  document.getElementById('pensZones').style.display='none';
+  var win=pens.my>pens.op;
+  st.pensWin=win;
+  st.pensNote='('+pens.my+'-'+pens.op+')';
+  var rv=loadRival();
+  if(win){
+    rv.w++; rv.level=Math.min(rv.level+1,6);
+    endTitle.textContent='الديربي أحمر بالترجيح! 🎯🔴';
+    endText.textContent='ركلات الترجيح '+pens.my+'-'+pens.op+'. '+GAME_DATA.rival.captain+' راح يشرب كباية ليمون بالنعناع!';
+    addCredits(120);
+    var uls=loadUltras(), ulv0=ultrasLevel(uls.pts);
+    uls.pts+=3; uls.derbyWins++;
+    saveUltras(uls);
+    if(ultrasLevel(uls.pts)>ulv0) st.ultrasUp=ultrasLevel(uls.pts);
+    renderUltrasLine();
+    sDerbyWin();
+  } else {
+    rv.l++; rv.level=Math.max(1,rv.level-1);
+    endTitle.textContent='الصقور خطفوا الديربي بالترجيح 🟣';
+    endText.textContent='ركلات الترجيح '+pens.my+'-'+pens.op+'. '+GAME_DATA.rival.captain+' بيقول: قولنا لكم ملعبنا 😏';
+    addCredits(15);
+    sBad();
+  }
+  saveRival(rv);
+  endBest.textContent='المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥';
+  renderDerbyLine();
+  setTimeout(function(){
+    document.getElementById('pensOv').classList.remove('open');
+    openEnd();
+  },900);
+}
+document.querySelectorAll('#pensZones button').forEach(function(b){
+  b.addEventListener('click',function(){ pensUserShoot(+b.getAttribute('data-z')); });
+});
 
 /* ---------- اللوب ---------- */
 var last=0;
