@@ -1380,6 +1380,7 @@ function mxBindCopy(){
  });
 }
 var SHARE_URL="https://mostafaheshameg.github.io/apps/excel/maxl.html";
+var mxCh=null;
 function maxlHome(){
  if(typeof ret!=="undefined"){try{ret=null;}catch(e){}}
  setV("maxl");mxCat=-1;setT("الماكسل");setBack(OWN?false:true);
@@ -1498,6 +1499,19 @@ function exRun(ci){
  }
  step();
 }
+function copyChallenge(ci,sc,tot){
+ var url=SHARE_URL+"#/maxl/"+ci+"/c/"+sc+"-"+tot;
+ var b=mx$("#qzCh");
+ function done(){if(b){b.textContent="لينك التحدي اتنسخ ✓ ابعته لصاحبك";}}
+ function fb(){var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ لينك التحدي:",url);}ta.remove();}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fb);else fb();
+}
+function mxlChallenge(ci,s,t){
+ var c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("تحدي الماكسل");setBack(true);
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🎯 اتتحديت!</h3><div class="sub">صاحبك خلّص امتحان قسم <b>'+esc(c.cat)+'</b> وجاب <b>'+s+" من "+t+'</b>. تقدر تكسر نتيجته؟</div><button class="btn" id="chGo">ابدأ التحدي</button><button class="btn g" id="chNo">راجع البطاقات الأول</button></div>';
+ mx$("#chGo").onclick=function(){mxCh={s:s,t:t};qzRun(ci);};
+ mx$("#chNo").onclick=function(){maxlCat(ci);};
+}
 function qzRun(ci){
  var qs=MXL_QZ[ci]||[],idx=0,okC=0,sel=-1;
  function step(){
@@ -1507,16 +1521,20 @@ function qzRun(ci){
    ssave();
    setV("maxlCat");setT(MAXL_DATA[ci].cat);
    var perfect=okC===qs.length;
-   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"علامة كاملة! 🏆":okC>=qs.length-1?"قريب من الكامل! 🎉":"نتيجتك: "+okC+" من "+qs.length)+'</h3><div class="sub">امتحان قسم '+esc(MAXL_DATA[ci].cat)+': أصبت '+okC+" من "+qs.length+" "+plQ(qs.length)+"."+(perfect?"":" راجع البطاقات وجرب تاني.")+'</div><button class="btn" id="qzRe">أعد الامتحان</button><button class="btn g" id="qzBack">ارجع للقسم</button></div>';
+   var chLine="";
+   if(mxCh){var vd=okC>mxCh.s?"كسبت التحدي! 🏆":okC===mxCh.s?"تعادلتوا 🤝":"صاحبك كسب الجولة دي 💪";chLine="<br>نتيجة التحدي — انت: "+okC+"/"+qs.length+" · صاحبك: "+mxCh.s+"/"+mxCh.t+". <b>"+vd+"</b>";mxCh=null;}
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"علامة كاملة! 🏆":okC>=qs.length-1?"قريب من الكامل! 🎉":"نتيجتك: "+okC+" من "+qs.length)+'</h3><div class="sub">امتحان قسم '+esc(MAXL_DATA[ci].cat)+': أصبت '+okC+" من "+qs.length+" "+plQ(qs.length)+"."+(perfect?"":" راجع البطاقات وجرب تاني.")+chLine+'</div><button class="btn" id="qzCh">🎯 تحدي صاحبك</button><button class="btn" id="qzRe">أعد الامتحان</button><button class="btn g" id="qzBack">ارجع للقسم</button></div>';
+   mx$("#qzCh").onclick=function(){copyChallenge(ci,okC,qs.length);};
    mx$("#qzRe").onclick=function(){qzRun(ci);};
    mx$("#qzBack").onclick=function(){maxlCat(ci);};
    return;
   }
   setV("mxlQz");setT("امتحان: "+MAXL_DATA[ci].cat);setBack(true);
   var q=qs[idx];sel=-1;
+  if(!q.ord){var a2=q.o.map(function(_,i){return i;});for(var k=a2.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),tmp=a2[k];a2[k]=a2[r];a2[r]=tmp;}q.ord=a2;}
   var h='<div class="card"><span class="chip">سؤال '+(idx+1)+'/'+qs.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span>'
   +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(q.q)+'</div>'
-  +q.o.map(function(o,oi){return '<button class="qopt" dir="auto" data-oi="'+oi+'">'+escF(o)+'</button>';}).join("")
+  +q.ord.map(function(oi){return '<button class="qopt" dir="auto" data-oi="'+oi+'">'+escF(q.o[oi])+'</button>';}).join("")
   +'<div class="row2"><button class="btn" id="qzOk">تحقّق من الإجابة</button></div><div class="feedback" id="qzfb"></div></div>';
   mx$("#app").innerHTML=h;
   [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){sel=+b.dataset.oi;[].forEach.call(document.querySelectorAll(".qopt"),function(x2){x2.classList.toggle("on",x2===b);});};});
@@ -1551,6 +1569,8 @@ if(OWN){
  maxlHome();
  function fromHash(){
   if(location.hash==="#/maxl"){maxlHome();return;}
+  var mc=/^#\/maxl\/(\d+)\/c\/(\d+)-(\d+)/.exec(location.hash);
+  if(mc&&MAXL_DATA[+mc[1]]){mxlChallenge(+mc[1],+mc[2],+mc[3]);return;}
   var m=/^#\/maxl\/(\d+)/.exec(location.hash);
   if(m&&MAXL_DATA[+m[1]])maxlCat(+m[1]);
  }
