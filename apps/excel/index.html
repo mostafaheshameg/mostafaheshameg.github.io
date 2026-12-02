@@ -578,13 +578,14 @@ function home(){
  $("#app").innerHTML=h;
 }
 
+function plTasks(n){return n===1?'تمرين واحد':n===2?'تمرينين':n>=3&&n<=10?n+' تمارين':n+' تمرين';}
 function lvBlock(lv){
  var idx=[];LESSONS.forEach(function(L,i){if(L.lv===lv)idx.push(i);});
  if(!idx.length)return "";
  var dn=idx.filter(function(i){return S.done[LESSONS[i].id];}).length;
  var h='<div class="lvh"><span>'+lv+'</span><span>'+dn+'/'+idx.length+'</span></div>';
  idx.forEach(function(i,k){var L=LESSONS[i];
-  h+='<div class="lesson'+(S.done[L.id]?" done":"")+'" data-l="'+i+'"><div class="num">'+(k+1)+'</div><div><h4>'+esc(L.title)+'</h4><span class="lv">'+esc(L.lv)+' · '+L.tasks.length+' تمرين</span></div><div class="st">'+(S.done[L.id]?"✓":"‹")+'</div></div>';
+  h+='<div class="lesson'+(S.done[L.id]?" done":"")+'" data-l="'+i+'"><div class="num">'+(k+1)+'</div><div><h4>'+esc(L.title)+'</h4><span class="lv">'+esc(L.lv)+' · '+plTasks(L.tasks.length)+'</span></div><div class="st">'+(S.done[L.id]?"✓":"‹")+'</div></div>';
  });
  return h;
 }

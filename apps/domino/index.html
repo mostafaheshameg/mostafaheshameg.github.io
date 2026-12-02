@@ -439,7 +439,7 @@ function home(){
  +'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div></div>'
  +'<div class="card"><h3>تنبيهات اللعب</h3><div class="sub" style="margin:0 0 8px">فكّرك بسهرة دومينو يوم الجمعة — تذكير واحد بس في الأسبوع.</div><button class="btn g s" data-act="ntf">'+((window.MHN&&MHN.enabled())?"مفعّل ✓ — إيقاف":"تفعيل")+'</button></div>'+foot()+'</div>';}
 var cfg={n:2,teams:false,lvl:"med"};
-function modeChips(){var m=[[2,false,"2 لاعبين"],[3,false,"3 لاعبين"],[4,false,"4 لاعبين"],[4,true,"فريقين 2 ضد 2"]];
+function modeChips(){var m=[[2,false,"لاعبان"],[3,false,"3 لاعبين"],[4,false,"4 لاعبين"],[4,true,"فريقين 2 ضد 2"]];
  return '<div class="row">'+m.map(function(x){return '<button class="chip'+(cfg.n===x[0]&&cfg.teams===x[1]?" on":"")+'" data-mode="'+x[0]+(x[1]?"t":"")+'">'+x[2]+'</button>';}).join("")+'</div>';}
 function lvlChips(){return '<div class="row">'+[["easy","سهل"],["med","متوسط"],["hard","صعب"]].map(function(x){return '<button class="chip'+(cfg.lvl===x[0]?" on":"")+'" data-lvl="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';}
 function playMenu(){$("#app").innerHTML='<div class="wrap">'+head("ضد الكمبيوتر","home")+'<div class="card"><h3>عدد اللاعبين</h3>'+modeChips()+'</div><div class="card"><h3>مستوى الكمبيوتر</h3>'+lvlChips()+'</div><button class="btn" data-act="startLocal">ابدأ</button>'+foot()+'</div>';}
