@@ -54,7 +54,7 @@
   .btns{position:absolute; bottom:22px; right:16px; display:flex; gap:12px; align-items:flex-end; pointer-events:auto;}
   #controls2 .joy{top:14px; bottom:auto;}
   #controls2 .btns2{position:absolute; top:18px; right:14px; display:flex; gap:10px; align-items:flex-start; pointer-events:auto;}
-  #commentator{position:absolute; top:8px; left:50%; transform:translate(-50%,-160%); z-index:6;
+  #commentator{position:absolute; top:44px; left:50%; transform:translate(-50%,-160%); z-index:6;
     background:rgba(10,20,14,.88); color:#ffe082; font-size:.78rem; font-weight:700;
     padding:5px 14px; border-radius:14px; border:1px solid rgba(255,224,130,.4);
     transition:transform .3s; pointer-events:none; max-width:94%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -251,6 +251,8 @@
         <div class="j-head" id="jHead"></div>
         <img class="j-photo" id="jPhoto" alt="صورة من الماتش"/>
         <div class="j-cap" id="jCap"></div>
+        <canvas id="jHeat" width="120" height="186" style="display:none;margin:8px auto;border-radius:8px;border:1px solid rgba(0,0,0,.15);"></canvas>
+        <div id="jHeatCap" style="display:none;font-size:.75rem;text-align:center;opacity:.8;">نقاط حظك في الحارة 🎯</div>
         <div class="j-body" id="jBody"></div>
         <button class="big-btn" id="jClose" style="margin-top:8px;">ارجع 🔙</button>
       </div>
@@ -259,7 +261,7 @@
     <div class="overlay" id="tacticsOv">
       <div class="panel">
         <h2>خطة الحارة 📋</h2>
-        <p style="text-align:center;margin:2px 0 8px;font-size:.8rem;">اختار خطة الماتش.. كل خطة ليها سعرها:</p>
+        <p style="text-align:center;margin:2px 0 8px;font-size:.8rem;">اختار خطة الماتش.. ولكل خطة مزاياها ومخاطرها:</p>
         <div class="tacs">
           <div class="tac-card" data-tac="attack"><div class="ti">⚔️</div><div class="tn">هجومي</div><div class="td">الفريق يطالع، اتنين ورا الكورة السايبة وضغط أشرس.. بس الحارس مكشوف والمرتدات خطر</div></div>
           <div class="tac-card" data-tac="balance"><div class="ti">⚖️</div><div class="tn">متوازن</div><div class="td">كورة عقل من غير مغامرة.. زي ما انت متعود</div></div>
@@ -466,6 +468,18 @@ function renderUltrasLine(){
   var el=document.getElementById('ultrasLine'); if(!el) return;
   var u=loadUltras(), lv=ultrasLevel(u.pts);
   el.textContent='الألتراس: '+ULTRAS_NAMES[lv]+' ('+u.pts+' نقطة)'+(lv<5?(' | '+(ULTRAS_PTS[lv+1]-u.pts)+' نقطة للمستوى الجاي'):' 🔥');
+}
+
+/* ---------- ذاكرة الملعب ---------- */
+var LS_GOALS='match_goals';
+function loadGoals(){ try{ var g=JSON.parse(localStorage.getItem(LS_GOALS)||'[]'); return Array.isArray(g)?g:[]; }catch(e){ return []; } }
+function pushGoalMem(x,y,starN){
+  try{
+    var g=loadGoals();
+    g.push({x:x,y:y,star:starN,t:Date.now()});
+    if(g.length>20) g=g.slice(g.length-20);
+    localStorage.setItem(LS_GOALS,JSON.stringify(g));
+  }catch(e){}
 }
 function starList(){ var l=GAME_DATA.stars.slice(); if(legendOwned()) l.push(legendOfWeek()); return l; }
 var PITCHES=[
@@ -982,7 +996,7 @@ function newMatch(pitch){
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,z:0,vz:0,cv:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0,holdT:0},
     controlled:null, controlled2:null, versus:false, stealCd:0, skillCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
-    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1, ultrasUp:0,
+    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1, ultrasUp:0, spotCd:0,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
     replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1, tactic:'balance', tacticT:0, tacticTold:false,
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
@@ -1111,9 +1125,22 @@ function doShoot(team, pow){
   st.ball.vx=Math.cos(ang)*sp; st.ball.vy=Math.sin(ang)*sp;
   st.ball.owner=null; st.ball.passTo=null; st.ball.lastTouch=0; st.ball.shot=true; st.ball.saveRolled=false;
   st.ball.kickedBy=c; st.ball.kickT=0.3;
+  st.ball.shotFrom={x:c.x/FW,y:c.y/FH};
   st.ball.vz=50+pow*130+Math.random()*30; st.ball.cv=(Math.random()<0.5?-1:1)*(15+pow*45)*(Math.random()<0.7?1:0);
   if(team===0&&st.hypeOn>0) st.ball.cv*=1.6;
-  if(team===0){ st.scout.shots++; st.scout.shotDistSum+=Math.hypot(c.x-FW/2,c.y); }
+  if(team===0){ st.scout.shots++; st.scout.shotDistSum+=Math.hypot(c.x-FW/2,c.y);
+    if(st.spotCd<=0){
+      var gs=loadGoals();
+      for(var gi=0;gi<gs.length;gi++){
+        var gdx=gs[gi].x*FW-c.x, gdy=gs[gi].y*FH-c.y;
+        if(gdx*gdx+gdy*gdy<45*45){
+          st.spotCd=12;
+          comment('من نفس المكان اللي جبت منه قبل كده! 🎯');
+          break;
+        }
+      }
+    }
+  }
   c.kickAnim=0.28;
   sKick();
 }
@@ -1267,6 +1294,7 @@ function step(dt){
     openQuiz();
   } st.level=(st.derby?st.rivalLevel:1)+Math.floor((st.my+st.op)/2);
   if(commCd>0) commCd-=dt;
+  if(st.spotCd>0) st.spotCd-=dt;
   if(st.netT>0) st.netT-=dt;
   if(st.skillCd>0) st.skillCd-=dt;
   if(charging){ chargePow=Math.min(1,chargePow+dt/0.85); if(!st.ball.owner||st.ball.owner!==st.controlled){ charging=false; chargePow=0; } }
@@ -1669,8 +1697,18 @@ function goal(team){
   if(st.t<15&&st.t>0) st.stats.late=true;
   if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); crowdSwell(); flash('جوووول! 🔥⚽'); addHype(35);
     var starN=star().name.split(' ')[0];
+    var spotHit=false;
+    if(b.shotFrom){
+      var gss=loadGoals();
+      for(var gii=0;gii<gss.length;gii++){
+        var sdx=(gss[gii].x-b.shotFrom.x)*FW, sdy=(gss[gii].y-b.shotFrom.y)*FH;
+        if(sdx*sdx+sdy*sdy<45*45){ spotHit=true; break; }
+      }
+    }
+    pushGoalMem(b.shotFrom?b.shotFrom.x:b.x/FW, b.shotFrom?b.shotFrom.y:b.y/FH, starN);
     if(!st.versus&&!st.challenge&&st.stats.maxDeficit>0&&st.my>=st.op) comment('الحارة قلبت الطاولة.. ريمونتادا جامدة! 🔥');
     else if(st.versus) comment(pickr(['الأحمر يسجلها! 🔴','الأحمر بيعزق البلو! 🔴','جون للأحمر.. البلو محتاج يرد!']));
+    else if(spotHit) comment('من نفس المكان اللي جبت منه قبل كده! 🎯');
     else comment(pickr(['جوووول! يا ولد يا وحش 🔥','الجمهور ولّعت.. '+starN+' يجنن!','دي كورة حارة أصيلة يا نجوم 🔥']));
   }
   else { st.op++; st.stats.maxDeficit=Math.max(st.stats.maxDeficit,st.op-st.my); sBad(); crowdSwell(); flash(oppLabel()+' سجل.. ركز! 😤'); addHype(-20);
@@ -2120,6 +2158,25 @@ function buildJournal(){
   body+='الجمهور خرج من الملعب وهو يردد اسم '+starN+'، والجميع يسأل: مين يقدر يقف قدام الحارة بعد كده؟';
   document.getElementById('jBody').textContent=body;
   try{ document.getElementById('jPhoto').src=document.getElementById('game').toDataURL('image/png'); }catch(e){ document.getElementById('jPhoto').style.display='none'; }
+  var jh=document.getElementById('jHeat'), jhc=document.getElementById('jHeatCap');
+  var gmem=loadGoals();
+  if(jh&&gmem.length){
+    jh.style.display='block'; jhc.style.display='block';
+    var hx=jh.getContext('2d');
+    hx.clearRect(0,0,120,186);
+    hx.fillStyle='#2e7d32'; hx.fillRect(0,0,120,186);
+    hx.strokeStyle='rgba(255,255,255,.7)'; hx.lineWidth=2;
+    hx.strokeRect(6,6,108,174);
+    hx.beginPath(); hx.moveTo(6,93); hx.lineTo(114,93); hx.stroke();
+    hx.beginPath(); hx.arc(60,93,22,0,Math.PI*2); hx.stroke();
+    hx.strokeRect(36,6,48,22); hx.strokeRect(36,158,48,22);
+    gmem.forEach(function(g,gi2){
+      var rec=(gi2+1)/gmem.length;
+      hx.fillStyle='rgba(229,57,53,'+(0.35+0.5*rec)+')';
+      hx.beginPath(); hx.arc(6+g.x*108, 6+g.y*174, 4+2*rec, 0, Math.PI*2); hx.fill();
+      hx.strokeStyle='rgba(255,255,255,.5)'; hx.lineWidth=1; hx.stroke();
+    });
+  } else if(jh){ jh.style.display='none'; jhc.style.display='none'; }
 }
 
 /* ---------- نهاية ---------- */
