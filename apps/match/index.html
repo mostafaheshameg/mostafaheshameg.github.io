@@ -670,7 +670,7 @@ function renderPitches(){
   PITCHES.forEach(function(p,i){
     var b=document.createElement('button');
     b.textContent=p.name;
-    b.style.cssText='padding:10px 14px;min-height:44px;border-radius:14px;border:2px solid '+(i===pitchIdx?'#f6c445':'rgba(255,255,255,.25)')+';background:'+(i===pitchIdx?'rgba(246,196,69,.2)':'rgba(255,255,255,.08)')+';color:#fff;font-size:.78rem;cursor:pointer;';
+    b.style.cssText='padding:10px 14px;min-height:44px;border-radius:14px;border:2px solid '+(i===pitchIdx?'#e6a700':'#ddd')+';background:'+(i===pitchIdx?'#fff3cd':'#f7faf8')+';color:#222;font-size:.8rem;font-weight:700;cursor:pointer;'+(i===pitchIdx?'box-shadow:0 0 0 2px rgba(230,167,0,.3);':'');
     b.addEventListener('click',function(){ pitchIdx=i; renderPitches(); sKick(); });
     box.appendChild(b);
   });
