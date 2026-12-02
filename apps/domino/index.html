@@ -75,7 +75,7 @@ input.nm{letter-spacing:0;text-transform:none;font-size:16px}
 .hand .tile.lift{position:relative;z-index:6;cursor:grabbing;outline:3px solid var(--accent);box-shadow:0 14px 26px rgba(0,0,0,.55)}
 body.dragging{user-select:none;-webkit-user-select:none}
 .hand .tile .pips i{width:calc(var(--ts)*.19);height:calc(var(--ts)*.19)}.hand .tile::after{width:9px;height:9px}
-.hand .tile.ok{outline:3px solid var(--accent)}.hand .tile.no{opacity:.55}.plane .tile.ghost{transition:transform .15s ease,opacity .15s ease}.plane .tile.ghost.hot{opacity:1;transform:scale(1.12);outline:3px solid var(--accent);z-index:7}
+.hand .tile.ok{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 3px rgba(245,197,66,.28),0 0 16px 3px rgba(245,197,66,.55);animation:okglow 1.8s ease-in-out infinite}.hand .tile.no{opacity:.5;filter:saturate(.6)}.hand .tile.lift{animation:none}@keyframes okglow{0%,100%{box-shadow:0 0 0 3px rgba(245,197,66,.22),0 0 10px 2px rgba(245,197,66,.4)}50%{box-shadow:0 0 0 3px rgba(245,197,66,.34),0 0 18px 4px rgba(245,197,66,.7)}}@media(prefers-reduced-motion:reduce){.hand .tile.ok{animation:none}}.plane .tile.ghost{transition:transform .15s ease,opacity .15s ease}.plane .tile.ghost.hot{opacity:1;transform:scale(1.12);outline:3px solid var(--accent);z-index:7}
 .msg{text-align:center;height:24px;line-height:24px;font-size:13.5px;color:var(--accent);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acts{display:flex;gap:8px;padding:4px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .acts .btn{margin:0;min-height:46px;font-size:15px}
