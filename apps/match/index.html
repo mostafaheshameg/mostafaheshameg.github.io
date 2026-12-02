@@ -57,6 +57,9 @@
   }
   .gbtn:active{transform:scale(.93);}
   #btnPass{width:62px; height:62px; font-size:.8rem; background:#1565c0;}
+  .gbtn.sm{width:52px; height:52px; font-size:.72rem; background:#455a64;}
+  #btnSprint{position:absolute; bottom:140px; left:22px; width:60px; height:60px; font-size:.72rem; background:#6a8f2b; pointer-events:auto;}
+  #btnSprint.on{background:#9ccc2e;}
   #btnShoot{width:74px; height:74px; font-size:.9rem; background:#c62828;}
   .overlay{
     position:absolute; inset:0; display:none; align-items:center; justify-content:center;
@@ -122,9 +125,14 @@
     <div class="controls">
       <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
       <div class="btns">
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <button class="gbtn sm" id="btnSwitch">بدّل</button>
+          <button class="gbtn sm" id="btnThrough">بينية</button>
+        </div>
         <button class="gbtn" id="btnPass">تمريرة</button>
         <button class="gbtn" id="btnShoot">شوطة</button>
       </div>
+      <button class="gbtn" id="btnSprint">جري 💨</button>
     </div>
     <div id="goalFlash"></div>
 
@@ -170,6 +178,8 @@ var myScoreEl=document.getElementById('myScore'), opScoreEl=document.getElementB
     endBest=document.getElementById('endBest'),
     joy=document.getElementById('joy'), knob=document.getElementById('knob'),
     btnPass=document.getElementById('btnPass'), btnShoot=document.getElementById('btnShoot'),
+    btnThrough=document.getElementById('btnThrough'), btnSwitch=document.getElementById('btnSwitch'),
+    btnSprint=document.getElementById('btnSprint'),
     soundBtn=document.getElementById('soundBtn'), helpBtn=document.getElementById('helpBtn'),
     startBtn=document.getElementById('startBtn'), againBtn=document.getElementById('againBtn');
 
@@ -298,7 +308,7 @@ function newMatch(){
     t:MATCH_LEN, my:0, op:0, running:false, over:false,
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0},
-    controlled:null, stealCd:0, particles:[], level:1, freeze:0
+    controlled:null, stealCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
@@ -333,6 +343,14 @@ joy.addEventListener('pointercancel',joyEnd);
 
 btnPass.addEventListener('pointerdown',function(e){ e.preventDefault(); doPass(); });
 btnShoot.addEventListener('pointerdown',function(e){ e.preventDefault(); doShoot(); });
+btnThrough.addEventListener('pointerdown',function(e){ e.preventDefault(); doThrough(); });
+btnSwitch.addEventListener('pointerdown',function(e){ e.preventDefault(); doSwitch(); });
+var sprintHeld=false;
+btnSprint.addEventListener('pointerdown',function(e){ e.preventDefault(); sprintHeld=true; btnSprint.classList.add('on'); });
+function sprintOff(){ sprintHeld=false; btnSprint.classList.remove('on'); }
+btnSprint.addEventListener('pointerup',sprintOff);
+btnSprint.addEventListener('pointercancel',sprintOff);
+btnSprint.addEventListener('pointerleave',sprintOff);
 
 /* ---------- أفعال ---------- */
 function carrier(){ return st.ball.owner; }
@@ -372,6 +390,44 @@ function doShoot(){
   st.ball.kickedBy=c; st.ball.kickT=0.3;
   c.kickAnim=0.28;
   sKick();
+}
+function doThrough(){
+  if(!st.running||st.freeze>0) return;
+  var c=carrier(); if(!c||c.team!==0) return;
+  /* بينية: الكورة قدام الزميل في المساحة */
+  var mates=st.players.filter(function(p){return p.team===0&&p!==c&&p.role!=='GK';});
+  var bd=-1e9,target=null;
+  var hasDir=Math.hypot(jx,jy)>0.25;
+  mates.forEach(function(p){
+    var score=(FH-p.y)*0.3-Math.abs(p.x-c.x)*0.2;
+    if(hasDir){
+      var ang=Math.atan2(p.y-c.y,p.x-c.x), jang=Math.atan2(jy,jx);
+      var da=Math.abs(((ang-jang+Math.PI*3)%(Math.PI*2))-Math.PI);
+      score-=da*70;
+    }
+    if(score>bd){bd=score;target=p;}
+  });
+  if(!target) return;
+  var ax=target.x, ay=target.y-40; /* قدامه ناحية الجون */
+  if(hasDir){ ax=target.x+jx*45; ay=target.y+jy*45; }
+  ax=clamp(ax,10,FW-10); ay=clamp(ay,10,FH-10);
+  var ang2=Math.atan2(ay-c.y,ax-c.x), sp=400;
+  st.ball.vx=Math.cos(ang2)*sp; st.ball.vy=Math.sin(ang2)*sp;
+  st.ball.owner=null; st.ball.passTo=target; st.ball.lastTouch=0;
+  st.ball.kickedBy=c; st.ball.kickT=0.35;
+  c.kickAnim=0.28;
+  sKick();
+}
+function doSwitch(){
+  if(!st.running||st.freeze>0) return;
+  var mine=st.players.filter(function(p){return p.team===0&&p.role!=='GK'&&p!==st.controlled;});
+  if(!mine.length) return;
+  var bestp=null,bd=1e9;
+  mine.forEach(function(p){
+    var d=Math.hypot(p.x-st.ball.x,p.y-st.ball.y);
+    if(d<bd){bd=d;bestp=p;}
+  });
+  if(bestp){ st.controlled=bestp; tone(700,0.07,'sine',0.12); }
 }
 function aiShoot(p){
   var gx=FW/2+(Math.random()<0.5?-1:1)*(18+Math.random()*16), gy=FH;
@@ -414,7 +470,7 @@ function step(dt){
 
   /* اللاعب المتحكم فيه */
   var c=st.controlled;
-  var starSp=mySp*star().speed;
+  var starSp=mySp*star().speed*(sprintHeld?1.4:1);
   if(c){
     var mag=Math.hypot(jx,jy);
     if(mag>0.15){
@@ -552,6 +608,12 @@ function step(dt){
     }
   }
 
+  /* الكاميرا ورا الكورة */
+  var vw=CW/st.zoom, vh=CH/st.zoom;
+  var ctx2=clamp(b.x,vw/2-10,FW-vw/2+10), cty=clamp(b.y,vh/2-10,FH-vh/2+10);
+  st.camX+=(ctx2-st.camX)*Math.min(1,dt*4);
+  st.camY+=(cty-st.camY)*Math.min(1,dt*4);
+
   updateParticles(dt);
   updateHud();
 }
@@ -644,6 +706,10 @@ function draw(){
   ctx.clearRect(0,0,CW,CH);
   ctx.save();
   ctx.translate(MARGIN,MARGIN);
+  var z=st.zoom||1;
+  ctx.scale(z,z);
+  ctx.translate(-((st.camX||FW/2))+ (FW/2)/z + 0, 0);
+  ctx.translate(0, -((st.camY||FH/2)) + (FH/2)/z);
   /* أرضية بخطوط المنجة */
   ctx.fillStyle='#0f8346';
   ctx.fillRect(0,0,FW,FH);
