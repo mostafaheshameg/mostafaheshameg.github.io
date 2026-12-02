@@ -727,8 +727,14 @@ var SG={n:0,code:"",busy:0,fails:0,seen:{},vq:[],chat:[],unread:0,open:0,avSent:
 var VC=null;
 function sgCtx(){return G&&G.mode==="online"&&G.code&&G.token;}
 function sgReset(){SG={n:0,code:G.code,busy:0,fails:0,seen:{},vq:[],chat:[],unread:0,open:0,avSent:0,sentTo:{},warnAt:0};G.av=G.av||{};try{var l=JSON.parse(localStorage.getItem("dmchat_"+G.code)||"[]");if(Array.isArray(l)){SG.chat=l;l.forEach(function(m){SG.seen[m.id]=1;});}}catch(e){}vcStop();chatClose();setTimeout(vcUi,0);}
-function sgFail(){SG.fails++;if(SG.fails>=3&&Date.now()-SG.warnAt>60000){SG.warnAt=Date.now();toast("الشات والصوت محتاجين اتصال بالسيرفر. بنحاول تاني.");}}
-function sgGot(res){if(!res||res.error||!Array.isArray(res.msgs)){sgFail();return;}SG.fails=0;SG.n=res.n;res.msgs.forEach(sgOn);}
+function sgFail(){SG.fails++;netDot();if(SG.fails>=3&&Date.now()-SG.warnAt>60000){SG.warnAt=Date.now();toast("الشات والصوت محتاجين اتصال بالسيرفر. بنحاول تاني.");}}
+function sgGot(res){if(!res||res.error||!Array.isArray(res.msgs)){sgFail();return;}SG.fails=0;netDot();SG.n=res.n;res.msgs.forEach(sgOn);}
+function netDot(){var b=$("#netdot");var on=sgCtx()&&SG.fails>0;
+ if(!on){if(b)b.remove();return;}
+ if(!b){b=document.createElement("div");b.id="netdot";document.body.appendChild(b);}
+ var bad=SG.fails>=3;
+ b.style.cssText="position:fixed;left:8px;bottom:190px;z-index:50;padding:6px 10px;border-radius:12px;border:1px solid "+(bad?"#a33":"#a80")+";background:rgba(10,30,20,.92);color:"+(bad?"#f88":"#fc6")+";font:600 12px inherit;pointer-events:none";
+ b.textContent=bad?"النت فاصل، بنحاول 🔄":"النت بطيء 📶";}
 function sgSend(t,d,n){if(!sgCtx())return Promise.resolve();n=n||0;var code=G.code;return api("/sig",{send:{t:t,d:d},since:SG.n}).then(function(res){if(!res||res.error||!Array.isArray(res.msgs))throw 1;sgGot(res);}).catch(function(){sgFail();if(n<5)setTimeout(function(){if(sgCtx()&&G.code===code)sgSend(t,d,n+1);},600*(n+1));});}
 function sgOn(m){try{var d=m&&m.d;if(m&&m.t==="ice"&&d&&(d.x||d.c)){var x=d.x||"clip";if(x==="chat")chatIn(d);else if(x==="av")avIn(d);else if(x==="vs")vsIn(d);else if(x==="clip")vcClipIn(d);else if(x==="react")reactIn(d);return;}
  if(VC)vcOn(m);else{SG.vq.push({m:m,at:Date.now()});if(SG.vq.length>60)SG.vq.shift();}}catch(e){}}
@@ -768,7 +774,7 @@ function qrBar(){var ok=sgCtx()&&G.screen==="game"&&G.st;var b=$("#qrbar");if(!o
  [["يلا ⏳","يلا بسرعة ⏳"],["حلوة 👏","حلوة منك 👏"],["جامد 🔥","جامد 🔥"]].forEach(function(q){var c=document.createElement("button");c.textContent=q[0];c.style.cssText="padding:7px 9px;border-radius:12px;border:1px solid #3a5;background:rgba(10,30,20,.92);color:#fff;font:600 12px inherit";c.addEventListener("pointerdown",function(e){e.preventDefault();qrSend(q[1]);});b.appendChild(c);});
  document.body.appendChild(b);}
 function chatSend(){var i=$("#chin");if(!i||!sgCtx())return;var t=(i.value||"").trim().slice(0,200);if(!t)return;i.value="";var m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),s:G.me,nm:S.name||"لاعب",t:t,at:Date.now()};chatAdd(m);chatRender();sgSend("ice",{x:"chat",id:m.id,s:m.s,nm:m.nm,t:m.t,at:m.at});}
-function chatBtn(){var ok=sgCtx()&&(G.screen==="game"||G.screen==="lobby");var b=$("#chbtn");if(!ok){if(b)b.remove();var pp=$("#chpan");if(pp)pp.remove();var qb=$("#qrbar");if(qb)qb.remove();SG.open=0;return;}
+function chatBtn(){var ok=sgCtx()&&(G.screen==="game"||G.screen==="lobby");var b=$("#chbtn");if(!ok){if(b)b.remove();var pp=$("#chpan");if(pp)pp.remove();var qb=$("#qrbar");if(qb)qb.remove();var nd=$("#netdot");if(nd)nd.remove();SG.open=0;return;}
  if(!b){b=document.createElement("button");b.id="chbtn";b.style.cssText="position:fixed;right:8px;bottom:190px;z-index:50;padding:8px 11px;border-radius:12px;border:1px solid #3a5;background:rgba(10,30,20,.92);color:#fff;font:600 14px inherit";b.addEventListener("pointerdown",function(e){e.preventDefault();chatToggle();});document.body.appendChild(b);}
  b.innerHTML="💬 شات"+(SG.unread?' <span style="background:#e55;border-radius:9px;padding:0 6px">'+SG.unread+"</span>":"");b.style.display=SG.open?"none":"block";qrBar();}
 function chatToggle(){if(SG.open){chatClose();return;}SG.open=1;SG.unread=0;var p=document.createElement("div");p.id="chpan";p.style.cssText="position:fixed;left:0;right:0;bottom:0;height:58vh;z-index:70;background:#0d2218;border-top:2px solid #3a5;display:flex;flex-direction:column;direction:rtl";
