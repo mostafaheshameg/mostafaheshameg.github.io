@@ -1368,15 +1368,16 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
+ mxlWkLog();
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;S.mxl.mist=store.mist;S.mxl.sr=store.sr;S.mxl.bdg=store.bdg;S.mxl.cert=store.cert;S.mxl.cap=store.cap;S.mxl.qk=store.qk;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;S.mxl.mist=store.mist;S.mxl.sr=store.sr;S.mxl.bdg=store.bdg;S.mxl.cert=store.cert;S.mxl.cap=store.cap;S.mxl.qk=store.qk;S.mxl.act=store.act;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1453,6 +1454,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxlab="1"><div class="eicon">🧪</div><div><h4>معمل الدوال</h4><span class="lv">ملعب حر: غيّر الأرقام والمعادلات وشوف النتايج لحظيا</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtpl="1"><div class="eicon">🗂️</div><div><h4>قوالب شغل جاهزة</h4><span class="lv">'+MXL_TPL.length+' شيتات حقيقية بالمعادلات — استخدمها وعدّلها على حالتك</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxqk="1"><div class="eicon">⏱️</div><div><h4>تحدي الـ60 ثانية</h4><span class="lv">5 أسئلة في 60 ثانية — رقم قياسي وسلسلة أيام</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxwk="1"><div class="eicon">📊</div><div><h4>تقرير الأسبوع</h4><span class="lv">حصيلتك في آخر 7 أيام + نصيحة للأسبوع الجاي</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
@@ -3432,6 +3434,58 @@ function mxlQkEnd(){
  mx$("#qkAgain").onclick=function(){mxlQkPlay();};
  mx$("#qkHome").onclick=function(){mxlQkHome();};
 }
+/* ===== 📊 تقرير الأسبوع ===== */
+function mxlWkDayKey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function mxlWkLog(){
+ var k=mxlWkDayKey(new Date());
+ store.act=store.act||{};
+ var a=store.act[k]=store.act[k]||{ev:0};
+ a.ev++;
+}
+function mxlWk(){
+ setV("mxlWk");mxCat=-1;setT("تقرير الأسبوع");setBack(true);
+ var now=new Date(),days=[],i,d;
+ for(i=0;i<14;i++){d=new Date(now);d.setDate(d.getDate()-i);days.push(mxlWkDayKey(d));}
+ var act=store.act||{};
+ function ev(k){return act[k]?act[k].ev:0;}
+ var thisW=days.slice(0,7),lastW=days.slice(7,14);
+ var evT=0,evL=0;thisW.forEach(function(k){evT+=ev(k);});lastW.forEach(function(k){evL+=ev(k);});
+ var activeDays=0;thisW.forEach(function(k){if(ev(k)>0)activeDays++;});
+ var trend;
+ if(evL===0)trend=evT>0?'<span style="color:#15803d;font-weight:700">بداية جديدة 🚀</span>':'لسه مفيش نشاط — عدّاد الأسبوع بدأ مع النسخة دي، العب شوية وتعالى شوف تقريرك';
+ else{var pc=Math.round((evT-evL)/evL*100);trend=pc>=0?'<span style="color:#15803d;font-weight:700" dir="ltr">↑ +'+pc+'%</span> عن الأسبوع اللي فات':'<span style="color:#b91c1c;font-weight:700" dir="ltr">↓ '+pc+'%</span> عن الأسبوع اللي فات — نرجع أقوى 💪';}
+ // أيام الأسبوع (من 6 أيام لفاتو لحد النهارده)
+ var dnames=["حد","اتنين","تلات","أربع","خميس","جمعة","سبت"];
+ var dots='';
+ for(i=6;i>=0;i--){d=new Date(now);d.setDate(d.getDate()-i);var on=ev(mxlWkDayKey(d))>0;
+  dots+='<span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:0 3px">'
+  +'<span style="width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;'+(on?'background:#16a34a;color:#fff':'background:#e5e7eb;color:#9ca3af')+'">'+(on?'✓':'·')+'</span>'
+  +'<span style="font-size:10px;color:#6b7280">'+dnames[d.getDay()]+(i===0?' (النهارده)':'')+'</span></span>';}
+ // شارات الأسبوع
+ var wkAgo=Date.now()-7*864e5,fresh=[];
+ if(store.bdg&&store.bdg.u)MXL_BD.forEach(function(b){if(store.bdg.u[b.id]&&store.bdg.u[b.id]>=wkAgo)fresh.push(b);});
+ // أقوى وأضعف قسم (من نتايج الامتحانات)
+ var best=null,worst=null;
+ for(i=0;i<MAXL_DATA.length;i++){
+  if(store.qz[i]==null||!MXL_QZ[i]||!MXL_QZ[i].length)continue;
+  var pc2=Math.round(store.qz[i]/MXL_QZ[i].length*100);
+  if(!best||pc2>best.pc)best={n:MAXL_DATA[i].cat,pc:pc2};
+  if(!worst||pc2<worst.pc)worst={n:MAXL_DATA[i].cat,pc:pc2};
+ }
+ var k=store.qk||{best:0,streak:0,plays:0};
+ var h='<div class="card" style="text-align:center"><h3>📊 تقرير الأسبوع</h3><div class="sub">حصيلتك في آخر 7 أيام</div></div>'
+ +'<div class="card" style="text-align:center"><h4>النشاط اليومي</h4><div style="margin:8px 0;direction:ltr">'+dots+'</div>'
+ +'<div class="sub">نشط <b dir="ltr">'+activeDays+'</b> من 7 أيام · <b dir="ltr">'+evT+'</b> حركة تعلم الأسبوع ده</div>'
+ +'<div class="sub">'+trend+'</div></div>'
+ +'<div class="card" style="text-align:center"><h4>🏅 شارات الأسبوع</h4>'
+ +(fresh.length?fresh.map(function(b){return '<div class="sub">'+b.i+' <b>'+esc(b.n)+'</b> — '+esc(b.d)+'</div>';}).join(""):'<div class="sub">مفيش شارات جديدة الأسبوع ده — الشارة الجاية مستنياك</div>')+'</div>'
+ +'<div class="card" style="text-align:center"><h4>⏱️ تحدي الـ60 ثانية</h4><div class="sub">رقمك القياسي <b dir="ltr">'+k.best+'/5</b> · سلسلة <b dir="ltr">'+k.streak+'</b> يوم 🔥 · لعبت <b dir="ltr">'+k.plays+'</b> مرة</div></div>'
+ +'<div class="card" style="text-align:center"><h4>🎯 أقوى وأضعف موضوع</h4>'
+ +(best?'<div class="sub">أقوى قسم: <b>'+esc(best.n)+'</b> (<span dir="ltr">'+best.pc+'%</span>) 💪</div><div class="sub">أضعف قسم: <b>'+esc(worst.n)+'</b> (<span dir="ltr">'+worst.pc+'%</span>)</div>':'<div class="sub">لسه مفيش امتحانات متسجلة — جرّب امتحان أول قسم عشان يظهر تحليلك هنا</div>')+'</div>'
+ +'<div class="card" style="text-align:center;background:#f0fdf4;border:1px solid #86efac"><h4>💡 نصيحة الأسبوع الجاي</h4><div class="sub" style="color:#14532d">'
+ +(worst&&worst.pc<100?'ركّز على قسم <b>'+esc(worst.n)+'</b> — 15 دقيقة تمارين يوميا وامتحان في آخر الأسبوع، وهتلاقيه بقى أقوى أقسامك.':best?'كل أقسامك مية مية 🏆 — جرّب تشرح اللي اتعلمته لحد، أو ادخل مشروع التخرج تطبّق على شغل حقيقي.':'ابدأ بقسم واحد بس الأسبوع ده: تمريناته الأول، وبعدها امتحانه. خطوة صغيرة كل يوم أحسن من خطة كبيرة متتنفذش.')+'</div></div>';
+ mx$("#app").innerHTML=h;
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -3457,6 +3511,7 @@ function bindClicks(){
   var mlb=e.target.closest("[data-mxlab]");if(mlb){mxlLabList();return;}
   var mtp=e.target.closest("[data-mxtpl]");if(mtp){mxlTpl();return;}
   var mqk=e.target.closest("[data-mxqk]");if(mqk){mxlQkHome();return;}
+  var mwk=e.target.closest("[data-mxwk]");if(mwk){mxlWk();return;}
  });
 }
 sload();
@@ -3474,6 +3529,7 @@ if(OWN){
   if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"||mxView==="mxlSr"||mxView==="mxlBdg"||mxView==="mxlCert"||mxView==="mxlCap"||mxView==="mxlLabList"||mxView==="mxlTpl"){maxlHome();return;}
   if(mxView==="mxlQkPlay"){mxlQkHome();return;}
   if(mxView==="mxlQk"){maxlHome();return;}
+  if(mxView==="mxlWk"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -3495,5 +3551,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
