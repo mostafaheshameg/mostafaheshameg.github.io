@@ -89,7 +89,7 @@ function save(){}
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-var LGS=[["eng.1","الإنجليزي"],["esp.1","الإسباني"],["ita.1","الإيطالي"],["ger.1","الألماني"],["fra.1","الفرنسي"],["uefa.champions","أبطال أوروبا"],["uefa.europa","الدوري الأوروبي"],["ksa.1","السعودي"]];
+var LGS=[["egypt","المصري"],["eng.1","الإنجليزي"],["esp.1","الإسباني"],["ita.1","الإيطالي"],["ger.1","الألماني"],["fra.1","الفرنسي"],["ksa.1","السعودي"],["por.1","البرتغالي"],["ned.1","الهولندي"],["tur.1","التركي"],["bel.1","البلجيكي"],["sco.1","الاسكتلندي"],["bra.1","البرازيلي"],["arg.1","الأرجنتيني"],["rsa.1","جنوب أفريقيا"],["uefa.champions","أبطال أوروبا"],["uefa.europa","الدوري الأوروبي"],["uefa.europa.conf","دوري المؤتمر"],["uefa.nations","دوري الأمم"],["caf.champions","أبطال أفريقيا"],["caf.confed","الكونفدرالية"],["caf.nations","أمم أفريقيا"],["conmebol.libertadores","ليبرتادوريس"],["afc.champions","أبطال آسيا"],["fifa.world","كأس العالم"],["fifa.worldq.caf","تصفيات المونديال: أفريقيا"],["fifa.worldq.uefa","تصفيات المونديال: أوروبا"],["fifa.friendly","وديات دولية"]];
 var API="https://site.api.espn.com/apis/site/v2/sports/soccer/",SKEY="tawaqqa.slate.v2";
 var KM={},LIST=[],lastUpd=0,netErr=false,loading=false;
 function lgName(c){for(var i=0;i<LGS.length;i++)if(LGS[i][0]===c)return LGS[i][1];return"";}
@@ -135,8 +135,19 @@ function markets(m){
   g.push({t:"النتيجة بالظبط",c:3,i:cs.map(function(x){return ["cs:"+x[0],x[0].replace("-"," - "),od(x[1])];}).concat([["cs:other","أي نتيجة تانية",od(1-tot)]])});
   var H=mtx(m.lh*0.45,m.la*0.45,6),h1=sumP(H,function(i,j){return i>j;}),d1=sumP(H,function(i,j){return i===j;}),a1=1-h1-d1;
   g.push({t:"نتيجة الشوط الأول",c:3,i:[["ht-h","فوز "+hn,od(h1)],["ht-d","تعادل",od(d1)],["ht-a","فوز "+an,od(a1)]]});
-  g.push({t:"الكورنرات (تقديري)",c:2,i:ouItems("c",10.3,[8.5,9.5,10.5,11.5],"أكتر من","أقل من").map(function(x){return [x[0].replace("co","co").replace(/^c(o|u)/,"c$1"),x[1],x[2]];})});
-  g.push({t:"الكروت (أصفر + أحمر، تقديري)",c:2,i:ouItems("k",4.2,[3.5,4.5,5.5],"أكتر من","أقل من")});
+  function pHF(x,y){var S2=mtx(m.lh*0.55,m.la*0.55,6),t=0;for(var i=0;i<H.length;i++)for(var j=0;j<H[i].length;j++){var hh=i>j?"h":i<j?"a":"d";if(hh!==x)continue;for(var k=0;k<S2.length;k++)for(var l=0;l<S2[k].length;l++){var ff=i+k>j+l?"h":i+k<j+l?"a":"d";if(ff===y)t+=H[i][j]*S2[k][l];}}return t;}
+  var nl={};nl.h=hn;nl.d="تعادل";nl.a=an;
+  g.push({t:"شوط أول / نهاية المباراة",c:3,i:["hh","hd","ha","dh","dd","da","ah","ad","aa"].map(function(cb){return ["htft:"+cb,nl[cb[0]]+" / "+nl[cb[1]],od(pHF(cb[0],cb[1]))];})});
+  var hc=[];[["h",1],["h",2],["a",1],["a",2]].forEach(function(v){var s2=v[0],L=v[1];var pw=sumP(M,function(i,j){return (s2==="h"?i-j:j-i)>L;}),pp=sumP(M,function(i,j){return (s2==="h"?i-j:j-i)===L;});if(pw>0.012)hc.push(["hc:"+s2+L,(s2==="h"?hn:an)+" (-"+L+")",od(pw/Math.max(0.05,1-pp))]);});
+  if(hc.length)g.push({t:"هانديكاب (الفارق بالظبط = استرداد)",c:2,i:hc});
+  g.push({t:"يكسب وشباكة نظيفة",c:2,i:[["wtn:h",hn,od(sumP(M,function(i,j){return i>0&&j===0;}))],["wtn:a",an,od(sumP(M,function(i,j){return j>0&&i===0;}))]]});
+  var b01=sumP(M,function(i,j){return i+j<=1;}),b23=sumP(M,function(i,j){var tt=i+j;return tt>=2&&tt<=3;});
+  g.push({t:"نطاق الأهداف",c:3,i:[["gb:0-1","0 أو 1",od(b01)],["gb:2-3","2 أو 3",od(b23)],["gb:4+","4 أو أكتر",od(Math.max(0.004,1-b01-b23))]]});
+  var pl1=pmf((m.lh+m.la)*0.45,7),pl2=pmf((m.lh+m.la)*0.55,7),sh1=0,sh2=0,seq=0;
+  for(var gi=0;gi<pl1.length;gi++)for(var gj=0;gj<pl2.length;gj++){if(gi>gj)sh1+=pl1[gi]*pl2[gj];else if(gi<gj)sh2+=pl1[gi]*pl2[gj];else seq+=pl1[gi]*pl2[gj];}
+  g.push({t:"أكتر شوط فيه أهداف",c:3,i:[["hsh:1","الشوط الأول",od(sh1)],["hsh:2","الشوط التاني",od(sh2)],["hsh:eq","تساوي",od(seq)]]});
+  if(m.lg!=="egypt")g.push({t:"الكورنرات (تقديري)",c:2,i:ouItems("c",10.3,[8.5,9.5,10.5,11.5],"أكتر من","أقل من").map(function(x){return [x[0].replace("co","co").replace(/^c(o|u)/,"c$1"),x[1],x[2]];})});
+  if(m.lg!=="egypt")g.push({t:"الكروت (أصفر + أحمر، تقديري)",c:2,i:ouItems("k",4.2,[3.5,4.5,5.5],"أكتر من","أقل من")});
   return g;
 }
 function oddFor(m,pick){if(!m||!m.p)return 1;var g=markets(m);for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++)if(g[i].i[j][0]===pick)return g[i].i[j][2];return 1;}
@@ -151,6 +162,14 @@ function hit(pk,r,m){
   if(pk==="cs:other"){var set={};csList(m).forEach(function(x){set[x[0]]=1;});return !set[r.hg+"-"+r.ag];}
   if(pk.indexOf("cs:")===0)return pk.slice(3)===r.hg+"-"+r.ag;
   if(pk.indexOf("ht-")===0){if(r.h1==null)return null;var x=r.h1>r.a1?"h":r.h1<r.a1?"a":"d";return pk.slice(3)===x;}
+  if(pk.indexOf("htft:")===0){if(r.h1==null)return null;var x=r.h1>r.a1?"h":r.h1<r.a1?"a":"d";return pk.slice(5)===x+r.res;}
+  if(pk.indexOf("hc:")===0){var sd=pk[3],LL=+pk[4],df=(sd==="h"?1:-1)*(r.hg-r.ag);return df>LL?true:df===LL?null:false;}
+  if(pk==="wtn:h")return r.res==="h"&&r.ag===0;
+  if(pk==="wtn:a")return r.res==="a"&&r.hg===0;
+  if(pk==="gb:0-1")return t<=1;
+  if(pk==="gb:2-3")return t>=2&&t<=3;
+  if(pk==="gb:4+")return t>=4;
+  if(pk.indexOf("hsh:")===0){if(r.h1==null)return null;var g1=r.h1+r.a1,g2=t-g1;return pk.slice(4)===(g1>g2?"1":g1<g2?"2":"eq");}
   if(/^c[ou]/.test(pk)){if(r.c==null)return null;L=parseFloat(pk.slice(2));return pk[1]==="o"?r.c>L:r.c<L;}
   if(/^k[ou]/.test(pk)){if(r.k==null)return null;L=parseFloat(pk.slice(2));return pk[1]==="o"?r.k>L:r.k<L;}
   return null;
@@ -160,15 +179,32 @@ function parseEv(ev,lg){try{var c=ev.competitions[0],H=null,A=null;c.competitors
   var st0=ev.status||{},ty=st0.type,m={id:ev.id,lg:lg,h:tm(H),a:tm(A),t:Date.parse(ev.date),stn:ty.name,state:ty.state,done:!!ty.completed,hg:+H.score||0,ag:+A.score||0};if(ty.state==="in"){var mm0=String(st0.displayClock||"").match(/(\d+)/);m.min=ty.name==="STATUS_HALFTIME"?45:(mm0?+mm0[1]:null);m.per=st0.period||0;}
   var sH=strength(H),sA=strength(A),p=probs(sH,sA),dd=sH-sA;m.p=p;m.lh=1.45*Math.exp(0.16*dd);m.la=1.15*Math.exp(-0.16*dd);var lsH=H.linescores,lsA=A.linescores;if(lsH&&lsA&&lsH.length>=2&&lsA.length>=2){m.h1=+lsH[0].value||0;m.a1=+lsA[0].value||0;}return m;}catch(e){return null;}}
 function fetchDay(lg,d){return fetch(API+lg+"/scoreboard?dates="+ymd(d)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return (j.events||[]).map(function(e){return parseEv(e,lg);}).filter(Boolean);});}
+var SOFA="https://www.sofascore.com/api/v1/",SOFA_UT=808,sofaSeason=0;
+function sofaSeasonId(){if(sofaSeason)return Promise.resolve(sofaSeason);return fetch(SOFA+"unique-tournament/"+SOFA_UT+"/seasons").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){sofaSeason=(j.seasons&&j.seasons[0]&&j.seasons[0].id)||0;return sofaSeason;});}
+function parseSofa(e){try{
+  var ty=(e.status&&e.status.type)||"",m={id:"sf"+e.id,lg:"egypt",
+    h:{n:e.homeTeam.shortName||e.homeTeam.name,logo:"https://img.sofascore.com/api/v1/team/"+e.homeTeam.id+"/image",col:"#b8860b"},
+    a:{n:e.awayTeam.shortName||e.awayTeam.name,logo:"https://img.sofascore.com/api/v1/team/"+e.awayTeam.id+"/image",col:"#b8860b"},
+    t:e.startTimestamp*1000,
+    stn:ty==="finished"?"STATUS_FULL_TIME":ty==="inprogress"?"STATUS_IN_PROGRESS":ty==="canceled"?"STATUS_CANCELED":ty==="postponed"?"STATUS_POSTPONED":"STATUS_SCHEDULED",
+    state:ty==="finished"?"post":ty==="inprogress"?"in":"pre",done:ty==="finished",
+    hg:(e.homeScore&&e.homeScore.current)||0,ag:(e.awayScore&&e.awayScore.current)||0};
+  if(ty==="inprogress"&&e.time){var cpts=e.time.currentPeriodStartTimestamp||e.startTimestamp;m.min=Math.min(90,Math.floor((Date.now()/1000-cpts)/60)+(e.time.lastPeriodEndTimestamp?45:0));}
+  if(e.homeScore&&e.homeScore.period1!=null){m.h1=e.homeScore.period1;m.a1=e.awayScore.period1;}
+  m.p=probs(1.5,1.3);m.lh=1.45*Math.exp(0.16*0.2);m.la=1.15*Math.exp(-0.16*0.2);return m;}catch(x){return null;}}
+function fetchSofa(){return sofaSeasonId().then(function(s){if(!s)return[];
+  var ps=[0,1].map(function(pg){return fetch(SOFA+"unique-tournament/"+SOFA_UT+"/season/"+s+"/events/next/"+pg).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.events||[];}).catch(function(){return [];});});
+  var last=fetch(SOFA+"unique-tournament/"+SOFA_UT+"/season/"+s+"/events/last/0").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.events||[];}).catch(function(){return [];});
+  return Promise.all(ps.concat([last])).then(function(rs){var out=[],seen={};rs.forEach(function(l){l.forEach(function(e){if(!seen[e.id]){seen[e.id]=1;var m=parseSofa(e);if(m)out.push(m);}});});return out;});});}
 function loadCache(){try{var o=JSON.parse(localStorage.getItem(SKEY)||"null");if(o&&o.list){LIST=o.list;lastUpd=o.ts||0;LIST.forEach(function(m){KM[m.id]=m;});}}catch(e){}}
 function refresh(){
   if(loading)return;loading=true;var jobs=[],now=new Date();
-  LGS.forEach(function(l){for(var k=0;k<3;k++)jobs.push(fetchDay(l[0],new Date(now.getTime()+k*864e5)).catch(function(){return null;}));});
+  LGS.forEach(function(l){if(l[0]==="egypt"){jobs.push(fetchSofa().catch(function(){return null;}));return;}for(var k=0;k<3;k++)jobs.push(fetchDay(l[0],new Date(now.getTime()+k*864e5)).catch(function(){return null;}));});
   Promise.all(jobs).then(function(rs){var ok=0,out=[],seen={};rs.forEach(function(r){if(r){ok++;r.forEach(function(m){if(!seen[m.id]){seen[m.id]=1;out.push(m);}});}});
     loading=false;
     if(ok===0){netErr=true;render();return;}
     netErr=false;var lo=Date.now()-6*36e5,hi=Date.now()+48*36e5;
-    out=out.filter(function(m){return m.t>=lo&&m.t<=hi;}).sort(function(a,b){return a.t-b.t;}).slice(0,60);
+    out=out.filter(function(m){return m.t>=lo&&m.t<=hi;}).sort(function(a,b){return a.t-b.t;}).slice(0,160);
     LIST=out;lastUpd=Date.now();out.forEach(function(m){KM[m.id]=m;});
     try{localStorage.setItem(SKEY,JSON.stringify({ts:lastUpd,list:out}));}catch(e){}
     render();});
@@ -177,6 +213,7 @@ function mById(id){return KM[id]||(st.snap&&st.snap[id])||null;}
 var VOIDN={STATUS_POSTPONED:1,STATUS_CANCELED:1,STATUS_CANCELLED:1,STATUS_ABANDONED:1,STATUS_FORFEIT:1};
 var pend=false;
 function fetchRes(id){var m=mById(id);if(!m||!m.lg)return Promise.resolve(null);var d0=new Date(m.t);
+  if(m.lg==="egypt")return fetch(SOFA+"event/"+String(id).slice(2)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return parseSofa(j.event);}).catch(function(){return null;});
   function look(d){return fetchDay(m.lg,d).then(function(l){return l.filter(function(x){return x.id===id;})[0]||null;});}
   return look(d0).then(function(x){return x||look(new Date(m.t-864e5));}).catch(function(){return null;});}
 function needStats(id){return st.bets.some(function(b){return b.status==="pending"&&b.sel.some(function(q){return q.m===id&&/^[ck][ou]/.test(q.pick);});});}
@@ -208,7 +245,7 @@ function settle(){
   return ch;
 }
 var slip=[],tab="today",app=document.getElementById("app");
-var FAV=[],lgF="all",flt="all",bflt="all",WNV=2;
+var FAV=[],lgF="all",flt="all",bflt="all",WNV=3;
 try{FAV=JSON.parse(localStorage.getItem("tawaqqa.fav")||"[]")||[];}catch(e){}
 function saveFav(){try{localStorage.setItem("tawaqqa.fav",JSON.stringify(FAV));}catch(e){}}
 function isFav(m){return FAV.indexOf(m.h.n)>=0||FAV.indexOf(m.a.n)>=0;}
@@ -233,7 +270,7 @@ function betStats(){var w=0,l=0,net=0,run=0,best=0;
   return {w:w,l:l,net:Math.round(net),rate:(w+l)?Math.round(100*w/(w+l)):0,best:best};}
 function shareText(t){if(navigator.share){navigator.share({text:t}).catch(function(){});}else{try{navigator.clipboard.writeText(t);toast("اتنسخ النص");}catch(e){toast(t);}}}
 function whatsNew(){
-  var it=[["n","فلتر المباريات: الكل / مفضلتي / مباشر / مفتوحة للتوقع"],["n","فلتر حسب الدوري"],["n","نجمة المفضلة لأي فريق تتابعه"],["n","عدّاد وقت باقي على بداية المباراة"],["n","إحصائيات رهاناتك: نسبة الكسب وصافي النقاط وأطول سلسلة"],["n","فلتر رهاناتي: لسه / كسبت / خسرت"],["n","مشاركة توقعك على واتساب"],["n","تنبيه قبل مباريات فرقك المفضلة بـ 15 دقيقة"],["n","تفضيلات: لغة وحجم خط واهتزاز وتثبيت التطبيق"],["u","شاشة تحميل المباريات"],["u","زر تحديث يدوي وبيان آخر تحديث"]];
+  var it=[["n","الدوري المصري الممتاز بكل مبارياته (مصدر: Sofascore)"],["n","28 بطولة ودوري: البرتغالي والهولندي والتركي والبلجيكي والاسكتلندي والبرازيلي والأرجنتيني وجنوب أفريقيا ودوري المؤتمر ودوري الأمم وأبطال أفريقيا والكونفدرالية وأمم أفريقيا وليبرتادوريس وأبطال آسيا وكأس العالم والتصفيات والوديات"],["n","أسواق جديدة: شوط أول/نهاية، هانديكاب، يكسب وشباكة نظيفة، نطاق الأهداف، أكتر شوط فيه أهداف"],["n","فلتر المباريات: الكل / مفضلتي / مباشر / مفتوحة للتوقع"],["n","فلتر حسب الدوري"],["n","نجمة المفضلة لأي فريق تتابعه"],["n","عدّاد وقت باقي على بداية المباراة"],["n","إحصائيات رهاناتك: نسبة الكسب وصافي النقاط وأطول سلسلة"],["n","فلتر رهاناتي: لسه / كسبت / خسرت"],["n","مشاركة توقعك على واتساب"],["n","تنبيه قبل مباريات فرقك المفضلة بـ 15 دقيقة"],["n","تفضيلات: لغة وحجم خط واهتزاز وتثبيت التطبيق"],["u","شاشة تحميل المباريات"],["u","زر تحديث يدوي وبيان آخر تحديث"]];
   var h='<h3>ما الجديد</h3><ul class="wn" style="padding-inline-start:18px;margin:0">';
   it.forEach(function(x){h+='<li>'+(x[0]==="n"?'<span class="nw">جديد</span> ':'<span class="nw up">تم تحديثه لـ</span> ')+esc(x[1])+'</li>';});
   openSheet(h+'</ul><button class="btn gold" data-close style="width:100%;margin-top:12px">تمام</button>');
