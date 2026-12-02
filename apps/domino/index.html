@@ -23,6 +23,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
 body{min-height:100vh;min-height:100dvh}
+body.fzm .coins{display:none!important}body.fzm [data-go="store"]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:520px;margin:0 auto;padding:14px 14px 90px}
 h1{font-size:26px;margin:6px 0 2px}.sub{color:var(--ink2);font-size:13.5px;margin:0 0 14px}
@@ -436,6 +437,7 @@ function route(){var a=$("#app");if(G&&G.st&&G.screen==="game"){drawGame();retur
 function go(v){killEnd();view=v;route();window.scrollTo(0,0);}
 function foot(){return '<div class="site-foot"><span>© 2026 مصطفى هشام. كل الحقوق محفوظة</span> · <a href="/terms.html">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.</div>';}
 var head_=function(t,b){return head(t,b);};
+function fzm(){document.body.classList.toggle("fzm",!!S.focus);}
 function head(t,back){return '<div class="bar">'+(back?'<button class="chip" data-go="'+back+'">→ رجوع</button>':'')+'<div class="sp"></div><div class="coins">🪙 '+S.coins+'</div></div>'+(t?'<h1>'+t+'</h1>':'');}
 function giftGet(){S.gift=S.gift||{};return S.gift;}
 function dkeyY(){var d=new Date(Date.now()-864e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
@@ -476,13 +478,13 @@ function roundEcho(st){var _r=st.result||{},w=_r.winner>=0&&DM.teamOf(st,_r.winn
 function weekBest(){var wk=Date.now()-7*864e5,b=null;(S.hist||[]).forEach(function(x){if(x.w&&x.t>=wk&&(!b||x.me-x.opp>b.me-b.opp))b=x;});return b;}
 function shareWeek(){var b=weekBest();if(!b)return;var t="أحلى لعبة لعبتها الأسبوع ده: كسبت "+b.me+" - "+b.opp+" 🌟 تعالى نلعب: https://mostafaheshameg.github.io/apps/domino/";try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){toast("اتنسخ، ابعته لصحابك");},function(){toast(t);});}catch(e){toast(t);}}
 function histSum(){var hh=(S.hist||[]).slice(-10);if(!hh.length)return "لسه مفيش ماتشات متسجلة. أول ماتش تخلّصه هيتسجل هنا.";var hw=hh.filter(function(x){return x.w;}).length;return "آخر "+hh.length+" ماتشات: "+hw+" فوز · "+(hh.length-hw)+" خسارة";}
-function home(){
+function home(){fzm();
  var done=MIS.filter(function(m){return misVal(m)>=m.g&&!S.d.claimed[m.id];}).length;
  $("#app").innerHTML='<div class="wrap">'+head("",0)+'<h1>🁣 دومينو</h1><p class="sub">دومينو مصري أونلاين. العب ضد الكمبيوتر أو مع صحابك بكود غرفة.</p>'
  +(savedMatch()?'<div class="card"><h3>مباراة محفوظة</h3><button class="btn" data-act="resume">كمّل المباراة</button><button class="btn g s" data-act="dropsave">امسحها</button></div>':'')
  +'<button class="btn" data-go="play">العب ضد الكمبيوتر</button><button class="btn g" data-go="room">غرفة أصدقاء</button>'
  +'<div class="card"><h3>هدية اليوم 🎁</h3><div class="sub" style="margin:0 0 8px">'+(giftState().claimed?('خدت هديتك النهارده ✓ سلسلتك '+giftState().streak+(giftState().streak>2?' أيام':' يوم')+' 🔥'):('خد '+giftState().next+' 🪙 هدية دخولك النهارده'))+'</div><button class="btn g s" data-act="gift">'+(giftState().claimed?"تعالى بكرة":"خد هديتك")+'</button></div>'+'<div class="card"><h3>لعبة الأسبوع 🌟</h3><div class="sub" style="margin:0 0 8px">'+(weekBest()?('أحلى فوز ليك الأسبوع ده: '+weekBest().me+' - '+weekBest().opp+(weekBest().m?' · '+weekBest().m:'')):'لسه مفيش فوز الأسبوع ده. العب واكسب وهتظهر هنا!')+'</div>'+(weekBest()?'<button class="btn g s" data-act="week">شاركها 📣</button>':'')+'</div>'+'<div class="card"><h3>الإعادة 📼</h3><div class="sub" style="margin:0 0 8px">'+(S.lastRp?'شوف ماتشك الأخير خطوة بخطوة':'العب ماتش وهتقدر تشوف إعادته هنا')+'</div>'+(S.lastRp?'<button class="btn g s" data-act="replay">شغّل الإعادة ▶</button>':'')+'</div>'+'<div class="card"><h3>تحدي النهارده 🎴</h3><div class="sub" style="margin:0 0 8px">'+(S.dly&&S.dly.k===dkey()?('نتيجتك: '+(S.dly.w?"كسبت":"خسرت")+' '+S.dly.me+' - '+S.dly.opp+'. شاركها مع صحابك وشوف هيعملوا إيه بنفس القطع.'):'نفس القطع لكل اللاعبين النهارده، ماتش سريع لحد 51. نتيجة واحدة بتتحسب.')+'</div><button class="btn g s" data-act="daily">'+(S.dly&&S.dly.k===dkey()?"العب تاني (للمتعة)":"العب تحدي النهارده")+'</button>'+(S.dly&&S.dly.k===dkey()?'<button class="btn g s" data-act="shareDaily">شارك النتيجة</button>':'')+'</div>'
- +'<div class="homerow"><button class="btn g s" data-go="badges">الأوسمة</button><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button><button class="btn g s" data-act="how">إزاي ألعب؟</button><button class="btn g s" data-go="pad">كراسة الورق</button><button class="btn g s" data-act="gran">وضع الجد: '+(S.gran?"شغّال ✓":"مقفول")+'</button>'+(window.speechSynthesis&&arVoice()?'<button class="btn g s" data-act="tts">تعليق بصوت التليفون (تجربة): '+(S.tts?"شغّال ✓":"مقفول")+'</button>':'')+'<button class="btn g s" data-act="amb" style="grid-column:1/-1;flex:1 1 100%;width:100%;margin-top:8px">☕ جو القهوة: '+(S.amb?"شغّال ✓":"مقفول")+'</button>'+(VM?'<button class="btn'+(S.voice?"":" g")+'" data-act="voice" style="grid-column:1/-1;flex:1 1 100%;width:100%;margin-top:8px;font-size:16px;white-space:nowrap">🔊 الصوت: '+(S.voice?"شغّال ✓":"مقفول")+'</button>':'')+'</div>'
+ +'<div class="homerow"><button class="btn g s" data-go="badges">الأوسمة</button><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button><button class="btn g s" data-act="how">إزاي ألعب؟</button><button class="btn g s" data-go="pad">كراسة الورق</button><button class="btn g s" data-act="gran">وضع الجد: '+(S.gran?"شغّال ✓":"مقفول")+'</button>'+'<button class="btn g s" data-act="fzm">مود التركيز 🧘: '+(S.focus?"شغّال ✓":"مقفول")+'</button>'+(window.speechSynthesis&&arVoice()?'<button class="btn g s" data-act="tts">تعليق بصوت التليفون (تجربة): '+(S.tts?"شغّال ✓":"مقفول")+'</button>':'')+'<button class="btn g s" data-act="amb" style="grid-column:1/-1;flex:1 1 100%;width:100%;margin-top:8px">☕ جو القهوة: '+(S.amb?"شغّال ✓":"مقفول")+'</button>'+(VM?'<button class="btn'+(S.voice?"":" g")+'" data-act="voice" style="grid-column:1/-1;flex:1 1 100%;width:100%;margin-top:8px;font-size:16px;white-space:nowrap">🔊 الصوت: '+(S.voice?"شغّال ✓":"مقفول")+'</button>':'')+'</div>'
  +rankHtml()+'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0 0 8px">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div><button class="btn g s" data-go="stats">كل الإحصائيات</button></div>'+'<div class="card"><h3>سجل ماتشاتك 📜</h3><div class="sub" style="margin:0 0 8px">'+histSum()+'</div><button class="btn g s" data-go="hist">شوف آخر ١٠ ماتشات</button></div>'
  +'<div class="card"><h3>تنبيهات اللعب</h3><div class="sub" style="margin:0 0 8px">فكّرك بسهرة دومينو يوم الجمعة — تذكير واحد بس في الأسبوع.</div><button class="btn g s" data-act="ntf">'+((window.MHN&&MHN.enabled())?"مفعّل ✓ — إيقاف":"تفعيل")+'</button></div>'+foot()+'</div>';}
 var cfg={n:2,teams:false,lvl:"med",short:false};
@@ -660,7 +662,7 @@ function killEnd(){var x=document.getElementById("endov");if(x)x.remove();}
 function leave(){killEnd();if(G){clearTimeout(G.timer);clearInterval(G.poll);if(G.mode==="online"&&G.token)api("/leave",{}).catch(function(){});}G=null;go("home");}
 /* ---------- drawing ---------- */
 function tName(i){return G.names[i];}
-function drawGame(){drawGame0();ppCurtain();vcUi();}
+function drawGame(){fzm();drawGame0();ppCurtain();vcUi();}
 var SG={n:0,code:"",busy:0,fails:0,seen:{},vq:[],chat:[],unread:0,open:0,avSent:0,sentTo:{},warnAt:0};
 var VC=null;
 function sgCtx(){return G&&G.mode==="online"&&G.code&&G.token;}
@@ -944,6 +946,7 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  else if(a==="prD")prPick("d");
  else if(a==="prL")prPick("l");
  else if(a==="prX")prClose();
+ else if(a==="fzm"){S.focus=!S.focus;save();fzm();home();}
  else if(a==="week")shareWeek();
  else if(a==="story")shareStory();
  else if(a==="sameRoom"){cfg.same=!cfg.same;roomMenu();}
