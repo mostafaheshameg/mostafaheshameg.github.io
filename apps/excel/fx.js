@@ -946,6 +946,84 @@
     return { spill: out };
   };
 
+  function dowOf(sv) { return new Date((sv - SERIAL0) * DAY_MS).getUTCDay(); }
+  function holSet(arg) { var set = {}; if (arg) { var cs = rangeCells(arg); if (cs) cs.forEach(function (v) { if (typeof v === "number") set[Math.floor(v)] = 1; }); else if (typeof arg === "number") set[Math.floor(arg)] = 1; } return set; }
+  function weekendSet(w) {
+    var set = [0, 0, 0, 0, 0, 0, 0]; // index = getUTCDay (0=Sun)
+    if (w === undefined || w === "") w = 1;
+    if (typeof w === "string") { if (!/^[01]{7}$/.test(w)) return null; for (var i = 0; i < 7; i++) if (w[i] === "1") set[(i + 1) % 7] = 1; return set; }
+    var c = Math.floor(w);
+    if (c >= 1 && c <= 7) { var a1 = [6, 0, 1, 2, 3, 4, 5][c - 1]; set[a1] = 1; set[(a1 + 1) % 7] = 1; return set; }
+    if (c >= 11 && c <= 17) { set[(c - 11 + 1) % 7] = 1; return set; }
+    return null;
+  }
+  function netDays(a, intl) {
+    var s = serialArg(a[0]), e = serialArg(a[1]); if (isErr(s) || isErr(e)) return ERR("#VALUE!");
+    var wk = weekendSet(intl ? a[2] : 1); if (!wk) return ERR("#VALUE!");
+    var hol = holSet(intl ? a[3] : a[2]), sign = 1;
+    if (e < s) { var t0 = s; s = e; e = t0; sign = -1; }
+    var c = 0;
+    for (var d = s; d <= e; d++) if (!wk[dowOf(d)] && !hol[d]) c++;
+    return sign * c;
+  }
+  FUNCS.NETWORKDAYS = function (a) { return netDays(a, false); };
+  FUNCS["NETWORKDAYS.INTL"] = function (a) { return netDays(a, true); };
+  function workDays(a, intl) {
+    var s = serialArg(a[0]), k = num(a[1]); if (isErr(s) || isErr(k)) return ERR("#VALUE!");
+    var wk = weekendSet(intl ? a[2] : 1); if (!wk) return ERR("#VALUE!");
+    var hol = holSet(intl ? a[3] : a[2]), step = k >= 0 ? 1 : -1, left = Math.abs(Math.trunc(k)), cur = s;
+    while (left > 0) { cur += step; if (!wk[dowOf(cur)] && !hol[cur]) left--; }
+    return cur;
+  }
+  FUNCS.WORKDAY = function (a) { return workDays(a, false); };
+  FUNCS["WORKDAY.INTL"] = function (a) { return workDays(a, true); };
+  FUNCS.TIME = function (a) { var h = num(a[0]), m = num(a[1]), sc = num(a[2]); if (isErr(h) || isErr(m) || isErr(sc)) return ERR("#VALUE!"); var t = (h * 3600 + m * 60 + sc) / 86400; return t - Math.floor(t); };
+  function secsOf(v) { var n = num(v); if (isErr(n)) return n; var f = n - Math.floor(n); return Math.round(f * 86400); }
+  FUNCS.HOUR = function (a) { var x = secsOf(a[0]); return isErr(x) ? x : Math.floor(x / 3600) % 24; };
+  FUNCS.MINUTE = function (a) { var x = secsOf(a[0]); return isErr(x) ? x : Math.floor(x / 60) % 60; };
+  FUNCS.SECOND = function (a) { var x = secsOf(a[0]); return isErr(x) ? x : x % 60; };
+  FUNCS.TIMEVALUE = function (a) { var m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(toText(a[0]).trim()); return m ? ((+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0))) / 86400 : ERR("#VALUE!"); };
+  FUNCS.WEEKNUM = function (a) {
+    var sv = serialArg(a[0]); if (isErr(sv)) return sv;
+    var t = a.length > 1 ? num(a[1]) : 1, y = serialToYMD(sv).y, jan1 = ymdToSerial(y, 1, 1);
+    var startDow = t === 2 ? 1 : 0; // week begins Sunday(0) or Monday(1)
+    var j1 = (dowOf(jan1) - startDow + 7) % 7;
+    return Math.floor((sv - jan1 + j1) / 7) + 1;
+  };
+  FUNCS.ISOWEEKNUM = function (a) {
+    var sv = serialArg(a[0]); if (isErr(sv)) return sv;
+    var d = (dowOf(sv) + 6) % 7; // Mon=0
+    var thu = sv - d + 3, y = serialToYMD(thu).y, j1 = ymdToSerial(y, 1, 1);
+    return Math.floor((thu - j1) / 7) + 1;
+  };
+  FUNCS.DAYS360 = function (a) {
+    var s = serialArg(a[0]), e = serialArg(a[1]); if (isErr(s) || isErr(e)) return ERR("#VALUE!");
+    var A = serialToYMD(s), B = serialToYMD(e), us = a.length > 2 && truthy(a[2]);
+    var d1 = A.d, d2 = B.d;
+    function eom(ymd) { return ymd.d === new Date(Date.UTC(ymd.y, ymd.m, 0)).getUTCDate(); }
+    if (us) { if (A.m === 2 && eom(A)) { d1 = 30; if (B.m === 2 && eom(B)) d2 = 30; } if (d2 === 31 && d1 >= 30) d2 = 30; if (d1 === 31) d1 = 30; }
+    else { if (d1 === 31) d1 = 30; if (d2 === 31) d2 = 30; }
+    return (B.y - A.y) * 360 + (B.m - A.m) * 30 + (d2 - d1);
+  };
+  FUNCS.YEARFRAC = function (a) {
+    var s = serialArg(a[0]), e = serialArg(a[1]); if (isErr(s) || isErr(e)) return ERR("#VALUE!");
+    if (e < s) { var t0 = s; s = e; e = t0; }
+    var basis = a.length > 2 ? num(a[2]) : 0;
+    if (basis === 0) return FUNCS.DAYS360([s, e, true]) / 360;
+    if (basis === 4) return FUNCS.DAYS360([s, e, false]) / 360;
+    if (basis === 2) return (e - s) / 360;
+    if (basis === 3) return (e - s) / 365;
+    var A = serialToYMD(s), B = serialToYMD(e), tot = 0, n = B.y - A.y + 1;
+    for (var y = A.y; y <= B.y; y++) tot += (ymdToSerial(y + 1, 1, 1) - ymdToSerial(y, 1, 1));
+    return (e - s) / (tot / n);
+  };
+  var _wd = FUNCS.WEEKDAY;
+  FUNCS.WEEKDAY = function (a) {
+    var t = a.length > 1 ? num(a[1]) : 1;
+    if (t === 3) { var sv = serialArg(a[0]); return isErr(sv) ? sv : (dowOf(sv) + 6) % 7; }
+    return _wd(a);
+  };
+
   // أسماء بديلة بالعربي لبعض الدوال
   FUNCS["جمع"] = FUNCS.SUM; FUNCS["متوسط"] = FUNCS.AVERAGE; FUNCS["أكبر"] = FUNCS.MAX; FUNCS["أصغر"] = FUNCS.MIN; FUNCS["عد"] = FUNCS.COUNT;
   FUNCS["لو"] = FUNCS.IF; FUNCS["عد_لو"] = FUNCS.COUNTIF; FUNCS["جمع_لو"] = FUNCS.SUMIF; FUNCS["طول"] = FUNCS.LEN;
