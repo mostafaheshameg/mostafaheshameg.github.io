@@ -998,6 +998,7 @@ document.getElementById("app").addEventListener("click",function(e){
  var mms=e.target.closest("[data-mxmist]");if(mms){MAXL.mist();return;}
  var msr=e.target.closest("[data-mxsr]");if(msr){MAXL.sr();return;}
  var mbd=e.target.closest("[data-mxbdg]");if(mbd){MAXL.bdg();return;}
+ var mct=e.target.closest("[data-mxcert]");if(mct){MAXL.cert();return;}
  if(e.target.closest('[data-mx="1"]')){MAXL.home();return;}
 });
 window.addEventListener("hashchange",function(){if(location.hash==="#/maxl"&&have())MAXL.home();});
@@ -1007,7 +1008,7 @@ $("#back").onclick=function(){
   if(view==="mxlSc"){MAXL.sc();return;}
   if(view==="mxlMistRetry"){MAXL.mist();return;}
   if(view==="mxlSrRun"){MAXL.sr();return;}
-  if(view==="maxlCat"||view==="mxlClinic"||view==="mxlIv"||view==="mxlTr"||view==="mxlRq"||view==="mxlMap"||view==="mxlScList"||view==="mxlTeach"||view==="mxlPlan"||view==="mxlMist"||view==="mxlSr"||view==="mxlBdg"){MAXL.home();return;}
+  if(view==="maxlCat"||view==="mxlClinic"||view==="mxlIv"||view==="mxlTr"||view==="mxlRq"||view==="mxlMap"||view==="mxlScList"||view==="mxlTeach"||view==="mxlPlan"||view==="mxlMist"||view==="mxlSr"||view==="mxlBdg"||view==="mxlCert"){MAXL.home();return;}
   if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.cat(MAXL.cur());else MAXL.home();return;}
   if(view==="mxlEx"||view==="mxlQz"||view==="mxlBh"){MAXL.cat(MAXL.cur());return;}
   if(view==="maxl"){home();return;}
