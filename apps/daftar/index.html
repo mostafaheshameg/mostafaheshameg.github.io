@@ -242,6 +242,7 @@ li.tx{
 .tag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;background:var(--accent-soft);color:var(--accent)}
 .tag.upd{background:#fff3d6;color:#8a5a00}
 :root[data-theme="dark"] .tag.upd{background:#3a2d0c;color:#f2c14e}
+.chase{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:13px;color:var(--ink2)}.chase b{color:var(--ink)}.chase span{flex:1;min-width:0}.chase button{flex:none;height:34px;padding:0 12px;border-radius:99px;border:0;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px}
 .chipsrow{display:flex;gap:8px;margin:4px 0 12px;overflow-x:auto;padding-bottom:2px}
 .chipsrow{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px);mask-image:linear-gradient(to right,transparent 0,#000 22px)}
 .chipsrow button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px;color:var(--ink2)}
@@ -560,6 +561,20 @@ window.addEventListener("hashchange",route);
 
 /* ---------- home ---------- */
 var searchQ="", filt="all";
+function chaseHTML(){
+  if(store.people.length<2) return "";
+  var best=null,mx=0;
+  store.people.forEach(function(p){var b=balanceOf(p.id);if(b>mx)mx=b;});
+  if(!mx) return "";
+  store.people.forEach(function(p){
+    var b=balanceOf(p.id); if(b<=0) return;
+    var sc=(lateOf(p.id)?30:0)+Math.min(debtAge(p.id)||0,60)+40*b/mx;
+    if(!best||sc>best.sc) best={p:p,b:b,sc:sc};
+  });
+  if(!best) return "";
+  var ag=debtAge(best.p.id), why=lateOf(best.p.id)?"عدّى ميعاده":(ag>=14?"من "+ageTxt(ag):"أكبر مبلغ");
+  return '<div class="chase"><span>ابدأ بـ <b>'+esc(best.p.name)+'</b> · '+money(best.b)+' · '+why+'</span><button data-remind="'+best.p.id+'">ذكّره</button></div>';
+}
 function renderHome(){
   var t=totals();
   var people=store.people.slice();
@@ -612,6 +627,7 @@ function renderHome(){
           + '<div class="chip neg"><div class="t"><span class="dot neg"></span>عليك للناس</div><div class="v num">'+money(t.owe)+'</div></div>'
         + '</div>'
       + '</section>'
+      + chaseHTML()
       + (lateCount()>0 ? '<div class="alertbar" data-filt="late">⏰ '+lateCount()+' حساب عدّى ميعاد سداده '+tagNew()+'</div>' : '')
       + (store.tx.length ? (function(){ var ms=monthStats(); return '<div class="stats"><h4>ملخص الشهر '+tagNew()+'</h4>'
           + '<div class="srow"><span>اتسجل ليك الشهر ده</span><b class="num">'+money(ms.a)+'</b></div>'
