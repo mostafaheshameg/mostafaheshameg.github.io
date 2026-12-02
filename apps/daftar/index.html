@@ -452,6 +452,15 @@ function stmtImg(id,mode){
     var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="statement.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");
   },"image/png");
 }
+function thanksOffer(pid,prev){
+  var p=personById(pid);if(!p||!(prev>0)||balanceOf(pid)!==0)return;
+  var msg="شكراً يا "+p.name+"، حسابنا اتسدد بالكامل. الله يبارك فيك 🙏";
+  setTimeout(function(){
+    openSheet('<h3 id="sheetTitle">الحساب اتقفل 🎉</h3><div class="hint" style="margin:0 0 12px">'+esc(p.name)+' سدّد كل اللي عليه. تحب تبعتله شكر؟</div><div class="rowbtns"><button class="btn wide" id="thxGo">ابعت شكر على واتساب</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="thxNo">لا، مش لازم</button></div>');
+    document.getElementById("thxNo").addEventListener("click",closeSheet);
+    document.getElementById("thxGo").addEventListener("click",function(){closeSheet();window.open("https://wa.me/"+(p.phone?p.phone.replace(/^\+/,""):"")+"?text="+encodeURIComponent(msg),"_blank");});
+  },350);
+}
 function statementText(id){
   var p=personById(id); if(!p) return "";
   var b=balanceOf(id), L=["كشف حساب: "+p.name,"التاريخ: "+fmtDate(todayISO()),""];
@@ -749,12 +758,14 @@ function addTxSheet(personId,type){
   document.getElementById("saveTx").addEventListener("click",function(){
     var v=parseFloat(String(amt.value).replace(/[^\d.]/g,""));
     if(!isFinite(v) || v<=0){ amt.focus(); toast("اكتب مبلغ صح"); return; }
+    var prevB=balanceOf(p.id);
     store.tx.push({id:uid(),personId:p.id,type:type,amount:Math.round(v*100)/100,
       note:document.getElementById("note").value.trim(),
       date:document.getElementById("dt").value || todayISO(), due:document.getElementById("duedt").value||"", createdAt:Date.now()});
     if(window.MHN&&MHN.sync&&MHN.enabled()) MHN.sync(true);
     save(); closeSheet(); buzz(); renderPerson(p.id);
     toast(type==="due" ? "اتسجل: ليك عنده "+money(v) : "اتسجل: عليك له "+money(v));
+    thanksOffer(p.id,prevB);
   });
   amt.addEventListener("keydown",function(e){ if(e.key==="Enter") document.getElementById("saveTx").click(); });
 }
@@ -968,7 +979,7 @@ document.addEventListener("click",function(e){
     var sid=el.dataset.settle, sb=balanceOf(sid);
     if(el.dataset.armed==="1"){
       store.tx.push({id:uid(),personId:sid,type:sb>0?"owe":"due",amount:Math.abs(sb),note:"تسوية الحساب",date:todayISO(),createdAt:Date.now()});
-      save(); buzz(); renderPerson(sid); toast("الحساب اتسدّد كله");
+      save(); buzz(); renderPerson(sid); toast("الحساب اتسدّد كله"); thanksOffer(sid,sb);
     } else { el.dataset.armed="1"; el.textContent="متأكد؟ دوس تاني"; setTimeout(function(){ el.dataset.armed=""; if(el.isConnected) el.innerHTML="سدّد الحساب كله"; },2800); }
     return;
   }

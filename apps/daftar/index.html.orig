@@ -1123,5 +1123,79 @@ trim();
 })();
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+<script>
+(function(){
+var LK="daftar.lock",DK="daftar.v1",hiddenAt=0,busy=false;
+function get(){try{return JSON.parse(localStorage.getItem(LK)||"null");}catch(e){return null;}}
+function sha(str,cb){
+  try{if(window.crypto&&crypto.subtle&&window.TextEncoder){crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(function(b){cb(Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2);}).join(""));},function(){cb(fb(str));});return;}}catch(e){}
+  cb(fb(str));
+}
+function fb(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return "f"+h;}
+function pinDialog(opts,done){
+  var pin="",ov=document.createElement("div");
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg,#f6f4ef);color:var(--ink,#12191d);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;font-family:inherit;direction:rtl";
+  var keys="";[1,2,3,4,5,6,7,8,9,"",0,"⌫"].forEach(function(k){keys+=k===""?'<span></span>':'<button type="button" data-k="'+k+'" style="height:64px;border-radius:18px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;font-size:24px;font-weight:700;font-family:inherit;cursor:pointer">'+k+'</button>';});
+  ov.innerHTML='<div style="font-size:20px;font-weight:800;margin-bottom:6px">'+opts.title+'</div><div id="lkSub" style="font-size:14px;color:var(--ink2,#56646c);min-height:22px;margin-bottom:18px;text-align:center">'+(opts.sub||"")+'</div><div id="lkDots" style="display:flex;gap:14px;margin-bottom:22px"></div><div style="display:grid;grid-template-columns:repeat(3,76px);gap:12px;direction:ltr">'+keys+'</div>'
+   +(opts.cancel?'<button type="button" id="lkCancel" style="margin-top:20px;background:none;border:0;color:var(--ink2,#56646c);font-size:15px;font-family:inherit;cursor:pointer;padding:10px">إلغاء</button>':'')
+   +(opts.forgot?'<button type="button" id="lkForgot" style="margin-top:14px;background:none;border:0;color:var(--ink3,#8a979e);font-size:13px;font-family:inherit;cursor:pointer;padding:10px">نسيت الرقم؟</button>':'');
+  function dots(){var h="";for(var i=0;i<4;i++)h+='<i style="width:14px;height:14px;border-radius:50%;border:2px solid var(--accent,#0f766e);background:'+(i<pin.length?'var(--accent,#0f766e)':'transparent')+'"></i>';ov.querySelector("#lkDots").innerHTML=h;}
+  function sub(t,bad){var e=ov.querySelector("#lkSub");e.textContent=t;e.style.color=bad?"var(--neg,#c0392b)":"var(--ink2,#56646c)";}
+  function close(){document.removeEventListener("keydown",kd,true);ov.remove();}
+  function push(d){if(pin.length>=4)return;pin+=d;dots();if(navigator.vibrate)try{navigator.vibrate(8);}catch(e){}if(pin.length===4){var p=pin;setTimeout(function(){done(p,{close:close,reset:function(msg,bad){pin="";dots();sub(msg,bad);},sub:sub});},120);}}
+  function kd(e){if(/^[0-9]$/.test(e.key)){push(e.key);}else if(e.key==="Backspace"){pin=pin.slice(0,-1);dots();}}
+  ov.addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;if(k==="⌫"){pin=pin.slice(0,-1);dots();}else push(k);});
+  document.addEventListener("keydown",kd,true);
+  document.body.appendChild(ov);dots();
+  var c=ov.querySelector("#lkCancel");if(c)c.onclick=function(){close();if(opts.onCancel)opts.onCancel();};
+  var f=ov.querySelector("#lkForgot");if(f)f.onclick=function(){
+    if(f.dataset.a!=="1"){f.dataset.a="1";f.textContent="هيتمسح كل الدفتر. دوس تاني للتأكيد";f.style.color="var(--neg,#c0392b)";return;}
+    try{localStorage.removeItem(DK);localStorage.removeItem(LK);}catch(e){}
+    location.reload();
+  };
+  return {close:close};
+}
+function unlock(){
+  var L=get();if(!L||busy)return;busy=true;
+  document.documentElement.style.overflow="hidden";
+  pinDialog({title:"دفتر الحساب",sub:"اكتب الرقم السري",forgot:true},function(p,h){
+    sha(L.s+p,function(x){
+      if(x===L.h){busy=false;document.documentElement.style.overflow="";h.close();}
+      else{h.reset("الرقم غلط، جرّب تاني",true);if(navigator.vibrate)try{navigator.vibrate([30,40,30]);}catch(e){}}
+    });
+  });
+}
+function setPin(after){
+  pinDialog({title:"قفل التطبيق",sub:"اختار رقم سري من 4 أرقام",cancel:true},function(p1,h1){
+    h1.close();
+    pinDialog({title:"قفل التطبيق",sub:"اكتب الرقم تاني للتأكيد",cancel:true},function(p2,h2){
+      if(p1!==p2){h2.reset("الرقمين مش زي بعض، اكتب تاني",true);return;}
+      var salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+      sha(salt+p1,function(x){try{localStorage.setItem(LK,JSON.stringify({s:salt,h:x}));}catch(e){}h2.close();if(window.toast)0;after&&after();});
+    });
+  });
+}
+function clearPin(after){
+  var L=get();if(!L)return;
+  pinDialog({title:"إلغاء القفل",sub:"اكتب الرقم السري الحالي",cancel:true},function(p,h){
+    sha(L.s+p,function(x){if(x===L.h){try{localStorage.removeItem(LK);}catch(e){}h.close();after&&after();}else h.reset("الرقم غلط",true);});
+  });
+}
+function row(sheet){
+  if(sheet.querySelector("#lockRow"))return;
+  var h=sheet.querySelector("h3");if(!h||h.textContent.indexOf("الإعدادات")<0)return;
+  var on=!!get(),d=document.createElement("div");d.className="settingsrow";d.id="lockRow";
+  d.innerHTML='<div><div class="st">قفل التطبيق بالرقم السري</div><div class="sd">'+(on?"مفعّل. لو نسيت الرقم لازم تمسح الدفتر، فخلّي نسخة احتياطية.":"يحمي فلوسك من أي حد يفتح موبايلك")+'</div></div><button class="btn ghost" id="lockBtn" style="height:42px;padding:0 14px">'+(on?"إلغاء":"فعّل")+'</button>';
+  var anchor=sheet.querySelector("#exportBtn");var r=anchor&&anchor.closest(".settingsrow");
+  if(r&&r.parentNode)r.parentNode.insertBefore(d,r);else h.parentNode.insertBefore(d,h.nextSibling);
+  d.querySelector("#lockBtn").onclick=function(){var again=function(){var s=document.getElementById("sheet");if(s){var o=s.querySelector("#lockRow");if(o)o.remove();row(s);}};if(get())clearPin(again);else setPin(again);};
+}
+var sh=document.getElementById("sheet");
+if(sh)new MutationObserver(function(){row(sh);}).observe(sh,{childList:true,subtree:true});
+document.addEventListener("visibilitychange",function(){if(document.hidden){hiddenAt=Date.now();}else if(get()&&hiddenAt&&Date.now()-hiddenAt>30000){unlock();}});
+if(get()){document.addEventListener("DOMContentLoaded",unlock);if(document.readyState!=="loading")unlock();}
+})();
+</script>
 </body>
 </html>
