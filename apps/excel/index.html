@@ -74,6 +74,7 @@ footer.site-foot a{color:#9fd4b4;text-decoration:none}
 <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="#/terms">الشروط والخصوصية</a></footer>
 <script src="https://mostafaheshameg.github.io/auth.js"></script>
 <script src="fx.js"></script>
+<script src="explain.js" defer></script>
 <script>
 "use strict";
 var SK="excel-v1";
@@ -290,14 +291,16 @@ function renderLesson(){
  h+='<ul class="points" style="margin-top:8px">'+L.pts.map(function(p){return "<li>"+p+"</li>";}).join("")+"</ul></div>";
  if(!t.quiz)h+='<div class="taskbox"><b>المطلوب:</b> '+t.ask+'</div>';
  if(t.quiz){qsel=-1;h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+t.quiz.q+'</div>'+t.quiz.opts.map(function(o,oi){return '<button class="qopt" dir="auto" data-q="'+oi+'">'+escF(o)+'</button>';}).join("")+'<div class="row2"><button class="btn" id="bcheck">تحقّق من الإجابة</button></div><div class="feedback" id="fb"></div></div>';
-  $("#app").innerHTML=h;
+  h+=(window.mhExplainHtml?mhExplainHtml(t,L):"");
+  $("#app").innerHTML=h;if(window.mhExplainBind)mhExplainBind(t,L);
   [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){qsel=+b.dataset.q;[].forEach.call(document.querySelectorAll(".qopt"),function(x){x.classList.toggle("on",x===b);});};});
   $("#bcheck").onclick=checkTask;return;}
  h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">A1</div><input id="fin" dir="ltr" style="text-align:left" placeholder="اكتب قيمة أو معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
  h+='<div class="gridwrap"><table class="grid" id="grid"></table></div>';
  h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="bcheck">تحقّق من الإجابة</button></div>';
  h+='<div class="feedback" id="fb"></div></div>';
- $("#app").innerHTML=h;
+ h+=(window.mhExplainHtml?mhExplainHtml(t,L):"");
+ $("#app").innerHTML=h;if(window.mhExplainBind)mhExplainBind(t,L);
  drawGrid();fillBar();
  $("#bapply").onclick=commitBar;
  $("#fin").addEventListener("keydown",function(e){if(e.key==="Enter")commitBar();});
