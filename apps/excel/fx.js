@@ -535,6 +535,31 @@
   FUNCS.TEXT = function (a) {
     var v = num(a[0]); if (isErr(v)) return v;
     var f = toText(a[1]);
+    if (/[ymdhs]/i.test(f) && !/[0#]/.test(f)) {
+      var ymd = serialToYMD(Math.floor(v)), fr = v - Math.floor(v), secs = Math.round(fr * 86400), H = Math.floor(secs / 3600) % 24, Mi = Math.floor(secs / 60) % 60, S = secs % 60;
+      var dow = new Date(Date.UTC(ymd.y, ymd.m - 1, ymd.d)).getUTCDay();
+      var MN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], DN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      function p2(x) { return (x < 10 ? "0" : "") + x; }
+      var low = f.toLowerCase(), out = "", i = 0, lastH = false;
+      while (i < low.length) {
+        var rest = low.slice(i), mt;
+        if ((mt = /^y{3,4}/.exec(rest))) { out += ymd.y; i += mt[0].length; }
+        else if ((mt = /^y{1,2}/.exec(rest))) { out += p2(ymd.y % 100); i += mt[0].length; }
+        else if ((mt = /^m{1,5}/.exec(rest))) {
+          var L = mt[0].length, nextS = /^m+[^a-z]*s/.test(rest);
+          if (lastH || nextS) out += L >= 2 ? p2(Mi) : Mi;
+          else out += L === 1 ? ymd.m : L === 2 ? p2(ymd.m) : L === 3 ? MN[ymd.m - 1].slice(0, 3) : MN[ymd.m - 1];
+          i += L; lastH = false;
+        }
+        else if ((mt = /^d{1,4}/.exec(rest))) { var D = mt[0].length; out += D === 1 ? ymd.d : D === 2 ? p2(ymd.d) : D === 3 ? DN[dow].slice(0, 3) : DN[dow]; i += D; }
+        else if ((mt = /^h{1,2}/.exec(rest))) { out += mt[0].length === 2 ? p2(H) : H; i += mt[0].length; lastH = true; }
+        else if ((mt = /^s{1,2}/.exec(rest))) { out += mt[0].length === 2 ? p2(S) : S; i += mt[0].length; }
+        else { out += f[i]; if (f[i] !== ":" && f[i] !== " ") lastH = false; i++; }
+      }
+      return out;
+    }
+    if (/^0+$/.test(f)) { var rv = Math.round(v); return String(Math.abs(rv)).padStart(f.length, "0").replace(/^/, rv < 0 ? "-" : ""); }
+    if (/^0+\.0+$/.test(f)) { var pp = f.split("."); var sv = Math.abs(v).toFixed(pp[1].length).split("."); return (v < 0 ? "-" : "") + sv[0].padStart(pp[0].length, "0") + "." + sv[1]; }
     var pct = f.indexOf("%") >= 0;
     var dec = (f.split(".")[1] || "").replace(/[^0#].*$/, "").length;
     var grp = f.indexOf(",") >= 0;
@@ -880,6 +905,45 @@
     f.forEach(function (v) { if (!(v in freq)) { freq[v] = 0; order.push(v); } freq[v]++; if (freq[v] > mx) mx = freq[v]; });
     if (mx < 2) return ERR("#N/A");
     return { spill: order.filter(function (v) { return freq[v] === mx; }).map(function (v) { return [v]; }) };
+  };
+
+  FUNCS.PROPER = function (a) { return toText(a[0]).toLowerCase().replace(/(^|[^A-Za-z])([a-z])/g, function (m0, p1, p2) { return p1 + p2.toUpperCase(); }); };
+  FUNCS.CLEAN = function (a) { return toText(a[0]).replace(/[\u0000-\u001f]/g, ""); };
+  FUNCS.VALUE = function (a) { if (typeof a[0] === "number") return a[0]; var t = toText(a[0]).trim().replace(/,/g, ""); if (t === "" || isNaN(Number(t))) return ERR("#VALUE!"); return Number(t); };
+  FUNCS.NUMBERVALUE = function (a) {
+    var t = toText(a[0]).replace(/\s/g, ""), dec = a.length > 1 ? toText(a[1]) : ".", grp = a.length > 2 ? toText(a[2]) : ",";
+    if (grp) t = t.split(grp).join("");
+    if (dec && dec !== ".") t = t.split(dec).join(".");
+    if (t === "" || isNaN(Number(t))) return ERR("#VALUE!");
+    return Number(t);
+  };
+  FUNCS.CHAR = function (a) { var n = num(a[0]); if (isErr(n)) return n; return (n < 1 || n > 255) ? ERR("#VALUE!") : String.fromCharCode(n); };
+  FUNCS.UNICHAR = function (a) { var n = num(a[0]); if (isErr(n)) return n; return (n < 1 || n > 1114111) ? ERR("#VALUE!") : String.fromCodePoint(n); };
+  FUNCS.T = function (a) { return typeof a[0] === "string" ? a[0] : ""; };
+  function tdelim(text, d, inst, ci, fromEnd) {
+    var hay = ci ? text.toLowerCase() : text, nd = ci ? d.toLowerCase() : d, idx = -1, pos = 0, cnt = 0;
+    if (!nd) return fromEnd ? text.length : 0;
+    if (inst < 0) { pos = hay.length; for (var k = 0; k < -inst; k++) { idx = hay.lastIndexOf(nd, pos - 1); if (idx < 0) return -1; pos = idx; } return idx; }
+    for (;;) { idx = hay.indexOf(nd, pos); if (idx < 0) return -1; cnt++; if (cnt === inst) return idx; pos = idx + nd.length; }
+  }
+  function tbaf(a, after) {
+    var text = toText(a[0]), d = toText(a[1]), inst = a.length > 2 ? num(a[2]) : 1; if (isErr(inst)) return inst;
+    var ci = a.length > 3 && num(a[3]) === 1, nf = a.length > 5 ? a[5] : ERR("#N/A");
+    if (inst === 0) return ERR("#VALUE!");
+    var i = tdelim(text, d, inst, ci);
+    if (i < 0) return nf;
+    return after ? text.slice(i + d.length) : text.slice(0, i);
+  }
+  FUNCS.TEXTBEFORE = function (a) { return tbaf(a, false); };
+  FUNCS.TEXTAFTER = function (a) { return tbaf(a, true); };
+  FUNCS.TEXTSPLIT = function (a) {
+    var text = toText(a[0]), cd = toText(a[1]);
+    var rd = a.length > 2 && a[2] !== "" && typeof a[2] !== "object" ? toText(a[2]) : null;
+    var rows = rd ? text.split(rd) : [text];
+    var out = rows.map(function (r) { return cd ? r.split(cd) : [r]; });
+    var w = 0; out.forEach(function (r) { if (r.length > w) w = r.length; });
+    out = out.map(function (r) { while (r.length < w) r.push(ERR("#N/A")); return r; });
+    return { spill: out };
   };
 
   // أسماء بديلة بالعربي لبعض الدوال
