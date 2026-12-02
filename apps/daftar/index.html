@@ -609,8 +609,8 @@ function renderPerson(id){
           + '<button class="btn" data-addtx="'+p.id+'" data-type="due">'+I.plus+'سجّل ليا</button>'
           + '<button class="btn ghost" data-addtx="'+p.id+'" data-type="owe">'+I.plus+'سجّل عليا</button>'
         + '</div>'
-        + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-remind="'+p.id+'">'+I.wa+'تذكير على واتساب'+tagUpd('رسالة بنبرة تختارها')+'</button></div>' : '')
-        + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost" data-settle="'+p.id+'">سدّد الحساب كله'+tagNew()+'</button></div>' : '')
+        + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-remind="'+p.id+'">'+I.wa+'تذكير على واتساب</button></div>' : '')
+        + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost" data-settle="'+p.id+'">سدّد الحساب كله</button></div>' : '')
         + (txs.length ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-statement="'+p.id+'">شارك كشف حساب</button></div><div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-stmtimg="'+p.id+'">كشف الحساب كصورة</button></div>' : '')
       + '</section>'
       + '<div class="sectionhead"><h2>الحركات</h2><span class="count">'+txs.length+'</span></div>'
@@ -921,7 +921,7 @@ document.addEventListener("click",function(e){
     if(el.dataset.armed==="1"){
       store.tx.push({id:uid(),personId:sid,type:sb>0?"owe":"due",amount:Math.abs(sb),note:"تسوية الحساب",date:todayISO(),createdAt:Date.now()});
       save(); buzz(); renderPerson(sid); toast("الحساب اتسدّد كله");
-    } else { el.dataset.armed="1"; el.textContent="متأكد؟ دوس تاني"; setTimeout(function(){ el.dataset.armed=""; if(el.isConnected) el.innerHTML="سدّد الحساب كله"+tagNew(); },2800); }
+    } else { el.dataset.armed="1"; el.textContent="متأكد؟ دوس تاني"; setTimeout(function(){ el.dataset.armed=""; if(el.isConnected) el.innerHTML="سدّد الحساب كله"; },2800); }
     return;
   }
   if((el=e.target.closest("[data-stmtimg]"))){ stmtPick(el.dataset.stmtimg); return; }
