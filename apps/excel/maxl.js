@@ -1456,6 +1456,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxqk="1"><div class="eicon">⏱️</div><div><h4>تحدي الـ60 ثانية</h4><span class="lv">5 أسئلة في 60 ثانية — رقم قياسي وسلسلة أيام</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxwk="1"><div class="eicon">📊</div><div><h4>تقرير الأسبوع</h4><span class="lv">حصيلتك في آخر 7 أيام + نصيحة للأسبوع الجاي</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxpz="1"><div class="eicon">🧩</div><div><h4>بازل الخلايا</h4><span class="lv">'+MXL_PZ.length+' شيتات معادلاتها اتخلطت — رجّع كل معادلة مكانها</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxch="1"><div class="eicon">📈</div><div><h4>ستوديو الرسوم</h4><span class="lv">حوّل أرقامك لرسم بياني واحفظه صورة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
@@ -3589,6 +3590,94 @@ function mxlPzDraw(){
  };});
  var b2=document.getElementById("pzBack2");if(b2)b2.onclick=function(){mxlPzList();};
 }
+/* ===== 📈 ستوديو الرسوم ===== */
+var MXL_CH_D=[
+ {t:"مصاريف الأسبوع",labels:["السبت","الحد","التلات","الأربع","الخميس","الجمعة"],vals:[120,85,200,95,300,60]},
+ {t:"مصاريف الجامعة",labels:["كتب","مواصلات","أكل","خروج"],vals:[800,600,1500,700]},
+ {t:"أصناف عرض السعر",labels:["لوجو","سوشيال","تصوير"],vals:[3000,13500,4000]}
+];
+var MXL_CH={src:0,type:"bar",custom:"السبت: 120\nالحد: 85\nالتلات: 200\nالأربع: 95\nالخميس: 300"};
+function mxlChStudio(){
+ setV("mxlCh");mxCat=-1;setT("ستوديو الرسوم");setBack(true);
+ var h='<div class="card" style="text-align:center"><h3>📈 ستوديو الرسوم</h3><div class="sub">حوّل أرقامك لرسم بياني نضيف: اختار بيانات جاهزة أو اكتب أرقامك (كل سطر "الاسم: الرقم")، اختار أعمدة أو خط، واحفظها صورة.</div></div>'
+ +'<div class="card"><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">'
+ +MXL_CH_D.map(function(d,i){return '<button class="chip" data-chs="'+i+'" style="cursor:pointer;'+(MXL_CH.src===i?'background:#16a34a;color:#fff;border-color:#16a34a':'')+'">'+esc(d.t)+'</button>';}).join("")
+ +'<button class="chip" data-chs="99" style="cursor:pointer;'+(MXL_CH.src===99?'background:#16a34a;color:#fff;border-color:#16a34a':'')+'">✍️ أرقامي</button>'
+ +'</div>'
+ +(MXL_CH.src===99?'<textarea id="chCustom" rows="4" style="width:100%;margin-top:8px;font-size:13px;padding:6px;border:1px solid #d1d5db;border-radius:8px" dir="rtl">'+esc(MXL_CH.custom)+'</textarea>':'')
+ +'<div style="display:flex;gap:6px;justify-content:center;margin-top:8px">'
+ +'<button class="chip" data-cht="bar" style="cursor:pointer;'+(MXL_CH.type==="bar"?'background:#1d4ed8;color:#fff;border-color:#1d4ed8':'')+'">📊 أعمدة</button>'
+ +'<button class="chip" data-cht="line" style="cursor:pointer;'+(MXL_CH.type==="line"?'background:#1d4ed8;color:#fff;border-color:#1d4ed8':'')+'">📈 خط</button>'
+ +'</div></div>'
+ +'<div class="card" style="text-align:center"><canvas id="chCanvas" style="width:100%;max-width:340px;border:1px solid #e5e7eb;border-radius:8px"></canvas>'
+ +'<div id="chErr" class="sub" style="color:#b91c1c"></div>'
+ +'<a id="chDl" class="cta" style="display:block;width:100%;margin-top:8px;text-decoration:none;text-align:center;box-sizing:border-box" download="رسم-الماكسل.png">⬇️ حفظ الرسم كصورة</a></div>';
+ mx$("#app").innerHTML=h;
+ [].forEach.call(document.querySelectorAll("[data-chs]"),function(b){b.onclick=function(){MXL_CH.src=+b.dataset.chs;mxlChStudio();};});
+ [].forEach.call(document.querySelectorAll("[data-cht]"),function(b){b.onclick=function(){MXL_CH.type=b.dataset.cht;mxlChStudio();};});
+ var ta=document.getElementById("chCustom");
+ if(ta)ta.oninput=function(){MXL_CH.custom=ta.value;mxlChDraw();};
+ mxlChDraw();
+}
+function mxlChData(){
+ if(MXL_CH.src!==99)return MXL_CH_D[MXL_CH.src];
+ var labels=[],vals=[];
+ MXL_CH.custom.split("\n").forEach(function(ln){
+  ln=ln.trim();if(!ln)return;
+  var m=/^(.*?)[:\-،,]\s*(-?[\d.,]+)\s*$/.exec(ln);
+  if(m){labels.push(m[1].trim());vals.push(parseFloat(m[2].replace(/,/g,"")));}
+  else if(/^-?[\d.,]+$/.test(ln)){labels.push("بند "+(vals.length+1));vals.push(parseFloat(ln.replace(/,/g,"")));}
+ });
+ return {t:"أرقامي",labels:labels,vals:vals};
+}
+function mxlChDraw(){
+ var cv=document.getElementById("chCanvas");if(!cv)return;
+ var err=document.getElementById("chErr"),dl=document.getElementById("chDl");
+ var d=mxlChData(),dpr=window.devicePixelRatio||1,W=340,H=260;
+ cv.width=W*dpr;cv.height=H*dpr;
+ var g=cv.getContext("2d");g.scale(dpr,dpr);
+ g.fillStyle="#ffffff";g.fillRect(0,0,W,H);
+ var n=d.vals.length;
+ if(!n||d.vals.some(function(v){return isNaN(v);})){
+  if(err)err.textContent="اكتب أرقام صحيحة — كل سطر: الاسم: الرقم";
+  if(dl)dl.style.display="none";
+  return;
+ }
+ if(err)err.textContent="";
+ var maxV=Math.max.apply(null,d.vals),pad=34,cw=W-pad-10,ch=H-pad-30;
+ if(maxV<=0)maxV=1;
+ g.strokeStyle="#e5e7eb";g.lineWidth=1;
+ for(var i=0;i<=4;i++){var y=pad+ch*i/4;g.beginPath();g.moveTo(pad,y);g.lineTo(W-10,y);g.stroke();}
+ g.fillStyle="#111827";g.font="bold 12px sans-serif";g.textAlign="center";
+ g.fillText(d.t,W/2,16);
+ function fmt(v){return v>=1000?(v/1000)+"k":String(v);}
+ if(MXL_CH.type==="bar"){
+  var bw=cw/n*0.6;
+  for(i=0;i<n;i++){
+   var bh=Math.max(2,d.vals[i]/maxV*ch);
+   var x=pad+cw*(i+0.5)/n-bw/2,y2=pad+ch-bh;
+   g.fillStyle="#16a34a";g.fillRect(x,y2,bw,bh);
+   g.fillStyle="#111827";g.font="10px sans-serif";
+   g.fillText(fmt(d.vals[i]),x+bw/2,y2-4);
+   g.fillStyle="#374151";g.font="10px sans-serif";
+   g.fillText(d.labels[i],x+bw/2,pad+ch+13);
+  }
+ }else{
+  g.strokeStyle="#1d4ed8";g.lineWidth=2;g.beginPath();
+  for(i=0;i<n;i++){
+   var x3=pad+cw*(i+0.5)/n,y3=pad+ch-d.vals[i]/maxV*ch;
+   if(i===0)g.moveTo(x3,y3);else g.lineTo(x3,y3);
+  }
+  g.stroke();
+  for(i=0;i<n;i++){
+   var x4=pad+cw*(i+0.5)/n,y4=pad+ch-d.vals[i]/maxV*ch;
+   g.fillStyle="#1d4ed8";g.beginPath();g.arc(x4,y4,3.5,0,Math.PI*2);g.fill();
+   g.fillStyle="#111827";g.font="10px sans-serif";g.fillText(fmt(d.vals[i]),x4,y4-7);
+   g.fillStyle="#374151";g.fillText(d.labels[i],x4,pad+ch+13);
+  }
+ }
+ if(dl){dl.style.display="block";dl.href=cv.toDataURL("image/png");}
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -3616,6 +3705,7 @@ function bindClicks(){
   var mqk=e.target.closest("[data-mxqk]");if(mqk){mxlQkHome();return;}
   var mwk=e.target.closest("[data-mxwk]");if(mwk){mxlWk();return;}
   var mpz=e.target.closest("[data-mxpz]");if(mpz){mxlPzList();return;}
+  var mch=e.target.closest("[data-mxch]");if(mch){mxlChStudio();return;}
  });
 }
 sload();
@@ -3635,6 +3725,7 @@ if(OWN){
   if(mxView==="mxlQk"){maxlHome();return;}
   if(mxView==="mxlWk"){maxlHome();return;}
   if(mxView==="mxlPz"){maxlHome();return;}
+  if(mxView==="mxlCh"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
@@ -3657,5 +3748,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
