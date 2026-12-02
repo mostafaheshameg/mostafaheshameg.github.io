@@ -830,6 +830,58 @@
     return { spill: idx.map(function (i) { return rows[i]; }) };
   };
 
+  FUNCS["STDEV.S"] = FUNCS.STDEV;
+  FUNCS["STDEV.P"] = FUNCS.STDEVP || function (a) { var f = flat(a); if (!f.length) return ERR("#DIV/0!"); var m = f.reduce(function (x, y) { return x + y; }, 0) / f.length; return Math.sqrt(f.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / f.length); };
+  if (!FUNCS.STDEVP) FUNCS.STDEVP = FUNCS["STDEV.P"];
+  FUNCS["MODE.SNGL"] = FUNCS.MODE;
+  FUNCS["RANK.EQ"] = FUNCS.RANK;
+  FUNCS["PERCENTILE.INC"] = FUNCS.PERCENTILE;
+  FUNCS.AVERAGEIF = function (a) {
+    var rg = rangeCells(a[0]), f = critFn(a[1]); if (!rg || !f) return ERR("#VALUE!");
+    var av = a.length > 2 ? rangeCells(a[2]) : rg; if (!av) return ERR("#VALUE!");
+    var t = 0, c = 0;
+    for (var i = 0; i < rg.length; i++) { if (rg[i] === "" || rg[i] == null) continue; if (f(rg[i]) && typeof av[i] === "number") { t += av[i]; c++; } }
+    return c ? t / c : ERR("#DIV/0!");
+  };
+  function ifsExt(a, isMax) {
+    var tg = rangeCells(a[0]); if (!tg) return ERR("#VALUE!");
+    var pairs = a.slice(1); if (pairs.length < 2 || pairs.length % 2) return ERR("#VALUE!");
+    var sets = [];
+    for (var i = 0; i < pairs.length; i += 2) { var v = rangeCells(pairs[i]), f = critFn(pairs[i + 1]); if (!v || !f) return ERR("#VALUE!"); sets.push({ v: v, f: f }); }
+    var best = null;
+    for (var r = 0; r < tg.length; r++) {
+      var ok = true;
+      for (var q = 0; q < sets.length; q++) { var x = sets[q].v[r]; if (x === "" || x == null || !sets[q].f(x)) { ok = false; break; } }
+      if (ok && typeof tg[r] === "number") { if (best === null || (isMax ? tg[r] > best : tg[r] < best)) best = tg[r]; }
+    }
+    return best === null ? 0 : best;
+  }
+  FUNCS.MAXIFS = function (a) { return ifsExt(a, true); };
+  FUNCS.MINIFS = function (a) { return ifsExt(a, false); };
+  FUNCS.COUNTBLANK = function (a) { var rg = rangeCells(a[0]); if (!rg) return ERR("#VALUE!"); var c = 0; rg.forEach(function (v) { if (v === "" || v == null) c++; }); return c; };
+  FUNCS.AVERAGEA = function (a) {
+    var t = 0, c = 0;
+    a.forEach(function (x) {
+      var cs = rangeCells(x);
+      if (cs) cs.forEach(function (v) { if (v === "" || v == null) return; c++; if (typeof v === "number") t += v; else if (v === true) t += 1; });
+      else if (typeof x === "number") { t += x; c++; }
+    });
+    return c ? t / c : ERR("#DIV/0!");
+  };
+  FUNCS["RANK.AVG"] = function (a) {
+    var f = flat([a[1]]), n = num(a[0]); if (isErr(n)) return n;
+    var asc = a.length > 2 && num(a[2]) !== 0;
+    var better = 0, eq = 0;
+    f.forEach(function (v) { if (v === n) eq++; else if (asc ? v < n : v > n) better++; });
+    return eq ? better + (eq + 1) / 2 : ERR("#N/A");
+  };
+  FUNCS["MODE.MULT"] = function (a) {
+    var f = flat(a), freq = {}, mx = 0, order = [];
+    f.forEach(function (v) { if (!(v in freq)) { freq[v] = 0; order.push(v); } freq[v]++; if (freq[v] > mx) mx = freq[v]; });
+    if (mx < 2) return ERR("#N/A");
+    return { spill: order.filter(function (v) { return freq[v] === mx; }).map(function (v) { return [v]; }) };
+  };
+
   // أسماء بديلة بالعربي لبعض الدوال
   FUNCS["جمع"] = FUNCS.SUM; FUNCS["متوسط"] = FUNCS.AVERAGE; FUNCS["أكبر"] = FUNCS.MAX; FUNCS["أصغر"] = FUNCS.MIN; FUNCS["عد"] = FUNCS.COUNT;
   FUNCS["لو"] = FUNCS.IF; FUNCS["عد_لو"] = FUNCS.COUNTIF; FUNCS["جمع_لو"] = FUNCS.SUMIF; FUNCS["طول"] = FUNCS.LEN;
