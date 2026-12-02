@@ -243,6 +243,7 @@ li.tx{
 .tag.upd{background:#fff3d6;color:#8a5a00}
 :root[data-theme="dark"] .tag.upd{background:#3a2d0c;color:#f2c14e}
 .chipsrow{display:flex;gap:8px;margin:4px 0 12px;overflow-x:auto;padding-bottom:2px}
+.chipsrow{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px);mask-image:linear-gradient(to right,transparent 0,#000 22px)}
 .chipsrow button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px;color:var(--ink2)}
 .chipsrow button.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .stats{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
@@ -741,7 +742,7 @@ function addTxSheet(personId,type){
     + '</div></div>'
     + '<div class="field"><label for="note">ملاحظة (اختياري)</label><input id="note" placeholder="سلفة، فاتورة، دفع جزء…" autocomplete="off"></div>'
     + '<div class="field"><label for="dt">التاريخ</label><input id="dt" type="date" value="'+todayISO()+'"></div>'
-    + '<div class="field"><label for="duedt">ميعاد السداد (اختياري)'+tagNew()+'</label><input id="duedt" type="date"></div>'
+    + '<div class="field"><label for="duedt">ميعاد السداد (اختياري)</label><input id="duedt" type="date"></div>'
     + '<div class="rowbtns"><button class="btn wide" id="saveTx">حفظ الحركة</button></div>');
   var amt=document.getElementById("amt");
   setTimeout(function(){ amt && amt.focus(); },260);
@@ -783,10 +784,10 @@ function settingsSheet(){
         + '<button data-th="light" class="'+(th==="light"?"on":"")+'">فاتح</button>'
         + '<button data-th="dark" class="'+(th==="dark"?"on":"")+'">غامق</button>'
       + '</div></div>'
-    + '<div class="settingsrow"><div><div class="st">تنبيه ميعاد السداد'+tagNew()+'</div><div class="sd">إشعار في يوم ميعاد السداد</div></div>'
+    + '<div class="settingsrow"><div><div class="st">تنبيه ميعاد السداد</div><div class="sd">إشعار في يوم ميعاد السداد</div></div>'
       + '<button class="btn ghost" id="ntfBtn" style="height:42px;padding:0 14px">'+((window.MHN&&MHN.enabled())?"مفعّل ✓":"فعّل")+'</button></div>'
     + '<div class="settingsrow"><div><div class="st">إيه الجديد</div><div class="sd">كل اللي اتحدّث في الإصدار '+VER+'</div></div>'
-      + '<button class="btn ghost" id="newsBtn" style="height:42px;padding:0 14px">'+tagNew()+'اعرض</button></div>'
+      + '<button class="btn ghost" id="newsBtn" style="height:42px;padding:0 14px">اعرض</button></div>'
     + '<div class="settingsrow"><div><div class="st">نسخة احتياطية</div><div class="sd">نزّل ملف فيه كل الناس والحركات</div></div>'
       + '<button class="btn ghost" id="exportBtn" style="height:42px;padding:0 14px">'+I.down+'تنزيل</button></div>'
     + '<div class="settingsrow"><div><div class="st">تصدير جدول (CSV)</div><div class="sd">يفتح في إكسل: الناس والحركات</div></div>'
