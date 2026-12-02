@@ -619,6 +619,25 @@ function woSheet(id){
     save();buzz();closeSheet();renderPerson(id);toast("اتقفل بمسامحة. امسح الحركة لو عايز ترجّعه");
   });
 }
+function yearStats(){
+  var y=todayISO().slice(0,4),lent=0,ret=0,wo=0;
+  store.people.forEach(function(p){
+    var dueAll=0,dy=0,oy=0,wy=0;
+    store.tx.forEach(function(t){
+      if(t.personId!==p.id)return;
+      var iny=(t.date||"").slice(0,4)===y;
+      if(t.type==="due"){dueAll+=t.amount;if(iny)dy+=t.amount;}
+      else if(t.wo){if(iny)wy+=t.amount;}
+      else if(iny)oy+=t.amount;
+    });
+    lent+=dy;wo+=wy;ret+=Math.min(oy,dueAll);
+  });
+  return {y:y,lent:lent,ret:ret,wo:wo};
+}
+function yearRow(){
+  var q=yearStats();if(!q.lent&&!q.ret&&!q.wo)return "";
+  return '<div class="settingsrow"><div><div class="st">حصاد سنة '+q.y+'</div><div class="sd">سلّفت '+money(q.lent)+' · رجع '+money(q.ret)+(q.wo?' · سامحت '+money(q.wo):'')+'</div></div></div>';
+}
 function thanksOffer(pid,prev){
   var p=personById(pid);if(!p||!(prev>0)||balanceOf(pid)!==0)return;
   var msg="شكراً يا "+p.name+"، حسابنا اتسدد بالكامل. الله يبارك فيك 🙏";
@@ -994,6 +1013,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="ntfBtn" style="height:42px;padding:0 14px">'+((window.MHN&&MHN.enabled())?"مفعّل ✓":"فعّل")+'</button></div>'
     + '<div class="settingsrow"><div><div class="st">إيه الجديد</div><div class="sd">كل اللي اتحدّث في الإصدار '+VER+'</div></div>'
       + '<button class="btn ghost" id="newsBtn" style="height:42px;padding:0 14px">اعرض</button></div>'
+    + yearRow()
     + '<div class="settingsrow"><div><div class="st">نسخة احتياطية</div><div class="sd">نزّل ملف فيه كل الناس والحركات</div></div>'
       + '<button class="btn ghost" id="exportBtn" style="height:42px;padding:0 14px">'+I.down+'تنزيل</button></div>'
     + '<div class="settingsrow"><div><div class="st">تصدير جدول (CSV)</div><div class="sd">يفتح في إكسل: الناس والحركات</div></div>'
