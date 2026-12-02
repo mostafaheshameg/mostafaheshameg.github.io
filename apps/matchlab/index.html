@@ -165,7 +165,7 @@ let corners=[],players=[],calDone=false,W=0,H=0,track=null,bt=null,ball=null,bal
 const AW=480; // analysis width
 const ac=document.createElement('canvas'),ax=ac.getContext('2d',{willReadFrequently:true});
 
-const pName=i=>((players[i]&&players[i].name)||NAMES[i]);
+const pName=i=>((players[i]&&players[i].name)||NAMES[i]||('لاعب '+ar(i+1)));
 const esc=t=>String(t).replace(/[<>&"]/g,'');
 let curFile='';
 function save(){try{localStorage.setItem('matchlab-sess',JSON.stringify({file:curFile,corners,calDone,pw:+$('pw').value||40,ph:+$('ph').value||20,players:players.map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name||''})),ball:ball?{x0:ball.x0,y0:ball.y0,col:ball.col}:null,events,t0:+$('t0').value||0,t1:+$('t1').value||30}))}catch(e){}}
@@ -185,7 +185,7 @@ $('file').onchange=e=>{
     corners=[];players=[];calDone=false;events=[];
     curFile=f.name||'';
     const d=loadSess(curFile);
-    if(d){corners=d.corners||[];calDone=!!d.calDone;players=(d.players||[]).map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name}));events=d.events||[];ball=d.ball||null;updBallBtn();
+    if(d){corners=d.corners||[];calDone=!!d.calDone;players=(d.players||[]).slice(0,10).map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name}));events=d.events||[];ball=d.ball||null;updBallBtn();
       if(d.pw)$('pw').value=d.pw;if(d.ph)$('ph').value=d.ph;if(d.t0!=null)$('t0').value=d.t0;if(d.t1)$('t1').value=Math.min(d.t1,Math.floor(vid.duration)||d.t1);
       $('sess').textContent='رجّعنا آخر جلسة للفيديو ده ('+ar(players.length)+' لاعب و'+ar(events.length)+' حدث). البيانات متخزنة على جهازك بس.'}
     else $('sess').textContent='';
@@ -217,6 +217,7 @@ cv.addEventListener('click',e=>{
   addPlayer(x,y);
 });
 function addPlayer(x,y){
+  if(players.length>=10)return;
   // sample colour from small patch of the full-res frame
   const px=Math.round(x*ac.width),py=Math.round(y*ac.height);
   ax.drawImage(vid,0,0,ac.width,ac.height);
@@ -275,7 +276,8 @@ $('go').onclick=async()=>{
       else{p.miss=miss+1;p.vx*=0.5;p.vy*=0.5;p.ok=false}
       p.pts.push([p.x/ac.width,p.y/ac.height,p.ok]);
     });
-    if(bt){const r2=trackStep(img,bt,bt.x+bt.vx,bt.y+bt.vy,(bt.miss>0?R*1.6:R)*0.7,42*42);
+    if(bt){let r2=trackStep(img,bt,bt.x+bt.vx,bt.y+bt.vy,(bt.miss>0?R*1.6:R)*0.7,42*42);
+      if(r2){if(!bt.n0)bt.n0=r2[2];else if(r2[2]>bt.n0*3||r2[2]<bt.n0/3)r2=null}
       bt.total++;
       if(r2){bt.found++;bt.miss=0;bt.vx=0.5*bt.vx+0.5*(r2[0]-bt.x);bt.vy=0.5*bt.vy+0.5*(r2[1]-bt.y);bt.x=r2[0];bt.y=r2[1];bt.ok=true}
       else{bt.miss=(bt.miss||0)+1;bt.vx*=0.5;bt.vy*=0.5;bt.ok=false}
@@ -298,7 +300,7 @@ function trackStep(img,p,cx_,cy_,R,T){
     const o=(y*w+x)*4;const a=d[o]-p.col[0],b=d[o+1]-p.col[1],c=d[o+2]-p.col[2];
     if(a*a+b*b+c*c<T){sx+=x;sy+=y;n++}}
   if(n<4)return null;
-  return[sx/n,sy/n];
+  return[sx/n,sy/n,n];
 }
 let stats=null,HM=24;
 function compute(Hm,dt){
@@ -400,7 +402,7 @@ function showResults(){
   $('res').classList.remove('hidden');
   renderTl($('tl2'));
   if(bt){const bc=bt.total?Math.round(bt.found/bt.total*100):0;
-    $('revlist').innerHTML='<div style="margin-bottom:4px">دقة تتبع الكورة: '+ar(bc)+'٪.'+(bc<60?' ضعيفة - أرقام الاستحوذ والتمريرات المقدّرة مش مظبوطة في الفيديو ده.':'')+'</div>'}
+    $('revlist').innerHTML='<div style="margin-bottom:4px">دقة تتبع الكورة: '+ar(bc)+'٪.'+(bc<60?' ضعيفة - أرقام الاستحوذ والتمريرات المقدّرة مش مظبوطة في الفيديو ده.':' لو الكورة بيضا وصغيرة في الفيديو، ممكن التتبع يمسك في جورب أو خط أبيض - راجع نقطة الكورة في إعادة العرض.')+'</div>'}
   else $('revlist').innerHTML='';
   $('revlist').innerHTML+=events.length?events.map(e=>`<div>${mmss(e.t)} · <span class="dot" style="background:${COLORS[e.p]}"></span> ${esc(pName(e.p))} · ${EN[e.type]}</div>`).join(''):'لسه مفيش أحداث مسجلة. سجّلها من جزء تسجيل الأحداث فوق.';
 
