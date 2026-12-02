@@ -71,12 +71,12 @@ input.nm{letter-spacing:0;text-transform:none;font-size:16px}
 .tile.h .half+.half{border-inline-start:2px solid rgba(0,0,0,.3)}.tile.v .half+.half{border-top:2px solid rgba(0,0,0,.3)}
 .pips{position:absolute;inset:3px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
 .pips i{width:calc(var(--ts)*.17);height:calc(var(--ts)*.17);border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pip) 60%,#777),var(--pip) 65%);margin:auto;box-shadow:inset 0 -1px 1px rgba(0,0,0,.4)}
-.hand{display:flex;gap:6px;overflow-x:auto;padding:14px 10px 8px;justify-content:flex-start;flex-wrap:nowrap}
+.hand{--tw:min(calc(var(--ts)*1.16),calc((100vw - 56px)/7));display:flex;gap:6px;overflow-x:auto;padding:14px 10px 8px;justify-content:flex-start;flex-wrap:nowrap}
 .hand.scr{-webkit-mask-image:linear-gradient(to left,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to left,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
-.hand .tile{width:calc(var(--ts)*1.16);min-width:calc(var(--ts)*1.16);height:calc(var(--ts)*2.25);border-radius:13px;touch-action:pan-x pan-y;cursor:grab}.hand .tile .half{flex:1}
+.hand .tile{width:var(--tw);min-width:var(--tw);height:calc(var(--tw)*1.94);border-radius:13px;touch-action:pan-x pan-y;cursor:grab}.hand .tile .half{flex:1}
 .hand .tile.lift{position:relative;z-index:6;cursor:grabbing;outline:3px solid var(--accent);box-shadow:0 14px 26px rgba(0,0,0,.55)}
 body.dragging{user-select:none;-webkit-user-select:none}
-.hand .tile .pips i{width:calc(var(--ts)*.19);height:calc(var(--ts)*.19)}.hand .tile::after{width:9px;height:9px}
+.hand .tile .pips i{width:calc(var(--tw)*.16);height:calc(var(--tw)*.16)}.hand .tile::after{width:9px;height:9px}
 .hand .tile.ok{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 3px rgba(245,197,66,.28),0 0 16px 3px rgba(245,197,66,.55);animation:okglow 1.8s ease-in-out infinite}.hand .tile.no{opacity:.5;filter:saturate(.6)}.hand .tile.lift{animation:none}.hand .tile.shake{animation:shk .35s}@keyframes shk{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}.tile.ghost.hot{opacity:.85;outline-width:4px;box-shadow:0 0 18px 6px rgba(245,197,66,.8)}@keyframes okglow{0%,100%{box-shadow:0 0 0 3px rgba(245,197,66,.22),0 0 10px 2px rgba(245,197,66,.4)}50%{box-shadow:0 0 0 3px rgba(245,197,66,.34),0 0 18px 4px rgba(245,197,66,.7)}}@media(prefers-reduced-motion:reduce){.hand .tile.ok{animation:none}}.plane .tile.ghost{transition:transform .15s ease,opacity .15s ease}.plane .tile.ghost.hot{opacity:1;transform:scale(1.12);outline:3px solid var(--accent);z-index:7}
 .msg{text-align:center;height:24px;line-height:24px;font-size:13.5px;color:var(--accent);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acts{display:flex;gap:8px;padding:4px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}

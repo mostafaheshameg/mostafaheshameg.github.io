@@ -588,8 +588,8 @@ function lvBlock(lv){
 function examBlock(lv){
  var idx=[];LESSONS.forEach(function(L,i){if(L.lv===lv)idx.push(i);});
  var dn=idx.filter(function(i){return S.done[LESSONS[i].id];}).length;
- var open=dn===idx.length,sc=S.exam[lv],pass=sc===100;
- return '<div class="lesson exam'+(pass?" done":"")+(open?"":" lock")+'" '+(open?'data-x="'+lv+'"':'')+'><div class="num">★</div><div><h4>امتحان '+(FLVS.indexOf(lv)>=0?'قسم ':'مستوى ')+lv+'</h4><span class="lv">'+(open?(sc!=null?'أعلى نتيجة: '+sc+'%':EXAMS[lv].length+' سؤال · النجاح 100%'):'خلّص كل دروس المستوى الأول')+'</span></div><div class="st">'+(pass?"✓":(open?"‹":"🔒"))+'</div></div>';
+ var sc=S.exam[lv],pass=sc===100,open=dn===idx.length||pass;
+ return '<div class="lesson exam'+(pass?" done":"")+(open?"":" lock")+'" '+(open?'data-x="'+lv+'"':'')+'><div class="num">★</div><div><h4>امتحان '+(FLVS.indexOf(lv)>=0?'قسم ':'مستوى ')+lv+'</h4><span class="lv">'+(open?(sc!=null?'أعلى نتيجة: '+sc+'%':EXAMS[lv].length+' سؤال · النجاح 100%'):'خلّص باقي دروس '+(FLVS.indexOf(lv)>=0?'القسم':'المستوى')+' ('+(idx.length-dn)+' درس) عشان يفتح')+'</span></div><div class="st">'+(pass?"✓":(open?"‹":"🔒"))+'</div></div>';
 }
 function courseHome(){
  ret=courseHome;view="course";head("الكورس الأساسي");$("#back").style.display="";

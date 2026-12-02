@@ -206,7 +206,7 @@ function refresh(){
     loading=false;
     if(ok===0){netErr=true;render();return;}
     netErr=false;var lo=Date.now()-6*36e5,hi=Date.now()+48*36e5;
-    out=out.filter(function(m){return m.t>=lo&&m.t<=hi;}).sort(function(a,b){return a.t-b.t;}).slice(0,160);
+    out=out.filter(function(m){return m.t>=lo&&m.t<=hi;}).sort(function(a,b){return (a.done?1:0)-(b.done?1:0)||(a.done?b.t-a.t:a.t-b.t);}).slice(0,160);
     LIST=out;lastUpd=Date.now();out.forEach(function(m){KM[m.id]=m;});
     try{localStorage.setItem(SKEY,JSON.stringify({ts:lastUpd,list:out}));}catch(e){}
     render();});
@@ -273,7 +273,7 @@ function betStats(){var w=0,l=0,net=0,run=0,best=0;
   return {w:w,l:l,net:Math.round(net),rate:(w+l)?Math.round(100*w/(w+l)):0,best:best};}
 function shareText(t){if(navigator.share){navigator.share({text:t}).catch(function(){});}else{try{navigator.clipboard.writeText(t);toast("اتنسخ النص");}catch(e){toast(t);}}}
 function whatsNew(){
-  var it=[["n","الدوري المصري الممتاز بكل مبارياته (مصدر: Sofascore)"],["n","28 بطولة ودوري: البرتغالي والهولندي والتركي والبلجيكي والاسكتلندي والبرازيلي والأرجنتيني وجنوب أفريقيا ودوري المؤتمر ودوري الأمم وأبطال أفريقيا والكونفدرالية وأمم أفريقيا وليبرتادوريس وأبطال آسيا وكأس العالم والتصفيات والوديات"],["n","أسواق جديدة: شوط أول/نهاية، هانديكاب، يكسب وشباكة نظيفة، نطاق الأهداف، أكتر شوط فيه أهداف"],["n","فلتر المباريات: الكل / مفضلتي / مباشر / مفتوحة للتوقع"],["n","فلتر حسب الدوري"],["n","نجمة المفضلة لأي فريق تتابعه"],["n","عدّاد وقت باقي على بداية المباراة"],["n","إحصائيات رهاناتك: نسبة الكسب وصافي النقاط وأطول سلسلة"],["n","فلتر رهاناتي: لسه / كسبت / خسرت"],["n","مشاركة توقعك على واتساب"],["n","تنبيه قبل مباريات فرقك المفضلة بـ 15 دقيقة"],["n","تفضيلات: لغة وحجم خط واهتزاز وتثبيت التطبيق"],["u","شاشة تحميل المباريات"],["u","زر تحديث يدوي وبيان آخر تحديث"]];
+  var it=[["n","الدوري المصري الممتاز بكل مبارياته"],["n","28 بطولة ودوري: البرتغالي والهولندي والتركي والبلجيكي والاسكتلندي والبرازيلي والأرجنتيني وجنوب أفريقيا ودوري المؤتمر ودوري الأمم وأبطال أفريقيا والكونفدرالية وأمم أفريقيا وليبرتادوريس وأبطال آسيا وكأس العالم والتصفيات والوديات"],["n","أسواق جديدة: شوط أول/نهاية، هانديكاب، يكسب وشباكة نظيفة، نطاق الأهداف، أكتر شوط فيه أهداف"],["n","فلتر المباريات: الكل / مفضلتي / مباشر / مفتوحة للتوقع"],["n","فلتر حسب الدوري"],["n","نجمة المفضلة لأي فريق تتابعه"],["n","عدّاد وقت باقي على بداية المباراة"],["n","إحصائيات توقعاتك: نسبة الكسب وصافي النقاط وأطول سلسلة"],["n","فلتر توقعاتي: لسه / كسبت / خسرت"],["n","مشاركة توقعك على واتساب"],["n","تنبيه قبل مباريات فرقك المفضلة بـ 15 دقيقة"],["n","تفضيلات: لغة وحجم خط واهتزاز وتثبيت التطبيق"],["u","شاشة تحميل المباريات"],["u","زر تحديث يدوي وبيان آخر تحديث"]];
   var h='<h3>ما الجديد</h3><ul class="wn" style="padding-inline-start:18px;margin:0">';
   it.forEach(function(x){h+='<li>'+(x[0]==="n"?'<span class="nw">جديد</span> ':'<span class="nw up">تم تحديثه لـ</span> ')+esc(x[1])+'</li>';});
   openSheet(h+'</ul><button class="btn gold" data-close style="width:100%;margin-top:12px">تمام</button>');
@@ -320,11 +320,11 @@ function viewToday(){
     var tag=fin?"انتهت":open?"مفتوحة للتوقع":"شغالة دلوقتي أو قريبة";
     h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(cdText(m.t)&&m.state==="pre"?' · <span class="cd">'+cdText(m.t)+'</span>':"")+'</span><span>'+tag+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button></span></div><div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
     if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:11px;color:#f6c54d">\u25cf مباشر '+(m.min!=null?m.min+"\u2032":"")+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
-    h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="odds">';
-    [["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oddFor(m,p[0]).toFixed(2)+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
-    h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
-    [["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:10px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
-    h+='</div><button class="more" data-detail="'+m.id+'">كل الأسواق ›</button></div>';
+    h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div>'+(fin?'':'<div class="odds">');
+    if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oddFor(m,p[0]).toFixed(2)+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
+    if(!fin)h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
+    if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:10px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
+    h+=(fin?'':'</div>')+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ›':'كل الأسواق ›')+'</button></div>';
     
   });
   if(LIST.length&&!shown)h+='<div class="match" style="text-align:center"><b>مفيش مباريات بالفلتر ده</b><div class="note">جرّب "الكل" أو دوري تاني.</div></div>';
@@ -351,6 +351,7 @@ var syncing=false;
 function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;setTimeout(sync,4000);}}).then(function(){syncing=false;render();});}
 var ERRS={banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 1 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
 function loadAdmin(){admUsers=null;Promise.all([api("/admin/users"),api("/admin/settings",{})]).then(function(a){admUsers=a[0];admUsers.settings=a[1];render();}).catch(function(){admUsers={count:0,users:[],err:1};render();});}
+function maskE(e){e=String(e||"");var i=e.indexOf("@");return i<1?e:e.slice(0,Math.min(2,i))+"***"+e.slice(i);}
 function viewAdmin(){
   if(!st.admin)return "";
   if(!admUsers){return '<div class="note">جاري تحميل المستخدمين...</div>';}
@@ -359,7 +360,7 @@ function viewAdmin(){
   h+='<div class="match"><div class="mt"><span>إعدادات الدعوات</span></div><div class="note" style="margin:4px 0">مكافأة صاحب الدعوة / هدية المسجّل الجديد / أقصى دعوات في اليوم لكل لاعب</div><div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" id="st_r" value="'+S.ref_reward+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_w" value="'+S.welcome+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_c" value="'+S.daily_cap+'" style="flex:1;margin:0"><button class="btn" data-saveset style="flex:none">حفظ</button></div></div>';
   h+='<div class="note">منح وسحب النقاط من هنا بس. اللاعبين مايقدروش يعدلوا رصيدهم.</div>';
   admUsers.users.forEach(function(u){
-    h+='<div class="match"><div class="mt"><span dir="ltr">'+esc(u.email||u.uid)+'</span><span>'+u.bal.toLocaleString("en-US")+' نقطة</span></div><div class="note" style="margin:4px 0">'+u.bets+' توقع · كسب '+u.won+' · خسارة '+u.lost+' · لسه '+u.pending+' · دقة '+(u.rate==null?"-":u.rate+"%")+(u.banned?' · <b style="color:var(--red,#c62828)">محظور</b>':'')+'</div>'
+    h+='<div class="match"><div class="mt"><span dir="ltr">'+esc(maskE(u.email||u.uid))+'</span><span>'+u.bal.toLocaleString("en-US")+' نقطة</span></div><div class="note" style="margin:4px 0">'+u.bets+' توقع · كسب '+u.won+' · خسارة '+u.lost+' · لسه '+u.pending+' · دقة '+(u.rate==null?"-":u.rate+"%")+(u.banned?' · <b style="color:var(--red,#c62828)">محظور</b>':'')+'</div>'
      +'<div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" placeholder="عدد" data-amt="'+esc(u.uid)+'" style="flex:1;margin:0"><button class="btn" data-grant="'+esc(u.uid)+'|1" style="flex:none">منح</button><button class="btn danger" data-grant="'+esc(u.uid)+'|-1" style="flex:none">سحب</button><button class="btn '+(u.banned?'':'danger')+'" data-ban="'+esc(u.uid)+'|'+(u.banned?0:1)+'" style="flex:none">'+(u.banned?'رفع الحظر':'حظر')+'</button></div></div>';
   });
   return h;
@@ -367,9 +368,9 @@ function viewAdmin(){
 var detId=null;
 function detailSheet(id){
   var m=mById(id);if(!m)return;detId=id;var open=canBet(m,Date.now()),y=sheet?sheet.querySelector(".sheet").scrollTop:0;
-  var h='<div class="dhead"><button class="x" data-close>✕</button><div class="teams" style="margin:0"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div><div class="vs">'+hhmm(m.t)+'</div><div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="note" style="text-align:center">'+esc(lgName(m.lg))+(m.state==="in"?" · مباشر "+(m.min!=null?m.min+" دقيقة":"")+" · "+m.hg+" - "+m.ag:"")+(open?"":" · التوقع مقفول")+'</div></div>';
+  var h='<div class="dhead"><button class="x" data-close>✕</button><div class="teams" style="margin:0"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div><div class="vs">'+hhmm(m.t)+'</div><div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="note" style="text-align:center">'+esc(lgName(m.lg))+(m.state==="in"?" · مباشر "+(m.min!=null?m.min+" دقيقة":"")+" · "+m.hg+" - "+m.ag:"")+(m.done?" · انتهت "+m.hg+" - "+m.ag:"")+(open?"":" · التوقع مقفول")+'</div></div>';
   h+='<div class="note">اختيار واحد لكل مباراة في القسيمة. الأودز محسوبة جوه اللعبة، نقاط لعب بس.</div>';
-  markets(m).forEach(function(g){h+='<div class="mkt"><div class="mkh">'+esc(g.t)+'</div><div class="odds" style="grid-template-columns:repeat('+g.c+',1fr)">';
+  if(!m.done)markets(m).forEach(function(g){h+='<div class="mkt"><div class="mkh">'+esc(g.t)+'</div><div class="odds" style="grid-template-columns:repeat('+g.c+',1fr)">';
     g.i.forEach(function(x){h+='<button class="od'+(inSlip(id,x[0])?" sel":"")+'" '+(open?"":"disabled")+' data-dpick="'+id+'|'+x[0]+'"><small style="font-size:11px">'+esc(x[1])+'</small><b>'+x[2].toFixed(2)+'</b></button>';});h+='</div></div>';});
   if(slip.length)h+='<button class="slipbtn" data-dslip style="position:sticky;bottom:0">قسيمة التوقعات ('+slip.length+') · أودز '+slipOdds().toFixed(2)+'</button>';
   closeSheet();var sh=openSheet(h);sh.querySelector(".sheet").scrollTop=y;
