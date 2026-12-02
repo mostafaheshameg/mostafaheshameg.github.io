@@ -321,7 +321,11 @@
     ROUND: function (a) {
       var v = num(a[0]); if (isErr(v)) return v;
       var d = typeof a[1] === "number" ? a[1] : 0, p = Math.pow(10, d);
-      return Math.round(v * p) / p;
+      var av = Math.abs(v), sg = v < 0 ? -1 : 1;
+      var sc = Number(av + "e" + d);
+      var r = isNaN(sc) ? Math.round(av * p) : Math.round(sc);
+      var out = Number(r + "e" + (-d));
+      return sg * (isNaN(out) ? r / p : out);
     },
     ROUNDUP: function (a) { var v = num(a[0]); if (isErr(v)) return v; var d = typeof a[1] === "number" ? a[1] : 0, p = Math.pow(10, d); return Math.ceil(Math.abs(v) * p) / p * (v < 0 ? -1 : 1); },
     ROUNDDOWN: function (a) { var v = num(a[0]); if (isErr(v)) return v; var d = typeof a[1] === "number" ? a[1] : 0, p = Math.pow(10, d); return Math.floor(Math.abs(v) * p) / p * (v < 0 ? -1 : 1); },
