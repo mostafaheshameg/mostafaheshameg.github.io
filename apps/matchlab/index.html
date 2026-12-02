@@ -2251,6 +2251,23 @@ var QUIZ=[
   {q:'إعادة الجون بتتعرض إزاي؟', a:['زاوية واسعة وبحركة بطيئة','قريبة من الكورة','من غير صوت'], c:0}
 ];
 var quizC=0;
+/* ---------- مكافأة الرجوع ---------- */
+function checkReturnBonus(){
+  var now=Date.now(), ls=0;
+  try{ ls=parseInt(localStorage.getItem('match_seen')||'0',10)||0; }catch(e){}
+  if(ls>0&&now>=ls&&now-ls>=48*3600*1000){
+    try{ localStorage.setItem('match_return_pending','1'); }catch(e){}
+    flash('وحشتنا يا كابتن! 🎁 أول ماتش بـ 25 كريديت زيادة',3000);
+  }
+  try{ localStorage.setItem('match_seen',String(Math.max(now,ls))); }catch(e){}
+}
+function payReturnBonus(){
+  var p='0'; try{ p=localStorage.getItem('match_return_pending')||'0'; }catch(e){}
+  if(p!=='1') return;
+  try{ localStorage.removeItem('match_return_pending'); }catch(e){}
+  addCredits(25);
+  flash('مكافأة الرجوع: +25 كريديت 🎁');
+}
 /* ---------- أوسمة الحارة ---------- */
 var BADGES=[
   {id:'g100', icon:'⚽', name:'هداف الحارة', cond:'100 جون', test:function(lt){ return lt.goals>=100; }},
@@ -2553,6 +2570,7 @@ function endMatch(){
     flash('سلسلة الحارة: '+str.cur+' ورا بعض! 🔥 +'+strBonus+' كريديت');
   } else if(st.my<st.op){ str.cur=0; }
   saveStreak(str); renderStreak();
+  payReturnBonus();
   var ltm=loadLifetime();
   if(st.my>st.op||st.pensWin){ ltm.wins++; if(st.stats.maxDeficit>=2) ltm.comebacks++; saveLifetime(ltm); }
   checkBadges();
@@ -3622,6 +3640,7 @@ againBtn.addEventListener('click',function(){
   renderUltrasLine();
   renderMondialLine();
   renderBossLine();
+  checkReturnBonus();
   renderTasks();
   renderStreak();
   renderBadges();
