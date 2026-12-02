@@ -141,6 +141,8 @@
         <h2>ماتش كورة ⚽</h2>
         <p style="text-align:center;margin:4px 0 0;">اختار نجمك:</p>
         <div class="stars" id="stars"></div>
+        <p style="text-align:center;margin:8px 0 2px;font-size:.8rem;">اختار الملعب:</p>
+        <div id="pitches" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px;"></div>
         <div id="challengeCard" style="background:rgba(246,196,69,.14);border:1px solid #f6c445;border-radius:12px;padding:8px;margin:10px 0 4px;">
           <b>⭐ تحدي النجوم - تحدي الأسبوع</b>
           <p id="chText" style="margin:4px 0;font-size:.8rem;line-height:1.6;"></p>
@@ -156,6 +158,8 @@
         </ul>
         <button class="big-btn" id="startBtn">ماتش عادي 🔥</button>
         <button class="big-btn" id="streetBtn" style="background:#546e7a;">كورة الشوارع 🧱</button>
+        <button class="big-btn" id="cupBtn" style="background:#4a148c;">الدورة الرمضانية 🌙</button>
+        <p id="trophyCase" style="text-align:center;font-size:.75rem;margin:6px 0 0;opacity:.9;"></p>
       </div>
     </div>
 
@@ -194,7 +198,12 @@ var myScoreEl=document.getElementById('myScore'), opScoreEl=document.getElementB
 var FW=340, FH=520, MARGIN=10;
 var CW=FW+MARGIN*2, CH=FH+MARGIN*2;
 var GOAL_W=90;
-function gw(){ return (st&&st.street)?56:GOAL_W; }
+function gw(){
+  if(!st) return GOAL_W;
+  if(st.street||st.pitch==='roof') return 56;
+  if(st.pitch==='beach'||st.pitch==='school') return 70;
+  return GOAL_W;
+}
 function streetPlayers(){
   return [
     mkPlayer(0,FW/2-46,FH-110,'MF',1),
@@ -274,6 +283,25 @@ var STARS=GAME_DATA.stars;
 document.getElementById('homeName').textContent=GAME_DATA.home;
 document.getElementById('awayName').textContent=GAME_DATA.away;
 var starIdx=1;
+var PITCHES=[
+  {id:'grass', name:'نجيل 🌿'},
+  {id:'night', name:'ليلي 🌙'},
+  {id:'beach', name:'شاطئ 🏖️'},
+  {id:'roof',  name:'سطح 🏢'},
+  {id:'school',name:'مدرسة 🏫'}
+];
+var pitchIdx=0;
+function renderPitches(){
+  var box=document.getElementById('pitches'); box.innerHTML='';
+  PITCHES.forEach(function(p,i){
+    var b=document.createElement('button');
+    b.textContent=p.name;
+    b.style.cssText='padding:5px 10px;border-radius:14px;border:2px solid '+(i===pitchIdx?'#f6c445':'rgba(255,255,255,.25)')+';background:'+(i===pitchIdx?'rgba(246,196,69,.2)':'rgba(255,255,255,.08)')+';color:#fff;font-size:.75rem;cursor:pointer;';
+    b.addEventListener('click',function(){ pitchIdx=i; renderPitches(); sKick(); });
+    box.appendChild(b);
+  });
+}
+renderPitches();
 function star(){ return STARS[starIdx]; }
 function bar(v){ return '<div class="bar"><i style="width:'+Math.round((v-0.8)/0.6*100)+'%"></i></div>'; }
 function renderStars(){
@@ -529,10 +557,6 @@ function drawPlayer(p){
   var S=PSIZE, feetY=p.y+9;
   ctx.fillStyle='rgba(0,0,0,0.22)';
   ctx.beginPath(); ctx.ellipse(p.x,feetY+1,S*0.24,S*0.08,0,0,Math.PI*2); ctx.fill();
-  if(p===st.controlled){
-    ctx.beginPath(); ctx.arc(p.x,p.y+1,15,0,Math.PI*2);
-    ctx.strokeStyle='#f6c445'; ctx.lineWidth=2.5; ctx.stroke();
-  }
   ctx.save();
   ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
   if(slide){
@@ -590,7 +614,7 @@ function startChallenge(){
 function startStreet(){
   newMatch();
   lastMode='street';
-  st.street=true; st.level=1;
+  st.street=true; st.pitch='street'; st.level=1;
   var rnd=mulberry32(hashStr(weekKey())^0x57e37);
   st.puddles=[];
   for(var i=0;i<4;i++){
@@ -602,7 +626,28 @@ function startStreet(){
   st.ball.x=c0.x; st.ball.y=c0.y; st.ball.vx=0; st.ball.vy=0; st.ball.owner=c0;
   buildSets(); pickControlled(); applyStarSet();
   st.running=true;
-  flash('كورة الشوارع! 2 ضد 2.. مفيش حكم ولا أخطاء 😎');
+  flash('كورة الشوارع! 2 ضد 2.. مفيش احتكاك، والكورة ٥ ثواني بس ⚡');
+  updateHud();
+}
+
+/* ---------- الدورة الرمضانية ---------- */
+var cup=null;
+var LS_TROPHIES='match_trophies';
+function loadTrophies(){ try{ return JSON.parse(localStorage.getItem(LS_TROPHIES)||'[]'); }catch(e){ return []; } }
+function saveTrophies(t){ try{ localStorage.setItem(LS_TROPHIES,JSON.stringify(t)); }catch(e){} }
+function startCup(){
+  var names=['فريق الحارة','أولترا البلكونة','صقور السطح'];
+  var a=names.splice(Math.floor(Math.random()*names.length),1)[0];
+  cup={round:0, opp:a, others:names, finalOpp:null};
+  startCupMatch();
+}
+function startCupMatch(){
+  lastMode='cup';
+  newMatch('night');
+  st.cup=true; st.golden=false; st.t=90;
+  document.getElementById('awayName').textContent=cup.opp;
+  flash((cup.round===0?'نص نهائي الدورة ضد ':'نهائي الدورة ضد ')+cup.opp+' 🌙');
+  st.running=true;
   updateHud();
 }
 
@@ -623,12 +668,13 @@ function formation(team){
   arr.push(mkPlayer(team,FW*0.62,flip(FH-230),'MF',4));
   return arr;
 }
-function newMatch(){
+function newMatch(pitch){
   st={
     t:MATCH_LEN, my:0, op:0, running:false, over:false,
     players:formation(0).concat(formation(1)),
-    ball:{x:FW/2,y:FH/2,vx:0,vy:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0},
+    ball:{x:FW/2,y:FH/2,vx:0,vy:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0,holdT:0},
     controlled:null, stealCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
+    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
@@ -789,7 +835,10 @@ function step(dt){
   if(st.freeze>0){ st.freeze-=dt; updateParticles(dt); return; }
   st.players.forEach(function(q){ if(q.kickAnim>0) q.kickAnim-=dt; if(q.slideAnim>0) q.slideAnim-=dt; });
   st.t-=dt; st.level=1+Math.floor((st.my+st.op)/2);
-  if(st.t<=0){ st.t=0; endMatch(); return; }
+  if(st.t<=0){
+    if(st.cup&&st.my===st.op&&!st.golden){ st.t=999; st.golden=true; flash('جون ذهبي! أول جون يكسب ⚡'); updateHud(); }
+    else { st.t=0; endMatch(); return; }
+  }
   var b=st.ball, i, p;
   var aiSp=95+st.level*12, mySp=125;
 
@@ -875,7 +924,7 @@ function step(dt){
   });
 
   /* التكلك: قرب من حامل الكورة الخصم يفكها */
-  if(b.owner&&b.owner.team===1&&st.stealCd<=0){
+  if(!st.street&&b.owner&&b.owner.team===1&&st.stealCd<=0){
     var tackler=st.players.find(function(p){
       return p.team===0&&p.role!=='GK'&&Math.hypot(p.x-b.owner.x,p.y-b.owner.y)<13;
     });
@@ -889,7 +938,7 @@ function step(dt){
 
   /* قطع الخصم للكورة */
   if(st.stealCd>0) st.stealCd-=dt;
-  if(b.owner&&b.owner.team===0&&st.stealCd<=0){
+  if(!st.street&&b.owner&&b.owner.team===0&&st.stealCd<=0){
     var near=st.players.some(function(p){
       return p.team===1&&p.role!=='GK'&&Math.hypot(p.x-b.owner.x,p.y-b.owner.y)<15;
     });
@@ -904,6 +953,22 @@ function step(dt){
   /* الكورة */
   if(b.owner){
     var o=b.owner;
+    if(st.street){
+      /* مفيش احتكاك: ٥ ثواني بس في رجلك */
+      b.holdT=(b.holdT||0)+dt;
+      if(b.holdT>5){
+        b.owner=null; b.passTo=null; b.holdT=0;
+        b.vx=o.vx+(Math.random()*2-1)*170; b.vy=o.vy-90-Math.random()*90;
+        b.kickedBy=o; b.kickT=0.4;
+        flash('٥ ثواني خلصوا.. الكورة فلتت! ⚡'); sKick();
+      } else if(o.team===0&&o!==st.controlled&&b.holdT>1.2&&st.controlled){
+        /* زميلك بيلعبها لك على طول */
+        var aa=Math.atan2(st.controlled.y-o.y,st.controlled.x-o.x);
+        b.vx=Math.cos(aa)*300; b.vy=Math.sin(aa)*300;
+        b.owner=null; b.passTo=st.controlled; b.lastTouch=0;
+        b.kickedBy=o; b.kickT=0.3; b.holdT=0; o.kickAnim=0.28; sKick();
+      }
+    }
     var lead=10;
     var m=Math.hypot(o.vx,o.vy);
     var lx=m>1?o.vx/m:0, ly=m>1?o.vy/m:(o.team===0?-1:1);
@@ -915,8 +980,9 @@ function step(dt){
     b.vx*=Math.pow(0.25,dt); b.vy*=Math.pow(0.25,dt);
     if(Math.hypot(b.vx,b.vy)<8){ b.vx=0; b.vy=0; }
     var inMouth=Math.abs(b.x-FW/2)<gw()/2;
-    if(st.street){
-      /* الشوارع: مفيش حكم.. الحيطة بترجع الكورة */
+    if(st.pitch==='beach'){ b.vx*=Math.pow(0.12,dt); b.vy*=Math.pow(0.12,dt); }
+    if(st.street||st.pitch==='roof'){
+      /* الشوارع والسطح: مفيش حكم.. الحيطة بترجع الكورة */
       for(var pi=0;pi<st.puddles.length;pi++){
         var pu=st.puddles[pi];
         if(Math.hypot(b.x-pu.x,b.y-pu.y)<pu.r){
@@ -963,7 +1029,7 @@ function step(dt){
       var reach=p.role==='GK'?(sp<220?20:-1):(b.passTo===p?18:(sp<160?13:9));
       if(p===b.kickedBy&&b.kickT>0) continue;
       if(d<reach){
-        b.owner=p; b.passTo=null; b.shot=false;
+        b.owner=p; b.passTo=null; b.shot=false; b.holdT=0;
         if(p.team===0&&p.role!=='GK'){ st.controlled=p; applyStarSet(); }
         break;
       }
@@ -1048,8 +1114,9 @@ function goal(team){
   var b=st.ball;
   burst(b.x,b.y,team===0?'#f6c445':'#7fb3ff',30);
   if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); flash('جوووول! 🔥⚽'); }
-  else { st.op++; sBad(); flash(GAME_DATA.away+' سجل.. ركز! 😤'); }
+  else { st.op++; sBad(); flash((st.cup&&cup?cup.opp:GAME_DATA.away)+' سجل.. ركز! 😤'); }
   updateHud();
+  if(st.golden) st.t=Math.min(st.t,1.8);
   st.freeze=1.6;
   st.ball.owner=null; st.ball.passTo=null; st.ball.shot=false; st.ball.saveRolled=false;
   st.ball.kickedBy=null; st.ball.kickT=0;
@@ -1084,6 +1151,32 @@ function updateParticles(dt){
 function endMatch(){
   st.running=false; st.over=true;
   sWhistle();
+  if(st.cup){
+    if(st.my>st.op){
+      if(cup.round===0){
+        cup.round=1;
+        cup.finalOpp=cup.others[Math.random()<0.5?0:1];
+        cup.opp=cup.finalOpp;
+        var r1=1+Math.floor(Math.random()*3), r2=Math.floor(Math.random()*r1);
+        endTitle.textContent='للنهائي يا بطل! 🌙';
+        endText.textContent='كسبت '+st.my+'-'+st.op+'. النهائي ضد '+cup.finalOpp+'! (النص التاني: '+cup.others[0]+' '+r1+'-'+r2+' '+cup.others[1]+')';
+        endBest.textContent='كسب النهائي = كأس الدورة 🏆';
+      } else {
+        var tr=loadTrophies(); tr.push({when:Date.now(),week:weekKey()}); saveTrophies(tr);
+        endTitle.textContent='بطل الدورة الرمضانية! 🏆🌙';
+        endText.textContent='كسبت النهائي '+st.my+'-'+st.op+' ضد '+cup.opp+'. الكأس في خزانتك يا معلم!';
+        endBest.textContent='بطولاتك: '+tr.length+' 🏆';
+        cup=null; lastMode='match';
+      }
+    } else {
+      endTitle.textContent='خرجت من الدورة 😔';
+      endText.textContent='خسرت '+st.my+'-'+st.op+' ضد '+cup.opp+'. الدورة الجاية أحسن!';
+      endBest.textContent='';
+      cup=null; lastMode='match';
+    }
+    endOv.classList.add('open');
+    return;
+  }
   if(st.challenge){
     var g=st.challenge.goals;
     var bonus=st.my>st.op?150:(st.my===st.op?60:0);
@@ -1119,6 +1212,7 @@ function endMatch(){
 /* ---------- HUD ---------- */
 function updateHud(){
   myScoreEl.textContent=st.my; opScoreEl.textContent=st.op;
+  if(st.golden){ clockEl.textContent='ذهبي ⚡'; return; }
   var s=Math.max(0,Math.ceil(st.t)), mm=Math.floor(s/60), ss=s%60;
   clockEl.textContent=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
 }
@@ -1133,7 +1227,8 @@ function draw(){
   ctx.scale(z,z);
   ctx.translate(-((st.camX||FW/2))+ (FW/2)/z + 0, 0);
   ctx.translate(0, -((st.camY||FH/2)) + (FH/2)/z);
-  if(st.street){
+  var pitchArt=st.pitch||'grass';
+  if(pitchArt==='street'){
     /* أسفلت الشوارع */
     ctx.fillStyle='#43484d';
     ctx.fillRect(0,0,FW,FH);
@@ -1168,46 +1263,190 @@ function draw(){
       ctx.fillRect(FW/2-gw()/2-8,gy-6,8,4);
       ctx.fillRect(FW/2+gw()/2,gy-6,8,4);
     });
+  } else if(pitchArt==='beach'){
+    /* رمل الشاطئ */
+    ctx.fillStyle='#e3c88f';
+    ctx.fillRect(0,0,FW,FH);
+    ctx.fillStyle='rgba(160,120,60,0.12)';
+    for(var i=0;i<8;i++){ ctx.fillRect(0,FH/8*i+(i%3)*9,FW,18); }
+    ctx.strokeStyle='rgba(160,120,60,0.25)'; ctx.lineWidth=1;
+    for(var w=0;w<5;w++){
+      ctx.beginPath();
+      for(var wx=0;wx<=FW;wx+=20){ ctx.lineTo(wx,FH*0.2*w+40+Math.sin(wx/30+w)*4); }
+      ctx.stroke();
+    }
+    /* خطوط زرقا */
+    ctx.strokeStyle='rgba(50,110,180,0.8)'; ctx.lineWidth=2;
+    ctx.strokeRect(0,0,FW,FH);
+    ctx.beginPath(); ctx.moveTo(0,FH/2); ctx.lineTo(FW,FH/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(FW/2,FH/2,42,0,Math.PI*2); ctx.stroke();
+    /* الجون: خشب */
+    [0,1].forEach(function(side){
+      var gy=side===0?0:FH;
+      ctx.fillStyle='#8d5a2b';
+      ctx.fillRect(FW/2-gw()/2-5,gy-4,5,10);
+      ctx.fillRect(FW/2+gw()/2,gy-4,5,10);
+      ctx.fillRect(FW/2-gw()/2-5,side===0?gy+5:gy-5,gw()+10,3);
+    });
+  } else if(pitchArt==='roof'){
+    /* سطح عمارة */
+    ctx.fillStyle='#484d52';
+    ctx.fillRect(0,0,FW,FH);
+    ctx.fillStyle='rgba(0,0,0,0.10)';
+    for(var i=0;i<8;i++){ if(i%2===0) ctx.fillRect(0,FH/8*i,FW,FH/8); }
+    /* سور السطح: حيطة واضحة بترجع الكورة */
+    ctx.fillStyle='#7d8388';
+    ctx.fillRect(-8,-8,FW+16,10); ctx.fillRect(-8,FH-2,FW+16,10);
+    ctx.fillRect(-8,-8,10,FH+16); ctx.fillRect(FW-2,-8,10,FH+16);
+    ctx.fillStyle='rgba(255,255,255,0.18)';
+    ctx.fillRect(-8,-8,FW+16,3); ctx.fillRect(-8,-8,3,FH+16);
+    /* خزان مية في الركن */
+    ctx.fillStyle='#2f3337';
+    ctx.fillRect(FW-34,FH-24,24,15);
+    ctx.fillRect(FW-32,FH-29,20,6);
+    ctx.fillStyle='rgba(255,255,255,0.12)';
+    ctx.fillRect(FW-34,FH-24,24,4);
+    /* طبق دش */
+    ctx.strokeStyle='#9aa0a5'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(18,FH-18,7,Math.PI,0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(18,FH-18); ctx.lineTo(18,FH-10); ctx.stroke();
+    /* خطوط بيضا باهتة */
+    ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=2;
+    ctx.setLineDash([10,5]);
+    ctx.strokeRect(0,0,FW,FH);
+    ctx.beginPath(); ctx.moveTo(0,FH/2); ctx.lineTo(FW,FH/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(FW/2,FH/2,42,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    /* الجون: مواسير */
+    [0,1].forEach(function(side){
+      var gy=side===0?0:FH;
+      ctx.strokeStyle='#c8ccd0'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(FW/2-gw()/2,gy); ctx.lineTo(FW/2-gw()/2,gy+(side===0?8:-8)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(FW/2+gw()/2,gy); ctx.lineTo(FW/2+gw()/2,gy+(side===0?8:-8)); ctx.stroke();
+    });
+  } else if(pitchArt==='school'){
+    /* ساحة مدرسة */
+    ctx.fillStyle='#97907e';
+    ctx.fillRect(0,0,FW,FH);
+    ctx.fillStyle='rgba(255,255,255,0.05)';
+    for(var i=0;i<6;i++){ if(i%2===1) ctx.fillRect(0,FH/6*i,FW,FH/6); }
+    /* شمس ووردة بالطبشير الملون */
+    ctx.strokeStyle='rgba(246,196,69,0.85)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(FW-26,26,8,0,Math.PI*2); ctx.stroke();
+    for(var rs=0;rs<8;rs++){ var ra=rs*Math.PI/4; ctx.beginPath(); ctx.moveTo(FW-26+Math.cos(ra)*10,26+Math.sin(ra)*10); ctx.lineTo(FW-26+Math.cos(ra)*14,26+Math.sin(ra)*14); ctx.stroke(); }
+    ctx.strokeStyle='rgba(229,57,53,0.8)';
+    ctx.beginPath(); ctx.arc(20,FH*0.4,5,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='rgba(67,160,71,0.8)';
+    ctx.beginPath(); ctx.moveTo(20,FH*0.4+5); ctx.lineTo(20,FH*0.4+14); ctx.stroke();
+    /* لعبة استغماية بطبشير في الركن */
+    ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=1.5;
+    for(var hs=0;hs<3;hs++){ ctx.strokeRect(10,FH-70+hs*14,16,14); }
+    ctx.strokeRect(26,FH-56,16,14);
+    /* خطوط طبشير */
+    ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=2.5;
+    ctx.strokeRect(0,0,FW,FH);
+    ctx.beginPath(); ctx.moveTo(0,FH/2); ctx.lineTo(FW,FH/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(FW/2,FH/2,42,0,Math.PI*2); ctx.stroke();
+    /* الجون بالطبشير */
+    [0,1].forEach(function(side){
+      var gy=side===0?0:FH;
+      ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(FW/2-gw()/2,gy+(side===0?1:-1)); ctx.lineTo(FW/2+gw()/2,gy+(side===0?1:-1)); ctx.stroke();
+    });
   } else {
-  /* أرضية بخطوط المنجة */
-  ctx.fillStyle='#0f8346';
-  ctx.fillRect(0,0,FW,FH);
-  ctx.fillStyle='rgba(255,255,255,0.045)';
-  for(var i=0;i<10;i++){ if(i%2===0) ctx.fillRect(0,FH/10*i,FW,FH/10); }
-  /* خطوط */
-  ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=2;
-  ctx.strokeRect(0,0,FW,FH);
-  ctx.beginPath(); ctx.moveTo(0,FH/2); ctx.lineTo(FW,FH/2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(FW/2,FH/2,42,0,Math.PI*2); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,0.75)';
-  ctx.beginPath(); ctx.arc(FW/2,FH/2,3,0,Math.PI*2); ctx.fill();
-  var bw=150,bh=56;
-  ctx.strokeRect(FW/2-bw/2,0,bw,bh);
-  ctx.strokeRect(FW/2-bw/2,FH-bh,bw,bh);
-  /* الجون بشبكة */
-  [0,1].forEach(function(side){
-    var gy=side===0?-16:FH;
-    ctx.fillStyle='rgba(255,255,255,0.10)';
-    ctx.fillRect(FW/2-GOAL_W/2,gy,GOAL_W,16);
-    ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=1;
-    for(var gx=FW/2-GOAL_W/2; gx<=FW/2+GOAL_W/2; gx+=8){
-      ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx,gy+16); ctx.stroke();
+    /* نجيل (نهاري أو ليلي) */
+    var night=pitchArt==='night';
+    ctx.fillStyle=night?'#074022':'#0f8346';
+    ctx.fillRect(0,0,FW,FH);
+    ctx.fillStyle=night?'rgba(255,255,255,0.05)':'rgba(255,255,255,0.045)';
+    for(var i=0;i<10;i++){ if(i%2===0) ctx.fillRect(0,FH/10*i,FW,FH/10); }
+    if(night){
+      /* كشافات */
+      var grd=ctx.createRadialGradient(0,0,20,0,0,FW*0.95);
+      grd.addColorStop(0,'rgba(255,255,222,0.32)'); grd.addColorStop(1,'rgba(255,255,222,0)');
+      ctx.fillStyle=grd; ctx.fillRect(0,0,FW,FH*0.55);
+      var grd2=ctx.createRadialGradient(FW,FH,20,FW,FH,FW*0.95);
+      grd2.addColorStop(0,'rgba(255,255,222,0.3)'); grd2.addColorStop(1,'rgba(255,255,222,0)');
+      ctx.fillStyle=grd2; ctx.fillRect(0,FH*0.45,FW,FH*0.55);
     }
-    for(var gyy=gy; gyy<=gy+16; gyy+=5){
-      ctx.beginPath(); ctx.moveTo(FW/2-GOAL_W/2,gyy); ctx.lineTo(FW/2+GOAL_W/2,gyy); ctx.stroke();
+    /* خطوط */
+    ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=2;
+    ctx.strokeRect(0,0,FW,FH);
+    ctx.beginPath(); ctx.moveTo(0,FH/2); ctx.lineTo(FW,FH/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(FW/2,FH/2,42,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.75)';
+    ctx.beginPath(); ctx.arc(FW/2,FH/2,3,0,Math.PI*2); ctx.fill();
+    var bw=150,bh=56;
+    ctx.strokeRect(FW/2-bw/2,0,bw,bh);
+    ctx.strokeRect(FW/2-bw/2,FH-bh,bw,bh);
+    /* الجون بشبكة */
+    [0,1].forEach(function(side){
+      var gy=side===0?-16:FH;
+      ctx.fillStyle='rgba(255,255,255,0.10)';
+      ctx.fillRect(FW/2-GOAL_W/2,gy,GOAL_W,16);
+      ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=1;
+      for(var gx=FW/2-GOAL_W/2; gx<=FW/2+GOAL_W/2; gx+=8){
+        ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx,gy+16); ctx.stroke();
+      }
+      for(var gyy=gy; gyy<=gy+16; gyy+=5){
+        ctx.beginPath(); ctx.moveTo(FW/2-GOAL_W/2,gyy); ctx.lineTo(FW/2+GOAL_W/2,gyy); ctx.stroke();
+      }
+      ctx.fillStyle='#fff';
+      ctx.fillRect(FW/2-GOAL_W/2-3,side===0?-4:FH,GOAL_W+6,4);
+    });
+  }
+  /* زينة الدورة الرمضانية */
+  if(st.cup){
+    ctx.strokeStyle='rgba(255,215,130,0.6)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,4); ctx.quadraticCurveTo(FW/2,15,FW,4); ctx.stroke();
+    var cols=['#e53935','#f6c445','#43a047','#1e88e5'];
+    for(var li=0;li<7;li++){
+      var lx=FW*(li+0.5)/7, ly=6+Math.sin(li/6*Math.PI)*7;
+      var g2=ctx.createRadialGradient(lx,ly+8,1,lx,ly+8,11);
+      g2.addColorStop(0,'rgba(255,215,130,0.55)'); g2.addColorStop(1,'rgba(255,215,130,0)');
+      ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(lx,ly+8,11,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(255,215,130,0.9)';
+      ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx,ly+4); ctx.stroke();
+      ctx.fillStyle=cols[li%4];
+      ctx.beginPath(); ctx.ellipse(lx,ly+9,3.6,5,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#f6c445'; ctx.fillRect(lx-2.2,ly+3,4.4,1.8); ctx.fillRect(lx-2.2,ly+12.6,4.4,1.8);
     }
-    ctx.fillStyle='#fff';
-    ctx.fillRect(FW/2-GOAL_W/2-3,side===0?-4:FH,GOAL_W+6,4);
-  });
+    /* سلك تاني تحت */
+    ctx.strokeStyle='rgba(255,215,130,0.6)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,FH-4); ctx.quadraticCurveTo(FW/2,FH-15,FW,FH-4); ctx.stroke();
+    for(var li2=0;li2<7;li2++){
+      var lx2=FW*(li2+0.5)/7, ly2=FH-6-Math.sin(li2/6*Math.PI)*7;
+      var g3=ctx.createRadialGradient(lx2,ly2-8,1,lx2,ly2-8,11);
+      g3.addColorStop(0,'rgba(255,215,130,0.55)'); g3.addColorStop(1,'rgba(255,215,130,0)');
+      ctx.fillStyle=g3; ctx.beginPath(); ctx.arc(lx2,ly2-8,11,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(255,215,130,0.9)';
+      ctx.beginPath(); ctx.moveTo(lx2,ly2); ctx.lineTo(lx2,ly2-4); ctx.stroke();
+      ctx.fillStyle=cols[li2%4];
+      ctx.beginPath(); ctx.ellipse(lx2,ly2-9,3.6,5,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#f6c445'; ctx.fillRect(lx2-2.2,ly2-15,4.4,1.8); ctx.fillRect(lx2-2.2,ly2-5.4,4.4,1.8);
+    }
+    /* هلال */
+    ctx.fillStyle='rgba(246,196,69,0.95)';
+    ctx.beginPath(); ctx.arc(FW-24,32,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#074022';
+    ctx.beginPath(); ctx.arc(FW-21,30,7.6,0,Math.PI*2); ctx.fill();
   }
 
   /* اللاعبين */
   st.players.forEach(function(p){ drawPlayer(p); });
+  if(st.controlled){
+    ctx.beginPath(); ctx.arc(st.controlled.x,st.controlled.y+1,15,0,Math.PI*2);
+    ctx.strokeStyle='#f6c445'; ctx.lineWidth=2.5; ctx.stroke();
+  }
   /* الكورة */
   var b=st.ball;
   var bvy=b.y+6; /* الكورة مرسومة عند الرجلين */
   ctx.fillStyle='rgba(0,0,0,0.25)';
   ctx.beginPath(); ctx.ellipse(b.x+2,bvy+3.5,5.5,2.2,0,0,Math.PI*2); ctx.fill();
+  if(st.street&&b.owner&&(b.holdT||0)>3){
+    ctx.strokeStyle='#f6c445'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(b.x,bvy,9,-Math.PI/2,-Math.PI/2+Math.PI*2*(5-b.holdT)/2); ctx.stroke();
+  }
   ctx.save();
   ctx.translate(b.x,bvy); ctx.rotate(b.spin);
   ctx.beginPath(); ctx.arc(0,0,5.5,0,Math.PI*2);
@@ -1239,6 +1478,7 @@ startBtn.addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
   lastMode='match';
+  document.getElementById('awayName').textContent=GAME_DATA.away;
   newMatch(); st.running=true;
 });
 document.getElementById('chBtn').addEventListener('click',function(){
@@ -1249,20 +1489,29 @@ document.getElementById('chBtn').addEventListener('click',function(){
 document.getElementById('streetBtn').addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
+  document.getElementById('awayName').textContent=GAME_DATA.away;
   startStreet();
+});
+document.getElementById('cupBtn').addEventListener('click',function(){
+  ac(); sWhistle();
+  startOv.classList.remove('open');
+  startCup();
 });
 againBtn.addEventListener('click',function(){
   ac(); sWhistle();
   endOv.classList.remove('open');
   if(lastMode==='challenge'){ startChallenge(); }
   else if(lastMode==='street'){ startStreet(); }
-  else { newMatch(); st.running=true; }
+  else if(lastMode==='cup'&&cup){ startCupMatch(); }
+  else { document.getElementById('awayName').textContent=GAME_DATA.away; newMatch(); st.running=true; }
 });
 (function(){
   var sc=weeklyScenario();
   document.getElementById('chText').textContent=sc.text;
   var prev=0; try{ prev=parseInt(localStorage.getItem(LS_CH+sc.key)||'0',10)||0; }catch(e){}
   document.getElementById('chBest').textContent=prev>0?('أفضل نتيجتك الأسبوع ده: '+prev+' نقطة'):'لسه مجربتوش.. ٦٠ ثانية، جون = ١٠٠ نقطة، والقلب بونص!';
+  var tr2=loadTrophies();
+  document.getElementById('trophyCase').textContent=tr2.length?('خزانة البطولات: '+'🏆'.repeat(Math.min(tr2.length,5))+' ×'+tr2.length):'خزانة البطولات فاضية.. الدورة الرمضانية مستنياك 🌙';
 })();
 
 resize();
