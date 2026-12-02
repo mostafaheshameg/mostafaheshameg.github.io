@@ -294,7 +294,7 @@ function recapCard(cb){var r=weekRecap(),c=document.createElement("canvas");c.wi
   var ab=accBadge();if(ab){x.fillStyle=ab[1];x.font="bold 56px sans-serif";x.fillText(ab[0],540,880);}
   x.fillStyle="#7b9a89";x.font="38px sans-serif";x.fillText("mostafaheshameg.github.io/apps/tawaqqa",540,1010);
   c.toBlob(function(bl){cb(bl);},"image/png");}
-function recapText(){var r=weekRecap();return "أسبوعي في توقّع: "+r.n+" توقع اتحسم، "+r.w+" صح و"+r.l+" غلط، صافي "+(r.net>0?"+":"")+r.net+" نقطة. تعالى تحداني:";}
+function recapText(){var r=weekRecap();return "أسبوعي في توقّع: "+r.n+" توقع اتحسم، "+r.w+" صح و"+r.l+" غلط، صافي "+(r.net>0?"+":"")+r.net+" نقطة."+(function(){var g=agStat(Date.now()-7*864e5);return g.t>=1?" عكس الجمهور: كسبت "+g.w+" من "+g.t+".":"";})()+" تعالى تحداني:";}
 function betStats(){var w=0,l=0,net=0,run=0,best=0;
   st.bets.slice().reverse().forEach(function(b){if(b.status==="won"){w++;net+=(b.pay||0)-b.stake;run++;if(run>best)best=run;}else if(b.status==="lost"){l++;net-=b.stake;run=0;}});
   return {w:w,l:l,net:Math.round(net),rate:(w+l)?Math.round(100*w/(w+l)):0,best:best,cur:run};}
@@ -560,11 +560,14 @@ function ghostBreak(j){try{var me=null,fb=null;(j.list||[]).forEach(function(r){
 function ghostWk(){var D=7*864e5,lim=Date.now()-D,L=(st.bets||[]).filter(function(b){return (b.status==="won"||b.status==="lost")&&b.t>0;}).map(function(b){return {t:b.t,v:b.status==="won"?(b.pay||0)-b.stake:-b.stake};}),best=null;
   L.forEach(function(e){if(e.t>lim)return;var s=0;L.forEach(function(x){if(x.t<=e.t&&x.t>e.t-D)s+=x.v;});if(best===null||s>best)best=s;});
   return best!==null&&best>0?Math.round(best):null;}
+function agSet(){try{return JSON.parse(localStorage.getItem("tawaqqa.ag")||"[]");}catch(e){return [];}}
+function agCrowd(id,pick){var e=CW.all&&CW.all[id];if(!e||e.n<5)return false;var sh=pick==="h"?e.h/e.n:pick==="a"?e.a/e.n:pick==="d"?(e.n-e.h-e.a)/e.n:1;return sh<0.25;}
+function agStat(since){var A=agSet(),t=0,w=0;(st.bets||[]).forEach(function(b){if(since&&!(b.t>since))return;if(!b.sel||b.sel.length!==1||(b.status!=="won"&&b.status!=="lost"))return;if(A.indexOf(b.sel[0].m+"|"+b.sel[0].pick)<0)return;t++;if(b.status==="won")w++;});return {t:t,w:w};}
 function viewBets(){
   if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
   var ivh=viewInvite();
   if(!st.bets.length)return ivh+'<div class="match" style="text-align:center"><b>لسه ماعملتش توقعات</b><div class="note">اختار أودز من المباريات وابعت القسيمة.</div><button class="btn gold" data-tab="today" style="margin-top:8px">روح المباريات</button></div>';
-  var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+(bs.net>0?"+":"")+bs.net+'</b><span>صافي النقاط</span></div><div><b>'+bs.best+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+(accBadge()?'<div class="note" style="margin-top:0">مستواك: <b style="color:'+accBadge()[1]+'">'+accBadge()[0]+'</b></div>':'')+boldView()+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+(weekRecap().n>=1?'<button class="btn" data-recap style="width:100%;height:38px;margin:0 0 8px">شارك ملخص أسبوعك</button>':'')+'<div class="chips2">';
+  var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+(bs.net>0?"+":"")+bs.net+'</b><span>صافي النقاط</span></div><div><b>'+bs.best+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+(accBadge()?'<div class="note" style="margin-top:0">مستواك: <b style="color:'+accBadge()[1]+'">'+accBadge()[0]+'</b></div>':'')+boldView()+(agStat().t>=1?'<div class="note" style="margin-top:0">ضد التيار: لعبت عكس الجمهور <b>'+agStat().t+'</b> مرة وكسبت <b style="color:var(--gold)">'+agStat().w+'</b></div>':'')+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+(weekRecap().n>=1?'<button class="btn" data-recap style="width:100%;height:38px;margin:0 0 8px">شارك ملخص أسبوعك</button>':'')+'<div class="chips2">';
   [["all","الكل"],["pending","لسه"],["won","كسبت"],["lost","خسرت"]].forEach(function(c){h+='<button class="fc'+(bflt===c[0]?" on":"")+'" data-bflt="'+c[0]+'">'+c[1]+'</button>';});
   h+='</div>';
   var bl=st.bets.filter(function(b){return bflt==="all"||b.status===bflt;});
@@ -572,7 +575,7 @@ function viewBets(){
   bl.forEach(function(b){
     var tg=b.status==="won"?'<span class="tag win">كسبت +'+Math.round(b.pay)+'</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':b.status==="void"?'<span class="tag">اتلغت واترجعت النقاط</span>':'<span class="tag">لسه</span>';
     h+='<div class="match"><div class="mt"><span>'+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
-    b.sel.forEach(function(s){var m=s;h+='<div class="sel-item"><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+'</small></div></div>';});
+    b.sel.forEach(function(s){var m=s;h+='<div class="sel-item"><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+(b.sel.length===1&&agSet().indexOf(s.m+'|'+s.pick)>=0?' · <span style="color:var(--gold)">ضد التيار</span>':'')+'</small></div></div>';});
     h+='<div class="note">النقاط اللي لعبتها <bdi>'+b.stake+'</bdi> · النقاط اللي هتكسبها <bdi>'+Math.round(b.stake*b.odds)+'</bdi>'+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:34px;font-size:13px">شارك توقعك</button></div>';});
   return h;
 }
@@ -596,8 +599,8 @@ function slipSheet(){
   s.querySelector("#place").addEventListener("click",function(){
     var v=Math.floor(+s.querySelector("#stk").value||0);
     if(v<1){toast("اكتب عدد نقاط");return;}if(v>st.bal){toast(st.bal<=0?"رصيدك صفر. النقاط بتتمنح من الأدمن":"رصيدك مش كفاية");return;}
-    var btn=s.querySelector("#place");btn.disabled=true;
-    api("/bet",{stake:v,sel:slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:oddFor(mm,q.pick)};})}).then(function(j){applyMe(j);stakeV=v;slip=[];closeSheet();tab="bets";render();toast("اتسجل توقعك");}).catch(function(e){btn.disabled=false;toast(e&&e.err==="odds_changed"?"الأودز اتغيرت، راجع القسيمة وابعت تاني":ERRS[e&&e.err]||"تعذر تسجيل التوقع، جرّب تاني");if(e&&(e.err==="odds_changed"||e.err==="suspended"))refresh();sync();});
+    var btn=s.querySelector("#place");btn.disabled=true;var agNew=slip.length===1&&agCrowd(slip[0].m,slip[0].pick)?[slip[0].m+"|"+slip[0].pick]:[];
+    api("/bet",{stake:v,sel:slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:oddFor(mm,q.pick)};})}).then(function(j){applyMe(j);stakeV=v;slip=[];if(agNew.length){try{localStorage.setItem("tawaqqa.ag",JSON.stringify(agSet().concat(agNew).slice(-300)));}catch(e){}}closeSheet();tab="bets";render();toast("اتسجل توقعك");}).catch(function(e){btn.disabled=false;toast(e&&e.err==="odds_changed"?"الأودز اتغيرت، راجع القسيمة وابعت تاني":ERRS[e&&e.err]||"تعذر تسجيل التوقع، جرّب تاني");if(e&&(e.err==="odds_changed"||e.err==="suspended"))refresh();sync();});
   });
 }
 function moreSheet(){
