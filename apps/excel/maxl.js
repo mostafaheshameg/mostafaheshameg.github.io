@@ -2655,11 +2655,137 @@ function mxlQstCase(ci){
  mx$("#mxSkip").onclick=function(){mxlQst();};
 }
 
+/* ---------- v83: مدير الشفتات — دوال التواريخ ---------- */
+var MXL_SHFT=[
+ {icon:"🏭",t:"مصنع المدينة",place:"مصنع المدينة — مكتب الجدولة",no:"12",stamp:"مذكرة شفتات",
+  brief:"انت مسؤول الجدولة. مذكرة النهارده مؤرخة في خلية B1 — كل الحسبات بتطلع منها. (في الشغل الحقيقي بيكفي تحط TODAY() مكانها وكل حاجة بتحسب نفسها كل يوم).",
+  rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"]],
+  qs:[
+   {ask:"المرتب بيتصرف يوم 25 ديسمبر. في G1 احسب فاضل كام يوم على المرتب. (اطرح تاريخ النهارده من تاريخ الصرف).",
+    need:23,raw:"DATE",ans:"=DATE(2026,12,25)-B1",hint:"=DATE(2026,12,25)-B1"},
+   {ask:"يوم 25 ديسمبر ده ويك إند ولا يوم شغل؟ في إكسل WEEKDAY بترجع رقم اليوم (الحد=1 ... الجمعة=6 والسبت=7). في G1 اكتب معادلة ترد \"ويك إند\" أو \"يوم شغل\".",
+    need:"ويك إند",raw:"WEEKDAY",ans:'=IF(OR(WEEKDAY(DATE(2026,12,25))=6,WEEKDAY(DATE(2026,12,25))=7),"ويك إند","يوم شغل")',hint:'=IF(OR(WEEKDAY(DATE(2026,12,25))=6,WEEKDAY(DATE(2026,12,25))=7),"ويك إند","يوم شغل")'},
+   {ask:"صيانة المكن خلصت يوم 1 ديسمبر. في G1 احسب عدى عليها كام يوم لحد النهارده.",
+    need:1,raw:"DATE",ans:"=B1-DATE(2026,12,1)",hint:"=B1-DATE(2026,12,1)"}]},
+ {icon:"🏥",t:"مستشفى السلام",place:"مستشفى السلام — شؤون العاملين",no:"44",stamp:"ملف موظفة",
+  brief:"شؤون العاملين طالبة أعمار دقيقة للتأمينات. تاريخ ميلاد الممرضة سوسن متسجل في B2.",
+  rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"],["ميلاد الممرضة سوسن","B2","=DATE(1990,3,15)","15 مارس 1990"]],
+  qs:[
+   {ask:"في G1 احسب عمر سوسن بالسنين الكاملة. (دالة DATEDIF بتاخد: البداية، النهاية، و\"Y\" للسنين).",
+    need:36,raw:"DATEDIF",ans:'=DATEDIF(B2,B1,"Y")',hint:'=DATEDIF(B2,B1,"Y")'},
+   {ask:"التأمينات عايزة عمرها بالشهور الكاملة مش بالسنين. في G1 احسبها. (بدّل \"Y\" بـ \"M\").",
+    need:440,raw:"DATEDIF",ans:'=DATEDIF(B2,B1,"M")',hint:'=DATEDIF(B2,B1,"M")'},
+   {ask:"في G1 احسب فاضل كام سنة على معاش سوسن (سن المعاش 60).",
+    need:24,raw:"DATEDIF",ans:'=60-DATEDIF(B2,B1,"Y")',hint:'=60-DATEDIF(B2,B1,"Y")'}]},
+ {icon:"☕",t:"كافيه الركن",place:"كافيه الركن — اشتراكات الرواد",no:"30",stamp:"سجل الاشتراكات",
+  brief:"الكافيه عامل اشتراك شهري للرواد: 30 يوم بإنترنت ومشروب يومي. اشتراك عميلنا اتجدد يوم 15 نوفمبر.",
+  rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"]],
+  qs:[
+   {ask:"الاشتراك اتجدد 15 نوفمبر ومدته 30 يوم. في G1 احسب يخلص يوم كام؟ (اجمع 30 على التاريخ وخد رقم اليوم بدالة DAY).",
+    need:15,raw:"DAY",ans:"=DAY(DATE(2026,11,15)+30)",hint:"=DAY(DATE(2026,11,15)+30)"},
+   {ask:"في G1 احسب الاشتراك يخلص في شهر رقم كام؟ (دالة MONTH).",
+    need:12,raw:"MONTH",ans:"=MONTH(DATE(2026,11,15)+30)",hint:"=MONTH(DATE(2026,11,15)+30)"},
+   {ask:"لو العميل جدد 30 يوم كمان على نفس الاشتراك (يعني 60 يوم من 15 نوفمبر) — يخلص في شهر رقم كام؟ النتيجة فيها مفاجأة: السنة خلصت!",
+    need:1,raw:"MONTH",ans:"=MONTH(DATE(2026,11,15)+60)",hint:"=MONTH(DATE(2026,11,15)+60)"}]},
+ {icon:"🛒",t:"سوبر ماركت البركة",place:"سوبر ماركت البركة — المخزن",no:"90",stamp:"مراجعة صلاحية",
+  brief:"مراجعة صلاحية المخزن. اللي يطلع بالسالب يبقى منتهي ولازم ينزل من الرف فوراً.",
+  rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"]],
+  qs:[
+   {ask:"جبنة اتنتجت 1 سبتمبر وصلاحيتها 90 يوم. في G1 احسب عدى عليها كام يوم من الإنتاج لحد النهارده.",
+    need:92,raw:"DATE",ans:"=B1-DATE(2026,9,1)",hint:"=B1-DATE(2026,9,1)"},
+   {ask:"في G1 احسب فاضل كام يوم على انتهاء الجبنة (تاريخ الإنتاج + 90 - النهارده). لو طلع بالسالب يبقى منتهية!",
+    need:-2,raw:"DATE",ans:"=DATE(2026,9,1)+90-B1",hint:"=DATE(2026,9,1)+90-B1"},
+   {ask:"لبن اتنتج 20 نوفمبر وصلاحيته 21 يوم بس. في G1 احسب فاضل كام يوم على انتهائه.",
+    need:9,raw:"DATE",ans:"=DATE(2026,11,20)+21-B1",hint:"=DATE(2026,11,20)+21-B1"}]},
+ {icon:"🛡️",t:"شركة أمن الحراسة",place:"شركة أمن الحراسة — العقود",no:"7",stamp:"متابعة عقود",
+  brief:"متابعة عقود الحراسة: كل عقد له تاريخ توقيع، والإدارة عايزة تعرف قعد كام يوم وشهر وسنة.",
+  rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"]],
+  qs:[
+   {ask:"عقد المصنع اتمضى 10 يناير 2025. في G1 احسب العقد قعد كام يوم شغال لحد النهارده.",
+    need:691,raw:"DATE",ans:"=B1-DATE(2025,1,10)",hint:"=B1-DATE(2025,1,10)"},
+   {ask:"في G1 احسب العقد قعد كام شهر كامل. (DATEDIF بـ \"M\").",
+    need:22,raw:"DATEDIF",ans:'=DATEDIF(DATE(2025,1,10),B1,"M")',hint:'=DATEDIF(DATE(2025,1,10),B1,"M")'},
+   {ask:"الحارس كابتن رضوان اتعيّن 5 يونيو 2024. في G1 احسب له كام سنة كاملة في الشركة.",
+    need:2,raw:"DATEDIF",ans:'=DATEDIF(DATE(2024,6,5),B1,"Y")',hint:'=DATEDIF(DATE(2024,6,5),B1,"Y")'}]}
+];
+function shftSetup(cs){
+ var s={};
+ cs.rows.forEach(function(r){s[r[1]]=r[2];});
+ return s;
+}
+function shftPaper(cs){
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.place)+' — '+esc(cs.stamp)+'</div>'
+ +'<table class="lifetbl"><tr><th class="rn"></th><th>البند</th><th>القيمة<span class="liferef">B</span></th></tr>';
+ cs.rows.forEach(function(r,i){
+  h+='<tr><td class="rn">'+r[1].slice(1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[3])+'</td></tr>';
+ });
+ return h+'</table></div>';
+}
+function mxlShft(){
+ setV("mxlShft");mxCat=-1;setT("مدير الشفتات");setBack(true);
+ var done=(store.shft&&store.shft.done)||{};
+ var dn=0;MXL_SHFT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📅 مدير الشفتات</h3>'
+ +'<div class="sub">فاضل كام يوم على المرتب؟ الموظف عنده كام سنة؟ الصلاحية خلصت ولا لسه؟ دوال التواريخ: DATE وDATEDIF وWEEKDAY وDAY وMONTH — كل مذكرة مؤرخة في خلية B1، وكل حسبة بتطلع منها. ('+dn+' من '+MXL_SHFT.length*3+' حسبة)</div></div>';
+ MXL_SHFT.forEach(function(cs,i){
+  var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxshftc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 حسبات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlShftCase(ci){
+ var cs=MXL_SHFT[ci];if(!cs){mxlShft();return;}
+ var done=(store.shft&&store.shft.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ setV("mxlShftCase");mxCat=-1;setT("📅 "+cs.t);setBack(true);
+ if(qi>=3){
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📅 الوردية اتظبطت ✓</h3><div class="sub">خلّصت كل حسبات "'+esc(cs.t)+'" — 3/3.</div>'
+  +'<div class="row2" style="margin-top:8px"><button class="btn g" id="shftBack">قايمة الورديات</button>'+(ci+1<MXL_SHFT.length?'<button class="btn" id="shftNext">الوردية اللي بعدها ←</button>':'')+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#shftBack").onclick=function(){mxlShft();};
+  var nx=mx$("#shftNext");if(nx)nx.onclick=function(){mxlShftCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var h=lifeCSS()+'<div class="card"><span class="chip">📅 '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>🗓️ '+esc(cs.brief)+'</b></div>'
+ +shftPaper(cs)
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_SHFT_CUR={ci:ci,qi:qi,ans:q.ans};
+ var inp=mx$("#mxin");inp.focus();
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw=shftSetup(cs);raw.G1=v;
+  var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
+  if(got&&got.err){mistAdd({k:"shft",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"shft",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الحسبة دي محتاجة دالة "+q.raw+".";return;}
+  var want=q.need,ok=false;
+  if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
+  else{ok=got!=null&&String(got).trim()===String(want).trim();}
+  if(ok){
+   store.shft=store.shft||{done:{}};store.shft.done[ci+"|"+qi]=1;ssave();
+   fb.className="feedback ok";
+   fb.innerHTML="مظبوطة! ✓"+(qi<2?"":" — دي آخر حسبة في الوردية")+'<br><button class="btn" id="shftGo" style="margin:4px">'+(qi<2?"الحسبة اللي بعدها ←":"اقفل الوردية ✓")+'</button>';
+   mx$("#shftGo").onclick=function(){mxlShftCase(ci);};
+  }
+  else{mistAdd({k:"shft",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة دي مش مظبوطة. راجع التواريخ في الورقة.<br>تلميح: "+esc(q.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlShft();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -5119,6 +5245,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxlook="1"><div class="eicon">🔎</div><div><h4>شباك الاستعلامات</h4><span class="lv">5 شبابيك والعملاء بيسألوا بالكود: VLOOKUP يجيب أي معلومة، وIFERROR يرد بأدب على الكود المش موجود ('+lookN+'/15)</span></div><div class="st">‹</div></div>';
  var qstN=0;var qstDone=(store.qst&&store.qst.done)||{};for(var qstI=0;qstI<MXL_QST.length;qstI++){for(var qstQ=0;qstQ<3;qstQ++)if(qstDone[qstI+"|"+qstQ])qstN++;}
  h+='<div class="entry" data-mxqst="1"><div class="eicon">💰</div><div><h4>قسط عربيتك</h4><span class="lv">5 مشتريات حقيقية: احسب القسط الشهري بـ PMT واكشف الفايدة كلفتك كام فوق سعر الكاش ('+qstN+'/15)</span></div><div class="st">‹</div></div>';
+ var shftN=0;var shftDone=(store.shft&&store.shft.done)||{};for(var shftI=0;shftI<MXL_SHFT.length;shftI++){for(var shftQ=0;shftQ<3;shftQ++)if(shftDone[shftI+"|"+shftQ])shftN++;}
+ h+='<div class="entry" data-mxshft="1"><div class="eicon">📅</div><div><h4>مدير الشفتات</h4><span class="lv">5 ورديات جدولة: فاضل كام يوم على المرتب؟ عمر الموظف؟ الصلاحية خلصت؟ — DATE وDATEDIF وWEEKDAY ('+shftN+'/15)</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -5196,6 +5324,8 @@ function bindClicks(){
   var mlc=e.target.closest("[data-mxlookc]");if(mlc){mxlLookCase(+mlc.dataset.mxlookc);return;}
   var mqs=e.target.closest("[data-mxqst]");if(mqs){mxlQst();return;}
   var mqc=e.target.closest("[data-mxqstc]");if(mqc){mxlQstCase(+mqc.dataset.mxqstc);return;}
+  var msh=e.target.closest("[data-mxshft]");if(msh){mxlShft();return;}
+  var msc=e.target.closest("[data-mxshftc]");if(msc){mxlShftCase(+msc.dataset.mxshftc);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
@@ -5236,6 +5366,8 @@ if(OWN){
   if(mxView==="mxlLookCase"){mxlLook();return;}
   if(mxView==="mxlQst"){mxlTools();return;}
   if(mxView==="mxlQstCase"){mxlQst();return;}
+  if(mxView==="mxlShft"){mxlTools();return;}
+  if(mxView==="mxlShftCase"){mxlShft();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -5262,5 +5394,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
