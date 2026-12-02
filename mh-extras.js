@@ -5,7 +5,7 @@
   "use strict";
   if (window.MHX) return;
   var cfg = window.MHX_CFG || {};
-  var KEY = "mhx.prefs";
+  var KEY = "mhx.prefs." + ((location.pathname.split("/")[2] || location.pathname.split("/")[1] || "root"));
   var P = { lang: "ar", fs: 100, hap: 1 };
   try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   if (cfg.noEn) P.lang = "ar";

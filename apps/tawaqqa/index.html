@@ -39,10 +39,10 @@ header.top{padding:calc(env(safe-area-inset-top) + 12px) 0 8px;display:flex;alig
 .vs{font-size:12px;color:var(--ink3)}.score{font-size:22px;font-weight:800;color:var(--gold)}
 .odds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .od{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:8px 4px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;min-height:52px}
-.od small{font-size:11px;color:var(--ink3)}.od b{font-size:16px;color:var(--gold)}
+.od small{font-size:12px;color:var(--ink3)}.od b{font-size:16px;color:var(--gold)}
 .od.sel{background:var(--gold);border-color:var(--gold)}.od.sel small,.od.sel b{color:#1b1503}
 .od:disabled{opacity:.45;cursor:default}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--ink2)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--ink2)}
 .tag.win{background:#0f3d28;color:var(--win)}.tag.lose{background:#3d1a16;color:var(--lose)}
 .slipbar{position:fixed;inset-inline:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);z-index:20}
 .slipin{max-width:520px;margin:0 auto}
@@ -61,16 +61,16 @@ input.stake{width:100%;height:46px;border-radius:12px;border:1px solid var(--lin
 .btn.gold{background:var(--gold);color:#1b1503;border:0}.btn.danger{background:#7a2a22;border:0}
 .note{font-size:12px;color:var(--ink3);margin:10px 0}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:20px;color:var(--gold)}.stat span{font-size:11.5px;color:var(--ink2)}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:20px;color:var(--gold)}.stat span{font-size:12px;color:var(--ink2)}
 .lb{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.lb .n{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1503;display:grid;place-items:center;font-weight:800;font-size:13px}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 150px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}.toast div{background:#000;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{color:inherit}
-.more{display:block;width:100%;margin-top:8px;background:none;border:0;color:var(--gold);font:inherit;font-size:13px;font-weight:700;padding:6px;cursor:pointer}.mkt{margin:12px 0}.mkh{font-weight:800;font-size:14px;margin-bottom:6px}.dhead{position:relative}.dhead .x{position:absolute;top:0;inset-inline-start:0;background:none;border:0;color:var(--ink2,#aaa);font-size:20px;cursor:pointer}.gate{text-align:center;padding:48px 8px 20px}.gate h1{margin:10px 0 6px;color:var(--gold)}.gate p{color:var(--ink2,#b8c9bf);line-height:1.8}.gatelogo img{border-radius:22px}.chips2{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px;scrollbar-width:none}.chips2::-webkit-scrollbar{display:none}
+.more{display:block;width:100%;margin-top:8px;background:none;border:0;color:var(--gold);font:inherit;font-size:13px;font-weight:700;padding:6px;cursor:pointer}.mkt{margin:12px 0}.mkh{font-weight:800;font-size:14px;margin-bottom:6px}.dhead{position:relative}.dhead .x{position:absolute;top:0;inset-inline-start:0;background:none;border:0;color:var(--ink2,#aaa);font-size:20px;cursor:pointer}.gate{text-align:center;padding:48px 8px 20px}.gate h1{margin:10px 0 6px;color:var(--gold)}.gate p{color:var(--ink2,#b8c9bf);line-height:1.8}.gatelogo img{border-radius:22px}.chips2{display:flex;gap:6px;overflow-x:auto;padding:2px 14px 8px;margin:0 -14px;scroll-padding-inline:14px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}.badge b{font-size:16px;color:#fff;font-weight:800}.chips2::-webkit-scrollbar{display:none}
 .fc{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.fc.on{background:var(--gold);color:#1b1503;border-color:var(--gold)}
-.nw{display:inline-block;font-size:10px;font-weight:800;background:#e5484d;color:#fff;border-radius:6px;padding:1px 6px;margin-inline-start:4px;vertical-align:middle}.nw.up{background:#2f7dd1}
+.nw{display:inline-block;font-size:12px;font-weight:800;background:#e5484d;color:#fff;border-radius:6px;padding:1px 6px;margin-inline-start:4px;vertical-align:middle}.nw.up{background:#2f7dd1}
 .star{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--ink3);padding:10px 8px;margin:-10px -4px;min-width:44px;min-height:44px}.star.on{color:var(--gold)}
 .cd{color:var(--gold);font-weight:700}
-.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.stat4 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center}.stat4 b{display:block;font-size:17px;color:var(--gold)}.stat4 span{font-size:11px;color:var(--ink3)}
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.stat4 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center}.stat4 b{display:block;font-size:17px;color:var(--gold)}.stat4 span{font-size:12px;color:var(--ink3)}
 .skel{height:132px;border-radius:16px;margin-bottom:10px;background:linear-gradient(90deg,var(--card),var(--card2),var(--card));background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
 .wn li{margin:8px 0;line-height:1.7}
 </style>
@@ -81,7 +81,7 @@ setTimeout(fb,5000);window.addEventListener("error",function(){setTimeout(fb,800
 <div class="free">لعبة مجانية 100%. النقاط مبتتباعش ومبتتحولش لفلوس، ومفيش إيداع ولا سحب ولا دفع.</div>
 <div id="app"><div class="wrap"><div class="gate"><h1>توقّع</h1><p>لعبة توقعات كورة مجانية. اختار نتيجة أي ماتش حقيقي بنقاط لعب، وتابع توقعاتك وتنافس مع اللاعبين.</p><h2 style="font-size:16px">إزاي تلعب</h2><p>1. سجّل دخولك بحساب جوجل أو بريدك.<br>2. اختار مباراة من الدوري المصري أو الإنجليزي أو الإسباني أو أبطال أوروبا وغيرهم.<br>3. وزّع نقاطك على توقع أو أكتر، وانتظر نتيجة الماتش الحقيقي.<br>4. اكسب نقاط وطلّع في ترتيب الأسبوع، واستبدلها بجوايز الرعاة لما تتفعّل.</p><p>النقاط مجانية ومبتتباعش ومبتتحولش لفلوس. لو طلبت جايزة بنجمع رقم موبايلك لتسليمها بس.</p><p><a href="/terms.html" style="color:inherit">الشروط والخصوصية</a></p><noscript><p>التطبيق محتاج JavaScript عشان يشتغل.</p></noscript></div></div></div>
 <script>window.MHAUTH_REQUIRED=1;</script><script src="/auth.js"></script>
-<script src="/mh-extras.js?v=9" defer></script>
+<script src="/mh-extras.js?v=11" defer></script>
 <script src="/mh-notify.js?v=3" defer></script>
 <script>
 (function(){
@@ -294,7 +294,7 @@ function tKey(n){return String(n||"").toLowerCase().normalize("NFD").replace(/[\
 var TSTRIP={fc:1,afc:1,sc:1,cf:1,fk:1,cd:1,ac:1,bk:1,sk:1,club:1,the:1,al:0};
 function tName(t){var n=t&&t.n;if(!n)return"";var k=tKey(n);if(TAR[k])return TAR[k];var ws=String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean),a=ws.filter(function(w){return !TSTRIP[w];}).join("");if(a&&TAR[a])return TAR[a];var b=ws.filter(function(w){return !TSTRIP[w]&&w!=="al";}).join("");if(b&&TAR[b])return TAR[b];return n;}
 function tIso(t){return "\u2068"+tName(t)+"\u2069";}
-function badge(t){return '<div class="badge" style="background:'+esc(t.col)+'">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" width="32" height="32" loading="lazy" onerror="this.remove()">':'')+'</div>';}
+function badge(t){var ch=Array.from(String(tName(t)||"?").replace(/^(ال|\s)+/,"")||"?")[0]||"?";return '<div class="badge" style="background:'+esc(t.col)+'">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" width="32" height="32" loading="lazy" onerror="var p=this.parentNode;this.remove();p.innerHTML=\'<b>\'+this.dataset.l+\'</b>\'" data-l="'+esc(ch)+'">':'<b>'+esc(ch)+'</b>')+'</div>';}
 function hhmm(t){var d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
 function inSlip(id,pick){return slip.some(function(s){return s.m===id&&s.pick===pick;});}
 var authState=(function(){try{return localStorage.getItem("tawaqqa.in")==="1"?"in":"wait";}catch(e){return "wait";}})();
@@ -340,11 +340,11 @@ function viewToday(){
     var open=canBet(m,now),fin=m.done;
     var tag=fin?"انتهت":open?"مفتوحة للتوقع":"شغالة دلوقتي أو قريبة";
     h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(cdText(m.t)&&m.state==="pre"?' · <span class="cd">'+cdText(m.t)+'</span>':"")+'</span><span>'+tag+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button></span></div><div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
-    if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:11px;color:#f6c54d">\u25cf مباشر '+(m.min!=null?m.min+"\u2032":"")+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
+    if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:12px;color:#f6c54d">\u25cf مباشر '+(m.min!=null?m.min+"\u2032":"")+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
     h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div>'+(fin?'':'<div class="odds">');
     if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oddFor(m,p[0]).toFixed(2)+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
     if(!fin)h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
-    if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:10px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
+    if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:12px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
     h+=(fin?'':'</div>')+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ‹':'كل الأسواق ‹')+'</button></div>';
     
   });
@@ -454,7 +454,7 @@ function detailSheet(id){
     h+='</div>';}
   if(m.done)h+='<div class="mkt" id="dstats"></div>';
   if(!m.done)markets(m).forEach(function(g){h+='<div class="mkt"><div class="mkh">'+esc(g.t)+'</div><div class="odds" style="grid-template-columns:repeat('+g.c+',1fr)">';
-    g.i.forEach(function(x){h+='<button class="od'+(inSlip(id,x[0])?" sel":"")+'" '+(open?"":"disabled")+' data-dpick="'+id+'|'+x[0]+'"><small style="font-size:11px">'+esc(x[1])+'</small><b>'+x[2].toFixed(2)+'</b></button>';});h+='</div></div>';});
+    g.i.forEach(function(x){h+='<button class="od'+(inSlip(id,x[0])?" sel":"")+'" '+(open?"":"disabled")+' data-dpick="'+id+'|'+x[0]+'"><small style="font-size:12px">'+esc(x[1])+'</small><b>'+x[2].toFixed(2)+'</b></button>';});h+='</div></div>';});
   if(slip.length)h+='<button class="slipbtn" data-dslip style="position:sticky;bottom:0">قسيمة التوقعات ('+slip.length+') · أودز '+slipOdds().toFixed(2)+'</button>';
   closeSheet();var sh=openSheet(h);sh.querySelector(".sheet").scrollTop=y;statsPanel(m,id);
 }
