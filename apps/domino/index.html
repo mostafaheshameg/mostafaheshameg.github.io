@@ -98,7 +98,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 <script src="/auth.js"></script>
 <script src="/mh-admin.js"></script>
 <script>
-window.MHX_DICT={"دومينو":"Domino","العب ضد الكمبيوتر":"Play vs computer","غرفة أصدقاء":"Friends room","المهمات":"Missions","المتجر":"Store","القواعد":"Rules","رجوع":"Back","ابدأ":"Start","اسحب":"Draw","تمام":"OK","جولة جديدة":"Next round"};
+window.MHX_DICT={"دومينو":"Domino","العب ضد الكمبيوتر":"Play vs computer","غرفة أصدقاء":"Friends room","المهمات":"Missions","المتجر":"Store","القواعد":"Rules","رجوع":"Back","👑 الأدمن":"👑 Admin","ابدأ":"Start","اسحب":"Draw","تمام":"OK","جولة جديدة":"Next round"};
 </script>
 <script src="/mh-extras.js?v=2" defer></script>
 <script src="/mh-notify.js?v=3" defer></script>
@@ -432,7 +432,7 @@ function home(){
  var done=MIS.filter(function(m){return misVal(m)>=m.g&&!S.d.claimed[m.id];}).length;
  $("#app").innerHTML='<div class="wrap">'+head("",0)+'<h1>🁣 دومينو</h1><p class="sub">دومينو مصري أونلاين. العب ضد الكمبيوتر أو مع صحابك بكود غرفة.</p>'
  +'<button class="btn" data-go="play">العب ضد الكمبيوتر</button><button class="btn g" data-go="room">غرفة أصدقاء</button>'
- +'<div class="row" style="margin-top:6px"><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button></div>'
+ +'<div class="row" style="margin-top:6px"><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button></div>'+(window.MHAdmin&&MHAdmin.isAdmin()?'<button class="btn g" data-act="admin">👑 الأدمن</button>':'')
  +'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div></div>'
  +'<div class="card"><h3>تنبيهات اللعب</h3><div class="sub" style="margin:0 0 8px">فكّرك بسهرة دومينو يوم الجمعة — تذكير واحد بس في الأسبوع.</div><button class="btn g s" data-act="ntf">'+((window.MHN&&MHN.enabled())?"مفعّل ✓ — إيقاف":"تفعيل")+'</button></div>'+foot()+'</div>';}
 var cfg={n:2,teams:false,lvl:"med"};
@@ -632,6 +632,7 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  else if(a==="leave")leave();
  else if(a==="draw"){if(G.mode==="online")api("/move",{action:{draw:true}}).then(function(j){if(j&&j.room)setRoom(j.room);});else doMove({draw:true});}
  else if(a==="pass"){if(G.mode==="online")api("/move",{action:{pass:true}}).then(function(j){if(j&&j.room)setRoom(j.room);});else doMove({pass:true});}
+ else if(a==="admin"){if(window.MHAdmin)MHAdmin.open();}
  else if(a==="sort")sortHand();
  else if(a==="createRoom"){var nm=($("#nm").value||"").trim();if(nm){S.name=nm;save();}
   authed(function(idt){fetch(WK+"/create",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:S.name||"لاعب",n:cfg.n,teams:cfg.teams,level:cfg.lvl,idt:idt})}).then(function(r){return r.json();}).then(enter).catch(function(){toast("مفيش نت، الأونلاين محتاج اتصال");});});}
@@ -643,7 +644,7 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  else if(a==="share"){var u=location.origin+location.pathname+"?room="+G.code,tx="تعالى نلعب دومينو! كود الغرفة: "+G.code;if(navigator.share)navigator.share({title:"دومينو",text:tx,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(tx+" "+u).then(function(){toast("اتنسخ");});}
  else if(a==="copy"){if(navigator.clipboard)navigator.clipboard.writeText(G.code).then(function(){toast("اتنسخ الكود");});}
 });
-load();applyStyle();if(window.MHAuth)MHAuth.onChange(function(){if(view==="room"&&!G)route();});
+load();applyStyle();if(window.MHAuth)MHAuth.onChange(function(){if((view==="room"&&!G)||view==="home")route();});
 var q=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);view=q?"room":"home";route();
 if(window.MHAuth){try{MHAuth.init({appId:"domino",getData:function(){return S;},applyData:function(d){if(d&&typeof d.coins==="number"){if(d._adminAt&&d._adminAt>(S._adminAt||0)){S.coins=d.coins;S._adminAt=d._adminAt;}else{S.coins=Math.max(S.coins,d.coins);if(d._adminAt)S._adminAt=d._adminAt;}S.best=Math.max(S.best||0,d.best||0);S.owned=Array.from(new Set((S.owned||[]).concat(d.owned||[])));save();}},container:$("#hold")});}catch(e){}}
 if(window.MHAdmin){try{MHAdmin.init({appId:"domino"});}catch(e){}}

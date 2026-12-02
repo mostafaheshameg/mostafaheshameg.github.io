@@ -221,6 +221,7 @@
   window.MHAdmin = {
     init: init,
     isAdmin: isAdmin,
+    open: openPanel,
     listUsers: listUsers,
     setField: setField,
     setBanned: setBanned,
