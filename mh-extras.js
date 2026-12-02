@@ -17,8 +17,9 @@
 
   var css = document.createElement("style");
   css.textContent =
-    ".mhx-fab{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);inset-inline-start:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink2,#555);display:grid;place-items:center;opacity:.78;z-index:30;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.15)}" +
+    ".mhx-fab{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);inset-inline-start:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink2,#555);display:grid;place-items:center;opacity:.6;z-index:30;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.15)}" +
     ".mhx-fab svg{width:20px;height:20px}" +
+    "body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}" +
     ".mhx-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:flex;align-items:flex-end;justify-content:center}" +
     ".mhx-sheet{background:var(--card,#fff);color:var(--ink,#111);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:88vh;overflow:auto;font-family:inherit;line-height:1.6}" +
     ".mhx-sheet h3{margin:0 0 12px;font-size:17px}" +
