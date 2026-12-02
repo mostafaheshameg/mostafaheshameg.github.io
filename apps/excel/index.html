@@ -2,6 +2,7 @@
 <!-- © 2026 Mostafa Hesham, all rights reserved -->
 <html lang="ar" dir="rtl">
 <!-- v43: تبويب الماكسل (مكتبة الدوال بالفيديو) -->
+<!-- v44: تحدي الدقيقتين اليومي + اتدرب على شيتك -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1066,6 +1067,435 @@ window.home=function(){
 };
 if(view==="home")window.home();
 mxHash();
+})();
+</script>
+<script>/* ---------- v44: تحدي الدقيقتين اليومي + اتدرب على شيتك ---------- */
+(function(){
+"use strict";
+/* ===== تخزين ===== */
+try{var _d=JSON.parse(localStorage.getItem(SK)||"{}");["streak","chal","ms"].forEach(function(k){if(_d[k]&&!S[k])S[k]=_d[k];});}catch(e){}
+S.streak=S.streak||{n:0,last:""};
+S.chal=S.chal||{};
+S.ms=S.ms||{runs:0,best:0};
+function dKey(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function yKey(){var d=new Date();d.setDate(d.getDate()-1);return dKey(d);}
+function markStreak(){
+ var t=dKey();
+ if(S.streak.last===t)return;
+ S.streak.n=(S.streak.last===yKey())?(S.streak.n||0)+1:1;
+ S.streak.last=t;
+}
+function stW(n){n=+n||0;return n===1?"يوم":n===2?"يومين":(n>=3&&n<=10)?"أيام":"يوم";}
+function seedRng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function stripH(s){return String(s||"").replace(/<[^>]+>/g,"");}
+
+/* ===== تحدي الدقيقتين ===== */
+var CH_SEC=120,chPool=null,chQ=null,chIdx=0,chScore=0,chWrong=0,chTimer=null,chEnd=0;
+function chBuild(){
+ if(chPool)return chPool;
+ chPool=[];
+ LESSONS.forEach(function(L){
+  (L.tasks||[]).forEach(function(t){
+   if(t.quiz||!t.need||!t.ans||!t.setup)return;
+   var cells=Object.keys(t.need),acells=Object.keys(t.ans);
+   if(cells.length!==1||cells[0]!==acells[0])return;
+   chPool.push({ask:stripH(t.ask),setup:t.setup,cell:cells[0],want:t.need[cells[0]],hint:stripH(t.hint||"")});
+  });
+ });
+ return chPool;
+}
+function chSet(){
+ var k=dKey(),seed=+k.replace(/-/g,""),r=seedRng(seed);
+ var idx=chBuild().map(function(_,i){return i;});
+ for(var i=idx.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var tmp=idx[i];idx[i]=idx[j];idx[j]=tmp;}
+ return idx.slice(0,60).map(function(i){return chPool[i];});
+}
+function chToday(){return S.chal[dKey()]||null;}
+function chalView(){
+ ret=null;view="chal";head("تحدي الدقيقتين");$("#back").style.display="";
+ var td=chToday();
+ var h='<div class="card" style="text-align:center"><h3>⏱️ تحدي الدقيقتين</h3>'
+ +'<div class="sub">عندك <b>دقيقتين</b> تحل فيهم أكبر عدد من أسئلة المعادلات. اكتب المعادلة الصح قبل ما الوقت يخلص. الأسئلة بتتجدد كل يوم.</div>'
+ +'<div class="sub" style="margin-top:6px">🔥 سلسلتك: <b>'+(S.streak.n||0)+'</b> '+stW(S.streak.n)+(td&&td.best?' · أفضل نتيجة النهارده: <b>'+td.best+'</b> ✓':'')+'</div>'
+ +'<button class="btn" id="chGo">'+(td&&td.plays?'العب تاني':'ابدأ التحدي')+'</button>'
+ +(window.MHN&&MHN.supported()&&!MHN.enabled()?'<button class="btn g" id="chRem" style="font-size:13px">فعّل التذكير اليومي 🔔</button>':'')
+ +'</div><button class="btn g" id="chHome">الرئيسية</button>';
+ $("#app").innerHTML=h;
+ $("#chHome").onclick=home;
+ $("#chGo").onclick=chalStart;
+ var r=$("#chRem");if(r)r.onclick=function(){MHN.toggle(function(){chalView();});};
+}
+function chSetupPreview(setup){
+ var sh=FX.makeSheet(setup),cells=Object.keys(setup);
+ if(!cells.length)return "";
+ var maxR=0,maxC=0;
+ cells.forEach(function(a){var m=/^([A-H])(\d+)$/.exec(a);if(!m)return;maxC=Math.max(maxC,"ABCDEFGH".indexOf(m[1]));maxR=Math.max(maxR,+m[2]);});
+ var h='<div class="gridwrap"><table class="grid"><tr><th class="rn"></th>';
+ for(var c=0;c<=maxC;c++)h+="<th>"+"ABCDEFGH"[c]+"</th>";
+ h+="</tr>";
+ for(var r=1;r<=maxR;r++){
+  h+='<tr><th class="rn">'+r+"</th>";
+  for(var c2=0;c2<=maxC;c2++){var a="ABCDEFGH"[c2]+r;h+="<td>"+esc(sh.display(a))+"</td>";}
+  h+="</tr>";
+ }
+ return h+"</table></div>";
+}
+function chalStart(){
+ chQ=chSet();chIdx=0;chScore=0;chWrong=0;chEnd=Date.now()+CH_SEC*1000;
+ chalRun();
+ if(chTimer)clearInterval(chTimer);
+ chTimer=setInterval(function(){
+  var left=Math.max(0,Math.round((chEnd-Date.now())/1000));
+  var el=$("#chTime");if(el)el.textContent=Math.floor(left/60)+":"+("0"+left%60).slice(-2);
+  if(left<=0)chalEnd();
+ },250);
+}
+function chalRun(){
+ if(chIdx>=chQ.length){chalEnd();return;}
+ view="chalRun";head("تحدي الدقيقتين");$("#back").style.display="none";
+ var q=chQ[chIdx],left=Math.max(0,Math.round((chEnd-Date.now())/1000));
+ var h='<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" id="chTime" style="background:#fff3d6;color:#8a5a00">'+Math.floor(left/60)+":"+("0"+left%60).slice(-2)+'</span><span class="chip">سؤال '+(chIdx+1)+'</span><span class="chip" style="background:var(--green);color:#fff">صح: '+chScore+'</span></div>'
+ +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(q.ask)+'</div>'
+ +chSetupPreview(q.setup)
+ +'<input id="chin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="chSkip">تخطي</button><button class="btn" id="chOk">تأكيد</button></div>'
+ +'<div class="feedback" id="chfb"></div></div>';
+ $("#app").innerHTML=h;
+ var inp=$("#chin");inp.focus();
+ function submit(){
+  var v=inp.value.trim();
+  var fb=$("#chfb");
+  if(!v)return;
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw={};Object.keys(q.setup).forEach(function(k){raw[k]=q.setup[k];});
+  raw[q.cell]=v;
+  var got;
+  try{got=FX.makeSheet(raw).get(q.cell);}catch(e){got=null;}
+  var ok=false;
+  if(typeof q.want==="number"){ok=typeof got==="number"&&Math.abs(got-q.want)<1e-9;}
+  else{ok=got!=null&&String(got).trim()===String(q.want).trim();}
+  if(ok){chScore++;chIdx++;chalRun();}
+  else{chWrong++;fb.className="feedback bad";fb.innerHTML="غلط، جرّب تاني أو تخطّى."+(q.hint?'<br>تلميح: '+esc(q.hint):"");}
+ }
+ $("#chOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ $("#chSkip").onclick=function(){chWrong++;chIdx++;chalRun();};
+}
+function chalEnd(){
+ if(chTimer){clearInterval(chTimer);chTimer=null;}
+ if(view!=="chalRun"&&view!=="chal")return;
+ view="chal";head("تحدي الدقيقتين");$("#back").style.display="";
+ var k=dKey(),rec=S.chal[k]||(S.chal[k]={best:0,plays:0});
+ rec.plays=(rec.plays||0)+1;
+ if(chScore>(rec.best||0))rec.best=chScore;
+ var counted=chScore>=3;
+ if(counted)markStreak();
+ save();
+ var h='<div class="card" style="text-align:center"><h3>'+(chScore>=8?'مستوى محترف! 🏆':chScore>=5?'برافو عليك! 🎉':chScore>=3?'كويس! 💪':'خلص الوقت! ⏱️')+'</h3>'
+ +'<div class="sub">جاوبت <b>'+chScore+'</b> معادلة صح في دقيقتين'+(chWrong?' ('+chWrong+' محاولة غلط)':'')+'.</div>'
+ +'<div class="sub" style="margin-top:6px">'+(counted?'✓ اليوم اتسجل في سلسلتك: 🔥 '+S.streak.n+' '+stW(S.streak.n):'محتاج 3 إجابات صح عشان اليوم يتحسب في السلسلة.')+'</div>'
+ +'<div class="sub" style="margin-top:6px">أفضل نتيجة النهارده: <b>'+rec.best+'</b></div>'
+ +'<button class="btn" id="chAgain">العب تاني</button>'
+ +'<button class="btn g" id="chHome2">الرئيسية</button></div>';
+ $("#app").innerHTML=h;
+ $("#chAgain").onclick=chalStart;
+ $("#chHome2").onclick=home;
+}
+
+/* ===== اتدرب على شيتك ===== */
+var msMat=null,msProf=null,msEx=null,msIdx=0,msScore=0;
+function aNum(v){
+ var s=String(v).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace(/[\s ,٬]/g,"");
+ var n=parseFloat(s);
+ return isFinite(n)&&s!==""?n:NaN;
+}
+function parseDelim(text){
+ text=String(text||"").replace(/^﻿/,"");
+ var lines=text.split(/\r\n|\r|\n/).filter(function(l){return l.trim()!=="";});
+ if(!lines.length)return null;
+ var delim="\t";
+ if(lines[0].indexOf("\t")<0){delim=lines[0].indexOf(";")>=0?";":",";}
+ var mat=lines.map(function(l){return l.split(delim).map(function(c){return c.trim().replace(/^"|"$/g,"");});});
+ return mat;
+}
+function readXlsx(buf){
+ return new Promise(function(res,rej){
+  try{
+   var dv=new DataView(buf),u8=new Uint8Array(buf);
+   var eocd=-1;for(var i=u8.length-22;i>=Math.max(0,u8.length-65558);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+   if(eocd<0)throw 0;
+   var n=dv.getUint16(eocd+10,true),p=dv.getUint32(eocd+16,true),entries={};
+   for(var k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    var method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nlen=dv.getUint16(p+28,true),xlen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true),loff=dv.getUint32(p+42,true);
+    var nm=new TextDecoder().decode(u8.subarray(p+46,p+46+nlen));
+    entries[nm]={method:method,csize:csize,loff:loff};
+    p+=46+nlen+xlen+clen;
+   }
+   function getRaw(name){
+    var e=entries[name];if(!e)return Promise.resolve(null);
+    var ln=dv.getUint16(e.loff+26,true),lx=dv.getUint16(e.loff+28,true);
+    var raw=u8.subarray(e.loff+30+ln+lx,e.loff+30+ln+lx+e.csize);
+    if(e.method===0)return Promise.resolve(raw);
+    return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function(ab){return new Uint8Array(ab);});
+   }
+   var dec=new TextDecoder();
+   var ssP=getRaw("xl/sharedStrings.xml").then(function(x){
+    var ss=[];
+    if(x){var doc=new DOMParser().parseFromString(dec.decode(x),"application/xml");var sis=doc.getElementsByTagName("si");
+     for(var i2=0;i2<sis.length;i2++){var ts=sis[i2].getElementsByTagName("t"),s="";for(var j=0;j<ts.length;j++)s+=ts[j].textContent;ss.push(s);}}
+    return ss;
+   });
+   var shP=getRaw("xl/worksheets/sheet1.xml").then(function(x){
+    if(!x)return getRaw("xl/worksheets/sheet.xml");
+    return x;
+   });
+   Promise.all([ssP,shP]).then(function(pr){
+    var ss=pr[0],shx=pr[1];
+    if(!shx){rej("مش لاقي ورقة في الملف.");return;}
+    var doc=new DOMParser().parseFromString(dec.decode(shx),"application/xml");
+    var rows=doc.getElementsByTagName("row"),out=[];
+    for(var r2=0;r2<rows.length;r2++){
+     var cells=rows[r2].getElementsByTagName("c"),rm={};
+     for(var c2=0;c2<cells.length;c2++){
+      var ref=cells[c2].getAttribute("r")||"",t=cells[c2].getAttribute("t");
+      var vEl=cells[c2].getElementsByTagName("v")[0],isEl=cells[c2].getElementsByTagName("is")[0],val="";
+      if(t==="s"&&vEl)val=ss[parseInt(vEl.textContent,10)]||"";
+      else if(t==="inlineStr"&&isEl){var te=isEl.getElementsByTagName("t");for(var q2=0;q2<te.length;q2++)val+=te[q2].textContent;}
+      else if(vEl)val=vEl.textContent;
+      rm[ref.replace(/[0-9]/g,"")]=val;
+     }
+     out.push(rm);
+    }
+    var CL="ABCDEFGH".split("");
+    var mat=out.map(function(rm){return CL.map(function(cl){return rm[cl]||"";});}).filter(function(r){return r.join("").trim()!=="";});
+    res(mat);
+   }).catch(function(){rej("الملف مش متقروش.");});
+  }catch(e){rej("الملف ده مش xlsx سليم.");}
+ });
+}
+function msProfile(mat){
+ var ncols=0;mat.forEach(function(r){ncols=Math.max(ncols,r.length);});
+ ncols=Math.min(ncols,6);
+ var trimmed=mat.length>8;
+ var rows=mat.slice(0,8).map(function(r){var x=r.slice(0,6);while(x.length<ncols)x.push("");return x;});
+ var header=false;
+ for(var c=0;c<ncols;c++){if(rows[0]&&rows[0][c]&&isNaN(aNum(rows[0][c]))){header=true;break;}}
+ var cols=[];
+ for(var c2=0;c2<ncols;c2++){
+  var vals=[];
+  for(var r=header?1:0;r<rows.length;r++){var v=rows[r][c2];if(String(v).trim()!=="")vals.push(v);}
+  var nums=vals.map(aNum).filter(function(x){return !isNaN(x);});
+  cols.push({c:c2,letter:"ABCDEF"[c2],name:header?String(rows[0][c2]).trim():"",vals:vals,nums:nums,numeric:vals.length>0&&nums.length/vals.length>=0.8});
+ }
+ return {rows:rows,header:header,cols:cols,trimmed:trimmed||(mat[0]&&mat[0].length>6)};
+}
+function msExercises(prof){
+ var exs=[];
+ var numCols=prof.cols.filter(function(c){return c.numeric&&c.nums.length>=2;});
+ var txtCols=prof.cols.filter(function(c){return !c.numeric&&c.vals.length>=2;});
+ var r1=prof.header?2:1,r2=prof.rows.length;
+ function rng(c){return c.letter+r1+":"+c.letter+r2;}
+ function cn(c){return c.name?'"'+c.name+'" ('+c.letter+")":"عمود "+c.letter;}
+ function add(ask,want,hint){exs.push({ask:ask,cell:"H"+(exs.length+1),want:want,hint:hint});}
+ var sum=0;numCols.length&&numCols[0].nums.forEach(function(n){sum+=n;});
+ if(numCols[0])add("اجمع كل قيم عمود "+cn(numCols[0])+" في الخلية H1.",sum,"=SUM("+rng(numCols[0])+")");
+ if(numCols[0])add("في H2 هات متوسط عمود "+cn(numCols[0])+".",sum/numCols[0].nums.length,"=AVERAGE("+rng(numCols[0])+")");
+ if(numCols[0])add("في H3 هات أكبر قيمة في عمود "+cn(numCols[0])+".",Math.max.apply(null,numCols[0].nums),"=MAX("+rng(numCols[0])+")");
+ if(numCols[1]){
+  var s2=0;numCols[1].nums.forEach(function(n){s2+=n;});
+  add("في H4 اجمع عمود "+cn(numCols[1])+".",s2,"=SUM("+rng(numCols[1])+")");
+ }else if(numCols[0]){
+  add("في H4 هات أصغر قيمة في عمود "+cn(numCols[0])+".",Math.min.apply(null,numCols[0].nums),"=MIN("+rng(numCols[0])+")");
+ }
+ if(txtCols[0])add("في H5 عدّ الخلايا المليانة في عمود "+cn(txtCols[0])+".",txtCols[0].vals.length,"=COUNTA("+rng(txtCols[0])+")");
+ var scCol=null,scBest=1,scFreq=null;
+ txtCols.forEach(function(c){
+  var f={},top=0;
+  c.vals.forEach(function(v){f[v]=(f[v]||0)+1;if(f[v]>top)top=f[v];});
+  if(top>scBest){scBest=top;scCol=c;scFreq=f;}
+ });
+ if(!scCol&&txtCols[0]){scCol=txtCols[0];scFreq={};scCol.vals.forEach(function(v){scFreq[v]=(scFreq[v]||0)+1;});}
+ if(scCol&&numCols[0]){
+  var freq=scFreq,mv=null,mx=0;
+  scCol.vals.forEach(function(v){if(freq[v]>mx){mx=freq[v];mv=v;}});
+  if(mv!=null){
+   var s3=0;
+   /* احسبها صف بصف */
+   var ti=scCol.c,ni=numCols[0].c;
+   for(var rr=prof.header?1:0;rr<prof.rows.length;rr++){
+    if(prof.rows[rr][ti]===mv){var n2=aNum(prof.rows[rr][ni]);if(!isNaN(n2))s3+=n2;}
+   }
+   add("في H6 اجمع "+(numCols[0].name||numCols[0].letter)+" بس لما "+(scCol.name||scCol.letter)+' يكون "'+mv+'".',s3,'=SUMIF('+rng(scCol)+',"'+mv+'",'+rng(numCols[0])+")");
+  }
+ }
+ return exs;
+}
+function msGridHtml(){
+ var h='<div class="gridwrap"><table class="grid"><tr><th class="rn"></th>';
+ for(var c=0;c<msProf.cols.length;c++)h+="<th>"+"ABCDEF"[c]+"</th>";
+ h+="</tr>";
+ for(var r=0;r<msProf.rows.length;r++){
+  h+='<tr><th class="rn">'+(r+1)+"</th>";
+  for(var c2=0;c2<msProf.cols.length;c2++){
+   var v=msProf.rows[r][c2];
+   h+='<td class="'+(!isNaN(aNum(v))&&String(v).trim()!==""?"n":"")+'">'+esc(v)+"</td>";
+  }
+  h+="</tr>";
+ }
+ return h+"</table></div>";
+}
+function msView(){
+ ret=null;view="mysheet";head("اتدرب على شيتك");$("#back").style.display="";
+ var h='<div class="card"><h3>📈 اتدرب على شيتك</h3>'
+ +'<div class="sub">الصق بيانات من إكسل أو جوجل شيتس (حدّد الخلايا وانسخها) أو ارفع ملف CSV / Excel، والتطبيق هيولّدلك تمارين معادلات على بياناتك الحقيقية ويصححها.<br><b>خصوصيتك:</b> بياناتك بتتحلل على جهازك بس، مفيش حاجة بتتبعت لأي سيرفر.</div></div>'
+ +'<div class="card"><textarea id="msPaste" class="cin" rows="5" placeholder="الصق الخلايا المنسوخة هنا..." style="font:13px/1.8 Tahoma;resize:vertical"></textarea>'
+ +'<div class="row2"><label class="btn g" style="text-align:center;margin-top:10px" for="msFile">ارفع ملف (CSV أو Excel)</label><input id="msFile" type="file" accept=".csv,.tsv,.txt,.xlsx" style="display:none">'
+ +'<button class="btn" id="msGo">حلّل البيانات</button></div>'
+ +'<button class="btn g" id="msSample" style="font-size:13px">جرّب بيانات جاهزة</button>'
+ +'<div class="feedback" id="msfb"></div></div>'
+ +(S.ms.runs?'<div class="card"><div class="sub">لعبت '+S.ms.runs+' مرة قبل كده'+(S.ms.best?' · أفضل نتيجة: '+S.ms.best+' ✓':'')+'</div></div>':'')
+ +'<button class="btn g" id="msHome">الرئيسية</button>';
+ $("#app").innerHTML=h;
+ $("#msHome").onclick=home;
+ var fileMat=null;
+ $("#msFile").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  var fb=$("#msfb");fb.className="feedback";fb.textContent="بيقرأ الملف...";
+  var rd=new FileReader();
+  rd.onload=function(){
+   var done=function(mat){if(!mat||!mat.length){fb.className="feedback bad";fb.textContent="مش قادر أقرا بيانات من الملف ده.";return;}fileMat=mat;fb.className="feedback ok";fb.textContent="الملف اتقرا ✓ دوس حلّل البيانات";};
+   if(/\.xlsx$/i.test(f.name)){
+    if(typeof DecompressionStream==="undefined"){fb.className="feedback bad";fb.textContent="المتصفح ده مش بيدعم قراية Excel — الصق البيانات أو ارفع CSV.";return;}
+    readXlsx(rd.result).then(done,function(m){fb.className="feedback bad";fb.textContent=m||"الملف مش متقروش.";});
+   }else{
+    var txt;try{txt=new TextDecoder("utf-8",{fatal:true}).decode(rd.result);}catch(e2){try{txt=new TextDecoder("windows-1256").decode(rd.result);}catch(e3){txt=new TextDecoder().decode(rd.result);}}
+    done(parseDelim(txt));
+   }
+  };
+  rd.onerror=function(){fb.className="feedback bad";fb.textContent="حصل خطأ في قراية الملف.";};
+  if(/\.xlsx$/i.test(f.name))rd.readAsArrayBuffer(f);else rd.readAsArrayBuffer(f);
+ });
+ $("#msSample").onclick=function(){
+  $("#msPaste").value="الاسم\tالقسم\tالمرتب\tأيام الغياب\nأحمد\tمبيعات\t8500\t2\nمنى\tحسابات\t9200\t0\nكريم\tمبيعات\t7800\t5\nسارة\tتسويق\t8600\t1\nمحمود\tحسابات\t9100\t3\nهبة\tمبيعات\t8900\t0";
+  $("#msGo").click();
+ };
+ $("#msGo").onclick=function(){
+  var mat=fileMat||parseDelim($("#msPaste").value);
+  if(!mat||!mat.length){var fb=$("#msfb");fb.className="feedback bad";fb.textContent="الصق بيانات أو ارفع ملف الأول.";return;}
+  msMat=mat;msProf=msProfile(mat);msEx=msExercises(msProf);
+  if(!msEx.length){var fb2=$("#msfb");fb2.className="feedback bad";fb2.textContent="محتاج على الأقل عمود فيه رقمين عشان أعملك تمارين.";return;}
+  msPlan();
+ };
+}
+function msPlan(){
+ view="msPlan";head("اتدرب على شيتك");$("#back").style.display="";
+ var h='<div class="card"><h3>شيتك جاهز ✓</h3><div class="sub">اتعرفت على '+msProf.cols.length+' أعمدة و'+msProf.rows.length+' صفوف'+(msProf.trimmed?' (عرضت أول 8 صفوف و6 أعمدة بس)':'')+'. عملتلك <b>'+msEx.length+' تمارين</b> على بياناتك:</div></div>'
+ +msGridHtml()
+ +'<div class="card">'+msEx.map(function(x,i){return '<div class="sub" style="margin-top:4px">'+(i+1)+'. '+esc(x.ask)+'</div>';}).join("")+'</div>'
+ +'<button class="btn" id="msStart">ابدأ التمارين</button>';
+ $("#app").innerHTML=h;
+ $("#msStart").onclick=function(){msIdx=0;msScore=0;msRun();};
+}
+function msRun(){
+ if(msIdx>=msEx.length){msDone();return;}
+ view="msRun";head("اتدرب على شيتك");$("#back").style.display="none";
+ var x=msEx[msIdx];
+ var h='<div class="card"><span class="chip">تمرين '+(msIdx+1)+'/'+msEx.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+msScore+'</span>'
+ +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(x.ask)+'</div>'
+ +msGridHtml()
+ +'<input id="msin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="msSkip">تخطي</button><button class="btn" id="msOk">تأكيد</button></div>'
+ +'<div class="feedback" id="msfb2"></div></div>';
+ $("#app").innerHTML=h;
+ var inp=$("#msin");inp.focus();
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=$("#msfb2");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw={};
+  for(var r=0;r<msProf.rows.length;r++)for(var c=0;c<msProf.cols.length;c++){var val=msProf.rows[r][c];if(String(val).trim()!=="")raw["ABCDEF"[c]+(r+1)]=String(val);}
+  raw[x.cell]=v;
+  var got;try{got=FX.makeSheet(raw).get(x.cell);}catch(e){got=null;}
+  var ok=false;
+  if(typeof x.want==="number"){ok=typeof got==="number"&&Math.abs(got-x.want)<1e-6;}
+  else{ok=got!=null&&String(got).trim()===String(x.want).trim();}
+  if(ok){msScore++;msIdx++;msRun();}
+  else{fb.className="feedback bad";fb.innerHTML="غلط، راجع المعادلة.<br>تلميح: "+esc(x.hint);}
+ }
+ $("#msOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ $("#msSkip").onclick=function(){msIdx++;msRun();};
+}
+function msDone(){
+ view="mysheet";head("اتدرب على شيتك");$("#back").style.display="";
+ S.ms.runs=(S.ms.runs||0)+1;
+ if(msScore>(S.ms.best||0))S.ms.best=msScore;
+ save();
+ var h='<div class="card" style="text-align:center"><h3>'+(msScore===msEx.length?'ممتاز! كل الإجابات صح 🏆':'خلصت التمارين 💪')+'</h3>'
+ +'<div class="sub">جاوبت <b>'+msScore+'</b> من '+msEx.length+' على شيتك.</div>'
+ +'<button class="btn" id="msAgain">تمارين تانية على نفس الشيت</button>'
+ +'<button class="btn g" id="msNew">شيت جديد</button>'
+ +'<button class="btn g" id="msHome2">الرئيسية</button></div>';
+ $("#app").innerHTML=h;
+ $("#msAgain").onclick=function(){msIdx=0;msScore=0;msRun();};
+ $("#msNew").onclick=msView;
+ $("#msHome2").onclick=home;
+}
+
+/* ===== تذكير يومي بالتحدي ===== */
+if(window.MHN&&MHN.provider){
+ MHN.provider(function(){
+  var out=[],now=new Date();
+  for(var d=0;d<7;d++){
+   var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,19,0,0);
+   if(dt.getTime()<=Date.now())continue;
+   out.push({id:"chal-"+dKey(dt),at:dt.getTime(),title:"تحدي الدقيقتين مستنيك ⏱️",body:"دقيقتين معادلات تحافظ على سلسلتك 🔥 ("+(S.streak.n||0)+" يوم)"});
+  }
+  return out;
+ });
+}
+
+/* ===== راوت + رجوع + حقن الصفحة الرئيسية ===== */
+function v44Hash(){
+ if(location.hash==="#/chal"){chalView();return true;}
+ if(location.hash==="#/mysheet"){msView();return true;}
+ return false;
+}
+window.addEventListener("hashchange",v44Hash);
+var _v44Back=$("#back").onclick;
+$("#back").onclick=function(){
+ if(view==="chal"||view==="mysheet"){home();return;}
+ if(view==="msPlan"){msView();return;}
+ if(_v44Back)_v44Back();
+};
+var _v44Home=window.home;
+window.home=function(){
+ _v44Home();
+ try{
+  var app=$("#app");if(!app)return;
+  var hero=app.querySelector(".hero");
+  if(hero&&!$("#chalCard")){
+   var td=chToday();
+   var card=document.createElement("div");
+   card.className="card";card.id="chalCard";card.style.cssText="cursor:pointer;border-color:var(--accent)";
+   card.innerHTML='<h3 style="margin:0 0 2px">⏱️ تحدي الدقيقتين <span class="chip" style="background:#fff3d6;color:#8a5a00">🔥 '+(S.streak.n||0)+' '+stW(S.streak.n)+'</span></h3><div class="sub">'+(td&&td.best?'أفضل نتيجة النهارده: '+td.best+' ✓ تعالى كسّرها':'دقيقتين معادلات كل يوم تحافظ على سلسلتك')+'</div>';
+   card.onclick=function(){chalView();};
+   hero.insertAdjacentElement("afterend",card);
+  }
+  var mx=app.querySelector('[data-mx="1"]');
+  if(mx&&!app.querySelector('[data-ms="1"]')){
+   var div=document.createElement("div");
+   div.innerHTML='<div class="entry" data-ms="1"><div class="eicon">📈</div><div><h4>اتدرب على شيتك</h4><span class="lv">الصق بياناتك أو ارفع ملف، والتطبيق هيولّدلك تمارين عليها ويصححها · خصوصية كاملة</span></div><div class="st">‹</div></div>';
+   mx.parentNode.insertBefore(div.firstChild,mx.nextSibling);
+  }
+ }catch(e){}
+};
+document.getElementById("app").addEventListener("click",function(e){
+ if(e.target.closest('[data-ms="1"]')){msView();return;}
+});
+if(view==="home")window.home();
+v44Hash();
 })();
 </script>
 </body>
