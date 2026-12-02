@@ -2907,11 +2907,140 @@ function mxlTxtCase(ci){
  mx$("#mxSkip").onclick=function(){mxlTxt();};
 }
 
+/* ---------- v85: محلل الدرجات — الإحصاء ---------- */
+var MXL_STAT=[
+ {icon:"🏫",t:"فصل 3/أ — التحليل العام",place:"مدرسة المستقبل — الكنترول",no:"3أ",stamp:"تحليل درجات",
+  brief:"كنترول آخر السنة. درجات مادة الرياضيات لفصل 3/أ قدامك، والمديرة عايزة التحليل الكامل: المتوسط، الوسيط، ونسبة النجاح.",
+  names:["يوسف","مريم","كريم","سلمى","عمر","ليلى","حسن","جنى"],
+  grades:[78,92,65,88,71,95,58,83],
+  qs:[
+   {ask:"في G1 احسب متوسط الفصل مقرّب لأقرب عشر. (AVERAGE جوه ROUND).",
+    need:78.8,raw:"AVERAGE",ans:"=ROUND(AVERAGE(B1:B8),1)",hint:"=ROUND(AVERAGE(B1:B8),1)"},
+   {ask:"في G1 احسب الوسيط: درجة الطالب اللي في نص الفصل بالظبط — نص الفصل فوقه ونصه تحته. (دالة MEDIAN).",
+    need:80.5,raw:"MEDIAN",ans:"=MEDIAN(B1:B8)",hint:"=MEDIAN(B1:B8)"},
+   {ask:"في G1 احسب نسبة النجاح كام في المية (درجة النجاح 60). عدّ الناجحين بـ COUNTIF، اقسم على عدد الطلبة COUNT، واضرب في 100.",
+    need:88,raw:"COUNTIF",ans:'=ROUND(COUNTIF(B1:B8,">=60")/COUNT(B1:B8)*100,0)',hint:'=ROUND(COUNTIF(B1:B8,">=60")/COUNT(B1:B8)*100,0)'}]},
+ {icon:"🧪",t:"فصل 3/ب — فصل متماسك",place:"مدرسة المستقبل — الكنترول",no:"3ب",stamp:"تحليل درجات",
+  brief:"الفصل ده درجاته قريبة من بعض بشكل ملفت. حلّله ولاحظ الرقم اللي بيثبت ده.",
+  names:["آدم","فريدة","زياد","هنا","مالك","سلمى","يحيى","ريم"],
+  grades:[70,72,68,71,69,70,71,69],
+  qs:[
+   {ask:"في G1 احسب متوسط الفصل مقرّب لأقرب عشر.",
+    need:70,raw:"AVERAGE",ans:"=ROUND(AVERAGE(B1:B8),1)",hint:"=ROUND(AVERAGE(B1:B8),1)"},
+   {ask:"في G1 احسب الانحراف المعياري STDEV مقرّب لأقرب عشر. الرقم ده بيقيس التشتت: كل ما يصغّر، الدرجات متلمومة حوالين المتوسط.",
+    need:1.3,raw:"STDEV",ans:"=ROUND(STDEV(B1:B8),1)",hint:"=ROUND(STDEV(B1:B8),1)"},
+   {ask:"في G1 احسب الفرق بين أعلى درجة وأقل درجة في الفصل.",
+    need:4,raw:"MAX",ans:"=MAX(B1:B8)-MIN(B1:B8)",hint:"=MAX(B1:B8)-MIN(B1:B8)"}]},
+ {icon:"🎨",t:"فصل 3/ج — فصل متفاوت",place:"مدرسة المستقبل — الكنترول",no:"3ج",stamp:"تحليل درجات",
+  brief:"الفصل ده متوسطه هيطلع قريب من 3/ب... بس شكل الدرجات حكاية تانية خالص. اكتشفها بالأرقام.",
+  names:["حمزة","ملك","ياسين","فاطمة","عمر","حبيبة","آسر","ديمة"],
+  grades:[95,98,42,50,96,40,97,44],
+  qs:[
+   {ask:"في G1 احسب متوسط الفصل مقرّب لأقرب عشر. (هتتفاجئ إنه قريب من فصل 3/ب!).",
+    need:70.3,raw:"AVERAGE",ans:"=ROUND(AVERAGE(B1:B8),1)",hint:"=ROUND(AVERAGE(B1:B8),1)"},
+   {ask:"في G1 احسب الانحراف المعياري STDEV مقرّب لأقرب عشر. قارنه بـ 3/ب (كان 1.3) — ده الفرق بين فصل متماسك وفصل نصه بيلحق ونصه بيعدّي.",
+    need:28.2,raw:"STDEV",ans:"=ROUND(STDEV(B1:B8),1)",hint:"=ROUND(STDEV(B1:B8),1)"},
+   {ask:"في G1 احسب الوسيط MEDIAN. سؤال للتفكير: الوسيط ولا المتوسط أصدق وصف للفصل ده؟ (اكتب الوسيط بس).",
+    need:72.5,raw:"MEDIAN",ans:"=MEDIAN(B1:B8)",hint:"=MEDIAN(B1:B8)"}]},
+ {icon:"🥇",t:"فصل 3/د — الترتيب",place:"مدرسة المستقبل — الكنترول",no:"3د",stamp:"أوائل الفصل",
+  brief:"أهالي بيتصلوا يسألوا عن ترتيب ولادهم. جدول الفصل بالأسماء قدامك.",
+  names:["يوسف","مريم","كريم","سلمى","عمر","ليلى","حسن","جنى"],
+  grades:[78,92,65,88,71,95,58,83],
+  qs:[
+   {ask:"في G1 احسب ترتيب مريم (الصف 2) على الفصل. (دالة RANK: الدرجة، وبعدين عمود الدرجات كله).",
+    need:2,raw:"RANK",ans:"=RANK(B2,B1:B8)",hint:"=RANK(B2,B1:B8)"},
+   {ask:"في G1 احسب ترتيب حسن (الصف 7).",
+    need:8,raw:"RANK",ans:"=RANK(B7,B1:B8)",hint:"=RANK(B7,B1:B8)"},
+   {ask:"في G1 احسب كام طالب درجته فوق متوسط الفصل. (تكة حلوة: معيار COUNTIF ممكن يكون \">\" & AVERAGE(...)).",
+    need:4,raw:"COUNTIF",ans:'=COUNTIF(B1:B8,">"&AVERAGE(B1:B8))',hint:'=COUNTIF(B1:B8,">"&AVERAGE(B1:B8))'}]},
+ {icon:"📋",t:"فصل 3/هـ — النجاح والرسوب",place:"مدرسة المستقبل — الكنترول",no:"3هـ",stamp:"قرار الدعم",
+  brief:"المديرة عايزة تعرف الفصل ده محتاج دعم تقوية ولا لأ. درجة النجاح 50.",
+  names:["كريم","نور","عادل","منى","طه","سلمى","زين","أمنية"],
+  grades:[55,72,49,81,66,45,90,68],
+  qs:[
+   {ask:"في G1 احسب كام طالب ناجح (درجته 50 أو أكتر).",
+    need:6,raw:"COUNTIF",ans:'=COUNTIF(B1:B8,">=50")',hint:'=COUNTIF(B1:B8,">=50")'},
+   {ask:"في G1 احسب نسبة الرسوب كام في المية (اللي تحت 50).",
+    need:25,raw:"COUNTIF",ans:'=ROUND(COUNTIF(B1:B8,"<50")/COUNT(B1:B8)*100,0)',hint:'=ROUND(COUNTIF(B1:B8,"<50")/COUNT(B1:B8)*100,0)'},
+   {ask:"في G1 احسب أقل درجة في الفصل — أول طالب هيتحول لدعم التقوية.",
+    need:45,raw:"MIN",ans:"=MIN(B1:B8)",hint:"=MIN(B1:B8)"}]}
+];
+function statSetup(cs){
+ var s={};
+ cs.grades.forEach(function(g,i){s["A"+(i+1)]=cs.names[i];s["B"+(i+1)]=g;});
+ return s;
+}
+function statPaper(cs){
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.t)+' — كشف الدرجات</div>'
+ +'<table class="lifetbl"><tr><th class="rn"></th><th>الطالب<span class="liferef">A</span></th><th>الدرجة<span class="liferef">B</span></th></tr>';
+ cs.grades.forEach(function(g,i){
+  h+='<tr><td class="rn">'+(i+1)+'</td><td>'+esc(cs.names[i])+'</td><td>'+g+'</td></tr>';
+ });
+ return h+'</table></div>';
+}
+function mxlStat(){
+ setV("mxlStat");mxCat=-1;setT("محلل الدرجات");setBack(true);
+ var done=(store.stat&&store.stat.done)||{};
+ var dn=0;MXL_STAT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📊 محلل الدرجات</h3>'
+ +'<div class="sub">كنترول آخر السنة: 5 فصول درجاتهم قدامك. المتوسط بس مش كفاية — الوسيط، الانحراف المعياري، الترتيب، ونسب النجاح هي اللي بتحكي الحقيقة. ('+dn+' من '+MXL_STAT.length*3+' تحليل)</div></div>';
+ MXL_STAT.forEach(function(cs,i){
+  var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxstatc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 تحليلات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlStatCase(ci){
+ var cs=MXL_STAT[ci];if(!cs){mxlStat();return;}
+ var done=(store.stat&&store.stat.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ setV("mxlStatCase");mxCat=-1;setT("📊 "+cs.t);setBack(true);
+ if(qi>=3){
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📊 التحليل خلص ✓</h3><div class="sub">خلّصت تحليل "'+esc(cs.t)+'" — 3/3.</div>'
+  +'<div class="row2" style="margin-top:8px"><button class="btn g" id="statBack">قايمة الفصول</button>'+(ci+1<MXL_STAT.length?'<button class="btn" id="statNext">الفصل اللي بعده ←</button>':'')+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#statBack").onclick=function(){mxlStat();};
+  var nx=mx$("#statNext");if(nx)nx.onclick=function(){mxlStatCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var h=lifeCSS()+'<div class="card"><span class="chip">📊 '+esc(cs.t)+'</span> <span class="chip">تحليل '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +statPaper(cs)
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">حلّل</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_STAT_CUR={ci:ci,qi:qi,ans:q.ans};
+ var inp=mx$("#mxin");inp.focus();
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw=statSetup(cs);raw.G1=v;
+  var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
+  if(got&&got.err){mistAdd({k:"stat",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"stat",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس التحليل ده محتاج دالة "+q.raw+".";return;}
+  var want=q.need,ok=typeof got==="number"&&Math.abs(got-want)<0.051;
+  if(ok){
+   store.stat=store.stat||{done:{}};store.stat.done[ci+"|"+qi]=1;ssave();
+   fb.className="feedback ok";
+   fb.innerHTML="مظبوطة! ✓"+(qi<2?"":" — دي آخر تحليل في الفصل")+'<br><button class="btn" id="statGo" style="margin:4px">'+(qi<2?"التحليل اللي بعده ←":"اقفل الفصل ✓")+'</button>';
+   mx$("#statGo").onclick=function(){mxlStatCase(ci);};
+  }
+  else{mistAdd({k:"stat",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة دي مش مظبوطة. راجع الكشف والتقريب.<br>تلميح: "+esc(q.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlStat();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -5375,6 +5504,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxshft="1"><div class="eicon">📅</div><div><h4>مدير الشفتات</h4><span class="lv">5 ورديات جدولة: فاضل كام يوم على المرتب؟ عمر الموظف؟ الصلاحية خلصت؟ — DATE وDATEDIF وWEEKDAY ('+shftN+'/15)</span></div><div class="st">‹</div></div>';
  var txtN=0;var txtDone=(store.txt&&store.txt.done)||{};for(var txtI=0;txtI<MXL_TXT.length;txtI++){for(var txtQ=0;txtQ<3;txtQ++)if(txtDone[txtI+"|"+txtQ])txtN++;}
  h+='<div class="entry" data-mxtxt="1"><div class="eicon">✂️</div><div><h4>منضّف الداتا</h4><span class="lv">5 ملفات واصلة من ناس بتكتب بإيدها: TRIM وMID وFIND وSUBSTITUTE وLEN ('+txtN+'/15)</span></div><div class="st">‹</div></div>';
+ var statN=0;var statDone=(store.stat&&store.stat.done)||{};for(var statI=0;statI<MXL_STAT.length;statI++){for(var statQ=0;statQ<3;statQ++)if(statDone[statI+"|"+statQ])statN++;}
+ h+='<div class="entry" data-mxstat="1"><div class="eicon">📊</div><div><h4>محلل الدرجات</h4><span class="lv">5 فصول في الكنترول: المتوسط والوسيط والانحراف المعياري والترتيب ونسب النجاح ('+statN+'/15)</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -5456,6 +5587,8 @@ function bindClicks(){
   var msc=e.target.closest("[data-mxshftc]");if(msc){mxlShftCase(+msc.dataset.mxshftc);return;}
   var mtx=e.target.closest("[data-mxtxt]");if(mtx){mxlTxt();return;}
   var mtc=e.target.closest("[data-mxtxtc]");if(mtc){mxlTxtCase(+mtc.dataset.mxtxtc);return;}
+  var mst2=e.target.closest("[data-mxstat]");if(mst2){mxlStat();return;}
+  var msc2=e.target.closest("[data-mxstatc]");if(msc2){mxlStatCase(+msc2.dataset.mxstatc);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
@@ -5500,6 +5633,8 @@ if(OWN){
   if(mxView==="mxlShftCase"){mxlShft();return;}
   if(mxView==="mxlTxt"){mxlTools();return;}
   if(mxView==="mxlTxtCase"){mxlTxt();return;}
+  if(mxView==="mxlStat"){mxlTools();return;}
+  if(mxView==="mxlStatCase"){mxlStat();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -5526,5 +5661,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();

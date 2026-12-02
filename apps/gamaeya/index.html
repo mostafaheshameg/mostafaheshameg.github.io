@@ -175,7 +175,7 @@ function renderCircle(id,sel){
     var p=m.paid&&m.paid[sel];
     h+='<li class="mem"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr"> '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===sel?"بيقبض الشهر ده":"قبض في "+MN[ymAdd(c.start,k).m])+'</span></span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
   });
-  h+='</ul><div class="row"><button class="btn ghost" data-share>ابعت الكشف'+pillU()+'</button><button class="btn ghost" data-allpaid>الكل دفع</button></div><div class="row"><button class="btn ghost" data-remind>ذكّر اللي لسه'+pillN()+'</button><button class="btn ghost" data-csv>Excel'+pillN()+'</button></div>'+foot()+'</div>';
+  h+='</ul><div class="row"><button class="btn ghost" data-share>ابعت الكشف'+pillU()+'</button><button class="btn ghost" data-allpaid>الكل دفع</button></div><div class="row"><button class="btn ghost" data-img>صورة الكشف للمشاركة</button></div><div class="row"><button class="btn ghost" data-remind>ذكّر اللي لسه'+pillN()+'</button><button class="btn ghost" data-csv>Excel'+pillN()+'</button></div>'+foot()+'</div>';
   root.innerHTML=h;
 }
 
@@ -286,6 +286,26 @@ function settings(){
 
 function ntfProv(){if(!window.MHN||!MHN.provider)return;MHN.provider(function(){var d=new Date(),t=new Date(d.getFullYear(),d.getMonth()+1,1,10,0,0);return [{id:"mon-"+t.getFullYear()+"-"+(t.getMonth()+1),at:t.getTime(),title:"جمعيتي: شهر جديد بدأ",body:"سجّل دفعات الشهر وشوف الدور على مين."}];});}
 window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();}catch(e){}});
+function stmtPng(c,sel,cb){
+  var N=c.members.length,W=800,H=330+N*74+120,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+  var ac=(getComputedStyle(document.documentElement).getPropertyValue("--accent")||"#0e7490").trim()||"#0e7490",F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,170);x.direction="rtl";x.textAlign="center";
+  x.fillStyle="#fff";x.font="bold 44px "+F;x.fillText(String(c.name).slice(0,30),W/2,78);x.font="28px "+F;x.fillText(mLabel(c,sel)+" · "+money(c.amount)+" من كل واحد",W/2,124);
+  x.textAlign="right";x.fillStyle="#6b7780";x.font="28px "+F;x.fillText("القابض: "+c.members[sel].name+" ("+money(pot(c))+")",W-50,230);
+  var y=280;c.members.forEach(function(m){var ok=!!(m.paid&&m.paid[sel]);
+    x.fillStyle=ok?"#e2f4ec":"#f3f5f6";x.fillRect(40,y,W-80,62);
+    x.beginPath();x.arc(W-84,y+31,16,0,7);x.fillStyle=ok?"#0b7a52":"#cfd6da";x.fill();
+    if(ok){x.strokeStyle="#fff";x.lineWidth=4;x.beginPath();x.moveTo(W-92,y+31);x.lineTo(W-85,y+38);x.lineTo(W-75,y+24);x.stroke();}
+    x.textAlign="right";x.fillStyle="#12191d";x.font="bold 30px "+F;x.fillText(String(m.name).slice(0,22),W-120,y+42);
+    x.textAlign="left";x.fillStyle=ok?"#0b7a52":"#8a979e";x.font="26px "+F;x.fillText(ok?"دفع":"لسه",70,y+40);y+=74;});
+  var pc=paidIn(c,sel);y+=10;x.fillStyle="#e1e8eb";x.fillRect(40,y,W-80,16);x.fillStyle="#0b7a52";x.fillRect(W-40-(W-80)*pc/N,y,(W-80)*pc/N,16);
+  x.textAlign="center";x.fillStyle="#12191d";x.font="bold 32px "+F;x.fillText("اتجمع "+money(pc*c.amount)+" من "+money(pot(c)),W/2,y+66);
+  x.fillStyle="#8a979e";x.font="22px "+F;x.fillText("جمعيتي",W/2,H-22);
+  cv.toBlob(cb,"image/png");
+}
+function shareStmtImg(c,sel){stmtPng(c,sel,function(b){if(!b){toast("مقدرتش أعمل الصورة");return;}var f=null;try{f=new File([b],"gamaeya.png",{type:"image/png"});}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gamaeya.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");});}
 function statement(c,sel){
   var L=[c.name+" - "+mLabel(c,sel),"القابض: "+c.members[sel].name+" ("+money(pot(c))+")"+(c.rcv&&c.rcv[sel]?" - استلم يوم "+rcvLbl(c.rcv[sel]):""),"المطلوب من كل واحد: "+money(c.amount)+(c.due?" قبل يوم "+c.due:""),""];
   c.members.forEach(function(m){L.push((m.paid&&m.paid[sel]?"✅ ":"⬜ ")+m.name);});
@@ -314,6 +334,7 @@ document.addEventListener("click",function(e){
     var un=n(c)-paidIn(c,view.sel);
     if(!c.rcv[view.sel]&&un>0){var cs=openSheet('<h3>القابض يستلم دلوقتي؟</h3><p style="color:var(--ink2);font-size:14px">لسه '+un+' من '+n(c)+' مدفعوش الشهر ده. تسجّل إن القابض استلم برضه؟</p><div class="row"><button class="btn" id="rcvY">أيوه، استلم</button><button class="btn ghost" id="rcvN">لأ</button></div>');cs.querySelector("#rcvN").addEventListener("click",closeSheet);cs.querySelector("#rcvY").addEventListener("click",function(){closeSheet();doRcv();});return;}
     doRcv();return;}
+  if(t.closest("[data-img]")){shareStmtImg(c,view.sel);return;}
   if(t.closest("[data-remind]")){remindSheet(c,view.sel);return;}
   if(t.closest("[data-csv]")){csvExport(c);return;}
   if(t.closest("[data-allpaid]")){var prev=c.members.map(function(x){return !!(x.paid&&x.paid[view.sel]);}),vs2=view.sel;c.members.forEach(function(x){if(!x.paid)x.paid=[];x.paid[view.sel]=true;});save();buzz();renderCircle(c.id,view.sel);toast("الكل دفع","تراجع",function(){c.members.forEach(function(x,k){x.paid[vs2]=prev[k];});save();renderCircle(c.id,vs2);});return;}
