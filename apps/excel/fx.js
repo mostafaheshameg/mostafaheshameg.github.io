@@ -336,6 +336,7 @@
     OR: function (a) { for (var i = 0; i < a.length; i++) { if (isErr(a[i])) return a[i]; if (truthy(a[i])) return true; } return false; },
     NOT: function (a) { return !truthy(a[0]); },
     IFERROR: function (a) { return isErr(a[0]) ? (a.length > 1 ? a[1] : "") : a[0]; },
+    IFNA: function (a) { return (isErr(a[0]) && a[0].err === "#N/A") ? (a.length > 1 ? a[1] : "") : a[0]; },
     COUNTIF: function (a) {
       if (!a[0] || !a[0].map) return ERR("#VALUE!");
       var f = critFn(a[1]); if (!f) return ERR("#VALUE!");
@@ -756,7 +757,7 @@
   function callFunc(name, args) {
     var f = FUNCS[name];
     if (!f) return ERR("#NAME?");
-    if (name !== "IFERROR" && name !== "IF" && name !== "ISERROR") for (var i = 0; i < args.length; i++) if (isErr(args[i])) return args[i];
+    if (name !== "IFERROR" && name !== "IF" && name !== "ISERROR" && name !== "IFNA") for (var i = 0; i < args.length; i++) if (isErr(args[i])) return args[i];
     var out = f(args);
     if (out && out.list !== undefined && out.map !== undefined) return ERR("#VALUE!");
     return out;
