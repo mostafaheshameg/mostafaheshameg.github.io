@@ -57,7 +57,7 @@ table.grid td.fx{color:var(--green2);font-weight:600}
 footer.site-foot{position:fixed;bottom:0;left:0;right:0;background:#0d3520;color:#cfe6d8;font-size:11px;display:flex;justify-content:center;gap:14px;padding:8px;z-index:30}
 footer.site-foot a{color:#9fd4b4;text-decoration:none}
 .back{background:none;border:0;color:#fff;font:inherit;font-size:18px;cursor:pointer}
-.chip{display:inline-block;background:var(--mint);color:var(--green2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
+.lvh{display:flex;justify-content:space-between;margin:18px 4px 0;font-weight:800;color:var(--green2);font-size:14px}.lesson.exam{border-style:dashed}.lesson.lock{opacity:.55;cursor:default}.qopt{display:block;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-top:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.qopt.on{border-color:var(--green);background:var(--mint)}.cin{display:block;width:100%;margin-top:10px;padding:11px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:16px}.chip{display:inline-block;background:var(--mint);color:var(--green2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
 .kbd{direction:ltr;display:inline-block;background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:12px Consolas,monospace}
 </style>
 </head>
@@ -75,10 +75,10 @@ footer.site-foot a{color:#9fd4b4;text-decoration:none}
 <script>
 "use strict";
 var SK="excel-v1";
-var S={done:{}};
+var S={done:{},exam:{}};
 function $(s){return document.querySelector(s);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"{}");if(d&&d.done)S.done=d.done;}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"{}");if(d&&d.done)S.done=d.done;if(d&&d.exam)S.exam=d.exam;if(d&&d.name)S.name=d.name;}catch(e){}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
 
 /* ---------- المحتوى: الدروس ---------- */
@@ -283,11 +283,24 @@ var LESSONS=[
    {setup:{A1:"1234.567"},
     ask:"في <span class=\"kbd\">B1</span> نسّق الرقم اللي في A1 بفاصلة الآلاف وخانتين عشريتين (النتيجة نص شكله 1,234.57).",
     need:{B1:"1,234.57"},rawHas:{B1:"TEXT"},ans:{B1:'=TEXT(A1,"#,##0.00")'},hint:"=TEXT(A1,\"#,##0.00\")"}]}
+,
+ {"id":"l31","lv":"محترف","title":"الجداول المحورية Pivot Table","pts":["الـ <b>Pivot Table</b> بتلخّص آلاف الصفوف في جدول صغير في ثواني: مجموع المبيعات لكل مدينة، أو عدد العمليات لكل شهر.","الخطوات: حدّد بياناتك (لازم كل عمود له عنوان ومفيش أعمدة فاضية) ← تبويب <span class=\"kbd\">Insert</span> ← <span class=\"kbd\">PivotTable</span>.","في لوحة الحقول 4 مناطق: <b>Rows</b> (التصنيف اللي نازل)، <b>Columns</b> (التصنيف اللي رايح يمين)، <b>Values</b> (الرقم اللي بيتجمع)، <b>Filters</b> (فلتر عام).","الأرقام في Values بتتجمع Sum تلقائيًا، والنصوص بتتعد Count. تقدر تغيّرها لمتوسط أو أكبر قيمة.","مهم: الـ Pivot <b>مش بيتحدّث لوحده</b> لو غيّرت البيانات الأصلية. اضغط <span class=\"kbd\">Refresh</span> أو <span class=\"kbd\">Alt+F5</span>."],"tasks":[{"quiz":{"q":"عندك جدول مبيعات فيه المدينة والمنتج والمبلغ. عايز مجموع المبلغ لكل مدينة. تحط المدينة في أنهي منطقة والمبلغ في أنهي منطقة؟","opts":["المدينة في Values والمبلغ في Rows","المدينة في Rows والمبلغ في Values","الاتنين في Filters","المدينة في Columns والمبلغ في Filters"],"a":1},"hint":"التصنيف (المدينة) في Rows والرقم اللي بيتجمع (المبلغ) في Values."},{"quiz":{"q":"غيّرت رقم في البيانات الأصلية بعد ما عملت الـ Pivot، والـ Pivot لسه بيعرض الرقم القديم. الحل؟","opts":["تمسح الـ Pivot وتبدأ من الأول بس","تضغط Refresh (أو Alt+F5)","تعمل Save","ده مستحيل يتصلّح"],"a":1},"hint":"الـ Pivot بيتحدّث بالـ Refresh."},{"quiz":{"q":"أنهي من دول بيبوّظ إنشاء الـ Pivot؟","opts":["كل عمود له عنوان","وجود عمود فاضي كامل جوه البيانات من غير عنوان","البيانات فيها أرقام","البيانات فيها تواريخ"],"a":1},"hint":"العناوين الفاضية بتدّي خطأ وبتخلّي إكسل يقسّم البيانات غلط."}]},
+ {"id":"l32","lv":"محترف","title":"الرسوم البيانية: اختار الرسم الصح","pts":["الرسم الصح بيخلّي الرقم يتفهم في ثانية. اختيار الرسم الغلط بيلخبط القارئ.","<b>Column / Bar (أعمدة):</b> للمقارنة بين تصنيفات (مبيعات كل فرع).","<b>Line (خط):</b> لتتبّع حاجة عبر الزمن (المبيعات شهر بشهر).","<b>Pie (دايرة):</b> لنسبة كل جزء من الكل، ومناسبة لعدد قليل من الشرائح (لحد 5 تقريبًا) ومجموعها 100%.","الخطوات: حدّد البيانات مع العناوين ← <span class=\"kbd\">Insert</span> ← <span class=\"kbd\">Charts</span>، أو اضغط <span class=\"kbd\">Alt+F1</span> لرسم سريع. وبعدين أضف عنوان واضح وسمّي المحاور."],"tasks":[{"quiz":{"q":"عايز تعرض تطوّر المبيعات على 12 شهر. أنسب رسم؟","opts":["Pie","Line (خط)","Pie بـ 12 شريحة","Scatter من غير محاور"],"a":1},"hint":"الخط هو الأنسب لتتبع التغيير عبر الزمن."},{"quiz":{"q":"عايز تقارن مبيعات 6 فروع في نفس الشهر. أنسب رسم؟","opts":["Column (أعمدة)","Line","3D Pie","Radar"],"a":0},"hint":"الأعمدة بتخلّي المقارنة بين التصنيفات سهلة."},{"quiz":{"q":"إمتى الـ Pie Chart مناسب؟","opts":["لما عندك 20 تصنيف","لما تعرض نسبة كل جزء من إجمالي واحد وعدد الأجزاء قليل","لما تعرض بيانات عبر 5 سنين","لما فيه أرقام سالبة"],"a":1},"hint":"Pie للنِّسب من الكل وبعدد شرائح قليل."}]},
+ {"id":"l33","lv":"محترف","title":"التنسيق الشرطي Conditional Formatting","pts":["التنسيق الشرطي بيلوّن الخلية لوحده حسب قيمتها: الأحمر للمتأخر، الأخضر للمنجز، من غير ما تلوّن بإيدك.","من تبويب <span class=\"kbd\">Home</span> ← <span class=\"kbd\">Conditional Formatting</span>. فيه: <b>Highlight Cells Rules</b> (أكبر من/أصغر من/نص معين)، <b>Top/Bottom</b> (أعلى 10)، <b>Data Bars</b> (أعمدة جوه الخلية)، <b>Color Scales</b> (تدرّج ألوان)، <b>Icon Sets</b> (أيقونات).","الأقوى: <b>New Rule ← Use a formula</b>. تكتب شرط بمعادلة، مثلًا <span class=\"kbd\">=$C2&gt;1000</span> عشان يلوّن الصف كله لو العمود C فوق 1000.","علامة <b>$</b> قبل الحرف بتثبّت العمود، وبتسيب الصف يتحرك لكل صف.","لإدارة القواعد: <span class=\"kbd\">Manage Rules</span>."],"tasks":[{"quiz":{"q":"عايز تلوّن الصف كله بالأحمر لو قيمة العمود C فيه أكبر من 1000. (البيانات من الصف 2). الصيغة الصح في قاعدة Use a formula؟","opts":["=C2>1000","=$C2>1000","=C$2>1000","=$C$2>1000"],"a":1},"hint":"$C بتثبّت العمود وبتسيب الصف يتغير، فالصف كله يتلوّن حسب C بتاعه."},{"quiz":{"q":"أنهي خيار بيرسم شريط أفقي جوه كل خلية بطول يتناسب مع قيمتها؟","opts":["Icon Sets","Color Scales","Data Bars","Top/Bottom Rules"],"a":2},"hint":"Data Bars."},{"quiz":{"q":"لو غيّرت قيمة خلية ملوّنة بتنسيق شرطي وبقت مش مطابقة للشرط، إيه اللي بيحصل؟","opts":["اللون يفضل زي ما هو","اللون بيتشال تلقائيًا","إكسل بيدّي خطأ","لازم تمسح القاعدة"],"a":1},"hint":"التنسيق الشرطي ديناميكي وبيتحدّث تلقائيًا."}]},
+ {"id":"l34","lv":"محترف","title":"التحقق من البيانات Data Validation","pts":["بتمنع الغلط قبل ما يحصل: تحدّد إيه المسموح يتكتب في الخلية.","من <span class=\"kbd\">Data</span> ← <span class=\"kbd\">Data Validation</span>. في Allow تختار: Whole number (صحيح)، Decimal، <b>List</b> (قائمة منسدلة)، Date، Text length، Custom (معادلة).","للقائمة المنسدلة اختار List وفي Source اكتب القيم بفاصلة، أو حدّد نطاق خلايا.","تبويب <b>Input Message</b> بيظهر تلميح، وتبويب <b>Error Alert</b> بيحدد الرد: Stop (يمنع)، Warning (يحذّر)، Information (يبلّغ بس).","انتبه: لو حد <b>لصق</b> قيمة (Paste) فوق الخلية، التحقق ممكن يتخطّاه. وتقدر تكتشف المخالفات بـ <span class=\"kbd\">Circle Invalid Data</span>."],"tasks":[{"quiz":{"q":"عايز خلية الحالة تقبل بس «تم» أو «لسه». الاختيار الأنسب في Allow؟","opts":["Whole number","List","Text length","Date"],"a":1},"hint":"List بتعمل قائمة منسدلة بالخيارات المسموحة."},{"quiz":{"q":"أنهي نمط Error Alert بيمنع إدخال القيمة الغلط تمامًا؟","opts":["Information","Warning","Stop","مفيش حاجة تمنع"],"a":2},"hint":"Stop بيرفض القيمة."},{"quiz":{"q":"إزاي تعمل خلية العمر تقبل أرقام صحيحة من 18 لـ 60 بس؟","opts":["Allow: Whole number ← between 18 and 60","Allow: List بقيمة 18-60","Allow: Text length 18","مش ممكن"],"a":0},"hint":"Whole number مع between بحد أدنى وأقصى."}]},
+ {"id":"l35","lv":"محترف","title":"الجداول Tables وCtrl+T","pts":["حوّل بياناتك لـ <b>Table</b> بـ <span class=\"kbd\">Ctrl+T</span>: بتاخد تنسيق، وأزرار فلترة، وبتكبر لوحدها لما تضيف صفوف جديدة.","المعادلات في الجدول بتتكرر لوحدها لباقي الصفوف (Calculated Column).","بتقدر تستخدم أسماء الأعمدة بدل المراجع: <span class=\"kbd\">=SUM(Sales[المبلغ])</span> وده بيتحدّث تلقائيًا لما الجدول يكبر.","من تبويب <b>Table Design</b> تقدر تسمّي الجدول وتفعّل <b>Total Row</b> (صف إجماليات) وتضيف <b>Slicer</b>.","الـ Pivot والرسوم المبنية على جدول بتتوسّع معاه بسهولة."],"tasks":[{"quiz":{"q":"اختصار تحويل النطاق لجدول؟","opts":["Ctrl+T","Ctrl+B","Ctrl+K","Ctrl+Shift+T"],"a":0},"hint":"Ctrl+T."},{"quiz":{"q":"إيه ميزة =SUM(Sales[المبلغ]) على =SUM(C2:C100)؟","opts":["أسرع في الحساب","بتتحدّث تلقائيًا لما صفوف الجدول تزيد أو تقل","بتشتغل من غير جدول","مفيش فرق"],"a":1},"hint":"المراجع المنظّمة بتتبع حجم الجدول."},{"quiz":{"q":"كتبت معادلة في أول خلية من عمود في جدول ووجدتها اتكررت لباقي الصفوف. اسمها؟","opts":["Macro","Calculated Column","Pivot","Slicer"],"a":1},"hint":"Calculated Column."}]},
+ {"id":"l36","lv":"محترف","title":"لوحة المؤشرات Dashboard","pts":["الـ <b>Dashboard</b> صفحة واحدة بتلخّص الأرقام المهمة لمدير مش عايز يغرق في التفاصيل.","القاعدة: البيانات الخام في شيت، والـ Pivot في شيت، والـ Dashboard في شيت لوحده.","المكوّنات: <b>خلايا KPI</b> كبيرة (إجمالي المبيعات، عدد العملاء) بمعادلات SUM وCOUNT، و<b>رسوم</b> مبنية من Pivots، و<b>Slicers</b> (أزرار فلترة) بتتحكم في كذا Pivot مع بعض.","لربط Slicer بأكتر من Pivot: كليك يمين على الـ Slicer ← <b>Report Connections</b>.","خلّي الألوان قليلة والعناوين واضحة، وشيل خطوط الشبكة من <span class=\"kbd\">View</span> ← Gridlines."],"tasks":[{"quiz":{"q":"ازاي تخلّي فلتر واحد (Slicer) يتحكم في رسمين من Pivots مختلفة؟","opts":["مستحيل","Report Connections وتختار الـ Pivots","تنسخ الـ Slicer","تعمل Refresh"],"a":1},"hint":"Report Connections."},{"quiz":{"q":"أحسن تنظيم لملف Dashboard؟","opts":["كل حاجة في شيت واحد متلخبطة","البيانات الخام في شيت، والـ Pivot في شيت، والـ Dashboard لوحده","الـ Dashboard جوه نفس شيت البيانات الخام","من غير شيتات"],"a":1},"hint":"فصل البيانات عن العرض."},{"quiz":{"q":"إيه الغرض الأساسي من الـ Dashboard؟","opts":["تخزين كل البيانات","عرض أهم المؤشرات في نظرة واحدة","تشفير الملف","طباعة كل الصفوف"],"a":1},"hint":"ملخص سريع للقرار."}]},
+ {"id":"l37","lv":"محترف","title":"حماية الملفات والشيتات","pts":["كل الخلايا افتراضيًا <b>Locked</b>، بس القفل ده ما بيشتغل إلا لما تعمل <b>Protect Sheet</b>.","عشان تسيب خلايا الإدخال مفتوحة: حدّدها ← <span class=\"kbd\">Ctrl+1</span> ← تبويب <b>Protection</b> ← شيل علامة Locked، وبعدين <span class=\"kbd\">Review</span> ← <span class=\"kbd\">Protect Sheet</span>.","<b>Protect Workbook</b> بتحمي هيكل الملف (منع حذف أو إضافة شيتات).","باسورد حماية الشيت <b>مش أمان حقيقي</b>، هو بس بيمنع التعديل الغلط بالغلط.","للتشفير الحقيقي: <span class=\"kbd\">File</span> ← <span class=\"kbd\">Info</span> ← <span class=\"kbd\">Encrypt with Password</span>. ولو نسيت الباسورد ده <b>مفيش طريقة رسمية تسترجعه</b>."],"tasks":[{"quiz":{"q":"عايز الموظف يدخل بيانات في العمود B بس، وباقي الشيت مقفول. تعمل إيه؟","opts":["Protect Sheet على طول","تفك Locked من خلايا B الأول، وبعدين Protect Sheet","تخفي الأعمدة التانية بس","Encrypt بس"],"a":1},"hint":"فك Locked من خلايا الإدخال قبل الحماية."},{"quiz":{"q":"أنهي خيار بيشفّر الملف فعلًا بحيث ما يتفتحش من غير باسورد؟","opts":["Protect Sheet","Protect Workbook","Encrypt with Password","Hide Sheet"],"a":2},"hint":"Encrypt with Password."},{"quiz":{"q":"القفل على خلية (Locked) بيشتغل امتى؟","opts":["على طول","بعد Protect Sheet","بعد Save","بعد Refresh"],"a":1},"hint":"لازم تفعّل Protect Sheet."}]},
+ {"id":"l38","lv":"مشاريع","title":"مشروع 1: كشف مرتبات","pts":["مشروع حقيقي زي اللي بتعمله في الشغل: كشف مرتبات لـ 3 موظفين. الأعمدة: الاسم، الأساسي، نسبة البدل، البدل، الخصم، الصافي.","الخطوات: البدل = الأساسي × النسبة، الصافي = الأساسي + البدل − الخصم، وبعدين الإجماليات."],"tasks":[{"setup":{"A1":"الاسم","B1":"الأساسي","C1":"نسبة البدل","D1":"البدل","A2":"أحمد","B2":"5000","C2":"0.1","A3":"سارة","B3":"7000","C3":"0.2","A4":"علي","B4":"4000","C4":"0.15"},"ask":"احسب <span class=\"kbd\">البدل</span> لكل موظف في D2 وD3 وD4 (الأساسي × النسبة).","need":{"D2":500,"D3":1400,"D4":600},"rawHas":{"D2":"B2","D3":"B3","D4":"B4"},"ans":{"D2":"=B2*C2","D3":"=B3*C3","D4":"=B4*C4"},"hint":"في D2 اكتب =B2*C2 وكرّرها للصفوف اللي بعدها."},{"setup":{"A1":"الاسم","B1":"الأساسي","C1":"نسبة البدل","D1":"البدل","E1":"الخصم","F1":"الصافي","A2":"أحمد","B2":"5000","C2":"0.1","D2":"=B2*C2","E2":"200","A3":"سارة","B3":"7000","C3":"0.2","D3":"=B3*C3","E3":"300","A4":"علي","B4":"4000","C4":"0.15","D4":"=B4*C4","E4":"150"},"ask":"احسب <span class=\"kbd\">الصافي</span> في F2 وF3 وF4 (الأساسي + البدل − الخصم).","need":{"F2":5300,"F3":8100,"F4":4450},"rawHas":{"F2":"B2","F3":"B3","F4":"B4"},"ans":{"F2":"=B2+D2-E2","F3":"=B3+D3-E3","F4":"=B4+D4-E4"},"hint":"=B2+D2-E2 وكرّرها."},{"setup":{"A1":"الاسم","F1":"الصافي","A2":"أحمد","F2":"5300","A3":"سارة","F3":"8100","A4":"علي","F4":"4450"},"ask":"في <span class=\"kbd\">B6</span> إجمالي الصافي بتاع الكل، وفي <span class=\"kbd\">B7</span> أعلى صافي.","need":{"B6":17850,"B7":8100},"rawHas":{"B6":"SUM","B7":"MAX"},"ans":{"B6":"=SUM(F2:F4)","B7":"=MAX(F2:F4)"},"hint":"=SUM(F2:F4) و =MAX(F2:F4)"}]},
+ {"id":"l39","lv":"مشاريع","title":"مشروع 2: متابعة المخزون","pts":["جدول مخزون: الصنف، الكمية، حد الطلب، السعر. هنعمل حالة كل صنف وقيمة المخزون وملخص.","هتستخدم IF وCOUNTIF وINDEX+MATCH مع بعض."],"tasks":[{"setup":{"A1":"الصنف","B1":"الكمية","C1":"حد الطلب","D1":"السعر","A2":"قلم","B2":"120","C2":"50","D2":"3","A3":"كراسة","B3":"30","C3":"40","D3":"12","A4":"دبوس","B4":"0","C4":"25","D4":"1","A5":"ملف","B5":"45","C5":"45","D5":"8"},"ask":"في العمود E اكتب الحالة: لو الكمية أقل من أو تساوي حد الطلب اكتب «اطلب» وإلا «كفاية» (E2 لـ E5).","need":{"E2":"كفاية","E3":"اطلب","E4":"اطلب","E5":"اطلب"},"rawHas":{"E2":"IF","E5":"IF"},"ans":{"E2":"=IF(B2<=C2,\"اطلب\",\"كفاية\")","E3":"=IF(B3<=C3,\"اطلب\",\"كفاية\")","E4":"=IF(B4<=C4,\"اطلب\",\"كفاية\")","E5":"=IF(B5<=C5,\"اطلب\",\"كفاية\")"},"hint":"=IF(B2<=C2,\"اطلب\",\"كفاية\")"},{"setup":{"A1":"الصنف","B1":"الكمية","D1":"السعر","A2":"قلم","B2":"120","D2":"3","A3":"كراسة","B3":"30","D3":"12","A4":"دبوس","B4":"0","D4":"1","A5":"ملف","B5":"45","D5":"8"},"ask":"في F2:F5 قيمة مخزون كل صنف (الكمية × السعر)، وفي <span class=\"kbd\">F7</span> إجمالي القيمة.","need":{"F2":360,"F3":360,"F4":0,"F5":360,"F7":1080},"rawHas":{"F2":"B2","F7":"SUM"},"ans":{"F2":"=B2*D2","F3":"=B3*D3","F4":"=B4*D4","F5":"=B5*D5","F7":"=SUM(F2:F5)"},"hint":"=B2*D2 وكرّرها، و =SUM(F2:F5) في F7."},{"setup":{"A1":"الصنف","D1":"السعر","E1":"الحالة","A2":"قلم","D2":"3","E2":"كفاية","A3":"كراسة","D3":"12","E3":"اطلب","A4":"دبوس","D4":"1","E4":"اطلب","A5":"ملف","D5":"8","E5":"اطلب"},"ask":"في <span class=\"kbd\">B7</span> عدد الأصناف اللي حالتها «اطلب»، وفي <span class=\"kbd\">B8</span> اسم أغلى صنف سعرًا (INDEX + MATCH).","need":{"B7":3,"B8":"كراسة"},"rawHas":{"B7":"COUNTIF","B8":"MATCH"},"ans":{"B7":"=COUNTIF(E2:E5,\"اطلب\")","B8":"=INDEX(A2:A5,MATCH(MAX(D2:D5),D2:D5,0))"},"hint":"=COUNTIF(E2:E5,\"اطلب\") و =INDEX(A2:A5,MATCH(MAX(D2:D5),D2:D5,0))"}]},
+ {"id":"l40","lv":"مشاريع","title":"مشروع 3: تقرير مبيعات","pts":["تقرير مبيعات 3 شهور لفرعين (القاهرة والإسكندرية): الشهر في A، المنطقة في B، المبيعات في C (من الصف 2).","هتطلّع إجماليات بشرط، وأرقام مقارنة، وأفضل شهر."],"tasks":[{"setup":{"A1":"الشهر","B1":"المنطقة","C1":"المبيعات","A2":"يناير","B2":"قاهرة","C2":"1000","A3":"يناير","B3":"إسكندرية","C3":"800","A4":"فبراير","B4":"قاهرة","C4":"1200","A5":"فبراير","B5":"إسكندرية","C5":"700","A6":"مارس","B6":"قاهرة","C6":"900","A7":"مارس","B7":"إسكندرية","C7":"1100"},"ask":"في <span class=\"kbd\">E1</span> إجمالي مبيعات القاهرة، وفي <span class=\"kbd\">E2</span> إجمالي الإسكندرية.","need":{"E1":3100,"E2":2600},"rawHas":{"E1":"SUMIF","E2":"SUMIF"},"ans":{"E1":"=SUMIF(B2:B7,\"قاهرة\",C2:C7)","E2":"=SUMIF(B2:B7,\"إسكندرية\",C2:C7)"},"hint":"=SUMIF(B2:B7,\"قاهرة\",C2:C7)"},{"setup":{"A1":"الشهر","B1":"المنطقة","C1":"المبيعات","A2":"يناير","B2":"قاهرة","C2":"1000","A3":"يناير","B3":"إسكندرية","C3":"800","A4":"فبراير","B4":"قاهرة","C4":"1200","A5":"فبراير","B5":"إسكندرية","C5":"700","A6":"مارس","B6":"قاهرة","C6":"900","A7":"مارس","B7":"إسكندرية","C7":"1100"},"ask":"في <span class=\"kbd\">E3</span> مبيعات الإسكندرية في فبراير (SUMIFS)، وفي <span class=\"kbd\">E4</span> عدد العمليات اللي مبيعاتها 1000 أو أكتر.","need":{"E3":700,"E4":3},"rawHas":{"E3":"SUMIFS","E4":"COUNTIF"},"ans":{"E3":"=SUMIFS(C2:C7,A2:A7,\"فبراير\",B2:B7,\"إسكندرية\")","E4":"=COUNTIF(C2:C7,\">=1000\")"},"hint":"=SUMIFS(C2:C7,A2:A7,\"فبراير\",B2:B7,\"إسكندرية\") و =COUNTIF(C2:C7,\">=1000\")"},{"setup":{"A1":"الشهر","B1":"المنطقة","C1":"المبيعات","A2":"يناير","B2":"قاهرة","C2":"1000","A3":"يناير","B3":"إسكندرية","C3":"800","A4":"فبراير","B4":"قاهرة","C4":"1200","A5":"فبراير","B5":"إسكندرية","C5":"700","A6":"مارس","B6":"قاهرة","C6":"900","A7":"مارس","B7":"إسكندرية","C7":"1100"},"ask":"في <span class=\"kbd\">E5</span> نسبة تغيّر مبيعات القاهرة من يناير لمارس ((مارس − يناير) ÷ يناير)، وفي <span class=\"kbd\">E6</span> الشهر اللي فيه أعلى عملية بيع.","need":{"E5":-0.1,"E6":"فبراير"},"rawHas":{"E5":"C6","E6":"MATCH"},"ans":{"E5":"=(C6-C2)/C2","E6":"=INDEX(A2:A7,MATCH(MAX(C2:C7),C2:C7,0))"},"hint":"=(C6-C2)/C2 و =INDEX(A2:A7,MATCH(MAX(C2:C7),C2:C7,0))"}]}
 ];
+var EXAMS={"مبتدئ":[["الخلية اللي في العمود C والصف 5 اسمها؟",["5C","C5","C-5","CC5"],1],["أي معادلة صح؟",["A1+A2=","=A1+A2","A1+A2","=+A1 A2"],1],["=SUM(A1:A4) بتعمل إيه؟",["تجمع الخلايا من A1 لـ A4","تضرب الخلايا","تعد الخلايا بس","بتاخد أول وآخر خلية بس"],0],["لو A1=10 وB1=4، يبقى =A1/B1 =؟",["40","2.5","6","14"],1],["=AVERAGE(2,4,6) =؟",["12","3","4","6"],2]],"متوسط":[["=IF(5>3,\"أه\",\"لأ\") بترجّع؟",["أه","لأ","TRUE","خطأ"],0],["=AND(TRUE,FALSE) =؟",["TRUE","FALSE","1","خطأ"],1],["أنهي دالة تجمع بشرط؟",["SUMIF","COUNTIF","LEFT","TRIM"],0],["=\"أ\"&\"ب\" =؟",["أب","أ ب","أ&ب","خطأ"],0],["=LEFT(\"إكسل\",2) =؟",["إك","سل","إكس","ل"],0]],"متقدم":[["أنهي دالة بتبحث في عمود وتجيب قيمة من عمود تاني؟",["VLOOKUP","SUM","LEN","ROUND"],0],["IFERROR بتفيد في؟",["تجميع الأرقام","إخفاء رسالة الخطأ وإظهار قيمة بديلة","ترتيب البيانات","حماية الملف"],1],["=MOD(10,3) =؟",["3","1","0","10"],1],["المرجع المطلق ثابت اتكتب إزاي؟",["A1","$A$1","A$1$","#A1"],1],["=ROUND(2.567,1) =؟",["2.5","2.6","2.57","3"],1]],"محترف":[["=SUMIFS(C:C,A:A,\"س\",B:B,\"ص\") بتجمع C لما؟",["A تساوي س أو B تساوي ص","A تساوي س وB تساوي ص","A فقط","B فقط"],1],["أنهي دالة بتحسب فرق السنين بين تاريخين بالضبط؟",["DATEDIF","TEXT","SUMIF","LEN"],0],["في SUMIFS، نطاق الجمع بيتكتب؟",["آخر حاجة","أول حاجة","في النص","مش لازم"],1],["الـ Pivot لما البيانات الأصلية تتغير؟",["بيتحدث لوحده","محتاج Refresh","بيتمسح","بيتشفر"],1],["أنسب رسم لتتبّع المبيعات شهريًا؟",["Pie","Line","Radar","Donut"],1]]};
+var LVS=["مبتدئ","متوسط","متقدم","محترف","مشاريع"];
 
 /* ---------- حالة الشاشة ---------- */
 var view="home",curL=null,curT=0,raw={},sel="A1",sheet=null;
-var ROWS=8,COLS=8;
+var ROWS=8,COLS=8,qsel=-1;
 
 function head(t){$("#ttl").textContent=t;}
 function home(){
@@ -297,9 +310,18 @@ function home(){
  var next=-1;for(var ni=0;ni<LESSONS.length;ni++){if(!S.done[LESSONS[ni].id]){next=ni;break;}}
  if(done>0&&next>=0){h+='<div class="card resume" data-l="'+next+'" style="cursor:pointer;border-color:var(--accent);background:var(--accent-soft,#eef2ff)"><h3 style="margin:0 0 2px">كمّل من حيث وقفت</h3><div class="sub">درس '+(next+1)+': '+esc(LESSONS[next].title)+' ‹</div></div>';}
  h+='<div class="card"><h3>الدروس</h3><div class="sub">كل درس فيه شرح بسيط وتمرين عملي بيتصحّح تلقائي.</div></div>';
- LESSONS.forEach(function(L,i){
-  h+='<div class="lesson'+(S.done[L.id]?" done":"")+'" data-l="'+i+'"><div class="num">'+(i+1)+'</div><div><h4>'+esc(L.title)+'</h4><span class="lv">'+esc(L.lv)+' · '+L.tasks.length+' تمرين</span></div><div class="st">'+(S.done[L.id]?"✓":"‹")+'</div></div>';
+ LVS.forEach(function(lv){
+  var idx=[];LESSONS.forEach(function(L,i){if(L.lv===lv)idx.push(i);});
+  var dn=idx.filter(function(i){return S.done[LESSONS[i].id];}).length;
+  h+='<div class="lvh"><span>مستوى '+lv+'</span><span>'+dn+'/'+idx.length+'</span></div>';
+  idx.forEach(function(i){var L=LESSONS[i];
+   h+='<div class="lesson'+(S.done[L.id]?" done":"")+'" data-l="'+i+'"><div class="num">'+(i+1)+'</div><div><h4>'+esc(L.title)+'</h4><span class="lv">'+esc(L.lv)+' · '+L.tasks.length+' تمرين</span></div><div class="st">'+(S.done[L.id]?"✓":"‹")+'</div></div>';
+  });
+  if(!EXAMS[lv])return;
+  var open=dn===idx.length,sc=S.exam[lv],pass=sc!=null&&sc>=70;
+  h+='<div class="lesson exam'+(pass?" done":"")+(open?"":" lock")+'" '+(open?'data-x="'+lv+'"':'')+'><div class="num">★</div><div><h4>امتحان مستوى '+lv+'</h4><span class="lv">'+(open?(sc!=null?'أعلى نتيجة: '+sc+'%':'5 أسئلة · النجاح 70%'):'خلّص كل دروس المستوى الأول')+'</span></div><div class="st">'+(pass?"✓":(open?"‹":"🔒"))+'</div></div>';
  });
+ var ck=certOK();h+='<div class="lesson exam'+(ck?" done":" lock")+'" '+(ck?'data-cert="1"':'')+'><div class="num">🎓</div><div><h4>شهادة إتمام الدورة</h4><span class="lv">'+(ck?'مبروك! اعمل شهادتك باسمك':'خلّص كل الدروس والمشاريع وامتحانات المستويات')+'</span></div><div class="st">'+(ck?"‹":"🔒")+'</div></div>';
  h+='<div class="card"><h3>ليه تسجّل دخولك؟</h3><div class="sub">تقدّمك بيتحفظ على حسابك في جوجل ويكمّل معاك على أي موبايل. من غير حساب التقدم بيتسجّل على الجهاز ده بس.</div></div>';
  $("#app").innerHTML=h;
 }
@@ -315,7 +337,11 @@ function renderLesson(){
  var L=curL,t=L.tasks[curT];
  var h='<div class="card"><span class="chip">'+esc(L.lv)+'</span> <span class="chip">درس '+(LESSONS.indexOf(L)+1)+'/'+LESSONS.length+'</span> <span class="chip">تمرين '+(curT+1)+'/'+L.tasks.length+'</span>';
  h+='<ul class="points" style="margin-top:8px">'+L.pts.map(function(p){return "<li>"+p+"</li>";}).join("")+"</ul></div>";
- h+='<div class="taskbox"><b>المطلوب:</b> '+t.ask+'</div>';
+ if(!t.quiz)h+='<div class="taskbox"><b>المطلوب:</b> '+t.ask+'</div>';
+ if(t.quiz){qsel=-1;h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+t.quiz.q+'</div>'+t.quiz.opts.map(function(o,oi){return '<button class="qopt" data-q="'+oi+'">'+esc(o)+'</button>';}).join("")+'<div class="row2"><button class="btn" id="bcheck">تحقّق من الإجابة</button></div><div class="feedback" id="fb"></div></div>';
+  $("#app").innerHTML=h;
+  [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){qsel=+b.dataset.q;[].forEach.call(document.querySelectorAll(".qopt"),function(x){x.classList.toggle("on",x===b);});};});
+  $("#bcheck").onclick=checkTask;return;}
  h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">A1</div><input id="fin" placeholder="اكتب قيمة أو معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
  h+='<div class="gridwrap"><table class="grid" id="grid"></table></div>';
  h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="bcheck">تحقّق من الإجابة</button></div>';
@@ -350,8 +376,8 @@ function commitBar(silent){
  if(!silent)$("#fin").focus();
 }
 function checkTask(){
- commitBar(true);
  var t=curL.tasks[curT],fb=$("#fb"),miss=[];
+ if(t.quiz){if(qsel<0){fb.className="feedback bad";fb.textContent="اختار إجابة الأول.";return;}if(qsel!==t.quiz.a)miss=["الاختيار"];}else{commitBar(true);
  Object.keys(t.need||{}).forEach(function(a){
   var want=t.need[a],got=sheet.get(a);
   if(want==="__any__"){if(got===""||(typeof got==="string"&&!got.trim()))miss.push(a);}
@@ -361,10 +387,10 @@ function checkTask(){
  Object.keys(t.rawHas||{}).forEach(function(a){
   var r=sheet.raw(a).toUpperCase();
   if(r.indexOf(t.rawHas[a].toUpperCase())<0&&miss.indexOf(a)<0)miss.push(a);
- });
+ });}
  if(miss.length){
   fb.className="feedback bad";
-  fb.innerHTML="لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>تلميح: "+esc(t.hint||"");
+  fb.innerHTML=(t.quiz?"إجابة غلط. ":"لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>")+"تلميح: "+esc(t.hint||"");
  }else{
   fb.className="feedback ok";
   var last=curT===curL.tasks.length-1;
@@ -376,6 +402,55 @@ function checkTask(){
    else home();
   };
  }
+}
+function examView(lv){
+ view="exam";head("امتحان "+lv);$("#back").style.display="";
+ var Qs=EXAMS[lv],ans=[];
+ var h='<div class="card"><h3>امتحان مستوى '+lv+'</h3><div class="sub">اختار إجابة لكل سؤال. النجاح من 70%. تقدر تعيد الامتحان.</div></div>';
+ Qs.forEach(function(q,qi){h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+(qi+1)+'. '+esc(q[0])+'</div>'+q[1].map(function(o,oi){return '<button class="qopt" data-qi="'+qi+'" data-oi="'+oi+'">'+esc(o)+'</button>';}).join("")+'</div>';});
+ h+='<button class="btn" id="bgrade">صحّح الامتحان</button><div class="feedback" id="xfb"></div>';
+ $("#app").innerHTML=h;
+ [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){var qi=+b.dataset.qi;ans[qi]=+b.dataset.oi;[].forEach.call(document.querySelectorAll('.qopt[data-qi="'+qi+'"]'),function(x){x.classList.toggle("on",x===b);});};});
+ $("#bgrade").onclick=function(){
+  var fb=$("#xfb");
+  for(var i=0;i<Qs.length;i++){if(ans[i]==null){fb.className="feedback bad";fb.textContent="جاوب على كل الأسئلة الأول (ناقص سؤال "+(i+1)+").";return;}}
+  var ok=0;Qs.forEach(function(q,i){if(ans[i]===q[2])ok++;});
+  var pct=Math.round(ok*100/Qs.length);
+  if(S.exam[lv]==null||pct>S.exam[lv]){S.exam[lv]=pct;save();}
+  fb.className="feedback "+(pct>=70?"ok":"bad");
+  fb.innerHTML=(pct>=70?"مبروك! نجحت ✓ ":"لسه ما نجحتش. ")+"نتيجتك "+pct+"% ("+ok+" من "+Qs.length+")"+'<button class="btn" id="xback">الرجوع للدروس</button>';
+  $("#xback").onclick=home;
+ };
+}
+function certOK(){
+ for(var i=0;i<LESSONS.length;i++){if(!S.done[LESSONS[i].id])return false;}
+ for(var j=0;j<LVS.length;j++){if(EXAMS[LVS[j]]&&!(S.exam[LVS[j]]>=70))return false;}
+ return true;
+}
+function certView(){
+ view="cert";head("الشهادة");$("#back").style.display="";
+ var u=window.MHAuth&&MHAuth.user(),nm=S.name||(u&&u.displayName)||"";
+ $("#app").innerHTML='<div class="card"><h3>شهادة إتمام الدورة</h3><div class="sub">اكتب اسمك زي ما عايزه يظهر على الشهادة.</div><input id="cname" class="cin" maxlength="40" placeholder="الاسم" value="'+esc(nm)+'"><button class="btn" id="cmake">اعمل الشهادة</button></div><div class="card" id="cbox" style="display:none"><canvas id="cv" width="1200" height="800" style="width:100%;border-radius:10px;border:1px solid var(--line)"></canvas><button class="btn g" id="cdl">نزّل الشهادة كصورة</button></div>';
+ $("#cmake").onclick=function(){
+  var n=$("#cname").value.trim();if(!n){$("#cname").focus();return;}
+  S.name=n;save();
+  var cv=$("#cv"),c=cv.getContext("2d");
+  c.fillStyle="#fffdf6";c.fillRect(0,0,1200,800);
+  c.strokeStyle="#0f6b3a";c.lineWidth=14;c.strokeRect(30,30,1140,740);
+  c.strokeStyle="#c9a227";c.lineWidth=4;c.strokeRect(54,54,1092,692);
+  c.textAlign="center";c.direction="rtl";
+  c.fillStyle="#0f6b3a";c.font="bold 64px Tahoma, Arial, sans-serif";c.fillText("شهادة إتمام",600,170);
+  c.fillStyle="#333";c.font="30px Tahoma, Arial, sans-serif";c.fillText("تشهد دورة «إكسلها» لتعلّم إكسل بالممارسة بأن",600,260);
+  c.fillStyle="#c9a227";c.font="bold 78px Tahoma, Arial, sans-serif";c.fillText(n,600,390);
+  c.fillStyle="#333";c.font="30px Tahoma, Arial, sans-serif";
+  c.fillText("أتمّ "+LESSONS.length+" درسًا وتمارينها، واجتاز امتحانات المستويات الأربعة،",600,480);
+  c.fillText("وأنهى المشاريع العملية: كشف مرتبات، ومخزون، وتقرير مبيعات.",600,530);
+  var d=new Date();c.fillStyle="#666";c.font="24px Tahoma, Arial, sans-serif";
+  c.fillText(d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate(),600,640);
+  c.font="20px Tahoma, Arial, sans-serif";c.fillText("شهادة إتمام داخل التطبيق، مش معتمدة من جهة رسمية",600,700);
+  $("#cbox").style.display="";
+  $("#cdl").onclick=function(){var a=document.createElement("a");a.download="excel-certificate.png";a.href=cv.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove();};
+ };
 }
 function terms(){
  view="terms";head("الشروط والخصوصية");$("#back").style.display="";
@@ -393,8 +468,10 @@ function route(){
  home();
 }
 /* ---------- أحداث عامة ---------- */
-$("#back").onclick=function(){if(view==="lesson"){home();}else if(view==="terms"){location.hash="";home();}};
+$("#back").onclick=function(){if(view==="lesson"||view==="exam"||view==="cert"){home();}else if(view==="terms"){location.hash="";home();}};
 $("#app").addEventListener("click",function(e){
+ if(e.target.closest("[data-cert]")){certView();return;}
+ var x=e.target.closest("[data-x]");if(x){examView(x.dataset.x);return;}
  var l=e.target.closest("[data-l]");if(l){openLesson(+l.dataset.l);}
 });
 function authUI(){
@@ -407,7 +484,10 @@ window.addEventListener("hashchange",route);
 window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save();}catch(e){}}});
 load();route();
 if(window.MHAuth){try{MHAuth.init({appId:"excel",getData:function(){return S;},applyData:function(d){
- if(d&&d.done){Object.keys(d.done).forEach(function(k){S.done[k]=true;});save();if(view==="home")home();}
+ if(d&&d.done){Object.keys(d.done).forEach(function(k){S.done[k]=true;});}
+ if(d&&d.name&&!S.name)S.name=d.name;
+ if(d&&d.exam){Object.keys(d.exam).forEach(function(k){if(S.exam[k]==null||d.exam[k]>S.exam[k])S.exam[k]=d.exam[k];});}
+ if(d){save();if(view==="home")home();}
 }});}catch(e){} MHAuth.onChange(authUI);authUI();}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
