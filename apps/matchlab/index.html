@@ -281,7 +281,7 @@ function medianGrid(grids){
 function bestShift(G,M){
   // camera shake compensation: find the small translation that best aligns the frame to the median
   const gw=M.gw,gh=M.gh;let bdx=0,bdy=0,bd=1e18;
-  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
     let s=0,n=0;
     for(let gy=3;gy<gh-3;gy+=2)for(let gx=3;gx<gw-3;gx+=2){
       const i=(gy*gw+gx)*3,j=((gy+dy)*gw+gx+dx)*3;
@@ -294,7 +294,7 @@ function bestShift(G,M){
 function findBlobs(img,M,g,sdx,sdyn){
   g=g||[1,1,1];sdx=sdx||0;sdyn=sdyn||0;
   const w=img.width,h=img.height,d=img.data;
-  const gw=M.gw,gh=M.gh,mask=new Uint8Array(gw*gh);
+  const gw=M.gw,gh=M.gh,mask=new Uint8Array(gw*gh),dgrid=new Float32Array(gw*gh);
   for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){
     const x=gx*3,y=gy*3,o=(y*w+x)*4;
     const r=d[o]*g[0],gg=d[o+1]*g[1],bb=d[o+2]*g[2];
@@ -304,16 +304,17 @@ function findBlobs(img,M,g,sdx,sdyn){
     if(mx<0||my<0||mx>=gw||my>=gh)continue;
     const mo=(my*gw+mx)*3;
     const dr=r-M.g[mo],dg=gg-M.g[mo+1],db=bb-M.g[mo+2];
-    if(dr*dr+dg*dg+db*db>40*40)mask[gy*gw+gx]=1;
+    const dv=dr*dr+dg*dg+db*db;
+    if(dv>40*40){mask[gy*gw+gx]=1;dgrid[gy*gw+gx]=dv}
   }
   const seen=new Uint8Array(gw*gh),out=[];
   for(let i=0;i<gw*gh;i++){
     if(!mask[i]||seen[i])continue;
-    const st=[i];seen[i]=1;let sx=0,sy=0,sr=0,sg=0,sb=0,n=0,minx=gw,maxx=0,miny=gh,maxy=0;
+    const st=[i];seen[i]=1;let sx=0,sy=0,sr=0,sg=0,sb=0,n=0,sdv=0,minx=gw,maxx=0,miny=gh,maxy=0;
     while(st.length){
       const j=st.pop(),gx=j%gw,gy=(j/gw)|0;
       const x=gx*3,y=gy*3,o=(y*w+x)*4;
-      sx+=gx;sy+=gy;sr+=d[o];sg+=d[o+1];sb+=d[o+2];n++;
+      sx+=gx;sy+=gy;sr+=d[o];sg+=d[o+1];sb+=d[o+2];n++;sdv+=dgrid[j];
       if(gx<minx)minx=gx;if(gx>maxx)maxx=gx;if(gy<miny)miny=gy;if(gy>maxy)maxy=gy;
       if(gx>0&&mask[j-1]&&!seen[j-1]){seen[j-1]=1;st.push(j-1)}
       if(gx<gw-1&&mask[j+1]&&!seen[j+1]){seen[j+1]=1;st.push(j+1)}
@@ -321,6 +322,12 @@ function findBlobs(img,M,g,sdx,sdyn){
       if(gy<gh-1&&mask[j+gw]&&!seen[j+gw]){seen[j+gw]=1;st.push(j+gw)}
     }
     if(n>=6&&n<=500){
+      // shake artifact check: blob color must differ from the median under its own centroid
+      const mcx=Math.max(0,Math.min(gw-1,Math.round(sx/n))),mcy=Math.max(0,Math.min(gh-1,Math.round(sy/n)));
+      const mo=(mcy*gw+mcx)*3;
+      const mdr=sr/n-M.g[mo],mdg=sg/n-M.g[mo+1],mdb=sb/n-M.g[mo+2];
+      if(mdr*mdr+mdg*mdg+mdb*mdb<=45*45)continue;
+      if(sdv/n<55*55)continue; // weak average difference from background: wall/line/logo edge, not a person
       const bw=(maxx-minx+1)/gw,bh=(maxy-miny+1)/gh;
       if(bh>bw*0.8){ // taller than wide-ish: person, not a line
         const pad=bh*0.35;
@@ -338,40 +345,67 @@ $('detect').onclick=async()=>{
   $('detect').disabled=true;
   const t0=+$('t0').value||0,t1=Math.min(+$('t1').value||30,vid.duration);
   const NF=10,span=Math.max(t1-t0,1);
-  const all=[];
-  const imgs=[];
+  const imgs=[],zimgs=[];
   for(let k=0;k<NF;k++){
     const t=t0+span*k/NF;
     await seekTo(t);
     ax.drawImage(vid,0,0,ac.width,ac.height);
-    imgs.push(ax.getImageData(0,0,ac.width,ac.height));
-    imgs[imgs.length-1].t=t;
+    const im=ax.getImageData(0,0,ac.width,ac.height);im.t=t;imgs.push(im);
+    // 2x zoom of the top half: distant players become big enough to detect
+    ax.drawImage(vid,0,0,vid.videoWidth,vid.videoHeight/2,0,0,ac.width,ac.height);
+    const zm=ax.getImageData(0,0,ac.width,ac.height);zm.t=t;zimgs.push(zm);
     $('detProg').textContent='بيلقط فريمات... '+ar(Math.round((k+1)/NF*100))+'٪';
     await new Promise(r=>setTimeout(r,0));
   }
   $('detProg').textContent='بيحدد الأرضية والخلفية...';
   await new Promise(r=>setTimeout(r,0));
-  const grids=imgs.map(gridOf);
-  const med=medianGrid(grids);
+  const grids=imgs.map(gridOf),zgrids=zimgs.map(gridOf);
+  const med=medianGrid(grids),zmed=medianGrid(zgrids);
+  // static background palette: the median's dominant colors (floor, walls, lines)
+  const bgHist={};
+  for(let i=0;i<med.g.length;i+=3){const k=(med.g[i]>>4)+','+(med.g[i+1]>>4)+','+(med.g[i+2]>>4);bgHist[k]=(bgHist[k]||0)+1}
+  const bgCols=Object.keys(bgHist).sort((a,b)=>bgHist[b]-bgHist[a]).slice(0,4).map(k=>k.split(',').map(v=>v*16+8));
+  const frameBlobs=[];
   for(let k=0;k<NF;k++){
     const sh=bestShift(grids[k],med);
-    findBlobs(imgs[k],med,null,sh[0],sh[1]).forEach(b=>{b.t=imgs[k].t;all.push(b)});
+    const merged=findBlobs(imgs[k],med,null,sh[0],sh[1]);
+    const zsh=bestShift(zgrids[k],zmed);
+    // zoom-pass blobs map back to full-frame coords: x unchanged, y halves
+    findBlobs(zimgs[k],zmed,null,zsh[0],zsh[1]).forEach(z=>{
+      z.cy/=2;z.sy/=2;z.ey/=2;
+      const dup=merged.find(f=>Math.abs(f.cx-z.cx)<0.08&&Math.abs(f.cy-z.cy)<0.08&&
+        ((f.col[0]-z.col[0])**2+(f.col[1]-z.col[1])**2+(f.col[2]-z.col[2])**2)<50*50);
+      if(dup){if(z.size>dup.size)Object.assign(dup,z)}
+      else merged.push(z);
+    });
+    merged.forEach(b=>b.t=imgs[k].t);
+    frameBlobs.push(merged);
     $('detProg').textContent='بيدور على اللاعيبة... '+ar(Math.round((k+1)/NF*100))+'٪';
     await new Promise(r=>setTimeout(r,0));
   }
+  // tracklets: match blobs across frames by color + position; each tracklet = one person,
+  // so several players wearing the same color still come out as separate candidates
   const clusters=[];
-  all.forEach(b=>{
-    let best=null,bd=65*65;
-    clusters.forEach(c=>{const dd=(c.col[0]-b.col[0])**2+(c.col[1]-b.col[1])**2+(c.col[2]-b.col[2])**2;if(dd<bd){bd=dd;best=c}});
-    if(best){best.col=best.col.map((v,i)=>(v*best.n+b.col[i])/(best.n+1));best.n++;best.times[b.t]=1;if(b.size>best.big.size)best.big=b}
-    else clusters.push({col:b.col.slice(),n:1,big:b,times:{[b.t]:1}});
+  frameBlobs.forEach((bs,k)=>{
+    bs.forEach(b=>{
+      let best=null,bs2=1e18;
+      clusters.forEach(tr=>{
+        if(tr.lastK===k||k-tr.lastK>2)return;
+        const cd=(tr.col[0]-b.col[0])**2+(tr.col[1]-b.col[1])**2+(tr.col[2]-b.col[2])**2;
+        if(cd>50*50)return;
+        const pd=(tr.cx-b.cx)**2+(tr.cy-b.cy)**2;
+        if(pd>0.22*0.22)return;
+        const s=pd+cd/1e6;
+        if(s<bs2){bs2=s;best=tr}
+      });
+      if(best){
+        best.col=best.col.map((v,i)=>(v*best.n+b.col[i])/(best.n+1));
+        best.cx=(best.cx*best.n+b.cx)/(best.n+1);best.cy=(best.cy*best.n+b.cy)/(best.n+1);
+        best.n++;best.lastK=k;best.times[b.t]=1;best.lx=b.cx;best.ly=b.cy;
+        if(b.size>best.big.size)best.big=b;
+      }else clusters.push({col:b.col.slice(),cx:b.cx,cy:b.cy,n:1,lastK:k,times:{[b.t]:1},big:b,fx:b.cx,fy:b.cy,lx:b.cx,ly:b.cy});
+    });
   });
-  // merge clusters whose colors are nearly identical (same shirt counted twice)
-  for(let i=clusters.length-1;i>=0;i--)for(let j=0;j<i;j++){
-    const a=clusters[i],b=clusters[j];
-    const dd=(a.col[0]-b.col[0])**2+(a.col[1]-b.col[1])**2+(a.col[2]-b.col[2])**2;
-    if(dd<28*28){b.col=b.col.map((v,k)=>(v*b.n+a.col[k])/(b.n+a.n));b.n+=a.n;Object.assign(b.times,a.times);if(a.big.size>b.big.size)b.big=a.big;clusters.splice(i,1);break}
-  }
   // strict auto-filtering: keep only likely on-court players, move the rest to "more"
   const spread=c=>Math.max(...c.col)-Math.min(...c.col);
   const ok=c=>c.n>=2&&c.big.size>=12;
@@ -383,13 +417,22 @@ $('detect').onclick=async()=>{
     if(c.big.sy<=0.01||c.big.sx<=0.005||c.big.ex>=0.995)return 'على طرف الصورة';
     if((c.col[0]+c.col[1]+c.col[2])/3<80)return 'غامق أوي';
     if(Object.keys(c.times).length<2)return 'ظهر في فريم واحد بس';
+    // static across all sightings: wall panels, door frames, logo edges — players move
+    if(Object.keys(c.times).length>=3&&((c.lx-c.fx)**2+(c.ly-c.fy)**2)<0.03*0.03)return 'ثابت مكانه';
+    if(c.big.size<25)return 'صغير أوي';
+    if(spread(c)<40)return 'ألوانه قريبة من الخلفية';
+    // background-colored: wall/floor/line patches that shake misaligned
+    for(const bg of bgCols){const dr=c.col[0]-bg[0],dg=c.col[1]-bg[1],db=c.col[2]-bg[2];
+      if(dr*dr+dg*dg+db*db<=50*50)return 'لون الخلفية'}
     if(Hd){const p=applyH(Hd,c.big.cx,c.big.ey);
       if(p[0]<-pwv*0.08||p[0]>pwv*1.08||p[1]<-phv*0.08||p[1]>phv*1.08)return 'بره الملعب'}
     return null;
   };
   const pass=clusters.filter(c=>ok(c)&&!why(c));
   // main team colors: top 2 vivid color families among survivors, by sightings
-  const vivid=pass.filter(c=>spread(c)>=30).sort((a,b)=>b.n-a.n);
+  // team colors must differ strongly from the background palette, else wall patches hijack a slot
+  const farFromBg=c=>bgCols.every(bg=>{const dr=c.col[0]-bg[0],dg=c.col[1]-bg[1],db=c.col[2]-bg[2];return dr*dr+dg*dg+db*db>60*60});
+  const vivid=pass.filter(c=>spread(c)>=30&&farFromBg(c)).sort((a,b)=>b.n-a.n);
   const teams=[];
   for(const c of vivid){
     if(teams.length>=2)break;
