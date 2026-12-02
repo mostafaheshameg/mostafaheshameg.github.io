@@ -78,7 +78,7 @@ input.nm{letter-spacing:0;text-transform:none;font-size:16px}
 body.dragging{user-select:none;-webkit-user-select:none}
 .hand .tile .pips i{width:calc(var(--tw)*.16);height:calc(var(--tw)*.16)}.hand .tile::after{width:9px;height:9px}
 .hand .tile.ok{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 3px rgba(245,197,66,.28),0 0 16px 3px rgba(245,197,66,.55);animation:okglow 1.8s ease-in-out infinite}.hand .tile.no{opacity:.5;filter:saturate(.6)}.hand .tile.lift{animation:none}.hand .tile.shake{animation:shk .35s}@keyframes shk{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}.tile.ghost.hot{opacity:.85;outline-width:4px;box-shadow:0 0 18px 6px rgba(245,197,66,.8)}@keyframes okglow{0%,100%{box-shadow:0 0 0 3px rgba(245,197,66,.22),0 0 10px 2px rgba(245,197,66,.4)}50%{box-shadow:0 0 0 3px rgba(245,197,66,.34),0 0 18px 4px rgba(245,197,66,.7)}}@media(prefers-reduced-motion:reduce){.hand .tile.ok{animation:none}}.plane .tile.ghost{transition:transform .15s ease,opacity .15s ease}.plane .tile.ghost.hot{opacity:1;transform:scale(1.12);outline:3px solid var(--accent);z-index:7}
-.msg{text-align:center;height:24px;line-height:24px;font-size:13.5px;color:var(--accent);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:28px;font-size:13.5px;color:var(--accent);padding:0 8px;white-space:nowrap;overflow:hidden}.msg .mt{min-width:0;overflow:hidden;text-overflow:ellipsis}.msg .tleft{flex-shrink:0;margin:0;font-size:15px;min-width:32px;padding:1px 7px}.tbar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);width:100%;transition:width .5s linear}.tbar.low{background:#ef4444}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 3px}.homerow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}.homerow .btn{margin:0}.hand{flex-shrink:0}.board{min-height:0}body:has(.game) .mhx-fab{display:none}
 .acts{display:flex;gap:8px;padding:4px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .acts .btn{margin:0;min-height:46px;font-size:15px}
@@ -475,19 +475,24 @@ document.addEventListener("visibilitychange",function(){if(document.hidden)saveM
 var TUT=[["🁣","كل لاعب معاه 7 قطع. الهدف تخلّص قطعك الأول، أو تبقى إيدك أقل نقط لو اللعبة اتقفلت."],["👆","في دورك، القطع المنوّرة هي اللي تنفع. اسحب القطعة على الطاولة أو دوس عليها."],["🔄","مفيش قطعة تنفع؟ اضغط اسحب من المخزون. ولو مفيش سحب، اضغط عدّي."],["🏆","الفايز بياخد نقط القطع اللي فاضلة في إيد الباقيين. أول واحد يوصل للهدف بيكسب المباراة وياخد عملات."]];
 function tut(i){i=i||0;if(!S.hint){S.hint=1;save();}var last=i>=TUT.length-1;modal("tutov",'<div style="font-size:44px">'+TUT[i][0]+'</div><h2>إزاي تلعب ('+(i+1)+'/'+TUT.length+')</h2><div class="endv" style="font-size:15px;line-height:1.9;color:var(--ink)">'+TUT[i][1]+'</div><button class="btn" data-act="tnext" data-i="'+(last?-1:i+1)+'">'+(last?"يلا نلعب":"التالي")+'</button>'+(last?"":'<button class="btn g" data-act="tnext" data-i="-1">تخطي</button>'));}
 function recordHist(w,me,opp){S.hist=(S.hist||[]);S.hist.push({w:w?1:0,me:me,opp:opp});if(S.hist.length>20)S.hist=S.hist.slice(-20);}
+function coffee(win,diff,streak){var d=Math.abs(diff);
+ if(win){if(streak>=3)return "سلسلة "+streak+" انتصارات ورا بعض! القهوة عليك النهارده";if(d<=15)return "كسبتها بالعافية بفرق "+d+" نقطة. أعصاب حديد";if(d>=60)return "كسبتها بفرق "+d+" نقطة. ده مش لعب ده درس";return "ضربة معلم، كسبت بفرق "+d+" نقطة";}
+ if(d<=15)return "خسرت بفرق "+d+" نقطة بس. كانت قريبة قوي، الجاية ليك";if(d>=60)return "خسرت بفرق "+d+" نقطة. الحظ مش معاك المرة دي، كمّل وهتظبط";return "خسرت بفرق "+d+" نقطة. فكّر في القطع التقيلة وخلّصها بدري";}
 function resultStats(st,win){var mt=DM.teamOf(st,G.me),sc=st.scores||[],mine=sc[mt]||0,opp=0;for(var i=0;i<sc.length;i++)if(i!==mt)opp=Math.max(opp,sc[i]||0);
  var diff=mine-opp,h=(S.hist||[]).slice(0,-1).slice(-5),txt="";
  if(h.length){var avg=h.reduce(function(a,x){return a+(x.me-x.opp);},0)/h.length,d=Math.round(diff-avg);txt=d>0?"أحسن من متوسط آخر "+h.length+" مباريات بـ "+d+" نقطة":d<0?"أقل من متوسط آخر "+h.length+" مباريات بـ "+(-d)+" نقطة":"زي متوسط آخر "+h.length+" مباريات";}
  else txt="دي أول مباراة تتسجل. هنقارنك بيها المرة الجاية.";
  var strip=(S.hist||[]).slice(-6).map(function(x){return '<i class="dot" style="background:'+(x.w?"#4ade80":"#ef4444")+'"></i>';}).join("");
- return '<div class="endv"><b>نقطك '+mine+'</b> · الخصم '+opp+'<br>'+(win?"فرق لصالحك: ":"الفرق ضدك: ")+Math.abs(diff)+' نقطة</div><div class="endv">'+txt+'</div><div class="endv" dir="ltr">'+strip+'</div>';}
+ return '<div class="endv" style="color:var(--accent);font-weight:700">☕ '+coffee(win,diff,S.streak||0)+'</div><div class="endv"><b>نقطك '+mine+'</b> · الخصم '+opp+'<br>'+(win?"فرق لصالحك: ":"الفرق ضدك: ")+Math.abs(diff)+' نقطة</div><div class="endv">'+txt+'</div><div class="endv" dir="ltr">'+strip+'</div>';}
 var BAN={dbl:["دبل يا معلم!","ضربة معلم، الدبل نزل","الدبل ده ليه هيبة"],pass:["اتسدّ عليه، الله ينور","مفيش عنده، يا حرام","عدّى وقلبه واجعه"],big:["قطعة تقيلة وانت ماشي!","شيلت التقيل، برافو"],last:["فاضلك قطعة واحدة!","قربت تخلّص، خلّي بالك"]};
 var VM=null;try{fetch("voice/manifest.json",{cache:"no-cache"}).then(function(x){return x.ok?x.json():null;}).then(function(j){if(j&&Object.keys(j).some(function(k){return j[k]&&j[k].length;})){VM=j;if(view==="home"&&!G)home();}}).catch(function(){});}catch(e){}
-var TTSL={dbl:["دبل يا معلم!","ضربة معلم!"],pass:["اتسدّ عليه!","مفيش عنده!"],big:["قطعة تقيلة!","شيلت التقيل!"],last:["قطعة واحدة!","قربت تخلّص!"],win:["كسبت يا معلم!","ألف مبروك!"]};
+var TTSL={dbl:["دبل يا معلم!","ضربة معلم!"],pass:["اتسدّ عليه!","مفيش عنده!"],big:["قطعة تقيلة!","شيلت التقيل!"],last:["قطعة واحدة!","قربت تخلّص!"],win:["كسبت يا معلم!","ألف مبروك!"],rend:["كله على ودنه"]};
 function arVoice(){try{var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang);});return v.filter(function(x){return /^ar[-_]EG/i.test(x.lang);})[0]||v[0]||null;}catch(e){return null;}}
 function ttsSay(k){try{if(!S.tts||!window.speechSynthesis)return;var v=arVoice();if(!v)return;var l=TTSL[k];if(!l)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(l[Math.floor(Math.random()*l.length)]);u.voice=v;u.lang=v.lang;u.rate=1.15;u.pitch=1.25;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
 try{if(window.speechSynthesis){speechSynthesis.onvoiceschanged=function(){if(view==="home"&&!G)home();};}}catch(e){}
-function voiceSay(k){try{if(S.tts&&!S.voice){ttsSay(k);return;}if(!S.voice||!VM||!VM[k]||!VM[k].length)return;var f=VM[k][Math.floor(Math.random()*VM[k].length)];var a=new Audio("voice/"+f);a.volume=.9;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+var ALWAYS={rend:1,rwin:1,block:1,tight:1,win:1},lastV=0;
+function exciting(){try{var st=G&&G.st;if(!st||st.phase!=="play")return false;var small=(st.hands||[]).some(function(h){return Array.isArray(h)&&h.length<=2;});var mx=Math.max.apply(null,(st.scores||[0]).concat([0]));return small||mx>=(st.target||101)-30;}catch(e){return false;}}
+function voiceSay(k){try{if(!(S.tts||S.voice))return;var now=Date.now();if(!ALWAYS[k]){if(!exciting()||now-lastV<20000)return;}lastV=now;if(S.tts&&!S.voice){ttsSay(k);return;}if(!S.voice||!VM||!VM[k]||!VM[k].length)return;var f=VM[k][Math.floor(Math.random()*VM[k].length)];var a=new Audio("voice/"+f);a.volume=.9;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
 function ban(k){voiceSay(k);var a=BAN[k];return a[Math.floor(Math.random()*a.length)];}
 function startLocal(){var st=DM.create(cfg.n,cfg.teams);G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false};S.lvl=cfg.lvl;try{history.pushState({mhg:1},"");}catch(e){}saveMatch();if(!S.hint){S.hint=1;save();setTimeout(function(){tut(0);},300);}tick();drawGame();}
 function tick(){if(!G||G.mode!=="local")return;clearTimeout(G.timer);var st=G.st;if(st.phase!=="play"||st.turn===G.me)return;
@@ -512,7 +517,7 @@ function sortHand(){if(!G||!G.st)return;var h=Array.isArray(G.st.hands[G.me])?G.
  G.order=s.map(function(t){return t[0]+","+t[1];});G.orderR=G.st.round;drawGame();}
 function afterMove(){if(G.st.phase!=="play")endHook();saveMatch();drawGame();}
 function endHook(){var st=G.st;if(G.counted===st.round+":"+st.phase)return;G.counted=st.round+":"+st.phase;
- if(st.phase==="roundEnd"){var _r=st.result||{},_mt0=DM.teamOf(st,G.me),_sc=st.scores||[],_mx=0;_sc.forEach(function(v,i){if(i!==_mt0)_mx=Math.max(_mx,v||0);});voiceSay(_r.blocked?"block":_r.winner>=0&&DM.teamOf(st,_r.winner)===_mt0?(Math.abs((_sc[_mt0]||0)-_mx)<=10?"tight":"rwin"):"tight");}
+ if(st.phase==="roundEnd"){var _r=st.result||{},_mt0=DM.teamOf(st,G.me),_sc=st.scores||[],_mx=0;_sc.forEach(function(v,i){if(i!==_mt0)_mx=Math.max(_mx,v||0);});var _k=_r.blocked?"block":_r.winner>=0&&DM.teamOf(st,_r.winner)===_mt0?(Math.abs((_sc[_mt0]||0)-_mx)<=10?"tight":"rwin"):"tight";voiceSay(S.voice&&VM&&VM[_k]&&VM[_k].length?_k:"rend");}
 
  if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;addC(2);var _mt=DM.teamOf(st,G.me),_o=0;(st.scores||[]).forEach(function(v,i){if(i!==_mt)_o=Math.max(_o,v||0);});recordHist(w,(st.scores||[])[_mt]||0,_o);dropMatch();if(w){voiceSay("win");S.won++;S.d.won++;S.d.ds=(S.d.ds||0)+1;if(G.mode==="local"&&G.lvl==="hard")S.d.hw=(S.d.hw||0)+1;S.streak++;addC(10+Math.min(S.streak,5)*5);S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}save();}}
 function playTile(t){if(!G)return;var st=G.st,me=G.me;if(st.turn!==me||st.phase!=="play")return;
@@ -563,22 +568,22 @@ function drawGame(){if(!G||!G.st)return;var st=G.st,me=G.me,n=st.n;var app=$("#a
  $(".game .top").innerHTML='<div class="score">الجولة '+st.round+' · لحد '+st.target+'<br>'+sc+'</div><div class="sp"></div>'+(G.code?'<div class="coins" style="letter-spacing:2px">'+G.code+'</div>':'');
  $(".game .opps").innerHTML=opps;
  $("#board").innerHTML=chain;
- $(".game .msg").innerHTML=esc(ms)+(st.turn===me&&st.phase==="play"?'<span class="tleft" id="tleft"></span>':"");
+ $(".game .msg").innerHTML='<span class="mt">'+esc(ms)+'</span>'+(st.phase==="play"&&(G.mode==="online"||st.turn===me)?'<span class="tleft" id="tleft" title="الوقت المتبقي"></span><i class="tbar" id="tbar"></i>':"");
  $(".game .acts").innerHTML=acts;
  if(st.chain.length)fitPlane(lay,ghosts);
  patchHand(items);
  if(seqNew){if(ll&&ll.k==="play")sndPlace();if(st.phase==="play"&&st.turn===me&&phaseWas==="play")sndTurn();}
  G.prevSeq=st.seq;G.prevPhase=st.phase;
- if(st.phase==="play"){if(G.mode==="local"){if(seqNew)G.turnAtC=Date.now();}else G.turnAtC=(st.turnAt||0)-(G.srvOff||0);}
+ if(st.phase==="play"){if(G.mode==="local"){if(seqNew)G.turnAtC=Date.now();}else if(st.turnAt)G.turnAtC=st.turnAt-(G.srvOff||0);else if(seqNew||!G.turnAtC)G.turnAtC=Date.now();}
  var ex=$("#endov");if(ex)ex.remove();
  if(st.phase!=="play"){var r=st.result||{},mine=DM.teamOf(st,me),w=r.winner>=0,win=w&&DM.teamOf(st,r.winner)===mine;
   var hs=Array.isArray(r.hands)?r.hands.map(function(h,i){return '<div class="endv">'+(i===me?"إنت":esc(tName(i)))+' ('+r.totals[i]+' نقطة في الإيد)<div class="mini">'+h.map(function(t){return tileHtml(t,"h");}).join("")+'</div></div>';}).join(""):"";
   var o=document.createElement("div");o.className="ov";o.id="endov";
   var title=st.phase==="matchEnd"?(win?"🎉 كسبت المباراة":"خسرت المباراة"):(r.tie?"تعادل — بتتعاد":win?"كسبت الجولة":w?esc(tName(r.winner))+" كسب الجولة":"");
   if(G.prevSeq===st.seq&&G.sndWon!==st.round+st.phase+win){G.sndWon=st.round+st.phase+win;if(win)sndWin();}
-  o.innerHTML='<div class="box"><h2>'+title+'</h2><div class="endv">'+(r.tie?"":(r.blocked?"الجولة اتقفلت، اللي إيده أقل نقط بيكسب. ":"")+"النقط: "+r.pts)+'</div>'+hs+(st.phase==="matchEnd"?resultStats(st,win)+'<div class="endv">+'+(win?12:2)+' 🪙</div>':"")+((G.mode==="local"||G.me===0||st.phase==="roundEnd")?'<button class="btn" data-act="next">'+(st.phase==="matchEnd"?"مباراة جديدة":"الجولة الجاية")+'</button>':'<div class="sub">مستني صاحب الغرفة</div>')+'<button class="btn g" data-act="leave">خروج</button></div>';
+  o.innerHTML='<div class="box"><h2>'+title+'</h2>'+(st.phase==="roundEnd"?'<div class="endv" style="color:var(--accent);font-weight:700">☕ كله على ودنه</div>':'')+'<div class="endv">'+(r.tie?"":(r.blocked?"الجولة اتقفلت، اللي إيده أقل نقط بيكسب. ":"")+"النقط: "+r.pts)+'</div>'+hs+(st.phase==="matchEnd"?resultStats(st,win)+'<div class="endv">+'+(win?12:2)+' 🪙</div>':"")+((G.mode==="local"||G.me===0||st.phase==="roundEnd")?'<button class="btn" data-act="next">'+(st.phase==="matchEnd"?"مباراة جديدة":"الجولة الجاية")+'</button>':'<div class="sub">مستني صاحب الغرفة</div>')+'<button class="btn g" data-act="leave">خروج</button></div>';
   document.body.appendChild(o);}}
-function updT(){if(!G||!G.st||G.st.phase!=="play"||G.screen!=="game")return;var el=$("#tleft");var left=Math.max(0,Math.ceil((TURNMS-(Date.now()-(G.turnAtC||Date.now())))/1000));if(el){el.textContent=left;el.className="tleft"+(left<=5?" low":"");el.id="tleft";}
+function updT(){if(!G||!G.st||G.st.phase!=="play"||G.screen!=="game")return;var el=$("#tleft");var left=Math.max(0,Math.ceil((TURNMS-(Date.now()-(G.turnAtC||Date.now())))/1000));if(el){el.textContent=left;el.className="tleft"+(left<=5?" low":"");el.id="tleft";}var tb=$("#tbar");if(tb){tb.style.width=(left/(TURNMS/1000)*100)+"%";tb.className="tbar"+(left<=5?" low":"");}
  if(G.mode==="local"&&left<=0&&G.st.turn===G.me&&G.autoDone!==G.st.seq){G.autoDone=G.st.seq;var a=DM.botAction(G.st,G.me,"easy");toast("خلص الوقت — اتلعبت لوحدها");doMove(a);}}
 setInterval(updT,500);
 /* ---------- online ---------- */
