@@ -62,9 +62,11 @@ footer a{color:inherit}
  <div class="card">
   <div class="row">
    <button class="btn" id="pickImg">📷 اختار صورة</button>
-   <button class="btn g" id="pickVid">🎬 فيديو (قريب)</button>
+   <button class="btn g" id="pickVid">🎬 فيديو بصوت</button>
   </div>
   <input type="file" id="fileImg" accept="image/*" class="hidden">
+  <input type="file" id="fileVid" accept="video/*" class="hidden">
+  <video id="vid" playsinline preload="auto" class="hidden"></video>
   <div class="note">ℹ️ بصراحة: واتساب <b>مش بيسمح بصوت جوه الاستيكر نفسه</b> — الاستيكر بيطلع صورة WebP بالمقاس الرسمي. لو عايز صوت معاه، التطبيق بيصدّر كمان فيديو قصير بالصوت تبعته ورا الاستيكر. مفيش حاجة اسمها استيكر بصوت، وده قرار واتساب مش نقص في التطبيق.</div>
  </div>
 
@@ -84,11 +86,23 @@ footer a{color:inherit}
    <button class="btn" id="make">✨ اعمل الاستيكر</button>
    <button class="btn g" id="reset">↺ من الأول</button>
   </div>
+  <div id="vidCtl" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+   <label class="lab">🎬 قص المقطع (حد أقصى 8 ثواني) — الصوت هيتحط زي ما هو بس بمستوى ثابت</label>
+   <div class="kv"><span>البداية</span><b id="tStartV">0.0 ث</b></div>
+   <input type="range" id="tStart" min="0" max="10" step="0.1" value="0">
+   <div class="kv"><span>النهاية</span><b id="tEndV">5.0 ث</b></div>
+   <input type="range" id="tEnd" min="0" max="10" step="0.1" value="5">
+   <div class="row" style="margin-top:10px">
+    <button class="btn" id="recBtn">🎬 صدّر فيديو بالصوت</button>
+    <button class="btn g" id="prevSeg">▶ معاينة</button>
+   </div>
+  </div>
  </div>
 
  <div class="card hidden" id="outCard">
   <div class="row" style="align-items:flex-start">
    <img id="outImg" style="width:128px;border-radius:12px;border:1px solid var(--line)">
+   <video id="outVid" controls playsinline loop class="hidden" style="width:160px;border-radius:12px;border:1px solid var(--line)"></video>
    <div style="flex:1">
     <div class="kv"><span>المقاس</span><b>512×512 WebP</b></div>
     <div class="kv"><span>الحجم</span><b id="outSize">—</b></div>
@@ -100,6 +114,7 @@ footer a{color:inherit}
    <button class="btn g" id="dlBtn">⬇ نزّله</button>
   </div>
   <button class="btn g" id="saveBtn" style="margin-top:8px">💾 احفظه في معرضي</button>
+  <div class="note hidden" id="vidNote">الفيديو ده بصوته: ابعته ورا الستيكر في نفس الشات. لو المتصفح طلّعه WebM مش MP4 (كروم غالبًا)، واتساب بيقبله كفيديو عادي برضه. الستيكر المتحرك الرسمي (WebP متحرك بدون صوت) جاي في تحديث جاي.</div>
   <div class="note">عشان يدخل واتساب كـ«استيكر»: افتح واتساب ← أي شات ← زرار الاستيكرز ← منشئ الاستيكرز (أو «+» لو موجود عندك) واختار الصورة دي. ولو مش موجود عندك لسه: ابعتها كصورة واضغط عليها مطولًا ← «أضف للاستيكرز» في الأجهزة الحديثة.</div>
  </div>
 
@@ -120,16 +135,19 @@ footer a{color:inherit}
 "use strict";
 var $=function(q){return document.querySelector(q);};
 var cv=$("#cv"),cx=cv.getContext("2d");
-var img=null,px=0,py=0,zoom=1,baseScale=1,emojis=[],capPos="bottom",outBlob=null,outURL=null;
+var vid=$("#vid"),isVid=false,actx=null,vsrc=null,vdest=null,vgain=null;
+var img=null,px=0,py=0,zoom=1,baseScale=1,emojis=[],capPos="bottom",outBlob=null,outURL=null,outName="sticker.webp";
+function srcW(){return img?(img.videoWidth||img.width):0;}
+function srcH(){return img?(img.videoHeight||img.height):0;}
 var EMOJIS=["😂","❤️","🔥","😍","🤣","😎","🥺","👍","🎉","😭","🤔","💯"];
 var EJ=$("#emojis");
 EMOJIS.forEach(function(e){var b=document.createElement("button");b.textContent=e;b.onclick=function(){emojis.push({ch:e,x:256,y:256,s:1});draw();};EJ.appendChild(b);});
 function toast(t){var el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(function(){el.style.display="none";},2200);}
-function fitBase(){if(!img)return;baseScale=Math.max(512/img.width,512/img.height);}
+function fitBase(){if(!img||!srcW())return;baseScale=Math.max(512/srcW(),512/srcH());}
 function draw(){
  cx.clearRect(0,0,512,512);
  if(!img)return;
- var s=baseScale*zoom,w=img.width*s,h=img.height*s;
+ var s=baseScale*zoom,w=srcW()*s,h=srcH()*s;
  cx.drawImage(img,px+(512-w)/2,py+(512-h)/2,w,h);
  var cap=$("#cap").value.trim();
  if(cap){
@@ -166,19 +184,59 @@ cv.addEventListener("pointermove",function(e){
 function pEnd(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)lastD=0;dragEmoji=-1;}
 cv.addEventListener("pointerup",pEnd);cv.addEventListener("pointercancel",pEnd);
 $("#zoom").addEventListener("input",function(){zoom=this.value/100;draw();});
+(function loop(){if(isVid&&!vid.paused)draw();requestAnimationFrame(loop);})();
 $("#cap").addEventListener("input",draw);
 document.querySelectorAll("#capPos button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#capPos button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");capPos=b.dataset.p;draw();};});
 $("#pickImg").onclick=function(){$("#fileImg").click();};
-$("#pickVid").onclick=function(){toast("استيكر متحرك من الفيديو جاي في التحديث الجاي");};
 $("#fileImg").addEventListener("change",function(){
  var f=this.files&&this.files[0];if(!f)return;
  var im=new Image();
- im.onload=function(){img=im;px=0;py=0;zoom=1;fitBase();$("#zoom").value=100;emojis=[];$("#editCard").classList.remove("hidden");draw();$("#editCard").scrollIntoView({behavior:"smooth"});};
+ im.onload=function(){img=im;isVid=false;vid.pause();vid.removeAttribute("src");px=0;py=0;zoom=1;fitBase();$("#zoom").value=100;emojis=[];$("#vidCtl").classList.add("hidden");$("#editCard").classList.remove("hidden");draw();$("#editCard").scrollIntoView({behavior:"smooth"});};
  im.src=URL.createObjectURL(f);
 });
+$("#pickVid").onclick=function(){$("#fileVid").click();};
+$("#fileVid").addEventListener("change",function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ vid.src=URL.createObjectURL(f);
+ vid.onloadedmetadata=function(){
+  img=vid;isVid=true;px=0;py=0;zoom=1;emojis=[];
+  fitBase();$("#zoom").value=100;
+  var d=Math.min(vid.duration||0,60);
+  var ts=$("#tStart"),te=$("#tEnd");
+  ts.max=d.toFixed(1);te.max=d.toFixed(1);ts.value=0;te.value=Math.min(5,d).toFixed(1);
+  updTrim();
+  $("#vidCtl").classList.remove("hidden");
+  $("#editCard").classList.remove("hidden");draw();
+  $("#editCard").scrollIntoView({behavior:"smooth"});
+ };
+ vid.onerror=function(){toast("الفيديو ده مش راضي يتقري — جرّب MP4");};
+});
+function updTrim(){
+ var ts=$("#tStart"),te=$("#tEnd"),a=parseFloat(ts.value),b=parseFloat(te.value);
+ if(b-a>8){te.value=(a+8).toFixed(1);b=a+8;}
+ if(b<=a){te.value=Math.min(parseFloat(te.max),a+0.5).toFixed(1);b=parseFloat(te.value);}
+ $("#tStartV").textContent=a.toFixed(1)+" ث";$("#tEndV").textContent=b.toFixed(1)+" ث";
+}
+$("#tStart").addEventListener("input",function(){updTrim();if(isVid){vid.currentTime=parseFloat(this.value);}});
+$("#tEnd").addEventListener("input",function(){updTrim();});
+var previewing=false;
+$("#prevSeg").onclick=function(){
+ if(!isVid)return;
+ if(previewing){vid.pause();previewing=false;this.textContent="▶ معاينة";return;}
+ previewing=true;this.textContent="⏸ وقف";
+ vid.currentTime=parseFloat($("#tStart").value);
+ vid.play().catch(function(){toast("اضغط معاينة تاني");});
+ vid.ontimeupdate=function(){
+  if(previewing&&vid.currentTime>=parseFloat($("#tEnd").value)){vid.currentTime=parseFloat($("#tStart").value);}
+ };
+};
+vid.addEventListener("pause",function(){previewing=false;var b=$("#prevSeg");if(b)b.textContent="▶ معاينة";});
 $("#reset").onclick=function(){px=0;py=0;zoom=1;emojis=[];$("#cap").value="";$("#zoom").value=100;draw();};
 $("#make").onclick=function(){
  if(!img)return toast("اختار صورة الأول");
+ if(isVid)draw();
+ outName="sticker.webp";
+ $("#outImg").classList.remove("hidden");$("#outVid").classList.add("hidden");$("#vidNote").classList.add("hidden");
  draw();
  var q=.92;
  (function tryQ(){
@@ -197,11 +255,11 @@ $("#make").onclick=function(){
 };
 $("#dlBtn").onclick=function(){
  if(!outBlob)return;
- var a=document.createElement("a");a.href=outURL;a.download="sticker.webp";a.click();
+ var a=document.createElement("a");a.href=outURL;a.download=outName;a.click();
 };
 $("#shareBtn").onclick=function(){
  if(!outBlob)return;
- var f=new File([outBlob],"sticker.webp",{type:"image/webp"});
+ var f=new File([outBlob],outName,{type:outBlob.type||"image/webp"});
  if(navigator.canShare&&navigator.canShare({files:[f]})){
   navigator.share({files:[f],title:"استيكر"}).catch(function(){});
  }else{
@@ -209,6 +267,64 @@ $("#shareBtn").onclick=function(){
   $("#dlBtn").click();
  }
 };
+/* video export: trimmed square clip WITH sound (canvas stream + normalized audio) */
+$("#recBtn").onclick=async function(){
+ if(!isVid)return toast("اختار فيديو الأول");
+ var t0=parseFloat($("#tStart").value),t1=parseFloat($("#tEnd").value);
+ if(t1-t0>8.05)return toast("خلّي المقطع 8 ثواني أو أقل");
+ if(!window.MediaRecorder)return toast("متصفحك مش بيدعم تسجيل فيديو");
+ var mime="";
+ ["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].forEach(function(m){if(!mime&&MediaRecorder.isTypeSupported(m))mime=m;});
+ if(!mime)return toast("متصفحك مش بيدعم تسجيل فيديو");
+ var btn=this;btn.disabled=true;btn.textContent="⏺ بيسجّل…";
+ try{
+  var stream=cv.captureStream(24);
+  try{
+   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+   if(actx.state==="suspended")await actx.resume();
+   if(!vsrc){
+    vsrc=actx.createMediaElementSource(vid);
+    var comp=actx.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.ratio.value=4;
+    var g=actx.createGain();g.gain.value=1.3;
+    vsrc.connect(comp);comp.connect(g);g.connect(actx.destination);
+    vgain=g;
+   }
+   vdest=actx.createMediaStreamDestination();
+   vgain.connect(vdest);
+   vdest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});
+  }catch(ae){/* no audio: export silent video */}
+  var rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000});
+  var chunks=[];rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+  var stopped=new Promise(function(res){rec.onstop=res;});
+  previewing=false;
+  vid.currentTime=t0;
+  rec.start(250);
+  await vid.play();
+  await new Promise(function(res){
+   (function chk(){if(vid.currentTime>=t1-0.03||vid.ended){res();}else{requestAnimationFrame(chk);}})();
+  });
+  vid.pause();
+  if(rec.state!=="inactive")rec.stop();
+  await stopped;
+  if(vdest&&vgain){try{vgain.disconnect(vdest);}catch(e){}vdest=null;}
+  var type=mime.split(";")[0];
+  var blob=new Blob(chunks,{type:type});
+  outBlob=blob;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(blob);
+  outName=type==="video/mp4"?"sticker-clip.mp4":"sticker-clip.webm";
+  $("#outImg").classList.add("hidden");
+  var ov=$("#outVid");ov.src=outURL;ov.classList.remove("hidden");
+  $("#outSize").textContent=(blob.size/1024).toFixed(0)+" ك.ب · "+(t1-t0).toFixed(1)+" ث";
+  $("#outOk").textContent="فيديو بالصوت ✓";$("#outOk").style.color="var(--ok)";
+  $("#vidNote").classList.remove("hidden");
+  $("#outCard").classList.remove("hidden");$("#outCard").scrollIntoView({behavior:"smooth"});
+ }catch(err){
+  toast("التسجيل وقف: جرّب تاني");
+ }finally{
+  btn.disabled=false;btn.textContent="🎬 صدّر فيديو بالصوت";
+ }
+};
+
 /* gallery (local + cloud sync via MHAuth) */
 var gal=[];
 function loadGal(){try{gal=JSON.parse(localStorage.getItem("stickers.gal")||"[]");}catch(e){gal=[];}renderGal();}
