@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>توقّع</title>
-<meta name="description" content="لعبة توقعات كورة مجانية بنقاط وهمية. مفيش فلوس حقيقية خالص.">
+<title>توقّع | لعبة توقعات كورة مجانية بالنقاط</title>
+<meta name="description" content="توقّع نتايج مباريات الدوري المصري والإنجليزي والإسباني وأبطال أوروبا وغيرهم بنقاط مجانية. النقاط مبتتباعش، ومفيش إيداع ولا سحب ولا فلوس حقيقية.">
+<link rel="canonical" href="https://mostafaheshameg.github.io/apps/tawaqqa/">
+<meta property="og:title" content="توقّع | لعبة توقعات كورة مجانية">
+<meta property="og:description" content="توقّع نتايج مباريات حقيقية بنقاط مجانية وتنافس مع اللاعبين.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mostafaheshameg.github.io/apps/tawaqqa/">
 <meta name="theme-color" content="#0b1f17">
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
@@ -73,8 +78,8 @@ input.stake{width:100%;height:46px;border-radius:12px;border:1px solid var(--lin
 setTimeout(fb,5000);window.addEventListener("error",function(){setTimeout(fb,800);});window.addEventListener("unhandledrejection",function(){setTimeout(fb,800);});})();</script>
 </head>
 <body>
-<div class="free">لعبة مجانية 100%. النقاط وهمية ومالهاش قيمة، ومفيش إيداع ولا سحب ولا فلوس حقيقية.</div>
-<div id="app"></div>
+<div class="free">لعبة مجانية 100%. النقاط مبتتباعش ومبتتحولش لفلوس، ومفيش إيداع ولا سحب ولا دفع.</div>
+<div id="app"><div class="wrap"><div class="gate"><h1>توقّع</h1><p>لعبة توقعات كورة مجانية. اختار نتيجة أي ماتش حقيقي بنقاط لعب، وتابع توقعاتك وتنافس مع اللاعبين.</p><h2 style="font-size:16px">إزاي تلعب</h2><p>1. سجّل دخولك بحساب جوجل أو بريدك.<br>2. اختار مباراة من الدوري المصري أو الإنجليزي أو الإسباني أو أبطال أوروبا وغيرهم.<br>3. وزّع نقاطك على توقع أو أكتر، وانتظر نتيجة الماتش الحقيقي.<br>4. اكسب نقاط وطلّع في ترتيب الأسبوع، واستبدلها بجوايز الرعاة لما تتفعّل.</p><p>النقاط مجانية ومبتتباعش ومبتتحولش لفلوس. لو طلبت جايزة بنجمع رقم موبايلك لتسليمها بس.</p><p><a href="/terms.html" style="color:inherit">الشروط والخصوصية</a></p><noscript><p>التطبيق محتاج JavaScript عشان يشتغل.</p></noscript></div></div></div>
 <script>window.MHAUTH_REQUIRED=1;</script><script src="/auth.js"></script>
 <script src="/mh-extras.js?v=9" defer></script>
 <script src="/mh-notify.js?v=3" defer></script>
@@ -296,7 +301,7 @@ var authState=(function(){try{return localStorage.getItem("tawaqqa.in")==="1"?"i
 function setAuth(u){authState=u?"in":"out";try{localStorage.setItem("tawaqqa.in",u?"1":"0");}catch(e){}if(!u){st={bal:0,bets:[],admin:false,uid:"",email:""};}render();if(u)sync();}
 function gateView(){
   var wait=authState==="wait",off=!window.MHAuth;
-  return '<div class="wrap"><div class="gate"><div class="gatelogo"><img src="icon.svg" alt="" width="96" height="96"></div><h1>توقّع</h1><p>توقّع نتايج مباريات حقيقية بنقاط لعب. مجانية 100%، والنقاط مبتتباعش ومبتتحولش لفلوس.</p>'
+  return '<div class="wrap"><div class="gate"><div class="gatelogo"><img src="icon.svg" alt="" width="96" height="96"></div><h1>توقّع</h1><p>توقّع نتايج مباريات حقيقية بنقاط لعب. مجانية 100%، والنقاط مبتتباعش ومبتتحولش لفلوس.</p><div class="note" style="margin:0 0 14px;line-height:1.9">اختار نتيجة مباريات حقيقية من الدوري المصري والإنجليزي والإسباني وأبطال أوروبا وغيرهم. وزّع نقاطك، وانتظر النتيجة، واكسب نقاط وطلّع في ترتيب الأسبوع. الجوايز بدعم الرعاة بتظهر لما تتفعّل.</div>'
    +(wait?'<div class="note">جاري التحقق من حسابك...</div>':'<button class="slipbtn" data-login style="max-width:320px">'+(off?"محتاج إنترنت للدخول":"سجّل دخولك أو أنشئ حساب")+'</button>'+(HAS_APP?'<button class="slipbtn" data-glogin style="max-width:320px;margin-top:10px;background:#fff;color:#222">المتابعة بحساب جوجل</button><div class="note" style="margin-top:6px">هيفتح Chrome لتسجيل الدخول وبعدين يرجّعك للتطبيق.</div>':'')+(IS_WV&&!HAS_APP?'<div class="note" style="margin-top:10px">جوجل بيمنع الدخول من جوه التطبيق. سجّل بالبريد وكلمة المرور (أنشئ حساب جديد أو سجّل دخول)، أو افتح الرابط في Chrome لو عايز تدخل بجوجل.</div>':'')+'<div class="note">لازم تسجّل دخولك عشان تلعب. حسابك بيحفظ توقعاتك ورصيدك.</div>')
    +'<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div></div>';
 }
