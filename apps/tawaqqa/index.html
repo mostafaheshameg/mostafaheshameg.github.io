@@ -305,7 +305,7 @@ function render(){
 }
 function slipOdds(){return slip.reduce(function(a,s){return a*oddFor(mById(s.m),s.pick);},1);}
 function viewToday(){
-  var now=Date.now(),h=(loaded&&st.bal<=0?'<div class="note" style="margin-top:0;color:var(--gold)">رصيدك 0 نقطة. النقاط بتتمنح من الأدمن بس، ولما تتضاف تقدر تتوقع. تقدر تتصفح المباريات والأسواق دلوقتي.</div>':"")+'<div class="note" style="margin-top:0">مباريات حقيقية قادمة من الدوريات الكبرى. الأودز محسوبة جوه اللعبة من سجل الفريق وآخر نتايجه، والتسوية بنتيجة المباراة الحقيقية (90 دقيقة).</div>';
+  var now=Date.now(),h=(st.banned?'<div class="note" style="margin-top:0;color:var(--red,#c62828);border-color:var(--red,#c62828)">تم إيقاف هذا الحساب. لو تعتقد إن ده خطأ، تواصل مع صاحب التطبيق.</div>':'')+(loaded&&st.bal<=0?'<div class="note" style="margin-top:0;color:var(--gold)">رصيدك 0 نقطة. النقاط بتتمنح من الأدمن بس، ولما تتضاف تقدر تتوقع. تقدر تتصفح المباريات والأسواق دلوقتي.</div>':"")+'<div class="note" style="margin-top:0">مباريات حقيقية قادمة من الدوريات الكبرى. الأودز محسوبة جوه اللعبة من سجل الفريق وآخر نتايجه، والتسوية بنتيجة المباراة الحقيقية (90 دقيقة).</div>';
   if(!LIST.length)h+='<div class="match" style="text-align:center"><b>'+(netErr?"مفيش اتصال دلوقتي":"بنحمّل المباريات...")+'</b><div class="note">'+(netErr?"افتح اللعبة وانت متصل لتحميل المباريات.":"لحظة.")+'</div></div>';
   if(LIST.length)h+=chipsRow();
   var lastDay="",shown=0;
@@ -343,10 +343,10 @@ function tryRef(){var c="";try{c=localStorage.getItem("tawaqqa.ref")||"";}catch(
 function inviteLink(){return location.origin+location.pathname+"?ref="+st.code;}
 function api(path,body){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();if(!u)return Promise.reject("noauth");
   return u.getIdToken().then(function(t){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},path==="/bet"?30000:15000);return fetch(WK+path,{method:"POST",signal:ac?ac.signal:undefined,headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(x){clearTimeout(tm);return x;},function(e){clearTimeout(tm);throw e;});}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});}
-function applyMe(j){st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=j.bal;st.bets=j.bets||[];st.admin=!!j.admin;st.uid=j.uid;st.email=j.email;srvErr=false;loaded=true;}
+function applyMe(j){st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=j.bal;st.bets=j.bets||[];st.admin=!!j.admin;st.banned=!!j.banned;st.uid=j.uid;st.email=j.email;srvErr=false;loaded=true;}
 var syncing=false;
 function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;setTimeout(sync,4000);}}).then(function(){syncing=false;render();});}
-var ERRS={suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 1 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
+var ERRS={banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 1 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
 function loadAdmin(){admUsers=null;Promise.all([api("/admin/users"),api("/admin/settings",{})]).then(function(a){admUsers=a[0];admUsers.settings=a[1];render();}).catch(function(){admUsers={count:0,users:[],err:1};render();});}
 function viewAdmin(){
   if(!st.admin)return "";
@@ -356,8 +356,8 @@ function viewAdmin(){
   h+='<div class="match"><div class="mt"><span>إعدادات الدعوات</span></div><div class="note" style="margin:4px 0">مكافأة صاحب الدعوة / هدية المسجّل الجديد / أقصى دعوات في اليوم لكل لاعب</div><div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" id="st_r" value="'+S.ref_reward+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_w" value="'+S.welcome+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_c" value="'+S.daily_cap+'" style="flex:1;margin:0"><button class="btn" data-saveset style="flex:none">حفظ</button></div></div>';
   h+='<div class="note">منح وسحب النقاط من هنا بس. اللاعبين مايقدروش يعدلوا رصيدهم.</div>';
   admUsers.users.forEach(function(u){
-    h+='<div class="match"><div class="mt"><span dir="ltr">'+esc(u.email||u.uid)+'</span><span>'+u.bal.toLocaleString("en-US")+' نقطة</span></div><div class="note" style="margin:4px 0">'+u.bets+' توقع · كسب '+u.won+' · خسارة '+u.lost+' · لسه '+u.pending+' · دقة '+(u.rate==null?"-":u.rate+"%")+'</div>'
-     +'<div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" placeholder="عدد" data-amt="'+esc(u.uid)+'" style="flex:1;margin:0"><button class="btn" data-grant="'+esc(u.uid)+'|1" style="flex:none">منح</button><button class="btn danger" data-grant="'+esc(u.uid)+'|-1" style="flex:none">سحب</button></div></div>';
+    h+='<div class="match"><div class="mt"><span dir="ltr">'+esc(u.email||u.uid)+'</span><span>'+u.bal.toLocaleString("en-US")+' نقطة</span></div><div class="note" style="margin:4px 0">'+u.bets+' توقع · كسب '+u.won+' · خسارة '+u.lost+' · لسه '+u.pending+' · دقة '+(u.rate==null?"-":u.rate+"%")+(u.banned?' · <b style="color:var(--red,#c62828)">محظور</b>':'')+'</div>'
+     +'<div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" placeholder="عدد" data-amt="'+esc(u.uid)+'" style="flex:1;margin:0"><button class="btn" data-grant="'+esc(u.uid)+'|1" style="flex:none">منح</button><button class="btn danger" data-grant="'+esc(u.uid)+'|-1" style="flex:none">سحب</button><button class="btn '+(u.banned?'':'danger')+'" data-ban="'+esc(u.uid)+'|'+(u.banned?0:1)+'" style="flex:none">'+(u.banned?'رفع الحظر':'حظر')+'</button></div></div>';
   });
   return h;
 }
@@ -444,6 +444,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-saveset]")){api("/admin/settings",{ref_reward:+document.getElementById("st_r").value,welcome:+document.getElementById("st_w").value,daily_cap:+document.getElementById("st_c").value}).then(function(){toast("اتحفظت الإعدادات");loadAdmin();}).catch(function(){toast("قيم غير صالحة (0 لـ 1000، والحد اليومي 1 لـ 100)");});return;}
   if(t.closest("[data-glogin]")){var gn=rnd();try{localStorage.setItem("tawaqqa.gn",gn);}catch(e){}try{window.AndroidApp.googleLogin(gn);toast("بنفتح Chrome لتسجيل الدخول...");}catch(e){toast("تعذر فتح المتصفح");}return;}
   if(t.closest("[data-retry]")){srvErr=false;sync();render();return;}
+  var bn=t.closest("[data-ban]");if(bn){var q3=bn.dataset.ban.split("|");api("/admin/ban",{uid:q3[0],banned:q3[1]==="1",note:"admin"}).then(function(){toast(q3[1]==="1"?"تم الحظر":"تم رفع الحظر");loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
   var gr=t.closest("[data-grant]");if(gr){var q2=gr.dataset.grant.split("|"),inp=document.querySelector('[data-amt="'+q2[0]+'"]'),n=Math.floor(+inp.value||0);if(!n||n<0){toast("اكتب عدد صحيح موجب");return;}api("/admin/grant",{uid:q2[0],delta:n*(+q2[1]),note:"admin"}).then(function(j){toast("تم. الرصيد الجديد "+j.bal);loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
   var dt=t.closest("[data-detail]");if(dt&&!t.closest("[data-pick]")){detailSheet(dt.dataset.detail);return;}
   var p=t.closest("[data-pick]");if(p){buzz();var a=p.dataset.pick.split("|"),id=a[0],pk=a[1];var i=-1;slip.forEach(function(s,k){if(s.m===id)i=k;});
