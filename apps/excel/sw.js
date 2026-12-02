@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "excel-v27";
+const VERSION = "excel-v28";
 const SHELL = ["./", "./index.html", "./fx.js", "./explain.js", "./fnlib.js", "./kb.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "/mh-extras.js?v=2", "/mh-notify.js?v=3"];
 const RUNTIME = "excel-rt-v15";
 

@@ -20,7 +20,7 @@
     ".mhkbtog{position:fixed;right:10px;bottom:10px;z-index:9998;border:0;border-radius:20px;background:#0f7b43;color:#fff;padding:8px 14px;font:700 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.25);display:none}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   function btn(t, cls, fn) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "k " + (cls || ""); b.textContent = t;
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("dir", "ltr"); b.style.unicodeBidi = "isolate"; b.className = "k " + (cls || ""); b.textContent = t;
     b.addEventListener("pointerdown", function (e) { e.preventDefault(); });
     b.addEventListener("click", function (e) { e.preventDefault(); fn(); if (cur) cur.focus({ preventScroll: true }); });
     return b;
@@ -47,7 +47,7 @@
     cur.dispatchEvent(new Event("change", { bubbles: true }));
   }
   function build() {
-    if (!box) { box = document.createElement("div"); box.className = "mhkb"; box.id = "mhkb"; document.body.appendChild(box); }
+    if (!box) { box = document.createElement("div"); box.className = "mhkb"; box.id = "mhkb"; box.setAttribute("dir", "ltr"); document.body.appendChild(box); }
     box.innerHTML = "";
     var tabs = document.createElement("div"); tabs.className = "tabs";
     TABS.forEach(function (t) { var b = btn(t[1], "", function () { page = t[0]; build(); }); b.className = (t[0] === page ? "on" : ""); b.style.cssText = ""; tabs.appendChild(b); });
