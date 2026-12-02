@@ -439,7 +439,7 @@ function home(){
  $("#app").innerHTML='<div class="wrap">'+head("",0)+'<h1>🁣 دومينو</h1><p class="sub">دومينو مصري أونلاين. العب ضد الكمبيوتر أو مع صحابك بكود غرفة.</p>'
  +(savedMatch()?'<div class="card"><h3>مباراة محفوظة</h3><button class="btn" data-act="resume">كمّل المباراة</button><button class="btn g s" data-act="dropsave">امسحها</button></div>':'')
  +'<button class="btn" data-go="play">العب ضد الكمبيوتر</button><button class="btn g" data-go="room">غرفة أصدقاء</button>'
- +'<div class="homerow"><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button><button class="btn g s" data-act="how">إزاي ألعب؟</button></div>'
+ +'<div class="homerow"><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button><button class="btn g s" data-act="how">إزاي ألعب؟</button>'+(VM?'<button class="btn g s" data-act="voice">التعليق الصوتي: '+(S.voice?"شغّال ✓":"مقفول")+'</button>':'')+'</div>'
  +'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0 0 8px">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div><button class="btn g s" data-go="stats">كل الإحصائيات</button></div>'
  +'<div class="card"><h3>تنبيهات اللعب</h3><div class="sub" style="margin:0 0 8px">فكّرك بسهرة دومينو يوم الجمعة — تذكير واحد بس في الأسبوع.</div><button class="btn g s" data-act="ntf">'+((window.MHN&&MHN.enabled())?"مفعّل ✓ — إيقاف":"تفعيل")+'</button></div>'+foot()+'</div>';}
 var cfg={n:2,teams:false,lvl:"med"};
@@ -482,7 +482,9 @@ function resultStats(st,win){var mt=DM.teamOf(st,G.me),sc=st.scores||[],mine=sc[
  var strip=(S.hist||[]).slice(-6).map(function(x){return '<i class="dot" style="background:'+(x.w?"#4ade80":"#ef4444")+'"></i>';}).join("");
  return '<div class="endv"><b>نقطك '+mine+'</b> · الخصم '+opp+'<br>'+(win?"فرق لصالحك: ":"الفرق ضدك: ")+Math.abs(diff)+' نقطة</div><div class="endv">'+txt+'</div><div class="endv" dir="ltr">'+strip+'</div>';}
 var BAN={dbl:["دبل يا معلم!","ضربة معلم، الدبل نزل","الدبل ده ليه هيبة"],pass:["اتسدّ عليه، الله ينور","مفيش عنده، يا حرام","عدّى وقلبه واجعه"],big:["قطعة تقيلة وانت ماشي!","شيلت التقيل، برافو"],last:["فاضلك قطعة واحدة!","قربت تخلّص، خلّي بالك"]};
-function ban(k){var a=BAN[k];return a[Math.floor(Math.random()*a.length)];}
+var VM=null;try{fetch("voice/manifest.json",{cache:"no-cache"}).then(function(x){return x.ok?x.json():null;}).then(function(j){if(j&&Object.keys(j).some(function(k){return j[k]&&j[k].length;})){VM=j;if(view==="home"&&!G)home();}}).catch(function(){});}catch(e){}
+function voiceSay(k){try{if(!S.voice||!VM||!VM[k]||!VM[k].length)return;var f=VM[k][Math.floor(Math.random()*VM[k].length)];var a=new Audio("voice/"+f);a.volume=.9;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+function ban(k){voiceSay(k);var a=BAN[k];return a[Math.floor(Math.random()*a.length)];}
 function startLocal(){var st=DM.create(cfg.n,cfg.teams);G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false};S.lvl=cfg.lvl;try{history.pushState({mhg:1},"");}catch(e){}saveMatch();if(!S.hint){S.hint=1;save();setTimeout(function(){tut(0);},300);}tick();drawGame();}
 function tick(){if(!G||G.mode!=="local")return;clearTimeout(G.timer);var st=G.st;if(st.phase!=="play"||st.turn===G.me)return;
  G.timer=setTimeout(function(){if(!G||G.st!==st||st.phase!=="play")return;var t=st.turn;if(t===G.me)return;
@@ -506,7 +508,7 @@ function sortHand(){if(!G||!G.st)return;var h=Array.isArray(G.st.hands[G.me])?G.
  G.order=s.map(function(t){return t[0]+","+t[1];});G.orderR=G.st.round;drawGame();}
 function afterMove(){if(G.st.phase!=="play")endHook();saveMatch();drawGame();}
 function endHook(){var st=G.st;if(G.counted===st.round+":"+st.phase)return;G.counted=st.round+":"+st.phase;
- if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;addC(2);var _mt=DM.teamOf(st,G.me),_o=0;(st.scores||[]).forEach(function(v,i){if(i!==_mt)_o=Math.max(_o,v||0);});recordHist(w,(st.scores||[])[_mt]||0,_o);dropMatch();if(w){S.won++;S.d.won++;S.d.ds=(S.d.ds||0)+1;if(G.mode==="local"&&G.lvl==="hard")S.d.hw=(S.d.hw||0)+1;S.streak++;addC(10+Math.min(S.streak,5)*5);S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}save();}}
+ if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;addC(2);var _mt=DM.teamOf(st,G.me),_o=0;(st.scores||[]).forEach(function(v,i){if(i!==_mt)_o=Math.max(_o,v||0);});recordHist(w,(st.scores||[])[_mt]||0,_o);dropMatch();if(w){voiceSay("win");S.won++;S.d.won++;S.d.ds=(S.d.ds||0)+1;if(G.mode==="local"&&G.lvl==="hard")S.d.hw=(S.d.hw||0)+1;S.streak++;addC(10+Math.min(S.streak,5)*5);S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}save();}}
 function playTile(t){if(!G)return;var st=G.st,me=G.me;if(st.turn!==me||st.phase!=="play")return;
  if(G.pick&&DM.eq(G.pick.t,t)){G.pick=null;drawGame();return;}
  var ms=DM.legal(st,me).filter(function(m){return DM.eq(m.t,t);});if(!ms.length){toast("القطعة دي مش بتتلعب دلوقتي");var te=document.querySelector('.hand .tile[data-t="'+t.join(",")+'"]');if(te){te.classList.remove("shake");void te.offsetWidth;te.classList.add("shake");}return;}
@@ -669,6 +671,7 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  else if(a==="resume")resumeMatch();
  else if(a==="dropsave"){dropMatch();home();}
  else if(a==="how")tut(0);
+ else if(a==="voice"){S.voice=S.voice?0:1;save();if(S.voice)voiceSay("dbl");home();}
  else if(a==="tnext"){var tv=document.getElementById("tutov");if(tv)tv.remove();var ti=+t.dataset.i;if(ti>=0)tut(ti);}
  else if(a==="draw"){if(G.mode==="online")api("/move",{action:{draw:true}}).then(function(j){if(j&&j.room)setRoom(j.room);});else doMove({draw:true});}
  else if(a==="pass"){if(G.mode==="online")api("/move",{action:{pass:true}}).then(function(j){if(j&&j.room)setRoom(j.room);});else doMove({pass:true});}
