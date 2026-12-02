@@ -454,6 +454,50 @@ function stmtImg(id,mode){
     var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="statement.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");
   },"image/png");
 }
+var PMAX=30,PBYTES=20000,PDB=null;
+function pdb(cb){try{if(PDB)return cb(PDB);var r=indexedDB.open("daftar.proofs",1);r.onupgradeneeded=function(){r.result.createObjectStore("p");};r.onsuccess=function(){PDB=r.result;cb(PDB);};r.onerror=function(){cb(null);};}catch(e){cb(null);}}
+function pKeys(cb){pdb(function(d){if(!d)return cb(null);try{var k=d.transaction("p").objectStore("p").getAllKeys();k.onsuccess=function(){cb(k.result);};k.onerror=function(){cb(null);};}catch(e){cb(null);}});}
+function pPut(id,url,cb){pdb(function(d){if(!d)return cb(false);try{var t=d.transaction("p","readwrite");t.objectStore("p").put(url,id);t.oncomplete=function(){cb(true);};t.onerror=t.onabort=function(){cb(false);};}catch(e){cb(false);}});}
+function pGet(id,cb){pdb(function(d){if(!d)return cb(null);try{var g=d.transaction("p").objectStore("p").get(id);g.onsuccess=function(){cb(g.result||null);};g.onerror=function(){cb(null);};}catch(e){cb(null);}});}
+function pDel(id){pdb(function(d){if(!d)return;try{d.transaction("p","readwrite").objectStore("p").delete(id);}catch(e){}});}
+function shrink(file,cb){
+  var fr=new FileReader();
+  fr.onerror=function(){cb(null);};
+  fr.onload=function(){var im=new Image();im.onerror=function(){cb(null);};im.onload=function(){
+    var m=480,out=null;
+    while(m>=160&&!out){
+      var sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));
+      var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      for(var q=0.7;q>=0.3;q-=0.1){var u=c.toDataURL("image/jpeg",q);if(u.length*0.75<=PBYTES){out=u;break;}}
+      m=Math.round(m*0.8);
+    }
+    cb(out);
+  };im.src=fr.result;};
+  fr.readAsDataURL(file);
+}
+function proofMark(){
+  pKeys(function(ks){
+    if(!ks)return;
+    var ids={};store.tx.forEach(function(t){ids[t.id]=1;});
+    ks.forEach(function(k){
+      if(!ids[k]){pDel(k);return;}
+      var b=document.querySelector('[data-edittx="'+k+'"]');if(!b)return;
+      if(b.querySelector("[data-proof]"))return;
+      var c=document.createElement("span");c.className="lateb";c.setAttribute("data-proof",k);
+      c.style.cssText="display:inline-block;margin:3px 0 0;background:var(--accent-soft);color:var(--accent)";c.textContent="إيصال";b.appendChild(c);
+    });
+  });
+}
+document.addEventListener("click",function(e){
+  var el=e.target.closest&&e.target.closest("[data-proof]");if(!el)return;
+  e.stopPropagation();e.preventDefault();var id=el.getAttribute("data-proof");
+  pGet(id,function(u){
+    if(!u){toast("الصورة مش موجودة");return;}
+    openSheet('<h3 id="sheetTitle">صورة الإيصال</h3><div style="text-align:center;margin:0 0 12px"><img src="'+u+'" alt="" style="max-width:100%;max-height:50vh;border-radius:12px"></div><div class="rowbtns"><button class="btn danger wide" id="pdelb">مسح الصورة</button></div>');
+    document.getElementById("pdelb").addEventListener("click",function(){pDel(id);closeSheet();renderPerson(store.tx.filter(function(t){return t.id===id;}).map(function(t){return t.personId;})[0]||"");});
+  });
+},true);
 function partSheet(id){
   var p=personById(id),b=balanceOf(id); if(!p||b===0) return;
   var ab=Math.abs(b);
@@ -464,18 +508,30 @@ function partSheet(id){
     + '<div class="field amountfield"><label for="pamt">المبلغ بالجنيه</label><input id="pamt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>'
     + (qs.length?'<div class="quick" id="pq">'+qs.map(function(v){return '<button data-pq="'+v+'">'+money(v)+'</button>';}).join("")+'</div>':'')
     + '<div id="prem" class="hint" style="margin:6px 0 10px;font-weight:700"></div>'
+    + '<div class="field"><label for="pfile">صورة التحويل أو الإيصال (اختياري)</label><input id="pfile" type="file" accept="image/*"></div><div id="pst" class="hint" style="margin:-4px 0 10px"></div>'
     + '<div class="rowbtns"><button class="btn wide" id="psave">سجّل الدفعة</button></div>');
   var ai=document.getElementById("pamt"),pr=document.getElementById("prem");
   function upd(){var v=num(ai.value);pr.textContent=v>0?(v>=ab?(v>ab?"أكبر من المتبقي":"هيتقفل الحساب"):"هيفضل "+money(ab-v)):"";}
   ai.addEventListener("input",upd);
+  var shot=null,busy=false,pf=document.getElementById("pfile"),pst=document.getElementById("pst");
+  pf.addEventListener("change",function(){shot=null;if(!pf.files||!pf.files[0]){pst.textContent="";return;}busy=true;pst.textContent="بيصغّر الصورة…";shrink(pf.files[0],function(u){busy=false;shot=u;pst.textContent=u?"الصورة جاهزة ("+Math.round(u.length*0.75/1000)+" ك.ب)":"الصورة مش متقرية، الدفعة هتتسجل من غيرها";});});
   var q=document.getElementById("pq");
   if(q) q.addEventListener("click",function(e){var x=e.target.closest("[data-pq]");if(x){ai.value=x.dataset.pq;upd();}});
   document.getElementById("psave").addEventListener("click",function(){
     var v=Math.round(num(ai.value)*100)/100;
     if(!(v>0)){toast("اكتب المبلغ");return;}
     if(v>ab){toast("المبلغ أكبر من المتبقي");return;}
-    store.tx.push({id:uid(),personId:id,type:b>0?"owe":"due",amount:v,note:"دفعة",date:todayISO(),createdAt:Date.now()});
+    if(busy){toast("استنى الصورة تخلص");return;}
+    var tid=uid();
+    store.tx.push({id:tid,personId:id,type:b>0?"owe":"due",amount:v,note:"دفعة",date:todayISO(),createdAt:Date.now()});
     save();buzz();closeSheet();renderPerson(id);toast("اتسجلت الدفعة");thanksOffer(id,b>0?b:0);
+    if(shot){pKeys(function(ks){
+      var ids={};store.tx.forEach(function(t){ids[t.id]=1;});
+      var n=(ks||[]).filter(function(k){return ids[k];}).length;
+      if(ks===null){toast("الدفعة اتسجلت، بس الصورة ماتحفظتش");return;}
+      if(n>=PMAX){toast("الدفعة اتسجلت. وصلت لحد "+PMAX+" صورة، امسح صورة قديمة");return;}
+      pPut(tid,shot,function(ok){if(ok)proofMark();else toast("الدفعة اتسجلت، بس الصورة ماتحفظتش");});
+    });}
   });
   setTimeout(function(){ai.focus();},300);
 }
@@ -716,6 +772,7 @@ function renderPerson(id){
       + hist
       + '<div class="footnote">+ ليا عليه = فلوس ليك عنده · − عليا له = فلوس عليك له</div>'
     + '</main>';
+  proofMark();
 }
 
 /* ---------- sheets ---------- */
