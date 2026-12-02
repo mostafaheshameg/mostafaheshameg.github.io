@@ -19,7 +19,7 @@
     f.width = w; f.height = h; f.loading = 'lazy';
     f.setAttribute('scrolling', 'no');
     f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
-    f.style.cssText = 'border:0;display:block;margin:0 auto';
+    f.style.cssText = 'border:0;display:block;max-width:100%;margin:0 auto';
     f.srcdoc = '<body style="margin:0"><script>atOptions={"key":"' + C.key +
       '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
       '<script data-cfasync="false" src="https://bauval.org/22/' + C.key + '"><\/script></body>';
