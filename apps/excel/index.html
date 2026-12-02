@@ -911,7 +911,7 @@ $("#authBtn").onclick=function(){if(window.MHAuth)MHAuth.open();};
 window.addEventListener("hashchange",route);
 window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save();}catch(e){}}});
 load();route();
-if(window.MHAuth){try{MHAuth.init({appId:"excel",getData:function(){return S;},applyData:function(d){
+if(window.MHAuth){try{var slot=document.createElement("div");slot.style.display="none";document.body.appendChild(slot);MHAuth.init({container:slot,appId:"excel",getData:function(){return S;},applyData:function(d){
  if(d&&d.done){Object.keys(d.done).forEach(function(k){S.done[k]=true;});}
  if(d&&d.name&&!S.name)S.name=d.name;
  if(d&&d.wrong){S.wrong=d.wrong;}

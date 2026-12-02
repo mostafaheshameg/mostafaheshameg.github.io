@@ -262,7 +262,7 @@ function renderPlan(id){
 function newPlanSheet(ed){
   ed=(ed&&ed.id)?ed:null;
   var cur=new Date();
-  var ym=cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0");
+  var nxm=new Date(cur.getFullYear(),cur.getMonth()+1,1),ym=nxm.getFullYear()+"-"+String(nxm.getMonth()+1).padStart(2,"0");
   var E=ed||{};
   openSheet('<h3>'+(ed?"تعديل القسط":"قسط جديد")+'</h3>'
     + '<label class="f"><span>اسم الحاجة</span><input id="fName" type="text" placeholder="مثال: تلاجة، لابتوب، موبايل" value="'+esc(E.name||"")+'"></label>'

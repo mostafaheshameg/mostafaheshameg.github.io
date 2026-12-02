@@ -105,7 +105,7 @@
     btn = document.createElement('button');
     btn.textContent = '⚙';
     btn.title = 'لوحة الأدمن';
-    btn.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:99998;width:42px;height:42px;border-radius:50%;border:0;background:#37474f;color:#fff;font-size:19px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:' + (isAdmin() ? '' : 'none');
+    btn.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:99998;width:34px;height:34px;border-radius:50%;border:0;background:#37474f;color:#fff;font-size:16px;opacity:.55;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:' + (isAdmin() ? '' : 'none');
     btn.onclick = openPanel;
     document.body.appendChild(btn);
   }
