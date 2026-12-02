@@ -195,7 +195,9 @@ function parseSofa(e){try{
 function fetchSofa(){return sofaSeasonId().then(function(s){if(!s)return[];
   var ps=[0,1].map(function(pg){return fetch(SOFA+"unique-tournament/"+SOFA_UT+"/season/"+s+"/events/next/"+pg).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.events||[];}).catch(function(){return [];});});
   var last=fetch(SOFA+"unique-tournament/"+SOFA_UT+"/season/"+s+"/events/last/0").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){return j.events||[];}).catch(function(){return [];});
-  return Promise.all(ps.concat([last])).then(function(rs){var out=[],seen={};rs.forEach(function(l){l.forEach(function(e){if(!seen[e.id]){seen[e.id]=1;var m=parseSofa(e);if(m)out.push(m);}});});return out;});});}
+  return Promise.all(ps.concat([last])).then(function(rs){var out=[],seen={};rs.forEach(function(l){l.forEach(function(e){if(!seen[e.id]){seen[e.id]=1;var m=parseSofa(e);if(m)out.push(m);}});});try{reportSofaResults(out);}catch(x){}return out;});});}
+function reportSofaResults(list){if(authState!=="in"||!st.bets)return;var pend={};st.bets.forEach(function(b){if(b.status==="pending")(b.sel||[]).forEach(function(q){pend[q.m]=1;});});
+  list.forEach(function(m){if(pend[m.id]&&m.stn==="STATUS_FULL_TIME")api("/report-result",{mid:m.id,hg:m.hg,ag:m.ag,h1:m.h1!=null?m.h1:null,a1:m.a1!=null?m.a1:null}).then(function(){sync();}).catch(function(){});});}
 function loadCache(){try{var o=JSON.parse(localStorage.getItem(SKEY)||"null");if(o&&o.list){LIST=o.list;lastUpd=o.ts||0;LIST.forEach(function(m){KM[m.id]=m;});}}catch(e){}}
 function refresh(){
   if(loading)return;loading=true;var jobs=[],now=new Date();
