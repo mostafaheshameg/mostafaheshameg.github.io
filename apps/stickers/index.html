@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ستيكرات — اعمل استيكر واتساب من صورك</title>
+<meta name="description" content="اعمل استيكرات واتساب من صورك وفيديوهاتك: قص، كتابة، إيموجي، وتصدير بالمقاس الرسمي.">
+<meta name="author" content="Mostafa Hesham">
+<meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f4fb;--card:#fff;--ink:#1f1235;--ink2:#6b6480;--accent:#7c3aed;--accent2:#a855f7;--line:#e4def0;--ok:#16a34a;--danger:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);min-height:100vh}
+header{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:16px 14px 20px;border-radius:0 0 22px 22px}
+header .row{display:flex;align-items:center;gap:10px;max-width:520px;margin:auto}
+header h1{font-size:20px;font-weight:800;flex:1}
+header .sub{font-size:12.5px;opacity:.92;max-width:520px;margin:6px auto 0}
+.wrap{max-width:520px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(60,30,120,.05)}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:16px;font-weight:800;padding:14px;cursor:pointer;text-align:center}
+.btn.g{background:#efe9fb;color:var(--accent)}
+.btn.s{padding:10px;font-size:14px;width:auto;display:inline-block}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}
+.row .btn{margin:0}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.8;background:#fdf6e3;border:1px solid #f0e3b0;border-radius:12px;padding:10px 12px;margin-top:10px}
+canvas#cv{width:100%;border-radius:14px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/20px 20px;touch-action:none;display:block}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=text]{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+label.lab{font-size:13px;font-weight:700;display:block;margin:12px 0 6px}
+.emojirow{display:flex;gap:6px;flex-wrap:wrap}
+.emojirow button{font-size:22px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer}
+.emojirow button.on{border-color:var(--accent);background:#f3ebff}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit}
+.seg button.on{border-color:var(--accent);color:var(--accent);font-weight:800;background:#f3ebff}
+.stk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stk{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#faf8ff;cursor:pointer}
+.stk img{width:100%;display:block}
+.stk .x{position:absolute;top:4px;left:4px;background:#0009;color:#fff;border:0;border-radius:50%;width:22px;height:22px;font-size:13px;cursor:pointer}
+.hidden{display:none!important}
+.kv{font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;margin-top:6px}
+.kv b{color:var(--ink)}
+footer{text-align:center;font-size:12px;color:var(--ink2);padding:18px 10px 30px;line-height:1.9}
+footer a{color:inherit}
+#toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#241536;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:9999;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<header>
+ <div class="row">
+  <h1>🎨 ستيكرات</h1>
+  <button class="btn s g" id="acctBtn">دخول</button>
+ </div>
+ <div class="sub">اعمل استيكر واتساب من أي صورة: قص، اكتب، حط إيموجي، وصدّر بالمقاس الرسمي 512×512</div>
+</header>
+<div class="wrap">
+
+ <div class="card">
+  <div class="row">
+   <button class="btn" id="pickImg">📷 اختار صورة</button>
+   <button class="btn g" id="pickVid">🎬 فيديو (قريب)</button>
+  </div>
+  <input type="file" id="fileImg" accept="image/*" class="hidden">
+  <div class="note">ℹ️ بصراحة: واتساب <b>مش بيسمح بصوت جوه الاستيكر نفسه</b> — الاستيكر بيطلع صورة WebP بالمقاس الرسمي. لو عايز صوت معاه، التطبيق بيصدّر كمان فيديو قصير بالصوت تبعته ورا الاستيكر. مفيش حاجة اسمها استيكر بصوت، وده قرار واتساب مش نقص في التطبيق.</div>
+ </div>
+
+ <div class="card hidden" id="editCard">
+  <canvas id="cv" width="512" height="512"></canvas>
+  <div class="kv"><span>اسحب لتحريك الصورة · قرّب/بعّد بصباعين أو بالشريط</span></div>
+  <label class="lab">تكبير</label>
+  <input type="range" id="zoom" min="10" max="300" value="100">
+  <label class="lab">نص على الاستيكر (اختياري)</label>
+  <input type="text" id="cap" maxlength="60" placeholder="اكتب حاجة ضحك…">
+  <div class="seg" id="capPos" style="margin-top:8px">
+   <button data-p="top">فوق</button><button data-p="bottom" class="on">تحت</button>
+  </div>
+  <label class="lab">إيموجي (اضغط لإضافته، واسحبه على الصورة)</label>
+  <div class="emojirow" id="emojis"></div>
+  <div class="row" style="margin-top:14px">
+   <button class="btn" id="make">✨ اعمل الاستيكر</button>
+   <button class="btn g" id="reset">↺ من الأول</button>
+  </div>
+ </div>
+
+ <div class="card hidden" id="outCard">
+  <div class="row" style="align-items:flex-start">
+   <img id="outImg" style="width:128px;border-radius:12px;border:1px solid var(--line)">
+   <div style="flex:1">
+    <div class="kv"><span>المقاس</span><b>512×512 WebP</b></div>
+    <div class="kv"><span>الحجم</span><b id="outSize">—</b></div>
+    <div class="kv"><span>حالة واتساب</span><b id="outOk" style="color:var(--ok)">—</b></div>
+   </div>
+  </div>
+  <div class="row" style="margin-top:12px">
+   <button class="btn" id="shareBtn">📤 ابعته لواتساب</button>
+   <button class="btn g" id="dlBtn">⬇ نزّله</button>
+  </div>
+  <button class="btn g" id="saveBtn" style="margin-top:8px">💾 احفظه في معرضي</button>
+  <div class="note">عشان يدخل واتساب كـ«استيكر»: افتح واتساب ← أي شات ← زرار الاستيكرز ← منشئ الاستيكرز (أو «+» لو موجود عندك) واختار الصورة دي. ولو مش موجود عندك لسه: ابعتها كصورة واضغط عليها مطولًا ← «أضف للاستيكرز» في الأجهزة الحديثة.</div>
+ </div>
+
+ <div class="card hidden" id="galCard">
+  <b style="font-size:15px">🖼 معرضي</b>
+  <div class="stk-grid" id="gal" style="margin-top:10px"></div>
+ </div>
+
+</div>
+<footer>
+ © 2026 Mostafa Hesham, all rights reserved<br>
+ <a href="/terms.html">الشروط والخصوصية</a> · شغال أوفلاين وصورك متتبعتش لأي سيرفر
+</footer>
+<div id="toast"></div>
+<script src="/auth.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(q){return document.querySelector(q);};
+var cv=$("#cv"),cx=cv.getContext("2d");
+var img=null,px=0,py=0,zoom=1,baseScale=1,emojis=[],capPos="bottom",outBlob=null,outURL=null;
+var EMOJIS=["😂","❤️","🔥","😍","🤣","😎","🥺","👍","🎉","😭","🤔","💯"];
+var EJ=$("#emojis");
+EMOJIS.forEach(function(e){var b=document.createElement("button");b.textContent=e;b.onclick=function(){emojis.push({ch:e,x:256,y:256,s:1});draw();};EJ.appendChild(b);});
+function toast(t){var el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(function(){el.style.display="none";},2200);}
+function fitBase(){if(!img)return;baseScale=Math.max(512/img.width,512/img.height);}
+function draw(){
+ cx.clearRect(0,0,512,512);
+ if(!img)return;
+ var s=baseScale*zoom,w=img.width*s,h=img.height*s;
+ cx.drawImage(img,px+(512-w)/2,py+(512-h)/2,w,h);
+ var cap=$("#cap").value.trim();
+ if(cap){
+  cx.font="800 40px 'Segoe UI',Tahoma,Arial";cx.textAlign="center";cx.lineWidth=8;cx.strokeStyle="#000";cx.fillStyle="#fff";
+  var y=capPos==="top"?52:478;
+  cx.strokeText(cap,256,y);cx.fillText(cap,256,y);
+ }
+ emojis.forEach(function(e){cx.font=Math.round(72*e.s)+"px serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(e.ch,e.x,e.y);});
+}
+/* pan/zoom gestures */
+var pts={},lastD=0,dragEmoji=-1;
+cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]={x:e.clientX,y:e.clientY};
+ dragEmoji=-1;var r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*512/r.width,my=(e.clientY-r.top)*512/r.height;
+ for(var i=emojis.length-1;i>=0;i--){if(Math.hypot(emojis[i].x-mx,emojis[i].y-my)<44){dragEmoji=i;break;}}
+});
+cv.addEventListener("pointermove",function(e){
+ if(!pts[e.pointerId])return;
+ var r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*512/r.width,my=(e.clientY-r.top)*512/r.height;
+ var keys=Object.keys(pts);
+ if(keys.length===2){
+  pts[e.pointerId]={x:e.clientX,y:e.clientY};
+  var p1b=pts[keys[0]],p2b=pts[keys[1]];
+  var d2=Math.hypot(p1b.x-p2b.x,p1b.y-p2b.y);
+  if(lastD&&d2){zoom=Math.min(3,Math.max(.1,zoom*d2/lastD));$("#zoom").value=Math.round(zoom*100);draw();}
+  lastD=d2;
+ }else{
+  var dx=e.clientX-pts[e.pointerId].x,dy=e.clientY-pts[e.pointerId].y;
+  pts[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(dragEmoji>=0){emojis[dragEmoji].x+=dx*512/r.width;emojis[dragEmoji].y+=dy*512/r.height;}
+  else{px+=dx*512/r.width;py+=dy*512/r.height;}
+  draw();
+ }
+});
+function pEnd(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)lastD=0;dragEmoji=-1;}
+cv.addEventListener("pointerup",pEnd);cv.addEventListener("pointercancel",pEnd);
+$("#zoom").addEventListener("input",function(){zoom=this.value/100;draw();});
+$("#cap").addEventListener("input",draw);
+document.querySelectorAll("#capPos button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#capPos button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");capPos=b.dataset.p;draw();};});
+$("#pickImg").onclick=function(){$("#fileImg").click();};
+$("#pickVid").onclick=function(){toast("استيكر متحرك من الفيديو جاي في التحديث الجاي");};
+$("#fileImg").addEventListener("change",function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var im=new Image();
+ im.onload=function(){img=im;px=0;py=0;zoom=1;fitBase();$("#zoom").value=100;emojis=[];$("#editCard").classList.remove("hidden");draw();$("#editCard").scrollIntoView({behavior:"smooth"});};
+ im.src=URL.createObjectURL(f);
+});
+$("#reset").onclick=function(){px=0;py=0;zoom=1;emojis=[];$("#cap").value="";$("#zoom").value=100;draw();};
+$("#make").onclick=function(){
+ if(!img)return toast("اختار صورة الأول");
+ draw();
+ var q=.92;
+ (function tryQ(){
+  cv.toBlob(function(b){
+   if(!b)return toast("حصلت مشكلة في التصدير");
+   if(b.size>100*1024&&q>.25){q-=.12;tryQ();return;}
+   outBlob=b;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(b);
+   $("#outImg").src=outURL;
+   $("#outSize").textContent=(b.size/1024).toFixed(1)+" ك.ب";
+   var ok=b.size<=100*1024;
+   $("#outOk").textContent=ok?"مطابق ✓":"كبير شوية";
+   $("#outOk").style.color=ok?"var(--ok)":"var(--danger)";
+   $("#outCard").classList.remove("hidden");$("#outCard").scrollIntoView({behavior:"smooth"});
+  },"image/webp",q);
+ })();
+};
+$("#dlBtn").onclick=function(){
+ if(!outBlob)return;
+ var a=document.createElement("a");a.href=outURL;a.download="sticker.webp";a.click();
+};
+$("#shareBtn").onclick=function(){
+ if(!outBlob)return;
+ var f=new File([outBlob],"sticker.webp",{type:"image/webp"});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  navigator.share({files:[f],title:"استيكر"}).catch(function(){});
+ }else{
+  toast("المشاركة المباشرة مش مدعومة هنا — نزّله وابعته من واتساب");
+  $("#dlBtn").click();
+ }
+};
+/* gallery (local + cloud sync via MHAuth) */
+var gal=[];
+function loadGal(){try{gal=JSON.parse(localStorage.getItem("stickers.gal")||"[]");}catch(e){gal=[];}renderGal();}
+function renderGal(){
+ var g=$("#gal");g.innerHTML="";
+ if(!gal.length){$("#galCard").classList.add("hidden");return;}
+ $("#galCard").classList.remove("hidden");
+ gal.forEach(function(s,i){
+  var d=document.createElement("div");d.className="stk";
+  d.innerHTML='<img src="'+s+'"><button class="x" aria-label="مسح">×</button>';
+  d.querySelector("img").onclick=function(){outURL=s;$("#outImg").src=s;$("#outCard").classList.remove("hidden");$("#outSize").textContent="محفوظ";$("#outOk").textContent="—";outBlob=null;$("#outCard").scrollIntoView({behavior:"smooth"});};
+  d.querySelector(".x").onclick=function(ev){ev.stopPropagation();gal.splice(i,1);persist();};
+  g.appendChild(d);
+ });
+}
+function persist(){try{localStorage.setItem("stickers.gal",JSON.stringify(gal));}catch(e){toast("المعرض مليان — امسح شوية");}renderGal();if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
+$("#saveBtn").onclick=function(){
+ if(!$("#outImg").src)return;
+ var small=document.createElement("canvas");small.width=192;small.height=192;
+ small.getContext("2d").drawImage($("#outImg"),0,0,192,192);
+ gal.unshift(small.toDataURL("image/webp",.8));
+ if(gal.length>60)gal.pop();
+ persist();toast("اتحفظ في معرضك");
+};
+/* account */
+function acctUI(){
+ var u=(window.MHAuth&&MHAuth.user)?MHAuth.user():null;
+ $("#acctBtn").textContent=u?"حسابي":"دخول";
+}
+$("#acctBtn").onclick=function(){if(window.MHAuth)MHAuth.open();};
+if(window.MHAuth){try{
+ var slot=document.createElement("div");slot.style.display="none";document.body.appendChild(slot);
+ MHAuth.init({appId:"stickers",getData:function(){return {gal:gal};},applyData:function(d){if(d&&Array.isArray(d.gal)){gal=d.gal;try{localStorage.setItem("stickers.gal",JSON.stringify(gal));}catch(e){}renderGal();}},container:slot});
+ MHAuth.onChange(acctUI);
+}catch(e){}}
+loadGal();acctUI();
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+ window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+ var _rc=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rc)return;_rc=true;location.reload();});
+}
+})();
+</script>
+</body>
+</html>
