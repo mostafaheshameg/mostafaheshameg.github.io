@@ -1368,14 +1368,14 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0}};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{}};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};}
 }
 function ssave(){
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1437,6 +1437,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxrq="1"><div class="eicon">✨</div><div><h4>المعادلة بالطلب</h4><span class="lv">اكتب اللي عايزه بالبلدي، والتطبيق يبني المعادلة جاهزة للنسخ</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxmap="1"><div class="eicon">🗺️</div><div><h4>خريطة إتقانك</h4><span class="lv">مستواك في كل قسم من كل أدوات التدريب، والخطوة الجاية ليك</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxsc="1"><div class="eicon">💼</div><div><h4>شغل حقيقي</h4><span class="lv">مهام شغل كاملة متعددة الخطوات بتتصحح بالمحرك: مرتبات، فواتير، تقارير</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
  MAXL_DATA.forEach(function(c,ci){
@@ -2417,6 +2418,115 @@ function mxlMap(){
   };
  })(btns[i]);
 }
+/* ===== شغل حقيقي (سيناريوهات متعددة الخطوات) ===== */
+var MXL_SC=[
+ {id:"payroll",icon:"💼",t:"جهّز كشف مرتبات",d:"انت مسؤول شؤون الموظفين، وعندك شيت فيه أسماء الموظفين ومرتباتهم ونسب مكافآتهم وخصوماتهم. المدير عايز كشف مرتبات كامل: مكافأة كل موظف، صافي المستحق، وملخص إحصائي للمرتبات. ناتج كل خطوة هتستخدمه في اللي بعدها — زي الشغل الحقيقي بالظبط.",
+  setup:{A1:"الاسم",B1:"الأساسي",C1:"المكافأة ٪",D1:"الخصومات",A2:"أحمد",B2:8000,C2:10,D2:200,A3:"سارة",B3:6500,C3:15,D3:0,A4:"محمود",B4:7200,C4:5,D4:150,A5:"منى",B5:9000,C5:12,D5:300},
+  steps:[
+   {cell:"E2",ask:"احسب مكافأة أحمد بالجنيه (الأساسي × نسبة المكافأة)",ref:"=B2*C2/100",want:800,hint:"النسبة المئوية بتتقسم على 100: =B2*C2/100"},
+   {cell:"F2",ask:"احسب صافي المستحق لأحمد (الأساسي + المكافأة - الخصومات)",ref:"=B2+E2-D2",want:8600,hint:"استخدم خلية المكافأة اللي خلّصتها من شوية: =B2+E2-D2"},
+   {cell:"B7",ask:"عدد الموظفين في الكشف",ref:"=COUNTA(B2:B5)",want:4,hint:"COUNTA بتعد الخلايا المليانه في النطاق"},
+   {cell:"B8",ask:"متوسط المرتب الأساسي",ref:"=AVERAGE(B2:B5)",want:7675,hint:"AVERAGE على نطاق الأساسي"},
+   {cell:"B9",ask:"أعلى مرتب أساسي",ref:"=MAX(B2:B5)",want:9000,hint:"MAX بترجع أكبر قيمة في النطاق"},
+   {cell:"B10",ask:"إجمالي المرتبات الأساسية لكل الموظفين",ref:"=SUM(B2:B5)",want:30700,hint:"SUM على نطاق الأساسي"},
+   {cell:"B11",ask:"نسبة أعلى مرتب من الإجمالي، مقربة لـ 3 خانات عشرية",ref:"=ROUND(B9/B10,3)",want:0.293,hint:"اقسم أعلى مرتب على الإجمالي وجوّه ROUND بـ 3 خانات"}
+  ]},
+ {id:"invoice",icon:"🧾",t:"اطلع فاتورة عميل",d:"عميل في المحل طلب 3 أصناف، وعندك أسعار الوحدات والكميات. عايز فاتورة فيها إجمالي كل صنف، وإجمالي الفاتورة، وخصم 5% لو الإجمالي عدّى 400 جنيه، والإجمالي النهائي مقرب لأقرب جنيه. كل خطوة مبنية على اللي قبلها.",
+  setup:{A1:"الصنف",B1:"سعر الوحدة",C1:"الكمية",A2:"قهوة",B2:85,C2:3,A3:"شاي",B3:40,C3:2,A4:"سكر",B4:30,C4:5},
+  steps:[
+   {cell:"D2",ask:"إجمالي القهوة (السعر × الكمية)",ref:"=B2*C2",want:255,hint:"ضرب عادي: =B2*C2"},
+   {cell:"D3",ask:"إجمالي الشاي",ref:"=B3*C3",want:80,hint:"نفس فكرة القهوة على صف الشاي"},
+   {cell:"D4",ask:"إجمالي السكر",ref:"=B4*C4",want:150,hint:"نفس الفكرة على صف السكر"},
+   {cell:"D6",ask:"إجمالي الفاتورة قبل الخصم",ref:"=SUM(D2:D4)",want:485,hint:"SUM على إجماليات الأصناف اللي حسبتها"},
+   {cell:"D7",ask:"خصم 5% لو الإجمالي عدّى 400، وصفر لو لسه",ref:"=IF(D6>400,D6*0.05,0)",want:24.25,hint:"IF بشرط على الإجمالي: لو أكبر من 400 يبقى الإجمالي × 0.05، وإلا 0"},
+   {cell:"D8",ask:"الإجمالي النهائي بعد الخصم",ref:"=D6-D7",want:460.75,hint:"اطرح الخصم من الإجمالي"},
+   {cell:"D9",ask:"الإجمالي النهائي مقرب لأقرب جنيه",ref:"=ROUND(D8,0)",want:461,hint:"ROUND بصفر خانات عشرية"}
+  ]},
+ {id:"sales",icon:"📊",t:"اعمل تقرير مبيعات أسبوعي",d:"مبيعات 5 أيام قدامك، والمشرف عايز تقرير: إجمالي الأسبوع، متوسط اليومية، أفضل يوم، تصنيف كل يوم (قوي لو عدّى 1000)، عدد الأيام القوية، ونسبتها من الأسبوع. تقرير حقيقي بأرقام حقيقية.",
+  setup:{A1:"اليوم",B1:"المبيعات",A2:"السبت",B2:1200,A3:"الأحد",B3:950,A4:"الاتنين",B4:1430,A5:"التلات",B5:870,A6:"الأربع",B6:1600},
+  steps:[
+   {cell:"B8",ask:"إجمالي مبيعات الأسبوع",ref:"=SUM(B2:B6)",want:6050,hint:"SUM على نطاق المبيعات"},
+   {cell:"B9",ask:"متوسط المبيعات اليومية",ref:"=AVERAGE(B2:B6)",want:1210,hint:"AVERAGE على نفس النطاق"},
+   {cell:"B10",ask:"أعلى مبيعات في يوم واحد",ref:"=MAX(B2:B6)",want:1600,hint:"MAX بترجع أكبر قيمة"},
+   {cell:"C2",ask:"صنّف يوم السبت: \"قوي\" لو مبيعاته عدّت 1000، و\"عادي\" لو لأ",ref:"=IF(B2>1000,\"قوي\",\"عادي\")",want:"قوي",hint:"IF بشرط رقمي، والنصوص بين علامتي تنصيص"},
+   {cell:"B11",ask:"عدد الأيام القوية (مبيعاتها فوق 1000)",ref:"=COUNTIF(B2:B6,\">1000\")",want:3,hint:"COUNTIF بشرط أكبر من — الشرط بيتكتب كنص بين تنصيص"},
+   {cell:"B12",ask:"نسبة الأيام القوية من الأسبوع، مقربة لخانتين",ref:"=ROUND(B11/5,2)",want:0.6,hint:"اقسم عدد الأيام القوية على 5 وجوّه ROUND"}
+  ]}
+];
+function mxlScList(){
+ setV("mxlScList");mxCat=-1;setT("شغل حقيقي");setBack(true);
+ var h='<div class="card"><h3>💼 شغل حقيقي</h3><div class="sub">مش تمارين منعزلة — دي مهام شغل كاملة: شيت ببيانات خام وسلسلة خطوات مترابطة، ناتج كل خطوة بيدخل في اللي بعدها، وكلها بتتصحح بمحرك المعادلات الحقيقي. اختار مهمة وابدأ.</div></div>';
+ MXL_SC.forEach(function(sc,i){
+  var done=(store.sc&&store.sc[sc.id])||0;
+  h+='<div class="entry" data-mxsci="'+i+'"><div class="eicon">'+sc.icon+'</div><div><h4>'+esc(sc.t)+'</h4><span class="lv">'+sc.steps.length+' خطوات مترابطة'+(done?(done>=sc.steps.length?" · خلّصتها كلها 🏆":" · واصلة لحد خطوة "+done+"/"+sc.steps.length):" · لسه مبدأتهاش")+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlSc(i){
+ var sc=MXL_SC[i];if(!sc)return mxlScList();
+ var idx=0,okC=0;
+ function prevSetup(solved){
+  var prev={};Object.keys(sc.setup).forEach(function(k){prev[k]=sc.setup[k];});
+  Object.keys(solved).forEach(function(k){
+   var raw={};Object.keys(prev).forEach(function(j){raw[j]=prev[j];});raw[k]=solved[k];
+   var v;try{v=FX.makeSheet(raw).get(k);}catch(e){v=null;}
+   prev[k]=(v==null?"":v);
+  });
+  return prev;
+ }
+ function step(solved){
+  if(idx>=sc.steps.length){
+   store.sc=store.sc||{};var prevBest=store.sc[sc.id]||0;
+   if(okC>prevBest)store.sc[sc.id]=okC;ssave();
+   var perfect=okC===sc.steps.length;
+   var res='<div class="sub" style="margin-top:8px"><b>النتايج اللي طلعتها:</b></div>';
+   var allRaw={};Object.keys(sc.setup).forEach(function(k2){allRaw[k2]=sc.setup[k2];});
+   Object.keys(solved).forEach(function(k2){allRaw[k2]=solved[k2];});
+   Object.keys(solved).forEach(function(k){
+    var v;try{v=FX.makeSheet(allRaw).get(k);}catch(e){v="?";}
+    if(v&&typeof v==="object")v="?";
+    res+='<div class="sub" style="text-align:right">▸ <b dir="ltr">'+k+'</b> = <b>'+esc(String(v))+'</b></div>';
+   });
+   setV("mxlScList");setT("شغل حقيقي");
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"🏆 المهمة خلصت بالكامل!":"💪 خلّصت المهمة")+'</h3><div class="sub">'+esc(sc.t)+' — حليت '+okC+' من '+sc.steps.length+' خطوات صح من أول مرة.</div>'+res+'<button class="btn" id="scNext">مهمة تانية 💼</button><button class="btn g" id="scRe">عيد نفس المهمة</button></div>';
+   mx$("#scNext").onclick=function(){mxlScList();};
+   mx$("#scRe").onclick=function(){mxlSc(i);};
+   return;
+  }
+  var st=sc.steps[idx];
+  setV("mxlSc");setT(sc.icon+" "+sc.t);setBack(true);
+  var h='<div class="card"><span class="chip">'+sc.icon+" "+esc(sc.t)+'</span> <span class="chip">خطوة '+(idx+1)+'/'+sc.steps.length+'</span>'
+  +(idx===0?'<div class="sub" style="margin-top:6px">'+esc(sc.d)+'</div>':'')
+  +'<div class="taskbox"><b>الخطوة '+(idx+1)+':</b> '+esc(st.ask)+' <span class="chip" dir="ltr">'+st.cell+'</span></div>'
+  +gridPrev(prevSetup(solved))
+  +(idx>0?'<div class="sub" style="margin-top:4px">الخلايا اللي حسبتها قبل كده ظاهرة بنتايجها في الشيت — تقدر تستخدمها في معادلتك.</div>':'')
+  +'<input id="scin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+  +'<div class="row2"><button class="btn g" id="scSkip">تخطي</button><button class="btn" id="scOk">تحقّق</button></div>'
+  +'<div class="feedback" id="scfb"></div></div>';
+  mx$("#app").innerHTML=h;
+  var inp=mx$("#scin");inp.focus();
+  function submit(){
+   var v=inp.value.trim();if(!v)return;
+   var fb=mx$("#scfb");
+   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+   var raw=prevSetup(solved);Object.keys(solved).forEach(function(k){raw[k]=solved[k];});
+   Object.keys(sc.setup).forEach(function(k){raw[k]=sc.setup[k];});
+   raw[st.cell]=v;
+   var got;try{got=FX.makeSheet(raw).get(st.cell);}catch(e){got=null;}
+   var ok=false;
+   if(typeof st.want==="number")ok=typeof got==="number"&&Math.abs(got-st.want)<1e-6;
+   else ok=got!=null&&String(got).trim()===String(st.want).trim();
+   if(ok){okC++;solved[st.cell]=v;
+    fb.className="feedback ok";fb.innerHTML="صح ✓ الناتج: <b>"+esc(String(got))+"</b>"+'<button class="btn" id="scNx">'+(idx===sc.steps.length-1?"إنهاء المهمة 🏁":"الخطوة اللي بعدها ‹")+"</button>";
+    mx$("#scNx").onclick=function(){idx++;step(solved);};}
+   else{fb.className="feedback bad";fb.innerHTML="لأ، الناتج مش مظبوط"+(got!=null&&got!==""&&typeof got!=="object"?" — معادلتك طلعت: <b dir=\"ltr\">"+esc(String(got))+"</b>":"")+".<br>تلميح: "+esc(st.hint);}
+  }
+  mx$("#scOk").onclick=submit;
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+  mx$("#scSkip").onclick=function(){idx++;step(solved);};
+ }
+ step({});
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -2430,6 +2540,8 @@ function bindClicks(){
   var mt=e.target.closest("[data-mxtr]");if(mt){mxlTr();return;}
   var mq=e.target.closest("[data-mxrq]");if(mq){mxlRq();return;}
   var mm=e.target.closest("[data-mxmap]");if(mm){mxlMap();return;}
+  var msc=e.target.closest("[data-mxsc]");if(msc){mxlScList();return;}
+  var msi=e.target.closest("[data-mxsci]");if(msi){mxlSc(+msi.dataset.mxsci);return;}
  });
 }
 sload();
@@ -2439,7 +2551,8 @@ if(OWN){
  if(bk)bk.onclick=function(){
   if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
   if(mxView==="mxlBh"){maxlCat(mxCat);return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"){maxlHome();return;}
+  if(mxView==="mxlSc"){mxlScList();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -2461,5 +2574,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
