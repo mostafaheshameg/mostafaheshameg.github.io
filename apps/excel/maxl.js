@@ -5978,11 +5978,124 @@ function mxlDepCase(ci,sel,reveal){
 window.MXL_DEP=MXL_DEP;
 window.MXL_DEP_T={truth:dpTruth,show:dpShow};
 
+/* ---------- v109: شيت بيعدّي عليه الزمن ---------- */
+var MXL_CLK=[
+ {icon:"📅",t:"حالة الاستحقاق",
+  ask:"في G1 اكتب حالة القسط اللي تاريخ استحقاقه في B1 بالنسبة لتاريخ النهارده في E1: «متأخر» لو التاريخ فات، «النهارده» لو هو نفسه، و«جاي» لو لسه.",
+  due:"2026-12-10",today:"2026-12-05",
+  ref:'=IF(B1<E1,"متأخر",IF(B1=E1,"النهارده","جاي"))',
+  sc:[["النهارده قبل الاستحقاق بـ 5 أيام","2026-12-05"],["نفس يوم الاستحقاق","2026-12-10"],["بعد الاستحقاق بيوم","2026-12-11"],["بعد بشهر","2027-01-10"],["قبل بسنة","2025-12-10"]],
+  why:"المقارنة بين رقمين (التواريخ أرقام تسلسلية): أصغر يعني فات، ويساوي يعني النهارده. والـ = لازم تتعامل مع يوم الاستحقاق نفسه."},
+ {icon:"⏱️",t:"باقي كام يوم",
+  ask:"في G1 اكتب عدد الأيام الباقية لتاريخ الاستحقاق (B1) من تاريخ النهارده (E1). لو التاريخ فات اكتب 0 مش رقم سالب.",
+  due:"2026-12-10",today:"2026-12-05",
+  ref:"=MAX(0,B1-E1)",
+  sc:[["قبل بـ 5 أيام","2026-12-05"],["نفس اليوم","2026-12-10"],["بعد بيوم","2026-12-11"],["قبل بشهر ونص","2026-10-25"],["بعد بسنة","2027-12-10"]],
+  why:"طرح تاريخين بيدّي عدد الأيام. وMAX(0, …) بتمنع الرقم السالب لما التاريخ يفوت."},
+ {icon:"🔔",t:"تنبيه قبل 3 أيام",
+  ask:"في G1 اكتب «نبّه» لو الاستحقاق (B1) باقي عليه 3 أيام أو أقل ولسه ما فاتش، وغير كده اكتب «عادي». التاريخ الحالي في E1.",
+  due:"2026-12-10",today:"2026-12-01",
+  ref:'=IF(AND(B1>=E1,B1-E1<=3),"نبّه","عادي")',
+  sc:[["باقي 9 أيام","2026-12-01"],["باقي 4 أيام","2026-12-06"],["باقي 3 أيام بالظبط","2026-12-07"],["نفس اليوم","2026-12-10"],["فات بيوم","2026-12-11"]],
+  why:"الشرط الأول (ما فاتش) والتاني (باقي 3 أو أقل) لازم يتحققوا مع بعض بـ AND، عشان اللي فات من سنين مياخدش «نبّه»."},
+ {icon:"💸",t:"غرامة التأخير",
+  ask:"الغرامة 5 جنيه عن كل يوم تأخير عن الاستحقاق (B1) لحد تاريخ النهارده (E1)، بحد أقصى 100 جنيه، ولو مفيش تأخير 0. اكتب في G1 الغرامة.",
+  due:"2026-12-10",today:"2026-12-05",
+  ref:"=MIN(100,MAX(0,E1-B1)*5)",
+  sc:[["لسه قبل الاستحقاق","2026-12-05"],["نفس اليوم","2026-12-10"],["متأخر يوم","2026-12-11"],["متأخر 10 أيام","2026-12-20"],["متأخر 19 يوم","2026-12-29"],["متأخر 30 يوم","2027-01-09"]],
+  why:"MAX(0, …) بتلغي الغرامة قبل الاستحقاق، وبعدين الضرب في 5، وMIN(100, …) بتحط السقف."},
+ {icon:"🗓️",t:"نفس الشهر ولا لأ",
+  ask:"في G1 اكتب «نفس الشهر» لو الاستحقاق (B1) في نفس شهر وسنة تاريخ النهارده (E1)، وغير كده «شهر تاني».",
+  due:"2026-12-10",today:"2026-12-25",
+  ref:'=IF(AND(MONTH(B1)=MONTH(E1),YEAR(B1)=YEAR(E1)),"نفس الشهر","شهر تاني")',
+  sc:[["25 ديسمبر 2026","2026-12-25"],["أول ديسمبر","2026-12-01"],["30 نوفمبر","2026-11-30"],["10 ديسمبر 2025 (نفس الشهر سنة فاتت)","2025-12-10"],["10 ديسمبر 2027","2027-12-10"],["1 يناير 2027","2027-01-01"]],
+  why:"مقارنة الشهر لوحده مش كفاية: ديسمبر 2025 شهره 12 زي ديسمبر 2026. لازم تقارن السنة كمان بـ AND."}
+];
+function ckSer(s){return rdSer(s);}
+function ckCells(cs,tSer,dSer){return {A1:"القسط",B1:dSer===undefined?ckSer(cs.due):dSer,A2:"النهارده",E1:tSer};}
+function ckGet(cs,f,tSer,dSer){var raw=ckCells(cs,tSer,dSer);raw.G1=f;try{return FX.makeSheet(raw).get("G1");}catch(e){return null;}}
+function ckEq(a,b){
+ if(a&&typeof a==="object"&&a.err)return false;
+ if(typeof a==="number"&&typeof b==="number")return Math.abs(a-b)<1e-9;
+ return a===b;
+}
+function ckShow(v){if(v&&typeof v==="object"&&v.err)return v.err;if(typeof v==="number")return String(Math.round(v*10000)/10000);return String(v);}
+function ckRows(cs,f){return cs.sc.map(function(s){var t=ckSer(s[1]),g=ckGet(cs,f,t),w=ckGet(cs,cs.ref,t);return {l:s[0],d:s[1],g:g,w:w,ok:ckEq(g,w)};});}
+function ckColor(v){var s=ckShow(v);if(s==="متأخر"||s==="نبّه")return "#fee2e2";if(s==="النهارده")return "#fef9c3";if(s==="جاي"||s==="عادي"||s==="نفس الشهر")return "#dcfce7";return "";}
+function mxlClk(){
+ setV("mxlClk");mxCat=-1;setT("شيت بيعدّي عليه الزمن");setBack(true);
+ var done=(store.clk&&store.clk.done)||{};
+ var dn=0;MXL_CLK.forEach(function(c,i){if(done[i])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⏳ شيت بيعدّي عليه الزمن</h3><div class="sub">تاريخ النهارده هنا خانة E1 بنحرّكها بسلايدر، مش TODAY()، عشان تتأكد إن معادلتك شغالة في أي يوم. اكتب المعادلة والمحرك يجرّبها على أيام بتلمس الحدود.<br>خلّصت '+dn+' من '+MXL_CLK.length+'.</div></div>';
+ MXL_CLK.forEach(function(c,i){
+  h+='<div class="entry" data-mxclkc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتحلّت ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlClkCase(ci){
+ var cs=MXL_CLK[ci];if(!cs){mxlClk();return;}
+ setV("mxlClkCase");
+ var done=(store.clk&&store.clk.done)||{};
+ var base=ckSer(cs.today);
+ var today=base,solved=null;
+ var h=lifeCSS()+'<div class="card"><span class="chip">⏳ '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتحلّت ✓</span>':'')
+ +'<div class="lifepaper"><table class="lifetbl"><tr><th class="rn"></th><th>A</th><th>B</th><th>E</th></tr>'
+ +'<tr><td class="rn">1</td><td>القسط</td><td><bdi dir="ltr">'+esc(cs.due)+'</bdi></td><td></td></tr>'
+ +'<tr><td class="rn">2</td><td>النهارده</td><td></td><td><bdi dir="ltr" id="ckToday"></bdi></td></tr></table></div>'
+ +'<div class="sub" style="margin:6px 0">حرّك النهارده (E1): <bdi dir="ltr" id="ckLbl"></bdi></div>'
+ +'<input type="range" id="ckSl" min="-45" max="45" value="0" style="width:100%;direction:ltr">'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.ask)+'</b></div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="ckBack">رجوع</button><button class="btn" id="ckOk">جرّب</button></div>'
+ +'<div class="feedback" id="mxfb"></div><div id="ckLive"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_CLK_CUR={ci:ci,ref:cs.ref};
+ function live(){
+  mx$("#ckToday").textContent=rdStr(today);
+  mx$("#ckLbl").textContent=rdStr(today);
+  if(!solved){mx$("#ckLive").innerHTML="";return;}
+  var v=ckGet(cs,solved,today);
+  var offs=[-20,-3,0,3,20];
+  var t='<table class="lifetbl" style="width:100%;margin-top:8px"><tr><th>تاريخ الاستحقاق</th><th>حالته النهارده</th></tr>';
+  offs.forEach(function(o){var d=ckSer(cs.due)+o,g=ckGet(cs,solved,today,d);
+   t+='<tr style="background:'+ckColor(g)+'"><td><bdi dir="ltr">'+esc(rdStr(d))+'</bdi></td><td><bdi dir="ltr">'+esc(ckShow(g))+'</bdi></td></tr>';});
+  mx$("#ckLive").innerHTML='<div class="sub" style="margin-top:8px">الشيت الحي: معادلتك على 5 أقساط بتاريخ النهارده <bdi dir="ltr">'+esc(rdStr(today))+'</bdi> (حرّك السلايدر وشوف الألوان تتغير)</div>'+t+'</table>';
+ }
+ var sl=mx$("#ckSl");
+ sl.oninput=function(){today=base+(+sl.value);live();};
+ live();
+ mx$("#ckBack").onclick=function(){mxlClk();};
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  if(/TODAY\s*\(|NOW\s*\(/i.test(v)){fb.className="feedback bad";fb.textContent="النهارده هنا في الخانة E1. استخدمها بدل TODAY() عشان نقدر نجرّب أيام مختلفة.";return;}
+  var rows=ckRows(cs,v),bad=rows.filter(function(r){return !r.ok;});
+  if(bad.length){
+   var t='<table class="lifetbl" style="width:100%;margin-top:8px"><tr><th>الحالة</th><th>معادلتك</th><th>المطلوب</th><th></th></tr>';
+   rows.forEach(function(r){t+='<tr'+(r.ok?'':' style="background:#fee2e2"')+'><td>'+esc(r.l)+'<br><bdi dir="ltr">'+esc(r.d)+'</bdi></td><td><bdi dir="ltr">'+esc(ckShow(r.g))+'</bdi></td><td><bdi dir="ltr">'+esc(ckShow(r.w))+'</bdi></td><td>'+(r.ok?'✓':'✗')+'</td></tr>';});
+   fb.className="feedback bad";fb.innerHTML="فيه "+bad.length+" يوم من "+rows.length+" مش مظبوط. راجع الحدود (نفس اليوم، قبله، وبعده)."+t+"</table>";
+   solved=null;live();return;
+  }
+  store.clk=store.clk||{done:{}};store.clk.done[ci]=1;ssave();
+  solved=v;
+  fb.className="feedback ok";
+  fb.innerHTML="معادلتك شغالة في كل الأيام! ✓ "+esc(cs.why)+"<br><button class=\"btn\" id=\"ckGo\" style=\"margin:4px\">"+(ci<MXL_CLK.length-1?"اللي بعده ←":"رجوع للقايمة")+"</button>";
+  mx$("#ckGo").onclick=function(){if(ci<MXL_CLK.length-1)mxlClkCase(ci+1);else mxlClk();};
+  live();
+ }
+ var inp=mx$("#mxin");
+ mx$("#ckOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+}
+window.MXL_CLK=MXL_CLK;
+window.MXL_CLK_T={get:ckGet,rows:ckRows,show:ckShow};
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null,dpt:null,err:null,ev:null,bl:null,lg:null,ab:null,dt:null,rb:null,pk:null,rd:null,fin:null,hunt:null,pred:null,asm:null,cmp:null,rsc:null,tale:null,hcd:null,dep:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null,dpt:null,err:null,ev:null,bl:null,lg:null,ab:null,dt:null,rb:null,pk:null,rd:null,fin:null,hunt:null,pred:null,asm:null,cmp:null,rsc:null,tale:null,hcd:null,dep:null,clk:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;store.pct=d.pct||null;store.att=d.att||null;store.dpt=d.dpt||null;store.err=d.err||null;store.ev=d.ev||null;store.bl=d.bl||null;store.lg=d.lg||null;store.ab=d.ab||null;store.dt=d.dt||null;store.rb=d.rb||null;store.rd=d.rd||null;store.fin=d.fin||null;store.hunt=d.hunt||null;store.pred=d.pred||null;store.asm=d.asm||null;store.cmp=d.cmp||null;store.rsc=d.rsc||null;store.tale=d.tale||null;store.hcd=d.hcd||null;store.dep=d.dep||null;store.pk=d.pk||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;store.pct=S.mxl.pct=S.mxl.pct||null;store.att=S.mxl.att=S.mxl.att||null;store.dpt=S.mxl.dpt=S.mxl.dpt||null;store.err=S.mxl.err=S.mxl.err||null;store.ev=S.mxl.ev=S.mxl.ev||null;store.bl=S.mxl.bl=S.mxl.bl||null;store.lg=S.mxl.lg=S.mxl.lg||null;store.ab=S.mxl.ab=S.mxl.ab||null;store.dt=S.mxl.dt=S.mxl.dt||null;store.rb=S.mxl.rb=S.mxl.rb||null;store.rd=S.mxl.rd=S.mxl.rd||null;store.fin=S.mxl.fin=S.mxl.fin||null;store.hunt=S.mxl.hunt=S.mxl.hunt||null;store.pred=S.mxl.pred=S.mxl.pred||null;store.asm=S.mxl.asm=S.mxl.asm||null;store.cmp=S.mxl.cmp=S.mxl.cmp||null;store.rsc=S.mxl.rsc=S.mxl.rsc||null;store.tale=S.mxl.tale=S.mxl.tale||null;store.hcd=S.mxl.hcd=S.mxl.hcd||null;store.dep=S.mxl.dep=S.mxl.dep||null;store.pk=S.mxl.pk=S.mxl.pk||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;store.pct=d.pct||null;store.att=d.att||null;store.dpt=d.dpt||null;store.err=d.err||null;store.ev=d.ev||null;store.bl=d.bl||null;store.lg=d.lg||null;store.ab=d.ab||null;store.dt=d.dt||null;store.rb=d.rb||null;store.rd=d.rd||null;store.fin=d.fin||null;store.hunt=d.hunt||null;store.pred=d.pred||null;store.asm=d.asm||null;store.cmp=d.cmp||null;store.rsc=d.rsc||null;store.tale=d.tale||null;store.hcd=d.hcd||null;store.dep=d.dep||null;store.clk=d.clk||null;store.pk=d.pk||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;store.pct=S.mxl.pct=S.mxl.pct||null;store.att=S.mxl.att=S.mxl.att||null;store.dpt=S.mxl.dpt=S.mxl.dpt||null;store.err=S.mxl.err=S.mxl.err||null;store.ev=S.mxl.ev=S.mxl.ev||null;store.bl=S.mxl.bl=S.mxl.bl||null;store.lg=S.mxl.lg=S.mxl.lg||null;store.ab=S.mxl.ab=S.mxl.ab||null;store.dt=S.mxl.dt=S.mxl.dt||null;store.rb=S.mxl.rb=S.mxl.rb||null;store.rd=S.mxl.rd=S.mxl.rd||null;store.fin=S.mxl.fin=S.mxl.fin||null;store.hunt=S.mxl.hunt=S.mxl.hunt||null;store.pred=S.mxl.pred=S.mxl.pred||null;store.asm=S.mxl.asm=S.mxl.asm||null;store.cmp=S.mxl.cmp=S.mxl.cmp||null;store.rsc=S.mxl.rsc=S.mxl.rsc||null;store.tale=S.mxl.tale=S.mxl.tale||null;store.hcd=S.mxl.hcd=S.mxl.hcd||null;store.dep=S.mxl.dep=S.mxl.dep||null;store.clk=S.mxl.clk=S.mxl.clk||null;store.pk=S.mxl.pk=S.mxl.pk||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -8494,6 +8607,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxhcd="1"><div class="eicon">🔧</div><div><h4>عدّل ما تبدّلش</h4><span class="lv">حوّل الأرقام المكتوبة لمراجع خلايا'+(hdD?' · لقطت '+hdD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  var dpD=0;if(store.dep&&store.dep.done)for(var dk2 in store.dep.done)dpD++;
  h+='<div class="entry" data-mxdep="1"><div class="eicon">🧮</div><div><h4>مين اللي بيحسب؟</h4><span class="lv">توقّع أنهي معادلات هتتغير'+(dpD?' · لقطت '+dpD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ var ckD=0;if(store.clk&&store.clk.done)for(var ck2 in store.clk.done)ckD++;
+ h+='<div class="entry" data-mxclk="1"><div class="eicon">⏳</div><div><h4>شيت بيعدّي عليه الزمن</h4><span class="lv">معادلات بتتفاعل مع تاريخ متحرك'+(ckD?' · لقطت '+ckD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -8618,6 +8733,8 @@ function bindClicks(){
   var mhu=e.target.closest("[data-mxhcd]");if(mhu){mxlHcd();return;}
   var mdc=e.target.closest("[data-mxdepc]");if(mdc){mxlDepCase(+mdc.dataset.mxdepc);return;}
   var mdu=e.target.closest("[data-mxdep]");if(mdu){mxlDep();return;}
+  var mkc=e.target.closest("[data-mxclkc]");if(mkc){mxlClkCase(+mkc.dataset.mxclkc);return;}
+  var mku=e.target.closest("[data-mxclk]");if(mku){mxlClk();return;}
   var mpk2=e.target.closest("[data-mxpk]");if(mpk2){mxlPk();return;}
   var mpkc=e.target.closest("[data-mxpkc]");if(mpkc){mxlPkCase(+mpkc.dataset.mxpkc);return;}
   var mev2=e.target.closest("[data-mxev]");if(mev2){mxlEv();return;}
@@ -8712,6 +8829,8 @@ if(OWN){
   if(mxView==="mxlHcdCase"){mxlHcd();return;}
   if(mxView==="mxlDep"){mxlTools();return;}
   if(mxView==="mxlDepCase"){mxlDep();return;}
+  if(mxView==="mxlClk"){mxlTools();return;}
+  if(mxView==="mxlClkCase"){mxlClk();return;}
   if(mxView==="mxlPk"){mxlTools();return;}
   if(mxView==="mxlPkCase"){mxlPk();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
@@ -8740,5 +8859,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
