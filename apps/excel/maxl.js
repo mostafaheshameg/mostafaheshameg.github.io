@@ -3989,11 +3989,132 @@ function mxlEvCase(ci){
  mx$("#mxSkip").onclick=function(){mxlEv();};
 }
 
+/* ---------- v93: فاتورة الكهربا — شرائح IF/MIN/MAX ---------- */
+var MXL_BL=[
+ {icon:"💡",t:"سعر الكيلو",place:"شركة الكهربا — العدّادات",tag:"شريحة واحدة",
+  brief:"سعر الكيلووات 0.5 جنيه. فاتورة العميل = الاستهلاك × السعر. العداد بيتقرا في الخانة B وكل عميل في صف.",
+  cols:["العميل","الاستهلاك"],rows:[["أحمد",40],["منى",80]],
+  qs:[
+   {ask:"في G1 احسب فاتورة أحمد (B1) بسعر 0.5 للكيلو.",need:20,raw:"B1",ans:"=B1*0.5",hint:"=B1*0.5",alt:{B1:100},altNeed:50},
+   {ask:"في G1 فاتورة منى (B2) بنفس السعر + 5 جنيه رسوم خدمة ثابتة.",need:45,raw:"B2",ans:"=B2*0.5+5",hint:"=B2*0.5+5",alt:{B2:10},altNeed:10},
+   {ask:"في G1 إجمالي فواتير الاتنين: اجمع الاستهلاك بـ SUM(B1:B2) واضرب في 0.5.",need:60,raw:"SUM",ans:"=SUM(B1:B2)*0.5",hint:"=SUM(B1:B2)*0.5",alt:{B1:10,B2:10},altNeed:10}]},
+ {icon:"🪜",t:"شريحتين",place:"شركة الكهربا — الشرايح",tag:"IF و MIN/MAX",
+  brief:"أول 50 كيلو بـ 0.5 جنيه، وأي كيلو بعد الـ 50 بـ 0.8 جنيه. يعني اللي استهلك 80 بيدفع 50×0.5 + 30×0.8.",
+  cols:["العميل","الاستهلاك"],rows:[["خالد",80],["هدى",30]],
+  qs:[
+   {ask:"في G1 فاتورة خالد (B1) بـ IF: لو B1 أقل من أو يساوي 50 يبقى B1*0.5، غير كده 50*0.5+(B1-50)*0.8.",need:49,raw:"IF",ans:"=IF(B1<=50,B1*0.5,50*0.5+(B1-50)*0.8)",hint:"=IF(B1<=50,B1*0.5,50*0.5+(B1-50)*0.8)",alt:{B1:30},altNeed:15},
+   {ask:"في G1 نفس فاتورة خالد من غير IF: MIN(B1,50)*0.5 + MAX(B1-50,0)*0.8.",need:49,raw:"MAX",ans:"=MIN(B1,50)*0.5+MAX(B1-50,0)*0.8",hint:"=MIN(B1,50)*0.5+MAX(B1-50,0)*0.8",alt:{B1:30},altNeed:15},
+   {ask:"في G1 فاتورة هدى (B2) بطريقة MIN/MAX، وراجع إنها مبتدفعش من الشريحة التانية.",need:15,raw:"MIN",ans:"=MIN(B2,50)*0.5+MAX(B2-50,0)*0.8",hint:"=MIN(B2,50)*0.5+MAX(B2-50,0)*0.8",alt:{B2:100},altNeed:65}]},
+ {icon:"🏢",t:"تلات شرائح",place:"شركة الكهربا — الشقق",tag:"MIN و MAX مركبين",
+  brief:"لحد 50 كيلو بـ 0.5، من 51 لـ 100 بـ 0.8، وفوق الـ 100 بـ 1.2. كل شريحة بتتحسب لوحدها: الكمية اللي وقعت فيها × سعرها.",
+  cols:["العميل","الاستهلاك"],rows:[["سامي",130],["نور",70]],
+  qs:[
+   {ask:"في G1 فاتورة سامي (B1): MIN(B1,50)*0.5 + MAX(MIN(B1,100)-50,0)*0.8 + MAX(B1-100,0)*1.2.",need:101,raw:"MIN",ans:"=MIN(B1,50)*0.5+MAX(MIN(B1,100)-50,0)*0.8+MAX(B1-100,0)*1.2",hint:"=MIN(B1,50)*0.5+MAX(MIN(B1,100)-50,0)*0.8+MAX(B1-100,0)*1.2",alt:{B1:70},altNeed:41},
+   {ask:"في G1 فاتورة نور (B2) بنفس المعادلة بس على B2.",need:41,raw:"MAX",ans:"=MIN(B2,50)*0.5+MAX(MIN(B2,100)-50,0)*0.8+MAX(B2-100,0)*1.2",hint:"=MIN(B2,50)*0.5+MAX(MIN(B2,100)-50,0)*0.8+MAX(B2-100,0)*1.2",alt:{B2:130},altNeed:101},
+   {ask:"في G1 فاتورة سامي (B1) بعد إضافة 7 جنيه خدمة ثابتة.",need:108,raw:"MIN",ans:"=MIN(B1,50)*0.5+MAX(MIN(B1,100)-50,0)*0.8+MAX(B1-100,0)*1.2+7",hint:"=MIN(B1,50)*0.5+MAX(MIN(B1,100)-50,0)*0.8+MAX(B1-100,0)*1.2+7",alt:{B1:70},altNeed:48}]},
+ {icon:"🧾",t:"الحد الأدنى للفاتورة",place:"شركة الكهربا — الحد الأدنى",tag:"MAX",
+  brief:"السعر 0.5 للكيلو، بس مهما كان الاستهلاك قليل الفاتورة مش بتقل عن 15 جنيه. MAX(15, الحسبة) بتحل المشكلة.",
+  cols:["العميل","الاستهلاك"],rows:[["عمرو",20],["ليلى",90]],
+  qs:[
+   {ask:"في G1 فاتورة عمرو (B1) مع الحد الأدنى 15: MAX(15,B1*0.5).",need:15,raw:"MAX",ans:"=MAX(15,B1*0.5)",hint:"=MAX(15,B1*0.5)",alt:{B1:100},altNeed:50},
+   {ask:"في G1 فاتورة ليلى (B2) بنفس القاعدة.",need:45,raw:"MAX",ans:"=MAX(15,B2*0.5)",hint:"=MAX(15,B2*0.5)",alt:{B2:10},altNeed:15},
+   {ask:"في G1 فاتورة عمرو بعد ضريبة 14% (اضرب في 1.14) ومقرّبة لرقمين عشريين.",need:17.1,raw:"ROUND",ans:"=ROUND(MAX(15,B1*0.5)*1.14,2)",hint:"=ROUND(MAX(15,B1*0.5)*1.14,2)",alt:{B1:100},altNeed:57}]},
+ {icon:"🎁",t:"خصم التوفير",place:"شركة الكهربا — مكافأة التوفير",tag:"IF",
+  brief:"السعر 0.6 للكيلو. اللي يستهلك أقل من 100 كيلو ياخد خصم 10% (يدفع 90%). غير كده يدفع كامل.",
+  cols:["العميل","الاستهلاك"],rows:[["رامي",80],["سلمى",150]],
+  qs:[
+   {ask:"في G1 فاتورة رامي (B1): IF(B1<100, B1*0.6*0.9, B1*0.6).",need:43.2,raw:"IF",ans:"=IF(B1<100,B1*0.6*0.9,B1*0.6)",hint:"=IF(B1<100,B1*0.6*0.9,B1*0.6)",alt:{B1:200},altNeed:120},
+   {ask:"في G1 فاتورة سلمى (B2) بنفس القاعدة.",need:90,raw:"IF",ans:"=IF(B2<100,B2*0.6*0.9,B2*0.6)",hint:"=IF(B2<100,B2*0.6*0.9,B2*0.6)",alt:{B2:50},altNeed:27},
+   {ask:"في G1 إجمالي الاتنين: IF لكل واحد وبينهم +، مقرّب لرقمين عشريين.",need:133.2,raw:"IF",ans:"=ROUND(IF(B1<100,B1*0.6*0.9,B1*0.6)+IF(B2<100,B2*0.6*0.9,B2*0.6),2)",hint:"=ROUND(IF(B1<100,B1*0.6*0.9,B1*0.6)+IF(B2<100,B2*0.6*0.9,B2*0.6),2)",alt:{B1:100,B2:100},altNeed:120}]}
+];
+window.MXL_BL=MXL_BL;
+function blSetup(cs){
+ var raw={};
+ cs.rows.forEach(function(r,i){
+  raw["A"+(i+1)]=r[0];
+  raw["B"+(i+1)]=r[1];
+ });
+ return raw;
+}
+function blPaper(cs){
+ var letters=["A","B"];
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.t)+' — '+esc(cs.place.split("—")[0])+'</div>'
+ +'<table class="lifetbl"><tr><th class="rn"></th>';
+ cs.cols.forEach(function(c,i){h+='<th>'+esc(c)+'<span class="liferef">'+letters[i]+'</span></th>';});
+ h+='</tr>';
+ cs.rows.forEach(function(r,i){
+  h+='<tr><td class="rn">'+(i+1)+'</td>';
+  r.forEach(function(cell,ci2){h+='<td>'+esc(String(cell))+(ci2===1?" كيلو":"")+'</td>';});
+  h+='</tr>';
+ });
+ return h+'</table></div>';
+}
+function mxlBl(){
+ setV("mxlBl");mxCat=-1;setT("فاتورة الكهربا");setBack(true);
+ var done=(store.bl&&store.bl.done)||{};
+ var dn=0;MXL_BL.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💡 فاتورة الكهربا</h3>'
+ +'<div class="sub">5 أنواع فواتير كهربا: سعر ثابت، شرايح، حد أدنى وخصم — ابني المعادلة بـ IF وMIN وMAX والفاتورة تتحسب صح لأي استهلاك.<br>خلّصت '+dn+' من 15 فاتورة.</div></div>';
+ MXL_BL.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxblc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 فواتير'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlBlCase(ci){
+ var cs=MXL_BL[ci];if(!cs){mxlBl();return;}
+ var done=(store.bl&&store.bl.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧯 الفواتير اتحسبت ✓</h3><div class="sub">خلّصت فواتير "'+esc(cs.t)+'" — 3/3.</div>'
+  +blPaper(cs)
+  +'<div class="row2"><button class="btn" id="blBack">رجوع للفواتير</button>'+(ci<MXL_BL.length-1?'<button class="btn g" id="blNext">النوع اللي بعده ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#blBack").onclick=function(){mxlBl();};
+  var nx=mx$("#blNext");if(nx)nx.onclick=function(){mxlBlCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var h=lifeCSS()+'<div class="card"><span class="chip">💡 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">فاتورة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +blPaper(cs)
+ +mxG1Note()
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_BL_CUR={ci:ci,qi:qi,ans:q.ans};
+ var inp=mx$("#mxin");
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw=blSetup(cs);raw.G1=v;
+  var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
+  if(got&&got.err){mistAdd({k:"bl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة لسه بتطلّع خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"bl",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الحل ده محتاج "+q.raw+" في المعادلة.";return;}
+  var want=q.need,ok=false;
+  if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
+  else{ok=got!=null&&String(got).trim()===String(want).trim();}
+  if(ok&&q.alt){var r2=blSetup(cs);for(var k in q.alt)r2[k]=q.alt[k];r2.G1=v;var g2;try{g2=FX.makeSheet(r2).get("G1");}catch(e){g2=null;}ok=typeof g2==="number"&&Math.abs(g2-q.altNeed)<0.051;if(!ok){mistAdd({k:"bl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="الرقم صح بس المعادلة مش شغالة لأي استهلاك — متكتبش أرقام ثابتة مكان الخانة.<br>تلميح: "+esc(q.hint);return;}}
+  if(ok){
+   store.bl=store.bl||{done:{}};store.bl.done[ci+"|"+qi]=1;ssave();
+   fb.className="feedback ok";
+   fb.innerHTML="مظبوطة! ✓"+(qi<2?"":" — دي آخر فاتورة في النوع")+'<br><button class="btn" id="blGo" style="margin:4px">'+(qi<2?"الفاتورة اللي بعدها ←":"اقفل النوع ✓")+'</button>';
+   mx$("#blGo").onclick=function(){mxlBlCase(ci);};
+  }
+  else{mistAdd({k:"bl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة دي مش مظبوطة. راجع السعر والقوسين.<br>تلميح: "+esc(q.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlBl();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null,dpt:null,err:null,ev:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null,dpt:null,err:null,ev:null,bl:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;store.pct=d.pct||null;store.att=d.att||null;store.dpt=d.dpt||null;store.err=d.err||null;store.ev=d.ev||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;store.pct=S.mxl.pct=S.mxl.pct||null;store.att=S.mxl.att=S.mxl.att||null;store.dpt=S.mxl.dpt=S.mxl.dpt||null;store.err=S.mxl.err=S.mxl.err||null;store.ev=S.mxl.ev=S.mxl.ev||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;store.pct=d.pct||null;store.att=d.att||null;store.dpt=d.dpt||null;store.err=d.err||null;store.ev=d.ev||null;store.bl=d.bl||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;store.pct=S.mxl.pct=S.mxl.pct||null;store.att=S.mxl.att=S.mxl.att||null;store.dpt=S.mxl.dpt=S.mxl.dpt||null;store.err=S.mxl.err=S.mxl.err||null;store.ev=S.mxl.ev=S.mxl.ev||null;store.bl=S.mxl.bl=S.mxl.bl||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -6473,6 +6594,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxerr="1"><div class="eicon">🧯</div><div><h4>مصلّح الأخطاء</h4><span class="lv">5 أعطال: #DIV/0! و#N/A و#VALUE! مع IFERROR وIFNA وISERROR ('+errN+'/15)</span></div><div class="st">‹</div></div>';
  var evN=0;var evDone=(store.ev&&store.ev.done)||{};for(var evI=0;evI<MXL_EV.length;evI++){for(var evQ=0;evQ<3;evQ++)if(evDone[evI+"|"+evQ])evN++;}
  h+='<div class="entry" data-mxev="1"><div class="eicon">🔁</div><div><h4>دوّر المعادلة</h4><span class="lv">5 معادلات طويلة تفكّها من جوه لبرة زي Evaluate Formula ('+evN+'/15)</span></div><div class="st">‹</div></div>';
+ var blN=0;var blDone=(store.bl&&store.bl.done)||{};for(var blI=0;blI<MXL_BL.length;blI++){for(var blQ=0;blQ<3;blQ++)if(blDone[blI+"|"+blQ])blN++;}
+ h+='<div class="entry" data-mxbl="1"><div class="eicon">💡</div><div><h4>فاتورة الكهربا</h4><span class="lv">5 فواتير بشرايح: IF وMIN وMAX ('+blN+'/15)</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -6568,6 +6691,8 @@ function bindClicks(){
   var mdc2=e.target.closest("[data-mxdptc]");if(mdc2){mxlDptCase(+mdc2.dataset.mxdptc);return;}
   var mer2=e.target.closest("[data-mxerr]");if(mer2){mxlErr();return;}
   var mec2=e.target.closest("[data-mxerrc]");if(mec2){mxlErrCase(+mec2.dataset.mxerrc);return;}
+  var mbl2=e.target.closest("[data-mxbl]");if(mbl2){mxlBl();return;}
+  var mblc=e.target.closest("[data-mxblc]");if(mblc){mxlBlCase(+mblc.dataset.mxblc);return;}
   var mev2=e.target.closest("[data-mxev]");if(mev2){mxlEv();return;}
   var mevc=e.target.closest("[data-mxevc]");if(mevc){mxlEvCase(+mevc.dataset.mxevc);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
@@ -6630,6 +6755,8 @@ if(OWN){
   if(mxView==="mxlErrCase"){mxlErr();return;}
   if(mxView==="mxlEv"){mxlTools();return;}
   if(mxView==="mxlEvCase"){mxlEv();return;}
+  if(mxView==="mxlBl"){mxlTools();return;}
+  if(mxView==="mxlBlCase"){mxlBl();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -6656,5 +6783,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();

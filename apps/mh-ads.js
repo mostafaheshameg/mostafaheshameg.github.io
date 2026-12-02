@@ -22,7 +22,7 @@
     f.style.cssText = 'border:0;display:block;margin:0 auto';
     f.srcdoc = '<body style="margin:0"><script>atOptions={"key":"' + C.key +
       '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
-      '<script src="https://www.highperformanceformat.com/' + C.key + '/invoke.js"><\/script></body>';
+      '<script data-cfasync="false" src="https://bauval.org/22/' + C.key + '"><\/script></body>';
     box.appendChild(tag); box.appendChild(f);
     var ft = document.querySelector('footer');
     if (ft && ft.parentNode) ft.parentNode.insertBefore(box, ft);
