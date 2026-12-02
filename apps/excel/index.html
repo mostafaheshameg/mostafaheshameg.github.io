@@ -1004,6 +1004,7 @@ document.getElementById("app").addEventListener("click",function(e){
  var mtp=e.target.closest("[data-mxtpl]");if(mtp){MAXL.tpl();return;}
  var mqk=e.target.closest("[data-mxqk]");if(mqk){MAXL.qk();return;}
  var mwk=e.target.closest("[data-mxwk]");if(mwk){MAXL.wk();return;}
+ var mpz=e.target.closest("[data-mxpz]");if(mpz){MAXL.pz();return;}
  if(e.target.closest('[data-mx="1"]')){MAXL.home();return;}
 });
 window.addEventListener("hashchange",function(){if(location.hash==="#/maxl"&&have())MAXL.home();});
@@ -1014,7 +1015,8 @@ $("#back").onclick=function(){
   if(view==="mxlMistRetry"){MAXL.mist();return;}
   if(view==="mxlSrRun"){MAXL.sr();return;}
   if(view==="mxlLab"||view==="mxlLabCat"){MAXL.lab();return;}
-  if(view==="maxlCat"||view==="mxlClinic"||view==="mxlIv"||view==="mxlTr"||view==="mxlRq"||view==="mxlMap"||view==="mxlScList"||view==="mxlTeach"||view==="mxlPlan"||view==="mxlMist"||view==="mxlSr"||view==="mxlBdg"||view==="mxlCert"||view==="mxlCap"||view==="mxlLabList"||view==="mxlTpl"||view==="mxlQk"||view==="mxlWk"){MAXL.home();return;}
+  if(view==="maxlCat"||view==="mxlClinic"||view==="mxlIv"||view==="mxlTr"||view==="mxlRq"||view==="mxlMap"||view==="mxlScList"||view==="mxlTeach"||view==="mxlPlan"||view==="mxlMist"||view==="mxlSr"||view==="mxlBdg"||view==="mxlCert"||view==="mxlCap"||view==="mxlLabList"||view==="mxlTpl"||view==="mxlQk"||view==="mxlWk"||view==="mxlPz"){MAXL.home();return;}
+ if(view==="mxlPzPlay"){MAXL.pz();return;}
  if(view==="mxlQkPlay"){MAXL.qk();return;}
   if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.cat(MAXL.cur());else MAXL.home();return;}
   if(view==="mxlEx"||view==="mxlQz"||view==="mxlBh"){MAXL.cat(MAXL.cur());return;}
