@@ -434,7 +434,7 @@ var view="home";
 function route(){var a=$("#app");if(G&&G.st&&G.screen==="game"){drawGame();return;}
  ({home:home,pad:padView,stats:statsView,play:playMenu,room:roomMenu,mis:misView,store:storeView,rules:rulesView,lobby:lobby})[view]();}
 function go(v){killEnd();view=v;route();window.scrollTo(0,0);}
-function foot(){return '<div class="site-foot"><span>© 2026 مصطفى هشام. كل الحقوق محفوظة</span> · <a href="/terms.html">الشروط والخصوصية</a></div>';}
+function foot(){return '<div class="site-foot"><span>© 2026 مصطفى هشام. كل الحقوق محفوظة</span> · <a href="/terms.html">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.</div>';}
 var head_=function(t,b){return head(t,b);};
 function head(t,back){return '<div class="bar">'+(back?'<button class="chip" data-go="'+back+'">→ رجوع</button>':'')+'<div class="sp"></div><div class="coins">🪙 '+S.coins+'</div></div>'+(t?'<h1>'+t+'</h1>':'');}
 function home(){
@@ -874,5 +874,7 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventLis
 window.__T={get G(){return G},DM:DM,drawGame:drawGame};
 })();
 </script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+<script>(function(){function t(){var s=document.getElementById('mh-ad-slot');if(!s)return;var on=window.G&&G.screen==='game';s.style.display=on?'none':'';}setInterval(t,1200);})();</script>
 </body>
 </html>
