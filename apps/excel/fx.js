@@ -86,6 +86,24 @@
     if (this.peek() && this.peek().t === "op" && ["=", "<>", "<", ">", "<=", ">="].indexOf(this.peek().v) >= 0) {
       var op = this.next().v, r = this.parseConcat();
       if (isErr(v)) return v; if (isErr(r)) return r;
+      if (v && v.map && !(r && r.map)) {
+        var bl = { boolList: [], map: v.map };
+        Object.keys(v.map).forEach(function (k) {
+          var x = v.map[k];
+          if (x == null || x === "") x = typeof r === "number" ? 0 : "";
+          bl.boolList.push(cmp(op, x, r));
+        });
+        return bl;
+      }
+      if (r && r.map && !(v && v.map)) {
+        var bl2 = { boolList: [], map: r.map };
+        Object.keys(r.map).forEach(function (k) {
+          var y = r.map[k];
+          if (y == null || y === "") y = typeof v === "number" ? 0 : "";
+          bl2.boolList.push(cmp(op, v, y));
+        });
+        return bl2;
+      }
       if (v == null || v === "") v = typeof r === "number" ? 0 : "";
       if (r == null || r === "") r = typeof v === "number" ? 0 : "";
       return cmp(op, v, r);
@@ -102,6 +120,7 @@
     return v;
   };
   function toText(v) {
+    if (v && typeof v === "object") return "#VALUE!";
     if (v === true) return "TRUE";
     if (v === false) return "FALSE";
     if (v == null || v === "") return "";
@@ -171,7 +190,16 @@
       if (isErr(cv)) return cv;
       return cv;
     }
-    if (tk.t === "range") return ERR("#VALUE!");
+    if (tk.t === "range") {
+      var rvals = [], rcells = cellsInRange(tk.a, tk.b), rmap = {}, rself = this;
+      rcells.forEach(function (a2) {
+        var rv = rself.getCell(a2, rself.depth);
+        if (isErr(rv)) rv = "";
+        rmap[a2] = rv;
+        if (typeof rv === "number") rvals.push(rv);
+      });
+      return { list: rvals, map: rmap, a: tk.a, b: tk.b };
+    }
     if (tk.t === "op" && tk.v === "-") {
       var n = this.parseAtom();
       if (isErr(n)) return n;
@@ -201,7 +229,8 @@
     return ERR("#VALUE!");
   };
   Parser.prototype.parseArg = function () {
-    if (this.peek() && this.peek().t === "range") {
+    var nt = this.t[this.i + 1];
+    if (this.peek() && this.peek().t === "range" && nt && nt.t === "op" && (nt.v === "," || nt.v === ")")) {
       var rg = this.next();
       var vals = [], cells = cellsInRange(rg.a, rg.b), self = this;
       var map = {};
@@ -600,6 +629,66 @@
   FUNCS.ISBLANK = function (a) { return a[0] === "" || a[0] == null; };
   FUNCS.ISERROR = function (a) { return !!isErr(a[0]); };
 
+  FUNCS.TEXTJOIN = function (a) {
+    var d = toText(a[0]), ign = truthy(a[1]), parts = [];
+    for (var i = 2; i < a.length; i++) {
+      var x = a[i];
+      if (x && x.map) { Object.keys(x.map).forEach(function (k) { var v = x.map[k]; if ((v === "" || v == null) && ign) return; parts.push(toText(v)); }); }
+      else if (x && x.list) { x.list.forEach(function (v) { parts.push(toText(v)); }); }
+      else { if ((x === "" || x == null) && ign) continue; parts.push(toText(x)); }
+    }
+    return parts.join(d);
+  };
+  FUNCS.CONCAT = function (a) {
+    var s2 = "";
+    a.forEach(function (x) {
+      if (x && x.map) { Object.keys(x.map).forEach(function (k) { s2 += toText(x.map[k]); }); }
+      else if (x && x.list) { x.list.forEach(function (v) { s2 += toText(v); }); }
+      else s2 += toText(x);
+    });
+    return s2;
+  };
+  FUNCS.FILTER = function (a) {
+    if (!a[0] || !a[0].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]), inc = a[1];
+    if (inc && inc.boolList) {
+      if (inc.boolList.length !== rows.length) return ERR("#VALUE!");
+      var out = rows.filter(function (r, i) { return inc.boolList[i]; });
+      if (!out.length) return a.length > 2 ? { spill: [[a[2]]] } : ERR("#CALC!");
+      return { spill: out };
+    }
+    if (inc && inc.map) {
+      var keys = Object.keys(inc.map);
+      if (keys.length !== rows.length) return ERR("#VALUE!");
+      var out2 = rows.filter(function (r, i) { return truthy(inc.map[keys[i]]); });
+      if (!out2.length) return a.length > 2 ? { spill: [[a[2]]] } : ERR("#CALC!");
+      return { spill: out2 };
+    }
+    return ERR("#VALUE!");
+  };
+  FUNCS.SORT = function (a) {
+    if (!a[0] || !a[0].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]);
+    var ci = 0, ord = 1;
+    if (a.length > 1) { ci = num(a[1]); if (isErr(ci)) return ci; ci -= 1; }
+    if (a.length > 2) { ord = num(a[2]); if (isErr(ord)) return ord; ord = ord >= 0 ? 1 : -1; }
+    var out = rows.slice().sort(function (x, y) {
+      var xv = x[ci], yv = y[ci];
+      if (typeof xv === "number" && typeof yv === "number") return (xv - yv) * ord;
+      return String(xv).localeCompare(String(yv)) * ord;
+    });
+    return { spill: out };
+  };
+  FUNCS.UNIQUE = function (a) {
+    if (!a[0] || !a[0].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]), seen = {}, out = [];
+    rows.forEach(function (r) {
+      var k = r.map(function (v) { return toText(v); }).join("\u0001");
+      if (!seen[k]) { seen[k] = 1; out.push(r); }
+    });
+    return { spill: out };
+  };
+
   // أسماء بديلة بالعربي لبعض الدوال
   FUNCS["جمع"] = FUNCS.SUM; FUNCS["متوسط"] = FUNCS.AVERAGE; FUNCS["أكبر"] = FUNCS.MAX; FUNCS["أصغر"] = FUNCS.MIN; FUNCS["عد"] = FUNCS.COUNT;
   FUNCS["لو"] = FUNCS.IF; FUNCS["عد_لو"] = FUNCS.COUNTIF; FUNCS["جمع_لو"] = FUNCS.SUMIF; FUNCS["طول"] = FUNCS.LEN;
@@ -616,13 +705,13 @@
   /* ---------- sheet ---------- */
   function makeSheet(raw) {
     raw = raw || {};
-    var cache = {}, busy = {};
+    var cache = {}, busy = {}, spillMap = {};
     function getCell(addr, depth) {
       addr = addr.toUpperCase();
       if (addr in cache) return cache[addr];
       if (busy[addr] || (depth || 0) > 40) { cache[addr] = ERR("#REF!"); return cache[addr]; }
       var v = raw[addr];
-      if (v == null || v === "") { cache[addr] = ""; return ""; }
+      if (v == null || v === "") { if (addr in spillMap) { cache[addr] = spillMap[addr]; return cache[addr]; } cache[addr] = ""; return ""; }
       var s = String(v).trim();
       if (s.charAt(0) !== "=") {
         var n = s === "" ? "" : (isNaN(Number(s)) || s.length > 15 ? s : Number(s));
@@ -638,6 +727,22 @@
         if (p.i < toks.length) out = ERR("#VALUE!");
       }
       busy[addr] = false;
+      if (out && out.spill) {
+        var sm = /^([A-H])([0-9]+)$/.exec(addr), sc0 = colToNum(sm[1]), sr0 = +sm[2], blocked = false;
+        out.spill.forEach(function (row, rr) {
+          row.forEach(function (tv, cc) {
+            if (typeof tv === "number") { var tr2 = Math.round(tv * 1e10) / 1e10; if (Math.abs(tv - tr2) < 1e-11) tv = tr2; }
+            if (sc0 + cc >= COLS.length) { blocked = true; return; }
+            var ta = numToCol(sc0 + cc) + (sr0 + rr);
+            if (ta === addr) { cache[addr] = tv; return; }
+            var traw = raw[ta];
+            if (traw != null && String(traw).trim() !== "") { blocked = true; return; }
+            spillMap[ta] = tv;
+          });
+        });
+        if (blocked) { cache[addr] = ERR("#SPILL!"); return cache[addr]; }
+        return cache[addr];
+      }
       if (typeof out === "number") { var sn = Math.round(out * 1e10) / 1e10; if (Math.abs(out - sn) < 1e-11) out = sn; }
       cache[addr] = out;
       return out;
