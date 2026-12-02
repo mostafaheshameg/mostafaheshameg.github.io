@@ -532,11 +532,19 @@ function viewInvite(){
   if(!st.code)return "";
   return '<div class="match"><div class="mt"><span>ادعو صحابك</span><span dir="ltr" style="letter-spacing:2px;font-weight:700">'+esc(st.code)+'</span></div><div class="note" style="margin:4px 0">لما حد يسجل بكودك تاخد '+((st.inv&&st.inv.reward)||0)+' نقطة لعب'+((st.inv&&st.inv.welcome)>0?' وهو ياخد '+st.inv.welcome+' نقطة هدية':'')+'. اتدعا بيك '+(st.invited||0)+'. نقاط لعب بس.</div><div class="row" style="gap:6px"><button class="btn" data-share style="flex:1">شارك الدعوة</button><a class="btn" target="_blank" rel="noopener" style="flex:none;display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/?text='+encodeURIComponent('تعالى جرّب توقّع، لعبة توقعات كورة بنقاط لعب مجانية: '+inviteLink())+'">واتساب</a><button class="btn" data-copyinv style="flex:none">نسخ الرابط</button></div></div>';
 }
+function boldBands(){var B=[["آمنة","أودز لحد 2",0,2],["متوسطة","من 2 لـ 5",2,5],["جريئة","فوق 5",5,1e9]],r=[],n=0;
+  B.forEach(function(x){var t=0,w=0;st.bets.forEach(function(b){if(b.status!=="won"&&b.status!=="lost")return;if(b.odds>=x[2]&&b.odds<x[3]){t++;if(b.status==="won")w++;}});n+=t;r.push({n:x[0],d:x[1],t:t,p:t?Math.round(w*100/t):0});});
+  return n>=5?r:null;}
+function boldView(){var r=boldBands();if(!r)return"";var h='<div class="match"><div class="mt"><b>مقياس جرأتك</b><span>نسبة الصح حسب نوع التوقع</span></div>';
+  r.forEach(function(x){h+='<div class="row" style="margin:6px 0"><span>'+x.n+' <small>('+x.d+')</small></span><b>'+(x.t?x.p+'% <small>من '+x.t+'</small>':'-')+'</b></div><div style="height:6px;border-radius:4px;background:var(--line,#2a2f3a);overflow:hidden"><div style="height:100%;width:'+x.p+'%;background:var(--gold)"></div></div>';});
+  var top=r.filter(function(x){return x.t>=2;}).sort(function(a,b){return b.p-a.p;})[0];
+  if(top)h+='<div class="note">أحسن توقعاتك في الفئة "'+top.n+'". '+(top.n==="جريئة"?"عندك نَفَس للمخاطرة.":top.n==="آمنة"?"بتحب تلعب مضمون.":"بتختار صح في النص.")+'</div>';
+  return h+'</div>';}
 function viewBets(){
   if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
   var ivh=viewInvite();
   if(!st.bets.length)return ivh+'<div class="match" style="text-align:center"><b>لسه ماعملتش توقعات</b><div class="note">اختار أودز من المباريات وابعت القسيمة.</div></div>';
-  var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+(bs.net>0?"+":"")+bs.net+'</b><span>صافي النقاط</span></div><div><b>'+bs.best+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+(accBadge()?'<div class="note" style="margin-top:0">مستواك: <b style="color:'+accBadge()[1]+'">'+accBadge()[0]+'</b></div>':'')+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+(weekRecap().n>=1?'<button class="btn" data-recap style="width:100%;height:38px;margin:0 0 8px">شارك ملخص أسبوعك</button>':'')+'<div class="chips2">';
+  var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+(bs.net>0?"+":"")+bs.net+'</b><span>صافي النقاط</span></div><div><b>'+bs.best+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+(accBadge()?'<div class="note" style="margin-top:0">مستواك: <b style="color:'+accBadge()[1]+'">'+accBadge()[0]+'</b></div>':'')+boldView()+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+(weekRecap().n>=1?'<button class="btn" data-recap style="width:100%;height:38px;margin:0 0 8px">شارك ملخص أسبوعك</button>':'')+'<div class="chips2">';
   [["all","الكل"],["pending","لسه"],["won","كسبت"],["lost","خسرت"]].forEach(function(c){h+='<button class="fc'+(bflt===c[0]?" on":"")+'" data-bflt="'+c[0]+'">'+c[1]+'</button>';});
   h+='</div>';
   var bl=st.bets.filter(function(b){return bflt==="all"||b.status===bflt;});
@@ -545,7 +553,7 @@ function viewBets(){
     var tg=b.status==="won"?'<span class="tag win">كسبت +'+Math.round(b.pay)+'</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':b.status==="void"?'<span class="tag">اتلغت واترجعت النقاط</span>':'<span class="tag">لسه</span>';
     h+='<div class="match"><div class="mt"><span>'+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
     b.sel.forEach(function(s){var m=s;h+='<div class="sel-item"><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+'</small></div></div>';});
-    h+='<div class="note">النقاط المستخدمة <bdi>'+b.stake+'</bdi> · النقاط المتوقعة <bdi>'+Math.round(b.stake*b.odds)+'</bdi>'+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:34px;font-size:13px">شارك توقعك</button></div>';});
+    h+='<div class="note">النقاط اللي لعبتها <bdi>'+b.stake+'</bdi> · النقاط اللي هتكسبها <bdi>'+Math.round(b.stake*b.odds)+'</bdi>'+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:34px;font-size:13px">شارك توقعك</button></div>';});
   return h;
 }
 var sheet=null;function openSheet(h){closeSheet();sheet=document.createElement("div");sheet.className="scrim";sheet.innerHTML='<div class="sheet">'+h+'</div>';sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});document.body.appendChild(sheet);return sheet;}

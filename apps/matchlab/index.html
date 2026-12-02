@@ -333,7 +333,7 @@ function findBlobs(img,M,g,sdx,sdyn){
         const pad=bh*0.35;
         out.push({cx:(sx/n)/gw,cy:(sy/n)/gh,col:[sr/n,sg/n,sb/n],size:n,
           sx:Math.max(0,minx/gw-bw*0.3),ex:Math.min(1,(maxx+1)/gw+bw*0.3),
-          sy:Math.max(0,miny/gh-pad),ey:Math.min(1,(maxy+1)/gh+pad*0.5)});
+          sy:Math.max(0,miny/gh-pad),ey:Math.min(1,(maxy+1)/gh+pad*0.5),by:(maxy+1)/gh});
       }
     }
   }
@@ -379,7 +379,7 @@ function colorBlobs(img,seeds){
       if(n>=5&&n<=500&&bh>bw*0.3&&bh<bw*4){const pad=bh*0.35;
         out.push({seed:1,cx:(sx/n)/gw,cy:(sy/n)/gh,col:[sr/n,sg/n,sb/n],size:n,
           sx:Math.max(0,minx/gw-bw*0.3),ex:Math.min(1,(maxx+1)/gw+bw*0.3),
-          sy:Math.max(0,miny/gh-pad),ey:Math.min(1,(maxy+1)/gh+pad*0.5)})}
+          sy:Math.max(0,miny/gh-pad),ey:Math.min(1,(maxy+1)/gh+pad*0.5),by:(maxy+1)/gh})}
     }
   });
   return out;
@@ -389,7 +389,7 @@ $('detect').onclick=async()=>{
   if(detRunning||analyzing)return;detRunning=true;
   $('detect').disabled=true;
   const t0=+$('t0').value||0,t1=Math.min(+$('t1').value||30,vid.duration);
-  const NF=10,span=Math.max(t1-t0,1);
+  const NF=20,span=Math.max(t1-t0,1);
   const imgs=[],zimgs=[];
   for(let k=0;k<NF;k++){
     const t=t0+span*k/NF;
@@ -419,7 +419,7 @@ $('detect').onclick=async()=>{
     const zsh=bestShift(zgrids[k],zmed);
     // zoom-pass blobs map back to full-frame coords: x unchanged, y halves
     findBlobs(zimgs[k],zmed,null,zsh[0],zsh[1]).forEach(z=>{
-      z.cy/=2;z.sy/=2;z.ey/=2;
+      z.cy/=2;z.sy/=2;z.ey/=2;z.by/=2;
       const dup=merged.find(f=>Math.abs(f.cx-z.cx)<0.08&&Math.abs(f.cy-z.cy)<0.08&&
         ((f.col[0]-z.col[0])**2+(f.col[1]-z.col[1])**2+(f.col[2]-z.col[2])**2)<50*50);
       if(dup){if(z.size>dup.size)Object.assign(dup,z)}
@@ -427,7 +427,7 @@ $('detect').onclick=async()=>{
     });
     const addDedupe=b=>{if(!merged.find(f=>Math.abs(f.cx-b.cx)<0.05&&Math.abs(f.cy-b.cy)<0.06&&((f.col[0]-b.col[0])**2+(f.col[1]-b.col[1])**2+(f.col[2]-b.col[2])**2)<60*60))merged.push(b)};
     colorBlobs(imgs[k],seeds).forEach(addDedupe);
-    colorBlobs(zimgs[k],seeds).forEach(z=>{z.cy/=2;z.sy/=2;z.ey/=2;addDedupe(z)});
+    colorBlobs(zimgs[k],seeds).forEach(z=>{z.cy/=2;z.sy/=2;z.ey/=2;z.by/=2;addDedupe(z)});
     merged.forEach(b=>b.t=imgs[k].t);
     frameBlobs.push(merged);
     $('detProg').textContent='بيدور على اللاعيبة... '+ar(Math.round((k+1)/NF*100))+'٪';
@@ -440,11 +440,11 @@ $('detect').onclick=async()=>{
     bs.forEach(b=>{
       let best=null,bs2=1e18;
       clusters.forEach(tr=>{
-        if(tr.lastK===k||k-tr.lastK>2)return;
+        if(tr.lastK===k||k-tr.lastK>3)return;
         const cd=(tr.col[0]-b.col[0])**2+(tr.col[1]-b.col[1])**2+(tr.col[2]-b.col[2])**2;
         if(cd>50*50)return;
         const pd=(tr.cx-b.cx)**2+(tr.cy-b.cy)**2;
-        if(pd>0.22*0.22)return;
+        if(pd>0.16*0.16)return;
         const s=pd+cd/1e6;
         if(s<bs2){bs2=s;best=tr}
       });
@@ -464,7 +464,7 @@ $('detect').onclick=async()=>{
   let Hd=null;
   if(calDone&&corners.length==4){try{Hd=solveH(corners,[[0,0],[pwv,0],[pwv,phv],[0,phv]])}catch(e){}}
   const why=c=>{
-    if(c.big.ey>=0.97)return 'قريب من الكاميرا'; // foreground spectators touch the bottom edge
+    if((c.big.by!=null?c.big.by:c.big.ey)>=0.97)return 'قريب من الكاميرا'; // foreground spectators touch the bottom edge
     if(c.big.sy<=0.01||c.big.sx<=0.005||c.big.ex>=0.995)return 'على طرف الصورة';
     if((c.col[0]+c.col[1]+c.col[2])/3<80)return 'غامق أوي';
     if(c.big.cy>0.82&&c.seed)return 'شريط النتيجة';
