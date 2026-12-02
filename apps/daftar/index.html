@@ -756,10 +756,19 @@ function addTxSheet(personId,type){
       + '<button data-t="due" class="'+(type==="due"?"on due":"")+'">ليا عليه</button>'
       + '<button data-t="owe" class="'+(type==="owe"?"on owe":"")+'">عليا له</button>'
     + '</div></div>'
+    + '<div id="lendwarn" class="hint" style="display:none;margin:-4px 0 10px;color:var(--neg,#c0392b);font-weight:700"></div>'
     + '<div class="field"><label for="note">ملاحظة (اختياري)</label><input id="note" placeholder="سلفة، فاتورة، دفع جزء…" autocomplete="off"></div>'
     + '<div class="field"><label for="dt">التاريخ</label><input id="dt" type="date" value="'+todayISO()+'"></div>'
     + '<div class="field"><label for="duedt">ميعاد السداد (اختياري)</label><input id="duedt" type="date"></div>'
     + '<div class="rowbtns"><button class="btn wide" id="saveTx">حفظ الحركة</button></div>');
+  (function(){
+    var w=document.getElementById("lendwarn"),sg=document.getElementById("seg"),cur=type;
+    var bal=balanceOf(personId),msg="";
+    if(bal>0){ if(lateOf(personId)) msg="عنده "+money(bal)+" متأخرة، متأكد؟"; else if(quietN(personId)>=2) msg="اتّذكّر قبل كده ومسدّدش، متأكد؟"; }
+    function show(){ if(w){ w.textContent=msg; w.style.display=(msg&&cur==="due")?"block":"none"; } }
+    if(sg) sg.addEventListener("click",function(e){ var bt=e.target.closest("[data-t]"); if(bt){ cur=bt.dataset.t; show(); } });
+    show();
+  })();
   var amt=document.getElementById("amt");
   setTimeout(function(){ amt && amt.focus(); },260);
   document.getElementById("quick").addEventListener("click",function(e){
