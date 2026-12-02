@@ -1207,32 +1207,65 @@ var MXL_EX = {
 0:[
  {setup:{A1:"10",A2:"20",A3:"30",A4:"40"},ask:"اجمع الأرقام اللي في A1:A4 واكتب الناتج في C1.",need:{C1:100},rawHas:{C1:"SUM"},ans:"=SUM(A1:A4)",hint:"=SUM(A1:A4)"},
  {setup:{A1:"150",A2:"80",A3:"200",A4:"60"},ask:"في C1 اجمع بس القيم اللي أكبر من 100 من النطاق A1:A4.",need:{C1:350},rawHas:{C1:"SUMIF"},ans:'=SUMIF(A1:A4,">100")',hint:'=SUMIF(A1:A4,">100")'},
- {setup:{A1:"3.14159"},ask:"في C1 قرّب الرقم اللي في A1 لأقرب رقمين بعد العلامة العشرية.",need:{C1:3.14},rawHas:{C1:"ROUND"},ans:"=ROUND(A1,2)",hint:"=ROUND(A1,2)"}
+ {setup:{A1:"3.14159"},ask:"في C1 قرّب الرقم اللي في A1 لأقرب رقمين بعد العلامة العشرية.",need:{C1:3.14},rawHas:{C1:"ROUND"},ans:"=ROUND(A1,2)",hint:"=ROUND(A1,2)"},
+ {setup:{A1:"مبيعات",B1:100,A2:"مشتريات",B2:50,A3:"مبيعات",B3:200},ask:"سجل بند وقيمة في A1:B3. في C1 اجمع قيم بند \"مبيعات\" بس بـ SUMIFS.",need:{C1:300},rawHas:{C1:"SUMIFS"},ans:"=SUMIFS(B1:B3,A1:A3,\"مبيعات\")",hint:"=SUMIFS(B1:B3,A1:A3,\"مبيعات\")"},
+ {setup:{A1:"3.14159"},ask:"في C1 قرّب الرقم اللي في A1 لرقمين بعد العلامة بس لـ فوق دايما بـ ROUNDUP.",need:{C1:3.15},rawHas:{C1:"ROUNDUP"},ans:"=ROUNDUP(A1,2)",hint:"=ROUNDUP(A1,2)"},
+ {setup:{A1:"3.14159"},ask:"في C1 قرّب الرقم اللي في A1 لرقمين بعد العلامة بس لـ تحت دايما بـ ROUNDDOWN.",need:{C1:3.14},rawHas:{C1:"ROUNDDOWN"},ans:"=ROUNDDOWN(A1,2)",hint:"=ROUNDDOWN(A1,2)"},
+ {setup:{A1:"-45"},ask:"في C1 هات القيمة المطلقة للرقم اللي في A1 (من غير سالب) بـ ABS.",need:{C1:45},rawHas:{C1:"ABS"},ans:"=ABS(A1)",hint:"=ABS(A1)"},
+ {setup:{A1:"2",B1:"10"},ask:"في C1 احسب A1 أس B1 بـ POWER.",need:{C1:1024},rawHas:{C1:"POWER"},ans:"=POWER(A1,B1)",hint:"=POWER(A1,B1)"},
+ {setup:{A1:"17",B1:"5"},ask:"في C1 هات باقي قسمة A1 على B1 بـ MOD.",need:{C1:2},rawHas:{C1:"MOD"},ans:"=MOD(A1,B1)",hint:"=MOD(A1,B1)"},
+ {setup:{A1:"7.9"},ask:"في C1 هات الجزء الصحيح بس من الرقم اللي في A1 بـ INT.",need:{C1:7},rawHas:{C1:"INT"},ans:"=INT(A1)",hint:"=INT(A1)"},
+ {setup:{A1:"81"},ask:"في C1 هات الجذر التربيعي للرقم اللي في A1 بـ SQRT.",need:{C1:9},rawHas:{C1:"SQRT"},ans:"=SQRT(A1)",hint:"=SQRT(A1)"}
 ],
 1:[
  {setup:{A1:"85"},ask:"درجة الطالب في A1. في C1 اكتب \"ناجح\" لو الدرجة 50 أو أكتر، و\"راسب\" لو أقل.",need:{C1:"ناجح"},rawHas:{C1:"IF"},ans:'=IF(A1>=50,"ناجح","راسب")',hint:'=IF(A1>=50,"ناجح","راسب")'},
  {setup:{A1:"85",B1:"90"},ask:"درجتا مادتين في A1 وB1. في C1 اكتب \"ممتاز\" لو الاتنين 80 أو أكتر، و\"عادي\" لو لأ.",need:{C1:"ممتاز"},rawHas:{C1:"AND"},ans:'=IF(AND(A1>=80,B1>=80),"ممتاز","عادي")',hint:'=IF(AND(A1>=80,B1>=80),"ممتاز","عادي")'},
- {setup:{A1:"10",B1:"0"},ask:"في C1 اقسم A1 على B1، ولو حصل خطأ خلي النتيجة 0 بدل الخطأ.",need:{C1:0},rawHas:{C1:"IFERROR"},ans:"=IFERROR(A1/B1,0)",hint:"=IFERROR(A1/B1,0)"}
+ {setup:{A1:"10",B1:"0"},ask:"في C1 اقسم A1 على B1، ولو حصل خطأ خلي النتيجة 0 بدل الخطأ.",need:{C1:0},rawHas:{C1:"IFERROR"},ans:"=IFERROR(A1/B1,0)",hint:"=IFERROR(A1/B1,0)"},
+ {setup:{A1:"30",B1:"90"},ask:"درجتا مادتين في A1 وB1. في C1 اكتب \"يستاهل\" لو أي واحدة فيهم 80 أو أكتر، و\"لا\" لو ولا واحدة — استخدم IF مع OR.",need:{C1:"يستاهل"},rawHas:{C1:"OR"},ans:"=IF(OR(A1>=80,B1>=80),\"يستاهل\",\"لا\")",hint:"=IF(OR(A1>=80,B1>=80),\"يستاهل\",\"لا\")"},
+ {setup:{A1:"0"},ask:"في C1 اكتب \"فاضي\" لو A1 مش أكبر من صفر، و\"مليان\" لو أكبر — استخدم IF مع NOT.",need:{C1:"فاضي"},rawHas:{C1:"NOT"},ans:"=IF(NOT(A1>0),\"فاضي\",\"مليان\")",hint:"=IF(NOT(A1>0),\"فاضي\",\"مليان\")"},
+ {setup:{A1:"85"},ask:"الدرجة في A1. في C1 اكتب \"ممتاز\" لو 90 أو أكتر، و\"جيد جدا\" لو 75 أو أكتر، و\"مقبول\" في غير كده — استخدم IFS.",need:{C1:"جيد جدا"},rawHas:{C1:"IFS"},ans:"=IFS(A1>=90,\"ممتاز\",A1>=75,\"جيد جدا\",TRUE,\"مقبول\")",hint:"=IFS(A1>=90,\"ممتاز\",A1>=75,\"جيد جدا\",TRUE,\"مقبول\")"},
+ {setup:{},ask:"الخلية A1 فاضية خالص. في C1 اكتب معادلة بـ ISBLANK ترجع TRUE لأن A1 فاضية.",need:{C1:true},rawHas:{C1:"ISBLANK"},ans:"=ISBLANK(A1)",hint:"=ISBLANK(A1)"}
 ],
 2:[
  {setup:{A1:"شاي",B1:"15",A2:"قهوة",B2:"25",A3:"سكر",B3:"30"},ask:"قايمة الأصناف وأسعارها في A1:B3. في D1 هات سعر \"قهوة\" بالبحث في الجدول.",need:{D1:25},rawHas:{D1:"VLOOKUP"},ans:'=VLOOKUP("قهوة",A1:B3,2,0)',hint:'=VLOOKUP("قهوة",A1:B3,2,0)'},
  {setup:{A1:"أحمد",A2:"منى",A3:"كريم"},ask:"الأسماء في A1:A3. في C1 هات الاسم التاني باستخدام INDEX.",need:{C1:"منى"},rawHas:{C1:"INDEX"},ans:"=INDEX(A1:A3,2)",hint:"=INDEX(A1:A3,2)"},
- {setup:{A1:"أحمد",A2:"منى",A3:"كريم"},ask:"في C1 هات رقم موضع \"كريم\" في النطاق A1:A3.",need:{C1:3},rawHas:{C1:"MATCH"},ans:'=MATCH("كريم",A1:A3,0)',hint:'=MATCH("كريم",A1:A3,0)'}
+ {setup:{A1:"أحمد",A2:"منى",A3:"كريم"},ask:"في C1 هات رقم موضع \"كريم\" في النطاق A1:A3.",need:{C1:3},rawHas:{C1:"MATCH"},ans:'=MATCH("كريم",A1:A3,0)',hint:'=MATCH("كريم",A1:A3,0)'},
+ {setup:{A1:"الصنف",B1:"قهوة",C1:"شاي",A2:"السعر",B2:25,C2:15},ask:"جدول أفقي: الصف الأول فيه الأصناف والتاني الأسعار. في D1 هات سعر \"شاي\" بـ HLOOKUP.",need:{D1:15},rawHas:{D1:"HLOOKUP"},ans:"=HLOOKUP(\"شاي\",A1:C2,2,0)",hint:"=HLOOKUP(\"شاي\",A1:C2,2,0)"},
+ {setup:{A1:"شاي",A2:"قهوة",B1:15,B2:25},ask:"الأصناف في A1:A2 وأسعارها في B1:B2. في D1 هات سعر \"قهوة\" بـ XLOOKUP.",need:{D1:25},rawHas:{D1:"XLOOKUP"},ans:"=XLOOKUP(\"قهوة\",A1:A2,B1:B2)",hint:"=XLOOKUP(\"قهوة\",A1:A2,B1:B2)"},
+ {setup:{A1:"2"},ask:"في C1 اختار القيمة رقم A1 من القايمة دي بالترتيب: \"سبت\" \"حد\" \"اتنين\" — بـ CHOOSE.",need:{C1:"حد"},rawHas:{C1:"CHOOSE"},ans:"=CHOOSE(A1,\"سبت\",\"حد\",\"اتنين\")",hint:"=CHOOSE(A1,\"سبت\",\"حد\",\"اتنين\")"},
+ {setup:{A1:"أحمد",B1:"منى",C1:"كريم"},ask:"في D1 ادمج الأسماء التلاتة A1:C1 في نص واحد بينهم \"، \" — بـ TEXTJOIN.",need:{D1:"أحمد، منى، كريم"},rawHas:{D1:"TEXTJOIN"},ans:"=TEXTJOIN(\"، \",1,A1:C1)",hint:"=TEXTJOIN(\"، \",1,A1:C1)"},
+ {setup:{A1:"أحمد",B1:"محمد"},ask:"في C1 ادمج A1 وB1 في نص واحد بينهم مسافة — بـ CONCAT.",need:{C1:"أحمد محمد"},rawHas:{C1:"CONCAT"},ans:"=CONCAT(A1,\" \",B1)",hint:"=CONCAT(A1,\" \",B1)"}
 ],
 3:[
  {setup:{A1:"10",A2:"20",A3:"30"},ask:"في C1 هات متوسط الأرقام اللي في A1:A3.",need:{C1:20},rawHas:{C1:"AVERAGE"},ans:"=AVERAGE(A1:A3)",hint:"=AVERAGE(A1:A3)"},
  {setup:{A1:"ناجح",A2:"راسب",A3:"ناجح",A4:"ناجح"},ask:"في C1 عدّ كام مرة كلمة \"ناجح\" ظهرت في A1:A4.",need:{C1:3},rawHas:{C1:"COUNTIF"},ans:'=COUNTIF(A1:A4,"ناجح")',hint:'=COUNTIF(A1:A4,"ناجح")'},
- {setup:{A1:"45",A2:"120",A3:"87"},ask:"في C1 هات أكبر قيمة في A1:A3.",need:{C1:120},rawHas:{C1:"MAX"},ans:"=MAX(A1:A3)",hint:"=MAX(A1:A3)"}
+ {setup:{A1:"45",A2:"120",A3:"87"},ask:"في C1 هات أكبر قيمة في A1:A3.",need:{C1:120},rawHas:{C1:"MAX"},ans:"=MAX(A1:A3)",hint:"=MAX(A1:A3)"},
+ {setup:{A1:"10",A2:"20",A3:"30",A4:"40",A5:"50"},ask:"في C1 هات الوسيط (القيمة اللي في النص) للأرقام A1:A5 بـ MEDIAN.",need:{C1:30},rawHas:{C1:"MEDIAN"},ans:"=MEDIAN(A1:A5)",hint:"=MEDIAN(A1:A5)"},
+ {setup:{A1:"45",A2:"120",A3:"87"},ask:"في C1 هات أصغر قيمة في A1:A3 بـ MIN.",need:{C1:45},rawHas:{C1:"MIN"},ans:"=MIN(A1:A3)",hint:"=MIN(A1:A3)"},
+ {setup:{A1:"150",A2:"80",A3:"200",A4:"60"},ask:"في C1 هات متوسط القيم اللي أكبر من 100 بس في A1:A4 بـ AVERAGEIF.",need:{C1:175},rawHas:{C1:"AVERAGEIF"},ans:"=AVERAGEIF(A1:A4,\">100\")",hint:"=AVERAGEIF(A1:A4,\">100\")"},
+ {setup:{A1:"45",A2:"120",A3:"87"},ask:"في C1 هات تاني أكبر قيمة في A1:A3 بـ LARGE.",need:{C1:87},rawHas:{C1:"LARGE"},ans:"=LARGE(A1:A3,2)",hint:"=LARGE(A1:A3,2)"},
+ {setup:{A1:"مبيعات",B1:100,A2:"مبيعات",B2:200,A3:"مشتريات",B3:50},ask:"في D1 عدّ كام صف بنده \"مبيعات\" وقيمته أكبر من 150 — بـ COUNTIFS.",need:{D1:1},rawHas:{D1:"COUNTIFS"},ans:"=COUNTIFS(A1:A3,\"مبيعات\",B1:B3,\">150\")",hint:"=COUNTIFS(A1:A3,\"مبيعات\",B1:B3,\">150\")"},
+ {setup:{A1:"10",A3:"20"},ask:"في C1 عدّ الخلايا الفاضية في النطاق A1:A3 (A2 فاضية) بـ COUNTBLANK.",need:{C1:1},rawHas:{C1:"COUNTBLANK"},ans:"=COUNTBLANK(A1:A3)",hint:"=COUNTBLANK(A1:A3)"}
 ],
 4:[
  {setup:{A1:"أحمد محمد"},ask:"في C1 هات أول 4 حروف من الاسم اللي في A1.",need:{C1:"أحمد"},rawHas:{C1:"LEFT"},ans:"=LEFT(A1,4)",hint:"=LEFT(A1,4)"},
  {setup:{A1:"excel"},ask:"في C1 حوّل النص اللي في A1 لحروف كبيرة.",need:{C1:"EXCEL"},rawHas:{C1:"UPPER"},ans:"=UPPER(A1)",hint:"=UPPER(A1)"},
- {setup:{A1:"  أهلا بالعالم  "},ask:"في C1 نضّف النص اللي في A1 من المسافات الزائدة.",need:{C1:"أهلا بالعالم"},rawHas:{C1:"TRIM"},ans:"=TRIM(A1)",hint:"=TRIM(A1)"}
+ {setup:{A1:"  أهلا بالعالم  "},ask:"في C1 نضّف النص اللي في A1 من المسافات الزائدة.",need:{C1:"أهلا بالعالم"},rawHas:{C1:"TRIM"},ans:"=TRIM(A1)",hint:"=TRIM(A1)"},
+ {setup:{A1:"أحمد"},ask:"في C1 هات آخر حرفين من الاسم اللي في A1 بـ RIGHT.",need:{C1:"مد"},rawHas:{C1:"RIGHT"},ans:"=RIGHT(A1,2)",hint:"=RIGHT(A1,2)"},
+ {setup:{A1:"أهلا وسهلا"},ask:"في C1 هات عدد حروف النص اللي في A1 (بالمسافة) بـ LEN.",need:{C1:10},rawHas:{C1:"LEN"},ans:"=LEN(A1)",hint:"=LEN(A1)"},
+ {setup:{A1:"EXCEL"},ask:"في C1 حوّل النص اللي في A1 لحروف صغيرة بـ LOWER.",need:{C1:"excel"},rawHas:{C1:"LOWER"},ans:"=LOWER(A1)",hint:"=LOWER(A1)"},
+ {setup:{A1:"محمد أحمد علي"},ask:"في C1 هات 4 حروف من النص اللي في A1 بدءا من الحرف رقم 6 (هتطلع \"أحمد\") بـ MID.",need:{C1:"أحمد"},rawHas:{C1:"MID"},ans:"=MID(A1,6,4)",hint:"=MID(A1,6,4)"},
+ {setup:{A1:"أهلا أهلا"},ask:"في C1 بدّل كل كلمة \"أهلا\" بكلمة \"هاي\" في النص اللي في A1 بـ SUBSTITUTE.",need:{C1:"هاي هاي"},rawHas:{C1:"SUBSTITUTE"},ans:"=SUBSTITUTE(A1,\"أهلا\",\"هاي\")",hint:"=SUBSTITUTE(A1,\"أهلا\",\"هاي\")"},
+ {setup:{A1:"أحمد"},ask:"في C1 هات موضع أول حرف \"م\" في الاسم اللي في A1 بـ FIND.",need:{C1:3},rawHas:{C1:"FIND"},ans:"=FIND(\"م\",A1)",hint:"=FIND(\"م\",A1)"}
 ],
 5:[
  {setup:{},ask:"في C1 هات رقم اليوم من تاريخ 2 ديسمبر 2026 باستخدام DATE وDAY.",need:{C1:2},rawHas:{C1:"DAY"},ans:"=DAY(DATE(2026,12,2))",hint:"=DAY(DATE(2026,12,2))"},
  {setup:{},ask:"في C1 هات السنة من نفس التاريخ: 2 ديسمبر 2026.",need:{C1:2026},rawHas:{C1:"YEAR"},ans:"=YEAR(DATE(2026,12,2))",hint:"=YEAR(DATE(2026,12,2))"},
- {setup:{},ask:"في C1 احسب عدد الأيام بين 2 ديسمبر 2026 و11 ديسمبر 2026.",need:{C1:9},rawHas:{C1:"DAYS"},ans:"=DAYS(DATE(2026,12,11),DATE(2026,12,2))",hint:"=DAYS(DATE(2026,12,11),DATE(2026,12,2))"}
+ {setup:{},ask:"في C1 احسب عدد الأيام بين 2 ديسمبر 2026 و11 ديسمبر 2026.",need:{C1:9},rawHas:{C1:"DAYS"},ans:"=DAYS(DATE(2026,12,11),DATE(2026,12,2))",hint:"=DAYS(DATE(2026,12,11),DATE(2026,12,2))"},
+ {setup:{},ask:"في C1 هات رقم الشهر من تاريخ 2 ديسمبر 2026 باستخدام MONTH وDATE.",need:{C1:12},rawHas:{C1:"MONTH"},ans:"=MONTH(DATE(2026,12,2))",hint:"=MONTH(DATE(2026,12,2))"},
+ {setup:{},ask:"في C1 هات رقم يوم الأسبوع لتاريخ 2 ديسمبر 2026 (الأربع = 4) بـ WEEKDAY.",need:{C1:4},rawHas:{C1:"WEEKDAY"},ans:"=WEEKDAY(DATE(2026,12,2))",hint:"=WEEKDAY(DATE(2026,12,2))"},
+ {setup:{},ask:"في C1 هات رقم آخر يوم في شهر ديسمبر 2026 باستخدام DAY مع EOMONTH.",need:{C1:31},rawHas:{C1:"EOMONTH"},ans:"=DAY(EOMONTH(DATE(2026,12,2),0))",hint:"=DAY(EOMONTH(DATE(2026,12,2),0))"},
+ {setup:{},ask:"في C1 احسب عدد الأيام بين 1 يناير 2026 و2 ديسمبر 2026 بـ DATEDIF بوحدة \"D\".",need:{C1:335},rawHas:{C1:"DATEDIF"},ans:"=DATEDIF(DATE(2026,1,1),DATE(2026,12,2),\"D\")",hint:"=DATEDIF(DATE(2026,1,1),DATE(2026,12,2),\"D\")"}
 ],
 6:[
  {setup:{A1:"100",B1:"0"},ask:"في C1 اقسم A1 على B1، ولو حصل خطأ اكتب \"غير متاح\" بدل الخطأ.",need:{C1:"غير متاح"},rawHas:{C1:"IFERROR"},ans:'=IFERROR(A1/B1,"غير متاح")',hint:'=IFERROR(A1/B1,"غير متاح")'},
@@ -3882,7 +3915,7 @@ if(OWN){
  bindClicks();
  var bk=mx$("#back");
  if(bk)bk.onclick=function(){
-  if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
+  if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else mxlTools();return;}
   if(mxView==="mxlBh"){maxlCat(mxCat);return;}
   if(mxView==="mxlSc"){mxlScList();return;}
   if(mxView==="mxlMistRetry"){mxlMist();return;}
@@ -3901,7 +3934,7 @@ if(OWN){
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
-  if(mxView==="maxlCat"){maxlHome();return;}
+  if(mxView==="maxlCat"){if(mxCat>=0)mxlExLibCat(mxCat);else maxlHome();return;}
  };
  maxlHome();
  function fromHash(){
@@ -3921,5 +3954,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,cat:function(){return mxCat;},data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();

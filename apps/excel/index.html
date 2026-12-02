@@ -981,7 +981,7 @@ addEventListener("online",up);addEventListener("offline",up);up();
 function have(){return !!(window.MAXL&&MAXL.home);}
 document.getElementById("app").addEventListener("click",function(e){
  if(!have())return;
- var mc=e.target.closest("[data-mxcat]");if(mc){MAXL.cat(+mc.dataset.mxcat);return;}
+ var mc=e.target.closest("[data-mxcat]");if(mc){MAXL.catv(+mc.dataset.mxcat);return;}
  var me=e.target.closest("[data-mxex]");if(me){MAXL.ex(+me.dataset.mxex);return;}
  var mq=e.target.closest("[data-mxqz]");if(mq){MAXL.qz(+mq.dataset.mxqz);return;}
  var mf=e.target.closest("[data-mxfc]");if(mf){MAXL.fc(+mf.dataset.mxfc);return;}
@@ -1020,13 +1020,14 @@ $("#back").onclick=function(){
   if(view==="mxlMistRetry"){MAXL.mist();return;}
   if(view==="mxlSrRun"){MAXL.sr();return;}
   if(view==="mxlLab"||view==="mxlLabCat"){MAXL.lab();return;}
-  if(view==="maxlCat"||view==="mxlClinic"||view==="mxlIv"||view==="mxlTr"||view==="mxlRq"||view==="mxlMap"||view==="mxlScList"||view==="mxlTeach"||view==="mxlPlan"||view==="mxlMist"||view==="mxlSr"||view==="mxlBdg"||view==="mxlCert"||view==="mxlCap"||view==="mxlLabList"||view==="mxlTpl"||view==="mxlQk"||view==="mxlWk"||view==="mxlPz"||view==="mxlCh"||view==="mxlSv"){MAXL.tools();return;}
+  if(view==="mxlClinic"||view==="mxlIv"||view==="mxlTr"||view==="mxlRq"||view==="mxlMap"||view==="mxlScList"||view==="mxlTeach"||view==="mxlPlan"||view==="mxlMist"||view==="mxlSr"||view==="mxlBdg"||view==="mxlCert"||view==="mxlCap"||view==="mxlLabList"||view==="mxlTpl"||view==="mxlQk"||view==="mxlWk"||view==="mxlPz"||view==="mxlCh"||view==="mxlSv"){MAXL.tools();return;}
+ if(view==="maxlCat"){if(MAXL.cat()>=0)MAXL.exlib(MAXL.cat());else MAXL.home();return;}
  if(view==="mxlExLib"||view==="mxlTools"){MAXL.home();return;}
  if(view==="mxlFxEx"){MAXL.exlib(MAXL.cat());return;}
  if(view==="mxlPzPlay"){MAXL.pz();return;}
  if(view==="mxlQkPlay"){MAXL.qk();return;}
-  if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.cat(MAXL.cur());else MAXL.home();return;}
-  if(view==="mxlEx"||view==="mxlQz"||view==="mxlBh"){MAXL.cat(MAXL.cur());return;}
+  if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.catv(MAXL.cur());else MAXL.tools();return;}
+  if(view==="mxlEx"||view==="mxlQz"||view==="mxlBh"){MAXL.catv(MAXL.cur());return;}
   if(view==="maxl"){home();return;}
  }
  if(_mxBack)_mxBack();
