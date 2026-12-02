@@ -24,9 +24,13 @@
       '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
       '<script data-cfasync="false" src="https://bauval.org/22/' + C.key + '"><\/script></body>';
     box.appendChild(tag); box.appendChild(f);
-    var ft = document.querySelector('footer');
-    if (ft && ft.parentNode) ft.parentNode.insertBefore(box, ft);
-    else document.body.appendChild(box);
+    var host = C.target ? document.querySelector(C.target) : null;
+    if (host) { box.style.margin = '0'; host.style.height = 'auto'; host.style.contain = 'layout'; host.appendChild(box); }
+    else {
+      var ft = document.querySelector('footer');
+      if (ft && ft.parentNode) ft.parentNode.insertBefore(box, ft);
+      else document.body.appendChild(box);
+    }
   }
   if ('IntersectionObserver' in window) { window.addEventListener('load', function () { setTimeout(mount, 2500); }); }
   else window.addEventListener('load', mount);

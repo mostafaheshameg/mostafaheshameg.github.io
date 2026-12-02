@@ -92,6 +92,8 @@ body.spec #ctl,body.spec #trapb,body.spec #cvb,body.spec #spb{display:none!impor
 #bar.g3{display:grid;grid-template-columns:repeat(3,1fr)}#bar.g4{display:grid;grid-template-columns:repeat(4,1fr)}
 .chip.sm b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:10.5px}.chip.sm span:not(.dot){font-size:10px;opacity:.85}
 body.wheel .pawn{width:7.4%}body.wheel .pawn.can{animation:pu .7s infinite}body.wheel .pawn.can::after{inset:-7px;border:3px solid #ffd24a;box-shadow:0 0 0 2px #000b,0 0 12px 3px #ffd24a}
+#tmr{height:6px;border-radius:3px;background:#ffffff14;position:relative;margin:-2px 0 0;opacity:0;transition:opacity .2s}#tmr.on{opacity:1}#tmr i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:#2e9e4f;width:100%}#tmr.lo i{background:#e53935}#tmr b{position:absolute;inset:-14px 0 auto auto;font-size:10px;font-weight:700;opacity:.8}
+.die.roll{animation:rl2 .6s cubic-bezier(.3,1.3,.5,1)}@keyframes rl2{0%{transform:translateY(-26px) rotate(0) scale(.7);box-shadow:0 22px 14px #0004}45%{transform:translateY(0) rotate(200deg) scale(1.12)}65%{transform:translateY(-9px) rotate(300deg) scale(1)}100%{transform:translateY(0) rotate(360deg) scale(1);box-shadow:0 4px 10px #0006}}body.rm .die.roll{animation:none}
 </style>
 </head>
 <body>
@@ -135,6 +137,7 @@ body.wheel .pawn{width:7.4%}body.wheel .pawn.can{animation:pu .7s infinite}body.
   <div class="mech"><i>🛡️</i><div><b>القافلة</b>بيدقين فوق بعض محصّنين من الأكل، وبيتحركوا سوا بنرد واحد.</div></div>
   <div class="mech"><i>🪤</i><div><b>الفخ السري</b>اصرف نرد وحط فخ مخفي، أي بيدق خصم يقف عليه يرجع ٦ خطوات.</div></div>
   <div class="stats" id="st"></div>
+  <div id="mh-home-ad" aria-label="إعلان" style="height:64px;margin-top:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;contain:layout size"></div>
 </section>
 
 <section id="lobby" class="card" style="display:none">
@@ -157,6 +160,7 @@ body.wheel .pawn{width:7.4%}body.wheel .pawn.can{animation:pu .7s infinite}body.
   <div id="bar"></div>
   <div id="bw"></div>
   <div id="msg"></div>
+  <div id="tmr"><i></i><b></b></div>
   <div id="ctl">
     <div class="dice"><button class="die off" id="d0"></button><button class="die off" id="d1"></button></div>
     <button id="rollb">ارمي النردين 🎲</button>
@@ -243,7 +247,7 @@ function rulesNow(){const m=MODES[cfg.mode];return Object.assign({},R0(),m.r||cf
 function R0(){return {dice:2,traps:0,convoy:0,safe:1,forced:0,portals:0,exitAny:0,team:0,gem:0}}
 let snd=store.get('snd',true);
 let G=null;
-const pref={big:store.get('big',false),shapes:store.get('shapes',false),rm:store.get('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),vib:store.get('vib',true),fast:store.get('fast',true)};if(!DEMO)SP=pref.fast?0.45:1;
+const pref={big:store.get('big',false),shapes:store.get('shapes',false),rm:store.get('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),vib:store.get('vib',true),timer:store.get('timer',true),fast:store.get('fast',true)};if(!DEMO)SP=pref.fast?0.45:1;
 function applyPrefs(){
   document.body.classList.toggle('shapes',pref.shapes);document.body.classList.toggle('rm',pref.rm);
   document.documentElement.style.setProperty('--pz',pref.big?1.3:(innerWidth<340?1.15:1));
@@ -284,8 +288,8 @@ function statGame(modeKey,won,turns){
 }
 function showPrefs(){
   const row=(k,n)=>`<button class="tg ${pref[k]?'on':''}" data-k="${k}">${n}<b></b></button>`;
-  modal(`<h2>⚙️ الإعدادات والإتاحة</h2>${row('big','🔎 بيادق أكبر (أسهل في الضغط)')}${row('shapes','🔷 أشكال على البيادق (لعمى الألوان)')}${row('fast','⏩ سرعة عالية (حركة وانتظار الكمبيوتر أقصر)')}${row('rm','🐢 حركة أقل')}${row('vib','📳 اهتزاز')}<button class="tg ${musOn?'on':''}" data-k="mus">🎵 موسيقى<b></b></button>`);
-  document.querySelectorAll('#mb .tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='mus'){$('#mus').click()}else{pref[k]=!pref[k];store.set(k,pref[k]);if(k==='fast'&&!DEMO)SP=pref.fast?0.45:1;applyPrefs()}showPrefs()});
+  modal(`<h2>⚙️ الإعدادات والإتاحة</h2>${row('big','🔎 بيادق أكبر (أسهل في الضغط)')}${row('shapes','🔷 أشكال على البيادق (لعمى الألوان)')}${row('fast','⏩ سرعة عالية (حركة وانتظار الكمبيوتر أقصر)')}${row('timer','⏱️ مؤقت الدور (٢٠ ثانية وبعدها حركة تلقائية)')}<button class="tg ${snd?'on':''}" data-k="snd">🔊 المؤثرات الصوتية<b></b></button>${row('rm','🐢 حركة أقل')}${row('vib','📳 اهتزاز')}<button class="tg ${musOn?'on':''}" data-k="mus">🎵 موسيقى<b></b></button>`);
+  document.querySelectorAll('#mb .tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='mus'){$('#mus').click()}else if(k==='snd'){$('#snd').click()}else{pref[k]=!pref[k];store.set(k,pref[k]);if(k==='fast'&&!DEMO)SP=pref.fast?0.45:1;applyPrefs()}showPrefs()});
 }
 const TUT=[
  ['🏁','الهدف','وصّل كل بيادقك لنص اللوحة قبل الباقي. كل لاعب له لون وبيت في ركن.'],
@@ -527,11 +531,49 @@ function renderDice(anim){
     const e=$('#d'+i);
     const v=G.dice[i];
     e.innerHTML=v?pips(v):pips(0);
+    if(anim&&v&&!pref.rm){let n=0;const iv=setInterval(()=>{if(++n>=6||!G){clearInterval(iv);if(G)e.innerHTML=pips(G.dice[i]||v);return}e.innerHTML=pips(1+Math.floor(Math.random()*6))},75)}
     e.className='die'+(!v?' off':'')+(G.used[i]?' used':'')+(G.sel===i&&!G.used[i]&&v?' sel':'')+(anim?' roll':'');
   });
 }
 let tgts=[];
 function clearTgts(){tgts.forEach(e=>e.remove());tgts=[]}
+const TLIM=20000;
+function tmKey(){
+  const k=G.cur+'|'+G.phase+'|'+G.turns+'|'+G.rolls+'|'+G.used.join()+'|'+G.dice.join();
+  if(k!==G.tkey){G.tkey=k;G.tdl=Date.now()+TLIM}
+}
+function tmAuto(P){
+  G.tdl=Date.now()+1500;if(G.busy)return;
+  P.tto=(P.tto||0)+1;G.autoFlag=true;
+  if(P.tto>=3){
+    if(NET&&P.net>=0&&!P.me){P.ai=true;P.name='🤖 '+P.name;say(`${P.name} فصل واتكمّل بالكمبيوتر`,1);buildBar();updBar()}
+    else{G.noTimer=true;say('المؤقت اتوقف لأنك مش بتلعب. كمّل براحتك 🙂');return}
+  }
+  if(G.phase==='roll'){doRoll();return}
+  if(G.phase==='act'){
+    G.mode='move';
+    const mv=allMoves(P);if(!mv.length){endRoll();return}
+    const mm=mv.filter(m=>m.k==='m'),pool=mm.length?mm:mv;
+    const lv=cfg.lv;cfg.lv=1;let best=null,bs=-1e9;pool.forEach(m=>{const s=score(P,m);if(s>bs){bs=s;best=m}});cfg.lv=lv;
+    G.sel=best.di;doMove(best);
+  }
+}
+function tmTick(){
+  const bar=$('#tmr');if(!bar)return;
+  const off=()=>{bar.classList.remove('on')};
+  if(!G||G.over||!pref.timer||G.coach||DEMO||G.noTimer||$('#game').style.display==='none'){off();return}
+  const P=G.pl[G.cur];
+  if(!NET||NET.host){
+    tmKey();
+    if(P.ai||!['roll','act'].includes(G.phase)){off();return}
+    if(NET&&!P.me&&P.net>=0&&!(NET.peers[P.net]&&Date.now()-NET.peers[P.net].last<30000)){off();return}
+    if(Date.now()>G.tdl)tmAuto(P);
+  }else if(P.ai||G.tdl==null||G.phase==='over'){off();return}
+  const left=Math.max(0,G.tdl-Date.now());
+  bar.classList.add('on');bar.classList.toggle('lo',left<6000);
+  bar.firstChild.style.width=(left/TLIM*100)+'%';bar.lastChild.textContent=Math.ceil(left/1000);
+}
+setInterval(tmTick,250);
 function humanTurn(){return G&&G.phase==='act'&&G.pl[G.cur].me&&!G.busy&&!G.over}
 function humanMovable(){
   const s=new Set();
@@ -617,7 +659,7 @@ async function doRoll(){
   refreshUI();
   if(P.ai)setTimeout(aiStep,(DEMO?1:800*SP));
 }
-function pawnTap(P,i){
+function pawnTap(P,i){P.tto=0;
   if(!humanTurn()||P!==G.pl[G.cur]||G.mode!=='move')return;
   const ms=allMoves(P).filter(m=>m.di===G.sel&&m.k==='m'&&m.ids.includes(i));
   if(!ms.length)return;
@@ -874,7 +916,7 @@ function outSend(o){
 }
 function putSnap(){
   const N=NET,P0=G.pl;
-  const s={gid:N.gid,R,mk:G.modeKey,gem:G.gem,v:++G.v,pc:P0[0].pawns.length,defs:N.defs,cur:G.cur,dice:G.dice,used:G.used,phase:G.phase,rolls:G.rolls,over:G.over,win:G.winner,pl:P0.map(P=>({p:P.pawns,tl:P.traps.left,ta:P.traps.at})),ev:evs.splice(0)};
+  tmKey();const s={td:(G.pl[G.cur].ai||!pref.timer||G.noTimer)?-1:Math.max(0,(G.tdl||0)-Date.now()),gid:N.gid,R,mk:G.modeKey,gem:G.gem,v:++G.v,pc:P0[0].pawns.length,defs:N.defs,cur:G.cur,dice:G.dice,used:G.used,phase:G.phase,rolls:G.rolls,over:G.over,win:G.winner,pl:P0.map(P=>({p:P.pawns,tl:P.traps.left,ta:P.traps.at})),ev:evs.splice(0)};
   const i=N.out.findIndex(o=>o.k==='st');
   if(i>=0){s.ev=N.out[i].s.ev.concat(s.ev);N.out.splice(i,1)}
   if(s.ev.length>40)s.ev=s.ev.slice(-40);
@@ -930,7 +972,7 @@ function netRecv(d){
 function hostIntent(d){
   if(!G||G.over||G.busy)return;
   const P=G.pl.find(p=>p.net===d.from);
-  if(!P||P.ai||G.pl[G.cur]!==P)return;
+  if(!P||P.ai||G.pl[G.cur]!==P)return;P.tto=0;
   if(d.a==='roll'&&G.phase==='roll')doRoll();
   else if(d.a==='mv'&&G.phase==='act'){
     const m=allMoves(P).find(x=>x.di===d.di&&x.k===d.mv.k&&(x.k==='t'?x.a===d.mv.a:(JSON.stringify(x.ids)===JSON.stringify(d.mv.ids)&&x.to===d.mv.to)));
@@ -948,7 +990,7 @@ function guestSnap(s){
   }
   if(s.v<=G.v)return;
   const prevDice=G.dice.slice();
-  G.v=s.v;if(s.gem!==G.gem){G.gem=s.gem;renderGem()}G.cur=s.cur;G.dice=s.dice;G.used=s.used;G.phase=s.phase;G.rolls=s.rolls;G.busy=false;G.mode='move';
+  G.tdl=s.td>=0?Date.now()+s.td:null;G.v=s.v;if(s.gem!==G.gem){G.gem=s.gem;renderGem()}G.cur=s.cur;G.dice=s.dice;G.used=s.used;G.phase=s.phase;G.rolls=s.rolls;G.busy=false;G.mode='move';
   s.pl.forEach((q,i)=>{const P=G.pl[i];P.pawns=q.p;P.traps.left=q.tl;P.traps.at=P.me?q.ta:[]});
   let said=false;
   (s.ev||[]).forEach(e=>{
@@ -1079,7 +1121,7 @@ $('#mus').onclick=()=>{musOn=!musOn;store.set('mus',musOn);if(musOn&&!snd){snd=t
 $('#snd').addEventListener('click',updMus);
 updMus();
 $('#go').onclick=()=>{store.set('nm',$('#nm').value);newGame()};
-$('#rollb').onclick=()=>doRoll();
+$('#rollb').onclick=()=>{if(G&&G.pl[G.cur].me)G.pl[G.cur].tto=0;doRoll()};
 [0,1].forEach(i=>$('#d'+i).onclick=()=>{if(!humanTurn()||G.used[i]||!G.dice[i])return;G.sel=i;G.mode='move';S.tick();refreshUI()});
 $('#trapb').onclick=()=>{if(!humanTurn())return;G.mode=G.mode==='trap'?'move':'trap';if(G.mode==='trap')say('اختار مربع تحط عليه الفخ 🪤');refreshUI()};
 $('#cvb').onclick=()=>{if(!G)return;G.conv=!G.conv;refreshUI()};
@@ -1100,7 +1142,7 @@ if(Q.has('cf'))setTimeout(()=>{bigConfetti();$('#mb').innerHTML='<div id="win"><
 window.__ludo={newGame,get G(){return G}};
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script><script src="../mh-ads.js" defer></script>
 <script>(function(){function t(){var s=document.getElementById('mh-ad-slot');if(!s)return;var g=document.getElementById('game'),l=document.getElementById('lobby');var on=(g&&g.style.display==='block')||(l&&l.style.display==='block');s.style.display=on?'none':'';}function w(id){var e=document.getElementById(id);if(e)new MutationObserver(t).observe(e,{attributes:true,attributeFilter:['style']});}w('game');w('lobby');setTimeout(t,2700);setTimeout(t,3300);})();</script>
 </body>
 </html>
