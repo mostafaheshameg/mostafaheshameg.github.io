@@ -481,10 +481,12 @@ function resultStats(st,win){var mt=DM.teamOf(st,G.me),sc=st.scores||[],mine=sc[
  else txt="دي أول مباراة تتسجل. هنقارنك بيها المرة الجاية.";
  var strip=(S.hist||[]).slice(-6).map(function(x){return '<i class="dot" style="background:'+(x.w?"#4ade80":"#ef4444")+'"></i>';}).join("");
  return '<div class="endv"><b>نقطك '+mine+'</b> · الخصم '+opp+'<br>'+(win?"فرق لصالحك: ":"الفرق ضدك: ")+Math.abs(diff)+' نقطة</div><div class="endv">'+txt+'</div><div class="endv" dir="ltr">'+strip+'</div>';}
+var BAN={dbl:["دبل يا معلم!","ضربة معلم، الدبل نزل","الدبل ده ليه هيبة"],pass:["اتسدّ عليه، الله ينور","مفيش عنده، يا حرام","عدّى وقلبه واجعه"],big:["قطعة تقيلة وانت ماشي!","شيلت التقيل، برافو"],last:["فاضلك قطعة واحدة!","قربت تخلّص، خلّي بالك"]};
+function ban(k){var a=BAN[k];return a[Math.floor(Math.random()*a.length)];}
 function startLocal(){var st=DM.create(cfg.n,cfg.teams);G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false};S.lvl=cfg.lvl;try{history.pushState({mhg:1},"");}catch(e){}saveMatch();if(!S.hint){S.hint=1;save();setTimeout(function(){tut(0);},300);}tick();drawGame();}
 function tick(){if(!G||G.mode!=="local")return;clearTimeout(G.timer);var st=G.st;if(st.phase!=="play"||st.turn===G.me)return;
  G.timer=setTimeout(function(){if(!G||G.st!==st||st.phase!=="play")return;var t=st.turn;if(t===G.me)return;
-  var a=DM.botAction(st,t,G.lvl);DM.apply(st,t,a);G.msg=a.draw?G.names[t]+" سحب":a.pass?G.names[t]+" عدّى":"";
+  var a=DM.botAction(st,t,G.lvl);DM.apply(st,t,a);G.msg=a.draw?G.names[t]+" سحب":a.pass?G.names[t]+" عدّى. "+ban("pass"):"";
   afterMove();tick();},1800);}
 function patchHand(items){var hEl=$(".hand");if(!hEl)return;
  var old={},kids=hEl.children,i;
@@ -510,7 +512,7 @@ function playTile(t){if(!G)return;var st=G.st,me=G.me;if(st.turn!==me||st.phase!
  var ms=DM.legal(st,me).filter(function(m){return DM.eq(m.t,t);});if(!ms.length){toast("القطعة دي مش بتتلعب دلوقتي");var te=document.querySelector('.hand .tile[data-t="'+t.join(",")+'"]');if(te){te.classList.remove("shake");void te.offsetWidth;te.classList.add("shake");}return;}
  if(ms.length===1||!st.chain.length){G.pick=null;doMove({t:ms[0].t,end:ms[0].end});return;}
  G.pick={t:t.slice(),ends:ms.map(function(m){return m.end;})};drawGame();}
-function doMove(a){buzz();if(G.mode==="local"){var r=DM.apply(G.st,G.me,a);if(!r.ok){toast("حركة غير صحيحة");return;}G.msg="";afterMove();tick();}
+function doMove(a){buzz();if(G.mode==="local"){var r=DM.apply(G.st,G.me,a);if(!r.ok){toast("حركة غير صحيحة");return;}G.msg=a.t&&a.t[0]===a.t[1]?ban("dbl"):a.t&&(a.t[0]+a.t[1])>=10?ban("big"):(Array.isArray(G.st.hands[G.me])&&G.st.hands[G.me].length===1?ban("last"):"");afterMove();tick();}
  else{api("/move",{action:a}).then(function(j){if(j&&j.room)setRoom(j.room);});}}
 function nextRound(){killEnd();if(G.mode==="local"){if(G.st.phase==="roundEnd")DM.nextRound(G.st);else G.st=DM.create(G.st.n,G.st.teams);G.counted=false;saveMatch();tick();drawGame();}
  else api("/next",{}).then(function(j){if(j&&j.room)setRoom(j.room);});}
