@@ -1,11 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-<<<<<<< ours
-const VERSION = "domino-v52";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-extras.js?v=2", "/mh-notify.js?v=3", "/mh-admin.js?v=1"];
-=======
 const VERSION = "domino-v53";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/auth.js", "/mh-extras.js?v=11", "/mh-notify.js?v=3", "/mh-admin.js"];
->>>>>>> theirs
 const RUNTIME = "domino-rt-v39";
 
 self.addEventListener("install", (e) => {
