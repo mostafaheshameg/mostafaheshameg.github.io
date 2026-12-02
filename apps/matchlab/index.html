@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>تحليل الماتش (تجريبي)</title>
 <style>
+html,body{overflow-x:hidden;max-width:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#07241b;color:#eef7f2;line-height:1.5}
 header{padding:14px 16px;background:#0b3d2e;border-bottom:2px solid #1f8f66}
@@ -24,7 +25,7 @@ button.sec{background:#164a38;border:1px solid #2b7a5c}button:disabled{opacity:.
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .wrap{position:relative;width:100%;touch-action:manipulation}
 canvas{width:100%;display:block;border-radius:10px;background:#000}
-video{position:absolute;left:-9999px;width:2px;height:2px;opacity:0}
+video{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 .tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tg button{padding:14px 6px;font-size:15px}
 .ev{display:flex;justify-content:space-between;align-items:center;font-size:13px;background:#123d2e;border-radius:8px;padding:6px 8px;margin:4px 0}.ev button{padding:2px 8px;background:#6b2b2b}
 table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}td,th{padding:5px 3px;border-bottom:1px solid #1b5a43}
