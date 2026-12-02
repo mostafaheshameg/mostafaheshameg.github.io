@@ -8,6 +8,7 @@
   var KEY = "mhx.prefs";
   var P = { lang: "ar", fs: 100, hap: 1 };
   try { P = Object.assign(P, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  if (cfg.noEn) P.lang = "ar";
   function savePrefs() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
   var L = {
     ar: { prefs: "تفضيلات", lang: "اللغة", size: "حجم الخط", hap: "اهتزاز خفيف عند الضغط", on: "شغّال", off: "مقفول", install: "ثبّت التطبيق", installed: "التطبيق متثبّت", installHint: "هيظهر زر التثبيت لما المتصفح يسمح", share: "شارك التطبيق", close: "إغلاق", upd: "نزل تحديث جديد للتطبيق", updBtn: "حدّث الآن", off2: "أوفلاين: شغّال من الذاكرة", shared: "اتنسخ الرابط", ver: "الإصدار" },
@@ -141,7 +142,7 @@
       sh.innerHTML = "";
       sh.appendChild(h("h3", { text: T("prefs") }));
       var r1 = h("div", { "class": "mhx-row" }); r1.appendChild(h("div", { text: T("lang") }));
-      [["ar", "العربية"], ["en", "English"]].forEach(function (x) {
+      [["ar", "العربية"], ["en", "English"]].filter(function (x) { return !(cfg.noEn && x[0] === "en"); }).forEach(function (x) {
         var b = h("button", { "class": "mhx-btn" + (P.lang === x[0] ? " on" : ""), text: x[1], type: "button" });
         b.onclick = function () { P.lang = x[0]; savePrefs(); applyLang(); draw(); }; r1.appendChild(b);
       }); sh.appendChild(r1);
