@@ -265,6 +265,7 @@ li.tx{
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 
 <script src="https://mostafaheshameg.github.io/auth.js"></script>
+<script src="/mh-admin.js"></script>
 <script>
 window.MHX_CFG={};
 window.MHX_DICT={"دفتر الحساب":"Account Ledger","الإعدادات":"Settings","الحساب":"Account","الشكل":"Theme","ليك عند الناس":"Owed to you","عليك للناس":"You owe","الناس":"People","الحركات":"Transactions","حساب جديد":"New account","نسخة احتياطية":"Backup","استرجاع نسخة":"Restore","مسح كل البيانات":"Erase all data","الكل":"All","متأخر":"Overdue","جديد":"New","التذكيرات":"Reminders"};
@@ -683,6 +684,7 @@ function settingsSheet(){
   openSheet('<h3 id="sheetTitle">الإعدادات</h3>'
     + '<div class="settingsrow"><div><div class="st">الحساب</div><div class="sd" id="acctSub">'+esc(acct.sub)+'</div></div>'
       + '<button class="btn ghost" id="acctBtn" style="height:42px;padding:0 14px">'+esc(acct.label)+'</button></div>'
+    +(window.MHAdmin&&MHAdmin.isAdmin()?'<div class="settingsrow"><div><div class="st">👑 الأدمن</div><div class="sd">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
     + '<div class="settingsrow"><div><div class="st">الشكل</div><div class="sd">فاتح، غامق، أو زي الموبايل</div></div>'
       + '<div class="themeseg" id="thseg">'
         + '<button data-th="auto" class="'+(th==="auto"?"on":"")+'">تلقائي</button>'
@@ -709,6 +711,7 @@ function settingsSheet(){
     if(MHN.enabled()){ MHN.off(); toast("التنبيهات اتقفلت"); settingsSheet(); return; }
     MHN.ask(function(ok){ if(ok){ ntfProv(); settingsSheet(); } });
   });
+  var _adb=document.getElementById("admb");if(_adb)_adb.addEventListener("click",function(){ closeSheet(); if(window.MHAdmin) MHAdmin.open(); });
   document.getElementById("acctBtn").addEventListener("click",function(){
     if(window.MHAuth){ MHAuth.open(); } else { toast("الحساب مش متاح دلوقتي"); }
   });
@@ -919,6 +922,7 @@ if(window.MHAuth){
       applyData:applyCloud,
       container:slot
     });
+    if(window.MHAdmin){try{MHAdmin.init({appId:"daftar"});}catch(e){}}
     MHAuth.onChange(updateAcctRow);
   }catch(e){}
 }
