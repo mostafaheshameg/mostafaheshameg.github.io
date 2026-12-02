@@ -181,6 +181,8 @@ function hit(pk,r,m){
   return null;
 }
 function lbText(q){var t=pickLabel(q),pk=q.pick;if(t!==pk)return t;if(pk==="y")return"الاتنين يسجلوا؟: أيوه";if(pk==="n")return"الاتنين يسجلوا؟: لأ";if(/^[ou]\d/.test(pk))return"إجمالي الأهداف: "+(pk[0]==="o"?"أكتر من ":"أقل من ")+pk.slice(1);return pk;}
+var BF={};
+function betOk(b,ov){var ok=true,any=false;(b.sel||[]).forEach(function(q){var m=(ov&&ov[q.m])||KM[q.m];if(!m||m.state==="pre")return;any=true;var r={hg:m.hg,ag:m.ag,res:m.hg>m.ag?"h":m.hg<m.ag?"a":"d",h1:m.h1!=null?m.h1:null,a1:m.a1!=null?m.a1:null},h=null;try{h=hit(q.pick,r,m);}catch(e){h=null;}if(h===false)ok=false;});return any&&ok;}
 function liveBets(){
   if(authState!=="in"||!st.bets)return"";var out=[];
   st.bets.forEach(function(b){if(b.status!=="pending"||!b.sel||!b.sel.length)return;var anyLive=false,rows="",allOk=true,known=0;
@@ -193,7 +195,8 @@ function liveBets(){
       var ic=h===true?"\u2705":h===false?"\u274c":"\u2796";
       rows+='<div style="font-size:12px;margin-top:6px"><div>'+ic+' '+esc(lbText(q))+'</div><div style="opacity:.75;font-size:11.5px">'+lbl+' \u00b7 '+m.hg+'-'+m.ag+(m.state==="in"&&m.min!=null?' ('+m.min+'\u2032)':'')+'</div></div>';});
     if(!anyLive)return;
-    out.push('<div style="border:1px solid '+(allOk?'#3fa56b':'#c0504d')+';border-radius:12px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.04)"><div style="font-weight:800;font-size:13px"><div>رهانك الشغال \u00b7 '+fp(b.stake)+' نقطة</div><div style="margin-top:2px;color:'+(allOk?'#6fe0a0':'#ff8a85')+'">'+(allOk?'ماشي معاك دلوقتي':'محتاج تغيير في النتيجة')+'</div></div>'+rows+'</div>');});
+    var bfl=(BF[b.id]&&Date.now()-BF[b.id]<8000&&allOk)?'<div class="bf" data-g="'+BF[b.id]+'" style="text-align:center;margin-bottom:4px;padding:4px 8px;border-radius:10px;background:rgba(63,165,107,.2);color:#6fe0a0;font-weight:800;font-size:13px;animation:gfp .8s ease-in-out 3">\u2728 رهانك رجع!</div>':"";
+    out.push('<div style="border:1px solid '+(allOk?'#3fa56b':'#c0504d')+';border-radius:12px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.04)">'+bfl+'<div style="font-weight:800;font-size:13px"><div>رهانك الشغال \u00b7 '+fp(b.stake)+' نقطة</div><div style="margin-top:2px;color:'+(allOk?'#6fe0a0':'#ff8a85')+'">'+(allOk?'ماشي معاك دلوقتي':'محتاج تغيير في النتيجة')+'</div></div>'+rows+'</div>');});
   if(!out.length)return"";
   return '<div style="margin:10px 0 4px"><div class="sectionhead" style="margin:0 2px 2px;font-weight:800">رهاناتك اللحظة دي</div>'+out.slice(0,3).join("")+'</div>';
 }
@@ -234,7 +237,7 @@ function refresh(){
     if(ok===0){netErr=true;render();return;}
     netErr=false;var lo=Date.now()-6*36e5,hi=Date.now()+48*36e5;
     out=out.filter(function(m){return m.t>=lo&&m.t<=hi;}).sort(function(a,b){return (a.done?1:0)-(b.done?1:0)||(a.done?b.t-a.t:a.t-b.t);}).slice(0,160);
-    out.forEach(function(m){var pv=KM[m.id];if(pv&&m.state==="in"&&pv.state==="in"&&(pv.hg!==m.hg||pv.ag!==m.ag)){GA[m.id]=Date.now();GF[m.id]=Date.now();}});
+    out.forEach(function(m){var pv=KM[m.id];if(pv&&m.state==="in"&&pv.state==="in"&&(pv.hg!==m.hg||pv.ag!==m.ag)){GA[m.id]=Date.now();GF[m.id]=Date.now();try{var ov={};ov[m.id]=m;(st.bets||[]).forEach(function(b){if(b.status==='pending'&&(b.sel||[]).some(function(q){return q.m===m.id;})&&!betOk(b)&&betOk(b,ov))BF[b.id]=Date.now();});}catch(e){}}});
     LIST=out;lastUpd=Date.now();out.forEach(function(m){KM[m.id]=m;});
     try{localStorage.setItem(SKEY,JSON.stringify({ts:lastUpd,list:out}));}catch(e){}
     render();});
@@ -284,7 +287,7 @@ var GA={},GF={};
 function gfFlash(m){var g=GF[m.id];if(!g||Date.now()-g>8000||m.state!=="in")return"";return '<div class="gf" data-g="'+g+'" style="text-align:center;margin:6px 0 0;padding:5px 8px;border-radius:10px;background:rgba(246,197,77,.16);color:#f6c54d;font-weight:800;font-size:13px;animation:gfp .8s ease-in-out 3">\u26bd جول! الأودز اتغيرت</div>';}
 function susLeft(m){var g=GA[m.id];if(!g||m.state!=="in")return 0;var r=90-(Date.now()-g)/1000;return r>0?Math.ceil(r):0;}
 function susRing(m){var r=susLeft(m);if(!r)return"";var c=2*Math.PI*8,off=c*(1-r/90);return ' <span class="sus" data-g="'+GA[m.id]+'" style="display:inline-flex;align-items:center;gap:3px;color:#f6c54d;font-weight:800"><svg width="20" height="20" viewBox="0 0 20 20" style="transform:rotate(-90deg)"><circle cx="10" cy="10" r="8" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle class="sr" cx="10" cy="10" r="8" fill="none" stroke="#f6c54d" stroke-width="3" stroke-dasharray="'+c.toFixed(2)+'" stroke-dashoffset="'+off.toFixed(2)+'"/></svg><span class="st">'+r+' ث</span></span>';}
-function susTick(){document.querySelectorAll(".gf").forEach(function(e){if(Date.now()-(+e.getAttribute("data-g"))>8000)e.remove();});var els=document.querySelectorAll(".sus"),exp=false,c=2*Math.PI*8;els.forEach(function(e){var r=90-(Date.now()-(+e.getAttribute("data-g")))/1000;if(r<=0){exp=true;return;}var t=e.querySelector(".st"),sr=e.querySelector(".sr");if(t)t.textContent=Math.ceil(r)+" ث";if(sr)sr.setAttribute("stroke-dashoffset",(c*(1-r/90)).toFixed(2));});if(exp&&!sheet)render();}
+function susTick(){document.querySelectorAll(".bf").forEach(function(e){if(Date.now()-(+e.getAttribute("data-g"))>8000)e.remove();});document.querySelectorAll(".gf").forEach(function(e){if(Date.now()-(+e.getAttribute("data-g"))>8000)e.remove();});var els=document.querySelectorAll(".sus"),exp=false,c=2*Math.PI*8;els.forEach(function(e){var r=90-(Date.now()-(+e.getAttribute("data-g")))/1000;if(r<=0){exp=true;return;}var t=e.querySelector(".st"),sr=e.querySelector(".sr");if(t)t.textContent=Math.ceil(r)+" ث";if(sr)sr.setAttribute("stroke-dashoffset",(c*(1-r/90)).toFixed(2));});if(exp&&!sheet)render();}
 setInterval(susTick,1000);
 function lockChip(t){var d=t-Date.now();if(d<=30e3||d>6*36e5)return"";var m=Math.max(1,Math.round(d/6e4));var tx=m<60?m+" د":(Math.floor(m/60)+" س"+(m%60?" "+(m%60)+" د":""));return '<span class="cd" style="color:#f6c54d;white-space:nowrap">بتقفل بعد '+tx+'</span>';}
 function cdText(t){var d=t-Date.now();if(d<=0||d>48*36e5)return"";var m=Math.round(d/6e4);if(m<60)return"بعد "+m+" دقيقة";var h=Math.floor(m/60);return h===1?"بعد ساعة":h===2?"بعد ساعتين":h<=10?"بعد "+h+" ساعات":"بعد "+h+" ساعة";}
