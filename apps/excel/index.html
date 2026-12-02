@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- © 2026 Mostafa Hesham, all rights reserved -->
 <html lang="ar" dir="rtl">
-<!-- v43-v45: تبويب الماكسل (مكتبة الدوال + تمارين وامتحانات) -->
+<!-- v43-v46: الماكسل + تحدي الدقيقتين + اتدرب على شيتك + محاكي الشغل + إحصائياتي -->
 <!-- v44: تحدي الدقيقتين اليومي + اتدرب على شيتك -->
 <head>
 <meta charset="utf-8">
@@ -14,6 +14,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* v46: محاكي الشغل */
+.jchat{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.jbub{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.8;box-shadow:0 1px 2px rgba(16,124,65,.08)}
+.jbub.jb{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-start-start-radius:4px}
+.jbub.ju{align-self:flex-end;background:var(--green);color:#fff;border-start-end-radius:4px}
+.jbub.jtyping{color:var(--ink);opacity:.55;font-size:12px;animation:jpulse 1s infinite}
+@keyframes jpulse{0%,100%{opacity:.35}50%{opacity:.7}}
+</style>
 <style>
 :root{--green:#107c41;--green2:#0c5c30;--mint:#e7f4ec;--ink:#1b2b22;--ink2:#5a6b60;--line:#d5e2d9;--bg:#f4f7f4;--card:#fff;--accent:#ffb020;--danger:#c42b1c}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -946,6 +955,44 @@ function up(){pill.style.display=navigator.onLine?"none":"block";}
 addEventListener("online",up);addEventListener("offline",up);up();
 })();
 </script>
+<script>
+/* ---------- v45: ربط الماكسل بالتطبيق الرئيسي ---------- */
+(function(){
+"use strict";
+function have(){return !!(window.MAXL&&MAXL.home);}
+document.getElementById("app").addEventListener("click",function(e){
+ if(!have())return;
+ var mc=e.target.closest("[data-mxcat]");if(mc){MAXL.cat(+mc.dataset.mxcat);return;}
+ var me=e.target.closest("[data-mxex]");if(me){MAXL.ex(+me.dataset.mxex);return;}
+ var mq=e.target.closest("[data-mxqz]");if(mq){MAXL.qz(+mq.dataset.mxqz);return;}
+ if(e.target.closest('[data-mx="1"]')){MAXL.home();return;}
+});
+window.addEventListener("hashchange",function(){if(location.hash==="#/maxl"&&have())MAXL.home();});
+var _mxBack=$("#back").onclick;
+$("#back").onclick=function(){
+ if(have()){
+  if(view==="maxlCat"){MAXL.home();return;}
+  if(view==="mxlEx"||view==="mxlQz"){MAXL.cat(MAXL.cur());return;}
+  if(view==="maxl"){home();return;}
+ }
+ if(_mxBack)_mxBack();
+};
+var _mxHome=window.home;
+window.home=function(){
+ _mxHome();
+ try{
+  var lib=document.querySelector('[data-sec="lib"]');
+  if(lib&&!document.querySelector('[data-mx="1"]')&&have()){
+   var div=document.createElement("div");
+   div.innerHTML='<div class="entry" data-mx="1"><div class="eicon">📗</div><div><h4>الماكسل</h4><span class="lv">مكتبة دوال إكسل بالعربي: شرح ومكونات وطريقة كتابة + تمارين وامتحان لكل قسم · 145 بطاقة</span></div><div class="st">‹</div></div>';
+   lib.parentNode.insertBefore(div.firstChild,lib.nextSibling);
+  }
+ }catch(e){}
+};
+if(view==="home")window.home();
+if(location.hash==="#/maxl"&&have())MAXL.home();
+})();
+</script>
 <script>/* ---------- v44: تحدي الدقيقتين اليومي + اتدرب على شيتك ---------- */
 (function(){
 "use strict";
@@ -1375,42 +1422,211 @@ if(view==="home")window.home();
 v44Hash();
 })();
 </script>
-<script>
-/* ---------- v45: ربط الماكسل بالتطبيق الرئيسي ---------- */
+<script>/* ---------- v46: محاكي الشغل (قصة تفاعلية) + إحصائياتي ---------- */
 (function(){
 "use strict";
-function have(){return !!(window.MAXL&&MAXL.home);}
-document.getElementById("app").addEventListener("click",function(e){
- if(!have())return;
- var mc=e.target.closest("[data-mxcat]");if(mc){MAXL.cat(+mc.dataset.mxcat);return;}
- var me=e.target.closest("[data-mxex]");if(me){MAXL.ex(+me.dataset.mxex);return;}
- var mq=e.target.closest("[data-mxqz]");if(mq){MAXL.qz(+mq.dataset.mxqz);return;}
- if(e.target.closest('[data-mx="1"]')){MAXL.home();return;}
-});
-window.addEventListener("hashchange",function(){if(location.hash==="#/maxl"&&have())MAXL.home();});
-var _mxBack=$("#back").onclick;
-$("#back").onclick=function(){
- if(have()){
-  if(view==="maxlCat"){MAXL.home();return;}
-  if(view==="mxlEx"||view==="mxlQz"){MAXL.cat(MAXL.cur());return;}
-  if(view==="maxl"){home();return;}
+try{var _d=JSON.parse(localStorage.getItem(SK)||"{}");if(_d.job&&!S.job)S.job=_d.job;}catch(e){}
+S.job=S.job||{step:0,salary:0};
+function stW45(n){n=+n||0;return n===1?"يوم":n===2?"يومين":(n>=3&&n<=10)?"أيام":"يوم";}
+
+/* ===== محاكي الشغل ===== */
+var JOBS=[
+ {short:"حسبت إجمالي المبيعات",
+  msg:["أهلًا بيك في شركة النور للتجارة! أنا الأسطى مدحت، مدير الحسابات.","أول مهمة ليك: دي مبيعات الأسبوع في A1 لـ A5. عايز الإجمالي في الخلية B1."],
+  setup:{A1:"120",A2:"250",A3:"90",A4:"300",A5:"140"},
+  ask:"اجمع مبيعات الأسبوع (A1:A5) في B1.",
+  need:{B1:900},rawHas:{B1:"SUM"},ans:"=SUM(A1:A5)",hint:"=SUM(A1:A5)",
+  ok:"تمام يا بطل! 900 إجمالي الأسبوع. أول مرتب مستحق: 3000 جنيه.",pay:3000},
+ {short:"حسبت متوسط المبيعات",
+  msg:["المدير العام بيسأل دلوقتي: متوسط المبيعات اليومي كام؟ اكتبه في C1."],
+  setup:{A1:"120",A2:"250",A3:"90",A4:"300",A5:"140"},
+  ask:"هات متوسط المبيعات (A1:A5) في C1.",
+  need:{C1:180},rawHas:{C1:"AVERAGE"},ans:"=AVERAGE(A1:A5)",hint:"=AVERAGE(A1:A5)",
+  ok:"متوسط 180. شغل نضيف والله.",pay:0},
+ {short:"طلعت أكبر يوم مبيعات",
+  msg:["عايزين نكرّم أفضل يوم في الأسبوع. هات أكبر قيمة من A1:A5 في D1."],
+  setup:{A1:"120",A2:"250",A3:"90",A4:"300",A5:"140"},
+  ask:"هات أكبر مبيعة في D1.",
+  need:{D1:300},rawHas:{D1:"MAX"},ans:"=MAX(A1:A5)",hint:"=MAX(A1:A5)",
+  ok:"يوم الـ 300 ده يتحط في برواز.",pay:0},
+ {short:"عديت العملاء المسجلين",
+  msg:["الشيت ده فيه أسماء العملاء اللي سجّلوا الشهر ده (A1:A6)، وفيه خلايا فاضية في النص. عدّ اللي سجّلوا بس في B1. بالبلدي كده: متعدّش الفاضي."],
+  setup:{A1:"أحمد",A2:"منى",A4:"كريم",A5:"سارة"},
+  ask:"عدّ الخلايا المليانة في A1:A6 واكتب العدد في B1.",
+  need:{B1:4},rawHas:{B1:"COUNTA"},ans:"=COUNTA(A1:A6)",hint:"=COUNTA(A1:A6)",
+  ok:"4 عملاء بالظبط. عينك على التفاصيل، عجبتني. علاوة 500 جنيه.",pay:500},
+ {short:"حسبت عمولة أحمد",
+  msg:["سياسة الشركة: اللي مبيعاته تعدّي 200 ياخد عمولة 10% من مبيعاته. مبيعات أحمد في A1. احسب عمولته في B1."],
+  setup:{A1:"250"},
+  ask:"في B1: لو A1 أكبر من 200، العمولة 10% من A1، غير كده صفر.",
+  need:{B1:25},rawHas:{B1:"IF"},ans:"=IF(A1>200,A1*0.1,0)",hint:"=IF(A1>200,A1*0.1,0)",
+  ok:"25 جنيه عمولة. أحمد هيبقى مبسوط النهارده.",pay:0},
+ {short:"حسبت عمولة منى",
+  msg:["نفس السياسة على منى، مبيعاتها في A1 برضه. احسب عمولتها في B1."],
+  setup:{A1:"150"},
+  ask:"في B1: نفس معادلة العمولة.",
+  need:{B1:0},rawHas:{B1:"IF"},ans:"=IF(A1>200,A1*0.1,0)",hint:"=IF(A1>200,A1*0.1,0)",
+  ok:"صفر. منى محتاجة تشد حيلها، بس حسابك مظبوط.",pay:0},
+ {short:"جبت سعر الصنف من الجدول",
+  msg:["عندنا قايمة أصناف وأسعارها في A1:B4. العميل سأل على سعر «قهوة». هاتهولي في D1 من الجدول، وماتكتبهوش بإيدك!"],
+  setup:{A1:"شاي",B1:"15",A2:"قهوة",B2:"25",A3:"سكر",B3:"30",A4:"لبن",B4:"20"},
+  ask:"في D1: ابحث عن «قهوة» في A1:B4 وهات سعرها.",
+  need:{D1:25},rawHas:{D1:"VLOOKUP"},ans:'=VLOOKUP("قهوة",A1:B4,2,0)',hint:'=VLOOKUP("قهوة",A1:B4,2,0)',
+  ok:"VLOOKUP كمان؟ انت كده مش موظف تحت التجربة، انت موظف رسمي. علاوة 1500 جنيه.",pay:1500},
+ {short:"طلعت الفاتورة النهائية",
+  msg:["آخر وأهم مهمة: فاتورة عميل VIP. الإجمالي قبل أي حاجة في A1. عليه خصم 10%، وبعد الخصم بيتضاف ضريبة 14%. عايز الصافي النهائي في C1."],
+  setup:{A1:"1000"},
+  ask:"في C1: A1 بعد خصم 10% ثم إضافة ضريبة 14%.",
+  need:{C1:1026},ans:"=A1*0.9*1.14",hint:"=A1*0.9*1.14",
+  ok:"1026 بالمللي. الفاتورة اتبعتت للعميل وهو مبسوط.",pay:3000}
+];
+var JOB_FINAL="مبروك يا بطل! من النهارده انت كبير المحاسبين في شركة النور للتجارة. مرتبك وصل 8000 جنيه. فخور بيك! 👏";
+function jobTitle(){var s=S.job.step;return s>=8?"كبير المحاسبين":s>=6?"موظف رسمي":"موظف تحت التجربة";}
+function jobGridHtml(setup){
+ var sh=FX.makeSheet(setup),cells=Object.keys(setup).filter(function(a){return /^[A-H]\d+$/.test(a);});
+ if(!cells.length)return "";
+ var maxR=0,maxC=0;
+ cells.forEach(function(a){var m=/^([A-H])(\d+)$/.exec(a);maxC=Math.max(maxC,"ABCDEFGH".indexOf(m[1]));maxR=Math.max(maxR,+m[2]);});
+ var h='<div class="gridwrap"><table class="grid"><tr><th class="rn"></th>';
+ for(var c=0;c<=maxC;c++)h+="<th>"+"ABCDEFGH"[c]+"</th>";
+ h+="</tr>";
+ for(var r=1;r<=maxR;r++){h+='<tr><th class="rn">'+r+"</th>";
+  for(var c2=0;c2<=maxC;c2++){var a="ABCDEFGH"[c2]+r;h+="<td>"+esc(sh.display(a))+"</td>";}
+  h+="</tr>";}
+ return h+"</table></div>";
+}
+var jobAnim=false;
+function jobView(animate){
+ ret=null;view="job";head("محاكي الشغل");$("#back").style.display="";
+ var doneAll=S.job.step>=JOBS.length;
+ var h='<div class="card"><h3>💼 محاكي الشغل</h3><div class="sub">انت الموظف الجديد في شركة النور للتجارة. نفّذ مهمات الأسطى مدحت على الجدول واطلع السلم الوظيفي.</div>'
+ +'<div class="sub" style="margin-top:4px">المنصب: <b>'+jobTitle()+'</b> · المرتب: <b>'+S.job.salary+'</b> جنيه · المهمات: <b>'+Math.min(S.job.step,JOBS.length)+'/'+JOBS.length+'</b></div></div>';
+ h+='<div class="jchat" id="jchat"></div>';
+ if(!doneAll)h+='<div id="jtask"></div>';
+ else h+='<div class="card" style="text-align:center"><h3>🎉 '+JOB_FINAL+'</h3><div class="sub">لو عايز تلعب القصة من الأول بشيت جديد:</div><button class="btn g" id="jreset">ابدأ من الأول</button></div>';
+ h+='<button class="btn g" id="jhome">الرئيسية</button>';
+ $("#app").innerHTML=h;
+ $("#jhome").onclick=home;
+ var rs=$("#jreset");if(rs)rs.onclick=function(){if(!confirm("هيبدأ مشوارك في الشركة من الأول؟"))return;S.job={step:0,salary:0};save();jobView();};
+ var chat=$("#jchat"),lines=[];
+ for(var i=0;i<Math.min(S.job.step,JOBS.length);i++){
+  JOBS[i].msg.forEach(function(m){lines.push({w:"b",t:m});});
+  lines.push({w:"u",t:"✓ "+JOBS[i].short});
+  lines.push({w:"b",t:JOBS[i].ok});
  }
- if(_mxBack)_mxBack();
+ if(doneAll)lines.push({w:"b",t:JOB_FINAL});
+ var cur=doneAll?null:JOBS[S.job.step];
+ function renderLines(n){
+  var h="";
+  lines.slice(0,n).forEach(function(l){h+='<div class="jbub '+(l.w==="u"?"ju":"jb")+'">'+esc(l.t)+"</div>";});
+  var extra=cur?Math.min(Math.max(0,n-lines.length),cur.msg.length):0;
+  for(var k=0;k<extra;k++)h+='<div class="jbub jb">'+esc(cur.msg[k])+"</div>";
+  if(cur&&extra<cur.msg.length)h+='<div class="jbub jb jtyping">بيكتب…</div>';
+  chat.innerHTML=h;chat.scrollTop=chat.scrollHeight;
+ }
+ if(cur){
+  var all=lines.length+cur.msg.length;
+  if(animate&&!jobAnim){
+   jobAnim=true;
+   var n=lines.length;renderLines(n);
+   var iv=setInterval(function(){
+    n++;renderLines(n);
+    if(n>=all){clearInterval(iv);jobAnim=false;renderTask();}
+   },700);
+  }else{renderLines(all);renderTask();}
+ }else renderLines(lines.length);
+ function renderTask(){
+  var t=$("#jtask");if(!t)return;
+  var cell=Object.keys(cur.need)[0];
+  var h='<div class="card"><div class="taskbox"><b>المهمة:</b> '+esc(cur.ask)+'</div>'
+  +jobGridHtml(cur.setup)
+  +'<input id="jin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+  +'<div class="row2"><button class="btn g" id="jhint">تلميح</button><button class="btn" id="jok">سلّم الشغل</button></div>'
+  +'<div class="feedback" id="jfb"></div></div>';
+  t.innerHTML=h;
+  var inp=$("#jin");inp.focus();
+  $("#jhint").onclick=function(){var fb=$("#jfb");fb.className="feedback";fb.innerHTML="تلميح: "+esc(cur.hint);};
+  function submit(){
+   var v=inp.value.trim();if(!v)return;
+   var fb=$("#jfb");
+   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="الأسطى مدحت عايز معادلة تبدأ بـ = مش رقم محفوظ.";return;}
+   if(cur.rawHas&&cur.rawHas[cell]&&v.toUpperCase().indexOf(cur.rawHas[cell].toUpperCase())<0){fb.className="feedback bad";fb.textContent="قريب! بس المهمة دي محتاجة دالة "+cur.rawHas[cell]+".";return;}
+   var raw={};Object.keys(cur.setup).forEach(function(k){if(/^[A-H]\d+$/.test(k))raw[k]=cur.setup[k];});
+   raw[cell]=v;
+   var got;try{got=FX.makeSheet(raw).get(cell);}catch(e){got=null;}
+   var want=cur.need[cell],ok=false;
+   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
+   else{ok=got!=null&&String(got).trim()===String(want).trim();}
+   if(ok){
+    S.job.salary+=cur.pay||0;S.job.step++;save();
+    jobView();
+   }else{fb.className="feedback bad";fb.textContent="الناتج مش مظبوط، راجع المعادلة وجرب تاني.";}
+  }
+  $("#jok").onclick=submit;
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ }
+}
+
+/* ===== إحصائياتي ===== */
+function statsView(){
+ ret=null;view="stats";head("إحصائياتي");$("#back").style.display="";
+ var totD=Object.keys(S.done).length;
+ var wrongC=Object.keys(S.wrong).length;
+ var chPlays=0,chBest=0;Object.keys(S.chal||{}).forEach(function(k){chPlays+=S.chal[k].plays||0;chBest=Math.max(chBest,S.chal[k].best||0);});
+ var h='<div class="card"><h3>📊 إحصائياتي</h3><div class="sub">كل أرقامك في مكان واحد.</div></div>';
+ h+='<div class="card"><h3>النشاط اليومي</h3><div class="sub">🔥 السلسلة المتتالية: <b>'+(S.streak.n||0)+'</b> '+stW45(S.streak.n)+'<br>⏱️ لعبت التحدي: <b>'+chPlays+'</b> مرة'+(chBest?' · أعلى نتيجة: <b>'+chBest+'</b>':'')+'<br>📈 اتدرب على شيتك: <b>'+(S.ms.runs||0)+'</b> مرة'+(S.ms.best?' · أفضل نتيجة: '+S.ms.best+'/'+6:'')+'</div></div>';
+ h+='<div class="card"><h3>الدروس</h3><div class="sub">خلّصت <b>'+totD+'</b> من '+LESSONS.length+' درس · عندك <b>'+wrongC+'</b> غلطة مستنية مراجعة</div>';
+ LVS.concat(FLVS).forEach(function(lv){var c=fcount(lv);if(!c.n)return;var p=Math.round(c.d*100/c.n);
+  h+='<div class="sub" style="margin-top:6px">'+esc(lv)+': '+c.d+'/'+c.n+'</div><div class="pbar"><div style="width:'+p+'%"></div></div>';});
+ h+='</div>';
+ h+='<div class="card"><h3>الامتحانات</h3>';
+ Object.keys(EXAMS).forEach(function(k){var sc=S.exam[k];h+='<div class="sub">'+esc(k)+': '+(sc==null?'لسه مجربتش':sc+'%'+(sc===100?' 🏆':''))+'</div>';});
+ h+='</div>';
+ h+='<div class="card"><h3>محاكي الشغل</h3><div class="sub">المنصب: <b>'+jobTitle()+'</b> · المرتب: <b>'+S.job.salary+'</b> جنيه · مهمات منجزة: '+Math.min(S.job.step,JOBS.length)+'/'+JOBS.length+'</div></div>';
+ h+='<div class="card"><div class="sub">إصدار التطبيق: 45 · <span dir="ltr">© 2026 Mostafa Hesham</span></div></div>';
+ h+='<button class="btn g" id="stHome">الرئيسية</button>';
+ $("#app").innerHTML=h;
+ $("#stHome").onclick=home;
+}
+
+/* ===== راوت + رجوع + حقن الرئيسية ===== */
+function v45Hash(){
+ if(location.hash==="#/job"){jobView(true);return true;}
+ if(location.hash==="#/stats"){statsView();return true;}
+ return false;
+}
+window.addEventListener("hashchange",v45Hash);
+var _v45Back=$("#back").onclick;
+$("#back").onclick=function(){
+ if(view==="job"||view==="stats"){home();return;}
+ if(_v45Back)_v45Back();
 };
-var _mxHome=window.home;
+var _v45Home=window.home;
 window.home=function(){
- _mxHome();
+ _v45Home();
  try{
-  var lib=document.querySelector('[data-sec="lib"]');
-  if(lib&&!document.querySelector('[data-mx="1"]')&&have()){
-   var div=document.createElement("div");
-   div.innerHTML='<div class="entry" data-mx="1"><div class="eicon">📗</div><div><h4>الماكسل</h4><span class="lv">مكتبة دوال إكسل بالعربي: شرح ومكونات وطريقة كتابة + تمارين وامتحان لكل قسم · 145 بطاقة</span></div><div class="st">‹</div></div>';
-   lib.parentNode.insertBefore(div.firstChild,lib.nextSibling);
+  var app=$("#app");if(!app)return;
+  var ms=app.querySelector('[data-ms="1"]');
+  if(ms&&!app.querySelector('[data-job="1"]')){
+   var d1=document.createElement("div");
+   var jn=Math.min(S.job.step,JOBS.length);
+   d1.innerHTML='<div class="entry" data-job="1"><div class="eicon">💼</div><div><h4>محاكي الشغل</h4><span class="lv">'+(jn>=JOBS.length?'خلّصت القصة كلها 🏆':'قصة تفاعلية: انت موظف حسابات جديد · مهمة '+(jn+1)+'/'+JOBS.length)+'</span></div><div class="st">‹</div></div>';
+   ms.parentNode.insertBefore(d1.firstChild,ms.nextSibling);
+  }
+  var ex=app.querySelector('[data-sec="exams"]');
+  if(ex&&!app.querySelector('[data-stats="1"]')){
+   var d2=document.createElement("div");
+   d2.innerHTML='<div class="entry" data-stats="1"><div class="eicon">📊</div><div><h4>إحصائياتي</h4><span class="lv">تقدمك في الدروس والامتحانات والتحدي والشغل في مكان واحد</span></div><div class="st">‹</div></div>';
+   ex.parentNode.insertBefore(d2.firstChild,ex.nextSibling);
   }
  }catch(e){}
 };
+document.getElementById("app").addEventListener("click",function(e){
+ if(e.target.closest('[data-job="1"]')){jobView(true);return;}
+ if(e.target.closest('[data-stats="1"]')){statsView();return;}
+});
 if(view==="home")window.home();
-if(location.hash==="#/maxl"&&have())MAXL.home();
+v45Hash();
 })();
 </script>
 </body>
