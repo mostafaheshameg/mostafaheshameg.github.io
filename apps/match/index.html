@@ -715,7 +715,7 @@ function startStreet(){
   st.running=true;
   flash('كورة الشوارع! 2 ضد 2.. مفيش احتكاك، والكورة ٥ ثواني بس ⚡');
   crowdStart();
-  comment('من شارعنا.. كورة ولاد قدعان 🎙️');
+  kickoffComment('من شارعنا.. كورة ولاد قدعان 🎙️');
   updateHud();
 }
 
@@ -743,7 +743,7 @@ function startVersus(){
   document.getElementById('awayName').textContent='صاحبك 🔵';
   flash('تحدي الجيران! انت تحت، صاحبك فوق.. دقيقة وحاسموا 👥');
   crowdStart();
-  comment('ديربي الجيران.. مين ياخدها النهاردة 👥');
+  kickoffComment('ديربي الجيران.. مين ياخدها النهاردة 👥');
   updateHud();
 }
 
@@ -814,7 +814,7 @@ function startCupMatch(){
   flash((cup.round===0?'نص نهائي الدورة ضد ':'نهائي الدورة ضد ')+cup.opp+' 🌙');
   st.running=true;
   crowdStart();
-  comment('ليلة رمضانية كبيرة.. الفوانيس منورة 🌙');
+  kickoffComment('ليلة رمضانية كبيرة.. الفوانيس منورة 🌙');
   updateHud();
 }
 
@@ -847,11 +847,14 @@ function newMatch(pitch){
     controlled:null, controlled2:null, versus:false, stealCd:0, skillCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
     pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
-    replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null,
+    replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1,
     stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match'
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
+  var wr=Math.random();
+  st.weather = wr<0.62?null:(wr<0.78?'rain':(wr<0.90?'wind':((st.pitch==='beach'||st.pitch==='street'||st.pitch==='roof')?'storm':'rain')));
+  st.windDir=Math.random()<0.5?-1:1;
   var cols=['#f6c445','#e53935','#1e88e5','#43a047','#ff8f00','#f5f5f5'];
   st.crowd=[];
   for(var ci=0;ci<48;ci++){
@@ -1291,9 +1294,11 @@ function step(dt){
       if(b.z<=0){ b.z=0; if(Math.abs(b.vz)>70){ b.vz=-b.vz*0.42; b.vx*=0.8; b.vy*=0.8; sBounce(); } else b.vz=0; }
     }
     if(b.cv&&b.z>2){ var hsp=Math.hypot(b.vx,b.vy); if(hsp>20){ var pvx=-b.vy/hsp, pvy=b.vx/hsp; b.vx+=pvx*b.cv*dt; b.vy+=pvy*b.cv*dt; } }
+    if((st.weather==='wind'||st.weather==='storm')&&b.z>2){ b.vx+=st.windDir*(st.weather==='storm'?110:65)*dt; }
     b.x+=b.vx*dt; b.y+=b.vy*dt;
     b.spin+=Math.hypot(b.vx,b.vy)*dt*0.06;
-    b.vx*=Math.pow(0.25,dt); b.vy*=Math.pow(0.25,dt);
+    var frW=st.weather==='rain'?0.45:0.25;
+    b.vx*=Math.pow(frW,dt); b.vy*=Math.pow(frW,dt);
     if(Math.hypot(b.vx,b.vy)<8){ b.vx=0; b.vy=0; }
     var inMouth=Math.abs(b.x-FW/2)<gw()/2;
     if(st.pitch==='beach'){ b.vx*=Math.pow(0.12,dt); b.vy*=Math.pow(0.12,dt); }
@@ -1530,7 +1535,7 @@ function startLeagueMatch(){
   document.getElementById('awayName').textContent=opp;
   flash('دوري الحارة - الجولة '+(lg.round+1)+' ضد '+opp+' 🏅');
   crowdStart();
-  comment('الدوري بيكبر.. كل نقطة ليها حساب 🏅');
+  kickoffComment('الدوري بيكبر.. كل نقطة ليها حساب 🏅');
   st.running=true;
   updateHud();
 }
@@ -1538,6 +1543,13 @@ function startLeagueMatch(){
 /* ---------- معلق الحارة 🎙️ ---------- */
 var commEl=document.getElementById('commentator'), commCd=0, commTimer=null;
 function pickr(a){ return a[Math.floor(Math.random()*a.length)]; }
+function kickoffComment(base){
+  var w=st&&st.weather;
+  if(w==='rain') comment('المطر نازل.. الأرض صابون والكورة بتسرع 🌧️');
+  else if(w==='wind') comment('الهوا شديد النهاردة.. الشوتات العالية هتعوج 🌬️');
+  else if(w==='storm') comment('عاصفة رملية.. الرؤية وحشة والهوا هيقلب الشوتات 🌪️');
+  else comment(base);
+}
 function comment(txt){
   if(commCd>0||!st||!st.running) return;
   commCd=6;
@@ -2010,6 +2022,27 @@ function draw(){
     ctx.fillRect(q.x-2,q.y-2,4,4);
   });
   ctx.globalAlpha=1;
+  /* طقس الحارة */
+  if(st.weather==='rain'){
+    ctx.strokeStyle='rgba(180,210,255,0.35)'; ctx.lineWidth=1;
+    var tR=performance.now()/16;
+    for(var ri=0;ri<42;ri++){
+      var rx=(ri*73+tR*9)%FW, ry=(ri*131+tR*22)%FH;
+      ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-3,ry+9); ctx.stroke();
+    }
+  } else if(st.weather==='storm'){
+    ctx.fillStyle='rgba(214,178,110,0.16)'; ctx.fillRect(-12,-12,FW+24,FH+24);
+    var tS=performance.now()/12;
+    ctx.fillStyle='rgba(230,200,140,0.5)';
+    for(var si=0;si<26;si++){
+      var sx=(si*97+tS*14)%(FW+40)-20, sy=(si*57+tS*5)%FH;
+      ctx.fillRect(sx,sy,3,2);
+    }
+  }
+  if(st.weather==='wind'||st.weather==='storm'){
+    ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.font='bold 11px sans-serif'; ctx.textAlign='left';
+    ctx.fillText('🌬 '+(st.windDir<0?'◀◀':'▶▶'), 6, 14);
+  }
   ctx.restore();
 }
 
@@ -2029,7 +2062,7 @@ startBtn.addEventListener('click',function(){
   document.getElementById('awayName').textContent=awayNow;
   newMatch(); st.running=true;
   crowdStart();
-  comment(pickr(['أهلاً بيكم من قلب الحارة 🎙️','ماتش نار مستني.. يلا بينا 🎙️']));
+  kickoffComment(pickr(['أهلاً بيكم من قلب الحارة 🎙️','ماتش نار مستني.. يلا بينا 🎙️']));
 });
 document.getElementById('chBtn').addEventListener('click',function(){
   ac(); sWhistle();
