@@ -139,7 +139,7 @@ function nextIdx(p){ var n=Math.max(1,+p.months||1); for(var i=0;i<n;i++){ if(!(
 function daysTo(d){ return Math.round((startOfDay(d)-startOfDay(new Date()))/86400000); }
 function nextInfo(p){ var i=nextIdx(p); if(i<0) return null; var d=dueDate(p,i); return {i:i,date:d,days:daysTo(d)}; }
 function rel(n){ if(n<0) return "متأخر "+(-n)+" يوم"; if(n===0) return "النهارده"; if(n===1) return "بكرة"; return "بعد "+n+" يوم"; }
-function dayLabel(d){ try{ return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long"}); }catch(e){ return d.getDate()+"/"+(d.getMonth()+1); } }
+function dayLabel(d){ try{ return d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}); }catch(e){ return d.getDate()+"/"+(d.getMonth()+1); } }
 function nearest(){
   var best=null; store.plans.forEach(function(p){ var n=nextInfo(p); if(n&&(!best||n.days<best.n.days)) best={p:p,n:n}; }); return best;
 }
@@ -149,7 +149,7 @@ function monthLabel(ym,i){
   var base=new Date((ym||"").slice(0,7)+"-01T00:00:00");
   if(isNaN(base.getTime())) base=new Date();
   var d=new Date(base.getFullYear(), base.getMonth()+i, 1);
-  try{ return d.toLocaleDateString("ar-EG",{month:"long",year:"numeric"}); }catch(e){ return (d.getMonth()+1)+"/"+d.getFullYear(); }
+  try{ return d.toLocaleDateString("ar-EG-u-nu-latn",{month:"long",year:"numeric"}); }catch(e){ return (d.getMonth()+1)+"/"+d.getFullYear(); }
 }
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme",t);
@@ -393,7 +393,7 @@ function shareText(t){
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
 }
 function summaryText(){
-  var t=totals(), L=["ملخص أقساطي ("+new Date().toLocaleDateString("ar-EG")+")"];
+  var t=totals(), L=["ملخص أقساطي ("+new Date().toLocaleDateString("ar-EG-u-nu-latn")+")"];
   store.plans.forEach(function(p){ var n=nextInfo(p); L.push("• "+p.name+": "+money(planMonthly(p))+" / شهر"+(n?" · الجاي "+dayLabel(n.date):" · خلص")); });
   L.push("القسط الشهري الكلي: "+money(t.monthly)); L.push("إجمالي المتبقي: "+money(t.left)); return L.join("\n");
 }

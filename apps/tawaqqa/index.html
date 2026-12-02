@@ -318,7 +318,7 @@ function viewToday(){
   var lastDay="",shown=0;
   if(!LIST.length&&!netErr)h+='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   LIST.filter(passF).forEach(function(m){shown++;
-    var dk=new Date(m.t).toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+    var dk=new Date(m.t).toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
     if(dk!==lastDay){h+='<div class="sectionhead" style="margin:12px 2px 6px;font-weight:800">'+esc(dk)+'</div>';lastDay=dk;}
     var open=canBet(m,now),fin=m.done;
     var tag=fin?"انتهت":open?"مفتوحة للتوقع":"شغالة دلوقتي أو قريبة";
@@ -365,7 +365,7 @@ function viewAdmin(){
   h+='<div class="match"><div class="mt"><span>إعدادات الدعوات</span></div><div class="note" style="margin:4px 0">مكافأة صاحب الدعوة / هدية المسجّل الجديد / أقصى دعوات في اليوم لكل لاعب</div><div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" id="st_r" value="'+S.ref_reward+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_w" value="'+S.welcome+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_c" value="'+S.daily_cap+'" style="flex:1;margin:0"><button class="btn" data-saveset style="flex:none">حفظ</button></div></div>';
   h+='<div class="match"><div class="mt"><span>مباريات يدوية (الدوري المصري)</span></div><div class="note" style="margin:4px 0">لو مصدر المباريات وقف، ضيف المباراة هنا وسجّل نتيجتها بعد ما تخلص. التوقعات بتتحسب من النتيجة اللي تكتبها.</div><div class="row" style="gap:6px;flex-wrap:wrap"><input class="stake" id="fx_h" placeholder="صاحب الأرض" style="flex:1 1 45%;margin:0"><input class="stake" id="fx_a" placeholder="الضيف" style="flex:1 1 45%;margin:0"><input class="stake" id="fx_t" type="datetime-local" style="flex:1 1 60%;margin:0"><button class="btn gold" data-fxadd style="flex:none">إضافة</button></div>';
   admFx.forEach(function(m){var pre=m.st==="pre";
-    h+='<div class="sel-item" style="display:block;margin-top:8px"><div>'+esc(m.h.n)+' ضد '+esc(m.a.n)+'<small>'+esc(new Date(m.t).toLocaleString("ar-EG",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+' · '+(pre?"لسه":m.st==="void"?"ملغية":"النتيجة "+m.hg+" - "+m.ag)+'</small></div>';
+    h+='<div class="sel-item" style="display:block;margin-top:8px"><div>'+esc(m.h.n)+' ضد '+esc(m.a.n)+'<small>'+esc(new Date(m.t).toLocaleString("ar-EG-u-nu-latn",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+' · '+(pre?"لسه":m.st==="void"?"ملغية":"النتيجة "+m.hg+" - "+m.ag)+'</small></div>';
     if(pre)h+='<div class="row" style="gap:6px;margin-top:6px"><input class="stake" type="number" inputmode="numeric" min="0" max="15" placeholder="أرض" data-fxh="'+esc(m.id)+'" style="margin:0"><input class="stake" type="number" inputmode="numeric" min="0" max="15" placeholder="ضيف" data-fxa="'+esc(m.id)+'" style="margin:0"><button class="btn" data-fxres="'+esc(m.id)+'" style="flex:none">سجّل النتيجة</button><button class="btn danger" data-fxvoid="'+esc(m.id)+'" style="flex:none">إلغاء</button></div>';
     h+='<div style="margin-top:6px"><button class="btn danger" data-fxdel="'+esc(m.id)+'" style="height:34px;font-size:13px">حذف</button></div></div>';});
   h+='</div>';

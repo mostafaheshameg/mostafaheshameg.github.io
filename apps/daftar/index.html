@@ -310,7 +310,7 @@ function fmtDate(iso){
     if(diff===0) return "النهارده";
     if(diff===1) return "امبارح";
     if(diff>1 && diff<7) return "من "+diff+" أيام";
-    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:(d.getFullYear()!==new Date().getFullYear())?"numeric":undefined});
+    return d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long",year:(d.getFullYear()!==new Date().getFullYear())?"numeric":undefined});
   }catch(e){ return iso; }
 }
 function esc(s){

@@ -722,10 +722,10 @@ function mergeStore(o){
 function spendSheet(){
   var by={}; store.buys.forEach(function(b){ var k=(b.at||"").slice(0,7); if(k) by[k]=(by[k]||0)+(+b.price||0); });
   var keys=Object.keys(by).sort().reverse().slice(0,6);
-  var months=keys.length?keys.map(function(k){ var p=k.split("-"); var nm=new Date(+p[0],+p[1]-1,1).toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+  var months=keys.length?keys.map(function(k){ var p=k.split("-"); var nm=new Date(+p[0],+p[1]-1,1).toLocaleDateString("ar-EG-u-nu-latn",{month:"long",year:"numeric"});
     return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>'+nm+'</span><b>'+money(by[k])+'</b></div>'; }).join(""):'<div class="hint">لسه مفيش مشتريات متسجلة.</div>';
   var last=store.buys.slice().sort(function(a,b){ return (b.at||"")<(a.at||"")?-1:1; }).slice(0,30).map(function(b){
-    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;font-size:13.5px"><span>'+esc(b.name)+(b.qty?' · '+(Math.round(b.qty*100)/100):'')+'<span style="color:var(--ink3)"> · '+new Date(b.at).toLocaleDateString("ar-EG")+'</span></span><span>'+money(b.price)+'</span></div>'; }).join("");
+    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;font-size:13.5px"><span>'+esc(b.name)+(b.qty?' · '+(Math.round(b.qty*100)/100):'')+'<span style="color:var(--ink3)"> · '+new Date(b.at).toLocaleDateString("ar-EG-u-nu-latn")+'</span></span><span>'+money(b.price)+'</span></div>'; }).join("");
   var mk=monthKey(), cb={}, ct=0;
   store.buys.forEach(function(b){ if((b.at||"").slice(0,7)===mk){ var c=catOfName(b.name); cb[c]=(cb[c]||0)+(+b.price||0); ct+=(+b.price||0); } });
   var ck=Object.keys(cb).sort(function(a,b){ return cb[b]-cb[a]; });
@@ -949,7 +949,7 @@ function ntfProv(){
   });
 }
 function planText(){
-  var pl=makePlan(); var L=["قائمة المونة ("+new Date().toLocaleDateString("ar-EG")+")"];
+  var pl=makePlan(); var L=["قائمة المونة ("+new Date().toLocaleDateString("ar-EG-u-nu-latn")+")"];
   pl.included.forEach(function(x){ L.push("• "+x.it.name+" — "+x.qty+" "+(x.unit||"")+" (~"+money(x.cost)+")"); });
   L.push("الإجمالي: "+money(pl.total)); return L.join("\n");
 }
