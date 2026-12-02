@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "excel-v30";
-const SHELL = ["./", "./index.html", "./fx.js", "./explain.js", "./fnlib.js", "./fx_math.js", "./fx_fin.js", "./fx_eng.js", "./kb.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "/mh-extras.js?v=2", "/mh-notify.js?v=3"];
-const RUNTIME = "excel-rt-v17";
+const VERSION = "excel-v31";
+const SHELL = ["./", "./index.html", "./fx.js", "./explain.js", "./fnlib.js", "./fx_math.js", "./fx_fin.js", "./fx_eng.js", "./fx_stat.js", "./kb.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "/mh-extras.js?v=2", "/mh-notify.js?v=3"];
+const RUNTIME = "excel-rt-v18";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
