@@ -1104,6 +1104,12 @@ document.getElementById("app").addEventListener("click",function(e){
  var mln=e.target.closest("[data-mxlon]");if(mln){MAXL.lon();return;}
  var mezc=e.target.closest("[data-mxezmc]");if(mezc){MAXL.ezmc(+mezc.dataset.mxezmc);return;}
  var mez=e.target.closest("[data-mxezm]");if(mez){MAXL.ezm();return;}
+ var mgrc=e.target.closest("[data-mxgrwc]");if(mgrc){MAXL.grwc(+mgrc.dataset.mxgrwc);return;}
+ var mgr=e.target.closest("[data-mxgrw]");if(mgr){MAXL.grw();return;}
+ var mcurc=e.target.closest("[data-mxcurc]");if(mcurc){MAXL.curc(+mcurc.dataset.mxcurc);return;}
+ var mcur=e.target.closest("[data-mxcur]");if(mcur){MAXL.cur();return;}
+ var mstkc=e.target.closest("[data-mxstkc]");if(mstkc){MAXL.stkc(+mstkc.dataset.mxstkc);return;}
+ var mstk=e.target.closest("[data-mxstk]");if(mstk){MAXL.stk();return;}
  var mshc=e.target.closest("[data-mxshrc]");if(mshc){MAXL.shrc(+mshc.dataset.mxshrc);return;}
  var msh=e.target.closest("[data-mxshr]");if(msh){MAXL.shr();return;}
  var mpk2=e.target.closest("[data-mxpk]");if(mpk2){MAXL.pk();return;}
@@ -1225,12 +1231,18 @@ $("#back").onclick=function(){
  if(view==="mxlLonCase"){MAXL.lon();return;}
  if(view==="mxlEzm"){MAXL.tools();return;}
  if(view==="mxlEzmCase"){MAXL.ezm();return;}
+ if(view==="mxlGrw"){MAXL.tools();return;}
+ if(view==="mxlGrwCase"){MAXL.grw();return;}
+ if(view==="mxlCur"){MAXL.tools();return;}
+ if(view==="mxlCurCase"){MAXL.cur();return;}
+ if(view==="mxlStk"){MAXL.tools();return;}
+ if(view==="mxlStkCase"){MAXL.stk();return;}
  if(view==="mxlPk"){MAXL.tools();return;}
  if(view==="mxlPkCase"){MAXL.pk();return;}
  if(view==="mxlPzPlay"){MAXL.pz();return;}
  if(view==="mxlQkPlay"){MAXL.qk();return;}
-  if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.catv(MAXL.cur());else MAXL.tools();return;}
-  if(view==="mxlEx"||view==="mxlQz"||view==="mxlBh"){MAXL.catv(MAXL.cur());return;}
+  if(view==="mxlFc"||view==="mxlAch"){if(MAXL.curCat()>=0)MAXL.catv(MAXL.curCat());else MAXL.tools();return;}
+  if(view==="mxlEx"||view==="mxlQz"||view==="mxlBh"){MAXL.catv(MAXL.curCat());return;}
   if(view==="maxl"){home();return;}
  }
  if(_mxBack)_mxBack();

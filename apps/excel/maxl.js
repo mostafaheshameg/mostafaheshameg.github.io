@@ -6842,7 +6842,7 @@ window.MXL_DV=MXL_DV;
 window.MXL_DV_T={check:dvCheck,run:dvRun,txt:dvRuleTxt};
 
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null,dpt:null,err:null,ev:null,bl:null,lg:null,ab:null,dt:null,rb:null,pk:null,rd:null,fin:null,hunt:null,pred:null,asm:null,cmp:null,rsc:null,tale:null,hcd:null,dep:null,clk:null,prot:null,gs:null,cp:null,nm:null,dv:null,dnum:null,flt:null,chf:null,inv:null,tgt:null,shr:null,brk:null,wif:null,tim:null,lon:null,ezm:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null,dpt:null,err:null,ev:null,bl:null,lg:null,ab:null,dt:null,rb:null,pk:null,rd:null,fin:null,hunt:null,pred:null,asm:null,cmp:null,rsc:null,tale:null,hcd:null,dep:null,clk:null,prot:null,gs:null,cp:null,nm:null,dv:null,dnum:null,flt:null,chf:null,inv:null,tgt:null,shr:null,brk:null,wif:null,tim:null,lon:null,ezm:null,grw:null,cur:null,stk:null};
 function sload(){
  if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;store.pct=d.pct||null;store.att=d.att||null;store.dpt=d.dpt||null;store.err=d.err||null;store.ev=d.ev||null;store.bl=d.bl||null;store.lg=d.lg||null;store.ab=d.ab||null;store.dt=d.dt||null;store.rb=d.rb||null;store.rd=d.rd||null;store.fin=d.fin||null;store.hunt=d.hunt||null;store.pred=d.pred||null;store.asm=d.asm||null;store.cmp=d.cmp||null;store.rsc=d.rsc||null;store.tale=d.tale||null;store.hcd=d.hcd||null;store.dep=d.dep||null;store.clk=d.clk||null;store.prot=d.prot||null;store.gs=d.gs||null;store.cp=d.cp||null;store.nm=d.nm||null;store.dv=d.dv||null;store.pk=d.pk||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
  else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;store.pct=S.mxl.pct=S.mxl.pct||null;store.att=S.mxl.att=S.mxl.att||null;store.dpt=S.mxl.dpt=S.mxl.dpt||null;store.err=S.mxl.err=S.mxl.err||null;store.ev=S.mxl.ev=S.mxl.ev||null;store.bl=S.mxl.bl=S.mxl.bl||null;store.lg=S.mxl.lg=S.mxl.lg||null;store.ab=S.mxl.ab=S.mxl.ab||null;store.dt=S.mxl.dt=S.mxl.dt||null;store.rb=S.mxl.rb=S.mxl.rb||null;store.rd=S.mxl.rd=S.mxl.rd||null;store.fin=S.mxl.fin=S.mxl.fin||null;store.hunt=S.mxl.hunt=S.mxl.hunt||null;store.pred=S.mxl.pred=S.mxl.pred||null;store.asm=S.mxl.asm=S.mxl.asm||null;store.cmp=S.mxl.cmp=S.mxl.cmp||null;store.rsc=S.mxl.rsc=S.mxl.rsc||null;store.tale=S.mxl.tale=S.mxl.tale||null;store.hcd=S.mxl.hcd=S.mxl.hcd||null;store.dep=S.mxl.dep=S.mxl.dep||null;store.clk=S.mxl.clk=S.mxl.clk||null;store.prot=S.mxl.prot=S.mxl.prot||null;store.gs=S.mxl.gs=S.mxl.gs||null;store.cp=S.mxl.cp=S.mxl.cp||null;store.nm=S.mxl.nm=S.mxl.nm||null;store.dv=S.mxl.dv=S.mxl.dv||null;store.pk=S.mxl.pk=S.mxl.pk||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
@@ -9426,6 +9426,9 @@ var MXL_HOW={
  tim:{a:function(){return MXL_TIM;},t:"tim"},
  lon:{a:function(){return MXL_LON;},t:"lon"},
  ezm:{a:function(){return MXL_EZM;},t:"ezm"},
+ grw:{a:function(){return MXL_GRW;},t:"grw"},
+ cur:{a:function(){return MXL_CUR;},t:"cur"},
+ stk:{a:function(){return MXL_STK;},t:"stk"},
  ev:{a:function(){return MXL_EV;},t:"ev",line:"فكّ المعادلة من جوه لبره: كل خطوة بتحسب جزء أصغر من اللي قبلها."},
  life:{a:function(){return MXL_LIFE;},t:"doc"},
  story:{a:function(){return MXL_STORY.days;},t:"story"},
@@ -9468,6 +9471,9 @@ function mxlHowLine(key,ci,qi){
  if(R.t==="tim"){var qt=cs.qs[qi||0];return qt&&qt.raw?"هتكتب معادلة في "+esc(qt.cell)+" — "+esc(hwGloss(qt.raw)):"الوقت كسر من اليوم — حوّل لساعات بـ 24×.";}
  if(R.t==="lon"){var ql=cs.qs[qi||0];return ql&&ql.raw?"هتكتب معادلة في "+esc(ql.cell)+" — "+esc(hwGloss(ql.raw)):"فايدة = مبلغ × نسبة × مدة.";}
  if(R.t==="ezm"){var qz=cs.qs[qi||0];return qz&&qz.raw?"هتكتب معادلة في "+esc(qz.cell)+" — "+esc(hwGloss(qz.raw)):"تكلفة الصنف = السعر × الكمية.";}
+ if(R.t==="grw"){var qg=cs.qs[qi||0];return qg&&qg.raw?"هتكتب معادلة في "+esc(qg.cell)+" — "+esc(hwGloss(qg.raw)):"الجديد = القديم × (1 + النسبة).";}
+ if(R.t==="cur"){var qc=cs.qs[qi||0];return qc&&qc.raw?"هتكتب معادلة في "+esc(qc.cell)+" — "+esc(hwGloss(qc.raw)):"دولار × الصرف = جنيه، والعكس قسمة.";}
+ if(R.t==="stk"){var qk=cs.qs[qi||0];return qk&&qk.raw?"هتكتب معادلة في "+esc(qk.cell)+" — "+esc(hwGloss(qk.raw)):"الحالي = الافتتاحي + الوارد − المباع.";}
  return R.line||"افهم المطلوب كويس قبل ما تكتب.";
 }
 function mxlHowSteps(key,ci,qi){
@@ -9491,6 +9497,9 @@ function mxlHowSteps(key,ci,qi){
  if(t==="tim")return hwTimSteps(cs,qi);
  if(t==="lon")return hwLonSteps(cs,qi);
  if(t==="ezm")return hwEzmSteps(cs,qi);
+ if(t==="grw")return hwGrwSteps(cs,qi);
+ if(t==="cur")return hwCurSteps(cs,qi);
+ if(t==="stk")return hwStkSteps(cs,qi);
  if(t==="ev"){
   S.push("<b>المعادلة اللي بنفكّها:</b><br>"+hwF(cs.formula)+"<br><span class=\"lv\">القيم: "+Object.keys(cs.cells||{}).map(function(k){return k+" = "+hwV(cs.cells[k]);}).join("، ")+"</span>");
   for(i=0;i<=(qi||0);i++){
@@ -11392,6 +11401,411 @@ function mxlEzmCase(ci){
 }
 window.MXL_EZM=MXL_EZM;
 
+/* ===== v126: الزيادة السنوية المركبة (compound annual growth) ===== */
+var MXL_GRW=[
+{icon:"💼",t:"مرتبك بيزيد كل سنة",tag:"زيادة 10% سنوية",
+ brief:"مرتبك 5000 جنيه وكل سنة ليك زيادة 10% على مرتب السنة اللي فاتت (مش على أول مرتب). احسب مرتبك بعد سنة وسنتين و3 سنين.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"المرتب الحالي","B1":5000,"A2":"نسبة الزيادة","B2":0.1,"A3":"مرتب السنة الجاية","A4":"مرتب بعد سنتين","A5":"مرتب بعد 3 سنين"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 مرتب السنة الجاية: المرتب × (1 + النسبة).",raw:"B1",ans:"=B1*(1+B2)",hint:"=B1*(1+B2)",need:5500,alt:{B2:0.15},altNeed:5750},
+  {cell:"B4",ask:"في B4: مرتب بعد سنتين — مرتب السنة الجاية (B3) × (1 + النسبة) كمان مرة.",raw:"B3",ans:"=B3*(1+B2)",hint:"=B3*(1+B2)",need:6050,alt:{B2:0.15},altNeed:6612.5},
+  {cell:"B5",ask:"في B5: مرتب بعد 3 سنين — نفس الضربة على اللي قبلها.",raw:"B4",ans:"=B4*(1+B2)",hint:"=B4*(1+B2)",need:6655,alt:{B2:0.15},altNeed:7604.375}
+ ]},
+{icon:"🏦",t:"حساب التوفير",tag:"الفايدة بتجيب فايدة",
+ brief:"حاطط 10000 في حساب توفير بفايدة 12% مركبة في السنة — يعني فايدة السنة الجاية بتتحسب على الفلوس زائد فايدتها. احسب الرصيد بعد سنة وسنتين و3 سنين.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"المبلغ الحالي","B1":10000,"A2":"الفايدة السنوية","B2":0.12,"A3":"الرصيد بعد سنة","A4":"الرصيد بعد سنتين","A5":"الرصيد بعد 3 سنين"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 الرصيد بعد سنة: المبلغ × (1 + الفايدة).",raw:"B1",ans:"=B1*(1+B2)",hint:"=B1*(1+B2)",need:11200,alt:{B2:0.15},altNeed:11500},
+  {cell:"B4",ask:"في B4: الرصيد بعد سنتين — رصيد السنة اللي فاتت × (1 + الفايدة).",raw:"B3",ans:"=B3*(1+B2)",hint:"=B3*(1+B2)",need:12544,alt:{B2:0.15},altNeed:13225},
+  {cell:"B5",ask:"في B5: الرصيد بعد 3 سنين.",raw:"B4",ans:"=B4*(1+B2)",hint:"=B4*(1+B2)",need:14049.28,alt:{B2:0.15},altNeed:15208.75}
+ ]},
+{icon:"📱",t:"متابعين تيك توك",tag:"القناة بتكبر 25% كل شهر",
+ brief:"قناتك فيها 2000 متابع وبتكبر 25% كل شهر — كل شهر بيزيد على العدد الجديد مش على الـ2000 بس. احسب المتابعين بعد شهر وشهرين و3 شهور.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"المتابعين دلوقتي","B1":2000,"A2":"نسبة النمو","B2":0.25,"A3":"بعد شهر","A4":"بعد شهرين","A5":"بعد 3 شهور"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 المتابعين بعد شهر: العدد × (1 + النسبة).",raw:"B1",ans:"=B1*(1+B2)",hint:"=B1*(1+B2)",need:2500,alt:{B2:0.5},altNeed:3000},
+  {cell:"B4",ask:"في B4: بعد شهرين — عدد الشهر اللي فات × (1 + النسبة).",raw:"B3",ans:"=B3*(1+B2)",hint:"=B3*(1+B2)",need:3125,alt:{B2:0.5},altNeed:4500},
+  {cell:"B5",ask:"في B5: بعد 3 شهور.",raw:"B4",ans:"=B4*(1+B2)",hint:"=B4*(1+B2)",need:3906.25,alt:{B2:0.5},altNeed:6750}
+ ]},
+{icon:"🚗",t:"عربية بتنزل سعرها",tag:"النقص برضه مركب",
+ brief:"عربية بـ300000 بتفقد 15% من قيمتها كل سنة — والخصم بيتخصم من السعر الجديد كل مرة. احسب سعرها بعد سنة وسنتين و3 سنين. (هنا بنطرح النسبة: 1 ناقص 0.15).",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"سعر العربية","B1":300000,"A2":"نسبة النقص","B2":0.15,"A3":"السعر بعد سنة","A4":"السعر بعد سنتين","A5":"السعر بعد 3 سنين"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 السعر بعد سنة: السعر × (1 − النسبة).",raw:"B1",ans:"=B1*(1-B2)",hint:"=B1*(1-B2)",need:255000,alt:{B2:0.2},altNeed:240000},
+  {cell:"B4",ask:"في B4: بعد سنتين — سعر السنة اللي فاتت × (1 − النسبة).",raw:"B3",ans:"=B3*(1-B2)",hint:"=B3*(1-B2)",need:216750,alt:{B2:0.2},altNeed:192000},
+  {cell:"B5",ask:"في B5: بعد 3 سنين.",raw:"B4",ans:"=B4*(1-B2)",hint:"=B4*(1-B2)",need:184237.5,alt:{B2:0.2},altNeed:153600}
+ ]},
+{icon:"⚖️",t:"بسيطة ولا مركبة؟",tag:"الفرق بيبان في الآخر",
+ brief:"10000 جنيه بنسبة 10% لمدة 3 سنين. البسيطة: كل سنة بتضيف 10% من الأصل بس. المركبة: كل سنة بتضيف 10% على اللي فات كله. احسب الاتنين وشوف الفرق.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"المبلغ","B1":10000,"A2":"النسبة السنوية","B2":0.1,"A3":"البسيطة بعد 3 سنين","A4":"المركبة بعد سنتين","A5":"المركبة بعد 3 سنين"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 البسيطة بعد 3 سنين: المبلغ + المبلغ × النسبة × 3.",raw:"B1",ans:"=B1+B1*B2*3",hint:"=B1+B1*B2*3",need:13000,alt:{B2:0.2},altNeed:16000},
+  {cell:"B4",ask:"في B4: المركبة بعد سنتين — المبلغ × (1 + النسبة) × (1 + النسبة).",raw:"B1",ans:"=B1*(1+B2)*(1+B2)",hint:"=B1*(1+B2)*(1+B2)",need:12100,alt:{B2:0.2},altNeed:14400},
+  {cell:"B5",ask:"في B5: المركبة بعد 3 سنين — نتيجة السنتين × (1 + النسبة) كمان مرة. قارنها بالبسيطة اللي في B3!",raw:"B4",ans:"=B4*(1+B2)",hint:"=B4*(1+B2)",need:13310,alt:{B2:0.2},altNeed:17280}
+ ]}
+];
+function grwSheet(cs,upTo){var raw={};for(var k in cs.cells)raw[k]=cs.cells[k];
+ for(var q=0;q<upTo&&q<cs.qs.length;q++)raw[cs.qs[q].cell]=cs.qs[q].ans;return raw;}
+function hwGrwSteps(cs,qi){
+ var q=cs.qs[qi||0];if(!q)return [];
+ var S=[];
+ var rows=[],n=0;
+ while(cs.cells["A"+(n+1)]!==undefined){
+  var r=n+1,parts=[];
+  cs.cols.forEach(function(c){
+   var v=cs.cells[c+r];if(v===undefined)return;
+   if(typeof v==="string"&&v.charAt(0)==="=")return;
+   parts.push(esc(String(v)));
+  });
+  rows.push("• "+parts.join(" — "));n++;
+ }
+ S.push("<b>اللي قدامك:</b> "+cs.hdr.map(esc).join(" / ")+"<br>"+rows.join("<br>")
+ +"<br><span class=\"lv\">المركبة يعني كل سنة بتتبني على اللي فاتت: الجديد = القديم × (1 + النسبة) — مش بترجع للأصل كل مرة."+(qi>0?" الخانات اللي خلّصتها محفوظة والمعادلة الجديدة بتقرا منها.":"")+"</span>");
+ S.push("<b>المطلوب:</b> "+esc(q.ask));
+ if(q.raw)S.push("<b>الفكرة:</b> "+esc(hwGloss(q.raw)));
+ S.push("<b>اكتب في "+esc(q.cell)+":</b><br>"+hwF(q.ans));
+ S.push("<b>المفروض يطلعلك:</b> <bdi dir=\"ltr\"><b>"+esc(tgtShow(q.need))+"</b></bdi>");
+ return S;
+}
+function mxlGrw(){
+ setV("mxlGrw");mxCat=-1;setT("الزيادة المركبة");setBack(true);
+ var done=(store.grw&&store.grw.done)||{};
+ var dn=0;MXL_GRW.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 الزيادة السنوية المركبة</h3>'
+ +'<div class="sub">الزيادة المركبة يعني السنة الجديدة بتتبني على السنة اللي فاتت مش على الأصل: كل مرة × (1 + النسبة). 5 حكايات — مرتب وتوفير ومتابعين وعربية بتنزل سعرها، وفي الآخر مقارنة البسيطة بالمركبة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
+ MXL_GRW.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxgrwc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlGrwCase(ci){
+ var cs=MXL_GRW[ci];if(!cs){mxlGrw();return;}
+ var done=(store.grw&&store.grw.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var dd={0:1,1:1,2:1};
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل السنين اتحسبت سنة ورا سنة صح.</div>'
+  +shrPaper(cs,dd)
+  +'<div class="row2"><button class="btn" id="grBack">رجوع للحكايات</button>'+(ci<MXL_GRW.length-1?'<button class="btn g" id="grNext">اللي بعده ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#grBack").onclick=function(){mxlGrw();};
+  var nx=mx$("#grNext");if(nx)nx.onclick=function(){mxlGrwCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +shrPaper(cs,dd)
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +mxlHowBox("grw",ci,qi)
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h2;
+ var inp=mx$("#mxin");
+ function run(v,over){
+  var raw=grwSheet(cs,qi);
+  if(over)for(var k2 in over)raw[k2]=over[k2];
+  raw[q.cell]=v;var g;try{g=FX.makeSheet(raw).get(q.cell);}catch(e){g=null;}return g;
+ }
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
+  var got=run(v);
+  if(got&&got.err){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
+  if(!tgtEq(got,q.need)){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الجديد = القديم × (1 + النسبة)."+hint;return;}
+  if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
+  store.grw=store.grw||{done:{}};store.grw.done[ci+"|"+qi]=1;ssave();
+  fb.className="feedback ok";
+  fb.innerHTML="مظبوطة! ✓ "+esc(q.cell)+" = <bdi dir=\"ltr\"><b>"+esc(tgtShow(got))+"</b></bdi>"
+  +"<br><button class=\"btn\" id=\"grGo\" style=\"margin:4px\">"+(qi<2?"الخانة اللي بعدها ←":"اقفل الحسبة ✓")+"</button>";
+  mx$("#grGo").onclick=function(){mxlGrwCase(ci);};
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlGrw();};
+}
+window.MXL_GRW=MXL_GRW;
+
+/* ===== v127: الدولار بكام النهاردة (currency conversion, fixed example rates) ===== */
+var MXL_CUR=[
+{icon:"💵",t:"هتسافر ومحتاج دولار",tag:"رسوم الصرافة على كام؟",
+ brief:"محتاج 500 دولار للسفر، وسعر الدولار 48 جنيه (رقم مثال ثابت للتعليم مش سعر النهاردة)، والصرافة بتاخد رسوم 2% على التحويل. احسب التكلفة والرسوم والإجمالي اللي هيتدفع.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"سعر الدولار بالجنيه","B1":48,"A2":"الدولارات المطلوبة","B2":500,"A3":"نسبة رسوم الصرافة","B3":0.02,"A4":"التكلفة بالجنيه","A5":"رسوم الصرافة","A6":"الإجمالي اللي هتدفعه"},
+ qs:[
+  {cell:"B4",ask:"اكتب في B4 التكلفة بالجنيه: الدولارات × سعر الصرف.",raw:"B2",ans:"=B1*B2",hint:"=B1*B2",need:24000,alt:{B2:600},altNeed:28800},
+  {cell:"B5",ask:"في B5: رسوم الصرافة — التكلفة × نسبة الرسوم.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:480,alt:{B3:0.03},altNeed:720},
+  {cell:"B6",ask:"في B6: الإجمالي اللي هتدفعه — التكلفة زائد الرسوم.",raw:"B5",ans:"=B4+B5",hint:"=B4+B5",need:24480,alt:{B2:600},altNeed:29376}
+ ]},
+{icon:"📲",t:"فلوسك تساوي كام دولار",tag:"الجنيه لدولار بالقسمة",
+ brief:"معاك 24000 جنيه وعايز تحوّلهم دولار لصاحبك بره. سعر الصرف 48 (مثال ثابت) والصرافة بتخصم 1% من الدولارات. احسب كام دولار والرسوم واللي هيوصل فعلا.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"المبلغ بالجنيه","B1":24000,"A2":"سعر الصرف","B2":48,"A3":"نسبة خصم الصرافة","B3":0.01,"A4":"القيمة بالدولار","A5":"الرسوم بالدولار","A6":"اللي هيوصل فعلا"},
+ qs:[
+  {cell:"B4",ask:"اكتب في B4 القيمة بالدولار: الجنيه ÷ سعر الصرف.",raw:"B1",ans:"=B1/B2",hint:"=B1/B2",need:500,alt:{B2:50},altNeed:480},
+  {cell:"B5",ask:"في B5: الرسوم بالدولار — الدولارات × نسبة الخصم.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:5,alt:{B3:0.02},altNeed:10},
+  {cell:"B6",ask:"في B6: اللي هيوصل فعلا — الدولارات ناقص الرسوم.",raw:"B5",ans:"=B4-B5",hint:"=B4-B5",need:495,alt:{B2:50},altNeed:475.2}
+ ]},
+{icon:"🛒",t:"هتشتري من بره",tag:"الشحن بيتحسب دولار",
+ brief:"لاقيت منتج بـ45 دولار وشحنه 10 دولار، وسعر الصرف 48.5 (مثال ثابت). احسب الإجمالي بالدولار وبعدين بالجنيه، ولو هتقسّمها مع صاحبك نصيب كل واحد كام.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"سعر المنتج بالدولار","B1":45,"A2":"الشحن بالدولار","B2":10,"A3":"سعر الصرف","B3":48.5,"A4":"الإجمالي بالدولار","A5":"الإجمالي بالجنيه","A6":"نصيب كل واحد لو اتنين"},
+ qs:[
+  {cell:"B4",ask:"اكتب في B4 الإجمالي بالدولار: المنتج زائد الشحن.",raw:"B2",ans:"=B1+B2",hint:"=B1+B2",need:55,alt:{B2:15},altNeed:60},
+  {cell:"B5",ask:"في B5: الإجمالي بالجنيه — الدولارات × سعر الصرف.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:2667.5,alt:{B2:15},altNeed:2910},
+  {cell:"B6",ask:"في B6: نصيب كل واحد لو هتقسّموها نصين — الإجمالي بالجنيه على 2.",raw:"B5",ans:"=B5/2",hint:"=B5/2",need:1333.75,alt:{B2:15},altNeed:1455}
+ ]},
+{icon:"🏦",t:"صرافين بيتنافسوا",tag:"السعر الأعلى مش دايما أحسن",
+ brief:"معاك 1000 دولار عايز تبدلهم جنيه. صرافة أ: سعر 48 ورسوم 1%. صرافة ب: سعر 47.5 ورسوم 3% (أرقام مثال ثابتة). احسب اللي هتاخده من كل واحدة والفرق — الرسوم بتقلب الموازين.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"الدولارات اللي معاك","B1":1000,"A2":"سعر صرافة أ","B2":48,"A3":"رسوم أ","B3":0.01,"A4":"سعر صرافة ب","B4":47.5,"A5":"رسوم ب","B5":0.03,"A6":"هتاخد من أ","A7":"هتاخد من ب","A8":"الفرق لصالح أ"},
+ qs:[
+  {cell:"B6",ask:"اكتب في B6 اللي هتاخده من أ: الدولارات × سعر أ × (1 − رسوم أ).",raw:"B2",ans:"=B1*B2*(1-B3)",hint:"=B1*B2*(1-B3)",need:47520,alt:{B3:0.02},altNeed:47040},
+  {cell:"B7",ask:"في B7: اللي هتاخده من ب — نفس الفكرة بسعر ب ورسوم ب.",raw:"B4",ans:"=B1*B4*(1-B5)",hint:"=B1*B4*(1-B5)",need:46075,alt:{B4:48.2},altNeed:46754},
+  {cell:"B8",ask:"في B8: الفرق لصالح أ — اللي هتاخده من أ ناقص اللي من ب.",raw:"B6",ans:"=B6-B7",hint:"=B6-B7",need:1445,alt:{B4:48.2},altNeed:766}
+ ]},
+{icon:"✈️",t:"ميزانية السفر بالدولار",tag:"لو ضفت ليلة؟",
+ brief:"رحلة 4 ليالي: الليلة بـ80 دولار، ومصاريف كل يوم 30 دولار، وطوارئ 100 دولار. سعر الصرف 48 (مثال ثابت). احسب الإجمالي بالدولار وبالجنيه — والإجمالي لو ضفت ليلة كمان.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"سعر الليلة بالدولار","B1":80,"A2":"عدد الليالي","B2":4,"A3":"مصاريف اليوم بالدولار","B3":30,"A4":"طوارئ بالدولار","B4":100,"A5":"سعر الصرف","B5":48,"A6":"الإجمالي بالدولار","A7":"الإجمالي بالجنيه","A8":"بالجنيه لو ضفت ليلة"},
+ qs:[
+  {cell:"B6",ask:"اكتب في B6 الإجمالي بالدولار: الليالي + المصاريف + الطوارئ.",raw:"B1",ans:"=B1*B2+B3*B2+B4",hint:"=B1*B2+B3*B2+B4",need:540,alt:{B2:5},altNeed:650},
+  {cell:"B7",ask:"في B7: الإجمالي بالجنيه — الدولارات × سعر الصرف.",raw:"B6",ans:"=B6*B5",hint:"=B6*B5",need:25920,alt:{B2:5},altNeed:31200},
+  {cell:"B8",ask:"في B8: الإجمالي بالجنيه لو ضفت ليلة — زوّد ليلة ومصاريف يوم على الدولارات الأول وبعدين حوّل.",raw:"B6",ans:"=(B6+B1+B3)*B5",hint:"=(B6+B1+B3)*B5",need:31200,alt:{B2:5},altNeed:36480}
+ ]}
+];
+function curSheet(cs,upTo){var raw={};for(var k in cs.cells)raw[k]=cs.cells[k];
+ for(var q=0;q<upTo&&q<cs.qs.length;q++)raw[cs.qs[q].cell]=cs.qs[q].ans;return raw;}
+function hwCurSteps(cs,qi){
+ var q=cs.qs[qi||0];if(!q)return [];
+ var S=[];
+ var rows=[],n=0;
+ while(cs.cells["A"+(n+1)]!==undefined){
+  var r=n+1,parts=[];
+  cs.cols.forEach(function(c){
+   var v=cs.cells[c+r];if(v===undefined)return;
+   if(typeof v==="string"&&v.charAt(0)==="=")return;
+   parts.push(esc(String(v)));
+  });
+  rows.push("• "+parts.join(" — "));n++;
+ }
+ S.push("<b>اللي قدامك:</b> "+cs.hdr.map(esc).join(" / ")+"<br>"+rows.join("<br>")
+ +"<br><span class=\"lv\">دولار لجنيه: × سعر الصرف. جنيه لدولار: ÷ سعر الصرف. والرسوم بتتخصم في الآخر."+(qi>0?" الخانات اللي خلّصتها محفوظة والمعادلة الجديدة بتقرا منها.":"")+"</span>");
+ S.push("<b>المطلوب:</b> "+esc(q.ask));
+ if(q.raw)S.push("<b>الفكرة:</b> "+esc(hwGloss(q.raw)));
+ S.push("<b>اكتب في "+esc(q.cell)+":</b><br>"+hwF(q.ans));
+ S.push("<b>المفروض يطلعلك:</b> <bdi dir=\"ltr\"><b>"+esc(tgtShow(q.need))+"</b></bdi>");
+ return S;
+}
+function mxlCur(){
+ setV("mxlCur");mxCat=-1;setT("الدولار بكام");setBack(true);
+ var done=(store.cur&&store.cur.done)||{};
+ var dn=0;MXL_CUR.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💱 الدولار بكام النهاردة</h3>'
+ +'<div class="sub">تحويل العملات ذهاب وعودة: دولار لجنيه بالضرب في سعر الصرف وجنيه لدولار بالقسمة — ورسوم الصرافة بتفرق في الآخر. كل الأرقام هنا أمثلة ثابتة للتعليم مش أسعار النهاردة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
+ MXL_CUR.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxcurc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlCurCase(ci){
+ var cs=MXL_CUR[ci];if(!cs){mxlCur();return;}
+ var done=(store.cur&&store.cur.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var dd={0:1,1:1,2:1};
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💱 التحويل خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التحويلات والرسوم اتحسبت صح.</div>'
+  +shrPaper(cs,dd)
+  +'<div class="row2"><button class="btn" id="cuBack">رجوع للتحويلات</button>'+(ci<MXL_CUR.length-1?'<button class="btn g" id="cuNext">اللي بعده ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#cuBack").onclick=function(){mxlCur();};
+  var nx=mx$("#cuNext");if(nx)nx.onclick=function(){mxlCurCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +shrPaper(cs,dd)
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +mxlHowBox("cur",ci,qi)
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h2;
+ var inp=mx$("#mxin");
+ function run(v,over){
+  var raw=curSheet(cs,qi);
+  if(over)for(var k2 in over)raw[k2]=over[k2];
+  raw[q.cell]=v;var g;try{g=FX.makeSheet(raw).get(q.cell);}catch(e){g=null;}return g;
+ }
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
+  var got=run(v);
+  if(got&&got.err){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
+  if(!tgtEq(got,q.need)){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: دولار × سعر الصرف = جنيه، والعكس بالقسمة."+hint;return;}
+  if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
+  store.cur=store.cur||{done:{}};store.cur.done[ci+"|"+qi]=1;ssave();
+  fb.className="feedback ok";
+  fb.innerHTML="مظبوطة! ✓ "+esc(q.cell)+" = <bdi dir=\"ltr\"><b>"+esc(tgtShow(got))+"</b></bdi>"
+  +"<br><button class=\"btn\" id=\"cuGo\" style=\"margin:4px\">"+(qi<2?"الخانة اللي بعدها ←":"اقفل الحسبة ✓")+"</button>";
+  mx$("#cuGo").onclick=function(){mxlCurCase(ci);};
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlCur();};
+}
+window.MXL_CUR=MXL_CUR;
+
+/* ===== v128: مخزون المحل (shop stock: opening + in − sold, reorder point) ===== */
+var MXL_STK=[
+{icon:"🥤",t:"تلاجة المشروبات",tag:"تحت الحد ولا فوق؟",
+ brief:"تلاجة المحل فيها 50 علبة أول اليوم، وصل وارد 24، واتباع 61. حد إعادة الطلب 15 علبة. احسب المخزون الحالي والفرق عن الحد — لو الفرق سالب يبقى لازم تطلب.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"مخزون أول اليوم","B1":50,"A2":"الوارد النهاردة","B2":24,"A3":"المباع النهاردة","B3":61,"A4":"حد إعادة الطلب","B4":15,"A5":"المخزون الحالي","A6":"الفرق عن حد الطلب","A7":"لو اتباع كمان 10"},
+ qs:[
+  {cell:"B5",ask:"اكتب في B5 المخزون الحالي: الافتتاحي + الوارد − المباع.",raw:"B1",ans:"=B1+B2-B3",hint:"=B1+B2-B3",need:13,alt:{B3:50},altNeed:24},
+  {cell:"B6",ask:"في B6: الفرق عن حد الطلب — الحالي ناقص الحد. سالب يعني تحت الحد.",raw:"B5",ans:"=B5-B4",hint:"=B5-B4",need:-2,alt:{B3:50},altNeed:9},
+  {cell:"B7",ask:"في B7: لو اتباع كمان 10 علبة، المخزون هيبقى كام.",raw:"B5",ans:"=B5-10",hint:"=B5-10",need:3,alt:{B3:50},altNeed:14}
+ ]},
+{icon:"🍞",t:"فرن البلدي",tag:"الدقيق يكفي كام يوم؟",
+ brief:"الفرن بدأ الأسبوع بـ8 شكاير دقيق، اشترى 12، واستهلك 15. حد إعادة الطلب 4 شكاير، والفرن بيستهلك 3 شكاير في اليوم. احسب الحالي والفرق عن الحد ويكفي كام يوم.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"شكاير أول الأسبوع","B1":8,"A2":"اللي اتشرى","B2":12,"A3":"الاستهلاك","B3":15,"A4":"حد إعادة الطلب","B4":4,"A5":"المخزون الحالي","A6":"الفرق عن الحد","A7":"يكفي كام يوم"},
+ qs:[
+  {cell:"B5",ask:"اكتب في B5 المخزون الحالي: الأول + اللي اتشرى − الاستهلاك.",raw:"B1",ans:"=B1+B2-B3",hint:"=B1+B2-B3",need:5,alt:{B3:18},altNeed:2},
+  {cell:"B6",ask:"في B6: الفرق عن حد الطلب — الحالي ناقص الحد.",raw:"B5",ans:"=B5-B4",hint:"=B5-B4",need:1,alt:{B3:18},altNeed:-2},
+  {cell:"B7",ask:"في B7: المخزون يكفي كام يوم باستهلاك 3 شكاير في اليوم — الحالي على 3. هيطلع كسر، ده طبيعي.",raw:"B5",ans:"=B5/3",hint:"=B5/3",need:1.667,alt:{B3:18},altNeed:0.667}
+ ]},
+{icon:"📱",t:"محل الموبايلات",tag:"المخزون ده بكام؟",
+ brief:"محل الموبايلات بدأ الشهر بـ25 جراب، وصله وارد 40، وباع 52. سعر الجراب 45 جنيه. احسب المخزون الحالي وقيمته بالجنيه — وقيمته لو باع 5 كمان.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"افتتاحي الشهر","B1":25,"A2":"الوارد","B2":40,"A3":"المباع","B3":52,"A4":"سعر الجراب","B4":45,"A5":"المخزون الحالي","A6":"قيمة المخزون بالجنيه","A7":"قيمته لو اتباع 5 كمان"},
+ qs:[
+  {cell:"B5",ask:"اكتب في B5 المخزون الحالي: الافتتاحي + الوارد − المباع.",raw:"B1",ans:"=B1+B2-B3",hint:"=B1+B2-B3",need:13,alt:{B3:60},altNeed:5},
+  {cell:"B6",ask:"في B6: قيمة المخزون بالجنيه — العدد الحالي × سعر الجراب.",raw:"B5",ans:"=B5*B4",hint:"=B5*B4",need:585,alt:{B3:60},altNeed:225},
+  {cell:"B7",ask:"في B7: لو اتباع 5 كمان، قيمة المخزون هتبقى كام — (الحالي − 5) × السعر.",raw:"B5",ans:"=(B5-5)*B4",hint:"=(B5-5)*B4",need:360,alt:{B3:60},altNeed:0}
+ ]},
+{icon:"🐔",t:"علف الفراخ",tag:"الوارد اتأخر",
+ brief:"مزرعة فراخ بدأت الشهر بـ6 شكاير علف، وصل وارد 10، والفراخ كلت 11. الاستهلاك 2.5 شكارة في الأسبوع. احسب الحالي، يكفي كام أسبوع، ولو الوارد اتأخر أسبوعين هتحتاج تشتري كام.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"شكاير أول الشهر","B1":6,"A2":"الوارد","B2":10,"A3":"استهلاك الشهر","B3":11,"A4":"الاستهلاك الأسبوعي","B4":2.5,"A5":"المخزون الحالي","A6":"يكفي كام أسبوع","A7":"هتحتاج لأسبوعين"},
+ qs:[
+  {cell:"B5",ask:"اكتب في B5 المخزون الحالي: الأول + الوارد − الاستهلاك.",raw:"B1",ans:"=B1+B2-B3",hint:"=B1+B2-B3",need:5,alt:{B3:13},altNeed:3},
+  {cell:"B6",ask:"في B6: يكفي كام أسبوع — الحالي على الاستهلاك الأسبوعي.",raw:"B4",ans:"=B5/B4",hint:"=B5/B4",need:2,alt:{B3:13},altNeed:1.2},
+  {cell:"B7",ask:"في B7: لو الوارد اتأخر أسبوعين، هتحتاج تشتري كام شكارة — استهلاك أسبوعين ناقص الحالي. لو طلع صفر يبقى بالظبط.",raw:"B4",ans:"=B4*2-B5",hint:"=B4*2-B5",need:0,alt:{B3:13},altNeed:2}
+ ]},
+{icon:"🧾",t:"جرد آخر الشهر",tag:"طلبية الأسبوع الجاي",
+ brief:"جرد المحل: الزيت 12 والسكر 8 والأرز 20 قطعة، والمستهدف لكل صنف 20 قطعة. احسب طلبية كل صنف (المستهدف ناقص الموجود) وإجمالي الطلبية — الأرز على الحد بالظبط، طلبيته صفر.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"مخزون الزيت","B1":12,"A2":"مخزون السكر","B2":8,"A3":"مخزون الأرز","B3":20,"A4":"طلبية الزيت","A5":"طلبية السكر","A6":"إجمالي الطلبية"},
+ qs:[
+  {cell:"B4",ask:"اكتب في B4 طلبية الزيت: المستهدف 20 ناقص الموجود.",raw:"B1",ans:"=20-B1",hint:"=20-B1",need:8,alt:{B1:15},altNeed:5},
+  {cell:"B5",ask:"في B5: طلبية السكر — نفس الفكرة.",raw:"B2",ans:"=20-B2",hint:"=20-B2",need:12,alt:{B2:11},altNeed:9},
+  {cell:"B6",ask:"في B6: إجمالي الطلبية كلها — طلبية الزيت + طلبية السكر + طلبية الأرز (20 ناقص مخزونه).",raw:"B4",ans:"=B4+B5+(20-B3)",hint:"=B4+B5+(20-B3)",need:20,alt:{B3:15},altNeed:25}
+ ]}
+];
+function stkSheet(cs,upTo){var raw={};for(var k in cs.cells)raw[k]=cs.cells[k];
+ for(var q=0;q<upTo&&q<cs.qs.length;q++)raw[cs.qs[q].cell]=cs.qs[q].ans;return raw;}
+function hwStkSteps(cs,qi){
+ var q=cs.qs[qi||0];if(!q)return [];
+ var S=[];
+ var rows=[],n=0;
+ while(cs.cells["A"+(n+1)]!==undefined){
+  var r=n+1,parts=[];
+  cs.cols.forEach(function(c){
+   var v=cs.cells[c+r];if(v===undefined)return;
+   if(typeof v==="string"&&v.charAt(0)==="=")return;
+   parts.push(esc(String(v)));
+  });
+  rows.push("• "+parts.join(" — "));n++;
+ }
+ S.push("<b>اللي قدامك:</b> "+cs.hdr.map(esc).join(" / ")+"<br>"+rows.join("<br>")
+ +"<br><span class=\"lv\">المخزون الحالي = الافتتاحي + الوارد − المباع. والفرق عن حد الطلب بالسالب يعني لازم تطلب قبل ما الرف يفضى."+(qi>0?" الخانات اللي خلّصتها محفوظة والمعادلة الجديدة بتقرا منها.":"")+"</span>");
+ S.push("<b>المطلوب:</b> "+esc(q.ask));
+ if(q.raw)S.push("<b>الفكرة:</b> "+esc(hwGloss(q.raw)));
+ S.push("<b>اكتب في "+esc(q.cell)+":</b><br>"+hwF(q.ans));
+ S.push("<b>المفروض يطلعلك:</b> <bdi dir=\"ltr\"><b>"+esc(tgtShow(q.need))+"</b></bdi>"+(q.need<0?" (سالب يعني تحت الحد — اطلب قبل ما يفضى)":""));
+ return S;
+}
+function mxlStk(){
+ setV("mxlStk");mxCat=-1;setT("مخزون المحل");setBack(true);
+ var done=(store.stk&&store.stk.done)||{};
+ var dn=0;MXL_STK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 مخزون المحل</h3>'
+ +'<div class="sub">قاعدة المخزون: الحالي = الافتتاحي + الوارد − المباع. ولما ينزل عن حد إعادة الطلب يبقى لازم تطلب قبل ما الرف يفضى. 5 محلات — احسب وخلّيك قبل النواقص.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
+ MXL_STK.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxstkc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlStkCase(ci){
+ var cs=MXL_STK[ci];if(!cs){mxlStk();return;}
+ var done=(store.stk&&store.stk.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var dd={0:1,1:1,2:1};
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الجرد خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — المخزون والطلبيات اتحسبت صح.</div>'
+  +shrPaper(cs,dd)
+  +'<div class="row2"><button class="btn" id="stBack">رجوع للمحلات</button>'+(ci<MXL_STK.length-1?'<button class="btn g" id="stNext">اللي بعده ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#stBack").onclick=function(){mxlStk();};
+  var nx=mx$("#stNext");if(nx)nx.onclick=function(){mxlStkCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +shrPaper(cs,dd)
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +mxlHowBox("stk",ci,qi)
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h2;
+ var inp=mx$("#mxin");
+ function run(v,over){
+  var raw=stkSheet(cs,qi);
+  if(over)for(var k2 in over)raw[k2]=over[k2];
+  raw[q.cell]=v;var g;try{g=FX.makeSheet(raw).get(q.cell);}catch(e){g=null;}return g;
+ }
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
+  var got=run(v);
+  if(got&&got.err){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
+  if(!tgtEq(got,q.need)){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الحالي = الافتتاحي + الوارد − المباع."+hint;return;}
+  if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
+  store.stk=store.stk||{done:{}};store.stk.done[ci+"|"+qi]=1;ssave();
+  fb.className="feedback ok";
+  fb.innerHTML="مظبوطة! ✓ "+esc(q.cell)+" = <bdi dir=\"ltr\"><b>"+esc(tgtShow(got))+"</b></bdi>"
+  +"<br><button class=\"btn\" id=\"stGo\" style=\"margin:4px\">"+(qi<2?"الخانة اللي بعدها ←":"اقفل الحسبة ✓")+"</button>";
+  mx$("#stGo").onclick=function(){mxlStkCase(ci);};
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlStk();};
+}
+window.MXL_STK=MXL_STK;
+
 function mxlTools(){
  setV("mxlTools");mxCat=-1;setT("أدوات الماكسل");setBack(true);
  var h='<div class="card" style="text-align:center"><h3>🧰 أدوات الماكسل</h3><div class="sub">كل الأدوات الإضافية في مكان واحد.</div></div>';
@@ -11488,6 +11902,12 @@ function mxlTools(){
  h+='<div class="entry" data-mxlon="1"><div class="eicon">💳</div><div><h4>الفوائد والأقساط</h4><span class="lv">الفايدة البسيطة والقسط الشهري ومقارنة بنكين'+(lnD?' · خلّصت '+lnD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var ezD=0;if(store.ezm&&store.ezm.done)for(var ez2 in store.ezm.done)ezD++;
  h+='<div class="entry" data-mxezm="1"><div class="eicon">🛒</div><div><h4>ميزانية العزومة بالكميات</h4><span class="lv">سعر × كمية لكل صنف والإجمالي بيتحدث لوحده'+(ezD?' · خلّصت '+ezD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ var grD=0;if(store.grw&&store.grw.done)for(var gr2 in store.grw.done)grD++;
+ h+='<div class="entry" data-mxgrw="1"><div class="eicon">📈</div><div><h4>الزيادة السنوية المركبة</h4><span class="lv">كل سنة × (1 + النسبة) على اللي فاتها — بسيطة ولا مركبة؟'+(grD?' · خلّصت '+grD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ var cuD=0;if(store.cur&&store.cur.done)for(var cu2 in store.cur.done)cuD++;
+ h+='<div class="entry" data-mxcur="1"><div class="eicon">💱</div><div><h4>الدولار بكام النهاردة</h4><span class="lv">تحويل ذهاب وعودة ورسوم الصرافة — بأرقام مثال ثابتة'+(cuD?' · خلّصت '+cuD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ var stD=0;if(store.stk&&store.stk.done)for(var st2 in store.stk.done)stD++;
+ h+='<div class="entry" data-mxstk="1"><div class="eicon">🧮</div><div><h4>مخزون المحل</h4><span class="lv">افتتاحي + وارد − مباع وحد إعادة الطلب'+(stD?' · خلّصت '+stD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var nmD=0;if(store.nm&&store.nm.done)for(var nm2 in store.nm.done)nmD++;
  h+='<div class="entry" data-mxnm="1"><div class="eicon">🏷️</div><div><h4>سمّي خاناتك</h4><span class="lv">اربط الأسماء بالخانات بحيث المعادلة تطلع صح'+(nmD?' · سمّيت '+nmD+'/5':'')+'</span></div><div class="st">‹</div></div>';
  var cpD=0;if(store.cp&&store.cp.done)for(var cp2 in store.cp.done)cpD++;
@@ -11654,6 +12074,12 @@ function bindClicks(){
  var mln=e.target.closest("[data-mxlon]");if(mln){mxlLon();return;}
  var mezc=e.target.closest("[data-mxezmc]");if(mezc){mxlEzmCase(+mezc.dataset.mxezmc);return;}
  var mez=e.target.closest("[data-mxezm]");if(mez){mxlEzm();return;}
+ var mgrc=e.target.closest("[data-mxgrwc]");if(mgrc){mxlGrwCase(+mgrc.dataset.mxgrwc);return;}
+ var mgr=e.target.closest("[data-mxgrw]");if(mgr){mxlGrw();return;}
+ var mcurc=e.target.closest("[data-mxcurc]");if(mcurc){mxlCurCase(+mcurc.dataset.mxcurc);return;}
+ var mcur=e.target.closest("[data-mxcur]");if(mcur){mxlCur();return;}
+ var mstkc=e.target.closest("[data-mxstkc]");if(mstkc){mxlStkCase(+mstkc.dataset.mxstkc);return;}
+ var mstk=e.target.closest("[data-mxstk]");if(mstk){mxlStk();return;}
   var mpk2=e.target.closest("[data-mxpk]");if(mpk2){mxlPk();return;}
   var mpkc=e.target.closest("[data-mxpkc]");if(mpkc){mxlPkCase(+mpkc.dataset.mxpkc);return;}
   var mev2=e.target.closest("[data-mxev]");if(mev2){mxlEv();return;}
@@ -11788,5 +12214,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,grw:mxlGrw,grwc:mxlGrwCase,cur:mxlCur,curc:mxlCurCase,stk:mxlStk,stkc:mxlStkCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},curCat:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
