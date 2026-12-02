@@ -680,7 +680,7 @@ function renderHome(){
     + '<main class="wrap">'
       + '<div class="cards">'
         + '<div class="card" data-spend role="button" tabindex="0"><div class="t">'+periodName+'</div><div class="v">'+money(spend)+'</div>'
-          + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"%"):"حدّد ميزانية من الإعدادات")+'</div>'
+          + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"٪"):"حدّد ميزانية من الإعدادات")+'</div>'
           + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+'</div>'
         + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+low.length+' ناقص'+(ex.length?' · '+ex.length+' قرب ينتهي':'')+'</div></div>'
       + '</div>'
@@ -723,7 +723,7 @@ function itemSheet(id){
     + '<div style="height:10px"></div>'
     + '<label class="f"><span>الكمية</span><input id="eQty" type="number" inputmode="decimal" step="0.25" value="'+(+it.qty||0)+'"></label>'
     + '<div class="row2"><label class="f"><span>الوحدة</span><input id="eUnit" type="text" value="'+esc(it.unit||"")+'" placeholder="كيلو / كيس / علبة"></label>'
-      + '<label class="f"><span>السعر</span><input id="ePrice" type="number" inputmode="decimal" value="'+(+it.price||0)+'"></label></div>'
+      + '<label class="f"><span>سعر الوحدة</span><input id="ePrice" type="number" inputmode="decimal" value="'+(+it.price||0)+'"></label></div>'
     + '<label class="f"><span>ينبّهني لما الكمية توصل لـ</span><input id="eTh" type="number" inputmode="decimal" step="0.25" value="'+(it.threshold==null?1:+it.threshold)+'"></label>'
     + '<label class="f"><span>تاريخ الانتهاء (اختياري)</span><input id="eExp" type="date" value="'+esc(it.expiry||"")+'"></label>'
     + '<div class="chips" style="margin-bottom:12px">'
@@ -750,7 +750,7 @@ function itemSheet(id){
   sheetEl.querySelector("#saveItem").addEventListener("click",function(){
     it.qty=+document.getElementById("eQty").value||0;
     it.unit=(document.getElementById("eUnit").value||"").trim();
-    it.price=+document.getElementById("ePrice").value||0;
+    var np=+document.getElementById("ePrice").value||0; if(np!==(+it.price||0)) it.pu=1; it.price=np;
     it.threshold=+document.getElementById("eTh").value||0;
     it.expiry=document.getElementById("eExp").value||"";
     it.updatedAt=new Date().toISOString();
@@ -788,7 +788,7 @@ function addSheet(pre){
     + '<label class="f"><span>الصنف</span><input id="aName" type="text" value="'+esc(pre.name)+'" placeholder="طماطم"></label>'
     + '<div class="row2"><label class="f"><span>الكمية</span><input id="aQty" type="number" inputmode="decimal" step="0.25" value="'+(pre.qty==null?"":pre.qty)+'" placeholder="3"></label>'
       + '<label class="f"><span>الوحدة</span><input id="aUnit" type="text" value="'+esc(pre.unit||"")+'" placeholder="كيلو"></label></div>'
-    + '<label class="f"><span>السعر كله (اختياري)</span><input id="aPrice" type="number" inputmode="decimal" value="'+(pre.price==null?"":pre.price)+'" placeholder="25"></label>'
+    + '<label class="f"><span>السعر الإجمالي اللي دفعته (اختياري)</span><input id="aPrice" type="number" inputmode="decimal" value="'+(pre.price==null?"":pre.price)+'" placeholder="25"></label>'
     + '<label class="f"><span>تاريخ الانتهاء (اختياري)</span><input id="aExp" type="date"></label>'
     + '<div class="chips" style="margin-bottom:12px"><button class="chip" data-catalog>'+'اختار من الكتالوج</button><button class="chip" id="aPhoto">'+I.cam+' ضيف صورة</button><span class="hint" id="photoNote" style="margin:0"></span></div>'
     + '<input id="photoInput2" type="file" accept="image/*" capture="environment" style="display:none">'
@@ -835,20 +835,25 @@ function addSheet(pre){
     var price=+document.getElementById("aPrice").value||0;
     var exp=document.getElementById("aExp").value||"";
     if(!name){ toast("اكتب اسم الصنف"); return; }
-    var existing=null;
+    var existing=null, hint="";
     store.items.forEach(function(x){ if(normalize(x.name)===normalize(name)) existing=x; });
     if(existing){
       existing.qty=Math.round(((+existing.qty||0)+qty)*100)/100;
-      if(price) existing.price=price;
+      if(price){
+        var upn=qty>0?Math.round(price/qty*100)/100:price;
+        if(existing.pu && +existing.price>0 && upn>existing.price*1.05){ hint="السعر زاد "+Math.round((upn/existing.price-1)*100)+"٪ عن آخر مرة ("+money(existing.price)+" للوحدة)"; }
+        else if(existing.pu && +existing.price>0 && upn<existing.price*0.95){ hint="السعر نزل "+Math.round((1-upn/existing.price)*100)+"٪ عن آخر مرة ("+money(existing.price)+" للوحدة)"; }
+        existing.price=upn; existing.pu=1;
+      }
       if(unit) existing.unit=unit;
       if(photo) existing.photo=photo;
       if(exp) existing.expiry=exp;
       existing.updatedAt=new Date().toISOString();
     } else {
-      store.items.push({id:uid(),name:name,qty:qty,unit:unit,price:price,threshold:1,photo:photo||"",expiry:exp,updatedAt:new Date().toISOString()});
+      store.items.push({id:uid(),name:name,qty:qty,unit:unit,price:(qty>0&&price?Math.round(price/qty*100)/100:price),pu:1,threshold:1,photo:photo||"",expiry:exp,updatedAt:new Date().toISOString()});
     }
     if(price) store.buys.push({id:uid(),name:name,qty:qty,price:price,at:new Date().toISOString()});
-    save(); buzz(); closeSheet(); renderHome(); toast(existing?"اتضاف على الصنف الموجود":"الصنف اتضاف");
+    save(); buzz(); closeSheet(); renderHome(); toast(hint||(existing?"اتضاف على الصنف الموجود":"الصنف اتضاف"));
   });
 }
 
