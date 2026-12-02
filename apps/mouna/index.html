@@ -97,6 +97,10 @@ a.chip,button.chip{display:inline-flex;align-items:center;gap:6px;border:1px sol
 .sugrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
 .toast div{background:#1c1917;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;max-width:88vw;text-align:center}
+.stp{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.stp div{display:flex;gap:6px}
+.stp button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;line-height:1;cursor:pointer}
+.card[data-spend]{cursor:pointer}
 .pill.warn{background:var(--accent-soft);color:var(--accent)}
 .pill{display:inline-block;font-size:11px;font-weight:700;background:var(--neg-soft);color:var(--neg);border-radius:8px;padding:2px 8px}
 </style>
@@ -641,7 +645,8 @@ function renderHome(){
       + '<div class="thumb">'+(it.photo?'<img src="'+it.photo+'" alt="">':'<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"9\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/></svg>')+'</div>'
       + '<div class="meta"><div class="nm">'+esc(it.name)+(l?' <span class="pill">ناقص</span>':'')+(expSoon(it)?' <span class="pill warn">'+expText(it)+'</span>':'')+'</div>'
       + '<div class="sub">'+esc(fmtQty(it))+(it.price?' · آخر سعر '+money(it.price):'')+'</div></div>'
-      + '<div class="amt'+(l?' low':'')+'">'+money((+it.qty||0)*(+it.price||0))+'</div></li>';
+      + '<div class="stp"><div class="amt'+(l?' low':'')+'">'+money((+it.qty||0)*(+it.price||0))+'</div>'
+      + '<div><button data-step="1" data-id="'+it.id+'" aria-label="زوّد">+</button><button data-step="-1" data-id="'+it.id+'" aria-label="قلّل">−</button></div></div></li>';
   }).join("")+'</ul>' : "";
 
   var empty = !store.items.length ? '<div class="empty"><h3>المونة لسه فاضية</h3><p>قول بصوتك "عندي ٣ كيلو طماطم بـ ٢٥ جنيه"<br>أو ضيف بالكتابة أو صوّر الحاجة.</p><button class="btn" data-add>ضيف أول صنف</button></div>' : "";
@@ -674,7 +679,7 @@ function renderHome(){
       + '<button class="iconbtn" data-settings aria-label="الإعدادات">'+I.gear+'</button></div></div></header>'
     + '<main class="wrap">'
       + '<div class="cards">'
-        + '<div class="card"><div class="t">'+periodName+'</div><div class="v">'+money(spend)+'</div>'
+        + '<div class="card" data-spend role="button" tabindex="0"><div class="t">'+periodName+'</div><div class="v">'+money(spend)+'</div>'
           + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"%"):"حدّد ميزانية من الإعدادات")+'</div>'
           + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+'</div>'
         + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+low.length+' ناقص'+(ex.length?' · '+ex.length+' قرب ينتهي':'')+'</div></div>'
@@ -687,6 +692,16 @@ function renderHome(){
         + '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>'
     + '</main>'
     + '<button class="fab" data-add>'+I.plus+'ضيف صنف</button>';
+}
+function stepSize(it){ return /كيلو|لتر|kg|جرام/i.test(it.unit||"")?0.25:1; }
+function spendSheet(){
+  var by={}; store.buys.forEach(function(b){ var k=(b.at||"").slice(0,7); if(k) by[k]=(by[k]||0)+(+b.price||0); });
+  var keys=Object.keys(by).sort().reverse().slice(0,6);
+  var months=keys.length?keys.map(function(k){ var p=k.split("-"); var nm=new Date(+p[0],+p[1]-1,1).toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+    return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>'+nm+'</span><b>'+money(by[k])+'</b></div>'; }).join(""):'<div class="hint">لسه مفيش مشتريات متسجلة.</div>';
+  var last=store.buys.slice().sort(function(a,b){ return (b.at||"")<(a.at||"")?-1:1; }).slice(0,30).map(function(b){
+    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;font-size:13.5px"><span>'+esc(b.name)+(b.qty?' · '+(Math.round(b.qty*100)/100):'')+'<span style="color:var(--ink3)"> · '+new Date(b.at).toLocaleDateString("ar-EG")+'</span></span><span>'+money(b.price)+'</span></div>'; }).join("");
+  openSheet('<h3>سجل المصروف</h3>'+months+(last?'<h3 style="margin-top:16px;font-size:15px">آخر المشتريات</h3>'+last:''));
 }
 function fmtQty(it){
   var q=(+it.qty||0);
@@ -991,6 +1006,9 @@ document.addEventListener("click",function(e){
   if(e.target.closest("[data-home]")){ location.hash=""; renderHome(); return; }
   if(e.target.closest("[data-add]")){ addSheet(); return; }
   if(e.target.closest("[data-settings]")){ settingsSheet(); return; }
+  var st=e.target.closest("[data-step]"); if(st){ var x=null; store.items.forEach(function(y){ if(y.id===st.dataset.id) x=y; });
+    if(x){ x.qty=Math.max(0,Math.round(((+x.qty||0)+(+st.dataset.step)*stepSize(x))*100)/100); x.updatedAt=new Date().toISOString(); save(); buzz(); renderHome(); } return; }
+  if(e.target.closest("[data-spend]")){ spendSheet(); return; }
   var s=e.target.closest("[data-search]"); if(s){ searchSheet(s.dataset.search); return; }
   var it=e.target.closest("[data-item]"); if(it){ itemSheet(it.dataset.item); return; }
 });
