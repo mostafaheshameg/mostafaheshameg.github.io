@@ -309,13 +309,18 @@ function render(){
     h+='<div class="slipbar"><div class="slipin"><button class="slipbtn" data-slip>قسيمة التوقعات ('+slip.length+') · أودز '+mo.toFixed(2)+'</button></div></div>';}
   var y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
 }
-var MAXO=50;
+var MAXO=100000;
 function slipOdds(){var o=slip.reduce(function(a,s){return a*oddFor(mById(s.m),s.pick);},1);return slip.length>1?Math.min(o,MAXO):o;}
 function slipRaw(){return slip.reduce(function(a,s){return a*oddFor(mById(s.m),s.pick);},1);}
 function viewToday(){
   var onb='';try{if(loaded&&!(st.bets&&st.bets.length)&&!localStorage.getItem('tawaqqa.onb'))onb='<div class="match" style="border-color:var(--gold)"><b>أهلاً في توقّع</b><div class="note" style="margin:6px 0">دوس على أي مباراة تفتح لك أسواق كتير: أهداف، كورنرات، كروت، نتيجة دقيقة وأكتر. النقاط للعب بس ومالهاش قيمة.</div><button class="btn gold" data-onb>تمام، فهمت</button></div>';}catch(e){}
   var now=Date.now(),h=onb+(st.banned?'<div class="note" style="margin-top:0;color:var(--red,#c62828);border-color:var(--red,#c62828)">تم إيقاف هذا الحساب. لو تعتقد إن ده خطأ، تواصل مع صاحب التطبيق.</div>':'')+(loaded&&st.bal<=0?'<div class="note" style="margin-top:0;color:var(--gold)">رصيدك 0 نقطة. النقاط بتتمنح من الأدمن بس، ولما تتضاف تقدر تتوقع. تقدر تتصفح المباريات والأسواق دلوقتي.</div>':"")+'<div class="note" style="margin-top:0">مباريات حقيقية قادمة من الدوريات الكبرى. الأودز محسوبة جوه اللعبة من سجل الفريق وآخر نتايجه، والتسوية بنتيجة المباراة الحقيقية (90 دقيقة).</div>';
   if(!LIST.length)h+='<div class="match" style="text-align:center"><b>'+(netErr?"مفيش اتصال دلوقتي":"بنحمّل المباريات...")+'</b><div class="note">'+(netErr?"افتح اللعبة وانت متصل لتحميل المباريات.":"لحظة.")+'</div></div>';
+  function reqCard(){if(!loaded||st.admin)return "";var r=st.req,day=864e5;
+    if(r&&r.status==="pending")return '<div class="note" style="margin-top:0;color:var(--gold)">طلب النقاط بتاعك مستني موافقة صاحب التطبيق.</div>';
+    var o=r&&r.status==="approved"&&Date.now()-r.dts<day?'<div class="note" style="margin-top:0;color:var(--win)">اتضاف لك '+r.granted+' نقطة من طلبك.</div>':r&&r.status==="rejected"&&Date.now()-r.dts<day?'<div class="note" style="margin-top:0">طلبك الأخير اترفض.</div>':'';
+    return o+(st.bal<=0?'<button class="btn gold" data-reqpts style="width:100%;margin:6px 0">اطلب نقاط</button>':'');}
+  h+=reqCard();
   var pn=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
   if(loaded&&pn)h+='<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer">عندك <b style="color:var(--gold)">'+pn+'</b> توقع مستني نتيجة ‹</button>';
   if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
@@ -355,17 +360,35 @@ function tryRef(){var c="";try{c=localStorage.getItem("tawaqqa.ref")||"";}catch(
 function inviteLink(){return location.origin+location.pathname+"?ref="+st.code;}
 function api(path,body){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();if(!u)return Promise.reject("noauth");
   return u.getIdToken().then(function(t){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},path==="/bet"?30000:15000);return fetch(WK+path,{method:"POST",signal:ac?ac.signal:undefined,headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(x){clearTimeout(tm);return x;},function(e){clearTimeout(tm);throw e;});}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});}
-function applyMe(j){st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=j.bal;st.bets=j.bets||[];st.admin=!!j.admin;st.banned=!!j.banned;st.uid=j.uid;st.email=j.email;srvErr=false;loaded=true;}
+function applyMe(j){st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=j.bal;st.bets=j.bets||[];st.admin=!!j.admin;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;srvErr=false;loaded=true;}
 var syncing=false;
 function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;setTimeout(sync,4000);}}).then(function(){syncing=false;render();});}
 var ERRS={banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 1 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
 var admFx=[];
-function loadAdmin(){admUsers=null;Promise.all([api("/admin/users"),api("/admin/settings",{}),api("/fixtures",{}).catch(function(){return {list:[]};})]).then(function(a){admUsers=a[0];admUsers.settings=a[1];admFx=(a[2]&&a[2].list)||[];render();}).catch(function(){admUsers={count:0,users:[],err:1};render();});}
+function loadAdmin(){admUsers=null;Promise.all([api("/admin/users"),api("/admin/settings",{}),api("/fixtures",{}).catch(function(){return {list:[]};}),api("/admin/requests",{}).catch(function(){return {list:[]};})]).then(function(a){admUsers=a[0];admUsers.settings=a[1];admFx=(a[2]&&a[2].list)||[];admReqs=(a[3]&&a[3].list)||[];render();}).catch(function(){admUsers={count:0,users:[],err:1};render();});}
 function maskE(e){e=String(e||"");var i=e.indexOf("@");return i<1?e:e.slice(0,Math.min(2,i))+"***"+e.slice(i);}
+var AQ="",admReqs=[],admOpen=false;
 function viewAdmin(){
   if(!st.admin)return "";
   if(!admUsers){return '<div class="note">جاري تحميل المستخدمين...</div>';}
   var h='<div class="stat"><div><b>'+admUsers.count+'</b><span>المسجلين</span></div><div><b>'+admUsers.users.reduce(function(a,u){return a+u.bal;},0).toLocaleString("en-US")+'</b><span>إجمالي النقاط</span></div><div><b>'+admUsers.users.reduce(function(a,u){return a+u.bets;},0)+'</b><span>التوقعات</span></div></div>';
+  var pr=admReqs.filter(function(r){return r.status==="pending";}),dn=admReqs.filter(function(r){return r.status!=="pending";}).slice(0,8);
+  h+='<div class="match"><div class="mt"><span>طلبات النقاط</span><span class="tag'+(pr.length?" win":"")+'">'+pr.length+' مستني</span></div>';
+  if(!pr.length)h+='<div class="note" style="margin:4px 0">مفيش طلبات دلوقتي.</div>';
+  pr.forEach(function(r){h+='<div class="sel-item" style="display:block;margin-top:8px"><div><b>'+esc(r.name||"بدون اسم")+'</b> <span dir="ltr" style="color:var(--ink3);font-size:12px">'+esc(maskE(r.email||r.uid))+'</span><small>رصيده '+(+r.bal||0).toLocaleString("en-US")+' · '+esc(new Date(r.ts).toLocaleString("ar-EG-u-nu-latn",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+(r.note?' · '+esc(r.note):'')+'</small></div><div class="row" style="gap:6px;margin-top:6px"><input class="stake" type="number" inputmode="numeric" min="1" value="100" data-rqa="'+esc(r.id)+'" style="margin:0"><button class="btn gold" data-rqok="'+esc(r.id)+'" style="flex:none">موافقة</button><button class="btn danger" data-rqno="'+esc(r.id)+'" style="flex:none">رفض</button></div></div>';});
+  dn.forEach(function(r){h+='<div class="note" style="margin:6px 0 0">'+esc(r.name||maskE(r.email||r.uid))+' · '+(r.status==="approved"?"اتقبل +"+r.granted:"اترفض")+'</div>';});
+  h+='</div>';
+  h+='<div class="note">منح وسحب النقاط من هنا بس. اللاعبين مايقدروش يعدلوا رصيدهم.</div>';
+  h+='<input id="adm_q" type="search" class="stake" style="height:42px;font-size:15px;margin:0 0 8px;text-align:right" placeholder="ابحث بالاسم أو الإيميل" aria-label="بحث في المستخدمين" autocomplete="off" value="'+esc(AQ)+'">';
+  var us=admUsers.users.filter(function(u){return !AQ||((u.name||"")+" "+(u.email||"")).toLowerCase().indexOf(AQ.toLowerCase())>=0;});
+  h+='<div class="note" style="margin:0 0 6px">'+us.length+' من '+admUsers.users.length+' مستخدم</div>';
+  if(!us.length)h+='<div class="match" style="text-align:center"><b>مفيش نتايج</b></div>';
+  us.forEach(function(u){
+    h+='<div class="match"><div class="mt"><span><b style="color:var(--ink)">'+esc(u.name||"بدون اسم")+'</b> <span dir="ltr">'+esc(maskE(u.email||u.uid))+'</span></span><span>'+u.bal.toLocaleString("en-US")+' نقطة</span></div><div class="note" style="margin:4px 0">'+u.bets+' توقع · كسب '+u.won+' · خسارة '+u.lost+' · لسه '+u.pending+' · دقة '+(u.rate==null?"-":u.rate+"%")+(u.banned?' · <b style="color:var(--red,#c62828)">محظور</b>':'')+'</div>'
+     +'<div class="row" style="gap:6px;margin-bottom:6px"><button class="btn" data-qg="'+esc(u.uid)+'|50">+50</button><button class="btn" data-qg="'+esc(u.uid)+'|100">+100</button><button class="btn" data-qg="'+esc(u.uid)+'|500">+500</button></div>'
+     +'<div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" placeholder="عدد" data-amt="'+esc(u.uid)+'" style="flex:1;margin:0"><button class="btn" data-grant="'+esc(u.uid)+'|1" style="flex:none">منح</button><button class="btn danger" data-grant="'+esc(u.uid)+'|-1" style="flex:none">سحب</button><button class="btn '+(u.banned?'':'danger')+'" data-ban="'+esc(u.uid)+'|'+(u.banned?0:1)+'" style="flex:none">'+(u.banned?'رفع الحظر':'حظر')+'</button></div></div>';
+  });
+  h+='<details id="adv" style="margin-top:14px"'+(admOpen?' open':'')+'><summary class="btn" style="display:flex;align-items:center;list-style:none;cursor:pointer">إعدادات الدعوات والمباريات اليدوية</summary>';
   var S=admUsers.settings||{ref_reward:25,welcome:0,daily_cap:10};
   h+='<div class="match"><div class="mt"><span>إعدادات الدعوات</span></div><div class="note" style="margin:4px 0">مكافأة صاحب الدعوة / هدية المسجّل الجديد / أقصى دعوات في اليوم لكل لاعب</div><div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" id="st_r" value="'+S.ref_reward+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_w" value="'+S.welcome+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_c" value="'+S.daily_cap+'" style="flex:1;margin:0"><button class="btn" data-saveset style="flex:none">حفظ</button></div></div>';
   h+='<div class="match"><div class="mt"><span>مباريات يدوية (الدوري المصري)</span></div><div class="note" style="margin:4px 0">لو مصدر المباريات وقف، ضيف المباراة هنا وسجّل نتيجتها بعد ما تخلص. التوقعات بتتحسب من النتيجة اللي تكتبها.</div><div class="row" style="gap:6px;flex-wrap:wrap"><input class="stake" id="fx_h" placeholder="صاحب الأرض" style="flex:1 1 45%;margin:0"><input class="stake" id="fx_a" placeholder="الضيف" style="flex:1 1 45%;margin:0"><input class="stake" id="fx_t" type="datetime-local" style="flex:1 1 60%;margin:0"><button class="btn gold" data-fxadd style="flex:none">إضافة</button></div>';
@@ -374,11 +397,7 @@ function viewAdmin(){
     if(pre)h+='<div class="row" style="gap:6px;margin-top:6px"><input class="stake" type="number" inputmode="numeric" min="0" max="15" placeholder="أرض" data-fxh="'+esc(m.id)+'" style="margin:0"><input class="stake" type="number" inputmode="numeric" min="0" max="15" placeholder="ضيف" data-fxa="'+esc(m.id)+'" style="margin:0"><button class="btn" data-fxres="'+esc(m.id)+'" style="flex:none">سجّل النتيجة</button><button class="btn danger" data-fxvoid="'+esc(m.id)+'" style="flex:none">إلغاء</button></div>';
     h+='<div style="margin-top:6px"><button class="btn danger" data-fxdel="'+esc(m.id)+'" style="height:34px;font-size:13px">حذف</button></div></div>';});
   h+='</div>';
-  h+='<div class="note">منح وسحب النقاط من هنا بس. اللاعبين مايقدروش يعدلوا رصيدهم.</div>';
-  admUsers.users.forEach(function(u){
-    h+='<div class="match"><div class="mt"><span dir="ltr">'+esc(maskE(u.email||u.uid))+'</span><span>'+u.bal.toLocaleString("en-US")+' نقطة</span></div><div class="note" style="margin:4px 0">'+u.bets+' توقع · كسب '+u.won+' · خسارة '+u.lost+' · لسه '+u.pending+' · دقة '+(u.rate==null?"-":u.rate+"%")+(u.banned?' · <b style="color:var(--red,#c62828)">محظور</b>':'')+'</div>'
-     +'<div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" placeholder="عدد" data-amt="'+esc(u.uid)+'" style="flex:1;margin:0"><button class="btn" data-grant="'+esc(u.uid)+'|1" style="flex:none">منح</button><button class="btn danger" data-grant="'+esc(u.uid)+'|-1" style="flex:none">سحب</button><button class="btn '+(u.banned?'':'danger')+'" data-ban="'+esc(u.uid)+'|'+(u.banned?0:1)+'" style="flex:none">'+(u.banned?'رفع الحظر':'حظر')+'</button></div></div>';
-  });
+  h+='</details>';
   return h;
 }
 var detId=null;
@@ -457,13 +476,15 @@ function moreSheet(){
   var u=(window.MHAuth&&MHAuth.user)?MHAuth.user():null;
   var s=openSheet('<h3>المزيد</h3><div class="row" style="margin-bottom:12px"><div><b>الحساب</b><div class="note" style="margin:0">'+(u?esc(u.email||"متزامن"):"مش داخل. سجّل دخولك وتقدمك يتزامن.")+'</div></div><button class="btn" id="acct" style="flex:none">'+(u?"حسابي":"دخول")+'</button></div>'
    +'<div class="row" style="margin-bottom:8px"><button class="btn" data-wn>ما الجديد <span class="nw">جديد</span></button><button class="btn" data-ntf>'+((window.MHN&&MHN.enabled())?"التنبيهات: شغالة":"فعّل التنبيهات")+'</button></div>'
+   +((st.admin||(st.req&&st.req.status==="pending"))?'':'<div class="row" style="margin-bottom:8px"><button class="btn" data-reqpts>اطلب نقاط</button></div>')
    +'<div class="row" style="margin-bottom:12px"><button class="btn" data-prefs>التفضيلات (لغة، حجم الخط، تثبيت)</button></div>'
    
    +'<div class="note">لعبة مجانية للتسلية. النقاط مالهاش قيمة حقيقية ومينفعش تتحول لفلوس. مفيش إيداع ولا سحب ولا دفع من أي نوع. المباريات والنتايج الحقيقية من ESPN، والأودز محسوبة جوه اللعبة، مش مأخوذة من أي موقع مراهنات.<br><a href="/terms.html" style="color:inherit">الشروط والخصوصية</a></div>');
   s.querySelector("#acct").addEventListener("click",function(){closeSheet();if(window.MHAuth)MHAuth.open();});
   
 }
-document.addEventListener("input",function(e){var q=e.target;if(!q||q.id!=="tq")return;TQ=q.value.trim();var pos=q.selectionStart;render();var n=document.getElementById("tq");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}});
+document.addEventListener("toggle",function(e){if(e.target&&e.target.id==="adv")admOpen=e.target.open;},true);
+document.addEventListener("input",function(e){var q=e.target;if(!q||(q.id!=="tq"&&q.id!=="adm_q"))return;if(q.id==="adm_q")AQ=q.value.trim();else TQ=q.value.trim();var pos=q.selectionStart;render();var n=document.getElementById(q.id);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}});
 document.addEventListener("click",function(e){
   var t=e.target;
   if(t.closest("[data-close]")){closeSheet();detId=null;return;}
@@ -490,6 +511,10 @@ document.addEventListener("click",function(e){
   var fr=t.closest("[data-fxres]");if(fr){var fid=fr.dataset.fxres,ih=document.querySelector('[data-fxh="'+fid+'"]'),ia=document.querySelector('[data-fxa="'+fid+'"]');if(!ih||!ia||ih.value===""||ia.value===""){toast("اكتب النتيجة");return;}if(!confirm("تسجيل النتيجة "+ih.value+" - "+ia.value+"؟ التوقعات هتتحسب عليها."))return;api("/admin/fixture",{act:"result",id:fid,hg:+ih.value,ag:+ia.value}).then(function(){toast("اتسجلت النتيجة");loadAdmin();refresh();sync();}).catch(function(){toast("فشل التنفيذ");});return;}
   var fv2=t.closest("[data-fxvoid]");if(fv2){if(!confirm("إلغاء المباراة؟ النقاط هترجع للاعبين."))return;api("/admin/fixture",{act:"void",id:fv2.dataset.fxvoid}).then(function(){toast("اتلغت");loadAdmin();refresh();sync();}).catch(function(){toast("فشل التنفيذ");});return;}
   var fd=t.closest("[data-fxdel]");if(fd){if(!confirm("حذف المباراة؟"))return;api("/admin/fixture",{act:"del",id:fd.dataset.fxdel}).then(function(){toast("اتحذفت");loadAdmin();refresh();}).catch(function(e){toast(e&&e.err==="has_bets"?"مينفعش، عليها توقعات. استخدم إلغاء":"فشل التنفيذ");});return;}
+  if(t.closest("[data-reqpts]")){closeSheet();var rs=openSheet('<h3>اطلب نقاط</h3><div class="note" style="margin-top:0">النقاط للعب بس ومالهاش قيمة. صاحب التطبيق هو اللي بيوافق ويحدد العدد.</div><textarea class="stake" id="rq_n" maxlength="140" placeholder="رسالة اختيارية" style="height:80px;padding:10px;text-align:right"></textarea><button class="slipbtn" id="rq_go" style="margin-top:10px">إرسال الطلب</button>');rs.querySelector("#rq_go").addEventListener("click",function(){var b=rs.querySelector("#rq_go");b.disabled=true;api("/points/request",{note:rs.querySelector("#rq_n").value}).then(function(){closeSheet();toast("اتبعت الطلب");sync();}).catch(function(e){b.disabled=false;toast(e&&e.err==="already_pending"?"عندك طلب مستني بالفعل":e&&e.err==="too_many"?"وصلت للحد الأقصى النهاردة":"تعذر إرسال الطلب");});});return;}
+  var qg=t.closest("[data-qg]");if(qg){var qq=qg.dataset.qg.split("|");api("/admin/grant",{uid:qq[0],delta:+qq[1],note:"admin"}).then(function(j){toast("تم. الرصيد الجديد "+j.bal);loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
+  var rk=t.closest("[data-rqok]");if(rk){var ri=document.querySelector('[data-rqa="'+rk.dataset.rqok+'"]'),ra=Math.floor(+(ri&&ri.value)||0);if(ra<1){toast("اكتب عدد صحيح موجب");return;}api("/admin/request-decide",{id:rk.dataset.rqok,act:"approve",amount:ra}).then(function(){toast("اتقبل الطلب واتضافت النقاط");loadAdmin();}).catch(function(e){toast(e&&e.err==="not_pending"?"الطلب اتحسم قبل كده":"فشل التنفيذ");loadAdmin();});return;}
+  var rn=t.closest("[data-rqno]");if(rn){api("/admin/request-decide",{id:rn.dataset.rqno,act:"reject"}).then(function(){toast("اترفض الطلب");loadAdmin();}).catch(function(){toast("فشل التنفيذ");loadAdmin();});return;}
   var gr=t.closest("[data-grant]");if(gr){var q2=gr.dataset.grant.split("|"),inp=document.querySelector('[data-amt="'+q2[0]+'"]'),n=Math.floor(+inp.value||0);if(!n||n<0){toast("اكتب عدد صحيح موجب");return;}api("/admin/grant",{uid:q2[0],delta:n*(+q2[1]),note:"admin"}).then(function(j){toast("تم. الرصيد الجديد "+j.bal);loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
   var dt=t.closest("[data-detail]");if(dt&&!t.closest("[data-pick]")){detailSheet(dt.dataset.detail);return;}
   var p=t.closest("[data-pick]");if(p){buzz();var a=p.dataset.pick.split("|"),id=a[0],pk=a[1];var i=-1;slip.forEach(function(s,k){if(s.m===id)i=k;});
