@@ -330,7 +330,7 @@ function badge(t){var ch=Array.from(String(tName(t)||"?").replace(/^(ال|\s)+/,
 function hhmm(t){var d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
 function inSlip(id,pick){return slip.some(function(s){return s.m===id&&s.pick===pick;});}
 var authState=(function(){try{return localStorage.getItem("tawaqqa.in")==="1"?"in":"wait";}catch(e){return "wait";}})();
-function setAuth(u){authState=u?"in":"out";try{localStorage.setItem("tawaqqa.in",u?"1":"0");}catch(e){}if(!u){st={bal:0,bets:[],admin:false,uid:"",email:""};}render();if(u)sync();}
+function setAuth(u){authState=u?"in":"out";try{localStorage.setItem("tawaqqa.in",u?"1":"0");}catch(e){}if(!u){st={bal:0,bets:[],admin:false,uid:"",email:""};try{localStorage.removeItem("tawaqqa.ui");}catch(e){}}render();if(u)sync();}
 function gateView(){
   var wait=authState==="wait",off=!window.MHAuth;
   return '<div class="wrap"><div class="gate"><div class="gatelogo"><img src="icon.svg" alt="" width="96" height="96"></div><h1>توقّع</h1><p>توقّع نتايج مباريات حقيقية بنقاط لعب. مجانية 100%، والنقاط مبتتباعش ومبتتحولش لفلوس.</p><div class="note" style="margin:0 0 14px;line-height:1.9">اختار نتيجة مباريات حقيقية من الدوري المصري والإنجليزي والإسباني وأبطال أوروبا وغيرهم. وزّع نقاطك، وانتظر النتيجة، واكسب نقاط وطلّع في ترتيب الأسبوع. الجوايز بدعم الرعاة بتظهر لما تتفعّل.</div>'
@@ -402,7 +402,7 @@ function tryRef(){var c="";try{c=localStorage.getItem("tawaqqa.ref")||"";}catch(
 function inviteLink(){return location.origin+location.pathname+"?ref="+st.code;}
 function api(path,body){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();if(!u)return Promise.reject("noauth");
   return u.getIdToken().then(function(t){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},path==="/bet"?30000:15000);return fetch(WK+path,{method:"POST",signal:ac?ac.signal:undefined,headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(x){clearTimeout(tm);return x;},function(e){clearTimeout(tm);throw e;});}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});}
-function applyMe(j){st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=+j.bal||0;st.bets=j.bets||[];st.admin=!!j.admin;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;st.sk=j.streak||null;st.pf=j.pf||0;st.plane=!!j.plane;srvErr=false;loaded=true;if(j.bonus>0)setTimeout(function(){toast("كسبت "+fp(j.bonus)+" نقطة: سلسلة دخول في شلة المراكب");},600);}
+function applyMe(j){try{localStorage.setItem("tawaqqa.ui",JSON.stringify({p:!!j.plane,a:!!j.admin}));}catch(e){}st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=+j.bal||0;st.bets=j.bets||[];st.admin=!!j.admin;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;st.sk=j.streak||null;st.pf=j.pf||0;st.plane=!!j.plane;srvErr=false;loaded=true;if(j.bonus>0)setTimeout(function(){toast("كسبت "+fp(j.bonus)+" نقطة: سلسلة دخول في شلة المراكب");},600);}
 var syncing=false;
 function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;setTimeout(sync,4000);}}).then(function(){syncing=false;if(tab==="games"&&GM==="plane"){var hb=document.querySelector(".top .bal");if(hb)hb.textContent=fp(st.bal)+" نقطة";}else render();});}
 var ERRS={banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 0.10 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
@@ -798,6 +798,7 @@ var tk=0;setInterval(function(){tk++;var lv=LIST.some(function(m){return m.state
   if(!sheet){if(lv||tk%10===0)refresh();return;}
   var dm=detId&&KM[detId];if(dm&&dm.state==="in"&&sheet.querySelector(".dhead")){fetchDay(dm.lg,new Date(dm.t)).then(function(l){l.forEach(function(x){if(KM[x.id])Object.assign(KM[x.id],x);});if(sheet&&sheet.querySelector(".dhead"))detailSheet(detId);}).catch(function(){});}
 },30000);
+try{var uiC=JSON.parse(localStorage.getItem("tawaqqa.ui")||"null");st.plane=uiC?!!uiC.p:true;st.admin=!!(uiC&&uiC.a);}catch(e){st.plane=true;}
 loadCache();render();refresh();
 window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();var v=+localStorage.getItem("tawaqqa.wn")||0;if(v<WNV&&authState==="in")setTimeout(function(){if(localStorage.getItem("tawaqqa.onb")||(st.bets&&st.bets.length))whatsNew();},2500);}catch(e){}});
 setTimeout(function(){if(authState==="wait"){authState="out";render();}},6000);
