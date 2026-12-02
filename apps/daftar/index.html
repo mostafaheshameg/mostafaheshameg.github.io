@@ -375,6 +375,28 @@ function monthStats(){
   store.tx.forEach(function(t){ if((t.date||"")>=li){ wn++; if(t.type==="due") wa+=t.amount; else wb+=t.amount; } });
   return {a:a,b:b,top:top,tb:tb,wa:wa,wb:wb,wn:wn};
 }
+function stmtImg(id){
+  var p=personById(id); if(!p) return;
+  var L=txOf(id).slice(0,12),bal=balanceOf(id),W=800,H=330+L.length*70+150,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+  var ac=(getComputedStyle(document.documentElement).getPropertyValue("--accent")||"#0f766e").trim()||"#0f766e",F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,160);x.direction="rtl";x.textAlign="center";x.fillStyle="#fff";
+  x.font="bold 44px "+F;x.fillText("كشف حساب: "+String(p.name).slice(0,24),W/2,76);x.font="26px "+F;x.fillText(todayISO(),W/2,122);
+  x.textAlign="right";x.fillStyle="#6b7780";x.font="26px "+F;x.fillText("آخر "+L.length+" حركة",W-50,225);
+  var y=250;
+  L.forEach(function(t){var due=t.type==="due";
+    x.fillStyle=due?"#e2f4ec":"#fbeceb";x.fillRect(40,y,W-80,60);
+    x.textAlign="right";x.fillStyle="#12191d";x.font="bold 26px "+F;x.fillText((t.date||"")+(t.note?"  ·  "+String(t.note).slice(0,18):""),W-60,y+40);
+    x.textAlign="left";x.fillStyle=due?"#0b7a52":"#c0392b";x.font="bold 28px "+F;x.fillText((due?"+ ":"− ")+money(t.amount),60,y+40);y+=70;});
+  y+=20;x.textAlign="center";x.fillStyle="#12191d";x.font="bold 40px "+F;
+  x.fillText(bal===0?"الحساب متساوي":(bal>0?"ليك عنده ":"عليك له ")+money(bal),W/2,y+40);
+  x.fillStyle="#8a979e";x.font="22px "+F;x.fillText("دفتر الحساب",W/2,H-22);
+  cv.toBlob(function(b){
+    if(!b){toast("مقدرتش أعمل الصورة");return;}
+    var f=null;try{f=new File([b],"statement.png",{type:"image/png"});}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="statement.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");
+  },"image/png");
+}
 function statementText(id){
   var p=personById(id); if(!p) return "";
   var b=balanceOf(id), L=["كشف حساب: "+p.name,"التاريخ: "+fmtDate(todayISO()),""];
@@ -581,7 +603,7 @@ function renderPerson(id){
         + '</div>'
         + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-remind="'+p.id+'">'+I.wa+'تذكير على واتساب'+tagUpd('رسالة بنبرة تختارها')+'</button></div>' : '')
         + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost" data-settle="'+p.id+'">سدّد الحساب كله'+tagNew()+'</button></div>' : '')
-        + (txs.length ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-statement="'+p.id+'">شارك كشف حساب'+tagNew()+'</button></div>' : '')
+        + (txs.length ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-statement="'+p.id+'">شارك كشف حساب</button></div><div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-stmtimg="'+p.id+'">كشف الحساب كصورة</button></div>' : '')
       + '</section>'
       + '<div class="sectionhead"><h2>الحركات</h2><span class="count">'+txs.length+'</span></div>'
       + hist
@@ -894,6 +916,7 @@ document.addEventListener("click",function(e){
     } else { el.dataset.armed="1"; el.textContent="متأكد؟ دوس تاني"; setTimeout(function(){ el.dataset.armed=""; if(el.isConnected) el.innerHTML="سدّد الحساب كله"+tagNew(); },2800); }
     return;
   }
+  if((el=e.target.closest("[data-stmtimg]"))){ stmtImg(el.dataset.stmtimg); return; }
   if((el=e.target.closest("[data-statement]"))){
     var txt=statementText(el.dataset.statement);
     if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
