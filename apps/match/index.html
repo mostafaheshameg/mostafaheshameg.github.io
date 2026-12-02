@@ -53,6 +53,11 @@
   .btns{position:absolute; bottom:18px; right:14px; display:flex; gap:10px; align-items:flex-end; pointer-events:auto;}
   #controls2 .joy{top:14px; bottom:auto;}
   #controls2 .btns2{position:absolute; top:18px; right:14px; display:flex; gap:10px; align-items:flex-start; pointer-events:auto;}
+  #commentator{position:absolute; top:8px; left:50%; transform:translate(-50%,-160%); z-index:6;
+    background:rgba(10,20,14,.88); color:#ffe082; font-size:.72rem; font-weight:700;
+    padding:5px 14px; border-radius:14px; border:1px solid rgba(255,224,130,.4);
+    transition:transform .3s; pointer-events:none; max-width:94%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #commentator.show{transform:translate(-50%,0);}
   .gbtn{
     border:none; border-radius:50%; color:#fff; font-weight:800; cursor:pointer;
     box-shadow:0 4px 10px rgba(0,0,0,.35); font-family:inherit;
@@ -151,6 +156,7 @@
       </div>
     </div>
     <div id="goalFlash"></div>
+    <div id="commentator"></div>
 
     <div class="overlay open" id="startOv">
       <div class="panel">
@@ -663,6 +669,7 @@ function startStreet(){
   buildSets(); pickControlled(); applyStarSet();
   st.running=true;
   flash('كورة الشوارع! 2 ضد 2.. مفيش احتكاك، والكورة ٥ ثواني بس ⚡');
+  comment('من شارعنا.. كورة ولاد قدعان 🎙️');
   updateHud();
 }
 
@@ -689,6 +696,7 @@ function startVersus(){
   document.getElementById('homeName').textContent='انت 🔴';
   document.getElementById('awayName').textContent='صاحبك 🔵';
   flash('تحدي الجيران! انت تحت، صاحبك فوق.. دقيقة وحاسموا 👥');
+  comment('ديربي الجيران.. مين ياخدها النهاردة 👥');
   updateHud();
 }
 
@@ -758,6 +766,7 @@ function startCupMatch(){
   document.getElementById('awayName').textContent=cup.opp;
   flash((cup.round===0?'نص نهائي الدورة ضد ':'نهائي الدورة ضد ')+cup.opp+' 🌙');
   st.running=true;
+  comment('ليلة رمضانية كبيرة.. الفوانيس منورة 🌙');
   updateHud();
 }
 
@@ -971,8 +980,9 @@ function step(dt){
   if(st.freeze>0){ st.freeze-=dt; updateParticles(dt); return; }
   st.players.forEach(function(q){ if(q.kickAnim>0) q.kickAnim-=dt; if(q.slideAnim>0) q.slideAnim-=dt; });
   st.t-=dt; st.level=1+Math.floor((st.my+st.op)/2);
+  if(commCd>0) commCd-=dt;
   if(st.t<=0){
-    if(st.cup&&st.my===st.op&&!st.golden){ st.t=999; st.golden=true; flash('جون ذهبي! أول جون يكسب ⚡'); updateHud(); }
+    if(st.cup&&st.my===st.op&&!st.golden){ st.t=999; st.golden=true; flash('جون ذهبي! أول جون يكسب ⚡'); comment('جون ذهبي.. اللي يسجل ياخد الليلة كلها ⚡'); updateHud(); }
     else { st.t=0; endMatch(); return; }
   }
   var b=st.ball, i, p;
@@ -1103,6 +1113,7 @@ function step(dt){
     if(st.street){
       /* مفيش احتكاك: ٥ ثواني بس في رجلك */
       b.holdT=(b.holdT||0)+dt;
+      if(b.holdT>3&&b.holdT-dt<=3) comment(pickr(['الكورة هتفلت يا معلم! ⚡','٥ ثواني بتجري.. لعيبها بسرعة! ⚡']));
       if(b.holdT>5){
         b.owner=null; b.passTo=null; b.holdT=0;
         b.vx=o.vx+(Math.random()*2-1)*170; b.vy=o.vy-90-Math.random()*90;
@@ -1167,7 +1178,7 @@ function step(dt){
           var lateral=Math.abs(gk.x-b.x);
           var saveP=clamp(0.58-st.level*0.02-lateral/45*0.5+(gk.team===0?0.04*upg.keeper:0),0.06,0.75);
           if(Math.random()<saveP){
-            if(gk.team===0) st.stats.saves++;
+            if(gk.team===0){ st.stats.saves++; comment(pickr(['الحارس طار وشالها! 🧤','تصدى للمستحيل.. يا راجل! 🧤','مفيش جون في مرمى الحارة النهاردة! 🧤'])); }
             b.vx=(Math.random()*2-1)*160; b.vy=(b.vy<0?1:-1)*(130+Math.random()*120);
             b.shot=false; sKick(); burst(b.x,b.y,'#fff',8);
           } else { b.saveRolled=true; }
@@ -1268,8 +1279,16 @@ function goal(team){
   var b=st.ball;
   burst(b.x,b.y,team===0?'#f6c445':'#7fb3ff',30);
   if(st.t<15&&st.t>0) st.stats.late=true;
-  if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); flash('جوووول! 🔥⚽'); }
-  else { st.op++; st.stats.maxDeficit=Math.max(st.stats.maxDeficit,st.op-st.my); sBad(); flash((st.cup&&cup?cup.opp:awayNow)+' سجل.. ركز! 😤'); }
+  if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); flash('جوووول! 🔥⚽');
+    var starN=STARS[starIdx].name.split(' ')[0];
+    if(!st.versus&&!st.challenge&&st.stats.maxDeficit>0&&st.my>=st.op) comment('الحارة قلبت الطاولة.. ريمونتادا جامدة! 🔥');
+    else if(st.versus) comment(pickr(['الأحمر يسجلها! 🔴','الأحمر بيعزق البلو! 🔴','جون للأحمر.. البلو محتاج يرد!']));
+    else comment(pickr(['جوووول! يا ولد يا وحش 🔥','الجمهور ولّعت.. '+starN+' يجنن!','دي كورة حارة أصيلة يا نجوم 🔥']));
+  }
+  else { st.op++; st.stats.maxDeficit=Math.max(st.stats.maxDeficit,st.op-st.my); sBad(); flash((st.cup&&cup?cup.opp:awayNow)+' سجل.. ركز! 😤');
+    if(st.versus) comment(pickr(['الأزرق يرد بجون! 🔵','البلو بيضحكوا دلوقتي 🔵','جون أزرق.. الحماس يشتعل!']));
+    else comment(pickr(['جون في مرمانا.. ركزوا يا ولاد 😤','الخصم سجل.. الرد لازم يجي!','الحارة متسكتش.. يلا نرجعها 👊']));
+  }
   updateHud();
   if(st.golden) st.t=Math.min(st.t,1.8);
   st.freeze=1.6;
@@ -1285,6 +1304,18 @@ function goal(team){
     buildSets(); pickControlled(); if(st.versus) pickControlled2(); applyStarSet();
   },1500);
 }
+/* ---------- معلق الحارة 🎙️ ---------- */
+var commEl=document.getElementById('commentator'), commCd=0, commTimer=null;
+function pickr(a){ return a[Math.floor(Math.random()*a.length)]; }
+function comment(txt){
+  if(commCd>0||!st||!st.running) return;
+  commCd=6;
+  commEl.textContent='🎙️ '+txt;
+  commEl.classList.add('show');
+  if(commTimer) clearTimeout(commTimer);
+  commTimer=setTimeout(function(){ commEl.classList.remove('show'); },2400);
+}
+
 function flash(t){
   goalFlash.textContent=t; goalFlash.classList.add('show');
   setTimeout(function(){ goalFlash.classList.remove('show'); },1400);
@@ -1703,6 +1734,7 @@ startBtn.addEventListener('click',function(){
   lastMode='match';
   document.getElementById('awayName').textContent=awayNow;
   newMatch(); st.running=true;
+  comment(pickr(['أهلاً بيكم من قلب الحارة 🎙️','ماتش نار مستني.. يلا بينا 🎙️']));
 });
 document.getElementById('chBtn').addEventListener('click',function(){
   ac(); sWhistle();
