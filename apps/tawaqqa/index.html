@@ -29,7 +29,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 12px) 0 8px;display:flex;alig
 .bal{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 10px;white-space:nowrap;font-weight:800;color:var(--gold);font-size:14px}
 .ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:18px;cursor:pointer}
 .tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:4px 0 12px}
-.tabs::-webkit-scrollbar{display:none}@media(max-width:380px){.tab{font-size:12.5px;padding:9px 2px}}@media(max-width:340px){.tab{font-size:12px;padding:9px 1px}.tabs{gap:2px!important}}@keyframes gfp{0%,100%{opacity:1}50%{opacity:.45}}.tab{flex:1 1 auto;min-width:0;white-space:nowrap;border:0;background:none;color:var(--ink2);padding:9px 3px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.tabs::-webkit-scrollbar{display:none}@media(max-width:380px){.tab{font-size:12.5px;padding:9px 2px}}@media(max-width:340px){.tab{font-size:12px;padding:9px 1px}.tabs{gap:2px!important}}@keyframes fdp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}.fdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f6c54d;margin-left:5px;animation:fdp 1.2s ease-in-out infinite}@keyframes gfp{0%,100%{opacity:1}50%{opacity:.45}}.tab{flex:1 1 auto;min-width:0;white-space:nowrap;border:0;background:none;color:var(--ink2);padding:9px 3px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 .tab.on{background:var(--gold);color:#1b1503}
 .match{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
 .mt{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:8px}
@@ -182,6 +182,18 @@ function hit(pk,r,m){
 }
 function lbText(q){var t=pickLabel(q),pk=q.pick;if(t!==pk)return t;if(pk==="y")return"الاتنين يسجلوا؟: أيوه";if(pk==="n")return"الاتنين يسجلوا؟: لأ";if(/^[ou]\d/.test(pk))return"إجمالي الأهداف: "+(pk[0]==="o"?"أكتر من ":"أقل من ")+pk.slice(1);return pk;}
 var BF={};
+function favStat(name){var l=(st.bets||[]).filter(function(b){if(b.status!=="won"&&b.status!=="lost")return false;if(!b.sel||b.sel.length!==1)return false;var q=b.sel[0];return q.h&&q.a&&(q.h.n===name||q.a.n===name);});
+  l.sort(function(a,b){return (b.t||0)-(a.t||0);});l=l.slice(0,5);if(l.length<3)return null;var w=0;l.forEach(function(b){if(b.status==="won")w++;});return {w:w,n:l.length};}
+function favCard(){
+  var now=Date.now(),l=[];LIST.forEach(function(m){if(m.done||m.state==="post"||!isFav(m))return;if(m.state==="pre"&&m.t-now>48*36e5)return;l.push(m);});
+  if(!l.length)return"";l.sort(function(a,b){return (a.state==="in"?0:1)-(b.state==="in"?0:1)||a.t-b.t;});
+  var anyLv=l.some(function(m){return m.state==="in";});
+  var h='<div'+(anyLv?' data-fl="1"':'')+' style="border:1px solid rgba(246,197,77,'+(anyLv?'.8':'.45')+');border-radius:12px;padding:8px 10px;margin:10px 0;background:rgba(246,197,77,.06)"><div style="font-weight:800;font-size:13px;margin-bottom:2px">\u2605 ماتشات فرقك</div>';
+  l.slice(0,3).forEach(function(m){var st1=m.state==="in"?'<span class="fdot"></span><b style="color:#f6c54d">'+m.hg+' - '+m.ag+(m.min!=null?' ('+m.min+'\u2032)':'')+'</b>':(lockChip(m.t)||'<span style="opacity:.8">'+hhmm(m.t)+'</span>');
+    h+='<div data-detail="'+m.id+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px;cursor:pointer"><span style="font-weight:700">'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'</span><span style="white-space:nowrap;font-size:12px">'+st1+' \u2039</span></div>';});
+  var seen={},lines="";l.slice(0,3).forEach(function(m){[m.h,m.a].forEach(function(t){if(FAV.indexOf(t.n)<0||seen[t.n])return;seen[t.n]=1;var fs=favStat(t.n);if(fs)lines+='<div style="font-size:11.5px;opacity:.8;margin-top:4px">\u2605 '+esc(tName(t))+': صح '+fs.w+' من '+fs.n+' في توقعاتك</div>';});});
+  return h+lines+'</div>';
+}
 function betOk(b,ov){var ok=true,any=false;(b.sel||[]).forEach(function(q){var m=(ov&&ov[q.m])||KM[q.m];if(!m||m.state==="pre")return;any=true;var r={hg:m.hg,ag:m.ag,res:m.hg>m.ag?"h":m.hg<m.ag?"a":"d",h1:m.h1!=null?m.h1:null,a1:m.a1!=null?m.a1:null},h=null;try{h=hit(q.pick,r,m);}catch(e){h=null;}if(h===false)ok=false;});return any&&ok;}
 function liveBets(){
   if(authState!=="in"||!st.bets)return"";var out=[];
@@ -384,7 +396,7 @@ function viewToday(){
   if(loaded&&pn)h+='<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer">عندك <b style="color:var(--gold)">'+pn+'</b> توقع مستني نتيجة ‹</button>';
   if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
   if(LIST.length)h+=chipsRow();
-  if(LIST.length&&lgF==="all"&&!TQ)h+=liveBets();if(LIST.length&&lgF==="all"&&!TQ)h+=podCard();
+  if(LIST.length&&lgF==="all"&&!TQ)var fcd=favCard();h+=(fcd.indexOf("data-fl=\"1\"")>=0)?fcd+liveBets():liveBets()+fcd;if(LIST.length&&lgF==="all"&&!TQ)h+=podCard();
   if(loaded){if(!FR.ready&&!FR.loading)setTimeout(loadFr,0);setTimeout(loadCrowd,50);}
   var lastDay="",shown=0;
   if(!LIST.length&&!netErr)h+='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';

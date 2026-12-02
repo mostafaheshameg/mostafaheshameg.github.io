@@ -454,6 +454,31 @@ function stmtImg(id,mode){
     var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="statement.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");
   },"image/png");
 }
+function partSheet(id){
+  var p=personById(id),b=balanceOf(id); if(!p||b===0) return;
+  var ab=Math.abs(b);
+  function num(v){v=(v||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,"");return parseFloat(v)||0;}
+  var qs=[Math.round(ab/4),Math.round(ab/2),Math.round(ab*3/4)].filter(function(v,i,a){return v>0&&v<ab&&a.indexOf(v)===i;});
+  openSheet('<h3 id="sheetTitle">'+(b>0?'دفعة من ':'دفعة لـ ')+esc(p.name)+'</h3>'
+    + '<div class="hint" style="margin:0 0 10px">المتبقي دلوقتي '+money(b)+'</div>'
+    + '<div class="field amountfield"><label for="pamt">المبلغ بالجنيه</label><input id="pamt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>'
+    + (qs.length?'<div class="quick" id="pq">'+qs.map(function(v){return '<button data-pq="'+v+'">'+money(v)+'</button>';}).join("")+'</div>':'')
+    + '<div id="prem" class="hint" style="margin:6px 0 10px;font-weight:700"></div>'
+    + '<div class="rowbtns"><button class="btn wide" id="psave">سجّل الدفعة</button></div>');
+  var ai=document.getElementById("pamt"),pr=document.getElementById("prem");
+  function upd(){var v=num(ai.value);pr.textContent=v>0?(v>=ab?(v>ab?"أكبر من المتبقي":"هيتقفل الحساب"):"هيفضل "+money(ab-v)):"";}
+  ai.addEventListener("input",upd);
+  var q=document.getElementById("pq");
+  if(q) q.addEventListener("click",function(e){var x=e.target.closest("[data-pq]");if(x){ai.value=x.dataset.pq;upd();}});
+  document.getElementById("psave").addEventListener("click",function(){
+    var v=Math.round(num(ai.value)*100)/100;
+    if(!(v>0)){toast("اكتب المبلغ");return;}
+    if(v>ab){toast("المبلغ أكبر من المتبقي");return;}
+    store.tx.push({id:uid(),personId:id,type:b>0?"owe":"due",amount:v,note:"دفعة",date:todayISO(),createdAt:Date.now()});
+    save();buzz();closeSheet();renderPerson(id);toast("اتسجلت الدفعة");thanksOffer(id,b>0?b:0);
+  });
+  setTimeout(function(){ai.focus();},300);
+}
 function thanksOffer(pid,prev){
   var p=personById(pid);if(!p||!(prev>0)||balanceOf(pid)!==0)return;
   var msg="شكراً يا "+p.name+"، حسابنا اتسدد بالكامل. الله يبارك فيك 🙏";
@@ -683,7 +708,7 @@ function renderPerson(id){
           + '<button class="btn ghost" data-addtx="'+p.id+'" data-type="owe">'+I.plus+'سجّل عليا</button>'
         + '</div>'
         + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-remind="'+p.id+'">'+I.wa+'تذكير على واتساب</button></div>' : '')
-        + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost" data-settle="'+p.id+'">سدّد الحساب كله</button></div>' : '')
+        + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost" data-part="'+p.id+'">سدّد جزء</button><button class="btn ghost" data-settle="'+p.id+'">سدّد الحساب كله</button></div>' : '')
         + (txs.length ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-statement="'+p.id+'">شارك كشف حساب</button></div><div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-stmtimg="'+p.id+'">كشف الحساب كصورة</button></div>' : '')
       + '</section>'
       + '<div class="actions" style="margin:4px 0 10px"><button class="btn ghost wide" data-rec="'+p.id+'">تكرار شهري'+(recCount(p.id)?' ('+recCount(p.id)+')':'')+'</button></div>'
@@ -1021,6 +1046,7 @@ document.addEventListener("click",function(e){
   if((el=e.target.closest("[data-remind]"))){ var pb=balanceOf(el.dataset.remind); if(pb>0) remindSheet(el.dataset.remind); else remind(el.dataset.remind); return; }
   if((el=e.target.closest("[data-filt]"))){ filt=el.dataset.filt; renderHome(); return; }
   if((el=e.target.closest("[data-edittx]"))){ editTxSheet(el.dataset.edittx); return; }
+  if((el=e.target.closest("[data-part]"))){ partSheet(el.dataset.part); return; }
   if((el=e.target.closest("[data-settle]"))){
     var sid=el.dataset.settle, sb=balanceOf(sid);
     if(el.dataset.armed==="1"){
