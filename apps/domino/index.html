@@ -545,8 +545,10 @@ function enter(j){if(!j||j.err){toast(j&&j.err==="login"?"سجّل دخولك ا
 /* hand drag-reorder: اضغط مطولًا على قطعة واسحبها يمين/شمال */
 var DR=null;
 document.addEventListener("pointerdown",function(e){
+ if(DR){clearTimeout(DR.to);DR=null;document.body.classList.remove("dragging");}
  if(!G||!G.st||G.screen!=="game")return;
  var el=e.target.closest(".hand .tile");if(!el)return;
+ if(G.st.phase!=="play")return;
  DR={el:el,t:el.dataset.t,x0:e.clientX,y0:e.clientY,on:false,j:null,
  to:setTimeout(function(){if(DR&&DR.el===el){DR.on=true;el.classList.add("lift");document.body.classList.add("dragging");try{el.setPointerCapture(e.pointerId);}catch(_){}}},280)};
 });
@@ -567,7 +569,7 @@ function dragEnd(commit){
  if(!DR)return;clearTimeout(DR.to);
  var el=DR.el,on=DR.on,j=DR.j,tt=DR.t;DR=null;
  el.classList.remove("lift");el.style.transform="";document.body.classList.remove("dragging");
- if(on&&commit&&j!=null&&G&&G.st){
+ if(on&&commit&&j!=null&&G&&G.st&&el.isConnected&&G.st.phase==="play"){
   var h=Array.isArray(G.st.hands[G.me])?G.st.hands[G.me]:null;
   if(h){var p=tt.split(",").map(Number),i=-1;for(var k=0;k<h.length;k++)if(DM.eq(h[k],p)){i=k;break;}
    if(i>=0){var mv=h.splice(i,1)[0];h.splice(Math.min(j,h.length),0,mv);G.order=h.map(function(t){return t[0]+","+t[1];});G.orderR=G.st.round;window.__dd=Date.now();drawGame();}}
