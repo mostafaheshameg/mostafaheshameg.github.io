@@ -478,5 +478,29 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
 }
 })();
 </script>
+<script>
+(function(){
+var KEY="aqsati.v1",BK=KEY+".lastbackup",SZ=KEY+".bksnooze",DAY=864e5;
+function has(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return false;return Object.keys(o).some(function(k){return Array.isArray(o[k])&&o[k].length>0;});}catch(e){return false;}}
+function stamp(){try{localStorage.setItem(BK,String(Date.now()));}catch(e){}hide();}
+function hide(){var b=document.getElementById("bkNudge");if(b)b.remove();}
+function show(){
+  if(document.getElementById("bkNudge")||!has())return;
+  var last=+localStorage.getItem(BK)||0,snz=+localStorage.getItem(SZ)||0,now=Date.now();
+  if(!last){try{localStorage.setItem(BK,String(now-7*DAY));}catch(e){}last=now-7*DAY;}
+  if(now-last<14*DAY||now-snz<3*DAY)return;
+  var v=document.getElementById("view");if(!v)return;
+  var d=Math.max(1,Math.floor((now-last)/DAY));
+  var b=document.createElement("div");b.id="bkNudge";
+  b.style.cssText="max-width:520px;margin:10px auto;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+  b.innerHTML='<span style="flex:1;min-width:180px">آخر نسخة احتياطية من '+d+' يوم. بياناتك على موبايلك بس، خد نسخة تأمين.</span><button type="button" id="bkGo" style="height:40px;padding:0 14px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer">نسخة دلوقتي</button><button type="button" id="bkLater" style="height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:inherit;cursor:pointer">بعدين</button>';
+  v.parentNode.insertBefore(b,v);
+  b.querySelector("#bkLater").onclick=function(){try{localStorage.setItem(SZ,String(Date.now()));}catch(e){}hide();};
+  b.querySelector("#bkGo").onclick=function(){var s=document.querySelector("[data-settings]");if(s)s.click();};
+}
+document.addEventListener("click",function(e){if(e.target.closest("#exportBtn,#expBtn,#exp"))stamp();},true);
+window.addEventListener("load",function(){setTimeout(show,1500);});
+})();
+</script>
 </body>
 </html>
