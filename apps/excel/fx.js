@@ -1151,7 +1151,7 @@
   }
 
   var FX = { makeSheet: makeSheet, evaluate: evaluate, cellsInRange: cellsInRange, isErr: isErr, COLS: COLS };
-  FX.H = { num: num, ERR: ERR, flat: flat, isErr: isErr };
+  FX.H = { num: num, ERR: ERR, flat: flat, isErr: isErr }; FX.FUNCS = FUNCS;
   FX.ext = function (o) { Object.keys(o).forEach(function (k) { FUNCS[k] = o[k]; }); };
   if (typeof module !== "undefined" && module.exports) module.exports = FX;
   else root.FX = FX;
