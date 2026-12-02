@@ -544,6 +544,8 @@ function askLeave(){if(!G){go("home");return;}
 window.addEventListener("popstate",function(){if(G&&G.screen==="game"){try{history.pushState({mhg:1},"");}catch(e){}if(!document.getElementById("lvov"))askLeave();}});
 document.addEventListener("visibilitychange",function(){if(document.hidden)saveMatch();});
 var TUT=[["🁣","كل لاعب معاه 7 قطع. الهدف تخلّص قطعك الأول، أو تبقى إيدك أقل نقط لو اللعبة اتقفلت."],["👆","في دورك، القطع المنوّرة هي اللي تنفع. اسحب القطعة على الطاولة أو دوس عليها."],["🔄","مفيش قطعة تنفع؟ دوس اسحب من المخزون. ولو مفيش سحب، دوس عدّي."],["🏆","الفايز بياخد نقط القطع اللي فاضلة في إيد الباقيين. أول واحد يوصل للهدف بيكسب المباراة وياخد عملات."]];
+function welcome(){if(S.seen)return;modal("welov",'<div style="font-size:44px">🁣</div><h2>أهلاً بيك في دومينو 👋</h2><div class="endv" style="font-size:15px;line-height:1.9;color:var(--ink)">العب ضد الكمبيوتر أو مع صحابك بكود غرفة. اكسب ماتشات واكسب 🪙 تلعب بيها في المتجر. كل حاجة ببلاش وللعب بس.</div><input class="in" id="welnm" placeholder="اسمك؟ (اختياري)" maxlength="16"><button class="btn" data-act="welplay">يلا نلعب 🎮</button><button class="btn g" data-act="welskip">هستكشف الأول</button>');}
+function welDone(){var inp=document.getElementById("welnm"),v=inp?(inp.value||"").trim():"";if(v){S.name=v.slice(0,16);S.nameMan=1;}S.seen=1;save();var x=document.getElementById("welov");if(x)x.remove();}
 function tut(i){i=i||0;if(!S.hint){S.hint=1;save();}var last=i>=TUT.length-1;modal("tutov",'<div style="font-size:44px">'+TUT[i][0]+'</div><h2>إزاي تلعب ('+(i+1)+'/'+TUT.length+')</h2><div class="endv" style="font-size:15px;line-height:1.9;color:var(--ink)">'+TUT[i][1]+'</div><button class="btn" data-act="tnext" data-i="'+(last?-1:i+1)+'">'+(last?"يلا نلعب":"التالي")+'</button>'+(last?"":'<button class="btn g" data-act="tnext" data-i="-1">تخطي</button>'));}
 function recordHist(w,me,opp,m){S.hist=(S.hist||[]);S.hist.push({w:w?1:0,me:me,opp:opp,m:m||"",t:Date.now()});if(S.hist.length>20)S.hist=S.hist.slice(-20);}
 function coffee(win,diff,streak){var d=Math.abs(diff);
@@ -981,6 +983,8 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  else if(a==="amb"){S.amb=S.amb?0:1;save();if(S.amb){nextAmb=Date.now()+60000;ambGlass();}home();}
  else if(a==="voice"){S.voice=S.voice?0:1;save();if(S.voice&&VM&&VM.end&&VM.end.length)vPlay(VM.end[0]);home();}
  else if(a==="tnext"){var tv=document.getElementById("tutov");if(tv)tv.remove();var ti=+t.dataset.i;if(ti>=0)tut(ti);}
+ else if(a==="welplay"){welDone();startLocal();}
+ else if(a==="welskip"){welDone();}
  else if(a==="draw"){if(G.mode==="online")api("/move",{action:{draw:true}}).then(function(j){if(j&&j.room)setRoom(j.room);});else doMove({draw:true});}
  else if(a==="pass"){if(G.mode==="online")api("/move",{action:{pass:true}}).then(function(j){if(j&&j.room)setRoom(j.room);});else doMove({pass:true});}
  else if(a==="admin"){if(window.MHAdmin)MHAdmin.open();}
@@ -998,6 +1002,7 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
 });
 load();applyStyle();if(window.MHAuth)MHAuth.onChange(function(){if((view==="room"&&!G)||view==="home")route();});
 var q=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);view=q?"room":"home";route();
+if(!q)setTimeout(function(){welcome();},600);
 if(window.MHAuth){try{MHAuth.init({appId:"domino",getData:function(){return S;},applyData:function(d){if(d&&typeof d.coins==="number"){migC();var dsp=typeof d.spent==="number"?d.spent:0,dea=typeof d.earned==="number"?d.earned:d.coins+dsp;if(d._adminAt&&d._adminAt>(S._adminAt||0)){S.coins=d.coins;S.spent=dsp;S.earned=S.coins+S.spent;S._adminAt=d._adminAt;}else{S.spent=Math.max(S.spent,dsp);S.earned=Math.max(S.earned,dea);S.coins=Math.max(0,S.earned-S.spent);if(d._adminAt)S._adminAt=d._adminAt;}if(d.h2h){S.h2h=S.h2h||{};Object.keys(d.h2h).forEach(function(k){var a=S.h2h[k]||{w:0,l:0},b=d.h2h[k]||{};S.h2h[k]={w:Math.max(a.w,b.w||0),l:Math.max(a.l,b.l||0)};});}S.played=Math.max(S.played||0,d.played||0);S.won=Math.max(S.won||0,d.won||0);S.best=Math.min(Math.max(S.best||0,d.best||0),S.won||0);S.owned=Array.from(new Set((S.owned||[]).concat(d.owned||[])));save();}},container:$("#hold")});}catch(e){}}
 if(window.MHAdmin){try{MHAdmin.init({appId:"domino"});}catch(e){}}
 function ntfProv(){if(!window.MHN||!MHN.provider)return;MHN.provider(function(){var d=new Date(),add=(5-d.getDay()+7)%7,t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+add,18,0,0);if(t.getTime()<Date.now())t.setDate(t.getDate()+7);return [{id:"fri-"+t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate(),at:t.getTime(),title:"سهرة دومينو 🁣",body:"الجمعة! افتح غرفة والعب مع أصحابك."}];});}
