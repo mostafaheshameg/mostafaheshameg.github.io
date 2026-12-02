@@ -1,4 +1,4 @@
-const CACHE = 'match-v17';
+const CACHE = 'match-v18';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {

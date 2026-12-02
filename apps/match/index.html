@@ -847,6 +847,7 @@ function newMatch(pitch){
     controlled:null, controlled2:null, versus:false, stealCd:0, skillCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
     pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
+    replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null,
     stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match'
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
@@ -1062,6 +1063,32 @@ function moveToward(p,tx,ty,sp,dt){
 }
 function step(dt){
   if(!st.running) return;
+  if(st.replaying){
+    st.replayT+=dt*0.8;
+    var frames=st.replayBuf, fi=st.replayT/0.1, i0=Math.floor(fi), fr=fi-i0;
+    if(i0>=frames.length-1){
+      var sv=st.replaySaved;
+      st.players.forEach(function(p,pi2){ var s2=sv.p[pi2]; p.x=s2[0]; p.y=s2[1]; p.facing=s2[2]; p.vx=0; p.vy=0; p.kickAnim=0; p.slideAnim=0; p.spinAnim=0; });
+      st.ball.x=sv.b[0]; st.ball.y=sv.b[1]; st.ball.z=sv.b[2]; st.ball.vx=0; st.ball.vy=0; st.ball.spin=0;
+      st.replaying=false; st.pendingReplay=false; st.celeb=null;
+      st.zoom=sv.zoom; st.camX=sv.camX; st.camY=sv.camY;
+      commEl.classList.remove('show');
+      commCd=6;
+      return;
+    }
+    var A=frames[i0], B=frames[Math.min(i0+1,frames.length-1)];
+    st.players.forEach(function(p,pi2){
+      var a=A.p[pi2], bb2=B.p[pi2];
+      p.x=a[0]+(bb2[0]-a[0])*fr; p.y=a[1]+(bb2[1]-a[1])*fr;
+      p.vx=(bb2[0]-a[0])/0.1; p.vy=(bb2[1]-a[1])/0.1;
+      p.facing=a[2]; p.kickAnim=a[3]; p.slideAnim=a[4]; p.spinAnim=a[5];
+    });
+    st.ball.x=A.b[0]+(B.b[0]-A.b[0])*fr; st.ball.y=A.b[1]+(B.b[1]-A.b[1])*fr; st.ball.z=(A.b[2]||0)+((B.b[2]||0)-(A.b[2]||0))*fr;
+    st.ball.spin+=Math.hypot(st.ball.vx,st.ball.vy)*dt*0.06;
+    updateParticles(dt);
+    updateHud();
+    return;
+  }
   if(st.freeze>0){
     st.freeze-=dt; updateParticles(dt);
     if(st.celeb){
@@ -1073,6 +1100,17 @@ function step(dt){
       cp.slideAnim=0.3; cp.facing=Math.atan2(ccy-cp.y,ccx-cp.x);
       if(Math.random()<dt*9) burst(cp.x+(Math.random()*40-20),cp.y-10,pickr(['#f6c445','#e53935','#1e88e5','#43a047','#fff']),5);
       if(st.celeb.t<=0) st.celeb=null;
+    }
+    if(st.freeze<=0&&st.pendingReplay&&st.replayBuf.length<=4){ st.pendingReplay=false; }
+    if(st.freeze<=0&&st.pendingReplay&&st.replayBuf.length>4){
+      st.replaySaved={ zoom:st.zoom, camX:st.camX, camY:st.camY,
+        b:[st.ball.x,st.ball.y,st.ball.z||0],
+        p:st.players.map(function(p){ return [p.x,p.y,p.facing]; }) };
+      st.zoom=1.0; st.camX=FW/2; st.camY=FH/2;
+      st.replaying=true; st.replayT=0;
+      commEl.textContent='📼 إعادة الجون.. من زاوية واسعة';
+      commEl.classList.add('show');
+      if(commTimer) clearTimeout(commTimer);
     }
     return;
   }
@@ -1317,6 +1355,14 @@ function step(dt){
     }
   }
 
+  /* تسجيل الإعادة */
+  st.recT+=dt;
+  if(st.recT>=0.1){
+    st.recT=0;
+    st.replayBuf.push({b:[b.x,b.y,b.z||0], p:st.players.map(function(p){ return [p.x,p.y,p.facing,p.kickAnim,p.slideAnim,p.spinAnim||0]; })});
+    if(st.replayBuf.length>45) st.replayBuf.shift();
+  }
+
   /* الكاميرا ورا الكورة */
   var vw=CW/st.zoom, vh=CH/st.zoom;
   var ctx2=clamp(b.x,vw/2-10,FW-vw/2+10), cty=clamp(b.y,vh/2-10,FH-vh/2+10);
@@ -1393,8 +1439,9 @@ function outEvent(side, isGoalLine){
 /* ---------- جون ---------- */
 function goal(team){
   var b=st.ball;
-  st.celeb=b.kickedBy?{p:b.kickedBy,t:2.0}:null;
+  st.celeb=b.kickedBy?{p:b.kickedBy,t:1.4}:null;
   st.netT=1.0; st.netSide=team===0?'top':'bottom';
+  st.pendingReplay=true;
   burst(b.x,b.y,team===0?'#f6c445':'#7fb3ff',30);
   if(st.t<15&&st.t>0) st.stats.late=true;
   if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); crowdSwell(); flash('جوووول! 🔥⚽');
