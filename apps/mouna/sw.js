@@ -1,10 +1,10 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "mouna-v24";
-const RUNTIME = "mouna-rt-v24";
+const VERSION = "mouna-v25";
+const RUNTIME = "mouna-rt-v25";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-extras.js?v=2", "/mh-notify.js?v=3", "/mh-admin.js?v=1"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL).then(() => c.add('../mh-ads.js').catch(() => {}))).catch(() => {}).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {

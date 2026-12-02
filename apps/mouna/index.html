@@ -589,7 +589,7 @@ function renderPlanPage(){
       + (pl.included.length?'<div class="row2" style="margin:0 0 12px"><button class="btn" data-planshare style="flex:1;height:46px">مشاركة القائمة</button><button class="btn ghost" data-plancopy style="flex:1;height:46px">نسخ القائمة</button></div>':'')
       + listHtml + deferHtml + daysHtml
       + '<div class="hint">دي خطة بقواعد ثابتة على أسعارك اللي سجلتها وعلى العروض اللي حفظتها، والكميات محسوبة على عدد أفراد البيت ('+hh()+' أفراد) — مش شات ذكاء اصطناعي. لو غيّرت السعر أو حفظت عرض أرخص، الخطة بتتغير معاها.</div>'
-      + '<div class="footnote">© 2026 Mostafa Hesham, all rights reserved · <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a></div>'
+      + '<div class="footnote">© 2026 Mostafa Hesham, all rights reserved · <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.</div>'
     + '</main>';
 }
 
@@ -1103,5 +1103,6 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
 }
 })();
 </script>
+<script>window.MH_ADS={key:"",w:320,h:50}</script><script src="../mh-ads.js" defer></script>
 </body>
 </html>
