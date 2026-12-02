@@ -725,11 +725,13 @@ function editPersonSheet(id){
   openSheet('<h3 id="sheetTitle">تعديل البيانات</h3>'
     + '<div class="field"><label for="pn">الاسم</label><input id="pn" value="'+esc(p.name)+'" autocomplete="off"></div>'
     + '<div class="field"><label for="pp">رقم الموبايل</label><input id="pp" type="tel" inputmode="tel" dir="ltr" value="'+esc(p.phone||"")+'" placeholder="01xxxxxxxxx"></div>'
+    + '<div class="field"><label for="pcap">سقف السلف (اختياري)</label><input id="pcap" type="text" inputmode="decimal" placeholder="مثلاً 2000" value="'+(capOf(p.id)||"")+'" autocomplete="off"></div>'
     + '<div class="rowbtns"><button class="btn wide" id="savePerson">حفظ التعديل</button></div>'
     + '<div class="rowbtns" style="margin-top:10px"><button class="btn danger wide" id="delPerson">مسح الشخص وكل حركاته</button></div>');
   document.getElementById("savePerson").addEventListener("click",function(){
     var name=document.getElementById("pn").value.trim();
     if(!name){ toast("اكتب الاسم"); return; }
+    (function(){var c=document.getElementById("pcap");if(c){var v=parseFloat((c.value||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,""));setCap(p.id,v>0?v:0);}})();
     p.name=name; p.phone=document.getElementById("pp").value.replace(/[^\d+]/g,"");
     save(); closeSheet(); buzz(); renderPerson(p.id);
   });
@@ -763,9 +765,11 @@ function addTxSheet(personId,type){
     + '<div class="rowbtns"><button class="btn wide" id="saveTx">حفظ الحركة</button></div>');
   (function(){
     var w=document.getElementById("lendwarn"),sg=document.getElementById("seg"),cur=type;
-    var bal=balanceOf(personId),msg="";
+    var bal=balanceOf(personId),msg="",cap=capOf(personId),ae=document.getElementById("amt");
+    function over(){ var v=ae?parseFloat((ae.value||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,"")):0; return cap>0&&cur==="due"&&(Math.max(bal,0)+(v||0))>cap; }
     if(bal>0){ if(lateOf(personId)) msg="عنده "+money(bal)+" متأخرة، متأكد؟"; else if(quietN(personId)>=2) msg="اتّذكّر قبل كده ومسدّدش، متأكد؟"; }
-    function show(){ if(w){ w.textContent=msg; w.style.display=(msg&&cur==="due")?"block":"none"; } }
+    function show(){ if(!w) return; var m=over()?"هيعدّي السقف اللي حطيته ("+money(cap)+")":msg; w.textContent=m; w.style.display=(m&&cur==="due")?"block":"none"; }
+    if(ae) ae.addEventListener("input",show);
     if(sg) sg.addEventListener("click",function(e){ var bt=e.target.closest("[data-t]"); if(bt){ cur=bt.dataset.t; show(); } });
     show();
   })();
@@ -964,6 +968,8 @@ function payHint(id){
   var k=w.indexOf(Math.max.apply(null,w));
   return w[k]>=need?"يوم "+W[k]:"";
 }
+function capOf(id){try{return +(JSON.parse(localStorage.getItem("daftar.caps")||"{}")[id])||0;}catch(e){return 0;}}
+function setCap(id,v){try{var C=JSON.parse(localStorage.getItem("daftar.caps")||"{}")||{};if(v>0)C[id]=v;else delete C[id];localStorage.setItem("daftar.caps",JSON.stringify(C));}catch(e){}}
 function quietN(id){var L={};try{L=JSON.parse(localStorage.getItem("daftar.msgl")||"{}")||{};}catch(e){}var a=L[id]||[],pay=0;store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"){var c=t.createdAt||Date.parse(t.date)||0;if(c>pay)pay=c;}});return a.filter(function(x){return x>pay;}).length;}
 function markMsgd(id){try{var L=JSON.parse(localStorage.getItem("daftar.msgl")||"{}")||{};var a=L[id]||[];if(!a.length||Date.now()-a[a.length-1]>36e5)a.push(Date.now());L[id]=a.slice(-10);localStorage.setItem("daftar.msgl",JSON.stringify(L));}catch(e){}var m=msgMap();m[id]=Date.now();try{localStorage.setItem("daftar.msgd",JSON.stringify(m));}catch(e){}}
 function msgAgo(id){var t=msgMap()[id];if(!t)return "";var d=Math.floor((Date.now()-t)/864e5);return d<=0?"النهارده":d===1?"امبارح":d===2?"من يومين":(d<=10?"من "+d+" أيام":"من "+d+" يوم");}
