@@ -182,6 +182,107 @@ var LESSONS=[
    "<span class=\"kbd\">=UPPER(A1)</span> بتكبّر الحروف الإنجليزية كلها، و <span class=\"kbd\">=LOWER(A1)</span> بتصغّرها."],
   tasks:[{setup:{A1:"  EG-2026  "},ask:"الكود في A1 جاي بمسافات زيادة. نضّفه في <span class=\"kbd\">B1</span>.",need:{B1:"EG-2026"},rawHas:{B1:"TRIM"},hint:"=TRIM(A1)"},
    {setup:{A1:"egypt",A2:"CAIRO"},ask:"في <span class=\"kbd\">B1</span> حوّل «egypt» لحروف كبيرة، وفي <span class=\"kbd\">B2</span> حوّل «CAIRO» لحروف صغيرة.",need:{B1:"EGYPT",B2:"cairo"},rawHas:{B1:"UPPER",B2:"LOWER"},hint:"=UPPER(A1) و =LOWER(A2)"}]},
+
+ {id:"l21",lv:"محترف",title:"SUMIFS و COUNTIFS: الجمع والعدّ بأكتر من شرط",pts:[
+   "<span class=\"kbd\">=SUMIFS(نطاق_الجمع, نطاق_الشرط1, الشرط1, نطاق_الشرط2, الشرط2)</span> بتجمع الصفوف اللي بتحقق كل الشروط.",
+   "<span class=\"kbd\">=COUNTIFS(...)</span> نفس الفكرة بس بتعد. خد بالك: في SUMIFS نطاق الجمع بييجي <b>الأول</b> (عكس SUMIF)."],
+  tasks:[
+   {setup:{A1:"مبيعات",B1:"قاهرة",C1:"100",A2:"مبيعات",B2:"إسكندرية",C2:"80",A3:"مرتجعات",B3:"قاهرة",C3:"30",A4:"مبيعات",B4:"قاهرة",C4:"120"},
+    ask:"جدول عمليات: النوع في A، المدينة في B، المبلغ في C. اجمع مبيعات <b>القاهرة</b> بس في <span class=\"kbd\">D1</span>.",
+    need:{D1:220},rawHas:{D1:"SUMIFS"},ans:{D1:'=SUMIFS(C1:C4,A1:A4,"مبيعات",B1:B4,"قاهرة")'},hint:"=SUMIFS(C1:C4,A1:A4,\"مبيعات\",B1:B4,\"قاهرة\")"},
+   {setup:{A1:"مبيعات",B1:"قاهرة",C1:"100",A2:"مبيعات",B2:"إسكندرية",C2:"80",A3:"مرتجعات",B3:"قاهرة",C3:"30",A4:"مبيعات",B4:"قاهرة",C4:"120"},
+    ask:"عدّ كام عملية «مبيعات» حصلت في القاهرة في <span class=\"kbd\">D1</span>.",
+    need:{D1:2},rawHas:{D1:"COUNTIFS"},ans:{D1:'=COUNTIFS(A1:A4,"مبيعات",B1:B4,"قاهرة")'},hint:"=COUNTIFS(A1:A4,\"مبيعات\",B1:B4,\"قاهرة\")"}]},
+ {id:"l22",lv:"محترف",title:"AVERAGEIFS: المتوسط بشرط",pts:[
+   "<span class=\"kbd\">=AVERAGEIFS(نطاق_المتوسط, نطاق_الشرط, الشرط)</span> متوسط الصفوف المطابقة بس.",
+   "تقدر تحط الشرط على نفس نطاق المتوسط: <span class=\"kbd\">=AVERAGEIFS(C1:C4,C1:C4,\">60\")</span>."],
+  tasks:[
+   {setup:{A1:"علي",B1:"حاضر",C1:"80",A2:"منى",B2:"غايب",C2:"40",A3:"سامي",B3:"حاضر",C3:"70",A4:"هبة",B4:"حاضر",C4:"90"},
+    ask:"احسب متوسط درجات <b>الحاضرين</b> بس في <span class=\"kbd\">D1</span>.",
+    need:{D1:80},rawHas:{D1:"AVERAGEIFS"},ans:{D1:'=AVERAGEIFS(C1:C4,B1:B4,"حاضر")'},hint:"=AVERAGEIFS(C1:C4,B1:B4,\"حاضر\")"},
+   {setup:{A1:"علي",B1:"حاضر",C1:"80",A2:"منى",B2:"غايب",C2:"40",A3:"سامي",B3:"حاضر",C3:"70",A4:"هبة",B4:"حاضر",C4:"90"},
+    ask:"وفي <span class=\"kbd\">D2</span> متوسط الدرجات الأكبر من 60 (من غير ما تفرّق بين حاضر وغايب).",
+    need:{D2:80},rawHas:{D2:"AVERAGEIFS"},ans:{D2:'=AVERAGEIFS(C1:C4,C1:C4,">60")'},hint:"=AVERAGEIFS(C1:C4,C1:C4,\">60\")"}]},
+ {id:"l23",lv:"محترف",title:"XLOOKUP: البحث الحديث",pts:[
+   "<span class=\"kbd\">=XLOOKUP(اللي_بتدور_عليه, عمود_البحث, عمود_النتيجة, \"لو مش موجود\")</span>",
+   "أحسن من VLOOKUP: بيدور في أي عمود ويرجّع من أي عمود تاني (حتى اللي قبله)، وبحثه الدقيق هو الأصل، وفيه رد جاهز لو مش لاقي."],
+  tasks:[
+   {setup:{A1:"م100",B1:"تفاح",C1:"15",A2:"م101",B2:"موز",C2:"8",A3:"م102",B3:"عنب",C3:"20",E1:"م102"},
+    ask:"الكود م102 في E1. اكتب في <span class=\"kbd\">F1</span> معادلة XLOOKUP تجيب اسم المنتج.",
+    need:{F1:"عنب"},rawHas:{F1:"XLOOKUP"},ans:{F1:"=XLOOKUP(E1,A1:A3,B1:B3)"},hint:"=XLOOKUP(E1,A1:A3,B1:B3)"},
+   {setup:{A1:"م100",B1:"تفاح",C1:"15",A2:"م101",B2:"موز",C2:"8",A3:"م102",B3:"عنب",C3:"20"},
+    ask:"في <span class=\"kbd\">F1</span> دوّر على الكود «م500» وخلّي النتيجة «مش موجود» لو مش لاقيه (الوسيطة الرابعة).",
+    need:{F1:"مش موجود"},rawHas:{F1:"XLOOKUP"},ans:{F1:'=XLOOKUP("م500",A1:A3,B1:B3,"مش موجود")'},hint:"=XLOOKUP(\"م500\",A1:A3,B1:B3,\"مش موجود\")"}]},
+ {id:"l24",lv:"محترف",title:"IFS و SWITCH: وداعًا لـ IF المتداخلة",pts:[
+   "<span class=\"kbd\">=IFS(شرط1, نتيجة1, شرط2, نتيجة2, TRUE, نتيجة_أخيرة)</span> بتمشي على الشروط بالترتيب وأول شرط صح بيوقف.",
+   "<span class=\"kbd\">=SWITCH(القيمة, حالة1, نتيجة1, حالة2, نتيجة2, الافتراضي)</span> للمقارنة على قيم محددة."],
+  tasks:[
+   {setup:{A1:"85"},
+    ask:"الدرجة 85 في A1. اكتب في <span class=\"kbd\">B1</span> التقدير بـ IFS: 90 فأكتر «ممتاز»، 75 فأكتر «جيد جدًا»، 50 فأكتر «ناجح»، غير كده «راسب».",
+    need:{B1:"جيد جدًا"},rawHas:{B1:"IFS"},ans:{B1:'=IFS(A1>=90,"ممتاز",A1>=75,"جيد جدًا",A1>=50,"ناجح",TRUE,"راسب")'},hint:"=IFS(A1>=90,\"ممتاز\",A1>=75,\"جيد جدًا\",A1>=50,\"ناجح\",TRUE,\"راسب\")"},
+   {setup:{A1:"ج"},
+    ask:"الحرف في A1 بيعبّر عن ترتيب. اكتب في <span class=\"kbd\">B1</span> بـ SWITCH: «أ» تعني «أول»، «ب» تعني «ثاني»، «ج» تعني «تالت»، وأي حاجة تانية «؟».",
+    need:{B1:"تالت"},rawHas:{B1:"SWITCH"},ans:{B1:'=SWITCH(A1,"أ","أول","ب","ثاني","ج","تالت","؟")'},hint:"=SWITCH(A1,\"أ\",\"أول\",\"ب\",\"ثاني\",\"ج\",\"تالت\",\"؟\")"}]},
+ {id:"l25",lv:"محترف",title:"SUBSTITUTE و FIND: تعديل النصوص والبحث فيها",pts:[
+   "<span class=\"kbd\">=SUBSTITUTE(النص, القديم, الجديد)</span> بتبدل كل مرات الكلمة (وفيها وسيطة رابعة لو عايز مرة معينة بس).",
+   "<span class=\"kbd\">=FIND(حرف, النص)</span> بترجّع مكان أول ظهور (بحساسية للحروف)، و <span class=\"kbd\">=SEARCH</span> زيها من غير حساسية."],
+  tasks:[
+   {setup:{A1:"فاتورة-قاهرة-2026"},
+    ask:"النص في A1 فيه اسم مدينة غلط. بدّل «قاهرة» بـ «إسكندرية» في <span class=\"kbd\">B1</span>.",
+    need:{B1:"فاتورة-إسكندرية-2026"},rawHas:{B1:"SUBSTITUTE"},ans:{B1:'=SUBSTITUTE(A1,"قاهرة","إسكندرية")'},hint:"=SUBSTITUTE(A1,\"قاهرة\",\"إسكندرية\")"},
+   {setup:{A1:"فاتورة-قاهرة-2026"},
+    ask:"في <span class=\"kbd\">B1</span> اجيب مكان أول شرطة «-» في النص.",
+    need:{B1:7},rawHas:{B1:"FIND"},ans:{B1:'=FIND("-",A1)'},hint:"=FIND(\"-\",A1)"}]},
+ {id:"l26",lv:"محترف",title:"التواريخ: DATE و YEAR و MONTH و DAY و DAYS",pts:[
+   "إكسل بيخزن التاريخ كرقم (عدد الأيام من 1900)، و <span class=\"kbd\">=DATE(السنة, الشهر, اليوم)</span> بتبني الرقم ده.",
+   "بتطلّع منه أجزاءه بـ <span class=\"kbd\">YEAR</span> و <span class=\"kbd\">MONTH</span> و <span class=\"kbd\">DAY</span>، والفرق بين تاريخين بـ <span class=\"kbd\">=DAYS(الأحدث, الأقدم)</span>."],
+  tasks:[
+   {setup:{A1:"2026-03-15"},
+    ask:"A1 فيه تاريخ كنص. في <span class=\"kbd\">B1</span> حوّله لتاريخ حقيقي بـ DATEVALUE، وفي <span class=\"kbd\">B2</span> استخرج رقم الشهر منه.",
+    need:{B1:46096,B2:3},rawHas:{B1:"DATEVALUE",B2:"MONTH"},ans:{B1:'=DATEVALUE(A1)',B2:'=MONTH(B1)'},hint:"=DATEVALUE(A1) وبعدين =MONTH(B1)"},
+   {setup:{},
+    ask:"في <span class=\"kbd\">A1</span> احسب كام يوم من أول 2026 لآخرها: DAYS بين DATE(2026,12,31) و DATE(2026,1,1).",
+    need:{A1:364},rawHas:{A1:"DAYS"},ans:{A1:"=DAYS(DATE(2026,12,31),DATE(2026,1,1))"},hint:"=DAYS(DATE(2026,12,31),DATE(2026,1,1))"}]},
+ {id:"l27",lv:"محترف",title:"DATEDIF و EDATE و EOMONTH: حسابات المدة",pts:[
+   "<span class=\"kbd\">=DATEDIF(البداية, النهاية, \"Y\")</span> السنين الكاملة، و \"M\" الشهور الكاملة، و \"D\" الأيام. مثالية لحساب السن ومدة الخدمة.",
+   "<span class=\"kbd\">=EDATE(تاريخ, عدد شهور)</span> بتحرّك بالشهور، و <span class=\"kbd\">=EOMONTH(تاريخ, 0)</span> بتجيب آخر يوم في الشهر (ميعاد الاستحقاق)."],
+  tasks:[
+   {setup:{A1:"2000-05-11"},
+    ask:"تاريخ ميلاد في A1. في <span class=\"kbd\">B1</span> احسب السن بالسنين الكاملة عند تاريخ 2026-12-02.",
+    need:{B1:26},rawHas:{B1:"DATEDIF"},ans:{B1:'=DATEDIF(DATEVALUE(A1),DATE(2026,12,2),"Y")'},hint:"=DATEDIF(DATEVALUE(A1),DATE(2026,12,2),\"Y\")"},
+   {setup:{},
+    ask:"فاتورة بتستحق آخر شهر فبراير 2026. في <span class=\"kbd\">A1</span> اجيب تاريخ آخر يوم في الشهر بـ EOMONTH من يوم 10 فبراير.",
+    need:{A1:46081},rawHas:{A1:"EOMONTH"},ans:{A1:"=EOMONTH(DATE(2026,2,10),0)"},hint:"=EOMONTH(DATE(2026,2,10),0)"}]},
+ {id:"l28",lv:"محترف",title:"MEDIAN و LARGE و SMALL و RANK",pts:[
+   "<span class=\"kbd\">=MEDIAN(النطاق)</span> القيمة اللي في النص (أحسن من المتوسط لما فيه قيم شاذة).",
+   "<span class=\"kbd\">=LARGE(النطاق, 2)</span> تاني أكبر قيمة، و <span class=\"kbd\">=SMALL(النطاق, 1)</span> أصغر قيمة، و <span class=\"kbd\">=RANK(القيمة, النطاق)</span> ترتيب القيمة تنازليًا."],
+  tasks:[
+   {setup:{A1:"70",A2:"90",A3:"80",A4:"60",A5:"100"},
+    ask:"درجات في A1:A5. في <span class=\"kbd\">B1</span> اجيب الوسيط (القيمة اللي في النص).",
+    need:{B1:80},rawHas:{B1:"MEDIAN"},ans:{B1:"=MEDIAN(A1:A5)"},hint:"=MEDIAN(A1:A5)"},
+   {setup:{A1:"70",A2:"90",A3:"80",A4:"60",A5:"100"},
+    ask:"في <span class=\"kbd\">B1</span> تاني أعلى درجة، وفي <span class=\"kbd\">B2</span> ترتيب الدرجة اللي في A2 (الأعلى رقم 1).",
+    need:{B1:90,B2:2},rawHas:{B1:"LARGE",B2:"RANK"},ans:{B1:"=LARGE(A1:A5,2)",B2:"=RANK(A2,A1:A5)"},hint:"=LARGE(A1:A5,2) و =RANK(A2,A1:A5)"}]},
+ {id:"l29",lv:"محترف",title:"SUMPRODUCT: اضرب واجمع في خطوة",pts:[
+   "<span class=\"kbd\">=SUMPRODUCT(عمود1, عمود2)</span> بتضرب كل صف في اللي قصاده وبعدين تجمع النواتج.",
+   "دي معادلة «إجمالي الفاتورة» من غير عمود مساعد: سعر × كمية لكل سطر ومجموعهم مرة واحدة."],
+  tasks:[
+   {setup:{A1:"15",B1:"3",A2:"8",B2:"5",A3:"20",B3:"2"},
+    ask:"أسعار في A وكميات في B. احسب إجمالي الفاتورة في <span class=\"kbd\">C1</span> بمعادلة واحدة.",
+    need:{C1:125},rawHas:{C1:"SUMPRODUCT"},ans:{C1:"=SUMPRODUCT(A1:A3,B1:B3)"},hint:"=SUMPRODUCT(A1:A3,B1:B3)"},
+   {setup:{A1:"15",B1:"3",A2:"8",B2:"5",A3:"20",B3:"2"},
+    ask:"وفي <span class=\"kbd\">C2</span> اجمع مربعات الكميات (B في B) — هتستخدمها في الإحصا.",
+    need:{C2:38},rawHas:{C2:"SUMPRODUCT"},ans:{C2:"=SUMPRODUCT(B1:B3,B1:B3)"},hint:"=SUMPRODUCT(B1:B3,B1:B3)"}]},
+ {id:"l30",lv:"محترف",title:"دوال الفحص IS والتنسيق TEXT",pts:[
+   "<span class=\"kbd\">ISNUMBER</span> و <span class=\"kbd\">ISTEXT</span> و <span class=\"kbd\">ISBLANK</span> بترجّع TRUE/FALSE، وبتتقفل مع IF عشان تنضّف بيانات جاية من مصادر مختلفة.",
+   "<span class=\"kbd\">=TEXT(الرقم, \"#,##0.00\")</span> بتنسّق الرقم كتابةً: فواصل الآلاف والكسور و \"0%\" للنسبة."],
+  tasks:[
+   {setup:{A1:"123",A2:"نص",A3:""},
+    ask:"في <span class=\"kbd\">B1</span> اكتب معادلة تطلع «رقم» لو A1 رقم و«مش رقم» غير كده. وفي <span class=\"kbd\">B3</span> معادلة تطلع «فاضي» لو A3 فاضية.",
+    need:{B1:"رقم",B3:"فاضي"},rawHas:{B1:"ISNUMBER",B3:"ISBLANK"},ans:{B1:'=IF(ISNUMBER(A1),"رقم","مش رقم")',B3:'=IF(ISBLANK(A3),"فاضي","مليان")'},hint:"=IF(ISNUMBER(A1),\"رقم\",\"مش رقم\") و =IF(ISBLANK(A3),\"فاضي\",\"مليان\")"},
+   {setup:{A1:"1234.567"},
+    ask:"في <span class=\"kbd\">B1</span> نسّق الرقم اللي في A1 بفاصلة الآلاف وخانتين عشريتين (النتيجة نص شكله 1,234.57).",
+    need:{B1:"1,234.57"},rawHas:{B1:"TEXT"},ans:{B1:'=TEXT(A1,"#,##0.00")'},hint:"=TEXT(A1,\"#,##0.00\")"}]}
 ];
 
 /* ---------- حالة الشاشة ---------- */

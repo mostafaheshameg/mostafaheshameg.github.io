@@ -383,6 +383,223 @@
       return parts.join(d);
     }
   };
+  /* ---------- pro pack: ifs-family, lookup, text, dates, stats ---------- */
+  function rangeCells(arg) {
+    if (!arg || !arg.map) return null;
+    return cellsInRange(arg.a, arg.b).map(function (a) { return arg.map[a]; });
+  }
+  function ifsAgg(a, mode) {
+    // mode: "sum" | "count" | "avg". SUMIFS/AVERAGEIFS: a[0]=target range, then pairs. COUNTIFS: pairs only.
+    var target = null, pairs = a;
+    if (mode !== "count") { target = rangeCells(a[0]); pairs = a.slice(1); if (!target) return ERR("#VALUE!"); }
+    if (pairs.length % 2 !== 0 || pairs.length < 2) return ERR("#VALUE!");
+    var sets = [];
+    for (var i = 0; i < pairs.length; i += 2) {
+      var vals = rangeCells(pairs[i]); if (!vals) return ERR("#VALUE!");
+      var f = critFn(pairs[i + 1]); if (!f) return ERR("#VALUE!");
+      sets.push({ vals: vals, f: f });
+    }
+    var n = sets[0].vals.length, total = 0, cnt = 0;
+    for (var r = 0; r < n; r++) {
+      var ok = true, emptySeen = false;
+      for (var s = 0; s < sets.length; s++) {
+        var v = sets[s].vals[r];
+        if (v === "" || v == null) { emptySeen = true; break; }
+        if (!sets[s].f(v)) { ok = false; break; }
+      }
+      if (emptySeen || !ok) continue;
+      if (mode === "count") { cnt++; continue; }
+      var tv = target[r];
+      if (typeof tv === "number") { total += tv; cnt++; }
+    }
+    if (mode === "count") return cnt;
+    if (mode === "avg") return cnt ? total / cnt : ERR("#DIV/0!");
+    return total;
+  }
+  var DAY_MS = 86400000, SERIAL0 = 25569; // serial of 1970-01-01
+  function ymdToSerial(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / DAY_MS) + SERIAL0; }
+  function serialToYMD(s) { var t = new Date(Math.round((s - SERIAL0) * DAY_MS)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+  function serialArg(v) { var n = num(v); return isErr(n) ? n : Math.floor(n); }
+
+  FUNCS.SUMIFS = function (a) { return ifsAgg(a, "sum"); };
+  FUNCS.COUNTIFS = function (a) { return ifsAgg(a, "count"); };
+  FUNCS.AVERAGEIFS = function (a) { return ifsAgg(a, "avg"); };
+  FUNCS.XLOOKUP = function (a) {
+    var lk = rangeCells(a[1]), rt = rangeCells(a[2]);
+    if (!lk || !rt) return ERR("#VALUE!");
+    var key = a[0];
+    for (var i = 0; i < lk.length; i++) {
+      var v = lk[i];
+      if (typeof v === "number" && typeof key === "number" ? v === key : toText(v).toLowerCase() === toText(key).toLowerCase()) return rt[i];
+    }
+    return a.length > 3 ? a[3] : ERR("#N/A");
+  };
+  FUNCS.HLOOKUP = function (a) {
+    if (!a[1] || !a[1].map) return ERR("#VALUE!");
+    var key = a[0], rows = rangeRows(a[1]);
+    var idx = num(a[2]); if (isErr(idx)) return idx;
+    if (idx < 1 || idx > rows.length) return ERR("#REF!");
+    var approx = a.length < 4 || truthy(a[3]);
+    var header = rows[0], c;
+    if (!approx) {
+      for (c = 0; c < header.length; c++) {
+        var v = header[c];
+        if (typeof v === "number" && typeof key === "number" ? v === key : toText(v).toLowerCase() === toText(key).toLowerCase()) return rows[idx - 1][c];
+      }
+      return ERR("#N/A");
+    }
+    var best = -1;
+    for (c = 0; c < header.length; c++) {
+      var hv = header[c];
+      var okm = typeof hv === "number" && typeof key === "number" ? hv <= key : toText(hv).toLowerCase() <= toText(key).toLowerCase();
+      if (okm) best = c; else break;
+    }
+    return best < 0 ? ERR("#N/A") : rows[idx - 1][best];
+  };
+  FUNCS.IFS = function (a) { for (var i = 0; i + 1 < a.length; i += 2) { if (truthy(a[i])) return a[i + 1]; } return ERR("#N/A"); };
+  FUNCS.SWITCH = function (a) {
+    var e = a[0];
+    for (var i = 1; i + 1 < a.length; i += 2) { if (cmp("=", e, a[i])) return a[i + 1]; }
+    return a.length % 2 === 0 ? a[a.length - 1] : ERR("#N/A");
+  };
+  FUNCS.XOR = function (a) { var n = 0; a.forEach(function (x) { if (truthy(x)) n++; }); return n % 2 === 1; };
+  FUNCS.SUBSTITUTE = function (a) {
+    var s = toText(a[0]), old = toText(a[1]), nw = toText(a[2]);
+    if (old === "") return s;
+    if (a.length > 3) {
+      var want = num(a[3]), seen = 0, out = "", pos = 0;
+      for (;;) {
+        var p = s.indexOf(old, pos);
+        if (p < 0) { out += s.slice(pos); break; }
+        seen++;
+        out += s.slice(pos, p) + (seen === want ? nw : old);
+        pos = p + old.length;
+      }
+      return out;
+    }
+    return s.split(old).join(nw);
+  };
+  FUNCS.REPLACE = function (a) {
+    var s = toText(a[0]), st = num(a[1]), n = num(a[2]), nw = toText(a[3]);
+    if (isErr(st) || isErr(n)) return ERR("#VALUE!");
+    return s.slice(0, st - 1) + nw + s.slice(st - 1 + n);
+  };
+  FUNCS.FIND = function (a) {
+    var sub = toText(a[0]), s = toText(a[1]), st = a.length > 2 ? num(a[2]) : 1;
+    var p = s.indexOf(sub, st - 1);
+    return p < 0 ? ERR("#VALUE!") : p + 1;
+  };
+  FUNCS.SEARCH = function (a) {
+    var sub = toText(a[0]).toLowerCase(), s = toText(a[1]).toLowerCase(), st = a.length > 2 ? num(a[2]) : 1;
+    var p = s.indexOf(sub, st - 1);
+    return p < 0 ? ERR("#VALUE!") : p + 1;
+  };
+  FUNCS.TEXT = function (a) {
+    var v = num(a[0]); if (isErr(v)) return v;
+    var f = toText(a[1]);
+    var pct = f.indexOf("%") >= 0;
+    var dec = (f.split(".")[1] || "").replace(/[^0#].*$/, "").length;
+    var grp = f.indexOf(",") >= 0;
+    var x = pct ? v * 100 : v;
+    var s = x.toFixed(dec);
+    if (grp) { var p = s.split("."); var neg = p[0][0] === "-" ? "-" : ""; var digs = neg ? p[0].slice(1) : p[0]; p[0] = neg + digs.replace(/\B(?=(\d{3})+(?!\d))/g, ","); s = p.join("."); }
+    return pct ? s + "%" : s;
+  };
+  FUNCS.DATE = function (a) {
+    var y = num(a[0]), m = num(a[1]), d = num(a[2]);
+    if (isErr(y) || isErr(m) || isErr(d)) return ERR("#VALUE!");
+    if (y < 100) y += 1900;
+    return ymdToSerial(y, m, d);
+  };
+  FUNCS.DATEVALUE = function (a) {
+    var m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(toText(a[0]).trim());
+    return m ? ymdToSerial(+m[1], +m[2], +m[3]) : ERR("#VALUE!");
+  };
+  FUNCS.YEAR = function (a) { var s = serialArg(a[0]); return isErr(s) ? s : serialToYMD(s).y; };
+  FUNCS.MONTH = function (a) { var s = serialArg(a[0]); return isErr(s) ? s : serialToYMD(s).m; };
+  FUNCS.DAY = function (a) { var s = serialArg(a[0]); return isErr(s) ? s : serialToYMD(s).d; };
+  FUNCS.DAYS = function (a) { var e = serialArg(a[0]), s = serialArg(a[1]); if (isErr(e) || isErr(s)) return ERR("#VALUE!"); return e - s; };
+  FUNCS.DATEDIF = function (a) {
+    var s = serialArg(a[0]), e = serialArg(a[1]), u = toText(a[2]).toUpperCase();
+    if (isErr(s) || isErr(e)) return ERR("#VALUE!");
+    if (e < s) return ERR("#NUM!");
+    if (u === "D") return e - s;
+    var A = serialToYMD(s), B = serialToYMD(e);
+    var months = (B.y - A.y) * 12 + (B.m - A.m) - (B.d < A.d ? 1 : 0);
+    if (u === "M") return months;
+    if (u === "Y") return Math.floor(months / 12);
+    return ERR("#VALUE!");
+  };
+  FUNCS.EDATE = function (a) {
+    var s = serialArg(a[0]), k = num(a[1]);
+    if (isErr(s) || isErr(k)) return ERR("#VALUE!");
+    var A = serialToYMD(s);
+    var dt = Date.UTC(A.y, A.m - 1 + k, A.d);
+    var t = new Date(dt);
+    if (t.getUTCDate() !== A.d) dt = Date.UTC(A.y, A.m - 1 + k + 1, 0);
+    return Math.round(dt / DAY_MS) + SERIAL0;
+  };
+  FUNCS.EOMONTH = function (a) {
+    var s = serialArg(a[0]), k = num(a[1]);
+    if (isErr(s) || isErr(k)) return ERR("#VALUE!");
+    var A = serialToYMD(s);
+    return Math.round(Date.UTC(A.y, A.m - 1 + k + 1, 0) / DAY_MS) + SERIAL0;
+  };
+  FUNCS.WEEKDAY = function (a) {
+    var s = serialArg(a[0]); if (isErr(s)) return s;
+    var dow = new Date((s - SERIAL0) * DAY_MS).getUTCDay(); // 0=Sun
+    var t = a.length > 1 ? num(a[1]) : 1;
+    return t === 2 ? ((dow + 6) % 7) + 1 : dow + 1;
+  };
+  FUNCS.WORKDAY = function (a) {
+    var s = serialArg(a[0]), k = num(a[1]);
+    if (isErr(s) || isErr(k)) return ERR("#VALUE!");
+    var step = k >= 0 ? 1 : -1, left = Math.abs(k), cur = s;
+    while (left > 0) {
+      cur += step;
+      var dow = new Date((cur - SERIAL0) * DAY_MS).getUTCDay();
+      if (dow !== 0 && dow !== 6) left--;
+    }
+    return cur;
+  };
+  FUNCS.MEDIAN = function (a) {
+    var f = flat(a).slice().sort(function (x, y) { return x - y; });
+    if (!f.length) return ERR("#DIV/0!");
+    var m = f.length >> 1;
+    return f.length % 2 ? f[m] : (f[m - 1] + f[m]) / 2;
+  };
+  FUNCS.LARGE = function (a) { var f = flat([a[0]]).slice().sort(function (x, y) { return y - x; }); var k = num(a[1]); return (k >= 1 && k <= f.length) ? f[k - 1] : ERR("#NUM!"); };
+  FUNCS.SMALL = function (a) { var f = flat([a[0]]).slice().sort(function (x, y) { return x - y; }); var k = num(a[1]); return (k >= 1 && k <= f.length) ? f[k - 1] : ERR("#NUM!"); };
+  FUNCS.RANK = function (a) {
+    var v = num(a[0]); if (isErr(v)) return v;
+    var f = flat([a[1]]), asc = a.length > 2 && num(a[2]) !== 0, n = 1;
+    f.forEach(function (x) { if (asc ? x < v : x > v) n++; });
+    return n;
+  };
+  FUNCS.SUMPRODUCT = function (a) {
+    var sets = a.map(rangeCells);
+    if (sets.some(function (s) { return !s; })) return ERR("#VALUE!");
+    var n = sets[0].length, total = 0;
+    for (var i = 0; i < n; i++) {
+      var p = 1;
+      for (var s = 0; s < sets.length; s++) { var v = sets[s][i]; p *= (typeof v === "number") ? v : 0; }
+      total += p;
+    }
+    return total;
+  };
+  FUNCS.STDEV = function (a) {
+    var f = flat(a); if (f.length < 2) return ERR("#DIV/0!");
+    var m = f.reduce(function (x, y) { return x + y; }, 0) / f.length;
+    return Math.sqrt(f.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / (f.length - 1));
+  };
+  FUNCS.CEILING = function (a) { var v = num(a[0]), s = a.length > 1 ? num(a[1]) : 1; if (isErr(v) || isErr(s) || s === 0) return ERR("#VALUE!"); return Math.ceil(v / s) * s; };
+  FUNCS.FLOOR = function (a) { var v = num(a[0]), s = a.length > 1 ? num(a[1]) : 1; if (isErr(v) || isErr(s) || s === 0) return ERR("#VALUE!"); return Math.floor(v / s) * s; };
+  FUNCS.MROUND = function (a) { var v = num(a[0]), s = num(a[1]); if (isErr(v) || isErr(s) || s === 0) return ERR("#VALUE!"); return Math.round(v / s) * s; };
+  FUNCS.ISNUMBER = function (a) { return typeof a[0] === "number"; };
+  FUNCS.ISTEXT = function (a) { return typeof a[0] === "string" && a[0] !== ""; };
+  FUNCS.ISBLANK = function (a) { return a[0] === "" || a[0] == null; };
+  FUNCS.ISERROR = function (a) { return !!isErr(a[0]); };
+
   // أسماء بديلة بالعربي لبعض الدوال
   FUNCS["جمع"] = FUNCS.SUM; FUNCS["متوسط"] = FUNCS.AVERAGE; FUNCS["أكبر"] = FUNCS.MAX; FUNCS["أصغر"] = FUNCS.MIN; FUNCS["عد"] = FUNCS.COUNT;
   FUNCS["لو"] = FUNCS.IF; FUNCS["عد_لو"] = FUNCS.COUNTIF; FUNCS["جمع_لو"] = FUNCS.SUMIF; FUNCS["طول"] = FUNCS.LEN;
@@ -390,7 +607,7 @@
   function callFunc(name, args) {
     var f = FUNCS[name];
     if (!f) return ERR("#NAME?");
-    if (name !== "IFERROR" && name !== "IF") for (var i = 0; i < args.length; i++) if (isErr(args[i])) return args[i];
+    if (name !== "IFERROR" && name !== "IF" && name !== "ISERROR") for (var i = 0; i < args.length; i++) if (isErr(args[i])) return args[i];
     var out = f(args);
     if (out && out.list !== undefined && out.map !== undefined) return ERR("#VALUE!");
     return out;
