@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<!-- © 2026 Mostafa Hesham, all rights reserved -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أوراقي — وثائقك ما تفوتش</title>
+<meta name="description" content="سجّل تواريخ انتهاء البطاقة والجواز والرخص وكل ورقة مهمة، واعرف فاضل قد إيه عليها، من غير نت.">
+<meta name="theme-color" content="#0f766e">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أوراقي">
+<style>
+:root{
+  --bg:#f4f7f6;--card:#fff;--ink:#12201d;--ink2:#55635f;--ink3:#8b968f;--line:#e2e8e5;
+  --accent:#0f766e;--accent-soft:#e0f2ef;--pos:#0b7a52;--pos-soft:#e2f4ec;
+  --warn:#b45309;--warn-soft:#fdf0dd;--neg:#c0392b;--neg-soft:#fce8e5;
+  --r:18px;--tap:44px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1312;--card:#151d1b;--ink:#e9f1ee;--ink2:#a3b1ac;--ink3:#77847f;--line:#243029;--accent:#4fd6c8;--accent-soft:#12302c;--pos:#3ddc9a;--pos-soft:#0f2b22;--warn:#fbbf24;--warn-soft:#33270e;--neg:#ff8a7a;--neg-soft:#33150f}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",system-ui,Tahoma,Arial,sans-serif;line-height:1.6;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
+.topbar{display:flex;align-items:center;gap:10px}
+.topbar h1{margin:0;font-size:24px;flex:1}
+.topbar h1 small{display:block;font-size:12.5px;font-weight:400;color:var(--ink2)}
+.icobtn{width:var(--tap);height:var(--tap);border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:19px;display:grid;place-items:center;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:22px;line-height:1.2}
+.stat span{font-size:12px;color:var(--ink2)}
+.stat.s-warn b{color:var(--warn)}
+.stat.s-neg b{color:var(--neg)}
+.tabs{display:flex;gap:8px;margin:4px 0 14px;overflow-x:auto;padding-bottom:2px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.doc .em{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;flex:none;background:var(--accent-soft)}
+.doc .inf{flex:1;min-width:0}
+.doc .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc .sub{font-size:12.5px;color:var(--ink2)}
+.chip{flex:none;font-size:12px;font-weight:800;border-radius:9px;padding:5px 10px}
+.chip.ok{background:var(--pos-soft);color:var(--pos)}
+.chip.soon{background:var(--warn-soft);color:var(--warn)}
+.chip.exp{background:var(--neg-soft);color:var(--neg)}
+.rowbtns{display:flex;gap:6px;margin-top:8px}
+.mbtn{border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:9px;font-family:inherit;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer}
+.mbtn.del{color:var(--neg)}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--r);padding:34px 16px;text-align:center;color:var(--ink2);font-size:14px;margin-top:8px}
+.empty b{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}
+.fab{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);max-width:calc(520px - 32px);width:calc(100% - 32px);background:var(--accent);color:#fff;border:none;border-radius:16px;padding:14px;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(15,118,110,.35);z-index:5}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;display:none}
+.sheetbg.open{display:block}
+.sheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);z-index:11;display:none}
+.sheet.open{display:block}
+.sheet h3{margin:0 0 12px;font-size:17px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.fld input,.fld select{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:15px;padding:11px 12px}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--accent)}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.typ{border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer}
+.typ .e{display:block;font-size:20px;margin-bottom:2px}
+.typ.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.sheet .save{width:100%;background:var(--accent);color:#fff;border:none;border-radius:14px;padding:13px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-top:4px}
+.sheet .cancel{width:100%;background:none;border:none;color:var(--ink2);font-family:inherit;font-size:13px;padding:10px;cursor:pointer}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:700;z-index:20;display:none;max-width:90%}
+.toast.show{display:block}
+.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.site-foot a{color:inherit}
+</style>
+<script src="/auth.js"></script>
+<script src="/mh-admin.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="topbar">
+      <h1>أوراقي <small>وثائقك المهمة وتواريخ انتهائها، في مكان واحد</small></h1>
+      <button class="icobtn" id="acctBtn" title="الحساب" aria-label="الحساب">👤</button>
+    </div>
+  </header>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+  <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>
+</div>
+<button class="fab" id="addBtn">＋ ضيف وثيقة</button>
+<div class="sheetbg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <h3 id="sheetTitle">وثيقة جديدة</h3>
+  <div class="fld"><label>نوع الوثيقة</label><div class="types" id="types"></div></div>
+  <div class="fld"><label>اسم مخصص (اختياري)</label><input id="fName" type="text" placeholder="مثال: بطاقة البنك، عقد الشقة"></div>
+  <div class="fld"><label>تاريخ الانتهاء</label><input id="fDate" type="date" dir="ltr"></div>
+  <div class="fld"><label>رقم الوثيقة أو ملاحظة (اختياري)</label><input id="fNote" type="text" placeholder="أي حاجة تفتكرك بيها"></div>
+  <button class="save" id="saveBtn">حفظ</button>
+  <button class="cancel" id="cancelBtn">إلغاء</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var KEY="waraqi.v1";
+var TYPES=[
+  {id:"idcard",n:"بطاقة الرقم القومي",e:"🪪"},
+  {id:"passport",n:"جواز السفر",e:"🛂"},
+  {id:"driving",n:"رخصة القيادة",e:"🚗"},
+  {id:"car",n:"رخصة السيارة",e:"🚙"},
+  {id:"insurance",n:"التأمين",e:"🛡️"},
+  {id:"sub",n:"اشتراك / عضوية",e:"🎫"},
+  {id:"contract",n:"عقد",e:"📄"},
+  {id:"cert",n:"شهادة",e:"🎓"},
+  {id:"other",n:"أخرى",e:"📁"}
+];
+var store={docs:[]};
+var filter="all";
+var editId=null;
+var selType="idcard";
+var $=function(s){return document.querySelector(s)};
+
+function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.docs)) store=s; }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } }
+function toast(m){ var t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show")},2200); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}) }
+function typeOf(id){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===id) return TYPES[i]; return TYPES[TYPES.length-1]; }
+function todayMs(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+function daysLeft(doc){ var t=new Date(doc.expiry+"T00:00:00"); return Math.round((t.getTime()-todayMs())/86400000); }
+function fmtDays(n){ if(n===1) return "يوم"; if(n===2) return "يومين"; if(n>=3&&n<=10) return n+" أيام"; return n+" يوم"; }
+function chipInfo(d){
+  if(d<0) return {cls:"exp",txt:"منتهية من "+fmtDays(-d)};
+  if(d===0) return {cls:"exp",txt:"تنتهي النهارده"};
+  if(d===1) return {cls:"soon",txt:"تنتهي بكرة"};
+  if(d<=30) return {cls:"soon",txt:"باقي "+fmtDays(d)};
+  return {cls:"ok",txt:"باقي "+fmtDays(d)};
+}
+function fmtDate(iso){ try{ return new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"long",year:"numeric"}).format(new Date(iso+"T00:00:00")); }catch(e){ return iso; } }
+
+function renderStats(){
+  var soon=0,exp=0;
+  store.docs.forEach(function(doc){ var d=daysLeft(doc); if(d<0) exp++; else if(d<=30) soon++; });
+  $("#stats").innerHTML=
+    '<div class="stat"><b>'+store.docs.length+'</b><span>وثيقة</span></div>'+
+    '<div class="stat s-warn"><b>'+soon+'</b><span>قربت تنتهي</span></div>'+
+    '<div class="stat s-neg"><b>'+exp+'</b><span>منتهية</span></div>';
+}
+var TABS=[["all","الكل"],["ok","سارية"],["soon","قربت تنتهي"],["exp","منتهية"]];
+function renderTabs(){
+  $("#tabs").innerHTML=TABS.map(function(t){
+    return '<button class="tab'+(filter===t[0]?" on":"")+'" data-tab="'+t[0]+'">'+t[1]+'</button>';
+  }).join("");
+}
+function renderList(){
+  var docs=store.docs.slice().sort(function(a,b){ return a.expiry<b.expiry?-1:1; });
+  docs=docs.filter(function(doc){
+    var d=daysLeft(doc);
+    if(filter==="exp") return d<0;
+    if(filter==="soon") return d>=0&&d<=30;
+    if(filter==="ok") return d>30;
+    return true;
+  });
+  if(!store.docs.length){
+    $("#list").innerHTML='<div class="empty"><b>لسه مفيش وثائق</b>ضيف البطاقة والجواز والرخص، وهنقولك فاضل قد إيه على كل واحدة.</div>';
+    return;
+  }
+  if(!docs.length){
+    $("#list").innerHTML='<div class="empty"><b>مفيش حاجة هنا</b>جرب تصنيف تاني.</div>';
+    return;
+  }
+  $("#list").innerHTML=docs.map(function(doc){
+    var ty=typeOf(doc.type), d=daysLeft(doc), c=chipInfo(d);
+    var nm=doc.name&&doc.name.trim()?doc.name:ty.n;
+    var sub=ty.n+" · ينتهي "+fmtDate(doc.expiry)+(doc.note?" · "+esc(doc.note):"");
+    return '<div class="doc" data-id="'+doc.id+'">'+
+      '<div class="em">'+ty.e+'</div>'+
+      '<div class="inf"><div class="nm">'+esc(nm)+'</div><div class="sub">'+sub+'</div>'+
+      '<div class="rowbtns"><button class="mbtn" data-edit="'+doc.id+'">تعديل</button><button class="mbtn del" data-del="'+doc.id+'">مسح</button></div></div>'+
+      '<span class="chip '+c.cls+'">'+c.txt+'</span></div>';
+  }).join("");
+}
+function render(){ renderStats(); renderTabs(); renderList(); }
+
+/* ----- sheet ----- */
+function openSheet(doc){
+  editId=doc?doc.id:null;
+  selType=doc?doc.type:"idcard";
+  $("#sheetTitle").textContent=doc?"تعديل الوثيقة":"وثيقة جديدة";
+  $("#fName").value=doc?(doc.name||""):"";
+  $("#fDate").value=doc?doc.expiry:"";
+  $("#fNote").value=doc?(doc.note||""):"";
+  $("#saveBtn").textContent=doc?"حفظ التعديل":"حفظ الوثيقة";
+  renderTypes();
+  $("#sheetBg").classList.add("open");
+  $("#sheet").classList.add("open");
+}
+function closeSheet(){ $("#sheetBg").classList.remove("open"); $("#sheet").classList.remove("open"); }
+function renderTypes(){
+  $("#types").innerHTML=TYPES.map(function(t){
+    return '<div class="typ'+(selType===t.id?" on":"")+'" data-type="'+t.id+'"><span class="e">'+t.e+'</span>'+t.n+'</div>';
+  }).join("");
+}
+function saveDoc(){
+  var dt=$("#fDate").value;
+  if(!dt){ toast("اختار تاريخ الانتهاء"); return; }
+  var rec={ id:editId||("d"+Date.now().toString(36)), type:selType,
+    name:$("#fName").value.trim(), expiry:dt, note:$("#fNote").value.trim() };
+  if(editId){
+    for(var i=0;i<store.docs.length;i++) if(store.docs[i].id===editId){ store.docs[i]=rec; break; }
+    toast("اتحفظ التعديل");
+  }else{
+    store.docs.push(rec);
+    toast("اتضافت الوثيقة");
+  }
+  save(); closeSheet(); render();
+}
+
+/* ----- events ----- */
+$("#addBtn").addEventListener("click",function(){ openSheet(null); });
+$("#cancelBtn").addEventListener("click",closeSheet);
+$("#sheetBg").addEventListener("click",closeSheet);
+$("#saveBtn").addEventListener("click",saveDoc);
+$("#types").addEventListener("click",function(e){
+  var t=e.target.closest("[data-type]"); if(!t) return;
+  selType=t.dataset.type; renderTypes();
+});
+$("#tabs").addEventListener("click",function(e){
+  var t=e.target.closest("[data-tab]"); if(!t) return;
+  filter=t.dataset.tab; renderTabs(); renderList();
+});
+$("#list").addEventListener("click",function(e){
+  var ed=e.target.closest("[data-edit]");
+  if(ed){ var doc=store.docs.filter(function(d){return d.id===ed.dataset.edit})[0]; if(doc) openSheet(doc); return; }
+  var del=e.target.closest("[data-del]");
+  if(del){
+    var doc2=store.docs.filter(function(d){return d.id===del.dataset.del})[0];
+    var nm=doc2?(doc2.name||typeOf(doc2.type).n):"";
+    if(confirm("تمسح «"+nm+"»؟")){
+      store.docs=store.docs.filter(function(d){return d.id!==del.dataset.del});
+      save(); render(); toast("اتمسحت");
+    }
+  }
+});
+$("#acctBtn").addEventListener("click",function(){ if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
+window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } toast("رجعت الشبكة — بنزامن بياناتك"); });
+
+/* ----- cloud sync ----- */
+function applyCloud(obj){
+  if(!obj||!Array.isArray(obj.docs)) return;
+  store={docs:obj.docs};
+  try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){}
+  render();
+}
+
+/* ----- boot ----- */
+load(); render();
+if(window.MHAuth){
+  try{
+    var slot=document.createElement("div"); slot.style.display="none"; document.body.appendChild(slot);
+    MHAuth.init({ appId:"waraqi", getData:function(){ return {docs:store.docs}; }, applyData:applyCloud, container:slot });
+    if(window.MHAdmin){try{MHAdmin.init({appId:"waraqi"});}catch(e){}}
+  }catch(e){}
+}
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+})();
+</script>
+</body>
+</html>

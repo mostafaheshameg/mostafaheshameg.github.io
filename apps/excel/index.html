@@ -171,7 +171,17 @@ var LESSONS=[
    "الجدول جهّز: أكواد المنتجات وأسعارها في A1:C3، والفاتورة في العمودين E و F."],
   tasks:[{setup:{A1:"م100",B1:"تفاح",C1:"15",A2:"م101",B2:"موز",C2:"8",A3:"م102",B3:"عنب",C3:"20",E1:"م100",F1:"3",E2:"م102",F2:"2"},ask:"في <span class=\"kbd\">G1</span> اجيب سعر المنتج اللي كوده في E1 من الجدول.",need:{G1:15},rawHas:{G1:"VLOOKUP"},hint:"=VLOOKUP(E1,A1:C3,3,FALSE)"},
    {setup:{A1:"م100",B1:"تفاح",C1:"15",A2:"م101",B2:"موز",C2:"8",A3:"م102",B3:"عنب",C3:"20",E1:"م100",F1:"3",E2:"م102",F2:"2",G1:"=VLOOKUP(E1,A1:C3,3,FALSE)",G2:"=VLOOKUP(E2,A1:C3,3,FALSE)"},ask:"الأسعار اتجابت في G1 و G2. احسب إجمالي الفاتورة (سعر × كمية للسطرين) في <span class=\"kbd\">G4</span>.",need:{G4:85},rawHas:{G4:"*"},hint:"=G1*F1+G2*F2"},
-   {setup:{A1:"م100",B1:"تفاح",C1:"15",A2:"م101",B2:"موز",C2:"8",A3:"م102",B3:"عنب",C3:"20",E1:"م100",F1:"3",E2:"م102",F2:"2",G1:"=VLOOKUP(E1,A1:C3,3,FALSE)",G2:"=VLOOKUP(E2,A1:C3,3,FALSE)",G4:"=G1*F1+G2*F2"},ask:"لو الإجمالي 100 جنيه أو أكتر يبقى فيه شحن مجاني (0) وإلا الشحن 15 جنيه. احسب الشحن في <span class=\"kbd\">G5</span> والإجمالي النهائي في <span class=\"kbd\">G6</span>.",need:{G5:15,G6:100},rawHas:{G5:"IF"},hint:"=IF(G4>=100,0,15) وبعدين =G4+G5"}]}
+   {setup:{A1:"م100",B1:"تفاح",C1:"15",A2:"م101",B2:"موز",C2:"8",A3:"م102",B3:"عنب",C3:"20",E1:"م100",F1:"3",E2:"م102",F2:"2",G1:"=VLOOKUP(E1,A1:C3,3,FALSE)",G2:"=VLOOKUP(E2,A1:C3,3,FALSE)",G4:"=G1*F1+G2*F2"},ask:"لو الإجمالي 100 جنيه أو أكتر يبقى فيه شحن مجاني (0) وإلا الشحن 15 جنيه. احسب الشحن في <span class=\"kbd\">G5</span> والإجمالي النهائي في <span class=\"kbd\">G6</span>.",need:{G5:15,G6:100},rawHas:{G5:"IF"},hint:"=IF(G4>=100,0,15) وبعدين =G4+G5"}]},
+ {id:"l19",lv:"متوسط",title:"COUNTA: عدّ الخلايا المليانة",pts:[
+   "<span class=\"kbd\">=COUNTA(A1:A10)</span> بتعد كل خلية فيها أي حاجة (رقم أو نص)، والفاضي مش بيتحسب.",
+   "مفيدة لما تكون عايز تعرف كام واحد سجّل اسمه في قائمة مثلًا."],
+  tasks:[{setup:{A1:"محمد",A3:"علي",A5:"منى",A6:"كريم"},ask:"قايمة أسماء في العمود A من A1 لـ A6 وفيها خلايا فاضية. عدّ الأسماء المكتوبة في <span class=\"kbd\">B1</span>.",need:{B1:4},rawHas:{B1:"COUNTA"},hint:"=COUNTA(A1:A6)"},
+   {setup:{A1:"10",A2:"20",A4:"30",A6:"40",A7:"50"},ask:"وفي <span class=\"kbd\">B2</span> عدّ كام خلية مليانة من A1 لـ A7.",need:{B2:5},rawHas:{B2:"COUNTA"},hint:"=COUNTA(A1:A7)"}]},
+ {id:"l20",lv:"متوسط",title:"تنضيف النصوص: TRIM و UPPER و LOWER",pts:[
+   "<span class=\"kbd\">=TRIM(A1)</span> بتمسح المسافات الزيادة من أول وآخر النص وبين الكلمات.",
+   "<span class=\"kbd\">=UPPER(A1)</span> بتكبّر الحروف الإنجليزية كلها، و <span class=\"kbd\">=LOWER(A1)</span> بتصغّرها."],
+  tasks:[{setup:{A1:"  EG-2026  "},ask:"الكود في A1 جاي بمسافات زيادة. نضّفه في <span class=\"kbd\">B1</span>.",need:{B1:"EG-2026"},rawHas:{B1:"TRIM"},hint:"=TRIM(A1)"},
+   {setup:{A1:"egypt",A2:"CAIRO"},ask:"في <span class=\"kbd\">B1</span> حوّل «egypt» لحروف كبيرة، وفي <span class=\"kbd\">B2</span> حوّل «CAIRO» لحروف صغيرة.",need:{B1:"EGYPT",B2:"cairo"},rawHas:{B1:"UPPER",B2:"LOWER"},hint:"=UPPER(A1) و =LOWER(A2)"}]},
 ];
 
 /* ---------- حالة الشاشة ---------- */
@@ -183,6 +193,8 @@ function home(){
  view="home";head("إكسلها");$("#back").style.display="none";
  var done=Object.keys(S.done).length;
  var h='<div class="hero"><h2>اتعلم إكسل بالممارسة</h2><p>دروس قصيرة بالعربي + تدريب عملي على جدول حقيقي جوّه التطبيق. أنجزت '+done+' من '+LESSONS.length+' دروس.</p></div>';
+ var next=-1;for(var ni=0;ni<LESSONS.length;ni++){if(!S.done[LESSONS[ni].id]){next=ni;break;}}
+ if(done>0&&next>=0){h+='<div class="card resume" data-l="'+next+'" style="cursor:pointer;border-color:var(--accent);background:var(--accent-soft,#eef2ff)"><h3 style="margin:0 0 2px">كمّل من حيث وقفت</h3><div class="sub">درس '+(next+1)+': '+esc(LESSONS[next].title)+' ‹</div></div>';}
  h+='<div class="card"><h3>الدروس</h3><div class="sub">كل درس فيه شرح بسيط وتمرين عملي بيتصحّح تلقائي.</div></div>';
  LESSONS.forEach(function(L,i){
   h+='<div class="lesson'+(S.done[L.id]?" done":"")+'" data-l="'+i+'"><div class="num">'+(i+1)+'</div><div><h4>'+esc(L.title)+'</h4><span class="lv">'+esc(L.lv)+' · '+L.tasks.length+' تمرين</span></div><div class="st">'+(S.done[L.id]?"✓":"‹")+'</div></div>';
