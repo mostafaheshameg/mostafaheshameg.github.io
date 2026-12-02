@@ -1368,14 +1368,14 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0}};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);}
 }
 function ssave(){
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1438,6 +1438,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxrq="1"><div class="eicon">✨</div><div><h4>المعادلة بالطلب</h4><span class="lv">اكتب اللي عايزه بالبلدي، والتطبيق يبني المعادلة جاهزة للنسخ</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxmap="1"><div class="eicon">🗺️</div><div><h4>خريطة إتقانك</h4><span class="lv">مستواك في كل قسم من كل أدوات التدريب، والخطوة الجاية ليك</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxsc="1"><div class="eicon">💼</div><div><h4>شغل حقيقي</h4><span class="lv">مهام شغل كاملة متعددة الخطوات بتتصحح بالمحرك: مرتبات، فواتير، تقارير</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxplan="1"><div class="eicon">📅</div><div><h4>خطة الـ30 يوم</h4><span class="lv">مهمة صغيرة كل يوم تغطي الماكسل كله في شهر، بسلسلة أيام وشارة إنجاز</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
@@ -2594,6 +2595,94 @@ function mxlTeach(){
   out.scrollIntoView({behavior:"smooth"});
  };
 }
+/* ===== خطة الـ30 يوم ===== */
+function planToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function planDayDef(n){
+ if(n<=27){
+  var ci=Math.floor((n-1)/3),ph=(n-1)%3,cn=MAXL_DATA[ci].cat;
+  if(ph===0)return {t:"اتعلم قسم "+cn+" وخلّص تمارينه",k:"ex",ci:ci};
+  if(ph===1)return {t:"راجع بطاقات قسم "+cn+" أو العب صيّاد الغلط",k:"fc",ci:ci};
+  return {t:"عدّي امتحان قسم "+cn,k:"qz",ci:ci};
+ }
+ if(n===28)return {t:"خلّص 3 خطوات على الأقل في مهمة من شغل حقيقي",k:"sc"};
+ if(n===29)return {t:"اتدرب على محاكي مقابلة الشغل",k:"iv"};
+ return {t:"اشرح دالة بأسلوبك في أداة اشرحها بأسلوبك",k:"tch"};
+}
+function planCheck(n){
+ var d=planDayDef(n),pl=store.plan;
+ if(d.k==="ex")return !!store.ex[d.ci];
+ if(d.k==="fc"){var c=MAXL_DATA[d.ci],all=c.items.length>0;
+  c.items.forEach(function(it){if(!store.fc[it.n])all=false;});
+  return all||!!(store.bh&&store.bh[d.ci]);}
+ if(d.k==="qz")return store.qz[d.ci]!=null;
+ if(d.k==="sc"){var ok=false;MXL_SC.forEach(function(sc){if((store.sc&&store.sc[sc.id]||0)>=3)ok=true;});return ok;}
+ if(d.k==="iv")return (store.iv&&store.iv.n||0)>(pl.iv0||0);
+ if(d.k==="tch")return (store.tch&&store.tch.n||0)>(pl.tch0||0);
+ return false;
+}
+function planGo(n){
+ var d=planDayDef(n);
+ if(d.k==="ex")maxlCat(d.ci);
+ else if(d.k==="fc")fcRun(d.ci);
+ else if(d.k==="qz")qzRun(d.ci);
+ else if(d.k==="sc")mxlScList();
+ else if(d.k==="iv")ivRun();
+ else mxlTeach();
+}
+function planStreak(){
+ var pl=store.plan,days=pl.days,d=new Date(),streak=0;
+ for(var i=0;i<60;i++){
+  var iso=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  var hit=false;
+  for(var k in days){if(days[k]===iso){hit=true;break;}}
+  if(hit)streak++;
+  else if(i===0){/* النهارده لسه — مبيكسرش الستريك */}
+  else break;
+  d=new Date(d.getTime()-86400000);
+ }
+ return streak;
+}
+function mxlPlan(){
+ setV("mxlPlan");mxCat=-1;setT("خطة الـ30 يوم");setBack(true);
+ var pl=store.plan;
+ if(!pl){
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>📅 خطة الـ30 يوم</h3><div class="sub">30 يوم، كل يوم مهمة صغيرة واحدة: شرح قسم، تمارينه، بطاقاته، امتحانه — وبعدها شغل حقيقي ومقابلات وتطبيق. بالترتيب ده هتغطي الماكسل كله في شهر، وبأقل من ربع ساعة في اليوم. المهام بتتعلم ✓ لوحدها أول ما تنجزها في الأدوات.</div><div class="sub" style="margin-top:6px">🔥 حافظ على سلسلة الأيام المتتالية، وخد شارة الإنجاز في اليوم 30.</div><button class="btn" id="plStart">ابدأ الخطة من النهارده 🚀</button></div>';
+  mx$("#plStart").onclick=function(){
+   store.plan={days:{},start:planToday(),iv0:(store.iv&&store.iv.n)||0,tch0:(store.tch&&store.tch.n)||0};ssave();mxlPlan();
+  };
+  return;
+ }
+ /* إنجاز تلقائي لليوم الحالي لو شرطه اتحقق */
+ var cur=1;
+ for(var n=1;n<=30;n++){if(!pl.days[n]){cur=n;break;}cur=31;}
+ var marked=false;
+ while(cur<=30&&planCheck(cur)){pl.days[cur]=planToday();marked=true;cur++;}
+ if(marked)ssave();
+ var doneC=Object.keys(pl.days).filter(function(k){return +k<=30;}).length;
+ var streak=planStreak();
+ if(doneC>=30){
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🏆 مبروووك! خلّصت خطة الـ30 يوم</h3><div class="sub">30 مهمة يومية كاملة — غطيت أقسام الماكسل كلها: شرح وتمارين وبطاقات وامتحانات وشغل حقيقي ومقابلات. دي نقلة حقيقية في مستواك. 🔥 أطول سلسلة حافظت عليها: '+streak+' يوم.</div><button class="btn" id="plMap">شوف خريطة إتقانك 🗺️</button><button class="btn g" id="plRe">ابدأ خطة جديدة من الأول</button></div>';
+  mx$("#plMap").onclick=function(){mxlMap();};
+  mx$("#plRe").onclick=function(){if(confirm("هتبدأ خطة جديدة من اليوم الأول — تقدمك في الأدوات نفسها مش هيتمسح. ماشي؟")){store.plan={days:{},start:planToday(),iv0:(store.iv&&store.iv.n)||0,tch0:(store.tch&&store.tch.n)||0};ssave();mxlPlan();}};
+  return;
+ }
+ var d=planDayDef(cur);
+ var h='<div class="card" style="text-align:center"><h3>📅 خطة الـ30 يوم</h3>'
+ +'<div style="font-size:36px;font-weight:800;color:var(--green2)">يوم '+cur+' <span style="font-size:18px;color:#8a938c">من 30</span></div>'
+ +'<div class="pbar" style="margin-top:6px"><div style="width:'+Math.round(doneC/30*100)+'%"></div></div>'
+ +'<div class="sub" style="margin-top:6px">خلّصت '+doneC+' مهمة'+(streak>0?' · 🔥 سلسلتك: '+streak+(streak===1?' يوم':streak===2?' يومين':' أيام'):' · ابدأ سلسلتك النهارده!')+'</div></div>'
+ +'<div class="card"><h3>مهمة النهارده 🎯</h3><div class="taskbox">'+esc(d.t)+'</div><button class="btn" id="plGo">ابدأ المهمة ‹</button><div class="sub" style="margin-top:6px">أول ما تنجزها هتتعلم ✓ لوحدها لما ترجع هنا.</div></div>'
+ +'<div class="card"><h3>أيام الخطة</h3><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px">';
+ for(var g=1;g<=30;g++){
+  var bg=g===cur?"var(--green)":(pl.days[g]?"#bfe3cd":"#eef3ef"),col=(g===cur)?"#fff":(pl.days[g]?"#107c41":"#8a938c");
+  h+='<div style="text-align:center;padding:8px 0;border-radius:10px;background:'+bg+';color:'+col+';font-weight:800;font-size:13px">'+(pl.days[g]?"✓":g)+'</div>';
+ }
+ h+='</div><div class="sub" style="margin-top:8px">الخطة بمعدلك انت: يومك الجاي هو أول مهمة لسه مش متعملة — مفيش تأخير بيضيّع حاجة.</div></div>'
+ +'<div style="text-align:center;margin-top:8px"><button class="btn g" id="plRe" style="font-size:12px;width:auto;padding:8px 14px">إعادة بدء الخطة</button></div>';
+ mx$("#app").innerHTML=h;
+ mx$("#plGo").onclick=function(){planGo(cur);};
+ mx$("#plRe").onclick=function(){if(confirm("هتبدأ خطة جديدة من اليوم الأول — تقدمك في الأدوات نفسها مش هيتمسح. ماشي؟")){store.plan={days:{},start:planToday(),iv0:(store.iv&&store.iv.n)||0,tch0:(store.tch&&store.tch.n)||0};ssave();mxlPlan();}};
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -2610,6 +2699,7 @@ function bindClicks(){
   var msc=e.target.closest("[data-mxsc]");if(msc){mxlScList();return;}
   var msi=e.target.closest("[data-mxsci]");if(msi){mxlSc(+msi.dataset.mxsci);return;}
   var mte=e.target.closest("[data-mxteach]");if(mte){mxlTeach();return;}
+  var mpl=e.target.closest("[data-mxplan]");if(mpl){mxlPlan();return;}
  });
 }
 sload();
@@ -2620,7 +2710,7 @@ if(OWN){
   if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
   if(mxView==="mxlBh"){maxlCat(mxCat);return;}
   if(mxView==="mxlSc"){mxlScList();return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"){maxlHome();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -2642,5 +2732,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
