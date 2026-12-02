@@ -421,6 +421,7 @@
         if (p.i < toks.length) out = ERR("#VALUE!");
       }
       busy[addr] = false;
+      if (typeof out === "number") { var sn = Math.round(out * 1e10) / 1e10; if (Math.abs(out - sn) < 1e-11) out = sn; }
       cache[addr] = out;
       return out;
     }
