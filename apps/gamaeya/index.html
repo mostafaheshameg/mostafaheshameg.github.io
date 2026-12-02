@@ -77,6 +77,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 <body>
 <div id="view"></div>
 <script src="/auth.js"></script>
+<script src="/mh-admin.js"></script>
 <script src="/mh-notify.js?v=3" defer></script>
 <script>
 (function(){
@@ -257,12 +258,14 @@ function settings(){
   var s=openSheet('<h3>الإعدادات</h3>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الحساب</div><div style="font-size:12.5px;color:var(--ink2)">'+(u?esc(u.email||"متزامن")+" · متزامن بين أجهزتك":"مش داخل. سجّل دخولك وبياناتك تتزامن.")+'</div></div><button class="btn ghost" id="acct" style="height:42px;padding:0 14px">'+(u?"حسابي":"دخول")+'</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الشكل</div></div><div style="display:flex;gap:6px">'+tb("auto","تلقائي")+tb("light","فاتح")+tb("dark","غامق")+'</div></div>'
-   +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الجديد في التطبيق'+pillN()+'</div></div><button class="btn ghost" id="wnb" style="height:42px;padding:0 14px">عرض</button></div>'
+      +(window.MHAdmin&&MHAdmin.isAdmin()?'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">👑 الأدمن</div><div style="font-size:12.5px;color:var(--ink2)">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
++'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الجديد في التطبيق'+pillN()+'</div></div><button class="btn ghost" id="wnb" style="height:42px;padding:0 14px">عرض</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">تنبيهات الجمعية</div><div style="font-size:12.5px;color:var(--ink2)">فكّرك أول كل شهر تسجّل الدفعات</div></div><button class="btn ghost" id="ntfBtn" style="height:42px;padding:0 14px">'+((window.MHN&&MHN.enabled())?"مفعّل ✓":"فعّل")+'</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">ملف فيه كل الجمعيات</div></div><button class="btn ghost" id="exp" style="height:42px;padding:0 14px">تنزيل</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">استرجاع نسخة</div></div><button class="btn ghost" id="imp" style="height:42px;padding:0 14px">استرجاع</button><input id="impf" type="file" accept="application/json,.json" style="display:none"></div>'
    +'<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div><button class="btn danger" id="wipe" style="height:42px;padding:0 14px">مسح</button></div>'
    +'<div class="hint">شغال أوفلاين وبياناتك على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a></div>');
+  var adb=s.querySelector("#admb");if(adb)adb.addEventListener("click",function(){closeSheet();if(window.MHAdmin)MHAdmin.open();});
   s.querySelector("#wnb").addEventListener("click",function(){closeSheet();whatsNew();});
   s.querySelector("#ntfBtn").addEventListener("click",function(){if(!window.MHN)return toast("التنبيهات مش متاحة");if(MHN.enabled()){MHN.off();toast("التنبيهات اتقفلت");settings();return;}ntfProv();MHN.ask(function(ok){if(ok&&MHN.sync)MHN.sync(true);settings();});});
   s.querySelector("#acct").addEventListener("click",function(){closeSheet();if(window.MHAuth)MHAuth.open();else toast("الحساب مش متاح دلوقتي");});
@@ -318,6 +321,7 @@ load();setTheme(getTheme());renderHome();
 try{if(localStorage.getItem("gamaeya.wn")!==UPD_VER&&store.circles.length)setTimeout(whatsNew,700);else if(localStorage.getItem("gamaeya.wn")!==UPD_VER)isNew();}catch(e){}
 if(location.hash==="#new")setTimeout(function(){newSheet();},60);
 if(window.MHAuth){try{var slot=document.createElement("div");slot.style.display="none";document.body.appendChild(slot);MHAuth.init({appId:"gamaeya",getData:function(){return {circles:store.circles};},applyData:applyCloud,container:slot});}catch(e){}}
+if(window.MHAdmin){try{MHAdmin.init({appId:"gamaeya"});}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 })();
 </script>
