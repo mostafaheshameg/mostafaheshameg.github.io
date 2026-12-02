@@ -64,6 +64,7 @@ input[type=file]{width:100%;max-width:100%;background:#07241b;border:1px solid #
 .tl{position:relative;height:26px;background:#07241b;border:1px solid #1b5a43;border-radius:8px;margin:6px 0;overflow:hidden}
 .tl i{position:absolute;top:0;bottom:0;width:2px;background:#e8c872}
 .tl b{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #07241b;cursor:pointer}
+.pname{background:transparent;border:0;border-bottom:1px dashed #2b7a5c;color:#fff;font:inherit;font-size:12px;width:70px;padding:0 2px}
 .badge{display:inline-block;background:#1f8f66;border-radius:8px;padding:2px 10px;font-weight:700;font-size:14px}
 input[type=number]{width:70px;background:#07241b;color:#fff;border:1px solid #2b7a5c;border-radius:8px;padding:6px;font:inherit}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -115,6 +116,7 @@ footer{text-align:center;font-size:12px;color:#7fb39d;padding:16px 8px 28px}
     <button id="go" disabled>ابدأ التحليل</button>
   </div>
   <div class="row"><label>من ثانية <input type="number" id="t0" value="0" min="0" step="1"></label><label>لحد ثانية <input type="number" id="t1" value="30" min="1" step="1"></label></div>
+  <div id="sess" style="font-size:12px;color:#7be0b0;margin-bottom:4px"></div>
   <div id="prog"></div>
   <div class="bar"><i id="pbar" style="width:0"></i></div>
 </div>
@@ -161,6 +163,11 @@ let corners=[],players=[],calDone=false,W=0,H=0,track=null,pw=40,ph=20,analyzing
 const AW=480; // analysis width
 const ac=document.createElement('canvas'),ax=ac.getContext('2d',{willReadFrequently:true});
 
+const pName=i=>((players[i]&&players[i].name)||NAMES[i]);
+const esc=t=>String(t).replace(/[<>&"]/g,'');
+let curFile='';
+function save(){try{localStorage.setItem('matchlab-sess',JSON.stringify({file:curFile,corners,calDone,pw:+$('pw').value||40,ph:+$('ph').value||20,players:players.map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name||''})),events,t0:+$('t0').value||0,t1:+$('t1').value||30}))}catch(e){}}
+function loadSess(name){try{const d=JSON.parse(localStorage.getItem('matchlab-sess')||'null');return(d&&d.file===name)?d:null}catch(e){return null}}
 const ar=n=>Number(n).toLocaleString('ar-EG');
 const f1=n=>ar(Math.round(n*10)/10);
 
@@ -173,7 +180,14 @@ $('file').onchange=e=>{
     ac.width=AW;ac.height=Math.round(AW*H/W);
     $('t1').value=Math.min(30,Math.floor(vid.duration));$('t1').max=Math.floor(vid.duration);
     ['s2','s3'].forEach(i=>$(i).classList.remove('hidden'));
-    corners=[];players=[];calDone=false;seekTo(0).then(draw);updChips();
+    corners=[];players=[];calDone=false;events=[];
+    curFile=f.name||'';
+    const d=loadSess(curFile);
+    if(d){corners=d.corners||[];calDone=!!d.calDone;players=(d.players||[]).map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name}));events=d.events||[];
+      if(d.pw)$('pw').value=d.pw;if(d.ph)$('ph').value=d.ph;if(d.t0!=null)$('t0').value=d.t0;if(d.t1)$('t1').value=Math.min(d.t1,Math.floor(vid.duration)||d.t1);
+      $('sess').textContent='رجّعنا آخر جلسة للفيديو ده ('+ar(players.length)+' لاعب و'+ar(events.length)+' حدث). البيانات متخزنة على جهازك بس.'}
+    else $('sess').textContent='';
+    seekTo(0).then(draw);updChips();renderEv();
   };
 };
 function seekTo(t){return new Promise(r=>{const h=()=>{vid.removeEventListener('seeked',h);r()};vid.addEventListener('seeked',h);vid.currentTime=Math.min(Math.max(0,t),vid.duration-0.01)})}
@@ -189,7 +203,7 @@ function pos(e,c){const r=c.getBoundingClientRect();const t=e.touches?e.touches[
 cv.addEventListener('click',e=>{
   if(analyzing)return;
   const [x,y]=pos(e,cv);
-  if(!calDone){corners.push([x,y]);if(corners.length==4){calDone=true;$('hint').textContent='تمام. دلوقتي اضغط على كل لاعب في الجزء اللي تحت.'}draw();return}
+  if(!calDone){corners.push([x,y]);if(corners.length==4){calDone=true;$('hint').textContent='تمام. دلوقتي اضغط على كل لاعب في الجزء اللي تحت.'}save();draw();return}
   if(players.length>=10)return;
   addPlayer(x,y);
 });
@@ -198,18 +212,19 @@ function addPlayer(x,y){
   const px=Math.round(x*ac.width),py=Math.round(y*ac.height);
   ax.drawImage(vid,0,0,ac.width,ac.height);
   const col=sampleCol(ax.getImageData(0,0,ac.width,ac.height),px,py,2);
-  players.push({x0:x,y0:y,col});updChips();draw();
+  players.push({x0:x,y0:y,col,name:''});updChips();save();draw();
 }
 function sampleCol(img,px,py,r){let s=[0,0,0],n=0;const w=img.width;
   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=px+i,y=py+j;if(x<0||y<0||x>=w||y>=img.height)continue;const o=(y*w+x)*4;s[0]+=img.data[o];s[1]+=img.data[o+1];s[2]+=img.data[o+2];n++}
   return s.map(v=>v/n)}
 var updChips=function(){
-  $('chips').innerHTML=players.map((p,i)=>`<span class="chip"><span class="dot" style="background:${COLORS[i]}"></span>${NAMES[i]}</span>`).join('')||'<span style="font-size:13px;color:#a9d6c3">لسه مفيش لاعيبة</span>';
+  $('chips').innerHTML=players.map((p,i)=>`<span class="chip"><span class="dot" style="background:${COLORS[i]}"></span><input class="pname" data-i="${i}" value="${esc(pName(i))}" maxlength="12" title="اسم اللاعب"></span>`).join('')||'<span style="font-size:13px;color:#a9d6c3">لسه مفيش لاعيبة</span>';
+  $('chips').querySelectorAll('.pname').forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.i;players[i].name=inp.value.trim().slice(0,12);updChips();save()});
   $('go').disabled=players.length<1;
 };
-$('undo').onclick=()=>{players.pop();events=events.filter(e=>e.p<players.length);updChips();draw()};
-$('skipCal').onclick=()=>{corners=[[0,0],[1,0],[1,1],[0,1]];calDone=true;$('hint').textContent='تمام. اضغط على كل لاعب.';draw()};
-$('resetCal').onclick=()=>{corners=[];calDone=false;draw()};
+$('undo').onclick=()=>{players.pop();events=events.filter(e=>e.p<players.length);updChips();save();draw()};
+$('skipCal').onclick=()=>{corners=[[0,0],[1,0],[1,1],[0,1]];calDone=true;$('hint').textContent='تمام. اضغط على كل لاعب.';save();draw()};
+$('resetCal').onclick=()=>{corners=[];calDone=false;save();draw()};
 
 // homography: normalized image -> metres
 function solveH(src,dst){
@@ -317,6 +332,11 @@ function heatCanvas(s,idx){
   for(let y=0;y<HM;y++)for(let x=0;x<HM;x++){const v=s.heat[y][x]/mx;if(v>0){g.fillStyle=`rgba(255,${Math.round(220-180*v)},0,${0.25+0.7*v})`;g.fillRect(x*cw,y*ch,cw+1,ch+1)}}
   g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5;g.strokeRect(1,1,c.width-2,c.height-2);g.beginPath();g.moveTo(c.width/2,0);g.lineTo(c.width/2,c.height);g.stroke();
   g.beginPath();g.arc(c.width/2,c.height/2,c.height*0.15,0,7);g.stroke();
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;g.beginPath();
+  s.m.forEach((q,i)=>{const x=q[0]/pw*c.width,y=q[1]/ph*c.height;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  const st=s.m[0],en=s.m[s.m.length-1];
+  g.fillStyle='#69f0ae';g.beginPath();g.arc(st[0]/pw*c.width,st[1]/ph*c.height,4,0,7);g.fill();
+  g.fillStyle='#ff5252';g.beginPath();g.arc(en[0]/pw*c.width,en[1]/ph*c.height,4,0,7);g.fill();
   return c;
 }
 function attachEvents(){
@@ -334,15 +354,15 @@ function showResults(){
   attachEvents();
   $('res').classList.remove('hidden');
   renderTl($('tl2'));
-  $('revlist').innerHTML=events.length?events.map(e=>`<div>${mmss(e.t)} · <span class="dot" style="background:${COLORS[e.p]}"></span> ${NAMES[e.p]} · ${EN[e.type]}</div>`).join(''):'لسه مفيش أحداث مسجلة. سجّلها من جزء تسجيل الأحداث فوق.';
+  $('revlist').innerHTML=events.length?events.map(e=>`<div>${mmss(e.t)} · <span class="dot" style="background:${COLORS[e.p]}"></span> ${esc(pName(e.p))} · ${EN[e.type]}</div>`).join(''):'لسه مفيش أحداث مسجلة. سجّلها من جزء تسجيل الأحداث فوق.';
 
   const mx=Math.max(...stats.map(s=>s.dist));
   const order=[...stats].sort((a,b)=>b.dist-a.dist);
-  $('rank').innerHTML=order.map(s=>`<div class="rank"><span class="dot" style="background:${COLORS[s.idx]}"></span><span style="width:50px">${NAMES[s.idx]}</span><div class="bar"><i style="width:${s.dist/mx*100}%"></i></div><em>${f1(s.dist)} م</em></div>`).join('');
+  $('rank').innerHTML=order.map(s=>`<div class="rank"><span class="dot" style="background:${COLORS[s.idx]}"></span><span style="width:64px;overflow:hidden">${esc(pName(s.idx))}</span><div class="bar"><i style="width:${s.dist/mx*100}%"></i></div><em>${f1(s.dist)} م</em></div>`).join('');
   const box=$('players');box.innerHTML='';
   stats.forEach(s=>{
     const d=document.createElement('div');d.className='pl';
-    d.innerHTML=`<h3><span class="dot" style="background:${COLORS[s.idx]}"></span>${NAMES[s.idx]}</h3>
+    d.innerHTML=`<h3><span class="dot" style="background:${COLORS[s.idx]}"></span>${esc(pName(s.idx))}</h3>
     <div class="grid">
     <div><span>المسافة</span>${f1(s.dist)} متر</div>
     <div><span>متوسط السرعة</span>${f1(s.avg*3.6)} كم/س</div>
@@ -383,8 +403,8 @@ async function replay(){
 $('replay').onclick=replay;
 $('csv').onclick=()=>{
   const rows=[['player','distance_m','avg_kmh','max_kmh','sprints','coverage_pct','tracking_pct','goals','passes','shots','lost','rating_10']];
-  stats.forEach(s=>rows.push([NAMES[s.idx],s.dist.toFixed(1),(s.avg*3.6).toFixed(1),(s.maxV*3.6).toFixed(1),s.sprints,Math.round(s.cover*100),Math.round(s.conf*100),s.ev?s.ev.goal:0,s.ev?s.ev.pass:0,s.ev?s.ev.shot:0,s.ev?s.ev.lost:0,s.rate||'']));
-  rows.push([]);rows.push(['player','event','time_sec']);events.forEach(e=>rows.push([NAMES[e.p],e.type,e.t.toFixed(1)]));
+  stats.forEach(s=>rows.push([pName(s.idx),s.dist.toFixed(1),(s.avg*3.6).toFixed(1),(s.maxV*3.6).toFixed(1),s.sprints,Math.round(s.cover*100),Math.round(s.conf*100),s.ev?s.ev.goal:0,s.ev?s.ev.pass:0,s.ev?s.ev.shot:0,s.ev?s.ev.lost:0,s.rate||'']));
+  rows.push([]);rows.push(['player','event','time_sec']);events.forEach(e=>rows.push([pName(e.p),e.type,e.t.toFixed(1)]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='match-analysis.csv';a.click();
 };
 
@@ -398,23 +418,23 @@ function tdraw(){tcv.width=Math.min(W,720);tcv.height=Math.round(tcv.width*H/W);
 function tloop(){if(!playing)return;tdraw();$('tseek').value=vid.currentTime/vid.duration*1000;requestAnimationFrame(tloop)}
 $('tplay').onclick=()=>{stopReplay();if(playing){vid.pause();playing=false;$('tplay').textContent='▶ شغّل';tdraw()}else{vid.play();playing=true;$('tplay').textContent='⏸ وقّف';tloop()}};
 vid.addEventListener('ended',()=>{playing=false;$('tplay').textContent='▶ شغّل'});
-$('tseek').oninput=()=>{stopReplay();seekTo($('tseek').value/1000*vid.duration).then(tdraw)};
+$('tseek').oninput=()=>{stopReplay();seekTo($('tseek').value/1000*vid.duration).then(tdraw)};$('t0').onchange=save;$('t1').onchange=save;$('pw').onchange=save;$('ph').onchange=save;
 $('tb').onclick=()=>{stopReplay();seekTo(vid.currentTime-3).then(tdraw)};$('tf').onclick=()=>{stopReplay();seekTo(vid.currentTime+3).then(tdraw)};
 function tchips(){
-  $('quick').innerHTML=players.map((p,i)=>`<div class="qr"><span class="dot" style="background:${COLORS[i]}"></span><b>${NAMES[i]}</b><button data-p="${i}" data-t="goal">⚽ جون</button><button data-p="${i}" data-t="pass">تمريرة</button><button data-p="${i}" data-t="shot">تسديدة</button><button data-p="${i}" data-t="lost">ضاعت</button></div>`).join('')||'<span style="font-size:13px;color:#a9d6c3">حدد اللاعيبة في الخطوة ٣ الأول</span>';
+  $('quick').innerHTML=players.map((p,i)=>`<div class="qr"><span class="dot" style="background:${COLORS[i]}"></span><b>${esc(pName(i))}</b><button data-p="${i}" data-t="goal">⚽ جون</button><button data-p="${i}" data-t="pass">تمريرة</button><button data-p="${i}" data-t="shot">تسديدة</button><button data-p="${i}" data-t="lost">ضاعت</button></div>`).join('')||'<span style="font-size:13px;color:#a9d6c3">حدد اللاعيبة في الخطوة ٣ الأول</span>';
   $('quick').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     stopReplay();if(playing){vid.pause();playing=false;$('tplay').textContent='▶ شغّل'}
-    events.push({p:+b.dataset.p,type:b.dataset.t,t:vid.currentTime});events.sort((a,b)=>a.t-b.t);renderEv();});
+    events.push({p:+b.dataset.p,type:b.dataset.t,t:vid.currentTime});events.sort((a,b)=>a.t-b.t);save();renderEv();});
 }
 function renderTl(el){
   if(!el)return;el.innerHTML='';const d=vid.duration||1;
-  events.forEach(e=>{const b=document.createElement('b');b.style.left=Math.min(99,e.t/d*100)+'%';b.style.background=COLORS[e.p];b.title=NAMES[e.p]+' · '+EN[e.type]+' · '+mmss(e.t);b.onclick=()=>{seekTo(e.t).then(tdraw)};el.appendChild(b)});
+  events.forEach(e=>{const b=document.createElement('b');b.style.left=Math.min(99,e.t/d*100)+'%';b.style.background=COLORS[e.p];b.title=pName(e.p)+' · '+EN[e.type]+' · '+mmss(e.t);b.onclick=()=>{seekTo(e.t).then(tdraw)};el.appendChild(b)});
   const c=document.createElement('i');el.appendChild(c);updTlHead();
 }
 function updTlHead(){document.querySelectorAll('.tl i').forEach(i=>i.style.left=Math.min(100,vid.currentTime/(vid.duration||1)*100)+'%')}
 function renderEv(){
-  $('evlist').innerHTML=events.map((e,i)=>`<div class="ev"><span><span class="dot" style="background:${COLORS[e.p]}"></span> ${NAMES[e.p]} · ${EN[e.type]}</span><span>${mmss(e.t)} <button data-i="${i}">حذف</button></span></div>`).join('');
-  $('evlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{events.splice(+b.dataset.i,1);renderEv()});
+  $('evlist').innerHTML=events.map((e,i)=>`<div class="ev"><span><span class="dot" style="background:${COLORS[e.p]}"></span> ${esc(pName(e.p))} · ${EN[e.type]}</span><span>${mmss(e.t)} <button data-i="${i}">حذف</button></span></div>`).join('');
+  $('evlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{events.splice(+b.dataset.i,1);save();renderEv()});
   const rows=players.map((p,i)=>{const c=t=>events.filter(e=>e.p===i&&e.type===t).length;const pa=c('pass'),lo=c('lost');
     return `<tr><td><span class="dot" style="background:${COLORS[i]}"></span> ${i+1}</td><td>${ar(c('goal'))}</td><td>${ar(pa)}</td><td>${ar(c('shot'))}</td><td>${ar(lo)}</td><td>${pa+lo?ar(Math.round(pa/(pa+lo)*100))+'٪':'-'}</td></tr>`}).join('');
   $('evsum').innerHTML=`<table><tr><th>لاعب</th><th>أهداف</th><th>تمريرات</th><th>تسديدات</th><th>ضايعة</th><th>نسبة التمرير</th></tr>${rows}</table><div style="font-size:11px;color:#a9d6c3;margin-top:4px">نسبة التمرير = التمريرات ÷ (التمريرات + الكور الضايعة) من اللي انت سجلته.</div>`;
@@ -422,7 +442,7 @@ function renderEv(){
   tchips();
 }
 const _upd=updChips;updChips=function(){_upd();if(typeof tchips==='function'){if(selP>=players.length)selP=0;tchips();if(events.length||players.length)renderEv()}};
-vid.addEventListener('loadedmetadata',()=>{$('s4').classList.remove('hidden');events=[];selP=0;vid.addEventListener('seeked',()=>{if(!playing)tdraw()});tchips()});
+vid.addEventListener('loadedmetadata',()=>{$('s4').classList.remove('hidden');selP=0;vid.addEventListener('seeked',()=>{if(!playing)tdraw()});tchips()});
 
 updChips();
 window.__bootOK=true;
