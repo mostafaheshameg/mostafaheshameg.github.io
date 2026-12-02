@@ -461,7 +461,7 @@ function patchHand(items){var hEl=$(".hand");if(!hEl)return;
  var sl=hEl.scrollLeft;
  items.forEach(function(it,ix){
   var el=old[it.key];
-  if(el){delete old[it.key];}
+  if(el){delete old[it.key];var w0=document.createElement('div');w0.innerHTML=it.html;var nw=w0.firstChild;if(nw&&!el.classList.contains('lift'))el.className=nw.className;}
   else{var w=document.createElement("div");w.innerHTML=it.html;el=w.firstChild;}
   if(kids[ix]!==el)hEl.insertBefore(el,kids[ix]||null);
  });
