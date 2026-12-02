@@ -28,8 +28,13 @@ self.addEventListener("fetch", (e) => {
 
   // Pages: network first, cached copy when offline.
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then((res) => put(req, res))
-      .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")).then((hit) => hit || caches.match("./"))));
+    e.respondWith(
+      fetch(req).then((res) => put(req, res))
+        .catch(() => caches.match(req))
+        .then((hit) => hit || caches.match("./index.html"))
+        .then((hit) => hit || caches.match("./"))
+        .catch(() => Response.error())
+    );
     return;
   }
 

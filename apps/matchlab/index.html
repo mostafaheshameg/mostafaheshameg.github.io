@@ -9,8 +9,34 @@
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
 <link rel="manifest" href="manifest.webmanifest">
 <title>تحليل الماتش (تجريبي)</title>
+<script>
+// Boot watchdog + error surface: if the page HTML is truncated (bad cache) or the
+// main script fails to parse/run, show a visible fix button instead of a blank page.
+window.__bootOK=false;
+window.addEventListener('DOMContentLoaded',function(){
+  setTimeout(function(){
+    if(window.__bootOK)return;
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;background:#5a1f1f;color:#fff;padding:12px;border-radius:10px;font:14px/1.7 system-ui,sans-serif;z-index:99999;text-align:center';
+    d.dir='rtl';
+    d.innerHTML='الصفحة متحمّلتش صح. <button id="__fix" style="background:#fff;color:#5a1f1f;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;margin-top:6px">اضغط هنا للإصلاح</button>';
+    document.body.appendChild(d);
+    document.getElementById('__fix').onclick=function(){
+      try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
+      try{if('caches' in window)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
+      setTimeout(function(){location.href=location.pathname+'?fresh='+Date.now()},500);
+    };
+  },1500);
+});
+window.addEventListener('error',function(e){
+  if(window.__errShown||!document.body)return;window.__errShown=true;
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;top:8px;left:8px;right:8px;background:#3a3112;color:#e8c872;padding:8px 10px;border-radius:8px;font:12px/1.5 system-ui,sans-serif;z-index:99999;direction:rtl;text-align:center';
+  d.textContent='حصل خطأ في التشغيل'+(e&&e.message?': '+e.message:'')+'. لو الصفحة فاضية استخدم زر الإصلاح.';
+  document.body.appendChild(d);
+},true);
+</script>
 <style>
-html,body{overflow-x:hidden;max-width:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#07241b;color:#eef7f2;line-height:1.5}
 header{padding:14px 16px;background:#0b3d2e;border-bottom:2px solid #1f8f66}
@@ -25,7 +51,7 @@ button.sec{background:#164a38;border:1px solid #2b7a5c}button:disabled{opacity:.
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .wrap{position:relative;width:100%;touch-action:manipulation}
 canvas{width:100%;display:block;border-radius:10px;background:#000}
-video{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+video{position:absolute;left:-9999px;width:2px;height:2px;opacity:0}
 .tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tg button{padding:14px 6px;font-size:15px}
 .ev{display:flex;justify-content:space-between;align-items:center;font-size:13px;background:#123d2e;border-radius:8px;padding:6px 8px;margin:4px 0}.ev button{padding:2px 8px;background:#6b2b2b}
 table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}td,th{padding:5px 3px;border-bottom:1px solid #1b5a43}
@@ -50,6 +76,7 @@ footer{text-align:center;font-size:12px;color:#7fb39d;padding:16px 8px 28px}
 <body>
 <header><h1>⚽ تحليل الماتش (تجريبي)</h1><p>حمّل فيديو ماتش خماسي وشوف حركة كل لاعب</p></header>
 <main>
+<noscript><div style="background:#3a3112;color:#e8c872;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:12px">التطبيق محتاج JavaScript شغّال عشان يشتغل.</div></noscript>
 
 <div class="card" id="s1">
   <h2>١) الفيديو</h2>
@@ -354,7 +381,8 @@ const _upd=updChips;updChips=function(){_upd();if(typeof tchips==='function'){if
 vid.addEventListener('loadedmetadata',()=>{$('s4').classList.remove('hidden');events=[];selP=0;vid.addEventListener('seeked',()=>{if(!playing)tdraw()});tchips()});
 
 updChips();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__bootOK=true;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{if(r&&r.update)r.update()}).catch(()=>{});
 </script>
 </body>
 </html>
