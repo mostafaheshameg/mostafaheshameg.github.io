@@ -10,7 +10,7 @@
     var box = document.createElement('div');
     box.id = 'mh-ad-slot';
     box.setAttribute('aria-label', 'إعلان');
-    box.style.cssText = 'margin:16px auto;max-width:' + w + 'px;min-height:' + h +
+    box.style.cssText = 'margin:16px auto;max-width:min(' + w + 'px,100%);min-height:' + h +
       'px;text-align:center;overflow:hidden;opacity:.95';
     var tag = document.createElement('div');
     tag.textContent = 'إعلان';
