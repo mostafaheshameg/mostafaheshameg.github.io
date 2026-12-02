@@ -137,7 +137,11 @@
   }
   function renderUsers() {
     var box = panel.querySelector('#mha-users');
-    listUsers().then(function (users) {
+    if (!db()) { box.textContent = 'الاتصال لسه مجهز. اقفل اللوحة وافتحها تاني بعد ثانيتين.'; return; }
+    var done = false;
+    var tm = setTimeout(function () { if (!done) box.textContent = 'التحميل اتأخر. اتأكد من النت وافتح اللوحة تاني.'; }, 12000);
+    var lp; try { lp = listUsers(); } catch (e) { clearTimeout(tm); box.textContent = 'مش قادر أقرأ المستخدمين.'; return; }
+    lp.then(function (r) { done = true; clearTimeout(tm); return r; }, function (e) { done = true; clearTimeout(tm); throw e; }).then(function (users) {
       if (!users.length) { box.textContent = 'مفيش مستخدمين مسجلين لسه.'; return; }
       box.innerHTML = '';
       users.forEach(function (u) {

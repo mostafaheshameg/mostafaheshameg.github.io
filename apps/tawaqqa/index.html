@@ -256,7 +256,7 @@ function cdText(t){var d=t-Date.now();if(d<=0||d>48*36e5)return"";var m=Math.rou
 function chipsRow(){
   var lgs={};LIST.forEach(function(m){lgs[m.lg]=1;});
   var h='<input id="tq" type="search" class="stake" style="height:42px;font-size:15px;margin:0 0 8px;text-align:right" placeholder="ابحث عن فريق" aria-label="ابحث عن فريق" value="'+esc(TQ)+'" autocomplete="off"><div class="chips2">';
-  [["all","الكل"],["fav","\u2605 مفضلتي"],["live","مباشر"],["open","مفتوحة للتوقع"]].forEach(function(c){h+='<button class="fc'+(flt===c[0]?" on":"")+'" data-flt="'+c[0]+'">'+c[1]+(c[0]==="fav"?'<span class="nw">جديد</span>':"")+'</button>';});
+  [["all","الكل"],["fav","\u2605 مفضلتي"],["live","مباشر"],["open","مفتوحة للتوقع"],["today","النهاردة"]].forEach(function(c){h+='<button class="fc'+(flt===c[0]?" on":"")+'" data-flt="'+c[0]+'">'+c[1]+(c[0]==="fav"?'<span class="nw">جديد</span>':"")+'</button>';});
   h+='</div><div class="chips2"><button class="fc'+(lgF==="all"?" on":"")+'" data-lgf="all">كل الدوريات</button>';
   Object.keys(lgs).forEach(function(c){h+='<button class="fc'+(lgF===c?" on":"")+'" data-lgf="'+esc(c)+'">'+esc(lgName(c)||c)+'</button>';});
   return h+'</div>';
@@ -267,6 +267,7 @@ function passF(m){var now=Date.now();
   if(flt==="fav")return isFav(m);
   if(flt==="live")return m.state==="in";
   if(flt==="open")return canBet(m,now);
+  if(flt==="today")return dayKey(new Date(m.t))===dayKey();
   return true;}
 function betStats(){var w=0,l=0,net=0,run=0,best=0;
   st.bets.slice().reverse().forEach(function(b){if(b.status==="won"){w++;net+=(b.pay||0)-b.stake;run++;if(run>best)best=run;}else if(b.status==="lost"){l++;net-=b.stake;run=0;}});
@@ -370,6 +371,11 @@ function detailSheet(id){
   var m=mById(id);if(!m)return;detId=id;var open=canBet(m,Date.now()),y=sheet?sheet.querySelector(".sheet").scrollTop:0;
   var h='<div class="dhead"><button class="x" data-close>✕</button><div class="teams" style="margin:0"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div><div class="vs">'+hhmm(m.t)+'</div><div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="note" style="text-align:center">'+esc(lgName(m.lg))+(m.state==="in"?" · مباشر "+(m.min!=null?m.min+" دقيقة":"")+" · "+m.hg+" - "+m.ag:"")+(m.done?" · انتهت "+m.hg+" - "+m.ag:"")+(open?"":" · التوقع مقفول")+'</div></div>';
   h+='<div class="note">اختيار واحد لكل مباراة في القسيمة. الأودز محسوبة جوه اللعبة، نقاط لعب بس.</div>';
+  if(m.done){var mine=(st.bets||[]).filter(function(b){return b.sel.some(function(q){return q.m===id;});});
+    h+='<div class="mkt"><div class="mkh">توقعاتك في المباراة دي</div>'+(mine.length?'':'<div class="note">ماعملتش توقع على المباراة دي.</div>');
+    mine.forEach(function(b){var tg=b.status==="won"?'<span class="tag win">كسبت</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':b.status==="void"?'<span class="tag">اتلغت</span>':'<span class="tag">لسه</span>';
+      b.sel.filter(function(q){return q.m===id;}).forEach(function(q){h+='<div class="sel-item"><div>'+esc(pickLabel(q))+'<small>أودز '+(+q.odd||b.odds).toFixed(2)+'</small></div>'+tg+'</div>';});});
+    h+='</div>';}
   if(!m.done)markets(m).forEach(function(g){h+='<div class="mkt"><div class="mkh">'+esc(g.t)+'</div><div class="odds" style="grid-template-columns:repeat('+g.c+',1fr)">';
     g.i.forEach(function(x){h+='<button class="od'+(inSlip(id,x[0])?" sel":"")+'" '+(open?"":"disabled")+' data-dpick="'+id+'|'+x[0]+'"><small style="font-size:11px">'+esc(x[1])+'</small><b>'+x[2].toFixed(2)+'</b></button>';});h+='</div></div>';});
   if(slip.length)h+='<button class="slipbtn" data-dslip style="position:sticky;bottom:0">قسيمة التوقعات ('+slip.length+') · أودز '+slipOdds().toFixed(2)+'</button>';
@@ -378,7 +384,7 @@ function detailSheet(id){
 function pickLabel(s){return pickText(s.h?s:mById(s.m),s.pick);}
 function viewInvite(){
   if(!st.code)return "";
-  return '<div class="match"><div class="mt"><span>ادعو صحابك</span><span dir="ltr" style="letter-spacing:2px;font-weight:700">'+esc(st.code)+'</span></div><div class="note" style="margin:4px 0">لما حد يسجل بكودك تاخد '+((st.inv&&st.inv.reward)||0)+' نقطة لعب'+((st.inv&&st.inv.welcome)>0?' وهو ياخد '+st.inv.welcome+' نقطة هدية':'')+'. اتدعا بيك '+(st.invited||0)+'. نقاط لعب بس.</div><div class="row" style="gap:6px"><button class="btn" data-share style="flex:1">شارك الدعوة</button><button class="btn" data-copyinv style="flex:none">نسخ الرابط</button></div></div>';
+  return '<div class="match"><div class="mt"><span>ادعو صحابك</span><span dir="ltr" style="letter-spacing:2px;font-weight:700">'+esc(st.code)+'</span></div><div class="note" style="margin:4px 0">لما حد يسجل بكودك تاخد '+((st.inv&&st.inv.reward)||0)+' نقطة لعب'+((st.inv&&st.inv.welcome)>0?' وهو ياخد '+st.inv.welcome+' نقطة هدية':'')+'. اتدعا بيك '+(st.invited||0)+'. نقاط لعب بس.</div><div class="row" style="gap:6px"><button class="btn" data-share style="flex:1">شارك الدعوة</button><a class="btn" target="_blank" rel="noopener" style="flex:none;display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/?text='+encodeURIComponent('تعالى جرّب توقّع، لعبة توقعات كورة بنقاط لعب مجانية: '+inviteLink())+'">واتساب</a><button class="btn" data-copyinv style="flex:none">نسخ الرابط</button></div></div>';
 }
 function viewBets(){
   if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
