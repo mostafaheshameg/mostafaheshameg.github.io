@@ -460,6 +460,12 @@ function rpStep(){if(!RP)return;var c=document.getElementById("rpc");if(!c){rpCl
 function rpToggle(){if(!RP)return;var b=document.querySelector('#rpov [data-act="rpT"]');if(RP.tmr){clearTimeout(RP.tmr);RP.tmr=null;b.textContent="كمّل ▶";}else{b.textContent="وقّف ⏸";rpStep();}}
 function rpSkip(){if(!RP)return;clearTimeout(RP.tmr);RP.tmr=null;var c=document.getElementById("rpc");while(RP.i<RP.mv.length){var l=RP.mv[RP.i];if(l.k==="play")c.insertAdjacentHTML("beforeend",rpTile(l.t));RP.i++;}document.getElementById("rps").textContent=(RP.r.win?"كسبت الماتش 🎉 ":"خلص الماتش ")+RP.r.me2+" - "+RP.r.opp2;document.querySelector('#rpov [data-act="rpT"]').style.display="none";document.querySelector('#rpov [data-act="rpS"]').style.display="none";}
 function rpClose(){if(RP&&RP.tmr)clearTimeout(RP.tmr);RP=null;var o=document.getElementById("rpov");if(o)o.remove();}
+function predAsk(){if(!G||G.mode!=="local"||G.daily||G.cup||G.duel||G.puz!=null||G.pp)return;if(document.getElementById("prov"))return;
+ var o=document.createElement("div");o.className="ov";o.id="prov";
+ o.innerHTML='<div class="ovb"><h3>توقع نتيجتك 🔮</h3><div class="sub">خمّن قبل ما تلعب. لو توقعك طلع صح تكسب 5 🪙</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn g s" data-act="prW">هكسب 💪</button><button class="btn s" data-act="prD">تعادل 🤝</button><button class="btn s" data-act="prL">هخسر 😅</button></div><div style="margin-top:8px;text-align:center"><button class="btn s" data-act="prX">من غير توقع</button></div></div>';
+ document.body.appendChild(o);}
+function prPick(x){if(G)G.pred=x;var o=document.getElementById("prov");if(o)o.remove();toast(x==="w"?"توقعت إنك هتكسب 💪 بالتوفيق!":x==="d"?"توقعت التعادل 🤝":"توقعت إنك هتخسر 😅 ورونا العكس!");}
+function prClose(){var o=document.getElementById("prov");if(o)o.remove();}
 function weekBest(){var wk=Date.now()-7*864e5,b=null;(S.hist||[]).forEach(function(x){if(x.w&&x.t>=wk&&(!b||x.me-x.opp>b.me-b.opp))b=x;});return b;}
 function shareWeek(){var b=weekBest();if(!b)return;var t="أحلى لعبة لعبتها الأسبوع ده: كسبت "+b.me+" - "+b.opp+" 🌟 تعالى نلعب: https://mostafaheshameg.github.io/apps/domino/";try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){toast("اتنسخ، ابعته لصحابك");},function(){toast(t);});}catch(e){toast(t);}}
 function histSum(){var hh=(S.hist||[]).slice(-10);if(!hh.length)return "لسه مفيش ماتشات متسجلة. أول ماتش تخلّصه هيتسجل هنا.";var hw=hh.filter(function(x){return x.w;}).length;return "آخر "+hh.length+" ماتشات: "+hw+" فوز · "+(hh.length-hw)+" خسارة";}
@@ -597,7 +603,7 @@ function puzAfter(snap){var st=G.st;
 function startDaily(){var k=dkey(),st=seeded("dom-"+k,function(){return DM.create(2,false);});st.target=51;cfg.n=2;cfg.teams=false;cfg.lvl="med";cfg.short=true;
  G={mode:"local",st:st,me:0,names:names(2,false),lvl:"med",screen:"game",msg:"تحدي النهارده: نفس القطع لكل اللاعبين",timer:null,counted:false,daily:k};S.lvl="med";try{history.pushState({mhg:1},"");}catch(e){}saveMatch();tick();drawGame();}
 document.documentElement.classList.toggle("gran",!!S.gran);
-function startLocal(){var st=DM.create(cfg.n,cfg.teams);if(cfg.short)st.target=Math.round(st.target/2);G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false};S.lvl=cfg.lvl;try{history.pushState({mhg:1},"");}catch(e){}saveMatch();if(!S.hint){S.hint=1;save();setTimeout(function(){tut(0);},300);}tick();drawGame();}
+function startLocal(){var st=DM.create(cfg.n,cfg.teams);if(cfg.short)st.target=Math.round(st.target/2);G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false};S.lvl=cfg.lvl;try{history.pushState({mhg:1},"");}catch(e){}saveMatch();if(!S.hint){S.hint=1;save();setTimeout(function(){tut(0);},300);}tick();drawGame();setTimeout(predAsk,400);}
 function startFamily(){var n=cfg.n,nm=[],i;for(i=0;i<n;i++){var d="لاعب "+(i+1),v=null;try{v=prompt("اسم اللاعب "+(i+1),d);}catch(e){}v=(v||"").replace(/^\s+|\s+$/g,"").slice(0,12);nm.push(v||d);}
  var st=DM.create(n,cfg.teams);if(cfg.short)st.target=Math.round(st.target/2);G={mode:"local",pp:1,st:st,me:st.turn,names:nm,lvl:cfg.lvl,screen:"game",msg:"لعبة العيلة: عدّوا الموبايل بينكم",timer:null,counted:false};try{history.pushState({mhg:1},"");}catch(e){}drawGame();}
 function ppCurtain(){var o=$("#ppov");if(!G||!G.pp||!G.st||G.st.phase!=="play"){if(o)o.remove();return;}var st=G.st,key=st.round+":"+st.turn;if(G.ppK===key){if(o)o.remove();return;}
@@ -630,6 +636,7 @@ function endHook(){var st=G.st;if(G.counted===st.round+":"+st.phase)return;G.cou
  if(st.phase==="roundEnd"){var _r=st.result||{},_mt0=DM.teamOf(st,G.me),_sc=st.scores||[],_mx=0;_sc.forEach(function(v,i){if(i!==_mt0)_mx=Math.max(_mx,v||0);});var _k=_r.blocked?"block":_r.winner>=0&&DM.teamOf(st,_r.winner)===_mt0?(Math.abs((_sc[_mt0]||0)-_mx)<=10?"tight":"rwin"):"tight";setTimeout(function(){voiceSay(VM&&VM.end&&VM.end.length?"end":(S.voice&&VM&&VM[_k]&&VM[_k].length?_k:"rend"));},500);}
 
  if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;addC(2);if(G.daily)S.d.dd=(S.d.dd||0)+1;var _mt=DM.teamOf(st,G.me),_o=0;(st.scores||[]).forEach(function(v,i){if(i!==_mt)_o=Math.max(_o,v||0);});if(G.daily&&(!S.dly||S.dly.k!==G.daily)){S.dly={k:G.daily,w:w?1:0,me:(st.scores||[])[_mt]||0,opp:_o};}S.lastRp={names:G.names,story:G.story,win:w,me2:(st.scores||[])[_mt]||0,opp2:_o};save();h2hRec(st,w);recordHist(w,(st.scores||[])[_mt]||0,_o,G.mode==="online"?"أونلاين":G.daily?"تحدي النهارده":G.duel?"تحدي صاحبك":G.cup?"بطولة القهوة":"ضد الكمبيوتر");dropMatch();if(w){voiceSay("win");var _r0=rankOf(S.won||0);S.won++;S.wl=S.wl||{};if(G.mode==="local")S.wl[G.lvl]=(S.wl[G.lvl]||0)+1;if(rankOf(S.won)>_r0)setTimeout(function(){toast("لقب جديد: "+RANKS[rankOf(S.won)][1]+" 🎉");},900);S.d.won++;S.d.ds=(S.d.ds||0)+1;if(G.mode==="local"&&G.lvl==="hard")S.d.hw=(S.d.hw||0)+1;S.streak++;addC(Math.round((10+Math.min(S.streak,5)*5)*(st.target<100?.5:1)));S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}
+ if(G.pred){var _dr=!st.result||st.result.winner<0,hit=(G.pred==="w"&&w)||(G.pred==="d"&&_dr)||(G.pred==="l"&&!w&&!_dr);setTimeout(function(){toast(hit?"توقعك طلع صح! +5 🪙 🔮":"توقعك ما طلعش 😅");},1400);if(hit)addC(5);G.pred=null;save();}
  if(w&&G.mode==="online")S.onwin=(S.onwin||0)+1;if(w&&G.story&&G.story.length&&G.story.every(function(x){return !x.draws;}))S.nodraw=(S.nodraw||0)+1;checkBadges();
  if(G.cup){G.cup=null;var c=cupGet();if(w){c.r++;if(c.r>=3){c.won=true;S.cups=(S.cups||0)+1;addC(150);setTimeout(function(){toast("🏆 كسبت بطولة القهوة! +150 🪙");},1500);}else setTimeout(function(){toast("كسبت الجولة "+c.r+"! باقيلك "+(3-c.r)+" ماتش");},1200);}else{c.r=0;setTimeout(function(){toast("وقعت في البطولة 😅 السلسلة رجعت من الأول");},1200);}save();}
  save();}}
@@ -926,6 +933,10 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  else if(a==="rpT")rpToggle();
  else if(a==="rpS")rpSkip();
  else if(a==="rpX")rpClose();
+ else if(a==="prW")prPick("w");
+ else if(a==="prD")prPick("d");
+ else if(a==="prL")prPick("l");
+ else if(a==="prX")prClose();
  else if(a==="week")shareWeek();
  else if(a==="story")shareStory();
  else if(a==="sameRoom"){cfg.same=!cfg.same;roomMenu();}
