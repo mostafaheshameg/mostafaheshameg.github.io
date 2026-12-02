@@ -130,10 +130,10 @@
         }
         h += "</tr>";
       }
-      document.getElementById("dgr").innerHTML = h;
+      var dg = document.getElementById("dgr"); if (dg) dg.innerHTML = h;
     }
-    function cap(s) { document.getElementById("dcap").innerHTML = s; }
-    function bar(a, v) { document.getElementById("dad").textContent = a; document.getElementById("dfx").value = v; }
+    function cap(s) { var e = document.getElementById("dcap"); if (e) e.innerHTML = s; }
+    function bar(a, v) { var d = document.getElementById("dad"), f = document.getElementById("dfx"); if (d) d.textContent = a; if (f) f.value = v; }
     function play() {
       clearT(); cur = {}; Object.keys(p.base).forEach(function (k) { cur[k] = p.base[k]; });
       draw(""); bar("", "");
@@ -173,7 +173,7 @@
     document.body.appendChild(o);
     document.getElementById("dcl").onclick = close;
     o.addEventListener("click", function (e) { if (e.target === o) close(); });
-    at(1800, function () { var e = document.getElementById("dq" + t.quiz.a); if (e) { e.classList.add("on"); } document.getElementById("dcap").innerHTML = "الإجابة الصح: <b>" + E(t.quiz.opts[t.quiz.a]) + "</b><br><span style='font-weight:400'>فكرة الدرس: " + (L.pts[0] || "") + "</span>"; });
+    at(1800, function () { var e = document.getElementById("dq" + t.quiz.a); if (e) { e.classList.add("on"); } var dc = document.getElementById("dcap"); if (dc) dc.innerHTML = "الإجابة الصح: <b>" + E(t.quiz.opts[t.quiz.a]) + "</b><br><span style='font-weight:400'>فكرة الدرس: " + (L.pts[0] || "") + "</span>"; });
   }
   window.mhExplainHtml = function (t, L) { try { return explainHtml(t, L); } catch (e) { return ""; } };
   window.mhExplainBind = function (t, L) {
