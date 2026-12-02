@@ -629,6 +629,10 @@
   FUNCS.ISBLANK = function (a) { return a[0] === "" || a[0] == null; };
   FUNCS.ISERROR = function (a) { return !!isErr(a[0]); };
 
+  FUNCS.TODAY = function () { return Math.floor(Date.now() / 86400000) + 25569; };
+  FUNCS.NOW = function () { return Date.now() / 86400000 + 25569; };
+  FUNCS.REPT = function (a) { var t = toText(a[0]), n = num(a[1]); if (isErr(n)) return n; if (n < 0) return ERR("#VALUE!"); n = Math.floor(n); return t.repeat(n); };
+  FUNCS.EXACT = function (a) { return toText(a[0]) === toText(a[1]); };
   FUNCS.TEXTJOIN = function (a) {
     var d = toText(a[0]), ign = truthy(a[1]), parts = [];
     for (var i = 2; i < a.length; i++) {
