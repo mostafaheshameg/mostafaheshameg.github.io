@@ -2392,11 +2392,148 @@ function mxlRepCase(ci){
  mx$("#mxSkip").onclick=function(){mxlRep();};
 }
 
+/* ---------- v81: شباك الاستعلامات — VLOOKUP ---------- */
+var MXL_LOOK=[
+ {icon:"📦",t:"شركة شحن سريع",place:"شركة شحن سريع — شباك الاستعلامات",no:"501",stamp:"شغل شباك",
+  brief:"انت قاعد على شباك الاستعلامات. جدول الشحنات قدامك، والعملاء بيسألوا برقم الشحنة.",
+  cols:[["رقم الشحنة","A"],["اسم العميل","B"],["المنطقة","C"],["قيمة الشحنة","D"]],
+  rows:[[501,"طارق","مدينة نصر",1200],[502,"لميس","المعادي",850],[503,"حاتم","وسط البلد",2100],[504,"رنا","مصر الجديدة",640],[505,"عمرو","أكتوبر",1500]],
+  qs:[
+   {ask:"🧍 عميل واقف على الشباك: «شحنة رقم 503 بتاعت مين؟» — في G1 اكتب معادلة تجيب اسم العميل من الجدول.",
+    need:"حاتم",raw:"VLOOKUP",ans:"=VLOOKUP(503,A1:D5,2,0)",hint:"=VLOOKUP(503,A1:D5,2,0)"},
+   {ask:"🧍 واحدة بتسأل: «شحنة 502 رايحة أنهي منطقة؟» — هات المنطقة من الجدول في G1.",
+    need:"المعادي",raw:"VLOOKUP",ans:"=VLOOKUP(502,A1:D5,3,0)",hint:"=VLOOKUP(502,A1:D5,3,0)"},
+   {ask:"🧍 عميل بيدور على شحنة رقم 999 — الرقم ده مش في الجدول أصلاً! اكتب معادلة لو الشحنة مش موجودة ترد عليه بـ \"مش موجودة عندنا\" بدل ما يطلعلك خطأ.",
+    need:"مش موجودة عندنا",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(999,A1:D5,2,0),"مش موجودة عندنا")',hint:'=IFERROR(VLOOKUP(999,A1:D5,2,0),"مش موجودة عندنا")'}]},
+ {icon:"🏦",t:"بنك الأمل",place:"بنك الأمل — خدمة العملاء",no:"202",stamp:"شغل شباك",
+  brief:"شباك خدمة عملاء البنك. جدول العملاء قدامك — والكود هو مفتاح كل سؤال.",
+  cols:[["كود العميل","A"],["الاسم","B"],["نوع الحساب","C"],["الرصيد","D"]],
+  rows:[[201,"فؤاد","جاري",45000],[202,"سوسن","توفير",82000],[203,"بهاء","جاري",12700],[204,"نادية","توفير",55300]],
+  qs:[
+   {ask:"🧍 «أنا عميل كود 202 — الاسم متسجل إزاي عندكم؟» — هات الاسم في G1.",
+    need:"سوسن",raw:"VLOOKUP",ans:"=VLOOKUP(202,A1:D4,2,0)",hint:"=VLOOKUP(202,A1:D4,2,0)"},
+   {ask:"🧍 موظف الفرع التاني بيسألك: رصيد العميل 203 كام؟ — هات الرصيد في G1.",
+    need:12700,raw:"VLOOKUP",ans:"=VLOOKUP(203,A1:D4,4,0)",hint:"=VLOOKUP(203,A1:D4,4,0)"},
+   {ask:"🧍 عميل قال كود 300 — وده مش موجود في الجدول. اكتب معادلة ترد بـ \"الكود غلط\" من غير ما يظهر خطأ.",
+    need:"الكود غلط",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(300,A1:D4,2,0),"الكود غلط")',hint:'=IFERROR(VLOOKUP(300,A1:D4,2,0),"الكود غلط")'}]},
+ {icon:"🏫",t:"مدرسة المستقبل",place:"مدرسة المستقبل — الكنترول",no:"300",stamp:"شغل شباك",
+  brief:"يوم إعلان النتيجة، وأولياء الأمور على الشباك بيسألوا بكود الطالب.",
+  cols:[["كود الطالب","A"],["الاسم","B"],["الفصل","C"],["المجموع","D"]],
+  rows:[[301,"يوسف","3أ",410],[302,"ملك","3ب",385],[303,"حمزة","3أ",440],[304,"لينا","3ب",392],[305,"فريدة","3أ",455]],
+  qs:[
+   {ask:"🧍 ولي أمر: «كود 303 جاب كام من 500؟» — هات المجموع في G1.",
+    need:440,raw:"VLOOKUP",ans:"=VLOOKUP(303,A1:D5,4,0)",hint:"=VLOOKUP(303,A1:D5,4,0)"},
+   {ask:"🧍 واحدة بتسأل: «الطالب 305 في أنهي فصل؟» — هات الفصل في G1.",
+    need:"3أ",raw:"VLOOKUP",ans:"=VLOOKUP(305,A1:D5,3,0)",hint:"=VLOOKUP(305,A1:D5,3,0)"},
+   {ask:"🧍 ولية أمر مدخلة كود 400 — مش موجود في الكشف. اكتب معادلة ترد بـ \"الكود مش مسجل\" بدل الخطأ.",
+    need:"الكود مش مسجل",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(400,A1:D5,2,0),"الكود مش مسجل")',hint:'=IFERROR(VLOOKUP(400,A1:D5,2,0),"الكود مش مسجل")'}]},
+ {icon:"🦷",t:"عيادة ابتسامة",place:"عيادة ابتسامة — الحجوزات",no:"11",stamp:"شغل شباك",
+  brief:"شباك حجوزات العيادة والتليفون مش بيسكت. جدول حجوزات النهارده قدامك.",
+  cols:[["رقم الحجز","A"],["المريض","B"],["الدكتور","C"],["الساعة","D"]],
+  rows:[[11,"سامح","د. أحمد سمير",5],[12,"هبة","د. منى شريف",6],[13,"جورج","د. أحمد سمير",7],[14,"داليا","د. منى شريف",8]],
+  qs:[
+   {ask:"🧍 مكالمة: «أنا حاجز رقم 12 — مين الاسم المسجل؟» — هات اسم المريض في G1.",
+    need:"هبة",raw:"VLOOKUP",ans:"=VLOOKUP(12,A1:D4,2,0)",hint:"=VLOOKUP(12,A1:D4,2,0)"},
+   {ask:"🧍 مكالمة تانية: «حجز 13 مع أنهي دكتور؟» — هات الدكتور في G1.",
+    need:"د. أحمد سمير",raw:"VLOOKUP",ans:"=VLOOKUP(13,A1:D4,3,0)",hint:"=VLOOKUP(13,A1:D4,3,0)"},
+   {ask:"🧍 حد بيسأل عن حجز رقم 99 — مش موجود. اكتب معادلة ترد بـ \"الحجز مش موجود\" بدل الخطأ.",
+    need:"الحجز مش موجود",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(99,A1:D4,2,0),"الحجز مش موجود")',hint:'=IFERROR(VLOOKUP(99,A1:D4,2,0),"الحجز مش موجود")'}]},
+ {icon:"📱",t:"محل موبايلات",place:"محل موبايل وورلد — شباك البيع",no:"70",stamp:"شغل شباك",
+  brief:"شباك المحل وقت الزحمة. كشف الأصناف قدامك والعملاء بيسألوا بكود الصنف.",
+  cols:[["كود الصنف","A"],["الصنف","B"],["المخزون","C"],["السعر","D"]],
+  rows:[[71,"شاحن سريع",25,350],[72,"جراب شفاف",40,120],[73,"سماعة بلوتوث",8,750],[74,"اسكرينة",60,80],[75,"باور بانك",5,900]],
+  qs:[
+   {ask:"🧍 عميل: «الصنف كود 73 بكام؟» — هات السعر في G1.",
+    need:750,raw:"VLOOKUP",ans:"=VLOOKUP(73,A1:D5,4,0)",hint:"=VLOOKUP(73,A1:D5,4,0)"},
+   {ask:"🧍 عميل تاني: «فاضل كام قطعة من كود 75؟» — هات المخزون في G1.",
+    need:5,raw:"VLOOKUP",ans:"=VLOOKUP(75,A1:D5,3,0)",hint:"=VLOOKUP(75,A1:D5,3,0)"},
+   {ask:"🧍 عميل بيسأل عن كود 80 — مش موجود في الكشف. اكتب معادلة ترد بـ \"الصنف ده مش عندنا\" بدل الخطأ.",
+    need:"الصنف ده مش عندنا",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(80,A1:D5,2,0),"الصنف ده مش عندنا")',hint:'=IFERROR(VLOOKUP(80,A1:D5,2,0),"الصنف ده مش عندنا")'}]}
+];
+function lookSetup(cs){
+ var s={};
+ cs.rows.forEach(function(r,i){
+  cs.cols.forEach(function(c,j){s[c[1]+(i+1)]=r[j];});
+ });
+ return s;
+}
+function lookPaper(cs){
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.place)+' — الجدول</div>'
+ +'<table class="lifetbl"><tr><th class="rn"></th>';
+ cs.cols.forEach(function(c){h+='<th>'+esc(c[0])+'<span class="liferef">'+c[1]+'</span></th>';});
+ h+='</tr>';
+ cs.rows.forEach(function(r,i){
+  h+='<tr><td class="rn">'+(i+1)+'</td>';
+  r.forEach(function(v){h+='<td>'+esc(String(v))+'</td>';});
+  h+='</tr>';
+ });
+ return h+'</table></div>';
+}
+function mxlLook(){
+ setV("mxlLook");mxCat=-1;setT("شباك الاستعلامات");setBack(true);
+ var done=(store.look&&store.look.done)||{};
+ var dn=0;MXL_LOOK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔎 شباك الاستعلامات</h3>'
+ +'<div class="sub">قاعد على الشباك والعملاء بيسألوا برقم الكود. VLOOKUP هي شغلتك: تجيب أي معلومة من الجدول بالكود — وIFERROR ترد بأدب لما الكود مش موجود. ('+dn+' من '+MXL_LOOK.length*3+' استعلام)</div></div>';
+ MXL_LOOK.forEach(function(cs,i){
+  var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxlookc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 استعلامات'+(cd?' · رديت على '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlLookCase(ci){
+ var cs=MXL_LOOK[ci];if(!cs){mxlLook();return;}
+ var done=(store.look&&store.look.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ setV("mxlLookCase");mxCat=-1;setT("🔎 "+cs.t);setBack(true);
+ if(qi>=3){
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔎 الشباك اتقفل ✓</h3><div class="sub">رديت على كل الاستعلامات في "'+esc(cs.t)+'" — 3/3.</div>'
+  +'<div class="row2" style="margin-top:8px"><button class="btn g" id="lookBack">قايمة الشبابيك</button>'+(ci+1<MXL_LOOK.length?'<button class="btn" id="lookNext">الشباك اللي بعده ←</button>':'')+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#lookBack").onclick=function(){mxlLook();};
+  var nx=mx$("#lookNext");if(nx)nx.onclick=function(){mxlLookCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var h=lifeCSS()+'<div class="card"><span class="chip">🔎 '+esc(cs.t)+'</span> <span class="chip">استعلام '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>💼 '+esc(cs.brief)+'</b></div>'
+ +lookPaper(cs)
+ +'<div class="taskbox"><b>'+esc(q.ask)+'</b></div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">ردّ على العميل</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_LOOK_CUR={ci:ci,qi:qi,ans:q.ans};
+ var inp=mx$("#mxin");inp.focus();
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw=lookSetup(cs);raw.G1=v;
+  var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
+  if(got&&got.err){mistAdd({k:"look",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+" — ده اللي بيحصل لما الكود مش موجود! غلّفها بـ IFERROR.<br>تلميح: "+esc(q.hint);return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"look",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الاستعلام ده محتاج تستخدم "+q.raw+".";return;}
+  var want=q.need,ok=false;
+  if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
+  else{ok=got!=null&&String(got).trim()===String(want).trim();}
+  if(ok){
+   store.look=store.look||{done:{}};store.look.done[ci+"|"+qi]=1;ssave();
+   fb.className="feedback ok";
+   fb.innerHTML="رد صح! ✓ العميل مبسوط"+(qi<2?"":" — ده كان آخر عميل")+'<br><button class="btn" id="lookGo" style="margin:4px">'+(qi<2?"الاستعلام اللي بعده ←":"اقفل الشباك ✓")+'</button>';
+   mx$("#lookGo").onclick=function(){mxlLookCase(ci);};
+  }
+  else{mistAdd({k:"look",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="الرد ده مش صح. اتأكد من الكود ورقم العمود.<br>تلميح: "+esc(q.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlLook();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -4852,6 +4989,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxbank="1"><div class="eicon">🏦</div><div><h4>موظف البنك</h4><span class="lv">5 ورديات في قسم الائتمان: اكتب قرار كل طلب قرض بمعادلة — AND وOR وCOUNTIF وSUMIF ('+bnkN+'/15)</span></div><div class="st">‹</div></div>';
  var repN=0;var repDone=(store.rep&&store.rep.done)||{};for(var repI=0;repI<MXL_REP.length;repI++){for(var repQ=0;repQ<3;repQ++)if(repDone[repI+"|"+repQ])repN++;}
  h+='<div class="entry" data-mxrep="1"><div class="eicon">📈</div><div><h4>اعمل تقرير المدير</h4><span class="lv">5 تقارير فاضية سطر سطر: كل معادلة صح بتملى سطر — SUMIF وCOUNTIF وAVERAGEIF وIF ('+repN+'/15)</span></div><div class="st">‹</div></div>';
+ var lookN=0;var lookDone=(store.look&&store.look.done)||{};for(var lookI=0;lookI<MXL_LOOK.length;lookI++){for(var lookQ=0;lookQ<3;lookQ++)if(lookDone[lookI+"|"+lookQ])lookN++;}
+ h+='<div class="entry" data-mxlook="1"><div class="eicon">🔎</div><div><h4>شباك الاستعلامات</h4><span class="lv">5 شبابيك والعملاء بيسألوا بالكود: VLOOKUP يجيب أي معلومة، وIFERROR يرد بأدب على الكود المش موجود ('+lookN+'/15)</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -4925,6 +5064,8 @@ function bindClicks(){
   var mbc=e.target.closest("[data-mxbankc]");if(mbc){mxlBankCase(+mbc.dataset.mxbankc);return;}
   var mrp=e.target.closest("[data-mxrep]");if(mrp){mxlRep();return;}
   var mrc=e.target.closest("[data-mxrepc]");if(mrc){mxlRepCase(+mrc.dataset.mxrepc);return;}
+  var mlk=e.target.closest("[data-mxlook]");if(mlk){mxlLook();return;}
+  var mlc=e.target.closest("[data-mxlookc]");if(mlc){mxlLookCase(+mlc.dataset.mxlookc);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
@@ -4961,6 +5102,8 @@ if(OWN){
   if(mxView==="mxlBankCase"){mxlBank();return;}
   if(mxView==="mxlRep"){mxlTools();return;}
   if(mxView==="mxlRepCase"){mxlRep();return;}
+  if(mxView==="mxlLook"){mxlTools();return;}
+  if(mxView==="mxlLookCase"){mxlLook();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -4987,5 +5130,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
