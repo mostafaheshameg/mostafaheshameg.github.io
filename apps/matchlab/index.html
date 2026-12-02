@@ -186,23 +186,12 @@
     <div class="overlay open" id="startOv">
       <div class="panel">
         <h2>ماتش كورة ⚽</h2>
+        <button class="big-btn" id="quickStartBtn" style="background:#1b5e20;font-size:1.1rem;">ابدأ الماتش ⚽</button>
+        <p style="text-align:center;margin:8px 0 0;font-size:.8rem;opacity:.85;">أو ظبط نجمك وملعبك الأول:</p>
         <p style="text-align:center;margin:4px 0 0;">اختار نجمك:</p>
         <div class="stars" id="stars"></div>
         <p style="text-align:center;margin:8px 0 2px;font-size:.8rem;">اختار الملعب:</p>
         <div id="pitches" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px;"></div>
-        <div id="challengeCard" style="background:rgba(246,196,69,.14);border:1px solid #f6c445;border-radius:12px;padding:8px;margin:10px 0 4px;">
-          <b>⭐ تحدي النجوم - تحدي الأسبوع</b>
-          <p id="chText" style="margin:4px 0;font-size:.8rem;line-height:1.6;"></p>
-          <p id="chBest" style="margin:2px 0;font-size:.78rem;opacity:.85;"></p>
-          <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي ⚡</button>
-        </div>
-        <ul>
-          <li>حرك نجمك بالجويستيك (الدايرة الشمال).</li>
-          <li><b>تمريرة</b>: باص لأقرب زميل في ناحية حركتك.</li>
-          <li><b>شوطة</b>: تصويبة على الجون لما تكون قريب.</li>
-          <li>قطع الكورة من الخصم بإنك تقرب منه.</li>
-          <li>الماتش دقيقتين. اللي يجيب جوان أكتر يكسب!</li>
-        </ul>
         <button class="big-btn" id="startBtn">ماتش عادي 🔥</button>
         <button class="big-btn" id="streetBtn" style="background:#546e7a;">كورة الشوارع 🧱</button>
         <button class="big-btn" id="versusBtn" style="background:#00695c;">تحدي الجيران 👥</button>
@@ -218,6 +207,20 @@
         <p id="bossLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
         <button class="big-btn" id="gkBtn" style="background:#00695c;">وضع الحارس 🧤</button>
         <button class="big-btn" id="jglBtn" style="background:#37474f;">تدريب النجم ⚽</button>
+        <div id="challengeCard" style="background:rgba(246,196,69,.14);border:1px solid #f6c445;border-radius:12px;padding:8px;margin:10px 0 4px;">
+          <b>⭐ تحدي النجوم - تحدي الأسبوع</b>
+          <p id="chText" style="margin:4px 0;font-size:.8rem;line-height:1.6;"></p>
+          <p id="chBest" style="margin:2px 0;font-size:.78rem;opacity:.85;"></p>
+          <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي ⚡</button>
+        </div>
+        <ul>
+          <li>حرك نجمك بالجويستيك (الدايرة الشمال).</li>
+          <li><b>تمريرة</b>: باص لأقرب زميل في ناحية حركتك.</li>
+          <li><b>شوطة</b>: تصويبة على الجون لما تكون قريب.</li>
+          <li>قطع الكورة من الخصم بإنك تقرب منه.</li>
+          <li>الماتش دقيقتين. اللي يجيب جوان أكتر يكسب!</li>
+        </ul>
+        
         <p id="trophyCase" style="text-align:center;font-size:.75rem;margin:6px 0 0;opacity:.9;"></p>
         <p id="streakLine" style="text-align:center;font-size:.78rem;margin:4px 0 0;color:#bf360c;font-weight:800;"></p>
         <p id="badgeCase" style="text-align:center;font-size:.8rem;margin:2px 0;"></p>
@@ -1208,7 +1211,7 @@ function newMatch(pitch){
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
     transferBoost:false, poached:false, story:false, storyCh:0, shortHanded:false,
     hype:0, hypeOn:0, hypeSwellT:0, hypeHudT:0, halfDone:false, quiz:false, t0:MATCH_LEN,
-    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match', twist:null
+    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match', twist:null, twistEarned:0
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
@@ -1916,7 +1919,7 @@ function goal(team){
       }
     }
     pushGoalMem(b.shotFrom?b.shotFrom.x:b.x/FW, b.shotFrom?b.shotFrom.y:b.y/FH, starN);
-    if(st.twist&&st.twist.id==='rich') addCreditsSilent(15);
+    if(st.twist&&st.twist.id==='rich'){ st.twistEarned=(st.twistEarned||0)+15; addCreditsSilent(15); }
     taskBump('goals3',1);
     var ltg=loadLifetime(); ltg.goals++; saveLifetime(ltg);
     if(!st.versus&&!st.challenge&&st.stats.maxDeficit>0&&st.my>=st.op) comment('الحارة قلبت الطاولة.. ريمونتادا جامدة! 🔥');
@@ -2559,6 +2562,8 @@ function fillEndStats(){
 }
 function endMatch(){
   st.running=false; st.over=true;
+  endBest.textContent='';
+  if(st.twistEarned>0){ endBest.innerHTML='💰 جون بفلوس: +'+st.twistEarned+' كريديت'; }
   fillEndStats();
   taskBump('matches3',1);
   if(st.my>st.op){ taskBump('win1',1); if(st.op===0) taskBump('cleansheet',1); }
@@ -2601,21 +2606,19 @@ function endMatch(){
         var tr3=loadTrophies(); tr3.push({when:Date.now(),week:weekKey(),league:true}); saveTrophies(tr3);
         endTitle.textContent='بطل دوري الحارة! 🏆🎉';
         endText.textContent='الشوربجية على القمة! الدوري دخل الخزانة يا معلم!';
-        endBest.textContent='بطولاتك: '+tr3.length+' 🏆';
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('بطولاتك: '+tr3.length+' 🏆');
         addCredits(200);
       } else {
         endTitle.textContent='الدوري راح 😔';
         endText.textContent='بطل الدوري: '+ch+'. الموسم الجاي لينا!';
-        endBest.textContent='';
-        addCredits(st.my>st.op?30:(st.my===st.op?10:5));
+                addCredits(st.my>st.op?30:(st.my===st.op?10:5));
       }
     } else {
       if(st.my>st.op){ endTitle.textContent='٣ نقاط في الجيب! 💪'; }
       else if(st.my===st.op){ endTitle.textContent='نقطة عادلة 🤝'; }
       else { endTitle.textContent='نقاط ضاعت 😤'; }
       endText.textContent='النتيجة: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+lopp+'. باقي '+(5-lg.round)+(5-lg.round===1?' جولة':' جولات')+'.';
-      endBest.textContent='';
-      addCredits(st.my>st.op?30:(st.my===st.op?10:5));
+            addCredits(st.my>st.op?30:(st.my===st.op?10:5));
     }
     saveLeague(lg);
     openEnd();
@@ -2630,13 +2633,11 @@ function endMatch(){
       var tr4=loadTrophies(); tr4.push({when:Date.now(),story:true,ch:st.storyCh}); saveTrophies(tr4);
       endTitle.textContent=doneAll?'بطل حكاية الحارة! 📖🏆':'الفصل خلص! 📖🎉';
       endText.textContent=doneAll?'خلصت الحكاية كلها.. اسمك بقى أسطورة في الحارة!':'كسبت "'+sch.t+'"! الفصل الجاي اتفتح: '+STORY[nx].t;
-      endBest.textContent='';
-      addCredits(doneAll?150:50);
+            addCredits(doneAll?150:50);
     } else {
       endTitle.textContent='الحكاية وقفت هنا 😤';
       endText.textContent='"'+sch.t+'" محتاج كسب.. حاول تاني يا بطل.';
-      endBest.textContent='';
-      addCredits(5);
+            addCredits(5);
     }
     openEnd();
     return;
@@ -2660,7 +2661,7 @@ function endMatch(){
       addCredits(15);
     }
     saveRival(rv);
-    endBest.textContent='المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥';
+    endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥');
     renderDerbyLine();
     openEnd();
     return;
@@ -2698,8 +2699,7 @@ function endMatch(){
     if(st.my>st.op){ endTitle.textContent='انت كسبت! 🏆'; endText.textContent='النتيجة: انت '+st.my+' - '+st.op+' صاحبك. الحارة كلها شهدت 😎'; }
     else if(st.op>st.my){ endTitle.textContent='صاحبك كسب 😅'; endText.textContent='النتيجة: انت '+st.my+' - '+st.op+' صاحبك. ريماچ ولا استسلام؟'; }
     else { endTitle.textContent='تعادل! 🤝'; endText.textContent='النتيجة: '+st.my+' - '+st.op+'. محتاجين ماتش حسم!'; }
-    endBest.textContent='';
-    addCredits(10);
+        addCredits(10);
     openEnd();
     return;
   }
@@ -2713,13 +2713,13 @@ function endMatch(){
         var r1=1+Math.floor(Math.random()*3), r2=Math.floor(Math.random()*r1);
         endTitle.textContent='للنهائي يا بطل! 🌙';
         endText.textContent='كسبت '+st.my+'-'+st.op+'. النهائي ضد '+cup.finalOpp+'! (النص التاني: '+cup.others[0]+' '+r1+'-'+r2+' '+cup.others[1]+')';
-        endBest.textContent='كسب النهائي = كأس الدورة 🏆';
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('كسب النهائي = كأس الدورة 🏆');
         addCredits(40);
       } else {
         var tr=loadTrophies(); tr.push({when:Date.now(),week:weekKey()}); saveTrophies(tr);
         endTitle.textContent='بطل الدورة الرمضانية! 🏆🌙';
         endText.textContent='كسبت النهائي '+st.my+'-'+st.op+' ضد '+cup.opp+'. الكأس في خزانتك يا معلم!';
-        endBest.textContent='بطولاتك: '+tr.length+' 🏆';
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('بطولاتك: '+tr.length+' 🏆');
         st.endCtx='cupChampion';
         addCredits(150);
         cup=null; lastMode='match';
@@ -2727,8 +2727,7 @@ function endMatch(){
     } else {
       endTitle.textContent='خرجت من الدورة 😔';
       endText.textContent='خسرت '+st.my+'-'+st.op+' ضد '+cup.opp+'. الدورة الجاية أحسن!';
-      endBest.textContent='';
-      st.endCtx='cupOut';
+            st.endCtx='cupOut';
       addCredits(5);
       cup=null; lastMode='match';
     }
@@ -2751,7 +2750,7 @@ function endMatch(){
     endText.textContent='جبت '+g+' جون ونقاطك '+score+' نقطة'+(isNew?'.. رقم قياسي جديد! 🏆':'.');
     var html='أفضل نتيجة الأسبوع ده: '+Math.max(score,prev);
     if(hof.length){ html+='<br>قاعة المشاهير: '+hof.map(function(h,i){ return (i+1)+'. '+h.star+' ('+h.score+')'; }).join(' - '); }
-    endBest.innerHTML=html;
+    endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+html;
     addCredits(g*10+(st.my>st.op?15:(st.my===st.op?6:0)));
     openEnd();
     return;
@@ -2765,7 +2764,7 @@ function endMatch(){
     bestGoals=st.my;
     try{ localStorage.setItem(LS_BEST,String(bestGoals)); }catch(e){}
   }
-  endBest.textContent='أكتر جوان جبتها في ماتش: '+bestGoals;
+  endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('أكتر جوان جبتها في ماتش: '+bestGoals);
   addCredits(st.my>st.op?30:(st.my===st.op?10:5));
   openEnd();
 }
@@ -3535,6 +3534,7 @@ function startDerby(){
     flash('ديربي الروح! '+GAME_DATA.rival.captain+' بيتحداك 🟣');
   });
 }
+document.getElementById('quickStartBtn').addEventListener('click',function(){ startBtn.click(); });
 startBtn.addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
