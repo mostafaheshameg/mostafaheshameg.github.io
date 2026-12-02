@@ -442,7 +442,7 @@ function viewFriends(){
   if(!FR.list.length)return h+'<div class="match" style="text-align:center"><b>لسه مفيش شلل</b><div class="note">اعمل شلة وابعت الكود لصحابك.</div></div>';
   FR.list.forEach(function(l){var op=FR.open===l.code;
     h+='<div class="match lgc"><div class="mt"><span>'+l.n+' لاعب'+(l.mine?' · إنت صاحب الشلة':'')+'</span><span class="code" dir="ltr">'+esc(l.code)+'</span></div><div style="font-weight:800;font-size:16px;margin:4px 0"><bdi>'+esc(l.name)+'</bdi></div><div class="row" style="gap:6px"><button class="btn gold" data-lgopen="'+esc(l.code)+'" style="flex:1;height:38px">'+(op?"إخفاء":"الترتيب")+'</button><button class="btn" data-lgshare="'+esc(l.code)+'" style="flex:1;height:38px">ادعي</button><button class="btn" data-lgchal="'+esc(l.code)+'" style="flex:1;height:38px">تحدّي</button><button class="btn" data-lgleave="'+esc(l.code)+'" style="flex:none;height:38px;padding:0 12px">خروج</button></div>';
-    if(op){if(FR.bl||!FR.board)h+='<div class="note">جاري تحميل الترتيب...</div>';else if(FR.board.code===l.code){h+='<table class="lgt"><thead><tr><th>#</th><th style="text-align:right">اللاعب</th><th>الأسبوع</th><th>الإجمالي</th></tr></thead><tbody>'+FR.board.list.map(function(r,i){return '<tr'+(r.me?' class="me"':'')+'><td>'+(i+1)+'</td><td class="tn"><bdi>'+esc(r.name)+(r.me?' (إنت)':'')+'</bdi></td><td dir="ltr">'+(r.wk>0?"+":"")+r.wk+'</td><td dir="ltr">'+(r.tot>0?"+":"")+r.tot+'</td></tr>';}).join("")+'</tbody></table><div class="note" style="margin:4px 0 0">صافي النقاط من التوقعات اللي اتحسمت.</div>'+gpView(l.code);}}
+    if(op){if(FR.bl||!FR.board)h+='<div class="note">جاري تحميل الترتيب...</div>';else if(FR.board.code===l.code){h+='<table class="lgt"><thead><tr><th>#</th><th style="text-align:right">اللاعب</th><th>الأسبوع</th><th>الإجمالي</th></tr></thead><tbody>'+ghostRows(FR.board.list).map(function(r,i){if(r.ghost)return '<tr class="me"><td>'+(i+1)+'</td><td class="tn"><bdi>\u{1F47B} أحسن أسبوع ليك</bdi></td><td dir="ltr">+'+r.wk+'</td><td dir="ltr">-</td></tr>';return '<tr'+(r.me?' class="me"':'')+'><td>'+(i+1)+'</td><td class="tn"><bdi>'+esc(r.name)+(r.me?' (إنت)':'')+'</bdi></td><td dir="ltr">'+(r.wk>0?"+":"")+r.wk+'</td><td dir="ltr">'+(r.tot>0?"+":"")+r.tot+'</td></tr>';}).join("")+'</tbody></table><div class="note" style="margin:4px 0 0">صافي النقاط من التوقعات اللي اتحسمت.'+(ghostWk()!==null?' الشبح هو أحسن أسبوع ليك قبل كده. اكسره.':'')+'</div>'+gpView(l.code);}}
     h+='</div>';});
   return h;}
 function viewPrizes(){
@@ -540,6 +540,10 @@ function boldView(){var r=boldBands();if(!r)return"";var h='<div class="match"><
   var top=r.filter(function(x){return x.t>=2;}).sort(function(a,b){return b.p-a.p;})[0];
   if(top)h+='<div class="note">أحسن توقعاتك في الفئة "'+top.n+'". '+(top.n==="جريئة"?"عندك نَفَس للمخاطرة.":top.n==="آمنة"?"بتحب تلعب مضمون.":"بتختار صح في النص.")+'</div>';
   return h+'</div>';}
+function ghostRows(list){var g=ghostWk();if(g===null)return list;var a=list.slice(),i=0;a.push({ghost:true,wk:g});a.sort(function(x,y){return y.wk-x.wk||(x.ghost?1:-1);});return a;}
+function ghostWk(){var D=7*864e5,lim=Date.now()-D,L=(st.bets||[]).filter(function(b){return (b.status==="won"||b.status==="lost")&&b.t>0;}).map(function(b){return {t:b.t,v:b.status==="won"?(b.pay||0)-b.stake:-b.stake};}),best=null;
+  L.forEach(function(e){if(e.t>lim)return;var s=0;L.forEach(function(x){if(x.t<=e.t&&x.t>e.t-D)s+=x.v;});if(best===null||s>best)best=s;});
+  return best!==null&&best>0?Math.round(best):null;}
 function viewBets(){
   if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
   var ivh=viewInvite();

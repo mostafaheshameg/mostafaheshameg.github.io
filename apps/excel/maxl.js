@@ -3036,11 +3036,149 @@ function mxlStatCase(ci){
  mx$("#mxSkip").onclick=function(){mxlStat();};
 }
 
+/* ---------- v86: مصنّف النتائج — IF الشرطية ---------- */
+var MXL_CLS=[
+ {icon:"🎓",t:"تقديرات الفصل",place:"مدرسة المستقبل — الكنترول",no:"تقديرات",stamp:"عمود التقديرات",
+  brief:"المديرة زهقت من كتابة التقديرات بإيدها. عايزة عمود يكتب «ممتاز / جيد جداً / جيد / راسب» لوحده حسب الدرجة.",
+  cols:["الطالب","الدرجة"],
+  rows:[["يوسف",78],["مريم",92],["كريم",65],["سلمى",88],["عمر",71],["ليلى",95],["حسن",58],["جنى",83]],
+  qs:[
+   {ask:"في C1 اكتب تقدير يوسف (درجته في B1): ممتاز من 90، جيد جداً من 75، جيد من 60، وتحتها راسب. (IF جوه IF جوه IF).",
+    need:"جيد جداً",raw:"IF",ans:'=IF(B1>=90,"ممتاز",IF(B1>=75,"جيد جداً",IF(B1>=60,"جيد","راسب")))',hint:'=IF(B1>=90,"ممتاز",IF(B1>=75,"جيد جداً",IF(B1>=60,"جيد","راسب")))'},
+   {ask:"نفس القاعدة بالظبط: في C1 احسب تقدير مريم (درجتها في B2). غيّر رقم الخلية بس.",
+    need:"ممتاز",raw:"IF",ans:'=IF(B2>=90,"ممتاز",IF(B2>=75,"جيد جداً",IF(B2>=60,"جيد","راسب")))',hint:'=IF(B2>=90,"ممتاز",IF(B2>=75,"جيد جداً",IF(B2>=60,"جيد","راسب")))'},
+   {ask:"في G1 عدّ كام طالب في الفصل واخد ممتاز (90 أو أكتر). (COUNTIF بشرط).",
+    need:2,raw:"COUNTIF",ans:'=COUNTIF(B1:B8,">=90")',hint:'=COUNTIF(B1:B8,">=90")'}]},
+ {icon:"🚨",t:"قرار الدعم",place:"مدرسة المستقبل — الكنترول",no:"قرار",stamp:"دعم تقوية؟",
+  brief:"قاعدة المدرسة: لو نسبة الرسوب في الفصل عدّت 20%، الفصل ياخد دعم تقوية. درجة النجاح 50. القرار ده المفروض يطلع لوحده من الكشف.",
+  cols:["الطالب","الدرجة"],
+  rows:[["أحمد",55],["بسمة",72],["كريم",49],["داليا",81],["عمرو",66],["سلمى",45],["طارق",90],["هنا",68]],
+  qs:[
+   {ask:"في G1 احسب نسبة الرسوب كام في المية (أقل من 50). COUNTIF على COUNT في 100، ومقرّبة من غير كسور.",
+    need:25,raw:"COUNTIF",ans:'=ROUND(COUNTIF(B1:B8,"<50")/COUNT(B1:B8)*100,0)',hint:'=ROUND(COUNTIF(B1:B8,"<50")/COUNT(B1:B8)*100,0)'},
+   {ask:"في G1 اكتب القرار: لو نسبة الرسوب أكبر من 0.2 يطلع «دعم تقوية»، غير كده «الفصل تمام». (IF وبداخلها COUNTIF/COUNT).",
+    need:"دعم تقوية",raw:"IF",ans:'=IF(COUNTIF(B1:B8,"<50")/COUNT(B1:B8)>0.2,"دعم تقوية","الفصل تمام")',hint:'=IF(COUNTIF(B1:B8,"<50")/COUNT(B1:B8)>0.2,"دعم تقوية","الفصل تمام")'},
+   {ask:"في G1 عدّ كام طالب محتاج متابعة فردية (درجته أقل من 60).",
+    need:3,raw:"COUNTIF",ans:'=COUNTIF(B1:B8,"<60")',hint:'=COUNTIF(B1:B8,"<60")'}]},
+ {icon:"💼",t:"مكافآت البائعين",place:"شركة النور للتجارة — المبيعات",no:"مكافآت",stamp:"آخر الشهر",
+  brief:"مدير المبيعات بيحاسب على المكافآت: البائع يستاهل لو مبيعاته 10000 أو أكتر وفي نفس الوقت غيابه يومين أو أقل. شرطين مع بعض يعني AND.",
+  cols:["البائع","المبيعات","أيام الغياب"],
+  rows:[["أحمد",12000,1],["سارة",9500,0],["خالد",15000,3],["منى",11000,2],["طارق",8000,1],["هبة",13000,0]],
+  qs:[
+   {ask:"في D1 اكتب هل أحمد يستاهل المكافأة: «مكافأة» لو الشرطين متحققين مع بعض، و«لأ» لو أي شرط واقع. (AND جوه IF).",
+    need:"مكافأة",raw:"AND",ans:'=IF(AND(B1>=10000,C1<=2),"مكافأة","لأ")',hint:'=IF(AND(B1>=10000,C1<=2),"مكافأة","لأ")'},
+   {ask:"خالد مبيعاته 15000 — أعلى واحد! بس في D1 طبّق نفس القاعدة على صف خالد (B3 وC3) وشوف النتيجة.",
+    need:"لأ",raw:"AND",ans:'=IF(AND(B3>=10000,C3<=2),"مكافأة","لأ")',hint:'=IF(AND(B3>=10000,C3<=2),"مكافأة","لأ")'},
+   {ask:"في G1 عدّ كام بائع يستاهل فعلاً. (COUNTIFS بعدّ بشرطين في نفس الوقت).",
+    need:3,raw:"COUNTIFS",ans:'=COUNTIFS(B1:B6,">=10000",C1:C6,"<=2")',hint:'=COUNTIFS(B1:B6,">=10000",C1:C6,"<=2")'}]},
+ {icon:"🎟️",t:"قبول الدورة",place:"أكاديمية المستقبل — القبول",no:"قبول",stamp:"دورة الإكسل",
+  brief:"دورة الإكسل المتقدم ليها شرط قبول مرن: المتقدم يتقبل لو سنه 18 أو أكتر، أو عنده خبرة سنتين على الأقل — أي شرط منهم يكفي. يعني OR.",
+  cols:["المتقدم","السن","سنين الخبرة"],
+  rows:[["آية",17,3],["عمر",19,0],["نور",16,1],["ياسين",20,1],["سلمى",17,0]],
+  qs:[
+   {ask:"في D1 اكتب قرار قبول آية: «مقبول» لو أي شرط من الاتنين متحقق، و«معتذرين» لو ولا واحد. (OR جوه IF).",
+    need:"مقبول",raw:"OR",ans:'=IF(OR(B1>=18,C1>=2),"مقبول","معتذرين")',hint:'=IF(OR(B1>=18,C1>=2),"مقبول","معتذرين")'},
+   {ask:"طبّق نفس القاعدة على نور (صف 3: B3 وC3) في D1. سنها 16 وخبرتها سنة — هي هتتقبل؟",
+    need:"معتذرين",raw:"OR",ans:'=IF(OR(B3>=18,C3>=2),"مقبول","معتذرين")',hint:'=IF(OR(B3>=18,C3>=2),"مقبول","معتذرين")'},
+   {ask:"في G1 عدّ كام متقدم سنه فوق الـ18 بالظبط (يعني أكبر من 18).",
+    need:2,raw:"COUNTIF",ans:'=COUNTIF(B1:B5,">18")',hint:'=COUNTIF(B1:B5,">18")'}]},
+ {icon:"📦",t:"تنبيه المخزون",place:"سوبر ماركت البركة — المخزن",no:"مخزون",stamp:"طلبيات الأسبوع",
+  brief:"أمين المخزن بيلف يشوف إيه اللي قرب يخلص. القاعدة: لو المخزون وصل لحد الطلب أو نزل تحته، الصنف يتكتب في طلبية الأسبوع.",
+  cols:["الصنف","المخزون الحالي","حد الطلب"],
+  rows:[["أرز",5,10],["سكر",20,10],["زيت",8,8],["شاي",3,5]],
+  qs:[
+   {ask:"في D1 اكتب حالة الأرز: «اطلب فوراً» لو المخزون أقل من أو يساوي حد الطلب، و«المخزون كويس» غير كده.",
+    need:"اطلب فوراً",raw:"IF",ans:'=IF(B1<=C1,"اطلب فوراً","المخزون كويس")',hint:'=IF(B1<=C1,"اطلب فوراً","المخزون كويس")'},
+   {ask:"وفي D1 كمان: حالة السكر (صف 2: B2 وC2) بنفس القاعدة.",
+    need:"المخزون كويس",raw:"IF",ans:'=IF(B2<=C2,"اطلب فوراً","المخزون كويس")',hint:'=IF(B2<=C2,"اطلب فوراً","المخزون كويس")'},
+   {ask:"في G1 احسب كام صنف محتاج طلبية. جمّع أربع IF بيرجعوا 1 أو 0 بعلامة + بينهم.",
+    need:3,raw:"IF",ans:'=IF(B1<=C1,1,0)+IF(B2<=C2,1,0)+IF(B3<=C3,1,0)+IF(B4<=C4,1,0)',hint:'=IF(B1<=C1,1,0)+IF(B2<=C2,1,0)+IF(B3<=C3,1,0)+IF(B4<=C4,1,0)'}]}
+];
+function clsSetup(cs){
+ var raw={};
+ cs.rows.forEach(function(r,i){
+  raw["A"+(i+1)]=r[0];
+  raw["B"+(i+1)]=r[1];
+  if(r.length>2)raw["C"+(i+1)]=r[2];
+ });
+ return raw;
+}
+function clsPaper(cs){
+ var letters=["A","B","C"];
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.t)+' — '+esc(cs.place.split("—")[0])+'</div>'
+ +'<table class="lifetbl"><tr><th class="rn"></th>';
+ cs.cols.forEach(function(c,i){h+='<th>'+esc(c)+'<span class="liferef">'+letters[i]+'</span></th>';});
+ h+='</tr>';
+ cs.rows.forEach(function(r,i){
+  h+='<tr><td class="rn">'+(i+1)+'</td>';
+  r.forEach(function(cell){h+='<td>'+esc(String(cell))+'</td>';});
+  h+='</tr>';
+ });
+ return h+'</table></div>';
+}
+function mxlCls(){
+ setV("mxlCls");mxCat=-1;setT("مصنّف النتائج");setBack(true);
+ var dn=0;var done=(store.cls&&store.cls.done)||{};for(var i=0;i<MXL_CLS.length;i++){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;}
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚦 مصنّف النتائج</h3>'
+ +'<div class="sub">5 ملفات قرارات حقيقية: IF المتداخلة، AND، OR، وقرارات بتطلع لوحدها من الشيت.<br>خلّصت '+dn+' من 15 قرار.</div></div>';
+ for(var i=0;i<MXL_CLS.length;i++){var cs=MXL_CLS[i];var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxclsc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 قرارات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
+ }
+ mx$("#app").innerHTML=h;
+}
+function mxlClsCase(ci){
+ var cs=MXL_CLS[ci];
+ var done=(store.cls&&store.cls.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚦 التصنيف خلص ✓</h3><div class="sub">خلّصت قرارات "'+esc(cs.t)+'" — 3/3.</div>'
+  +clsPaper(cs)
+  +'<div class="row2"><button class="btn" id="clsBack">رجوع للملفات</button>'+(ci<MXL_CLS.length-1?'<button class="btn g" id="clsNext">الملف اللي بعده ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#clsBack").onclick=function(){mxlCls();};
+  var nx=mx$("#clsNext");if(nx)nx.onclick=function(){mxlClsCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var h=lifeCSS()+'<div class="card"><span class="chip">🚦 '+esc(cs.t)+'</span> <span class="chip">قرار '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +clsPaper(cs)
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">صنّف</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_CLS_CUR={ci:ci,qi:qi,ans:q.ans};
+ var inp=mx$("#mxin");inp.focus();
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw=clsSetup(cs);raw.G1=v;
+  var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
+  if(got&&got.err){mistAdd({k:"cls",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"cls",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس القرار ده محتاج دالة "+q.raw+".";return;}
+  var want=q.need,ok=false;
+  if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
+  else{ok=got!=null&&String(got).trim()===String(want).trim();}
+  if(ok){
+   store.cls=store.cls||{done:{}};store.cls.done[ci+"|"+qi]=1;ssave();
+   fb.className="feedback ok";
+   fb.innerHTML="مظبوطة! ✓"+(qi<2?"":" — ده آخر قرار في الملف")+'<br><button class="btn" id="clsGo" style="margin:4px">'+(qi<2?"القرار اللي بعده ←":"اقفل الملف ✓")+'</button>';
+   mx$("#clsGo").onclick=function(){mxlClsCase(ci);};
+  }
+  else{mistAdd({k:"cls",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة دي مش مظبوطة. راجع الشرط والقوسين.<br>تلميح: "+esc(q.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlCls();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -5506,6 +5644,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxtxt="1"><div class="eicon">✂️</div><div><h4>منضّف الداتا</h4><span class="lv">5 ملفات واصلة من ناس بتكتب بإيدها: TRIM وMID وFIND وSUBSTITUTE وLEN ('+txtN+'/15)</span></div><div class="st">‹</div></div>';
  var statN=0;var statDone=(store.stat&&store.stat.done)||{};for(var statI=0;statI<MXL_STAT.length;statI++){for(var statQ=0;statQ<3;statQ++)if(statDone[statI+"|"+statQ])statN++;}
  h+='<div class="entry" data-mxstat="1"><div class="eicon">📊</div><div><h4>محلل الدرجات</h4><span class="lv">5 فصول في الكنترول: المتوسط والوسيط والانحراف المعياري والترتيب ونسب النجاح ('+statN+'/15)</span></div><div class="st">‹</div></div>';
+ var clsN=0;var clsDone=(store.cls&&store.cls.done)||{};for(var clsI=0;clsI<MXL_CLS.length;clsI++){for(var clsQ=0;clsQ<3;clsQ++)if(clsDone[clsI+"|"+clsQ])clsN++;}
+ h+='<div class="entry" data-mxcls="1"><div class="eicon">🚦</div><div><h4>مصنّف النتائج</h4><span class="lv">5 ملفات قرارات: IF المتداخلة وAND وOR — القرار بيطلع لوحده ('+clsN+'/15)</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -5589,6 +5729,8 @@ function bindClicks(){
   var mtc=e.target.closest("[data-mxtxtc]");if(mtc){mxlTxtCase(+mtc.dataset.mxtxtc);return;}
   var mst2=e.target.closest("[data-mxstat]");if(mst2){mxlStat();return;}
   var msc2=e.target.closest("[data-mxstatc]");if(msc2){mxlStatCase(+msc2.dataset.mxstatc);return;}
+  var mcl2=e.target.closest("[data-mxcls]");if(mcl2){mxlCls();return;}
+  var mcc2=e.target.closest("[data-mxclsc]");if(mcc2){mxlClsCase(+mcc2.dataset.mxclsc);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
@@ -5635,6 +5777,8 @@ if(OWN){
   if(mxView==="mxlTxtCase"){mxlTxt();return;}
   if(mxView==="mxlStat"){mxlTools();return;}
   if(mxView==="mxlStatCase"){mxlStat();return;}
+  if(mxView==="mxlCls"){mxlTools();return;}
+  if(mxView==="mxlClsCase"){mxlCls();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -5661,5 +5805,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();

@@ -66,7 +66,9 @@ input[type=file]{width:100%;max-width:100%;background:#07241b;border:1px solid #
 .tl b{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #07241b;cursor:pointer}
 .pname{background:transparent;border:0;border-bottom:1px dashed #2b7a5c;color:#fff;font:inherit;font-size:12px;width:70px;padding:0 2px}
 .cand{display:inline-block;width:76px;text-align:center;margin:4px;background:#123d2e;border:1px solid #1b5a43;border-radius:10px;padding:6px 4px;font-size:11px}
-.cand canvas{width:48px;height:64px;border-radius:6px;background:#000;display:block;margin:0 auto}
+.cand.sel{outline:2px solid #ffd54a;background:#2a4a2a}
+.cand.gone{display:none}
+.cand canvas{cursor:pointer;width:48px;height:64px;border-radius:6px;background:#000;display:block;margin:0 auto}
 .cand input[type=text]{width:62px;background:#07241b;color:#fff;border:1px solid #2b7a5c;border-radius:6px;padding:3px;font-size:11px;text-align:center;margin:4px auto;display:block}
 .badge{display:inline-block;background:#1f8f66;border-radius:8px;padding:2px 10px;font-weight:700;font-size:14px}
 input[type=number]{width:70px;background:#07241b;color:#fff;border:1px solid #2b7a5c;border-radius:8px;padding:6px;font:inherit}
@@ -117,6 +119,9 @@ footer{text-align:center;font-size:12px;color:#7fb39d;padding:16px 8px 28px}
   <div class="row"><button class="sec" id="detect">👀 كشف اللاعيبة أوتوماتيك (تقريبي)</button><span id="detProg" style="font-size:12px;color:#a9d6c3;align-self:center"></span></div>
   <div id="detBox" style="display:none">
     <div class="note">الكشف ده تقريبي: بيدور على ناس بتتحرك جوه الملعب وبيستبعد الجمهور والحكام قدر الإمكان، لكن ممكن يفوّت لاعب أو يلقط حد غلط. راجع الصور بسرعة، سمّي اللاعيبة، واضغط "ضيف المحددين". لو لاعب ناقص، دوّر في "مرشحين تانيين" أو اضغط عليه يدوي في الفيديو.</div>
+    <div class="note" style="margin-top:6px;background:#12313a;color:#bfe6f2">نصايح التصوير: صوّر الماتش من مكان عالي وثابت، والملعب كله ظاهر، من غير تحريك أو زووم. كل ما اللاعيبة يبانوا أكبر والكاميرا ثابتة، الكشف والتتبع بيبقوا أدق. لو الكاميرا بتتحرك أو قريبة أوي، النتايج هتبقى أضعف.</div>
+    <div class="row" style="font-size:12px;color:#a9d6c3">لو نفس اللاعب ظهر مرتين: اضغط على صورته هو والتاني، وبعدين اضغط "ادمج".</div>
+    <div class="row" id="mergeBar" style="display:none"><button class="sec" id="mergeBtn">ادمج الاتنين في لاعب واحد</button></div>
     <div id="cands" style="margin:6px 0"></div>
     <div class="row"><button id="useCands">ضيف اللاعيبة المحددين</button></div>
   </div>
@@ -509,7 +514,14 @@ $('detect').onclick=async()=>{
   const box=$('cands');box.innerHTML='';
   const mkDiv=(c,i,checked)=>{
     const div=document.createElement('div');div.className='cand';
+    div._c=c;
     div.innerHTML='<canvas width="48" height="64"></canvas><input type="text" maxlength="12" value="'+ar(i+1)+'"><label><input type=checkbox '+(checked?'checked':'')+'> يتحلل</label>';
+    div.querySelector('canvas').onclick=()=>{
+      div.classList.toggle('sel');
+      const sel=document.querySelectorAll('#cands .cand.sel');
+      if(sel.length>2)sel[0].classList.remove('sel');
+      $('mergeBar').style.display=document.querySelectorAll('#cands .cand.sel').length===2?'block':'none';
+    };
     return div;
   };
   const drawThumb=async(div,c)=>{
@@ -535,12 +547,24 @@ $('detect').onclick=async()=>{
   await seekTo(t0).then(draw);
   $('detect').disabled=false;detRunning=false;
 };
+$('mergeBtn').onclick=()=>{
+  const sel=document.querySelectorAll('#cands .cand.sel');if(sel.length!==2)return;
+  const a=sel[0],b=sel[1],ca=a._c,cb=b._c,wa=ca.big.size,wb=cb.big.size;
+  // second sighting joins the first: average color, keep the bigger sighting as the start position
+  const big=wb>wa?cb:ca;
+  a._c={...ca,big:big,col:ca.col.map((v,i)=>(v*wa+cb.col[i]*wb)/(wa+wb))};
+  b.classList.add('gone');b.classList.remove('sel');a.classList.remove('sel');
+  const cbx=b.querySelector('input[type=checkbox]');if(cbx)cbx.checked=false;
+  a.querySelector('input[type=checkbox]').checked=true;
+  a.querySelector('canvas').style.outline='2px solid #4ade80';
+  $('mergeBar').style.display='none';
+};
 $('useCands').onclick=()=>{
   const divs=$('cands').querySelectorAll('.cand');
   divs.forEach((div,i)=>{
     if(!div.querySelector('input[type=checkbox]').checked)return;
     if(players.length>=10)return;
-    const c=cands[i];
+    const c=div._c||cands[i];
     players.push({x0:c.big.cx,y0:c.big.cy,col:c.col,colFixed:true,name:div.querySelector('input[type=text]').value.trim().slice(0,12)});
   });
   $('detBox').style.display='none';
