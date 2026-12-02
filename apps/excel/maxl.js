@@ -1251,6 +1251,44 @@ var MXL_EX = {
 ]
 };
 
+var MXL_BH = {
+0:[
+ {setup:{A1:"10",A2:"20",A3:"30",A4:"40"},ask:"المعادلة اللي في C1 المفروض تجمع A1:A4 كلهم، بس الناتج طالع 60. لاقي الغلطة واكتب المعادلة صح في C1.",broken:"=SUM(A1:A3)",need:{C1:100},rawHas:{C1:"SUM"},ans:"=SUM(A1:A4)",hint:"بص على آخر خلية في النطاق",bug:"النطاق ناقص آخر خلية (A4)"},
+ {setup:{A1:"3.14159"},ask:"عايزين نقرب الرقم اللي في A1 لرقمين بعد العلامة، بس الناتج طالع 3. لاقي الغلطة واكتبها صح في C1.",broken:"=ROUND(A1)",need:{C1:3.14},rawHas:{C1:"ROUND"},ans:"=ROUND(A1,2)",hint:"ROUND محتاجة معامل تاني",bug:"ما اتحددش عدد الخانات العشرية"}
+],
+1:[
+ {setup:{A1:"50"},ask:"درجة الطالب 50 والمفروض يطلع \"ناجح\"، بس الناتج \"راسب\". لاقي الغلطة واكتبها صح في C1.",broken:'=IF(A1>50,"ناجح","راسب")',need:{C1:"ناجح"},rawHas:{C1:"IF"},ans:'=IF(A1>=50,"ناجح","راسب")',hint:"حد النجاح نفسه (50) لازم يدخل",bug:"علامة > بتستبعد الخمسين نفسها، المفروض >="},
+ {setup:{A1:"10",B1:"0"},ask:"القسمة دي بتطلع #DIV/0! وعايزين بدل الخطأ يطلع 0. صلّح المعادلة في C1.",broken:"=A1/B1",need:{C1:0},rawHas:{C1:"IFERROR"},ans:"=IFERROR(A1/B1,0)",hint:"في دالة بتحمي من الأخطاء",bug:"مفيش حماية من القسمة على صفر"}
+],
+2:[
+ {setup:{A1:"شاي",B1:"15",A2:"قهوة",B2:"25",A3:"سكر",B3:"30"},ask:"البحث عن سعر \"قهوة\" بيطلع خطأ #REF!. لاقي الغلطة واكتب المعادلة صح في D1.",broken:'=VLOOKUP("قهوة",A1:B3,3,0)',need:{D1:25},rawHas:{D1:"VLOOKUP"},ans:'=VLOOKUP("قهوة",A1:B3,2,0)',hint:"الجدول فيه عمودين بس",bug:"رقم العمود (3) أكبر من عرض الجدول"},
+ {setup:{A1:"أحمد",A2:"منى",A3:"كريم"},ask:"المفروض نجيب الاسم التاني (منى) بـ INDEX، بس طالع اسم تاني. لاقي الغلطة واكتبها صح في C1.",broken:"=INDEX(A1:A3,3)",need:{C1:"منى"},rawHas:{C1:"INDEX"},ans:"=INDEX(A1:A3,2)",hint:"عدّ الصفوف من فوق",bug:"رقم الصف غلط (3 بدل 2)"}
+],
+3:[
+ {setup:{A1:"10",A2:"20",A3:"30"},ask:"متوسط الأرقام التلاتة المفروض 20، بس الناتج 15. لاقي الغلطة واكتبها صح في C1.",broken:"=AVERAGE(A1:A2)",need:{C1:20},rawHas:{C1:"AVERAGE"},ans:"=AVERAGE(A1:A3)",hint:"النطاق مش شامل كل الأرقام",bug:"النطاق ناقص آخر خلية (A3)"},
+ {setup:{A1:"ناجح",A2:"راسب",A3:"ناجح",A4:"ناجح"},ask:"المفروض نعد كام \"ناجح\" في A1:A4 والناتج المفروض 3، بس طالع 0. لاقي الغلطة واكتبها صح في C1.",broken:'=COUNTIF(A1:A4,"ناجج")',need:{C1:3},rawHas:{C1:"COUNTIF"},ans:'=COUNTIF(A1:A4,"ناجح")',hint:"بص على إملاء كلمة البحث",bug:"معيار البحث فيه غلطة إملائية (ناجج)"}
+],
+4:[
+ {setup:{A1:"أحمد محمد"},ask:"عايزين أول 4 حروف من الاسم (\"أحمد\")، بس الناتج ناقص. لاقي الغلطة واكتبها صح في C1.",broken:"=LEFT(A1,3)",need:{C1:"أحمد"},rawHas:{C1:"LEFT"},ans:"=LEFT(A1,4)",hint:"عدّ الحروف كويس",bug:"عدد الحروف 3 بدل 4"},
+ {setup:{A1:"أهلا   بالعالم"},ask:"النص اللي في A1 فيه مسافات زائدة في النص، والمعادلة المفروض ترجعه \"أهلا بالعالم\" بس مفيش حاجة اتغيرت. لاقي الغلطة واكتب المعادلة صح في C1.",broken:"=CLEAN(A1)",need:{C1:"أهلا بالعالم"},rawHas:{C1:"TRIM"},ans:"=TRIM(A1)",hint:"في دالة تانية مخصوص للمسافات",bug:"CLEAN بتمسح رموز غير قابلة للطباعة، مش المسافات — المفروض TRIM"}
+],
+5:[
+ {setup:{},ask:"عايزين رقم اليوم من تاريخ 2 ديسمبر 2026 والمفروض يطلع 2، بس الناتج 12. لاقي الغلطة واكتبها صح في C1.",broken:"=DAY(DATE(2026,2,12))",need:{C1:2},rawHas:{C1:"DAY"},ans:"=DAY(DATE(2026,12,2))",hint:"بص على ترتيب الشهر واليوم",bug:"الشهر واليوم متبدلين في DATE"},
+ {setup:{},ask:"عدد الأيام بين 2 ديسمبر و11 ديسمبر 2026 المفروض يطلع 9، بس الناتج -9. لاقي الغلطة واكتبها صح في C1.",broken:"=DAYS(DATE(2026,12,2),DATE(2026,12,11))",need:{C1:9},rawHas:{C1:"DAYS"},ans:"=DAYS(DATE(2026,12,11),DATE(2026,12,2))",hint:"DAYS(النهاية, البداية)",bug:"ترتيب التاريخين معكوس"}
+],
+6:[
+ {setup:{A1:"شاي",B1:"15",A2:"قهوة",B2:"25"},ask:"البحث عن \"عصير\" بيطلع #N/A وعايزين بدلها تطلع \"مش موجود\". صلّح المعادلة في D1.",broken:'=VLOOKUP("عصير",A1:B2,2,0)',need:{D1:"مش موجود"},rawHas:{D1:"IFNA"},ans:'=IFNA(VLOOKUP("عصير",A1:B2,2,0),"مش موجود")',hint:"في دالة متخصصة في #N/A",bug:"مفيش معالجة لخطأ #N/A"},
+ {setup:{A1:"50",B1:"0"},ask:"المعادلة المفروض تحمي من القسمة على صفر بس لسه بتطلع #DIV/0!. لاقي الغلطة واكتبها صح في C1.",broken:"=IF(A1=0,0,A1/B1)",need:{C1:0},rawHas:{C1:"IF"},ans:"=IF(B1=0,0,A1/B1)",hint:"أنهي خلية هي الخطرة في القسمة؟",bug:"الشرط بيفحص A1 بدل B1"}
+],
+7:[
+ {setup:{A1:"Excel",B1:"excel"},ask:"عايزين نثبت إن الكلمتين مش متطابقين تمامًا (المفروض FALSE)، بس الناتج TRUE. لاقي الغلطة واكتبها صح في C1.",broken:"=A1=B1",need:{C1:false},rawHas:{C1:"EXACT"},ans:"=EXACT(A1,B1)",hint:"في دالة حساسة لحالة الحروف",bug:"المقارنة العادية = مش حساسة لحالة الحروف — المفروض EXACT"},
+ {setup:{A1:"10",A2:"نص",A3:"20"},ask:"عايزين نعد الخلايا المليانة في A1:A3 كلها (المفروض 3)، بس الناتج 2. لاقي الغلطة واكتبها صح في C1.",broken:"=COUNT(A1:A3)",need:{C1:3},rawHas:{C1:"COUNTA"},ans:"=COUNTA(A1:A3)",hint:"في دالة بتعد النصوص كمان",bug:"COUNT بتعد الأرقام بس وتتجاهل النصوص — المفروض COUNTA"}
+],
+8:[
+ {setup:{A1:"نص عادي"},ask:"المفروض يطلع \"مش رقم\" لأن A1 نص، بس الناتج غلط. لاقي الغلطة واكتبها صح في C1.",broken:'=IF(ISNUMBER(A1),"مش رقم",A1*2)',need:{C1:"مش رقم"},rawHas:{C1:"ISNUMBER"},ans:'=IF(ISNUMBER(A1),A1*2,"مش رقم")',hint:"بص على ترتيب الفرعين",bug:"فرعَي IF معكوسين"},
+ {setup:{A1:"شاي",B1:"15",A2:"قهوة",B2:"25",A3:"سكر",B3:"30"},ask:"البحث عن سعر \"قهوة\" بيطلع 30 بدل 25. لاقي الغلطة واكتب المعادلة صح في D1.",broken:'=VLOOKUP("قهوة",A1:B3,2,1)',need:{D1:25},rawHas:{D1:"VLOOKUP"},ans:'=VLOOKUP("قهوة",A1:B3,2,0)',hint:"بص على آخر معامل",bug:"آخر معامل 1 (بحث تقريبي) بدل 0 (تطابق تام)"}
+]
+};
 var MXL_QZ = {
 0:[
  {q:"ناتج =SUM(5,10,15) ؟",o:["30","45","10","20"],a:0},
@@ -1330,14 +1368,14 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{}};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{}};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};}
 }
 function ssave(){
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1445,6 +1483,7 @@ function maxlCat(ci){
  h+='<div class="entry" data-mxex="'+ci+'"><div class="eicon">✍️</div><div><h4>تمارين القسم '+(store.ex[ci]?"✓":"")+'</h4><span class="lv">'+plT(exN)+' على دوال القسم بتتصحح تلقائي'+(store.ex[ci]?" · خلّصتها":"")+'</span></div><div class="st">‹</div></div>';
  var knC=0;c.items.forEach(function(it){if(store.fc[it.n])knC++;});
  h+='<div class="entry" data-mxfc="'+ci+'"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة</h4><span class="lv">'+c.items.length+' بطاقة: افتكر الدالة قبل ما تقلبها'+(knC?" · عارف "+knC+" منهم":"")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxbh="'+ci+'"><div class="eicon">🐞</div><div><h4>صيّاد الغلط '+(store.bh&&store.bh[ci]?"✓":"")+'</h4><span class="lv">'+(MXL_BH[ci]||[]).length+' معادلات فيها غلطات مقصودة، لاقيها وصلّحها'+(store.bh&&store.bh[ci]?" · خلّصتها":"")+'</span></div><div class="st">‹</div></div>';
  var qtl=store.qt[ci]&&store.qt[ci].limit?store.qt[ci].limit:qzN*40;
  h+='<div class="entry" data-mxqz="'+ci+'"><div class="eicon">★</div><div><h4>امتحان القسم</h4><span class="lv">'+plQ(qzN)+' اختيارات · ⏱️ '+Math.ceil(qtl/60)+' دقايق'+(store.qz[ci]!=null?" · أحسن نتيجة: "+store.qz[ci]+"/"+qzN:"")+(store.qt[ci]&&store.qt[ci].n?" · متوسطك: "+(store.qt[ci].sumS/store.qt[ci].n).toFixed(1).replace(/\.0$/,"")+"/"+qzN:"")+'</span></div><div class="st">‹</div></div>';
  c.items.forEach(function(it){h+=mxCard(it);});
@@ -1629,6 +1668,50 @@ function achShow(o){
   }catch(e){}
  };
 }
+/* ===== صيّاد الغلط ===== */
+function bhRun(ci){
+ var exs=MXL_BH[ci]||[],idx=0,okC=0;
+ function step(){
+  if(idx>=exs.length){
+   store.bh=store.bh||{};store.bh[ci]=1;ssave();
+   setV("maxlCat");setT(MAXL_DATA[ci].cat);
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(okC===exs.length?"صيّاد محترف! كل الغلطات اتلقت 🐞🏆":"خلّصت صيد الغلطات 💪")+'</h3><div class="sub">لقيت وصلّحت '+okC+' من '+exs.length+' في قسم '+esc(MAXL_DATA[ci].cat)+'.</div><button class="btn" id="bhBack">ارجع للقسم</button></div>';
+   mx$("#bhBack").onclick=function(){maxlCat(ci);};
+   return;
+  }
+  setV("mxlBh");setT("صيّاد الغلط: "+MAXL_DATA[ci].cat);setBack(true);
+  var x=exs[idx],cell=Object.keys(x.need)[0];
+  var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">غلطة '+(idx+1)+'/'+exs.length+'</span>'
+  +'<div class="taskbox"><b>🐞 '+esc(x.ask)+'</b></div>'
+  +'<div class="taskbox" style="background:#fef2f2;border-color:#fca5a5"><b>المعادلة الغلط:</b> <code dir="ltr" style="font-weight:700">'+esc(x.broken)+'</code></div>'
+  +gridPrev(x.setup)
+  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة المصححة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإصلاح</button></div>'
+  +'<div class="feedback" id="mxfb"></div></div>';
+  mx$("#app").innerHTML=h;
+  var inp=mx$("#mxin");inp.focus();
+  function submit(){
+   var v=inp.value.trim();if(!v)return;
+   var fb=mx$("#mxfb");
+   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+   if(x.rawHas&&x.rawHas[cell]&&v.toUpperCase().indexOf(x.rawHas[cell].toUpperCase())<0){fb.className="feedback bad";fb.textContent="قريب! بس الإصلاح محتاج "+x.rawHas[cell]+".";return;}
+   var raw={};Object.keys(x.setup).forEach(function(k){raw[k]=x.setup[k];});
+   raw[cell]=v;
+   var got;try{got=FX.makeSheet(raw).get(cell);}catch(e){got=null;}
+   var want=x.need[cell],ok=false;
+   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
+   else if(typeof want==="boolean"){ok=got===want;}
+   else{ok=got!=null&&String(got).trim()===String(want).trim();}
+   if(ok){okC++;fb.className="feedback ok";fb.innerHTML="أحسنت! لقيتها ✓ الغلطة كانت: "+esc(x.bug)+'<button class="btn" id="mxNext">'+(idx===exs.length-1?"إنهاء الصيد ✓":"الغلطة اللي بعدها ‹")+"</button>";
+    mx$("#mxNext").onclick=function(){idx++;step();};}
+   else{fb.className="feedback bad";fb.innerHTML="لسه الغلطة موجودة.<br>تلميح: "+esc(x.hint);}
+  }
+  mx$("#mxOk").onclick=submit;
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+  mx$("#mxSkip").onclick=function(){idx++;step();};
+ }
+ step();
+}
 function qzRun(ci){
  var qs=MXL_QZ[ci]||[],idx=0,okC=0,sel=-1;
  var qt=store.qt[ci]=store.qt[ci]||{best:0,n:0,sumS:0,sumT:0,limit:qs.length*40};
@@ -1713,6 +1796,7 @@ function bindClicks(){
   var me=e.target.closest("[data-mxex]");if(me){exRun(+me.dataset.mxex);return;}
   var mq=e.target.closest("[data-mxqz]");if(mq){qzRun(+mq.dataset.mxqz);return;}
   var mf=e.target.closest("[data-mxfc]");if(mf){fcRun(+mf.dataset.mxfc);return;}
+  var mb=e.target.closest("[data-mxbh]");if(mb){bhRun(+mb.dataset.mxbh);return;}
  });
 }
 sload();
@@ -1721,6 +1805,7 @@ if(OWN){
  var bk=mx$("#back");
  if(bk)bk.onclick=function(){
   if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
+  if(mxView==="mxlBh"){maxlCat(mxCat);return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -1737,5 +1822,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,race:mxlRaceIntro,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
