@@ -566,7 +566,7 @@ function home(){
  var core=mainIdx.concat(projIdx);done=dn(core);var coreN=core.length;
  var next=-1;for(var ni=0;ni<core.length;ni++){if(!S.done[LESSONS[core[ni]].id]){next=core[ni];break;}}
  if(done>0&&next>=0){h+='<div class="card resume" data-l="'+next+'" style="cursor:pointer;border-color:var(--accent);background:var(--accent-soft,#eef2ff)"><h3 style="margin:0 0 2px">كمّل من حيث وقفت</h3><div class="sub">'+esc(LESSONS[next].title)+' ‹</div></div>';}
- h+='<div class="card"><h3>تقدمك</h3><div class="sub">أنجزت '+done+' من '+coreN+' درس (الكورس الأساسي والمشاريع) · '+exPass+'/'+exTotal+' امتحانات بعلامة كاملة</div><div class="pbar"><div style="width:'+Math.round(done*100/coreN)+'%"></div></div></div>';
+ h+='<div class="card"><h3>تقدمك</h3><div class="sub">أنجزت '+done+' من '+coreN+' درس (الكورس الأساسي والمشاريع)</div><div class="pbar"><div style="width:'+Math.round(done*100/coreN)+'%"></div></div><div class="sub" style="margin-top:8px">الامتحانات: '+exPass+' من '+exTotal+' بعلامة كاملة (مستقلة عن الدروس)</div><button class="btn" id="rstProg" style="margin-top:8px;font-size:12px;background:transparent;color:var(--muted,#667);border:1px solid var(--line,#ccd)">إعادة ضبط التقدم</button></div>';
  h+='<div class="entry" data-sec="course"><div class="eicon">📗</div><div><h4>الكورس الأساسي</h4><span class="lv">4 مستويات من الصفر للاحتراف · '+dn(mainIdx)+'/'+mainIdx.length+' درس</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="func"><div class="eicon fni">∑</div><div><h4>دليل شرح دوال الإكسيل</h4><span class="lv">مجلد لكل فئة، وفيه درس لكل دالة بشرح بسيط وتدريب مكثف · '+dn(fnIdx)+'/'+fnIdx.length+' درس</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="lib"><div class="eicon">📚</div><div><h4>مكتبة الدوال</h4><span class="lv">كل دوال إكسل بفئاتها الأصلية مع وصف عربي وحالة كل دالة</span></div><div class="st">‹</div></div>';
@@ -928,6 +928,18 @@ if(window.MHAuth){try{var slot=document.createElement("div");slot.style.display=
  if(d){save();if(view==="home")home();}
 }});}catch(e){} MHAuth.onChange(authUI);authUI();}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+<script>
+(function(){
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#rstProg");if(!b)return;
+if(!confirm("هتمسح كل تقدمك (الدروس والامتحانات والغلطات)؟ مفيش رجعة."))return;
+S.done={};S.exam={};S.wrong={};save();try{home();}catch(x){location.reload();}});
+var pill=document.createElement("div");pill.id="offPill";pill.textContent="بدون إنترنت: التطبيق شغال من الذاكرة";
+pill.style.cssText="position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9998;background:#37474f;color:#fff;font-size:12px;padding:5px 12px;border-radius:99px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+document.body.appendChild(pill);
+function up(){pill.style.display=navigator.onLine?"none":"block";}
+addEventListener("online",up);addEventListener("offline",up);up();
+})();
 </script>
 </body>
 </html>

@@ -284,6 +284,11 @@
         ap.onclick = function () { phoneAddView(box, show, close); };
         box.appendChild(ap);
       }
+      if (window.MHAdmin && MHAdmin.isAdmin && MHAdmin.isAdmin()) {
+        var adm = el('button', { type: 'button', 'class': 'mha-b alt', text: 'لوحة الأدمن' });
+        adm.onclick = function () { close(); MHAdmin.open(); };
+        box.appendChild(adm);
+      }
       var so = el('button', { type: 'button', 'class': 'mha-b alt', text: 'تسجيل الخروج' });
       so.onclick = function () { out().then(close); };
       box.appendChild(so);

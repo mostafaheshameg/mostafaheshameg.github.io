@@ -101,6 +101,7 @@
   /* ---------- admin panel UI ---------- */
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function paintBtn() {
+    return; /* gear removed: the admin panel opens from the account dialog */
     if (btn) { btn.style.display = isAdmin() ? '' : 'none'; return; }
     btn = document.createElement('button');
     btn.textContent = '⚙';
