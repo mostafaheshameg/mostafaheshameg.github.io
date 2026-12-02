@@ -815,7 +815,7 @@ function aiStep(){
 /* ---------- online (host-authoritative) ---------- */
 const WK='https://domino-api.mostafaheshameg.workers.dev';
 const MOCK=Q.has('mock');
-const MAXH=4;/* worker allows 4 seats today; raise to 8 once the ludo room type is deployed */
+const MAXH=8;/* worker ludo room type deployed: 2..8 seats */
 async function api(p,b){
   const r=await fetch(WK+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
   const j=await r.json().catch(()=>({}));
@@ -833,7 +833,7 @@ function onerr(t){$('#onerr').textContent=t||''}
 const T={
   async create(name,idt){
     if(MOCK){const code=Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem('mk_'+code,'1');return {code,token:'m',seat:0}}
-    return api('/create',{idt,name,n:MAXH});
+    return api("/create",{idt,name,game:"ludo",n:MAXH});
   },
   async join(code,name,idt){
     if(MOCK){const n=+localStorage.getItem('mk_'+code);if(!n)throw new Error('مفيش غرفة بالكود ده');localStorage.setItem('mk_'+code,String(n+1));return {code,token:'m',seat:n}}
@@ -866,6 +866,8 @@ function putSnap(){
   const s={gid:N.gid,R,mk:G.modeKey,gem:G.gem,v:++G.v,pc:P0[0].pawns.length,defs:N.defs,cur:G.cur,dice:G.dice,used:G.used,phase:G.phase,rolls:G.rolls,over:G.over,win:G.winner,pl:P0.map(P=>({p:P.pawns,tl:P.traps.left,ta:P.traps.at})),ev:evs.splice(0)};
   const i=N.out.findIndex(o=>o.k==='st');
   if(i>=0){s.ev=N.out[i].s.ev.concat(s.ev);N.out.splice(i,1)}
+  if(s.ev.length>40)s.ev=s.ev.slice(-40);
+  while(s.ev.length>3&&JSON.stringify({k:'st',s,x:'ludo',from:0,id:'0-00000-xxxx'}).length>7000)s.ev=s.ev.slice(Math.ceil(s.ev.length/2));
   outSend({k:'st',s});N.dirty=false;N.lastSnap=Date.now();
 }
 function bc(){if(NET&&NET.host&&NET.game)NET.dirty=true}
