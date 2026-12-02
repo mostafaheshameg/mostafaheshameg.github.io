@@ -35,7 +35,9 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--pos);border-radius:99px}
 .empty{text-align:center;padding:34px 18px;border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}.empty h3{margin:0 0 6px;font-size:17px}.empty p{color:var(--ink2);font-size:14px;margin:0 0 16px}
 .btn{background:var(--accent);color:#fff;border:0;border-radius:14px;height:var(--tap);padding:0 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
-:root[data-theme="dark"] .btn,:root[data-theme="auto"] .btn{color:#06222a}
+:root[data-theme="dark"] .btn{color:#06222a}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"] .btn{color:#06222a}}
+.srch{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink);font-family:inherit;margin:0 0 12px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:var(--neg);color:#fff}
 .fab{position:fixed;inset-inline-end:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);height:52px;border:0;border-radius:99px;background:var(--accent);color:#fff;font-size:15px;font-weight:700;padding:0 22px;box-shadow:0 8px 24px rgba(14,116,144,.35);cursor:pointer;font-family:inherit}
 .months{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}.months::-webkit-scrollbar{display:none}
@@ -134,21 +136,24 @@ function renderHome(){
     h+='<div class="empty" style="margin-top:20px"><h3>لسه مفيش جمعيات</h3><p>اعمل جمعية، ضيف الأعضاء وحدد الدور، وتابع مين دفع كل شهر.</p><button class="btn" data-new>جمعية جديدة</button></div>';
   }else{
     h+='<div class="summary"><div class="lbl">لسه مدفعوش الشهر ده</div><div class="big">'+due+' دفعة</div><div class="lbl">'+cs.length+' جمعية شغالة</div>'+(function(){var mm=monthMoney();return '<div class="stats"><div>اتجمع الشهر ده'+pillN()+'<b>'+money(mm.got)+'</b></div><div>المطلوب<b>'+money(mm.all)+'</b></div></div>';})()+'</div>';
+    if(store.circles.length>=4)h+='<input class="srch" id="srch" type="search" placeholder="دوّر على جمعية أو عضو" aria-label="بحث">';
     h+='<div class="sectionhead"><h2>جمعياتي</h2><span class="count">'+cs.length+'</span></div><ul class="list">';
     cs.forEach(function(c){
       var ci=curIdx(c),i=clampIdx(c),done=ci>=n(c);
       var di=dueInfo(c);var sub=ci<0?"تبدأ "+mLabel(c,0):done?"خلصت":"الشهر "+(i+1)+" من "+n(c)+" · القابض: "+esc(c.members[i].name)+(di?' · <span class="due '+di.k+'">'+di.t+'</span>':"");
       var pct=Math.round(totalPaid(c)/(n(c)*n(c))*100);
-      h+='<li class="card" data-open="'+c.id+'"><div class="ptop"><span class="pname">'+esc(c.name)+'</span><span class="pamt">'+money(c.amount)+' / شهر</span></div><div class="psub">'+sub+'</div><div class="bar"><i style="width:'+pct+'%"></i></div></li>';
+      h+='<li class="card" data-open="'+c.id+'" data-q="'+esc((c.name+" "+c.members.map(function(m){return m.name;}).join(" ")).toLowerCase())+'"><div class="ptop"><span class="pname">'+esc(c.name)+'</span><span class="pamt">'+money(c.amount)+' / شهر</span></div><div class="psub">'+sub+'</div><div class="bar"><i style="width:'+pct+'%"></i></div></li>';
     });
     h+='</ul>';
     if(fin.length){h+='<div class="sectionhead" style="margin-top:20px"><h2>جمعيات خلصت'+pillN()+'</h2><span class="count">'+fin.length+'</span></div><ul class="list">';
-      fin.forEach(function(c){h+='<li class="card" data-open="'+c.id+'" style="opacity:.8"><div class="ptop"><span class="pname">'+esc(c.name)+'</span><span class="pamt">'+money(pot(c))+'</span></div><div class="psub">خلصت · '+n(c)+' أعضاء · تقدر تبدأ دورة جديدة منها</div></li>';});
+      fin.forEach(function(c){h+='<li class="card" data-open="'+c.id+'" data-q="'+esc((c.name+" "+c.members.map(function(m){return m.name;}).join(" ")).toLowerCase())+'" style="opacity:.8"><div class="ptop"><span class="pname">'+esc(c.name)+'</span><span class="pamt">'+money(pot(c))+'</span></div><div class="psub">خلصت · '+n(c)+' أعضاء · تقدر تبدأ دورة جديدة منها</div></li>';});
       h+='</ul>';}
     h+='<button class="fab" data-new>+ جمعية جديدة</button>';
   }
   h+=foot()+'</div>';
   root.innerHTML=h;
+  var sq=root.querySelector("#srch");
+  if(sq)sq.addEventListener("input",function(){var q=sq.value.trim().toLowerCase();root.querySelectorAll("li.card[data-q]").forEach(function(li){li.style.display=(!q||li.getAttribute("data-q").indexOf(q)>-1)?"":"none";});});
 }
 function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>';}
 

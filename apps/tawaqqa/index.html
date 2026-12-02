@@ -47,7 +47,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 12px) 0 8px;display:flex;alig
 .sel-item{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:12px;padding:10px;margin-bottom:8px;font-size:14px}
 .sel-item small{color:var(--ink3);display:block}
 .x{border:0;background:none;color:var(--lose);font-size:18px;cursor:pointer}
-.chips{display:flex;gap:6px;margin:8px 0}.chip{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:8px 0;font-weight:700;cursor:pointer;font-family:inherit}
+.chips{display:flex;gap:6px;margin:8px 0}.chip{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:8px 0;font-weight:700;cursor:pointer;font-family:inherit}
 input.stake{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;padding:0 12px;font-family:inherit;text-align:center}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg2);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:90vh;overflow:auto;border-top:1px solid var(--line)}
@@ -61,9 +61,9 @@ input.stake{width:100%;height:46px;border-radius:12px;border:1px solid var(--lin
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 150px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}.toast div{background:#000;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{color:inherit}
 .more{display:block;width:100%;margin-top:8px;background:none;border:0;color:var(--gold);font:inherit;font-size:13px;font-weight:700;padding:6px;cursor:pointer}.mkt{margin:12px 0}.mkh{font-weight:800;font-size:14px;margin-bottom:6px}.dhead{position:relative}.dhead .x{position:absolute;top:0;inset-inline-start:0;background:none;border:0;color:var(--ink2,#aaa);font-size:20px;cursor:pointer}.gate{text-align:center;padding:48px 8px 20px}.gate h1{margin:10px 0 6px;color:var(--gold)}.gate p{color:var(--ink2,#b8c9bf);line-height:1.8}.gatelogo img{border-radius:22px}.chips2{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px;scrollbar-width:none}.chips2::-webkit-scrollbar{display:none}
-.fc{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.fc.on{background:var(--gold);color:#1b1503;border-color:var(--gold)}
+.fc{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.fc.on{background:var(--gold);color:#1b1503;border-color:var(--gold)}
 .nw{display:inline-block;font-size:10px;font-weight:800;background:#e5484d;color:#fff;border-radius:6px;padding:1px 6px;margin-inline-start:4px;vertical-align:middle}.nw.up{background:#2f7dd1}
-.star{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--ink3);padding:0 4px}.star.on{color:var(--gold)}
+.star{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--ink3);padding:10px 8px;margin:-10px -4px;min-width:44px;min-height:44px}.star.on{color:var(--gold)}
 .cd{color:var(--gold);font-weight:700}
 .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.stat4 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center}.stat4 b{display:block;font-size:17px;color:var(--gold)}.stat4 span{font-size:11px;color:var(--ink3)}
 .skel{height:132px;border-radius:16px;margin-bottom:10px;background:linear-gradient(90deg,var(--card),var(--card2),var(--card));background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
@@ -247,7 +247,7 @@ function settle(){
   return ch;
 }
 var slip=[],tab="today",app=document.getElementById("app");
-var FAV=[],lgF="all",flt="all",bflt="all",WNV=3;
+var TQ="",FAV=[],lgF="all",flt="all",bflt="all",WNV=3;
 try{FAV=JSON.parse(localStorage.getItem("tawaqqa.fav")||"[]")||[];}catch(e){}
 function saveFav(){try{localStorage.setItem("tawaqqa.fav",JSON.stringify(FAV));}catch(e){}}
 function isFav(m){return FAV.indexOf(m.h.n)>=0||FAV.indexOf(m.a.n)>=0;}
@@ -255,13 +255,14 @@ function buzz(){try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}
 function cdText(t){var d=t-Date.now();if(d<=0||d>48*36e5)return"";var m=Math.round(d/6e4);if(m<60)return"بعد "+m+" دقيقة";var h=Math.floor(m/60);return h===1?"بعد ساعة":h===2?"بعد ساعتين":"بعد "+h+" ساعات";}
 function chipsRow(){
   var lgs={};LIST.forEach(function(m){lgs[m.lg]=1;});
-  var h='<div class="chips2">';
+  var h='<input id="tq" type="search" class="stake" style="height:42px;font-size:15px;margin:0 0 8px;text-align:right" placeholder="ابحث عن فريق" aria-label="ابحث عن فريق" value="'+esc(TQ)+'" autocomplete="off"><div class="chips2">';
   [["all","الكل"],["fav","\u2605 مفضلتي"],["live","مباشر"],["open","مفتوحة للتوقع"]].forEach(function(c){h+='<button class="fc'+(flt===c[0]?" on":"")+'" data-flt="'+c[0]+'">'+c[1]+(c[0]==="fav"?'<span class="nw">جديد</span>':"")+'</button>';});
   h+='</div><div class="chips2"><button class="fc'+(lgF==="all"?" on":"")+'" data-lgf="all">كل الدوريات</button>';
   Object.keys(lgs).forEach(function(c){h+='<button class="fc'+(lgF===c?" on":"")+'" data-lgf="'+esc(c)+'">'+esc(lgName(c)||c)+'</button>';});
   return h+'</div>';
 }
 function passF(m){var now=Date.now();
+  if(TQ&&(m.h.n+' '+m.a.n).toLowerCase().indexOf(TQ.toLowerCase())<0)return false;
   if(lgF!=="all"&&m.lg!==lgF)return false;
   if(flt==="fav")return isFav(m);
   if(flt==="live")return m.state==="in";
@@ -296,7 +297,7 @@ function render(){
   if(authState!=="in"){app.innerHTML=gateView();return;}
   if(settle())save();
   var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><span class="bal">'+(loaded?Math.round(st.bal).toLocaleString("en-US"):"...")+' نقطة</span><button class="ib" data-login aria-label="تسجيل الدخول" style="width:auto;padding:0 12px;font-size:13px">'+((window.MHAuth&&MHAuth.user&&MHAuth.user())?"حسابي":"دخول")+'</button><button class="ib" data-more aria-label="المزيد">⋯</button></header>';
-  h+='<div class="tabs"><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">رهاناتي</button>'+(st.admin?'<button class="tab'+(tab==="admin"?" on":"")+'" data-tab="admin">الأدمن</button>':"")+'</div>';
+  h+='<div class="tabs"><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">توقعاتي</button>'+(st.admin?'<button class="tab'+(tab==="admin"?" on":"")+'" data-tab="admin">الأدمن</button>':"")+'</div>';
   if(tab==="today")h+=viewToday();else if(tab==="admin")h+=viewAdmin();else h+=viewBets();
   h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
   if(tab==="today"&&slip.length){var o=slipOdds(),mo=o;
@@ -305,8 +306,10 @@ function render(){
 }
 function slipOdds(){return slip.reduce(function(a,s){return a*oddFor(mById(s.m),s.pick);},1);}
 function viewToday(){
-  var now=Date.now(),h=(st.banned?'<div class="note" style="margin-top:0;color:var(--red,#c62828);border-color:var(--red,#c62828)">تم إيقاف هذا الحساب. لو تعتقد إن ده خطأ، تواصل مع صاحب التطبيق.</div>':'')+(loaded&&st.bal<=0?'<div class="note" style="margin-top:0;color:var(--gold)">رصيدك 0 نقطة. النقاط بتتمنح من الأدمن بس، ولما تتضاف تقدر تتوقع. تقدر تتصفح المباريات والأسواق دلوقتي.</div>':"")+'<div class="note" style="margin-top:0">مباريات حقيقية قادمة من الدوريات الكبرى. الأودز محسوبة جوه اللعبة من سجل الفريق وآخر نتايجه، والتسوية بنتيجة المباراة الحقيقية (90 دقيقة).</div>';
+  var onb='';try{if(loaded&&!localStorage.getItem('tawaqqa.onb'))onb='<div class="match" style="border-color:var(--gold)"><b>أهلاً في توقّع</b><div class="note" style="margin:6px 0">دوس على أي مباراة تفتح لك أسواق كتير: أهداف، كورنرات، كروت، نتيجة دقيقة وأكتر. النقاط للعب بس ومالهاش قيمة.</div><button class="btn gold" data-onb>تمام، فهمت</button></div>';}catch(e){}
+  var now=Date.now(),h=onb+(st.banned?'<div class="note" style="margin-top:0;color:var(--red,#c62828);border-color:var(--red,#c62828)">تم إيقاف هذا الحساب. لو تعتقد إن ده خطأ، تواصل مع صاحب التطبيق.</div>':'')+(loaded&&st.bal<=0?'<div class="note" style="margin-top:0;color:var(--gold)">رصيدك 0 نقطة. النقاط بتتمنح من الأدمن بس، ولما تتضاف تقدر تتوقع. تقدر تتصفح المباريات والأسواق دلوقتي.</div>':"")+'<div class="note" style="margin-top:0">مباريات حقيقية قادمة من الدوريات الكبرى. الأودز محسوبة جوه اللعبة من سجل الفريق وآخر نتايجه، والتسوية بنتيجة المباراة الحقيقية (90 دقيقة).</div>';
   if(!LIST.length)h+='<div class="match" style="text-align:center"><b>'+(netErr?"مفيش اتصال دلوقتي":"بنحمّل المباريات...")+'</b><div class="note">'+(netErr?"افتح اللعبة وانت متصل لتحميل المباريات.":"لحظة.")+'</div></div>';
+  if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
   if(LIST.length)h+=chipsRow();
   var lastDay="",shown=0;
   if(!LIST.length&&!netErr)h+='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
@@ -318,7 +321,7 @@ function viewToday(){
     h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(cdText(m.t)&&m.state==="pre"?' · <span class="cd">'+cdText(m.t)+'</span>':"")+'</span><span>'+tag+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button></span></div><div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
     if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:11px;color:#f6c54d">\u25cf مباشر '+(m.min!=null?m.min+"\u2032":"")+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
     h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="odds">';
-    [["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
+    [["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oddFor(m,p[0]).toFixed(2)+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
     h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
     [["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:10px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
     h+='</div><button class="more" data-detail="'+m.id+'">كل الأسواق ›</button></div>';
@@ -387,7 +390,7 @@ function viewBets(){
     var tg=b.status==="won"?'<span class="tag win">كسبت +'+Math.round(b.pay)+'</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':b.status==="void"?'<span class="tag">اتلغت واترجعت النقاط</span>':'<span class="tag">لسه</span>';
     h+='<div class="match"><div class="mt"><span>'+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
     b.sel.forEach(function(s){var m=s;h+='<div class="sel-item"><div>'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'<small>'+esc(pickLabel(s))+'</small></div></div>';});
-    h+='<div class="note">الرهان '+b.stake+' نقطة · الكسب المتوقع '+Math.round(b.stake*b.odds)+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:34px;font-size:13px">شارك توقعك</button></div>';});
+    h+='<div class="note">النقاط المستخدمة '+b.stake+' · النقاط المتوقعة '+Math.round(b.stake*b.odds)+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:34px;font-size:13px">شارك توقعك</button></div>';});
   return h;
 }
 var sheet=null;function openSheet(h){closeSheet();sheet=document.createElement("div");sheet.className="scrim";sheet.innerHTML='<div class="sheet">'+h+'</div>';sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});document.body.appendChild(sheet);return sheet;}
@@ -397,10 +400,10 @@ var stakeV=50;
 function slipSheet(){
   var multi=slip.length>1,o=slipOdds();
   var h='<h3>قسيمة التوقعات</h3><div class="note" style="margin-top:0">نقاط وهمية بس. مفيش فلوس حقيقية.</div>';
-  slip.forEach(function(s,i){var m=mById(s.m);h+='<div class="sel-item"><div>'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'<small>'+esc(pickLabel(s))+' · '+oddFor(m,s.pick).toFixed(2)+'</small></div><button class="x" data-rm="'+i+'">✕</button></div>';});
+  slip.forEach(function(s,i){var m=mById(s.m);h+='<div class="sel-item"><div>'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'<small>'+esc(pickLabel(s))+' · '+oddFor(m,s.pick).toFixed(2)+'</small></div><button class="x" aria-label="حذف التوقع" style="min-width:44px;min-height:44px" data-rm="'+i+'">✕</button></div>';});
   h+='<div class="note">'+(multi?"قسيمة متعددة: لازم كل التوقعات تتحقق. الأودز "+o.toFixed(2):"قسيمة فردية")+'</div>';
   h+='<input class="stake" id="stk" type="number" inputmode="numeric" value="'+stakeV+'"><div class="chips"><button class="chip" data-st="10">10</button><button class="chip" data-st="50">50</button><button class="chip" data-st="100">100</button><button class="chip" data-st="max">الكل</button></div>';
-  h+='<div class="row" style="margin:6px 0"><span>الكسب المتوقع</span><b id="win" style="text-align:left;color:var(--gold)"></b></div><button class="slipbtn" id="place">تأكيد التوقع</button>';
+  h+='<div class="row" style="margin:6px 0"><span>النقاط المتوقعة</span><b id="win" style="text-align:left;color:var(--gold)"></b></div><button class="slipbtn" id="place">تأكيد التوقع</button>';
   var s=openSheet(h);
   function upd(){var v=Math.floor(+s.querySelector("#stk").value||0);s.querySelector("#win").textContent=Math.round(v*o)+" نقطة";}
   upd();
@@ -424,6 +427,7 @@ function moreSheet(){
   s.querySelector("#acct").addEventListener("click",function(){closeSheet();if(window.MHAuth)MHAuth.open();});
   
 }
+document.addEventListener("input",function(e){var q=e.target;if(!q||q.id!=="tq")return;TQ=q.value.trim();var pos=q.selectionStart;render();var n=document.getElementById("tq");if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}});
 document.addEventListener("click",function(e){
   var t=e.target;
   if(t.closest("[data-close]")){closeSheet();detId=null;return;}
@@ -433,6 +437,7 @@ document.addEventListener("click",function(e){
   var ff=t.closest("[data-flt]");if(ff){flt=ff.dataset.flt;render();return;}
   var lf=t.closest("[data-lgf]");if(lf){lgF=lf.dataset.lgf;render();return;}
   var bf=t.closest("[data-bflt]");if(bf){bflt=bf.dataset.bflt;render();return;}
+  if(t.closest("[data-onb]")){try{localStorage.setItem("tawaqqa.onb","1");}catch(e){}render();return;}
   if(t.closest("[data-refresh]")){buzz();toast("بنحدّث...");refresh();return;}
   if(t.closest("[data-wn]")){whatsNew();return;}
   if(t.closest("[data-prefs]")){closeSheet();if(window.MHX)MHX.open();else toast("التفضيلات محتاجة إنترنت أول مرة");return;}

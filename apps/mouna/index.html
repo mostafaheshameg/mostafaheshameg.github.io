@@ -97,6 +97,7 @@ a.chip,button.chip{display:inline-flex;align-items:center;gap:6px;border:1px sol
 .sugrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
 .toast div{background:#1c1917;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;max-width:88vw;text-align:center}
+.pill.warn{background:var(--accent-soft);color:var(--accent)}
 .pill{display:inline-block;font-size:11px;font-weight:700;background:var(--neg-soft);color:var(--neg);border-radius:8px;padding:2px 8px}
 </style>
 </head>
@@ -153,6 +154,17 @@ function monthKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMo
 function monthSpend(){ var k=monthKey(); return store.buys.filter(function(b){ return (b.at||"").slice(0,7)===k; }).reduce(function(a,b){ return a+(+b.price||0); },0); }
 function isLow(it){ var th=(it.threshold==null?1:+it.threshold); return (+it.qty||0)<=th; }
 function lowItems(){ return store.items.filter(isLow); }
+function expDays(it){ if(!it.expiry) return null; var p=String(it.expiry).split("-"); if(p.length<3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]), n=new Date(); n=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return Math.round((d-n)/86400000); }
+function expSoon(it){ var d=expDays(it); return d!==null && d<=7 && (+it.qty||0)>0; }
+function expItems(){ return store.items.filter(expSoon).sort(function(a,b){ return expDays(a)-expDays(b); }); }
+function expText(it){ var d=expDays(it); if(d===null) return ""; if(d<0) return "منتهي من "+(d===-1?"يوم":(-d)+" يوم"); if(d===0) return "بينتهي النهارده"; if(d===1) return "بينتهي بكرة"; return "بينتهي بعد "+d+" يوم"; }
+function csvCell(v){ v=String(v==null?"":v); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function downloadCsv(name,rows){
+  var txt="\ufeff"+rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+  var blob=new Blob([txt],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+}
 function periodKey(){ return store.budgetPeriod==="week"?"week":"month"; }
 function periodRange(){
   var now=new Date(), start, end;
@@ -627,12 +639,19 @@ function renderHome(){
     var l=isLow(it);
     return '<li class="item" data-item="'+it.id+'" role="button" tabindex="0">'
       + '<div class="thumb">'+(it.photo?'<img src="'+it.photo+'" alt="">':'<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"9\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/></svg>')+'</div>'
-      + '<div class="meta"><div class="nm">'+esc(it.name)+(l?' <span class="pill">ناقص</span>':'')+'</div>'
+      + '<div class="meta"><div class="nm">'+esc(it.name)+(l?' <span class="pill">ناقص</span>':'')+(expSoon(it)?' <span class="pill warn">'+expText(it)+'</span>':'')+'</div>'
       + '<div class="sub">'+esc(fmtQty(it))+(it.price?' · آخر سعر '+money(it.price):'')+'</div></div>'
       + '<div class="amt'+(l?' low':'')+'">'+money((+it.qty||0)*(+it.price||0))+'</div></li>';
   }).join("")+'</ul>' : "";
 
   var empty = !store.items.length ? '<div class="empty"><h3>المونة لسه فاضية</h3><p>قول بصوتك "عندي ٣ كيلو طماطم بـ ٢٥ جنيه"<br>أو ضيف بالكتابة أو صوّر الحاجة.</p><button class="btn" data-add>ضيف أول صنف</button></div>' : "";
+
+  var ex=expItems();
+  var exHtml = ex.length ? '<div class="sectionhead"><h2>قرب ينتهي</h2><span class="count">'+ex.length+' صنف</span></div>'
+    + '<ul class="items">'+ex.map(function(it){
+        return '<li class="item" data-item="'+it.id+'" role="button" tabindex="0"><div class="thumb">⏳</div>'
+          + '<div class="meta"><div class="nm">'+esc(it.name)+'</div><div class="sub">'+expText(it)+' · '+esc(fmtQty(it))+'</div></div></li>';
+      }).join("")+'</ul>' : "";
 
   var lowHtml = low.length ? '<div class="sectionhead"><h2>ناقص في البيت</h2><span class="count">'+low.length+' صنف</span></div>'
     + '<ul class="items">'+low.map(function(it){
@@ -658,12 +677,12 @@ function renderHome(){
         + '<div class="card"><div class="t">'+periodName+'</div><div class="v">'+money(spend)+'</div>'
           + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"%"):"حدّد ميزانية من الإعدادات")+'</div>'
           + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+'</div>'
-        + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+low.length+' ناقص</div></div>'
+        + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+low.length+' ناقص'+(ex.length?' · '+ex.length+' قرب ينتهي':'')+'</div></div>'
       + '</div>'
       + advisorCard()
       + cookNotice()
       + '<div class="sectionhead"><h2>المونة</h2><span class="count">'+store.items.length+' صنف</span></div>'
-      + list + empty + lowHtml + offersHtml
+      + list + empty + exHtml + lowHtml + offersHtml
       + '<div class="footnote">كل حاجة محفوظة على موبايلك، والتطبيق شغال من غير نت.'
         + '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>'
     + '</main>'
@@ -691,6 +710,7 @@ function itemSheet(id){
     + '<div class="row2"><label class="f"><span>الوحدة</span><input id="eUnit" type="text" value="'+esc(it.unit||"")+'" placeholder="كيلو / كيس / علبة"></label>'
       + '<label class="f"><span>السعر</span><input id="ePrice" type="number" inputmode="decimal" value="'+(+it.price||0)+'"></label></div>'
     + '<label class="f"><span>ينبّهني لما الكمية توصل لـ</span><input id="eTh" type="number" inputmode="decimal" step="0.25" value="'+(it.threshold==null?1:+it.threshold)+'"></label>'
+    + '<label class="f"><span>تاريخ الانتهاء (اختياري)</span><input id="eExp" type="date" value="'+esc(it.expiry||"")+'"></label>'
     + '<div class="chips" style="margin-bottom:12px">'
       + '<button class="chip" id="ePhoto">'+I.cam+' صورة</button>'
       + '<a class="chip" href="https://www.google.com/search?q='+encodeURIComponent(it.name+" سعر مصر")+'" target="_blank" rel="noopener">دوّر على سعر</a>'
@@ -717,6 +737,7 @@ function itemSheet(id){
     it.unit=(document.getElementById("eUnit").value||"").trim();
     it.price=+document.getElementById("ePrice").value||0;
     it.threshold=+document.getElementById("eTh").value||0;
+    it.expiry=document.getElementById("eExp").value||"";
     it.updatedAt=new Date().toISOString();
     save(); closeSheet(); renderHome(); toast("اتحفظ");
   });
@@ -753,6 +774,7 @@ function addSheet(pre){
     + '<div class="row2"><label class="f"><span>الكمية</span><input id="aQty" type="number" inputmode="decimal" step="0.25" value="'+(pre.qty==null?"":pre.qty)+'" placeholder="3"></label>'
       + '<label class="f"><span>الوحدة</span><input id="aUnit" type="text" value="'+esc(pre.unit||"")+'" placeholder="كيلو"></label></div>'
     + '<label class="f"><span>السعر كله (اختياري)</span><input id="aPrice" type="number" inputmode="decimal" value="'+(pre.price==null?"":pre.price)+'" placeholder="25"></label>'
+    + '<label class="f"><span>تاريخ الانتهاء (اختياري)</span><input id="aExp" type="date"></label>'
     + '<div class="chips" style="margin-bottom:12px"><button class="chip" data-catalog>'+'اختار من الكتالوج</button><button class="chip" id="aPhoto">'+I.cam+' ضيف صورة</button><span class="hint" id="photoNote" style="margin:0"></span></div>'
     + '<input id="photoInput2" type="file" accept="image/*" capture="environment" style="display:none">'
     + '<button class="btn" id="saveAdd" style="width:100%">حفظ الصنف</button>'
@@ -796,6 +818,7 @@ function addSheet(pre){
     var qty=+document.getElementById("aQty").value||0;
     var unit=(document.getElementById("aUnit").value||"").trim();
     var price=+document.getElementById("aPrice").value||0;
+    var exp=document.getElementById("aExp").value||"";
     if(!name){ toast("اكتب اسم الصنف"); return; }
     var existing=null;
     store.items.forEach(function(x){ if(normalize(x.name)===normalize(name)) existing=x; });
@@ -804,9 +827,10 @@ function addSheet(pre){
       if(price) existing.price=price;
       if(unit) existing.unit=unit;
       if(photo) existing.photo=photo;
+      if(exp) existing.expiry=exp;
       existing.updatedAt=new Date().toISOString();
     } else {
-      store.items.push({id:uid(),name:name,qty:qty,unit:unit,price:price,threshold:1,photo:photo||"",updatedAt:new Date().toISOString()});
+      store.items.push({id:uid(),name:name,qty:qty,unit:unit,price:price,threshold:1,photo:photo||"",expiry:exp,updatedAt:new Date().toISOString()});
     }
     if(price) store.buys.push({id:uid(),name:name,qty:qty,price:price,at:new Date().toISOString()});
     save(); buzz(); closeSheet(); renderHome(); toast(existing?"اتضاف على الصنف الموجود":"الصنف اتضاف");
@@ -863,6 +887,9 @@ function ntfProv(){
       if(low.length) out.push({id:"low-"+d.getFullYear()+(d.getMonth()+1)+d.getDate(),at:d.getTime(),
         title:"المونة: "+low.length+" صنف ناقص",body:low.slice(0,4).map(function(x){return x.name;}).join("، ")+(low.length>4?" وغيرهم":"")});
     }
+    var exs=expItems();
+    if(exs.length){ var d0=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+t[0]||18,+t[1]||0,0,0);
+      out.push({id:"exp-"+d0.getFullYear()+(d0.getMonth()+1)+d0.getDate(),at:d0.getTime(),title:"المونة: "+exs.length+" صنف قرب ينتهي",body:exs.slice(0,4).map(function(x){return x.name+" ("+expText(x)+")";}).join("، ")}); }
     var b=+store.budget||0;
     if(b>0){ var pc=periodSpent()/b; if(pc>=1) out.push({id:"bud100-"+periodRange().start.getTime(),at:Date.now()-1000,title:"الميزانية خلصت",body:"صرفت "+money(periodSpent())+" من "+money(b)});
       else if(pc>=0.8) out.push({id:"bud80-"+periodRange().start.getTime(),at:Date.now()-1000,title:"قربت على آخر الميزانية",body:"فاضل "+money(budgetRemaining())+" لـ "+daysLeft()+" يوم"}); }
@@ -899,6 +926,8 @@ function settingsSheet(){
     + '<div id="ntfTimeRow" style="display:'+((window.MHN&&MHN.enabled())?'flex':'none')+';align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1;font-size:13px">ميعاد التذكير اليومي</div><input id="ntfTime" type="time" value="'+(store.ntfTime||"18:00")+'" style="height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px"></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">نزّل ملف فيه كل حاجة</div></div>'
       + '<button class="btn ghost" id="expBtn" style="height:42px;padding:0 14px">تنزيل</button></div>'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">ملف إكسل</div><div style="font-size:12.5px;color:var(--ink2)">المونة أو قائمة الشراء</div></div>'
+      + '<div style="display:flex;gap:6px"><button class="btn ghost" id="csvItems" style="height:42px;padding:0 12px;font-size:13px">المونة</button><button class="btn ghost" id="csvList" style="height:42px;padding:0 12px;font-size:13px">القائمة</button></div></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">استرجاع نسخة</div><div style="font-size:12.5px;color:var(--ink2)">اختار ملف النسخة</div></div>'
       + '<button class="btn ghost" id="impBtn" style="height:42px;padding:0 14px">استرجاع</button><input id="impFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
@@ -921,6 +950,17 @@ function settingsSheet(){
     var blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
     var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mouna-backup.json"; a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); },2000); toast("النسخة نزلت");
+  });
+  sheetEl.querySelector("#csvItems").addEventListener("click",function(){
+    var rows=[["الصنف","الكمية","الوحدة","آخر سعر","القيمة","حد التنبيه","تاريخ الانتهاء"]];
+    store.items.forEach(function(it){ rows.push([it.name,+it.qty||0,it.unit||"",+it.price||0,(+it.qty||0)*(+it.price||0),it.threshold==null?1:+it.threshold,it.expiry||""]); });
+    downloadCsv("mouna-items.csv",rows); toast("الملف نزل");
+  });
+  sheetEl.querySelector("#csvList").addEventListener("click",function(){
+    var pl=makePlan(), rows=[["الصنف","الكمية المقترحة","الوحدة","التكلفة التقريبية"]];
+    pl.included.forEach(function(x){ rows.push([x.it.name,x.qty,x.unit||"",Math.round(x.cost)]); });
+    rows.push(["الإجمالي","","",Math.round(pl.total)]);
+    downloadCsv("mouna-shopping-list.csv",rows); toast("الملف نزل");
   });
   var fi=sheetEl.querySelector("#impFile");
   sheetEl.querySelector("#impBtn").addEventListener("click",function(){ fi.click(); });

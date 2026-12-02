@@ -466,7 +466,7 @@ if(window.MHAuth){
     if(window.MHAdmin){try{MHAdmin.init({appId:"aqsati"});}catch(e){}}
   }catch(e){}
 }
-window.addEventListener("load",function(){ try{ ntfProv(); if(window.MHX&&window.MHX_DICT) MHX.addDict(window.MHX_DICT); if(window.MHN&&MHN.enabled()) MHN.check(); if(localStorage.getItem("aqsati.wn")!==VER&&store.plans.length>=0) setTimeout(whatsNew,900); }catch(e){} });
+window.addEventListener("load",function(){ try{ ntfProv(); if(window.MHX&&window.MHX_DICT) MHX.addDict(window.MHX_DICT); if(window.MHN&&MHN.enabled()) MHN.check(); if(localStorage.getItem("aqsati.wn")!==VER&&store.plans.length>0) setTimeout(whatsNew,900); }catch(e){} });
 if("serviceWorker" in navigator && location.protocol!=="file:"){
   window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
 }
