@@ -271,7 +271,7 @@ function passF(m){var now=Date.now();
   return true;}
 function betStats(){var w=0,l=0,net=0,run=0,best=0;
   st.bets.slice().reverse().forEach(function(b){if(b.status==="won"){w++;net+=(b.pay||0)-b.stake;run++;if(run>best)best=run;}else if(b.status==="lost"){l++;net-=b.stake;run=0;}});
-  return {w:w,l:l,net:Math.round(net),rate:(w+l)?Math.round(100*w/(w+l)):0,best:best};}
+  return {w:w,l:l,net:Math.round(net),rate:(w+l)?Math.round(100*w/(w+l)):0,best:best,cur:run};}
 function shareText(t){if(navigator.share){navigator.share({text:t}).catch(function(){});}else{try{navigator.clipboard.writeText(t);toast("اتنسخ النص");}catch(e){toast(t);}}}
 function whatsNew(){
   var it=[["n","الدوري المصري الممتاز بكل مبارياته"],["n","28 بطولة ودوري: البرتغالي والهولندي والتركي والبلجيكي والاسكتلندي والبرازيلي والأرجنتيني وجنوب أفريقيا ودوري المؤتمر ودوري الأمم وأبطال أفريقيا والكونفدرالية وأمم أفريقيا وليبرتادوريس وأبطال آسيا وكأس العالم والتصفيات والوديات"],["n","أسواق جديدة: شوط أول/نهاية، هانديكاب، يكسب وشباكة نظيفة، نطاق الأهداف، أكتر شوط فيه أهداف"],["n","فلتر المباريات: الكل / مفضلتي / مباشر / مفتوحة للتوقع"],["n","فلتر حسب الدوري"],["n","نجمة المفضلة لأي فريق تتابعه"],["n","عدّاد وقت باقي على بداية المباراة"],["n","إحصائيات توقعاتك: نسبة الكسب وصافي النقاط وأطول سلسلة"],["n","فلتر توقعاتي: لسه / كسبت / خسرت"],["n","مشاركة توقعك على واتساب"],["n","تنبيه قبل مباريات فرقك المفضلة بـ 15 دقيقة"],["n","تفضيلات: لغة وحجم خط واهتزاز وتثبيت التطبيق"],["u","شاشة تحميل المباريات"],["u","زر تحديث يدوي وبيان آخر تحديث"]];
@@ -310,6 +310,8 @@ function viewToday(){
   var onb='';try{if(loaded&&!localStorage.getItem('tawaqqa.onb'))onb='<div class="match" style="border-color:var(--gold)"><b>أهلاً في توقّع</b><div class="note" style="margin:6px 0">دوس على أي مباراة تفتح لك أسواق كتير: أهداف، كورنرات، كروت، نتيجة دقيقة وأكتر. النقاط للعب بس ومالهاش قيمة.</div><button class="btn gold" data-onb>تمام، فهمت</button></div>';}catch(e){}
   var now=Date.now(),h=onb+(st.banned?'<div class="note" style="margin-top:0;color:var(--red,#c62828);border-color:var(--red,#c62828)">تم إيقاف هذا الحساب. لو تعتقد إن ده خطأ، تواصل مع صاحب التطبيق.</div>':'')+(loaded&&st.bal<=0?'<div class="note" style="margin-top:0;color:var(--gold)">رصيدك 0 نقطة. النقاط بتتمنح من الأدمن بس، ولما تتضاف تقدر تتوقع. تقدر تتصفح المباريات والأسواق دلوقتي.</div>':"")+'<div class="note" style="margin-top:0">مباريات حقيقية قادمة من الدوريات الكبرى. الأودز محسوبة جوه اللعبة من سجل الفريق وآخر نتايجه، والتسوية بنتيجة المباراة الحقيقية (90 دقيقة).</div>';
   if(!LIST.length)h+='<div class="match" style="text-align:center"><b>'+(netErr?"مفيش اتصال دلوقتي":"بنحمّل المباريات...")+'</b><div class="note">'+(netErr?"افتح اللعبة وانت متصل لتحميل المباريات.":"لحظة.")+'</div></div>';
+  var pn=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
+  if(loaded&&pn)h+='<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer">عندك <b style="color:var(--gold)">'+pn+'</b> توقع مستني نتيجة ›</button>';
   if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
   if(LIST.length)h+=chipsRow();
   var lastDay="",shown=0;
@@ -390,7 +392,7 @@ function viewBets(){
   if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
   var ivh=viewInvite();
   if(!st.bets.length)return ivh+'<div class="match" style="text-align:center"><b>لسه ماعملتش توقعات</b><div class="note">اختار أودز من المباريات وابعت القسيمة.</div></div>';
-  var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+(bs.net>0?"+":"")+bs.net+'</b><span>صافي النقاط</span></div><div><b>'+bs.best+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div><div class="chips2">';
+  var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+(bs.net>0?"+":"")+bs.net+'</b><span>صافي النقاط</span></div><div><b>'+bs.best+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+'<div class="chips2">';
   [["all","الكل"],["pending","لسه"],["won","كسبت"],["lost","خسرت"]].forEach(function(c){h+='<button class="fc'+(bflt===c[0]?" on":"")+'" data-bflt="'+c[0]+'">'+c[1]+'</button>';});
   h+='</div>';
   st.bets.filter(function(b){return bflt==="all"||b.status===bflt;}).forEach(function(b){

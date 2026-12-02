@@ -233,11 +233,12 @@ function renderPlan(id){
     rows+='<li class="'+(on?"paid":"")+'" data-month="'+i+'"><span class="tick">✓</span><span class="m">'+esc(monthLabel(p.start,i))+'</span><span>'+money(m)+'</span></li>';
   }
   openSheet('<h3>'+esc(p.name)+'</h3>'
-    + '<div class="preview">القسط الشهري <b>'+money(m)+'</b><br>مدفوع '+pc+' من '+total+' · فاضل '+money(m*Math.max(0,total-pc))+'</div>'
+    + '<div class="preview">القسط الشهري <b>'+money(m)+'</b><br>مدفوع '+pc+' من '+total+' · فاضل '+money(m*Math.max(0,total-pc))+'<div style="height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px"><i style="display:block;height:100%;width:'+Math.round(pc/total*100)+'%;background:var(--accent)"></i></div>'+(pc>=total?'خلّصت القسط كله 🎉':'آخر قسط: '+esc(monthLabel(p.start,total-1)))+'</div>'
     + (p.vendor||p.note?'<div class="hint" style="margin:0 0 10px">'+(p.vendor?esc(p.vendor):"")+(p.vendor&&p.note?" · ":"")+(p.note?esc(p.note):"")+'</div>':'')
     + '<div class="hint" style="margin:0 0 10px">يوم الاستحقاق كل شهر: '+(+p.dueDay||1)+'</div>'
     + '<ul class="months">'+rows+'</ul>'
     + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" id="editPlan" style="flex:1">تعديل <span class="tag">جديد</span></button><button class="btn ghost" id="shPlan" style="flex:1">مشاركة</button></div>'
+    + (pc<total?'<button class="btn ghost" id="allPaid" style="width:100%;margin-top:6px">علّم كل الأقساط مدفوعة</button>':'')
     + '<button class="btn ghost" id="delPlan" style="width:100%;margin-top:6px;color:var(--neg)">امسح القسط</button>'
     + '<div class="hint">دوس على أي شهر علّم عليه إنك دفعته.</div>');
   sheetEl.querySelector("#editPlan").addEventListener("click",function(){ newPlanSheet(p); });
@@ -251,6 +252,11 @@ function renderPlan(id){
     var i=+li.dataset.month;
     p.paid=p.paid||[]; p.paid[i]=!p.paid[i];
     save(); buzz(); renderPlan(id); renderHome();
+  });
+  var ap=sheetEl.querySelector("#allPaid");
+  if(ap)ap.addEventListener("click",function(){
+    if(ap.dataset.armed!=="1"){ap.dataset.armed="1";ap.textContent="متأكد؟ دوس تاني";setTimeout(function(){ap.dataset.armed="";ap.textContent="علّم كل الأقساط مدفوعة";},2500);return;}
+    p.paid=p.paid||[];for(var k=0;k<total;k++)p.paid[k]=true;save();buzz();renderPlan(id);renderHome();toast("القسط اتسدد بالكامل");
   });
   sheetEl.querySelector("#delPlan").addEventListener("click",function(){
     var b=this;
