@@ -392,7 +392,7 @@ function api(path,body){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();if(!u)re
   return u.getIdToken().then(function(t){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},path==="/bet"?30000:15000);return fetch(WK+path,{method:"POST",signal:ac?ac.signal:undefined,headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(x){clearTimeout(tm);return x;},function(e){clearTimeout(tm);throw e;});}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});}
 function applyMe(j){st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=+j.bal||0;st.bets=j.bets||[];st.admin=!!j.admin;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;st.sk=j.streak||null;st.pf=j.pf||0;st.plane=!!j.plane;srvErr=false;loaded=true;if(j.bonus>0)setTimeout(function(){toast("كسبت "+fp(j.bonus)+" نقطة: سلسلة دخول في شلة المراكب");},600);}
 var syncing=false;
-function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;setTimeout(sync,4000);}}).then(function(){syncing=false;render();});}
+function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;setTimeout(sync,4000);}}).then(function(){syncing=false;if(tab==="games"&&GM==="plane"){var hb=document.querySelector(".top .bal");if(hb)hb.textContent=fp(st.bal)+" نقطة";}else render();});}
 var ERRS={banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 0.10 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
 var admFx=[],admAw=[];
 function loadAdmin(){admUsers=null;Promise.all([api("/admin/users"),api("/admin/settings",{}),api("/fixtures",{}).catch(function(){return {list:[]};}),api("/admin/requests",{}).catch(function(){return {list:[]};}),api("/admin/redemptions",{}).catch(function(){return {list:[]};}),api("/admin/prizes",{}).catch(function(){return {list:[]};}),api("/admin/awaiting",{}).catch(function(){return {list:[]};})]).then(function(a){admAw=(a[6]&&a[6].list)||[];admRd=(a[4]&&a[4].list)||[];admPz=(a[5]&&a[5].list)||[];admUsers=a[0];admUsers.settings=a[1];admFx=(a[2]&&a[2].list)||[];admReqs=(a[3]&&a[3].list)||[];render();}).catch(function(){admUsers={count:0,users:[],err:1};render();});}
@@ -599,7 +599,7 @@ function viewGames(){
    +'<button class="match" data-gm="plane" style="width:100%;text-align:right;cursor:pointer;color:inherit;font-family:inherit;border-color:var(--gold)"><div class="mt"><b>✈ الطيارة</b><span style="color:var(--win)">أونلاين دلوقتي</span></div><div class="note" style="margin:4px 0 0">جولة واحدة لكل اللاعبين. راهن بنقاطك واسحب قبل ما الطيارة تقع.</div></button>'
    +'<div class="match" style="opacity:.6"><div class="mt"><b>لعبة جديدة</b><span>قريبًا</span></div><div class="note" style="margin:4px 0 0">ألعاب تانية جاية في الطريق.</div></div>';}
 function viewPlane(){
-  setTimeout(plStart,0);
+  setTimeout(plStart,0);setTimeout(plPaint,0);
   return '<div class="match" style="padding:10px"><canvas id="plc" height="190" style="width:100%;height:190px;border-radius:12px;display:block;background:#0b1d17"></canvas>'
    +'<div id="plst" class="note" style="text-align:center;margin:6px 0 2px;font-weight:700"></div><div id="plhist" style="display:flex;gap:6px;flex-wrap:wrap;padding:4px 0"></div></div>'
    +'<div class="match"><div class="row" style="margin:0 0 6px"><span>رصيدك</span><b id="plbal" dir="ltr">'+plBalTxt()+'</b></div>'
@@ -609,6 +609,7 @@ function viewPlane(){
    +'<button class="slipbtn" id="plgo" data-plgo style="width:100%;margin-top:8px">راهن بنقاطك</button>'
    +'<div class="note">نقاط للتسلية بس. مفيش فلوس حقيقية ومفيش سحب فلوس. الجولة واحدة لكل اللاعبين والنتيجة بيحددها السيرفر قبل ما تبدأ.</div></div>'
    +'<div class="match"><div class="mt"><b>اللاعبين في الجولة</b><span id="plcnt"></span></div><div id="plbets"></div><div class="note" style="margin:4px 0">الإطار الدهبي = لاعب من شلتك.</div><div id="plfair" class="note" dir="ltr" style="word-break:break-all;text-align:left"></div></div>';}
+document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="plstk")PLN.stake=t.value;else if(t&&t.id==="plauto")PLN.auto=t.value;});
 function plStart(){if(PLN.on)return;PLN.on=true;PLN.part=[];plPoll();PLN.raf=requestAnimationFrame(plFrame);}
 function plStop(){PLN.on=false;clearTimeout(PLN.t);cancelAnimationFrame(PLN.raf);}
 function plPoll(){if(!PLN.on)return;clearTimeout(PLN.t);if(PLN.busy)return;PLN.busy=true;var t0=Date.now();
