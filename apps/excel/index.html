@@ -106,7 +106,7 @@ var S={done:{},exam:{},wrong:{}};
 function $(s){return document.querySelector(s);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function escF(s){s=String(s);var re=/=(?:[A-Za-z0-9_.$=+\-*\/^&():,'<>!#%@ ]|"[^"]*")+|[A-Za-z0-9_.$]*[A-Za-z][A-Za-z0-9_.$=+\-*\/^():,<>!#%@]*/g,out="",last=0,m;while((m=re.exec(s))){var f=m[0],lead=(f.match(/^ +/)||[""])[0],trail=(f.match(/ +$/)||[""])[0];out+=esc(s.slice(last,m.index))+esc(lead)+'<span class="lt">'+esc(f.slice(lead.length,f.length-trail.length))+"</span>"+esc(trail);last=m.index+f.length;}return out+esc(s.slice(last));}
-function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"{}");if(d&&d.done)S.done=d.done;if(d&&d.exam)S.exam=d.exam;if(d&&d.name)S.name=d.name;if(d&&d.wrong)S.wrong=d.wrong;}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"{}");if(d&&d.done)S.done=d.done;if(d&&d.exam)S.exam=d.exam;if(d&&d.name)S.name=d.name;if(d&&d.wrong)S.wrong=d.wrong;if(d&&d.exT)S.exT=d.exT;if(d&&d.mxl)S.mxl=d.mxl;}catch(e){}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
 
 /* ---------- المحتوى: الدروس ---------- */
@@ -727,7 +727,11 @@ function checkTask(){
 function examView(lv){
  view="exam";head("امتحان "+lv);$("#back").style.display="";
  var Qs=EXAMS[lv],ans={},xsheets={};
- var h='<div class="card"><h3>امتحان '+(FLVS.indexOf(lv)>=0?'قسم ':'مستوى ')+lv+'</h3><div class="sub">اختيارات + كتابة معادلات + حل عملي على الجدول. النجاح بـ100% بس، وتقدر تعيد الامتحان.</div></div>';
+ S.exT=S.exT||{};
+ var xt=S.exT[lv]=S.exT[lv]||{best:0,n:0,sumS:0,sumT:0,limit:Qs.length*40};
+ var xremain=xt.limit,xover=false,xstart=Date.now();
+ function xm(u){u=Math.max(0,Math.round(u));return Math.floor(u/60)+":"+("0"+(u%60)).slice(-2);}
+ var h='<div class="card"><h3>امتحان '+(FLVS.indexOf(lv)>=0?'قسم ':'مستوى ')+lv+' <span class="chip" id="xtimer">⏱️ '+xm(xremain)+'</span></h3><div class="sub">اختيارات + كتابة معادلات + حل عملي على الجدول. النجاح بـ100% بس، وتقدر تعيد الامتحان. ⏱️ الوقت المتاح: '+Math.ceil(xt.limit/60)+' دقايق — لو عدّى مش هنوقفك، بس هنسجّل وقتك.</div><div class="sub" id="xnote" style="color:#b45309"></div></div>';
  Qs.forEach(function(q,qi){
   h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+(qi+1)+'. '+escF(q.q)+'</div>';
   if(q.t==="mcq"){h+=q.o.map(function(o,oi){return '<button class="qopt" dir="auto" data-qi="'+qi+'" data-oi="'+oi+'">'+escF(o)+'</button>';}).join("");}
@@ -742,6 +746,14 @@ function examView(lv){
  });
  h+='<button class="btn" id="bgrade">صحّح الامتحان</button><div class="feedback" id="xfb"></div>';
  $("#app").innerHTML=h;
+ if(window._xtiv)clearInterval(window._xtiv);
+ window._xtiv=setInterval(function(){
+  if(view!=="exam"||!document.getElementById("xtimer")){clearInterval(window._xtiv);window._xtiv=null;return;}
+  xremain--;
+  var t2=document.getElementById("xtimer");
+  if(xremain>=0){t2.textContent="⏱️ "+xm(xremain);if(xremain<=30)t2.style.background="#f8d7da";}
+  else if(!xover){xover=true;t2.textContent="⏱️ خلص";var nt=document.getElementById("xnote");if(nt)nt.textContent="عدّى الوقت، اتمنى تتحسن المرة الجاية 💪 كمّل براحتك.";}
+ },1000);
  [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){var qi=+b.dataset.qi;ans[qi]=+b.dataset.oi;[].forEach.call(document.querySelectorAll('.qopt[data-qi="'+qi+'"]'),function(x){x.classList.toggle("on",x===b);});};});
  Object.keys(xsheets).forEach(function(qi){drawXGrid(xsheets,+qi);fillX(xsheets,+qi);});
  [].forEach.call(document.querySelectorAll("[data-xapply]"),function(b){b.onclick=function(){commitX(xsheets,+b.dataset.xapply);drawXGrid(xsheets,+b.dataset.xapply);fillX(xsheets,+b.dataset.xapply);};});
@@ -781,8 +793,14 @@ function examView(lv){
   save();
   var fb=$("#xfb"),pct=Math.round((Qs.length-wrong.length)*100/Qs.length);
   if(S.exam[lv]==null||pct>S.exam[lv]){S.exam[lv]=pct;save();}
+  if(window._xtiv){clearInterval(window._xtiv);window._xtiv=null;}
+  var used=Math.round((Date.now()-xstart)/1000);
+  xt.n++;xt.sumS+=pct;xt.sumT+=used;if(pct>xt.best)xt.best=pct;
+  if(pct===100)xt.limit=Math.max(Qs.length*25,Math.round(xt.limit*0.85));
+  save();
+  var xstats="<br>⏱️ وقتك: "+xm(used)+(xover?" (بعد الوقت المحدد)":"")+" · أحسن نتيجة: "+xt.best+"% · متوسطك: "+Math.round(xt.sumS/xt.n)+"% في "+xt.n+(xt.n>=3?" محاولات":" محاولة")+" · متوسط وقتك: "+xm(Math.round(xt.sumT/xt.n));
   fb.className="feedback "+(wrong.length===0?"ok":"bad");
-  fb.innerHTML=(wrong.length===0?"مبروك! نجحت ✓ ":"لسه، النجاح بـ100% بس. ")+"نتيجتك "+pct+"% ("+(Qs.length-wrong.length)+" من "+Qs.length+")"+(wrong.length?"<br>راجع الأسئلة المعلَّمة ✗ فوق وجاوبها صح وجرب تاني.":"")+'<button class="btn" id="xback">الرجوع للدروس</button>';
+  fb.innerHTML=(wrong.length===0?"مبروك! نجحت ✓ ":"لسه، النجاح بـ100% بس. ")+"نتيجتك "+pct+"% ("+(Qs.length-wrong.length)+" من "+Qs.length+")"+(wrong.length?"<br>راجع الأسئلة المعلَّمة ✗ فوق وجاوبها صح وجرب تاني.":"")+xstats+'<button class="btn" id="xback">الرجوع للدروس</button>';
   $("#xback").onclick=home;
  };
 }
@@ -965,6 +983,7 @@ document.getElementById("app").addEventListener("click",function(e){
  var mc=e.target.closest("[data-mxcat]");if(mc){MAXL.cat(+mc.dataset.mxcat);return;}
  var me=e.target.closest("[data-mxex]");if(me){MAXL.ex(+me.dataset.mxex);return;}
  var mq=e.target.closest("[data-mxqz]");if(mq){MAXL.qz(+mq.dataset.mxqz);return;}
+ var mf=e.target.closest("[data-mxfc]");if(mf){MAXL.fc(+mf.dataset.mxfc);return;}
  if(e.target.closest('[data-mx="1"]')){MAXL.home();return;}
 });
 window.addEventListener("hashchange",function(){if(location.hash==="#/maxl"&&have())MAXL.home();});
@@ -972,6 +991,7 @@ var _mxBack=$("#back").onclick;
 $("#back").onclick=function(){
  if(have()){
   if(view==="maxlCat"){MAXL.home();return;}
+  if(view==="mxlFc"){if(MAXL.cur()>=0)MAXL.cat(MAXL.cur());else MAXL.home();return;}
   if(view==="mxlEx"||view==="mxlQz"){MAXL.cat(MAXL.cur());return;}
   if(view==="maxl"){home();return;}
  }
@@ -1580,10 +1600,20 @@ function statsView(){
   h+='<div class="sub" style="margin-top:6px">'+esc(lv)+': '+c.d+'/'+c.n+'</div><div class="pbar"><div style="width:'+p+'%"></div></div>';});
  h+='</div>';
  h+='<div class="card"><h3>الامتحانات</h3>';
- Object.keys(EXAMS).forEach(function(k){var sc=S.exam[k];h+='<div class="sub">'+esc(k)+': '+(sc==null?'لسه مجربتش':sc+'%'+(sc===100?' 🏆':''))+'</div>';});
+ function sm2(u){u=Math.max(0,Math.round(u));return Math.floor(u/60)+":"+("0"+(u%60)).slice(-2);}
+ Object.keys(EXAMS).forEach(function(k){var sc=S.exam[k],t=S.exT&&S.exT[k];
+  h+='<div class="sub">'+esc(k)+': '+(sc==null?'لسه مجربتش':sc+'%'+(sc===100?' 🏆':''));
+  if(t&&t.n)h+='<br><span style="font-size:12px;color:var(--ink);opacity:.75">أحسن نتيجة: '+t.best+'% · متوسطك: '+Math.round(t.sumS/t.n)+'% في '+t.n+(t.n>=3?' محاولات':' محاولة')+' · متوسط وقتك: '+sm2(t.sumT/t.n)+' · الوقت المتاح حاليًا: '+Math.ceil(t.limit/60)+' دقايق</span>';
+  h+='</div>';});
  h+='</div>';
+ if(S.mxl&&S.mxl.qt&&Object.keys(S.mxl.qt).length&&window.MAXL&&MAXL.data){
+  h+='<div class="card"><h3>امتحانات الماكسل</h3>';
+  Object.keys(S.mxl.qt).forEach(function(k){var t=S.mxl.qt[k];if(!t||!t.n)return;var c=MAXL.data()[+k];if(!c)return;
+   h+='<div class="sub">'+esc(c.cat)+': أحسن نتيجة: '+t.best+'/'+(6)+' · متوسطك: '+(t.sumS/t.n).toFixed(1).replace(/\.0$/,"")+' · متوسط وقتك: '+sm2(t.sumT/t.n)+'</div>';});
+  h+='</div>';
+ }
  h+='<div class="card"><h3>محاكي الشغل</h3><div class="sub">المنصب: <b>'+jobTitle()+'</b> · المرتب: <b>'+S.job.salary+'</b> جنيه · مهمات منجزة: '+Math.min(S.job.step,JOBS.length)+'/'+JOBS.length+'</div></div>';
- h+='<div class="card"><div class="sub">إصدار التطبيق: 45 · <span dir="ltr">© 2026 Mostafa Hesham</span></div></div>';
+ h+='<div class="card"><div class="sub">إصدار التطبيق: 48 · <span dir="ltr">© 2026 Mostafa Hesham</span></div></div>';
  h+='<button class="btn g" id="stHome">الرئيسية</button>';
  $("#app").innerHTML=h;
  $("#stHome").onclick=home;

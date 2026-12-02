@@ -1330,19 +1330,20 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{}};
+var store={ex:{},qz:{},fc:{},qt:{}};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};}
 }
 function ssave(){
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function esc(s){return (typeof window.esc==="function")?window.esc(s):escM(s);}
 function escF(s){return (typeof window.escF==="function")?window.escF(s):escM(s);}
+function mmss(u){u=Math.max(0,Math.round(u));return Math.floor(u/60)+":"+("0"+(u%60)).slice(-2);}
 function setT(t){if(typeof head==="function")head(t);else{var e=mx$("#ttl");if(e)e.textContent=t;}}
 function setV(v){if(typeof view!=="undefined"){try{view=v;}catch(e){}} mxView=v;}
 function setBack(on){var b=mx$("#back");if(b)b.style.display=on?"":"none";}
@@ -1389,6 +1390,8 @@ function maxlHome(){
  var h='<div class="card"><h3>الماكسل</h3><div class="sub">مكتبة دوال إكسل بالعربي: '+mxCount()+' '+plB(mxCount())+' فيها الاستخدام وشرح المكونات وطريقة الكتابة (مع زر نسخ)، + '+plT(3)+' وامتحان لكل قسم. اختار قسم أو ابحث على طول.</div>'
  +'<button class="btn g" id="mxshare" style="font-size:13px">🔗 انسخ لينك الماكسل لوحده</button></div>';
  h+='<div class="mxsearch"><input id="mxq" class="cin" placeholder="ابحث عن دالة… مثال: VLOOKUP أو جمع" autocomplete="off"></div><div id="mxres"></div><div id="mxcats">';
+ var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
+ h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
  MAXL_DATA.forEach(function(c,ci){
   var st=[];
   if(store.ex[ci])st.push("التمارين ✓");
@@ -1435,7 +1438,10 @@ function maxlCat(ci){
  var exN=(MXL_EX[ci]||[]).length,qzN=(MXL_QZ[ci]||[]).length;
  var h='<div class="card"><h3>'+c.icon+' '+esc(c.cat)+'</h3><div class="sub">'+c.items.length+' '+plB(c.items.length)+' + '+plT(exN)+' وامتحان '+plQ(qzN)+'.</div></div>';
  h+='<div class="entry" data-mxex="'+ci+'"><div class="eicon">✍️</div><div><h4>تمارين القسم '+(store.ex[ci]?"✓":"")+'</h4><span class="lv">'+plT(exN)+' على دوال القسم بتتصحح تلقائي'+(store.ex[ci]?" · خلّصتها":"")+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxqz="'+ci+'"><div class="eicon">★</div><div><h4>امتحان القسم</h4><span class="lv">'+plQ(qzN)+' اختيارات'+(store.qz[ci]!=null?" · أحسن نتيجة: "+store.qz[ci]+"/"+qzN:"")+'</span></div><div class="st">‹</div></div>';
+ var knC=0;c.items.forEach(function(it){if(store.fc[it.n])knC++;});
+ h+='<div class="entry" data-mxfc="'+ci+'"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة</h4><span class="lv">'+c.items.length+' بطاقة: افتكر الدالة قبل ما تقلبها'+(knC?" · عارف "+knC+" منهم":"")+'</span></div><div class="st">‹</div></div>';
+ var qtl=store.qt[ci]&&store.qt[ci].limit?store.qt[ci].limit:qzN*40;
+ h+='<div class="entry" data-mxqz="'+ci+'"><div class="eicon">★</div><div><h4>امتحان القسم</h4><span class="lv">'+plQ(qzN)+' اختيارات · ⏱️ '+Math.ceil(qtl/60)+' دقايق'+(store.qz[ci]!=null?" · أحسن نتيجة: "+store.qz[ci]+"/"+qzN:"")+(store.qt[ci]&&store.qt[ci].n?" · متوسطك: "+(store.qt[ci].sumS/store.qt[ci].n).toFixed(1).replace(/\.0$/,"")+"/"+qzN:"")+'</span></div><div class="st">‹</div></div>';
  c.items.forEach(function(it){h+=mxCard(it);});
  if(OWN)h+='<button class="btn g" id="mxback">كل الأقسام</button>';
  mx$("#app").innerHTML=h;
@@ -1499,32 +1505,90 @@ function exRun(ci){
  }
  step();
 }
-function copyChallenge(ci,sc,tot){
- var url=SHARE_URL+"#/maxl/"+ci+"/c/"+sc+"-"+tot;
+function copyChallenge(ci,sc,tot,used){
+ var url=SHARE_URL+"#/maxl/"+ci+"/c/"+sc+"-"+tot+(used!=null?"-"+used:"");
  var b=mx$("#qzCh");
  function done(){if(b){b.textContent="لينك التحدي اتنسخ ✓ ابعته لصاحبك";}}
  function fb(){var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ لينك التحدي:",url);}ta.remove();}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fb);else fb();
 }
-function mxlChallenge(ci,s,t){
+function mxlChallenge(ci,s,t,u){
  var c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("تحدي الماكسل");setBack(true);
- mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🎯 اتتحديت!</h3><div class="sub">صاحبك خلّص امتحان قسم <b>'+esc(c.cat)+'</b> وجاب <b>'+s+" من "+t+'</b>. تقدر تكسر نتيجته؟</div><button class="btn" id="chGo">ابدأ التحدي</button><button class="btn g" id="chNo">راجع البطاقات الأول</button></div>';
- mx$("#chGo").onclick=function(){mxCh={s:s,t:t};qzRun(ci);};
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🎯 اتتحديت!</h3><div class="sub">صاحبك خلّص امتحان قسم <b>'+esc(c.cat)+'</b> وجاب <b>'+s+" من "+t+"</b>"+(u!=null?" في <b>"+mmss(u)+"</b>":"")+'. تقدر تكسر نتيجته؟</div><button class="btn" id="chGo">ابدأ التحدي</button><button class="btn g" id="chNo">راجع البطاقات الأول</button></div>';
+ mx$("#chGo").onclick=function(){mxCh={s:s,t:t,u:(u!=null?u:null)};qzRun(ci);};
  mx$("#chNo").onclick=function(){maxlCat(ci);};
+}
+/* ===== بطاقات المراجعة (فلاش كاردز) ===== */
+function fcRun(ci){
+ var cards=[];
+ function coll(c){c.items.forEach(function(it){cards.push({fn:it.n,use:it.use,args:it.args,syn:it.syn,cat:c.cat});});}
+ if(ci>=0)coll(MAXL_DATA[ci]);else MAXL_DATA.forEach(coll);
+ mxCat=ci;
+ var deck=cards.filter(function(x){return !store.fc[x.fn];});
+ var knownC=cards.length-deck.length,idx=0,flipped=false;
+ function step(){
+  setV("mxlFc");setT("بطاقات المراجعة");setBack(true);
+  if(!deck.length){
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🏆 خلّصت المراجعة!</h3><div class="sub">انت عارف كل البطاقات ('+cards.length+')'+(ci>=0?" في قسم "+esc(MAXL_DATA[ci].cat):"")+'.</div><button class="btn" id="fcRe">راجع من الأول</button><button class="btn g" id="fcBack">'+(ci>=0?"ارجع للقسم":"ارجع للماكسل")+'</button></div>';
+   mx$("#fcRe").onclick=function(){cards.forEach(function(x){delete store.fc[x.fn];});ssave();fcRun(ci);};
+   mx$("#fcBack").onclick=function(){if(ci>=0)maxlCat(ci);else maxlHome();};
+   return;
+  }
+  var x=deck[idx];
+  var h='<div class="card" style="text-align:center"><span class="chip">'+esc(x.cat)+'</span> <span class="chip">بطاقة '+(idx+1)+'/'+deck.length+'</span>'
+  +'<div style="margin:14px 0;padding:22px 12px;border:2px dashed var(--accent);border-radius:14px;cursor:pointer" id="fcCard">'
+  +'<div class="fname" dir="ltr" style="font-size:22px">'+esc(x.fn)+'</div>';
+  if(flipped)h+='<div class="sub" style="margin-top:10px;text-align:right"><b>الاستخدام:</b> '+esc(x.use)+'<br><b>طريقة الكتابة:</b> <span dir="ltr">'+escF(x.syn)+'</span></div>';
+  else h+='<div class="sub" style="margin-top:8px">افتكر الدالة دي بتعمل إيه… وبعدين اقلب البطاقة</div>';
+  h+='</div>';
+  if(!flipped)h+='<button class="btn" id="fcFlip">أظهر الشرح</button>';
+  else h+='<div class="row2"><button class="btn g" id="fcNo">لسه 🔄</button><button class="btn" id="fcYes">عارفها ✓</button></div>';
+  h+='<div class="sub" style="margin-top:8px">عارف لحد دلوقتي: '+knownC+' من '+cards.length+'</div></div>';
+  mx$("#app").innerHTML=h;
+  if(!flipped){
+   var flip=function(){flipped=true;step();};
+   mx$("#fcFlip").onclick=flip;mx$("#fcCard").onclick=flip;
+  }else{
+   mx$("#fcNo").onclick=function(){deck.push(x);flipped=false;idx=(idx+1)%deck.length;step();};
+   mx$("#fcYes").onclick=function(){store.fc[x.fn]=1;ssave();knownC++;deck.splice(idx,1);flipped=false;if(idx>=deck.length)idx=0;step();};
+  }
+ }
+ step();
 }
 function qzRun(ci){
  var qs=MXL_QZ[ci]||[],idx=0,okC=0,sel=-1;
+ var qt=store.qt[ci]=store.qt[ci]||{best:0,n:0,sumS:0,sumT:0,limit:qs.length*40};
+ var qremain=qt.limit,qover=false,qstart=Date.now();
+ if(window._mxqiv)clearInterval(window._mxqiv);
+ window._mxqiv=setInterval(function(){
+  if(mxView!=="mxlQz"||!document.getElementById("mqt")){clearInterval(window._mxqiv);window._mxqiv=null;return;}
+  qremain--;
+  var t=document.getElementById("mqt");
+  if(qremain>=0){t.textContent="⏱️ "+mmss(qremain);if(qremain<=30)t.style.background="#f8d7da";}
+  else if(!qover){qover=true;t.textContent="⏱️ خلص";var nt=document.getElementById("mqn");if(nt)nt.textContent="عدّى الوقت، اتمنى تتحسن المرة الجاية 💪 كمّل براحتك.";}
+ },1000);
  function step(){
   if(idx>=qs.length){
+   if(window._mxqiv){clearInterval(window._mxqiv);window._mxqiv=null;}
+   var used=Math.round((Date.now()-qstart)/1000);
    var prev=store.qz[ci];
    if(prev==null||okC>prev)store.qz[ci]=okC;
+   qt.n++;qt.sumS+=okC;qt.sumT+=used;if(okC>qt.best)qt.best=okC;
+   if(okC===qs.length)qt.limit=Math.max(qs.length*25,Math.round(qt.limit*0.85));
    ssave();
+   var avgS=(qt.sumS/qt.n).toFixed(1).replace(/\.0$/,""),avgT=Math.round(qt.sumT/qt.n);
+   var tLine="<br>⏱️ وقتك: "+mmss(used)+(qover?" (بعد الوقت المحدد)":"")+" · أحسن نتيجة: "+qt.best+"/"+qs.length+" · متوسطك: "+avgS+"/"+qs.length+" · متوسط وقتك: "+mmss(avgT);
    setV("maxlCat");setT(MAXL_DATA[ci].cat);
    var perfect=okC===qs.length;
    var chLine="";
-   if(mxCh){var vd=okC>mxCh.s?"كسبت التحدي! 🏆":okC===mxCh.s?"تعادلتوا 🤝":"صاحبك كسب الجولة دي 💪";chLine="<br>نتيجة التحدي — انت: "+okC+"/"+qs.length+" · صاحبك: "+mxCh.s+"/"+mxCh.t+". <b>"+vd+"</b>";mxCh=null;}
-   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"علامة كاملة! 🏆":okC>=qs.length-1?"قريب من الكامل! 🎉":"نتيجتك: "+okC+" من "+qs.length)+'</h3><div class="sub">امتحان قسم '+esc(MAXL_DATA[ci].cat)+': أصبت '+okC+" من "+qs.length+" "+plQ(qs.length)+"."+(perfect?"":" راجع البطاقات وجرب تاني.")+chLine+'</div><button class="btn" id="qzCh">🎯 تحدي صاحبك</button><button class="btn" id="qzRe">أعد الامتحان</button><button class="btn g" id="qzBack">ارجع للقسم</button></div>';
-   mx$("#qzCh").onclick=function(){copyChallenge(ci,okC,qs.length);};
+   if(mxCh){var vd;
+    if(okC>mxCh.s)vd="كسبت التحدي! 🏆";
+    else if(okC<mxCh.s)vd="صاحبك كسب الجولة دي 💪";
+    else if(mxCh.u!=null)vd=used<mxCh.u?"نفس النتيجة بس انت أسرع، كسبت! ⏱️🏆":used>mxCh.u?"نفس النتيجة بس صاحبك كان أسرع 💪":"تعادلتوا في كل حاجة 🤝";
+    else vd="تعادلتوا 🤝";
+    chLine="<br>نتيجة التحدي — انت: "+okC+"/"+qs.length+" في "+mmss(used)+" · صاحبك: "+mxCh.s+"/"+mxCh.t+(mxCh.u!=null?" في "+mmss(mxCh.u):"")+". <b>"+vd+"</b>";mxCh=null;}
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"علامة كاملة! 🏆":okC>=qs.length-1?"قريب من الكامل! 🎉":"نتيجتك: "+okC+" من "+qs.length)+'</h3><div class="sub">امتحان قسم '+esc(MAXL_DATA[ci].cat)+': أصبت '+okC+" من "+qs.length+" "+plQ(qs.length)+"."+(perfect?"":" راجع البطاقات وجرب تاني.")+chLine+tLine+'</div><button class="btn" id="qzCh">🎯 تحدي صاحبك</button><button class="btn" id="qzRe">أعد الامتحان</button><button class="btn g" id="qzBack">ارجع للقسم</button></div>';
+   mx$("#qzCh").onclick=function(){copyChallenge(ci,okC,qs.length,used);};
    mx$("#qzRe").onclick=function(){qzRun(ci);};
    mx$("#qzBack").onclick=function(){maxlCat(ci);};
    return;
@@ -1532,7 +1596,8 @@ function qzRun(ci){
   setV("mxlQz");setT("امتحان: "+MAXL_DATA[ci].cat);setBack(true);
   var q=qs[idx];sel=-1;
   if(!q.ord){var a2=q.o.map(function(_,i){return i;});for(var k=a2.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),tmp=a2[k];a2[k]=a2[r];a2[r]=tmp;}q.ord=a2;}
-  var h='<div class="card"><span class="chip">سؤال '+(idx+1)+'/'+qs.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span>'
+  var h='<div class="card"><span class="chip">سؤال '+(idx+1)+'/'+qs.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span> <span class="chip" id="mqt">⏱️ '+mmss(Math.max(0,qremain))+'</span>'
+  +'<div class="sub" id="mqn" style="color:#b45309">'+(qover?"عدّى الوقت، اتمنى تتحسن المرة الجاية 💪 كمّل براحتك.":"")+'</div>'
   +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(q.q)+'</div>'
   +q.ord.map(function(oi){return '<button class="qopt" dir="auto" data-oi="'+oi+'">'+escF(q.o[oi])+'</button>';}).join("")
   +'<div class="row2"><button class="btn" id="qzOk">تحقّق من الإجابة</button></div><div class="feedback" id="qzfb"></div></div>';
@@ -1556,6 +1621,7 @@ function bindClicks(){
   var mc=e.target.closest("[data-mxcat]");if(mc){maxlCat(+mc.dataset.mxcat);return;}
   var me=e.target.closest("[data-mxex]");if(me){exRun(+me.dataset.mxex);return;}
   var mq=e.target.closest("[data-mxqz]");if(mq){qzRun(+mq.dataset.mxqz);return;}
+  var mf=e.target.closest("[data-mxfc]");if(mf){fcRun(+mf.dataset.mxfc);return;}
  });
 }
 sload();
@@ -1563,19 +1629,20 @@ if(OWN){
  bindClicks();
  var bk=mx$("#back");
  if(bk)bk.onclick=function(){
+  if(mxView==="mxlFc"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
  maxlHome();
  function fromHash(){
   if(location.hash==="#/maxl"){maxlHome();return;}
-  var mc=/^#\/maxl\/(\d+)\/c\/(\d+)-(\d+)/.exec(location.hash);
-  if(mc&&MAXL_DATA[+mc[1]]){mxlChallenge(+mc[1],+mc[2],+mc[3]);return;}
+  var mc=/^#\/maxl\/(\d+)\/c\/(\d+)-(\d+)(?:-(\d+))?/.exec(location.hash);
+  if(mc&&MAXL_DATA[+mc[1]]){mxlChallenge(+mc[1],+mc[2],+mc[3],mc[4]!=null?+mc[4]:null);return;}
   var m=/^#\/maxl\/(\d+)/.exec(location.hash);
   if(m&&MAXL_DATA[+m[1]])maxlCat(+m[1]);
  }
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
