@@ -15,6 +15,8 @@
 :root{--ts:clamp(46px,12.5vw,74px);--bg:#0e2a1c;--card:#143a27;--ink:#f4f1e6;--ink2:#b9c9bd;--line:#2a5a40;--accent:#f5c542;--tile:#f7f3e3;--pip:#1b1b1b;--board:#166534;--danger:#ef4444}
 [data-board="night"]{--board:#1e293b;--bg:#0b1220;--card:#162033;--line:#2b3a55}
 [data-board="gold"]{--board:#7c5a12;--bg:#2a1d05;--card:#3a2808;--line:#6d5214}
+[data-board="wine"]{--board:#6b1d2a;--bg:#2a0a10;--card:#3b1019;--line:#6d2a38}
+[data-tile="blue"]{--tile:#dbeafe;--pip:#1e3a8a}
 [data-tile="black"]{--tile:#1c1c1c;--pip:#f5f5f5}
 [data-tile="green"]{--tile:#d9f2dc;--pip:#14532d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -269,8 +271,8 @@ var STORE_EXT=null;
 var S={coins:0,played:0,won:0,streak:0,best:0,name:"",theme:"ivory",board:"classic",owned:["ivory","classic"],day:"",d:{played:0,won:0,inv:0,claimed:{}},lvl:"med"};
 function load(){try{var o=JSON.parse(localStorage.getItem(SK)||"{}");for(var k in o)S[k]=o[k];}catch(e){} today();}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
-function today(){var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();if(S.day!==k){S.day=k;S.d={played:0,won:0,inv:0,claimed:{}};}}
-function applyStyle(){document.documentElement.setAttribute("data-tile",S.theme==="black"||S.theme==="green"?S.theme:"");document.documentElement.setAttribute("data-board",S.board==="night"||S.board==="gold"?S.board:"");}
+function today(){var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();if(S.day!==k){S.day=k;S.d={played:0,won:0,inv:0,ds:0,claimed:{}};}}
+function applyStyle(){document.documentElement.setAttribute("data-tile",S.theme==="black"||S.theme==="green"||S.theme==="blue"?S.theme:"");document.documentElement.setAttribute("data-board",S.board==="night"||S.board==="gold"||S.board==="wine"?S.board:"");}
 var $=function(s,r){return (r||document).querySelector(s);};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var tt;function toast(m){var t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(function(){t.style.display="none";},2200);}
@@ -417,7 +419,7 @@ function fitPlane(lay,ghosts){var b=$("#board"),p=$("#plane");if(!b||!p||!lay)re
  p.style.transform="translate("+cam.ox+"px,"+cam.oy+"px) scale("+cam.sc+")";}
 window.addEventListener("resize",function(){if(G&&G.screen==="game"&&G.lay)fitPlane(G.lay,G.ghosts);});
 /* ---------- missions ---------- */
-var MIS=[{id:"p3",t:"العب 3 مباريات",k:"played",g:3,r:20},{id:"w1",t:"اكسب مباراة",k:"won",g:1,r:30},{id:"s3",t:"اكسب 3 مرات ورا بعض",k:"streak",g:3,r:50,life:1},{id:"inv",t:"ادعو صاحبك لغرفة والعب معاه",k:"inv",g:1,r:25}];
+var MIS=[{id:"p3",t:"العب 3 مباريات",k:"played",g:3,r:20},{id:"w1",t:"اكسب مباراة",k:"won",g:1,r:30},{id:"s3",t:"اكسب 3 مرات ورا بعض النهارده",k:"ds",g:3,r:50},{id:"p6",t:"العب 6 مباريات",k:"played",g:6,r:40},{id:"w3",t:"اكسب 3 مباريات",k:"won",g:3,r:60},{id:"inv",t:"ادعو صاحبك لغرفة والعب معاه",k:"inv",g:1,r:25}];
 function misVal(m){return m.life?Math.min(S.streak,m.g):Math.min(S.d[m.k]||0,m.g);}
 function claim(id){var m=MIS.filter(function(x){return x.id===id;})[0];if(!m||S.d.claimed[id]||misVal(m)<m.g)return;S.d.claimed[id]=1;S.coins+=m.r;save();buzz();toast("+"+m.r+" عملة");route();}
 /* ---------- state ---------- */
@@ -446,7 +448,7 @@ function roomMenu(){var lg=window.MHAuth&&MHAuth.user();$("#app").innerHTML='<di
  +'<div class="card"><h3>ادخل غرفة</h3><input class="in" id="cd" maxlength="5" placeholder="الكود" autocapitalize="characters"><button class="btn g" data-act="joinRoom">ادخل</button></div>'+foot()+'</div>';
  var m=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);if(m&&!G){$("#cd").value=m[1].toUpperCase();}}
 function misView(){today();$("#app").innerHTML='<div class="wrap">'+head("المهمات اليومية","home")+'<div class="card">'+MIS.map(function(m){var v=misVal(m),ok=v>=m.g,cl=S.d.claimed[m.id];return '<div class="mis"><div class="t">'+m.t+'<small>'+v+' / '+m.g+' · الجايزة '+m.r+' 🪙</small><div class="prog"><i style="width:'+(v/m.g*100)+'%"></i></div></div>'+(cl?'<span class="sub">✓ خدتها</span>':'<button class="btn s'+(ok?'':' g')+'" '+(ok?'':'disabled')+' data-claim="'+m.id+'">خد</button>')+'</div>';}).join("")+'</div><p class="sub">العملات للعب بس: مش بتتشترى بفلوس ومش بتتحوّل لفلوس ومالهاش علاقة بأي رهان. بتصرفها على أشكال القطع والطاولة.</p>'+foot()+'</div>';}
-var ITEMS=[["tile","ivory","قطع عاج",0],["tile","black","قطع سودا",100],["tile","green","قطع خضرا",150],["board","classic","طاولة خضرا",0],["board","night","طاولة ليلي",80],["board","gold","طاولة دهبي",200]];
+var ITEMS=[["tile","ivory","قطع عاج",0],["tile","black","قطع سودا",100],["tile","green","قطع خضرا",150],["board","classic","طاولة خضرا",0],["board","night","طاولة ليلي",80],["board","gold","طاولة دهبي",200],["board","wine","طاولة عنابي",250],["tile","blue","قطع زرقا",300]];
 function storeView(){$("#app").innerHTML='<div class="wrap">'+head("المتجر","home")+'<div class="card">'+ITEMS.map(function(it){var own=S.owned.indexOf(it[1])>=0,sel=(it[0]==="tile"?S.theme:S.board)===it[1];return '<div class="mis"><div class="t">'+it[2]+'<small>'+(it[0]==="tile"?"شكل القطع":"لون الطاولة")+'</small></div>'+(sel?'<span class="sub">✓ مستخدم</span>':own?'<button class="btn s g" data-use="'+it[1]+'">استخدم</button>':'<button class="btn s'+(S.coins>=it[3]?'':' g')+'" data-buy="'+it[1]+'">'+it[3]+' 🪙</button>')+'</div>';}).join("")+'</div><p class="sub">كل حاجة هنا بالعملات اللي بتكسبها من اللعب بس.</p>'+foot()+'</div>';}
 function rulesView(){$("#app").innerHTML='<div class="wrap">'+head("القواعد (دومينو مصري)","home")+'<div class="card" style="line-height:1.9;font-size:14.5px">• 28 قطعة (من 0-0 لحد 6-6)، كل لاعب 7 قطع.<br>• في لاعبين اتنين: الباقي (14) سحب. في 3 لاعبين: الباقي (7) سحب. في 4 لاعبين: كل القطع اتوزعت ومفيش سحب.<br>• أول جولة: صاحب أعلى دبل (6-6 وبعده 5-5...) بيبدأ بيه. لو مفيش دبل، بيبدأ صاحب أكبر مجموع. الجولات بعدها بيبدأ الفايز.<br>• اللعب ضد عقارب الساعة: ضيف قطعة مطابقة لأي طرف في الخط.<br>• أول دبل بيتلعب بيتحط بالعرض في نص السلسلة، واللعب بيكمّل من الطرفين (يمين وشمال) بس.<br>• مفيش عندك قطعة؟ دوس «اسحب» واسحب من الباقي بنفسك كل مرة (لو فيه سحب)، ولو الباقي خلص دوس «عدّي». لو 20 ثانية عدّوا من غير حركة، اللعبة بتتحرك لوحدها.<br>• الجولة بتخلص لما حد يخلّص قطعه (فايز)، أو تتقفل (محدش يقدر يلعب): يكسب اللي مجموع قطعه أقل.<br>• النقط: مجموع نقط قطع الخصوم. أول واحد (أو فريق في 2 ضد 2) يوصل 101 نقطة في لعب اتنين، أو 151 نقطة في 3 و4 لاعبين و2 ضد 2، يكسب المباراة.<br>• لو التقفيل تعادل بين خصمين، الجولة بتتعاد من غير نقط.<br>• اللعب أونلاين: لو عدّى 20 ثانية على دورك بيلعب الكمبيوتر بدالك عشان اللعبة متقفش.</div>'+foot()+'</div>';}
 /* ---------- local game ---------- */
@@ -474,7 +476,7 @@ function sortHand(){if(!G||!G.st)return;var h=Array.isArray(G.st.hands[G.me])?G.
  G.order=s.map(function(t){return t[0]+","+t[1];});G.orderR=G.st.round;drawGame();}
 function afterMove(){if(G.st.phase!=="play")endHook();drawGame();}
 function endHook(){var st=G.st;if(G.counted===st.round+":"+st.phase)return;G.counted=st.round+":"+st.phase;
- if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;S.coins+=2;if(w){S.won++;S.d.won++;S.streak++;S.coins+=10;S.best=Math.max(S.best,S.streak);}else S.streak=0;save();}}
+ if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;S.coins+=2;if(w){S.won++;S.d.won++;S.d.ds=(S.d.ds||0)+1;S.streak++;S.coins+=10;S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}save();}}
 function playTile(t){if(!G)return;var st=G.st,me=G.me;if(st.turn!==me||st.phase!=="play")return;
  if(G.pick&&DM.eq(G.pick.t,t)){G.pick=null;drawGame();return;}
  var ms=DM.legal(st,me).filter(function(m){return DM.eq(m.t,t);});if(!ms.length){toast("القطعة دي مش بتتلعب دلوقتي");var te=document.querySelector('.hand .tile[data-t="'+t.join(",")+'"]');if(te){te.classList.remove("shake");void te.offsetWidth;te.classList.add("shake");}return;}
