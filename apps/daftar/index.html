@@ -375,6 +375,53 @@ function monthStats(){
   store.tx.forEach(function(t){ if((t.date||"")>=li){ wn++; if(t.type==="due") wa+=t.amount; else wb+=t.amount; } });
   return {a:a,b:b,top:top,tb:tb,wa:wa,wb:wb,wn:wn};
 }
+function ymOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);}
+function recCount(pid){return (store.rec||[]).filter(function(r){return r.personId===pid;}).length;}
+function recApply(){
+  if(!Array.isArray(store.rec)||!store.rec.length)return false;
+  var ch=false,today=todayISO();
+  store.rec=store.rec.filter(function(r){return personById(r.personId);});
+  store.rec.forEach(function(r){
+    var y=+r.from.slice(0,4),m=+r.from.slice(5,7)-1,guard=0;
+    if(r.last){y=+r.last.slice(0,4);m=+r.last.slice(5,7);if(m>11){m=0;y++;}}
+    while(guard++<36){
+      var ym=y+"-"+("0"+(m+1)).slice(-2),dt=ym+"-"+("0"+r.day).slice(-2);
+      if(dt>today)break;
+      store.tx.push({id:uid(),personId:r.personId,type:r.type,amount:r.amount,note:((r.note||"")+" (شهري)").trim(),date:dt,createdAt:Date.now(),rec:r.id});
+      r.last=ym;ch=true;m++;if(m>11){m=0;y++;}
+    }
+  });
+  if(ch)save();
+  return ch;
+}
+function recSheet(pid){
+  var p=personById(pid);if(!p)return;
+  var list=(store.rec||[]).filter(function(r){return r.personId===pid;}),dn=new Date().getDate();
+  var days="";for(var d=1;d<=28;d++)days+='<option value="'+d+'"'+(d===Math.min(dn,28)?" selected":"")+'>'+d+'</option>';
+  var h='<h3 id="sheetTitle">تكرار شهري: '+esc(p.name)+'</h3>';
+  list.forEach(function(r){h+='<div class="settingsrow"><div><div class="st">'+money(r.amount)+' · '+(r.type==="due"?"ليا عليه":"عليا له")+'</div><div class="sd">كل شهر يوم '+r.day+(r.note?" · "+esc(r.note):"")+'</div></div><button class="btn ghost" data-rdel="'+r.id+'" style="height:42px;padding:0 14px">حذف</button></div>';});
+  h+='<div class="field amountfield"><label for="ramt">المبلغ كل شهر</label><input id="ramt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>'
+   +'<div class="field"><label for="rtype">النوع</label><select id="rtype" style="width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 12px;font-size:16px;background:var(--bg2,var(--card));color:var(--ink);font-family:inherit"><option value="due">ليا عليه</option><option value="owe">عليا له</option></select></div>'
+   +'<div class="field"><label for="rday">يوم الشهر</label><select id="rday" style="width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 12px;font-size:16px;background:var(--bg2,var(--card));color:var(--ink);font-family:inherit">'+days+'</select></div>'
+   +'<div class="field"><label for="rnote">ملاحظة (اختياري)</label><input id="rnote" autocomplete="off"></div>'
+   +'<div class="rowbtns"><button class="btn wide" id="rsave">فعّل التكرار</button></div>'
+   +'<div class="hint">الحركة بتتسجل لوحدها كل شهر لما تفتح الدفتر، من غير نت.</div>';
+  openSheet(h);
+  var sh=document.getElementById("sheet");
+  document.getElementById("rsave").addEventListener("click",function(){
+    var v=parseFloat(String(document.getElementById("ramt").value).replace(/[^\d.]/g,""));
+    if(!isFinite(v)||v<=0){toast("اكتب مبلغ صح");return;}
+    var day=+document.getElementById("rday").value,now=new Date(),from=ymOf(now);
+    if(day<now.getDate()){from=ymOf(new Date(now.getFullYear(),now.getMonth()+1,1));}
+    store.rec=store.rec||[];
+    store.rec.push({id:uid(),personId:pid,type:document.getElementById("rtype").value,amount:Math.round(v*100)/100,note:document.getElementById("rnote").value.trim(),day:day,from:from,last:""});
+    recApply();save();closeSheet();buzz();route();toast("اتفعّل التكرار الشهري");
+  });
+  sh.querySelectorAll("[data-rdel]").forEach(function(b){b.addEventListener("click",function(){
+    if(b.dataset.a!=="1"){b.dataset.a="1";b.textContent="متأكد؟";setTimeout(function(){b.dataset.a="";b.textContent="حذف";},2500);return;}
+    store.rec=store.rec.filter(function(r){return r.id!==b.dataset.rdel;});save();closeSheet();route();toast("اتمسح التكرار، الحركات القديمة فضلت");
+  });});
+}
 function stmtPick(id){
   openSheet('<h3 id="sheetTitle">كشف الحساب كصورة</h3><div class="rowbtns"><button class="btn ghost wide" data-sm="30">آخر 30 يوم</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-sm="12">آخر 12 حركة</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-sm="all">كل الحركات (لحد 40)</button></div><div class="hint">الصورة بتتعمل على موبايلك وبتتشارك من غير ما تترفع على أي سيرفر.</div>');
   document.getElementById("sheet").onclick=function(e){var b=e.target.closest("[data-sm]");if(!b)return;closeSheet();stmtImg(id,b.dataset.sm);};
@@ -613,6 +660,7 @@ function renderPerson(id){
         + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost" data-settle="'+p.id+'">سدّد الحساب كله</button></div>' : '')
         + (txs.length ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-statement="'+p.id+'">شارك كشف حساب</button></div><div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-stmtimg="'+p.id+'">كشف الحساب كصورة</button></div>' : '')
       + '</section>'
+      + '<div class="actions" style="margin:4px 0 10px"><button class="btn ghost wide" data-rec="'+p.id+'">تكرار شهري'+(recCount(p.id)?' ('+recCount(p.id)+')':'')+'</button></div>'
       + '<div class="sectionhead"><h2>الحركات</h2><span class="count">'+txs.length+'</span></div>'
       + hist
       + '<div class="footnote">+ ليا عليه = فلوس ليك عنده · − عليا له = فلوس عليك له</div>'
@@ -662,7 +710,7 @@ function editPersonSheet(id){
   document.getElementById("delPerson").addEventListener("click",function(){
     if(this.dataset.armed==="1"){
       store.people=store.people.filter(function(x){return x.id!==p.id;});
-      store.tx=store.tx.filter(function(t){return t.personId!==p.id;});
+      store.tx=store.tx.filter(function(t){return t.personId!==p.id;}); store.rec=(store.rec||[]).filter(function(r){return r.personId!==p.id;});
       save(); closeSheet(); go(""); toast("اتمسح");
     } else {
       this.dataset.armed="1"; this.textContent="متأكد؟ دوس تاني للمسح";
@@ -789,7 +837,7 @@ function settingsSheet(){
   });
   document.getElementById("wipeBtn").addEventListener("click",function(){
     if(this.dataset.armed==="1"){
-      store={v:1,people:[],tx:[]}; save(); closeSheet(); go(""); renderHome(); toast("اتمسح كله");
+      store={v:1,people:[],tx:[],rec:[]}; save(); closeSheet(); go(""); renderHome(); toast("اتمسح كله");
     } else { this.dataset.armed="1"; this.textContent="متأكد؟"; }
   });
 }
@@ -801,7 +849,7 @@ document.getElementById("importfile").addEventListener("change",function(e){
     try{
       var d=JSON.parse(r.result);
       if(!d || !Array.isArray(d.people) || !Array.isArray(d.tx)) throw new Error("bad");
-      store.people=d.people; store.tx=d.tx; save(); closeSheet(); go(""); renderHome();
+      store.people=d.people; store.tx=d.tx; store.rec=Array.isArray(d.rec)?d.rec:[]; save(); closeSheet(); go(""); renderHome();
       toast("رجعت النسخة: "+d.people.length+" شخص");
     }catch(err){ toast("الملف مش نسخة صالحة"); }
   };
@@ -924,6 +972,7 @@ document.addEventListener("click",function(e){
     } else { el.dataset.armed="1"; el.textContent="متأكد؟ دوس تاني"; setTimeout(function(){ el.dataset.armed=""; if(el.isConnected) el.innerHTML="سدّد الحساب كله"; },2800); }
     return;
   }
+  if((el=e.target.closest("[data-rec]"))){ recSheet(el.dataset.rec); return; }
   if((el=e.target.closest("[data-stmtimg]"))){ stmtPick(el.dataset.stmtimg); return; }
   if((el=e.target.closest("[data-statement]"))){
     var txt=statementText(el.dataset.statement);
@@ -947,7 +996,7 @@ document.addEventListener("click",function(e){
 var syncedOnce=false;
 function applyCloud(obj){
   if(!obj || !Array.isArray(obj.people)) return;
-  store={v:1, people:obj.people, tx:Array.isArray(obj.tx)?obj.tx:[]};
+  store={v:1, people:obj.people, tx:Array.isArray(obj.tx)?obj.tx:[], rec:Array.isArray(obj.rec)?obj.rec:[]};
   try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){}
   route();
   if(!syncedOnce){ syncedOnce=true; toast("بياناتك اتزامنت من حسابك"); }
@@ -980,7 +1029,8 @@ window.addEventListener("offline",function(){
 });
 
 /* ---------- boot ---------- */
-load();
+load(); recApply();
+document.addEventListener("visibilitychange",function(){ if(!document.hidden && recApply()) route(); });
 applyTheme(getTheme());
 if(window.matchMedia){
   try{ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){ if(getTheme()==="auto") applyTheme("auto"); }); }catch(e){}
