@@ -79,6 +79,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .hand .tile .pips i{width:calc(var(--tw)*.16);height:calc(var(--tw)*.16)}.hand .tile::after{width:9px;height:9px}
 .hand .tile.ok{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 3px rgba(245,197,66,.28),0 0 16px 3px rgba(245,197,66,.55);animation:okglow 1.8s ease-in-out infinite}.hand .tile.no{opacity:.5;filter:saturate(.6)}.hand .tile.lift{animation:none}.hand .tile.shake{animation:shk .35s}@keyframes shk{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}.tile.ghost.hot{opacity:.85;outline-width:4px;box-shadow:0 0 18px 6px rgba(245,197,66,.8)}@keyframes okglow{0%,100%{box-shadow:0 0 0 3px rgba(245,197,66,.22),0 0 10px 2px rgba(245,197,66,.4)}50%{box-shadow:0 0 0 3px rgba(245,197,66,.34),0 0 18px 4px rgba(245,197,66,.7)}}@media(prefers-reduced-motion:reduce){.hand .tile.ok{animation:none}}.plane .tile.ghost{transition:transform .15s ease,opacity .15s ease}.plane .tile.ghost.hot{opacity:1;transform:scale(1.12);outline:3px solid var(--accent);z-index:7}
 .msg{text-align:center;height:24px;line-height:24px;font-size:13.5px;color:var(--accent);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hand{flex-shrink:0}.board{min-height:0}body:has(.game) .mhx-fab{display:none}
 .acts{display:flex;gap:8px;padding:4px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .acts .btn{margin:0;min-height:46px;font-size:15px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -271,7 +272,7 @@ var STORE_EXT=null;
 var S={coins:0,played:0,won:0,streak:0,best:0,name:"",theme:"ivory",board:"classic",owned:["ivory","classic"],day:"",d:{played:0,won:0,inv:0,claimed:{}},lvl:"med"};
 function load(){try{var o=JSON.parse(localStorage.getItem(SK)||"{}");for(var k in o)S[k]=o[k];}catch(e){} today();}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
-function today(){var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();if(S.day!==k){S.day=k;S.d={played:0,won:0,inv:0,ds:0,claimed:{}};}}
+function today(){var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();if(S.day!==k){S.day=k;S.d={played:0,won:0,inv:0,ds:0,hw:0,claimed:{}};}}
 function applyStyle(){document.documentElement.setAttribute("data-tile",S.theme==="black"||S.theme==="green"||S.theme==="blue"?S.theme:"");document.documentElement.setAttribute("data-board",S.board==="night"||S.board==="gold"||S.board==="wine"?S.board:"");}
 var $=function(s,r){return (r||document).querySelector(s);};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -419,7 +420,7 @@ function fitPlane(lay,ghosts){var b=$("#board"),p=$("#plane");if(!b||!p||!lay)re
  p.style.transform="translate("+cam.ox+"px,"+cam.oy+"px) scale("+cam.sc+")";}
 window.addEventListener("resize",function(){if(G&&G.screen==="game"&&G.lay)fitPlane(G.lay,G.ghosts);});
 /* ---------- missions ---------- */
-var MIS=[{id:"p3",t:"العب 3 مباريات",k:"played",g:3,r:20},{id:"w1",t:"اكسب مباراة",k:"won",g:1,r:30},{id:"s3",t:"اكسب 3 مرات ورا بعض النهارده",k:"ds",g:3,r:50},{id:"p6",t:"العب 6 مباريات",k:"played",g:6,r:40},{id:"w3",t:"اكسب 3 مباريات",k:"won",g:3,r:60},{id:"inv",t:"ادعو صاحبك لغرفة والعب معاه",k:"inv",g:1,r:25}];
+var MIS=[{id:"p3",t:"العب 3 مباريات",k:"played",g:3,r:20},{id:"w1",t:"اكسب مباراة",k:"won",g:1,r:30},{id:"s3",t:"اكسب 3 مرات ورا بعض النهارده",k:"ds",g:3,r:50},{id:"p6",t:"العب 6 مباريات",k:"played",g:6,r:40},{id:"w3",t:"اكسب 3 مباريات",k:"won",g:3,r:60},{id:"dc",t:"تحدي اليوم: اكسب ضد الكمبيوتر الصعب",k:"hw",g:1,r:80},{id:"inv",t:"ادعو صاحبك لغرفة والعب معاه",k:"inv",g:1,r:25}];
 function misVal(m){return m.life?Math.min(S.streak,m.g):Math.min(S.d[m.k]||0,m.g);}
 function claim(id){var m=MIS.filter(function(x){return x.id===id;})[0];if(!m||S.d.claimed[id]||misVal(m)<m.g)return;S.d.claimed[id]=1;S.coins+=m.r;save();buzz();toast("+"+m.r+" عملة");route();}
 /* ---------- state ---------- */
@@ -427,7 +428,7 @@ var TURNMS=20000;
 var G=null; // {mode:'local'|'online', st, me, code, token, names:[], poll, bot timer}
 var view="home";
 function route(){var a=$("#app");if(G&&G.st&&G.screen==="game"){drawGame();return;}
- ({home:home,play:playMenu,room:roomMenu,mis:misView,store:storeView,rules:rulesView,lobby:lobby})[view]();}
+ ({home:home,stats:statsView,play:playMenu,room:roomMenu,mis:misView,store:storeView,rules:rulesView,lobby:lobby})[view]();}
 function go(v){killEnd();view=v;route();window.scrollTo(0,0);}
 function foot(){return '<div class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> · <a href="/terms.html">الشروط والخصوصية</a></div>';}
 function head(t,back){return '<div class="bar">'+(back?'<button class="chip" data-go="'+back+'">→ رجوع</button>':'')+'<div class="sp"></div><div class="coins">🪙 '+S.coins+'</div></div>'+(t?'<h1>'+t+'</h1>':'');}
@@ -436,7 +437,7 @@ function home(){
  $("#app").innerHTML='<div class="wrap">'+head("",0)+'<h1>🁣 دومينو</h1><p class="sub">دومينو مصري أونلاين. العب ضد الكمبيوتر أو مع صحابك بكود غرفة.</p>'
  +'<button class="btn" data-go="play">العب ضد الكمبيوتر</button><button class="btn g" data-go="room">غرفة أصدقاء</button>'
  +'<div class="row" style="margin-top:6px"><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button></div>'+(window.MHAdmin&&MHAdmin.isAdmin()?'<button class="btn g" data-act="admin">👑 الأدمن</button>':'')
- +'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div></div>'
+ +'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0 0 8px">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div><button class="btn g s" data-go="stats">كل الإحصائيات</button></div>'
  +'<div class="card"><h3>تنبيهات اللعب</h3><div class="sub" style="margin:0 0 8px">فكّرك بسهرة دومينو يوم الجمعة — تذكير واحد بس في الأسبوع.</div><button class="btn g s" data-act="ntf">'+((window.MHN&&MHN.enabled())?"مفعّل ✓ — إيقاف":"تفعيل")+'</button></div>'+foot()+'</div>';}
 var cfg={n:2,teams:false,lvl:"med"};
 function modeChips(){var m=[[2,false,"لاعبان"],[3,false,"3 لاعبين"],[4,false,"4 لاعبين"],[4,true,"فريقين 2 ضد 2"]];
@@ -449,6 +450,7 @@ function roomMenu(){var lg=window.MHAuth&&MHAuth.user();$("#app").innerHTML='<di
  var m=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);if(m&&!G){$("#cd").value=m[1].toUpperCase();}}
 function misView(){today();$("#app").innerHTML='<div class="wrap">'+head("المهمات اليومية","home")+'<div class="card">'+MIS.map(function(m){var v=misVal(m),ok=v>=m.g,cl=S.d.claimed[m.id];return '<div class="mis"><div class="t">'+m.t+'<small>'+v+' / '+m.g+' · الجايزة '+m.r+' 🪙</small><div class="prog"><i style="width:'+(v/m.g*100)+'%"></i></div></div>'+(cl?'<span class="sub">✓ خدتها</span>':'<button class="btn s'+(ok?'':' g')+'" '+(ok?'':'disabled')+' data-claim="'+m.id+'">خد</button>')+'</div>';}).join("")+'</div><p class="sub">العملات للعب بس: مش بتتشترى بفلوس ومش بتتحوّل لفلوس ومالهاش علاقة بأي رهان. بتصرفها على أشكال القطع والطاولة.</p>'+foot()+'</div>';}
 var ITEMS=[["tile","ivory","قطع عاج",0],["tile","black","قطع سودا",100],["tile","green","قطع خضرا",150],["board","classic","طاولة خضرا",0],["board","night","طاولة ليلي",80],["board","gold","طاولة دهبي",200],["board","wine","طاولة عنابي",250],["tile","blue","قطع زرقا",300]];
+function statsView(){var pl=S.played||0,wr=pl?Math.round((S.won||0)/pl*100):0;var rows=[["مباريات لعبتها",pl],["مباريات كسبتها",S.won||0],["نسبة الفوز",wr+"%"],["سلسلة الفوز الحالية",S.streak||0],["أطول سلسلة فوز",S.best||0],["رصيدك","🪙 "+S.coins],["حاجات في المتجر معاك",(S.owned||[]).length+" من "+ITEMS.length]];$("#app").innerHTML='<div class="wrap">'+head("إحصائياتك","home")+'<div class="card">'+rows.map(function(x){return '<div class="mis"><div class="t">'+x[0]+'</div><b>'+x[1]+'</b></div>';}).join("")+'</div>'+foot()+'</div>';}
 function storeView(){$("#app").innerHTML='<div class="wrap">'+head("المتجر","home")+'<div class="card">'+ITEMS.map(function(it){var own=S.owned.indexOf(it[1])>=0,sel=(it[0]==="tile"?S.theme:S.board)===it[1];return '<div class="mis"><div class="t">'+it[2]+'<small>'+(it[0]==="tile"?"شكل القطع":"لون الطاولة")+'</small></div>'+(sel?'<span class="sub">✓ مستخدم</span>':own?'<button class="btn s g" data-use="'+it[1]+'">استخدم</button>':'<button class="btn s'+(S.coins>=it[3]?'':' g')+'" data-buy="'+it[1]+'">'+it[3]+' 🪙</button>')+'</div>';}).join("")+'</div><p class="sub">كل حاجة هنا بالعملات اللي بتكسبها من اللعب بس.</p>'+foot()+'</div>';}
 function rulesView(){$("#app").innerHTML='<div class="wrap">'+head("القواعد (دومينو مصري)","home")+'<div class="card" style="line-height:1.9;font-size:14.5px">• 28 قطعة (من 0-0 لحد 6-6)، كل لاعب 7 قطع.<br>• في لاعبين اتنين: الباقي (14) سحب. في 3 لاعبين: الباقي (7) سحب. في 4 لاعبين: كل القطع اتوزعت ومفيش سحب.<br>• أول جولة: صاحب أعلى دبل (6-6 وبعده 5-5...) بيبدأ بيه. لو مفيش دبل، بيبدأ صاحب أكبر مجموع. الجولات بعدها بيبدأ الفايز.<br>• اللعب ضد عقارب الساعة: ضيف قطعة مطابقة لأي طرف في الخط.<br>• أول دبل بيتلعب بيتحط بالعرض في نص السلسلة، واللعب بيكمّل من الطرفين (يمين وشمال) بس.<br>• مفيش عندك قطعة؟ دوس «اسحب» واسحب من الباقي بنفسك كل مرة (لو فيه سحب)، ولو الباقي خلص دوس «عدّي». لو 20 ثانية عدّوا من غير حركة، اللعبة بتتحرك لوحدها.<br>• الجولة بتخلص لما حد يخلّص قطعه (فايز)، أو تتقفل (محدش يقدر يلعب): يكسب اللي مجموع قطعه أقل.<br>• النقط: مجموع نقط قطع الخصوم. أول واحد (أو فريق في 2 ضد 2) يوصل 101 نقطة في لعب اتنين، أو 151 نقطة في 3 و4 لاعبين و2 ضد 2، يكسب المباراة.<br>• لو التقفيل تعادل بين خصمين، الجولة بتتعاد من غير نقط.<br>• اللعب أونلاين: لو عدّى 20 ثانية على دورك بيلعب الكمبيوتر بدالك عشان اللعبة متقفش.</div>'+foot()+'</div>';}
 /* ---------- local game ---------- */
@@ -476,7 +478,7 @@ function sortHand(){if(!G||!G.st)return;var h=Array.isArray(G.st.hands[G.me])?G.
  G.order=s.map(function(t){return t[0]+","+t[1];});G.orderR=G.st.round;drawGame();}
 function afterMove(){if(G.st.phase!=="play")endHook();drawGame();}
 function endHook(){var st=G.st;if(G.counted===st.round+":"+st.phase)return;G.counted=st.round+":"+st.phase;
- if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;S.coins+=2;if(w){S.won++;S.d.won++;S.d.ds=(S.d.ds||0)+1;S.streak++;S.coins+=10;S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}save();}}
+ if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;S.coins+=2;if(w){S.won++;S.d.won++;S.d.ds=(S.d.ds||0)+1;if(G.mode==="local"&&G.lvl==="hard")S.d.hw=(S.d.hw||0)+1;S.streak++;S.coins+=10;S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}save();}}
 function playTile(t){if(!G)return;var st=G.st,me=G.me;if(st.turn!==me||st.phase!=="play")return;
  if(G.pick&&DM.eq(G.pick.t,t)){G.pick=null;drawGame();return;}
  var ms=DM.legal(st,me).filter(function(m){return DM.eq(m.t,t);});if(!ms.length){toast("القطعة دي مش بتتلعب دلوقتي");var te=document.querySelector('.hand .tile[data-t="'+t.join(",")+'"]');if(te){te.classList.remove("shake");void te.offsetWidth;te.classList.add("shake");}return;}

@@ -256,7 +256,7 @@ function cdText(t){var d=t-Date.now();if(d<=0||d>48*36e5)return"";var m=Math.rou
 function chipsRow(){
   var lgs={};LIST.forEach(function(m){lgs[m.lg]=1;});
   var h='<input id="tq" type="search" class="stake" style="height:42px;font-size:15px;margin:0 0 8px;text-align:right" placeholder="ابحث عن فريق" aria-label="ابحث عن فريق" value="'+esc(TQ)+'" autocomplete="off"><div class="chips2">';
-  [["all","الكل"],["fav","\u2605 مفضلتي"],["live","مباشر"],["open","مفتوحة للتوقع"],["today","النهاردة"]].forEach(function(c){h+='<button class="fc'+(flt===c[0]?" on":"")+'" data-flt="'+c[0]+'">'+c[1]+(c[0]==="fav"?'<span class="nw">جديد</span>':"")+'</button>';});
+  [["all","الكل"],["today","النهاردة"],["fav","\u2605 مفضلتي"],["live","مباشر"],["open","مفتوحة للتوقع"]].forEach(function(c){h+='<button class="fc'+(flt===c[0]?" on":"")+'" data-flt="'+c[0]+'">'+c[1]+(c[0]==="fav"?'<span class="nw">جديد</span>':"")+'</button>';});
   h+='</div><div class="chips2"><button class="fc'+(lgF==="all"?" on":"")+'" data-lgf="all">كل الدوريات</button>';
   Object.keys(lgs).forEach(function(c){h+='<button class="fc'+(lgF===c?" on":"")+'" data-lgf="'+esc(c)+'">'+esc(lgName(c)||c)+'</button>';});
   return h+'</div>';
@@ -311,7 +311,7 @@ function viewToday(){
   var now=Date.now(),h=onb+(st.banned?'<div class="note" style="margin-top:0;color:var(--red,#c62828);border-color:var(--red,#c62828)">تم إيقاف هذا الحساب. لو تعتقد إن ده خطأ، تواصل مع صاحب التطبيق.</div>':'')+(loaded&&st.bal<=0?'<div class="note" style="margin-top:0;color:var(--gold)">رصيدك 0 نقطة. النقاط بتتمنح من الأدمن بس، ولما تتضاف تقدر تتوقع. تقدر تتصفح المباريات والأسواق دلوقتي.</div>':"")+'<div class="note" style="margin-top:0">مباريات حقيقية قادمة من الدوريات الكبرى. الأودز محسوبة جوه اللعبة من سجل الفريق وآخر نتايجه، والتسوية بنتيجة المباراة الحقيقية (90 دقيقة).</div>';
   if(!LIST.length)h+='<div class="match" style="text-align:center"><b>'+(netErr?"مفيش اتصال دلوقتي":"بنحمّل المباريات...")+'</b><div class="note">'+(netErr?"افتح اللعبة وانت متصل لتحميل المباريات.":"لحظة.")+'</div></div>';
   var pn=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
-  if(loaded&&pn)h+='<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer">عندك <b style="color:var(--gold)">'+pn+'</b> توقع مستني نتيجة ›</button>';
+  if(loaded&&pn)h+='<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer">عندك <b style="color:var(--gold)">'+pn+'</b> توقع مستني نتيجة ‹</button>';
   if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
   if(LIST.length)h+=chipsRow();
   var lastDay="",shown=0;
@@ -327,10 +327,10 @@ function viewToday(){
     if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oddFor(m,p[0]).toFixed(2)+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
     if(!fin)h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
     if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:10px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
-    h+=(fin?'':'</div>')+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ›':'كل الأسواق ›')+'</button></div>';
+    h+=(fin?'':'</div>')+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ‹':'كل الأسواق ‹')+'</button></div>';
     
   });
-  if(LIST.length&&!shown)h+='<div class="match" style="text-align:center"><b>مفيش مباريات بالفلتر ده</b><div class="note">جرّب "الكل" أو دوري تاني.</div></div>';
+  if(LIST.length&&!shown)h+='<div class="match" style="text-align:center"><b>مفيش مباريات بالفلتر ده</b><div class="note">جرّب "الكل" أو دوري تاني'+(TQ?' أو امسح البحث':'')+'.</div></div>';
   h+='<div class="note">'+(lastUpd?"آخر تحديث "+hhmm(lastUpd)+". ":"")+'<button class="btn" data-refresh style="height:30px;font-size:12px;padding:0 10px">\u21bb حدّث</button> بيانات المباريات والنتايج من ESPN.</div>';
   return h;
 }
@@ -395,7 +395,9 @@ function viewBets(){
   var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+(bs.net>0?"+":"")+bs.net+'</b><span>صافي النقاط</span></div><div><b>'+bs.best+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+'<div class="chips2">';
   [["all","الكل"],["pending","لسه"],["won","كسبت"],["lost","خسرت"]].forEach(function(c){h+='<button class="fc'+(bflt===c[0]?" on":"")+'" data-bflt="'+c[0]+'">'+c[1]+'</button>';});
   h+='</div>';
-  st.bets.filter(function(b){return bflt==="all"||b.status===bflt;}).forEach(function(b){
+  var bl=st.bets.filter(function(b){return bflt==="all"||b.status===bflt;});
+  if(!bl.length)h+='<div class="match" style="text-align:center"><b>مفيش توقعات هنا</b><div class="note">جرّب فلتر تاني.</div></div>';
+  bl.forEach(function(b){
     var tg=b.status==="won"?'<span class="tag win">كسبت +'+Math.round(b.pay)+'</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':b.status==="void"?'<span class="tag">اتلغت واترجعت النقاط</span>':'<span class="tag">لسه</span>';
     h+='<div class="match"><div class="mt"><span>'+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
     b.sel.forEach(function(s){var m=s;h+='<div class="sel-item"><div>'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'<small>'+esc(pickLabel(s))+'</small></div></div>';});
@@ -446,7 +448,7 @@ document.addEventListener("click",function(e){
   var ff=t.closest("[data-flt]");if(ff){flt=ff.dataset.flt;render();return;}
   var lf=t.closest("[data-lgf]");if(lf){lgF=lf.dataset.lgf;render();return;}
   var bf=t.closest("[data-bflt]");if(bf){bflt=bf.dataset.bflt;render();return;}
-  if(t.closest("[data-onb]")){try{localStorage.setItem("tawaqqa.onb","1");}catch(e){}render();return;}
+  if(t.closest("[data-onb]")){try{localStorage.setItem("tawaqqa.onb","1");localStorage.setItem("tawaqqa.wn",String(WNV));}catch(e){}render();return;}
   if(t.closest("[data-refresh]")){buzz();toast("بنحدّث...");refresh();return;}
   if(t.closest("[data-wn]")){whatsNew();return;}
   if(t.closest("[data-prefs]")){closeSheet();if(window.MHX)MHX.open();else toast("التفضيلات محتاجة إنترنت أول مرة");return;}
@@ -473,7 +475,7 @@ var tk=0;setInterval(function(){tk++;var lv=LIST.some(function(m){return m.state
   var dm=detId&&KM[detId];if(dm&&dm.state==="in"&&sheet.querySelector(".dhead")){fetchDay(dm.lg,new Date(dm.t)).then(function(l){l.forEach(function(x){if(KM[x.id])Object.assign(KM[x.id],x);});if(sheet&&sheet.querySelector(".dhead"))detailSheet(detId);}).catch(function(){});}
 },30000);
 loadCache();render();refresh();
-window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();var v=+localStorage.getItem("tawaqqa.wn")||0;if(v<WNV&&authState==="in")setTimeout(whatsNew,1500);}catch(e){}});
+window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();var v=+localStorage.getItem("tawaqqa.wn")||0;if(v<WNV&&authState==="in"&&localStorage.getItem("tawaqqa.onb"))setTimeout(whatsNew,1500);}catch(e){}});
 setTimeout(function(){if(authState==="wait"){authState="out";render();}},6000);
 if(window.MHAuth){try{var sl=document.createElement("div");sl.style.display="none";document.body.appendChild(sl);MHAuth.init({appId:"tawaqqa",getData:function(){return {v:3};},applyData:function(){},container:sl});if(MHAuth.onChange)MHAuth.onChange(function(u){setAuth(u||(MHAuth.user&&MHAuth.user()));});}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
