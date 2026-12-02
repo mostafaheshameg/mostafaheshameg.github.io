@@ -1860,11 +1860,128 @@ function mxlLifeRun(i){
  mx$("#mxSkip").onclick=function(){mxlLife();};
 }
 
+/* ---------- v77: وضع القصة — أسبوع في المحل ---------- */
+var MXL_STORY={title:"أسبوع في المحل",shop:"محل بقالة الحاج محمود — عمّك",
+ days:[
+ {day:"السبت",icon:"📦",t:"تجهيز البضاعة",
+  intro:"أول يوم ليك بتساعد عمّك الحاج محمود في المحل. وصلت بضاعة من الموزع، وعمّك عايز يعرف اتحط فيها كام رأس مال.",
+  doc:{icon:"📦",t:"فاتورة شراء من الموزع",place:"شركة التوريدات المتحدة — لمحل بقالة الحاج محمود",no:"3301",stamp:"استلام ✓",lvl:"يوم 1",
+   cols:[{l:"A",t:"الصنف"},{l:"B",t:"الكمية"},{l:"C",t:"سعر الجملة"}],
+   rows:[["زيت",10,40],["رز",20,28],["سكر",15,24]],
+   ask:"في E1 احسب إجمالي تكلفة البضاعة كلها بمعادلة واحدة (كمية × سعر جملة لكل صنف).",
+   cell:"E1",need:1320,raw:"SUMPRODUCT",ans:"=SUMPRODUCT(B1:B3,C1:C3)",hint:"=SUMPRODUCT(B1:B3,C1:C3)"}},
+ {day:"الحد",icon:"🧾",t:"أول يوم بيع",
+  intro:"النهاردة أول يوم بيع حقيقي. عمّك بيسجل كل اللي اتباع، وعايز إجمالي مبيعات اليوم.",
+  doc:{icon:"🧾",t:"مبيعات يوم الحد",place:"محل بقالة الحاج محمود",no:"12",stamp:"يومية ✓",lvl:"يوم 2",
+   cols:[{l:"A",t:"الصنف"},{l:"B",t:"الكمية المباعة"},{l:"C",t:"سعر البيع"}],
+   rows:[["زيت",4,48],["رز",9,35],["سكر",6,30]],
+   ask:"في E1 احسب إجمالي مبيعات النهاردة بمعادلة واحدة.",
+   cell:"E1",need:687,raw:"SUMPRODUCT",ans:"=SUMPRODUCT(B1:B3,C1:C3)",hint:"=SUMPRODUCT(B1:B3,C1:C3)"}},
+ {day:"التلات",icon:"📒",t:"الحسابات المعلقة",
+  intro:"فيه زبائن بتاخد بالآجل. عمّك بيسجل في دفتر مين دفع ومين لسه، وعايز يعرف كام فلوس بره لسه مترجعتش.",
+  doc:{icon:"📒",t:"دفتر الآجل",place:"محل بقالة الحاج محمود",no:"7",stamp:"آجل ✓",lvl:"يوم 3",
+   cols:[{l:"A",t:"الزبون"},{l:"B",t:"المبلغ"},{l:"C",t:"اتدفع؟"}],
+   rows:[["أم محمد",120,"لأ"],["الحاج سيد",85,"أه"],["أسطى رمضان",200,"لأ"],["مدام هالة",60,"أه"]],
+   ask:'في E1 احسب إجمالي الفلوس اللي لسه متحصلتش (اللي مكتوب قدامها "لأ").',
+   cell:"E1",need:320,raw:"SUMIF",ans:'=SUMIF(C1:C4,"لأ",B1:B4)',hint:'=SUMIF(C1:C4,"لأ",B1:B4)'}},
+ {day:"الاربع",icon:"🏷️",t:"المخزن بينقص",
+  intro:"نص الأسبوع، وعمّك قلقان إن في أصناف بتخلص. الورقة فيها رصيد كل صنف — المطلوب تعرف كام صنف محتاج طلبية جديدة (رصيده أقل من 10).",
+  doc:{icon:"🏷️",t:"كرت جرد سريع",place:"محل بقالة الحاج محمود — المخزن",no:"45",stamp:"جرد ✓",lvl:"يوم 4",
+   cols:[{l:"A",t:"الصنف"},{l:"B",t:"الرصيد الحالي"}],
+   rows:[["زيت",8],["رز",25],["سكر",6],["مكرونة",40]],
+   ask:"في D1 احسب كام صنف رصيده أقل من 10 (دول اللي محتاجين طلبية).",
+   cell:"D1",need:2,raw:"COUNTIF",ans:'=COUNTIF(B1:B4,"<10")',hint:'=COUNTIF(B1:B4,"<10")'}},
+ {day:"الخميس",icon:"🎉",t:"يوم البيع الكبير",
+  intro:"الخميس يوم السوق! مبيعات كتير النهاردة، وعمّك قرر يعمل خصم 5% على كل حاجة. احسب الإجمالي بعد الخصم.",
+  doc:{icon:"🎉",t:"مبيعات يوم الخميس",place:"محل بقالة الحاج محمود",no:"58",stamp:"خصم 5%",lvl:"يوم 5",
+   cols:[{l:"A",t:"الفاتورة"},{l:"B",t:"قيمتها"}],
+   rows:[["فاتورة 1",200],["فاتورة 2",250],["فاتورة 3",180],["فاتورة 4",170]],
+   note:"عرض الخميس: خصم 5% على إجمالي مبيعات اليوم",
+   ask:"في D1 احسب إجمالي مبيعات الخميس بعد خصم الـ5% (اقرأ الملاحظة على الورقة).",
+   cell:"D1",need:760,raw:"SUM",ans:"=SUM(B1:B4)*0.95",hint:"=SUM(B1:B4)*0.95"}},
+ {day:"الجمعة",icon:"🧑‍🔧",t:"حساب العامل",
+  intro:"آخر يوم شغل في الأسبوع، ولازم تحسب يومية شعبان العامل. ساعاته متسجلة يوم بيوم، وسعر الساعة مكتوب على الورقة.",
+  doc:{icon:"🧑‍🔧",t:"كشف ساعات شعبان",place:"محل بقالة الحاج محمود",no:"9",stamp:"مرتب ✓",lvl:"يوم 6",
+   cols:[{l:"A",t:"اليوم"},{l:"B",t:"ساعات الشغل"}],
+   rows:[["السبت",8],["الحد",6],["التلات",7],["الاربع",8],["الخميس",5],["الجمعة",6]],
+   note:"سعر الساعة: 15 جنيه",
+   ask:"في D1 احسب مرتب شعبان عن الأسبوع كله (إجمالي الساعات × سعر الساعة).",
+   cell:"D1",need:600,raw:"SUM",ans:"=SUM(B1:B6)*15",hint:"=SUM(B1:B6)*15"}},
+ {day:"السبت الجاي",icon:"🏆",t:"تقرير الأسبوع",
+  intro:"الأسبوع خلص! عمّك جمع كل الأرقام في ورقة واحدة ومستني منك الخلاصة: المحل كسب كام الأسبوع ده صافي؟",
+  doc:{icon:"🏆",t:"ملخص أسبوع المحل",place:"محل بقالة الحاج محمود — الحسابات",no:"100",stamp:"ختامي ✓",lvl:"يوم 7",
+   cols:[{l:"A",t:"البند"},{l:"B",t:"القيمة بالجنيه"}],
+   rows:[["إجمالي مبيعات الأسبوع",2347],["تكلفة البضاعة المباعة",900],["مرتب شعبان",600],["مصاريف نور ومياه",120]],
+   note:"صافي الربح = المبيعات - التكلفة - المرتب - المصاريف",
+   ask:"في D1 احسب صافي ربح المحل عن الأسبوع كله.",
+   cell:"D1",need:727,raw:null,ans:"=B1-B2-B3-B4",hint:"=B1-B2-B3-B4"}}
+]};
+function mxlStory(){
+ setV("mxlStory");mxCat=-1;setT("أسبوع في المحل");setBack(true);
+ var done=(store.story&&store.story.done)||{},dn=Object.keys(done).length;
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📖 أسبوع في المحل</h3>'
+ +'<div class="sub">قصة في 7 أيام: بتساعد عمّك الحاج محمود في محل البقالة. كل يوم ورقة جديدة بأرقام مكملة بعضها — من أول تجهيز البضاعة لحد تقرير الأسبوع. كل يوم بيتفتح بعد اللي قبله.'+(dn?' — واقف عند يوم '+Math.min(dn+1,7)+' من 7':'')+'</div></div>';
+ MXL_STORY.days.forEach(function(d,i){
+  var open=(i===0||done[i-1]);
+  if(open){
+   h+='<div class="entry" data-mxstoryday="'+i+'"><div class="eicon">'+d.icon+'</div><div><h4>'+esc(d.day)+' — '+esc(d.t)+'</h4><span class="lv">'+esc(d.intro.slice(0,60))+'…'+(done[i]?' · خلّصته <span style="color:#15803d;font-weight:700">✓</span>':'')+'</span></div><div class="st">‹</div></div>';
+  }else{
+   h+='<div class="entry" style="opacity:.55;cursor:default"><div class="eicon">🔒</div><div><h4>'+esc(d.day)+' — '+esc(d.t)+'</h4><span class="lv">خلّص يوم "'+esc(MXL_STORY.days[i-1].t)+'" الأول عشان يتفتح</span></div><div class="st">‹</div></div>';
+  }
+ });
+ if(dn>=7)h+='<div class="card" style="text-align:center"><div class="sub">🎓 خلّصت الأسبوع كله! الحاج محمود فخور بيك — تقدر تعيد أي يوم من فوق.</div></div>';
+ mx$("#app").innerHTML=h;
+}
+function mxlStoryDay(i){
+ var d=MXL_STORY.days[i];if(!d){mxlStory();return;}
+ var done=(store.story&&store.story.done)||{};
+ if(i>0&&!done[i-1]){mxlStory();return;}
+ setV("mxlStoryDay");mxCat=-1;setT(d.day+" — "+d.t);setBack(true);
+ var h=lifeCSS()+'<div class="card"><span class="chip">📖 '+esc(d.day)+'</span> <span class="chip">يوم '+(i+1)+'/7</span>'
+ +'<div class="taskbox" style="background:#eff6ff;border-color:#93c5fd"><b>الحكاية:</b> '+esc(d.intro)+'</div>'
+ +lifePrev(d.doc)
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(d.doc.ask)+'</div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ var inp=mx$("#mxin");inp.focus();
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  if(d.doc.raw&&v.toUpperCase().indexOf(d.doc.raw.toUpperCase())<0){mistAdd({k:"story",si:i});fb.className="feedback bad";fb.textContent="قريب! بس الورقة دي محتاجة تستخدم "+d.doc.raw+".";return;}
+  var raw=lifeSetup(d.doc);
+  raw[d.doc.cell]=v;
+  var got;try{got=FX.makeSheet(raw).get(d.doc.cell);}catch(e){got=null;}
+  var want=d.doc.need,ok=false;
+  if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
+  else{ok=got!=null&&String(got).trim()===String(want).trim();}
+  if(ok){
+   store.story=store.story||{done:{}};store.story.done[i]=1;ssave();
+   fb.className="feedback ok";
+   if(i<6){
+    fb.innerHTML="مظبوطة! ✓ "+(i===5?"يوم واحد فاضل على الخلاصة!":"")+'<br><button class="btn" id="stNext" style="margin:4px">اليوم اللي بعده ←</button><button class="btn g" id="stBack" style="margin:4px">أيام الأسبوع</button>';
+    mx$("#stNext").onclick=function(){mxlStoryDay(i+1);};
+    mx$("#stBack").onclick=function(){mxlStory();};
+   }else{
+    fb.innerHTML="مظبوطة! ✓<br><b>🎓 خلّصت أسبوع المحل كله!</b> المحل كسب 727 جنيه صافي الأسبوع ده — والحاج محمود قال عليك «محاسب حقيقي»."
+    +'<br><button class="btn" id="stBack" style="margin:4px">أيام الأسبوع ✓</button>';
+    mx$("#stBack").onclick=function(){mxlStory();};
+   }
+  }
+  else{mistAdd({k:"story",si:i});fb.className="feedback bad";fb.innerHTML="لأ، لسه مش مظبوطة. بص على الورقة تاني.<br>تلميح: "+esc(d.doc.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlStory();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -4313,6 +4430,7 @@ function mxlTools(){
  h+='<div class="entry" id="mxrace"><div class="eicon">🏁</div><div><h4>سباق الأسبوع '+wk.w+'</h4><span class="lv">امتحان موقوت على قسم '+esc(MAXL_DATA[wk.cat].cat)+(rcW?' · أحسن نتيجتك: '+rcW.s+'/'+rcW.t+' في '+mmss(rcW.u):' · لسه ملعبتش')+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxduel="1"><div class="eicon">🤝</div><div><h4>تحدي صاحبك</h4><span class="lv">ولّد 5 تمارين بلينك واحد: صاحبك يحل نفس التمارين، ولينك نتيجته يرجعلك مين كسب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxlife="1"><div class="eicon">📸</div><div><h4>شيت من الحياة</h4><span class="lv">ورق حقيقي — فاتورة، كشف مرتبات، دفتر حضور: اقراه واكتب المعادلة اللي تحسب المطلوب</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxstory="1"><div class="eicon">📖</div><div><h4>أسبوع في المحل</h4><span class="lv">قصة في 7 أيام: ساعد عمّك في محل البقالة — كل يوم ورقة جديدة بأرقام مكملة بعضها</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -4378,6 +4496,8 @@ function bindClicks(){
   var mgn=e.target.closest("[data-mxgen]");if(mgn){mxlGen(+mgn.dataset.mxgen);return;}
   var mdu=e.target.closest("[data-mxduel]");if(mdu){mxlDuel();return;}
   var mlf=e.target.closest("[data-mxlife]");if(mlf){mxlLife();return;}
+  var mst=e.target.closest("[data-mxstory]");if(mst){mxlStory();return;}
+  var msd=e.target.closest("[data-mxstoryday]");if(msd){mxlStoryDay(+msd.dataset.mxstoryday);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
@@ -4406,6 +4526,8 @@ if(OWN){
   if(mxView==="mxlDuel"||mxView==="mxlDuelPlay"||mxView==="mxlDuelRes"){mxlTools();return;}
   if(mxView==="mxlLife"){mxlTools();return;}
   if(mxView==="mxlLifeRun"){mxlLife();return;}
+  if(mxView==="mxlStory"){mxlTools();return;}
+  if(mxView==="mxlStoryDay"){mxlStory();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -4432,5 +4554,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
