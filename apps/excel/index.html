@@ -30,7 +30,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:v
 .wrap{max-width:480px;margin:0 auto;padding:0 12px 90px}
 header.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 header.top img{width:34px;height:34px;border-radius:8px}
-header.top h1{font-size:19px;flex:1}
+header.top h1{font-size:19px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .auth-btn{background:#fff;color:var(--green2);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .auth-btn.ghost{background:#ffffff22;color:#fff;border:1px solid #ffffff55}
 .hero{background:linear-gradient(160deg,#107c41,#0a4d27);color:#fff;border-radius:0 0 22px 22px;padding:22px 18px 26px;text-align:center}
@@ -995,6 +995,7 @@ document.getElementById("app").addEventListener("click",function(e){
  var msi=e.target.closest("[data-mxsci]");if(msi){MAXL.sci(+msi.dataset.mxsci);return;}
  var mte=e.target.closest("[data-mxteach]");if(mte){MAXL.teach();return;}
  var mpl=e.target.closest("[data-mxplan]");if(mpl){MAXL.plan();return;}
+ var mms=e.target.closest("[data-mxmist]");if(mms){MAXL.mist();return;}
  if(e.target.closest('[data-mx="1"]')){MAXL.home();return;}
 });
 window.addEventListener("hashchange",function(){if(location.hash==="#/maxl"&&have())MAXL.home();});
@@ -1002,7 +1003,8 @@ var _mxBack=$("#back").onclick;
 $("#back").onclick=function(){
  if(have()){
   if(view==="mxlSc"){MAXL.sc();return;}
-  if(view==="maxlCat"||view==="mxlClinic"||view==="mxlIv"||view==="mxlTr"||view==="mxlRq"||view==="mxlMap"||view==="mxlScList"||view==="mxlTeach"||view==="mxlPlan"){MAXL.home();return;}
+  if(view==="mxlMistRetry"){MAXL.mist();return;}
+  if(view==="maxlCat"||view==="mxlClinic"||view==="mxlIv"||view==="mxlTr"||view==="mxlRq"||view==="mxlMap"||view==="mxlScList"||view==="mxlTeach"||view==="mxlPlan"||view==="mxlMist"){MAXL.home();return;}
   if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.cat(MAXL.cur());else MAXL.home();return;}
   if(view==="mxlEx"||view==="mxlQz"||view==="mxlBh"){MAXL.cat(MAXL.cur());return;}
   if(view==="maxl"){home();return;}

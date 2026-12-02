@@ -1368,14 +1368,14 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[]};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];}
 }
 function ssave(){
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;S.mxl.mist=store.mist;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1439,6 +1439,8 @@ function maxlHome(){
  h+='<div class="entry" data-mxmap="1"><div class="eicon">🗺️</div><div><h4>خريطة إتقانك</h4><span class="lv">مستواك في كل قسم من كل أدوات التدريب، والخطوة الجاية ليك</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxsc="1"><div class="eicon">💼</div><div><h4>شغل حقيقي</h4><span class="lv">مهام شغل كاملة متعددة الخطوات بتتصحح بالمحرك: مرتبات، فواتير، تقارير</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxplan="1"><div class="eicon">📅</div><div><h4>خطة الـ30 يوم</h4><span class="lv">مهمة صغيرة كل يوم تغطي الماكسل كله في شهر، بسلسلة أيام وشارة إنجاز</span></div><div class="st">‹</div></div>';
+ var mistC=(store.mist||[]).length;
+ h+='<div class="entry" data-mxmist="1"><div class="eicon">📓</div><div><h4>دفتر الغلطات</h4><span class="lv">'+(mistC?mistC+" غلطة مستنياك تعيدها وتفهمها":"كل غلطاتك متسجلة هنا عشان تعيدها وتتقنها")+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
@@ -1539,7 +1541,7 @@ function exRun(ci){
    var v=inp.value.trim();if(!v)return;
    var fb=mx$("#mxfb");
    if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
-   if(x.rawHas&&x.rawHas[cell]&&v.toUpperCase().indexOf(x.rawHas[cell].toUpperCase())<0){fb.className="feedback bad";fb.textContent="قريب! بس التمرين ده محتاج تستخدم "+x.rawHas[cell]+".";return;}
+   if(x.rawHas&&x.rawHas[cell]&&v.toUpperCase().indexOf(x.rawHas[cell].toUpperCase())<0){mistAdd({k:"ex",ci:ci,ei:idx});fb.className="feedback bad";fb.textContent="قريب! بس التمرين ده محتاج تستخدم "+x.rawHas[cell]+".";return;}
    var raw={};Object.keys(x.setup).forEach(function(k){raw[k]=x.setup[k];});
    raw[cell]=v;
    var got;try{got=FX.makeSheet(raw).get(cell);}catch(e){got=null;}
@@ -1549,7 +1551,7 @@ function exRun(ci){
    else{ok=got!=null&&String(got).trim()===String(want).trim();}
    if(ok){okC++;fb.className="feedback ok";fb.innerHTML="ممتاز! إجابة صحيحة ✓"+'<button class="btn" id="mxNext">'+(idx===exs.length-1?"إنهاء التمارين ✓":"التمرين اللي بعده ‹")+"</button>";
     mx$("#mxNext").onclick=function(){idx++;step();};}
-   else{fb.className="feedback bad";fb.innerHTML="لأ، لسه مش مظبوطة.<br>تلميح: "+esc(x.hint);}
+   else{mistAdd({k:"ex",ci:ci,ei:idx});fb.className="feedback bad";fb.innerHTML="لأ، لسه مش مظبوطة.<br>تلميح: "+esc(x.hint);}
   }
   mx$("#mxOk").onclick=submit;
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
@@ -1725,7 +1727,7 @@ function bhRun(ci){
    var v=inp.value.trim();if(!v)return;
    var fb=mx$("#mxfb");
    if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
-   if(x.rawHas&&x.rawHas[cell]&&v.toUpperCase().indexOf(x.rawHas[cell].toUpperCase())<0){fb.className="feedback bad";fb.textContent="قريب! بس الإصلاح محتاج "+x.rawHas[cell]+".";return;}
+   if(x.rawHas&&x.rawHas[cell]&&v.toUpperCase().indexOf(x.rawHas[cell].toUpperCase())<0){mistAdd({k:"bh",ci:ci,ei:idx});fb.className="feedback bad";fb.textContent="قريب! بس الإصلاح محتاج "+x.rawHas[cell]+".";return;}
    var raw={};Object.keys(x.setup).forEach(function(k){raw[k]=x.setup[k];});
    raw[cell]=v;
    var got;try{got=FX.makeSheet(raw).get(cell);}catch(e){got=null;}
@@ -1735,7 +1737,7 @@ function bhRun(ci){
    else{ok=got!=null&&String(got).trim()===String(want).trim();}
    if(ok){okC++;fb.className="feedback ok";fb.innerHTML="أحسنت! لقيتها ✓ الغلطة كانت: "+esc(x.bug)+'<button class="btn" id="mxNext">'+(idx===exs.length-1?"إنهاء الصيد ✓":"الغلطة اللي بعدها ‹")+"</button>";
     mx$("#mxNext").onclick=function(){idx++;step();};}
-   else{fb.className="feedback bad";fb.innerHTML="لسه الغلطة موجودة.<br>تلميح: "+esc(x.hint);}
+   else{mistAdd({k:"bh",ci:ci,ei:idx});fb.className="feedback bad";fb.innerHTML="لسه الغلطة موجودة.<br>تلميح: "+esc(x.hint);}
   }
   mx$("#mxOk").onclick=submit;
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
@@ -1828,6 +1830,7 @@ function qzRun(ci,ghost){
    var fb=mx$("#qzfb");
    if(sel<0){fb.className="feedback bad";fb.textContent="اختار إجابة الأول.";return;}
    if(sel===q.a){okC++;rec[idx]={p:q.ord.slice(),k:1,t:Math.round((Date.now()-qstart)/1000)};idx++;step();return;}
+   mistAdd({k:"qz",ci:ci,qi:idx});
    fb.className="feedback bad";
    fb.innerHTML="إجابة غلط. الصح: <b>"+escF(q.o[q.a])+"</b>"+(ghost?"<br>👻 الشبح في السؤال ده: "+(ghost.r[idx].k?"أصاب ✓":"غلط ✗"):"")+'<button class="btn" id="qzNext">'+(idx+1>=qs.length?"النتيجة":"السؤال اللي بعده ‹")+"</button>";
    mx$("#qzOk").disabled=true;
@@ -2007,7 +2010,7 @@ function ivRun(){
     if(sel<0){fb.className="feedback bad";fb.textContent="اختار إجابة الأول — المحاور مستني.";return;}
     mx$("#ivOk").disabled=true;
     if(sel===q.a){okC++;fb.className="feedback ok";fb.innerHTML="إجابة صح ✓ "+esc(q.tip)+'<br><button class="btn" id="ivNext">'+(idx+1>=run.length?"التقييم النهائي":"السؤال اللي بعده ‹")+"</button>";}
-    else{wrong.push(q.tp);fb.className="feedback bad";fb.innerHTML="لأ. الصح: <b>"+escF(q.o[q.a])+"</b><br>"+esc(q.tip)+'<br><button class="btn" id="ivNext">'+(idx+1>=run.length?"التقييم النهائي":"السؤال اللي بعده ‹")+"</button>";}
+    else{wrong.push(q.tp);mistAdd({k:"iv",i:MXL_IV.indexOf(q)});fb.className="feedback bad";fb.innerHTML="لأ. الصح: <b>"+escF(q.o[q.a])+"</b><br>"+esc(q.tip)+'<br><button class="btn" id="ivNext">'+(idx+1>=run.length?"التقييم النهائي":"السؤال اللي بعده ‹")+"</button>";}
     mx$("#ivNext").onclick=function(){idx++;step();};
    };
   }else{
@@ -2032,7 +2035,7 @@ function ivRun(){
     }else{
      tries++;
      if(tries>=2){
-      wrong.push(q.tp);mx$("#ivOk").disabled=true;fb.className="feedback bad";
+      wrong.push(q.tp);mistAdd({k:"iv",i:MXL_IV.indexOf(q)});mx$("#ivOk").disabled=true;fb.className="feedback bad";
       fb.innerHTML="المحاور كان عايز: <b dir=\"ltr\">"+esc(q.ans)+"</b><br>"+esc(q.tip)+'<br><button class="btn" id="ivNext">'+(idx+1>=run.length?"التقييم النهائي":"السؤال اللي بعده ‹")+"</button>";
       mx$("#ivNext").onclick=function(){idx++;step();};
      }else{
@@ -2521,7 +2524,7 @@ function mxlSc(i){
    if(ok){okC++;solved[st.cell]=v;
     fb.className="feedback ok";fb.innerHTML="صح ✓ الناتج: <b>"+esc(String(got))+"</b>"+'<button class="btn" id="scNx">'+(idx===sc.steps.length-1?"إنهاء المهمة 🏁":"الخطوة اللي بعدها ‹")+"</button>";
     mx$("#scNx").onclick=function(){idx++;step(solved);};}
-   else{fb.className="feedback bad";fb.innerHTML="لأ، الناتج مش مظبوط"+(got!=null&&got!==""&&typeof got!=="object"?" — معادلتك طلعت: <b dir=\"ltr\">"+esc(String(got))+"</b>":"")+".<br>تلميح: "+esc(st.hint);}
+   else{mistAdd({k:"sc",si:i,ei:idx});fb.className="feedback bad";fb.innerHTML="لأ، الناتج مش مظبوط"+(got!=null&&got!==""&&typeof got!=="object"?" — معادلتك طلعت: <b dir=\"ltr\">"+esc(String(got))+"</b>":"")+".<br>تلميح: "+esc(st.hint);}
   }
   mx$("#scOk").onclick=submit;
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
@@ -2683,6 +2686,115 @@ function mxlPlan(){
  mx$("#plGo").onclick=function(){planGo(cur);};
  mx$("#plRe").onclick=function(){if(confirm("هتبدأ خطة جديدة من اليوم الأول — تقدمك في الأدوات نفسها مش هيتمسح. ماشي؟")){store.plan={days:{},start:planToday(),iv0:(store.iv&&store.iv.n)||0,tch0:(store.tch&&store.tch.n)||0};ssave();mxlPlan();}};
 }
+/* ===== دفتر الغلطات ===== */
+function mistAdd(m){
+ store.mist=store.mist||[];
+ var key=m.k+"|"+(m.ci!=null?m.ci:"")+"|"+(m.qi!=null?m.qi:"")+"|"+(m.i!=null?m.i:"")+"|"+(m.ei!=null?m.ei:"")+"|"+(m.si!=null?m.si:"");
+ for(var i=store.mist.length-1;i>=0;i--){
+  var x=store.mist[i];
+  if((x.k+"|"+(x.ci!=null?x.ci:"")+"|"+(x.qi!=null?x.qi:"")+"|"+(x.i!=null?x.i:"")+"|"+(x.ei!=null?x.ei:"")+"|"+(x.si!=null?x.si:""))===key)store.mist.splice(i,1);
+ }
+ m.ts=Date.now();
+ store.mist.unshift(m);
+ if(store.mist.length>60)store.mist.length=60;
+ ssave();
+}
+function mistDel(ts){
+ store.mist=store.mist||[];
+ for(var i=store.mist.length-1;i>=0;i--)if(store.mist[i].ts===ts)store.mist.splice(i,1);
+ ssave();
+}
+function mistItem(m){
+ if(m.k==="qz"){var q=(MXL_QZ[m.ci]||[])[m.qi];return q?{src:"امتحان قسم "+MAXL_DATA[m.ci].cat,kind:"mcq",q:q.q,o:q.o,a:q.a,tip:""}:null;}
+ if(m.k==="iv"){var q2=MXL_IV[m.i];if(!q2)return null;
+  if(q2.t==="m")return {src:"محاكي مقابلة الشغل",kind:"mcq",q:q2.q,o:q2.o,a:q2.a,tip:q2.tip};
+  return {src:"محاكي مقابلة الشغل (عملي)",kind:"fx",ask:q2.ask,setup:q2.setup,need:q2.need,hint:q2.hint};}
+ if(m.k==="ex"){var x=(MXL_EX[m.ci]||[])[m.ei];return x?{src:"تمرين قسم "+MAXL_DATA[m.ci].cat,kind:"fx",ask:x.ask,setup:x.setup,need:x.need,hint:x.hint}:null;}
+ if(m.k==="bh"){var x2=(MXL_BH[m.ci]||[])[m.ei];return x2?{src:"صيّاد الغلط — "+MAXL_DATA[m.ci].cat,kind:"fx",ask:x2.ask,setup:x2.setup,need:x2.need,hint:x2.hint}:null;}
+ if(m.k==="sc"){var sc=MXL_SC[m.si];if(!sc)return null;var st=sc.steps[m.ei];
+  return st?{src:"شغل حقيقي — "+sc.t,kind:"fx",ask:st.ask,setup:sc.setup,need:(function(){var o={};o[st.cell]=st.want;return o;})(),hint:st.hint}:null;}
+ return null;
+}
+function mxlMist(){
+ setV("mxlMist");mxCat=-1;setT("دفتر الغلطات");setBack(true);
+ store.mist=store.mist||[];
+ if(!store.mist.length){
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>📓 دفترك نضيف ✨</h3><div class="sub">مفيش غلطات متسجلة. أي إجابة غلط في الامتحانات أو المقابلات أو التمارين أو الشغل الحقيقي بتتسجل هنا لوحدها عشان ترجع تتمرن عليها بالظبط.</div></div>';
+  return;
+ }
+ var h='<div class="card"><h3>📓 دفتر الغلطات</h3><div class="sub">عندك '+store.mist.length+' غلطة متسجلة. الغلطة مش عيب — اللي يعيدها بس هو اللي بيفهمها. اضغط "عيدها" وردّ صح عشان تمسحها من الدفتر.</div></div>';
+ store.mist.forEach(function(m){
+  var it=mistItem(m);
+  if(!it)return;
+  var prev=it.kind==="mcq"?it.q:it.ask;
+  h+='<div class="card"><span class="chip">'+esc(it.src)+'</span><div class="sub" style="color:var(--ink);margin-top:6px">'+esc(prev.length>90?prev.slice(0,90)+"…":prev)+'</div>'
+  +'<div class="row2"><button class="btn g mdel" data-mts="'+m.ts+'" style="font-size:13px">مسحها</button><button class="btn mre" data-mts="'+m.ts+'" style="font-size:13px">عيدها دلوقتي ‹</button></div></div>';
+ });
+ mx$("#app").innerHTML=h;
+ var res=document.querySelectorAll(".mre");
+ for(var i=0;i<res.length;i++)(function(b){b.onclick=function(){mistRetry(+b.getAttribute("data-mts"));};})(res[i]);
+ var dels=document.querySelectorAll(".mdel");
+ for(var j=0;j<dels.length;j++)(function(b){b.onclick=function(){mistDel(+b.getAttribute("data-mts"));mxlMist();};})(dels[j]);
+}
+function mistRetry(ts){
+ var m=null;
+ (store.mist||[]).forEach(function(x){if(x.ts===ts)m=x;});
+ if(!m)return mxlMist();
+ var it=mistItem(m);
+ if(!it){mistDel(ts);return mxlMist();}
+ setV("mxlMistRetry");mxCat=-1;setT("إعادة الغلطة");setBack(true);
+ if(it.kind==="mcq"){
+  mx$("#app").innerHTML='<div class="card"><span class="chip">📓 '+esc(it.src)+'</span>'
+  +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(it.q)+'</div>'
+  +it.o.map(function(o2,oi){return '<button class="qopt" dir="auto" data-oi="'+oi+'">'+escF(o2)+'</button>';}).join("")
+  +'<button class="btn" id="mrOk">تأكيد الرد</button><div class="feedback" id="mrfb"></div></div>';
+  var sel=-1;
+  [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){sel=+b.dataset.oi;[].forEach.call(document.querySelectorAll(".qopt"),function(x2){x2.classList.toggle("on",x2===b);});};});
+  mx$("#mrOk").onclick=function(){
+   var fb=mx$("#mrfb");
+   if(sel<0){fb.className="feedback bad";fb.textContent="اختار إجابة الأول.";return;}
+   if(sel===it.a){
+    mistDel(ts);
+    mx$("#mrOk").disabled=true;
+    [].forEach.call(document.querySelectorAll(".qopt"),function(x2){x2.disabled=true;});
+    fb.className="feedback ok";fb.innerHTML="صح ✓ اتمسحت من الدفتر!"+'<button class="btn" id="mrBack">ارجع للدفتر 📓</button>';
+    mx$("#mrBack").onclick=function(){mxlMist();};
+   }else{
+    fb.className="feedback bad";fb.innerHTML="لسه غلط."+(it.tip?"<br>تلميح: "+esc(it.tip):"")+"<br>فضلت في الدفتر — جرب تاني.";
+   }
+  };
+ }else{
+  var cell=Object.keys(it.need)[0];
+  mx$("#app").innerHTML='<div class="card"><span class="chip">📓 '+esc(it.src)+'</span>'
+  +'<div class="taskbox" style="margin-top:8px"><b>المطلوب:</b> '+esc(it.ask)+' <span class="chip" dir="ltr">'+cell+'</span></div>'
+  +gridPrev(it.setup)
+  +'<input id="mrin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+  +'<button class="btn" id="mrOk">تحقّق</button><div class="feedback" id="mrfb"></div></div>';
+  var inp=mx$("#mrin");inp.focus();
+  function submit(){
+   var v=inp.value.trim();if(!v)return;
+   var fb=mx$("#mrfb");
+   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+   var raw={};Object.keys(it.setup).forEach(function(k2){raw[k2]=it.setup[k2];});
+   raw[cell]=v;
+   var got;try{got=FX.makeSheet(raw).get(cell);}catch(e){got=null;}
+   var want=it.need[cell],ok=false;
+   if(typeof want==="number")ok=typeof got==="number"&&Math.abs(got-want)<1e-6;
+   else if(typeof want==="boolean")ok=got===want;
+   else ok=got!=null&&String(got).trim()===String(want).trim();
+   if(ok){
+    mistDel(ts);
+    inp.disabled=true;mx$("#mrOk").disabled=true;
+    fb.className="feedback ok";fb.innerHTML="صح ✓ اتمسحت من الدفتر!"+'<button class="btn" id="mrBack">ارجع للدفتر 📓</button>';
+    mx$("#mrBack").onclick=function(){mxlMist();};
+   }else{
+    fb.className="feedback bad";fb.innerHTML="لسه مش مظبوطة. تلميح: "+esc(it.hint||"راجع المعادلة كويس")+"<br>فضلت في الدفتر.";
+   }
+  }
+  mx$("#mrOk").onclick=submit;
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ }
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -2700,6 +2812,7 @@ function bindClicks(){
   var msi=e.target.closest("[data-mxsci]");if(msi){mxlSc(+msi.dataset.mxsci);return;}
   var mte=e.target.closest("[data-mxteach]");if(mte){mxlTeach();return;}
   var mpl=e.target.closest("[data-mxplan]");if(mpl){mxlPlan();return;}
+  var mms=e.target.closest("[data-mxmist]");if(mms){mxlMist();return;}
  });
 }
 sload();
@@ -2710,7 +2823,8 @@ if(OWN){
   if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
   if(mxView==="mxlBh"){maxlCat(mxCat);return;}
   if(mxView==="mxlSc"){mxlScList();return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"){maxlHome();return;}
+  if(mxView==="mxlMistRetry"){mxlMist();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -2732,5 +2846,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
