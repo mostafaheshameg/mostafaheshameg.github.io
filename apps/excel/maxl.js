@@ -1436,6 +1436,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxrq="1"><div class="eicon">✨</div><div><h4>المعادلة بالطلب</h4><span class="lv">اكتب اللي عايزه بالبلدي، والتطبيق يبني المعادلة جاهزة للنسخ</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxmap="1"><div class="eicon">🗺️</div><div><h4>خريطة إتقانك</h4><span class="lv">مستواك في كل قسم من كل أدوات التدريب، والخطوة الجاية ليك</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
  MAXL_DATA.forEach(function(c,ci){
@@ -2342,6 +2343,80 @@ function mxlRq(){
  var chips=document.querySelectorAll(".rqchip");
  for(var ci=0;ci<chips.length;ci++)(function(b){b.onclick=function(){mx$("#rqIn").value=RQ_CHIPS[+b.getAttribute("data-rqc")];run();};})(chips[ci]);
 }
+/* ===== خريطة إتقانك ===== */
+function mapCatStats(ci){
+ var c=MAXL_DATA[ci];
+ var qzTot=(MXL_QZ[ci]||[]).length;
+ var qzBest=store.qz[ci]!=null?store.qz[ci]:null;
+ var qt=store.qt&&store.qt[ci];
+ var qzAvg=qt&&qt.n?qt.sumS/qt.n:null;
+ var fcT=c.items.length,fcK=0;
+ c.items.forEach(function(it){if(store.fc[it.n])fcK++;});
+ var ex=!!store.ex[ci];
+ var bh=!!(store.bh&&store.bh[ci]);
+ var wk=mxWeek();
+ var raced=(wk.cat===ci&&store.rc[wk.id])?1:0;
+ var score=0;
+ if(qzBest!=null&&qzTot)score+=40*(qzBest/qzTot);
+ if(qzAvg!=null&&qzTot)score+=10*Math.min(1,qzAvg/qzTot);
+ if(ex)score+=20;
+ if(fcT)score+=20*(fcK/fcT);
+ if(bh)score+=10;
+ if(raced)score=Math.min(100,score+5);
+ return {ci:ci,score:Math.round(score),ex:ex,qzBest:qzBest,qzTot:qzTot,fcK:fcK,fcT:fcT,bh:bh,raced:!!raced};
+}
+function mapLevel(s){
+ if(s>=80)return {t:"متقن 💪",c:"#1e8e4d"};
+ if(s>=55)return {t:"كويس 👍",c:"#8a9a1e"};
+ if(s>=25)return {t:"محتاج شغل 🔨",c:"#c07a12"};
+ if(s>0)return {t:"ضعيف 😬",c:"#c0392b"};
+ return {t:"لسه مبدأتش 🌱",c:"#8a938c"};
+}
+function mapNextDrill(st){
+ if(!st.ex)return {k:"ex",t:"✍️ ابدأ بتمارين القسم"};
+ if(st.qzBest==null||st.qzBest<st.qzTot*0.7)return {k:"qz",t:"★ جرب امتحان القسم"};
+ if(st.fcK<st.fcT*0.8)return {k:"fc",t:"🃏 كمّل البطاقات"};
+ if(!st.bh)return {k:"bh",t:"🐞 لاعب صيّاد الغلط"};
+ return {k:"qz",t:"★ عيد الامتحان وعلّي نتيجتك"};
+}
+function mxlMap(){
+ setV("mxlMap");mxCat=-1;setT("خريطة إتقانك");setBack(true);
+ var stats=MAXL_DATA.map(function(c,ci){return mapCatStats(ci);});
+ var tot=0,mastered=0;
+ stats.forEach(function(s){tot+=s.score;if(s.score>=80)mastered++;});
+ var overall=Math.round(tot/stats.length);
+ var ol=mapLevel(overall);
+ var h='<div class="card" style="text-align:center"><h3>🗺️ خريطة إتقانك</h3>'
+ +'<div style="font-size:42px;font-weight:800;color:'+ol.c+';margin:6px 0">'+overall+'%</div>'
+ +'<div class="sub" style="color:var(--ink)"><b>مستواك العام: '+ol.t+'</b> · متقن '+mastered+' من '+stats.length+' أقسام</div>'
+ +'<div class="pbar" style="margin-top:10px"><div style="width:'+overall+'%"></div></div>'
+ +'<div class="sub" style="margin-top:8px">الخريطة دي بتجمع نتايجك من كل الأدوات — التمارين والامتحانات والبطاقات وصيّاد الغلط — وبيترتبلك الأقسام من الأضعف للأقوى عشان تعرف تشتغل على إيه. ابدأ من فوق!</div></div>';
+ var sorted=stats.slice().sort(function(a,b){return a.score-b.score;});
+ sorted.forEach(function(st){
+  var c=MAXL_DATA[st.ci],lv=mapLevel(st.score);
+  var bits=[];
+  bits.push(st.ex?"التمارين ✓":"التمارين —");
+  bits.push(st.qzBest!=null?("الامتحان "+st.qzBest+"/"+st.qzTot):"الامتحان —");
+  bits.push("البطاقات "+st.fcK+"/"+st.fcT);
+  bits.push(st.bh?"الصيّاد ✓":"الصيّاد —");
+  var drill=mapNextDrill(st);
+  h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+  +'<h3 style="font-size:16px">'+esc(c.cat)+'</h3><b style="color:'+lv.c+';font-size:14px;white-space:nowrap">'+st.score+'% · '+lv.t+'</b></div>'
+  +'<div class="pbar" style="margin-top:6px"><div style="width:'+st.score+'%;background:'+lv.c+'"></div></div>'
+  +'<div class="sub" style="margin-top:6px">'+bits.join(" · ")+(st.raced?" · 🏁 لعبت سباق الأسبوع":"")+'</div>'
+  +'<button class="btn g mapdrill" data-md="'+st.ci+':'+drill.k+'" style="font-size:13px;margin-top:8px">'+drill.t+'</button></div>';
+ });
+ h+='<div class="card"><div class="sub"><b>إزاي بيتحسب؟</b> الامتحان 40٪ ومتوسط محاولاته 10٪، التمارين 20٪، البطاقات 20٪، صيّاد الغلط 10٪ — ولعب سباق الأسبوع بيديك دفعة صغيرة. كل ما تتدرب أكتر، الخريطة بتخضرّ أكتر. 💚</div></div>';
+ mx$("#app").innerHTML=h;
+ var btns=document.querySelectorAll(".mapdrill");
+ for(var i=0;i<btns.length;i++)(function(b){
+  b.onclick=function(){
+   var p=b.getAttribute("data-md").split(":"),ci=+p[0],k=p[1];
+   mxCat=ci;
+   if(k==="ex")exRun(ci);else if(k==="fc")fcRun(ci);else if(k==="bh")bhRun(ci);else qzRun(ci);
+  };
+ })(btns[i]);
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -2354,6 +2429,7 @@ function bindClicks(){
   var mv=e.target.closest("[data-mxiv]");if(mv){ivRun();return;}
   var mt=e.target.closest("[data-mxtr]");if(mt){mxlTr();return;}
   var mq=e.target.closest("[data-mxrq]");if(mq){mxlRq();return;}
+  var mm=e.target.closest("[data-mxmap]");if(mm){mxlMap();return;}
  });
 }
 sload();
@@ -2363,7 +2439,7 @@ if(OWN){
  if(bk)bk.onclick=function(){
   if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
   if(mxView==="mxlBh"){maxlCat(mxCat);return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"){maxlHome();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -2385,5 +2461,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
