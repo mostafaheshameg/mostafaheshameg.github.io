@@ -224,6 +224,19 @@ function renderHome(){
   ntfProv();
 }
 
+function payPng(p,i,cb){
+  var W=800,H=860,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d"),m=planMonthly(p),total=Math.max(1,+p.months||1),pc=paidCount(p);
+  var ac=(getComputedStyle(document.documentElement).getPropertyValue("--accent")||"#1d4ed8").trim()||"#1d4ed8",F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,150);x.direction="rtl";x.textAlign="center";x.fillStyle="#fff";x.font="bold 46px "+F;x.fillText("إيصال دفع قسط",W/2,92);
+  function row(y,k,v,big){x.textAlign="right";x.fillStyle="#6b7780";x.font="28px "+F;x.fillText(k,W-60,y);x.textAlign="left";x.fillStyle="#12191d";x.font=(big?"bold 44px ":"bold 30px ")+F;x.fillText(v,60,y);x.strokeStyle="#e5eaed";x.lineWidth=2;x.beginPath();x.moveTo(60,y+30);x.lineTo(W-60,y+30);x.stroke();}
+  row(250,"القسط",String(p.name).slice(0,26));if(p.vendor)row(335,"الجهة",String(p.vendor).slice(0,26));
+  row(430,"عن شهر",monthLabel(p.start,i));row(530,"المبلغ",money(m),true);row(620,"المدفوع",pc+" من "+total);row(710,"المتبقي",money(m*Math.max(0,total-pc)),true);
+  x.textAlign="center";x.fillStyle="#8a979e";x.font="24px "+F;x.fillText("أقساطي",W/2,820);cv.toBlob(cb,"image/png");
+}
+function shareReceiptImg(p){var last=-1;(p.paid||[]).forEach(function(v,k){if(v)last=k;});if(last<0){toast("لسه مفيش قسط مدفوع");return;}
+  payPng(p,last,function(b){if(!b){toast("مقدرتش أعمل الإيصال");return;}var f=null;try{f=new File([b],"receipt.png",{type:"image/png"});}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="receipt.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الإيصال نزل كصورة");});}
 function renderPlan(id){
   var p=null; store.plans.forEach(function(x){ if(x.id===id) p=x; });
   if(!p) return renderHome();
@@ -239,10 +252,12 @@ function renderPlan(id){
     + '<div class="hint" style="margin:0 0 10px">يوم الاستحقاق كل شهر: '+(+p.dueDay||1)+'</div>'
     + '<ul class="months">'+rows+'</ul>'
     + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" id="editPlan" style="flex:1">تعديل <span class="tag">جديد</span></button><button class="btn ghost" id="shPlan" style="flex:1">مشاركة</button></div>'
+    + '<button class="btn ghost" id="rcptPlan" style="width:100%;margin-top:6px">إيصال آخر قسط مدفوع (صورة)</button>'
     + (pc<total?'<button class="btn ghost" id="allPaid" style="width:100%;margin-top:6px">علّم كل الأقساط مدفوعة</button>':'')
     + '<button class="btn ghost" id="delPlan" style="width:100%;margin-top:6px;color:var(--neg)">امسح القسط</button>'
     + '<div class="hint">دوس على أي شهر علّم عليه إنك دفعته.</div>');
   sheetEl.querySelector("#editPlan").addEventListener("click",function(){ newPlanSheet(p); });
+  sheetEl.querySelector("#rcptPlan").addEventListener("click",function(){ shareReceiptImg(p); });
   sheetEl.querySelector("#shPlan").addEventListener("click",function(){
     var t="قسط "+p.name+(p.vendor?" ("+p.vendor+")":"")+"\nالقسط الشهري: "+money(m)+"\nمدفوع "+pc+" من "+total+" · فاضل "+money(m*Math.max(0,total-pc));
     shareText(t);
