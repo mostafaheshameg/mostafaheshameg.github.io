@@ -214,6 +214,8 @@
         <p id="ultrasLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
         <button class="big-btn" id="mondialBtn" style="background:#f57f17;">مونديال الحارة 🏆</button>
         <p id="mondialLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
+        <button class="big-btn" id="bossBtn" style="background:#4e342e;">تحدي الأسطورة 👑</button>
+        <p id="bossLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
         <button class="big-btn" id="jglBtn" style="background:#37474f;">تدريب النجم ⚽</button>
         <p id="trophyCase" style="text-align:center;font-size:.75rem;margin:6px 0 0;opacity:.9;"></p>
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
@@ -615,6 +617,34 @@ function endMondial(win){
 }
 function saveUlsSafe(u){ saveUltras(u); }
 
+/* ---------- تحدي الأسطورة 👑 (مرة في الأسبوع) ---------- */
+function bossWonWeek(){ try{ return localStorage.getItem('match_bosswin')===weekKey(); }catch(e){ return false; } }
+function bossPlayedWeek(){ try{ return localStorage.getItem('match_boss')===weekKey(); }catch(e){ return false; } }
+function legendCost(){ return bossWonWeek()?200:LEGEND_COST; }
+function renderBossLine(){
+  var el=document.getElementById('bossLine'); if(!el) return;
+  var nm=legendOfWeek().name.split(' (')[0];
+  if(bossPlayedWeek()) el.textContent=bossWonWeek()?('هزمت '+nm+'.. خصم الكشك شغال (200 بدل 300) 💰'):('اتحديت '+nm+' الأسبوع ده.. الأسطورة الجاية الأسبوع الجاي 👑');
+  else el.textContent='متاح: هزم '+nm+' وخُد خصم 100 على سعره في الكشك 👑';
+}
+function startBoss(){
+  var lg=legendOfWeek(), nm=lg.name.split(' (')[0];
+  newMatch();
+  lastMode='boss';
+  st.boss=true;
+  st.level=4;
+  awayNow='عصابة '+nm;
+  document.getElementById('awayName').textContent=awayNow;
+  buildSets(); applyStarSet();
+  askTactics(function(){
+    st.running=true;
+    crowdStart();
+    sDerbyIntro();
+    kickoffComment('تحدي الأسطورة 👑 '+nm+' نازل بنفسه مع عصابته.. الحارة حبست نفسها 🎙️');
+    flash('تحدي الأسطورة: '+nm+' 👑');
+  });
+}
+
 /* ---------- ذاكرة الملعب ---------- */
 var LS_GOALS='match_goals';
 function loadGoals(){ try{ var g=JSON.parse(localStorage.getItem(LS_GOALS)||'[]'); return Array.isArray(g)?g:[]; }catch(e){ return []; } }
@@ -885,6 +915,13 @@ function buildSets(){
   var sl=starLook();
   st.starSet=renderSet({kit:starIdx>=3?star().color:'#e53935',shorts:'#f5f5f5',skin:sl.skin,hair:sl.hair,style:sl.style,
     number:star().num,name:star().name.split(' ')[0]});
+  if(st.boss){
+    var lg=legendOfWeek();
+    var ll=[{skin:'#8d5524',hair:'#111111',style:'curly'},{skin:'#e0ac69',hair:'#111111',style:'short'},{skin:'#c68642',hair:'#2b2b2b',style:'long'}][legendWeekIdx()];
+    var bossSet=renderSet({kit:lg.color,shorts:'#1a1a1a',skin:ll.skin,hair:ll.hair,style:ll.style,number:lg.num,name:lg.name.split(' (')[0]});
+    var bm=st.players.filter(function(p){ return p.team===1&&p.role==='MF'; })[0];
+    if(bm){ bm.baseSet=bossSet; bm.set=bossSet; bm.isBoss=true; }
+  }
 }
 function applyStarSet(){
   st.players.forEach(function(p){ p.set=p.baseSet; });
@@ -1050,12 +1087,12 @@ function renderShop(){
   llab.style.fontSize='.78rem';
   llab.innerHTML='⭐ أسطورة الأسبوع: <b style="color:'+lg.color+'">'+lg.name+'</b><br><span style="font-size:.75rem;opacity:.65;">'+lg.role+' - متاح لهذا الأسبوع بس!</span>';
   var lb=document.createElement('button');
-  lb.textContent=owned?'ملكك ✅':(LEGEND_COST+' 💰');
-  lb.style.cssText='padding:10px 14px;min-height:44px;border-radius:10px;border:none;font-size:.78rem;cursor:pointer;background:'+(owned?'#666':(cr>=LEGEND_COST?'#f6c445':'#9e9e9e'))+';color:'+(owned||cr<LEGEND_COST?'#eee':'#222')+';font-weight:bold;';
+  lb.innerHTML=owned?'ملكك ✅':(legendCost()+' 💰'+(bossWonWeek()?' <s style="opacity:.6">300</s>':''));
+  lb.style.cssText='padding:10px 14px;min-height:44px;border-radius:10px;border:none;font-size:.78rem;cursor:pointer;background:'+(owned?'#666':(cr>=legendCost()?'#f6c445':'#9e9e9e'))+';color:'+(owned||cr<legendCost()?'#eee':'#222')+';font-weight:bold;';
   if(!owned) lb.addEventListener('click',function(){
     var c=loadCr();
-    if(c<LEGEND_COST){ sBad(); return; }
-    try{ localStorage.setItem(LS_CR,String(c-LEGEND_COST)); }catch(e){}
+    if(c<legendCost()){ sBad(); return; }
+    try{ localStorage.setItem(LS_CR,String(c-legendCost())); }catch(e){}
     try{ localStorage.setItem(LS_LEGEND,weekKey()); }catch(e){}
     sGoal(); renderShop(); renderStars();
   });
@@ -1141,7 +1178,7 @@ function newMatch(pitch){
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,z:0,vz:0,cv:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0,holdT:0},
     controlled:null, controlled2:null, versus:false, stealCd:0, skillCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
-    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1, ultrasUp:0, spotCd:0, pensNote:null, pensWin:false, mondial:false, mondialChamp:false,
+    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1, ultrasUp:0, spotCd:0, pensNote:null, pensWin:false, mondial:false, mondialChamp:false, boss:false,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
     replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1, tactic:'balance', tacticT:0, tacticTold:false,
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
@@ -1372,6 +1409,7 @@ function aiPass(p){
 /* ---------- تحديث ---------- */
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function moveToward(p,tx,ty,sp,dt){
+  if(p.isBoss&&p.team===1) sp*=1.25;
   var dx=tx-p.x, dy=ty-p.y, d=Math.hypot(dx,dy);
   if(d<2){ p.vx=0; p.vy=0; return; }
   var s=Math.min(sp,d/dt);
@@ -1437,7 +1475,7 @@ function step(dt){
   if(!st.halfDone&&!st.golden&&!st.over&&st.t>0&&st.t<=st.t0/2){
     st.halfDone=true;
     openQuiz();
-  } st.level=(st.derby?st.rivalLevel:1)+Math.floor((st.my+st.op)/2);
+  } st.level=(st.derby?st.rivalLevel:(st.boss?4:1))+Math.floor((st.my+st.op)/2);
   if(commCd>0) commCd-=dt;
   if(st.spotCd>0) st.spotCd-=dt;
   if(mic.on&&st.running&&!st.over) micPoll(dt);
@@ -1702,7 +1740,7 @@ function step(dt){
         var gk=st.players.find(function(q){return q.role==='GK'&&q.team===(b.vy<0?1:0);});
         if(gk){
           var lateral=Math.abs(gk.x-b.x);
-          var saveP=clamp(0.58-st.level*0.02-lateral/45*0.5+(gk.team===0?0.04*upg.keeper+(st.tactic==='attack'?-0.06:(st.tactic==='defense'?0.05:0)):0),0.06,0.75);
+          var saveP=clamp(0.58-st.level*0.02-(b.kickedBy&&b.kickedBy.isBoss?0.15:0)-lateral/45*0.5+(gk.team===0?0.04*upg.keeper+(st.tactic==='attack'?-0.06:(st.tactic==='defense'?0.05:0)):0),0.06,0.75);
           if(b.z>22) saveP*=0.55; /* الكورة العالية أصعب على الحارس */
           if(b.lastTouch===0&&starIdx>=3) saveP*=0.7; /* شوتة الأسطورة شبه مستحيلة */
           if(Math.random()<saveP){
@@ -2250,6 +2288,10 @@ function journalHeadline(){
   var s=st.stats, starN=star().name.split(' ')[0];
   var R=function(a){ return a[Math.floor(Math.random()*a.length)]; };
   var opp=oppLabel();
+  if(st.endCtx==='boss'){
+    var bln=legendOfWeek().name.split(' (')[0];
+    return st.my>st.op?('الحارة تكسر هيبة الأسطورة.. '+bln+' يسلّم بالأمر الواقع 👑'):('الأسطورة في مستواها: '+bln+' يوقف زحف الحارة 👑');
+  }
   if(st.endCtx==='mondial'){
     if(st.mondialChamp) return 'رسمياً: الشوربجية بطل مونديال الحارة! 🏆🌍';
     if(st.pensNote) return st.pensWin?'المونديال: الشوربجية يحسمها بالترجيح ويكمل المشوار 🎯':'الحارة تودع المونديال بركلات الترجيح 😔';
@@ -2281,6 +2323,7 @@ function journalPitchName(){
   return {grass:'ملعب النجيل',night:'الستاد الليلي',beach:'شاطئ الحارة',roof:'سطح العمارة',school:'ساحة المدرسة',street:'شارعنا'}[st.pitch]||'الملعب';
 }
 function journalModeName(){
+  if(st.boss) return 'تحدي الأسطورة';
   if(st.mondial) return 'مونديال الحارة';
   if(st.derby) return 'ديربي الروح';
   if(st.cup) return 'الدورة الرمضانية';
@@ -2433,6 +2476,25 @@ function endMatch(){
     saveRival(rv);
     endBest.textContent='المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥';
     renderDerbyLine();
+    openEnd();
+    return;
+  }
+  if(st.boss){
+    st.endCtx='boss';
+    try{ localStorage.setItem('match_boss',weekKey()); }catch(e){}
+    var lgn=legendOfWeek().name.split(' (')[0];
+    if(st.my>st.op){
+      try{ localStorage.setItem('match_bosswin',weekKey()); }catch(e){}
+      endTitle.textContent='هزمت الأسطورة! 👑🔥';
+      endText.textContent=lgn+' سلّمك البراءة: سعره في الكشك بقى 200 بدل 300 لآخر الأسبوع!';
+      addCredits(100);
+      sDerbyWin();
+    } else {
+      endTitle.textContent='الأسطورة حافظت على هيبتها 👑';
+      endText.textContent=(st.my===st.op?'تعادلت':'خسرت')+' '+st.my+'-'+st.op+' مع عصابة '+lgn+'. التحدي خلص الأسبوع ده.. جهز نفسك للي جاي!';
+      addCredits(10);
+    }
+    renderBossLine();
     openEnd();
     return;
   }
@@ -3209,6 +3271,13 @@ document.getElementById('mondialPlay').addEventListener('click',function(){
 document.getElementById('mondialClose').addEventListener('click',function(){
   ac(); document.getElementById('mondialOv').classList.remove('open');
 });
+document.getElementById('bossBtn').addEventListener('click',function(){
+  ac();
+  if(bossPlayedWeek()){ flash('تحدي الأسطورة اتلعب الأسبوع ده.. استنى اللي جاي 👑'); return; }
+  sWhistle();
+  startOv.classList.remove('open');
+  startBoss();
+});
 document.getElementById('cupBtn').addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
@@ -3236,6 +3305,7 @@ againBtn.addEventListener('click',function(){
   renderDerbyLine();
   renderUltrasLine();
   renderMondialLine();
+  renderBossLine();
   var tr2=loadTrophies();
   document.getElementById('trophyCase').textContent=tr2.length?('خزانة البطولات: '+'🏆'.repeat(Math.min(tr2.length,5))+' ×'+tr2.length):'خزانة البطولات فاضية.. الدورة الرمضانية مستنياك 🌙';
 })();
