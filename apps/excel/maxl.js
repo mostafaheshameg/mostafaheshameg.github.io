@@ -1368,14 +1368,14 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{}};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0}};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};}
 }
 function ssave(){
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1549,12 +1549,35 @@ function exRun(ci){
  }
  step();
 }
-function copyChallenge(ci,sc,tot,used){
- var url=SHARE_URL+"#/maxl/"+ci+"/c/"+sc+"-"+tot+(used!=null?"-"+used:"");
- var b=mx$("#qzCh");
- function done(){if(b){b.textContent="لينك التحدي اتنسخ ✓ ابعته لصاحبك";}}
- function fb(){var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ لينك التحدي:",url);}ta.remove();}
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fb);else fb();
+/* ===== شبح الصاحب (تحدي بلا سيرفر) ===== */
+function ghPack(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function ghUnpack(t){try{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return JSON.parse(decodeURIComponent(escape(atob(t))));}catch(e){return null;}}
+function mxlGhostMake(ci,rec,s2,t2,u2){
+ var c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("شبح الصاحب");setBack(true);
+ var nm=(typeof S!=="undefined"&&S.name)?S.name:"";
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>👻 اعمل شبحك</h3><div class="sub">نتيجتك <b>'+s2+"/"+t2+"</b> في <b>"+mmss(u2)+'</b> هتتحول لشبح يجري مع صاحبك سؤال بسؤال في نفس الأسئلة وبنفس ترتيب الاختيارات. اكتب اسمك عشان يظهرله.</div>'
+ +'<input id="ghName" class="cin" maxlength="20" placeholder="اسمك" value="'+esc(nm)+'">'
+ +'<button class="btn" id="ghGo">👻 اعمل لينك الشبح</button><div id="ghOut"></div></div>';
+ mx$("#ghGo").onclick=function(){
+  var n=mx$("#ghName").value.trim()||"صاحبك";
+  var g={v:1,n:n,s:s2,t:t2,u:u2,r:rec.map(function(x){return{p:x.p.join(""),k:x.k,t:x.t};})};
+  var url=SHARE_URL+"#/maxl/"+ci+"/g/"+ghPack(g);
+  var wa="https://wa.me/?text="+encodeURIComponent("أنا خلّصت امتحان "+c.cat+" في الماكسل وجبت "+s2+"/"+t2+" 👻 العب نفس الأسئلة وحاول تكسب شبحي: "+url);
+  mx$("#ghOut").innerHTML='<input id="ghUrl" class="cin xwrite" dir="ltr" style="text-align:left;font-size:.8rem" readonly value="'+url+'">'
+  +'<div class="row2"><button class="btn" id="ghCp">انسخ اللينك</button><a class="btn" href="'+wa+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">ابعته واتساب</a></div>'
+  +'<div class="sub">أي حد يفتح اللينك يلعب ضد شبحك لحظة بلحظة، من غير أي تسجيل أو سيرفر.</div>';
+  mx$("#ghCp").onclick=function(){
+   function done(){mx$("#ghCp").textContent="اتنسخ ✓";}
+   function fb(){var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ اللينك:",url);}ta.remove();}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fb);else fb();
+  };
+ };
+}
+function mxlGhostIntro(ci,g){
+ var c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("شبح الصاحب");setBack(true);
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>👻 '+esc(g.n)+' بعتلك شبحه!</h3><div class="sub">خلّص امتحان قسم <b>'+esc(c.cat)+'</b> وجاب <b>'+g.s+" من "+g.t+"</b> في <b>"+mmss(g.u)+'</b>. هتلعب نفس الأسئلة بنفس ترتيب الاختيارات، وشبحه هيجري جنبك سؤال بسؤال. تقدر تكسبه؟</div><button class="btn" id="ghGo">ابدأ التحدي 👻</button><button class="btn g" id="ghNo">راجع البطاقات الأول</button></div>';
+ mx$("#ghGo").onclick=function(){qzRun(ci,g);};
+ mx$("#ghNo").onclick=function(){maxlCat(ci);};
 }
 function mxlChallenge(ci,s,t,u){
  var c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("تحدي الماكسل");setBack(true);
@@ -1712,8 +1735,8 @@ function bhRun(ci){
  }
  step();
 }
-function qzRun(ci){
- var qs=MXL_QZ[ci]||[],idx=0,okC=0,sel=-1;
+function qzRun(ci,ghost){
+ var qs=MXL_QZ[ci]||[],idx=0,okC=0,sel=-1,rec=[];
  var qt=store.qt[ci]=store.qt[ci]||{best:0,n:0,sumS:0,sumT:0,limit:qs.length*40};
  var qremain=qt.limit,qover=false,qstart=Date.now();
  if(window._mxqiv)clearInterval(window._mxqiv);
@@ -1735,6 +1758,16 @@ function qzRun(ci){
    ssave();
    var avgS=(qt.sumS/qt.n).toFixed(1).replace(/\.0$/,""),avgT=Math.round(qt.sumT/qt.n);
    var tLine="<br>⏱️ وقتك: "+mmss(used)+(qover?" (بعد الوقت المحدد)":"")+" · أحسن نتيجة: "+qt.best+"/"+qs.length+" · متوسطك: "+avgS+"/"+qs.length+" · متوسط وقتك: "+mmss(avgT);
+   var ghostLine="";
+   if(ghost){var ghOk=(okC>ghost.s)||(okC===ghost.s&&used<=ghost.u);
+    store.gh=store.gh||{w:0,l:0};if(ghOk)store.gh.w++;else store.gh.l++;ssave();
+    var vd2;
+    if(okC>ghost.s)vd2="كسبت الشبح! 🏆";
+    else if(okC<ghost.s)vd2="الشبح كسب الجولة دي 👻";
+    else vd2=used<ghost.u?"نفس النتيجة بس انت أسرع، كسبت الشبح! ⏱️🏆":used>ghost.u?"نفس النتيجة بس الشبح كان أسرع 👻":"تعادلتوا مع الشبح 🤝";
+    var row2="";for(var pi2=0;pi2<qs.length;pi2++){var rk=rec[pi2]&&rec[pi2].k,gk=ghost.r[pi2]&&ghost.r[pi2].k;row2+='<span class="chip">س'+(pi2+1)+": انت "+(rk?"✓":"✗")+" · الشبح "+(gk?"✓":"✗")+"</span> ";}
+    ghostLine="<br>👻 تحدي الشبح — انت: "+okC+"/"+qs.length+" في "+mmss(used)+" · "+esc(ghost.n)+": "+ghost.s+"/"+qs.length+" في "+mmss(ghost.u)+". <b>"+vd2+"</b><br>"+row2+"<br>سجل الأشباح عندك: كسبت "+store.gh.w+" · خسرت "+store.gh.l;
+   }
    var raceLine="",rcBtn="";
    if(mxRace){var rc=store.rc[mxRace],better=!rc||okC>rc.s||(okC===rc.s&&used<rc.u);
     if(better)store.rc[mxRace]={s:okC,t:qs.length,u:used};
@@ -1751,14 +1784,14 @@ function qzRun(ci){
     else if(mxCh.u!=null)vd=used<mxCh.u?"نفس النتيجة بس انت أسرع، كسبت! ⏱️🏆":used>mxCh.u?"نفس النتيجة بس صاحبك كان أسرع 💪":"تعادلتوا في كل حاجة 🤝";
     else vd="تعادلتوا 🤝";
     chLine="<br>نتيجة التحدي — انت: "+okC+"/"+qs.length+" في "+mmss(used)+" · صاحبك: "+mxCh.s+"/"+mxCh.t+(mxCh.u!=null?" في "+mmss(mxCh.u):"")+". <b>"+vd+"</b>";mxCh=null;}
-   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"علامة كاملة! 🏆":okC>=qs.length-1?"قريب من الكامل! 🎉":"نتيجتك: "+okC+" من "+qs.length)+'</h3><div class="sub">امتحان قسم '+esc(MAXL_DATA[ci].cat)+': أصبت '+okC+" من "+qs.length+" "+plQ(qs.length)+"."+(perfect?"":" راجع البطاقات وجرب تاني.")+chLine+raceLine+tLine+'</div>'+rcBtn+'<button class="btn" id="qzCh">🎯 تحدي صاحبك</button><button class="btn g" id="qzCard">🖼️ بطاقة الإنجاز</button><button class="btn" id="qzRe">أعد الامتحان</button><button class="btn g" id="qzBack">ارجع للقسم</button></div>';
-   mx$("#qzCh").onclick=function(){copyChallenge(ci,okC,qs.length,used);};
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"علامة كاملة! 🏆":okC>=qs.length-1?"قريب من الكامل! 🎉":"نتيجتك: "+okC+" من "+qs.length)+'</h3><div class="sub">امتحان قسم '+esc(MAXL_DATA[ci].cat)+': أصبت '+okC+" من "+qs.length+" "+plQ(qs.length)+"."+(perfect?"":" راجع البطاقات وجرب تاني.")+chLine+ghostLine+raceLine+tLine+'</div>'+rcBtn+'<button class="btn" id="qzCh">👻 '+(ghost?"ردّ التحدي بشبحك":"تحدّي صاحبك بالشبح")+'</button><button class="btn g" id="qzCard">🖼️ بطاقة الإنجاز</button><button class="btn" id="qzRe">أعد الامتحان</button><button class="btn g" id="qzBack">ارجع للقسم</button></div>';
+   mx$("#qzCh").onclick=function(){mxlGhostMake(ci,rec,okC,qs.length,used);};
    if(rcBtn){(function(w){mx$("#rcShare").onclick=function(){copyRaceLink({id:w,cat:ci,w:0},store.rc[w],mx$("#rcShare"));};})(mxRace);mxRace=null;}
    mx$("#qzCard").onclick=function(){achShow({
     title:mxRace?"سباق الأسبوع "+mxWeek().w:"امتحان قسم "+MAXL_DATA[ci].cat,
     score:okC+"/"+qs.length,
     line1:"في "+mmss(used)+(perfect?" — علامة كاملة! 🏆":""),
-    line2:new Date().toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"}),
+    line2:new Date().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",year:"numeric",month:"long",day:"numeric"}),
     name:(typeof S!=="undefined"&&S.name)?S.name:"بطل الماكسل",
     shareUrl:SHARE_URL+"#/maxl/"+ci+(mxRace?"/r/"+mxRace+"/"+okC+"-"+qs.length+"-"+used:"/c/"+okC+"-"+qs.length+"-"+used),
     back:function(){setV("maxlCat");maxlCat(ci);}
@@ -1769,8 +1802,14 @@ function qzRun(ci){
   }
   setV("mxlQz");setT("امتحان: "+MAXL_DATA[ci].cat);setBack(true);
   var q=qs[idx];sel=-1;
-  if(!q.ord){var a2=q.o.map(function(_,i){return i;});for(var k=a2.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),tmp=a2[k];a2[k]=a2[r];a2[r]=tmp;}q.ord=a2;}
-  var h='<div class="card"><span class="chip">سؤال '+(idx+1)+'/'+qs.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span> <span class="chip" id="mqt">⏱️ '+mmss(Math.max(0,qremain))+'</span>'
+  if(ghost)q.ord=ghost.r[idx].p.slice();
+  else if(!q.ord){var a2=q.o.map(function(_,i){return i;});for(var k=a2.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),tmp=a2[k];a2[k]=a2[r];a2[r]=tmp;}q.ord=a2;}
+  var gChip="";
+  if(ghost){var gOk2=0;for(var gi2=0;gi2<idx;gi2++)if(ghost.r[gi2].k)gOk2++;
+   gChip=' <span class="chip" style="background:#6d28d9;color:#fff">👻 الشبح '+gOk2+'/'+idx+'</span>';
+   if(idx>0)gChip+='<div class="sub" style="color:#6d28d9">'+(okC>gOk2?"انت سابق الشبح 😎":okC<gOk2?"الشبح سابقك، الحقه! 😱":"انت والشبح متعادلين ⚖️")+'</div>';
+  }
+  var h='<div class="card"><span class="chip">سؤال '+(idx+1)+'/'+qs.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span> <span class="chip" id="mqt">⏱️ '+mmss(Math.max(0,qremain))+'</span>'+gChip
   +'<div class="sub" id="mqn" style="color:#b45309">'+(qover?"عدّى الوقت، اتمنى تتحسن المرة الجاية 💪 كمّل براحتك.":"")+'</div>'
   +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(q.q)+'</div>'
   +q.ord.map(function(oi){return '<button class="qopt" dir="auto" data-oi="'+oi+'">'+escF(q.o[oi])+'</button>';}).join("")
@@ -1780,11 +1819,11 @@ function qzRun(ci){
   mx$("#qzOk").onclick=function(){
    var fb=mx$("#qzfb");
    if(sel<0){fb.className="feedback bad";fb.textContent="اختار إجابة الأول.";return;}
-   if(sel===q.a){okC++;idx++;step();return;}
+   if(sel===q.a){okC++;rec[idx]={p:q.ord.slice(),k:1,t:Math.round((Date.now()-qstart)/1000)};idx++;step();return;}
    fb.className="feedback bad";
-   fb.innerHTML="إجابة غلط. الصح: <b>"+escF(q.o[q.a])+"</b>"+'<button class="btn" id="qzNext">'+(idx+1>=qs.length?"النتيجة":"السؤال اللي بعده ‹")+"</button>";
+   fb.innerHTML="إجابة غلط. الصح: <b>"+escF(q.o[q.a])+"</b>"+(ghost?"<br>👻 الشبح في السؤال ده: "+(ghost.r[idx].k?"أصاب ✓":"غلط ✗"):"")+'<button class="btn" id="qzNext">'+(idx+1>=qs.length?"النتيجة":"السؤال اللي بعده ‹")+"</button>";
    mx$("#qzOk").disabled=true;
-   mx$("#qzNext").onclick=function(){idx++;step();};
+   mx$("#qzNext").onclick=function(){rec[idx]={p:q.ord.slice(),k:0,t:Math.round((Date.now()-qstart)/1000)};idx++;step();};
   };
  }
  step();
@@ -1812,6 +1851,11 @@ if(OWN){
  maxlHome();
  function fromHash(){
   if(location.hash==="#/maxl"){maxlHome();return;}
+  var mg=/^#\/maxl\/(\d+)\/g\/([A-Za-z0-9_-]+)/.exec(location.hash);
+  if(mg&&MAXL_DATA[+mg[1]]){var g2=ghUnpack(mg[2]);
+   if(g2&&g2.r&&g2.r.length===((MXL_QZ[+mg[1]]||[]).length)){g2.r=g2.r.map(function(x){return{p:(typeof x.p==="string"?x.p.split("").map(Number):x.p),k:x.k?1:0,t:x.t||0};});mxlGhostIntro(+mg[1],g2);}
+   else maxlCat(+mg[1]);
+   return;}
   var mr=/^#\/maxl\/(\d+)\/r\/([\w-]+)(?:\/(\d+)-(\d+)-(\d+))?/.exec(location.hash);
   if(mr&&MAXL_DATA[+mr[1]]){if(mr[3]!=null)mxlRaceChallenge(+mr[1],mr[2],+mr[3],+mr[4],+mr[5]);else{mxRace=mr[2];mxlRaceIntro();}return;}
   var mc=/^#\/maxl\/(\d+)\/c\/(\d+)-(\d+)(?:-(\d+))?/.exec(location.hash);
@@ -1822,5 +1866,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();

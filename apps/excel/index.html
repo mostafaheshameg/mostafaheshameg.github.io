@@ -588,7 +588,7 @@ function home(){
  h+='<div class="entry" data-sec="exams"><div class="eicon">★</div><div><h4>الامتحانات</h4><span class="lv">امتحان لكل مستوى: اختيارات وكتابة معادلات وحل عملي · النجاح 100%</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-rev="1"><div class="eicon">↻</div><div><h4>راجع غلطاتك'+(rc?' ('+rc+')':'')+'</h4><span class="lv">'+(rc?'أسئلة غلطت فيها قبل كده، جاوبها صح وهتتشال':'مفيش غلطات متسجلة — ممتاز')+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry'+(ck?"":" lock")+'" '+(ck?'data-cert="1"':'')+'><div class="eicon">🎓</div><div><h4>شهادة إتمام الدورة</h4><span class="lv">'+(ck?'مبروك! اعمل شهادتك باسمك':'خلّص كل الدروس والامتحانات الأول')+'</span></div><div class="st">'+(ck?"‹":"🔒")+'</div></div>';
- h+='<div class="card"><h3>ليه تسجّل دخولك؟</h3><div class="sub">تقدّمك بيتحفظ على حسابك في جوجل ويكمّل معاك على أي موبايل. من غير حساب التقدم بيتسجّل على الجهاز ده بس.</div></div>';
+ if(!(window.MHAuth&&MHAuth.user()))h+='<div class="card"><h3>ليه تسجّل دخولك؟</h3><div class="sub">تقدّمك بيتحفظ على حسابك في جوجل ويكمّل معاك على أي موبايل. من غير حساب التقدم بيتسجّل على الجهاز ده بس.</div></div>';
  $("#app").innerHTML=h;
 }
 
@@ -947,6 +947,7 @@ function authUI(){
  var b=$("#authBtn"),u=window.MHAuth&&MHAuth.user();
  if(u){b.textContent=(u.displayName||"حسابي").split(" ")[0]+" ✓";b.classList.add("ghost");}
  else{b.textContent="دخول بحساب جوجل";b.classList.remove("ghost");}
+ if(typeof view!=="undefined"&&view==="home"&&typeof home==="function")home();
 }
 $("#authBtn").onclick=function(){if(window.MHAuth)MHAuth.open();};
 window.addEventListener("hashchange",route);
