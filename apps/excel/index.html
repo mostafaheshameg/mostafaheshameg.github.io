@@ -85,7 +85,7 @@ footer.site-foot a{color:#9fd4b4;text-decoration:none}
 <button class="auth-btn" id="authBtn">دخول بحساب جوجل</button>
 </header>
 <div class="wrap" id="app"><div class="card"><h2>إكسلها: اتعلم إكسل بالعربي</h2><p>دروس قصيرة بالعربي من الصفر للاحتراف، وتدريب عملي على جدول حقيقي جوّه التطبيق، وامتحانات لكل مستوى، ودليل شرح لأكتر من 450 دالة في إكسل.</p><noscript><p>التطبيق محتاج تفعيل JavaScript.</p></noscript></div></div>
-<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="#/terms">الشروط والخصوصية</a><span style="opacity:.75"> · قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>
+<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="#/terms">الشروط والخصوصية</a><span style="opacity:.75"> · قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 <script src="https://mostafaheshameg.github.io/auth.js"></script>
 <script src="fx.js"></script>
 <script src="fx_math.js"></script>
@@ -1044,6 +1044,8 @@ document.getElementById("app").addEventListener("click",function(e){
  var mec2=e.target.closest("[data-mxerrc]");if(mec2){MAXL.errc(+mec2.dataset.mxerrc);return;}
  var mbl2=e.target.closest("[data-mxbl]");if(mbl2){MAXL.bl();return;}
  var mblc=e.target.closest("[data-mxblc]");if(mblc){MAXL.blc(+mblc.dataset.mxblc);return;}
+ var mlg2=e.target.closest("[data-mxlg]");if(mlg2){MAXL.lg();return;}
+ var mlgc=e.target.closest("[data-mxlgc]");if(mlgc){MAXL.lgc(+mlgc.dataset.mxlgc);return;}
  var mev2=e.target.closest("[data-mxev]");if(mev2){MAXL.ev();return;}
  var mevc=e.target.closest("[data-mxevc]");if(mevc){MAXL.evc(+mevc.dataset.mxevc);return;}
  var mlr=e.target.closest("[data-mxliferun]");if(mlr){MAXL.lifer(+mlr.dataset.mxliferun);return;}
@@ -1099,6 +1101,8 @@ $("#back").onclick=function(){
  if(view==="mxlEvCase"){MAXL.ev();return;}
  if(view==="mxlBl"){MAXL.tools();return;}
  if(view==="mxlBlCase"){MAXL.bl();return;}
+ if(view==="mxlLg"){MAXL.tools();return;}
+ if(view==="mxlLgCase"){MAXL.lg();return;}
  if(view==="mxlPzPlay"){MAXL.pz();return;}
  if(view==="mxlQkPlay"){MAXL.qk();return;}
   if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.catv(MAXL.cur());else MAXL.tools();return;}
