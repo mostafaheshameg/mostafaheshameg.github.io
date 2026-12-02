@@ -68,6 +68,8 @@
   .gbtn.sm{width:56px; height:56px; font-size:.78rem; background:#455a64;}
   #btnSprint{position:absolute; bottom:152px; left:20px; width:64px; height:64px; font-size:.78rem; background:#6a8f2b; pointer-events:auto;}
   #btnSprint.on{background:#9ccc2e;}
+  #btnMic{background:#37474f;}
+  #btnMic.on{background:#2e7d32;box-shadow:0 0 10px #66bb6a;}
   #btnShoot{width:74px; height:74px; font-size:.9rem; background:#c62828;}
   .overlay{
     position:absolute; inset:0; display:none; align-items:center; justify-content:center;
@@ -161,6 +163,7 @@
           <button class="gbtn sm" id="btnSwitch">بدّل</button>
           <button class="gbtn sm" id="btnThrough">بينية</button>
           <button class="gbtn sm" id="btnSkill" style="background:#6a1b9a;">مهارة ✨</button>
+          <button class="gbtn sm" id="btnMic" title="نادِ زميلك بالصوت">🎤</button>
         </div>
         <button class="gbtn" id="btnPass">تمريرة</button>
         <button class="gbtn" id="btnShoot">شوطة</button>
@@ -425,8 +428,8 @@ function crowdSwell(){
   crowdGain.gain.exponentialRampToValueAtTime(0.02,t+2.5);
 }
 var sKick=function(){ tone(110,0.1,'square',0.2); noise(0.06,0.06); };
-var sWhistle=function(){ tone(2100,0.18,'square',0.08,0); tone(2100,0.3,'square',0.08,0.22); };
-var sGoal=function(){ tone(523,0.14,'sine',0.18,0); tone(659,0.14,'sine',0.18,0.12); tone(784,0.3,'sine',0.2,0.24); noise(0.9,0.12); };
+var sWhistle=function(){ if(mic&&mic.on) mic.cd=Math.max(mic.cd,1.5); tone(2100,0.18,'square',0.08,0); tone(2100,0.3,'square',0.08,0.22); };
+var sGoal=function(){ if(mic&&mic.on) mic.cd=Math.max(mic.cd,1.5); tone(523,0.14,'sine',0.18,0); tone(659,0.14,'sine',0.18,0.12); tone(784,0.3,'sine',0.2,0.24); noise(0.9,0.12); };
 var sBounce=function(){ noise(0.05,0.04); };
 var sBad=function(){ tone(260,0.2,'sawtooth',0.1,0); tone(180,0.35,'sawtooth',0.1,0.15); };
 var sDerbyIntro=function(){ tone(98,0.5,'sawtooth',0.12,0); tone(65,0.7,'sawtooth',0.1,0.12); noise(1.2,0.08); };
@@ -1316,6 +1319,7 @@ function step(dt){
   } st.level=(st.derby?st.rivalLevel:1)+Math.floor((st.my+st.op)/2);
   if(commCd>0) commCd-=dt;
   if(st.spotCd>0) st.spotCd-=dt;
+  if(mic.on&&st.running&&!st.over) micPoll(dt);
   if(st.netT>0) st.netT-=dt;
   if(st.skillCd>0) st.skillCd-=dt;
   if(charging){ chargePow=Math.min(1,chargePow+dt/0.85); if(!st.ball.owner||st.ball.owner!==st.controlled){ charging=false; chargePow=0; } }
@@ -2216,6 +2220,7 @@ function openEnd(){
 function endMatch(){
   st.running=false; st.over=true;
   sWhistle();
+  if(mic.on) micStop();
   var uls=loadUltras(), ulv0=ultrasLevel(uls.pts);
   if(st.my>st.op){
     uls.pts+=st.derby?3:(st.league?2:(st.cup?((cup&&cup.round===1)?3:1):1));
@@ -2897,6 +2902,71 @@ function finishPens(){
 document.querySelectorAll('#pensZones button').forEach(function(b){
   b.addEventListener('click',function(){ pensUserShoot(+b.getAttribute('data-z')); });
 });
+
+/* ---------- ناديني بالصوت 🎤 (محلي تماماً: مفيش تسجيل ولا إرسال) ---------- */
+var mic={on:false, stream:null, actx:null, analyser:null, buf:null, freq:null, cd:0, hold:0};
+var btnMic=document.getElementById('btnMic');
+function micToggle(){
+  if(mic.on){ micStop(); flash('الميكروفون اتقفل 🎤'); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ flash('الميكروفون مش مدعوم هنا 🎤'); return; }
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(stream){
+    mic.stream=stream;
+    try{ mic.actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ mic.actx=null; }
+    if(!mic.actx){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e2){} flash('الميكروفون مش متاح 🎤'); return; }
+    var src=mic.actx.createMediaStreamSource(stream);
+    mic.analyser=mic.actx.createAnalyser();
+    mic.analyser.fftSize=1024;
+    mic.buf=new Uint8Array(mic.analyser.fftSize);
+    mic.freq=new Uint8Array(mic.analyser.frequencyBinCount);
+    src.connect(mic.analyser); /* تحليل بس - مفيش output ولا تسجيل ولا شبكة */
+    mic.on=true; mic.cd=1;
+    btnMic.classList.add('on');
+    flash('الميكروفون شغال: اكفخ أو صفّر وزميلك هيتحرك 🎤');
+    comment('الميكروفون شغال.. نادِ زمايلك زي الحارة الحقيقية 🎙️');
+  }).catch(function(){
+    flash('الميكروفون مقفول.. سماح بيه من المتصفح لو حبيت 🎤');
+  });
+}
+function micStop(){
+  mic.on=false; mic.hold=0;
+  btnMic.classList.remove('on');
+  if(mic.stream){ try{ mic.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} mic.stream=null; }
+  if(mic.actx){ try{ mic.actx.close(); }catch(e){} mic.actx=null; mic.analyser=null; }
+}
+function micPoll(dt){
+  if(mic.cd>0) mic.cd-=dt;
+  if(!mic.analyser) return;
+  /* كفخة: ذروة حادة في الإشارة الزمنية */
+  mic.analyser.getByteTimeDomainData(mic.buf);
+  var peak=0, i;
+  for(i=0;i<mic.buf.length;i+=2){ var v=Math.abs(mic.buf[i]-128); if(v>peak) peak=v; }
+  /* صافرة: طاقة مركزة في حزمة ١٥٠٠-٣٥٠٠ هرتز */
+  mic.analyser.getByteFrequencyData(mic.freq);
+  var sr=mic.actx.sampleRate, binHz=sr/mic.analyser.fftSize;
+  var b0=Math.max(1,Math.round(1500/binHz)), b1=Math.min(mic.freq.length-1,Math.round(3500/binHz));
+  var band=0, tot=0;
+  for(i=1;i<mic.freq.length;i++){ tot+=mic.freq[i]; if(i>=b0&&i<=b1) band+=mic.freq[i]; }
+  var whistle=tot>600&&(band/tot)>0.42;
+  var clap=peak>72;
+  if(clap||whistle){ mic.hold+=dt; } else { mic.hold=0; }
+  if(mic.hold>0.12&&mic.cd<=0){
+    mic.cd=4; mic.hold=0;
+    micCall();
+  }
+}
+function micCall(){
+  comment('وصلت يا كابتن! 🎙️');
+  addHype(4);
+  if(st.ball.owner&&st.ball.owner.team===0){
+    flash('زميلك طالع في المساحة! 🏃💨');
+    doThrough();
+  } else {
+    flash('سمعناك! زميلك بيتحرك للمساحة 🏃');
+    var mates=st.players.filter(function(p){ return p.team===0&&p.role==='MF'; });
+    if(mates.length){ var m=mates[0]; m.y=Math.max(30,m.y-70); m.kickAnim=0.2; }
+  }
+}
+btnMic.addEventListener('click',function(){ ac(); micToggle(); });
 
 /* ---------- اللوب ---------- */
 var last=0;
