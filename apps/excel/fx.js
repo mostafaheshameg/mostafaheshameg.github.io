@@ -633,6 +633,9 @@
   FUNCS.NOW = function () { return Date.now() / 86400000 + 25569; };
   FUNCS.REPT = function (a) { var t = toText(a[0]), n = num(a[1]); if (isErr(n)) return n; if (n < 0) return ERR("#VALUE!"); n = Math.floor(n); return t.repeat(n); };
   FUNCS.EXACT = function (a) { return toText(a[0]) === toText(a[1]); };
+  FUNCS.VAR = function (a) { var f = flat(a); if (f.length < 2) return ERR("#DIV/0!"); var m = f.reduce(function (x, y) { return x + y; }, 0) / f.length; return f.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / (f.length - 1); };
+  FUNCS.PERCENTILE = function (a) { var f = flat([a[0]]).slice().sort(function (x, y) { return x - y; }); var k = num(a[1]); if (isErr(k)) return k; if (k < 0 || k > 1) return ERR("#NUM!"); if (!f.length) return ERR("#NUM!"); var r = k * (f.length - 1), lo = Math.floor(r), hi = Math.ceil(r); return f[lo] + (f[hi] - f[lo]) * (r - lo); };
+  FUNCS.MODE = function (a) { var f = flat(a), freq = {}, best = null, bn = 0; for (var i = 0; i < f.length; i++) { var k2 = f[i]; freq[k2] = (freq[k2] || 0) + 1; if (freq[k2] > bn) { bn = freq[k2]; best = f[i]; } } return bn > 1 ? best : ERR("#N/A"); };
   FUNCS.TEXTJOIN = function (a) {
     var d = toText(a[0]), ign = truthy(a[1]), parts = [];
     for (var i = 2; i < a.length; i++) {
