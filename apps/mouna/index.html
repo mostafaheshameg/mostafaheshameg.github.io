@@ -133,7 +133,14 @@ var UNITS=["كيلو","كيلوجرام","كجم","جرام","جم","لتر","ك
 function money(n){ return nf.format(Math.round(Math.abs(+n||0)))+" ج.م"; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-function load(){ try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&Array.isArray(o.items)) store=o; } }catch(e){} }
+function fixStore(o){
+  o.items=(o.items||[]).filter(function(x){ return x&&typeof x==="object"; }).map(function(x){ x.id=x.id||uid(); x.name=String(x.name||"").slice(0,80); x.qty=Math.max(0,+x.qty||0); x.price=Math.max(0,+x.price||0); return x; });
+  ["buys","offers"].forEach(function(k){ if(!Array.isArray(o[k])) o[k]=[]; });
+  o.budget=Math.max(0,+o.budget||0); o.household=Math.max(0,Math.min(20,+o.household||0));
+  if(o.budgetPeriod!=="week") o.budgetPeriod="month";
+  return o;
+}
+function load(){ try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&Array.isArray(o.items)) store=fixStore(o); } }catch(e){} }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){ toast("الذاكرة اتملت — امسح صورة قديمة"); } if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } }
 function applyTheme(t){ document.documentElement.setAttribute("data-theme",t); }
 function getTheme(){ try{ return localStorage.getItem(THEMEKEY)||"auto"; }catch(e){ return "auto"; } }
@@ -748,9 +755,9 @@ function itemSheet(id){
     shrink(f,function(dataUrl){ it.photo=dataUrl; save(); itemSheet(id); renderHome(); toast("الصورة اتحفظت"); });
   });
   sheetEl.querySelector("#saveItem").addEventListener("click",function(){
-    it.qty=+document.getElementById("eQty").value||0;
+    it.qty=Math.max(0,Math.min(1e6,+document.getElementById("eQty").value||0));
     it.unit=(document.getElementById("eUnit").value||"").trim();
-    var np=+document.getElementById("ePrice").value||0; if(np!==(+it.price||0)) it.pu=1; it.price=np;
+    var np=Math.max(0,Math.min(1e8,+document.getElementById("ePrice").value||0)); if(np!==(+it.price||0)) it.pu=1; it.price=np;
     it.threshold=+document.getElementById("eTh").value||0;
     it.expiry=document.getElementById("eExp").value||"";
     it.updatedAt=new Date().toISOString();
@@ -830,9 +837,9 @@ function addSheet(pre){
 
   sheetEl.querySelector("#saveAdd").addEventListener("click",function(){
     var name=(document.getElementById("aName").value||"").trim();
-    var qty=+document.getElementById("aQty").value||0;
+    var qty=Math.max(0,Math.min(1e6,+document.getElementById("aQty").value||0));
     var unit=(document.getElementById("aUnit").value||"").trim();
-    var price=+document.getElementById("aPrice").value||0;
+    var price=Math.max(0,Math.min(1e8,+document.getElementById("aPrice").value||0));
     var exp=document.getElementById("aExp").value||"";
     if(!name){ toast("اكتب اسم الصنف"); return; }
     var existing=null, hint="";
@@ -987,7 +994,7 @@ function settingsSheet(){
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0]; if(!f) return;
     var r=new FileReader();
-    r.onload=function(){ try{ var o=JSON.parse(r.result); if(!o||!Array.isArray(o.items)) throw 0; store=o; save(); closeSheet(); renderHome(); toast("النسخة رجعت"); }catch(e){ toast("الملف مش صالح"); } };
+    r.onload=function(){ try{ var o=JSON.parse(r.result); if(!o||!Array.isArray(o.items)) throw 0; store=fixStore(o); save(); closeSheet(); renderHome(); toast("النسخة رجعت"); }catch(e){ toast("الملف مش صالح"); } };
     r.readAsText(f);
   });
   sheetEl.querySelector("#wipeBtn").addEventListener("click",function(){
