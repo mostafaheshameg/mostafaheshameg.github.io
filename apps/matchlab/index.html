@@ -223,6 +223,8 @@
           <b>🏪 كشك الحارة - كريديتك: <span id="crCount">0</span> 💰</b>
           <div id="shopRows"></div>
         </div>
+        <div id="adSlot" style="margin:10px 0 0;min-height:64px;overflow:hidden"></div>
+        <p style="text-align:center;font-size:.68rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. اللعبة نسخة تجريبية وكل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي سيرفر.</p>
       </div>
     </div>
 
@@ -1199,7 +1201,7 @@ function newMatch(pitch){
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
     transferBoost:false, poached:false, story:false, storyCh:0, shortHanded:false,
     hype:0, hypeOn:0, hypeSwellT:0, hypeHudT:0, halfDone:false, quiz:false, t0:MATCH_LEN,
-    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match'
+    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match', twist:null
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
@@ -1907,6 +1909,7 @@ function goal(team){
       }
     }
     pushGoalMem(b.shotFrom?b.shotFrom.x:b.x/FW, b.shotFrom?b.shotFrom.y:b.y/FH, starN);
+    if(st.twist&&st.twist.id==='rich') addCreditsSilent(15);
     if(!st.versus&&!st.challenge&&st.stats.maxDeficit>0&&st.my>=st.op) comment('الحارة قلبت الطاولة.. ريمونتادا جامدة! 🔥');
     else if(st.versus) comment(pickr(['الأحمر يسجلها! 🔴','الأحمر بيعزق البلو! 🔴','جون للأحمر.. البلو محتاج يرد!']));
     else if(spotHit) comment('من نفس المكان اللي جبت منه قبل كده! 🎯');
@@ -2239,6 +2242,19 @@ var QUIZ=[
   {q:'إعادة الجون بتتعرض إزاي؟', a:['زاوية واسعة وبحركة بطيئة','قريبة من الكورة','من غير صوت'], c:0}
 ];
 var quizC=0;
+/* ---------- مزاج الحارة: تويست عشوائي لكل ماتش عادي ---------- */
+var TWISTS=[
+  {id:'golden',icon:'⚡',name:'جون وخلاص',desc:'أول جون يكسب الماتش كله!',apply:function(){ st.golden=true; }},
+  {id:'comeback',icon:'🔥',name:'بداية صعبة',desc:'بتبدأ متأخر 0-1.. قلبها وخد 40 كريديت بونص!',apply:function(){ st.op=1; updateHud(); }},
+  {id:'quick',icon:'⏱️',name:'ماتش خاطف',desc:'ماتش دقيقة واحدة بس.. كل ثانية تحسب!',apply:function(){ st.t0=60; st.t=60; updateHud(); }},
+  {id:'rich',icon:'💰',name:'جون بفلوس',desc:'كل جون ليك في الماتش ده بـ 15 كريديت زيادة!',apply:function(){}}
+];
+function applyTwist(){
+  if(st.versus||st.boss||st.derby||st.challenge||st.street||st.cup||st.story||st.league||st.mondial) return;
+  var tw=pickr(TWISTS); st.twist=tw; tw.apply();
+  flash('مزاج الحارة النهاردة: '+tw.icon+' '+tw.name+' — '+tw.desc,3400);
+  comment('مزاج الحارة: '+tw.name+'! 🎙️');
+}
 function openQuiz(){
   var q=QUIZ[Math.floor(Math.random()*QUIZ.length)];
   quizC=q.c;
@@ -2419,6 +2435,7 @@ function openEnd(){
 }
 function endMatch(){
   st.running=false; st.over=true;
+  if(st.twist&&st.twist.id==='comeback'&&st.my>st.op){ addCredits(40); flash('قلبتها من 0-1! بونص 40 كريديت 🔥'); }
   sWhistle();
   if(mic.on) micStop();
   var uls=loadUltras(), ulv0=ultrasLevel(uls.pts);
@@ -3385,6 +3402,7 @@ startBtn.addEventListener('click',function(){
   askTactics(function(){
     st.running=true;
     crowdStart();
+    applyTwist();
     kickoffComment(pickr(['أهلاً بيكم من قلب الحارة 🎙️','ماتش نار مستني.. يلا بينا 🎙️']));
   });
 });
@@ -3594,6 +3612,6 @@ if('serviceWorker' in navigator){
 }
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#adSlot'}</script><script src="../mh-ads.js" defer></script>
 </body>
 </html>
