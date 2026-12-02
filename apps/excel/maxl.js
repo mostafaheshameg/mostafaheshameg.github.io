@@ -1368,15 +1368,15 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;S.mxl.mist=store.mist;S.mxl.sr=store.sr;S.mxl.bdg=store.bdg;S.mxl.cert=store.cert;S.mxl.cap=store.cap;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;S.mxl.mist=store.mist;S.mxl.sr=store.sr;S.mxl.bdg=store.bdg;S.mxl.cert=store.cert;S.mxl.cap=store.cap;S.mxl.qk=store.qk;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1452,6 +1452,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxcap="1"><div class="eicon">🎓</div><div><h4>مشروع التخرج</h4><span class="lv">'+(capFin?"خلّصته — انت خريج الماكسل 🎓":cSt.overall>=50?(capN?"خطوة "+(capN+1)+" من 10 — كمّل مشروعك":"مفتوح ليك: 10 خطوات مترابطة على ميزانية حقيقية"):"بيتفتح عند إتقان 50% (انت "+cSt.overall+"%)")+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxlab="1"><div class="eicon">🧪</div><div><h4>معمل الدوال</h4><span class="lv">ملعب حر: غيّر الأرقام والمعادلات وشوف النتايج لحظيا</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtpl="1"><div class="eicon">🗂️</div><div><h4>قوالب شغل جاهزة</h4><span class="lv">'+MXL_TPL.length+' شيتات حقيقية بالمعادلات — استخدمها وعدّلها على حالتك</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxqk="1"><div class="eicon">⏱️</div><div><h4>تحدي الـ60 ثانية</h4><span class="lv">5 أسئلة في 60 ثانية — رقم قياسي وسلسلة أيام</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
@@ -3317,6 +3318,120 @@ function mxlTpl(){
   labRun("🗂️ "+t.t,raw,mxlTpl);
  };});
 }
+/* ===== ⏱️ تحدي الـ60 ثانية ===== */
+var MXL_QK={
+ mk:function(){ // يسأل سؤال عشوائي ويرجع {q, ch:[..], ok:index}
+  var t=Math.floor(Math.random()*3),q,ch,ok;
+  function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
+  function uniq4(correct,mkD){
+   var set={};set[String(correct)]=1;var out=[correct];
+   while(out.length<4){var d=mkD();if(!set[String(d)]){set[String(d)]=1;out.push(d);}}
+   return shuffle(out);
+  }
+  if(t===0){ // إيه الناتج؟
+   var kind=ri(0,2),vals=[ri(2,30),ri(2,30),ri(2,30)],raw={A1:vals[0],A2:vals[1],A3:vals[2]},f,ans;
+   if(kind===0){f="=SUM(A1:A3)";raw.B1=f;ans=FX.makeSheet(raw).get("B1");}
+   else if(kind===1){f="=ROUND(AVERAGE(A1:A3),1)";raw.B1=f;ans=FX.makeSheet(raw).get("B1");}
+   else{f="=MAX(A1:A3)";raw.B1=f;ans=FX.makeSheet(raw).get("B1");}
+   q="لو A1 = "+vals[0]+" و A2 = "+vals[1]+" و A3 = "+vals[2]+" — ناتج "+f+" ؟";
+   ch=uniq4(ans,function(){return ans+ri(-6,6)+(Math.random()<0.3?0.5:0);});
+  }else if(t===1){ // صح ولا غلط
+   var a=ri(2,20),b=ri(2,20),truth=a>b,claim=Math.random()<0.5?truth:!truth;
+   var shown=claim?a+" أكبر من "+b:b+" أكبر من "+a;
+   q='المعادلة =IF('+a+'>'+b+',"كبير","صغير") نتيجتها "'+(a>b?"كبير":"صغير")+'" — الكلام ده صح؟';
+   ch=shuffle(["صح","غلط"]);ok=ch.indexOf(claim?"صح":"غلط");
+   return {q:q,ch:ch,ok:ok};
+  }else{ // أنهي دالة؟
+   var picks=shuffle([["تجمع أرقام","SUM"],["تحسب المتوسط","AVERAGE"],["تجيب أكبر قيمة","MAX"],["تعد الخلايا اللي فيها أرقام","COUNT"],["تقرب لأقرب عدد صحيح","ROUND"],["تجيب أصغر قيمة","MIN"]]);
+   q="أنهي دالة بتعمل كده: "+picks[0][0]+" ؟";
+   ch=shuffle([picks[0][1],picks[1][1],picks[2][1],picks[3][1]]);ok=ch.indexOf(picks[0][1]);
+   return {q:q,ch:ch,ok:ok};
+  }
+  ok=ch.indexOf(ans);
+  return {q:q,ch:ch,ok:ok};
+ },
+ st:null,timer:null
+};
+window.MXL_QK=MXL_QK;
+function mxlQkHome(){
+ if(MXL_QK.timer){clearInterval(MXL_QK.timer);MXL_QK.timer=null;}
+ setV("mxlQk");mxCat=-1;setT("تحدي الـ60 ثانية");setBack(true);
+ var k=store.qk||{best:0,streak:0,lastDay:"",plays:0};
+ var today=mxlQkDay();
+ var playedToday=k.lastDay===today;
+ var h='<div class="card" style="text-align:center"><h3>⏱️ تحدي الـ60 ثانية</h3>'
+ +'<div class="sub">5 أسئلة سريعة ومتنوعة — إيه الناتج؟ صح ولا غلط؟ أنهي دالة؟ — عندك 60 ثانية بس. كل يوم تحدي جديد ورقم قياسي بتكسره.</div>'
+ +'<div style="display:flex;gap:8px;margin:10px 0;justify-content:center">'
+ +'<span class="chip">🏆 رقمك القياسي: <span dir="ltr">'+k.best+'/5</span></span>'
+ +'<span class="chip">🔥 سلسلة أيام: <span dir="ltr">'+k.streak+'</span></span>'
+ +'<span class="chip">🎮 مرات اللعب: <span dir="ltr">'+k.plays+'</span></span></div>'
+ +(playedToday?'<div class="sub">لعبت النهارده ✅ — ممكن تلعب تاني تكسر رقمك، بس السلسلة بتتحسب مرة في اليوم.</div>':'<div class="sub">ملعبتش النهارده — يلا نحافظ على السلسلة! 🔥</div>')
+ +'<button id="qkGo" class="cta" style="width:100%;margin-top:8px">'+(playedToday?'العب تاني ⏱️':'ابدأ التحدي ⏱️')+'</button></div>';
+ mx$("#app").innerHTML=h;
+ mx$("#qkGo").onclick=function(){mxlQkPlay();};
+}
+function mxlQkDay(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function mxlQkPlay(){
+ setV("mxlQkPlay");mxCat=-1;setT("تحدي الـ60 ثانية");setBack(true);
+ var qs=[];for(var i=0;i<5;i++)qs.push(MXL_QK.mk());
+ MXL_QK.st={qs:qs,i:0,score:0,left:60,done:false};
+ mxlQkDraw();
+ MXL_QK.timer=setInterval(function(){
+  if(!MXL_QK.st||MXL_QK.st.done){clearInterval(MXL_QK.timer);MXL_QK.timer=null;return;}
+  MXL_QK.st.left--;
+  var el=document.getElementById("qkTime");if(el)el.textContent=MXL_QK.st.left;
+  if(MXL_QK.st.left<=0){mxlQkEnd();}
+ },1000);
+}
+function mxlQkDraw(){
+ var st=MXL_QK.st,cur=st.qs[st.i];
+ var h='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
+ +'<span class="chip">سؤال <span dir="ltr">'+(st.i+1)+'/5</span></span>'
+ +'<span class="chip" id="qkChip" style="font-weight:700">⏱️ <span dir="ltr" id="qkTime">'+st.left+'</span></span>'
+ +'<span class="chip">✅ <span dir="ltr">'+st.score+'</span></span></div>'
+ +'<div class="prog"><span style="width:'+Math.round(st.left/60*100)+'%"></span></div>'
+ +'<h3 style="margin:10px 0">'+esc(cur.q)+'</h3>';
+ cur.ch.forEach(function(c,ci){
+  h+='<button class="qopt" dir="auto" data-qk="'+ci+'">'+esc(String(c))+'</button>';
+ });
+ h+='</div>';
+ mx$("#app").innerHTML=h;
+ [].forEach.call(document.querySelectorAll("[data-qk]"),function(b){
+  b.onclick=function(){
+   var ci=+b.dataset.qk;
+   if(ci===st.qs[st.i].ok){st.score++;b.style.background="#dcfce7";b.style.borderColor="#16a34a";}
+   else{b.style.background="#fee2e2";b.style.borderColor="#dc2626";var r=document.querySelector('[data-qk="'+st.qs[st.i].ok+'"]');if(r){r.style.background="#dcfce7";r.style.borderColor="#16a34a";}}
+   st.i++;
+   setTimeout(function(){if(st.i>=5)mxlQkEnd();else mxlQkDraw();},450);
+  };
+ });
+}
+function mxlQkEnd(){
+ var st=MXL_QK.st;if(!st||st.done)return;st.done=true;
+ if(MXL_QK.timer){clearInterval(MXL_QK.timer);MXL_QK.timer=null;}
+ var k=store.qk||{best:0,streak:0,lastDay:"",plays:0};
+ var today=mxlQkDay();
+ if(k.lastDay!==today){
+  var y=new Date();y.setDate(y.getDate()-1);
+  var yd=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+  k.streak=(k.lastDay===yd)?k.streak+1:1;
+  k.lastDay=today;
+ }
+ k.plays++;
+ var newBest=st.score>k.best;if(newBest)k.best=st.score;
+ store.qk=k;ssave();
+ var msg=st.score===5?"مية مية! 🏆":st.score>=3?"كويس جدا! 👏":"المحاولة أهم من النتيجة 💪";
+ var h='<div class="card" style="text-align:center"><h3>'+msg+'</h3>'
+ +'<div style="font-size:40px;font-weight:800;margin:8px 0" dir="ltr">'+st.score+'/5</div>'
+ +(newBest?'<div class="sub">🏆 رقم قياسي جديد!</div>':'<div class="sub">رقمك القياسي: <span dir="ltr">'+k.best+'/5</span></div>')
+ +'<div class="sub">🔥 سلسلة الأيام: <span dir="ltr">'+k.streak+'</span> يوم</div>'
+ +'<button id="qkAgain" class="cta" style="width:100%;margin-top:8px">العب تاني ⏱️</button>'
+ +'<button id="qkHome" class="lnk" style="width:100%;margin-top:6px">رجوع للتحدي</button></div>';
+ mx$("#app").innerHTML=h;
+ mx$("#qkAgain").onclick=function(){mxlQkPlay();};
+ mx$("#qkHome").onclick=function(){mxlQkHome();};
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -3341,6 +3456,7 @@ function bindClicks(){
   var mcp=e.target.closest("[data-mxcap]");if(mcp){mxlCap();return;}
   var mlb=e.target.closest("[data-mxlab]");if(mlb){mxlLabList();return;}
   var mtp=e.target.closest("[data-mxtpl]");if(mtp){mxlTpl();return;}
+  var mqk=e.target.closest("[data-mxqk]");if(mqk){mxlQkHome();return;}
  });
 }
 sload();
@@ -3356,6 +3472,8 @@ if(OWN){
   if(mxView==="mxlLab"){if(window.MXL_LAB_BACK){var f=window.MXL_LAB_BACK;window.MXL_LAB_BACK=null;f();return;}mxlLabList();return;}
   if(mxView==="mxlLabCat"){mxlLabList();return;}
   if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"||mxView==="mxlSr"||mxView==="mxlBdg"||mxView==="mxlCert"||mxView==="mxlCap"||mxView==="mxlLabList"||mxView==="mxlTpl"){maxlHome();return;}
+  if(mxView==="mxlQkPlay"){mxlQkHome();return;}
+  if(mxView==="mxlQk"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -3377,5 +3495,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
