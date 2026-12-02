@@ -573,18 +573,36 @@ function promState(id){
   if(balanceOf(id)<=0)return null;
   var paid=store.tx.some(function(t){return t.personId===id&&t.type==="owe"&&(t.createdAt||0)>(p.at||0);});
   if(paid&&p.date<todayISO())return null;
-  return {date:p.date,broken:p.date<todayISO()&&!paid};
+  return {date:p.date,amt:p.amt||0,broken:p.date<todayISO()&&!paid};
+}
+function plMap(){try{return JSON.parse(localStorage.getItem("daftar.promlog")||"{}")||{};}catch(e){return {};}}
+function plSave(m){try{localStorage.setItem("daftar.promlog",JSON.stringify(m));}catch(e){}}
+function plAdd(id,date,at,amt){var m=plMap(),a=(m[id]||[]).filter(function(x){return x.date<todayISO();});a.push({date:date,at:at,amt:amt||0});m[id]=a.slice(-20);plSave(m);}
+function plDrop(id,at){var m=plMap();if(m[id]){m[id]=m[id].filter(function(x){return x.at!==at;});plSave(m);}}
+function promNote(id){
+  var a=plMap()[id]||[],k=0,h=0,n=0,today=todayISO();
+  a.forEach(function(x){
+    if(x.date>=today)return;
+    var end=new Date(x.date+"T23:59:59").getTime(),sum=0;
+    store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"&&(t.createdAt||0)>x.at&&(t.createdAt||0)<=end)sum+=t.amount;});
+    n++;
+    if(sum>0&&(!x.amt||sum>=x.amt))k++;else if(sum>0)h++;
+  });
+  if(n<2)return "";
+  var txt=(k===n?'وفى بكل وعوده ('+n+')':(k===0&&h===0)?'ماوفاش بأي وعد من '+n:'وفى بـ '+k+' من '+n+' وعود')+((h&&k!==n)?'، وجزء من '+(h===1?'وعد':h+' وعود'):'');
+  return '<div class="hint" style="margin:6px 0 0;text-align:center">'+txt+'</div>';
 }
 function promRow(id){
   var b=balanceOf(id);if(b<=0)return "";
   var st=promState(id);
   if(!st)return '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-promise="'+id+'">سجّل وعد بالسداد</button></div>';
-  return '<div class="actions" style="margin-top:8px;align-items:center;gap:8px"><div class="hint" style="flex:1;margin:0;font-weight:700;'+(st.broken?'color:var(--neg,#c0392b)':'')+'">'+(st.broken?'الوعد '+esc(fmtDate(st.date))+' ومادفعش':'وعد بالسداد: '+esc(fmtDate(st.date)))+'</div><button class="btn ghost" data-promdel="'+id+'" style="height:40px;padding:0 14px">شيل الوعد</button></div>';
+  return '<div class="actions" style="margin-top:8px;align-items:center;gap:8px"><div class="hint" style="flex:1;margin:0;font-weight:700;'+(st.broken?'color:var(--neg,#c0392b)':'')+'">'+(st.broken?'الوعد '+esc(fmtDate(st.date))+' ومادفعش':'وعد بالسداد: '+esc(fmtDate(st.date))+(st.amt?' ('+money(st.amt)+')':''))+'</div><button class="btn ghost" data-promdel="'+id+'" style="height:40px;padding:0 14px">شيل الوعد</button></div>';
 }
 function promSheet(id){
   var p=personById(id);if(!p)return;
-  function put(d){var m=pmMap();m[id]={date:d,at:Date.now()};pmSave(m);closeSheet();renderPerson(id);toast("اتسجل الوعد");}
+  function put(d){var m=pmMap(),old=m[id];if(old&&old.date>=todayISO())plDrop(id,old.at);var at=Date.now(),av=parseFloat((document.getElementById("pmamt").value||"").replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,""))||0;m[id]={date:d,at:at,amt:av};pmSave(m);plAdd(id,d,at,av);closeSheet();renderPerson(id);toast("اتسجل الوعد");}
   openSheet('<h3 id="sheetTitle">وعد '+esc(p.name)+' بالسداد</h3><div class="hint" style="margin:0 0 10px">هتظهر علامة لو الميعاد عدّى ومفيش دفع.</div>'
+    + '<div class="field"><label for="pmamt">المبلغ المتفق عليه (اختياري)</label><input id="pmamt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>'
     + '<div class="quick" id="pmq"><button data-pd="1">بكرة</button><button data-pd="3">بعد 3 أيام</button><button data-pd="7">بعد أسبوع</button><button data-pd="14">بعد أسبوعين</button></div>'
     + '<div class="field"><label for="pmdt">أو اختار تاريخ</label><input id="pmdt" type="date" value="'+addDaysISO(7)+'"></div>'
     + '<div class="rowbtns"><button class="btn wide" id="pmsave">سجّل الوعد</button></div>');
@@ -829,7 +847,7 @@ function renderPerson(id){
         + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-remind="'+p.id+'">'+I.wa+'تذكير على واتساب</button></div>' : '')
         + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost" data-part="'+p.id+'">سدّد جزء</button><button class="btn ghost" data-settle="'+p.id+'">سدّد الحساب كله</button></div>' : '')
         + (txs.length ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-statement="'+p.id+'">شارك كشف حساب</button></div><div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-stmtimg="'+p.id+'">كشف الحساب كصورة</button></div>' : '')
-      + promRow(p.id)
+      + promRow(p.id)+promNote(p.id)
       + '</section>'
       + '<div class="actions" style="margin:4px 0 10px"><button class="btn ghost wide" data-rec="'+p.id+'">تكرار شهري'+(recCount(p.id)?' ('+recCount(p.id)+')':'')+'</button></div>'
       + '<div class="sectionhead"><h2>الحركات</h2><span class="count">'+txs.length+'</span></div>'
@@ -1180,7 +1198,7 @@ document.addEventListener("click",function(e){
   }
   if((el=e.target.closest("[data-rec]"))){ recSheet(el.dataset.rec); return; }
   if((el=e.target.closest("[data-promise]"))){ promSheet(el.dataset.promise); return; }
-  if((el=e.target.closest("[data-promdel]"))){ var pid=el.dataset.promdel,pm=pmMap();delete pm[pid];pmSave(pm);renderPerson(pid);return; }
+  if((el=e.target.closest("[data-promdel]"))){ var pid=el.dataset.promdel,pm=pmMap();if(pm[pid])plDrop(pid,pm[pid].at);delete pm[pid];pmSave(pm);renderPerson(pid);return; }
   if((el=e.target.closest("[data-todaychase]"))){
     var L=todayChase();if(!L.length)return;
     if(L.length===1){go("#/p/"+encodeURIComponent(L[0].id));return;}
