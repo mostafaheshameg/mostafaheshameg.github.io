@@ -341,7 +341,7 @@ function balanceOf(id){
 function totals(){
   var due=0, owe=0;
   store.tx.forEach(function(t){
-    if(t.type==="due") due+=t.amount; else owe+=t.amount;
+    if(t.type==="due") due+=t.amount; else if(t.wo) due-=t.amount; else owe+=t.amount;
   });
   return {due:Math.round(due*100)/100, owe:Math.round(owe*100)/100, net:Math.round((due-owe)*100)/100};
 }
@@ -370,11 +370,11 @@ function lateOf(id){
 function lateCount(){ var n=0; store.people.forEach(function(p){ if(lateOf(p.id)) n++; }); return n; }
 function monthStats(){
   var m=todayISO().slice(0,7), a=0, b=0;
-  store.tx.forEach(function(t){ if((t.date||"").slice(0,7)===m){ if(t.type==="due") a+=t.amount; else b+=t.amount; } });
+  store.tx.forEach(function(t){ if(!t.wo&&(t.date||"").slice(0,7)===m){ if(t.type==="due") a+=t.amount; else b+=t.amount; } });
   var top=null, tb=0;
   store.people.forEach(function(p){ var x=balanceOf(p.id); if(x>tb){ tb=x; top=p; } });
   var wa=0,wb=0,wn=0,lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()-6);var li=lim.getFullYear()+"-"+("0"+(lim.getMonth()+1)).slice(-2)+"-"+("0"+lim.getDate()).slice(-2);
-  store.tx.forEach(function(t){ if((t.date||"")>=li){ wn++; if(t.type==="due") wa+=t.amount; else wb+=t.amount; } });
+  store.tx.forEach(function(t){ if(!t.wo&&(t.date||"")>=li){ wn++; if(t.type==="due") wa+=t.amount; else wb+=t.amount; } });
   return {a:a,b:b,top:top,tb:tb,wa:wa,wb:wb,wn:wn};
 }
 function ymOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);}
@@ -571,7 +571,7 @@ function addDaysISO(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFul
 function promState(id){
   var p=pmMap()[id];if(!p||!p.date)return null;
   if(balanceOf(id)<=0)return null;
-  var paid=store.tx.some(function(t){return t.personId===id&&t.type==="owe"&&(t.createdAt||0)>(p.at||0);});
+  var paid=store.tx.some(function(t){return t.personId===id&&t.type==="owe"&&!t.wo&&(t.createdAt||0)>(p.at||0);});
   if(paid&&p.date<todayISO())return null;
   return {date:p.date,amt:p.amt||0,broken:p.date<todayISO()&&!paid};
 }
@@ -584,7 +584,7 @@ function promNote(id){
   a.forEach(function(x){
     if(x.date>=today)return;
     var end=new Date(x.date+"T23:59:59").getTime(),sum=0;
-    store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"&&(t.createdAt||0)>x.at&&(t.createdAt||0)<=end)sum+=t.amount;});
+    store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"&&!t.wo&&(t.createdAt||0)>x.at&&(t.createdAt||0)<=end)sum+=t.amount;});
     n++;
     if(sum>0&&(!x.amt||sum>=x.amt))k++;else if(sum>0)h++;
   });
@@ -608,6 +608,16 @@ function promSheet(id){
     + '<div class="rowbtns"><button class="btn wide" id="pmsave">سجّل الوعد</button></div>');
   document.getElementById("pmq").addEventListener("click",function(e){var b=e.target.closest("[data-pd]");if(b)put(addDaysISO(+b.dataset.pd));});
   document.getElementById("pmsave").addEventListener("click",function(){var v=document.getElementById("pmdt").value;if(!v||v<=todayISO()){toast("اختار تاريخ جاي");return;}put(v);});
+}
+function woSheet(id){
+  var p=personById(id),b=balanceOf(id);if(!p||b<=0)return;
+  openSheet('<h3 id="sheetTitle">مسامحة '+esc(p.name)+'</h3><div class="hint" style="margin:0 0 12px">هتقفل الباقي ('+money(b)+') على إنه مسامحة، مش دفع. الحركة هتفضل في السجل وتقدر تمسحها لو غيّرت رأيك.</div>'
+    + '<div class="rowbtns"><button class="btn danger wide" id="woYes">أيوه، سامحته</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="woNo">لأ</button></div>');
+  document.getElementById("woNo").addEventListener("click",closeSheet);
+  document.getElementById("woYes").addEventListener("click",function(){
+    store.tx.push({id:uid(),personId:id,type:"owe",amount:b,note:"مسامحة",wo:true,date:todayISO(),createdAt:Date.now()});
+    save();buzz();closeSheet();renderPerson(id);toast("اتقفل بمسامحة. امسح الحركة لو عايز ترجّعه");
+  });
 }
 function thanksOffer(pid,prev){
   var p=personById(pid);if(!p||!(prev>0)||balanceOf(pid)!==0)return;
@@ -821,7 +831,7 @@ function renderPerson(id){
     var due=t.type==="due";
     return '<li class="tx '+(due?"due":"owe")+'">'
       + '<div class="badge">'+(due?"+":"−")+'</div>'
-      + '<div class="body" data-edittx="'+t.id+'"><div class="t1">'+(due?"ليا عليه":"عليا له")+'</div>'
+      + '<div class="body" data-edittx="'+t.id+'"><div class="t1">'+(t.wo?"مسامحة":due?"ليا عليه":"عليا له")+'</div>'
       + '<div class="t2">'+esc(fmtDate(t.date))+(t.note?' · '+esc(t.note):'')+(t.due?' · ميعاد '+esc(fmtDate(t.due)):'')+(due&&t.due&&t.due<todayISO()&&b>0?'<span class="lateb">متأخر</span>':'')+'</div></div>'
       + '<div class="amt num">'+money(t.amount)+'</div>'
       + '<button class="del" data-del="'+t.id+'" aria-label="مسح">'+I.trash+'</button>'
@@ -848,6 +858,7 @@ function renderPerson(id){
         + (b!==0 ? '<div class="actions" style="margin-top:8px"><button class="btn ghost" data-part="'+p.id+'">سدّد جزء</button><button class="btn ghost" data-settle="'+p.id+'">سدّد الحساب كله</button></div>' : '')
         + (txs.length ? '<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-statement="'+p.id+'">شارك كشف حساب</button></div><div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-stmtimg="'+p.id+'">كشف الحساب كصورة</button></div>' : '')
       + promRow(p.id)+promNote(p.id)
+      + (b>0?'<div class="actions" style="margin-top:8px"><button class="btn ghost wide" data-writeoff="'+p.id+'">مسامحة في الباقي</button></div>':'')
       + '</section>'
       + '<div class="actions" style="margin:4px 0 10px"><button class="btn ghost wide" data-rec="'+p.id+'">تكرار شهري'+(recCount(p.id)?' ('+recCount(p.id)+')':'')+'</button></div>'
       + '<div class="sectionhead"><h2>الحركات</h2><span class="count">'+txs.length+'</span></div>'
@@ -1122,7 +1133,7 @@ function ageTxt(d){return d===1?"يوم":d===2?"يومين":(d>=3&&d<=10)?d+" أ
 function suggestTone(d){return d>45?"firm":d>=14?"formal":"soft";}
 function msgMap(){try{return JSON.parse(localStorage.getItem("daftar.msgd")||"{}")||{};}catch(e){return {};}}
 function payHint(id){
-  var ds=[];store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"&&/^\d{4}-\d{2}-\d{2}/.test(t.date||""))ds.push(new Date(t.date+"T12:00:00"));});
+  var ds=[];store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"&&!t.wo&&/^\d{4}-\d{2}-\d{2}/.test(t.date||""))ds.push(new Date(t.date+"T12:00:00"));});
   if(ds.length<2) return "";
   var n=ds.length,need=Math.ceil(n*0.6);
   function cnt(f){var c=0;ds.forEach(function(d){if(f(d.getDate()))c++;});return c;}
@@ -1136,7 +1147,7 @@ function payHint(id){
 }
 function capOf(id){try{return +(JSON.parse(localStorage.getItem("daftar.caps")||"{}")[id])||0;}catch(e){return 0;}}
 function setCap(id,v){try{var C=JSON.parse(localStorage.getItem("daftar.caps")||"{}")||{};if(v>0)C[id]=v;else delete C[id];localStorage.setItem("daftar.caps",JSON.stringify(C));}catch(e){}}
-function quietN(id){var L={};try{L=JSON.parse(localStorage.getItem("daftar.msgl")||"{}")||{};}catch(e){}var a=L[id]||[],pay=0;store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"){var c=t.createdAt||Date.parse(t.date)||0;if(c>pay)pay=c;}});return a.filter(function(x){return x>pay;}).length;}
+function quietN(id){var L={};try{L=JSON.parse(localStorage.getItem("daftar.msgl")||"{}")||{};}catch(e){}var a=L[id]||[],pay=0;store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"&&!t.wo){var c=t.createdAt||Date.parse(t.date)||0;if(c>pay)pay=c;}});return a.filter(function(x){return x>pay;}).length;}
 function markMsgd(id){try{var L=JSON.parse(localStorage.getItem("daftar.msgl")||"{}")||{};var a=L[id]||[];if(!a.length||Date.now()-a[a.length-1]>36e5)a.push(Date.now());L[id]=a.slice(-10);localStorage.setItem("daftar.msgl",JSON.stringify(L));}catch(e){}var m=msgMap();m[id]=Date.now();try{localStorage.setItem("daftar.msgd",JSON.stringify(m));}catch(e){}}
 function msgAgo(id){var t=msgMap()[id];if(!t)return "";var d=Math.floor((Date.now()-t)/864e5);return d<=0?"النهارده":d===1?"امبارح":d===2?"من يومين":(d<=10?"من "+d+" أيام":"من "+d+" يوم");}
 function remindSheet(id){
@@ -1197,6 +1208,7 @@ document.addEventListener("click",function(e){
     return;
   }
   if((el=e.target.closest("[data-rec]"))){ recSheet(el.dataset.rec); return; }
+  if((el=e.target.closest("[data-writeoff]"))){ woSheet(el.dataset.writeoff); return; }
   if((el=e.target.closest("[data-promise]"))){ promSheet(el.dataset.promise); return; }
   if((el=e.target.closest("[data-promdel]"))){ var pid=el.dataset.promdel,pm=pmMap();if(pm[pid])plDrop(pid,pm[pid].at);delete pm[pid];pmSave(pm);renderPerson(pid);return; }
   if((el=e.target.closest("[data-todaychase]"))){
