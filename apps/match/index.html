@@ -206,6 +206,8 @@
         <button class="big-btn" id="leagueBtn" style="background:#8d6e63;">دوري الحارة 🏅</button>
         <button class="big-btn" id="cupBtn" style="background:#4a148c;">الدورة الرمضانية 🌙</button>
         <button class="big-btn" id="storyBtn" style="background:#5d4037;">ماتش القصة 📖</button>
+        <button class="big-btn" id="derbyBtn" style="background:#6a1b9a;">ديربي الروح 🟣</button>
+        <p id="derbyRecord" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
         <button class="big-btn" id="jglBtn" style="background:#37474f;">تدريب النجم ⚽</button>
         <p id="trophyCase" style="text-align:center;font-size:.75rem;margin:6px 0 0;opacity:.9;"></p>
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
@@ -403,6 +405,8 @@ var sWhistle=function(){ tone(2100,0.18,'square',0.08,0); tone(2100,0.3,'square'
 var sGoal=function(){ tone(523,0.14,'sine',0.18,0); tone(659,0.14,'sine',0.18,0.12); tone(784,0.3,'sine',0.2,0.24); noise(0.9,0.12); };
 var sBounce=function(){ noise(0.05,0.04); };
 var sBad=function(){ tone(260,0.2,'sawtooth',0.1,0); tone(180,0.35,'sawtooth',0.1,0.15); };
+var sDerbyIntro=function(){ tone(98,0.5,'sawtooth',0.12,0); tone(65,0.7,'sawtooth',0.1,0.12); noise(1.2,0.08); };
+var sDerbyWin=function(){ tone(392,0.15,'sine',0.18,0); tone(494,0.15,'sine',0.18,0.14); tone(587,0.15,'sine',0.18,0.28); tone(784,0.5,'sine',0.2,0.42); noise(1.4,0.14); };
 
 soundBtn.addEventListener('click',function(){
   soundOn=!soundOn; soundBtn.textContent=soundOn?'🔊':'🔇';
@@ -423,6 +427,7 @@ var GAME_DATA={
     {name:'ميسي (البرغوث)', num:10, color:'#0288d1', role:'مستحيل تاخد منه الكورة', speed:1.1, shot:1.05, dribble:1.3},
     {name:'صلاح (الفرعون)', num:11, color:'#c62828', role:'أسرع من البرق', speed:1.3, shot:1.1, dribble:1.05}
   ],
+  rival:{team:'صقور الجناحين', captain:'صاعقة سمير', kit:'#6a1b9a', shorts:'#241b2e'},
   legends:[
     {name:'كابتن حمادة (الشعلة)', num:9, color:'#ff6f00', role:'شوتته الأرضية ماتتشالش', speed:1.15, shot:1.45, dribble:1.1},
     {name:'بيبو (الصاروخ)', num:99, color:'#00838f', role:'أسرع من أي حد في الحارة', speed:1.45, shot:1.2, dribble:1.1},
@@ -440,6 +445,15 @@ var LS_LEGEND='match_legend', LEGEND_COST=300;
 function legendWeekIdx(){ return hashStr(weekKey())%GAME_DATA.legends.length; }
 function legendOfWeek(){ return GAME_DATA.legends[legendWeekIdx()]; }
 function legendOwned(){ try{ return localStorage.getItem(LS_LEGEND)===weekKey(); }catch(e){ return false; } }
+function loadRival(){ try{ var r=JSON.parse(localStorage.getItem('match_rival')||'null'); if(r&&typeof r.w==='number') return r; }catch(e){} return {w:0,d:0,l:0,level:1}; }
+function saveRival(r){ try{ localStorage.setItem('match_rival',JSON.stringify(r)); }catch(e){} }
+function renderDerbyLine(){
+  var el=document.getElementById('derbyRecord'); if(!el) return;
+  var r=loadRival(), rv=GAME_DATA.rival;
+  el.textContent=r.w+r.d+r.l>0?
+    ('ضد '+rv.team+': '+r.w+' فوز - '+r.d+' تعادل - '+r.l+' خسارة | مستوى الصقور: '+r.level+' 🔥'):
+    (rv.team+' وكابتنهم '+rv.captain+' بيتحدوك.. أول ديربي ليك 🟣');
+}
 function starList(){ var l=GAME_DATA.stars.slice(); if(legendOwned()) l.push(legendOfWeek()); return l; }
 var PITCHES=[
   {id:'grass', name:'نجيل 🌿'},
@@ -687,8 +701,9 @@ function starLook(){
 }
 function playerLook(p){
   var mine=p.team===0;
-  return {kit: p.role==='GK'?(mine?'#f6c445':'#8a8a8a'):(mine?'#e53935':'#1e88e5'),
-    shorts: p.role==='GK'?'#2b2b2b':(mine?'#f5f5f5':'#0d2b52'),
+  var derby=st&&st.derby;
+  return {kit: p.role==='GK'?(mine?'#f6c445':'#8a8a8a'):(mine?'#e53935':(derby?GAME_DATA.rival.kit:'#1e88e5')),
+    shorts: p.role==='GK'?'#2b2b2b':(mine?'#f5f5f5':(derby?GAME_DATA.rival.shorts:'#0d2b52')),
     skin:SKINS[(p.idx+p.team)%4], hair:HAIRS[(p.idx*2+p.team)%5],
     style:['short','long','curly'][(p.idx+p.team)%3],
     number:PNUMS[p.idx], name:''};
@@ -954,7 +969,7 @@ function newMatch(pitch){
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,z:0,vz:0,cv:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0,holdT:0},
     controlled:null, controlled2:null, versus:false, stealCd:0, skillCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
-    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false,
+    pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false, derby:false, rivalLevel:1,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
     replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1, tactic:'balance', tacticT:0, tacticTold:false,
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
@@ -1237,7 +1252,7 @@ function step(dt){
   if(!st.halfDone&&!st.golden&&!st.over&&st.t>0&&st.t<=st.t0/2){
     st.halfDone=true;
     openQuiz();
-  } st.level=1+Math.floor((st.my+st.op)/2);
+  } st.level=(st.derby?st.rivalLevel:1)+Math.floor((st.my+st.op)/2);
   if(commCd>0) commCd-=dt;
   if(st.netT>0) st.netT-=dt;
   if(st.skillCd>0) st.skillCd-=dt;
@@ -1803,7 +1818,7 @@ function leagueSorted(lg){
   return Object.keys(lg.table).map(function(n){ return {name:n,r:lg.table[n]}; })
     .sort(function(a,b){ var d=b.r.pts-a.r.pts; if(d) return d; d=(b.r.gf-b.r.ga)-(a.r.gf-a.r.ga); if(d) return d; return b.r.gf-a.r.gf; });
 }
-function oppLabel(){ if(st.cup&&cup) return cup.opp; if(st.league&&st.oppName) return st.oppName; return awayNow; }
+function oppLabel(){ if(st.derby) return GAME_DATA.rival.team; if(st.cup&&cup) return cup.opp; if(st.league&&st.oppName) return st.oppName; return awayNow; }
 function renderLeague(){
   var lg=loadLeague();
   var rows=leagueSorted(lg);
@@ -2035,9 +2050,10 @@ function updateParticles(dt){
 
 /* ---------- جورنال الحارة ---------- */
 function journalHeadline(){
-  var s=st.stats, star=star().name.split(' ')[0];
+  var s=st.stats, starN=star().name.split(' ')[0];
   var R=function(a){ return a[Math.floor(Math.random()*a.length)]; };
   var opp=oppLabel();
+  if(st.endCtx==='derby') return st.my===st.op?'ديربي الروح بلا غالب.. '+GAME_DATA.rival.captain+' يوعد بالحسم 🟣':(st.my>st.op?'ديربي الروح: الحارة تذبح الصقور في عقر الديربي! 🔥':'فضيحة الديربي: '+GAME_DATA.rival.captain+' يسرق براءة الحارة! 🟣');
   if(st.endCtx==='versus') return st.my===st.op?'ديربي الجيران يحسم بالتعادل.. الريماچ قريب 👥':(st.my>st.op?'ديربي الجيران: الأحمر يحسمها في عقر الحارة! 🔴':'ديربي الجيران: الأزرق يسرق البراءة! 🔵');
   if(st.endCtx==='league'){
     if(st.leagueChamp) return 'رسمياً: الشوربجية بطل دوري الحارة! 🏆🎉';
@@ -2045,21 +2061,22 @@ function journalHeadline(){
     if(st.my===st.op) return 'تعادل في درب اللقب.. نقطة وعين على الصدارة';
     return 'تعثر مفاجئ في الدوري.. بس الليلة لسه طويلة 😤';
   }
-  if(st.endCtx==='cupChampion') return 'الحارة كلها نزلت تفرح: '+star+' بطل الدورة الرمضانية! 🏆';
-  if(st.endCtx==='cupOut') return 'ليلة نسيان في الدورة.. '+star+' يودع مبكراً';
-  if(st.endCtx==='cupSemi') return star+' يكتب تذكرة النهائي تحت الفوانيس 🌙';
-  if(st.endCtx==='challenge') return star+' في تحدي النجوم: '+st.my+(st.my===1?' جون':' جوان')+' في دقيقة!';
-  if(st.my-st.op>=3) return R(['مذلة كروية في الحارة.. '+star+' ميرحمش!','سهرة من الطراز الرفيع: '+star+' يمطر '+opp+' جوان']);
-  if(st.my>st.op&&s.late) return R(['في الوقت القاتل! '+star+' يقتنص الفوز','مجنون يا '+star+'.. الجون في الآخر خالص!']);
-  if(st.my>st.op&&s.maxDeficit>0) return 'ريمونتادا! '+star+' يقلب الطاولة على '+opp;
-  if(st.my>st.op) return star+' يقود الحارة لفوز مستحق على '+opp;
+  if(st.endCtx==='cupChampion') return 'الحارة كلها نزلت تفرح: '+starN+' بطل الدورة الرمضانية! 🏆';
+  if(st.endCtx==='cupOut') return 'ليلة نسيان في الدورة.. '+starN+' يودع مبكراً';
+  if(st.endCtx==='cupSemi') return starN+' يكتب تذكرة النهائي تحت الفوانيس 🌙';
+  if(st.endCtx==='challenge') return starN+' في تحدي النجوم: '+st.my+(st.my===1?' جون':' جوان')+' في دقيقة!';
+  if(st.my-st.op>=3) return R(['مذلة كروية في الحارة.. '+starN+' ميرحمش!','سهرة من الطراز الرفيع: '+starN+' يمطر '+opp+' جوان']);
+  if(st.my>st.op&&s.late) return R(['في الوقت القاتل! '+starN+' يقتنص الفوز','مجنون يا '+starN+'.. الجون في الآخر خالص!']);
+  if(st.my>st.op&&s.maxDeficit>0) return 'ريمونتادا! '+starN+' يقلب الطاولة على '+opp;
+  if(st.my>st.op) return starN+' يقود الحارة لفوز مستحق على '+opp;
   if(st.my===st.op) return R(['تعادل مثير في قمة الحارة.. والحسم الجاي','نقطة لكل فريق.. حرب أعصاب حتى الصافرة']);
-  return R(['ليلة سوداء في الحارة.. '+star+' عاجز أمام '+opp,'سقوط موجع.. وعين الحارة على الماتش الجاي']);
+  return R(['ليلة سوداء في الحارة.. '+starN+' عاجز أمام '+opp,'سقوط موجع.. وعين الحارة على الماتش الجاي']);
 }
 function journalPitchName(){
   return {grass:'ملعب النجيل',night:'الستاد الليلي',beach:'شاطئ الحارة',roof:'سطح العمارة',school:'ساحة المدرسة',street:'شارعنا'}[st.pitch]||'الملعب';
 }
 function journalModeName(){
+  if(st.derby) return 'ديربي الروح';
   if(st.cup) return 'الدورة الرمضانية';
   if(st.challenge) return 'تحدي النجوم';
   if(st.versus) return 'تحدي الجيران';
@@ -2069,18 +2086,25 @@ function journalModeName(){
 }
 function buildJournal(){
   var s=st.stats;
-  var star=star().name.split(' ')[0];
+  var starN=star().name.split(' ')[0];
   var issue=1; try{ issue=parseInt(localStorage.getItem('match_journal_n')||'0',10)+1; localStorage.setItem('match_journal_n',String(issue)); }catch(e){}
   document.getElementById('jIssue').textContent=issue;
   try{ document.getElementById('jDate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'}); }catch(e){ document.getElementById('jDate').textContent=''; }
   document.getElementById('jHead').textContent=journalHeadline();
   document.getElementById('jCap').textContent='من قلب '+journalPitchName()+' - '+journalModeName();
+  var R2=function(a){ return a[Math.floor(Math.random()*a.length)]; };
   var body=st.versus?('ديربي الجيران على موبايل واحد: انت '+st.my+' - '+st.op+' صاحبك. '):('النتيجة النهائية: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+oppLabel()+'. ');
-  body+='نجم اللقاء: '+star+' ('+star().role+'). ';
+  if(st.derby){
+    var capN=GAME_DATA.rival.captain;
+    if(st.my>st.op) body+='تعليق '+capN+' بعد الماتش: "'+R2(['استمتعوا بالليلة.. الجاية مش هتعدي','الماتش اتسرق والحارة كلها شافت','إحنا راجعين أقوى.. دي بداية بس'])+'" ';
+    else if(st.my===st.op) body+='تعليق '+capN+' بعد الماتش: "'+R2(['نقطتكم دي هدية.. الريماچ حسم','شفتوا؟ ماحدش يقدر يكسب ديربي الروح بسهولة'])+'" ';
+    else body+='تعليق '+capN+' بعد الماتش: "'+R2(['قولنا لكم.. الحارة دي ملعبنا','دي مش براءة.. دي سيادة كاملة','الديربي الجاي أصعب عليكم'])+'" ';
+  }
+  body+='نجم اللقاء: '+starN+' ('+star().role+'). ';
   if(s.saves>0) body+='حارسنا تصدى لـ'+s.saves+(s.saves===1?' تصويبة خطيرة':' تصويبات خطيرة')+'. ';
   if(s.late) body+='الحسم جاء في الدقائق الأخيرة وسط جنون الجمهور. ';
   if(st.scout&&st.scoutTold) body+='مصادر مقربة تؤكد أن دفاع '+awayNow+' درس أسلوب نجمنا جيداً.. لكن الحارة عرفت الطريق. ';
-  body+='الجمهور خرج من الملعب وهو يردد اسم '+star+'، والجميع يسأل: مين يقدر يقف قدام الحارة بعد كده؟';
+  body+='الجمهور خرج من الملعب وهو يردد اسم '+starN+'، والجميع يسأل: مين يقدر يقف قدام الحارة بعد كده؟';
   document.getElementById('jBody').textContent=body;
   try{ document.getElementById('jPhoto').src=document.getElementById('game').toDataURL('image/png'); }catch(e){ document.getElementById('jPhoto').style.display='none'; }
 }
@@ -2142,6 +2166,32 @@ function endMatch(){
       endBest.textContent='';
       addCredits(5);
     }
+    endOv.classList.add('open');
+    return;
+  }
+  if(st.derby){
+    st.endCtx='derby';
+    var rv=loadRival(), cap=GAME_DATA.rival.captain;
+    if(st.my>st.op){
+      rv.w++; rv.level=Math.min(rv.level+1,6);
+      endTitle.textContent='الديربي أحمر! 🔴🔥';
+      endText.textContent='كسبت '+GAME_DATA.rival.team+' '+st.my+'-'+st.op+'. '+cap+' مش هينام الليلة!';
+      addCredits(120);
+      sDerbyWin();
+    } else if(st.my===st.op){
+      rv.d++;
+      endTitle.textContent='الديربي اتعادل 🤝';
+      endText.textContent=st.my+'-'+st.op+'. '+cap+': الحسم في الريماچ!';
+      addCredits(40);
+    } else {
+      rv.l++; rv.level=Math.max(1,rv.level-1);
+      endTitle.textContent='الصقور خطفوا الديربي 🟣';
+      endText.textContent='خسرت '+st.my+'-'+st.op+'. '+cap+' بيقول في الحارة: ملعبنا دايماً 😏';
+      addCredits(15);
+    }
+    saveRival(rv);
+    endBest.textContent='المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥';
+    renderDerbyLine();
     endOv.classList.add('open');
     return;
   }
@@ -2543,6 +2593,24 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 
+function startDerby(){
+  newMatch();
+  lastMode='derby';
+  st.derby=true;
+  var rv=loadRival();
+  st.rivalLevel=Math.min(Math.max(rv.level,1),6);
+  st.level=st.rivalLevel;
+  awayNow=GAME_DATA.rival.team;
+  document.getElementById('awayName').textContent=awayNow;
+  buildSets(); applyStarSet();
+  askTactics(function(){
+    st.running=true;
+    crowdStart();
+    sDerbyIntro();
+    kickoffComment('ديربي الروح 🔥 '+GAME_DATA.rival.team+' نازلين بكابتنهم '+GAME_DATA.rival.captain+' 🎙️');
+    flash('ديربي الروح! '+GAME_DATA.rival.captain+' بيتحداك 🟣');
+  });
+}
 startBtn.addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
@@ -2591,6 +2659,11 @@ document.getElementById('versusBtn').addEventListener('click',function(){
   startOv.classList.remove('open');
   startVersus();
 });
+document.getElementById('derbyBtn').addEventListener('click',function(){
+  ac(); sWhistle();
+  startOv.classList.remove('open');
+  startDerby();
+});
 document.getElementById('cupBtn').addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
@@ -2602,6 +2675,7 @@ againBtn.addEventListener('click',function(){
   if(lastMode==='challenge'){ startChallenge(); }
   else if(lastMode==='street'){ startStreet(); }
   else if(lastMode==='versus'){ startVersus(); }
+  else if(lastMode==='derby'){ startDerby(); }
   else if(lastMode==='league'){ var lg2=loadLeague(); if(lg2.round<5){ startLeagueMatch(); } else { startOv.classList.add('open'); } }
   else if(lastMode==='story'){ if(loadStory()>=STORY.length){ startOv.classList.add('open'); } else { startStoryChapter(loadStory()); } }
   else if(lastMode==='cup'&&cup){ startCupMatch(); }
@@ -2613,6 +2687,7 @@ againBtn.addEventListener('click',function(){
   var prev=0; try{ prev=parseInt(localStorage.getItem(LS_CH+sc.key)||'0',10)||0; }catch(e){}
   document.getElementById('chBest').textContent=prev>0?('أفضل نتيجتك الأسبوع ده: '+prev+' نقطة'):'لسه مجربتوش.. ٦٠ ثانية، جون = ١٠٠ نقطة، والقلب بونص!';
   renderShop();
+  renderDerbyLine();
   var tr2=loadTrophies();
   document.getElementById('trophyCase').textContent=tr2.length?('خزانة البطولات: '+'🏆'.repeat(Math.min(tr2.length,5))+' ×'+tr2.length):'خزانة البطولات فاضية.. الدورة الرمضانية مستنياك 🌙';
 })();
