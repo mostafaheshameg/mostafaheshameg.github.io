@@ -1402,8 +1402,9 @@ var MXL_QZ = {
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 /* ---------- v74: تمرين على مقاسك — مولّد تمارين متكيف ---------- */
 var GR={
- int:function(a,b){return a+Math.floor(Math.random()*(b-a+1));},
- pick:function(arr){return arr[Math.floor(Math.random()*arr.length)];}
+ _r:function(){return Math.random();},
+ int:function(a,b){return a+Math.floor(GR._r()*(b-a+1));},
+ pick:function(arr){return arr[Math.floor(GR._r()*arr.length)];}
 };
 var LVLN=["","مبتدئ","متوسط","متقدم"];
 var MXL_GEN={
@@ -1600,11 +1601,149 @@ function mxlGen(ci){
  mx$("#mxSkip").onclick=function(){mxlExLibCat(ci);};
 }
 
+/* ---------- v75: تحدي صاحبك باللينك — تمارين متولّدة بسيد ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function duelBuild(seed,ci){
+ var old=GR._r;GR._r=mulberry32(seed);
+ var out=[];
+ try{
+  for(var i=0;i<5;i++){
+   var c2=ci>=0?ci:GR.int(0,5);
+   var pool=MXL_GEN[c2]||[];
+   var tpl=pool[Math.floor(GR._r()*pool.length)];
+   out.push({ci:c2,fn:tpl.fn,g:tpl.make()});
+  }
+ }finally{GR._r=old;}
+ return out;
+}
+function duelEnc(bits,t){t=Math.min(3599,Math.max(0,Math.round(t)));return (bits*3600+t).toString(36);}
+function duelDec(s){var v=parseInt(s,36);if(isNaN(v)||v<0)return null;var bits=Math.floor(v/3600);if(bits>31)return null;return{bits:bits,t:v%3600};}
+function duelScore(bits){var sc=0;for(var k=0;k<5;k++)if(bits&(1<<k))sc++;return sc;}
+function duelLink(seed,ci,enc){return SHARE_URL+"#/maxl/d/"+seed.toString(36)+"-"+(ci<0?9:ci)+(enc?"-"+enc:"");}
+function mxlDuel(){
+ setV("mxlDuel");mxCat=-1;setT("تحدي صاحبك");setBack(true);
+ var myD=store.duels||{},myN=Object.keys(myD).length;
+ var h='<div class="card" style="text-align:center"><h3>🤝 تحدي صاحبك</h3>'
+ +'<div class="sub">بنولّد 5 تمارين جديدة مربوطة بلينك واحد: ابعت اللينك لصاحبك، يحل نفس التمارين بالظبط، ولينك نتيجته يرجعلك — من غير تسجيل ولا سيرفر.'+(myN?' لعبت '+myN+' تحدي قبل كده.':'')+'</div>'
+ +'<div style="margin:8px 0 2px"><b>اختار قسم التحدي:</b></div><div id="duelCats">'
+ +'<button class="chip" data-duelcat="-1" style="cursor:pointer">🎲 متنوع</button>';
+ for(var i=0;i<6;i++)h+='<button class="chip" data-duelcat="'+i+'" style="cursor:pointer">'+esc(MAXL_DATA[i].cat)+'</button>';
+ h+='</div><button class="btn" id="duelGo" style="margin-top:10px">ولّد لينك التحدي 🤝</button><div id="duelOut"></div></div>';
+ mx$("#app").innerHTML=h;
+ var sel=-1;
+ mx$("#duelCats").addEventListener("click",function(e){
+  var b=e.target.closest("[data-duelcat]");if(!b)return;
+  sel=+b.dataset.duelcat;
+  var bs=mx$("#duelCats").querySelectorAll(".chip");
+  for(var i=0;i<bs.length;i++)bs[i].style.fontWeight="400";
+  b.style.fontWeight="700";
+ });
+ mx$("#duelGo").onclick=function(){
+  var seed=Math.floor(Math.random()*2147483647);
+  var link=duelLink(seed,sel,null);
+  var o=mx$("#duelOut");
+  o.innerHTML='<div class="taskbox" style="margin-top:10px"><b>اللينك جاهز!</b> ابعته لصاحبك، وبعد ما تلعب انت كمان هتعرفوا مين كسب:<br><code dir="ltr" style="word-break:break-all;font-size:12px">'+esc(link)+'</code></div>'
+  +'<div class="row2" style="margin-top:6px"><button class="btn g" id="duelCopy">انسخ اللينك</button><button class="btn" id="duelPlay">العب التحدي دلوقتي</button></div>';
+  mx$("#duelCopy").onclick=function(){
+   var b2=this;
+   function dn(){b2.textContent="اللينك اتنسخ ✓";setTimeout(function(){b2.textContent="انسخ اللينك";},1800);}
+   function fb(){var ta=document.createElement("textarea");ta.value=link;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");dn();}catch(e){prompt("انسخ اللينك:",link);}ta.remove();}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(dn,fb);else fb();
+  };
+  mx$("#duelPlay").onclick=function(){mxlDuelPlay(seed,sel);};
+ };
+}
+function mxlDuelPlay(seed,ci){
+ var rounds=duelBuild(seed,ci),i=0,bits=0,t0=Date.now();
+ setV("mxlDuelPlay");setT("تحدي صاحبك");setBack(true);
+ function round(){
+  var r=rounds[i],g=r.g;
+  window.MXL_DUEL_CUR={i:i,ans:g.ans,fn:r.fn,ci:r.ci,seed:seed,cat:ci};
+  var h='<div class="card"><span class="chip">🤝 تمرين '+(i+1)+'/5</span> <span class="chip">'+esc(MAXL_DATA[r.ci].cat)+'</span> <span class="chip">'+esc(r.fn)+'</span>'
+  +'<div class="taskbox"><b>المطلوب:</b> '+esc(g.ask)+'</div>'
+  +gridPrev(g.setup)
+  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+  +'<div class="row2"><button class="btn" id="mxOk" style="flex:1">تحقّق من الإجابة</button></div>'
+  +'<div class="feedback" id="mxfb"></div></div>';
+  mx$("#app").innerHTML=h;
+  var inp=mx$("#mxin");inp.focus();
+  var done=false;
+  function submit(){
+   if(done)return;
+   var v=inp.value.trim();if(!v)return;
+   var fb=mx$("#mxfb");
+   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+   var raw={};Object.keys(g.setup).forEach(function(k){raw[k]=g.setup[k];});
+   raw[g.cell]=v;
+   var got;try{got=FX.makeSheet(raw).get(g.cell);}catch(e){got=null;}
+   var want=g.need,ok=false;
+   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
+   else if(typeof want==="boolean"){ok=got===want;}
+   else{ok=got!=null&&String(got).trim()===String(want).trim();}
+   done=true;
+   var nb='<button class="btn" id="duelNext" style="margin-top:6px">'+(i<4?"التمرين اللي بعده ←":"شوف النتيجة 🏁")+"</button>";
+   if(ok){bits|=(1<<i);fb.className="feedback ok";fb.innerHTML="مظبوطة! ✓<br>"+nb;}
+   else{fb.className="feedback bad";fb.innerHTML='غلط ✗ الإجابة الصح كانت: <code dir="ltr">'+esc(g.ans)+"</code><br>"+nb;}
+   mx$("#duelNext").onclick=function(){i++;if(i<5)round();else finish();};
+  }
+  mx$("#mxOk").onclick=submit;
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ }
+ function finish(){
+  var t=Math.round((Date.now()-t0)/1000);
+  store.duels=store.duels||{};store.duels[seed]={r:bits,t:t,when:Date.now()};ssave();
+  var sc=duelScore(bits);
+  var link=duelLink(seed,ci,duelEnc(bits,t));
+  setV("mxlDuelRes");setT("نتيجة التحدي");setBack(true);
+  var h='<div class="card" style="text-align:center"><h3>🏁 خلّصت التحدي!</h3>'
+  +'<div style="font-size:34px;font-weight:800;margin:8px 0">'+sc+'/5</div>'
+  +'<div class="sub">في '+mmss(t)+'</div>'
+  +'<div class="taskbox" style="margin-top:10px;text-align:right"><b>ابعت لينك نتيجتك لصاحبك</b> عشان يشوف مين كسب:<br><code dir="ltr" style="word-break:break-all;font-size:12px">'+esc(link)+'</code></div>'
+  +'<div class="row2" style="margin-top:6px"><button class="btn g" id="duelCopy">انسخ لينك النتيجة</button><button class="btn" id="duelHome">رجوع للأدوات</button></div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#duelCopy").onclick=function(){
+   var b2=this;
+   function dn(){b2.textContent="اللينك اتنسخ ✓";setTimeout(function(){b2.textContent="انسخ لينك النتيجة";},1800);}
+   function fb(){var ta=document.createElement("textarea");ta.value=link;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");dn();}catch(e){prompt("انسخ اللينك:",link);}ta.remove();}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(dn,fb);else fb();
+  };
+  mx$("#duelHome").onclick=function(){mxlTools();};
+ }
+ round();
+}
+function mxlDuelResult(seed,ci,enc){
+ var d=duelDec(enc);
+ if(!d){mxlDuel();return;}
+ var sc=duelScore(d.bits);
+ var mine=(store.duels&&store.duels[seed])||null;
+ setV("mxlDuelRes");setT("نتيجة التحدي");setBack(true);
+ var h='<div class="card" style="text-align:center"><h3>🤝 نتيجة صاحبك</h3>'
+ +'<div style="font-size:34px;font-weight:800;margin:8px 0">'+sc+'/5</div>'
+ +'<div class="sub">في '+mmss(d.t)+'</div>';
+ if(mine){
+  var mySc=duelScore(mine.r);
+  h+='<div class="taskbox" style="margin-top:10px"><b>نتيجتك انت:</b> '+mySc+'/5 في '+mmss(mine.t)+'</div>';
+  var win;
+  if(sc>mySc)win="صاحبك كسب التحدي 🏆";
+  else if(sc<mySc)win="كسبت انت التحدي 🏆";
+  else if(d.t<mine.t)win="تعادلتوا في النقاط، بس صاحبك كان أسرع 🏆";
+  else if(d.t>mine.t)win="تعادلتوا في النقاط، بس انت كنت أسرع 🏆";
+  else win="تعادل كامل! 🤝";
+  h+='<div style="font-size:20px;font-weight:800;margin:8px 0">'+win+'</div>';
+ }else{
+  h+='<div class="sub" style="margin-top:8px">انت لسه ملعبتش التحدي ده — العبه وقارن بنفسك!</div>';
+ }
+ h+='<div class="row2" style="margin-top:8px"><button class="btn g" id="duelPlay">العب نفس التحدي</button><button class="btn" id="duelHome">رجوع للأدوات</button></div></div>';
+ mx$("#app").innerHTML=h;
+ mx$("#duelPlay").onclick=function(){mxlDuelPlay(seed,ci);};
+ mx$("#duelHome").onclick=function(){mxlTools();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -4051,6 +4190,7 @@ function mxlTools(){
  var h='<div class="card" style="text-align:center"><h3>🧰 أدوات الماكسل</h3><div class="sub">كل الأدوات الإضافية في مكان واحد.</div></div>';
  var wk=mxWeek(),rcW=store.rc[wk.id];
  h+='<div class="entry" id="mxrace"><div class="eicon">🏁</div><div><h4>سباق الأسبوع '+wk.w+'</h4><span class="lv">امتحان موقوت على قسم '+esc(MAXL_DATA[wk.cat].cat)+(rcW?' · أحسن نتيجتك: '+rcW.s+'/'+rcW.t+' في '+mmss(rcW.u):' · لسه ملعبتش')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxduel="1"><div class="eicon">🤝</div><div><h4>تحدي صاحبك</h4><span class="lv">ولّد 5 تمارين بلينك واحد: صاحبك يحل نفس التمارين، ولينك نتيجته يرجعلك مين كسب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -4114,6 +4254,7 @@ function bindClicks(){
   var mxl2=e.target.closest("[data-mxexlib]");if(mxl2){mxlExLibCat(+mxl2.dataset.mxexlib);return;}
   var mfx=e.target.closest("[data-mxfx]");if(mfx){mxlFxRun(+mfx.dataset.ci,mfx.dataset.kind,+mfx.dataset.idx);return;}
   var mgn=e.target.closest("[data-mxgen]");if(mgn){mxlGen(+mgn.dataset.mxgen);return;}
+  var mdu=e.target.closest("[data-mxduel]");if(mdu){mxlDuel();return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
 }
@@ -4138,6 +4279,7 @@ if(OWN){
   if(mxView==="mxlSv"){mxlTools();return;}
   if(mxView==="mxlFxEx"){mxlExLibCat(mxCat);return;}
   if(mxView==="mxlGen"){mxlExLibCat(mxCat);return;}
+  if(mxView==="mxlDuel"||mxView==="mxlDuelPlay"||mxView==="mxlDuelRes"){mxlTools();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -4147,6 +4289,8 @@ if(OWN){
  maxlHome();
  function fromHash(){
   if(location.hash==="#/maxl"){maxlHome();return;}
+  var md=/^#\/maxl\/d\/([0-9a-z]+)-(\d)(?:-([0-9a-z]+))?/.exec(location.hash);
+  if(md){var dseed=parseInt(md[1],36),dci=(+md[2]===9?-1:+md[2]);if(md[3])mxlDuelResult(dseed,dci,md[3]);else mxlDuelPlay(dseed,dci);return;}
   var mg=/^#\/maxl\/(\d+)\/g\/([A-Za-z0-9_-]+)/.exec(location.hash);
   if(mg&&MAXL_DATA[+mg[1]]){var g2=ghUnpack(mg[2]);
    if(g2&&g2.r&&g2.r.length===((MXL_QZ[+mg[1]]||[]).length)){g2.r=g2.r.map(function(x){return{p:(typeof x.p==="string"?x.p.split("").map(Number):x.p),k:x.k?1:0,t:x.t||0};});mxlGhostIntro(+mg[1],g2);}
@@ -4162,5 +4306,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
