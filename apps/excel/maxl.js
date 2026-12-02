@@ -1565,7 +1565,7 @@ function mxlGen(ci){
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -1666,7 +1666,7 @@ function mxlDuelPlay(seed,ci){
   +'<div class="row2"><button class="btn" id="mxOk" style="flex:1">تحقّق من الإجابة</button></div>'
   +'<div class="feedback" id="mxfb"></div></div>';
   mx$("#app").innerHTML=h;
-  var inp=mx$("#mxin");inp.focus();
+  var inp=mx$("#mxin");
   var done=false;
   function submit(){
    if(done)return;
@@ -1832,7 +1832,7 @@ function mxlLifeRun(i){
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -1945,7 +1945,7 @@ function mxlStoryDay(i){
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -2076,13 +2076,14 @@ function mxlAuditCase(ci){
  var h=lifeCSS()+'<div class="card"><span class="chip">🕵️ '+esc(cs.t)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
  +audPaper(cs.aT,cs.itemT,"القيمة","A",cs.rowsA)
  +audPaper(cs.bT,cs.itemT,"القيمة","D",cs.rowsB)
+ +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_AUD_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -2215,13 +2216,14 @@ function mxlBankCase(ci){
  var h=lifeCSS()+'<div class="card"><span class="chip">🏦 '+esc(cs.t)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📜 '+esc(cs.rule)+'</b></div>'
  +bankPaper(cs,q.blank||0)
+ +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_BANK_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -2362,13 +2364,14 @@ function mxlRepCase(ci){
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +repDataPaper(cs)
  +repReportPaper(cs,done,ci)
+ +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_REP_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -2498,13 +2501,14 @@ function mxlLookCase(ci){
  var h=lifeCSS()+'<div class="card"><span class="chip">🔎 '+esc(cs.t)+'</span> <span class="chip">استعلام '+(qi+1)+'/3</span>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>💼 '+esc(cs.brief)+'</b></div>'
  +lookPaper(cs)
+ +mxG1Note()
  +'<div class="taskbox"><b>'+esc(q.ask)+'</b></div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">ردّ على العميل</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_LOOK_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -2626,13 +2630,14 @@ function mxlQstCase(ci){
  var h=lifeCSS()+'<div class="card"><span class="chip">💰 '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📢 '+esc(cs.brief)+'</b></div>'
  +qstPaper(cs)
+ +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_QST_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -2715,7 +2720,7 @@ function shftSetup(cs){
 }
 function shftPaper(cs){
  var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.place)+' — '+esc(cs.stamp)+'</div>'
- +'<table class="lifetbl"><tr><th class="rn"></th><th>البند</th><th>القيمة<span class="liferef">B</span></th></tr>';
+ +'<table class="lifetbl"><tr><th class="rn"></th><th>البند<span class="liferef">A</span></th><th>القيمة<span class="liferef">B</span></th></tr>';
  cs.rows.forEach(function(r,i){
   h+='<tr><td class="rn">'+r[1].slice(1)+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[3])+'</td></tr>';
  });
@@ -2750,13 +2755,14 @@ function mxlShftCase(ci){
  var h=lifeCSS()+'<div class="card"><span class="chip">📅 '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>🗓️ '+esc(cs.brief)+'</b></div>'
  +shftPaper(cs)
+ +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_SHFT_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -2876,13 +2882,14 @@ function mxlTxtCase(ci){
  var h=lifeCSS()+'<div class="card"><span class="chip">✂️ '+esc(cs.t)+'</span> <span class="chip">مهمة '+(qi+1)+'/3</span>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>🧹 '+esc(cs.brief)+'</b></div>'
  +txtPaper(cs)
+ +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">نضّف</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_TXT_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -3007,13 +3014,14 @@ function mxlStatCase(ci){
  var h=lifeCSS()+'<div class="card"><span class="chip">📊 '+esc(cs.t)+'</span> <span class="chip">تحليل '+(qi+1)+'/3</span>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +statPaper(cs)
+ +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">حلّل</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_STAT_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -3143,13 +3151,14 @@ function mxlClsCase(ci){
  var h=lifeCSS()+'<div class="card"><span class="chip">🚦 '+esc(cs.t)+'</span> <span class="chip">قرار '+(qi+1)+'/3</span>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +clsPaper(cs)
+ +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">صنّف</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
  window.MXL_CLS_CUR={ci:ci,qi:qi,ans:q.ans};
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -3174,11 +3183,146 @@ function mxlClsCase(ci){
  mx$("#mxSkip").onclick=function(){mxlCls();};
 }
 
+/* ---------- v87: رئيس اللجنة — INDEX/MATCH ---------- */
+var MXL_VTE=[
+ {icon:"🗳️",t:"انتخابات اتحاد الطلبة",place:"مدرسة المستقبل — لجنة الفرز",no:"فرز ١",stamp:"نتيجة رسمية",
+  brief:"الصناديق اتقفلت والأصوات اتعدّت. دورك كرئيس لجنة: تطلّع الفائز بالاسم من الكشف — من غير ما تدور بعينك.",
+  cols:["المرشح","الأصوات"],
+  rows:[["ليلى",63],["كريم",41],["سارة",55],["عمر",38],["مريم",47]],
+  qs:[
+   {ask:"في G1 احسب أكبر عدد أصوات وصل له أي مرشح. (دالة MAX).",
+    need:63,raw:"MAX",ans:"=MAX(B1:B5)",hint:"=MAX(B1:B5)"},
+   {ask:"في G1 اكتب اسم الفائز نفسه. MAX بيدّيك الرقم، MATCH بتلاقي مكانه، وINDEX بتجيب الاسم من عمود المرشحين. كومبو: INDEX(A...,MATCH(MAX(...),B...,0)).",
+    need:"ليلى",raw:"INDEX",ans:"=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))"},
+   {ask:"في G1 احسب الفائز خد كام في المية من إجمالي الأصوات. MAX على SUM في 100، مقرّبة من غير كسور.",
+    need:26,raw:"MAX",ans:"=ROUND(MAX(B1:B5)/SUM(B1:B5)*100,0)",hint:"=ROUND(MAX(B1:B5)/SUM(B1:B5)*100,0)"}]},
+ {icon:"🥈",t:"سباق المركز التاني",place:"نادي الشباب — انتخابات مجلس الإدارة",no:"فرز ٢",stamp:"نتيجة رسمية",
+  brief:"الكل بيتكلم عن الفائز، بس مجلس الإدارة عايز يعرف مين جاي تاني — ده اللي هيبقى نائب الرئيس. LARGE بتجيب تاني أكبر رقم.",
+  cols:["المرشح","الأصوات"],
+  rows:[["حسن",70],["دينا",66],["طارق",52],["ولاء",49],["سامي",44]],
+  qs:[
+   {ask:"في G1 احسب صاحب المركز التاني خد كام صوت. (LARGE(B1:B5,2) يعني تاني أكبر رقم).",
+    need:66,raw:"LARGE",ans:"=LARGE(B1:B5,2)",hint:"=LARGE(B1:B5,2)"},
+   {ask:"في G1 اكتب اسم صاحب المركز التاني — هو ده نائب الرئيس الجديد. نفس الكومبو بس بـ LARGE بدل MAX.",
+    need:"دينا",raw:"INDEX",ans:"=INDEX(A1:A5,MATCH(LARGE(B1:B5,2),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(LARGE(B1:B5,2),B1:B5,0))"},
+   {ask:"في G1 احسب الفرق بالأصوات بين الأول والتاني. MAX ناقص LARGE(...,2).",
+    need:4,raw:"LARGE",ans:"=MAX(B1:B5)-LARGE(B1:B5,2)",hint:"=MAX(B1:B5)-LARGE(B1:B5,2)"}]},
+ {icon:"🔎",t:"دور على المرشح",place:"لجنة النادي — شكاوى الناخبين",no:"فرز ٣",stamp:"استعلام",
+  brief:"ناخبين بيتصلوا يسألوا: «سلمى خدت كام صوت؟» بدل ما تدور بعينك في الكشف، MATCH تديك رقم الصف وINDEX تجيب الرقم اللي فيه.",
+  cols:["المرشح","الأصوات"],
+  rows:[["آية",88],["يوسف",34],["نور",100],["كريم",57],["سلمى",76],["عمر",43]],
+  qs:[
+   {ask:"في G1 اكتب سلمى واقفة في صف رقم كام في القايمة. (MATCH بالاسم بين علامتين تنصيص).",
+    need:5,raw:"MATCH",ans:'=MATCH("سلمى",A1:A6,0)',hint:'=MATCH("سلمى",A1:A6,0)'},
+   {ask:"في G1 اكتب سلمى خدت كام صوت بالظبط — INDEX على عمود الأصوات، وMATCH بالاسم يحدد الصف.",
+    need:76,raw:"INDEX",ans:'=INDEX(B1:B6,MATCH("سلمى",A1:A6,0))',hint:'=INDEX(B1:B6,MATCH("سلمى",A1:A6,0))'},
+   {ask:"في G1 عدّ كام مرشح خد 100 صوت بالظبط. (COUNTIF برقم من غير علامات).",
+    need:1,raw:"COUNTIF",ans:"=COUNTIF(B1:B6,100)",hint:"=COUNTIF(B1:B6,100)"}]},
+ {icon:"📉",t:"اللي محتاج دعاية",place:"حملة انتخابية — غرفة العمليات",no:"فرز ٤",stamp:"تقرير داخلي",
+  brief:"مدير الحملة عايز يعرف مين أضعف مرشح عشان يوجه له الدعاية الجاية. MIN هتقولك الرقم، والكومبو هيجيب الاسم.",
+  cols:["المرشح","الأصوات"],
+  rows:[["منى",59],["هشام",29],["رنا",81],["تامر",37],["داليا",52]],
+  qs:[
+   {ask:"في G1 احسب أقل عدد أصوات في الكشف. (دالة MIN).",
+    need:29,raw:"MIN",ans:"=MIN(B1:B5)",hint:"=MIN(B1:B5)"},
+   {ask:"في G1 اكتب اسم المرشح صاحب أقل أصوات. نفس كومبو الفائز بس بـ MIN.",
+    need:"هشام",raw:"INDEX",ans:"=INDEX(A1:A5,MATCH(MIN(B1:B5),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(MIN(B1:B5),B1:B5,0))"},
+   {ask:"في G1 عدّ كام مرشح خد أقل من 50 صوت — دول كلهم محتاجين الدعاية مش هو بس.",
+    need:2,raw:"COUNTIF",ans:'=COUNTIF(B1:B5,"<50")',hint:'=COUNTIF(B1:B5,"<50")'}]},
+ {icon:"🏆",t:"إعلان النتيجة",place:"مسرح المدرسة — الحفل الختامي",no:"فرز ٥",stamp:"إعلان رسمي",
+  brief:"لحظة الإعلان على المسرح. محتاج جملة تتكتب لوحدها: اسم الفائز وعدد أصواته — علامة & بلزق النصوص والأرقام في بعض.",
+  cols:["المرشح","الأصوات"],
+  rows:[["فارس",95],["لمى",72],["شريف",88],["بسنت",64],["عصام",79]],
+  qs:[
+   {ask:"في G1 احسب الفائز خد كام في المية من إجمالي الأصوات، مقرّبة من غير كسور.",
+    need:24,raw:"MAX",ans:"=ROUND(MAX(B1:B5)/SUM(B1:B5)*100,0)",hint:"=ROUND(MAX(B1:B5)/SUM(B1:B5)*100,0)"},
+   {ask:"في G1 اكتب جملة الإعلان كاملة: اسم الفائز & \" كسب بـ \" & أكبر عدد أصوات & \" صوت\" — المفروض تطلع «فارس كسب بـ 95 صوت».",
+    need:"فارس كسب بـ 95 صوت",raw:"INDEX",ans:'=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))&" كسب بـ "&MAX(B1:B5)&" صوت"',hint:'=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))&" كسب بـ "&MAX(B1:B5)&" صوت"'},
+   {ask:"في G1 احسب الفرق بين الأول والتاني كنسبة من إجمالي الأصوات، مقرّبة من غير كسور.",
+    need:2,raw:"LARGE",ans:"=ROUND((MAX(B1:B5)-LARGE(B1:B5,2))/SUM(B1:B5)*100,0)",hint:"=ROUND((MAX(B1:B5)-LARGE(B1:B5,2))/SUM(B1:B5)*100,0)"}]}
+];
+function vteSetup(cs){
+ var raw={};
+ cs.rows.forEach(function(r,i){
+  raw["A"+(i+1)]=r[0];
+  raw["B"+(i+1)]=r[1];
+ });
+ return raw;
+}
+function vtePaper(cs){
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.t)+' — كشف الفرز</div>'
+ +'<table class="lifetbl"><tr><th class="rn"></th><th>'+esc(cs.cols[0])+'<span class="liferef">A</span></th><th>'+esc(cs.cols[1])+'<span class="liferef">B</span></th></tr>';
+ cs.rows.forEach(function(r,i){
+  h+='<tr><td class="rn">'+(i+1)+'</td><td>'+esc(r[0])+'</td><td>'+r[1]+'</td></tr>';
+ });
+ return h+'</table></div>';
+}
+function mxlVte(){
+ setV("mxlVte");mxCat=-1;setT("رئيس اللجنة");setBack(true);
+ var done=(store.vte&&store.vte.done)||{};
+ var dn=0;MXL_VTE.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗳️ رئيس اللجنة</h3>'
+ +'<div class="sub">5 لجان فرز حقيقية: MAX وMIN وLARGE وكومبو INDEX+MATCH اللي بيغلب VLOOKUP.<br>خلّصت '+dn+' من 15 فرز.</div></div>';
+ MXL_VTE.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxvtec="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlVteCase(ci){
+ var cs=MXL_VTE[ci];if(!cs){mxlVte();return;}
+ var done=(store.vte&&store.vte.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗳️ الفرز خلص ✓</h3><div class="sub">خلّصت فرز "'+esc(cs.t)+'" — 3/3.</div>'
+  +vtePaper(cs)
+  +'<div class="row2"><button class="btn" id="vteBack">رجوع للجان</button>'+(ci<MXL_VTE.length-1?'<button class="btn g" id="vteNext">اللجنة اللي بعدها ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#vteBack").onclick=function(){mxlVte();};
+  var nx=mx$("#vteNext");if(nx)nx.onclick=function(){mxlVteCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var h=lifeCSS()+'<div class="card"><span class="chip">🗳️ '+esc(cs.t)+'</span> <span class="chip">فرز '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +vtePaper(cs)
+ +mxG1Note()
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">افرز</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_VTE_CUR={ci:ci,qi:qi,ans:q.ans};
+ var inp=mx$("#mxin");
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw=vteSetup(cs);raw.G1=v;
+  var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
+  if(got&&got.err){mistAdd({k:"vte",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"vte",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الفرز ده محتاج دالة "+q.raw+".";return;}
+  var want=q.need,ok=false;
+  if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
+  else{ok=got!=null&&String(got).trim()===String(want).trim();}
+  if(ok){
+   store.vte=store.vte||{done:{}};store.vte.done[ci+"|"+qi]=1;ssave();
+   fb.className="feedback ok";
+   fb.innerHTML="مظبوطة! ✓"+(qi<2?"":" — ده آخر فرز في اللجنة")+'<br><button class="btn" id="vteGo" style="margin:4px">'+(qi<2?"الفرز اللي بعده ←":"اقفل اللجنة ✓")+'</button>';
+   mx$("#vteGo").onclick=function(){mxlVteCase(ci);};
+  }
+  else{mistAdd({k:"vte",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة دي مش مظبوطة. راجع الكشف والقوسين.<br>تلميح: "+esc(q.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlVte();};
+}
+
+function mxG1Note(){return '<div class="sub" style="text-align:center;margin:0 0 2px">✏️ معادلتك بتتنفذ في خلية الإجابة <b dir="ltr">G1</b></div>';}
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -3334,7 +3478,7 @@ function exRun(ci){
   +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
   +'<div class="feedback" id="mxfb"></div></div>';
   mx$("#app").innerHTML=h;
-  var inp=mx$("#mxin");inp.focus();
+  var inp=mx$("#mxin");
   function submit(){
    var v=inp.value.trim();if(!v)return;
    var fb=mx$("#mxfb");
@@ -3520,7 +3664,7 @@ function bhRun(ci){
   +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإصلاح</button></div>'
   +'<div class="feedback" id="mxfb"></div></div>';
   mx$("#app").innerHTML=h;
-  var inp=mx$("#mxin");inp.focus();
+  var inp=mx$("#mxin");
   function submit(){
    var v=inp.value.trim();if(!v)return;
    var fb=mx$("#mxfb");
@@ -4307,7 +4451,7 @@ function mxlSc(i){
   +'<div class="row2"><button class="btn g" id="scSkip">تخطي</button><button class="btn" id="scOk">تحقّق</button></div>'
   +'<div class="feedback" id="scfb"></div></div>';
   mx$("#app").innerHTML=h;
-  var inp=mx$("#scin");inp.focus();
+  var inp=mx$("#scin");
   function submit(){
    var v=inp.value.trim();if(!v)return;
    var fb=mx$("#scfb");
@@ -4570,7 +4714,7 @@ function mistRetry(ts){
   +gridPrev(it.setup)
   +'<input id="mrin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
   +'<button class="btn" id="mrOk">تحقّق</button><div class="feedback" id="mrfb"></div></div>';
-  var inp=mx$("#mrin");inp.focus();
+  var inp=mx$("#mrin");
   function submit(){
    var v=inp.value.trim();if(!v)return;
    var fb=mx$("#mrfb");
@@ -4728,7 +4872,7 @@ function srRun(ts){
   +gridPrev(it.setup)
   +'<input id="srin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
   +'<button class="btn" id="srOk">تحقّق</button><div class="feedback" id="srfb"></div></div>';
-  var inp=mx$("#srin");inp.focus();
+  var inp=mx$("#srin");
   function submit(){
    var v=inp.value.trim();if(!v)return;
    var fb=mx$("#srfb");
@@ -4976,7 +5120,7 @@ function mxlCap(){
  +gridPrev(capPrevRaw(i))
  +'<input id="capIn" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn" id="capOk">تحقّق</button></div><div class="feedback" id="capfb"></div></div>';
- var inp=mx$("#capIn");inp.focus();
+ var inp=mx$("#capIn");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#capfb");
@@ -5593,7 +5737,7 @@ function mxlFxRun(ci,kind,idx){
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h;
- var inp=mx$("#mxin");inp.focus();
+ var inp=mx$("#mxin");
  function submit(){
   var v=inp.value.trim();if(!v)return;
   var fb=mx$("#mxfb");
@@ -5646,6 +5790,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxstat="1"><div class="eicon">📊</div><div><h4>محلل الدرجات</h4><span class="lv">5 فصول في الكنترول: المتوسط والوسيط والانحراف المعياري والترتيب ونسب النجاح ('+statN+'/15)</span></div><div class="st">‹</div></div>';
  var clsN=0;var clsDone=(store.cls&&store.cls.done)||{};for(var clsI=0;clsI<MXL_CLS.length;clsI++){for(var clsQ=0;clsQ<3;clsQ++)if(clsDone[clsI+"|"+clsQ])clsN++;}
  h+='<div class="entry" data-mxcls="1"><div class="eicon">🚦</div><div><h4>مصنّف النتائج</h4><span class="lv">5 ملفات قرارات: IF المتداخلة وAND وOR — القرار بيطلع لوحده ('+clsN+'/15)</span></div><div class="st">‹</div></div>';
+ var vteN=0;var vteDone=(store.vte&&store.vte.done)||{};for(var vteI=0;vteI<MXL_VTE.length;vteI++){for(var vteQ=0;vteQ<3;vteQ++)if(vteDone[vteI+"|"+vteQ])vteN++;}
+ h+='<div class="entry" data-mxvte="1"><div class="eicon">🗳️</div><div><h4>رئيس اللجنة</h4><span class="lv">5 لجان فرز: MAX وMIN وLARGE وكومبو INDEX+MATCH ('+vteN+'/15)</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -5731,6 +5877,8 @@ function bindClicks(){
   var msc2=e.target.closest("[data-mxstatc]");if(msc2){mxlStatCase(+msc2.dataset.mxstatc);return;}
   var mcl2=e.target.closest("[data-mxcls]");if(mcl2){mxlCls();return;}
   var mcc2=e.target.closest("[data-mxclsc]");if(mcc2){mxlClsCase(+mcc2.dataset.mxclsc);return;}
+  var mvt2=e.target.closest("[data-mxvte]");if(mvt2){mxlVte();return;}
+  var mvc2=e.target.closest("[data-mxvtec]");if(mvc2){mxlVteCase(+mvc2.dataset.mxvtec);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
@@ -5779,6 +5927,8 @@ if(OWN){
   if(mxView==="mxlStatCase"){mxlStat();return;}
   if(mxView==="mxlCls"){mxlTools();return;}
   if(mxView==="mxlClsCase"){mxlCls();return;}
+  if(mxView==="mxlVte"){mxlTools();return;}
+  if(mxView==="mxlVteCase"){mxlVte();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -5805,5 +5955,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
