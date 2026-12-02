@@ -155,6 +155,7 @@
           <li>الماتش دقيقتين. اللي يجيب جوان أكتر يكسب!</li>
         </ul>
         <button class="big-btn" id="startBtn">ماتش عادي 🔥</button>
+        <button class="big-btn" id="streetBtn" style="background:#546e7a;">كورة الشوارع 🧱</button>
       </div>
     </div>
 
@@ -238,6 +239,7 @@ function noise(d,v){
 var sKick=function(){ tone(110,0.1,'square',0.2); noise(0.06,0.06); };
 var sWhistle=function(){ tone(2100,0.18,'square',0.08,0); tone(2100,0.3,'square',0.08,0.22); };
 var sGoal=function(){ tone(523,0.14,'sine',0.18,0); tone(659,0.14,'sine',0.18,0.12); tone(784,0.3,'sine',0.2,0.24); noise(0.9,0.12); };
+var sBounce=function(){ noise(0.05,0.04); };
 var sBad=function(){ tone(260,0.2,'sawtooth',0.1,0); tone(180,0.35,'sawtooth',0.1,0.15); };
 
 soundBtn.addEventListener('click',function(){
@@ -576,6 +578,20 @@ function startChallenge(){
   updateHud();
 }
 
+function startStreet(){
+  newMatch();
+  lastMode='street';
+  st.street=true; st.level=1;
+  var rnd=mulberry32(hashStr(weekKey())^0x57e37);
+  st.puddles=[];
+  for(var i=0;i<4;i++){
+    st.puddles.push({x:40+rnd()*(FW-80), y:60+rnd()*(FH-120), r:16+rnd()*14});
+  }
+  st.running=true;
+  flash('كورة الشوارع! مفيش حكم.. والحيطة صديقك 😎');
+  updateHud();
+}
+
 /* ---------- حالة الماتش ---------- */
 var MATCH_LEN=120;
 var st=null;
@@ -598,7 +614,7 @@ function newMatch(){
     t:MATCH_LEN, my:0, op:0, running:false, over:false,
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0},
-    controlled:null, stealCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null
+    controlled:null, stealCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[]
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
@@ -843,7 +859,7 @@ function step(dt){
       b.owner=null; b.passTo=null;
       b.vx=(Math.random()*2-1)*140; b.vy=(Math.random()*2-1)*140;
       st.stealCd=0.8; sKick();
-      pickControlled(); applyStarSet(); applyStarSet();
+      pickControlled(); applyStarSet();
     }
   }
 
@@ -861,16 +877,31 @@ function step(dt){
     b.vx*=Math.pow(0.25,dt); b.vy*=Math.pow(0.25,dt);
     if(Math.hypot(b.vx,b.vy)<8){ b.vx=0; b.vy=0; }
     var inMouth=Math.abs(b.x-FW/2)<GOAL_W/2;
-    if(b.y<2){
-      if(inMouth){ goal(0); return; }
-      outEvent(b.y<2?'top':'bottom', 1); return; /* فوق خط المرمى: مرمى الخصم */
+    if(st.street){
+      /* الشوارع: مفيش حكم.. الحيطة بترجع الكورة */
+      for(var pi=0;pi<st.puddles.length;pi++){
+        var pu=st.puddles[pi];
+        if(Math.hypot(b.x-pu.x,b.y-pu.y)<pu.r){
+          b.vx*=Math.pow(0.06,dt); b.vy*=Math.pow(0.06,dt);
+          if(Math.random()<dt*6) burst(b.x,b.y,'#8fb3c9',3);
+        }
+      }
+      if(b.y<2){ if(inMouth){ goal(0); return; } b.y=2; b.vy=Math.abs(b.vy)*0.75; sBounce(); }
+      if(b.y>FH-2){ if(inMouth){ goal(1); return; } b.y=FH-2; b.vy=-Math.abs(b.vy)*0.75; sBounce(); }
+      if(b.x<2){ b.x=2; b.vx=Math.abs(b.vx)*0.75; sBounce(); }
+      if(b.x>FW-2){ b.x=FW-2; b.vx=-Math.abs(b.vx)*0.75; sBounce(); }
+    } else {
+      if(b.y<2){
+        if(inMouth){ goal(0); return; }
+        outEvent('top', 1); return;
+      }
+      if(b.y>FH-2){
+        if(inMouth){ goal(1); return; }
+        outEvent('bottom', 1); return;
+      }
+      if(b.x<2){ outEvent('left', 0); return; }
+      if(b.x>FW-2){ outEvent('right', 0); return; }
     }
-    if(b.y>FH-2){
-      if(inMouth){ goal(1); return; }
-      outEvent('bottom', 1); return;
-    }
-    if(b.x<2){ outEvent('left', 0); return; }
-    if(b.x>FW-2){ outEvent('right', 0); return; }
     /* قرار الحارس */
     if(b.shot&&!b.saveRolled){
       var goalLineY=b.vy<0?0:FH;
@@ -895,7 +926,7 @@ function step(dt){
       if(p===b.kickedBy&&b.kickT>0) continue;
       if(d<reach){
         b.owner=p; b.passTo=null; b.shot=false;
-        if(p.team===0&&p.role!=='GK'){ st.controlled=p; }
+        if(p.team===0&&p.role!=='GK'){ st.controlled=p; applyStarSet(); }
         break;
       }
     }
@@ -1064,6 +1095,42 @@ function draw(){
   ctx.scale(z,z);
   ctx.translate(-((st.camX||FW/2))+ (FW/2)/z + 0, 0);
   ctx.translate(0, -((st.camY||FH/2)) + (FH/2)/z);
+  if(st.street){
+    /* أسفلت الشوارع */
+    ctx.fillStyle='#43484d';
+    ctx.fillRect(0,0,FW,FH);
+    ctx.fillStyle='rgba(0,0,0,0.10)';
+    for(var i=0;i<6;i++){ ctx.fillRect(0,FH/6*i+(i%2)*14,FW,26); }
+    /* شروخ */
+    ctx.strokeStyle='rgba(0,0,0,0.25)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(FW*0.2,FH*0.3); ctx.lineTo(FW*0.3,FH*0.36); ctx.lineTo(FW*0.26,FH*0.44); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(FW*0.7,FH*0.62); ctx.lineTo(FW*0.78,FH*0.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(FW*0.5,FH*0.1); ctx.lineTo(FW*0.55,FH*0.18); ctx.stroke();
+    /* برك مية */
+    st.puddles.forEach(function(pu){
+      ctx.fillStyle='rgba(70,105,135,0.85)';
+      ctx.beginPath(); ctx.ellipse(pu.x,pu.y,pu.r,pu.r*0.62,0,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(180,215,235,0.5)'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.ellipse(pu.x,pu.y,pu.r,pu.r*0.62,0,Math.PI*1.1,Math.PI*1.7); ctx.stroke();
+    });
+    /* خطوط متبهتة بالبوية */
+    ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2;
+    ctx.setLineDash([14,6]);
+    ctx.strokeRect(0,0,FW,FH);
+    ctx.beginPath(); ctx.moveTo(0,FH/2); ctx.lineTo(FW,FH/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(FW/2,FH/2,42,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    /* الجون: طوبتين */
+    [0,1].forEach(function(side){
+      var gy=side===0?0:FH;
+      ctx.fillStyle='#9c4633';
+      ctx.fillRect(FW/2-GOAL_W/2-8,gy-6,8,12);
+      ctx.fillRect(FW/2+GOAL_W/2,gy-6,8,12);
+      ctx.fillStyle='rgba(0,0,0,0.25)';
+      ctx.fillRect(FW/2-GOAL_W/2-8,gy-6,8,4);
+      ctx.fillRect(FW/2+GOAL_W/2,gy-6,8,4);
+    });
+  } else {
   /* أرضية بخطوط المنجة */
   ctx.fillStyle='#0f8346';
   ctx.fillRect(0,0,FW,FH);
@@ -1094,6 +1161,7 @@ function draw(){
     ctx.fillStyle='#fff';
     ctx.fillRect(FW/2-GOAL_W/2-3,side===0?-4:FH,GOAL_W+6,4);
   });
+  }
 
   /* اللاعبين */
   st.players.forEach(function(p){ drawPlayer(p); });
@@ -1140,10 +1208,16 @@ document.getElementById('chBtn').addEventListener('click',function(){
   startOv.classList.remove('open');
   startChallenge();
 });
+document.getElementById('streetBtn').addEventListener('click',function(){
+  ac(); sWhistle();
+  startOv.classList.remove('open');
+  startStreet();
+});
 againBtn.addEventListener('click',function(){
   ac(); sWhistle();
   endOv.classList.remove('open');
   if(lastMode==='challenge'){ startChallenge(); }
+  else if(lastMode==='street'){ startStreet(); }
   else { newMatch(); st.running=true; }
 });
 (function(){
