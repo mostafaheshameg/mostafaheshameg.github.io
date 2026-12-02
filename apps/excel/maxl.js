@@ -1368,14 +1368,15 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[]};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
+ bdgCheck();
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;S.mxl.mist=store.mist;S.mxl.sr=store.sr;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;S.mxl.sc=store.sc;S.mxl.tch=store.tch;S.mxl.plan=store.plan;S.mxl.mist=store.mist;S.mxl.sr=store.sr;S.mxl.bdg=store.bdg;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1443,6 +1444,8 @@ function maxlHome(){
  h+='<div class="entry" data-mxmist="1"><div class="eicon">📓</div><div><h4>دفتر الغلطات</h4><span class="lv">'+(mistC?mistC+" غلطة مستنياك تعيدها وتفهمها":"كل غلطاتك متسجلة هنا عشان تعيدها وتتقنها")+'</span></div><div class="st">‹</div></div>';
  var srs=srStats();
  h+='<div class="entry" data-mxsr="1"><div class="eicon">🧠</div><div><h4>مراجعة متباعدة</h4><span class="lv">'+(srs.due?"عندك "+srs.due+" مراجعة مستنية النهاردة":srs.tot?"ذاكرتك مثبتة "+"<span dir=\"ltr\">"+srs.pct+"%</span>"+(srs.next?" — الجاية "+srWhen(srs.next):""):"راجع اللي اتعلمته على فترات عشان يثبت في ذاكرتك")+'</span></div><div class="st">‹</div></div>';
+ var bdgUn=(store.bdg&&store.bdg.u)?Object.keys(store.bdg.u).length:0;
+ h+='<div class="entry" data-mxbdg="1"><div class="eicon">🏅</div><div><h4>إنجازاتك وشاراتك</h4><span class="lv">'+(bdgUn?"فتحت "+bdgUn+" من "+MXL_BD.length+" شارة":"شارات بتتفتح لوحدها كل ما تتقدم — شوف قريب من أنهي")+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
@@ -2756,7 +2759,7 @@ function mistRetry(ts){
    var fb=mx$("#mrfb");
    if(sel<0){fb.className="feedback bad";fb.textContent="اختار إجابة الأول.";return;}
    if(sel===it.a){
-    mistDel(ts);srAdd(m);
+    mistDel(ts);store.bdg=store.bdg||{u:{},ms:0};store.bdg.ms++;srAdd(m);
     mx$("#mrOk").disabled=true;
     [].forEach.call(document.querySelectorAll(".qopt"),function(x2){x2.disabled=true;});
     fb.className="feedback ok";fb.innerHTML="صح ✓ اتمسحت من الدفتر!"+'<button class="btn" id="mrBack">ارجع للدفتر 📓</button>';
@@ -2785,7 +2788,7 @@ function mistRetry(ts){
    else if(typeof want==="boolean")ok=got===want;
    else ok=got!=null&&String(got).trim()===String(want).trim();
    if(ok){
-    mistDel(ts);srAdd(m);
+    mistDel(ts);store.bdg=store.bdg||{u:{},ms:0};store.bdg.ms++;srAdd(m);
     inp.disabled=true;mx$("#mrOk").disabled=true;
     fb.className="feedback ok";fb.innerHTML="صح ✓ اتمسحت من الدفتر!"+'<button class="btn" id="mrBack">ارجع للدفتر 📓</button>';
     mx$("#mrBack").onclick=function(){mxlMist();};
@@ -2954,6 +2957,65 @@ function srRun(ts){
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
  }
 }
+/* ===== 🏅 إنجازاتك وشاراتك ===== */
+var bdgMig=false;
+var MXL_BD=[
+ {id:"ex1",i:"✍️",n:"أول خطوة",d:"خلّصت تمارين أول قسم",t:function(){for(var k in store.ex)if(store.ex[k])return true;return false;}},
+ {id:"exall",i:"📚",n:"المثابر",d:"خلّصت تمارين كل الأقسام",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(!store.ex[i])return false;return true;}},
+ {id:"qz100",i:"💯",n:"علامة كاملة",d:"امتحان قسم بنتيجة كاملة",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(store.qz[i]!=null&&MXL_QZ[i]&&store.qz[i]>=MXL_QZ[i].length)return true;return false;}},
+ {id:"qzall",i:"⭐",n:"الممتحِن",d:"جربت امتحان كل الأقسام",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(store.qz[i]==null)return false;return true;}},
+ {id:"ghost",i:"👻",n:"قاهر الأشباح",d:"كسبت أول تحدي ضد شبح",t:function(){return (store.gh&&store.gh.w||0)>=1;}},
+ {id:"ghost5",i:"⚡",n:"كابوس الأشباح",d:"كسبت 5 تحديات ضد الأشباح",t:function(){return (store.gh&&store.gh.w||0)>=5;}},
+ {id:"race",i:"🏁",n:"متسابق",d:"شاركت في سباق الأسبوع",t:function(){for(var k in store.rc)return true;return false;}},
+ {id:"streak7",i:"🔥",n:"أسبوع نار",d:"7 أيام ورا بعض في خطة الـ30 يوم",t:function(){return !!(store.plan&&planStreak()>=7);}},
+ {id:"plan30",i:"📅",n:"الخطة كاملة",d:"خلّصت خطة الـ30 يوم كلها",t:function(){return !!(store.plan&&Object.keys(store.plan.days).length>=30);}},
+ {id:"mist10",i:"📓",n:"منقذ الغلطات",d:"صلّحت 10 غلطات من دفترك",t:function(){return (store.bdg&&store.bdg.ms||0)>=10;}},
+ {id:"sr10",i:"🧠",n:"ذاكرة حديد",d:"ثبّت 10 حاجات في المراجعة المتباعدة",t:function(){var n=0;(store.sr||[]).forEach(function(m){if(m.done)n++;});return n>=10;}},
+ {id:"iv5",i:"👔",n:"نجم المقابلات",d:"اتدربت على 5 مقابلات",t:function(){return (store.iv&&store.iv.n||0)>=5;}},
+ {id:"tch5",i:"🗣️",n:"المعلّم",d:"شرحت بأسلوبك 5 مرات",t:function(){return (store.tch&&store.tch.n||0)>=5;}},
+ {id:"fc100",i:"🃏",n:"قاموس الدوال",d:"قفلت 100 بطاقة مراجعة",t:function(){return Object.keys(store.fc).length>=100;}},
+ {id:"sc3",i:"💼",n:"محترف الشغل",d:"خلّصت سيناريو شغل حقيقي كامل",t:function(){for(var k in store.sc)if(store.sc[k]>=3)return true;return false;}}
+];
+function bdgToast(list){
+ var t=document.createElement("div");
+ t.style.cssText="position:fixed;bottom:14px;left:14px;right:14px;z-index:99;background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);text-align:center;direction:rtl";
+ t.innerHTML=list.map(function(b){return '<div style="font-weight:700;color:var(--ink)">'+b.i+' شارة جديدة: '+esc(b.n)+'!</div><div class="sub">'+esc(b.d)+'</div>';}).join('<hr style="border:none;border-top:1px solid #eee;margin:6px 0">');
+ document.body.appendChild(t);
+ var kill=function(){if(t.parentNode)t.parentNode.removeChild(t);};
+ setTimeout(kill,4000);
+ t.onclick=kill;
+}
+function bdgCheck(){
+ store.bdg=store.bdg||{u:{},ms:0};
+ var fresh=store.bdg._init!==1;
+ store.bdg._init=1;
+ var got=[];
+ MXL_BD.forEach(function(b){
+  if(store.bdg.u[b.id])return;
+  var ok=false;try{ok=b.t();}catch(e){}
+  if(ok){store.bdg.u[b.id]=Date.now();got.push(b);}
+ });
+ if(got.length&&!(fresh&&bdgMig))bdgToast(got);
+}
+function bdgDate(ts){var d=new Date(ts);return d.getDate()+"/"+(d.getMonth()+1);}
+function mxlBdg(){
+ setV("mxlBdg");mxCat=-1;setT("إنجازاتك");setBack(true);
+ bdgCheck();ssave();
+ var un=Object.keys(store.bdg.u).length;
+ var h='<div class="card" style="text-align:center"><h3>🏅 إنجازاتك وشاراتك</h3><div class="sub">فتحت <b>'+un+' من '+MXL_BD.length+'</b> شارة</div><div class="pbar" style="margin:8px 0"><div class="pf" style="width:'+Math.round(un*100/MXL_BD.length)+'%"></div></div></div>';
+ h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+ MXL_BD.forEach(function(b){
+  var ts=store.bdg.u[b.id];
+  h+='<div class="card" style="text-align:center;margin:0;'+(ts?'':'opacity:.55;')+'">'
+  +'<div style="font-size:30px">'+(ts?b.i:'🔒')+'</div>'
+  +'<div style="font-weight:700;color:var(--ink);font-size:13px">'+esc(b.n)+'</div>'
+  +'<div class="sub" style="font-size:11px">'+esc(b.d)+'</div>'
+  +(ts?'<div class="chip" style="margin-top:4px">'+bdgDate(ts)+'</div>':'')
+  +'</div>';
+ });
+ h+='</div>';
+ mx$("#app").innerHTML=h;
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -2973,6 +3035,7 @@ function bindClicks(){
   var mpl=e.target.closest("[data-mxplan]");if(mpl){mxlPlan();return;}
   var mms=e.target.closest("[data-mxmist]");if(mms){mxlMist();return;}
   var msr=e.target.closest("[data-mxsr]");if(msr){mxlSr();return;}
+  var mbd=e.target.closest("[data-mxbdg]");if(mbd){mxlBdg();return;}
  });
 }
 sload();
@@ -2985,7 +3048,7 @@ if(OWN){
   if(mxView==="mxlSc"){mxlScList();return;}
   if(mxView==="mxlMistRetry"){mxlMist();return;}
   if(mxView==="mxlSrRun"){mxlSr();return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"||mxView==="mxlSr"){maxlHome();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"||mxView==="mxlSr"||mxView==="mxlBdg"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -3007,5 +3070,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
