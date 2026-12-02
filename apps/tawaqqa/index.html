@@ -26,7 +26,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto
 .free{background:linear-gradient(90deg,#1d5b3f,#14402d);color:#dff7e9;font-size:12.5px;text-align:center;padding:7px 10px;border-bottom:1px solid var(--line)}
 header.top{padding:calc(env(safe-area-inset-top) + 12px) 0 8px;display:flex;align-items:center;gap:10px}
 .logo{font-size:22px;font-weight:800;color:var(--gold);letter-spacing:.5px}.sp{flex:1}
-.bal{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:800;color:var(--gold);font-size:15px}
+.bal{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 10px;white-space:nowrap;font-weight:800;color:var(--gold);font-size:14px}
 .ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:18px;cursor:pointer}
 .tabs{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px;margin:4px 0 12px}
 .tab{flex:1;border:0;background:none;color:var(--ink2);padding:9px 4px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
@@ -328,9 +328,9 @@ function gateView(){
 function render(){
   if(authState!=="in"){app.innerHTML=gateView();return;}
   if(settle())save();
-  var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><span class="bal">'+(loaded?Math.round(st.bal).toLocaleString("en-US"):"...")+' نقطة</span><button class="ib" data-login aria-label="تسجيل الدخول" style="width:auto;padding:0 12px;font-size:13px">'+((window.MHAuth&&MHAuth.user&&MHAuth.user())?"حسابي":"دخول")+'</button><button class="ib" data-more aria-label="المزيد">⋯</button></header>';
-  h+='<div class="tabs"><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">توقعاتي</button><button class="tab'+(tab==="prizes"?" on":"")+'" data-tab="prizes">الجوايز</button><button class="tab'+(tab==="friends"?" on":"")+'" data-tab="friends">الأصحاب</button>'+(st.admin?'<button class="tab'+(tab==="admin"?" on":"")+'" data-tab="admin">الأدمن</button>':"")+'</div>';
-  if(tab==="today")h+=viewToday();else if(tab==="admin")h+=viewAdmin();else if(tab==="prizes")h+=viewPrizes();else if(tab==="friends")h+=viewFriends();else h+=viewBets();
+  var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><span class="bal">'+(loaded?(st.pf?(Math.floor(st.bal)+st.pf/100).toFixed(2):Math.round(st.bal).toLocaleString("en-US")):"...")+' نقطة</span><button class="ib" data-login aria-label="تسجيل الدخول" style="width:auto;padding:0 12px;font-size:13px">'+((window.MHAuth&&MHAuth.user&&MHAuth.user())?"حسابي":"دخول")+'</button><button class="ib" data-more aria-label="المزيد">⋯</button></header>';
+  h+='<div class="tabs"'+((st.admin||st.plane)?' style="gap:3px"':'')+'><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">توقعاتي</button><button class="tab'+(tab==="prizes"?" on":"")+'" data-tab="prizes">الجوايز</button><button class="tab'+(tab==="friends"?" on":"")+'" data-tab="friends">الأصحاب</button>'+((st.plane||st.admin)?'<button class="tab'+(tab==="plane"?" on":"")+'" data-tab="plane">الطيارة</button>':'')+(st.admin?'<button class="tab'+(tab==="admin"?" on":"")+'" data-tab="admin">الأدمن</button>':"")+'</div>';
+  if(tab==="today")h+=viewToday();else if(tab==="admin")h+=viewAdmin();else if(tab==="prizes")h+=viewPrizes();else if(tab==="friends")h+=viewFriends();else if(tab==="plane")h+=viewPlane();else h+=viewBets();if(tab!=="plane")plStop();
   h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
   if(tab==="today"&&slip.length){var o=slipOdds(),mo=o;
     h+='<div class="slipbar"><div class="slipin"><button class="slipbtn" data-slip>قسيمة التوقعات ('+slip.length+') · أودز '+mo.toFixed(2)+'</button></div></div>';}
@@ -390,7 +390,7 @@ function tryRef(){var c="";try{c=localStorage.getItem("tawaqqa.ref")||"";}catch(
 function inviteLink(){return location.origin+location.pathname+"?ref="+st.code;}
 function api(path,body){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();if(!u)return Promise.reject("noauth");
   return u.getIdToken().then(function(t){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},path==="/bet"?30000:15000);return fetch(WK+path,{method:"POST",signal:ac?ac.signal:undefined,headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(x){clearTimeout(tm);return x;},function(e){clearTimeout(tm);throw e;});}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});}
-function applyMe(j){st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=j.bal;st.bets=j.bets||[];st.admin=!!j.admin;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;st.sk=j.streak||null;srvErr=false;loaded=true;if(j.bonus>0)setTimeout(function(){toast("كسبت "+j.bonus+" نقطة: سلسلة دخول في شلة المراكب");},600);}
+function applyMe(j){st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=j.bal;st.bets=j.bets||[];st.admin=!!j.admin;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;st.sk=j.streak||null;st.pf=j.pf||0;st.plane=!!j.plane;srvErr=false;loaded=true;if(j.bonus>0)setTimeout(function(){toast("كسبت "+j.bonus+" نقطة: سلسلة دخول في شلة المراكب");},600);}
 var syncing=false;
 function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;setTimeout(sync,4000);}}).then(function(){syncing=false;render();});}
 var ERRS={banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 1 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
@@ -499,6 +499,7 @@ function viewAdmin(){
   });
   h+='<details id="adv" style="margin-top:14px"'+(admOpen?' open':'')+'><summary class="btn" style="display:flex;align-items:center;list-style:none;cursor:pointer">إعدادات الدعوات والمباريات اليدوية</summary>';
   var S=admUsers.settings||{ref_reward:25,welcome:0,daily_cap:10};
+  h+='<div class="match"><div class="mt"><span>لعبة الطيارة (نقاط بس)</span><b>'+(S.plane_on===1?'شغالة':'مقفولة')+'</b></div><button class="btn'+(S.plane_on===1?'':' gold')+'" data-plnadm style="width:100%">'+(S.plane_on===1?'اقفل الطيارة':'افتح الطيارة')+'</button></div>';
   h+='<div class="match"><div class="mt"><span>إعدادات الدعوات</span></div><div class="note" style="margin:4px 0">مكافأة صاحب الدعوة / هدية المسجّل الجديد / أقصى دعوات في اليوم لكل لاعب</div><div class="row" style="gap:6px"><input class="stake" type="number" inputmode="numeric" id="st_r" value="'+S.ref_reward+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_w" value="'+S.welcome+'" style="flex:1;margin:0"><input class="stake" type="number" inputmode="numeric" id="st_c" value="'+S.daily_cap+'" style="flex:1;margin:0"><button class="btn" data-saveset style="flex:none">حفظ</button></div></div>';
   h+='<div class="match"><div class="mt"><span>مباريات يدوية (الدوري المصري)</span></div><div class="note" style="margin:4px 0">لو مصدر المباريات وقف، ضيف المباراة هنا وسجّل نتيجتها بعد ما تخلص. التوقعات بتتحسب من النتيجة اللي تكتبها.</div><div class="row" style="gap:6px;flex-wrap:wrap"><input class="stake" id="fx_h" placeholder="صاحب الأرض" style="flex:1 1 45%;margin:0"><input class="stake" id="fx_a" placeholder="الضيف" style="flex:1 1 45%;margin:0"><input class="stake" id="fx_t" type="datetime-local" style="flex:1 1 60%;margin:0"><button class="btn gold" data-fxadd style="flex:none">إضافة</button></div>';
   admFx.forEach(function(m){var pre=m.st==="pre";
@@ -566,6 +567,77 @@ function ghostWk(){var D=7*864e5,lim=Date.now()-D,L=(st.bets||[]).filter(functio
 function agSet(){try{return JSON.parse(localStorage.getItem("tawaqqa.ag")||"[]");}catch(e){return [];}}
 function agCrowd(id,pick){var e=CW.all&&CW.all[id];if(!e||e.n<5)return false;var sh=pick==="h"?e.h/e.n:pick==="a"?e.a/e.n:pick==="d"?(e.n-e.h-e.a)/e.n:1;return sh<0.25;}
 function agStat(since){var A=agSet(),t=0,w=0;(st.bets||[]).forEach(function(b){if(since&&!(b.t>since))return;if(!b.sel||b.sel.length!==1||(b.status!=="won"&&b.status!=="lost"))return;if(A.indexOf(b.sel[0].m+"|"+b.sel[0].pick)<0)return;t++;if(b.status==="won")w++;});return {t:t,w:w};}
+/* ---- الطيارة: جولة واحدة مشتركة لكل اللاعبين. السيرفر بيقرر النتيجة ---- */
+var PLN={rd:null,off:0,t:null,raf:0,busy:false,stake:"10",auto:"",hist:[],lastCrash:null,res:null,fall:0,part:[],on:false};
+function plF(h){return (h/100).toFixed(2);}
+function plNow(){return Date.now()+PLN.off;}
+function plMyBet(){var r=PLN.rd;if(!r)return null;for(var i=0;i<r.bets.length;i++)if(r.bets[i].me)return r.bets[i];return null;}
+function plLocal(){var r=PLN.rd;if(!r)return {ph:"wait",m:100,left:0};var t=plNow()-r.start;
+  if(t<r.betw)return {ph:"bet",m:100,left:Math.ceil((r.betw-t)/1000),e:0};
+  var e=t-r.betw-r.grace,m=e<=0?100:Math.floor(Math.exp(r.k*e/1000)*100);
+  if(r.crash){var ce=Math.ceil(Math.log(r.crash/100)/r.k*1000);if(e>=ce)return {ph:"crashed",m:r.crash,e:ce,left:Math.max(0,Math.ceil((r.slot-t)/1000))};}
+  return {ph:e<=0?"fly":"fly",m:Math.max(100,m),e:Math.max(0,e),left:0};}
+function plBalTxt(){return PLN.rd?plF(PLN.rd.balh):"...";}
+function plSetBal(bh){if(PLN.rd)PLN.rd.balh=bh;st.bal=Math.floor(bh/100);st.pf=bh%100;var b=document.querySelector(".top .bal");if(b)b.textContent=plF(bh)+" نقطة";}
+function viewPlane(){
+  setTimeout(plStart,0);
+  return '<div class="match" style="padding:10px"><canvas id="plc" height="190" style="width:100%;height:190px;border-radius:12px;display:block;background:#0b1d17"></canvas>'
+   +'<div id="plst" class="note" style="text-align:center;margin:6px 0 2px;font-weight:700"></div><div id="plhist" style="display:flex;gap:6px;flex-wrap:wrap;padding:4px 0"></div></div>'
+   +'<div class="match"><div class="row" style="margin:0 0 6px"><span>رصيدك</span><b id="plbal" dir="ltr">'+plBalTxt()+'</b></div>'
+   +'<input class="stake" id="plstk" type="text" inputmode="decimal" value="'+esc(PLN.stake)+'" placeholder="قيمة الرهان">'
+   +'<div class="chips"><button class="chip" data-plchip="1">1</button><button class="chip" data-plchip="5">5</button><button class="chip" data-plchip="10">10</button><button class="chip" data-plchip="half">النص</button><button class="chip" data-plchip="all">الكل</button></div>'
+   +'<input class="stake" id="plauto" type="text" inputmode="decimal" value="'+esc(PLN.auto)+'" placeholder="اسحب تلقائي عند (اختياري) مثلا 2.00" style="margin-top:6px">'
+   +'<button class="slipbtn" id="plgo" data-plgo style="width:100%;margin-top:8px">راهن بنقاطك</button>'
+   +'<div class="note">نقاط للتسلية بس. مفيش فلوس حقيقية ومفيش سحب فلوس. الجولة واحدة لكل اللاعبين والنتيجة بيحددها السيرفر قبل ما تبدأ.</div></div>'
+   +'<div class="match"><div class="mt"><b>اللاعبين في الجولة</b><span id="plcnt"></span></div><div id="plbets"></div><div id="plfair" class="note" dir="ltr" style="word-break:break-all;text-align:left"></div></div>';}
+function plStart(){if(PLN.on)return;PLN.on=true;PLN.part=[];plPoll();PLN.raf=requestAnimationFrame(plFrame);}
+function plStop(){PLN.on=false;clearTimeout(PLN.t);cancelAnimationFrame(PLN.raf);}
+function plPoll(){if(!PLN.on)return;clearTimeout(PLN.t);if(PLN.busy)return;PLN.busy=true;var t0=Date.now();
+  api("/plane/round",{}).then(function(j){PLN.busy=false;var t1=Date.now();PLN.off=j.now-(t0+t1)/2;var old=PLN.rd&&PLN.rd.rid;PLN.rd=j;
+    if(old!==undefined&&old!==j.rid){PLN.res=null;PLN.fall=0;PLN.part=[];}
+    if(j.crash&&PLN.lastCrash!==j.rid){PLN.lastCrash=j.rid;PLN.fall=Date.now();for(var i=0;i<26;i++)PLN.part.push({a:Math.random()*6.28,s:1+Math.random()*3,l:1});}
+    plSetBal(j.balh);plPaint();plNext();}).catch(function(e){PLN.busy=false;plNext(true);});}
+function plNext(err){if(!PLN.on)return;var l=plLocal(),d=err?2500:l.ph==="fly"?700:l.ph==="bet"?1200:1500;
+  var r=PLN.rd;if(r){var tEnd=r.start+r.slot-plNow();if(tEnd>0&&tEnd<d)d=tEnd+80;}PLN.t=setTimeout(plPoll,d);}
+function plPaint(){var r=PLN.rd;if(!r)return;if(!document.getElementById("plbets")){return;}var pb=document.getElementById("plbal");if(pb)pb.textContent=plF(r.balh);
+  if(!r.on){document.getElementById("plst").textContent="الطيارة مقفولة دلوقتي";}
+  var hh="";r.hist.forEach(function(c){var col=c<200?"#ff6b6b":c<1000?"#f6c54d":"#38d98a";hh+='<span style="flex:none;padding:3px 9px;border-radius:10px;font-size:12px;font-weight:700;background:#14281f;color:'+col+'" dir="ltr">'+plF(c)+'x</span>';});
+  document.getElementById("plhist").innerHTML=hh;
+  var bs="";r.bets.forEach(function(b){var rs=b.m?'<b style="color:#38d98a" dir="ltr">'+plF(b.m)+'x +'+plF(b.p)+'</b>':b.l?'<b style="color:#ff6b6b">وقع</b>':'<span style="color:var(--gold)">في الجو</span>';
+    bs+='<div class="row" style="margin:5px 0;'+(b.me?'color:var(--gold)':'')+'"><span><bdi>'+esc(b.n)+(b.me?' (إنت)':'')+'</bdi> <small dir="ltr">'+plF(b.s)+'</small></span>'+rs+'</div>';});
+  document.getElementById("plbets").innerHTML=bs||'<div class="note">لسه حد مدخلش الجولة دي.</div>';
+  document.getElementById("plcnt").textContent=r.bets.length?r.bets.length+" لاعب":"";
+  document.getElementById("plfair").textContent=r.crash?("تحقق: SHA-256 للمفتاح "+r.seed.slice(0,16)+"... = "+r.commit.slice(0,16)+"..."):("رمز الجولة: "+r.commit.slice(0,24)+"...");
+  plBtn();}
+function plBtn(){var b=document.getElementById("plgo"),r=PLN.rd;if(!b||!r)return;var l=plLocal(),mb=plMyBet(),s=document.getElementById("plst");
+  if(!r.on){b.disabled=true;b.textContent="الطيارة مقفولة";return;}
+  b.disabled=false;b.dataset.mode="";
+  if(l.ph==="bet"){if(mb){b.disabled=true;b.textContent="دخلت بـ "+plF(mb.s)+(mb.a?" وسحب تلقائي "+plF(mb.a)+"x":"");s.textContent="الإقلاع بعد "+l.left+" ثانية";}else{b.textContent="راهن بنقاطك";b.dataset.mode="bet";s.textContent="ادخل قبل الإقلاع: "+l.left+" ثانية";}}
+  else if(l.ph==="fly"){if(mb&&!mb.m){b.textContent="اسحب الآن +"+plF(Math.floor(mb.s*l.m/100));b.dataset.mode="cash";s.textContent="الطيارة في الجو";}else{b.disabled=true;b.textContent=mb&&mb.m?"سحبت عند "+plF(mb.m)+"x":"استنى الجولة الجاية";s.textContent="الطيارة في الجو";}}
+  else{b.disabled=true;b.textContent="استنى الجولة الجاية";s.textContent="الطيارة وقعت عند "+plF(l.m)+"x";}}
+function plFrame(){if(!PLN.on)return;PLN.raf=requestAnimationFrame(plFrame);var cv=document.getElementById("plc");if(!cv)return;
+  var W=cv.clientWidth||300,H=190;if(cv.width!==W)cv.width=W;var g=cv.getContext("2d"),l=plLocal(),now=Date.now();
+  var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#0a1a2e");gr.addColorStop(1,"#0f2b1f");g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.strokeStyle="rgba(255,255,255,.06)";g.lineWidth=1;for(var i=1;i<5;i++){g.beginPath();g.moveTo(0,H*i/5);g.lineTo(W,H*i/5);g.stroke();}
+  var e=l.ph==="bet"?0:(l.e||0)/1000,mx=Math.max(4,l.m/100*1.25),tx=Math.max(8,e*1.2);
+  function P(t){var m=Math.exp(PLN.rd?PLN.rd.k*t:0.2*t);return [24+(W-80)*Math.min(1,t/tx),H-26-(H-70)*Math.min(1,Math.log(m)/Math.log(mx))];}
+  var pt=P(e),crashed=l.ph==="crashed",px=pt[0],py=pt[1];
+  if(l.ph!=="bet"){g.beginPath();g.moveTo(24,H-26);for(var s=0;s<=40;s++){var q=P(e*s/40);g.lineTo(q[0],q[1]);}g.strokeStyle=crashed?"#ff6b6b":"#f6c54d";g.lineWidth=3;g.stroke();g.lineTo(px,H-26);g.lineTo(24,H-26);g.fillStyle=crashed?"rgba(255,107,107,.12)":"rgba(246,197,77,.12)";g.fill();}
+  var ang=-0.5;if(l.ph!=="bet"){var q0=P(Math.max(0,e-0.2));ang=Math.atan2(py-q0[1],px-q0[0]);}
+  if(crashed){var dt=(now-(PLN.fall||now))/1000;if(dt<1.4){px+=dt*30;py+=dt*dt*90;ang=0.9+dt;}else px=-99;
+    PLN.part.forEach(function(p){var d=(now-PLN.fall)/1000;g.fillStyle="rgba(255,"+Math.floor(120+p.s*30)+",60,"+Math.max(0,1-d/1.2)+")";g.beginPath();g.arc(pt[0]+Math.cos(p.a)*p.s*d*40,pt[1]+Math.sin(p.a)*p.s*d*40,3,0,6.3);g.fill();});}
+  else if(l.ph==="bet"){px=24+10;py=H-30;ang=-0.15;}
+  if(px>-50){g.save();g.translate(px,py);g.rotate(ang);g.fillStyle="#e8f1ff";g.beginPath();g.moveTo(16,0);g.lineTo(-10,-5);g.lineTo(-14,0);g.lineTo(-10,5);g.closePath();g.fill();g.fillStyle="#9bb8e8";g.beginPath();g.moveTo(2,0);g.lineTo(-8,-14);g.lineTo(-11,-14);g.lineTo(-6,0);g.lineTo(-11,14);g.lineTo(-8,14);g.closePath();g.fill();g.fillStyle="#f6c54d";g.beginPath();g.moveTo(-12,0);g.lineTo(-17,-3);g.lineTo(-17,3);g.closePath();g.fill();g.restore();}
+  g.textAlign="center";g.font="800 34px sans-serif";g.fillStyle=crashed?"#ff6b6b":l.m<200?"#f4f7f5":l.m<1000?"#f6c54d":"#38d98a";
+  if(l.ph==="bet"){g.font="700 18px sans-serif";g.fillStyle="#a9c2b4";g.fillText("الإقلاع بعد "+l.left,W/2,H/2);}else g.fillText(plF(l.m)+"x",W/2,H/2-6);
+  if(crashed){g.font="700 14px sans-serif";g.fillStyle="#ff6b6b";g.fillText("الطيارة وقعت",W/2,H/2+18);}
+  plBtn();}
+function plGo(){var b=document.getElementById("plgo");if(!b||b.disabled)return;var mode=b.dataset.mode;
+  if(mode==="bet"){var v=document.getElementById("plstk").value.replace(",","."),a=document.getElementById("plauto").value.replace(",",".");PLN.stake=v;PLN.auto=a;
+    if(!(+v>0)){toast("اكتب قيمة الرهان");return;}if(Math.round(+v*100)>PLN.rd.balh){toast("رصيدك مش كفاية");return;}
+    if(a!==""&&!(+a>1)){toast("السحب التلقائي لازم يكون أكتر من 1.00");return;}
+    b.disabled=true;api("/plane/bet",{stake:+v,auto:a===""?null:+a}).then(function(j){plSetBal(j.balh);plPoll();}).catch(function(e){b.disabled=false;var m={closed:"الرهان قفل، استنى الجولة الجاية",already_in:"إنت داخل الجولة دي",no_balance:"رصيدك مش كفاية",plane_off:"الطيارة مقفولة دلوقتي",bad_stake:"قيمة الرهان غلط",bad_auto:"السحب التلقائي غلط"};toast(m[e&&e.err]||"حصلت مشكلة، جرّب تاني");plPoll();});}
+  else if(mode==="cash"){b.disabled=true;api("/plane/cash",{}).then(function(j){if(j.bust)toast("الطيارة وقعت قبل السحب");else{plSetBal(j.balh);toast("سحبت عند "+plF(j.m)+"x: +"+plF(j.p));}plPoll();}).catch(function(){b.disabled=false;toast("حصلت مشكلة، جرّب تاني");plPoll();});}}
 function viewBets(){
   if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
   var ivh=viewInvite();
@@ -629,6 +701,9 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-lgretry]")){FR.ready=false;FR.loading=false;render();return;}
   var jp=t.closest("[data-lgjoinpend]");if(jp){joinLeague(jp.dataset.lgjoinpend);return;}
   var lo=t.closest("[data-lgopen]");if(lo){var c9=lo.dataset.lgopen;if(FR.open===c9){FR.open=null;render();}else{FR.open=c9;loadBoard(c9);render();}return;}
+  if(t.closest("[data-plgo]")){plGo();return;}
+  var pch=t.closest("[data-plchip]");if(pch){var pv=pch.dataset.plchip,bh=PLN.rd?PLN.rd.balh:0,inp=document.getElementById("plstk");if(inp)inp.value=pv==="half"?(Math.floor(bh/2)/100).toFixed(2):pv==="all"?(bh/100).toFixed(2):pv;return;}
+  if(t.closest("[data-plnadm]")){var nv=admUsers&&admUsers.settings&&admUsers.settings.plane_on===1?0:1;api("/admin/settings",{plane_on:nv}).then(function(j){if(admUsers)admUsers.settings=j;st.plane=!!nv;toast(nv?"الطيارة اتفتحت":"الطيارة اتقفلت");render();}).catch(function(){toast("تعذر الحفظ");});return;}
   var lf=t.closest("[data-lgfri]");if(lf){var c7=lf.dataset.lgfri,l7=FR.list.filter(function(x){return x.code===c7;})[0];if(l7&&FR.board&&FR.board.code===c7){buzz();friNight(c7,l7.name,FR.board);}return;}
   var lc=t.closest("[data-lgchal]");if(lc){var c6=lc.dataset.lgchal,l6=FR.list.filter(function(x){return x.code===c6;})[0];if(l6){buzz();lgChallenge(c6,l6.name);}return;}
   var ls=t.closest("[data-lgshare]");if(ls){var c8=ls.dataset.lgshare,l8=FR.list.filter(function(x){return x.code===c8;})[0];if(l8)lgShare(c8,l8.name);return;}
