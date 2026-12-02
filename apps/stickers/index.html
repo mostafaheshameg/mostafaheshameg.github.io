@@ -118,6 +118,8 @@ footer a{color:inherit}
    <button class="btn g" id="dlBtn">⬇ نزّله</button>
   </div>
   <button class="btn g" id="saveBtn" style="margin-top:8px">💾 احفظه في معرضي</button>
+  <button class="btn" id="apkBtn" style="display:none;margin-top:8px">📲 ضيفه لملصقات واتساب مباشرة</button>
+  <div class="note hidden" id="apkNote">أول إضافة هتلاقي معاها ٣ ستيكرات جاهزة في باكيت «ستيكراتي». الإضافة المباشرة بتدخل الستيكر في درج الملصقات <b>صامت</b> — الصوت بيتعمل من محرر واتساب بس (الخطوات اللي فوق).</div>
   <div class="note hidden" id="vidNote"><b>عشان يطلع «ستيكر بصوت» في واتساب</b> (الميزة بتتنشر تدريجيًا — لو مش ظاهرة عندك لسه، ابعت الفيديو عادي لحد ما توصل):<br>
 ١) صدّر الفيديو من هنا ونزّله.<br>
 ٢) افتح واتساب ← أي شات ← زرار الاستيكرز ← «إنشاء استيكر».<br>
@@ -246,6 +248,8 @@ $("#make").onclick=function(){
  if(isVid)draw();
  outName="sticker.webp";
  $("#outFmt").textContent="512×512 WebP";
+ $("#apkBtn").style.display=(window.AndroidApp&&AndroidApp.hasWhatsAppStickers&&AndroidApp.hasWhatsAppStickers())?"block":"none";
+ $("#apkNote").classList.toggle("hidden",$("#apkBtn").style.display!=="block");
  $("#outImg").classList.remove("hidden");$("#outVid").classList.add("hidden");$("#vidNote").classList.add("hidden");
  draw();
  var q=.92;
@@ -365,12 +369,28 @@ $("#recBtn").onclick=async function(){
   $("#outSize").textContent=(blob.size/1024).toFixed(0)+" ك.ب · "+(t1-t0).toFixed(1)+" ث";
   $("#outOk").textContent="فيديو بالصوت ✓";$("#outOk").style.color="var(--ok)";
   $("#vidNote").classList.remove("hidden");
+  $("#apkBtn").style.display="none";$("#apkNote").classList.add("hidden");
   $("#outCard").classList.remove("hidden");$("#outCard").scrollIntoView({behavior:"smooth"});
  }catch(err){
   toast("التسجيل وقف: جرّب تاني");
  }finally{
   btn.disabled=false;btn.textContent="🎬 صدّر فيديو بالصوت";
  }
+};
+
+/* APK direct add to WhatsApp sticker drawer (native bridge) */
+$("#apkBtn").onclick=function(){
+ if(!outBlob)return;
+ if(!(window.AndroidApp&&AndroidApp.addToWhatsApp))return toast("ده بيشتغل من التطبيق بس");
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var b64=String(r.result).split(",")[1];
+   AndroidApp.addToWhatsApp(b64,outName);
+   toast("بيفتح واتساب — دوس «إضافة»");
+  }catch(e){toast("حصلت مشكلة");}
+ };
+ r.readAsDataURL(outBlob);
 };
 
 /* gallery (local + cloud sync via MHAuth) */
