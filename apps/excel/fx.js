@@ -186,6 +186,7 @@
       if (!(this.peek() && this.peek().v === "(")) return false;
     }
     if (tk.t === "cell") {
+      this.lastRef = tk.v;
       var cv = this.getCell(tk.v, this.depth);
       if (isErr(cv)) return cv;
       return cv;
@@ -214,17 +215,18 @@
     if (tk.t === "word") {
       if (!this.peek() || this.peek().v !== "(") return ERR("#NAME?");
       this.next();
-      var args = [];
+      var args = [], base = null;
       if (this.peek() && this.peek().v !== ")") {
         for (;;) {
           args.push(this.parseArg());
+          if (args.length === 1) base = (args[0] && args[0].a) ? args[0].a : this.lastRef;
           if (this.peek() && this.peek().v === ",") { this.next(); continue; }
           break;
         }
       }
       if (!this.peek() || this.peek().v !== ")") return ERR("#VALUE!");
       this.next();
-      return callFunc(tk.v, args, this);
+      return callFunc(tk.v, args, this, base);
     }
     return ERR("#VALUE!");
   };
@@ -389,6 +391,12 @@
       if (!a[1] || !a[1].map) return ERR("#N/A");
       var key = a[0], rows = rangeRows(a[1]);
       var vals = rows.length === 1 ? rows[0] : rows.map(function (r) { return r[0]; });
+      var mt = a.length > 2 ? num(a[2]) : 0;
+      if ((mt === 1 || mt === -1) && typeof key === "number") {
+        var bi = -1, bv = null;
+        for (var j = 0; j < vals.length; j++) { var w = vals[j]; if (typeof w !== "number") continue; if (mt === 1 ? w <= key : w >= key) { if (bv === null || (mt === 1 ? w >= bv : w <= bv)) { bv = w; bi = j; } } }
+        return bi < 0 ? ERR("#N/A") : bi + 1;
+      }
       for (var i = 0; i < vals.length; i++) {
         var v = vals[i];
         if (typeof v === "number" && typeof key === "number" ? v === key : toText(v).toLowerCase() === toText(key).toLowerCase()) return i + 1;
@@ -750,11 +758,112 @@
     return { spill: out };
   };
 
+  FUNCS.CHOOSE = function (a) { var i = num(a[0]); if (isErr(i)) return i; i = Math.floor(i); return (i >= 1 && i < a.length) ? a[i] : ERR("#VALUE!"); };
+  FUNCS.HYPERLINK = function (a) { return a.length > 1 ? a[1] : a[0]; };
+  FUNCS.LOOKUP = function (a) {
+    var lk = rangeCells(a[1]); if (!lk) return ERR("#VALUE!");
+    var rt = a.length > 2 ? rangeCells(a[2]) : lk; if (!rt) return ERR("#VALUE!");
+    var key = a[0], best = -1;
+    for (var i = 0; i < lk.length; i++) {
+      var v = lk[i], le = (typeof v === "number" && typeof key === "number") ? v <= key : toText(v).toLowerCase() <= toText(key).toLowerCase();
+      if (le) best = i; else break;
+    }
+    return best < 0 ? ERR("#N/A") : rt[best];
+  };
+  FUNCS.XMATCH = function (a) {
+    var lk = rangeCells(a[1]); if (!lk) return ERR("#VALUE!");
+    var key = a[0], mode = a.length > 2 ? num(a[2]) : 0, best = -1, bv = null;
+    function eq(v) { return (typeof v === "number" && typeof key === "number") ? v === key : toText(v).toLowerCase() === toText(key).toLowerCase(); }
+    for (var i = 0; i < lk.length; i++) {
+      var v = lk[i];
+      if (eq(v)) return i + 1;
+      if (typeof v === "number" && typeof key === "number") {
+        if (mode === -1 && v < key && (bv === null || v > bv)) { bv = v; best = i; }
+        if (mode === 1 && v > key && (bv === null || v < bv)) { bv = v; best = i; }
+      }
+    }
+    return best < 0 ? ERR("#N/A") : best + 1;
+  };
+  FUNCS.TRANSPOSE = function (a) {
+    if (!a[0] || !a[0].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]), out = [];
+    for (var c = 0; c < rows[0].length; c++) out.push(rows.map(function (r) { return r[c]; }));
+    return { spill: out };
+  };
+  FUNCS.TAKE = function (a) {
+    if (!a[0] || !a[0].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]), n = num(a[1]); if (isErr(n)) return n;
+    var out = n >= 0 ? rows.slice(0, n) : rows.slice(n);
+    if (a.length > 2) { var k = num(a[2]); out = out.map(function (r) { return k >= 0 ? r.slice(0, k) : r.slice(k); }); }
+    return out.length ? { spill: out } : ERR("#CALC!");
+  };
+  FUNCS.DROP = function (a) {
+    if (!a[0] || !a[0].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]), n = num(a[1]); if (isErr(n)) return n;
+    var out = n >= 0 ? rows.slice(n) : rows.slice(0, rows.length + n);
+    if (a.length > 2) { var k = num(a[2]); out = out.map(function (r) { return k >= 0 ? r.slice(k) : r.slice(0, r.length + k); }); }
+    return out.length && out[0].length ? { spill: out } : ERR("#CALC!");
+  };
+  FUNCS.CHOOSECOLS = function (a) {
+    if (!a[0] || !a[0].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]), idx = [];
+    for (var i = 1; i < a.length; i++) { var c = num(a[i]); if (isErr(c)) return c; if (c < 0) c = rows[0].length + c + 1; if (c < 1 || c > rows[0].length) return ERR("#VALUE!"); idx.push(c - 1); }
+    return { spill: rows.map(function (r) { return idx.map(function (c) { return r[c]; }); }) };
+  };
+  FUNCS.CHOOSEROWS = function (a) {
+    if (!a[0] || !a[0].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]), out = [];
+    for (var i = 1; i < a.length; i++) { var r = num(a[i]); if (isErr(r)) return r; if (r < 0) r = rows.length + r + 1; if (r < 1 || r > rows.length) return ERR("#VALUE!"); out.push(rows[r - 1]); }
+    return { spill: out };
+  };
+  FUNCS.SORTBY = function (a) {
+    if (!a[0] || !a[0].map || !a[1] || !a[1].map) return ERR("#VALUE!");
+    var rows = rangeRows(a[0]), by = rangeCells(a[1]);
+    if (by.length !== rows.length) return ERR("#VALUE!");
+    var ord = a.length > 2 ? (num(a[2]) >= 0 ? 1 : -1) : 1;
+    var idx = rows.map(function (r, i) { return i; });
+    idx.sort(function (x, y) {
+      var xv = by[x], yv = by[y];
+      var d = (typeof xv === "number" && typeof yv === "number") ? xv - yv : String(xv).localeCompare(String(yv));
+      return d * ord || x - y;
+    });
+    return { spill: idx.map(function (i) { return rows[i]; }) };
+  };
+
   // أسماء بديلة بالعربي لبعض الدوال
   FUNCS["جمع"] = FUNCS.SUM; FUNCS["متوسط"] = FUNCS.AVERAGE; FUNCS["أكبر"] = FUNCS.MAX; FUNCS["أصغر"] = FUNCS.MIN; FUNCS["عد"] = FUNCS.COUNT;
   FUNCS["لو"] = FUNCS.IF; FUNCS["عد_لو"] = FUNCS.COUNTIF; FUNCS["جمع_لو"] = FUNCS.SUMIF; FUNCS["طول"] = FUNCS.LEN;
 
-  function callFunc(name, args) {
+  function mkRange(ps, a, b) {
+    var cells = cellsInRange(a, b), map = {}, vals = [];
+    cells.forEach(function (ad) { var v = ps.getCell(ad, ps.depth); if (isErr(v)) v = ""; map[ad] = v; if (typeof v === "number") vals.push(v); });
+    return { list: vals, map: map, a: a, b: b };
+  }
+  function shiftAddr(ad, dr, dc) {
+    var m = /^([A-Z])([0-9]+)$/.exec(ad); if (!m) return null;
+    var c = colToNum(m[1]) + dc, r = +m[2] + dr;
+    if (c < 0 || c >= COLS.length || r < 1) return null;
+    return numToCol(c) + r;
+  }
+  function callFunc(name, args, ps, base) {
+    if (name === "INDIRECT" || name === "OFFSET") {
+      for (var k = 0; k < args.length; k++) if (isErr(args[k])) return args[k];
+      if (!ps) return ERR("#VALUE!");
+      if (name === "INDIRECT") {
+        var t = toText(args[0]).replace(/\$/g, "").toUpperCase().trim();
+        var m2 = /^([A-Z][0-9]+):([A-Z][0-9]+)$/.exec(t);
+        if (m2) return mkRange(ps, m2[1], m2[2]);
+        if (/^[A-Z][0-9]+$/.test(t)) return ps.getCell(t, ps.depth);
+        return ERR("#REF!");
+      }
+      if (!base) return ERR("#REF!");
+      var dr = num(args[1]), dc = num(args[2]); if (isErr(dr)) return dr; if (isErr(dc)) return dc;
+      var h = args.length > 3 ? num(args[3]) : 1, w = args.length > 4 ? num(args[4]) : 1;
+      var tl = shiftAddr(base, dr, dc), br = tl && shiftAddr(tl, h - 1, w - 1);
+      if (!tl || !br) return ERR("#REF!");
+      if (tl === br) return ps.getCell(tl, ps.depth);
+      return mkRange(ps, tl, br);
+    }
     var f = FUNCS[name];
     if (!f) return ERR("#NAME?");
     if (name !== "IFERROR" && name !== "IF" && name !== "ISERROR" && name !== "IFNA") for (var i = 0; i < args.length; i++) if (isErr(args[i])) return args[i];
