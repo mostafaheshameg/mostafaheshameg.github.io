@@ -1451,6 +1451,7 @@ function maxlHome(){
  var capN=(store.cap&&store.cap.done)?capDone():0,capFin=!!(store.cap&&store.cap.fin);
  h+='<div class="entry" data-mxcap="1"><div class="eicon">🎓</div><div><h4>مشروع التخرج</h4><span class="lv">'+(capFin?"خلّصته — انت خريج الماكسل 🎓":cSt.overall>=50?(capN?"خطوة "+(capN+1)+" من 10 — كمّل مشروعك":"مفتوح ليك: 10 خطوات مترابطة على ميزانية حقيقية"):"بيتفتح عند إتقان 50% (انت "+cSt.overall+"%)")+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxlab="1"><div class="eicon">🧪</div><div><h4>معمل الدوال</h4><span class="lv">ملعب حر: غيّر الأرقام والمعادلات وشوف النتايج لحظيا</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtpl="1"><div class="eicon">🗂️</div><div><h4>قوالب شغل جاهزة</h4><span class="lv">'+MXL_TPL.length+' شيتات حقيقية بالمعادلات — استخدمها وعدّلها على حالتك</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
@@ -3242,8 +3243,9 @@ function mxlLabCat(ci){
   labRun(c.cat+" — تجربة "+(+b.dataset.labex+1),raw);
  };});
 }
-function labRun(title,setup){
+function labRun(title,setup,backFn){
  setV("mxlLab");mxCat=-1;setT("معمل الدوال");setBack(true);
+ window.MXL_LAB_BACK=backFn||null;
  var raw={};Object.keys(setup).forEach(function(k){raw[k]=setup[k];});
  var maxC=4,maxR=8;
  Object.keys(raw).forEach(function(k){var p=labCell(k);if(p){var cn=labColNum(p.c);if(cn>maxC)maxC=Math.min(cn,8);if(p.r>maxR)maxR=Math.min(p.r,12);}});
@@ -3287,6 +3289,34 @@ function labRun(title,setup){
  mx$("#labReset").onclick=function(){labRun(title,setup);};
  recompute();
 }
+/* ===== 🗂️ قوالب شغل جاهزة ===== */
+var MXL_TPL=[
+ {i:"🎓",t:"مصاريف الجامعة",d:"ميزانية طالب: إجمالي الصرف، المتبقي من الميزانية، نسبة الصرف، وحالة الأمان — غيّر الميزانية أو أي بند وشوف الحالة بتتقلب.",
+  setup:{A1:"البند",B1:"المبلغ",A2:"كتب",B2:800,A3:"مواصلات",B3:600,A4:"أكل",B4:1500,A5:"خروج",B5:700,A7:"الميزانية",B7:5000,
+  A8:"الإجمالي",B8:"=SUM(B2:B5)",A9:"المتبقي",B9:"=B7-B8",A10:"نسبة الصرف %",B10:"=ROUND(B8/B7*100,0)",A11:"الحالة",B11:'=IF(B8>B7,"خلاص تجاوزت!","في الأمان")'}},
+ {i:"💼",t:"عرض سعر لعميل",d:"عرض سعر احترافي: إجمالي كل صنف (سعر × كمية)، خصم بأي نسبة، ضريبة 14%، وإجمالي نهائي — عدّل الأسعار والخصم على مزاج العميل.",
+  setup:{A1:"الصنف",B1:"السعر",C1:"الكمية",D1:"الإجمالي",A2:"تصميم لوجو",B2:3000,C2:1,D2:"=B2*C2",A3:"إدارة سوشيال (شهر)",B3:4500,C3:3,D3:"=B3*C3",A4:"تصوير منتجات",B4:2000,C4:2,D4:"=B4*C4",
+  A6:"الإجمالي",D6:"=SUM(D2:D4)",A7:"خصم %",B7:10,D7:"=ROUND(D6*B7/100,0)",A8:"بعد الخصم",D8:"=D6-D7",A9:"ضريبة 14%",D9:"=ROUND(D8*0.14,0)",A10:"الإجمالي النهائي",D10:"=D8+D9"}},
+ {i:"📅",t:"متابعة مصاريف الأسبوع",d:"متتبع صرف يومي: إجمالي الأسبوع، متوسط اليوم، أعلى يوم، وتوقع مصاريف الشهر كله — سجّل صرفك الحقيقي مكان الأرقام.",
+  setup:{A1:"اليوم",B1:"صرفت",A2:"السبت",B2:120,A3:"الحد",B3:85,A4:"التلات",B4:200,A5:"الأربع",B5:95,A6:"الخميس",B6:300,A7:"الجمعة",B7:60,
+  A9:"الإجمالي",B9:"=SUM(B2:B7)",A10:"متوسط اليوم",B10:"=ROUND(AVERAGE(B2:B7),0)",A11:"أعلى يوم",B11:"=MAX(B2:B7)",A12:"توقع الشهر (30 يوم)",B12:"=B10*30",A13:"الحالة",B13:'=IF(B12>6000,"راجع مصاريفك","ماشي كويس")'}},
+ {i:"💳",t:"حاسبة الأقساط",d:"حاسبة قروض حقيقية بـ PMT: القسط الشهري، إجمالي السداد، وإجمالي الفايدة — غيّر المبلغ أو الفايدة أو المدة وقارن العروض.",
+  setup:{A1:"مبلغ القرض",B1:50000,A2:"الفايدة السنوية %",B2:18,A3:"عدد الشهور",B3:24,
+  A4:"القسط الشهري",B4:"=ROUND(PMT(B2/12/100,B3,-B1),0)",A5:"إجمالي السداد",B5:"=B4*B3",A6:"إجمالي الفايدة",B6:"=B5-B1"}}
+];
+function mxlTpl(){
+ setV("mxlTpl");mxCat=-1;setT("قوالب شغل جاهزة");setBack(true);
+ var h='<div class="card" style="text-align:center"><h3>🗂️ قوالب شغل جاهزة</h3><div class="sub">شيتات حقيقية معمولة بالمعادلات، بتتفتح في المعمل: استخدمها زي ما هي، عدّل أرقامها على حالتك، واتعلم من معادلاتها — كل خلية معادلة بتتحسب لحظيا وتقدر تنسخها لشغلك.</div></div>';
+ MXL_TPL.forEach(function(t,ti){
+  h+='<div class="entry" data-tpl="'+ti+'"><div class="eicon">'+t.i+'</div><div><h4>'+esc(t.t)+'</h4><span class="lv">'+esc(t.d)+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+ [].forEach.call(document.querySelectorAll("[data-tpl]"),function(b){b.onclick=function(){
+  var t=MXL_TPL[+b.dataset.tpl];
+  var raw={};Object.keys(t.setup).forEach(function(k){raw[k]=t.setup[k];});
+  labRun("🗂️ "+t.t,raw,mxlTpl);
+ };});
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -3310,6 +3340,7 @@ function bindClicks(){
   var mct=e.target.closest("[data-mxcert]");if(mct){mxlCert();return;}
   var mcp=e.target.closest("[data-mxcap]");if(mcp){mxlCap();return;}
   var mlb=e.target.closest("[data-mxlab]");if(mlb){mxlLabList();return;}
+  var mtp=e.target.closest("[data-mxtpl]");if(mtp){mxlTpl();return;}
  });
 }
 sload();
@@ -3322,9 +3353,9 @@ if(OWN){
   if(mxView==="mxlSc"){mxlScList();return;}
   if(mxView==="mxlMistRetry"){mxlMist();return;}
   if(mxView==="mxlSrRun"){mxlSr();return;}
-  if(mxView==="mxlLab"){mxlLabList();return;}
+  if(mxView==="mxlLab"){if(window.MXL_LAB_BACK){var f=window.MXL_LAB_BACK;window.MXL_LAB_BACK=null;f();return;}mxlLabList();return;}
   if(mxView==="mxlLabCat"){mxlLabList();return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"||mxView==="mxlSr"||mxView==="mxlBdg"||mxView==="mxlCert"||mxView==="mxlCap"||mxView==="mxlLabList"){maxlHome();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"||mxView==="mxlMap"||mxView==="mxlScList"||mxView==="mxlTeach"||mxView==="mxlPlan"||mxView==="mxlMist"||mxView==="mxlSr"||mxView==="mxlBdg"||mxView==="mxlCert"||mxView==="mxlCap"||mxView==="mxlLabList"||mxView==="mxlTpl"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -3346,5 +3377,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();

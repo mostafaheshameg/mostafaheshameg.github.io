@@ -57,6 +57,14 @@ html,body{overflow-x:hidden;max-width:100%}
 .ev{display:flex;justify-content:space-between;align-items:center;font-size:13px;background:#123d2e;border-radius:8px;padding:6px 8px;margin:4px 0}.ev button{padding:2px 8px;background:#6b2b2b}
 table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}td,th{padding:5px 3px;border-bottom:1px solid #1b5a43}
 .chip.sel{outline:2px solid #fff}
+input[type=file]{width:100%;max-width:100%;background:#07241b;border:1px solid #2b7a5c;border-radius:8px;padding:8px;color:#a9d6c3;font-size:12px}
+.qr{display:flex;align-items:center;gap:4px;background:#123d2e;border-radius:10px;padding:6px 8px;margin:4px 0;font-size:13px}
+.qr b{flex:1;font-weight:400}
+.qr button{padding:6px 7px;font-size:12px;border-radius:8px;line-height:1.2;flex:none}
+.tl{position:relative;height:26px;background:#07241b;border:1px solid #1b5a43;border-radius:8px;margin:6px 0;overflow:hidden}
+.tl i{position:absolute;top:0;bottom:0;width:2px;background:#e8c872}
+.tl b{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #07241b;cursor:pointer}
+.badge{display:inline-block;background:#1f8f66;border-radius:8px;padding:2px 10px;font-weight:700;font-size:14px}
 input[type=number]{width:70px;background:#07241b;color:#fff;border:1px solid #2b7a5c;border-radius:8px;padding:6px;font:inherit}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;background:#164a38;border-radius:20px;padding:4px 10px;font-size:13px}
@@ -118,12 +126,9 @@ footer{text-align:center;font-size:12px;color:#7fb39d;padding:16px 8px 28px}
   <div class="wrap" style="margin-top:8px"><canvas id="tcv" width="360" height="203"></canvas></div>
   <input type="range" id="tseek" min="0" max="1000" value="0" style="width:100%">
   <div class="row"><button class="sec" id="tplay">▶ شغّل</button><button class="sec" id="tb">⏪ ٣ ث</button><button class="sec" id="tf">٣ ث ⏩</button><span id="ttime" style="align-self:center;font-size:13px"></span></div>
-  <div style="font-size:13px;color:#a9d6c3">اختار اللاعب:</div>
-  <div class="chips" id="tchips"></div>
-  <div class="tg">
-    <button id="e-goal">⚽ هدف</button><button id="e-pass">🎯 تمريرة</button>
-    <button id="e-shot">🥅 تسديدة</button><button id="e-lost">❌ ضاعت الكورة</button>
-  </div>
+  <div style="font-size:13px;color:#a9d6c3">اضغط الحدث جنب اللاعب في اللحظة اللي بيحصل فيها (⚽ هدف · 🎯 تمريرة · 🥅 تسديدة · ❌ ضاعت الكورة):</div>
+  <div id="quick"></div>
+  <div class="tl" id="tl"></div>
   <div id="evlist"></div>
   <h3 style="font-size:14px;margin:12px 0 4px;color:#7be0b0">ملخص كل لاعب</h3>
   <div id="evsum"></div>
@@ -131,12 +136,16 @@ footer{text-align:center;font-size:12px;color:#7fb39d;padding:16px 8px 28px}
 
 <div class="card hidden" id="res">
   <h2>النتيجة</h2>
-  <div class="note">ده تحليل حركة بس، مش تقييم فني. التطبيق مش بيشوف التمرير أو التسديد أو القرارات. وده بيتأثر بجودة الفيديو واللاعيبة اللي لابسين نفس اللون ممكن يتلخبطوا.</div>
+  <div class="note">التحليل ده تقريبي: التتبع بيتأثر بجودة الفيديو والإضاءة وزاوية الكاميرا، واللاعيبة اللي لابسين نفس اللون ممكن يتلخبطوا. التمريرات والأهداف هي اللي انت سجلته بنفسك بس. الأرقام للاسترشاد، مش حكم فني على حد.</div>
   <div class="wrap" style="margin-top:10px"><canvas id="out" width="360" height="203"></canvas></div>
   <div class="row"><button class="sec" id="replay">إعادة عرض التتبع</button></div>
+  <h3 style="font-size:14px;margin:12px 0 4px;color:#7be0b0">الأحداث اللي سجلتها</h3>
+  <div class="tl" id="tl2"></div>
+  <div id="revlist" style="font-size:12px;color:#a9d6c3"></div>
   <h3 style="font-size:14px;margin:12px 0 4px;color:#7be0b0">مين بيتحرك أكتر (المسافة)</h3>
   <div id="rank"></div>
   <h3 style="font-size:14px;margin:12px 0 4px;color:#7be0b0">كل لاعب لوحده</h3>
+  <div style="font-size:11px;color:#a9d6c3;margin-bottom:6px">التقييم التقريبي = حساب بسيط: بيبدأ من ٦، بيزيد مع الأهداف والتمريرات والحركة الكتير، وبينقص مع الكور الضايعة والتتبع الضعيف. رقم استرشادي مش حكم فني.</div>
   <div id="players"></div>
   <div class="row"><button class="sec" id="csv">تحميل النتائج CSV</button></div>
 </div>
@@ -149,7 +158,7 @@ const vid=$('vid'),cv=$('cv'),cx=cv.getContext('2d');
 const COLORS=['#ff5252','#40c4ff','#ffd740','#b388ff','#69f0ae','#ff9100','#f48fb1','#00e5ff','#c6ff00','#ffffff'];
 const NAMES=['لاعب ١','لاعب ٢','لاعب ٣','لاعب ٤','لاعب ٥','لاعب ٦','لاعب ٧','لاعب ٨','لاعب ٩','لاعب ١٠'];
 let corners=[],players=[],calDone=false,W=0,H=0,track=null,pw=40,ph=20,analyzing=false;
-const AW=320; // analysis width
+const AW=480; // analysis width
 const ac=document.createElement('canvas'),ax=ac.getContext('2d',{willReadFrequently:true});
 
 const ar=n=>Number(n).toLocaleString('ar-EG');
@@ -231,10 +240,11 @@ $('go').onclick=async()=>{
     await seekTo(t);ax.drawImage(vid,0,0,ac.width,ac.height);img=ax.getImageData(0,0,ac.width,ac.height);
     track.forEach(p=>{
       const cxp=p.x+p.vx,cyp=p.y+p.vy;
-      const r=trackStep(img,p,cxp,cyp,R);
+      const miss=p.miss||0;
+      const r=trackStep(img,p,cxp,cyp,miss>0?R*1.8:R,miss>1?72*72:48*48);
       p.total++;
-      if(r){p.found++;p.vx=0.5*p.vx+0.5*(r[0]-p.x);p.vy=0.5*p.vy+0.5*(r[1]-p.y);p.x=r[0];p.y=r[1];p.ok=true}
-      else{p.vx*=0.5;p.vy*=0.5;p.ok=false}
+      if(r){p.found++;p.miss=0;p.vx=0.5*p.vx+0.5*(r[0]-p.x);p.vy=0.5*p.vy+0.5*(r[1]-p.y);p.x=r[0];p.y=r[1];p.ok=true}
+      else{p.miss=miss+1;p.vx*=0.5;p.vy*=0.5;p.ok=false}
       p.pts.push([p.x/ac.width,p.y/ac.height,p.ok]);
     });
     times.push(t);
@@ -246,10 +256,10 @@ $('go').onclick=async()=>{
   analyzing=false;$('go').disabled=false;
   compute(H_,dt);showResults();
 };
-function trackStep(img,p,cx_,cy_,R){
-  const w=img.width,h=img.height,d=img.data;
+function trackStep(img,p,cx_,cy_,R,T){
+  const w=img.width,h=img.height,d=img.data;T=T||48*48;
   const x0=Math.max(0,Math.floor(cx_-R)),x1=Math.min(w-1,Math.ceil(cx_+R)),y0=Math.max(0,Math.floor(cy_-R)),y1=Math.min(h-1,Math.ceil(cy_+R));
-  let sx=0,sy=0,n=0;const T=48*48;
+  let sx=0,sy=0,n=0;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
     const dx=x-cx_,dy=y-cy_;if(dx*dx+dy*dy>R*R)continue;
     const o=(y*w+x)*4;const a=d[o]-p.col[0],b=d[o+1]-p.col[1],c=d[o+2]-p.col[2];
@@ -261,15 +271,17 @@ let stats=null,HM=24;
 function compute(Hm,dt){
   const SPRINT=15/3.6; // 15 km/h
   stats=track.map((p,idx)=>{
-    // metre coords, smoothed with 3-pt moving average
+    // metre coords: median filter kills 1-frame jumps, then a light moving average
     let m=p.pts.map(q=>applyH(Hm,q[0],q[1]));
+    const med=(a,b,c)=>[a,b,c].sort((u,v)=>u-v)[1];
+    m=m.map((q,i)=>{const a=m[Math.max(0,i-1)],c=m[Math.min(m.length-1,i+1)];return[med(a[0],q[0],c[0]),med(a[1],q[1],c[1])]});
     m=m.map((q,i)=>{const a=m[Math.max(0,i-1)],c=m[Math.min(m.length-1,i+1)];return[(a[0]+q[0]+c[0])/3,(a[1]+q[1]+c[1])/3]});
     let dist=0,maxV=0,sprints=0,inSp=0,still=0;const sp=[];
     for(let i=1;i<m.length;i++){const d=Math.hypot(m[i][0]-m[i-1][0],m[i][1]-m[i-1][1]);const v=d/dt;
       const vv=Math.min(v,9);dist+=vv*dt;sp.push(vv);if(vv>maxV)maxV=vv;
-      if(vv>SPRINT){inSp++}else{if(inSp>=3)sprints++;inSp=0}
+      if(vv>SPRINT){inSp++}else{if(inSp>=5)sprints++;inSp=0}
       if(vv<0.5)still+=dt}
-    if(inSp>=3)sprints++;
+    if(inSp>=5)sprints++;
     const heat=Array.from({length:HM},()=>new Float32Array(HM));let cells=new Set();
     m.forEach(q=>{const gx=Math.min(HM-1,Math.max(0,Math.floor(q[0]/pw*HM))),gy=Math.min(HM-1,Math.max(0,Math.floor(q[1]/ph*HM)));heat[gy][gx]++;cells.add(gy*HM+gx)});
     const thirds=[0,0,0];m.forEach(q=>{thirds[Math.min(2,Math.max(0,Math.floor(q[0]/pw*3)))]++});
@@ -290,6 +302,11 @@ function insights(s,all){
   else r.push('وزّع حركته كويس على أجزاء الملعب.');
   if(s.cover<0.12)r.push('غطّى مساحة صغيرة من الملعب.');else if(s.cover>0.3)r.push('غطّى مساحة كبيرة من الملعب.');
   if(s.sprints>=1)r.push('عمل '+ar(s.sprints)+' جري سريع (أكتر من ١٥ كم/س).');else r.push('مفيش جري سريع واضح في الفترة دي.');
+  if(s.ev){
+    if(s.ev.lost>0)r.push('سجلت عليه '+ar(s.ev.lost)+' كورة ضايعة. (الأخطاء هنا هي اللي انت سجلته بنفسك بس، مش كل أخطاء الماتش)');
+    if(s.ev.goal>0)r.push('جاب '+ar(s.ev.goal)+' جون حسب تسجيلك.');
+    if(s.ev.pass>=5)r.push('وزّع '+ar(s.ev.pass)+' تمريرة حسب تسجيلك.');
+  }
   return r;
 }
 function heatCanvas(s,idx){
@@ -302,8 +319,23 @@ function heatCanvas(s,idx){
   g.beginPath();g.arc(c.width/2,c.height/2,c.height*0.15,0,7);g.stroke();
   return c;
 }
+function attachEvents(){
+  const avgD=stats.reduce((a,s)=>a+s.dist,0)/stats.length;
+  stats.forEach(s=>{
+    const c=t=>events.filter(e=>e.p===s.idx&&e.type===t).length;
+    s.ev={goal:c('goal'),pass:c('pass'),shot:c('shot'),lost:c('lost')};
+    let r=6+s.ev.goal*1+s.ev.pass*0.2+s.ev.shot*0.1-s.ev.lost*0.5;
+    if(s.dist>avgD*1.15)r+=0.5;else if(s.dist<avgD*0.85)r-=0.5;
+    if(s.conf<0.6)r-=1;
+    s.rate=Math.max(1,Math.min(10,Math.round(r*10)/10));
+  });
+}
 function showResults(){
+  attachEvents();
   $('res').classList.remove('hidden');
+  renderTl($('tl2'));
+  $('revlist').innerHTML=events.length?events.map(e=>`<div>${mmss(e.t)} · <span class="dot" style="background:${COLORS[e.p]}"></span> ${NAMES[e.p]} · ${EN[e.type]}</div>`).join(''):'لسه مفيش أحداث مسجلة. سجّلها من جزء تسجيل الأحداث فوق.';
+
   const mx=Math.max(...stats.map(s=>s.dist));
   const order=[...stats].sort((a,b)=>b.dist-a.dist);
   $('rank').innerHTML=order.map(s=>`<div class="rank"><span class="dot" style="background:${COLORS[s.idx]}"></span><span style="width:50px">${NAMES[s.idx]}</span><div class="bar"><i style="width:${s.dist/mx*100}%"></i></div><em>${f1(s.dist)} م</em></div>`).join('');
@@ -318,7 +350,12 @@ function showResults(){
     <div><span>جري سريع</span>${ar(s.sprints)} مرة</div>
     <div><span>مساحة التغطية</span>${ar(Math.round(s.cover*100))}٪</div>
     <div><span>دقة التتبع</span>${ar(Math.round(s.conf*100))}٪</div>
+    <div><span>أهداف</span>${ar(s.ev.goal)}</div>
+    <div><span>تمريرات</span>${ar(s.ev.pass)}</div>
+    <div><span>تسديدات</span>${ar(s.ev.shot)}</div>
+    <div><span>كور ضايعة</span>${ar(s.ev.lost)}</div>
     </div>
+    <div style="margin-top:6px;font-size:14px">التقييم التقريبي: <span class="badge">${f1(s.rate)} / ١٠</span></div>
     <div style="font-size:12px;color:#a9d6c3">أماكن التواجد: شمال ${ar(Math.round(s.thirds[0]*100))}٪ · نص ${ar(Math.round(s.thirds[1]*100))}٪ · يمين ${ar(Math.round(s.thirds[2]*100))}٪</div>`;
     d.appendChild(heatCanvas(s));
     const ul=document.createElement('ul');ul.className='ins';ul.innerHTML=insights(s,stats).map(t=>`<li>${t}</li>`).join('');d.appendChild(ul);
@@ -327,6 +364,7 @@ function showResults(){
   replay();
   $('res').scrollIntoView({behavior:'smooth'});
 }
+const stopReplay=()=>{replay.id=(replay.id||0)+1};
 async function replay(){
   const oc=$('out'),g=oc.getContext('2d');oc.width=cv.width;oc.height=cv.height;
   const n=track[0].pts.length,t0=+$('t0').value||0,dt=1/5;
@@ -344,8 +382,8 @@ async function replay(){
 }
 $('replay').onclick=replay;
 $('csv').onclick=()=>{
-  const rows=[['player','distance_m','avg_kmh','max_kmh','sprints','coverage_pct','tracking_pct']];
-  stats.forEach(s=>rows.push([NAMES[s.idx],s.dist.toFixed(1),(s.avg*3.6).toFixed(1),(s.maxV*3.6).toFixed(1),s.sprints,Math.round(s.cover*100),Math.round(s.conf*100)]));
+  const rows=[['player','distance_m','avg_kmh','max_kmh','sprints','coverage_pct','tracking_pct','goals','passes','shots','lost','rating_10']];
+  stats.forEach(s=>rows.push([NAMES[s.idx],s.dist.toFixed(1),(s.avg*3.6).toFixed(1),(s.maxV*3.6).toFixed(1),s.sprints,Math.round(s.cover*100),Math.round(s.conf*100),s.ev?s.ev.goal:0,s.ev?s.ev.pass:0,s.ev?s.ev.shot:0,s.ev?s.ev.lost:0,s.rate||'']));
   rows.push([]);rows.push(['player','event','time_sec']);events.forEach(e=>rows.push([NAMES[e.p],e.type,e.t.toFixed(1)]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='match-analysis.csv';a.click();
 };
@@ -356,26 +394,31 @@ const EN={goal:'⚽ هدف',pass:'🎯 تمريرة',shot:'🥅 تسديدة',lo
 const mmss=t=>{t=Math.floor(t);return ar(Math.floor(t/60))+':'+String(t%60).padStart(2,'0').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])};
 function tdraw(){tcv.width=Math.min(W,720);tcv.height=Math.round(tcv.width*H/W);tcx.drawImage(vid,0,0,tcv.width,tcv.height);
   const k=tcv.width/360;players.forEach((p,i)=>{if(i!==selP)return;});
-  $('ttime').textContent=mmss(vid.currentTime)+' / '+mmss(vid.duration);if(!playing)$('tseek').value=vid.currentTime/vid.duration*1000}
+  $('ttime').textContent=mmss(vid.currentTime)+' / '+mmss(vid.duration);if(!playing)$('tseek').value=vid.currentTime/vid.duration*1000;updTlHead()}
 function tloop(){if(!playing)return;tdraw();$('tseek').value=vid.currentTime/vid.duration*1000;requestAnimationFrame(tloop)}
-$('tplay').onclick=()=>{if(playing){vid.pause();playing=false;$('tplay').textContent='▶ شغّل';tdraw()}else{vid.play();playing=true;$('tplay').textContent='⏸ وقّف';tloop()}};
+$('tplay').onclick=()=>{stopReplay();if(playing){vid.pause();playing=false;$('tplay').textContent='▶ شغّل';tdraw()}else{vid.play();playing=true;$('tplay').textContent='⏸ وقّف';tloop()}};
 vid.addEventListener('ended',()=>{playing=false;$('tplay').textContent='▶ شغّل'});
-$('tseek').oninput=()=>seekTo($('tseek').value/1000*vid.duration).then(tdraw);
-$('tb').onclick=()=>seekTo(vid.currentTime-3).then(tdraw);$('tf').onclick=()=>seekTo(vid.currentTime+3).then(tdraw);
+$('tseek').oninput=()=>{stopReplay();seekTo($('tseek').value/1000*vid.duration).then(tdraw)};
+$('tb').onclick=()=>{stopReplay();seekTo(vid.currentTime-3).then(tdraw)};$('tf').onclick=()=>{stopReplay();seekTo(vid.currentTime+3).then(tdraw)};
 function tchips(){
-  const n=Math.max(players.length,1);
-  $('tchips').innerHTML=Array.from({length:Math.max(players.length,0)},(_,i)=>`<span class="chip ${i===selP?'sel':''}" data-i="${i}"><span class="dot" style="background:${COLORS[i]}"></span>${NAMES[i]}</span>`).join('')||'<span style="font-size:13px;color:#a9d6c3">حدد اللاعيبة في الخطوة ٣ الأول</span>';
-  $('tchips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{selP=+c.dataset.i;tchips()});
+  $('quick').innerHTML=players.map((p,i)=>`<div class="qr"><span class="dot" style="background:${COLORS[i]}"></span><b>${NAMES[i]}</b><button data-p="${i}" data-t="goal">⚽ جون</button><button data-p="${i}" data-t="pass">تمريرة</button><button data-p="${i}" data-t="shot">تسديدة</button><button data-p="${i}" data-t="lost">ضاعت</button></div>`).join('')||'<span style="font-size:13px;color:#a9d6c3">حدد اللاعيبة في الخطوة ٣ الأول</span>';
+  $('quick').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    stopReplay();if(playing){vid.pause();playing=false;$('tplay').textContent='▶ شغّل'}
+    events.push({p:+b.dataset.p,type:b.dataset.t,t:vid.currentTime});events.sort((a,b)=>a.t-b.t);renderEv();});
 }
-['goal','pass','shot','lost'].forEach(t=>$('e-'+t).onclick=()=>{
-  if(!players.length){alert('حدد لاعب الأول من الخطوة ٣');return}
-  events.push({p:selP,type:t,t:vid.currentTime});events.sort((a,b)=>a.t-b.t);renderEv();});
+function renderTl(el){
+  if(!el)return;el.innerHTML='';const d=vid.duration||1;
+  events.forEach(e=>{const b=document.createElement('b');b.style.left=Math.min(99,e.t/d*100)+'%';b.style.background=COLORS[e.p];b.title=NAMES[e.p]+' · '+EN[e.type]+' · '+mmss(e.t);b.onclick=()=>{seekTo(e.t).then(tdraw)};el.appendChild(b)});
+  const c=document.createElement('i');el.appendChild(c);updTlHead();
+}
+function updTlHead(){document.querySelectorAll('.tl i').forEach(i=>i.style.left=Math.min(100,vid.currentTime/(vid.duration||1)*100)+'%')}
 function renderEv(){
   $('evlist').innerHTML=events.map((e,i)=>`<div class="ev"><span><span class="dot" style="background:${COLORS[e.p]}"></span> ${NAMES[e.p]} · ${EN[e.type]}</span><span>${mmss(e.t)} <button data-i="${i}">حذف</button></span></div>`).join('');
   $('evlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{events.splice(+b.dataset.i,1);renderEv()});
   const rows=players.map((p,i)=>{const c=t=>events.filter(e=>e.p===i&&e.type===t).length;const pa=c('pass'),lo=c('lost');
     return `<tr><td><span class="dot" style="background:${COLORS[i]}"></span> ${i+1}</td><td>${ar(c('goal'))}</td><td>${ar(pa)}</td><td>${ar(c('shot'))}</td><td>${ar(lo)}</td><td>${pa+lo?ar(Math.round(pa/(pa+lo)*100))+'٪':'-'}</td></tr>`}).join('');
   $('evsum').innerHTML=`<table><tr><th>لاعب</th><th>أهداف</th><th>تمريرات</th><th>تسديدات</th><th>ضايعة</th><th>نسبة التمرير</th></tr>${rows}</table><div style="font-size:11px;color:#a9d6c3;margin-top:4px">نسبة التمرير = التمريرات ÷ (التمريرات + الكور الضايعة) من اللي انت سجلته.</div>`;
+  renderTl($('tl'));
   tchips();
 }
 const _upd=updChips;updChips=function(){_upd();if(typeof tchips==='function'){if(selP>=players.length)selP=0;tchips();if(events.length||players.length)renderEv()}};
