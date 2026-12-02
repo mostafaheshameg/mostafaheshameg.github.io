@@ -494,6 +494,11 @@ $('detect').onclick=async()=>{
   const matchTeam=c=>teams.some(t=>(c.col[0]-t.col[0])**2+(c.col[1]-t.col[1])**2+(c.col[2]-t.col[2])**2<55*55);
   // strict list = candidates matching a team color; only relax when no team colors found at all
   let keep=teams.length?pass.filter(matchTeam):pass;
+  // same player seen twice in the same frame (overlapping boxes): keep the bigger one
+  keep.sort((a,b)=>b.big.size-a.big.size);
+  keep=keep.filter((c,i)=>!keep.slice(0,i).some(o=>Math.abs(o.big.t-c.big.t)<0.01&&Math.abs(o.big.cx-c.big.cx)<0.07&&Math.abs(o.big.cy-c.big.cy)<0.1));
+  // tiny seed blobs (a few pixels) are too small to name reliably: leave them to "show more"
+  keep=keep.filter(c=>c.big.size>=14);
   const extra=clusters.filter(c=>ok(c)&&!keep.includes(c));
   const score=c=>(spread(c)>=25?1e6:0)+c.n;
   keep.sort((a,b)=>score(b)-score(a));
@@ -575,10 +580,10 @@ $('go').onclick=async()=>{
     track.forEach(p=>{
       const cxp=p.x+p.vx,cyp=p.y+p.vy;
       const miss=p.miss||0;
-      const r=trackStep(img,p,cxp,cyp,miss>0?R*1.8:R,miss>1?72*72:48*48);
+      let r=trackStep(img,p,cxp,cyp,miss>0?R*1.8:R,miss>1?72*72:48*48);
       p.total++;
       // a jump bigger than a person can run in one step means we latched onto someone else: reject it
-      const maxJump=R*2.2;
+      const maxJump=R*0.9;
       if(r&&miss===0&&Math.hypot(r[0]-p.x,r[1]-p.y)>maxJump)r=null;
       if(r){p.found++;p.miss=0;p.vx=0.5*p.vx+0.5*(r[0]-p.x);p.vy=0.5*p.vy+0.5*(r[1]-p.y);p.x=r[0];p.y=r[1];p.ok=true;p.gx=p.x;p.gy=p.y}
       else{p.miss=miss+1;p.vx*=0.5;p.vy*=0.5;p.ok=false;
@@ -628,11 +633,11 @@ function compute(Hm,dt){
     const med=(a,b,c)=>[a,b,c].sort((u,v)=>u-v)[1];
     m=m.map((q,i)=>{const a=m[Math.max(0,i-1)],c=m[Math.min(m.length-1,i+1)];return[med(a[0],q[0],c[0]),med(a[1],q[1],c[1])]});
     m=m.map((q,i)=>{const a=m[Math.max(0,i-1)],c=m[Math.min(m.length-1,i+1)];return[(a[0]+q[0]+c[0])/3,(a[1]+q[1]+c[1])/3]});
-    let dist=0,maxV=0,sprints=0,inSp=0,still=0;const sp=[];
+    let dist=0,maxV=0,sprints=0,inSp=0,still=0,glitch=0;const sp=[];
     const L=p.pts.map(q=>!!q[3]);
     const lostSeg=[];{let a=-1;L.forEach((v,i)=>{if(v&&a<0)a=i;if(!v&&a>=0){lostSeg.push([a,i-1]);a=-1}});if(a>=0)lostSeg.push([a,L.length-1])}
     const lostN=L.filter(Boolean).length;
-    for(let i=1;i<m.length;i++){if(L[i]||L[i-1]){sp.push(0);continue}const d=Math.hypot(m[i][0]-m[i-1][0],m[i][1]-m[i-1][1]);const v=d/dt;
+    for(let i=1;i<m.length;i++){if(L[i]||L[i-1]){sp.push(0);continue}const d=Math.hypot(m[i][0]-m[i-1][0],m[i][1]-m[i-1][1]);const v=d/dt;if(v>7.5){glitch++;sp.push(0);continue}
       const vv=Math.min(v,9);dist+=vv*dt;sp.push(vv);if(vv>maxV)maxV=vv;
       if(vv>SPRINT){inSp++}else{if(inSp>=spMin)sprints++;inSp=0}
       if(vv<0.5)still+=dt}
@@ -642,7 +647,7 @@ function compute(Hm,dt){
     const thirds=[0,0,0];m.forEach((q,i)=>{if(L[i])return;thirds[Math.min(2,Math.max(0,Math.floor(q[0]/pw*3)))]++});
     const dur=(m.length-1)*dt;
     const avgX=m.reduce((s,q)=>s+q[0],0)/m.length,avgY=m.reduce((s,q)=>s+q[1],0)/m.length;
-    return{m,dist,maxV,sprints,still,dur,avg:dist/dur,heat,cover:cells.size/(HM*HM),thirds:thirds.map(v=>v/Math.max(1,m.length-lostN)),lostN,lostSeg,lostPct:lostN/m.length,conf:p.found/p.total,avgX,avgY,idx};
+    return{m,dist,maxV,sprints,still,dur,avg:dist/dur,heat,cover:cells.size/(HM*HM),thirds:thirds.map(v=>v/Math.max(1,m.length-lostN)),lostN,lostSeg,lostPct:lostN/m.length,glitch,conf:p.found/p.total,avgX,avgY,idx};
   });
   if(ballM){
     const hold={},n=ballM.length;let last=-1,holdRun=0;
@@ -669,6 +674,7 @@ function compute(Hm,dt){
 function insights(s,all){
   const r=[];
   if(s.lostSeg&&s.lostSeg.length){const t0_=+$('t0').value||0;r.push('ضايع/مش ظاهر '+ar(Math.round(s.lostPct*100))+'٪ من الوقت: '+s.lostSeg.map(g=>ar(Math.round(t0_+g[0]*lastDt))+'–'+ar(Math.round(t0_+(g[1]+1)*lastDt))+'ث').join('، ')+'. المسافة مش بتتحسب في الفترات دي، فالأرقام أقل من الحقيقي.')}
+  if(s.glitch>2)r.push('⚠️ التتبع قفز '+ar(s.glitch)+' مرة لمكان بعيد مش منطقي (احتمال لاعب بنفس اللون). القفزات دي متحسبتش في المسافة.');
   if(s.conf<0.6)r.push('⚠️ التتبع ضعيف على اللاعب ده ('+ar(Math.round(s.conf*100))+'٪). الأرقام تقريبية، جرب تضغط على القميص بدقة أكتر.');
   const avgDist=all.reduce((a,b)=>a+b.dist,0)/all.length;
   if(s.dist>avgDist*1.2)r.push('بيتحرك أكتر من متوسط الفريق.');
