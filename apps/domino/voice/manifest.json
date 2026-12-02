@@ -1,1 +1,1 @@
-{"dbl": [], "pass": [], "big": [], "last": [], "win": [], "rwin": [], "block": [], "wow": [], "tight": [], "end": ["end.ogg"]}
+{"dbl": ["dbl1.ogg", "dbl2.ogg"], "pass": ["pass1.ogg", "pass2.ogg"], "big": ["big1.ogg"], "last": ["last1.ogg"], "wow": ["wow1.ogg"], "block": ["block1.ogg"], "tight": ["tight1.ogg"], "rwin": ["rwin1.ogg"], "win": ["win1.ogg"], "rend": ["rend1.ogg"], "end": ["end.ogg", "end2.ogg", "end3.ogg"]}
