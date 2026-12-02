@@ -1434,6 +1434,7 @@ function maxlHome(){
  h+='<div class="entry" id="mxrace"><div class="eicon">🏁</div><div><h4>سباق الأسبوع '+wk.w+'</h4><span class="lv">امتحان موقوت على قسم '+esc(MAXL_DATA[wk.cat].cat)+(rcW?' · أحسن نتيجتك: '+rcW.s+'/'+rcW.t+' في '+mmss(rcW.u):' · لسه ملعبتش')+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
  MAXL_DATA.forEach(function(c,ci){
@@ -1929,6 +1930,7 @@ function mxlClinic(){
    r.finds.forEach(function(x){h+='<div class="sub" style="text-align:right;margin-top:8px">'+(x.sev==="bad"?"🔴":x.sev==="warn"?"🟡":"🟢")+" "+esc(x.msg)+"</div>";});
    h+='</div>';
   }
+  h+='<div style="text-align:center;margin-top:8px"><button class="btn g" id="clTr" style="font-size:13px">🔄 فكك المعادلة دي في الترجمان</button></div>';
   if(r.fixed!==r.orig){
    h+='<div class="card"><h3>المعادلة بعد التعديل</h3><div class="mxsyn" style="direction:ltr"><code id="clFix">'+esc(r.fixed)+'</code><button class="cbtn" id="clCp">نسخ</button></div><div class="sub">راجع التعديل قبل ما تستخدمه — العيادة بتصلّح الغلطات الشائعة، بس انت أعرف ببياناتك.</div></div>';
   }
@@ -1939,6 +1941,7 @@ function mxlClinic(){
    function fb(){var ta=document.createElement("textarea");ta.value=r.fixed;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ المعادلة:",r.fixed);}ta.remove();}
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(r.fixed).then(done,fb);else fb();
   };
+  var trB=mx$("#clTr");if(trB)trB.onclick=function(){mxlTr(mx$("#clIn").value);};
  }
  mx$("#clGo").onclick=run;
  mx$("#clIn").addEventListener("keydown",function(e){if(e.key==="Enter")run();});
@@ -2040,6 +2043,163 @@ function ivRun(){
  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>👔 محاكي مقابلة الشغل</h3><div class="sub">انت داخل مقابلة شغل، والمحاور هيسألك 8 أسئلة إكسل من اللي بتتسأل فعلًا: سيناريوهات من الشغل + تمارين عملية قصيرة. بعدها هتاخد تقييم صريح وخطة مراجعة.</div><button class="btn" id="ivGo">ادخل المقابلة</button></div>';
  mx$("#ivGo").onclick=function(){step();};
 }
+/* ===== ترجمان المعادلات ===== */
+var TR_ARG={
+ IF:["الشرط","النتيجة لو الشرط صح","النتيجة لو الشرط غلط"],
+ IFERROR:["الحساب الأساسي","القيمة البديلة لو حصل خطأ"],IFNA:["الحساب الأساسي","البديل لو النتيجة ‎#N/A‎"],
+ VLOOKUP:["القيمة اللي بتدور عليها","النطاق اللي بتدور فيه (أول عمود فيه هو عمود البحث)","رقم العمود اللي بترجع منه","نوع المطابقة"],
+ HLOOKUP:["القيمة اللي بتدور عليها","النطاق اللي بتدور فيه","رقم الصف اللي بترجع منه","نوع المطابقة"],
+ XLOOKUP:["القيمة اللي بتدور عليها","نطاق البحث","نطاق النتيجة","القيمة لو مش موجودة"],
+ MATCH:["القيمة اللي بتدور عليها","النطاق","نوع المطابقة"],
+ INDEX:["النطاق","رقم الصف","رقم العمود"],
+ SUMIF:["النطاق اللي عليه الشرط","الشرط","نطاق الجمع"],
+ COUNTIF:["النطاق اللي عليه الشرط","الشرط"],
+ AVERAGEIF:["النطاق اللي عليه الشرط","الشرط","نطاق المتوسط"],
+ SUMIFS:["نطاق الجمع"],COUNTIFS:["نطاق الشرط الأول","الشرط الأول"],AVERAGEIFS:["نطاق المتوسط"],
+ LEFT:["النص","عدد الحروف من الشمال"],RIGHT:["النص","عدد الحروف من اليمين"],MID:["النص","حرف البداية","عدد الحروف"],LEN:["النص"],
+ TRIM:["النص"],CLEAN:["النص"],UPPER:["النص"],LOWER:["النص"],PROPER:["النص"],EXACT:["النص الأول","النص التاني"],
+ TEXT:["القيمة","صيغة التنسيق"],VALUE:["النص اللي هيتحول لرقم"],NUMBERVALUE:["النص اللي هيتحول لرقم"],
+ TEXTJOIN:["الفاصل","تجاهل الخلايا الفاضية؟","القيم"],CONCAT:["القيم"],CONCATENATE:["القيم"],
+ TEXTBEFORE:["النص","الفاصل اللي عايز اللي قبله"],TEXTAFTER:["النص","الفاصل اللي عايز اللي بعده"],TEXTSPLIT:["النص","فاصل الأعمدة","فاصل الصفوف"],
+ SUBSTITUTE:["النص","الجزء القديم","الجزء الجديد"],REPLACE:["النص","مكان البداية","عدد الحروف اللي هيتشال","النص الجديد"],
+ REPT:["النص","عدد مرات التكرار"],FIND:["اللي بتدور عليه","النص اللي بتدور فيه"],SEARCH:["اللي بتدور عليه","النص اللي بتدور فيه"],
+ ROUND:["الرقم","عدد الخانات العشرية"],ROUNDUP:["الرقم","عدد الخانات العشرية"],ROUNDDOWN:["الرقم","عدد الخانات العشرية"],INT:["الرقم"],ABS:["الرقم"],MOD:["الرقم","المقسوم عليه"],POWER:["الرقم","الأس"],SQRT:["الرقم"],
+ DATE:["السنة","الشهر","اليوم"],YEAR:["التاريخ"],MONTH:["التاريخ"],DAY:["التاريخ"],HOUR:["الوقت"],MINUTE:["الوقت"],SECOND:["الوقت"],
+ EDATE:["تاريخ البداية","عدد الشهور"],EOMONTH:["تاريخ البداية","عدد الشهور"],
+ DATEDIF:["تاريخ البداية","تاريخ النهاية","وحدة القياس (Y سنين، M شهور، D أيام)"],TODAY:[],NOW:[],
+ FILTER:["النطاق اللي هيتفلتر","شرط الفلترة"],SORT:["النطاق","رقم عمود الترتيب","الترتيب (1 تصاعدي / -1 تنازلي)"],SORTBY:["النطاق","نطاق الترتيب"],UNIQUE:["النطاق"],TRANSPOSE:["النطاق"],
+ RANK:["الرقم","قايمة المقارنة","الترتيب (0 تنازلي)"],LARGE:["النطاق","رقم الترتيب (1 يعني الأكبر)"],SMALL:["النطاق","رقم الترتيب (1 يعني الأصغر)"],
+ CHOOSE:["رقم الاختيار","الاختيار الأول","الاختيار التاني"],
+ ISNUMBER:["القيمة"],ISTEXT:["القيمة"],ISBLANK:["الخلية"],ISERROR:["القيمة"],ISNA:["القيمة"],ISEVEN:["الرقم"],ISODD:["الرقم"],
+ OFFSET:["خلية البداية","إزاحة الصفوف","إزاحة الأعمدة"],INDIRECT:["عنوان الخلية كنص"],HYPERLINK:["اللينك","النص اللي يظهر"],
+ COUNTBLANK:["النطاق"],SUMPRODUCT:["النطاق الأول","النطاق التاني"],WEEKDAY:["التاريخ","نظام العد"],WEEKNUM:["التاريخ"],
+ SUM:["القيم"],AVERAGE:["القيم"],COUNT:["القيم"],COUNTA:["القيم"],MAX:["القيم"],MIN:["القيم"],MEDIAN:["القيم"],STDEV:["القيم"],VAR:["القيم"],PRODUCT:["القيم"],AND:["الشروط"],OR:["الشروط"],NOT:["الشرط"]
+};
+var TR_LIB=null;
+function trLib(){if(!TR_LIB){TR_LIB={};MAXL_DATA.forEach(function(c){c.items.forEach(function(it){TR_LIB[it.n.toUpperCase()]=it;});});}return TR_LIB;}
+function trLex(s){
+ var t=[],i=0;
+ while(i<s.length){
+  var c=s[i];
+  if(/\s/.test(c)){i++;continue;}
+  if(c==='"'){var j=i+1,v="";while(j<s.length){if(s[j]==='"'){if(s[j+1]==='"'){v+='"';j+=2;continue;}j++;break;}v+=s[j];j++;}t.push({k:'str',v:v});i=j;continue;}
+  if(/[0-9.]/.test(c)){var m=/^\d*\.?\d+/.exec(s.slice(i));t.push({k:'num',v:m[0]});i+=m[0].length;continue;}
+  if(c==='$'||/[A-Za-zء-ي_]/.test(c)){
+   var m4=/^[^=+\-*\/^&(),<>\s%]+![^=+\-*\/^&(),<>\s%]+/.exec(s.slice(i));
+   if(m4){t.push({k:'ref',v:m4[0]});i+=m4[0].length;continue;}
+   var m2=/^\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?/.exec(s.slice(i));
+   if(m2){t.push({k:'ref',v:m2[0]});i+=m2[0].length;continue;}
+   var m3=/^\$?[A-Za-z]{1,3}\s*:\s*\$?[A-Za-z]{1,3}/.exec(s.slice(i));
+   if(m3){t.push({k:'ref',v:m3[0]});i+=m3[0].length;continue;}
+   var m5=/^[A-Za-zء-ي_.][A-Za-z0-9ء-ي_.]*/.exec(s.slice(i));
+   if(m5){var w=m5[0];var nxt=s.slice(i+w.length).replace(/^\s+/,"")[0];
+    if(nxt==='('){t.push({k:'fn',v:w});i+=w.length;continue;}
+    if(/^(TRUE|FALSE)$/i.test(w)){t.push({k:'bool',v:w.toUpperCase()});i+=w.length;continue;}
+    t.push({k:'ref',v:w});i+=w.length;continue;}
+   i++;continue;
+  }
+  var two=s.slice(i,i+2);
+  if(two==='<>'||two==='<='||two==='>='){t.push({k:'op',v:two});i+=2;continue;}
+  if('+-*/^&=<>(),%'.indexOf(c)>=0){t.push({k:(c==='('||c===')'||c===',')?c:'op',v:c});i++;continue;}
+  i++;
+ }
+ return t;
+}
+function trParse(ts){
+ var p=0;
+ function peek(){return ts[p];}
+ function eat(){return ts[p++];}
+ function parseCmp(){var l=parseCat();while(peek()&&peek().k==='op'&&'=<>'.indexOf(peek().v)>=0){var op=eat().v;var r=parseCat();l={k:'bin',op:op,l:l,r:r};}return l;}
+ function parseCat(){var l=parseAdd();while(peek()&&peek().k==='op'&&peek().v==='&'){eat();var r=parseAdd();l={k:'bin',op:'&',l:l,r:r};}return l;}
+ function parseAdd(){var l=parseMul();while(peek()&&peek().k==='op'&&(peek().v==='+'||peek().v==='-')){var op=eat().v;var r=parseMul();l={k:'bin',op:op,l:l,r:r};}return l;}
+ function parseMul(){var l=parsePow();while(peek()&&peek().k==='op'&&(peek().v==='*'||peek().v==='/')){var op=eat().v;var r=parsePow();l={k:'bin',op:op,l:l,r:r};}return l;}
+ function parsePow(){var b=parsePost();while(peek()&&peek().k==='op'&&peek().v==='^'){eat();var e=parsePow();b={k:'bin',op:'^',l:b,r:e};}return b;}
+ function parsePost(){var e=parseUnary();while(peek()&&peek().k==='op'&&peek().v==='%'){eat();e={k:'post',op:'%',e:e};}return e;}
+ function parseUnary(){if(peek()&&peek().k==='op'&&(peek().v==='-'||peek().v==='+')){var op=eat().v;return{k:'un',op:op,e:parseUnary()};}return parsePrim();}
+ function parsePrim(){
+  var t=eat();
+  if(!t)return{k:'err'};
+  if(t.k==='fn'){
+   eat();
+   var args=[];
+   if(!(peek()&&peek().k===')')){
+    args.push(parseCmp());
+    while(peek()&&peek().k===','){eat();args.push(parseCmp());}
+   }
+   if(peek()&&peek().k===')')eat();
+   return{k:'fn',n:t.v.toUpperCase(),args:args};
+  }
+  if(t.k==='('){var e=parseCmp();if(peek()&&peek().k===')')eat();return{k:'grp',e:e};}
+  return t;
+ }
+ return parseCmp();
+}
+function trRefText(v){
+ if(/!/.test(v)){var pt=v.split("!");return "من شيت «"+pt[0]+"» "+trRefText(pt[1]);}
+ if(/^\$?[A-Za-z]{1,3}\$?\d+:\$?[A-Za-z]{1,3}\$?\d+$/.test(v))return "النطاق "+v;
+ if(/^\$?[A-Za-z]{1,3}\s*:\s*\$?[A-Za-z]{1,3}$/.test(v))return "العمود "+v.replace(/\s/g,"")+" كله";
+ if(/^\$?[A-Za-z]{1,3}\$?\d+$/.test(v))return "الخلية "+v;
+ return v;
+}
+function trOp(op){return {'+':'زائد','-':'ناقص','*':'في','/':'على','^':'أس','&':'مدموج مع','=':'يساوي','<>':'لا يساوي','>':'أكبر من','<':'أصغر من','>=':'أكبر من أو يساوي','<=':'أصغر من أو يساوي'}[op]||op;}
+function trInline(n){
+ if(!n)return "؟";
+ if(n.k==='fn')return 'دالة '+n.n+'('+n.args.map(trInline).join('، ')+')';
+ if(n.k==='bin')return trInline(n.l)+" "+trOp(n.op)+" "+trInline(n.r);
+ if(n.k==='un')return (n.op==='-'?"سالب ":"")+trInline(n.e);
+ if(n.k==='post')return trInline(n.e)+" في المية";
+ if(n.k==='grp')return "("+trInline(n.e)+")";
+ if(n.k==='ref')return trRefText(n.v);
+ if(n.k==='num')return n.v;
+ if(n.k==='str')return '"'+n.v+'"';
+ if(n.k==='bool')return n.v==='TRUE'?"صح (TRUE)":"غلط (FALSE)";
+ return "؟";
+}
+function trFnHtml(n){
+ var lib=trLib()[n.n];
+ var h='<div>🔧 <b dir="ltr">'+esc(n.n)+'()</b>'+(lib?' — '+esc(lib.use):' — دالة مش في مكتبتنا، لكن دي مكوناتها:')+'</div>';
+ var roles=TR_ARG[n.n]||[];
+ n.args.forEach(function(a,i){
+  var role=roles[i];
+  if(!role&&(n.n==="SUMIFS"||n.n==="COUNTIFS"||n.n==="AVERAGEIFS")&&i>0)role=i%2?"نطاق الشرط "+Math.ceil(i/2):"الشرط "+Math.ceil(i/2);
+  if(!role)role=n.args.length>1?"وسيط "+(i+1):"القيمة";
+  var extra="";
+  if((n.n==="VLOOKUP"||n.n==="HLOOKUP")&&i===3&&a.k==="num")extra=a.v==="0"?" — تطابق تام ✓":" — تطابق تقريبي ⚠️ (غالبًا المقصود 0)";
+  if(n.n==="MATCH"&&i===2&&a.k==="num")extra=a.v==="0"?" — تطابق تام ✓":" — تطابق تقريبي ⚠️";
+  h+='<div style="margin:6px 12px 0 0;border-right:3px solid var(--mint);padding-right:8px"><b>'+esc(role)+':</b> '+trHtml(a)+extra+'</div>';
+ });
+ return h;
+}
+function trHtml(n){
+ if(!n)return "؟";
+ if(n.k==='fn')return trFnHtml(n);
+ return esc(trInline(n));
+}
+function mxlTr(pre){
+ setV("mxlTr");mxCat=-1;setT("ترجمان المعادلات");setBack(true);
+ mx$("#app").innerHTML='<div class="card"><h3>🔄 ترجمان المعادلات</h3><div class="sub">الصق أي معادلة إنجليزي، والترجمان يفككها ويشرح كل جزء فيها بالبلدي، وسيط وسيط. بيتكمل مع عيادة المعادلات: العيادة بتصلّح، والترجمان بيفهّم.</div>'
+ +'<input id="trIn" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="الصق المعادلة هنا" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<button class="btn" id="trGo">ترجم المعادلة 🔄</button></div><div id="trOut"></div>';
+ function run(){
+  var v=mx$("#trIn").value.trim();
+  if(!v){mx$("#trOut").innerHTML="";return;}
+  var f=v.replace(/^=+/,"");
+  var root;
+  try{root=trParse(trLex(f));}catch(e){root=null;}
+  if(!root||root.k==='err'){mx$("#trOut").innerHTML='<div class="card"><h3>مش قادر أقرا المعادلة دي</h3><div class="sub">اتأكد إنها معادلة مكتوبة صح (بأقواس وتنصيص متزنين) وجرب تاني.</div></div>';return;}
+  var lib=root.k==='fn'?trLib()[root.n]:null;
+  var summ=root.k==='fn'
+    ? 'المعادلة دي بتستخدم <b dir="ltr">'+esc(root.n)+'</b>'+(lib?': '+esc(lib.use):'.')
+    : 'المعادلة دي بتحسب: '+esc(trInline(root))+'.';
+  mx$("#trOut").innerHTML='<div class="card"><div class="mxsyn" style="direction:ltr;margin-bottom:8px"><code>'+esc(v[0]==='='?v:'='+v)+'</code></div>'
+   +'<div class="sub" style="color:var(--ink)"><b>الخلاصة:</b> '+summ+'</div>'
+   +'<div class="sub" style="margin-top:6px"><b>التفصيل:</b></div>'
+   +'<div class="sub" style="color:var(--ink)">'+trHtml(root)+'</div></div>';
+ }
+ mx$("#trGo").onclick=run;
+ mx$("#trIn").addEventListener("keydown",function(e){if(e.key==="Enter")run();});
+ if(pre){mx$("#trIn").value=pre;run();}
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -2050,6 +2210,7 @@ function bindClicks(){
   var mb=e.target.closest("[data-mxbh]");if(mb){bhRun(+mb.dataset.mxbh);return;}
   var mcl=e.target.closest("[data-mxclinic]");if(mcl){mxlClinic();return;}
   var mv=e.target.closest("[data-mxiv]");if(mv){ivRun();return;}
+  var mt=e.target.closest("[data-mxtr]");if(mt){mxlTr();return;}
  });
 }
 sload();
@@ -2059,7 +2220,7 @@ if(OWN){
  if(bk)bk.onclick=function(){
   if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
   if(mxView==="mxlBh"){maxlCat(mxCat);return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"){maxlHome();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -2081,5 +2242,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
