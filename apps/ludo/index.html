@@ -2,10 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#14122b">
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#14122b">
 <title>لودو القوافل</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -16,7 +16,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#14122b;color:#f4f1ff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;overscroll-behavior:none}
 body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;background:radial-gradient(120% 60% at 50% 0,#2a2260 0,#14122b 60%)}
-#app{width:100%;max-width:480px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+#app{width:100%;max-width:480px;padding:34px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:clamp(15px,5vw,20px);white-space:nowrap;margin:0;letter-spacing:.3px}
@@ -37,7 +37,7 @@ input.name{width:100%;min-height:44px;border-radius:12px;border:1px solid #fffff
 #bar{display:flex;gap:6px}
 .chip{flex:1;min-width:0;border-radius:12px;padding:5px 6px;background:#ffffff0f;border:2px solid transparent;font-size:11px;text-align:center;line-height:1.35;transition:.2s}
 .chip.act{border-color:#fff;background:#ffffff24;transform:translateY(-1px)}
-.chip.sm{padding:4px 1px;font-size:10px;border-radius:9px}.chip.sm b{font-size:10px}.chip b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.sm{padding:4px 1px;font-size:10px;border-radius:9px}.chip.sm b{font-size:10px}.chip b{display:block;font-size:12px;overflow:hidden;line-height:1.25;max-height:2.5em;word-break:break-word;overflow-wrap:anywhere}.chip:not(.sm) b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}@media(max-width:340px){.chip:not(.sm) b{font-size:11px}.chip{padding:4px 3px}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
 #bw{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0008;direction:ltr;touch-action:manipulation;background:#fffaf0}
 #bw svg{position:absolute;inset:0;width:100%;height:100%}
@@ -87,6 +87,7 @@ footer a{color:inherit;text-decoration:underline;margin:0 4px}
 .tut{text-align:center}.tut .ic{font-size:54px;line-height:1.2}.tut p{font-size:15px;margin:8px 0}.dots{display:flex;gap:6px;justify-content:center;margin:10px 0}.dots i{width:8px;height:8px;border-radius:50%;background:#fff4}.dots i.on{background:#ffd24a}
 .mini{display:inline-flex;gap:4px;align-items:center;background:#fffaf0;border-radius:10px;padding:6px 8px;margin:6px 0;color:#222;font-size:22px}
 .mini b{width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #c9c2b0;font-size:14px}
+body.spec #ctl,body.spec #trapb,body.spec #cvb,body.spec #spb{display:none!important}.specb{text-align:center;font-size:12px;opacity:.8}
 </style>
 </head>
 <body>
@@ -159,13 +160,14 @@ footer a{color:inherit;text-decoration:underline;margin:0 4px}
   <div id="acts">
     <button class="act" id="trapb">🪤 فخ (٣)</button>
     <button class="act on" id="cvb">🛡️ القافلة: شغّالة</button>
+    <button class="act" id="spb">⏩ سريع</button>
     <button class="act" id="quit">خروج</button>
   </div>
 </section>
 
 <footer>
   © 2026 مصطفى هشام. جميع الحقوق محفوظة.<br>
-  <a href="#" id="ft">الشروط</a>·<a href="#" id="fp">الخصوصية</a>·<a href="/terms.html">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.
+  <a href="/terms.html" id="ft">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.
 </footer>
 </div>
 
@@ -180,7 +182,7 @@ const $=s=>document.querySelector(s);
 window.addEventListener('error',e=>{const l=document.getElementById('log');if(l)l.textContent+=' ERR '+e.message+' @'+e.lineno});
 const Q=new URLSearchParams(location.search);
 const DEMO=Q.has('demo');
-const SP=DEMO?0.02:1;
+let SP=DEMO?0.02:1;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms*SP));
 const CSEATS=[{n:'الأحمر',c:'#e53935',s:0},{n:'الأخضر',c:'#2e9e4f',s:13},{n:'الأصفر',c:'#f5b800',s:26},{n:'الأزرق',c:'#1e7be0',s:39}];
 const WCOL=[['الأحمر','#e53935'],['الأزرق','#1e7be0'],['الأخضر','#2e9e4f'],['الأصفر','#f5b800'],['البنفسجي','#8e24aa'],['التركواز','#00acc1'],['البرتقالي','#fb8c00'],['الوردي','#ec407a']];
@@ -237,7 +239,7 @@ function rulesNow(){const m=MODES[cfg.mode];return Object.assign({},R0(),m.r||cf
 function R0(){return {dice:2,traps:0,convoy:0,safe:1,forced:0,portals:0,exitAny:0,team:0,gem:0}}
 let snd=store.get('snd',true);
 let G=null;
-const pref={big:store.get('big',false),shapes:store.get('shapes',false),rm:store.get('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),vib:store.get('vib',true)};
+const pref={big:store.get('big',false),shapes:store.get('shapes',false),rm:store.get('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),vib:store.get('vib',true),fast:store.get('fast',true)};if(!DEMO)SP=pref.fast?0.45:1;
 function applyPrefs(){
   document.body.classList.toggle('shapes',pref.shapes);document.body.classList.toggle('rm',pref.rm);
   document.documentElement.style.setProperty('--pz',pref.big?1.3:(innerWidth<340?1.15:1));
@@ -278,8 +280,8 @@ function statGame(modeKey,won,turns){
 }
 function showPrefs(){
   const row=(k,n)=>`<button class="tg ${pref[k]?'on':''}" data-k="${k}">${n}<b></b></button>`;
-  modal(`<h2>⚙️ الإعدادات والإتاحة</h2>${row('big','🔎 بيادق أكبر (أسهل في الضغط)')}${row('shapes','🔷 أشكال على البيادق (لعمى الألوان)')}${row('rm','🐢 حركة أقل')}${row('vib','📳 اهتزاز')}<button class="tg ${musOn?'on':''}" data-k="mus">🎵 موسيقى<b></b></button>`);
-  document.querySelectorAll('#mb .tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='mus'){$('#mus').click()}else{pref[k]=!pref[k];store.set(k,pref[k]);applyPrefs()}showPrefs()});
+  modal(`<h2>⚙️ الإعدادات والإتاحة</h2>${row('big','🔎 بيادق أكبر (أسهل في الضغط)')}${row('shapes','🔷 أشكال على البيادق (لعمى الألوان)')}${row('fast','⏩ سرعة عالية (حركة وانتظار الكمبيوتر أقصر)')}${row('rm','🐢 حركة أقل')}${row('vib','📳 اهتزاز')}<button class="tg ${musOn?'on':''}" data-k="mus">🎵 موسيقى<b></b></button>`);
+  document.querySelectorAll('#mb .tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='mus'){$('#mus').click()}else{pref[k]=!pref[k];store.set(k,pref[k]);if(k==='fast'&&!DEMO)SP=pref.fast?0.45:1;applyPrefs()}showPrefs()});
 }
 const TUT=[
  ['🏁','الهدف','وصّل كل بيادقك لنص اللوحة قبل الباقي. كل لاعب له لون وبيت في ركن.'],
@@ -588,7 +590,7 @@ function startTurn(){
   refreshUI();bc();
   if(P.me&&G.turns>0)S0.turn();
   if(P.me)say(`دورك يا ${P.name}، ارمي ${R.dice===1?'النرد':'النردين'} 🎲`);else say(`دور ${P.name}...`);
-  if(P.ai)setTimeout(()=>doRoll(),(DEMO?1:900));
+  if(P.ai)setTimeout(()=>doRoll(),(DEMO?1:900*SP));
 }
 async function doRoll(){
   if(G.phase!=='roll'||G.busy||G.over)return;
@@ -609,7 +611,7 @@ async function doRoll(){
   G.sel=G.used[0]||!movesFor(P,G.dice[0]).length?1:0;
   if(P.me){say(R.dice===1?`طلع ${G.dice[0]}. اضغط البيدق`:`${dtxt()}. اختار نرد وبعدها اضغط البيدق`)}
   refreshUI();
-  if(P.ai)setTimeout(aiStep,(DEMO?1:800));
+  if(P.ai)setTimeout(aiStep,(DEMO?1:800*SP));
 }
 function pawnTap(P,i){
   if(!humanTurn()||P!==G.pl[G.cur]||G.mode!=='move')return;
@@ -722,7 +724,7 @@ function afterUse(){
   }
   const di=G.used[0]?1:0;
   G.sel=di;refreshUI();
-  if(P.ai)setTimeout(aiStep,(DEMO?1:750));
+  if(P.ai)setTimeout(aiStep,(DEMO?1:750*SP));
   else if(P.me)say(`النرد المتبقي ${G.dice[di]}، كمّل`);
 }
 function endRoll(){
@@ -733,7 +735,7 @@ function endRoll(){
   if((six||G.extra)&&G.rolls<3){
     G.rolls++;G.dice=[0,0];G.used=[false,R.dice===1];G.sel=null;G.phase='roll';G.extra=false;
     refreshUI();bc();say(`${P.me?'':P.name+' '}ليه نرد تاني! ${six?'(طلع ٦)':''} 🎲`);
-    if(P.ai)setTimeout(()=>doRoll(),(DEMO?1:900));
+    if(P.ai)setTimeout(()=>doRoll(),(DEMO?1:900*SP));
     return;
   }
   G.rolls=1;let k=0;do{G.cur=(G.cur+1)%G.pl.length;k++}while(R.team&&G.pl[G.cur].pawns.every(r=>r===HM)&&k<8);startTurn();
@@ -933,7 +935,7 @@ function guestSnap(s){
   if(!G){
     R=s.R||R;
     const defs=s.defs.map(d=>({seat:d.seat,ai:d.ai,me:d.net===N.seat,net:d.net,name:d.name}));
-    buildGame(defs,s.pc);G.modeKey=s.mk||'classic';G.gid=s.gid;N.game=true;
+    buildGame(defs,s.pc);G.modeKey=s.mk||'classic';G.gid=s.gid;N.game=true;G.spec=!G.pl.some(p=>p.me);document.body.classList.toggle('spec',G.spec);if(G.spec)say('👀 بتتفرج على اللعبة');
   }
   if(s.v<=G.v)return;
   const prevDice=G.dice.slice();
@@ -953,7 +955,7 @@ function guestSnap(s){
   if(P.me&&G.phase==='roll'&&G.pl[G.cur]!==undefined&&G.lastCur!==G.cur)S0.turn();
   G.lastCur=G.cur;
   if(!said){
-    if(P.me&&G.phase==='roll')say(`دورك يا ${P.name}، ارمي النردين 🎲`);
+    if(P.me&&G.phase==='roll')say(`دورك يا ${P.name}، ${R.dice===1?'ارمي النرد':'ارمي النردين'} 🎲`);
     else if(P.me&&G.phase==='act')say(R.dice===1?`طلع ${G.dice[0]}. اضغط البيدق`:`${dtxt()}. اختار نرد وبعدها اضغط البيدق`);
     else if(!P.me&&G.phase==='roll')say(`دور ${P.name}...`);
   }
@@ -1059,8 +1061,6 @@ const RULES=`<h2>إزاي تلعب</h2>
 function modal(html){$('#mb').innerHTML=html+'<button class="big close" id="cl">تمام</button>';$('#m').style.display='flex';$('#cl').onclick=()=>$('#m').style.display='none'}
 $('#hlp').onclick=()=>{modal(rulesHTML(G?R:rulesNow(),G?(G.modeKey||cfg.mode):cfg.mode)+'<hr style="opacity:.2">'+RULES+'<button class="seg" id="hs" style="width:100%;margin-top:8px">⚙️ الإعدادات والإتاحة</button>');$('#hs').onclick=showPrefs};
 const cfgMode=()=>cfg.mode;
-$('#ft').onclick=e=>{e.preventDefault();modal('<h2>الشروط</h2><p>اللعبة مجانية للتسلية وبدون مراهنات أو أموال حقيقية. كل الحقوق (الفكرة والتصميم والكود) محفوظة © 2026 مصطفى هشام، ومينفعش نسخها أو إعادة نشرها من غير إذنه.</p>')};
-$('#fp').onclick=e=>{e.preventDefault();modal('<h2>الخصوصية</h2><p>اللعبة بتشتغل على جهازك. اسمك وإعداداتك وإحصائياتك بتتخزن على جهازك بس ومابتتبعتش لأي مكان. مفيش تتبع ولا إعلانات تجمع بيانات.</p>')};
 $('#m').onclick=e=>{if(e.target.id==='m'&&!G?.over)$('#m').style.display='none'};
 $('#snd').onclick=()=>{snd=!snd;store.set('snd',snd);$('#snd').textContent=snd?'🔊':'🔇';if(snd)S.tick()};
 $('#snd').textContent=snd?'🔊':'🔇';
@@ -1076,7 +1076,7 @@ $('#trapb').onclick=()=>{if(!humanTurn())return;G.mode=G.mode==='trap'?'move':'t
 $('#cvb').onclick=()=>{if(!G)return;G.conv=!G.conv;refreshUI()};
 $('#quit').onclick=()=>{if(G&&!G.over&&!confirm('تخرج من اللعبة؟'))return;toHome()};
 $('#nm').value=store.get('nm','');
-renderDaily();$('#stb').onclick=showStatsModal;$('#setb').onclick=showPrefs;$('#tutb').onclick=()=>showTut(0);applyPrefs();addEventListener('resize',applyPrefs);if(!store.get('tut',false)&&!DEMO&&Q.toString()==='')setTimeout(()=>showTut(0),700);$('#mhelp').onclick=()=>modal(rulesHTML(rulesNow(),cfg.mode));renderModes();seg('#gp','np');seg('#gk','pc');document.querySelectorAll('#gk .seg').forEach(b=>b.addEventListener('click',()=>store.set('pcSet',true)));seg('#gl','lv');showStats();
+renderDaily();$('#stb').onclick=showStatsModal;(()=>{const b=$('#spb'),u=()=>{b.textContent=pref.fast?'⏩ سريع':'▶️ عادي';b.classList.toggle('on',pref.fast)};u();b.onclick=()=>{pref.fast=!pref.fast;store.set('fast',pref.fast);if(!DEMO)SP=pref.fast?0.45:1;u()}})();$('#setb').onclick=showPrefs;$('#tutb').onclick=()=>showTut(0);applyPrefs();addEventListener('resize',applyPrefs);if(!store.get('tut',false)&&!DEMO&&Q.toString()==='')setTimeout(()=>showTut(0),700);$('#mhelp').onclick=()=>modal(rulesHTML(rulesNow(),cfg.mode));renderModes();seg('#gp','np');seg('#gk','pc');document.querySelectorAll('#gk .seg').forEach(b=>b.addEventListener('click',()=>store.set('pcSet',true)));seg('#gl','lv');showStats();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(Q.has('mock')){window.__mockGo=1}
 if(Q.has('shp')){pref.shapes=true;pref.big=true;applyPrefs()}
@@ -1091,7 +1091,5 @@ if(Q.has('cf'))setTimeout(()=>{bigConfetti();$('#mb').innerHTML='<div id="win"><
 window.__ludo={newGame,get G(){return G}};
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script>(function(){function t(){var s=document.getElementById('mh-ad-slot');if(!s)return;var g=document.getElementById('game'),l=document.getElementById('lobby');var on=(g&&g.style.display==='block')||(l&&l.style.display==='block');s.style.display=on?'none':'';}function w(id){var e=document.getElementById(id);if(e)new MutationObserver(t).observe(e,{attributes:true,attributeFilter:['style']});}w('game');w('lobby');setTimeout(t,2700);setTimeout(t,3300);})();</script>
 </body>
 </html>
