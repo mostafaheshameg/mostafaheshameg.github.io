@@ -391,6 +391,7 @@ function examView(lv){
     else{
      var f=v.charAt(0)==="="?v:"="+v;
      if(q.mustHas&&f.toUpperCase().indexOf(q.mustHas.toUpperCase())<0)msg="المعادلة مش بتستخدم "+q.mustHas+". الصح: "+q.sample;
+     else if(q.setup&&Object.keys(q.setup).length&&!/\$?[A-Za-z]{1,2}\$?\d+/.test(f))msg="لازم تستخدم عناوين الخلايا (زي A1) مش أرقام مكتوبة بإيدك. الصح: "+q.sample;
      else{
       var got=FX.evaluate(f,q.setup||{});
       var okw=typeof q.expect==="number"?(typeof got==="number"&&Math.abs(got-q.expect)<1e-9):String(got).trim()===String(q.expect).trim();
@@ -403,6 +404,7 @@ function examView(lv){
     Object.keys(q.need||{}).forEach(function(a){var w=q.need[a],got=sh.get(a);
      if(typeof w==="number"){if(typeof got!=="number"||Math.abs(got-w)>1e-9)miss.push(a);}else if(String(got).trim()!==String(w).trim())miss.push(a);});
     Object.keys(q.rawHas||{}).forEach(function(a){if(sh.raw(a).toUpperCase().indexOf(q.rawHas[a].toUpperCase())<0&&miss.indexOf(a)<0)miss.push(a);});
+    if(q.setup&&Object.keys(q.setup).length)Object.keys(q.need||{}).forEach(function(a){var rw=sh.raw(a);if(rw!==""&&rw.charAt(0)!=="="&&miss.indexOf(a)<0)miss.push(a);});
     if(miss.length)msg="لسه مش مظبوطة في "+miss.join("، ")+". الصح: "+q.sample;
    }
    if(msg){wrong.push(qi);S.wrong["x:"+lv+":"+qi]=1;if(fb){fb.className="feedback bad";fb.innerHTML="✗ "+escF(msg);}}
