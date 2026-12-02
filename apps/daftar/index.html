@@ -603,7 +603,7 @@ function renderHome(){
     var lt=lateOf(r.p.id);
     return '<li class="person" data-open="'+r.p.id+'" role="button" tabindex="0">'
       + '<div class="avatar">'+esc(initials(r.p.name))+'</div>'
-      + '<div class="pmeta"><div class="pname">'+esc(r.p.name)+(lt?'<span class="lateb">متأخر</span>':'')+'</div><div class="psub">'+esc(sub)+'</div>'+(r.b>0&&msgAgo(r.p.id)?'<div class="psub" style="font-size:11.5px;opacity:.85">آخر تذكير '+msgAgo(r.p.id)+'</div>':'')+(r.b>0&&quietN(r.p.id)>=2?'<div class="psub" style="font-size:11.5px;color:var(--neg,#c0392b);font-weight:700">اتذكّر '+quietN(r.p.id)+(quietN(r.p.id)===2?' مرتين':' مرات')+' ومفيش سداد، كلّمه</div>':'')+'</div>'
+      + '<div class="pmeta"><div class="pname">'+esc(r.p.name)+(lt?'<span class="lateb">متأخر</span>':'')+'</div><div class="psub">'+esc(sub)+'</div>'+(r.b>0&&msgAgo(r.p.id)?'<div class="psub" style="font-size:11.5px;opacity:.85">آخر تذكير '+msgAgo(r.p.id)+'</div>':'')+(r.b>0&&quietN(r.p.id)>=2?'<div class="psub" style="font-size:11.5px;color:var(--neg,#c0392b);font-weight:700">'+(quietN(r.p.id)===2?'اتذكّر مرتين':'اتذكّر '+quietN(r.p.id)+' مرات')+' ومفيش سداد، كلّمه</div>':'')+(r.b>0&&payHint(r.p.id)?'<div class="psub" style="font-size:11.5px;opacity:.85">بيسدد عادةً '+payHint(r.p.id)+'</div>':'')+'</div>'
       + '<div class="pamt '+cls+'">'+amt+(b!==0?'<small>'+(b>0?"ليك":"عليك")+'</small>':'')+'</div>'
       + '</li>';
   }).join("")+'</ul>' : "";
@@ -942,6 +942,19 @@ function debtAge(id){
 function ageTxt(d){return d===1?"يوم":d===2?"يومين":(d>=3&&d<=10)?d+" أيام":d+" يوم";}
 function suggestTone(d){return d>45?"firm":d>=14?"formal":"soft";}
 function msgMap(){try{return JSON.parse(localStorage.getItem("daftar.msgd")||"{}")||{};}catch(e){return {};}}
+function payHint(id){
+  var ds=[];store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"&&/^\d{4}-\d{2}-\d{2}/.test(t.date||""))ds.push(new Date(t.date+"T12:00:00"));});
+  if(ds.length<2) return "";
+  var n=ds.length,need=Math.ceil(n*0.6);
+  function cnt(f){var c=0;ds.forEach(function(d){if(f(d.getDate()))c++;});return c;}
+  if(cnt(function(d){return d<=5;})>=need) return "أول الشهر";
+  if(cnt(function(d){return d>=25;})>=need) return "آخر الشهر";
+  if(cnt(function(d){return d>=10&&d<=20;})>=need) return "نص الشهر";
+  var W=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"],w=[0,0,0,0,0,0,0];
+  ds.forEach(function(d){w[d.getDay()]++;});
+  var k=w.indexOf(Math.max.apply(null,w));
+  return w[k]>=need?"يوم "+W[k]:"";
+}
 function quietN(id){var L={};try{L=JSON.parse(localStorage.getItem("daftar.msgl")||"{}")||{};}catch(e){}var a=L[id]||[],pay=0;store.tx.forEach(function(t){if(t.personId===id&&t.type==="owe"){var c=t.createdAt||Date.parse(t.date)||0;if(c>pay)pay=c;}});return a.filter(function(x){return x>pay;}).length;}
 function markMsgd(id){try{var L=JSON.parse(localStorage.getItem("daftar.msgl")||"{}")||{};var a=L[id]||[];if(!a.length||Date.now()-a[a.length-1]>36e5)a.push(Date.now());L[id]=a.slice(-10);localStorage.setItem("daftar.msgl",JSON.stringify(L));}catch(e){}var m=msgMap();m[id]=Date.now();try{localStorage.setItem("daftar.msgd",JSON.stringify(m));}catch(e){}}
 function msgAgo(id){var t=msgMap()[id];if(!t)return "";var d=Math.floor((Date.now()-t)/864e5);return d<=0?"النهارده":d===1?"امبارح":d===2?"من يومين":(d<=10?"من "+d+" أيام":"من "+d+" يوم");}
