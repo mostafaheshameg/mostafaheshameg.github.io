@@ -12,6 +12,7 @@
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/match/">
 <meta property="og:locale" content="ar_EG">
 <meta name="theme-color" content="#0b6b3a">
+<link rel="manifest" href="./manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
 <style>
   :root{ --green:#0b6b3a; --gold:#f6c445; --ink:#123321; }
@@ -28,7 +29,7 @@
   header h1{font-size:1.15rem; margin:0;}
   .icon-btn{
     background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25);
-    color:#fff; font-size:1.05rem; border-radius:12px; width:40px; height:40px; cursor:pointer;
+    color:#fff; font-size:1.05rem; border-radius:12px; width:44px; height:44px; cursor:pointer;
   }
   .scoreboard{
     display:flex; align-items:center; justify-content:center; gap:10px;
@@ -50,11 +51,11 @@
     position:absolute; left:50%; top:50%; width:52px; height:52px; border-radius:50%;
     background:rgba(255,255,255,.55); transform:translate(-50%,-50%);
   }
-  .btns{position:absolute; bottom:18px; right:14px; display:flex; gap:10px; align-items:flex-end; pointer-events:auto;}
+  .btns{position:absolute; bottom:22px; right:16px; display:flex; gap:12px; align-items:flex-end; pointer-events:auto;}
   #controls2 .joy{top:14px; bottom:auto;}
   #controls2 .btns2{position:absolute; top:18px; right:14px; display:flex; gap:10px; align-items:flex-start; pointer-events:auto;}
   #commentator{position:absolute; top:8px; left:50%; transform:translate(-50%,-160%); z-index:6;
-    background:rgba(10,20,14,.88); color:#ffe082; font-size:.72rem; font-weight:700;
+    background:rgba(10,20,14,.88); color:#ffe082; font-size:.78rem; font-weight:700;
     padding:5px 14px; border-radius:14px; border:1px solid rgba(255,224,130,.4);
     transition:transform .3s; pointer-events:none; max-width:94%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   #commentator.show{transform:translate(-50%,0);}
@@ -63,9 +64,9 @@
     box-shadow:0 4px 10px rgba(0,0,0,.35); font-family:inherit;
   }
   .gbtn:active{transform:scale(.93);}
-  #btnPass{width:62px; height:62px; font-size:.8rem; background:#1565c0;}
-  .gbtn.sm{width:52px; height:52px; font-size:.72rem; background:#455a64;}
-  #btnSprint{position:absolute; bottom:140px; left:22px; width:60px; height:60px; font-size:.72rem; background:#6a8f2b; pointer-events:auto;}
+  #btnPass{width:66px; height:66px; font-size:.82rem; background:#1565c0;}
+  .gbtn.sm{width:56px; height:56px; font-size:.78rem; background:#455a64;}
+  #btnSprint{position:absolute; bottom:152px; left:20px; width:64px; height:64px; font-size:.78rem; background:#6a8f2b; pointer-events:auto;}
   #btnSprint.on{background:#9ccc2e;}
   #btnShoot{width:74px; height:74px; font-size:.9rem; background:#c62828;}
   .overlay{
@@ -95,8 +96,8 @@
     box-shadow:0 2px 6px rgba(0,0,0,.25);
   }
   .star-card .nm{font-weight:800; font-size:.82rem; color:var(--ink);}
-  .star-card .rl{font-size:.66rem; color:#666; margin-bottom:4px;}
-  .star-card .st{font-size:.66rem; color:#444; line-height:1.5; text-align:right; padding:0 4px;}
+  .star-card .rl{font-size:.75rem; color:#666; margin-bottom:4px;}
+  .star-card .st{font-size:.75rem; color:#444; line-height:1.5; text-align:right; padding:0 4px;}
   .bar{height:5px; background:#e0e0e0; border-radius:3px; overflow:hidden; margin:1px 0 3px;}
   .bar i{display:block; height:100%; background:var(--green); border-radius:3px;}
   .tacs{display:flex;gap:6px;justify-content:center;margin:6px 0;}
@@ -104,18 +105,18 @@
   .tac-card:active{transform:scale(.95);border-color:var(--green);background:#e6f4ec;}
   .tac-card .ti{font-size:1.5rem;}
   .tac-card .tn{font-weight:800;font-size:.8rem;color:var(--ink);}
-  .tac-card .td{font-size:.6rem;color:#555;line-height:1.5;margin-top:3px;}
+  .tac-card .td{font-size:.75rem;color:#555;line-height:1.5;margin-top:3px;}
   #hypeWrap{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:110px;height:9px;background:rgba(0,0,0,.45);border-radius:6px;z-index:5;display:none;box-shadow:0 1px 4px rgba(0,0,0,.3);}
   #hypeFill{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff8f00,#e53935);border-radius:6px;transition:width .2s;}
   #hypeWrap.on{animation:hypePulse .4s infinite alternate;box-shadow:0 0 12px 3px rgba(255,120,0,.85);}
   @keyframes hypePulse{from{transform:translateX(-50%) scale(1);}to{transform:translateX(-50%) scale(1.07);}}
   #btnAppeal{position:absolute; top:36%; left:50%; transform:translate(-50%,-50%); z-index:7; display:none;
-    padding:12px 22px; border:none; border-radius:14px; background:#ffca28; color:#20201c;
+    padding:14px 24px; border:none; border-radius:14px; background:#ffca28; color:#20201c;
     font-family:inherit; font-weight:900; font-size:1rem; box-shadow:0 4px 14px rgba(0,0,0,.4); cursor:pointer;
     animation:appealPulse .55s infinite alternate;}
   #btnAppeal.show{display:block;}
   @keyframes appealPulse{from{transform:translate(-50%,-50%) scale(1);}to{transform:translate(-50%,-50%) scale(1.12);}}
-  #tacBadge{position:absolute;top:6px;right:6px;z-index:5;font-size:.62rem;font-weight:800;background:rgba(0,0,0,.5);color:#fff;padding:3px 9px;border-radius:9px;pointer-events:none;display:none;}
+  #tacBadge{position:absolute;top:6px;right:6px;z-index:5;font-size:.75rem;font-weight:800;background:rgba(0,0,0,.5);color:#fff;padding:3px 9px;border-radius:9px;pointer-events:none;display:none;}
   #goalFlash{
     position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:8;
     font-size:2.2rem; font-weight:900; text-shadow:0 3px 8px rgba(0,0,0,.6); pointer-events:none;
@@ -125,10 +126,10 @@
   @keyframes pop{0%{transform:scale(.6);}100%{transform:scale(1);}}
   .journal{background:#f4ecd8 !important; color:#20201c;}
   .j-mast{font-size:1.55rem; font-weight:bold; text-align:center; border-top:4px double #20201c; border-bottom:4px double #20201c; padding:6px 0;}
-  .j-sub{text-align:center; font-size:.68rem; opacity:.75; margin:4px 0;}
+  .j-sub{text-align:center; font-size:.75rem; opacity:.75; margin:4px 0;}
   .j-head{font-size:1.08rem; font-weight:bold; text-align:center; line-height:1.65; margin:8px 0;}
   .j-photo{display:block; width:100%; border:1px solid #20201c; transform:rotate(-1.2deg); background:#fff; padding:4px; box-sizing:border-box;}
-  .j-cap{text-align:center; font-size:.66rem; opacity:.75; margin:4px 0 8px;}
+  .j-cap{text-align:center; font-size:.75rem; opacity:.75; margin:4px 0 8px;}
   .j-body{font-size:.76rem; line-height:1.85; text-align:justify; border-top:1px solid #20201c; padding-top:6px; column-count:2; column-gap:10px;}
   .desc{font-size:.78rem; opacity:.85; padding:8px 14px; text-align:center; line-height:1.7; margin:0;}
   footer{padding:10px 12px 14px; text-align:center; font-size:.75rem; opacity:.9;}
@@ -137,7 +138,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>⚽ ماتش كورة <span style="font-size:.6rem;background:#f6c445;color:#333;border-radius:8px;padding:2px 8px;vertical-align:middle;">تجريبي</span></h1>
+    <h1>⚽ ماتش كورة <span style="font-size:.78rem;background:#f6c445;color:#333;border-radius:8px;padding:2px 8px;vertical-align:middle;">تجريبي</span></h1>
     <div style="display:flex;gap:8px;">
       <button class="icon-btn" id="soundBtn" aria-label="الصوت">🔊</button>
       <button class="icon-btn" id="helpBtn" aria-label="طريقة اللعب">❓</button>
@@ -156,7 +157,7 @@
     <div class="controls">
       <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
       <div class="btns">
-        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
           <button class="gbtn sm" id="btnSwitch">بدّل</button>
           <button class="gbtn sm" id="btnThrough">بينية</button>
           <button class="gbtn sm" id="btnSkill" style="background:#6a1b9a;">مهارة ✨</button>
@@ -189,7 +190,7 @@
         <div id="challengeCard" style="background:rgba(246,196,69,.14);border:1px solid #f6c445;border-radius:12px;padding:8px;margin:10px 0 4px;">
           <b>⭐ تحدي النجوم - تحدي الأسبوع</b>
           <p id="chText" style="margin:4px 0;font-size:.8rem;line-height:1.6;"></p>
-          <p id="chBest" style="margin:2px 0;font-size:.72rem;opacity:.85;"></p>
+          <p id="chBest" style="margin:2px 0;font-size:.78rem;opacity:.85;"></p>
           <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي ⚡</button>
         </div>
         <ul>
@@ -205,6 +206,7 @@
         <button class="big-btn" id="leagueBtn" style="background:#8d6e63;">دوري الحارة 🏅</button>
         <button class="big-btn" id="cupBtn" style="background:#4a148c;">الدورة الرمضانية 🌙</button>
         <button class="big-btn" id="storyBtn" style="background:#5d4037;">ماتش القصة 📖</button>
+        <button class="big-btn" id="jglBtn" style="background:#37474f;">تدريب النجم ⚽</button>
         <p id="trophyCase" style="text-align:center;font-size:.75rem;margin:6px 0 0;opacity:.9;"></p>
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
           <b>🏪 كشك الحارة - كريديتك: <span id="crCount">0</span> 💰</b>
@@ -268,6 +270,18 @@
         <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;">حكاية الحارة في ٥ فصول.. اكسب كل فصل عشان تفتح اللي بعده:</p>
         <div id="storyRows"></div>
         <button class="big-btn" id="storyClose" style="background:#546e7a;">قفل</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="jglOv">
+      <div class="panel" style="text-align:center;">
+        <h2>تدريب النجم ⚽</h2>
+        <p style="font-size:.78rem;margin:2px 0;">دوس على الكورة عشان تفضل طايرة.. لو نزلت الأرض الجولة تخلص! أحسن رقم النهاردة بيكسب كريديت.</p>
+        <canvas id="jglCanvas" width="300" height="300" style="width:100%;max-width:300px;border-radius:12px;background:linear-gradient(#1b5e20,#2e7d32);touch-action:none;"></canvas>
+        <p style="margin:6px 0 2px;font-size:1rem;"><b id="jglScore">0</b> لمسة</p>
+        <p id="jglBest" style="font-size:.78rem;opacity:.8;margin:2px 0;"></p>
+        <p id="jglMsg" style="font-size:.8rem;margin:4px 0;min-height:1.5em;color:#c62828;font-weight:bold;"></p>
+        <button class="big-btn" id="jglClose" style="background:#546e7a;">ارجع 🔙</button>
       </div>
     </div>
   </div>
@@ -420,7 +434,7 @@ function renderPitches(){
   PITCHES.forEach(function(p,i){
     var b=document.createElement('button');
     b.textContent=p.name;
-    b.style.cssText='padding:5px 10px;border-radius:14px;border:2px solid '+(i===pitchIdx?'#f6c445':'rgba(255,255,255,.25)')+';background:'+(i===pitchIdx?'rgba(246,196,69,.2)':'rgba(255,255,255,.08)')+';color:#fff;font-size:.75rem;cursor:pointer;';
+    b.style.cssText='padding:10px 14px;min-height:44px;border-radius:14px;border:2px solid '+(i===pitchIdx?'#f6c445':'rgba(255,255,255,.25)')+';background:'+(i===pitchIdx?'rgba(246,196,69,.2)':'rgba(255,255,255,.08)')+';color:#fff;font-size:.78rem;cursor:pointer;';
     b.addEventListener('click',function(){ pitchIdx=i; renderPitches(); sKick(); });
     box.appendChild(b);
   });
@@ -822,10 +836,10 @@ function renderShop(){
     row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 0;border-top:1px solid rgba(255,255,255,.12);';
     var lab=document.createElement('span');
     lab.style.fontSize='.74rem';
-    lab.innerHTML=d.name+' <span style="opacity:.8">'+'⭐'.repeat(lvl)+'</span><br><span style="font-size:.62rem;opacity:.65;">'+d.desc+'</span>';
+    lab.innerHTML=d.name+' <span style="opacity:.8">'+'⭐'.repeat(lvl)+'</span><br><span style="font-size:.75rem;opacity:.65;">'+d.desc+'</span>';
     var b=document.createElement('button');
     b.textContent=maxed?'ماكس ✅':('+'+cost+' 💰');
-    b.style.cssText='padding:5px 12px;border-radius:10px;border:none;font-size:.72rem;cursor:pointer;background:'+(maxed?'#666':(cr>=cost?'#f6c445':'#9e9e9e'))+';color:'+(maxed||cr<cost?'#eee':'#222')+';font-weight:bold;';
+    b.style.cssText='padding:10px 14px;min-height:44px;border-radius:10px;border:none;font-size:.78rem;cursor:pointer;background:'+(maxed?'#666':(cr>=cost?'#f6c445':'#9e9e9e'))+';color:'+(maxed||cr<cost?'#eee':'#222')+';font-weight:bold;';
     if(!maxed) b.addEventListener('click',function(){
       var c=loadCr();
       if(c<cost){ sBad(); return; }
@@ -1633,10 +1647,10 @@ function renderMarket(){
     row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 0;border-top:1px solid rgba(255,255,255,.12);';
     var lab=document.createElement('span');
     lab.style.fontSize='.74rem';
-    lab.innerHTML=d.name+'<br><span style="font-size:.62rem;opacity:.65;">'+d.desc+'</span>';
+    lab.innerHTML=d.name+'<br><span style="font-size:.75rem;opacity:.65;">'+d.desc+'</span>';
     var b=document.createElement('button');
     b.textContent=owned?'متعاقد ✅':(d.cost+' 💰');
-    b.style.cssText='padding:5px 12px;border-radius:10px;border:none;font-size:.72rem;cursor:pointer;background:'+(owned?'#666':(cr>=d.cost?'#f6c445':'#9e9e9e'))+';color:'+(owned||cr<d.cost?'#eee':'#222')+';font-weight:bold;';
+    b.style.cssText='padding:10px 14px;min-height:44px;border-radius:10px;border:none;font-size:.78rem;cursor:pointer;background:'+(owned?'#666':(cr>=d.cost?'#f6c445':'#9e9e9e'))+';color:'+(owned||cr<d.cost?'#eee':'#222')+';font-weight:bold;';
     if(!owned) b.addEventListener('click',function(){
       var c=loadCr();
       if(c<d.cost){ sBad(); return; }
@@ -1682,12 +1696,12 @@ function renderStory(){
     row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12);opacity:'+(locked?'.45':'1')+';';
     var lab=document.createElement('span');
     lab.style.cssText='font-size:.76rem;text-align:right;';
-    lab.innerHTML=(passed?'✅ ':(locked?'🔒 ':'▶️ '))+'<b>'+(i+1)+'. '+ch.t+'</b><br><span style="font-size:.62rem;opacity:.7;">'+ch.d+'</span>';
+    lab.innerHTML=(passed?'✅ ':(locked?'🔒 ':'▶️ '))+'<b>'+(i+1)+'. '+ch.t+'</b><br><span style="font-size:.75rem;opacity:.7;">'+ch.d+'</span>';
     row.appendChild(lab);
     if(current){
       var b=document.createElement('button');
       b.textContent='العب ⚽';
-      b.style.cssText='padding:6px 14px;border-radius:10px;border:none;font-size:.74rem;cursor:pointer;background:var(--green);color:#fff;font-weight:bold;font-family:inherit;';
+      b.style.cssText='padding:10px 16px;min-height:44px;border-radius:10px;border:none;font-size:.8rem;cursor:pointer;background:var(--green);color:#fff;font-weight:bold;font-family:inherit;';
       b.addEventListener('click',function(){
         ac(); sWhistle();
         document.getElementById('storyOv').classList.remove('open');
@@ -1743,7 +1757,7 @@ function oppLabel(){ if(st.cup&&cup) return cup.opp; if(st.league&&st.oppName) r
 function renderLeague(){
   var lg=loadLeague();
   var rows=leagueSorted(lg);
-  var h='<table style="width:100%;font-size:.7rem;border-collapse:collapse;text-align:center;">';
+  var h='<table style="width:100%;font-size:.78rem;border-collapse:collapse;text-align:center;">';
   h+='<tr style="opacity:.6;"><td>الفريق</td><td>لعب</td><td>فارق</td><td>نقاط</td></tr>';
   rows.forEach(function(x,i){
     var me=x.name===GAME_DATA.home;
@@ -2518,6 +2532,91 @@ document.getElementById('storyBtn').addEventListener('click',function(){
 });
 document.getElementById('storyClose').addEventListener('click',function(){
   ac(); document.getElementById('storyOv').classList.remove('open');
+});
+
+/* ---------- تدريب النجم ⚽ (شقلبة) ---------- */
+var jgl={run:false, raf:null, ball:null, touches:0, last:0};
+var LS_JGL='match_juggle_';
+function dayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function jglBestDay(){ try{ return parseInt(localStorage.getItem(LS_JGL+dayKey())||'0',10)||0; }catch(e){ return 0; } }
+function addCreditsSilent(n){
+  var cr=loadCr()+n;
+  try{ localStorage.setItem(LS_CR,String(cr)); }catch(e){}
+  var cc=document.getElementById('crCount'); if(cc) cc.textContent=cr;
+}
+function jglStart(){
+  jgl.run=true; jgl.touches=0;
+  jgl.ball={x:150,y:70,vx:30,vy:0,r:12};
+  document.getElementById('jglScore').textContent='0';
+  document.getElementById('jglMsg').textContent='';
+  document.getElementById('jglBest').textContent='أفضل رقم النهاردة: '+jglBestDay()+' لمسة';
+  jgl.last=performance.now();
+  cancelAnimationFrame(jgl.raf);
+  jgl.raf=requestAnimationFrame(jglLoop);
+}
+function jglLoop(ts){
+  if(!jgl.run) return;
+  var cv2=document.getElementById('jglCanvas'), cx2=cv2.getContext('2d');
+  var dt=Math.min((ts-jgl.last)/1000,0.05); jgl.last=ts;
+  var b=jgl.ball;
+  b.vy+=900*dt; b.x+=b.vx*dt; b.y+=b.vy*dt;
+  if(b.x<b.r){ b.x=b.r; b.vx=Math.abs(b.vx); }
+  if(b.x>300-b.r){ b.x=300-b.r; b.vx=-Math.abs(b.vx); }
+  if(b.y>274){ jglEnd(); return; }
+  cx2.clearRect(0,0,300,300);
+  cx2.fillStyle='rgba(0,0,0,.25)'; cx2.fillRect(0,286,300,14);
+  cx2.strokeStyle='rgba(255,255,255,.5)'; cx2.lineWidth=2;
+  cx2.beginPath(); cx2.moveTo(0,286); cx2.lineTo(300,286); cx2.stroke();
+  var sh=Math.max(0.2,1-(286-b.y)/320);
+  cx2.beginPath(); cx2.ellipse(b.x,290,b.r*sh,b.r*0.32*sh,0,0,7); cx2.fillStyle='rgba(0,0,0,.3)'; cx2.fill();
+  cx2.beginPath(); cx2.arc(b.x,b.y,b.r,0,7); cx2.fillStyle='#fff'; cx2.fill();
+  cx2.strokeStyle='#222'; cx2.lineWidth=1.5; cx2.stroke();
+  cx2.beginPath(); cx2.arc(b.x,b.y,4,0,7); cx2.fillStyle='#222'; cx2.fill();
+  jgl.raf=requestAnimationFrame(jglLoop);
+}
+function jglTapCanvas(px,py){
+  var b=jgl.ball;
+  var d=Math.hypot(px-b.x,py-b.y);
+  if(d<b.r+26&&b.y>110){
+    jgl.touches++;
+    b.vy=-(300+Math.random()*80+Math.min(jgl.touches*4,120));
+    b.vx=(b.x-px)*6+(Math.random()*2-1)*60;
+    tone(880,0.06,'square',0.12);
+    document.getElementById('jglScore').textContent=jgl.touches;
+    if(jgl.touches%10===0) document.getElementById('jglMsg').textContent='🔥 '+jgl.touches+' لمسة! كمّل!';
+  } else {
+    b.vy+=120;
+    tone(200,0.08,'sawtooth',0.06);
+  }
+}
+function jglEnd(){
+  jgl.run=false;
+  var n=jgl.touches, best=jglBestDay(), msg;
+  if(n>best&&n>=3){
+    try{ localStorage.setItem(LS_JGL+dayKey(),String(n)); }catch(e){}
+    var pay=Math.floor(n/2);
+    addCreditsSilent(pay);
+    msg='رقم قياسي النهاردة! '+n+' لمسة.. كسبت '+pay+' كريديت 💰';
+    sGoal();
+  } else if(n>=3){ msg=n+' لمسة.. قربت من رقمك ('+best+')! حاول تاني 💪'; sBad(); }
+  else { msg='الكورة نزلت الأرض.. دوس عليها وهيا نازلة! 😅'; sBad(); }
+  document.getElementById('jglMsg').textContent=msg;
+  document.getElementById('jglBest').textContent='أفضل رقم النهاردة: '+jglBestDay()+' لمسة';
+  renderShop();
+}
+document.getElementById('jglBtn').addEventListener('click',function(){
+  ac(); document.getElementById('jglOv').classList.add('open'); jglStart();
+});
+document.getElementById('jglClose').addEventListener('click',function(){
+  ac(); jgl.run=false; cancelAnimationFrame(jgl.raf);
+  document.getElementById('jglOv').classList.remove('open');
+});
+document.getElementById('jglCanvas').addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(!jgl.run){ jglStart(); return; }
+  var cv2=document.getElementById('jglCanvas');
+  var r=cv2.getBoundingClientRect();
+  jglTapCanvas((e.clientX-r.left)*(300/r.width),(e.clientY-r.top)*(300/r.height));
 });
 
 resize();
