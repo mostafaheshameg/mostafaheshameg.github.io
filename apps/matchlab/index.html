@@ -113,9 +113,11 @@ footer{text-align:center;font-size:12px;color:#7fb39d;padding:16px 8px 28px}
   <div class="chips" id="chips"></div>
   <div class="row">
     <button class="sec" id="undo">امسح آخر لاعب</button>
+    <button class="sec" id="ballBtn">حدّد الكورة (اختياري)</button>
     <button id="go" disabled>ابدأ التحليل</button>
   </div>
   <div class="row"><label>من ثانية <input type="number" id="t0" value="0" min="0" step="1"></label><label>لحد ثانية <input type="number" id="t1" value="30" min="1" step="1"></label></div>
+  <div class="row"><label style="font-size:13px;color:#a9d6c3">دقة التحليل: <select id="fps" style="background:#07241b;color:#fff;border:1px solid #2b7a5c;border-radius:8px;padding:6px;font:inherit"><option value="3">أسرع (٣ فريم/ث)</option><option value="5" selected>عادي (٥ فريم/ث)</option><option value="10">أدق وأبطأ (١٠ فريم/ث)</option></select></label></div>
   <div id="sess" style="font-size:12px;color:#7be0b0;margin-bottom:4px"></div>
   <div id="prog"></div>
   <div class="bar"><i id="pbar" style="width:0"></i></div>
@@ -138,7 +140,7 @@ footer{text-align:center;font-size:12px;color:#7fb39d;padding:16px 8px 28px}
 
 <div class="card hidden" id="res">
   <h2>النتيجة</h2>
-  <div class="note">التحليل ده تقريبي: التتبع بيتأثر بجودة الفيديو والإضاءة وزاوية الكاميرا، واللاعيبة اللي لابسين نفس اللون ممكن يتلخبطوا. التمريرات والأهداف هي اللي انت سجلته بنفسك بس. الأرقام للاسترشاد، مش حكم فني على حد.</div>
+  <div class="note">التحليل ده تقريبي: التتبع بيتأثر بجودة الفيديو والإضاءة وزاوية الكاميرا، واللاعيبة اللي لابسين نفس اللون ممكن يتلخبطوا. التمريرات والأهداف هي اللي انت سجلته بنفسك بس. الاستحوذ والتمريرات المقدّرة تخمين من مكان الكورة. الأرقام للاسترشاد، مش حكم فني على حد.</div>
   <div class="wrap" style="margin-top:10px"><canvas id="out" width="360" height="203"></canvas></div>
   <div class="row"><button class="sec" id="replay">إعادة عرض التتبع</button></div>
   <h3 style="font-size:14px;margin:12px 0 4px;color:#7be0b0">الأحداث اللي سجلتها</h3>
@@ -159,14 +161,14 @@ const $=id=>document.getElementById(id);
 const vid=$('vid'),cv=$('cv'),cx=cv.getContext('2d');
 const COLORS=['#ff5252','#40c4ff','#ffd740','#b388ff','#69f0ae','#ff9100','#f48fb1','#00e5ff','#c6ff00','#ffffff'];
 const NAMES=['لاعب ١','لاعب ٢','لاعب ٣','لاعب ٤','لاعب ٥','لاعب ٦','لاعب ٧','لاعب ٨','لاعب ٩','لاعب ١٠'];
-let corners=[],players=[],calDone=false,W=0,H=0,track=null,pw=40,ph=20,analyzing=false;
+let corners=[],players=[],calDone=false,W=0,H=0,track=null,bt=null,ball=null,ballMode=false,pw=40,ph=20,analyzing=false,lastDt=1/5;
 const AW=480; // analysis width
 const ac=document.createElement('canvas'),ax=ac.getContext('2d',{willReadFrequently:true});
 
 const pName=i=>((players[i]&&players[i].name)||NAMES[i]);
 const esc=t=>String(t).replace(/[<>&"]/g,'');
 let curFile='';
-function save(){try{localStorage.setItem('matchlab-sess',JSON.stringify({file:curFile,corners,calDone,pw:+$('pw').value||40,ph:+$('ph').value||20,players:players.map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name||''})),events,t0:+$('t0').value||0,t1:+$('t1').value||30}))}catch(e){}}
+function save(){try{localStorage.setItem('matchlab-sess',JSON.stringify({file:curFile,corners,calDone,pw:+$('pw').value||40,ph:+$('ph').value||20,players:players.map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name||''})),ball:ball?{x0:ball.x0,y0:ball.y0,col:ball.col}:null,events,t0:+$('t0').value||0,t1:+$('t1').value||30}))}catch(e){}}
 function loadSess(name){try{const d=JSON.parse(localStorage.getItem('matchlab-sess')||'null');return(d&&d.file===name)?d:null}catch(e){return null}}
 const ar=n=>Number(n).toLocaleString('ar-EG');
 const f1=n=>ar(Math.round(n*10)/10);
@@ -183,7 +185,7 @@ $('file').onchange=e=>{
     corners=[];players=[];calDone=false;events=[];
     curFile=f.name||'';
     const d=loadSess(curFile);
-    if(d){corners=d.corners||[];calDone=!!d.calDone;players=(d.players||[]).map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name}));events=d.events||[];
+    if(d){corners=d.corners||[];calDone=!!d.calDone;players=(d.players||[]).map(p=>({x0:p.x0,y0:p.y0,col:p.col,name:p.name}));events=d.events||[];ball=d.ball||null;updBallBtn();
       if(d.pw)$('pw').value=d.pw;if(d.ph)$('ph').value=d.ph;if(d.t0!=null)$('t0').value=d.t0;if(d.t1)$('t1').value=Math.min(d.t1,Math.floor(vid.duration)||d.t1);
       $('sess').textContent='رجّعنا آخر جلسة للفيديو ده ('+ar(players.length)+' لاعب و'+ar(events.length)+' حدث). البيانات متخزنة على جهازك بس.'}
     else $('sess').textContent='';
@@ -198,12 +200,19 @@ function draw(){
   if(corners.length){cx.strokeStyle='#ffd740';cx.lineWidth=2*k;cx.beginPath();corners.forEach((p,i)=>{const x=p[0]*cv.width,y=p[1]*cv.height;i?cx.lineTo(x,y):cx.moveTo(x,y)});if(corners.length==4)cx.closePath();cx.stroke();
     corners.forEach(p=>{cx.fillStyle='#ffd740';cx.beginPath();cx.arc(p[0]*cv.width,p[1]*cv.height,4*k,0,7);cx.fill()})}
   players.forEach((p,i)=>{const x=p.x0*cv.width,y=p.y0*cv.height;cx.strokeStyle=COLORS[i];cx.lineWidth=3*k;cx.beginPath();cx.arc(x,y,10*k,0,7);cx.stroke();cx.fillStyle=COLORS[i];cx.font=`bold ${12*k}px sans-serif`;cx.fillText(i+1,x+12*k,y-8*k)});
+  if(ball){const x=ball.x0*cv.width,y=ball.y0*cv.height;cx.strokeStyle='#fff';cx.lineWidth=2*k;cx.beginPath();cx.arc(x,y,6*k,0,7);cx.stroke();cx.fillStyle='#fff';cx.font=`${10*k}px sans-serif`;cx.fillText('⚽',x+8*k,y-4*k)}
 }
 function pos(e,c){const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)/r.width,(t.clientY-r.top)/r.height]}
 cv.addEventListener('click',e=>{
   if(analyzing)return;
   const [x,y]=pos(e,cv);
   if(!calDone){corners.push([x,y]);if(corners.length==4){calDone=true;$('hint').textContent='تمام. دلوقتي اضغط على كل لاعب في الجزء اللي تحت.'}save();draw();return}
+  if(ballMode){
+    const px=Math.round(x*ac.width),py=Math.round(y*ac.height);
+    ax.drawImage(vid,0,0,ac.width,ac.height);
+    const col=sampleCol(ax.getImageData(0,0,ac.width,ac.height),px,py,1);
+    ball={x0:x,y0:y,col};ballMode=false;updBallBtn();updChips();save();draw();return;
+  }
   if(players.length>=10)return;
   addPlayer(x,y);
 });
@@ -218,11 +227,13 @@ function sampleCol(img,px,py,r){let s=[0,0,0],n=0;const w=img.width;
   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=px+i,y=py+j;if(x<0||y<0||x>=w||y>=img.height)continue;const o=(y*w+x)*4;s[0]+=img.data[o];s[1]+=img.data[o+1];s[2]+=img.data[o+2];n++}
   return s.map(v=>v/n)}
 var updChips=function(){
-  $('chips').innerHTML=players.map((p,i)=>`<span class="chip"><span class="dot" style="background:${COLORS[i]}"></span><input class="pname" data-i="${i}" value="${esc(pName(i))}" maxlength="12" title="اسم اللاعب"></span>`).join('')||'<span style="font-size:13px;color:#a9d6c3">لسه مفيش لاعيبة</span>';
+  $('chips').innerHTML=(players.map((p,i)=>`<span class="chip"><span class="dot" style="background:${COLORS[i]}"></span><input class="pname" data-i="${i}" value="${esc(pName(i))}" maxlength="12" title="اسم اللاعب"></span>`).join('')||'<span style="font-size:13px;color:#a9d6c3">لسه مفيش لاعيبة</span>')+(ball?'<span class="chip"><span class="dot" style="background:#fff"></span>الكورة</span>':'');
   $('chips').querySelectorAll('.pname').forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.i;players[i].name=inp.value.trim().slice(0,12);updChips();save()});
   $('go').disabled=players.length<1;
 };
 $('undo').onclick=()=>{players.pop();events=events.filter(e=>e.p<players.length);updChips();save();draw()};
+function updBallBtn(){$('ballBtn').textContent=ball?'امسح الكورة':(ballMode?'اضغط على الكورة في الفيديو...':'حدّد الكورة (اختياري)')}
+$('ballBtn').onclick=()=>{if(ball){ball=null;updBallBtn();save();draw();return}ballMode=!ballMode;updBallBtn()};
 $('skipCal').onclick=()=>{corners=[[0,0],[1,0],[1,1],[0,1]];calDone=true;$('hint').textContent='تمام. اضغط على كل لاعب.';save();draw()};
 $('resetCal').onclick=()=>{corners=[];calDone=false;save();draw()};
 
@@ -243,12 +254,14 @@ $('go').onclick=async()=>{
   analyzing=true;$('go').disabled=true;
   pw=+$('pw').value||40;ph=+$('ph').value||20;
   const H_=solveH(corners,[[0,0],[pw,0],[pw,ph],[0,ph]]);
-  const t0=+$('t0').value||0,t1=Math.min(+$('t1').value||30,vid.duration),FPS=5,dt=1/FPS;
+  const t0=+$('t0').value||0,t1=Math.min(+$('t1').value||30,vid.duration),FPS=+$('fps').value||5,dt=1/FPS;lastDt=dt;
   // reset to first frame colours
   await seekTo(t0);ax.drawImage(vid,0,0,ac.width,ac.height);
   let img=ax.getImageData(0,0,ac.width,ac.height);
   track=players.map((p,i)=>{const px=Math.round(p.x0*ac.width),py=Math.round(p.y0*ac.height);
     return{col:sampleCol(img,px,py,2),x:px,y:py,vx:0,vy:0,pts:[],found:0,total:0}});
+  bt=ball?(()=>{const px=Math.round(ball.x0*ac.width),py=Math.round(ball.y0*ac.height);
+    return{col:sampleCol(img,px,py,1),x:px,y:py,vx:0,vy:0,pts:[],found:0,total:0}})():null;
   const R=Math.max(14,ac.width*0.07);
   const times=[];
   for(let t=t0;t<=t1;t+=dt){
@@ -262,6 +275,11 @@ $('go').onclick=async()=>{
       else{p.miss=miss+1;p.vx*=0.5;p.vy*=0.5;p.ok=false}
       p.pts.push([p.x/ac.width,p.y/ac.height,p.ok]);
     });
+    if(bt){const r2=trackStep(img,bt,bt.x+bt.vx,bt.y+bt.vy,(bt.miss>0?R*1.6:R)*0.7,42*42);
+      bt.total++;
+      if(r2){bt.found++;bt.miss=0;bt.vx=0.5*bt.vx+0.5*(r2[0]-bt.x);bt.vy=0.5*bt.vy+0.5*(r2[1]-bt.y);bt.x=r2[0];bt.y=r2[1];bt.ok=true}
+      else{bt.miss=(bt.miss||0)+1;bt.vx*=0.5;bt.vy*=0.5;bt.ok=false}
+      bt.pts.push([bt.x/ac.width,bt.y/ac.height,bt.ok]);}
     times.push(t);
     $('pbar').style.width=Math.round((t-t0)/(t1-t0)*100)+'%';
     $('prog').textContent='بيحلل... '+ar(Math.round((t-t0)/(t1-t0)*100))+'٪';
@@ -285,6 +303,11 @@ function trackStep(img,p,cx_,cy_,R,T){
 let stats=null,HM=24;
 function compute(Hm,dt){
   const SPRINT=15/3.6; // 15 km/h
+  const spMin=Math.max(3,Math.round(1/dt));
+  let ballM=null;
+  if(bt){ballM=bt.pts.map(q=>[q[0],q[1],q[2]]);
+    const med3=(a,b,c)=>[a,b,c].sort((u,v)=>u-v)[1];
+    ballM=ballM.map((q,i)=>{const a=ballM[Math.max(0,i-1)],c=ballM[Math.min(ballM.length-1,i+1)];return[med3(a[0],q[0],c[0]),med3(a[1],q[1],c[1]),q[2]]});}
   stats=track.map((p,idx)=>{
     // metre coords: median filter kills 1-frame jumps, then a light moving average
     let m=p.pts.map(q=>applyH(Hm,q[0],q[1]));
@@ -294,9 +317,9 @@ function compute(Hm,dt){
     let dist=0,maxV=0,sprints=0,inSp=0,still=0;const sp=[];
     for(let i=1;i<m.length;i++){const d=Math.hypot(m[i][0]-m[i-1][0],m[i][1]-m[i-1][1]);const v=d/dt;
       const vv=Math.min(v,9);dist+=vv*dt;sp.push(vv);if(vv>maxV)maxV=vv;
-      if(vv>SPRINT){inSp++}else{if(inSp>=5)sprints++;inSp=0}
+      if(vv>SPRINT){inSp++}else{if(inSp>=spMin)sprints++;inSp=0}
       if(vv<0.5)still+=dt}
-    if(inSp>=5)sprints++;
+    if(inSp>=spMin)sprints++;
     const heat=Array.from({length:HM},()=>new Float32Array(HM));let cells=new Set();
     m.forEach(q=>{const gx=Math.min(HM-1,Math.max(0,Math.floor(q[0]/pw*HM))),gy=Math.min(HM-1,Math.max(0,Math.floor(q[1]/ph*HM)));heat[gy][gx]++;cells.add(gy*HM+gx)});
     const thirds=[0,0,0];m.forEach(q=>{thirds[Math.min(2,Math.max(0,Math.floor(q[0]/pw*3)))]++});
@@ -304,6 +327,27 @@ function compute(Hm,dt){
     const avgX=m.reduce((s,q)=>s+q[0],0)/m.length,avgY=m.reduce((s,q)=>s+q[1],0)/m.length;
     return{m,dist,maxV,sprints,still,dur,avg:dist/dur,heat,cover:cells.size/(HM*HM),thirds:thirds.map(v=>v/m.length),conf:p.found/p.total,avgX,avgY,idx};
   });
+  if(ballM){
+    const hold={},n=ballM.length;let last=-1,holdRun=0;
+    const possFrames=new Array(stats.length).fill(0);let possTotal=0;
+    const seq=[];
+    for(let i=0;i<n;i++){
+      if(!ballM[i][2])continue;
+      const bm=applyH(Hm,ballM[i][0],ballM[i][1]);
+      let best=-1,bd=2.5;
+      stats.forEach((st,j)=>{const d=Math.hypot(st.m[i][0]-bm[0],st.m[i][1]-bm[1]);if(d<bd){bd=d;best=j}});
+      if(best>=0){possFrames[best]++;possTotal++;seq.push(best)}else seq.push(-1);
+    }
+    // estimated passes: possessor changes that stick for 2+ frames
+    let prev=-1,run=0,committed=-1;
+    const passes=new Array(stats.length).fill(0);
+    for(let i=0;i<seq.length;i++){
+      const cur=seq[i];
+      if(cur===prev){run++}else{prev=cur;run=1}
+      if(run===2&&cur>=0){if(committed>=0&&cur!==committed)passes[committed]++;committed=cur}
+    }
+    stats.forEach((st,j)=>{st.poss=possTotal?possFrames[j]/possTotal:0;st.epass=passes[j]});
+  }
 }
 function insights(s,all){
   const r=[];
@@ -320,6 +364,7 @@ function insights(s,all){
   if(s.ev){
     if(s.ev.lost>0)r.push('سجلت عليه '+ar(s.ev.lost)+' كورة ضايعة. (الأخطاء هنا هي اللي انت سجلته بنفسك بس، مش كل أخطاء الماتش)');
     if(s.ev.goal>0)r.push('جاب '+ar(s.ev.goal)+' جون حسب تسجيلك.');
+    if(s.poss!=null)r.push('استحوذ تقريبي '+ar(Math.round(s.poss*100))+'٪ و'+ar(s.epass)+' تمريرة مقدّرة. ده تقدير من قرب اللاعب من الكورة في الفيديو، مش قياس حقيقي للمس.');
     if(s.ev.pass>=5)r.push('وزّع '+ar(s.ev.pass)+' تمريرة حسب تسجيلك.');
   }
   return r;
@@ -354,7 +399,10 @@ function showResults(){
   attachEvents();
   $('res').classList.remove('hidden');
   renderTl($('tl2'));
-  $('revlist').innerHTML=events.length?events.map(e=>`<div>${mmss(e.t)} · <span class="dot" style="background:${COLORS[e.p]}"></span> ${esc(pName(e.p))} · ${EN[e.type]}</div>`).join(''):'لسه مفيش أحداث مسجلة. سجّلها من جزء تسجيل الأحداث فوق.';
+  if(bt){const bc=bt.total?Math.round(bt.found/bt.total*100):0;
+    $('revlist').innerHTML='<div style="margin-bottom:4px">دقة تتبع الكورة: '+ar(bc)+'٪.'+(bc<60?' ضعيفة - أرقام الاستحوذ والتمريرات المقدّرة مش مظبوطة في الفيديو ده.':'')+'</div>'}
+  else $('revlist').innerHTML='';
+  $('revlist').innerHTML+=events.length?events.map(e=>`<div>${mmss(e.t)} · <span class="dot" style="background:${COLORS[e.p]}"></span> ${esc(pName(e.p))} · ${EN[e.type]}</div>`).join(''):'لسه مفيش أحداث مسجلة. سجّلها من جزء تسجيل الأحداث فوق.';
 
   const mx=Math.max(...stats.map(s=>s.dist));
   const order=[...stats].sort((a,b)=>b.dist-a.dist);
@@ -374,6 +422,8 @@ function showResults(){
     <div><span>تمريرات</span>${ar(s.ev.pass)}</div>
     <div><span>تسديدات</span>${ar(s.ev.shot)}</div>
     <div><span>كور ضايعة</span>${ar(s.ev.lost)}</div>
+    ${s.poss!=null?`<div><span>استحوذ تقريبي</span>${ar(Math.round(s.poss*100))}٪</div>
+    <div><span>تمريرات مقدّرة</span>${ar(s.epass)}</div>`:''}
     </div>
     <div style="margin-top:6px;font-size:14px">التقييم التقريبي: <span class="badge">${f1(s.rate)} / ١٠</span></div>
     <div style="font-size:12px;color:#a9d6c3">أماكن التواجد: شمال ${ar(Math.round(s.thirds[0]*100))}٪ · نص ${ar(Math.round(s.thirds[1]*100))}٪ · يمين ${ar(Math.round(s.thirds[2]*100))}٪</div>`;
@@ -387,7 +437,7 @@ function showResults(){
 const stopReplay=()=>{replay.id=(replay.id||0)+1};
 async function replay(){
   const oc=$('out'),g=oc.getContext('2d');oc.width=cv.width;oc.height=cv.height;
-  const n=track[0].pts.length,t0=+$('t0').value||0,dt=1/5;
+  const n=track[0].pts.length,t0=+$('t0').value||0,dt=lastDt;
   const myId=replay.id=(replay.id||0)+1;
   for(let i=0;i<n;i++){
     if(replay.id!==myId)return;
@@ -397,13 +447,14 @@ async function replay(){
       for(let j=Math.max(0,i-15);j<=i;j++){const q=p.pts[j];const x=q[0]*oc.width,y=q[1]*oc.height;j==Math.max(0,i-15)?g.moveTo(x,y):g.lineTo(x,y)}
       g.stroke();const q=p.pts[i];g.fillStyle=COLORS[k];g.beginPath();g.arc(q[0]*oc.width,q[1]*oc.height,5,0,7);g.fill();
       g.font='bold 12px sans-serif';g.fillText(k+1,q[0]*oc.width+7,q[1]*oc.height-7)});
+    if(bt&&bt.pts[i]){const q=bt.pts[i];g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(q[0]*oc.width,q[1]*oc.height,4,0,7);g.stroke()}
     await new Promise(r=>setTimeout(r,120));
   }
 }
 $('replay').onclick=replay;
 $('csv').onclick=()=>{
-  const rows=[['player','distance_m','avg_kmh','max_kmh','sprints','coverage_pct','tracking_pct','goals','passes','shots','lost','rating_10']];
-  stats.forEach(s=>rows.push([pName(s.idx),s.dist.toFixed(1),(s.avg*3.6).toFixed(1),(s.maxV*3.6).toFixed(1),s.sprints,Math.round(s.cover*100),Math.round(s.conf*100),s.ev?s.ev.goal:0,s.ev?s.ev.pass:0,s.ev?s.ev.shot:0,s.ev?s.ev.lost:0,s.rate||'']));
+  const rows=[['player','distance_m','avg_kmh','max_kmh','sprints','coverage_pct','tracking_pct','goals','passes','shots','lost','rating_10','possession_pct_est','passes_est']];
+  stats.forEach(s=>rows.push([pName(s.idx),s.dist.toFixed(1),(s.avg*3.6).toFixed(1),(s.maxV*3.6).toFixed(1),s.sprints,Math.round(s.cover*100),Math.round(s.conf*100),s.ev?s.ev.goal:0,s.ev?s.ev.pass:0,s.ev?s.ev.shot:0,s.ev?s.ev.lost:0,s.rate||'',s.poss!=null?Math.round(s.poss*100):'',s.epass!=null?s.epass:'']));
   rows.push([]);rows.push(['player','event','time_sec']);events.forEach(e=>rows.push([pName(e.p),e.type,e.t.toFixed(1)]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='match-analysis.csv';a.click();
 };
