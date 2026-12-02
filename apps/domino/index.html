@@ -587,7 +587,7 @@ function sgCtx(){return G&&G.mode==="online"&&G.code&&G.token;}
 function sgReset(){SG={n:0,code:G.code,busy:0,fails:0,seen:{},vq:[],chat:[],unread:0,open:0,avSent:0,sentTo:{},warnAt:0};G.av=G.av||{};try{var l=JSON.parse(localStorage.getItem("dmchat_"+G.code)||"[]");if(Array.isArray(l)){SG.chat=l;l.forEach(function(m){SG.seen[m.id]=1;});}}catch(e){}vcStop();chatClose();setTimeout(vcUi,0);}
 function sgFail(){SG.fails++;if(SG.fails>=3&&Date.now()-SG.warnAt>60000){SG.warnAt=Date.now();toast("الشات والصوت محتاجين اتصال بالسيرفر. بنحاول تاني.");}}
 function sgGot(res){if(!res||res.error||!Array.isArray(res.msgs)){sgFail();return;}SG.fails=0;SG.n=res.n;res.msgs.forEach(sgOn);}
-function sgSend(t,d){if(!sgCtx())return Promise.resolve();return api("/sig",{send:{t:t,d:d},since:SG.n}).then(sgGot).catch(sgFail);}
+function sgSend(t,d,n){if(!sgCtx())return Promise.resolve();n=n||0;var code=G.code;return api("/sig",{send:{t:t,d:d},since:SG.n}).then(function(res){if(!res||res.error||!Array.isArray(res.msgs))throw 1;sgGot(res);}).catch(function(){sgFail();if(n<5)setTimeout(function(){if(sgCtx()&&G.code===code)sgSend(t,d,n+1);},600*(n+1));});}
 function sgOn(m){try{var d=m&&m.d;if(m&&m.t==="ice"&&d&&(d.x||d.c)){var x=d.x||"clip";if(x==="chat")chatIn(d);else if(x==="av")avIn(d);else if(x==="vs")vsIn(d);else if(x==="clip")vcClipIn(d);return;}
  if(VC)vcOn(m);else{SG.vq.push({m:m,at:Date.now()});if(SG.vq.length>60)SG.vq.shift();}}catch(e){}}
 function sgTick(){chatBtn();if(!sgCtx())return;if(SG.code!==G.code)sgReset();if(SG.busy)return;SG.busy=1;
@@ -640,7 +640,7 @@ function vcFlush(){var pc=VC.pc;while(VC.q.length&&pc.remoteDescription)pc.addIc
 function vcOffer(){var pc=vcMk();pc.createOffer().then(function(o){return pc.setLocalDescription(o).then(function(){return sgSend("offer",{type:o.type,sdp:o.sdp});});}).catch(function(){});}
 function vcOn(m){try{if(!VC||!m)return;var t=m.t,d=m.d;
  if(t==="hello"){if(G.me===0&&!(VC.pc&&Date.now()-VC.pcAt<3000)){vcOffer();}}
- else if(t==="offer"){var pc=vcMk();pc.setRemoteDescription(d).then(function(){vcFlush();return pc.createAnswer();}).then(function(a){return pc.setLocalDescription(a).then(function(){return sgSend("answer",{type:a.type,sdp:a.sdp});});}).catch(function(){});}
+ else if(t==="offer"){if(d&&VC.lastOffer===d.sdp)return;VC.lastOffer=d&&d.sdp;var pc=vcMk();pc.setRemoteDescription(d).then(function(){vcFlush();return pc.createAnswer();}).then(function(a){return pc.setLocalDescription(a).then(function(){return sgSend("answer",{type:a.type,sdp:a.sdp});});}).catch(function(){});}
  else if(t==="answer"){if(VC.pc&&VC.pc.signalingState==="have-local-offer")VC.pc.setRemoteDescription(d).then(vcFlush).catch(function(){});}
  else if(t==="ice"){if(VC.pc&&VC.pc.remoteDescription)VC.pc.addIceCandidate(d).catch(function(){});else VC.q.push(d);}
  }catch(e){}}
