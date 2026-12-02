@@ -304,6 +304,17 @@ function settle(){
 var slip=[],tab="today",app=document.getElementById("app");
 var TQ="",FAV=[],lgF="all",flt="all",bflt="all",WNV=3;
 try{FAV=JSON.parse(localStorage.getItem("tawaqqa.fav")||"[]")||[];}catch(e){}
+var REM={};try{REM=JSON.parse(localStorage.getItem("tawaqqa.rem")||"{}")||{};}catch(e){REM={};}
+function saveRem(){try{localStorage.setItem("tawaqqa.rem",JSON.stringify(REM));}catch(e){}}
+function hasBetOn(id){return (st.bets||[]).some(function(b){return (b.sel||[]).some(function(q){return q.m===id;});});}
+function remBtn(m){if(m.state!=="pre"||m.t-Date.now()<=30e3||hasBetOn(m.id))return"";var on=!!REM[m.id];return ' <button class="star'+(on?" on":"")+'" data-rem="'+esc(m.id)+'" style="padding:0 1px;min-width:0;margin-inline-start:-2px" aria-label="تذكير">'+(on?"\u23F0":"\uD83D\uDD14")+'</button>';}
+function remTick(){var now=Date.now(),ch=false,hit=null;Object.keys(REM).forEach(function(id){var t=REM[id];if(now>t+60e3){delete REM[id];ch=true;return;}if(hasBetOn(id)){delete REM[id];ch=true;return;}if(t-now<=15*6e4&&!hit)hit=id;});
+  if(ch)saveRem();var el=document.getElementById("remBn");if(!hit){if(el)el.remove();return;}
+  var m=KM[hit];if(!m)return;var mins=Math.max(1,Math.round((m.t-now)/6e4));var tx='\u23F0 '+esc(tName(m.h))+' ضد '+esc(tName(m.a))+' بيتقفل كمان '+mins+' د \u2039';
+  if(!el){el=document.createElement("div");el.id="remBn";el.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:9999;background:#1d3a2c;color:#f6c54d;border:1px solid #f6c54d;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px;cursor:pointer;text-align:center";document.body.appendChild(el);
+    el.addEventListener("click",function(e){var id=el.dataset.id;if(e.target.getAttribute("data-x")){delete REM[id];saveRem();el.remove();return;}el.remove();if(id&&KM[id])detailSheet(id);});}
+  el.dataset.id=hit;el.innerHTML='<span data-x="1" style="float:left;padding:0 6px;opacity:.8">\u2715</span>'+tx;}
+setInterval(remTick,20000);setTimeout(remTick,1500);
 function saveFav(){try{localStorage.setItem("tawaqqa.fav",JSON.stringify(FAV));}catch(e){}}
 function isFav(m){return FAV.indexOf(m.h.n)>=0||FAV.indexOf(m.a.n)>=0;}
 function buzz(){try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}}
@@ -417,7 +428,7 @@ function viewToday(){
     if(dk!==lastDay){h+='<div class="sectionhead" style="margin:12px 2px 6px;font-weight:800">'+esc(dk)+'</div>';lastDay=dk;}
     var open=canBet(m,now),fin=m.done;var lv=m.state==="in",sl=susLeft(m);
     var tag=fin?"انتهت":open?(m.state==="in"?(susLeft(m)?"التوقع موقوف":"توقع لحظي"):"مفتوحة للتوقع"):"شغالة دلوقتي أو قريبة";
-    h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(m.state==="pre"?(lockChip(m.t)?' · '+lockChip(m.t):(cdText(m.t)?' · <span class="cd">'+cdText(m.t)+'</span>':"")):"")+'</span><span>'+tag+susRing(m)+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button></span></div>'+gfFlash(m)+'<div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
+    h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(m.state==="pre"?(lockChip(m.t)?' · '+lockChip(m.t):(cdText(m.t)?' · <span class="cd">'+cdText(m.t)+'</span>':"")):"")+'</span><span>'+tag+susRing(m)+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button>'+remBtn(m)+'</span></div>'+gfFlash(m)+'<div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
     if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:12px;color:#f6c54d">\u25cf مباشر '+(m.min!=null?m.min+"\u2032":"")+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
     h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div>'+(fin?'':'<div class="odds">');
     if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl&&!(lv&&oddFor(m,p[0])<1.12)?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oddFor(m,p[0]).toFixed(2)+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
@@ -772,6 +783,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-close]")){closeSheet();detId=null;return;}
   var dp=t.closest("[data-dpick]");if(dp){var q=dp.dataset.dpick.split("|"),i2=-1;slip.forEach(function(s2,k){if(s2.m===q[0])i2=k;});if(i2>=0&&slip[i2].pick===q[1])slip.splice(i2,1);else if(i2>=0)slip[i2].pick=q[1];else slip.push({m:q[0],pick:q[1]});render();detailSheet(q[0]);return;}
   if(t.closest("[data-dslip]")){closeSheet();slipSheet();return;}
+  var rb=t.closest("[data-rem]");if(rb){var rid=rb.dataset.rem,mm=KM[rid];if(REM[rid])delete REM[rid];else if(mm){REM[rid]=mm.t;}saveRem();buzz();toast(REM[rid]?"هنفكرك قبل القفل بـ 15 دقيقة":"اتلغى التذكير");render();return;}
   var fv=t.closest("[data-fav]");if(fv){var tn=fv.dataset.fav.split("|"),on=FAV.indexOf(tn[0])>=0||FAV.indexOf(tn[1])>=0;if(on)FAV=FAV.filter(function(x){return x!==tn[0]&&x!==tn[1];});else FAV.push(tn[0],tn[1]);saveFav();buzz();toast(on?"اتشالت من المفضلة":"اتضافت للمفضلة");if(window.MHN&&MHN.enabled())MHN.check();render();return;}
   var ff=t.closest("[data-flt]");if(ff){flt=ff.dataset.flt;render();return;}
   if(t.closest("[data-lgretry]")){FR.ready=false;FR.loading=false;render();return;}
