@@ -6,3 +6,5 @@ Planned lines: ضربة معلم, دبل -> dbl | اتسدّ عليه, الله 
 دومينو كامل -> rwin | إيه ده استنى -> wow | ماتش جامد -> tight | بطل الحارة -> win
 Only clips recorded with the speaker's consent, or with a verified open license, may be added.
 For each clip record: file, speaker/author, source, license.
+
+end.ogg: end of match line, recorded by the app owner, used with his permission.
