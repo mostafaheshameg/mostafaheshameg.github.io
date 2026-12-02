@@ -67,7 +67,7 @@ footer a{color:inherit}
   <input type="file" id="fileImg" accept="image/*" class="hidden">
   <input type="file" id="fileVid" accept="video/*" class="hidden">
   <video id="vid" playsinline preload="auto" class="hidden"></video>
-  <div class="note">ℹ️ بصراحة: واتساب <b>مش بيسمح بصوت جوه الاستيكر نفسه</b> — الاستيكر بيطلع صورة WebP بالمقاس الرسمي. لو عايز صوت معاه، التطبيق بيصدّر كمان فيديو قصير بالصوت تبعته ورا الاستيكر. مفيش حاجة اسمها استيكر بصوت، وده قرار واتساب مش نقص في التطبيق.</div>
+  <div class="note">ℹ️ بصراحة: الستيكر الثابت بيطلع WebP بالمقاس الرسمي (واتساب مش بيسمح بصوت فيه). <b>الستيكر بالصوت</b> بقى موجود في واتساب نفسه (بتتنشر تدريجيًا) وبيعمله محرر الاستيكرات بتاعهم بس — دور التطبيق هنا إنه يجهزلك المقطع: قص مظبوط، صوت ثابت المستوى، نص وإيموجي مطبوعين، وتعليق صوتي لو حبيت، وبعدين تختاره في محرر واتساب وتفعّل الصوت. مفيش تطبيق خارجي يقدر يحط الصوت في الاستيكر بنفسه لحد ما واتساب يفتحها رسمي.</div>
  </div>
 
  <div class="card hidden" id="editCard">
@@ -96,6 +96,10 @@ footer a{color:inherit}
     <button class="btn" id="recBtn">🎬 صدّر فيديو بالصوت</button>
     <button class="btn g" id="prevSeg">▶ معاينة</button>
    </div>
+   <div class="row" style="margin-top:8px;align-items:center">
+    <button class="btn g" id="voBtn">🎙 سجّل تعليق صوتي</button>
+    <span id="voState" style="font-size:13px;color:var(--ink2)"></span>
+   </div>
   </div>
  </div>
 
@@ -104,7 +108,7 @@ footer a{color:inherit}
    <img id="outImg" style="width:128px;border-radius:12px;border:1px solid var(--line)">
    <video id="outVid" controls playsinline loop class="hidden" style="width:160px;border-radius:12px;border:1px solid var(--line)"></video>
    <div style="flex:1">
-    <div class="kv"><span>المقاس</span><b>512×512 WebP</b></div>
+    <div class="kv"><span>المقاس</span><b id="outFmt">512×512 WebP</b></div>
     <div class="kv"><span>الحجم</span><b id="outSize">—</b></div>
     <div class="kv"><span>حالة واتساب</span><b id="outOk" style="color:var(--ok)">—</b></div>
    </div>
@@ -114,7 +118,12 @@ footer a{color:inherit}
    <button class="btn g" id="dlBtn">⬇ نزّله</button>
   </div>
   <button class="btn g" id="saveBtn" style="margin-top:8px">💾 احفظه في معرضي</button>
-  <div class="note hidden" id="vidNote">الفيديو ده بصوته: ابعته ورا الستيكر في نفس الشات. لو المتصفح طلّعه WebM مش MP4 (كروم غالبًا)، واتساب بيقبله كفيديو عادي برضه. الستيكر المتحرك الرسمي (WebP متحرك بدون صوت) جاي في تحديث جاي.</div>
+  <div class="note hidden" id="vidNote"><b>عشان يطلع «ستيكر بصوت» في واتساب</b> (الميزة بتتنشر تدريجيًا — لو مش ظاهرة عندك لسه، ابعت الفيديو عادي لحد ما توصل):<br>
+١) صدّر الفيديو من هنا ونزّله.<br>
+٢) افتح واتساب ← أي شات ← زرار الاستيكرز ← «إنشاء استيكر».<br>
+٣) اختار الفيديو ده من معرضك.<br>
+٤) دوس زرار الصوت 🎵 اللي فوق في المحرر واختار «الاحتفاظ بالصوت الأصلي» — الصوت اللي جهزناه هيفضل في الاستيكر.<br>
+<span style="color:var(--ink2)">الصوت مش بيتحط في الاستيكر إلا من محرر واتساب نفسه — مفيش تطبيق خارجي يقدر ده لحد دلوقتي، وأول ما واتساب يفتحها رسمي هنضيفها هنا.</span></div>
   <div class="note">عشان يدخل واتساب كـ«استيكر»: افتح واتساب ← أي شات ← زرار الاستيكرز ← منشئ الاستيكرز (أو «+» لو موجود عندك) واختار الصورة دي. ولو مش موجود عندك لسه: ابعتها كصورة واضغط عليها مطولًا ← «أضف للاستيكرز» في الأجهزة الحديثة.</div>
  </div>
 
@@ -135,7 +144,7 @@ footer a{color:inherit}
 "use strict";
 var $=function(q){return document.querySelector(q);};
 var cv=$("#cv"),cx=cv.getContext("2d");
-var vid=$("#vid"),isVid=false,actx=null,vsrc=null,vdest=null,vgain=null;
+var vid=$("#vid"),isVid=false,actx=null,vsrc=null,vdest=null,vgain=null,voBlob=null,voRec=null,voStream=null;
 var img=null,px=0,py=0,zoom=1,baseScale=1,emojis=[],capPos="bottom",outBlob=null,outURL=null,outName="sticker.webp";
 function srcW(){return img?(img.videoWidth||img.width):0;}
 function srcH(){return img?(img.videoHeight||img.height):0;}
@@ -236,6 +245,7 @@ $("#make").onclick=function(){
  if(!img)return toast("اختار صورة الأول");
  if(isVid)draw();
  outName="sticker.webp";
+ $("#outFmt").textContent="512×512 WebP";
  $("#outImg").classList.remove("hidden");$("#outVid").classList.add("hidden");$("#vidNote").classList.add("hidden");
  draw();
  var q=.92;
@@ -267,6 +277,31 @@ $("#shareBtn").onclick=function(){
   $("#dlBtn").click();
  }
 };
+/* voice-over recording */
+$("#voBtn").onclick=async function(){
+ var st=$("#voState");
+ if(voRec&&voRec.state==="recording"){voRec.stop();return;}
+ if(voBlob){voBlob=null;st.textContent="";this.textContent="🎙 سجّل تعليق صوتي";return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast("الميك مش متاح هنا");
+ try{
+  voStream=await navigator.mediaDevices.getUserMedia({audio:true});
+ }catch(e){return toast("مقدرتش أوصل للميك");}
+ var mime="";["audio/webm;codecs=opus","audio/webm","audio/mp4",""].forEach(function(m){if(!mime&&(!m||MediaRecorder.isTypeSupported(m)))mime=m;});
+ voRec=new MediaRecorder(voStream,mime?{mimeType:mime}:undefined);
+ var ch=[];voRec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data);};
+ var btn=this;
+ voRec.onstop=function(){
+  voStream.getTracks().forEach(function(t){t.stop();});voStream=null;
+  voBlob=new Blob(ch,{type:voRec.mimeType||"audio/webm"});
+  st.textContent="✓ تعليق جاهز ("+Math.round(voBlob.size/1024)+" ك.ب) — دوس تاني للمسح";
+  btn.textContent="🗑 امسح التعليق";
+  voRec=null;
+ };
+ voRec.start(250);
+ st.textContent="⏺ بيسجّل… دوس تاني للوقف";
+ btn.textContent="⏹ وقف التسجيل";
+};
+
 /* video export: trimmed square clip WITH sound (canvas stream + normalized audio) */
 $("#recBtn").onclick=async function(){
  if(!isVid)return toast("اختار فيديو الأول");
@@ -301,8 +336,17 @@ $("#recBtn").onclick=async function(){
   var chunks=[];rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
   var stopped=new Promise(function(res){rec.onstop=res;});
   previewing=false;
+  var voSrc=null;
+  if(voBlob&&actx&&vdest){
+   try{
+    var buf=await voBlob.arrayBuffer();
+    var ab=await actx.decodeAudioData(buf);
+    voSrc=actx.createBufferSource();voSrc.buffer=ab;voSrc.connect(vdest);
+   }catch(ve){voSrc=null;}
+  }
   vid.currentTime=t0;
   rec.start(250);
+  if(voSrc){try{voSrc.start();}catch(ve){}}
   await vid.play();
   await new Promise(function(res){
    (function chk(){if(vid.currentTime>=t1-0.03||vid.ended){res();}else{requestAnimationFrame(chk);}})();
@@ -315,6 +359,7 @@ $("#recBtn").onclick=async function(){
   var blob=new Blob(chunks,{type:type});
   outBlob=blob;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(blob);
   outName=type==="video/mp4"?"sticker-clip.mp4":"sticker-clip.webm";
+ $("#outFmt").textContent="512×512 "+(type==="video/mp4"?"MP4":"WebM");
   $("#outImg").classList.add("hidden");
   var ov=$("#outVid");ov.src=outURL;ov.classList.remove("hidden");
   $("#outSize").textContent=(blob.size/1024).toFixed(0)+" ك.ب · "+(t1-t0).toFixed(1)+" ث";
