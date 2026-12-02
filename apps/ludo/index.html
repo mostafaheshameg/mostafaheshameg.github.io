@@ -6,9 +6,12 @@
 <meta name="theme-color" content="#14122b">
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
 <title>لودو القوافل</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#14122b;color:#f4f1ff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;overscroll-behavior:none}
@@ -744,15 +747,20 @@ function win(P){
   if(DEMO)$('#log').textContent='WIN '+P.name+' turns='+G.turns;
   refreshUI();bc();
   setTimeout(()=>{
-    $('#mb').innerHTML=`<div id="win"><div class="t trophy">${me?'🏆':'😅'}</div><h2>${me?'مبروك! كسبت':'كسب '+(R.team?'الفريق اللي فيه ':'')+P.name}</h2><p>${me?'القوافل والفخاخ جابوا نتيجة 👏':'جرّب تاني، القافلة والفخاخ هما السر.'}</p>${NET&&!NET.host?'<p class="stats">مستني صاحب الغرفة لو عايز يلعب تاني...</p>':'<button class="big" id="again">العب تاني</button>'}<button class="act close" style="width:100%" id="tohome">القائمة</button></div>`;
+    $('#mb').innerHTML=`<div id="win"><div class="t trophy">${me?'🏆':'😅'}</div><h2>${me?'مبروك! كسبت':'كسب '+(R.team?'الفريق اللي فيه ':'')+P.name}</h2><p>${me?'القوافل والفخاخ جابوا نتيجة 👏':'جرّب تاني، القافلة والفخاخ هما السر.'}</p>${me?'<button class="seg" id="shr" style="width:100%;margin-bottom:8px">📤 شارك فوزك</button>':''}${NET&&!NET.host?'<p class="stats">مستني صاحب الغرفة لو عايز يلعب تاني...</p>':'<button class="big" id="again">العب تاني</button>'}<button class="act close" style="width:100%" id="tohome">القائمة</button></div>`;
     $('#m').style.display='flex';
     if($('#again'))$('#again').onclick=()=>{$('#m').style.display='none';if(NET&&NET.host)hostStart();else newGame()};
     $('#tohome').onclick=()=>{$('#m').style.display='none';toHome()};
-    if(me){confetti();bigConfetti();S0.win()}
+    if(me){confetti();bigConfetti();S0.win();$('#shr').onclick=()=>shareWin(G.modeKey==='daily'?'كسبت تحدي لودو القوافل النهارده في '+G.turns+' دور! تعرف تغلبني؟':'كسبت في لودو القوافل ('+(MODES[G.modeKey]?MODES[G.modeKey].n:'تدريب')+') في '+G.turns+' دور! تعرف تغلبني؟')}
     G.pl.filter(p=>p===P||mate(p,P)).forEach(p=>p.els.forEach(e=>e.classList.add('dance')));
   },DEMO?0:900);
 }
 function bigConfetti(){if(pref.rm)return;const c=document.createElement('div');c.className='cf';const cols=['#e53935','#f5b800','#2e9e4f','#1e7be0','#8e24aa','#fb8c00','#fff'];for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cols[i%cols.length];p.style.animationDuration=(2.2+Math.random()*2.2)+'s';p.style.animationDelay=Math.random()*1.2+'s';p.style.borderRadius=i%3?'2px':'50%';c.appendChild(p)}document.body.appendChild(c);setTimeout(()=>c.remove(),6000)}
+async function shareWin(txt){
+  const url=location.origin+location.pathname.replace(/index\.html$/,'');
+  try{if(navigator.share){await navigator.share({title:'لودو القوافل',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt+' '+url);$('#shr').textContent='✅ اتنسخ'}catch(e){}
+}
 function confetti(){const b=bw();for(let i=0;i<24;i++){const d=document.createElement('div');d.className='fx';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*60+'%';d.style.fontSize='22px';d.textContent=['🎉','✨','⭐'][i%3];b.appendChild(d);setTimeout(()=>d.remove(),900)}}
 function toHome(){G=null;DAILY=null;OVR=null;rnd=Math.random;if(lvSaved!=null){cfg.lv=lvSaved;lvSaved=null}renderDaily();if(NET)leaveNet();$('#game').style.display='none';$('#lobby').style.display='none';$('#home').style.display='block';showStats()}
 
