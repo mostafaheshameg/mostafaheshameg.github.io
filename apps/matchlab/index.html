@@ -489,13 +489,16 @@ $('useCands').onclick=()=>{
   updChips();save();draw();
 };
 // full-frame re-acquire: biggest matching blob anywhere (used after long misses)
-function globalSearch(img,p){
-  const w=img.width,h=img.height,d=img.data,T=60*60;
+function globalSearch(img,p,rad){
+  const w=img.width,h=img.height,d=img.data,T=42*42;
   const cells={};
-  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const o=(y*w+x)*4;
+  const ax0=p.gx-rad,ax1=p.gx+rad,ay0=p.gy-rad,ay1=p.gy+rad;
+  for(let y=Math.max(0,Math.floor(ay0)&~1);y<Math.min(h,ay1);y+=2)for(let x=Math.max(0,Math.floor(ax0)&~1);x<Math.min(w,ax1);x+=2){
+    if((x-p.gx)**2+(y-p.gy)**2>rad*rad)continue;
+    const o=(y*w+x)*4;
     const a=d[o]-p.col[0],b=d[o+1]-p.col[1],c=d[o+2]-p.col[2];
     if(a*a+b*b+c*c<T){const k=(x>>5)+','+(y>>5);const cc=cells[k]=cells[k]||[0,0,0];cc[0]+=x;cc[1]+=y;cc[2]++}}
-  let best=null;for(const k in cells){const cc=cells[k];if(cc[2]>=6&&(!best||cc[2]>best[2]))best=cc}
+  let best=null;for(const k in cells){const cc=cells[k];if(cc[2]>=10&&(!best||cc[2]>best[2]))best=cc}
   return best?[best[0]/best[2],best[1]/best[2]]:null;
 }
 $('go').onclick=async()=>{
@@ -509,7 +512,7 @@ $('go').onclick=async()=>{
   await seekTo(t0);ax.drawImage(vid,0,0,ac.width,ac.height);
   let img=ax.getImageData(0,0,ac.width,ac.height);
   track=players.map((p,i)=>{const px=Math.round(p.x0*ac.width),py=Math.round(p.y0*ac.height);
-    return{col:p.colFixed?p.col:sampleCol(img,px,py,2),x:px,y:py,vx:0,vy:0,pts:[],found:0,total:0}});
+    return{col:p.colFixed?p.col:sampleCol(img,px,py,2),x:px,y:py,gx:px,gy:py,vx:0,vy:0,pts:[],found:0,total:0}});
   bt=ball?(()=>{const px=Math.round(ball.x0*ac.width),py=Math.round(ball.y0*ac.height);
     return{col:sampleCol(img,px,py,1),x:px,y:py,vx:0,vy:0,pts:[],found:0,total:0}})():null;
   const R=Math.max(14,ac.width*0.07);
@@ -521,10 +524,16 @@ $('go').onclick=async()=>{
       const miss=p.miss||0;
       const r=trackStep(img,p,cxp,cyp,miss>0?R*1.8:R,miss>1?72*72:48*48);
       p.total++;
-      if(r){p.found++;p.miss=0;p.vx=0.5*p.vx+0.5*(r[0]-p.x);p.vy=0.5*p.vy+0.5*(r[1]-p.y);p.x=r[0];p.y=r[1];p.ok=true}
+      // a jump bigger than a person can run in one step means we latched onto someone else: reject it
+      const maxJump=R*2.2;
+      if(r&&miss===0&&Math.hypot(r[0]-p.x,r[1]-p.y)>maxJump)r=null;
+      if(r){p.found++;p.miss=0;p.vx=0.5*p.vx+0.5*(r[0]-p.x);p.vy=0.5*p.vy+0.5*(r[1]-p.y);p.x=r[0];p.y=r[1];p.ok=true;p.gx=p.x;p.gy=p.y}
       else{p.miss=miss+1;p.vx*=0.5;p.vy*=0.5;p.ok=false;
-        if(p.miss>6){const gpos=globalSearch(img,p);if(gpos){p.x=gpos[0];p.y=gpos[1];p.vx=0;p.vy=0;p.miss=2}}}
-      p.pts.push([p.x/ac.width,p.y/ac.height,p.ok]);
+        // lost: stop moving the marker, only look again near where the player was last seen
+        if(p.miss>=3){const gpos=globalSearch(img,p,Math.min(ac.width*0.4,R*(2+0.6*p.miss)));
+          if(gpos){p.x=gpos[0];p.y=gpos[1];p.gx=p.x;p.gy=p.y;p.vx=0;p.vy=0;p.miss=0;p.ok=true;p.found++}
+          else{p.x=p.gx;p.y=p.gy;p.vx=0;p.vy=0}}}
+      p.pts.push([p.x/ac.width,p.y/ac.height,p.ok,p.miss>=3]);
     });
     if(bt){let r2=trackStep(img,bt,bt.x+bt.vx,bt.y+bt.vy,(bt.miss>0?R*1.6:R)*0.7,42*42);
       if(r2){if(!bt.n0)bt.n0=r2[2];else if(r2[2]>bt.n0*3||r2[2]<bt.n0/3)r2=null}
@@ -567,17 +576,20 @@ function compute(Hm,dt){
     m=m.map((q,i)=>{const a=m[Math.max(0,i-1)],c=m[Math.min(m.length-1,i+1)];return[med(a[0],q[0],c[0]),med(a[1],q[1],c[1])]});
     m=m.map((q,i)=>{const a=m[Math.max(0,i-1)],c=m[Math.min(m.length-1,i+1)];return[(a[0]+q[0]+c[0])/3,(a[1]+q[1]+c[1])/3]});
     let dist=0,maxV=0,sprints=0,inSp=0,still=0;const sp=[];
-    for(let i=1;i<m.length;i++){const d=Math.hypot(m[i][0]-m[i-1][0],m[i][1]-m[i-1][1]);const v=d/dt;
+    const L=p.pts.map(q=>!!q[3]);
+    const lostSeg=[];{let a=-1;L.forEach((v,i)=>{if(v&&a<0)a=i;if(!v&&a>=0){lostSeg.push([a,i-1]);a=-1}});if(a>=0)lostSeg.push([a,L.length-1])}
+    const lostN=L.filter(Boolean).length;
+    for(let i=1;i<m.length;i++){if(L[i]||L[i-1]){sp.push(0);continue}const d=Math.hypot(m[i][0]-m[i-1][0],m[i][1]-m[i-1][1]);const v=d/dt;
       const vv=Math.min(v,9);dist+=vv*dt;sp.push(vv);if(vv>maxV)maxV=vv;
       if(vv>SPRINT){inSp++}else{if(inSp>=spMin)sprints++;inSp=0}
       if(vv<0.5)still+=dt}
     if(inSp>=spMin)sprints++;
     const heat=Array.from({length:HM},()=>new Float32Array(HM));let cells=new Set();
-    m.forEach(q=>{const gx=Math.min(HM-1,Math.max(0,Math.floor(q[0]/pw*HM))),gy=Math.min(HM-1,Math.max(0,Math.floor(q[1]/ph*HM)));heat[gy][gx]++;cells.add(gy*HM+gx)});
-    const thirds=[0,0,0];m.forEach(q=>{thirds[Math.min(2,Math.max(0,Math.floor(q[0]/pw*3)))]++});
+    m.forEach((q,i)=>{if(L[i])return;const gx=Math.min(HM-1,Math.max(0,Math.floor(q[0]/pw*HM))),gy=Math.min(HM-1,Math.max(0,Math.floor(q[1]/ph*HM)));heat[gy][gx]++;cells.add(gy*HM+gx)});
+    const thirds=[0,0,0];m.forEach((q,i)=>{if(L[i])return;thirds[Math.min(2,Math.max(0,Math.floor(q[0]/pw*3)))]++});
     const dur=(m.length-1)*dt;
     const avgX=m.reduce((s,q)=>s+q[0],0)/m.length,avgY=m.reduce((s,q)=>s+q[1],0)/m.length;
-    return{m,dist,maxV,sprints,still,dur,avg:dist/dur,heat,cover:cells.size/(HM*HM),thirds:thirds.map(v=>v/m.length),conf:p.found/p.total,avgX,avgY,idx};
+    return{m,dist,maxV,sprints,still,dur,avg:dist/dur,heat,cover:cells.size/(HM*HM),thirds:thirds.map(v=>v/Math.max(1,m.length-lostN)),lostN,lostSeg,lostPct:lostN/m.length,conf:p.found/p.total,avgX,avgY,idx};
   });
   if(ballM){
     const hold={},n=ballM.length;let last=-1,holdRun=0;
@@ -603,6 +615,7 @@ function compute(Hm,dt){
 }
 function insights(s,all){
   const r=[];
+  if(s.lostSeg&&s.lostSeg.length){const t0_=+$('t0').value||0;r.push('ضايع/مش ظاهر '+ar(Math.round(s.lostPct*100))+'٪ من الوقت: '+s.lostSeg.map(g=>ar(Math.round(t0_+g[0]*lastDt))+'–'+ar(Math.round(t0_+(g[1]+1)*lastDt))+'ث').join('، ')+'. المسافة مش بتتحسب في الفترات دي، فالأرقام أقل من الحقيقي.')}
   if(s.conf<0.6)r.push('⚠️ التتبع ضعيف على اللاعب ده ('+ar(Math.round(s.conf*100))+'٪). الأرقام تقريبية، جرب تضغط على القميص بدقة أكتر.');
   const avgDist=all.reduce((a,b)=>a+b.dist,0)/all.length;
   if(s.dist>avgDist*1.2)r.push('بيتحرك أكتر من متوسط الفريق.');
@@ -669,7 +682,7 @@ function showResults(){
     <div><span>أعلى سرعة</span>${f1(s.maxV*3.6)} كم/س</div>
     <div><span>جري سريع</span>${ar(s.sprints)} مرة</div>
     <div><span>مساحة التغطية</span>${ar(Math.round(s.cover*100))}٪</div>
-    <div><span>دقة التتبع</span>${ar(Math.round(s.conf*100))}٪</div>
+    <div><span>دقة التتبع</span>${ar(Math.round(s.conf*100))}٪</div>${s.lostN?`<div><span>ضايع/مش ظاهر</span>${ar(Math.round(s.lostPct*100))}٪</div>`:''}
     <div><span>أهداف</span>${ar(s.ev.goal)}</div>
     <div><span>تمريرات</span>${ar(s.ev.pass)}</div>
     <div><span>تسديدات</span>${ar(s.ev.shot)}</div>
