@@ -284,6 +284,15 @@
         <button class="big-btn" id="jglClose" style="background:#546e7a;">ارجع 🔙</button>
       </div>
     </div>
+
+    <div class="overlay" id="quizOv">
+      <div class="panel">
+        <h2>معلوماتية الحارة 🧠</h2>
+        <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;opacity:.85;">استراحة بين الشوطين.. سؤال للجمهور:</p>
+        <p id="quizQ" style="text-align:center;font-weight:800;font-size:1rem;margin:6px 0;line-height:1.8;"></p>
+        <div id="quizA"></div>
+      </div>
+    </div>
   </div>
 
   <p class="desc">لعبة كورة قدم مصرية: ماتش 5 ضد 5 بجويستيك وأزرار تمريرة وشوطة، اختار نجمك المفضل، العب ضد خصم وحارس بذكاء اصطناعي بيزيد صعوبة. أعلى نتيجة بتتحفظ على موبايلك، وبتشتغل أوفلاين من غير نت.</p>
@@ -747,7 +756,7 @@ function startChallenge(){
   newMatch();
   lastMode='challenge';
   st.challenge={key:sc.key, goals:0};
-  st.t=60; st.op=sc.trail?1:0; st.my=0; st.level=2;
+  st.t=60; st.t0=60; st.op=sc.trail?1:0; st.my=0; st.level=2;
   var c=st.controlled;
   var bx=FW/2+(hashStr(sc.key)%3-1)*30, by=sc.nearBox?FH*0.22:FH*0.45;
   st.ball.x=bx; st.ball.y=by; st.ball.vx=0; st.ball.vy=0; st.ball.owner=c;
@@ -795,7 +804,7 @@ function pickControlled2(){
 function startVersus(){
   newMatch();
   lastMode='versus';
-  st.street=true; st.versus=true; st.pitch='street'; st.level=1; st.t=60;
+  st.street=true; st.versus=true; st.pitch='street'; st.level=1; st.t=60; st.t0=60;
   st.players=streetPlayers();
   var c0=st.players[0];
   st.ball.x=c0.x; st.ball.y=c0.y; st.ball.vx=0; st.ball.vy=0; st.ball.owner=c0;
@@ -872,7 +881,7 @@ function startCup(){
 function startCupMatch(){
   lastMode='cup';
   newMatch('night');
-  st.cup=true; st.golden=false; st.t=90;
+  st.cup=true; st.golden=false; st.t=90; st.t0=90;
   document.getElementById('awayName').textContent=cup.opp;
   askTactics(function(){
     st.running=true;
@@ -915,7 +924,7 @@ function newMatch(pitch){
     replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1, tactic:'balance', tacticT:0, tacticTold:false,
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
     transferBoost:false, poached:false, story:false, storyCh:0, shortHanded:false,
-    hype:0, hypeOn:0, hypeSwellT:0, hypeHudT:0,
+    hype:0, hypeOn:0, hypeSwellT:0, hypeHudT:0, halfDone:false, quiz:false, t0:MATCH_LEN,
     stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match'
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
@@ -1187,8 +1196,13 @@ function step(dt){
     }
     return;
   }
+  if(st.quiz){ updateParticles(dt); return; }
   st.players.forEach(function(q){ if(q.kickAnim>0) q.kickAnim-=dt; if(q.slideAnim>0) q.slideAnim-=dt; if(q.spinAnim>0) q.spinAnim-=dt; if(q.stumble>0) q.stumble-=dt; });
-  st.t-=dt; st.level=1+Math.floor((st.my+st.op)/2);
+  st.t-=dt;
+  if(!st.halfDone&&!st.golden&&!st.over&&st.t>0&&st.t<=st.t0/2){
+    st.halfDone=true;
+    openQuiz();
+  } st.level=1+Math.floor((st.my+st.op)/2);
   if(commCd>0) commCd-=dt;
   if(st.netT>0) st.netT-=dt;
   if(st.skillCd>0) st.skillCd-=dt;
@@ -1723,7 +1737,7 @@ function startStoryChapter(i){
   var ch=STORY[i];
   newMatch(ch.night?'night':null);
   lastMode='story';
-  st.story=true; st.storyCh=i; st.t=ch.len||90; st.level=ch.lvl;
+  st.story=true; st.storyCh=i; st.t=ch.len||90; st.t0=ch.len||90; st.level=ch.lvl;
   document.getElementById('awayName').textContent=ch.opp;
   if(ch.rain) st.weather='rain';
   if(ch.short){ st.shortHanded=true; applySquadShape(); buildSets(); pickControlled(); applyStarSet(); }
@@ -1783,7 +1797,7 @@ function startLeagueMatch(){
   var opp=LEAGUE_TEAMS[lg.round];
   newMatch();
   lastMode='league';
-  st.league=true; st.oppName=opp; st.t=90;
+  st.league=true; st.oppName=opp; st.t=90; st.t0=90;
   if(lg.signing) st.transferBoost=true;
   if(lg.poach){
     lg.poach=false; saveLeague(lg);
@@ -1906,6 +1920,54 @@ function addHype(n){
     }
   }
   updateHud();
+}
+
+/* ---------- معلوماتية الحارة 🧠 (سؤال بين الشوطين) ---------- */
+var QUIZ=[
+  {q:'فريقك في ماتش كورة بيلعب بكام لاعب؟', a:['٥ لاعب','٤ لاعب','٦ لاعب'], c:0},
+  {q:'في كورة الشوارع.. التدخل العنيف؟', a:['مسموح عادي','ممنوع.. مفيش احتكاك','بس للكابتن'], c:1},
+  {q:'دوري الحارة فيه كام فريق؟', a:['٤ فرق','٥ فرق','٦ فرق'], c:2},
+  {q:'الدورة الرمضانية بتتلعب فين؟', a:['الملعب الليلي تحت الفوانيس','الشاطئ','المدرسة'], c:0},
+  {q:'حكم الحارة بيغلط كام قرار في الماتش الواحد؟', a:['ولا قرار','قرار واحد','تلاتة قرارات'], c:1},
+  {q:'لو الكورة نزلت الأرض في تدريب النجم؟', a:['بتكمّل عادي','الجولة بتخلص','بتتخصم لمسة'], c:1},
+  {q:'لما الجمهور بيولّع في نبض الجمهور؟', a:['بيهتف وبس','فريقك بيأسرع وشوتتك بتعوج أكتر','الخصم بيقف'], c:1},
+  {q:'كام جولة في دوري الحارة؟', a:['٣ جولات','٥ جولات','٧ جولات'], c:1},
+  {q:'في الجون الذهبي.. مين اللي بيكسب؟', a:['أول واحد يسجل','المتأخر في النتيجة','الماتش بيتعاد'], c:0},
+  {q:'إعادة الجون بتتعرض إزاي؟', a:['زاوية واسعة وبحركة بطيئة','قريبة من الكورة','من غير صوت'], c:0}
+];
+var quizC=0;
+function openQuiz(){
+  var q=QUIZ[Math.floor(Math.random()*QUIZ.length)];
+  quizC=q.c;
+  st.quiz=true;
+  charging=false; chargePow=0; charging2=false; chargePow2=0;
+  document.getElementById('quizQ').textContent=q.q;
+  var box=document.getElementById('quizA'); box.innerHTML='';
+  q.a.forEach(function(txt,i){
+    var b=document.createElement('button');
+    b.textContent=txt;
+    b.className='big-btn';
+    b.style.marginTop='8px';
+    if(i>0) b.style.background='#455a64';
+    b.addEventListener('click',function(){
+      ac();
+      document.getElementById('quizOv').classList.remove('open');
+      st.quiz=false;
+      if(i===quizC){
+        sGoal(); addHype(20);
+        flash('إجابة صح! الجمهور بيولّع +٢٠ 🔥');
+        comment('جمهور فاهم كورة.. الشوط التاني على نار! 🎙️');
+      } else {
+        sBad();
+        flash('إجابة غلط.. المدرجات سكتت 😶');
+        comment('يا جمهور ركزوا معانا شوية.. 🎙️');
+      }
+      updateHud();
+    });
+    box.appendChild(b);
+  });
+  sWhistle();
+  document.getElementById('quizOv').classList.add('open');
 }
 document.querySelectorAll('#tacticsOv .tac-card').forEach(function(el){
   el.addEventListener('click',function(){
