@@ -61,7 +61,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .sheet input,.sheet textarea{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit}
 .sheet textarea{height:120px;padding:10px 12px}
 .hint{font-size:12px;color:var(--ink3);margin-top:12px}
-.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{color:inherit}
 .pill{display:inline-block;background:var(--gold);color:#3a2a00;border-radius:99px;font-size:10.5px;font-weight:800;padding:1px 8px;margin-inline-start:6px;vertical-align:middle;line-height:1.6}
 .pill.up{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
@@ -75,7 +75,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .wn li{margin:8px 0;font-size:14px;list-style:none}.wn ul{padding:0;margin:0}
 .sub2{font-size:13px;color:var(--ink3);margin:16px 0 8px}
 </style>
-<meta property="og:title" content="جمعيتي"><meta property="og:description" content="نظّم جمعيتك: مين دفع، مين قبض، والدور على مين، من غير نت."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/gamaeya/"><style>.seo-intro{max-width:520px;margin:0 auto;padding:24px 18px;font-family:inherit;line-height:1.8}.seo-intro h1{font-size:22px;margin:0 0 8px}.seo-intro li{margin:4px 0}</style><style>footer.site-foot{margin-bottom:96px}</style></head>
+<meta property="og:title" content="جمعيتي"><meta property="og:description" content="نظّم جمعيتك: مين دفع، مين قبض، والدور على مين، من غير نت."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/gamaeya/"><style>.seo-intro{max-width:520px;margin:0 auto;padding:24px 18px;font-family:inherit;line-height:1.8}.seo-intro h1{font-size:22px;margin:0 0 8px}.seo-intro li{margin:4px 0}</style><style>footer.site-foot{margin-bottom:96px}</style><style>.mhx-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}</style></head>
 <body>
 <div id="view"><div class="seo-intro"><h1>جمعيتي</h1><p>جمعيتي تطبيق مجاني بالعربي لتنظيم الجمعيات الشهرية بين الأهل والزملاء. ضيف الأعضاء، حدد ترتيب القبض، وتابع مين دفع كل شهر ومين لسه.</p><ul><li>أنشئ جمعية بمبلغ شهري وعدد أعضاء وتاريخ بداية.</li><li>علّم من دفع كل شهر وشوف المتبقي على كل عضو.</li><li>ابعت تذكير واتساب لمن لم يدفع.</li><li>ابدأ دورة جديدة بنفس الأعضاء بضغطة.</li><li>شغال أوفلاين مع نسخة احتياطية وتصدير إكسل.</li></ul><p>© 2026 Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a></p></div></div>
 <script src="/auth.js"></script>
@@ -113,13 +113,15 @@ function memLine(m){return m.name+(m.phone?" "+m.phone:"");}
 function waNum(p){var d=String(p||"").replace(/[^0-9+]/g,"");if(d.indexOf("+")===0)return d.slice(1);if(d.indexOf("00")===0)return d.slice(2);if(d.indexOf("0")===0)return "20"+d.slice(1);return d;}
 function waLink(p,t){return "https://wa.me/"+(p?waNum(p):"")+"?text="+encodeURIComponent(t);}
 function dueDate(c,i){var o=ymAdd(c.start,i);return new Date(o.y,o.m,Math.min(+c.due||1,28));}
+function dz(n){n=Math.abs(n);return n===1?"يوم":n===2?"يومين":(n>=3&&n<=10)?n+" أيام":n+" يوم";}
+function rcvLbl(x){var p=String(x||"").split("/");return p.length===2&&MN[+p[1]-1]?p[0]+" "+MN[+p[1]-1]:String(x);}
 function dueInfo(c){
   if(!c.due)return null;var ci=curIdx(c);if(ci<0||ci>=n(c))return null;
   if(paidIn(c,ci)===n(c))return {t:"الشهر ده كله دفع ✓",k:""};
   var t=new Date();t.setHours(0,0,0,0);var d=Math.round((dueDate(c,ci)-t)/86400000);
-  if(d<0)return {t:"متأخر "+(-d)+" يوم",k:"late"};
+  if(d<0)return {t:"متأخر "+(d===-1?"يوم":d===-2?"يومين":dz(d)),k:"late"};
   if(d===0)return {t:"الاستحقاق النهارده",k:"soon"};
-  return {t:"الاستحقاق بعد "+d+" يوم",k:d<=3?"soon":""};
+  return {t:"الاستحقاق "+(d===1?"بكرة":"بعد "+dz(d)),k:d<=3?"soon":""};
 }
 function isDone(c){return curIdx(c)>=n(c);}
 function monthMoney(){var got=0,all=0;store.circles.forEach(function(c){var ci=curIdx(c);if(ci>=0&&ci<n(c)){got+=paidIn(c,ci)*c.amount;all+=pot(c);}});return {got:got,all:all};}
@@ -167,7 +169,7 @@ function renderCircle(id,sel){
   for(var i=0;i<n(c);i++){var full=paidIn(c,i)===n(c);h+='<button class="mchip'+(i===sel?" on":"")+(i===ci?" now":"")+(full?" full":"")+'" data-m="'+i+'"><b>'+(i+1)+'</b>'+MN[ymAdd(c.start,i).m]+'</button>';}
   h+='</div>';
   var r=c.members[sel],pc=paidIn(c,sel);
-  h+='<div class="recv"><div class="t">القابض في '+mLabel(c,sel)+'</div><div class="n">'+esc(r.name)+'</div><div class="a">'+money(pot(c))+' · اتجمع '+money(pc*c.amount)+' ('+pc+' من '+n(c)+')</div><div class="bar"><i style="width:'+Math.round(pc/n(c)*100)+'%"></i></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-rcv style="height:38px;font-size:13px">'+((c.rcv&&c.rcv[sel])?"✓ القابض استلم ("+c.rcv[sel]+")":"القابض استلم الفلوس؟")+pillN()+'</button></div></div>';
+  h+='<div class="recv"><div class="t">القابض في '+mLabel(c,sel)+'</div><div class="n">'+esc(r.name)+'</div><div class="a">'+money(pot(c))+' · اتجمع '+money(pc*c.amount)+' ('+pc+' من '+n(c)+')</div><div class="bar"><i style="width:'+Math.round(pc/n(c)*100)+'%"></i></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-rcv style="height:38px;font-size:13px">'+((c.rcv&&c.rcv[sel])?"✓ القابض استلم يوم "+rcvLbl(c.rcv[sel]):"القابض استلم الفلوس؟")+'</button></div></div>';
   h+='<ul class="list">';
   c.members.forEach(function(m,k){
     var p=m.paid&&m.paid[sel];
@@ -285,7 +287,7 @@ function settings(){
 function ntfProv(){if(!window.MHN||!MHN.provider)return;MHN.provider(function(){var d=new Date(),t=new Date(d.getFullYear(),d.getMonth()+1,1,10,0,0);return [{id:"mon-"+t.getFullYear()+"-"+(t.getMonth()+1),at:t.getTime(),title:"جمعيتي: شهر جديد بدأ",body:"سجّل دفعات الشهر وشوف الدور على مين."}];});}
 window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();}catch(e){}});
 function statement(c,sel){
-  var L=[c.name+" - "+mLabel(c,sel),"القابض: "+c.members[sel].name+" ("+money(pot(c))+")"+(c.rcv&&c.rcv[sel]?" - استلم يوم "+c.rcv[sel]:""),"المطلوب من كل واحد: "+money(c.amount)+(c.due?" قبل يوم "+c.due:""),""];
+  var L=[c.name+" - "+mLabel(c,sel),"القابض: "+c.members[sel].name+" ("+money(pot(c))+")"+(c.rcv&&c.rcv[sel]?" - استلم يوم "+rcvLbl(c.rcv[sel]):""),"المطلوب من كل واحد: "+money(c.amount)+(c.due?" قبل يوم "+c.due:""),""];
   c.members.forEach(function(m){L.push((m.paid&&m.paid[sel]?"✅ ":"⬜ ")+m.name);});
   var pc=paidIn(c,sel);L.push("");L.push("اتجمع "+money(pc*c.amount)+" من "+money(pot(c)));
   var miss=c.members.filter(function(m){return !(m.paid&&m.paid[sel]);}).map(function(m){return m.name;});
@@ -307,7 +309,11 @@ document.addEventListener("click",function(e){
   var g=t.closest("[data-tog]");
   if(g){var k=+g.dataset.tog,mem=c.members[k];if(!mem.paid)mem.paid=[];var was=!!mem.paid[view.sel];mem.paid[view.sel]=!was;save();buzz();var sc=window.scrollY;renderCircle(c.id,view.sel);window.scrollTo(0,sc);var vs=view.sel;toast((was?"اتشال الدفع: ":"اتسجل الدفع: ")+mem.name,"تراجع",function(){mem.paid[vs]=was;save();renderCircle(c.id,vs);});return;}
   var nmEl=t.closest(".nm");if(nmEl&&nmEl.parentNode.querySelector("[data-tog]")){histSheet(c,+nmEl.parentNode.querySelector("[data-tog]").dataset.tog);return;}
-  if(t.closest("[data-rcv]")){if(!c.rcv)c.rcv=[];if(c.rcv[view.sel]){c.rcv[view.sel]=null;}else{var dd=new Date();c.rcv[view.sel]=dd.getDate()+"/"+(dd.getMonth()+1);}save();buzz();renderCircle(c.id,view.sel);return;}
+  if(t.closest("[data-rcv]")){if(!c.rcv)c.rcv=[];
+    var doRcv=function(){if(c.rcv[view.sel]){c.rcv[view.sel]=null;}else{var dd=new Date();c.rcv[view.sel]=dd.getDate()+"/"+(dd.getMonth()+1);}save();buzz();renderCircle(c.id,view.sel);};
+    var un=n(c)-paidIn(c,view.sel);
+    if(!c.rcv[view.sel]&&un>0){var cs=openSheet('<h3>القابض يستلم دلوقتي؟</h3><p style="color:var(--ink2);font-size:14px">لسه '+un+' من '+n(c)+' مدفعوش الشهر ده. تسجّل إن القابض استلم برضه؟</p><div class="row"><button class="btn" id="rcvY">أيوه، استلم</button><button class="btn ghost" id="rcvN">لأ</button></div>');cs.querySelector("#rcvN").addEventListener("click",closeSheet);cs.querySelector("#rcvY").addEventListener("click",function(){closeSheet();doRcv();});return;}
+    doRcv();return;}
   if(t.closest("[data-remind]")){remindSheet(c,view.sel);return;}
   if(t.closest("[data-csv]")){csvExport(c);return;}
   if(t.closest("[data-allpaid]")){var prev=c.members.map(function(x){return !!(x.paid&&x.paid[view.sel]);}),vs2=view.sel;c.members.forEach(function(x){if(!x.paid)x.paid=[];x.paid[view.sel]=true;});save();buzz();renderCircle(c.id,view.sel);toast("الكل دفع","تراجع",function(){c.members.forEach(function(x,k){x.paid[vs2]=prev[k];});save();renderCircle(c.id,vs2);});return;}
@@ -353,6 +359,44 @@ function show(){
 }
 document.addEventListener("click",function(e){if(e.target.closest("#exportBtn,#expBtn,#exp"))stamp();},true);
 window.addEventListener("load",function(){setTimeout(show,1500);});
+})();
+</script>
+<script>
+(function(){
+var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function mk(opts,val,ph){var s=document.createElement("select");s.setAttribute("aria-label",ph);s.style.cssText="flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 8px;font-size:16px;background:var(--bg,var(--card));color:var(--ink);font-family:inherit";
+  var o=document.createElement("option");o.value="";o.textContent=ph;s.appendChild(o);
+  opts.forEach(function(x){var e=document.createElement("option");e.value=x[0];e.textContent=x[1];if(String(x[0])===String(val))e.selected=true;s.appendChild(e);});return s;}
+function p2(n){return (n<10?"0":"")+n;}
+function conv(inp){
+  if(inp.dataset.mhp)return;inp.dataset.mhp="1";
+  var isD=inp.type==="date",v=inp.value||"",pp=v.split("-"),now=new Date().getFullYear();
+  var y0=+pp[0]||0,ys=[];for(var y=now-5;y<=now+10;y++)ys.push(y);if(y0&&ys.indexOf(y0)<0){ys.push(y0);ys.sort();}
+  var w=document.createElement("div");w.style.cssText="display:flex;gap:6px;direction:rtl";
+  var dd=null;
+  if(isD){var da=[];for(var d=1;d<=31;d++)da.push([d,d]);dd=mk(da,+pp[2]||"","يوم");w.appendChild(dd);}
+  var mm=mk(MN.map(function(n,i){return [i+1,n];}),+pp[1]||"","شهر");w.appendChild(mm);
+  var yy=mk(ys.map(function(y){return [y,y];}),y0||"","سنة");w.appendChild(yy);
+  function sync(){
+    var m=mm.value,y=yy.value,val="";
+    if(isD){var d=dd.value;if(m&&y&&d){var max=new Date(+y,+m,0).getDate();if(+d>max)d=max,dd.value=String(max);val=y+"-"+p2(+m)+"-"+p2(+d);}}
+    else if(m&&y)val=y+"-"+p2(+m);
+    inp.value=val;
+    try{inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));}catch(e){}
+  }
+  [dd,mm,yy].forEach(function(s){if(s)s.addEventListener("change",sync);});
+  inp.type="hidden";inp.value=v;inp.parentNode.insertBefore(w,inp.nextSibling);
+}
+function scan(){document.querySelectorAll('input[type="date"],input[type="month"]').forEach(conv);}
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+scan();
+})();
+</script>
+<script>
+(function(){
+function trim(){var v=document.getElementById("view");if(!v)return;var els=v.querySelectorAll(".pill");for(var i=0;i<els.length;i++)els[i].style.display=i<2?"":"none";}
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(trim,50);}).observe(document.documentElement,{childList:true,subtree:true});
+trim();
 })();
 </script>
 </body>

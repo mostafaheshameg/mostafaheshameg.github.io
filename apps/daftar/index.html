@@ -957,5 +957,43 @@ document.addEventListener("click",function(e){if(e.target.closest("#exportBtn,#e
 window.addEventListener("load",function(){setTimeout(show,1500);});
 })();
 </script>
+<script>
+(function(){
+var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function mk(opts,val,ph){var s=document.createElement("select");s.setAttribute("aria-label",ph);s.style.cssText="flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 8px;font-size:16px;background:var(--bg,var(--card));color:var(--ink);font-family:inherit";
+  var o=document.createElement("option");o.value="";o.textContent=ph;s.appendChild(o);
+  opts.forEach(function(x){var e=document.createElement("option");e.value=x[0];e.textContent=x[1];if(String(x[0])===String(val))e.selected=true;s.appendChild(e);});return s;}
+function p2(n){return (n<10?"0":"")+n;}
+function conv(inp){
+  if(inp.dataset.mhp)return;inp.dataset.mhp="1";
+  var isD=inp.type==="date",v=inp.value||"",pp=v.split("-"),now=new Date().getFullYear();
+  var y0=+pp[0]||0,ys=[];for(var y=now-5;y<=now+10;y++)ys.push(y);if(y0&&ys.indexOf(y0)<0){ys.push(y0);ys.sort();}
+  var w=document.createElement("div");w.style.cssText="display:flex;gap:6px;direction:rtl";
+  var dd=null;
+  if(isD){var da=[];for(var d=1;d<=31;d++)da.push([d,d]);dd=mk(da,+pp[2]||"","يوم");w.appendChild(dd);}
+  var mm=mk(MN.map(function(n,i){return [i+1,n];}),+pp[1]||"","شهر");w.appendChild(mm);
+  var yy=mk(ys.map(function(y){return [y,y];}),y0||"","سنة");w.appendChild(yy);
+  function sync(){
+    var m=mm.value,y=yy.value,val="";
+    if(isD){var d=dd.value;if(m&&y&&d){var max=new Date(+y,+m,0).getDate();if(+d>max)d=max,dd.value=String(max);val=y+"-"+p2(+m)+"-"+p2(+d);}}
+    else if(m&&y)val=y+"-"+p2(+m);
+    inp.value=val;
+    try{inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));}catch(e){}
+  }
+  [dd,mm,yy].forEach(function(s){if(s)s.addEventListener("change",sync);});
+  inp.type="hidden";inp.value=v;inp.parentNode.insertBefore(w,inp.nextSibling);
+}
+function scan(){document.querySelectorAll('input[type="date"],input[type="month"]').forEach(conv);}
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+scan();
+})();
+</script>
+<script>
+(function(){
+function trim(){var v=document.getElementById("view");if(!v)return;var els=v.querySelectorAll(".tag");for(var i=0;i<els.length;i++)els[i].style.display=i<2?"":"none";}
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(trim,50);}).observe(document.documentElement,{childList:true,subtree:true});
+trim();
+})();
+</script>
 </body>
 </html>
