@@ -777,6 +777,32 @@ document.getElementById("importfile").addEventListener("change",function(e){
 });
 
 /* ---------- v1.3 sheets ---------- */
+function receiptPng(t,cb){
+  var p=personById(t.personId)||{name:""},bal=balanceOf(t.personId);
+  var W=800,H=900,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  var cs=getComputedStyle(document.documentElement),ac=(cs.getPropertyValue("--accent")||"#0f766e").trim()||"#0f766e";
+  x.fillStyle="#ffffff";x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,150);
+  x.direction="rtl";x.textAlign="center";var F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+  x.fillStyle="#fff";x.font="bold 46px "+F;x.fillText("إيصال حركة",W/2,92);
+  function row(y,k,v,big){x.textAlign="right";x.fillStyle="#6b7780";x.font="28px "+F;x.fillText(k,W-60,y);x.textAlign="left";x.fillStyle="#12191d";x.font=(big?"bold 44px ":"bold 30px ")+F;x.fillText(v,60,y);x.strokeStyle="#e5eaed";x.lineWidth=2;x.beginPath();x.moveTo(60,y+30);x.lineTo(W-60,y+30);x.stroke();}
+  x.direction="rtl";
+  row(250,"الاسم",p.name);
+  row(340,"النوع",t.type==="due"?"ليك عنده":"عليك له");
+  row(450,"المبلغ",money(t.amount),true);
+  row(540,"التاريخ",t.date||todayISO());
+  if(t.note)row(630,"ملاحظة",String(t.note).slice(0,28));
+  row(720,"الرصيد بعدها",bal===0?"متساوي":(bal>0?"ليك ":"عليك ")+money(bal),true);
+  x.textAlign="center";x.fillStyle="#8a979e";x.font="24px "+F;x.fillText("دفتر الحساب",W/2,840);
+  c.toBlob(function(b){cb(b);},"image/png");
+}
+function shareReceipt(t){
+  receiptPng(t,function(b){
+    if(!b){toast("مقدرتش أعمل الإيصال");return;}
+    var f=null;try{f=new File([b],"receipt.png",{type:"image/png"});}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="receipt.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الإيصال نزل كصورة");
+  });
+}
 function editTxSheet(tid){
   var t=null; store.tx.forEach(function(x){ if(x.id===tid) t=x; }); if(!t) return;
   openSheet('<h3 id="sheetTitle">تعديل الحركة '+tagNew()+'</h3>'
@@ -784,7 +810,9 @@ function editTxSheet(tid){
     + '<div class="field"><label for="enote">ملاحظة</label><input id="enote" value="'+esc(t.note||"")+'" autocomplete="off"></div>'
     + '<div class="field"><label for="edt">التاريخ</label><input id="edt" type="date" value="'+esc(t.date||todayISO())+'"></div>'
     + '<div class="field"><label for="edue">ميعاد السداد</label><input id="edue" type="date" value="'+esc(t.due||"")+'"></div>'
-    + '<div class="rowbtns"><button class="btn wide" id="saveEdit">حفظ التعديل</button></div>');
+    + '<div class="rowbtns"><button class="btn wide" id="saveEdit">حفظ التعديل</button></div>'
+    + '<div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="rcptBtn">إيصال كصورة للمشاركة</button></div>');
+  document.getElementById("rcptBtn").addEventListener("click",function(){shareReceipt(t);});
   document.getElementById("saveEdit").addEventListener("click",function(){
     var v=parseFloat(String(document.getElementById("eamt").value).replace(/[^\d.]/g,""));
     if(!isFinite(v)||v<=0){ toast("اكتب مبلغ صح"); return; }
@@ -794,12 +822,23 @@ function editTxSheet(tid){
     if(window.MHN&&MHN.sync&&MHN.enabled()) MHN.sync(true);
   });
 }
+function debtAge(id){
+  var L=store.tx.filter(function(t){return t.personId===id;}).sort(function(a,b){return (a.date>b.date?1:a.date<b.date?-1:(a.createdAt||0)-(b.createdAt||0));});
+  var b=0,since="";
+  L.forEach(function(t){var pv=b;b+=(t.type==="due"?t.amount:-t.amount);if(b>0&&pv<=0)since=t.date;if(b<=0)since="";});
+  if(!since||b<=0)return 0;
+  var a=since.split("-"),d0=new Date(+a[0],+a[1]-1,+a[2]),t0=new Date();t0.setHours(0,0,0,0);
+  return Math.max(0,Math.round((t0-d0)/864e5));
+}
+function ageTxt(d){return d===1?"يوم":d===2?"يومين":(d>=3&&d<=10)?d+" أيام":d+" يوم";}
+function suggestTone(d){return d>45?"firm":d>=14?"formal":"soft";}
 function remindSheet(id){
   var p=personById(id); if(!p) return;
-  openSheet('<h3 id="sheetTitle">تذكير '+esc(p.name)+' '+tagUpd('اختيار النبرة')+'</h3>'
-    + '<div class="rowbtns"><button class="btn ghost wide" data-tone="soft">لطيف</button></div>'
-    + '<div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-tone="formal">رسمي</button></div>'
-    + '<div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-tone="firm">حازم</button></div>'
+  var age=debtAge(id),sg=suggestTone(age),TN={soft:"لطيف",formal:"رسمي",firm:"حازم"};
+  function tb(k){return '<div class="rowbtns" style="margin-top:8px"><button class="btn'+(age>0&&k===sg?'':' ghost')+' wide" data-tone="'+k+'">'+TN[k]+(age>0&&k===sg?' (مقترح)':'')+'</button></div>';}
+  openSheet('<h3 id="sheetTitle">تذكير '+esc(p.name)+'</h3>'
+    + (age>0?'<div class="hint" style="margin:0 0 10px">الفلوس عليه من '+ageTxt(age)+'، فاخترنا لك النبرة المناسبة.</div>':'')
+    + tb("soft")+tb("formal")+tb("firm")
     + '<div class="hint">الرسالة بتتفتح في واتساب وتقدر تعدّلها قبل ما تبعتها.</div>');
   document.getElementById("sheet").onclick=function(e){
     var b=e.target.closest("[data-tone]"); if(!b) return;
@@ -816,7 +855,7 @@ function newsSheet(){
 /* ---------- whatsapp reminder ---------- */
 function remind(id,tone){
   var p=personById(id); if(!p) return;
-  var b=balanceOf(id), lt=lateOf(id), ds=lt?(" وميعاده كان "+lt):"";
+  var b=balanceOf(id), lt=lateOf(id), ds=lt?(" وميعاده كان "+lt):"";var ag=debtAge(id);if(!lt&&ag>=14)ds=" من "+ageTxt(ag);
   var msg;
   if(b>0){
     if(tone==="formal") msg="السلام عليكم "+p.name+"، أود تذكيرك بالمبلغ المستحق في حسابنا وقدره "+money(b)+ds+". برجاء التكرم بالسداد في أقرب وقت. شكراً لتعاونك.";
