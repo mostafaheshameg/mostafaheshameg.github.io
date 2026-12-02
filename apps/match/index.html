@@ -99,6 +99,19 @@
   .star-card .st{font-size:.66rem; color:#444; line-height:1.5; text-align:right; padding:0 4px;}
   .bar{height:5px; background:#e0e0e0; border-radius:3px; overflow:hidden; margin:1px 0 3px;}
   .bar i{display:block; height:100%; background:var(--green); border-radius:3px;}
+  .tacs{display:flex;gap:6px;justify-content:center;margin:6px 0;}
+  .tac-card{flex:1;border:2px solid #ddd;border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;background:#f7faf8;transition:border-color .15s, transform .15s;}
+  .tac-card:active{transform:scale(.95);border-color:var(--green);background:#e6f4ec;}
+  .tac-card .ti{font-size:1.5rem;}
+  .tac-card .tn{font-weight:800;font-size:.8rem;color:var(--ink);}
+  .tac-card .td{font-size:.6rem;color:#555;line-height:1.5;margin-top:3px;}
+  #btnAppeal{position:absolute; top:36%; left:50%; transform:translate(-50%,-50%); z-index:7; display:none;
+    padding:12px 22px; border:none; border-radius:14px; background:#ffca28; color:#20201c;
+    font-family:inherit; font-weight:900; font-size:1rem; box-shadow:0 4px 14px rgba(0,0,0,.4); cursor:pointer;
+    animation:appealPulse .55s infinite alternate;}
+  #btnAppeal.show{display:block;}
+  @keyframes appealPulse{from{transform:translate(-50%,-50%) scale(1);}to{transform:translate(-50%,-50%) scale(1.12);}}
+  #tacBadge{position:absolute;top:6px;right:6px;z-index:5;font-size:.62rem;font-weight:800;background:rgba(0,0,0,.5);color:#fff;padding:3px 9px;border-radius:9px;pointer-events:none;display:none;}
   #goalFlash{
     position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:8;
     font-size:2.2rem; font-weight:900; text-shadow:0 3px 8px rgba(0,0,0,.6); pointer-events:none;
@@ -158,6 +171,8 @@
     </div>
     <div id="goalFlash"></div>
     <div id="commentator"></div>
+    <div id="tacBadge"></div>
+    <button id="btnAppeal">اعتراض! ✊</button>
 
     <div class="overlay open" id="startOv">
       <div class="panel">
@@ -208,6 +223,10 @@
         <h2>دوري الحارة 🏅</h2>
         <p id="leagueRound" style="text-align:center;margin:4px 0;font-size:.8rem;opacity:.85;"></p>
         <div id="leagueTable" style="margin:6px 0;"></div>
+        <div id="marketCard" style="display:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:8px 0 4px;text-align:right;">
+          <b>🔄 سوق الانتقالات - كريديتك: <span id="mCrCount">0</span> 💰</b>
+          <div id="marketRows"></div>
+        </div>
         <button class="big-btn" id="leaguePlay">العب الجولة ⚽</button>
         <button class="big-btn" id="leagueNew" style="background:#00695c;display:none;">دوري جديد 🔄</button>
         <button class="big-btn" id="leagueClose" style="background:#546e7a;">قفل</button>
@@ -223,6 +242,18 @@
         <div class="j-cap" id="jCap"></div>
         <div class="j-body" id="jBody"></div>
         <button class="big-btn" id="jClose" style="margin-top:8px;">ارجع 🔙</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="tacticsOv">
+      <div class="panel">
+        <h2>خطة الحارة 📋</h2>
+        <p style="text-align:center;margin:2px 0 8px;font-size:.8rem;">اختار خطة الماتش.. كل خطة ليها سعرها:</p>
+        <div class="tacs">
+          <div class="tac-card" data-tac="attack"><div class="ti">⚔️</div><div class="tn">هجومي</div><div class="td">الفريق يطالع، اتنين ورا الكورة السايبة وضغط أشرس.. بس الحارس مكشوف والمرتدات خطر</div></div>
+          <div class="tac-card" data-tac="balance"><div class="ti">⚖️</div><div class="tn">متوازن</div><div class="td">كورة عقل من غير مغامرة.. زي ما انت متعود</div></div>
+          <div class="tac-card" data-tac="defense"><div class="ti">🛡️</div><div class="tn">دفاعي</div><div class="td">قفل الضهر: الكورة محروسة والحارس أصلب.. بس زمايلك مش هيطالعوا كتير</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -693,9 +724,11 @@ function startChallenge(){
   var bx=FW/2+(hashStr(sc.key)%3-1)*30, by=sc.nearBox?FH*0.22:FH*0.45;
   st.ball.x=bx; st.ball.y=by; st.ball.vx=0; st.ball.vy=0; st.ball.owner=c;
   c.x=bx; c.y=by+6; c.hx=bx; c.hy=by+6;
-  st.running=true;
-  flash('تحدي الأسبوع: '+sc.text);
-  updateHud();
+  askTactics(function(){
+    st.running=true;
+    flash('تحدي الأسبوع: '+sc.text);
+    updateHud();
+  });
 }
 
 function startStreet(){
@@ -712,11 +745,13 @@ function startStreet(){
   var c0=st.players[0];
   st.ball.x=c0.x; st.ball.y=c0.y; st.ball.vx=0; st.ball.vy=0; st.ball.owner=c0;
   buildSets(); pickControlled(); applyStarSet();
-  st.running=true;
-  flash('كورة الشوارع! 2 ضد 2.. مفيش احتكاك، والكورة ٥ ثواني بس ⚡');
-  crowdStart();
-  kickoffComment('من شارعنا.. كورة ولاد قدعان 🎙️');
-  updateHud();
+  askTactics(function(){
+    st.running=true;
+    flash('كورة الشوارع! 2 ضد 2.. مفيش احتكاك، والكورة ٥ ثواني بس ⚡');
+    crowdStart();
+    kickoffComment('من شارعنا.. كورة ولاد قدعان 🎙️');
+    updateHud();
+  });
 }
 
 /* ---------- تحدي الجيران: ٢ على نفس الموبايل ---------- */
@@ -811,11 +846,13 @@ function startCupMatch(){
   newMatch('night');
   st.cup=true; st.golden=false; st.t=90;
   document.getElementById('awayName').textContent=cup.opp;
-  flash((cup.round===0?'نص نهائي الدورة ضد ':'نهائي الدورة ضد ')+cup.opp+' 🌙');
-  st.running=true;
-  crowdStart();
-  kickoffComment('ليلة رمضانية كبيرة.. الفوانيس منورة 🌙');
-  updateHud();
+  askTactics(function(){
+    st.running=true;
+    flash((cup.round===0?'نص نهائي الدورة ضد ':'نهائي الدورة ضد ')+cup.opp+' 🌙');
+    crowdStart();
+    kickoffComment('ليلة رمضانية كبيرة.. الفوانيس منورة 🌙');
+    updateHud();
+  });
 }
 
 /* ---------- حالة الماتش ---------- */
@@ -847,7 +884,9 @@ function newMatch(pitch){
     controlled:null, controlled2:null, versus:false, stealCd:0, skillCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
     pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false, league:false, oppName:null, leagueChamp:false,
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
-    replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1,
+    replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1, tactic:'balance', tacticT:0, tacticTold:false,
+    ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
+    transferBoost:false, poached:false,
     stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match'
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
@@ -1131,6 +1170,37 @@ function step(dt){
   var b=st.ball, i, p;
   var aiSp=95+st.level*12, mySp=125;
 
+  /* حكم الحارة: قرار غلط مرة في الماتش (مفيش حكم في كورة الشوارع) */
+  if(st.ref&&!st.street&&!st.over&&!st.replaying){
+    if(st.ref.appeal){
+      st.ref.appealT-=dt;
+      if(st.ref.appealT<=0) closeAppeal();
+    }
+    if(st.ref.bookedT>0) st.ref.bookedT-=dt;
+    if(!st.ref.badDone){
+      st.ref.badCd-=dt;
+      if(st.ref.badCd<=0){
+        if(b.owner&&b.owner.team===0){
+          st.ref.badDone=true;
+          sWhistle();
+          st.ref.bx=b.x; st.ref.by=b.y;
+          flash('الحكم صفر خطأ وهمي عليك! 😤');
+          comment(pickr(['يا حكم يا ظالم.. ده كان لعب نظيف! 🎙️','الحارة مش مصدقة.. فين الخطأ ده! 🎙️']));
+          var aiM=st.players.filter(function(q){return q.team===1&&q.role!=='GK';});
+          var tgt=aiM[0],td=1e9;
+          aiM.forEach(function(q){ var d=Math.hypot(q.x-b.x,q.y-b.y); if(d<td){td=d;tgt=q;} });
+          b.owner=tgt; b.passTo=null; b.vx=0; b.vy=0; b.shot=false;
+          if(tgt){ tgt.x=b.x; tgt.y=b.y-4; }
+          pickControlled(); applyStarSet();
+          st.freeze=1.2;
+          openAppeal('foul');
+        } else {
+          st.ref.badCd=2.5;
+        }
+      }
+    }
+  }
+
   /* اللاعب المتحكم فيه */
   var c=st.controlled;
   var starSp=mySp*star().speed*(1+0.04*upg.speed)*(sprintHeld?1.4:1);
@@ -1165,20 +1235,21 @@ function step(dt){
   }
 
   /* زملاء المتحكم */
-  var myChaser=null, myCd=1e9;
+  var myChaser=null, myCd=1e9, myChaser2=null, myCd2=1e9;
   if(!b.owner || (b.owner&&b.owner.team===1)){
     st.players.forEach(function(p){
       if(p.team!==0||p===c||p.role==='GK') return;
       var d=Math.hypot(p.x-b.x,p.y-b.y);
-      if(d<myCd){ myCd=d; myChaser=p; }
+      if(d<myCd){ myCd2=myCd; myChaser2=myChaser; myCd=d; myChaser=p; }
+      else if(d<myCd2){ myCd2=d; myChaser2=p; }
     });
   }
   st.players.forEach(function(p){
     if(p.team!==0||p===c) return;
     if(p.role==='GK'){ keeperAI(p,FH-18,dt); return; }
     var tx=p.hx+(b.x-FW/2)*0.25, ty=p.hy+(b.y-FH/2)*0.25;
-    var chaseSp=mySp*0.85*(1+0.06*upg.mate);
-    if(!b.owner && (b.passTo===p || p===myChaser)){ tx=b.x; ty=b.y; }
+    var chaseSp=mySp*0.85*(1+0.06*upg.mate)*(st.tactic==='attack'?1.08:(st.tactic==='defense'?0.92:1))*(st.transferBoost?1.15:1);
+    if(!b.owner && (b.passTo===p || p===myChaser || (st.tactic==='attack'&&p===myChaser2))){ tx=b.x; ty=b.y; }
     else if(b.owner&&b.owner.team===1&&p===myChaser){ tx=b.owner.x; ty=b.owner.y; chaseSp=mySp*0.95*(1+0.06*upg.mate); }
     moveToward(p,tx,ty,chaseSp,dt);
     p.x=clamp(p.x,8,FW-8); p.y=clamp(p.y,8,FH-8);
@@ -1195,6 +1266,11 @@ function step(dt){
     st.scoutTold=true;
     flash('الخصم بيتعلم أسلوبك.. بيعشق يراقبك! 👀');
   }
+  st.tacticT=(st.tacticT||0)+dt;
+  if(!st.tacticTold&&st.tactic&&st.tactic!=='balance'&&st.tacticT>25){
+    st.tacticTold=true;
+    flash(st.tactic==='attack'?'الخصم قري خطتك.. بيلعب على المرتدات! ⚠️':'الخصم بيضغط أكتر عشان يفتح دفاعك! ⚠️');
+  }
   var presser=null,presser2=null,pd=1e9,pd2=1e9;
   st.players.forEach(function(p){
     if(p.team!==1||p.role==='GK'||p===st.controlled2) return;
@@ -1210,7 +1286,7 @@ function step(dt){
     var tx,ty;
     if(oppCarrier===p){
       tx=FW/2; ty=FH-30;
-      moveToward(p,tx,ty,aiSp*0.8,dt);
+      moveToward(p,tx,ty,aiSp*0.8*(st.tactic==='attack'?1.1:1),dt);
       var distGoal=Math.hypot(p.x-FW/2,p.y-FH);
       if(distGoal<(st.street?135:110) && Math.random()<0.018+st.level*0.005) aiShoot(p);
       else if(Math.random()<0.006) aiPass(p);
@@ -1219,7 +1295,7 @@ function step(dt){
     } else if(p===presser && userHasBall){
       tx=b.owner.x; ty=b.owner.y;
       if(sprinter){ tx+=b.owner.vx*0.35; ty+=b.owner.vy*0.35; } /* يقطع عليك خط الجري */
-      moveToward(p,tx,ty,aiSp*(longShot?1.12:1),dt);
+      moveToward(p,tx,ty,aiSp*(longShot?1.12:1)*(st.tactic==='defense'?1.08:1),dt);
     } else if(p===presser2 && userHasBall && longShot && b.owner.y<170){
       tx=b.owner.x; ty=b.owner.y; moveToward(p,tx,ty,aiSp*0.9,dt); /* ضغط مزدوج لو بتوّتي من بعيد */
     } else {
@@ -1235,7 +1311,7 @@ function step(dt){
     var tackler=st.players.find(function(p){
       return p.team===0&&p.role!=='GK'&&Math.hypot(p.x-b.owner.x,p.y-b.owner.y)<13;
     });
-    if(tackler&&Math.random()<1.4*dt){
+    if(tackler&&Math.random()<1.4*dt*(st.tactic==='attack'?1.5:(st.tactic==='defense'?0.85:1))*(st.ref&&st.ref.bookedT>0?0.5:1)*(st.transferBoost?1.25:1)){
       tackler.slideAnim=0.35;
       b.owner=null; b.passTo=null;
       b.vx=(Math.random()*2-1)*120; b.vy=(Math.random()*2-1)*120;
@@ -1249,7 +1325,7 @@ function step(dt){
     var near=st.players.some(function(p){
       return p.team===1&&p.role!=='GK'&&Math.hypot(p.x-b.owner.x,p.y-b.owner.y)<15;
     });
-    if(near&&Math.random()<(0.4+st.level*0.1)*dt*1.4/star().dribble){
+    if(near&&Math.random()<(0.4+st.level*0.1)*dt*1.4/star().dribble*(st.tactic==='defense'?0.5:(st.tactic==='attack'?1.15:1))){
       b.owner=null; b.passTo=null;
       b.vx=(Math.random()*2-1)*140; b.vy=(Math.random()*2-1)*140;
       st.stealCd=0.8; sKick();
@@ -1334,7 +1410,7 @@ function step(dt){
         var gk=st.players.find(function(q){return q.role==='GK'&&q.team===(b.vy<0?1:0);});
         if(gk){
           var lateral=Math.abs(gk.x-b.x);
-          var saveP=clamp(0.58-st.level*0.02-lateral/45*0.5+(gk.team===0?0.04*upg.keeper:0),0.06,0.75);
+          var saveP=clamp(0.58-st.level*0.02-lateral/45*0.5+(gk.team===0?0.04*upg.keeper+(st.tactic==='attack'?-0.06:(st.tactic==='defense'?0.05:0)):0),0.06,0.75);
           if(b.z>22) saveP*=0.55; /* الكورة العالية أصعب على الحارس */
           if(Math.random()<saveP){
             if(gk.team===0){ st.stats.saves++; comment(pickr(['الحارس طار وشالها! 🧤','تصدى للمستحيل.. يا راجل! 🧤','مفيش جون في مرمى الحارة النهاردة! 🧤'])); }
@@ -1444,6 +1520,28 @@ function outEvent(side, isGoalLine){
 /* ---------- جون ---------- */
 function goal(team){
   var b=st.ball;
+  /* حكم الحارة: تسلل وهمي يلغي جون صحيح (مفيش حكم في الشوارع ولا في الجون الذهبي) */
+  if(team===0&&!st.street&&st.ref&&!st.ref.badDone&&!st.golden&&Math.random()<REF_GOAL_P){
+    st.ref.badDone=true;
+    sWhistle();
+    flash('الحكم لغى الجون.. تسلل وهمي! 🚩😤');
+    comment('يا فضيحة.. جون صحيح بيتلغي كده! 🎙️');
+    st.freeze=1.6;
+    st.ball.owner=null; st.ball.passTo=null; st.ball.shot=false; st.ball.saveRolled=false;
+    st.ball.kickedBy=null; st.ball.kickT=0;
+    openAppeal('goal');
+    updateHud();
+    setTimeout(function(){
+      if(!st||st.over) return;
+      st.players=st.street?streetPlayers():formation(0).concat(formation(1));
+      st.ball.x=FW/2; st.ball.y=FH/2; st.ball.vx=0; st.ball.vy=0; st.ball.spin=0; st.ball.z=0; st.ball.vz=0; st.ball.cv=0;
+      var rk=st.players.filter(function(p){return p.team===1&&p.role==='MF';})[0];
+      if(rk){ st.ball.owner=rk; }
+      applySquadShape();
+      buildSets(); pickControlled(); if(st.versus) pickControlled2(); applyStarSet();
+    },1500);
+    return;
+  }
   st.celeb=b.kickedBy?{p:b.kickedBy,t:1.4}:null;
   st.netT=1.0; st.netSide=team===0?'top':'bottom';
   st.pendingReplay=true;
@@ -1471,6 +1569,7 @@ function goal(team){
     var kickTeam=team===0?1:0;
     var kicker=st.players.filter(function(p){return p.team===kickTeam&&p.role==='MF';})[0];
     if(kicker){ st.ball.owner=kicker; }
+    applySquadShape();
     buildSets(); pickControlled(); if(st.versus) pickControlled2(); applyStarSet();
   },1500);
 }
@@ -1483,8 +1582,51 @@ function newLeague(){
   LEAGUE_TEAMS.forEach(function(n){ t[n]=blankRow(); });
   return {table:t, round:0, done:false, form:{}};
 }
-function loadLeague(){ try{ var l=JSON.parse(localStorage.getItem(LS_LEAGUE)||'null'); if(l&&l.table) return l; }catch(e){} return newLeague(); }
+function loadLeague(){ try{ var l=JSON.parse(localStorage.getItem(LS_LEAGUE)||'null'); if(l&&l.table){ l.signing=!!l.signing; l.poach=!!l.poach; return l; } }catch(e){} return newLeague(); }
 function saveLeague(l){ try{ localStorage.setItem(LS_LEAGUE,JSON.stringify(l)); }catch(e){} }
+
+/* ---------- سوق الانتقالات 🔄 ---------- */
+var MARKET_DEFS=[
+  {k:'signing', name:'تعاقد مع وحش وسط الملعب', desc:'زمايلك +١٥٪ سرعة وتدخل أشرس بقية الدوري', cost:120},
+  {k:'poach',   name:'خطف نجم الجولة الجاية', desc:'أحسن لاعب عند الخصم الجاي يلعب معاك.. وهما ناقص لاعب!', cost:220}
+];
+function renderMarket(){
+  var card=document.getElementById('marketCard'); if(!card) return;
+  var lg=loadLeague();
+  if(lg.round>=5){ card.style.display='none'; return; }
+  card.style.display='';
+  var cr=loadCr();
+  document.getElementById('mCrCount').textContent=cr;
+  var rows=document.getElementById('marketRows');
+  rows.innerHTML='';
+  MARKET_DEFS.forEach(function(d){
+    var owned=!!lg[d.k];
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 0;border-top:1px solid rgba(255,255,255,.12);';
+    var lab=document.createElement('span');
+    lab.style.fontSize='.74rem';
+    lab.innerHTML=d.name+'<br><span style="font-size:.62rem;opacity:.65;">'+d.desc+'</span>';
+    var b=document.createElement('button');
+    b.textContent=owned?'متعاقد ✅':(d.cost+' 💰');
+    b.style.cssText='padding:5px 12px;border-radius:10px;border:none;font-size:.72rem;cursor:pointer;background:'+(owned?'#666':(cr>=d.cost?'#f6c445':'#9e9e9e'))+';color:'+(owned||cr<d.cost?'#eee':'#222')+';font-weight:bold;';
+    if(!owned) b.addEventListener('click',function(){
+      var c=loadCr();
+      if(c<d.cost){ sBad(); return; }
+      try{ localStorage.setItem(LS_CR,String(c-d.cost)); }catch(e){}
+      var lg2=loadLeague(); lg2[d.k]=true; saveLeague(lg2);
+      sGoal(); renderMarket(); renderShop();
+    });
+    row.appendChild(lab); row.appendChild(b);
+    rows.appendChild(row);
+  });
+}
+/* شكل التشكيلة بعد الخطف: مهاجم زيادة لينا وواحد أقل ليهم */
+function applySquadShape(){
+  if(!st.poached) return;
+  st.players.push(mkPlayer(0,FW/2,FH-170,'MF',5));
+  var aiMf=st.players.filter(function(p){return p.team===1&&p.role==='MF';})[0];
+  if(aiMf) st.players.splice(st.players.indexOf(aiMf),1);
+}
 function applyLeagueResult(lg,h,a,hg,ag){
   var H=lg.table[h], A=lg.table[a];
   H.p++; A.p++; H.gf+=hg; H.ga+=ag; A.gf+=ag; A.ga+=hg;
@@ -1524,6 +1666,7 @@ function renderLeague(){
   }
   document.getElementById('leaguePlay').style.display=done?'none':'';
   document.getElementById('leagueNew').style.display=done?'':'none';
+  renderMarket();
 }
 function startLeagueMatch(){
   var lg=loadLeague();
@@ -1532,12 +1675,21 @@ function startLeagueMatch(){
   newMatch();
   lastMode='league';
   st.league=true; st.oppName=opp; st.t=90;
+  if(lg.signing) st.transferBoost=true;
+  if(lg.poach){
+    lg.poach=false; saveLeague(lg);
+    st.poached=true;
+    applySquadShape();
+    buildSets(); pickControlled(); applyStarSet();
+  }
   document.getElementById('awayName').textContent=opp;
-  flash('دوري الحارة - الجولة '+(lg.round+1)+' ضد '+opp+' 🏅');
-  crowdStart();
-  kickoffComment('الدوري بيكبر.. كل نقطة ليها حساب 🏅');
-  st.running=true;
-  updateHud();
+  askTactics(function(){
+    st.running=true;
+    flash(st.poached?('سوق الانتقالات ولّع! نجم '+opp+' بيلعب معاك النهاردة 😈'):'دوري الحارة - الجولة '+(lg.round+1)+' ضد '+opp+' 🏅');
+    crowdStart();
+    kickoffComment(st.poached?'الخصم مش مصدق.. نجمهم في الملعب ضدهم! 😈':(st.transferBoost?'التعاقد الجديد بيفرق في وسط الملعب 🔄':'الدوري بيكبر.. كل نقطة ليها حساب 🏅'));
+    updateHud();
+  });
 }
 
 /* ---------- معلق الحارة 🎙️ ---------- */
@@ -1558,6 +1710,87 @@ function comment(txt){
   if(commTimer) clearTimeout(commTimer);
   commTimer=setTimeout(function(){ commEl.classList.remove('show'); },2400);
 }
+
+/* ---------- خطة الحارة 📋 ---------- */
+var TACTICS={
+  attack:{name:'هجومي', icon:'⚔️', shift:-30, line:'الخطة هجومية.. الفريق كله طالع ⚔️'},
+  balance:{name:'متوازن', icon:'⚖️', shift:0, line:'خطة متوازنة.. كورة عقل ⚖️'},
+  defense:{name:'دفاعي', icon:'🛡️', shift:30, line:'الخطة دفاعية.. قفلنا الضهر 🛡️'}
+};
+var tacCb=null;
+function askTactics(cb){ tacCb=cb; document.getElementById('tacticsOv').classList.add('open'); }
+function applyTactic(t){
+  if(!TACTICS[t]) t='balance';
+  st.tactic=t; st.tacticT=0; st.tacticTold=false;
+  var sh=TACTICS[t].shift;
+  if(sh!==0){
+    st.players.forEach(function(p){
+      if(p.team!==0||p.role==='GK'||p===st.controlled) return;
+      p.hy=clamp(p.hy+sh,8,FH-8); p.y=clamp(p.y+sh,8,FH-8);
+    });
+  }
+  updateHud();
+  var mySt=st;
+  setTimeout(function(){
+    if(st===mySt&&st.running&&!st.over) comment(TACTICS[t].line);
+  },6800);
+}
+
+/* ---------- حكم الحارة 🟨 ---------- */
+var btnAppeal=document.getElementById('btnAppeal');
+var REF_GOAL_P=0.22;
+function openAppeal(type){
+  st.ref.appeal=type; st.ref.appealT=6; st.ref.used=true;
+  btnAppeal.classList.add('show');
+}
+function closeAppeal(){
+  st.ref.appeal=null; st.ref.appealT=0;
+  btnAppeal.classList.remove('show');
+}
+btnAppeal.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(!st||!st.ref||!st.ref.appeal) return;
+  ac();
+  var type=st.ref.appeal, savedX=st.ref.bx, savedY=st.ref.by;
+  closeAppeal();
+  st.freeze=2.0;
+  /* الجمهور بينزل الملعب */
+  for(var si=0;si<36;si++){
+    var sx=Math.random()*FW, sy=si%2===0?-4:FH+4;
+    st.particles.push({x:sx,y:sy,vx:(FW/2-sx)*1.4,vy:(FH/2-sy)*1.4,life:1.7,color:pickr(['#f6c445','#e53935','#1e88e5','#43a047','#ff8f00'])});
+  }
+  sWhistle();
+  if(Math.random()<0.5){
+    if(type==='goal'){
+      st.my++; if(st.challenge) st.challenge.goals++;
+      sGoal(); crowdSwell(); burst(FW/2,60,'#f6c445',30);
+      flash('بعد المراجعة.. الجون يتحسب! جووول 🎉⚽');
+      comment('الحكم رجع في قراره.. الجون صحيح والحارة بتولع! 🔥');
+    } else {
+      var c=st.controlled;
+      st.ball.x=savedX; st.ball.y=savedY; st.ball.vx=0; st.ball.vy=0; st.ball.owner=c;
+      if(c){ c.x=savedX; c.y=savedY+6; }
+      flash('الحكم رجع في قراره.. الكورة ليك 🎉');
+      comment('اعتراض الحارة نفع.. اللعب يرجع لصاحبه! 👏');
+    }
+  } else {
+    st.ref.bookedT=20;
+    sBad();
+    flash('الحكم ثبت قراره.. وطلعلك الصفرا 🟨');
+    comment('الاعتراض مرفوض.. كارت أصفر وهدى أعصابك! 🟨');
+  }
+  updateHud();
+});
+document.querySelectorAll('#tacticsOv .tac-card').forEach(function(el){
+  el.addEventListener('click',function(){
+    ac(); sWhistle();
+    document.getElementById('tacticsOv').classList.remove('open');
+    var t=el.getAttribute('data-tac');
+    var cb=tacCb; tacCb=null;
+    applyTactic(t);
+    if(cb) cb();
+  });
+});
 
 function flash(t){
   goalFlash.textContent=t; goalFlash.classList.add('show');
@@ -1748,6 +1981,8 @@ function endMatch(){
 /* ---------- HUD ---------- */
 function updateHud(){
   myScoreEl.textContent=st.my; opScoreEl.textContent=st.op;
+  var tb=document.getElementById('tacBadge');
+  if(tb){ var on=st.tactic&&st.tactic!=='balance'&&!st.over; tb.style.display=on?'block':'none'; if(on) tb.textContent=TACTICS[st.tactic].icon+' '+TACTICS[st.tactic].name; }
   var sk=document.getElementById('btnSkill');
   if(sk) sk.style.opacity=(st.skillCd>0||!st.ball.owner||st.ball.owner!==st.controlled)?0.35:1;
   if(charging){ btnShoot.style.background='linear-gradient(to top,#ffca28 '+Math.round(chargePow*100)+'%,#c62828 '+Math.round(chargePow*100)+'%)'; }
@@ -2060,9 +2295,12 @@ startBtn.addEventListener('click',function(){
   startOv.classList.remove('open');
   lastMode='match';
   document.getElementById('awayName').textContent=awayNow;
-  newMatch(); st.running=true;
-  crowdStart();
-  kickoffComment(pickr(['أهلاً بيكم من قلب الحارة 🎙️','ماتش نار مستني.. يلا بينا 🎙️']));
+  newMatch();
+  askTactics(function(){
+    st.running=true;
+    crowdStart();
+    kickoffComment(pickr(['أهلاً بيكم من قلب الحارة 🎙️','ماتش نار مستني.. يلا بينا 🎙️']));
+  });
 });
 document.getElementById('chBtn').addEventListener('click',function(){
   ac(); sWhistle();
@@ -2113,7 +2351,7 @@ againBtn.addEventListener('click',function(){
   else if(lastMode==='versus'){ startVersus(); }
   else if(lastMode==='league'){ var lg2=loadLeague(); if(lg2.round<5){ startLeagueMatch(); } else { startOv.classList.add('open'); } }
   else if(lastMode==='cup'&&cup){ startCupMatch(); }
-  else { document.getElementById('awayName').textContent=awayNow; newMatch(); st.running=true; }
+  else { document.getElementById('awayName').textContent=awayNow; newMatch(); askTactics(function(){ st.running=true; }); }
 });
 (function(){
   var sc=weeklyScenario();

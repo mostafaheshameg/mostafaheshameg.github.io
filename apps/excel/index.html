@@ -991,7 +991,7 @@ var _mxBack=$("#back").onclick;
 $("#back").onclick=function(){
  if(have()){
   if(view==="maxlCat"){MAXL.home();return;}
-  if(view==="mxlFc"){if(MAXL.cur()>=0)MAXL.cat(MAXL.cur());else MAXL.home();return;}
+  if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.cat(MAXL.cur());else MAXL.home();return;}
   if(view==="mxlEx"||view==="mxlQz"){MAXL.cat(MAXL.cur());return;}
   if(view==="maxl"){home();return;}
  }

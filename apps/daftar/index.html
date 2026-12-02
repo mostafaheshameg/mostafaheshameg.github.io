@@ -499,7 +499,7 @@ function renderHome(){
     var lt=lateOf(r.p.id);
     return '<li class="person" data-open="'+r.p.id+'" role="button" tabindex="0">'
       + '<div class="avatar">'+esc(initials(r.p.name))+'</div>'
-      + '<div class="pmeta"><div class="pname">'+esc(r.p.name)+(lt?'<span class="lateb">متأخر</span>':'')+'</div><div class="psub">'+esc(sub)+'</div></div>'
+      + '<div class="pmeta"><div class="pname">'+esc(r.p.name)+(lt?'<span class="lateb">متأخر</span>':'')+'</div><div class="psub">'+esc(sub)+'</div>'+(r.b>0&&msgAgo(r.p.id)?'<div class="psub" style="font-size:11.5px;opacity:.85">آخر تذكير '+msgAgo(r.p.id)+'</div>':'')+'</div>'
       + '<div class="pamt '+cls+'">'+amt+(b!==0?'<small>'+(b>0?"ليك":"عليك")+'</small>':'')+'</div>'
       + '</li>';
   }).join("")+'</ul>' : "";
@@ -832,12 +832,16 @@ function debtAge(id){
 }
 function ageTxt(d){return d===1?"يوم":d===2?"يومين":(d>=3&&d<=10)?d+" أيام":d+" يوم";}
 function suggestTone(d){return d>45?"firm":d>=14?"formal":"soft";}
+function msgMap(){try{return JSON.parse(localStorage.getItem("daftar.msgd")||"{}")||{};}catch(e){return {};}}
+function markMsgd(id){var m=msgMap();m[id]=Date.now();try{localStorage.setItem("daftar.msgd",JSON.stringify(m));}catch(e){}}
+function msgAgo(id){var t=msgMap()[id];if(!t)return "";var d=Math.floor((Date.now()-t)/864e5);return d<=0?"النهارده":d===1?"امبارح":d===2?"من يومين":(d<=10?"من "+d+" أيام":"من "+d+" يوم");}
 function remindSheet(id){
   var p=personById(id); if(!p) return;
   var age=debtAge(id),sg=suggestTone(age),TN={soft:"لطيف",formal:"رسمي",firm:"حازم"};
   function tb(k){return '<div class="rowbtns" style="margin-top:8px"><button class="btn'+(age>0&&k===sg?'':' ghost')+' wide" data-tone="'+k+'">'+TN[k]+(age>0&&k===sg?' (مقترح)':'')+'</button></div>';}
   openSheet('<h3 id="sheetTitle">تذكير '+esc(p.name)+'</h3>'
     + (age>0?'<div class="hint" style="margin:0 0 10px">الفلوس عليه من '+ageTxt(age)+'، فاخترنا لك النبرة المناسبة.</div>':'')
+    + (msgAgo(id)?'<div class="hint" style="margin:0 0 10px">✓ اتبعتله تذكير '+msgAgo(id)+(((Date.now()-(msgMap()[id]||0))<2.5*864e5)?'. استنى شوية قبل ما تبعت تاني عشان متضايقوش.':'')+'</div>':'')
     + tb("soft")+tb("formal")+tb("firm")
     + '<div class="hint">الرسالة بتتفتح في واتساب وتقدر تعدّلها قبل ما تبعتها.</div>');
   document.getElementById("sheet").onclick=function(e){
@@ -863,7 +867,7 @@ function remind(id,tone){
     else msg="أهلاً "+p.name+"، تذكير بسيط بحسابنا: فاضل "+money(b)+ds+". شكراً 🙏";
   } else msg="أهلاً "+p.name+"، تذكير بحسابنا: فاضل لك "+money(Math.abs(b))+" عندي. هظبطه معاك 🙏";
   var url="https://wa.me/"+(p.phone?p.phone.replace(/^\+/,""):"")+"?text="+encodeURIComponent(msg);
-  window.open(url,"_blank");
+  markMsgd(id);window.open(url,"_blank");
 }
 
 /* ---------- events ---------- */
