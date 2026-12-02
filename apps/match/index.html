@@ -141,6 +141,12 @@
         <h2>ماتش كورة ⚽</h2>
         <p style="text-align:center;margin:4px 0 0;">اختار نجمك:</p>
         <div class="stars" id="stars"></div>
+        <div id="challengeCard" style="background:rgba(246,196,69,.14);border:1px solid #f6c445;border-radius:12px;padding:8px;margin:10px 0 4px;">
+          <b>⭐ تحدي النجوم - تحدي الأسبوع</b>
+          <p id="chText" style="margin:4px 0;font-size:.8rem;line-height:1.6;"></p>
+          <p id="chBest" style="margin:2px 0;font-size:.72rem;opacity:.85;"></p>
+          <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي ⚡</button>
+        </div>
         <ul>
           <li>حرك نجمك بالجويستيك (الدايرة الشمال).</li>
           <li><b>تمريرة</b>: باص لأقرب زميل في ناحية حركتك.</li>
@@ -148,7 +154,7 @@
           <li>قطع الكورة من الخصم بإنك تقرب منه.</li>
           <li>الماتش دقيقتين. اللي يجيب جوان أكتر يكسب!</li>
         </ul>
-        <button class="big-btn" id="startBtn">ابدأ الماتش 🔥</button>
+        <button class="big-btn" id="startBtn">ماتش عادي 🔥</button>
       </div>
     </div>
 
@@ -531,6 +537,45 @@ function drawPlayer(p){
 }
 var PNUMS=[1,4,5,8,10];
 
+/* ---------- تحدي النجوم الأسبوعي ---------- */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function weekKey(){
+  var d=new Date(), j=new Date(d.getFullYear(),0,1);
+  var w=Math.ceil((((d-j)/86400000)+j.getDay()+1)/7);
+  return d.getFullYear()+'-W'+w;
+}
+function weeklyScenario(){
+  var k=weekKey(), rnd=mulberry32(hashStr(k));
+  var starI=Math.floor(rnd()*STARS.length);
+  var trail=rnd()<0.6;
+  var nearBox=rnd()<0.5;
+  var first=STARS[starI].name.split(' ')[0];
+  return {key:k, star:starI, trail:trail, nearBox:nearBox,
+    text: trail
+      ? 'آخر دقيقة وانت متأخر 0-1.. '+first+' لازم يقلبها!'
+      : 'دقيقة واحدة والنتيجة 0-0.. '+first+' يحسمها!'};
+}
+var LS_HOF='match_hof', LS_CH='match_ch_';
+function loadHof(){ try{ return JSON.parse(localStorage.getItem(LS_HOF)||'[]'); }catch(e){ return []; } }
+function saveHof(h){ try{ localStorage.setItem(LS_HOF,JSON.stringify(h.slice(0,5))); }catch(e){} }
+var lastMode='match';
+function startChallenge(){
+  var sc=weeklyScenario();
+  starIdx=sc.star; renderStars();
+  newMatch();
+  lastMode='challenge';
+  st.challenge={key:sc.key, goals:0};
+  st.t=60; st.op=sc.trail?1:0; st.my=0; st.level=2;
+  var c=st.controlled;
+  var bx=FW/2+(hashStr(sc.key)%3-1)*30, by=sc.nearBox?FH*0.22:FH*0.45;
+  st.ball.x=bx; st.ball.y=by; st.ball.vx=0; st.ball.vy=0; st.ball.owner=c;
+  c.x=bx; c.y=by+6; c.hx=bx; c.hy=by+6;
+  st.running=true;
+  flash('تحدي الأسبوع: '+sc.text);
+  updateHud();
+}
+
 /* ---------- حالة الماتش ---------- */
 var MATCH_LEN=120;
 var st=null;
@@ -553,7 +598,7 @@ function newMatch(){
     t:MATCH_LEN, my:0, op:0, running:false, over:false,
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0},
-    controlled:null, stealCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35
+    controlled:null, stealCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
@@ -933,7 +978,7 @@ function outEvent(side, isGoalLine){
 function goal(team){
   var b=st.ball;
   burst(b.x,b.y,team===0?'#f6c445':'#7fb3ff',30);
-  if(team===0){ st.my++; sGoal(); flash('جوووول! 🔥⚽'); }
+  if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); flash('جوووول! 🔥⚽'); }
   else { st.op++; sBad(); flash(GAME_DATA.away+' سجل.. ركز! 😤'); }
   updateHud();
   st.freeze=1.6;
@@ -970,6 +1015,25 @@ function updateParticles(dt){
 function endMatch(){
   st.running=false; st.over=true;
   sWhistle();
+  if(st.challenge){
+    var g=st.challenge.goals;
+    var bonus=st.my>st.op?150:(st.my===st.op?60:0);
+    var score=g*100+bonus;
+    var k=st.challenge.key, prev=0;
+    try{ prev=parseInt(localStorage.getItem(LS_CH+k)||'0',10)||0; }catch(e){}
+    var isNew=score>prev;
+    if(isNew){ try{ localStorage.setItem(LS_CH+k,String(score)); }catch(e){} }
+    var hof=loadHof();
+    if(score>0) hof.push({score:score, star:STARS[starIdx].name.split(' ')[0], week:k});
+    hof.sort(function(a,b){ return b.score-a.score; }); hof=hof.slice(0,5); saveHof(hof);
+    endTitle.textContent='نتيجة التحدي ⭐';
+    endText.textContent='جبت '+g+' جون ونقاطك '+score+' نقطة'+(isNew?'.. رقم قياسي جديد! 🏆':'.');
+    var html='أفضل نتيجة الأسبوع ده: '+Math.max(score,prev);
+    if(hof.length){ html+='<br>قاعة المشاهير: '+hof.map(function(h,i){ return (i+1)+'. '+h.star+' ('+h.score+')'; }).join(' - '); }
+    endBest.innerHTML=html;
+    endOv.classList.add('open');
+    return;
+  }
   var msg;
   if(st.my>st.op){ msg='كسبان يا بطل! 🏆'; endTitle.textContent='مبروووك! 🎉'; }
   else if(st.my===st.op){ msg='تعادل. الماتش الجاي هتكسب! 💪'; endTitle.textContent='تعادل 🤝'; }
@@ -1068,13 +1132,26 @@ function loop(ts){
 startBtn.addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
+  lastMode='match';
   newMatch(); st.running=true;
+});
+document.getElementById('chBtn').addEventListener('click',function(){
+  ac(); sWhistle();
+  startOv.classList.remove('open');
+  startChallenge();
 });
 againBtn.addEventListener('click',function(){
   ac(); sWhistle();
   endOv.classList.remove('open');
-  newMatch(); st.running=true;
+  if(lastMode==='challenge'){ startChallenge(); }
+  else { newMatch(); st.running=true; }
 });
+(function(){
+  var sc=weeklyScenario();
+  document.getElementById('chText').textContent=sc.text;
+  var prev=0; try{ prev=parseInt(localStorage.getItem(LS_CH+sc.key)||'0',10)||0; }catch(e){}
+  document.getElementById('chBest').textContent=prev>0?('أفضل نتيجتك الأسبوع ده: '+prev+' نقطة'):'لسه مجربتوش.. ٦٠ ثانية، جون = ١٠٠ نقطة، والقلب بونص!';
+})();
 
 resize();
 newMatch();
