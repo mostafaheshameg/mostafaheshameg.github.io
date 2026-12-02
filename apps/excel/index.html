@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!-- © 2026 Mostafa Hesham, all rights reserved -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta name="theme-color" content="#107c41">
+<title>إكسلها — اتعلم إكسل خطوة بخطوة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--green:#107c41;--green2:#0c5c30;--mint:#e7f4ec;--ink:#1b2b22;--ink2:#5a6b60;--line:#d5e2d9;--bg:#f4f7f4;--card:#fff;--accent:#ffb020;--danger:#c42b1c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:0 12px 90px}
+header.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header.top img{width:34px;height:34px;border-radius:8px}
+header.top h1{font-size:19px;flex:1}
+.auth-btn{background:#fff;color:var(--green2);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.auth-btn.ghost{background:#ffffff22;color:#fff;border:1px solid #ffffff55}
+.hero{background:linear-gradient(160deg,#107c41,#0a4d27);color:#fff;border-radius:0 0 22px 22px;padding:22px 18px 26px;text-align:center}
+.hero h2{font-size:21px;margin-bottom:6px}
+.hero p{font-size:14px;opacity:.9;line-height:1.7}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 1px 3px rgba(16,60,35,.06)}
+.card h3{font-size:16px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--ink2);line-height:1.8}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:13px;cursor:pointer;margin-top:10px;text-align:center}
+.btn.g{background:var(--mint);color:var(--green2)}
+.btn.warn{background:var(--danger)}
+.btn[disabled]{opacity:.5}
+.lesson{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;cursor:pointer}
+.lesson .num{width:38px;height:38px;border-radius:50%;background:var(--mint);color:var(--green2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.lesson.done .num{background:var(--green);color:#fff}
+.lesson h4{font-size:15px}
+.lesson .lv{font-size:11px;color:var(--ink2)}
+.lesson .st{margin-inline-start:auto;font-size:18px}
+.points{padding-inline-start:18px;font-size:14px;line-height:2;color:var(--ink)}
+.points b{color:var(--green2)}
+.taskbox{background:var(--mint);border:1px dashed var(--green);border-radius:12px;padding:10px;margin-top:10px;font-size:14px;line-height:1.9}
+.fbar{display:flex;gap:6px;align-items:center;margin-top:10px;direction:ltr}
+.fbar .addr{width:44px;text-align:center;font-weight:800;color:var(--green2);background:var(--mint);border:1px solid var(--line);border-radius:8px;padding:9px 0;font-size:13px;flex:none}
+.fbar input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:15px/1 Consolas,monospace;direction:ltr;text-align:left;min-width:0}
+.gridwrap{overflow-x:auto;margin-top:8px;direction:ltr;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.grid{border-collapse:collapse;table-layout:fixed}
+table.grid th{background:#f0f4f1;color:#5a6b60;font-size:11px;font-weight:700;border:1px solid var(--line);width:52px;min-width:52px;height:24px}
+table.grid th.rn{width:28px;min-width:28px}
+table.grid td{border:1px solid var(--line);height:34px;font-size:13px;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:cell;background:#fff}
+table.grid td.sel{outline:2px solid var(--green);outline-offset:-2px;background:#f3faf5}
+table.grid td.fx{color:var(--green2);font-weight:600}
+.feedback{border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.8;display:none}
+.feedback.ok{display:block;background:#e5f6ec;border:1px solid #8fd6aa;color:#14532d}
+.feedback.bad{display:block;background:#fdeceb;border:1px solid #f2b8b2;color:#7a1d12}
+.row2{display:flex;gap:8px}.row2 .btn{margin-top:8px}
+footer.site-foot{position:fixed;bottom:0;left:0;right:0;background:#0d3520;color:#cfe6d8;font-size:11px;display:flex;justify-content:center;gap:14px;padding:8px;z-index:30}
+footer.site-foot a{color:#9fd4b4;text-decoration:none}
+.back{background:none;border:0;color:#fff;font:inherit;font-size:18px;cursor:pointer}
+.chip{display:inline-block;background:var(--mint);color:var(--green2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
+.kbd{direction:ltr;display:inline-block;background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:12px Consolas,monospace}
+</style>
+</head>
+<body>
+<header class="top">
+<button class="back" id="back" style="display:none">→</button>
+<img src="icon.svg" alt="إكسلها">
+<h1 id="ttl">إكسلها</h1>
+<button class="auth-btn" id="authBtn">دخول بحساب جوجل</button>
+</header>
+<div class="wrap" id="app"></div>
+<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="#/terms">الشروط والخصوصية</a></footer>
+<script src="https://mostafaheshameg.github.io/auth.js"></script>
+<script src="fx.js"></script>
+<script>
+"use strict";
+var SK="excel-v1";
+var S={done:{}};
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"{}");if(d&&d.done)S.done=d.done;}catch(e){}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
+
+/* ---------- المحتوى: الدروس ---------- */
+var LESSONS=[
+ {id:"l1",lv:"مبتدئ",title:"أول مرة تفتح إكسل",pts:[
+   "إكسل عبارة عن <b>جدول</b>: صفوف مرقّمة (1، 2، 3) وأعمدة بحروف (A، B، C).",
+   "مكان أي خلية اسمه <b>مرجع الخلية</b>: عمود + صف. يعني <span class=\"kbd\">B3</span> هي العمود B والصف 3.",
+   "بتدوس على أي خلية وتكتب فيها على طول. المربع اللي فوق (شريط المعادلة) بيوريك محتوى الخلية المحددة."],
+  tasks:[{setup:{},ask:"جرّب بنفسك: اكتب اسمك في الخلية <span class=\"kbd\">A1</span> (دوس على A1 واكتب ودوس تم).",need:{A1:"__any__"},hint:"حدّد خلية A1، اكتب اسمك في شريط المعادلة، وبعدين دوس تم."}]},
+ {id:"l2",lv:"مبتدئ",title:"الأرقام والنصوص",pts:[
+   "إكسل بيفرّق بين <b>الرقم</b> و<b>النص</b>: الأرقام تتحسب، النص لا.",
+   "لو كتبت <span class=\"kbd\">0123</span> إكسل هيعتبرها 123. عشان تحافظ على الصفر اكتبها كنص."],
+  tasks:[{setup:{},ask:"اكتب الرقم <b>10</b> في <span class=\"kbd\">A1</span> والرقم <b>20</b> في <span class=\"kbd\">A2</span>.",need:{A1:10,A2:20},hint:"A1 فيها 10 و A2 فيها 20."}]},
+ {id:"l3",lv:"مبتدئ",title:"أول معادلة: علامة =",pts:[
+   "أي معادلة في إكسل <b>بتبدأ بعلامة =</b>. من غيرها الكلام بيتخزن كنص.",
+   "<span class=\"kbd\">=A1+A2</span> معناها: اجمع اللي في A1 على اللي في A2، والنتيجة بتتحدّث لو الأرقام اتغيرت."],
+  tasks:[{setup:{A1:"10",A2:"20"},ask:"جهّزنا لك 10 في A1 و20 في A2. اكتب في <span class=\"kbd\">A3</span> المعادلة <span class=\"kbd\">=A1+A2</span>",need:{A3:30},rawHas:{A3:"="},hint:"لازم تبدأ بعلامة = وبعدين مراجع الخلايا: =A1+A2"},
+   {setup:{A1:"10",A2:"20",A3:"=A1+A2"},ask:"غيّر A1 وخلّيها <b>50</b> — لاحظ إن A3 بتتحدّث لوحدها!",need:{A1:50,A3:70},hint:"غيّر A1 إلى 50 وبس."}]},
+ {id:"l4",lv:"مبتدئ",title:"دالة SUM: الجمع السريع",pts:[
+   "بدل ما تكتب <span class=\"kbd\">=A1+A2+A3+A4</span> اكتب <span class=\"kbd\">=SUM(A1:A4)</span>",
+   "<b>A1:A4</b> معناها <b>النطاق</b> من A1 لحد A4، والنقطتين : معناهم «لحد»."] ,
+  tasks:[{setup:{A1:"5",A2:"10",A3:"15",A4:"20"},ask:"اجمع العمود كله: اكتب في <span class=\"kbd\">A5</span> المعادلة <span class=\"kbd\">=SUM(A1:A4)</span>",need:{A5:50},rawHas:{A5:"SUM"},hint:"=SUM(A1:A4) — لازم كلمة SUM والنطاق بين قوسين."}]},
+ {id:"l5",lv:"مبتدئ",title:"AVERAGE: المتوسط",pts:[
+   "<span class=\"kbd\">=AVERAGE(A1:A4)</span> بتحسب متوسط الأرقام في النطاق.",
+   "في دوال كتير شبهها: <b>MAX</b> لأكبر رقم، <b>MIN</b> لأصغر رقم، <b>COUNT</b> لعدد الخلايا اللي فيها أرقام."],
+  tasks:[{setup:{A1:"8",A2:"12",A3:"10",A4:"10"},ask:"احسب متوسط الدرجات في <span class=\"kbd\">A5</span> باستخدام <span class=\"kbd\">=AVERAGE(A1:A4)</span>",need:{A5:10},rawHas:{A5:"AVERAGE"},hint:"=AVERAGE(A1:A4)"},
+   {setup:{A1:"8",A2:"12",A3:"10",A4:"10"},ask:"وفي <span class=\"kbd\">A6</span> اكتب معادلة تجيب <b>أكبر</b> درجة.",need:{A6:12},rawHas:{A6:"MAX"},hint:"استخدم MAX مع نفس النطاق."}]},
+ {id:"l6",lv:"مبتدئ",title:"الضرب والقسمة والنسبة",pts:[
+   "الضرب <span class=\"kbd\">*</span> والقسمة <span class=\"kbd\">/</span> والأس <span class=\"kbd\">^</span> والنسبة <span class=\"kbd\">%</span>.",
+   "مثال فاتورة: <span class=\"kbd\">=A1*B1</span> (سعر × كمية)، والخصم <span class=\"kbd\">=C1*10%</span>."],
+  tasks:[{setup:{A1:"25",B1:"4"},ask:"سعر القطعة 25 في A1 والكمية 4 في B1. احسب الإجمالي في <span class=\"kbd\">C1</span>",need:{C1:100},rawHas:{C1:"*"},hint:"=A1*B1"},
+   {setup:{A1:"25",B1:"4",C1:"=A1*B1"},ask:"احسب في <span class=\"kbd\">D1</span> قيمة خصم 10% من الإجمالي.",need:{D1:10},rawHas:{D1:"%"},hint:"=C1*10%"}]}
+];
+
+/* ---------- حالة الشاشة ---------- */
+var view="home",curL=null,curT=0,raw={},sel="A1",sheet=null;
+var ROWS=8,COLS=8;
+
+function head(t){$("#ttl").textContent=t;}
+function home(){
+ view="home";head("إكسلها");$("#back").style.display="none";
+ var done=Object.keys(S.done).length;
+ var h='<div class="hero"><h2>اتعلم إكسل بالممارسة</h2><p>دروس قصيرة بالعربي + تدريب عملي على جدول حقيقي جوّه التطبيق. أنجزت '+done+' من '+LESSONS.length+' دروس.</p></div>';
+ h+='<div class="card"><h3>الدروس</h3><div class="sub">كل درس فيه شرح بسيط وتمرين عملي بيتصحّح تلقائي.</div></div>';
+ LESSONS.forEach(function(L,i){
+  h+='<div class="lesson'+(S.done[L.id]?" done":"")+'" data-l="'+i+'"><div class="num">'+(i+1)+'</div><div><h4>'+esc(L.title)+'</h4><span class="lv">'+esc(L.lv)+' · '+L.tasks.length+' تمرين</span></div><div class="st">'+(S.done[L.id]?"✓":"‹")+'</div></div>';
+ });
+ h+='<div class="card"><h3>ليه تسجّل دخولك؟</h3><div class="sub">تقدّمك بيتحفظ على حسابك في جوجل ويكمّل معاك على أي موبايل. من غير حساب التقدم بيتسجّل على الجهاز ده بس.</div></div>';
+ $("#app").innerHTML=h;
+}
+function openLesson(i){
+ curL=LESSONS[i];curT=0;view="lesson";head(curL.title);$("#back").style.display="";
+ startTask();
+}
+function startTask(){
+ var t=curL.tasks[curT];raw={};Object.keys(t.setup||{}).forEach(function(k){raw[k]=t.setup[k];});
+ sheet=FX.makeSheet(raw);sel="A1";renderLesson();
+}
+function renderLesson(){
+ var L=curL,t=L.tasks[curT];
+ var h='<div class="card"><span class="chip">'+esc(L.lv)+'</span> <span class="chip">درس '+(LESSONS.indexOf(L)+1)+'/'+LESSONS.length+'</span> <span class="chip">تمرين '+(curT+1)+'/'+L.tasks.length+'</span>';
+ h+='<ul class="points" style="margin-top:8px">'+L.pts.map(function(p){return "<li>"+p+"</li>";}).join("")+"</ul></div>";
+ h+='<div class="taskbox"><b>المطلوب:</b> '+t.ask+'</div>';
+ h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">A1</div><input id="fin" placeholder="اكتب قيمة أو معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
+ h+='<div class="gridwrap"><table class="grid" id="grid"></table></div>';
+ h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="bcheck">تحقّق من الإجابة</button></div>';
+ h+='<div class="feedback" id="fb"></div></div>';
+ $("#app").innerHTML=h;
+ drawGrid();fillBar();
+ $("#bapply").onclick=commitBar;
+ $("#fin").addEventListener("keydown",function(e){if(e.key==="Enter")commitBar();});
+ $("#bcheck").onclick=checkTask;
+}
+function drawGrid(){
+ var g=$("#grid");var h='<tr><th class="rn"></th>';
+ for(var c=0;c<COLS;c++)h+="<th>"+FX.COLS[c]+"</th>";
+ h+="</tr>";
+ for(var r=1;r<=ROWS;r++){
+  h+='<tr><th class="rn">'+r+"</th>";
+  for(var c2=0;c2<COLS;c2++){
+   var a=FX.COLS[c2]+r,v=sheet.display(a),isF=sheet.raw(a).charAt(0)==="=";
+   h+='<td data-a="'+a+'" class="'+(a===sel?"sel ":"")+(isF?"fx":"")+'">'+esc(v)+"</td>";
+  }
+  h+="</tr>";
+ }
+ g.innerHTML=h;
+ [].forEach.call(g.querySelectorAll("td"),function(td){
+  td.addEventListener("click",function(){commitBar(true);sel=td.dataset.a;drawGrid();fillBar();});
+ });
+}
+function fillBar(){$("#faddr").textContent=sel;$("#fin").value=sheet.raw(sel);}
+function commitBar(silent){
+ var v=$("#fin").value.trim();
+ if(v!==sheet.raw(sel)){raw[sel]=v;sheet=FX.makeSheet(raw);drawGrid();}
+ if(!silent)$("#fin").focus();
+}
+function checkTask(){
+ commitBar(true);
+ var t=curL.tasks[curT],fb=$("#fb"),miss=[];
+ Object.keys(t.need||{}).forEach(function(a){
+  var want=t.need[a],got=sheet.get(a);
+  if(want==="__any__"){if(got===""||(typeof got==="string"&&!got.trim()))miss.push(a);}
+  else if(typeof got!=="number"||Math.abs(got-want)>1e-9)miss.push(a);
+ });
+ Object.keys(t.rawHas||{}).forEach(function(a){
+  var r=sheet.raw(a).toUpperCase();
+  if(r.indexOf(t.rawHas[a].toUpperCase())<0&&miss.indexOf(a)<0)miss.push(a);
+ });
+ if(miss.length){
+  fb.className="feedback bad";
+  fb.innerHTML="لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>تلميح: "+esc(t.hint||"");
+ }else{
+  fb.className="feedback ok";
+  var last=curT===curL.tasks.length-1;
+  fb.innerHTML="ممتاز! إجابة صحيحة ✓"+(last?"":" — كمّل للتمرين اللي بعده.");
+  if(last){S.done[curL.id]=true;save();}
+  fb.innerHTML+='<button class="btn '+(last?"":"g")+'" id="bnext">'+(last?"إنهاء الدرس ✓":"التمرين اللي بعده ‹")+"</button>";
+  $("#bnext").onclick=function(){
+   if(curT<curL.tasks.length-1){curT++;startTask();}
+   else home();
+  };
+ }
+}
+function terms(){
+ view="terms";head("الشروط والخصوصية");$("#back").style.display="";
+ $("#app").innerHTML='<div class="card"><h3>الشروط والخصوصية</h3><div class="sub">'
+ +'إكسلها تطبيق مجاني لتعليم إكسل بالعربي.<br><br>'
+ +'<b>البيانات:</b> تقدّمك في الدروس بيتخزن على جهازك. لو سجّلت دخول بحساب جوجل بيتخزن نسخة من تقدّمك على حسابك (Firebase) عشان تكمّل من أي جهاز. مفيش إعلانات ولا بيع لأي بيانات.<br><br>'
+ +'<b>الاستخدام:</b> التطبيق مجاني للاستخدام الشخصي. ممنوع نسخ التصميم أو الكود بدون إذن كتابي من المؤلف. التطبيق متاح «كما هو» بدون ضمانات.<br><br>'
+ +'<b>حذف البيانات:</b> امسح بيانات التطبيق من إعدادات المتصفح، ولو عندك حساب سجّل دخول وامسح التقدم من جهازك وهيتمزامن.<br><br>'
+ +'<span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div></div>'
+ +'<button class="btn g" id="bhome">الرئيسية</button>';
+ $("#bhome").onclick=function(){location.hash="";home();};
+}
+function route(){
+ if(location.hash==="#/terms"){terms();return;}
+ home();
+}
+/* ---------- أحداث عامة ---------- */
+$("#back").onclick=function(){if(view==="lesson"){home();}else if(view==="terms"){location.hash="";home();}};
+$("#app").addEventListener("click",function(e){
+ var l=e.target.closest("[data-l]");if(l){openLesson(+l.dataset.l);}
+});
+function authUI(){
+ var b=$("#authBtn"),u=window.MHAuth&&MHAuth.user();
+ if(u){b.textContent=(u.displayName||"حسابي").split(" ")[0]+" ✓";b.classList.add("ghost");}
+ else{b.textContent="دخول بحساب جوجل";b.classList.remove("ghost");}
+}
+$("#authBtn").onclick=function(){if(window.MHAuth)MHAuth.open();};
+window.addEventListener("hashchange",route);
+window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save();}catch(e){}}});
+load();route();
+if(window.MHAuth){try{MHAuth.init({appId:"excel",getData:function(){return S;},applyData:function(d){
+ if(d&&d.done){Object.keys(d.done).forEach(function(k){S.done[k]=true;});save();if(view==="home")home();}
+}});}catch(e){} MHAuth.onChange(authUI);authUI();}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
