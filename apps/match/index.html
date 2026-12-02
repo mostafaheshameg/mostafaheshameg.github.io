@@ -199,6 +199,7 @@
         <button class="big-btn" id="versusBtn" style="background:#00695c;">تحدي الجيران 👥</button>
         <button class="big-btn" id="leagueBtn" style="background:#8d6e63;">دوري الحارة 🏅</button>
         <button class="big-btn" id="cupBtn" style="background:#4a148c;">الدورة الرمضانية 🌙</button>
+        <button class="big-btn" id="storyBtn" style="background:#5d4037;">ماتش القصة 📖</button>
         <p id="trophyCase" style="text-align:center;font-size:.75rem;margin:6px 0 0;opacity:.9;"></p>
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
           <b>🏪 كشك الحارة - كريديتك: <span id="crCount">0</span> 💰</b>
@@ -254,6 +255,14 @@
           <div class="tac-card" data-tac="balance"><div class="ti">⚖️</div><div class="tn">متوازن</div><div class="td">كورة عقل من غير مغامرة.. زي ما انت متعود</div></div>
           <div class="tac-card" data-tac="defense"><div class="ti">🛡️</div><div class="tn">دفاعي</div><div class="td">قفل الضهر: الكورة محروسة والحارس أصلب.. بس زمايلك مش هيطالعوا كتير</div></div>
         </div>
+      </div>
+    </div>
+    <div class="overlay" id="storyOv">
+      <div class="panel">
+        <h2>ماتش القصة 📖</h2>
+        <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;">حكاية الحارة في ٥ فصول.. اكسب كل فصل عشان تفتح اللي بعده:</p>
+        <div id="storyRows"></div>
+        <button class="big-btn" id="storyClose" style="background:#546e7a;">قفل</button>
       </div>
     </div>
   </div>
@@ -886,7 +895,7 @@ function newMatch(pitch){
     scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false, celeb:null, netT:0, netSide:'top', crowd:null,
     replayBuf:[], recT:0, pendingReplay:false, replaying:false, replayT:0, replaySaved:null, weather:null, windDir:1, tactic:'balance', tacticT:0, tacticTold:false,
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
-    transferBoost:false, poached:false,
+    transferBoost:false, poached:false, story:false, storyCh:0, shortHanded:false,
     stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match'
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
@@ -1620,12 +1629,79 @@ function renderMarket(){
     rows.appendChild(row);
   });
 }
-/* شكل التشكيلة بعد الخطف: مهاجم زيادة لينا وواحد أقل ليهم */
+/* شكل التشكيلة بعد الخطف أو النقص */
 function applySquadShape(){
-  if(!st.poached) return;
-  st.players.push(mkPlayer(0,FW/2,FH-170,'MF',5));
-  var aiMf=st.players.filter(function(p){return p.team===1&&p.role==='MF';})[0];
-  if(aiMf) st.players.splice(st.players.indexOf(aiMf),1);
+  if(st.poached){
+    st.players.push(mkPlayer(0,FW/2,FH-170,'MF',5));
+    var aiMf=st.players.filter(function(p){return p.team===1&&p.role==='MF';})[0];
+    if(aiMf) st.players.splice(st.players.indexOf(aiMf),1);
+  }
+  if(st.shortHanded){
+    var myMf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
+    if(myMf) st.players.splice(st.players.indexOf(myMf),1);
+  }
+}
+
+/* ---------- ماتش القصة 📖 ---------- */
+var LS_STORY='match_story';
+var STORY=[
+  {t:'البداية في الحارة', d:'أول ماتش ليك.. ورّي الحارة انت مين.', opp:'أولاد العمارة', lvl:1, comm:'أول ظهور.. الحارة كلها بتتفرج عليك 📖'},
+  {t:'ماتش المطر الغضبان', d:'الدنيا بتغرق.. اللي يكسب في المطر ده اسمه بيتقال.', opp:'الكبابجية', rain:true, lvl:2, comm:'المطر مش هيوقفك.. دي حكايتك 🌧️'},
+  {t:'البلطجي والملعب', d:'البلطجي عايز ياخد الملعب.. اكسب وانت ناقص لاعب!', opp:'بلطجية الزنقة', short:true, lvl:2, comm:'ناقص لاعب بس الحارة كلها معاك 💪'},
+  {t:'ديربي الروح', d:'متأخر 0-2 في الديربي وفاضل ٦٠ ثانية.. قلبها يا بطل!', opp:'عيال القهوة', trail:2, len:60, lvl:3, comm:'متأخر بجونين.. محتاجين معجزة دلوقتي 🔥'},
+  {t:'ماتش الوداع', d:'آخر ليلة قبل السفر.. سيب الحارة وانت بطل تحت الفوانيس.', opp:'صقور السطح', night:true, lvl:3, comm:'ليلة الوداع.. اكتب اسمك في تاريخ الحارة 🌙'}
+];
+function loadStory(){ try{ return Math.min(parseInt(localStorage.getItem(LS_STORY)||'0',10)||0,STORY.length); }catch(e){ return 0; } }
+function saveStory(i){ try{ localStorage.setItem(LS_STORY,String(i)); }catch(e){} }
+function renderStory(){
+  var done=loadStory();
+  var rows=document.getElementById('storyRows');
+  rows.innerHTML='';
+  STORY.forEach(function(ch,i){
+    var locked=i>done, passed=i<done, current=i===done;
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12);opacity:'+(locked?'.45':'1')+';';
+    var lab=document.createElement('span');
+    lab.style.cssText='font-size:.76rem;text-align:right;';
+    lab.innerHTML=(passed?'✅ ':(locked?'🔒 ':'▶️ '))+'<b>'+(i+1)+'. '+ch.t+'</b><br><span style="font-size:.62rem;opacity:.7;">'+ch.d+'</span>';
+    row.appendChild(lab);
+    if(current){
+      var b=document.createElement('button');
+      b.textContent='العب ⚽';
+      b.style.cssText='padding:6px 14px;border-radius:10px;border:none;font-size:.74rem;cursor:pointer;background:var(--green);color:#fff;font-weight:bold;font-family:inherit;';
+      b.addEventListener('click',function(){
+        ac(); sWhistle();
+        document.getElementById('storyOv').classList.remove('open');
+        startOv.classList.remove('open');
+        startStoryChapter(i);
+      });
+      row.appendChild(b);
+    }
+    rows.appendChild(row);
+  });
+  if(done>=STORY.length){
+    var fin=document.createElement('p');
+    fin.style.cssText='text-align:center;font-size:.78rem;margin:8px 0 0;color:#c8a415;font-weight:bold;';
+    fin.textContent='خلصت حكاية الحارة كلها! انت الأسطورة 🏆📖';
+    rows.appendChild(fin);
+  }
+}
+function startStoryChapter(i){
+  var ch=STORY[i];
+  newMatch(ch.night?'night':null);
+  lastMode='story';
+  st.story=true; st.storyCh=i; st.t=ch.len||90; st.level=ch.lvl;
+  document.getElementById('awayName').textContent=ch.opp;
+  if(ch.rain) st.weather='rain';
+  if(ch.short){ st.shortHanded=true; applySquadShape(); buildSets(); pickControlled(); applyStarSet(); }
+  if(ch.trail) st.op=ch.trail;
+  askTactics(function(){
+    st.running=true;
+    flash('📖 الفصل '+(i+1)+': '+ch.t);
+    crowdStart();
+    kickoffComment(ch.comm);
+    updateHud();
+  });
 }
 function applyLeagueResult(lg,h,a,hg,ag){
   var H=lg.table[h], A=lg.table[a];
@@ -1898,6 +1974,26 @@ function endMatch(){
       addCredits(st.my>st.op?30:(st.my===st.op?10:5));
     }
     saveLeague(lg);
+    endOv.classList.add('open');
+    return;
+  }
+  if(st.story){
+    st.endCtx='story';
+    var sch=STORY[st.storyCh];
+    if(st.my>st.op){
+      var nx=st.storyCh+1, doneAll=nx>=STORY.length;
+      saveStory(nx);
+      var tr4=loadTrophies(); tr4.push({when:Date.now(),story:true,ch:st.storyCh}); saveTrophies(tr4);
+      endTitle.textContent=doneAll?'بطل حكاية الحارة! 📖🏆':'الفصل خلص! 📖🎉';
+      endText.textContent=doneAll?'خلصت الحكاية كلها.. اسمك بقى أسطورة في الحارة!':'كسبت "'+sch.t+'"! الفصل الجاي اتفتح: '+STORY[nx].t;
+      endBest.textContent='';
+      addCredits(doneAll?150:50);
+    } else {
+      endTitle.textContent='الحكاية وقفت هنا 😤';
+      endText.textContent='"'+sch.t+'" محتاج كسب.. حاول تاني يا بطل.';
+      endBest.textContent='';
+      addCredits(5);
+    }
     endOv.classList.add('open');
     return;
   }
@@ -2350,6 +2446,7 @@ againBtn.addEventListener('click',function(){
   else if(lastMode==='street'){ startStreet(); }
   else if(lastMode==='versus'){ startVersus(); }
   else if(lastMode==='league'){ var lg2=loadLeague(); if(lg2.round<5){ startLeagueMatch(); } else { startOv.classList.add('open'); } }
+  else if(lastMode==='story'){ if(loadStory()>=STORY.length){ startOv.classList.add('open'); } else { startStoryChapter(loadStory()); } }
   else if(lastMode==='cup'&&cup){ startCupMatch(); }
   else { document.getElementById('awayName').textContent=awayNow; newMatch(); askTactics(function(){ st.running=true; }); }
 });
@@ -2369,6 +2466,13 @@ document.getElementById('journalBtn').addEventListener('click',function(){
 });
 document.getElementById('jClose').addEventListener('click',function(){
   ac(); document.getElementById('journalOv').classList.remove('open');
+});
+document.getElementById('storyBtn').addEventListener('click',function(){
+  ac(); renderStory();
+  document.getElementById('storyOv').classList.add('open');
+});
+document.getElementById('storyClose').addEventListener('click',function(){
+  ac(); document.getElementById('storyOv').classList.remove('open');
 });
 
 resize();
