@@ -99,6 +99,13 @@
   }
   #goalFlash.show{display:flex; animation:pop .4s;}
   @keyframes pop{0%{transform:scale(.6);}100%{transform:scale(1);}}
+  .journal{background:#f4ecd8 !important; color:#20201c;}
+  .j-mast{font-size:1.55rem; font-weight:bold; text-align:center; border-top:4px double #20201c; border-bottom:4px double #20201c; padding:6px 0;}
+  .j-sub{text-align:center; font-size:.68rem; opacity:.75; margin:4px 0;}
+  .j-head{font-size:1.08rem; font-weight:bold; text-align:center; line-height:1.65; margin:8px 0;}
+  .j-photo{display:block; width:100%; border:1px solid #20201c; transform:rotate(-1.2deg); background:#fff; padding:4px; box-sizing:border-box;}
+  .j-cap{text-align:center; font-size:.66rem; opacity:.75; margin:4px 0 8px;}
+  .j-body{font-size:.76rem; line-height:1.85; text-align:justify; border-top:1px solid #20201c; padding-top:6px; column-count:2; column-gap:10px;}
   .desc{font-size:.78rem; opacity:.85; padding:8px 14px; text-align:center; line-height:1.7; margin:0;}
   footer{padding:10px 12px 14px; text-align:center; font-size:.75rem; opacity:.9;}
 </style>
@@ -169,6 +176,19 @@
         <p id="endText" style="text-align:center;margin:6px 0;"></p>
         <p id="endBest" style="text-align:center;margin:6px 0;font-size:.8rem;opacity:.8;"></p>
         <button class="big-btn" id="againBtn">العب تاني ⚽</button>
+        <button class="big-btn" id="journalBtn" style="background:#8d6e63;">جورنال الحارة 📰</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="journalOv">
+      <div class="panel journal">
+        <div class="j-mast">جورنال الحارة</div>
+        <div class="j-sub">العدد <span id="jIssue"></span> · <span id="jDate"></span></div>
+        <div class="j-head" id="jHead"></div>
+        <img class="j-photo" id="jPhoto" alt="صورة من الماتش"/>
+        <div class="j-cap" id="jCap"></div>
+        <div class="j-body" id="jBody"></div>
+        <button class="big-btn" id="jClose" style="margin-top:8px;">ارجع 🔙</button>
       </div>
     </div>
   </div>
@@ -270,8 +290,9 @@ helpBtn.addEventListener('click',function(){ startOv.classList.add('open'); });
 /* ---------- بيانات اللعبة (قابلة للتبديل) ---------- */
 //__DATA_START__
 var GAME_DATA={
-  home:'مصر 🇪🇬',
-  away:'الأرجنتين 🇦🇷',
+  home:'الشوربجية',
+  away:'الكبابجية',
+  awayPool:['الكبابجية','عيال القهوة','الفولية','ورشة النجارين','زنقة البرنس','بتوع المعدية'],
   stars:[
     {name:'رونالدو (الدون)', num:7, color:'#7b1fa2', role:'شوطة صاروخية', speed:1.05, shot:1.3, dribble:1.0},
     {name:'ميسي (البرغوث)', num:10, color:'#0288d1', role:'مستحيل تاخد منه الكورة', speed:1.1, shot:1.05, dribble:1.3},
@@ -281,8 +302,9 @@ var GAME_DATA={
 //__DATA_END__
 var STARS=GAME_DATA.stars;
 document.getElementById('homeName').textContent=GAME_DATA.home;
-document.getElementById('awayName').textContent=GAME_DATA.away;
+document.getElementById('awayName').textContent=awayNow;
 var starIdx=1;
+var awayNow=GAME_DATA.away;
 var PITCHES=[
   {id:'grass', name:'نجيل 🌿'},
   {id:'night', name:'ليلي 🌙'},
@@ -669,13 +691,16 @@ function formation(team){
   return arr;
 }
 function newMatch(pitch){
+  awayNow=GAME_DATA.awayPool[Math.floor(Math.random()*GAME_DATA.awayPool.length)];
+  document.getElementById('awayName').textContent=awayNow;
   st={
     t:MATCH_LEN, my:0, op:0, running:false, over:false,
     players:formation(0).concat(formation(1)),
     ball:{x:FW/2,y:FH/2,vx:0,vy:0,owner:null,passTo:null,lastTouch:0,kickedBy:null,kickT:0,shot:false,saveRolled:false,spin:0,holdT:0},
     controlled:null, stealCd:0, particles:[], level:1, freeze:0, camX:FW/2, camY:FH/2, zoom:1.35, challenge:null, street:false, puddles:[],
     pitch:pitch||PITCHES[pitchIdx].id, cup:false, golden:false,
-    scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false
+    scout:{sideSum:0,sideN:0,carryT:0,sprintCarryT:0,shots:0,shotDistSum:0,passes:0}, scoutTold:false,
+    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match'
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
@@ -1015,6 +1040,7 @@ function step(dt){
           var lateral=Math.abs(gk.x-b.x);
           var saveP=clamp(0.58-st.level*0.02-lateral/45*0.5,0.06,0.75);
           if(Math.random()<saveP){
+            if(gk.team===0) st.stats.saves++;
             b.vx=(Math.random()*2-1)*160; b.vy=(b.vy<0?1:-1)*(130+Math.random()*120);
             b.shot=false; sKick(); burst(b.x,b.y,'#fff',8);
           } else { b.saveRolled=true; }
@@ -1113,8 +1139,9 @@ function outEvent(side, isGoalLine){
 function goal(team){
   var b=st.ball;
   burst(b.x,b.y,team===0?'#f6c445':'#7fb3ff',30);
+  if(st.t<15&&st.t>0) st.stats.late=true;
   if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); flash('جوووول! 🔥⚽'); }
-  else { st.op++; sBad(); flash((st.cup&&cup?cup.opp:GAME_DATA.away)+' سجل.. ركز! 😤'); }
+  else { st.op++; st.stats.maxDeficit=Math.max(st.stats.maxDeficit,st.op-st.my); sBad(); flash((st.cup&&cup?cup.opp:awayNow)+' سجل.. ركز! 😤'); }
   updateHud();
   if(st.golden) st.t=Math.min(st.t,1.8);
   st.freeze=1.6;
@@ -1147,6 +1174,49 @@ function updateParticles(dt){
   }
 }
 
+/* ---------- جورنال الحارة ---------- */
+function journalHeadline(){
+  var s=st.stats, star=STARS[starIdx].name.split(' ')[0];
+  var R=function(a){ return a[Math.floor(Math.random()*a.length)]; };
+  var opp=st.cup&&cup?cup.opp:awayNow;
+  if(st.endCtx==='cupChampion') return 'الحارة كلها نزلت تفرح: '+star+' بطل الدورة الرمضانية! 🏆';
+  if(st.endCtx==='cupOut') return 'ليلة نسيان في الدورة.. '+star+' يودع مبكراً';
+  if(st.endCtx==='cupSemi') return star+' يكتب تذكرة النهائي تحت الفوانيس 🌙';
+  if(st.endCtx==='challenge') return star+' في تحدي النجوم: '+st.my+(st.my===1?' جون':' جوان')+' في دقيقة!';
+  if(st.my-st.op>=3) return R(['مذلة كروية في الحارة.. '+star+' ميرحمش!','سهرة من الطراز الرفيع: '+star+' يمطر '+opp+' جوان']);
+  if(st.my>st.op&&s.late) return R(['في الوقت القاتل! '+star+' يقتنص الفوز','مجنون يا '+star+'.. الجون في الآخر خالص!']);
+  if(st.my>st.op&&s.maxDeficit>0) return 'ريمونتادا! '+star+' يقلب الطاولة على '+opp;
+  if(st.my>st.op) return star+' يقود الحارة لفوز مستحق على '+opp;
+  if(st.my===st.op) return R(['تعادل مثير في قمة الحارة.. والحسم الجاي','نقطة لكل فريق.. حرب أعصاب حتى الصافرة']);
+  return R(['ليلة سوداء في الحارة.. '+star+' عاجز أمام '+opp,'سقوط موجع.. وعين الحارة على الماتش الجاي']);
+}
+function journalPitchName(){
+  return {grass:'ملعب النجيل',night:'الستاد الليلي',beach:'شاطئ الحارة',roof:'سطح العمارة',school:'ساحة المدرسة',street:'شارعنا'}[st.pitch]||'الملعب';
+}
+function journalModeName(){
+  if(st.cup) return 'الدورة الرمضانية';
+  if(st.challenge) return 'تحدي النجوم';
+  if(st.street) return 'كورة الشوارع (2 ضد 2)';
+  return 'ماتش ودّي';
+}
+function buildJournal(){
+  var s=st.stats;
+  var star=STARS[starIdx].name.split(' ')[0];
+  var issue=1; try{ issue=parseInt(localStorage.getItem('match_journal_n')||'0',10)+1; localStorage.setItem('match_journal_n',String(issue)); }catch(e){}
+  document.getElementById('jIssue').textContent=issue;
+  try{ document.getElementById('jDate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'}); }catch(e){ document.getElementById('jDate').textContent=''; }
+  document.getElementById('jHead').textContent=journalHeadline();
+  document.getElementById('jCap').textContent='من قلب '+journalPitchName()+' - '+journalModeName();
+  var body='النتيجة النهائية: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+(st.cup&&cup?cup.opp:awayNow)+'. ';
+  body+='نجم اللقاء: '+star+' ('+STARS[starIdx].role+'). ';
+  if(s.saves>0) body+='حارسنا تصدى لـ'+s.saves+(s.saves===1?' تصويبة خطيرة':' تصويبات خطيرة')+'. ';
+  if(s.late) body+='الحسم جاء في الدقائق الأخيرة وسط جنون الجمهور. ';
+  if(st.scout&&st.scoutTold) body+='مصادر مقربة تؤكد أن دفاع '+awayNow+' درس أسلوب نجمنا جيداً.. لكن الحارة عرفت الطريق. ';
+  body+='الجمهور خرج من الملعب وهو يردد اسم '+star+'، والجميع يسأل: مين يقدر يقف قدام الحارة بعد كده؟';
+  document.getElementById('jBody').textContent=body;
+  try{ document.getElementById('jPhoto').src=document.getElementById('game').toDataURL('image/png'); }catch(e){ document.getElementById('jPhoto').style.display='none'; }
+}
+
 /* ---------- نهاية ---------- */
 function endMatch(){
   st.running=false; st.over=true;
@@ -1154,6 +1224,7 @@ function endMatch(){
   if(st.cup){
     if(st.my>st.op){
       if(cup.round===0){
+        st.endCtx='cupSemi';
         cup.round=1;
         cup.finalOpp=cup.others[Math.random()<0.5?0:1];
         cup.opp=cup.finalOpp;
@@ -1166,18 +1237,21 @@ function endMatch(){
         endTitle.textContent='بطل الدورة الرمضانية! 🏆🌙';
         endText.textContent='كسبت النهائي '+st.my+'-'+st.op+' ضد '+cup.opp+'. الكأس في خزانتك يا معلم!';
         endBest.textContent='بطولاتك: '+tr.length+' 🏆';
+        st.endCtx='cupChampion';
         cup=null; lastMode='match';
       }
     } else {
       endTitle.textContent='خرجت من الدورة 😔';
       endText.textContent='خسرت '+st.my+'-'+st.op+' ضد '+cup.opp+'. الدورة الجاية أحسن!';
       endBest.textContent='';
+      st.endCtx='cupOut';
       cup=null; lastMode='match';
     }
     endOv.classList.add('open');
     return;
   }
   if(st.challenge){
+    st.endCtx='challenge';
     var g=st.challenge.goals;
     var bonus=st.my>st.op?150:(st.my===st.op?60:0);
     var score=g*100+bonus;
@@ -1200,7 +1274,7 @@ function endMatch(){
   if(st.my>st.op){ msg='كسبان يا بطل! 🏆'; endTitle.textContent='مبروووك! 🎉'; }
   else if(st.my===st.op){ msg='تعادل. الماتش الجاي هتكسب! 💪'; endTitle.textContent='تعادل 🤝'; }
   else { msg='خسرت المرة دي.. شد حيلك! 😤'; endTitle.textContent='نهاية الماتش'; }
-  endText.textContent='النتيجة: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+GAME_DATA.away+'. '+msg;
+  endText.textContent='النتيجة: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+(st.cup&&cup?cup.opp:awayNow)+'. '+msg;
   if(st.my>bestGoals){
     bestGoals=st.my;
     try{ localStorage.setItem(LS_BEST,String(bestGoals)); }catch(e){}
@@ -1478,7 +1552,7 @@ startBtn.addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
   lastMode='match';
-  document.getElementById('awayName').textContent=GAME_DATA.away;
+  document.getElementById('awayName').textContent=awayNow;
   newMatch(); st.running=true;
 });
 document.getElementById('chBtn').addEventListener('click',function(){
@@ -1489,7 +1563,7 @@ document.getElementById('chBtn').addEventListener('click',function(){
 document.getElementById('streetBtn').addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
-  document.getElementById('awayName').textContent=GAME_DATA.away;
+  document.getElementById('awayName').textContent=awayNow;
   startStreet();
 });
 document.getElementById('cupBtn').addEventListener('click',function(){
@@ -1503,7 +1577,7 @@ againBtn.addEventListener('click',function(){
   if(lastMode==='challenge'){ startChallenge(); }
   else if(lastMode==='street'){ startStreet(); }
   else if(lastMode==='cup'&&cup){ startCupMatch(); }
-  else { document.getElementById('awayName').textContent=GAME_DATA.away; newMatch(); st.running=true; }
+  else { document.getElementById('awayName').textContent=awayNow; newMatch(); st.running=true; }
 });
 (function(){
   var sc=weeklyScenario();
@@ -1513,6 +1587,14 @@ againBtn.addEventListener('click',function(){
   var tr2=loadTrophies();
   document.getElementById('trophyCase').textContent=tr2.length?('خزانة البطولات: '+'🏆'.repeat(Math.min(tr2.length,5))+' ×'+tr2.length):'خزانة البطولات فاضية.. الدورة الرمضانية مستنياك 🌙';
 })();
+
+document.getElementById('journalBtn').addEventListener('click',function(){
+  ac(); buildJournal();
+  document.getElementById('journalOv').classList.add('open');
+});
+document.getElementById('jClose').addEventListener('click',function(){
+  ac(); document.getElementById('journalOv').classList.remove('open');
+});
 
 resize();
 newMatch();
