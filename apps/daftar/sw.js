@@ -1,7 +1,7 @@
 /* دفتر الحساب - offline first */
-const VERSION = "daftar-v13";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
-const RUNTIME = "daftar-rt-v11";
+const VERSION = "daftar-v14";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png"];
+const RUNTIME = "daftar-rt-v12";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -68,7 +68,7 @@ self.addEventListener("fetch", (e) => {
 
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
-  e.waitUntil(self.registration.showNotification(d.title || "دفتر الحساب", { body: d.body || "", icon: "icon.svg", badge: "icon.svg", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "دفتر الحساب", { body: d.body || "", icon: "icon-192.png", badge: "badge-96.png", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

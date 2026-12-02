@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "domino-v17";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "/mh-extras.js?v=2", "/mh-notify.js?v=2"];
-const RUNTIME = "domino-rt-v17";
+const VERSION = "domino-v18";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "/mh-extras.js?v=2", "/mh-notify.js?v=3"];
+const RUNTIME = "domino-rt-v18";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
@@ -56,5 +56,5 @@ self.addEventListener("notificationclick", (e) => {
 });
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.title || "دومينو", { body: d.body || "", icon: "icon.svg", data: { url: d.url || "./" }, tag: d.tag }));
+  e.waitUntil(self.registration.showNotification(d.title || "دومينو", { body: d.body || "", icon: "icon-192.png", badge: "badge-96.png", data: { url: d.url || "./" }, tag: d.tag }));
 });

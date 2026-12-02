@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "gamaeya-v5";
-const RUNTIME = "gamaeya-rt-v5";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const VERSION = "gamaeya-v6";
+const RUNTIME = "gamaeya-rt-v6";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
@@ -42,7 +42,7 @@ self.addEventListener("fetch", (e) => {
 
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
-  e.waitUntil(self.registration.showNotification(d.title || "جمعيتي", { body: d.body || "", icon: "icon.svg", badge: "icon.svg", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "جمعيتي", { body: d.body || "", icon: "icon-192.png", badge: "badge-96.png", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

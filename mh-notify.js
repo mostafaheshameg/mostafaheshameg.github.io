@@ -12,7 +12,7 @@
   function perm() { if (native()) return window.AndroidApp.notifOk() ? "granted" : "default"; return supported() ? Notification.permission : "unsupported"; }
   function enabled() { return perm() === "granted" && get(OK, 0) === 1; }
   function show(n) {
-    var opt = { body: n.body || "", tag: n.id, icon: "icon.svg", badge: "icon.svg", dir: "rtl", lang: "ar", data: { url: location.href } };
+    var opt = { body: n.body || "", tag: n.id, icon: "icon-192.png", badge: "badge-96.png", dir: "rtl", lang: "ar", data: { url: location.href } };
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
       return navigator.serviceWorker.getRegistration().then(function (r) {
         if (r && r.showNotification) return r.showNotification(n.title, opt);
