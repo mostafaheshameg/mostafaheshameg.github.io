@@ -13,8 +13,8 @@
   var FN = ["SUM","AVERAGE","IF","COUNT","COUNTA","MAX","MIN","ROUND","SUMIF","COUNTIF","AVERAGEIF","SUMIFS","COUNTIFS","VLOOKUP","HLOOKUP","XLOOKUP","INDEX","MATCH","AND","OR","NOT","IFERROR","LEFT","RIGHT","MID","LEN","UPPER","LOWER","TRIM","CONCAT","TEXTJOIN","TODAY","NOW","DATE","YEAR","MONTH","DAY","ABS","MOD","INT","SQRT","POWER","PRODUCT","MEDIAN","LARGE","SMALL","RANK","UNIQUE","SORT","FILTER"];
   var TABS = [["num","123"],["en","A-Z"],["sym","رموز"],["ar","عربي"],["fn","دوال"]];
   var css = ".mhkb{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#e9eeeb;border-top:1px solid #b9c7be;padding:4px 4px calc(4px + env(safe-area-inset-bottom));direction:ltr;box-shadow:0 -4px 14px rgba(0,0,0,.12);user-select:none;-webkit-user-select:none;touch-action:manipulation}" +
-    ".mhkb .tabs{display:flex;gap:4px;margin-bottom:4px}.mhkb .tabs button{flex:1;padding:6px 0;border:0;border-radius:8px;background:#d3ddd7;font:700 13px inherit;color:#244}.mhkb .tabs button.on{background:#0f7b43;color:#fff}" +
-    ".mhkb .r{display:flex;gap:4px;margin-bottom:4px;justify-content:center}.mhkb .k{flex:1;min-width:0;height:40px;border:0;border-radius:8px;background:#fff;font:600 17px system-ui,sans-serif;color:#123;box-shadow:0 1px 0 #aab;padding:0}.mhkb .k:active{background:#cfe9da}" +
+    ".mhkb .tabs{display:flex;gap:4px;margin-bottom:4px}.mhkb .tabs button{flex:1;padding:4px 0;border:0;border-radius:7px;background:#d3ddd7;font:700 12px inherit;color:#244}.mhkb .tabs button.on{background:#0f7b43;color:#fff}" +
+    ".mhkb .r{display:flex;gap:4px;margin-bottom:3px;justify-content:center}.mhkb .k{flex:1;min-width:0;height:34px;border:0;border-radius:7px;background:#fff;font:600 16px system-ui,sans-serif;color:#123;box-shadow:0 1px 0 #aab;padding:0}.mhkb .k:active{background:#cfe9da}" +
     ".mhkb .k.fnk{font-size:12px;height:36px;flex:0 0 calc(25% - 3px);margin:0}.mhkb .fns{display:flex;flex-wrap:wrap;gap:4px;max-height:132px;overflow:auto;margin-bottom:4px}.mhkb .k.ar{font-family:inherit}" +
     ".mhkb .k.act{background:#c8d3cc}.mhkb .k.ent{background:#0f7b43;color:#fff;flex:1.4}.mhkb .k.sp{flex:3}.mhkb .k.sys{flex:1.3;font-size:13px}.mhkb .h{display:flex;justify-content:space-between;font:12px system-ui;color:#456;margin:0 4px 3px}" +
     ".mhkbtog{position:fixed;right:10px;bottom:10px;z-index:9998;border:0;border-radius:20px;background:#0f7b43;color:#fff;padding:8px 14px;font:700 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.25);display:none}";
@@ -92,7 +92,7 @@
     var t = e.target;
     if (t.matches && t.matches(SEL)) {
       cur = t; t.setAttribute("inputmode", on ? "none" : "text"); t.setAttribute("dir", "ltr");
-      if (on) { show(); setTimeout(function () { try { t.scrollIntoView({ block: "center" }); } catch (x) {} }, 50); } else tog.style.display = "";
+      if (on) { show(); setTimeout(function () { try { var rc = t.getBoundingClientRect(), room = innerHeight - pad; if (rc.bottom > room - 6 || rc.top < 0) window.scrollBy(0, rc.top - Math.max(60, room * 0.2)); } catch (x) {} }, 50); } else tog.style.display = "";
     }
   });
   document.addEventListener("focusout", function () {
