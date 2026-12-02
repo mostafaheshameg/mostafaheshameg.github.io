@@ -422,6 +422,11 @@ var GAME_DATA={
     {name:'رونالدو (الدون)', num:7, color:'#7b1fa2', role:'شوطة صاروخية', speed:1.05, shot:1.3, dribble:1.0},
     {name:'ميسي (البرغوث)', num:10, color:'#0288d1', role:'مستحيل تاخد منه الكورة', speed:1.1, shot:1.05, dribble:1.3},
     {name:'صلاح (الفرعون)', num:11, color:'#c62828', role:'أسرع من البرق', speed:1.3, shot:1.1, dribble:1.05}
+  ],
+  legends:[
+    {name:'كابتن حمادة (الشعلة)', num:9, color:'#ff6f00', role:'شوتته الأرضية ماتتشالش', speed:1.15, shot:1.45, dribble:1.1},
+    {name:'بيبو (الصاروخ)', num:99, color:'#00838f', role:'أسرع من أي حد في الحارة', speed:1.45, shot:1.2, dribble:1.1},
+    {name:'عم رضوان (الحوت)', num:1, color:'#4e342e', role:'الكورة بتلزق في رجله', speed:1.1, shot:1.15, dribble:1.45}
   ]
 };
 //__DATA_END__
@@ -430,6 +435,12 @@ document.getElementById('homeName').textContent=GAME_DATA.home;
 document.getElementById('awayName').textContent=awayNow;
 var starIdx=1;
 var awayNow=GAME_DATA.away;
+/* أسطورة الأسبوع: أسطورة حارة بتتبدل كل أسبوع، بتتشتري بكريديت الحارة */
+var LS_LEGEND='match_legend', LEGEND_COST=300;
+function legendWeekIdx(){ return hashStr(weekKey())%GAME_DATA.legends.length; }
+function legendOfWeek(){ return GAME_DATA.legends[legendWeekIdx()]; }
+function legendOwned(){ try{ return localStorage.getItem(LS_LEGEND)===weekKey(); }catch(e){ return false; } }
+function starList(){ var l=GAME_DATA.stars.slice(); if(legendOwned()) l.push(legendOfWeek()); return l; }
 var PITCHES=[
   {id:'grass', name:'نجيل 🌿'},
   {id:'night', name:'ليلي 🌙'},
@@ -449,11 +460,11 @@ function renderPitches(){
   });
 }
 renderPitches();
-function star(){ return STARS[starIdx]; }
+function star(){ var l=starList(); return l[Math.min(starIdx,l.length-1)]; }
 function bar(v){ return '<div class="bar"><i style="width:'+Math.round((v-0.8)/0.6*100)+'%"></i></div>'; }
 function renderStars(){
   var box=document.getElementById('stars'); box.innerHTML='';
-  STARS.forEach(function(s,i){
+  starList().forEach(function(s,i){
     var d=document.createElement('div');
     d.className='star-card'+(i===starIdx?' sel':'');
     d.innerHTML='<div class="kit" style="background:'+s.color+'">'+s.num+'</div>'+
@@ -665,6 +676,11 @@ function renderSet(look){
 var SKINS=['#f1c27d','#e0ac69','#c68642','#8d5524'];
 var HAIRS=['#2b2b2b','#4a2f1b','#6b4423','#111111','#3d2b1f'];
 function starLook(){
+  if(starIdx>=3){
+    return [{skin:'#8d5524',hair:'#111111',style:'curly'},
+            {skin:'#e0ac69',hair:'#111111',style:'short'},
+            {skin:'#c68642',hair:'#2b2b2b',style:'long'}][legendWeekIdx()];
+  }
   return [{skin:'#e0ac69',hair:'#3d2b1f',style:'short'},
           {skin:'#e8b98a',hair:'#4a2f1b',style:'long'},
           {skin:'#c68642',hair:'#111111',style:'curly'}][starIdx];
@@ -680,7 +696,7 @@ function playerLook(p){
 function buildSets(){
   st.players.forEach(function(p){ p.baseSet=renderSet(playerLook(p)); p.set=p.baseSet; });
   var sl=starLook();
-  st.starSet=renderSet({kit:'#e53935',shorts:'#f5f5f5',skin:sl.skin,hair:sl.hair,style:sl.style,
+  st.starSet=renderSet({kit:starIdx>=3?star().color:'#e53935',shorts:'#f5f5f5',skin:sl.skin,hair:sl.hair,style:sl.style,
     number:star().num,name:star().name.split(' ')[0]});
 }
 function applyStarSet(){
@@ -839,6 +855,25 @@ function renderShop(){
   var cr=loadCr();
   document.getElementById('crCount').textContent=cr;
   rows.innerHTML='';
+  /* أسطورة الأسبوع */
+  var lg=legendOfWeek(), owned=legendOwned();
+  var lrow=document.createElement('div');
+  lrow.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid rgba(246,196,69,.5);';
+  var llab=document.createElement('span');
+  llab.style.fontSize='.78rem';
+  llab.innerHTML='⭐ أسطورة الأسبوع: <b style="color:'+lg.color+'">'+lg.name+'</b><br><span style="font-size:.75rem;opacity:.65;">'+lg.role+' - متاح لهذا الأسبوع بس!</span>';
+  var lb=document.createElement('button');
+  lb.textContent=owned?'ملكك ✅':(LEGEND_COST+' 💰');
+  lb.style.cssText='padding:10px 14px;min-height:44px;border-radius:10px;border:none;font-size:.78rem;cursor:pointer;background:'+(owned?'#666':(cr>=LEGEND_COST?'#f6c445':'#9e9e9e'))+';color:'+(owned||cr<LEGEND_COST?'#eee':'#222')+';font-weight:bold;';
+  if(!owned) lb.addEventListener('click',function(){
+    var c=loadCr();
+    if(c<LEGEND_COST){ sBad(); return; }
+    try{ localStorage.setItem(LS_CR,String(c-LEGEND_COST)); }catch(e){}
+    try{ localStorage.setItem(LS_LEGEND,weekKey()); }catch(e){}
+    sGoal(); renderShop(); renderStars();
+  });
+  lrow.appendChild(llab); lrow.appendChild(lb);
+  rows.appendChild(lrow);
   UPG_DEFS.forEach(function(d){
     var lvl=upg[d.k], maxed=lvl>=3, cost=maxed?0:UPG_COST[lvl];
     var row=document.createElement('div');
@@ -1467,6 +1502,7 @@ function step(dt){
           var lateral=Math.abs(gk.x-b.x);
           var saveP=clamp(0.58-st.level*0.02-lateral/45*0.5+(gk.team===0?0.04*upg.keeper+(st.tactic==='attack'?-0.06:(st.tactic==='defense'?0.05:0)):0),0.06,0.75);
           if(b.z>22) saveP*=0.55; /* الكورة العالية أصعب على الحارس */
+          if(b.lastTouch===0&&starIdx>=3) saveP*=0.7; /* شوتة الأسطورة شبه مستحيلة */
           if(Math.random()<saveP){
             if(gk.team===0){ st.stats.saves++; addHype(10); comment(pickr(['الحارس طار وشالها! 🧤','تصدى للمستحيل.. يا راجل! 🧤','مفيش جون في مرمى الحارة النهاردة! 🧤'])); }
             else addHype(8);
@@ -1604,7 +1640,7 @@ function goal(team){
   burst(b.x,b.y,team===0?'#f6c445':'#7fb3ff',30);
   if(st.t<15&&st.t>0) st.stats.late=true;
   if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); crowdSwell(); flash('جوووول! 🔥⚽'); addHype(35);
-    var starN=STARS[starIdx].name.split(' ')[0];
+    var starN=star().name.split(' ')[0];
     if(!st.versus&&!st.challenge&&st.stats.maxDeficit>0&&st.my>=st.op) comment('الحارة قلبت الطاولة.. ريمونتادا جامدة! 🔥');
     else if(st.versus) comment(pickr(['الأحمر يسجلها! 🔴','الأحمر بيعزق البلو! 🔴','جون للأحمر.. البلو محتاج يرد!']));
     else comment(pickr(['جوووول! يا ولد يا وحش 🔥','الجمهور ولّعت.. '+starN+' يجنن!','دي كورة حارة أصيلة يا نجوم 🔥']));
@@ -1999,7 +2035,7 @@ function updateParticles(dt){
 
 /* ---------- جورنال الحارة ---------- */
 function journalHeadline(){
-  var s=st.stats, star=STARS[starIdx].name.split(' ')[0];
+  var s=st.stats, star=star().name.split(' ')[0];
   var R=function(a){ return a[Math.floor(Math.random()*a.length)]; };
   var opp=oppLabel();
   if(st.endCtx==='versus') return st.my===st.op?'ديربي الجيران يحسم بالتعادل.. الريماچ قريب 👥':(st.my>st.op?'ديربي الجيران: الأحمر يحسمها في عقر الحارة! 🔴':'ديربي الجيران: الأزرق يسرق البراءة! 🔵');
@@ -2033,14 +2069,14 @@ function journalModeName(){
 }
 function buildJournal(){
   var s=st.stats;
-  var star=STARS[starIdx].name.split(' ')[0];
+  var star=star().name.split(' ')[0];
   var issue=1; try{ issue=parseInt(localStorage.getItem('match_journal_n')||'0',10)+1; localStorage.setItem('match_journal_n',String(issue)); }catch(e){}
   document.getElementById('jIssue').textContent=issue;
   try{ document.getElementById('jDate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'}); }catch(e){ document.getElementById('jDate').textContent=''; }
   document.getElementById('jHead').textContent=journalHeadline();
   document.getElementById('jCap').textContent='من قلب '+journalPitchName()+' - '+journalModeName();
   var body=st.versus?('ديربي الجيران على موبايل واحد: انت '+st.my+' - '+st.op+' صاحبك. '):('النتيجة النهائية: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+oppLabel()+'. ');
-  body+='نجم اللقاء: '+star+' ('+STARS[starIdx].role+'). ';
+  body+='نجم اللقاء: '+star+' ('+star().role+'). ';
   if(s.saves>0) body+='حارسنا تصدى لـ'+s.saves+(s.saves===1?' تصويبة خطيرة':' تصويبات خطيرة')+'. ';
   if(s.late) body+='الحسم جاء في الدقائق الأخيرة وسط جنون الجمهور. ';
   if(st.scout&&st.scoutTold) body+='مصادر مقربة تؤكد أن دفاع '+awayNow+' درس أسلوب نجمنا جيداً.. لكن الحارة عرفت الطريق. ';
@@ -2161,7 +2197,7 @@ function endMatch(){
     var isNew=score>prev;
     if(isNew){ try{ localStorage.setItem(LS_CH+k,String(score)); }catch(e){} }
     var hof=loadHof();
-    if(score>0) hof.push({score:score, star:STARS[starIdx].name.split(' ')[0], week:k});
+    if(score>0) hof.push({score:score, star:star().name.split(' ')[0], week:k});
     hof.sort(function(a,b){ return b.score-a.score; }); hof=hof.slice(0,5); saveHof(hof);
     endTitle.textContent='نتيجة التحدي ⭐';
     endText.textContent='جبت '+g+' جون ونقاطك '+score+' نقطة'+(isNew?'.. رقم قياسي جديد! 🏆':'.');
