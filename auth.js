@@ -296,7 +296,7 @@
     } else {
       var mode = 'in';
       box.appendChild(el('h2', { text: 'سجّل دخولك' }));
-      box.appendChild(el('p', { text: 'اختياري. التطبيق شغال من غير حساب، والحساب بيحفظ بياناتك وبيزامنها بين موبايلك وأي جهاز تاني.' }));
+      box.appendChild(el('p', { text: window.MHAUTH_REQUIRED ? 'الدخول مطلوب لاستخدام التطبيق، وحسابك بيحفظ بياناتك وبيزامنها بين موبايلك وأي جهاز تاني.' : 'اختياري. التطبيق شغال من غير حساب، والحساب بيحفظ بياناتك وبيزامنها بين موبايلك وأي جهاز تاني.' }));
       var g = el('button', { type: 'button', 'class': 'mha-b', text: 'المتابعة بحساب جوجل', style: 'font-weight:800;font-size:16px' });
       g.onclick = function () { show(''); google().then(finish); };
       box.appendChild(g);
