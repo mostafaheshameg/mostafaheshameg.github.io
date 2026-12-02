@@ -50,6 +50,8 @@ table.grid th.rn{width:28px;min-width:28px}
 table.grid td{border:1px solid var(--line);height:34px;font-size:13px;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:cell;background:#fff}
 table.grid td.sel{outline:2px solid var(--green);outline-offset:-2px;background:#f3faf5}
 table.grid td.fx{color:var(--green2);font-weight:600}
+table.grid td.given{background:#eef3ef;cursor:not-allowed}
+.lt{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .feedback{border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.8;display:none}
 .feedback.ok{display:block;background:#e5f6ec;border:1px solid #8fd6aa;color:#14532d}
 .feedback.bad{display:block;background:#fdeceb;border:1px solid #f2b8b2;color:#7a1d12}
@@ -75,9 +77,11 @@ footer.site-foot a{color:#9fd4b4;text-decoration:none}
 <script>
 "use strict";
 var SK="excel-v1";
+var givens={};
 var S={done:{},exam:{},wrong:{}};
 function $(s){return document.querySelector(s);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function escF(s){s=String(s);var re=/=(?:[A-Za-z0-9_.$=+\-*\/^&():,'<>!#%@ ]|"[^"]*")+|[A-Za-z0-9_.$]*[A-Za-z][A-Za-z0-9_.$=+\-*\/^():,<>!#%@]*/g,out="",last=0,m;while((m=re.exec(s))){var f=m[0],lead=(f.match(/^ +/)||[""])[0],trail=(f.match(/ +$/)||[""])[0];out+=esc(s.slice(last,m.index))+esc(lead)+'<span class="lt">'+esc(f.slice(lead.length,f.length-trail.length))+"</span>"+esc(trail);last=m.index+f.length;}return out+esc(s.slice(last));}
 function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"{}");if(d&&d.done)S.done=d.done;if(d&&d.exam)S.exam=d.exam;if(d&&d.name)S.name=d.name;if(d&&d.wrong)S.wrong=d.wrong;}catch(e){}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
 
@@ -164,7 +168,7 @@ function openLesson(i){
  startTask();
 }
 function startTask(){
- var t=curL.tasks[curT];raw={};Object.keys(t.setup||{}).forEach(function(k){raw[k]=t.setup[k];});
+ var t=curL.tasks[curT];raw={};givens={};Object.keys(t.setup||{}).forEach(function(k){raw[k]=t.setup[k];if(!t.need||!(k in t.need))givens[k]=1;});
  sheet=FX.makeSheet(raw);sel="A1";renderLesson();
 }
 function renderLesson(){
@@ -172,11 +176,11 @@ function renderLesson(){
  var h='<div class="card"><span class="chip">'+esc(L.lv)+'</span> <span class="chip">درس '+(LESSONS.indexOf(L)+1)+'/'+LESSONS.length+'</span> <span class="chip">تمرين '+(curT+1)+'/'+L.tasks.length+'</span>';
  h+='<ul class="points" style="margin-top:8px">'+L.pts.map(function(p){return "<li>"+p+"</li>";}).join("")+"</ul></div>";
  if(!t.quiz)h+='<div class="taskbox"><b>المطلوب:</b> '+t.ask+'</div>';
- if(t.quiz){qsel=-1;h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+t.quiz.q+'</div>'+t.quiz.opts.map(function(o,oi){return '<button class="qopt" data-q="'+oi+'">'+esc(o)+'</button>';}).join("")+'<div class="row2"><button class="btn" id="bcheck">تحقّق من الإجابة</button></div><div class="feedback" id="fb"></div></div>';
+ if(t.quiz){qsel=-1;h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+t.quiz.q+'</div>'+t.quiz.opts.map(function(o,oi){return '<button class="qopt" dir="auto" data-q="'+oi+'">'+escF(o)+'</button>';}).join("")+'<div class="row2"><button class="btn" id="bcheck">تحقّق من الإجابة</button></div><div class="feedback" id="fb"></div></div>';
   $("#app").innerHTML=h;
   [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){qsel=+b.dataset.q;[].forEach.call(document.querySelectorAll(".qopt"),function(x){x.classList.toggle("on",x===b);});};});
   $("#bcheck").onclick=checkTask;return;}
- h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">A1</div><input id="fin" placeholder="اكتب قيمة أو معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
+ h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">A1</div><input id="fin" dir="ltr" style="text-align:left" placeholder="اكتب قيمة أو معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
  h+='<div class="gridwrap"><table class="grid" id="grid"></table></div>';
  h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="bcheck">تحقّق من الإجابة</button></div>';
  h+='<div class="feedback" id="fb"></div></div>';
@@ -194,7 +198,7 @@ function drawGrid(){
   h+='<tr><th class="rn">'+r+"</th>";
   for(var c2=0;c2<COLS;c2++){
    var a=FX.COLS[c2]+r,v=sheet.display(a),isF=sheet.raw(a).charAt(0)==="=";
-   h+='<td data-a="'+a+'" class="'+(a===sel?"sel ":"")+(isF?"fx":"")+'">'+esc(v)+"</td>";
+   h+='<td data-a="'+a+'" class="'+(a===sel?"sel ":"")+(isF?"fx ":"")+(givens[a]?"given":"")+'">'+esc(v)+"</td>";
   }
   h+="</tr>";
  }
@@ -206,7 +210,8 @@ function drawGrid(){
 function fillBar(){$("#faddr").textContent=sel;$("#fin").value=sheet.raw(sel);}
 function commitBar(silent){
  var v=$("#fin").value.trim();
- if(v!==sheet.raw(sel)){raw[sel]=v;sheet=FX.makeSheet(raw);drawGrid();}
+ if(givens[sel]){$("#fin").value=sheet.raw(sel);}
+ else if(v!==sheet.raw(sel)){raw[sel]=v;sheet=FX.makeSheet(raw);drawGrid();}
  if(!silent)$("#fin").focus();
 }
 function checkTask(){
@@ -225,7 +230,7 @@ function checkTask(){
  if(t.quiz){if(miss.length)S.wrong["q:"+curL.id+":"+curT]=1;else delete S.wrong["q:"+curL.id+":"+curT];save();}
  if(miss.length){
   fb.className="feedback bad";
-  fb.innerHTML=(t.quiz?"إجابة غلط. الإجابة الصحيحة: <b>"+esc(t.quiz.opts[t.quiz.a])+"</b>. ":"لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>")+"تلميح: "+esc(t.hint||"");
+  fb.innerHTML=(t.quiz?"إجابة غلط. الإجابة الصحيحة: <b>"+escF(t.quiz.opts[t.quiz.a])+"</b>. ":"لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>")+"تلميح: "+escF(t.hint||"");
  }else{
   fb.className="feedback ok";
   var last=curT===curL.tasks.length-1;
@@ -243,12 +248,12 @@ function examView(lv){
  var Qs=EXAMS[lv],ans={},xsheets={};
  var h='<div class="card"><h3>امتحان مستوى '+lv+'</h3><div class="sub">اختيارات + كتابة معادلات + حل عملي على الجدول. النجاح بـ100% بس، وتقدر تعيد الامتحان.</div></div>';
  Qs.forEach(function(q,qi){
-  h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+(qi+1)+'. '+esc(q.q)+'</div>';
-  if(q.t==="mcq"){h+=q.o.map(function(o,oi){return '<button class="qopt" data-qi="'+qi+'" data-oi="'+oi+'">'+esc(o)+'</button>';}).join("");}
+  h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+(qi+1)+'. '+escF(q.q)+'</div>';
+  if(q.t==="mcq"){h+=q.o.map(function(o,oi){return '<button class="qopt" dir="auto" data-qi="'+qi+'" data-oi="'+oi+'">'+escF(o)+'</button>';}).join("");}
   else if(q.t==="write"){h+='<input class="cin xwrite" data-qi="'+qi+'" placeholder="اكتب المعادلة هنا (تبدأ بـ =)" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" style="text-align:left">';}
   else{
-   xsheets[qi]={raw:Object.assign({},q.setup),sel:"A1"};
-   h+='<div class="fbar"><div class="addr" id="xa'+qi+'">A1</div><input id="xf'+qi+'" placeholder="اكتب قيمة أو معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
+   var gv={};Object.keys(q.setup||{}).forEach(function(k){if(!q.need||!(k in q.need))gv[k]=1;});xsheets[qi]={raw:Object.assign({},q.setup),sel:"A1",givens:gv};
+   h+='<div class="fbar"><div class="addr" id="xa'+qi+'">A1</div><input id="xf'+qi+'" dir="ltr" style="text-align:left" placeholder="اكتب قيمة أو معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
    h+='<div class="gridwrap"><table class="grid" id="xg'+qi+'"></table></div>';
    h+='<div class="row2"><button class="btn g" data-xapply="'+qi+'">تم</button></div>';
   }
@@ -287,7 +292,7 @@ function examView(lv){
     Object.keys(q.rawHas||{}).forEach(function(a){if(sh.raw(a).toUpperCase().indexOf(q.rawHas[a].toUpperCase())<0&&miss.indexOf(a)<0)miss.push(a);});
     if(miss.length)msg="لسه مش مظبوطة في "+miss.join("، ")+". الصح: "+q.sample;
    }
-   if(msg){wrong.push(qi);S.wrong["x:"+lv+":"+qi]=1;if(fb){fb.className="feedback bad";fb.innerHTML="✗ "+esc(msg);}}
+   if(msg){wrong.push(qi);S.wrong["x:"+lv+":"+qi]=1;if(fb){fb.className="feedback bad";fb.innerHTML="✗ "+escF(msg);}}
    else{delete S.wrong["x:"+lv+":"+qi];if(fb){fb.className="feedback ok";fb.textContent="✓ صح";}}
   });
   save();
@@ -308,7 +313,7 @@ function drawXGrid(xsheets,qi){
   h+='<tr><th class="rn">'+r+"</th>";
   for(var c2=0;c2<COLS;c2++){
    var a=FX.COLS[c2]+r,v=sheet.display(a),isF=sheet.raw(a).charAt(0)==="=";
-   h+='<td data-xcell="'+qi+":"+a+'" class="'+(a===st.sel?"sel ":"")+(isF?"fx":"")+'">'+esc(v)+"</td>";
+   h+='<td data-xcell="'+qi+":"+a+'" class="'+(a===st.sel?"sel ":"")+(isF?"fx ":"")+(st.givens[a]?"given":"")+'">'+esc(v)+"</td>";
   }
   h+="</tr>";
  }
@@ -320,7 +325,9 @@ function drawXGrid(xsheets,qi){
 function fillX(xsheets,qi){var st=xsheets[qi];document.getElementById("xa"+qi).textContent=st.sel;document.getElementById("xf"+qi).value=FX.makeSheet(st.raw).raw(st.sel);}
 function commitX(xsheets,qi){
  var st=xsheets[qi],inp=document.getElementById("xf"+qi);
- if(inp&&inp.value.trim()!==FX.makeSheet(st.raw).raw(st.sel))st.raw[st.sel]=inp.value.trim();
+ if(!inp)return;
+ if(st.givens&&st.givens[st.sel]){inp.value=FX.makeSheet(st.raw).raw(st.sel);return;}
+ if(inp.value.trim()!==FX.makeSheet(st.raw).raw(st.sel))st.raw[st.sel]=inp.value.trim();
 }
 
 
