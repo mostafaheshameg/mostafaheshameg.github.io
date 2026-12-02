@@ -636,6 +636,59 @@
   FUNCS.VAR = function (a) { var f = flat(a); if (f.length < 2) return ERR("#DIV/0!"); var m = f.reduce(function (x, y) { return x + y; }, 0) / f.length; return f.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / (f.length - 1); };
   FUNCS.PERCENTILE = function (a) { var f = flat([a[0]]).slice().sort(function (x, y) { return x - y; }); var k = num(a[1]); if (isErr(k)) return k; if (k < 0 || k > 1) return ERR("#NUM!"); if (!f.length) return ERR("#NUM!"); var r = k * (f.length - 1), lo = Math.floor(r), hi = Math.ceil(r); return f[lo] + (f[hi] - f[lo]) * (r - lo); };
   FUNCS.MODE = function (a) { var f = flat(a), freq = {}, best = null, bn = 0; for (var i = 0; i < f.length; i++) { var k2 = f[i]; freq[k2] = (freq[k2] || 0) + 1; if (freq[k2] > bn) { bn = freq[k2]; best = f[i]; } } return bn > 1 ? best : ERR("#N/A"); };
+
+  /* كل القيم بما فيها النصوص والأخطاء (مش الأرقام بس) */
+  function allVals(args) {
+    var out = [];
+    args.forEach(function (x) {
+      if (x && x.map) { Object.keys(x.map).forEach(function (k) { var v = x.map[k]; if (v !== "") out.push(v); }); }
+      else if (x && x.list) { x.list.forEach(function (v) { out.push(v); }); }
+      else if (x !== "" && x != null) out.push(x);
+    });
+    return out;
+  }
+  /* عمليات SUBTOTAL/AGGREGATE: 1=متوسط 2=عد أرقام 3=عد غير فاضي 4=أكبر 5=أصغر 6=ضرب 7=STDEV.S 8=STDEV.P 9=جمع 10=VAR.S 11=VAR.P */
+  function subAggNum(fn, vals) {
+    var nums = vals.filter(function (v) { return typeof v === "number"; });
+    var n = nums.length, sum = 0, i;
+    for (i = 0; i < n; i++) sum += nums[i];
+    function variance(sample) {
+      var need = sample ? 2 : 1; if (n < need) return ERR("#DIV/0!");
+      var m = n ? sum / n : 0, s = 0;
+      for (var i2 = 0; i2 < n; i2++) s += (nums[i2] - m) * (nums[i2] - m);
+      return s / (sample ? n - 1 : n);
+    }
+    switch (fn) {
+      case 1: return n ? sum / n : ERR("#DIV/0!");
+      case 2: return n;
+      case 3: return vals.length;
+      case 4: return n ? Math.max.apply(null, nums) : 0;
+      case 5: return n ? Math.min.apply(null, nums) : 0;
+      case 6: var p = 1; for (i = 0; i < n; i++) p *= nums[i]; return p;
+      case 7: return variance(true);
+      case 8: return variance(false);
+      case 9: return sum;
+      case 10: return variance(true);
+      case 11: return variance(false);
+    }
+    return ERR("#VALUE!");
+  }
+  FUNCS.QUOTIENT = function (a) { var x = num(a[0]), y = num(a[1]); if (isErr(x)) return x; if (isErr(y)) return y; if (y === 0) return ERR("#DIV/0!"); return Math.trunc(x / y); };
+  FUNCS.SUBTOTAL = function (a) {
+    var fn = num(a[0]); if (isErr(fn)) return fn;
+    if (fn > 100) fn -= 100;
+    var vals = allVals(a.slice(1));
+    for (var i = 0; i < vals.length; i++) { if (isErr(vals[i])) return vals[i]; }
+    return subAggNum(fn, vals);
+  };
+  FUNCS.AGGREGATE = function (a) {
+    var fn = num(a[0]), opt = num(a[1]);
+    if (isErr(fn)) return fn; if (isErr(opt)) return opt;
+    var ignore = opt === 2 || opt === 3 || opt === 6 || opt === 7;
+    var vals = allVals(a.slice(2)).filter(function (v) { return !(ignore && isErr(v)); });
+    for (var i = 0; i < vals.length; i++) { if (isErr(vals[i])) return vals[i]; }
+    return subAggNum(fn, vals);
+  };
   FUNCS.TEXTJOIN = function (a) {
     var d = toText(a[0]), ign = truthy(a[1]), parts = [];
     for (var i = 2; i < a.length; i++) {
