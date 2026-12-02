@@ -1036,6 +1036,8 @@ document.getElementById("app").addEventListener("click",function(e){
  var mvc2=e.target.closest("[data-mxvtec]");if(mvc2){MAXL.vtec(+mvc2.dataset.mxvtec);return;}
  var mpc2=e.target.closest("[data-mxpct]");if(mpc2){MAXL.pct();return;}
  var mcc3=e.target.closest("[data-mxpctc]");if(mcc3){MAXL.pctc(+mcc3.dataset.mxpctc);return;}
+ var mat2=e.target.closest("[data-mxatt]");if(mat2){MAXL.att();return;}
+ var mac2=e.target.closest("[data-mxattc]");if(mac2){MAXL.attc(+mac2.dataset.mxattc);return;}
  var mlr=e.target.closest("[data-mxliferun]");if(mlr){MAXL.lifer(+mlr.dataset.mxliferun);return;}
  var mtl=e.target.closest("[data-mxtools]");if(mtl){MAXL.tools();return;}
  if(e.target.closest('[data-mx="1"]')){MAXL.home();return;}
@@ -1079,6 +1081,8 @@ $("#back").onclick=function(){
  if(view==="mxlVteCase"){MAXL.vte();return;}
  if(view==="mxlPct"){MAXL.tools();return;}
  if(view==="mxlPctCase"){MAXL.pct();return;}
+ if(view==="mxlAtt"){MAXL.tools();return;}
+ if(view==="mxlAttCase"){MAXL.att();return;}
  if(view==="mxlPzPlay"){MAXL.pz();return;}
  if(view==="mxlQkPlay"){MAXL.qk();return;}
   if(view==="mxlFc"||view==="mxlAch"){if(MAXL.cur()>=0)MAXL.catv(MAXL.cur());else MAXL.tools();return;}

@@ -3458,11 +3458,156 @@ function mxlPctCase(ci){
  mx$("#mxSkip").onclick=function(){mxlPct();};
 }
 
+/* ---------- v89: حضور وانصراف — حسابات الوقت ---------- */
+var MXL_ATT=[
+ {icon:"⏰",t:"يوم واحد في الشركة",place:"شركة الأمل — البوابة",no:"شيفت ١",stamp:"كشف حضور",
+  brief:"إكسل بيخزن الوقت كجزء من اليوم: الفرق بين الانصراف والحضور في 24 يديك ساعات الشغل. جرّبها على كشف النهارده.",
+  cols:["الموظف","الحضور","الانصراف"],
+  rows:[["حسن","9:00","17:30"],["سارة","8:45","16:00"],["عمرو","10:15","19:00"]],
+  qs:[
+   {ask:"في G1 احسب حسن اشتغل كام ساعة: (الانصراف ناقص الحضور) في 24، مقرّبة لأقرب رقمين عشريين.",
+    need:8.5,raw:null,ans:"=ROUND((C1-B1)*24,2)",hint:"=ROUND((C1-B1)*24,2)"},
+   {ask:"في G1 احسب ساعات شغل سارة بنفس القاعدة (صف 2).",
+    need:7.25,raw:null,ans:"=ROUND((C2-B2)*24,2)",hint:"=ROUND((C2-B2)*24,2)"},
+   {ask:"في G1 احسب ساعات شغل عمرو (صف 3).",
+    need:8.75,raw:null,ans:"=ROUND((C3-B3)*24,2)",hint:"=ROUND((C3-B3)*24,2)"}]},
+ {icon:"💸",t:"الأوفرتايم",place:"شركة الأمل — الحسابات",no:"شيفت ٢",stamp:"أوفرتايم",
+  brief:"القاعدة: أي ساعة فوق الـ8 بتتصرف أوفرتايم. يعني الأوفرتايم = أكبر رقم من (ساعات الشغل ناقص 8) وصفر — ودي شغلانة MAX.",
+  cols:["الموظف","الحضور","الانصراف"],
+  rows:[["وليد","9:00","19:15"],["منى","9:00","17:00"],["كريم","8:30","18:30"]],
+  qs:[
+   {ask:"في G1 احسب أوفرتايم وليد: MAX((ساعات شغله) ناقص 8, وصفر) — لأن اللي اشتغل أقل من 8 ساعات ميلوش أوفرتايم.",
+    need:2.25,raw:"MAX",ans:"=ROUND(MAX((C1-B1)*24-8,0),2)",hint:"=ROUND(MAX((C1-B1)*24-8,0),2)"},
+   {ask:"في G1 احسب أوفرتايم منى (صف 2). اشتغلت 8 ساعات بالظبط — النتيجة المفروض تطلع صفر.",
+    need:0,raw:"MAX",ans:"=ROUND(MAX((C2-B2)*24-8,0),2)",hint:"=ROUND(MAX((C2-B2)*24-8,0),2)"},
+   {ask:"في G1 احسب إجمالي أوفرتايم الفريق كله: اجمع أوفرتايم التلاتة بعلامة +.",
+    need:4.25,raw:"MAX",ans:"=ROUND(MAX((C1-B1)*24-8,0)+MAX((C2-B2)*24-8,0)+MAX((C3-B3)*24-8,0),2)",hint:"=ROUND(MAX((C1-B1)*24-8,0)+MAX((C2-B2)*24-8,0)+MAX((C3-B3)*24-8,0),2)"}]},
+ {icon:"🚨",t:"باب التأخير",place:"شركة الأمل — البوابة",no:"شيفت ٣",stamp:"قاعدة الخصم",
+  brief:"بداية الشغل الرسمية 9:00 والسماح ربع ساعة. اللي بيتأخر أكتر من 15 دقيقة عليه خصم. الفرق في الوقت في 1440 يديك الدقايق.",
+  cols:["الموظف","وقت الحضور"],
+  rows:[["آية","8:55"],["يوسف","9:20"],["نادين","9:10"],["طارق","9:45"]],
+  qs:[
+   {ask:"في G1 احسب يوسف (صف 2) اتأخر كام دقيقة عن الـ9: (وقت حضوره ناقص TIME(9,0,0)) في 1440.",
+    need:20,raw:"TIME",ans:"=ROUND((B2-TIME(9,0,0))*1440,0)",hint:"=ROUND((B2-TIME(9,0,0))*1440,0)"},
+   {ask:"في G1 اكتب قرار الخصم ليوسف: «خصم» لو اتأخر أكتر من 15 دقيقة، و«مافيش خصم» غير كده. (IF).",
+    need:"خصم",raw:"IF",ans:"=IF((B2-TIME(9,0,0))*1440>15,\"خصم\",\"مافيش خصم\")",hint:"=IF((B2-TIME(9,0,0))*1440>15,\"خصم\",\"مافيش خصم\")"},
+   {ask:"في G1 عدّ كام موظف عليه خصم النهارده: اجمع أربع IF بترجع 1 أو 0، واحدة لكل صف.",
+    need:2,raw:"IF",ans:"=IF((B1-TIME(9,0,0))*1440>15,1,0)+IF((B2-TIME(9,0,0))*1440>15,1,0)+IF((B3-TIME(9,0,0))*1440>15,1,0)+IF((B4-TIME(9,0,0))*1440>15,1,0)",hint:"=IF((B1-TIME(9,0,0))*1440>15,1,0)+IF((B2-TIME(9,0,0))*1440>15,1,0)+IF((B3-TIME(9,0,0))*1440>15,1,0)+IF((B4-TIME(9,0,0))*1440>15,1,0)"}]},
+ {icon:"🏭",t:"شيفت الليل",place:"مصنع النور — ورديات",no:"شيفت ٤",stamp:"وردية ليلية",
+  brief:"شيفت الليل بيبدأ قبل نص الليل ويخلص بعده — الطرح العادي هيديك رقم سالب! الحل: MOD(الفرق,1) بتلف اليوم وترجع الجزء الصح.",
+  cols:["الشيفت","البداية","النهاية"],
+  rows:[["شيفت أ","22:00","6:00"],["شيفت ب","20:30","4:15"],["شيفت الصبح","8:00","16:00"]],
+  qs:[
+   {ask:"في G1 احسب ساعات شيفت أ (10 بالليل لـ6 الصبح): MOD(النهاية ناقص البداية, 1) في 24.",
+    need:8,raw:"MOD",ans:"=ROUND(MOD(C1-B1,1)*24,2)",hint:"=ROUND(MOD(C1-B1,1)*24,2)"},
+   {ask:"في G1 احسب ساعات شيفت ب (صف 2) بنفس القاعدة.",
+    need:7.75,raw:"MOD",ans:"=ROUND(MOD(C2-B2,1)*24,2)",hint:"=ROUND(MOD(C2-B2,1)*24,2)"},
+   {ask:"في G1 احسب إجمالي ساعات الشيفتين الليليين مع بعض. (لاحظ إن نفس القاعدة شغالة على شيفت الصبح برضه — MOD مش بتبوظ الطرح العادي).",
+    need:15.75,raw:"MOD",ans:"=ROUND(MOD(C1-B1,1)*24+MOD(C2-B2,1)*24,2)",hint:"=ROUND(MOD(C1-B1,1)*24+MOD(C2-B2,1)*24,2)"}]},
+ {icon:"🧮",t:"مرتب الساعات",place:"ورشة الأسطى — الحسابات",no:"شيفت ٥",stamp:"أجر يومي",
+  brief:"الورشة بتحاسب بالساعة وكل واحد ليه أجر مختلف. المرتب اليومي = ساعات الشغل في أجر الساعة.",
+  cols:["العامل","الحضور","الانصراف","أجر الساعة"],
+  rows:[["سمير","9:00","17:00",25],["هدى","10:00","18:30",30]],
+  qs:[
+   {ask:"في G1 احسب مرتب سمير النهارده: ساعات شغله في أجر الساعة (عمود D)، مقرّب من غير كسور.",
+    need:200,raw:null,ans:"=ROUND((C1-B1)*24*D1,0)",hint:"=ROUND((C1-B1)*24*D1,0)"},
+   {ask:"في G1 احسب مرتب هدى (صف 2).",
+    need:255,raw:null,ans:"=ROUND((C2-B2)*24*D2,0)",hint:"=ROUND((C2-B2)*24*D2,0)"},
+   {ask:"في G1 احسب إجمالي أجور اليوم للاتنين مع بعض.",
+    need:455,raw:null,ans:"=ROUND((C1-B1)*24*D1+(C2-B2)*24*D2,0)",hint:"=ROUND((C1-B1)*24*D1+(C2-B2)*24*D2,0)"}]}
+];
+function attT(s){
+ var p=s.split(":");
+ return "=TIME("+(+p[0])+","+(+p[1])+",0)";
+}
+function attSetup(cs){
+ var raw={};
+ cs.rows.forEach(function(r,i){
+  raw["A"+(i+1)]=r[0];
+  raw["B"+(i+1)]=typeof r[1]==="string"&&r[1].indexOf(":")>0?attT(r[1]):r[1];
+  if(r.length>2)raw["C"+(i+1)]=typeof r[2]==="string"&&r[2].indexOf(":")>0?attT(r[2]):r[2];
+  if(r.length>3)raw["D"+(i+1)]=r[3];
+ });
+ return raw;
+}
+function attPaper(cs){
+ var letters=["A","B","C","D"];
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.t)+' — '+esc(cs.place.split("—")[0])+'</div>'
+ +'<table class="lifetbl"><tr><th class="rn"></th>';
+ cs.cols.forEach(function(c,i){h+='<th>'+esc(c)+'<span class="liferef">'+letters[i]+'</span></th>';});
+ h+='</tr>';
+ cs.rows.forEach(function(r,i){
+  h+='<tr><td class="rn">'+(i+1)+'</td>';
+  r.forEach(function(cell){h+='<td>'+esc(String(cell))+'</td>';});
+  h+='</tr>';
+ });
+ return h+'</table></div>';
+}
+function mxlAtt(){
+ setV("mxlAtt");mxCat=-1;setT("حضور وانصراف");setBack(true);
+ var done=(store.att&&store.att.done)||{};
+ var dn=0;MXL_ATT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⏰ حضور وانصراف</h3>'
+ +'<div class="sub">5 شيفتات حقيقية: ساعات الشغل والأوفرتايم وخصم التأخير وشيفت الليل — حسابات الوقت زي ما الموارد البشرية بتعملها.<br>خلّصت '+dn+' من 15 حسبة.</div></div>';
+ MXL_ATT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxattc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 حسبات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlAttCase(ci){
+ var cs=MXL_ATT[ci];if(!cs){mxlAtt();return;}
+ var done=(store.att&&store.att.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⏰ الشيفت خلص ✓</h3><div class="sub">خلّصت حسبات "'+esc(cs.t)+'" — 3/3.</div>'
+  +attPaper(cs)
+  +'<div class="row2"><button class="btn" id="attBack">رجوع للشيفتات</button>'+(ci<MXL_ATT.length-1?'<button class="btn g" id="attNext">الشيفت اللي بعده ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#attBack").onclick=function(){mxlAtt();};
+  var nx=mx$("#attNext");if(nx)nx.onclick=function(){mxlAttCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var h=lifeCSS()+'<div class="card"><span class="chip">⏰ '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +attPaper(cs)
+ +mxG1Note()
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h;
+ window.MXL_ATT_CUR={ci:ci,qi:qi,ans:q.ans};
+ var inp=mx$("#mxin");
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var raw=attSetup(cs);raw.G1=v;
+  var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
+  if(got&&got.err){mistAdd({k:"att",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"att",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الحسبة دي محتاجة دالة "+q.raw+".";return;}
+  var want=q.need,ok=false;
+  if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
+  else{ok=got!=null&&String(got).trim()===String(want).trim();}
+  if(ok){
+   store.att=store.att||{done:{}};store.att.done[ci+"|"+qi]=1;ssave();
+   fb.className="feedback ok";
+   fb.innerHTML="مظبوطة! ✓"+(qi<2?"":" — دي آخر حسبة في الشيفت")+'<br><button class="btn" id="attGo" style="margin:4px">'+(qi<2?"الحسبة اللي بعدها ←":"اقفل الشيفت ✓")+'</button>';
+   mx$("#attGo").onclick=function(){mxlAttCase(ci);};
+  }
+  else{mistAdd({k:"att",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة دي مش مظبوطة. راجع إن الفرق في الوقت بيتضرب في 24 (ساعات) أو 1440 (دقايق).<br>تلميح: "+esc(q.hint);}
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlAtt();};
+}
+
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;store.pct=d.pct||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;store.pct=S.mxl.pct=S.mxl.pct||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;store.pct=d.pct||null;store.att=d.att||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;store.pct=S.mxl.pct=S.mxl.pct||null;store.att=S.mxl.att=S.mxl.att||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
 }
 function ssave(){
  bdgCheck();
@@ -5934,6 +6079,8 @@ function mxlTools(){
  h+='<div class="entry" data-mxvte="1"><div class="eicon">🗳️</div><div><h4>رئيس اللجنة</h4><span class="lv">5 لجان فرز: MAX وMIN وLARGE وكومبو INDEX+MATCH ('+vteN+'/15)</span></div><div class="st">‹</div></div>';
  var pctN=0;var pctDone=(store.pct&&store.pct.done)||{};for(var pctI=0;pctI<MXL_PCT.length;pctI++){for(var pctQ=0;pctQ<3;pctQ++)if(pctDone[pctI+"|"+pctQ])pctN++;}
  h+='<div class="entry" data-mxpct="1"><div class="eicon">🏷️</div><div><h4>عروض المول</h4><span class="lv">5 مواقف نسب مئوية: خصومات وضريبة وعمولات وزيادة مرتب ('+pctN+'/15)</span></div><div class="st">‹</div></div>';
+ var attN=0;var attDone=(store.att&&store.att.done)||{};for(var attI=0;attI<MXL_ATT.length;attI++){for(var attQ=0;attQ<3;attQ++)if(attDone[attI+"|"+attQ])attN++;}
+ h+='<div class="entry" data-mxatt="1"><div class="eicon">⏰</div><div><h4>حضور وانصراف</h4><span class="lv">5 شيفتات: ساعات الشغل والأوفرتايم وخصم التأخير وشيفت الليل ('+attN+'/15)</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
@@ -6023,6 +6170,8 @@ function bindClicks(){
   var mvc2=e.target.closest("[data-mxvtec]");if(mvc2){mxlVteCase(+mvc2.dataset.mxvtec);return;}
   var mpc2=e.target.closest("[data-mxpct]");if(mpc2){mxlPct();return;}
   var mcc3=e.target.closest("[data-mxpctc]");if(mcc3){mxlPctCase(+mcc3.dataset.mxpctc);return;}
+  var mat2=e.target.closest("[data-mxatt]");if(mat2){mxlAtt();return;}
+  var mac2=e.target.closest("[data-mxattc]");if(mac2){mxlAttCase(+mac2.dataset.mxattc);return;}
   var mlr=e.target.closest("[data-mxliferun]");if(mlr){mxlLifeRun(+mlr.dataset.mxliferun);return;}
   var mtl=e.target.closest("[data-mxtools]");if(mtl){mxlTools();return;}
  });
@@ -6075,6 +6224,8 @@ if(OWN){
   if(mxView==="mxlVteCase"){mxlVte();return;}
   if(mxView==="mxlPct"){mxlTools();return;}
   if(mxView==="mxlPctCase"){mxlPct();return;}
+  if(mxView==="mxlAtt"){mxlTools();return;}
+  if(mxView==="mxlAttCase"){mxlAtt();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -6101,5 +6252,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();

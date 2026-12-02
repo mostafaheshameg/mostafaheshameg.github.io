@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "excel-v88";
+const VERSION = "excel-v89";
 const SHELL = ["./", "./index.html", "./fx.js", "./explain.js", "./fnlib.js",
   "./maxl.js",
   "./maxl.html", "./fx_math.js", "./fx_fin.js", "./fx_eng.js", "./fx_stat.js", "./fx_misc.js", "./kb.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "/mh-extras.js?v=2", "/mh-notify.js?v=3"];
