@@ -1368,14 +1368,14 @@ var MXL_QZ = {
 "use strict";
 var OWN=(typeof S==="undefined"); /* true = صفحة مستقلة */
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0}};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0}};
 function sload(){
- if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};}catch(e){}}
- else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};}
+ if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};}catch(e){}}
+ else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};}
 }
 function ssave(){
  if(OWN){try{localStorage.setItem(LSKEY,JSON.stringify(store));}catch(e){}}
- else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;save();}
+ else{S.mxl.ex=store.ex;S.mxl.qz=store.qz;S.mxl.fc=store.fc;S.mxl.qt=store.qt;S.mxl.rc=store.rc;S.mxl.bh=store.bh;S.mxl.gh=store.gh;S.mxl.iv=store.iv;S.mxl.rq=store.rq;save();}
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -1435,6 +1435,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxrq="1"><div class="eicon">✨</div><div><h4>المعادلة بالطلب</h4><span class="lv">اكتب اللي عايزه بالبلدي، والتطبيق يبني المعادلة جاهزة للنسخ</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
  h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
  MAXL_DATA.forEach(function(c,ci){
@@ -2200,6 +2201,147 @@ function mxlTr(pre){
  mx$("#trIn").addEventListener("keydown",function(e){if(e.key==="Enter")run();});
  if(pre){mx$("#trIn").value=pre;run();}
 }
+/* ===== المعادلة بالطلب ===== */
+function rqNorm(t){
+ t=(t||"").toLowerCase();
+ t=t.replace(/[ً-ْ]/g,"");
+ t=t.replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+ t=t.replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c);});
+ return t;
+}
+function rqQuotes(t){
+ var out=[],m,re=/["«']([^"»']+)["»']/g;
+ while((m=re.exec(t))){var v=m[1].trim();if(v)out.push(v);}
+ return out;
+}
+function rqCrit(t){
+ var q=rqQuotes(t);if(q.length)return q;
+ var stops=["و","بس","لما","لو","من","في","علي"];
+ var out=[],m,re=/(?:فرع|قسم|منتج|صنف|مدينة|مدينه|محافظة|محافظه|شهر|يوم|عميل|مندوب|موظف|بتاع|بتوع)\s+([ء-غف-ي\w]+(?:\s+(?!و)[ء-غف-ي\w]+)?)/g;
+ while((m=re.exec(t))&&out.length<2){
+  var ws=m[1].trim().split(/\s+/),keep=[];
+  for(var i=0;i<ws.length;i++){var w=rqNorm(ws[i]);if(stops.indexOf(w)>-1||(w.length>2&&w[0]==="و"))break;keep.push(ws[i]);}
+  if(keep.length)out.push(keep.join(" "));
+ }
+ return out;
+}
+function rqNum(t){var m=rqNorm(t).match(/(\d+(?:\.\d+)?)/);return m?m[1]:null;}
+function rqGuess(t){
+ var stop=["عايز","عاوز","لو","سماح","من","في","علي","بس","كل","اللي","اكتب","اعمل","طلعلي","هاتلي","هات","حط","جيب","دور","ابحث","اجمع","جمع","محصله","حساب","مجموع","عد","اقعد","احسب","كام","عدد","قيمه","معادله","بمعادله","بطريقه","ازاي","ايه","يا","ممكن","بتاع","بتوع","لما","شرط","خليه","خليها","ال"];
+ var w=rqNorm(t).split(/\s+/).filter(function(x){return x&&x.length>1&&stop.indexOf(x)<0&&!/^\d/.test(x);});
+ return w.slice(0,3).join(" ").replace(/\bال/g,"");
+}
+function rqLabel(t){
+ var m=t.match(/(?:اكتب|خليها|خليه|رجع|طلع)\s+["«]?([ء-غف-ي\w]+(?:\s+[ء-غف-ي\w]+)?)/);
+ return m?m[1].trim():null;
+}
+function rqHas(t,ws){for(var i=0;i<ws.length;i++){if(t.indexOf(ws[i])>-1)return true;}return false;}
+var RQ_RULES=[
+ {id:"iferror",g:[["خطا","اخطاء","غلط","ايرور","#"]],
+  build:function(){return {f:'=IFERROR(A1/B1,"")',parts:[["المعادلة الأصلية","A1/B1 — حط معادلتك الحقيقية مكانها."],["القيمة البديلة",'"" — اللي يظهر لو المعادلة طلعت خطأ. ممكن تخليها 0 أو كلمة زي "غير متاح".']],tip:"IFERROR بتلف أي خطأ: #DIV/0! و#N/A و#VALUE! وغيرهم."};}},
+ {id:"trim",g:[["مسافات","مسافه"]],
+  build:function(){return {f:"=TRIM(A1)",parts:[["الخلية","A1 — الخلية اللي فيها النص اللي عايز تنضفه."]],tip:"TRIM بتشيل المسافات الزيادة من الأول والآخر وبين الكلمات، وبتسيب مسافة واحدة بس."};}},
+ {id:"concat",g:[["ادمج","دمج","اربط"]],
+  build:function(){return {f:'=A1&" "&B1',parts:[["الخلايا","A1 وB1 — الخليتين اللي عايز تدمجهم."],["الفاصل",'" " — مسافة بينهم. بدلها بأي فاصل زي " - " أو من غير فاصل خالص.']],tip:"الدمج بيكون بعلامة & مش +. علامة + للأرقام بس."};}},
+ {id:"today",g:[["تاريخ اليوم","النهارده","النهاردة","تاريخ النهارده"]],
+  build:function(){return {f:"=TODAY()",parts:[],tip:"TODAY بترجع تاريخ النهارده وبتتحدث لوحدها كل ما تفتح الملف."};}},
+ {id:"datedif",g:[["فرق بين تاريخين","فرق التاريخ","عدد الايام بين","الفرق بين تاريخ"]],
+  build:function(){return {f:'=DATEDIF(A1,B1,"d")',parts:[["تاريخ البداية","A1 — التاريخ الأقدم."],["تاريخ النهاية","B1 — التاريخ الأحدث."],["وحدة الفرق",'"d" أيام، "m" شهور، "y" سنين.']],tip:"تاريخ البداية لازم يكون الأقدم وإلا هتطلع #NUM!."};}},
+ {id:"round",g:[["قرب","تقريب","خانتين","علامه عشريه","علامة عشرية"]],
+  build:function(c){return {f:"=ROUND(A1,"+(c.num||"2")+")",parts:[["الرقم","A1 — القيمة اللي عايز تقربها."],["عدد الخانات",(c.num||"2")+" — كام خانة بعد العلامة العشرية."]],tip:"ROUND بتقرب رياضي: 2.5 بتروح لفوق."};}},
+ {id:"percent",g:[["نسبه","نسبة","في الميه","بيرسنت","بالميه"]],
+  build:function(){return {f:"=A1/B1",parts:[["الجزء","A1 — القيمة اللي عايز تعرف نسبتها."],["الكل","B1 — القيمة الكلية."]],tip:"بعدها ظبط تنسيق الخلية كنسبة مئوية (٪) عشان تظهر 25% بدل 0.25."};}},
+ {id:"sumifs",g:[["اجمع","جمع","مجموع","محصله","حساب"],["شرطين","وشرط","اكتر من شرط"]],
+  build:function(c){var q=c.crit;return {f:'=SUMIFS(C:C,A:A,"'+(q[0]||"الشرط الأول")+'",B:B,"'+(q[1]||"الشرط التاني")+'")',
+   parts:[["نطاق الجمع","C:C — العمود اللي فيه الأرقام اللي هتتجمع."],["نطاق الشرط 1","A:A — العمود اللي هيتفحص بالشرط الأول."],["الشرط 1",'"'+(q[0]||"الشرط الأول")+'"'],["نطاق الشرط 2","B:B"],["الشرط 2",'"'+(q[1]||"الشرط التاني")+'"']],
+   tip:"SUMIFS فيها نطاق الجمع الأول، عكس SUMIF اللي بيكون الآخر."};}},
+ {id:"sumif",g:[["اجمع","جمع","مجموع","محصله","حساب"],["بس","لما","لو","شرط","بتاع","بتوع"]],
+  build:function(c){var q=c.crit[0]||rqGuess(c.raw)||"المعادي";return {f:'=SUMIF(A:A,"'+q+'",B:B)',
+   parts:[["نطاق الشرط","A:A — العمود اللي فيه الشرط (أسماء الفروع مثلا)."],["الشرط",'"'+q+'" — القيمة اللي لازم تتطابق.'],["نطاق الجمع","B:B — الأرقام اللي هتتجمع لما الشرط يتحقق."]],
+   tip:"SUMIF بتجمع الصفوف اللي تحقق الشرط بس."};}},
+ {id:"counta",g:[["عد","عدد","احسب"],["مش فاضي","غير فاضي","مليان","المليانه","كله","كل"]],
+  build:function(){return {f:"=COUNTA(A:A)",parts:[["النطاق","A:A — العمود اللي عايز تعد الخلايا المليانه فيه."]],tip:"COUNTA بتعد أي خلية فيها حاجة، أرقام أو نصوص."};}},
+ {id:"countif",g:[["عد","اقعد","احسب عدد","كام","عدد","كم"]],
+  build:function(c){var q=c.crit[0]||rqGuess(c.raw)||"متأخر";return {f:'=COUNTIF(A:A,"'+q+'")',
+   parts:[["النطاق","A:A — العمود اللي هيتعد."],["الشرط",'"'+q+'" — القيمة اللي بتدور عليها. ممكن تبقى رقم أو تعبير زي ">100".']],
+   tip:"COUNTIF بتعد الخلايا اللي تحقق الشرط، مش بتجمع قيمها."};}},
+ {id:"averageif",g:[["متوسط","معدل"],["بس","لما","لو","شرط","بتاع"]],
+  build:function(c){var q=c.crit[0]||"المعادي";return {f:'=AVERAGEIF(A:A,"'+q+'",B:B)',
+   parts:[["نطاق الشرط","A:A"],["الشرط",'"'+q+'"'],["نطاق المتوسط","B:B — الأرقام اللي هيتحسب متوسطها."]],tip:"زي SUMIF بس بتحسب المتوسط بدل المجموع."};}},
+ {id:"average",g:[["متوسط","معدل"]],
+  build:function(){return {f:"=AVERAGE(B:B)",parts:[["النطاق","B:B — الأرقام اللي عايز متوسطها."]],tip:"AVERAGE بتتجاهل الخلايا الفاضية والنصوص."};}},
+ {id:"if",g:[["لو","اذا","في حاله"],["اكبر","اقل","اصغر","يساوي","بيساوي","فوق","تحت","عدل","زياد"]],
+  build:function(c){var n=c.num||"1000";var op=rqHas(c.t,["اقل","اصغر","تحت"])?"<":(rqHas(c.t,["يساوي","بيساوي","عدل"])?">=":">");var q=c.crit;var lbl=rqLabel(c.raw);
+   return {f:'=IF(B2'+op+n+',"'+(lbl||q[0]||"عالية")+'","'+(q[1]||"عادية")+'")',
+   parts:[["الشرط","B2"+op+n+" — القيمة مقارنة بـ "+n+"."],["لو الشرط صح",'"'+(lbl||q[0]||"عالية")+'"'],["لو الشرط غلط",'"'+(q[1]||"عادية")+'"']],
+   tip:"IF بتديك قيمة من اتنين حسب الشرط. لو عندك حالات كتير شوف IFS."};}},
+ {id:"max",g:[["اكبر","اعلي","اقصي"]],
+  build:function(){return {f:"=MAX(B:B)",parts:[["النطاق","B:B — الأرقام اللي عايز أكبر قيمة فيها."]],tip:"لو عايز أكبر قيمة بشرط استخدم MAXIFS."};}},
+ {id:"min",g:[["اصغر","ادني"]],
+  build:function(){return {f:"=MIN(B:B)",parts:[["النطاق","B:B — الأرقام اللي عايز أصغر قيمة فيها."]],tip:"لو عايز أصغر قيمة بشرط استخدم MINIFS."};}},
+ {id:"left",g:[["اول"]],
+  build:function(c){return {f:"=LEFT(A1,"+(c.num||"3")+")",parts:[["النص","A1"],["عدد الحروف",(c.num||"3")+" حروف من الأول."]],tip:"في RIGHT للآخر وMID لأي جزء في النص."};}},
+ {id:"right",g:[["اخر"]],
+  build:function(c){return {f:"=RIGHT(A1,"+(c.num||"3")+")",parts:[["النص","A1"],["عدد الحروف",(c.num||"3")+" حروف من الآخر."]],tip:"في LEFT للأول وMID لأي جزء في النص."};}},
+ {id:"lookup",g:[["دور","ابحث","هات","جيب","طلع","عايز اعرف","عايز اجيب"]],
+  build:function(c){var q=c.crit[0]||rqGuess(c.raw)||"الصنف";return {f:'=VLOOKUP("'+q+'",A:C,2,0)',
+   parts:[["القيمة المطلوبة",'"'+q+'" — اللي بتدور عليه في أول عمود من النطاق.'],["نطاق البحث","A:C — أول عمود فيه هو عمود البحث."],["رقم العمود","2 — العمود التاني من النطاق هو اللي بترجع منه."],["نوع المطابقة","0 — تطابق تام."]],
+   tip:"لو النسخة عندك فيها XLOOKUP هي أريح وأقوى."};}},
+ {id:"sum",g:[["اجمع","جمع","مجموع","محصله","حساب"]],
+  build:function(){return {f:"=SUM(B:B)",parts:[["النطاق","B:B — الأرقام اللي عايز تجمعها. ممكن نطاق محدد زي B2:B100."]],tip:"SUM بتتجاهل النصوص والخلايا الفاضية."};}}
+];
+var RQ_CHIPS=["اجمع مبيعات فرع المعادي بس","عد الفواتير المتأخرة","دور على سعر منتج","لو المبيعات اكبر من 5000 اكتب ممتاز","اخفي اخطاء المعادلة","متوسط المبيعات بشرط","الفرق بين تاريخين"];
+function rqAnswer(text){
+ var t=rqNorm(text);
+ var ctx={t:t,raw:text,crit:rqCrit(text),num:rqNum(text)};
+ for(var i=0;i<RQ_RULES.length;i++){
+  var r=RQ_RULES[i],ok=true;
+  for(var g=0;g<r.g.length;g++){if(!rqHas(t,r.g[g])){ok=false;break;}}
+  if(ok){var b=r.build(ctx);b.id=r.id;return b;}
+ }
+ return null;
+}
+function mxlRq(){
+ setV("mxlRq");mxCat=-1;setT("المعادلة بالطلب");setBack(true);
+ var cnt=store.rq.n||0;
+ var h='<div class="card"><h3>✨ المعادلة بالطلب</h3><div class="sub">اكتب اللي عايزه بالبلدي — زي "عايز أجمع مبيعات فرع المعادي بس" — والتطبيق يبنيلك المعادلة جاهزة للنسخ، مع شرح كل جزء فيها. بدّل المراجع بمراجع شيتك الحقيقي وهتشتغل على طول.'+(cnt?" <b>بنيت معانا "+cnt+" معادلة لحد دلوقتي.</b>":"")+'</div>'
+ +'<input id="rqIn" class="cin" placeholder="اكتب طلبك هنا بالبلدي..." autocomplete="off">'
+ +'<button class="btn" id="rqGo">ابني المعادلة ✨</button>'
+ +'<div class="sub" style="margin-top:10px"><b>أمثلة جاهزة — دوس عليها:</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+ RQ_CHIPS.forEach(function(c,i){h+='<button class="btn g rqchip" data-rqc="'+i+'" style="font-size:12px;padding:6px 10px">'+esc(c)+'</button>';});
+ h+='</div></div><div id="rqOut"></div>';
+ mx$("#app").innerHTML=h;
+ function run(){
+  var v=mx$("#rqIn").value.trim();
+  if(!v){mx$("#rqOut").innerHTML="";return;}
+  var a=rqAnswer(v);
+  if(!a){
+   mx$("#rqOut").innerHTML='<div class="card"><h3>مش فاهم الطلب ده لسه 🤔</h3><div class="sub">جرب تصيغه بطريقة تانية، أو دوس على مثال من الأمثلة الجاهزة فوق. أنا بفهم طلبات الجمع والعد والبحث والشروط والمتوسطات والتواريخ والنصوص.</div></div>';
+   return;
+  }
+  store.rq.n++;ssave();
+  var o='<div class="card"><h3>المعادلة بتاعتك جاهزة ✅</h3><div class="mxsyn" style="direction:ltr"><code id="rqFix">'+esc(a.f)+'</code><button class="cbtn" id="rqCp">نسخ</button></div>';
+  if(a.parts.length){
+   o+='<div class="sub" style="margin-top:8px"><b>المعادلة مكونة من:</b></div>';
+   a.parts.forEach(function(p){o+='<div class="sub" style="text-align:right;margin-top:4px">▸ <b>'+esc(p[0])+':</b> '+esc(p[1])+'</div>';});
+  }
+  if(a.tip)o+='<div class="sub" style="margin-top:8px">💡 '+esc(a.tip)+'</div>';
+  o+='<div class="sub" style="margin-top:8px"><b>مهم:</b> بدّل المراجع (زي A:A وB2) بأعمدة وخلايا شيتك الحقيقي.</div>'
+  +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="btn g" id="rqTr" style="font-size:13px">🔄 افهمها في الترجمان</button></div></div>';
+  mx$("#rqOut").innerHTML=o;
+  var cp=mx$("#rqCp");
+  if(cp)cp.onclick=function(){
+   function done(){cp.textContent="اتنسخ ✓";setTimeout(function(){cp.textContent="نسخ";},1500);}
+   function fb(){var ta=document.createElement("textarea");ta.value=a.f;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ المعادلة:",a.f);}ta.remove();}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a.f).then(done,fb);else fb();
+  };
+  var tb=mx$("#rqTr");if(tb)tb.onclick=function(){mxlTr(a.f);};
+ }
+ mx$("#rqGo").onclick=run;
+ mx$("#rqIn").addEventListener("keydown",function(e){if(e.key==="Enter")run();});
+ var chips=document.querySelectorAll(".rqchip");
+ for(var ci=0;ci<chips.length;ci++)(function(b){b.onclick=function(){mx$("#rqIn").value=RQ_CHIPS[+b.getAttribute("data-rqc")];run();};})(chips[ci]);
+}
 /* ===== ربط الصفحة المستقلة ===== */
 function bindClicks(){
  document.getElementById("app").addEventListener("click",function(e){
@@ -2211,6 +2353,7 @@ function bindClicks(){
   var mcl=e.target.closest("[data-mxclinic]");if(mcl){mxlClinic();return;}
   var mv=e.target.closest("[data-mxiv]");if(mv){ivRun();return;}
   var mt=e.target.closest("[data-mxtr]");if(mt){mxlTr();return;}
+  var mq=e.target.closest("[data-mxrq]");if(mq){mxlRq();return;}
  });
 }
 sload();
@@ -2220,7 +2363,7 @@ if(OWN){
  if(bk)bk.onclick=function(){
   if(mxView==="mxlFc"||mxView==="mxlAch"){if(mxCat>=0)maxlCat(mxCat);else maxlHome();return;}
   if(mxView==="mxlBh"){maxlCat(mxCat);return;}
-  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"){maxlHome();return;}
+  if(mxView==="mxlClinic"||mxView==="mxlIv"||mxView==="mxlTr"||mxView==="mxlRq"){maxlHome();return;}
   if(mxView==="mxlEx"||mxView==="mxlQz"){maxlCat(mxCat);return;}
   if(mxView==="maxlCat"){maxlHome();return;}
  };
@@ -2242,5 +2385,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,data:function(){return MAXL_DATA;},cur:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
