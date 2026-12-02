@@ -238,8 +238,9 @@ function remindSheet(c,sel){
   if(!miss.length){toast("الكل دفع الشهر ده");return;}
   var h='<h3>اللي لسه مدفعوش ('+miss.length+')</h3>';
   miss.forEach(function(m){var tx="أهلاً "+m.name+"، تذكير بقسط "+c.name+" عن "+mLabel(c,sel)+": "+money(c.amount)+(c.due?" قبل يوم "+c.due:"")+".";
-    h+='<div class="mem" style="margin-bottom:8px"><span class="nm">'+esc(m.name)+'<span class="tag">'+(m.phone?esc(m.phone):"من غير رقم، هتختار الشخص من واتساب")+'</span></span><a class="tog" style="display:grid;place-items:center;text-decoration:none;width:88px" target="_blank" rel="noopener" href="'+waLink(m.phone,tx)+'">واتساب</a></div>';});
-  openSheet(h);
+    h+='<div class="mem" style="margin-bottom:8px"><span class="nm">'+esc(m.name)+'<span class="tag">'+(m.phone?esc(m.phone):"من غير رقم، هتختار الشخص من واتساب")+'</span></span><a class="tog" style="display:grid;place-items:center;text-decoration:none;width:76px;margin-inline-start:6px" target="_blank" rel="noopener" href="'+waLink(m.phone,tx)+'">واتساب</a><button class="tog" data-rp="'+c.members.indexOf(m)+'" style="margin-inline-start:6px;width:64px">دفع ✓</button></div>';});
+  var sh=openSheet(h);
+  sh.querySelectorAll("[data-rp]").forEach(function(b){b.addEventListener("click",function(){var m=c.members[+b.dataset.rp];m.paid=m.paid||[];m.paid[sel]=true;save();buzz();closeSheet();if(view&&view.name==="circle")renderCircle(c.id,sel);remindSheet(c,sel);});});
 }
 function csvExport(c){
   var rows=[["الاسم","الرقم"].concat(c.members.map(function(x,i){return mLabel(c,i);})).concat(["المدفوع (ج.م)"])];

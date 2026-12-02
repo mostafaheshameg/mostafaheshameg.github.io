@@ -79,7 +79,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .hand .tile .pips i{width:calc(var(--tw)*.16);height:calc(var(--tw)*.16)}.hand .tile::after{width:9px;height:9px}
 .hand .tile.ok{outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 3px rgba(245,197,66,.28),0 0 16px 3px rgba(245,197,66,.55);animation:okglow 1.8s ease-in-out infinite}.hand .tile.no{opacity:.5;filter:saturate(.6)}.hand .tile.lift{animation:none}.hand .tile.shake{animation:shk .35s}@keyframes shk{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}.tile.ghost.hot{opacity:.85;outline-width:4px;box-shadow:0 0 18px 6px rgba(245,197,66,.8)}@keyframes okglow{0%,100%{box-shadow:0 0 0 3px rgba(245,197,66,.22),0 0 10px 2px rgba(245,197,66,.4)}50%{box-shadow:0 0 0 3px rgba(245,197,66,.34),0 0 18px 4px rgba(245,197,66,.7)}}@media(prefers-reduced-motion:reduce){.hand .tile.ok{animation:none}}.plane .tile.ghost{transition:transform .15s ease,opacity .15s ease}.plane .tile.ghost.hot{opacity:1;transform:scale(1.12);outline:3px solid var(--accent);z-index:7}
 .msg{text-align:center;height:24px;line-height:24px;font-size:13.5px;color:var(--accent);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hand{flex-shrink:0}.board{min-height:0}body:has(.game) .mhx-fab{display:none}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 3px}.homerow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}.homerow .btn{margin:0}.hand{flex-shrink:0}.board{min-height:0}body:has(.game) .mhx-fab{display:none}
 .acts{display:flex;gap:8px;padding:4px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .acts .btn{margin:0;min-height:46px;font-size:15px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -93,7 +93,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="wrap"><h1>دومينو مصري</h1><p class="sub">لعبة دومينو مصرية مجانية. العب ضد الكمبيوتر بثلاث مستويات، أو ادخل غرفة مع صحابك بكود. 2 و3 و4 لاعبين ولعب بفريقين. مهمات يومية وعملات للعب بس تفتح بيها أشكال قطع وطاولات جديدة. اللعبة بتشتغل على الموبايل من غير تحميل.</p><noscript><p class="sub">محتاج تفعّل جافاسكريبت عشان تلعب.</p></noscript></div></div>
 <div id="toast"></div>
 <div id="hold" style="display:none"></div>
 <!-- ad slot: reserved for future ad network code (hidden until enabled) -->
@@ -437,8 +437,9 @@ function head(t,back){return '<div class="bar">'+(back?'<button class="chip" dat
 function home(){
  var done=MIS.filter(function(m){return misVal(m)>=m.g&&!S.d.claimed[m.id];}).length;
  $("#app").innerHTML='<div class="wrap">'+head("",0)+'<h1>🁣 دومينو</h1><p class="sub">دومينو مصري أونلاين. العب ضد الكمبيوتر أو مع صحابك بكود غرفة.</p>'
+ +(savedMatch()?'<div class="card"><h3>مباراة محفوظة</h3><button class="btn" data-act="resume">كمّل المباراة</button><button class="btn g s" data-act="dropsave">امسحها</button></div>':'')
  +'<button class="btn" data-go="play">العب ضد الكمبيوتر</button><button class="btn g" data-go="room">غرفة أصدقاء</button>'
- +'<div class="row" style="margin-top:6px"><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button></div>'
+ +'<div class="homerow"><button class="btn g s" data-go="mis">المهمات'+(done?' ●':'')+'</button><button class="btn g s" data-go="store">المتجر</button><button class="btn g s" data-go="rules">القواعد</button><button class="btn g s" data-act="how">إزاي ألعب؟</button></div>'
  +'<div class="card"><h3>إحصائياتك</h3><div class="sub" style="margin:0 0 8px">لعبت '+S.played+' · كسبت '+S.won+' · أطول سلسلة فوز '+S.best+'</div><button class="btn g s" data-go="stats">كل الإحصائيات</button></div>'
  +'<div class="card"><h3>تنبيهات اللعب</h3><div class="sub" style="margin:0 0 8px">فكّرك بسهرة دومينو يوم الجمعة — تذكير واحد بس في الأسبوع.</div><button class="btn g s" data-act="ntf">'+((window.MHN&&MHN.enabled())?"مفعّل ✓ — إيقاف":"تفعيل")+'</button></div>'+foot()+'</div>';}
 var cfg={n:2,teams:false,lvl:"med"};
@@ -457,7 +458,30 @@ function storeView(){$("#app").innerHTML='<div class="wrap">'+head("المتجر
 function rulesView(){$("#app").innerHTML='<div class="wrap">'+head("القواعد (دومينو مصري)","home")+'<div class="card" style="line-height:1.9;font-size:14.5px">• 28 قطعة (من 0-0 لحد 6-6)، كل لاعب 7 قطع.<br>• في لاعبين اتنين: الباقي (14) سحب. في 3 لاعبين: الباقي (7) سحب. في 4 لاعبين: كل القطع اتوزعت ومفيش سحب.<br>• أول جولة: صاحب أعلى دبل (6-6 وبعده 5-5...) بيبدأ بيه. لو مفيش دبل، بيبدأ صاحب أكبر مجموع. الجولات بعدها بيبدأ الفايز.<br>• اللعب ضد عقارب الساعة: ضيف قطعة مطابقة لأي طرف في الخط.<br>• أول دبل بيتلعب بيتحط بالعرض في نص السلسلة، واللعب بيكمّل من الطرفين (يمين وشمال) بس.<br>• مفيش عندك قطعة؟ دوس «اسحب» واسحب من الباقي بنفسك كل مرة (لو فيه سحب)، ولو الباقي خلص دوس «عدّي». لو 20 ثانية عدّوا من غير حركة، اللعبة بتتحرك لوحدها.<br>• الجولة بتخلص لما حد يخلّص قطعه (فايز)، أو تتقفل (محدش يقدر يلعب): يكسب اللي مجموع قطعه أقل.<br>• النقط: مجموع نقط قطع الخصوم. أول واحد (أو فريق في 2 ضد 2) يوصل 101 نقطة في لعب اتنين، أو 151 نقطة في 3 و4 لاعبين و2 ضد 2، يكسب المباراة.<br>• لو التقفيل تعادل بين خصمين، الجولة بتتعاد من غير نقط.<br>• اللعب أونلاين: لو عدّى 20 ثانية على دورك بيلعب الكمبيوتر بدالك عشان اللعبة متقفش.</div>'+foot()+'</div>';}
 /* ---------- local game ---------- */
 function names(n,teams){var a=["أنت"];var b=["كمبيوتر 1","كمبيوتر 2","كمبيوتر 3"];for(var i=1;i<n;i++)a.push(b[i-1]);return a;}
-function startLocal(){var st=DM.create(cfg.n,cfg.teams);G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false};S.lvl=cfg.lvl;if(!S.hint){S.hint=1;save();setTimeout(function(){toast("القطع اللي منوّرة هي اللي تتلعب. اسحبها على الطاولة أو دوس عليها.");},600);}tick();drawGame();}
+/* ---------- saved match, leave confirm, tutorial, result stats ---------- */
+var MK="mhd.match";
+function saveMatch(){try{if(G&&G.mode==="local"&&G.st&&G.st.phase!=="matchEnd")localStorage.setItem(MK,JSON.stringify({st:G.st,names:G.names,lvl:G.lvl,me:G.me,at:Date.now()}));else localStorage.removeItem(MK);}catch(e){}}
+function savedMatch(){try{var o=JSON.parse(localStorage.getItem(MK)||"null");if(o&&o.st&&o.st.phase!=="matchEnd"&&Date.now()-o.at<7*864e5)return o;}catch(e){}return null;}
+function dropMatch(){try{localStorage.removeItem(MK);}catch(e){}}
+function resumeMatch(){var o=savedMatch();if(!o){toast("مفيش مباراة محفوظة");return;}
+ G={mode:"local",st:o.st,me:o.me||0,names:o.names,lvl:o.lvl||"med",screen:"game",msg:"كملنا المباراة",timer:null,counted:false};
+ try{history.pushState({mhg:1},"");}catch(e){}tick();drawGame();}
+function modal(id,html){var x=document.getElementById(id);if(x)x.remove();var o=document.createElement("div");o.className="ov";o.id=id;o.innerHTML='<div class="box">'+html+'</div>';document.body.appendChild(o);}
+function askLeave(){if(!G){go("home");return;}
+ if(G.screen!=="game"||!G.st||(G.mode==="local"&&G.st.phase==="matchEnd")){if(G.mode==="local")dropMatch();leave();return;}
+ modal("lvov",'<h2>تسيب المباراة؟</h2><div class="endv">'+(G.mode==="local"?"المباراة هتتحفظ وتقدر تكمّلها من الصفحة الرئيسية.":"هتسيب الغرفة وماتقدرش ترجع لها.")+'</div><button class="btn" data-act="lvno">كمّل لعب</button><button class="btn g" data-act="lvyes">اطلع</button>');}
+window.addEventListener("popstate",function(){if(G&&G.screen==="game"){try{history.pushState({mhg:1},"");}catch(e){}if(!document.getElementById("lvov"))askLeave();}});
+document.addEventListener("visibilitychange",function(){if(document.hidden)saveMatch();});
+var TUT=[["🁣","كل لاعب معاه 7 قطع. الهدف تخلّص قطعك الأول، أو تبقى إيدك أقل نقط لو اللعبة اتقفلت."],["👆","في دورك، القطع المنوّرة هي اللي تنفع. اسحب القطعة على الطاولة أو دوس عليها."],["🔄","مفيش قطعة تنفع؟ اضغط اسحب من المخزون. ولو مفيش سحب، اضغط عدّي."],["🏆","الفايز بياخد نقط القطع اللي فاضلة في إيد الباقيين. أول واحد يوصل للهدف بيكسب المباراة وياخد عملات."]];
+function tut(i){i=i||0;var last=i>=TUT.length-1;modal("tutov",'<div style="font-size:44px">'+TUT[i][0]+'</div><h2>إزاي تلعب ('+(i+1)+'/'+TUT.length+')</h2><div class="endv" style="font-size:15px;line-height:1.9;color:var(--ink)">'+TUT[i][1]+'</div><button class="btn" data-act="tnext" data-i="'+(last?-1:i+1)+'">'+(last?"يلا نلعب":"التالي")+'</button>'+(last?"":'<button class="btn g" data-act="tnext" data-i="-1">تخطي</button>'));}
+function recordHist(w,me,opp){S.hist=(S.hist||[]);S.hist.push({w:w?1:0,me:me,opp:opp});if(S.hist.length>20)S.hist=S.hist.slice(-20);}
+function resultStats(st,win){var mt=DM.teamOf(st,G.me),sc=st.scores||[],mine=sc[mt]||0,opp=0;for(var i=0;i<sc.length;i++)if(i!==mt)opp=Math.max(opp,sc[i]||0);
+ var diff=mine-opp,h=(S.hist||[]).slice(0,-1).slice(-5),txt="";
+ if(h.length){var avg=h.reduce(function(a,x){return a+(x.me-x.opp);},0)/h.length,d=Math.round(diff-avg);txt=d>0?"أحسن من متوسط آخر "+h.length+" مباريات بـ "+d+" نقطة":d<0?"أقل من متوسط آخر "+h.length+" مباريات بـ "+(-d)+" نقطة":"زي متوسط آخر "+h.length+" مباريات";}
+ else txt="دي أول مباراة تتسجل. هنقارنك بيها المرة الجاية.";
+ var strip=(S.hist||[]).slice(-6).map(function(x){return '<i class="dot" style="background:'+(x.w?"#4ade80":"#ef4444")+'"></i>';}).join("");
+ return '<div class="endv"><b>نقطك '+mine+'</b> · الخصم '+opp+'<br>'+(win?"فرق لصالحك: ":"الفرق ضدك: ")+Math.abs(diff)+' نقطة</div><div class="endv">'+txt+'</div><div class="endv" dir="ltr">'+strip+'</div>';}
+function startLocal(){var st=DM.create(cfg.n,cfg.teams);G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false};S.lvl=cfg.lvl;try{history.pushState({mhg:1},"");}catch(e){}saveMatch();if(!S.hint){S.hint=1;save();setTimeout(function(){tut(0);},300);}tick();drawGame();}
 function tick(){if(!G||G.mode!=="local")return;clearTimeout(G.timer);var st=G.st;if(st.phase!=="play"||st.turn===G.me)return;
  G.timer=setTimeout(function(){if(!G||G.st!==st||st.phase!=="play")return;var t=st.turn;if(t===G.me)return;
   var a=DM.botAction(st,t,G.lvl);DM.apply(st,t,a);G.msg=a.draw?G.names[t]+" سحب":a.pass?G.names[t]+" عدّى":"";
@@ -478,9 +502,9 @@ function patchHand(items){var hEl=$(".hand");if(!hEl)return;
 function sortHand(){if(!G||!G.st)return;var h=Array.isArray(G.st.hands[G.me])?G.st.hands[G.me]:[];G.sortDir=!G.sortDir;
  var s=h.slice().sort(function(a,b){var d=(b[0]+b[1])-(a[0]+a[1])||Math.max(b[0],b[1])-Math.max(a[0],a[1]);return G.sortDir?d:-d;});
  G.order=s.map(function(t){return t[0]+","+t[1];});G.orderR=G.st.round;drawGame();}
-function afterMove(){if(G.st.phase!=="play")endHook();drawGame();}
+function afterMove(){if(G.st.phase!=="play")endHook();saveMatch();drawGame();}
 function endHook(){var st=G.st;if(G.counted===st.round+":"+st.phase)return;G.counted=st.round+":"+st.phase;
- if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;addC(2);if(w){S.won++;S.d.won++;S.d.ds=(S.d.ds||0)+1;if(G.mode==="local"&&G.lvl==="hard")S.d.hw=(S.d.hw||0)+1;S.streak++;addC(10+Math.min(S.streak,5)*5);S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}save();}}
+ if(st.phase==="matchEnd"){var mine=DM.teamOf(st,G.me),w=st.result&&st.result.winner>=0&&DM.teamOf(st,st.result.winner)===mine;today();S.played++;S.d.played++;addC(2);var _mt=DM.teamOf(st,G.me),_o=0;(st.scores||[]).forEach(function(v,i){if(i!==_mt)_o=Math.max(_o,v||0);});recordHist(w,(st.scores||[])[_mt]||0,_o);dropMatch();if(w){S.won++;S.d.won++;S.d.ds=(S.d.ds||0)+1;if(G.mode==="local"&&G.lvl==="hard")S.d.hw=(S.d.hw||0)+1;S.streak++;addC(10+Math.min(S.streak,5)*5);S.best=Math.max(S.best,S.streak);}else{S.streak=0;S.d.ds=0;}save();}}
 function playTile(t){if(!G)return;var st=G.st,me=G.me;if(st.turn!==me||st.phase!=="play")return;
  if(G.pick&&DM.eq(G.pick.t,t)){G.pick=null;drawGame();return;}
  var ms=DM.legal(st,me).filter(function(m){return DM.eq(m.t,t);});if(!ms.length){toast("القطعة دي مش بتتلعب دلوقتي");var te=document.querySelector('.hand .tile[data-t="'+t.join(",")+'"]');if(te){te.classList.remove("shake");void te.offsetWidth;te.classList.add("shake");}return;}
@@ -488,7 +512,7 @@ function playTile(t){if(!G)return;var st=G.st,me=G.me;if(st.turn!==me||st.phase!
  G.pick={t:t.slice(),ends:ms.map(function(m){return m.end;})};drawGame();}
 function doMove(a){buzz();if(G.mode==="local"){var r=DM.apply(G.st,G.me,a);if(!r.ok){toast("حركة غير صحيحة");return;}G.msg="";afterMove();tick();}
  else{api("/move",{action:a}).then(function(j){if(j&&j.room)setRoom(j.room);});}}
-function nextRound(){killEnd();if(G.mode==="local"){if(G.st.phase==="roundEnd")DM.nextRound(G.st);else G.st=DM.create(G.st.n,G.st.teams);G.counted=false;tick();drawGame();}
+function nextRound(){killEnd();if(G.mode==="local"){if(G.st.phase==="roundEnd")DM.nextRound(G.st);else G.st=DM.create(G.st.n,G.st.teams);G.counted=false;saveMatch();tick();drawGame();}
  else api("/next",{}).then(function(j){if(j&&j.room)setRoom(j.room);});}
 function killEnd(){var x=document.getElementById("endov");if(x)x.remove();}
 function leave(){killEnd();if(G){clearTimeout(G.timer);clearInterval(G.poll);if(G.mode==="online"&&G.token)api("/leave",{}).catch(function(){});}G=null;go("home");}
@@ -542,7 +566,7 @@ function drawGame(){if(!G||!G.st)return;var st=G.st,me=G.me,n=st.n;var app=$("#a
   var o=document.createElement("div");o.className="ov";o.id="endov";
   var title=st.phase==="matchEnd"?(win?"🎉 كسبت المباراة":"خسرت المباراة"):(r.tie?"تعادل — بتتعاد":win?"كسبت الجولة":w?esc(tName(r.winner))+" كسب الجولة":"");
   if(G.prevSeq===st.seq&&G.sndWon!==st.round+st.phase+win){G.sndWon=st.round+st.phase+win;if(win)sndWin();}
-  o.innerHTML='<div class="box"><h2>'+title+'</h2><div class="endv">'+(r.tie?"":(r.blocked?"الجولة اتقفلت، اللي إيده أقل نقط بيكسب. ":"")+"النقط: "+r.pts)+'</div>'+hs+(st.phase==="matchEnd"?'<div class="endv">+'+(win?12:2)+' 🪙</div>':"")+((G.mode==="local"||G.me===0||st.phase==="roundEnd")?'<button class="btn" data-act="next">'+(st.phase==="matchEnd"?"مباراة جديدة":"الجولة الجاية")+'</button>':'<div class="sub">مستني صاحب الغرفة</div>')+'<button class="btn g" data-act="leave">خروج</button></div>';
+  o.innerHTML='<div class="box"><h2>'+title+'</h2><div class="endv">'+(r.tie?"":(r.blocked?"الجولة اتقفلت، اللي إيده أقل نقط بيكسب. ":"")+"النقط: "+r.pts)+'</div>'+hs+(st.phase==="matchEnd"?resultStats(st,win)+'<div class="endv">+'+(win?12:2)+' 🪙</div>':"")+((G.mode==="local"||G.me===0||st.phase==="roundEnd")?'<button class="btn" data-act="next">'+(st.phase==="matchEnd"?"مباراة جديدة":"الجولة الجاية")+'</button>':'<div class="sub">مستني صاحب الغرفة</div>')+'<button class="btn g" data-act="leave">خروج</button></div>';
   document.body.appendChild(o);}}
 function updT(){if(!G||!G.st||G.st.phase!=="play"||G.screen!=="game")return;var el=$("#tleft");var left=Math.max(0,Math.ceil((TURNMS-(Date.now()-(G.turnAtC||Date.now())))/1000));if(el){el.textContent=left;el.className="tleft"+(left<=5?" low":"");el.id="tleft";}
  if(G.mode==="local"&&left<=0&&G.st.turn===G.me&&G.autoDone!==G.st.seq){G.autoDone=G.st.seq;var a=DM.botAction(G.st,G.me,"easy");toast("خلص الوقت — اتلعبت لوحدها");doMove(a);}}
@@ -637,7 +661,13 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  var a=t.dataset.act;
  if(a==="startLocal")startLocal();
  else if(a==="next")nextRound();
- else if(a==="leave")leave();
+ else if(a==="leave")askLeave();
+ else if(a==="lvyes"){var lv=document.getElementById("lvov");if(lv)lv.remove();saveMatch();leave();}
+ else if(a==="lvno"){var lv2=document.getElementById("lvov");if(lv2)lv2.remove();}
+ else if(a==="resume")resumeMatch();
+ else if(a==="dropsave"){dropMatch();home();}
+ else if(a==="how")tut(0);
+ else if(a==="tnext"){var tv=document.getElementById("tutov");if(tv)tv.remove();var ti=+t.dataset.i;if(ti>=0)tut(ti);}
  else if(a==="draw"){if(G.mode==="online")api("/move",{action:{draw:true}}).then(function(j){if(j&&j.room)setRoom(j.room);});else doMove({draw:true});}
  else if(a==="pass"){if(G.mode==="online")api("/move",{action:{pass:true}}).then(function(j){if(j&&j.room)setRoom(j.room);});else doMove({pass:true});}
  else if(a==="admin"){if(window.MHAdmin)MHAdmin.open();}
