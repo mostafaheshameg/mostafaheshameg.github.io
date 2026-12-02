@@ -339,6 +339,51 @@ function findBlobs(img,M,g,sdx,sdyn){
   }
   return out;
 }
+// color-dominance detector: players wear team colors that stand out from the room palette.
+// Finds the strongest non-background color families, then blobs of exactly those colors.
+function seedColors(imgs,bgCols){
+  const H={};
+  imgs.forEach(im=>{const w=im.width,h=im.height,d=im.data;
+    for(let y=Math.floor(h*0.2);y<h*0.95;y+=3)for(let x=0;x<w;x+=3){const o=(y*w+x)*4,r=d[o],g=d[o+1],b=d[o+2];
+      if(Math.max(r,g,b)-Math.min(r,g,b)<45)continue;
+      if(r+g+b<150)continue;
+      if(bgCols.some(c=>(r-c[0])**2+(g-c[1])**2+(b-c[2])**2<70*70))continue;
+      const k=(r>>4)+','+(g>>4)+','+(b>>4),e=H[k]=H[k]||[0,0,0,0];e[0]++;e[1]+=r;e[2]+=g;e[3]+=b}});
+  const bins=Object.values(H).filter(e=>e[0]>=30).map(e=>({n:e[0],c:[e[1]/e[0],e[2]/e[0],e[3]/e[0]]})).sort((a,b)=>b.n-a.n);
+  const seeds=[];
+  for(const b of bins){
+    if(seeds.length>=4)break;
+    const sd=seeds.find(t=>(t.c[0]-b.c[0])**2+(t.c[1]-b.c[1])**2+(t.c[2]-b.c[2])**2<60*60);
+    if(sd)sd.n+=b.n;else seeds.push({n:b.n,c:b.c.slice()});
+  }
+  return seeds.map(t=>t.c);
+}
+function colorBlobs(img,seeds){
+  const w=img.width,h=img.height,d=img.data,gw=Math.floor(w/3),gh=Math.floor(h/3),out=[];
+  seeds.forEach(sc=>{
+    const mask=new Uint8Array(gw*gh);
+    for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const o=(gy*3*w+gx*3)*4;
+      const a=d[o]-sc[0],b=d[o+1]-sc[1],c=d[o+2]-sc[2];if(a*a+b*b+c*c<64*64)mask[gy*gw+gx]=1}
+    const seen=new Uint8Array(gw*gh);
+    for(let i=0;i<gw*gh;i++){
+      if(!mask[i]||seen[i])continue;
+      const st=[i];seen[i]=1;let sx=0,sy=0,sr=0,sg=0,sb=0,n=0,minx=gw,maxx=0,miny=gh,maxy=0;
+      while(st.length){const j=st.pop(),gx=j%gw,gy=(j/gw)|0,o=(gy*3*w+gx*3)*4;
+        sx+=gx;sy+=gy;sr+=d[o];sg+=d[o+1];sb+=d[o+2];n++;
+        if(gx<minx)minx=gx;if(gx>maxx)maxx=gx;if(gy<miny)miny=gy;if(gy>maxy)maxy=gy;
+        if(gx>0&&mask[j-1]&&!seen[j-1]){seen[j-1]=1;st.push(j-1)}
+        if(gx<gw-1&&mask[j+1]&&!seen[j+1]){seen[j+1]=1;st.push(j+1)}
+        if(gy>0&&mask[j-gw]&&!seen[j-gw]){seen[j-gw]=1;st.push(j-gw)}
+        if(gy<gh-1&&mask[j+gw]&&!seen[j+gw]){seen[j+gw]=1;st.push(j+gw)}}
+      const bw=(maxx-minx+1)/gw,bh=(maxy-miny+1)/gh;
+      if(n>=5&&n<=500&&bh>bw*0.3&&bh<bw*4){const pad=bh*0.35;
+        out.push({seed:1,cx:(sx/n)/gw,cy:(sy/n)/gh,col:[sr/n,sg/n,sb/n],size:n,
+          sx:Math.max(0,minx/gw-bw*0.3),ex:Math.min(1,(maxx+1)/gw+bw*0.3),
+          sy:Math.max(0,miny/gh-pad),ey:Math.min(1,(maxy+1)/gh+pad*0.5)})}
+    }
+  });
+  return out;
+}
 let cands=[],detRunning=false;
 $('detect').onclick=async()=>{
   if(detRunning||analyzing)return;detRunning=true;
@@ -365,6 +410,8 @@ $('detect').onclick=async()=>{
   const bgHist={};
   for(let i=0;i<med.g.length;i+=3){const k=(med.g[i]>>4)+','+(med.g[i+1]>>4)+','+(med.g[i+2]>>4);bgHist[k]=(bgHist[k]||0)+1}
   const bgCols=Object.keys(bgHist).sort((a,b)=>bgHist[b]-bgHist[a]).slice(0,4).map(k=>k.split(',').map(v=>v*16+8));
+  // a seed color that covers lots of the static background (floor, wall) is not a team color
+  const seedsRaw=seedColors(imgs,bgCols);window.__seedsRaw=seedsRaw.map(c=>c.map(Math.round));const seeds=seedsRaw.filter(c=>{let m=0,tot=0;for(let i=0;i<med.g.length;i+=3){tot++;if((med.g[i]-c[0])**2+(med.g[i+1]-c[1])**2+(med.g[i+2]-c[2])**2<55*55)m++}return m/tot<0.03&&Math.max(...c)-Math.min(...c)>=60});window.__seeds=seeds;
   const frameBlobs=[];
   for(let k=0;k<NF;k++){
     const sh=bestShift(grids[k],med);
@@ -378,6 +425,9 @@ $('detect').onclick=async()=>{
       if(dup){if(z.size>dup.size)Object.assign(dup,z)}
       else merged.push(z);
     });
+    const addDedupe=b=>{if(!merged.find(f=>Math.abs(f.cx-b.cx)<0.05&&Math.abs(f.cy-b.cy)<0.06&&((f.col[0]-b.col[0])**2+(f.col[1]-b.col[1])**2+(f.col[2]-b.col[2])**2)<60*60))merged.push(b)};
+    colorBlobs(imgs[k],seeds).forEach(addDedupe);
+    colorBlobs(zimgs[k],seeds).forEach(z=>{z.cy/=2;z.sy/=2;z.ey/=2;addDedupe(z)});
     merged.forEach(b=>b.t=imgs[k].t);
     frameBlobs.push(merged);
     $('detProg').textContent='بيدور على اللاعيبة... '+ar(Math.round((k+1)/NF*100))+'٪';
@@ -401,14 +451,15 @@ $('detect').onclick=async()=>{
       if(best){
         best.col=best.col.map((v,i)=>(v*best.n+b.col[i])/(best.n+1));
         best.cx=(best.cx*best.n+b.cx)/(best.n+1);best.cy=(best.cy*best.n+b.cy)/(best.n+1);
+        if(b.seed)best.seed=1;
         best.n++;best.lastK=k;best.times[b.t]=1;best.lx=b.cx;best.ly=b.cy;
         if(b.size>best.big.size)best.big=b;
-      }else clusters.push({col:b.col.slice(),cx:b.cx,cy:b.cy,n:1,lastK:k,times:{[b.t]:1},big:b,fx:b.cx,fy:b.cy,lx:b.cx,ly:b.cy});
+      }else clusters.push({seed:b.seed,col:b.col.slice(),cx:b.cx,cy:b.cy,n:1,lastK:k,times:{[b.t]:1},big:b,fx:b.cx,fy:b.cy,lx:b.cx,ly:b.cy});
     });
   });
   // strict auto-filtering: keep only likely on-court players, move the rest to "more"
   const spread=c=>Math.max(...c.col)-Math.min(...c.col);
-  const ok=c=>c.n>=2&&c.big.size>=12;
+  const ok=c=>c.seed?c.big.size>=8:(c.n>=2&&c.big.size>=12);
   const pwv=+$('pw').value||40,phv=+$('ph').value||20;
   let Hd=null;
   if(calDone&&corners.length==4){try{Hd=solveH(corners,[[0,0],[pwv,0],[pwv,phv],[0,phv]])}catch(e){}}
@@ -416,10 +467,11 @@ $('detect').onclick=async()=>{
     if(c.big.ey>=0.97)return 'قريب من الكاميرا'; // foreground spectators touch the bottom edge
     if(c.big.sy<=0.01||c.big.sx<=0.005||c.big.ex>=0.995)return 'على طرف الصورة';
     if((c.col[0]+c.col[1]+c.col[2])/3<80)return 'غامق أوي';
-    if(Object.keys(c.times).length<2)return 'ظهر في فريم واحد بس';
+    if(c.big.cy>0.82&&c.seed)return 'شريط النتيجة';
+    if(Object.keys(c.times).length<2&&!c.seed)return 'ظهر في فريم واحد بس';
     // static across all sightings: wall panels, door frames, logo edges — players move
-    if(Object.keys(c.times).length>=3&&((c.lx-c.fx)**2+(c.ly-c.fy)**2)<0.03*0.03)return 'ثابت مكانه';
-    if(c.big.size<25)return 'صغير أوي';
+    if(!c.seed&&Object.keys(c.times).length>=3&&((c.lx-c.fx)**2+(c.ly-c.fy)**2)<0.03*0.03)return 'ثابت مكانه';
+    if(c.big.size<25&&!c.seed)return 'صغير أوي';
     if(spread(c)<40)return 'ألوانه قريبة من الخلفية';
     // background-colored: wall/floor/line patches that shake misaligned
     for(const bg of bgCols){const dr=c.col[0]-bg[0],dg=c.col[1]-bg[1],db=c.col[2]-bg[2];
@@ -429,6 +481,7 @@ $('detect').onclick=async()=>{
     return null;
   };
   const pass=clusters.filter(c=>ok(c)&&!why(c));
+  window.__cl=clusters.map(c=>({col:c.col.map(Math.round),n:c.n,size:c.big.size,fr:Object.keys(c.times).length,cx:+c.cx.toFixed(2),cy:+c.cy.toFixed(2),ey:+c.big.ey.toFixed(2),why:why(c),ok:ok(c)}));
   // main team colors: top 2 vivid color families among survivors, by sightings
   // team colors must differ strongly from the background palette, else wall patches hijack a slot
   const farFromBg=c=>bgCols.every(bg=>{const dr=c.col[0]-bg[0],dg=c.col[1]-bg[1],db=c.col[2]-bg[2];return dr*dr+dg*dg+db*db>60*60});
