@@ -324,6 +324,7 @@ function layoutBoard(st) {
         ry = ty + 4; dir = -dir; fx = dir > 0 ? tx : tx + 2; run = 1; continue;
       }
       var d = dir > 0 ? [t[near], t[far]] : [t[far], t[near]];
+      if (dbl && lastIt && lastIt.turn && run === 1) ry += 1; // double right after a corner: shift the corridor so it sits clear of the corner tile and centred on the row
       if (dbl) { items.push(lastIt = { t: d, i: i, arm: "C", x: dir > 0 ? fx : fx - 2, y: ry - 1, w: 2, h: 4, v: true }); fx += dir > 0 ? 2 : -2; }
       else { items.push(lastIt = { t: d, i: i, arm: "C", x: dir > 0 ? fx : fx - 4, y: ry, w: 4, h: 2, v: false }); fx += dir > 0 ? 4 : -4; }
       run++;
