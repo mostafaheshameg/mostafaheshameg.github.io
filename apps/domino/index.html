@@ -565,7 +565,13 @@ function storyText(st){var h=G.story||[],mine=DM.teamOf(st,G.me),sc=st.scores||[
  return "حكاية الماتش 🀄\n"+L.map(function(x){return "• "+x;}).join("\n")+"\nتعالى نلعب: https://mostafaheshameg.github.io/apps/domino/";}
 function shareStory(){if(!G||!G.st)return;var t=storyText(G.st);try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){toast("اتنسخ، ابعته لصحابك");},function(){toast(t);});}catch(e){toast(t);}}
 function shareStats(){var t=shareText();try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){toast("اتنسخ، ابعته لصحابك");},function(){toast(t);});}catch(e){toast(t);}}
-function h2hHtml(){var h=S.h2h||{},ks=Object.keys(h);if(!ks.length)return "";ks.sort(function(a,b){return (h[b].w+h[b].l)-(h[a].w+h[a].l);});return '<div class="card"><h3>سجلك مع صحابك</h3>'+ks.slice(0,8).map(function(k){var e=h[k];return '<div class="mis"><div class="t">'+esc(k)+'</div><b>'+e.w+' فوز · '+e.l+' خسارة</b></div>';}).join("")+'</div>';}
+function h2hPts(e){return (e.w||0)*3;}
+function h2hHtml(){var h=S.h2h||{},ks=Object.keys(h);if(!ks.length)return "";ks.sort(function(a,b){return h2hPts(h[b])-h2hPts(h[a])||(h[b].w-h[b].l)-(h[a].w-h[a].l);});
+ var MED=["🥇","🥈","🥉"];
+ return '<div class="card"><h3>شبكة القهوة ☕🏆</h3><div class="sub" style="margin:0 0 8px">نقاطك ضد صحابك: 3 لكل فوز. اللي فوق هو اللي عليك أكتر 😉</div>'+ks.slice(0,8).map(function(k,i){var e=h[k];return '<div class="mis"><div class="t">'+(MED[i]||"")+' '+esc(k)+'</div><b>'+(e.w||0)+' فوز · '+(e.l||0)+' خسارة · '+h2hPts(e)+' نقطة</b></div>';}).join("")+'<button class="btn g s" data-act="shareLeague">شارك الشبكة 📣</button></div>';}
+function shareLeague(){var h=S.h2h||{},ks=Object.keys(h);if(!ks.length)return;ks.sort(function(a,b){return h2hPts(h[b])-h2hPts(h[a])||(h[b].w-h[b].l)-(h[a].w-h[a].l);});
+ var t="شبكة القهوة عندي في الدومينو ☕🏆: "+ks.slice(0,3).map(function(k,i){return ["🥇","🥈","🥉"][i]+" "+k+" ("+h2hPts(h[k])+" نقطة)";}).join("، ")+" تعالى العب معانا: https://mostafaheshameg.github.io/apps/domino/";
+ try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){toast("اتنسخ، ابعته لصحابك");},function(){toast(t);});}catch(e){toast(t);}}
 function h2hLine(st){if(G.mode!=="online"||!G.room||!G.room.seats)return "";var mt=DM.teamOf(st,G.me),h=S.h2h||{},out=[];G.room.seats.forEach(function(x,i){if(!x||x.bot||i===G.me||DM.teamOf(st,i)===mt)return;var e=h[String(x.name||"").slice(0,20)];if(e)out.push(esc(x.name)+": "+e.w+" - "+e.l);});return out.length?'<div class="endv">سجلك: '+out.join(" · ")+'</div>':"";}
 function resultStats(st,win){var mt=DM.teamOf(st,G.me),sc=st.scores||[],mine=sc[mt]||0,opp=0;for(var i=0;i<sc.length;i++)if(i!==mt)opp=Math.max(opp,sc[i]||0);
  var diff=mine-opp,h=(S.hist||[]).slice(0,-1).slice(-5),txt="";
@@ -955,6 +961,7 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  else if(a==="prL")prPick("l");
  else if(a==="prX")prClose();
  else if(a==="fzm"){S.focus=!S.focus;save();fzm();home();}
+ else if(a==="shareLeague")shareLeague();
  else if(a==="week")shareWeek();
  else if(a==="story")shareStory();
  else if(a==="sameRoom"){cfg.same=!cfg.same;roomMenu();}
