@@ -18272,6 +18272,7 @@ function mxlXpcPrs(){
 
 // v180 «شارة بطل الاختصارات» — mastery tracker + shareable certificate picture
 MXL_XPC_PAGES.push({id:"chp",icon:"🏅",t:"شارة بطل الاختصارات",d:"عدّاد إتقانك للـ 72 اختصار — شارات عند 25% و50% و75% وشهادة بطل بصورة تقدر تشاركها عند المية"});
+MXL_XPC_PAGES.push({id:"fng",icon:"🖐",t:"خريطة الأصابع",d:"الـ 71 اختصار متقسمين على أصابعك بالطباعة باللمس — شوف اختصارات كل صباع وتدرّب عليها لوحدها"});
 
 function xpcMastBump(k,d){
  store.chd=store.chd||{f:"all",pos:0,qi:0,ans:null,score:0,streak:0,best:0,rounds:0,total:0,right:0};
@@ -18415,6 +18416,7 @@ function mxlXpcPage(id){
  if(id==="mst"){mxlXpcMst();return;}
  if(id==="prs"){mxlXpcPrs();return;}
  if(id==="chp"){mxlXpcChp();return;}
+ if(id==="fng"){mxlXpcFng();return;}
  mxlXpc();
 }
 function xpcKtsRows(q){
@@ -19218,7 +19220,7 @@ if(OWN){
   if(mxView==="mxlDvCase"){mxlDv();return;}
   if(mxView==="mxlPk"){mxlTools();return;}
   if(mxView==="mxlPkCase"){mxlPk();return;}
-  if(mxView==="mxlXpcKts"||mxView==="mxlXpcKbd"||mxView==="mxlXpcChd"||mxView==="mxlXpcMst"||mxView==="mxlXpcPrs"||mxView==="mxlXpcChp"){mxlXpc();return;}
+  if(mxView==="mxlXpcKts"||mxView==="mxlXpcKbd"||mxView==="mxlXpcChd"||mxView==="mxlXpcMst"||mxView==="mxlXpcPrs"||mxView==="mxlXpcChp"||mxView==="mxlXpcFng"){mxlXpc();return;}
   if(mxView==="mxlXpcDuel"){location.hash="";mxlXpc();return;}
   if(mxView==="mxlXpc"){mxlTools();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
@@ -19250,5 +19252,130 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
+// v182 «خريطة الأصابع» — touch-typing finger ownership of the 71 keyboard shortcuts + per-finger drill
+var FNG_FINGERS=[
+ {id:"lp",t:"خنصر الشمال",keys:["Esc","Tab","A","Z","F1","1"]},
+ {id:"lr",t:"بنصر الشمال",keys:["W","S","F3"]},
+ {id:"lm",t:"وسطاني الشمال",keys:["E","D","C","F4"]},
+ {id:"li",t:"سبابة الشمال",keys:["R","T","F","V","B","F5"]},
+ {id:"th",t:"الإبهام (الإيدين)",keys:["Space"]},
+ {id:"ri",t:"سبابة اليمين",keys:["Y","U","N","M"]},
+ {id:"rm",t:"وسطاني اليمين",keys:["I","<"]},
+ {id:"rr",t:"بنصر اليمين",keys:["L",".","9"]},
+ {id:"rp",t:"خنصر اليمين",keys:["P","0","=","Enter","Delete","←","↑","→","↓","Home","End","Page Up","Page Down","Print Screen","PrtSc","F10","F12"]}
+];
+window.FNG_FINGERS=FNG_FINGERS;
+var fngSt={f:null,mode:"map",i:0,sc:0,ans:null};
+function fngRows(f){
+ return MXL_KTS.filter(function(r){
+  if(r.d.indexOf("مش واضح")!==-1)return false;
+  var fk=r.k.split(" + ").pop();
+  if(fk==="Click")return false;
+  return f.keys.indexOf(fk)!==-1;
+ });
+}
+function fngById(id){for(var i=0;i<FNG_FINGERS.length;i++)if(FNG_FINGERS[i].id===id)return FNG_FINGERS[i];return null;}
+function mxlXpcFng(){
+ setV("mxlXpcFng");mxCat=-1;setT("خريطة الأصابع");setBack(true);
+ var h=xpcCSS()+'<style>.fngHand{display:flex;gap:8px}.fngCol{flex:1;display:flex;flex-direction:column;gap:6px}'
+ +'.fngF{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:right;width:100%}'
+ +'.fngF b{font-size:14px}.fngF small{color:#64748b;font-size:11px;font-weight:700}'
+ +'.fngK{display:inline-block;background:#1e293b;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px;white-space:nowrap;direction:ltr}'
+ +'.fngQ{font-size:18px;font-weight:800;text-align:center;line-height:1.8;margin:8px 0 2px}'
+ +'.fngOk{border-color:var(--green)!important;background:var(--mint)!important}'
+ +'.fngNo{border-color:#dc2626!important;background:#fef2f2!important}'
+ +'</style>';
+ if(fngSt.mode==="map"){
+  var mx=0,mxi=null,tot=0;
+  FNG_FINGERS.forEach(function(f){var n=fngRows(f).length;tot+=n;if(n>mx){mx=n;mxi=f;}});
+  h+='<div class="card"><h3 style="text-align:center">🖐 خريطة الأصابع</h3>'
+  +'<div class="sub" style="text-align:center">الـ '+tot+' اختصار متقسمين على أصابعك على حسب الطباعة باللمس — المفتاح الأخير في الاختصار هو اللي بيحدد الصباع، وCtrl وShift وAlt بتتداس بإيدك التانية.</div>'
+  +'<div class="sub" style="text-align:center;margin-top:4px">أنشط صباع عندك: <b>'+mxi.t+'</b> — مسؤول عن '+mx+' اختصار!</div></div>';
+  h+='<div class="fngHand"><div class="fngCol"><div class="sub" style="text-align:center;font-weight:800">✋ اليد الشمال</div>';
+  FNG_FINGERS.slice(0,4).forEach(function(f){
+   h+='<button class="fngF" data-fngf="'+f.id+'"><span style="font-size:20px">☝️</span><span style="flex:1"><b>'+f.t+'</b><br><small>'+fngRows(f).length+' اختصار</small></span></button>';
+  });
+  h+='</div><div class="fngCol"><div class="sub" style="text-align:center;font-weight:800">اليد اليمين 🤚</div>';
+  FNG_FINGERS.slice(5).forEach(function(f){
+   h+='<button class="fngF" data-fngf="'+f.id+'"><span style="font-size:20px">☝️</span><span style="flex:1"><b>'+f.t+'</b><br><small>'+fngRows(f).length+' اختصار</small></span></button>';
+  });
+  h+='</div></div>';
+  var th=fngById("th");
+  h+='<button class="fngF" data-fngf="th" style="margin-top:8px;justify-content:center"><span style="font-size:20px">👍</span><span><b>'+th.t+'</b> — <small>'+fngRows(th).length+' اختصار</small></span></button>';
+  h+='<div class="sub" style="text-align:center;margin-top:8px;color:#64748b">دوس على أي صباع تشوف الاختصارات بتاعته وتتدرب عليها 👇</div>';
+  mx$("#app").innerHTML=h;
+  mx$("#app").querySelectorAll("[data-fngf]").forEach(function(el){
+   el.addEventListener("click",function(){fngSt={f:el.getAttribute("data-fngf"),mode:"d",i:0,sc:0,ans:null};mxlXpcFng();});
+  });
+  return;
+ }
+ var f=fngById(fngSt.f);
+ var rows=fngRows(f);
+ if(fngSt.mode==="d"){
+  h+='<div class="card"><h3 style="text-align:center">☝️ '+f.t+'</h3>'
+  +'<div class="sub" style="text-align:center">الصباع ده مسؤول عن '+rows.length+' اختصار من اللي عندك:</div>';
+  rows.forEach(function(r){
+   h+='<div class="xpcRow"><span class="fngK">'+esc(r.k)+'</span><span class="xpcD">'+esc(r.d)+'</span></div>';
+  });
+  if(rows.length>=2)h+='<button class="btn" id="fngGo" style="margin-top:10px">تدريب سريع ('+Math.min(5,rows.length)+' أسئلة) 🎮</button>';
+  else h+='<div class="sub" style="text-align:center;margin-top:8px;color:#64748b">اختصار واحد بس — احفظه وخلاص 😄</div>';
+  h+='<button class="btn g" id="fngBack" style="margin-top:8px">ارجع للخريطة</button></div>';
+  mx$("#app").innerHTML=h;
+  var gb=mx$("#fngGo");
+  if(gb)gb.addEventListener("click",function(){fngSt.mode="q";fngSt.i=0;fngSt.sc=0;fngSt.ans=null;mxlXpcFng();});
+  mx$("#fngBack").addEventListener("click",function(){fngSt={f:null,mode:"map",i:0,sc:0,ans:null};mxlXpcFng();});
+  return;
+ }
+ if(fngSt.mode==="done"){
+  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+(fngSt.sc===fngSt.i?"🏆":"💪")+'</div>'
+  +'<div class="fngQ">جبت '+fngSt.sc+' من '+fngSt.i+'</div>'
+  +'<div class="sub" style="text-align:center;margin-top:6px">'+(fngSt.sc===fngSt.i?f.t+' بقى جاهز! جرّب صباع تاني.':'راجع لستة '+f.t+' وارجع تاني.')+'</div>'
+  +'<button class="btn" id="fngAgain" style="margin-top:12px">تدريب تاني 🔁</button>'
+  +'<button class="btn g" id="fngMap" style="margin-top:8px">ارجع للخريطة</button></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#fngAgain").addEventListener("click",function(){fngSt.mode="q";fngSt.i=0;fngSt.sc=0;fngSt.ans=null;mxlXpcFng();});
+  mx$("#fngMap").addEventListener("click",function(){fngSt={f:null,mode:"map",i:0,sc:0,ans:null};mxlXpcFng();});
+  return;
+ }
+ // drill: 5 questions (or pool size), options only from this finger's own shortcuts
+ var len=Math.min(5,rows.length);
+ if(fngSt.i>=len){fngSt.mode="done";mxlXpcFng();return;}
+ var row=rows[fngSt.i%rows.length];
+ var opts=[row.k];
+ for(var d=1;d<rows.length&&opts.length<Math.min(4,rows.length);d++){var kk=rows[(fngSt.i+d)%rows.length].k;if(opts.indexOf(kk)===-1)opts.push(kk);}
+ var cpos=fngSt.i%opts.length;
+ var cur=opts[0];opts[0]=opts[cpos];opts[cpos]=cur;
+ h+='<div class="card"><h3 style="text-align:center">☝️ تدريب '+f.t+'</h3>'
+ +'<div class="card" style="margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>سؤال '+(fngSt.i+1)+' من '+len+'</span><span>النقاط: '+fngSt.sc+'</span></div>'
+ +'<div class="sub" style="margin-top:8px">إيه الاختصار اللي بيعمل:</div>'
+ +'<div class="fngQ">'+esc(row.d)+'</div>';
+ opts.forEach(function(o,oi){
+  var cls="qopt";
+  if(fngSt.ans!==null){
+   if(opts[oi]===row.k)cls+=" fngOk";
+   else if(oi===fngSt.ans)cls+=" fngNo";
+  }
+  h+='<button class="'+cls+'" data-fngo="'+oi+'"'+(fngSt.ans!==null?" disabled":"")+' style="direction:ltr;font-weight:700">'+esc(o)+'</button>';
+ });
+ if(fngSt.ans!==null){
+  if(opts[fngSt.ans]===row.k)h+='<div class="feedback ok">صح! '+f.t+' شغال 🎉</div>';
+  else h+='<div class="feedback bad">غلط — الصح: <b dir="ltr">'+esc(row.k)+'</b></div>';
+  h+='<button class="btn" id="fngNext" style="margin-top:10px">'+(fngSt.i>=len-1?"النتيجة 🏁":"التالي ⬅")+'</button>';
+ }
+ h+='</div></div>';
+ mx$("#app").innerHTML=h;
+ mx$("#app").querySelectorAll("[data-fngo]").forEach(function(el){
+  el.addEventListener("click",function(){
+   if(fngSt.ans!==null)return;
+   var oi=+el.getAttribute("data-fngo");
+   fngSt.ans=oi;
+   if(opts[oi]===row.k)fngSt.sc++;
+   mxlXpcFng();
+  });
+ });
+ var nx=mx$("#fngNext");
+ if(nx)nx.addEventListener("click",function(){fngSt.ans=null;fngSt.i++;mxlXpcFng();});
+}
+
 window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,grw:mxlGrw,grwc:mxlGrwCase,cur:mxlCur,curc:mxlCurCase,stk:mxlStk,stkc:mxlStkCase,txm:mxlTxm,txmc:mxlTxmCase,bnz:mxlBnz,bnzc:mxlBnzCase,dyw:mxlDyw,dywc:mxlDywCase,rtg:mxlRtg,rtgc:mxlRtgCase,ksh:mxlKsh,kshc:mxlKshCase,stw:mxlStw,stwc:mxlStwCase,khr:mxlKhr,khrc:mxlKhrCase,drg:mxlDrg,drgc:mxlDrgCase,bqt:mxlBqt,bqtc:mxlBqtCase,hsl:mxlHsl,hslc:mxlHslCase,wsf:mxlWsf,wsfc:mxlWsfCase,ord:mxlOrd,ordc:mxlOrdCase,gym:mxlGym,gymc:mxlGymCase,ktb:mxlKtb,ktbc:mxlKtbCase,ksm:mxlKsm,ksmc:mxlKsmCase,tzk:mxlTzk,tzkc:mxlTzkCase,trm:mxlTrm,trmc:mxlTrmCase,tnk:mxlTnk,tnkc:mxlTnkCase,qsm:mxlQsm,qsmc:mxlQsmCase,shn:mxlShn,shnc:mxlShnCase,ywm:mxlYwm,ywmc:mxlYwmCase,njh:mxlNjh,njhc:mxlNjhCase,msf:mxlMsf,msfc:mxlMsfCase,swq:mxlSwq,swqc:mxlSwqCase,dqq:mxlDqq,dqqc:mxlDqqCase,srr:mxlSrr,srrc:mxlSrrCase,mtr:mxlMtr,mtrc:mxlMtrCase,fkh:mxlFkh,fkhc:mxlFkhCase,wzn:mxlWzn,wznc:mxlWznCase,prk:mxlPrk,prkc:mxlPrkCase,qta:mxlQta,qtac:mxlQtaCase,dkh:mxlDkh,dkhc:mxlDkhCase,gsl:mxlGsl,gslc:mxlGslCase,trt:mxlTrt,trtc:mxlTrtCase,mws:mxlMws,mwsc:mxlMwsCase,hyt:mxlHyt,hytc:mxlHytCase,syd:mxlSyd,sydc:mxlSydCase,lst:mxlLst,lstc:mxlLstCase,zbn:mxlZbn,zbnc:mxlZbnCase,eys:mxlEys,eysc:mxlEysCase,mdb:mxlMdb,mdbc:mxlMdbCase,blt:mxlBlt,bltc:mxlBltCase,rhl:mxlRhl,rhlc:mxlRhlCase,xpc:mxlXpc,xpcp:mxlXpcPage,mkh:mxlMkh,mkhc:mxlMkhCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},curCat:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
