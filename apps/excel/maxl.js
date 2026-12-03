@@ -17995,7 +17995,8 @@ function mxlXpcChd(){
   h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">🏆</div>'
   +'<div class="xpcChdQ">نتيجتك: '+st.score+' من 10</div>'
   +'<div class="sub" style="text-align:center">أفضل سلسلة صح: '+st.best+' 🔥 · الجولات: '+st.rounds+' · مجموع إجاباتك الصح: '+st.right+' من '+st.total+'</div>'
-  +'<button class="btn" id="xpcChdAgain" style="margin-top:10px">🔄 جولة جديدة</button></div>';
+  +'<button class="btn" id="xpcChdAgain" style="margin-top:10px">🔄 جولة جديدة</button>'
+  +'<button class="btn g" id="xpcChdDuel" style="margin-top:8px">🤜🤛 تحدي صاحبك بالجولة دي</button><div id="xpcChdDuelOut"></div></div>';
  }else{
   var q=xpcChdQ(pool,st.pos+st.qi);
   h+='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>سؤال '+(st.qi+1)+' من 10</span><span>النقاط: '+st.score+' · السلسلة: '+st.streak+' 🔥</span></div>'
@@ -18027,6 +18028,19 @@ function mxlXpcChd(){
  });
  var again=mx$("#xpcChdAgain");
  if(again)again.addEventListener("click",function(){st.pos+=10;st.qi=0;st.ans=null;st.score=0;ssave();mxlXpcChd();});
+ var dlb=mx$("#xpcChdDuel");
+ if(dlb)dlb.addEventListener("click",function(){
+  var secC={all:"a",alt:"l",shift:"s",ctrl:"c"}[st.f]||"a";
+  var idx=[];for(var i2=0;i2<10;i2++)idx.push(((st.pos+i2)%pool.length).toString(36));
+  var link=SHARE_URL+"#/maxl/xd/"+secC+"."+idx.join("-")+"."+st.score;
+  mx$("#xpcChdDuelOut").innerHTML='<div class="taskbox" style="margin-top:10px"><b>اللينك جاهز!</b> ابعته لصاحبك — هيحل نفس الأسئلة العشرة وهيشوف نتيجتك ('+st.score+'/10) جنب نتيجته:<br><code dir="ltr" style="word-break:break-all;font-size:12px">'+esc(link)+'</code></div><button class="btn g" id="xpcChdDuelCopy" style="margin-top:6px">انسخ اللينك</button>';
+  mx$("#xpcChdDuelCopy").onclick=function(){
+   var b2=this;
+   function dn(){b2.textContent="اللينك اتنسخ ✓";setTimeout(function(){b2.textContent="انسخ اللينك";},1800);}
+   function fb(){var ta=document.createElement("textarea");ta.value=link;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");dn();}catch(e){prompt("انسخ اللينك:",link);}ta.remove();}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(dn,fb);else fb();
+  };
+ });
  if(st.qi<10){
   var q2=xpcChdQ(pool,st.pos+st.qi);
   mx$("#app").querySelectorAll("[data-xpcchdo]").forEach(function(el){
@@ -18325,6 +18339,73 @@ function mxlXpcChp(){
    a.click();
   });
  }
+}
+
+// v181 «تحدي صاحبك بالاختصارات» — serverless friend duel: the link carries the questions + score
+var xpcDl={i:0,sc:0,ans:null};
+function mxlXpcDuel(idxs,opp,sec){
+ setV("mxlXpcDuel");mxCat=-1;setT("تحدي صاحبك بالاختصارات");setBack(true);
+ var pool=xpcChdPool(sec||"all");
+ var h=xpcCSS()+'<style>.xpcChdQ{font-size:18px;font-weight:800;text-align:center;line-height:1.8;margin:8px 0 2px}'
+ +'.xpcChdOpt{text-align:center;direction:ltr;font-weight:700}'
+ +'.xpcChdOk{border-color:var(--green)!important;background:var(--mint)!important}'
+ +'.xpcChdNo{border-color:#dc2626!important;background:#fef2f2!important}'
+ +'</style>';
+ if(xpcDl.i<0){
+  h+='<div class="card" style="text-align:center"><h3>🤜🤛 صاحبك متحداك!</h3>'
+  +'<div class="sub">جاب <b>'+opp+' من 10</b> في تحدي الاختصارات — العب نفس الأسئلة العشرة بالظبط وشوف هتعدّيه ولا لأ.</div>'
+  +'<div class="sub" style="margin-top:6px">من غير تسجيل ولا سيرفر — الأسئلة والنتيجة جوّه اللينك نفسه.</div>'
+  +'<button class="btn" id="xpcDlGo" style="margin-top:12px">ابدأ التحدي 🎮</button></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#xpcDlGo").addEventListener("click",function(){xpcDl={i:0,sc:0,ans:null};mxlXpcDuel(idxs,opp,sec);});
+  return;
+ }
+ if(xpcDl.i>=10){
+  var vd,ico;
+  if(xpcDl.sc>opp){vd="كسبت صاحبك! 🏆";ico="🏆";}
+  else if(xpcDl.sc<opp){vd="صاحبك كسب الجولة دي 💪";ico="😅";}
+  else{vd="تعادلتوا 🤝";ico="🤝";}
+  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+ico+'</div>'
+  +'<div class="xpcChdQ">'+vd+'</div>'
+  +'<div class="sub" style="text-align:center;margin-top:6px">انت <b>'+xpcDl.sc+' من 10</b> · صاحبك <b>'+opp+' من 10</b></div>'
+  +'<button class="btn" id="xpcDlNew" style="margin-top:12px">🎯 العب جولة جديدة وتحدّاه تاني</button>'
+  +'<button class="btn g" id="xpcDlBack" style="margin-top:8px">ارجع لقسم الاختصارات</button></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#xpcDlNew").addEventListener("click",function(){location.hash="";MAXL.xpcp("chd");});
+  mx$("#xpcDlBack").addEventListener("click",function(){location.hash="";MAXL.xpc();});
+  return;
+ }
+ var q=xpcChdQ(pool,idxs[xpcDl.i]);
+ h+='<div class="card"><h3 style="text-align:center">🤜🤛 تحدي صاحبك</h3>'
+ +'<div class="card" style="margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>سؤال '+(xpcDl.i+1)+' من 10</span><span>انت: '+xpcDl.sc+' · صاحبك: '+opp+'</span></div>'
+ +'<div class="sub" style="margin-top:8px">إيه الاختصار اللي بيعمل:</div>'
+ +'<div class="xpcChdQ">'+esc(q.row.d)+'</div>';
+ q.opts.forEach(function(o,oi){
+  var cls="qopt xpcChdOpt";
+  if(xpcDl.ans!==null){
+   if(oi===q.correct)cls+=" xpcChdOk";
+   else if(oi===xpcDl.ans)cls+=" xpcChdNo";
+  }
+  h+='<button class="'+cls+'" data-xpcdlo="'+oi+'"'+(xpcDl.ans!==null?" disabled":"")+'>'+esc(o)+'</button>';
+ });
+ if(xpcDl.ans!==null){
+  if(xpcDl.ans===q.correct)h+='<div class="feedback ok">صح! 🎉</div>';
+  else h+='<div class="feedback bad">غلط — الصح: <b dir="ltr">'+esc(q.row.k)+'</b></div>';
+  h+='<button class="btn" id="xpcDlNext" style="margin-top:10px">'+(xpcDl.i>=9?"النتيجة 🏁":"التالي ⬅")+'</button>';
+ }
+ h+='</div></div>';
+ mx$("#app").innerHTML=h;
+ mx$("#app").querySelectorAll("[data-xpcdlo]").forEach(function(el){
+  el.addEventListener("click",function(){
+   if(xpcDl.ans!==null)return;
+   var oi=+el.getAttribute("data-xpcdlo");
+   xpcDl.ans=oi;
+   if(oi===q.correct)xpcDl.sc++;
+   mxlXpcDuel(idxs,opp,sec);
+  });
+ });
+ var nx=mx$("#xpcDlNext");
+ if(nx)nx.addEventListener("click",function(){xpcDl.ans=null;xpcDl.i++;mxlXpcDuel(idxs,opp,sec);});
 }
 
 function mxlXpcPage(id){
@@ -19137,6 +19218,9 @@ if(OWN){
   if(mxView==="mxlDvCase"){mxlDv();return;}
   if(mxView==="mxlPk"){mxlTools();return;}
   if(mxView==="mxlPkCase"){mxlPk();return;}
+  if(mxView==="mxlXpcKts"||mxView==="mxlXpcKbd"||mxView==="mxlXpcChd"||mxView==="mxlXpcMst"||mxView==="mxlXpcPrs"||mxView==="mxlXpcChp"){mxlXpc();return;}
+  if(mxView==="mxlXpcDuel"){location.hash="";mxlXpc();return;}
+  if(mxView==="mxlXpc"){mxlTools();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
   if(mxView==="mxlTools"){maxlHome();return;}
   if(mxView==="mxlPzPlay"){mxlPzList();return;}
@@ -19146,6 +19230,9 @@ if(OWN){
  maxlHome();
  function fromHash(){
   if(location.hash==="#/maxl"){maxlHome();return;}
+  var mx2=/^#\/maxl\/xd\/([ascl])\.([0-9a-z-]+)\.(\d{1,2})$/.exec(location.hash);
+  if(mx2){var xsec={a:"all",l:"alt",s:"shift",c:"ctrl"}[mx2[1]],xpool=xpcChdPool(xsec),xi=mx2[2].split("-").map(function(t){return parseInt(t,36);}),xs=+mx2[3];
+   if(xi.length===10&&xi.every(function(v){return v>=0&&v<xpool.length;})&&xs>=0&&xs<=10){xpcDl={i:-1,sc:0,ans:null};mxlXpcDuel(xi,xs,xsec);}return;}
   var md=/^#\/maxl\/d\/([0-9a-z]+)-(\d)(?:-([0-9a-z]+))?/.exec(location.hash);
   if(md){var dseed=parseInt(md[1],36),dci=(+md[2]===9?-1:+md[2]);if(md[3])mxlDuelResult(dseed,dci,md[3]);else mxlDuelPlay(dseed,dci);return;}
   var mg=/^#\/maxl\/(\d+)\/g\/([A-Za-z0-9_-]+)/.exec(location.hash);
