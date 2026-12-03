@@ -186,23 +186,12 @@
     <div class="overlay open" id="startOv">
       <div class="panel">
         <h2>ماتش كورة ⚽</h2>
+        <button class="big-btn" id="quickStartBtn" style="background:#1b5e20;font-size:1.1rem;">ابدأ الماتش ⚽</button>
+        <p style="text-align:center;margin:8px 0 0;font-size:.8rem;opacity:.85;">أو ظبط نجمك وملعبك الأول:</p>
         <p style="text-align:center;margin:4px 0 0;">اختار نجمك:</p>
         <div class="stars" id="stars"></div>
         <p style="text-align:center;margin:8px 0 2px;font-size:.8rem;">اختار الملعب:</p>
         <div id="pitches" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px;"></div>
-        <div id="challengeCard" style="background:rgba(246,196,69,.14);border:1px solid #f6c445;border-radius:12px;padding:8px;margin:10px 0 4px;">
-          <b>⭐ تحدي النجوم - تحدي الأسبوع</b>
-          <p id="chText" style="margin:4px 0;font-size:.8rem;line-height:1.6;"></p>
-          <p id="chBest" style="margin:2px 0;font-size:.78rem;opacity:.85;"></p>
-          <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي ⚡</button>
-        </div>
-        <ul>
-          <li>حرك نجمك بالجويستيك (الدايرة الشمال).</li>
-          <li><b>تمريرة</b>: باص لأقرب زميل في ناحية حركتك.</li>
-          <li><b>شوطة</b>: تصويبة على الجون لما تكون قريب.</li>
-          <li>قطع الكورة من الخصم بإنك تقرب منه.</li>
-          <li>الماتش دقيقتين. اللي يجيب جوان أكتر يكسب!</li>
-        </ul>
         <button class="big-btn" id="startBtn">ماتش عادي 🔥</button>
         <button class="big-btn" id="streetBtn" style="background:#546e7a;">كورة الشوارع 🧱</button>
         <button class="big-btn" id="versusBtn" style="background:#00695c;">تحدي الجيران 👥</button>
@@ -216,12 +205,35 @@
         <p id="mondialLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
         <button class="big-btn" id="bossBtn" style="background:#4e342e;">تحدي الأسطورة 👑</button>
         <p id="bossLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
+        <button class="big-btn" id="gkBtn" style="background:#00695c;">وضع الحارس 🧤</button>
         <button class="big-btn" id="jglBtn" style="background:#37474f;">تدريب النجم ⚽</button>
+        <div id="challengeCard" style="background:rgba(246,196,69,.14);border:1px solid #f6c445;border-radius:12px;padding:8px;margin:10px 0 4px;">
+          <b>⭐ تحدي النجوم - تحدي الأسبوع</b>
+          <p id="chText" style="margin:4px 0;font-size:.8rem;line-height:1.6;"></p>
+          <p id="chBest" style="margin:2px 0;font-size:.78rem;opacity:.85;"></p>
+          <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي ⚡</button>
+        </div>
+        <ul>
+          <li>حرك نجمك بالجويستيك (الدايرة الشمال).</li>
+          <li><b>تمريرة</b>: باص لأقرب زميل في ناحية حركتك.</li>
+          <li><b>شوطة</b>: تصويبة على الجون لما تكون قريب.</li>
+          <li>قطع الكورة من الخصم بإنك تقرب منه.</li>
+          <li>الماتش دقيقتين. اللي يجيب جوان أكتر يكسب!</li>
+        </ul>
+        
         <p id="trophyCase" style="text-align:center;font-size:.75rem;margin:6px 0 0;opacity:.9;"></p>
+        <p id="streakLine" style="text-align:center;font-size:.78rem;margin:4px 0 0;color:#bf360c;font-weight:800;"></p>
+        <p id="badgeCase" style="text-align:center;font-size:.8rem;margin:2px 0;"></p>
+        <div id="taskCard" style="background:#f1f8e9;border:1px solid #43a047;border-radius:12px;padding:8px;margin:10px 0 0;">
+          <b style="color:#1b5e20;">✅ مهام النهاردة <small style="opacity:.7;">(كل مهمة بـ 20 كريديت)</small></b>
+          <div id="taskRows" style="font-size:.78rem;margin-top:4px;color:#222;"></div>
+        </div>
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
           <b>🏪 كشك الحارة - كريديتك: <span id="crCount">0</span> 💰</b>
           <div id="shopRows"></div>
         </div>
+        <p style="text-align:center;font-size:.68rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. اللعبة نسخة تجريبية وكل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي سيرفر.</p>
+        <div id="mh-home-ad" style="margin:10px 0 0;min-height:64px;overflow:hidden"></div>
       </div>
     </div>
 
@@ -230,6 +242,7 @@
         <h2 id="endTitle">نهاية الماتش</h2>
         <p id="endText" style="text-align:center;margin:6px 0;"></p>
         <p id="endBest" style="text-align:center;margin:6px 0;font-size:.8rem;opacity:.8;"></p>
+        <div id="endStats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0;"></div>
         <button class="big-btn" id="againBtn">العب تاني ⚽</button>
         <button class="big-btn" id="leagueTableBtn" style="background:#8d6e63;display:none;">جدول الدوري 📊</button>
         <button class="big-btn" id="journalBtn" style="background:#8d6e63;">جورنال الحارة 📰</button>
@@ -328,10 +341,24 @@
       </div>
     </div>
 
+    <div class="overlay" id="gkOv">
+      <div class="panel">
+        <h2>وضع الحارس 🧤</h2>
+        <p style="font-size:.78rem;margin:2px 0;">اسحب صوابعك يمين وشمال عشان تتحرك على الخط.. اسحب بسرعة عشان تطير! ٦٠ ثانية، كل تصدي بيكسب.</p>
+        <p style="margin:2px 0;font-size:.85rem;"><b id="gkScore">0</b> تصدي | ⏱ <span id="gkTime">60</span></p>
+        <canvas id="gkCanvas" width="320" height="420" style="width:100%;max-width:320px;border-radius:12px;background:#2e7d32;touch-action:none;display:block;margin:0 auto;"></canvas>
+        <p id="gkMsg" style="font-size:.8rem;margin:4px 0;min-height:1.5em;color:#c62828;font-weight:bold;text-align:center;"></p>
+        <p id="gkBest" style="font-size:.78rem;opacity:.8;margin:2px 0;text-align:center;"></p>
+        <button class="big-btn" id="gkClose" style="background:#546e7a;">ارجع 🔙</button>
+      </div>
+    </div>
+
     <div class="overlay" id="quizOv">
       <div class="panel">
         <h2>معلوماتية الحارة 🧠</h2>
-        <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;opacity:.85;">استراحة بين الشوطين.. سؤال للجمهور:</p>
+        <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;opacity:.85;">استراحة بين الشوطين.. ملخص الشوط الأول 📊</p>
+        <div id="quizStats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px;"></div>
+        <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;opacity:.85;">وسؤال للجمهور:</p>
         <p id="quizQ" style="text-align:center;font-weight:800;font-size:1rem;margin:6px 0;line-height:1.8;"></p>
         <div id="quizA"></div>
       </div>
@@ -339,7 +366,7 @@
   </div>
 
   <p class="desc">لعبة كورة قدم مصرية: ماتش 5 ضد 5 بجويستيك وأزرار تمريرة وشوطة، اختار نجمك المفضل، العب ضد خصم وحارس بذكاء اصطناعي بيزيد صعوبة. أعلى نتيجة بتتحفظ على موبايلك، وبتشتغل أوفلاين من غير نت.</p>
-  <footer><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> · <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a></footer>
+  <footer><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> · <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.</footer>
 </div>
 
 <script>
@@ -1184,7 +1211,7 @@ function newMatch(pitch){
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
     transferBoost:false, poached:false, story:false, storyCh:0, shortHanded:false,
     hype:0, hypeOn:0, hypeSwellT:0, hypeHudT:0, halfDone:false, quiz:false, t0:MATCH_LEN,
-    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match'
+    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match', twist:null, twistEarned:0
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
@@ -1453,7 +1480,8 @@ function step(dt){
       cp.vx=(ccx-cp.x)*3; cp.vy=(ccy-cp.y)*3;
       cp.x+=cp.vx*dt; cp.y+=cp.vy*dt;
       cp.slideAnim=0.3; cp.facing=Math.atan2(ccy-cp.y,ccx-cp.x);
-      if(Math.random()<dt*9) burst(cp.x+(Math.random()*40-20),cp.y-10,pickr(['#f6c445','#e53935','#1e88e5','#43a047','#fff']),5);
+      if(Math.random()<dt*14) burst(cp.x+(Math.random()*40-20),cp.y-10,pickr(['#f6c445','#e53935','#1e88e5','#43a047','#fff']),7);
+      if(Math.random()<dt*6) burst(20+Math.random()*(FW-40),Math.random()*FH*0.45,pickr(['#f6c445','#e53935','#fff']),4);
       if(st.celeb.t<=0) st.celeb=null;
     }
     if(st.freeze<=0&&st.pendingReplay&&st.replayBuf.length<=4){ st.pendingReplay=false; }
@@ -1874,13 +1902,14 @@ function goal(team){
     },1500);
     return;
   }
-  st.celeb=b.kickedBy?{p:b.kickedBy,t:1.4}:null;
+  st.celeb=b.kickedBy?{p:b.kickedBy,t:2.8,star:(st.starSet&&b.kickedBy.set===st.starSet)}:null;
   st.netT=1.0; st.netSide=team===0?'top':'bottom';
   st.pendingReplay=true;
   burst(b.x,b.y,team===0?'#f6c445':'#7fb3ff',30);
   if(st.t<15&&st.t>0) st.stats.late=true;
-  if(team===0){ st.my++; if(st.challenge) st.challenge.goals++; sGoal(); crowdSwell(); flash('جوووول! 🔥⚽'); addHype(35);
+  if(team===0){ st.my++; if(st.challenge) st.challenge.goals++;
     var starN=star().name.split(' ')[0];
+    sGoal(); crowdSwell(); flash(st.celeb&&st.celeb.star?('جوووول '+starN+'! 🔥⚽'):'جوووول! 🔥⚽',2600); addHype(35);
     var spotHit=false;
     if(b.shotFrom){
       var gss=loadGoals();
@@ -1890,18 +1919,21 @@ function goal(team){
       }
     }
     pushGoalMem(b.shotFrom?b.shotFrom.x:b.x/FW, b.shotFrom?b.shotFrom.y:b.y/FH, starN);
+    if(st.twist&&st.twist.id==='rich'){ st.twistEarned=(st.twistEarned||0)+15; addCreditsSilent(15); }
+    taskBump('goals3',1);
+    var ltg=loadLifetime(); ltg.goals++; saveLifetime(ltg);
     if(!st.versus&&!st.challenge&&st.stats.maxDeficit>0&&st.my>=st.op) comment('الحارة قلبت الطاولة.. ريمونتادا جامدة! 🔥');
     else if(st.versus) comment(pickr(['الأحمر يسجلها! 🔴','الأحمر بيعزق البلو! 🔴','جون للأحمر.. البلو محتاج يرد!']));
     else if(spotHit) comment('من نفس المكان اللي جبت منه قبل كده! 🎯');
     else comment(pickr(['جوووول! يا ولد يا وحش 🔥','الجمهور ولّعت.. '+starN+' يجنن!','دي كورة حارة أصيلة يا نجوم 🔥']));
   }
-  else { st.op++; st.stats.maxDeficit=Math.max(st.stats.maxDeficit,st.op-st.my); sBad(); crowdSwell(); flash(oppLabel()+' سجل.. ركز! 😤'); addHype(-20);
+  else { st.op++; st.stats.maxDeficit=Math.max(st.stats.maxDeficit,st.op-st.my); sBad(); crowdSwell(); flash(oppLabel()+' سجل.. ركز! 😤',2600); addHype(-20);
     if(st.versus) comment(pickr(['الأزرق يرد بجون! 🔵','البلو بيضحكوا دلوقتي 🔵','جون أزرق.. الحماس يشتعل!']));
     else comment(pickr(['جون في مرمانا.. ركزوا يا ولاد 😤','الخصم سجل.. الرد لازم يجي!','الحارة متسكتش.. يلا نرجعها 👊']));
   }
   updateHud();
   if(st.golden) st.t=Math.min(st.t,1.8);
-  st.freeze=1.6;
+  st.freeze=3.0;
   st.ball.owner=null; st.ball.passTo=null; st.ball.shot=false; st.ball.saveRolled=false;
   st.ball.kickedBy=null; st.ball.kickT=0;
   setTimeout(function(){
@@ -1913,7 +1945,7 @@ function goal(team){
     if(kicker){ st.ball.owner=kicker; }
     applySquadShape();
     buildSets(); pickControlled(); if(st.versus) pickControlled2(); applyStarSet();
-  },1500);
+  },2700);
 }
 /* ---------- دوري الحارة 🏅 ---------- */
 var LS_LEAGUE='match_league';
@@ -2222,11 +2254,140 @@ var QUIZ=[
   {q:'إعادة الجون بتتعرض إزاي؟', a:['زاوية واسعة وبحركة بطيئة','قريبة من الكورة','من غير صوت'], c:0}
 ];
 var quizC=0;
+/* ---------- مكافأة الرجوع ---------- */
+function checkReturnBonus(){
+  var now=Date.now(), ls=0;
+  try{ ls=parseInt(localStorage.getItem('match_seen')||'0',10)||0; }catch(e){}
+  if(ls>0&&now>=ls&&now-ls>=48*3600*1000){
+    try{ localStorage.setItem('match_return_pending','1'); }catch(e){}
+    flash('وحشتنا يا كابتن! 🎁 أول ماتش بـ 25 كريديت زيادة',3000);
+  }
+  try{ localStorage.setItem('match_seen',String(Math.max(now,ls))); }catch(e){}
+}
+function payReturnBonus(){
+  var p='0'; try{ p=localStorage.getItem('match_return_pending')||'0'; }catch(e){}
+  if(p!=='1') return;
+  try{ localStorage.removeItem('match_return_pending'); }catch(e){}
+  addCredits(25);
+  flash('مكافأة الرجوع: +25 كريديت 🎁');
+}
+/* ---------- أوسمة الحارة ---------- */
+var BADGES=[
+  {id:'g100', icon:'⚽', name:'هداف الحارة', cond:'100 جون', test:function(lt){ return lt.goals>=100; }},
+  {id:'w50', icon:'🏆', name:'زعيم الحارة', cond:'50 فوز', test:function(lt){ return lt.wins>=50; }},
+  {id:'wall10', icon:'🧤', name:'سور الحارة', cond:'10 تصديات في جولة حارس واحدة', test:function(lt){ return lt.gkBest>=10; }},
+  {id:'comeback2', icon:'👊', name:'قلب الأسد', cond:'قلبة من 0-2', test:function(lt){ return lt.comebacks>=1; }},
+  {id:'derby5', icon:'🟣', name:'كابوس الديربي', cond:'5 انتصارات ديربي', test:function(lt,uls){ return (uls&&uls.derbyWins||0)>=5; }}
+];
+function loadLifetime(){ try{ var r=JSON.parse(localStorage.getItem('match_lifetime')||'null'); if(r) return {goals:r.goals||0,wins:r.wins||0,gkBest:r.gkBest||0,comebacks:r.comebacks||0}; }catch(e){} return {goals:0,wins:0,gkBest:0,comebacks:0}; }
+function saveLifetime(lt){ try{ localStorage.setItem('match_lifetime',JSON.stringify(lt)); }catch(e){} }
+function loadBadges(){ try{ var r=JSON.parse(localStorage.getItem('match_badges')||'null'); if(r&&r.length!==undefined) return r; }catch(e){} return []; }
+function saveBadges(u){ try{ localStorage.setItem('match_badges',JSON.stringify(u)); }catch(e){} }
+function checkBadges(){
+  var lt=loadLifetime(), uls=loadUltras(), un=loadBadges(), changed=false;
+  BADGES.forEach(function(b){
+    if(un.indexOf(b.id)>=0) return;
+    if(b.test(lt,uls)){
+      un.push(b.id); changed=true;
+      sGoal();
+      flash('وسام جديد: '+b.icon+' '+b.name+' ('+b.cond+') 🏅',2600);
+    }
+  });
+  if(changed){ saveBadges(un); renderBadges(); }
+}
+function renderBadges(){
+  var el=document.getElementById('badgeCase'); if(!el) return;
+  var un=loadBadges();
+  el.textContent=un.length?('🏅 أوسمتك ('+un.length+'): '+un.map(function(id){ var b=BADGES.filter(function(q){return q.id===id;})[0]; return b?b.icon:''; }).join(' ')):'';
+}
+/* ---------- سلسلة الحارة ---------- */
+function loadStreak(){ try{ var r=JSON.parse(localStorage.getItem('match_streak')||'null'); if(r) return {cur:r.cur||0,best:r.best||0}; }catch(e){} return {cur:0,best:0}; }
+function saveStreak(r){ try{ localStorage.setItem('match_streak',JSON.stringify(r)); }catch(e){} }
+function renderStreak(){
+  var el=document.getElementById('streakLine'); if(!el) return;
+  var r=loadStreak();
+  el.textContent=r.cur>0?('🔥 سلسلة الانتصارات: '+r.cur+(r.best>r.cur?(' | أطول سلسلة: '+r.best):'')):(r.best>0?('أطول سلسلة: '+r.best+' 🔥 يلا نرجعها'):'');
+}
+/* ---------- مهام الحارة اليومية ---------- */
+var TASKS=[
+  {id:'goals3', name:'سجل 3 جوال', target:3},
+  {id:'matches3', name:'العب 3 ماتشات', target:3},
+  {id:'win1', name:'اكسب ماتش واحد', target:1},
+  {id:'cleansheet', name:'اكسب من غير ما يدخل فيك جون', target:1},
+  {id:'keeper5', name:'تصدى 5 كور في وضع الحارس', target:5},
+  {id:'quiz1', name:'جاوب سؤال معلوماتية الحارة صح', target:1}
+];
+function dayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function dailyTasks(){
+  var k='match_daily_'+dayKey(), rec=null;
+  try{ rec=JSON.parse(localStorage.getItem(k)||'null'); }catch(e){}
+  if(!rec||!rec.ids){
+    try{ var rm=[]; for(var i=0;i<localStorage.length;i++){ var kk=localStorage.key(i); if(kk&&kk.indexOf('match_daily_')===0&&kk!==k) rm.push(kk); } rm.forEach(function(x){ localStorage.removeItem(x); }); }catch(e){}
+    var seed=0; for(var j=0;j<k.length;j++) seed=(seed*31+k.charCodeAt(j))>>>0;
+    var ids=[];
+    while(ids.length<3){ seed=(seed*1664525+1013904223)>>>0; var t=TASKS[seed%TASKS.length]; if(ids.indexOf(t.id)<0) ids.push(t.id); }
+    rec={ids:ids,prog:{},done:{}};
+    saveDaily(rec);
+  }
+  return rec;
+}
+function saveDaily(rec){ try{ localStorage.setItem('match_daily_'+dayKey(),JSON.stringify(rec)); }catch(e){} }
+function taskById(id){ return TASKS.filter(function(q){return q.id===id;})[0]; }
+function taskBump(id,n){
+  var rec=dailyTasks();
+  if(rec.ids.indexOf(id)<0||rec.done[id]) return;
+  var t=taskById(id);
+  rec.prog[id]=(rec.prog[id]||0)+(n||1);
+  if(rec.prog[id]>=t.target){
+    rec.done[id]=true;
+    addCredits(20);
+    flash('مهمة اكتملت: '+t.name+' ✅ +20 كريديت');
+  }
+  saveDaily(rec); renderTasks();
+}
+function renderTasks(){
+  var el=document.getElementById('taskRows'); if(!el) return;
+  var rec=dailyTasks(), html='';
+  rec.ids.forEach(function(id){
+    var t=taskById(id);
+    var pr=Math.min(rec.prog[id]||0,t.target);
+    html+='<div style="display:flex;justify-content:space-between;margin:3px 0;">'+
+      '<span>'+(rec.done[id]?'✅':'⬜')+' '+t.name+'</span>'+
+      '<span style="font-weight:800;">'+(rec.done[id]?'تم':pr+'/'+t.target)+'</span></div>';
+  });
+  el.innerHTML=html;
+}
+/* ---------- مزاج الحارة: تويست عشوائي لكل ماتش عادي ---------- */
+var TWISTS=[
+  {id:'golden',icon:'⚡',name:'جون وخلاص',desc:'أول جون يكسب الماتش كله!',apply:function(){ st.golden=true; }},
+  {id:'comeback',icon:'🔥',name:'بداية صعبة',desc:'بتبدأ متأخر 0-1.. قلبها وخد 40 كريديت بونص!',apply:function(){ st.op=1; updateHud(); }},
+  {id:'quick',icon:'⏱️',name:'ماتش خاطف',desc:'ماتش دقيقة واحدة بس.. كل ثانية تحسب!',apply:function(){ st.t0=60; st.t=60; updateHud(); }},
+  {id:'rich',icon:'💰',name:'جون بفلوس',desc:'كل جون ليك في الماتش ده بـ 15 كريديت زيادة!',apply:function(){}}
+];
+function applyTwist(){
+  if(st.versus||st.boss||st.derby||st.challenge||st.street||st.cup||st.story||st.league||st.mondial) return;
+  var tw=pickr(TWISTS); st.twist=tw; tw.apply();
+  flash('مزاج الحارة النهاردة: '+tw.icon+' '+tw.name+' — '+tw.desc,3400);
+  comment('مزاج الحارة: '+tw.name+'! 🎙️');
+}
 function openQuiz(){
   var q=QUIZ[Math.floor(Math.random()*QUIZ.length)];
   quizC=q.c;
   st.quiz=true;
   charging=false; chargePow=0; charging2=false; chargePow2=0;
+  var sc=st.scout;
+  var chip=function(v,l){ return '<span style="background:#f0f4f0;border-radius:10px;padding:6px 8px;font-size:.72rem;font-weight:800;color:#1b3a24;min-width:64px;text-align:center;">'+v+'<br><small style="font-weight:600;opacity:.75;">'+l+'</small></span>'; };
+  document.getElementById('quizStats').innerHTML=
+    chip(st.my+' - '+st.op,'النتيجة')+
+    chip(sc.shots,'تسديدة')+
+    chip(sc.passes,'تمريرة')+
+    chip(st.stats.saves,'تصدي حارسنا')+
+    chip(Math.round(sc.carryT)+' ث','الكرة في رجلك')+
+    (st.my>st.op
+      ? '<p style="width:100%;text-align:center;margin:6px 0 0;font-size:.78rem;font-weight:700;color:#1b5e20;">قدام في النتيجة.. الشوط التاني كمل ضغط! 💪</p>'
+      : (st.my<st.op
+        ? '<p style="width:100%;text-align:center;margin:6px 0 0;font-size:.78rem;font-weight:700;color:#b71c1c;">متأخرين.. الشوط التاني شوط الرجالة 👊</p>'
+        : '<p style="width:100%;text-align:center;margin:6px 0 0;font-size:.78rem;font-weight:700;color:#455a64;">التعادل سيد الموقف.. الشوط التاني يحسمها ⚔️</p>'));
   document.getElementById('quizQ').textContent=q.q;
   var box=document.getElementById('quizA'); box.innerHTML='';
   q.a.forEach(function(txt,i){
@@ -2240,7 +2401,7 @@ function openQuiz(){
       document.getElementById('quizOv').classList.remove('open');
       st.quiz=false;
       if(i===quizC){
-        sGoal(); addHype(20);
+        sGoal(); addHype(20); taskBump('quiz1',1);
         flash('إجابة صح! الجمهور بيولّع +٢٠ 🔥');
         comment('جمهور فاهم كورة.. الشوط التاني على نار! 🎙️');
       } else {
@@ -2266,9 +2427,9 @@ document.querySelectorAll('#tacticsOv .tac-card').forEach(function(el){
   });
 });
 
-function flash(t){
+function flash(t,d){
   goalFlash.textContent=t; goalFlash.classList.add('show');
-  setTimeout(function(){ goalFlash.classList.remove('show'); },1400);
+  setTimeout(function(){ goalFlash.classList.remove('show'); },d||1400);
 }
 function burst(x,y,color,n){
   for(var i=0;i<n;i++){
@@ -2387,8 +2548,38 @@ function openEnd(){
   }
   endOv.classList.add('open');
 }
+function fillEndStats(){
+  var el=document.getElementById('endStats'); if(!el) return;
+  if(st.street||st.endCtx==='gk'){ el.innerHTML=''; return; }
+  var sc=st.scout;
+  var chip=function(v,l){ return '<span style="background:#f0f4f0;border-radius:10px;padding:6px 8px;font-size:.72rem;font-weight:800;color:#1b3a24;min-width:64px;text-align:center;">'+v+'<br><small style="font-weight:600;opacity:.75;">'+l+'</small></span>'; };
+  el.innerHTML='<p style="width:100%;text-align:center;margin:2px 0;font-size:.78rem;font-weight:700;color:#455a64;">إحصائيات الماتش 📊</p>'+
+    chip(st.my+' - '+st.op,'النتيجة')+
+    chip(sc.shots,'تسديدة')+
+    chip(sc.passes,'تمريرة')+
+    chip(st.stats.saves,'تصدي حارسنا')+
+    chip(Math.round(sc.carryT)+' ث','الكرة في رجلك');
+}
 function endMatch(){
   st.running=false; st.over=true;
+  endBest.textContent='';
+  if(st.twistEarned>0){ endBest.innerHTML='💰 جون بفلوس: +'+st.twistEarned+' كريديت'; }
+  fillEndStats();
+  taskBump('matches3',1);
+  if(st.my>st.op){ taskBump('win1',1); if(st.op===0) taskBump('cleansheet',1); }
+  var str=loadStreak();
+  if(st.my>st.op||st.pensWin){
+    str.cur++; if(str.cur>str.best) str.best=str.cur;
+    var strBonus=Math.min(str.cur,5)*5;
+    addCredits(strBonus);
+    flash('سلسلة الحارة: '+str.cur+' ورا بعض! 🔥 +'+strBonus+' كريديت');
+  } else if(st.my<st.op){ str.cur=0; }
+  saveStreak(str); renderStreak();
+  payReturnBonus();
+  var ltm=loadLifetime();
+  if(st.my>st.op||st.pensWin){ ltm.wins++; if(st.stats.maxDeficit>=2) ltm.comebacks++; saveLifetime(ltm); }
+  checkBadges();
+  if(st.twist&&st.twist.id==='comeback'&&st.my>st.op){ addCredits(40); flash('قلبتها من 0-1! بونص 40 كريديت 🔥'); }
   sWhistle();
   if(mic.on) micStop();
   var uls=loadUltras(), ulv0=ultrasLevel(uls.pts);
@@ -2415,21 +2606,19 @@ function endMatch(){
         var tr3=loadTrophies(); tr3.push({when:Date.now(),week:weekKey(),league:true}); saveTrophies(tr3);
         endTitle.textContent='بطل دوري الحارة! 🏆🎉';
         endText.textContent='الشوربجية على القمة! الدوري دخل الخزانة يا معلم!';
-        endBest.textContent='بطولاتك: '+tr3.length+' 🏆';
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('بطولاتك: '+tr3.length+' 🏆');
         addCredits(200);
       } else {
         endTitle.textContent='الدوري راح 😔';
         endText.textContent='بطل الدوري: '+ch+'. الموسم الجاي لينا!';
-        endBest.textContent='';
-        addCredits(st.my>st.op?30:(st.my===st.op?10:5));
+                addCredits(st.my>st.op?30:(st.my===st.op?10:5));
       }
     } else {
       if(st.my>st.op){ endTitle.textContent='٣ نقاط في الجيب! 💪'; }
       else if(st.my===st.op){ endTitle.textContent='نقطة عادلة 🤝'; }
       else { endTitle.textContent='نقاط ضاعت 😤'; }
       endText.textContent='النتيجة: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+lopp+'. باقي '+(5-lg.round)+(5-lg.round===1?' جولة':' جولات')+'.';
-      endBest.textContent='';
-      addCredits(st.my>st.op?30:(st.my===st.op?10:5));
+            addCredits(st.my>st.op?30:(st.my===st.op?10:5));
     }
     saveLeague(lg);
     openEnd();
@@ -2444,13 +2633,11 @@ function endMatch(){
       var tr4=loadTrophies(); tr4.push({when:Date.now(),story:true,ch:st.storyCh}); saveTrophies(tr4);
       endTitle.textContent=doneAll?'بطل حكاية الحارة! 📖🏆':'الفصل خلص! 📖🎉';
       endText.textContent=doneAll?'خلصت الحكاية كلها.. اسمك بقى أسطورة في الحارة!':'كسبت "'+sch.t+'"! الفصل الجاي اتفتح: '+STORY[nx].t;
-      endBest.textContent='';
-      addCredits(doneAll?150:50);
+            addCredits(doneAll?150:50);
     } else {
       endTitle.textContent='الحكاية وقفت هنا 😤';
       endText.textContent='"'+sch.t+'" محتاج كسب.. حاول تاني يا بطل.';
-      endBest.textContent='';
-      addCredits(5);
+            addCredits(5);
     }
     openEnd();
     return;
@@ -2474,7 +2661,7 @@ function endMatch(){
       addCredits(15);
     }
     saveRival(rv);
-    endBest.textContent='المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥';
+    endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥');
     renderDerbyLine();
     openEnd();
     return;
@@ -2512,8 +2699,7 @@ function endMatch(){
     if(st.my>st.op){ endTitle.textContent='انت كسبت! 🏆'; endText.textContent='النتيجة: انت '+st.my+' - '+st.op+' صاحبك. الحارة كلها شهدت 😎'; }
     else if(st.op>st.my){ endTitle.textContent='صاحبك كسب 😅'; endText.textContent='النتيجة: انت '+st.my+' - '+st.op+' صاحبك. ريماچ ولا استسلام؟'; }
     else { endTitle.textContent='تعادل! 🤝'; endText.textContent='النتيجة: '+st.my+' - '+st.op+'. محتاجين ماتش حسم!'; }
-    endBest.textContent='';
-    addCredits(10);
+        addCredits(10);
     openEnd();
     return;
   }
@@ -2527,13 +2713,13 @@ function endMatch(){
         var r1=1+Math.floor(Math.random()*3), r2=Math.floor(Math.random()*r1);
         endTitle.textContent='للنهائي يا بطل! 🌙';
         endText.textContent='كسبت '+st.my+'-'+st.op+'. النهائي ضد '+cup.finalOpp+'! (النص التاني: '+cup.others[0]+' '+r1+'-'+r2+' '+cup.others[1]+')';
-        endBest.textContent='كسب النهائي = كأس الدورة 🏆';
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('كسب النهائي = كأس الدورة 🏆');
         addCredits(40);
       } else {
         var tr=loadTrophies(); tr.push({when:Date.now(),week:weekKey()}); saveTrophies(tr);
         endTitle.textContent='بطل الدورة الرمضانية! 🏆🌙';
         endText.textContent='كسبت النهائي '+st.my+'-'+st.op+' ضد '+cup.opp+'. الكأس في خزانتك يا معلم!';
-        endBest.textContent='بطولاتك: '+tr.length+' 🏆';
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('بطولاتك: '+tr.length+' 🏆');
         st.endCtx='cupChampion';
         addCredits(150);
         cup=null; lastMode='match';
@@ -2541,8 +2727,7 @@ function endMatch(){
     } else {
       endTitle.textContent='خرجت من الدورة 😔';
       endText.textContent='خسرت '+st.my+'-'+st.op+' ضد '+cup.opp+'. الدورة الجاية أحسن!';
-      endBest.textContent='';
-      st.endCtx='cupOut';
+            st.endCtx='cupOut';
       addCredits(5);
       cup=null; lastMode='match';
     }
@@ -2565,7 +2750,7 @@ function endMatch(){
     endText.textContent='جبت '+g+' جون ونقاطك '+score+' نقطة'+(isNew?'.. رقم قياسي جديد! 🏆':'.');
     var html='أفضل نتيجة الأسبوع ده: '+Math.max(score,prev);
     if(hof.length){ html+='<br>قاعة المشاهير: '+hof.map(function(h,i){ return (i+1)+'. '+h.star+' ('+h.score+')'; }).join(' - '); }
-    endBest.innerHTML=html;
+    endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+html;
     addCredits(g*10+(st.my>st.op?15:(st.my===st.op?6:0)));
     openEnd();
     return;
@@ -2579,7 +2764,7 @@ function endMatch(){
     bestGoals=st.my;
     try{ localStorage.setItem(LS_BEST,String(bestGoals)); }catch(e){}
   }
-  endBest.textContent='أكتر جوان جبتها في ماتش: '+bestGoals;
+  endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('أكتر جوان جبتها في ماتش: '+bestGoals);
   addCredits(st.my>st.op?30:(st.my===st.op?10:5));
   openEnd();
 }
@@ -3176,6 +3361,152 @@ function micCall(){
 }
 btnMic.addEventListener('click',function(){ ac(); micToggle(); });
 
+/* ---------- وضع الحارس 🧤 ---------- */
+var gk={run:false, raf:null, balls:[], keeper:{x:160,tx:160,dive:0,dir:0}, saves:0, miss:0, t:60, spawnT:0.6, streak:0, best:0, lastTs:0};
+var gkSet=null, gkCtx=null;
+function gkBestLoad(){ try{ return parseInt(localStorage.getItem('match_gk_best')||'0',10)||0; }catch(e){ return 0; } }
+function gkStart(){
+  var i;
+  gk.run=true; gk.balls=[]; gk.keeper={x:160,tx:160,dive:0,dir:0};
+  gk.saves=0; gk.miss=0; gk.t=60; gk.spawnT=0.5; gk.streak=0; gk.lastTs=0;
+  gk.best=gkBestLoad();
+  if(!gkSet){ try{ gkSet=renderSet({kit:'#f6c445',shorts:'#2b2b2b',skin:SKINS[1],hair:HAIRS[2],style:'short',number:1,name:'حارس'}); }catch(e){} }
+  document.getElementById('gkScore').textContent='0';
+  document.getElementById('gkTime').textContent='60';
+  document.getElementById('gkMsg').textContent='';
+  document.getElementById('gkBest').textContent='أحسن مرة: '+gk.best+' تصدي';
+  document.getElementById('gkOv').classList.add('open');
+  sWhistle();
+  if(!gkCtx){ gkCtx=document.getElementById('gkCanvas').getContext('2d'); }
+  if(gk.raf) cancelAnimationFrame(gk.raf);
+  gk.raf=requestAnimationFrame(gkLoop);
+}
+function gkSpawn(){
+  var diff=1+(60-gk.t)/60*1.2;
+  var tx=60+Math.random()*200;
+  var x=30+Math.random()*260, y=16;
+  var T=(340-y)/(230*diff+Math.random()*60);
+  gk.balls.push({x:x, y:y, vx:(tx-x)/T, vy:(340-y)/T, curve:(Math.random()<0.5?-1:1)*Math.random()*90*diff, spin:0});
+}
+function gkLoop(ts){
+  if(!gk.run) return;
+  if(!gk.lastTs) gk.lastTs=ts;
+  var dt=Math.min((ts-gk.lastTs)/1000,0.05); gk.lastTs=ts;
+  gk.t-=dt;
+  document.getElementById('gkTime').textContent=Math.max(0,Math.ceil(gk.t));
+  if(gk.t<=0){ gkEnd(); return; }
+  /* حارس */
+  var k=gk.keeper, sp=k.dive>0?1400:900;
+  k.x+=Math.max(-sp*dt,Math.min(sp*dt,k.tx-k.x));
+  k.x=Math.max(34,Math.min(286,k.x));
+  if(k.dive>0) k.dive-=dt;
+  /* شوتات */
+  gk.spawnT-=dt;
+  var interval=Math.max(0.65,1.15-(60-gk.t)/60*0.45);
+  if(gk.spawnT<=0){ gk.spawnT=interval; gkSpawn(); }
+  var reach=k.dive>0?54:26;
+  for(var i=gk.balls.length-1;i>=0;i--){
+    var b=gk.balls[i];
+    b.vx+=b.curve*dt*0.6;
+    b.x+=b.vx*dt; b.y+=b.vy*dt;
+    if(b.y>=338){
+      if(Math.abs(b.x-k.x)<reach){
+        gk.balls.splice(i,1);
+        gk.saves++; gk.streak++;
+        document.getElementById('gkScore').textContent=gk.saves;
+        sBounce(); crowdSwell();
+        if(gk.streak>0&&gk.streak%3===0){ document.getElementById('gkMsg').textContent='سلسلة '+gk.streak+' تصديات ورا بعض! 🔥'; sGoal(); }
+        else document.getElementById('gkMsg').textContent='تصدى يا وحش! 🧤';
+      } else {
+        gk.balls.splice(i,1);
+        gk.miss++; gk.streak=0;
+        document.getElementById('gkMsg').textContent='دخلت فيك.. ركز! 😤';
+        sBad();
+      }
+    }
+  }
+  gkDraw();
+  gk.raf=requestAnimationFrame(gkLoop);
+}
+function gkDraw(){
+  var g=gkCtx; if(!g) return;
+  var k=gk.keeper, now=performance.now();
+  g.clearRect(0,0,320,420);
+  /* مدرج فوق */
+  g.fillStyle='#1b3a2a'; g.fillRect(0,0,320,26);
+  for(var i=0;i<32;i++){ g.fillStyle=['#f6c445','#e53935','#f5f5f5','#43a047'][i%4]; g.beginPath(); g.arc(5+i*10,10+Math.sin(now/400+i)*2,2.4,0,Math.PI*2); g.fill(); }
+  /* نجيل */
+  g.fillStyle='#2e7d32'; g.fillRect(0,26,320,394);
+  g.fillStyle='rgba(255,255,255,0.05)'; for(var s2=0;s2<5;s2++){ g.fillRect(0,26+s2*80,320,40); }
+  /* منطقة الجزاء */
+  g.strokeStyle='rgba(255,255,255,.6)'; g.lineWidth=2;
+  g.strokeRect(60,270,200,118);
+  g.beginPath(); g.arc(160,270,40,0,Math.PI); g.stroke();
+  /* الجون */
+  g.strokeStyle='#f5f5f5'; g.lineWidth=4;
+  g.beginPath(); g.moveTo(70,388); g.lineTo(70,340); g.lineTo(250,340); g.lineTo(250,388); g.stroke();
+  g.fillStyle='rgba(255,255,255,0.10)'; g.fillRect(70,340,180,48);
+  /* الحارس */
+  if(gkSet&&gkSet.frontIdle){
+    g.save();
+    g.translate(k.x,368);
+    if(k.dive>0) g.rotate(k.dir*0.9*(k.dive/0.3));
+    g.drawImage(gkSet.frontIdle,-24,-46,48,48);
+    g.restore();
+  }
+  /* الكور */
+  gk.balls.forEach(function(b){
+    g.fillStyle='#fff'; g.beginPath(); g.arc(b.x,b.y,6,0,Math.PI*2); g.fill();
+    g.strokeStyle='#222'; g.lineWidth=1; g.stroke();
+    g.fillStyle='#222'; g.beginPath(); g.arc(b.x-1.5,b.y-1.5,1.6,0,Math.PI*2); g.fill();
+  });
+}
+function gkEnd(){
+  gk.run=false;
+  if(gk.raf){ cancelAnimationFrame(gk.raf); gk.raf=null; }
+  sWhistle();
+  var isNew=gk.saves>gk.best;
+  if(isNew){ gk.best=gk.saves; try{ localStorage.setItem('match_gk_best',String(gk.best)); }catch(e){} }
+  var cr=gk.saves*5;
+  if(cr>0) addCredits(cr);
+  var uls=loadUltras(), ulv0=ultrasLevel(uls.pts);
+  var up=Math.min(5,Math.floor(gk.saves/3));
+  if(up>0){ uls.pts+=up; saveUltras(uls); if(ultrasLevel(uls.pts)>ulv0){ flash('🔥 جمهورك طلع مستوى: '+ULTRAS_NAMES[ultrasLevel(uls.pts)]+'!'); sDerbyWin(); } renderUltrasLine(); }
+  taskBump('keeper5',gk.saves);
+  var ltk=loadLifetime(); if(gk.saves>ltk.gkBest){ ltk.gkBest=gk.saves; saveLifetime(ltk); }
+  checkBadges();
+  document.getElementById('gkMsg').textContent='خلصت! '+gk.saves+' تصدي و'+gk.miss+' في مرماك.'+(isNew?' رقم قياسي جديد! 🏆':'');
+  document.getElementById('gkBest').textContent='أحسن مرة: '+gk.best+' تصدي | +'+(cr)+' كريديت'+(up>0?' | +'+(up)+' نقطة جمهور':'');
+}
+(function(){
+  var cv=document.getElementById('gkCanvas'), px=null, pt=0;
+  function gx(e){ var r=cv.getBoundingClientRect(); return (e.clientX-r.left)*(320/r.width); }
+  cv.addEventListener('pointerdown',function(e){ px=gx(e); pt=performance.now(); try{ cv.setPointerCapture(e.pointerId); }catch(err){} });
+  cv.addEventListener('pointermove',function(e){
+    if(px===null) return;
+    var x=gx(e), now2=performance.now(), dt=(now2-pt)/1000;
+    if(dt>0){
+      var v=(x-px)/dt;
+      if(Math.abs(v)>800&&gk.keeper.dive<=0){ gk.keeper.dive=0.3; gk.keeper.dir=v>0?1:-1; sBounce(); }
+    }
+    px=x; pt=now2;
+    gk.keeper.tx=Math.max(34,Math.min(286,x));
+  });
+  function off(){ px=null; }
+  cv.addEventListener('pointerup',off);
+  cv.addEventListener('pointercancel',off);
+})();
+document.getElementById('gkBtn').addEventListener('click',function(){
+  ac(); sWhistle();
+  startOv.classList.remove('open');
+  gkStart();
+});
+document.getElementById('gkClose').addEventListener('click',function(){
+  ac(); gk.run=false; if(gk.raf){ cancelAnimationFrame(gk.raf); gk.raf=null; }
+  document.getElementById('gkOv').classList.remove('open');
+  startOv.classList.add('open');
+});
+
 /* ---------- اللوب ---------- */
 var last=0;
 function loop(ts){
@@ -3203,6 +3534,7 @@ function startDerby(){
     flash('ديربي الروح! '+GAME_DATA.rival.captain+' بيتحداك 🟣');
   });
 }
+document.getElementById('quickStartBtn').addEventListener('click',function(){ startBtn.click(); });
 startBtn.addEventListener('click',function(){
   ac(); sWhistle();
   startOv.classList.remove('open');
@@ -3212,6 +3544,7 @@ startBtn.addEventListener('click',function(){
   askTactics(function(){
     st.running=true;
     crowdStart();
+    applyTwist();
     kickoffComment(pickr(['أهلاً بيكم من قلب الحارة 🎙️','ماتش نار مستني.. يلا بينا 🎙️']));
   });
 });
@@ -3286,6 +3619,7 @@ document.getElementById('cupBtn').addEventListener('click',function(){
 againBtn.addEventListener('click',function(){
   ac(); sWhistle();
   endOv.classList.remove('open');
+  renderTasks();
   if(lastMode==='challenge'){ startChallenge(); }
   else if(lastMode==='street'){ startStreet(); }
   else if(lastMode==='versus'){ startVersus(); }
@@ -3306,6 +3640,10 @@ againBtn.addEventListener('click',function(){
   renderUltrasLine();
   renderMondialLine();
   renderBossLine();
+  checkReturnBonus();
+  renderTasks();
+  renderStreak();
+  renderBadges();
   var tr2=loadTrophies();
   document.getElementById('trophyCase').textContent=tr2.length?('خزانة البطولات: '+'🏆'.repeat(Math.min(tr2.length,5))+' ×'+tr2.length):'خزانة البطولات فاضية.. الدورة الرمضانية مستنياك 🌙';
 })();
@@ -3421,5 +3759,6 @@ if('serviceWorker' in navigator){
 }
 })();
 </script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script><script src="../mh-ads.js" defer></script>
 </body>
 </html>
