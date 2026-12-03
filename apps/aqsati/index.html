@@ -201,7 +201,7 @@ function renderHome(){
   }).join("")+'</ul>' : (store.plans.length?'<div class="empty"><p>مفيش نتيجة للبحث.</p></div>':"");
   var nr=nearest(), nextCard="";
   if(nr) nextCard='<div class="next'+(nr.n.days<0?' late':'')+'"><div class="nt">القسط الجاي<b>'+esc(nr.p.name)+' · '+money(planMonthly(nr.p))+'</b>'+dayLabel(nr.n.date)+' · '+rel(nr.n.days)+'</div></div>';
-  var inc=+store.income||0, burden=inc>0?'<div class="badges">الأقساط بتاخد '+Math.round(totals().monthly/inc*100)+'% من دخلك الشهري <span class="tag upd">جديد</span></div>':'';
+  var inc=+store.income||0, burden=inc>0?'<div class="badges">الأقساط بتاخد '+Math.round(totals().monthly/inc*100)+'% من دخلك الشهري</div>':'';
   var late=lateCount(), lateTxt=late?'<div class="badges" style="color:var(--neg)">عندك '+late+' قسط متأخر</div>':'';
   var tools=store.plans.length>3?'<div class="tools"><input id="qBox" type="search" placeholder="ابحث عن قسط" value="'+esc(UI.q)+'"><select id="sortBox"><option value="due"'+(UI.sort==="due"?" selected":"")+'>الأقرب موعد</option><option value="name"'+(UI.sort==="name"?" selected":"")+'>بالاسم</option><option value="left"'+(UI.sort==="left"?" selected":"")+'>الأكبر متبقي</option></select></div>':"";
   var empty = !store.plans.length ? '<div class="empty"><h3>لسه مفيش أقساط</h3><p>ضيف حاجة قسطتها، والتطبيق يحسبلك القسط الشهري<br>ويفكّرك فاضل كام شهر.</p><button class="btn" data-newplan>ضيف أول قسط</button></div>' : "";
