@@ -1,12 +1,12 @@
 /* دفتر الحساب - offline first */
-const VERSION = "daftar-v52";
+const VERSION = "daftar-v53";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1"];
 const RUNTIME = "daftar-rt-v26";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(VERSION)
-      .then((c) => c.addAll(SHELL).then(() => c.add('../mh-ads.js').catch(() => {})))
+      .then((c) => Promise.allSettled(SHELL.map((f) => c.add(f))).then(() => c.add('../mh-ads.js').catch(() => {})))
       .catch(() => {})
       .then(() => self.skipWaiting())
   );

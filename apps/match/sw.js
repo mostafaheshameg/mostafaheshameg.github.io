@@ -1,9 +1,9 @@
-const CACHE = 'match-v46';
+const CACHE = 'match-v47';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((c) => Promise.allSettled(ASSETS.map((f) => c.add(f)))).then(() => self.skipWaiting())
   );
 });
 
