@@ -1,0 +1,19 @@
+{
+  "name": "ضربات الجزاء",
+  "short_name": "ضربات الجزاء",
+  "description": "لعبة ضربات جزاء مصرية على الموبايل، شغالة أوفلاين من غير نت.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b6b3a",
+  "theme_color": "#0b6b3a",
+  "dir": "rtl",
+  "lang": "ar",
+  "author": "Mostafa Hesham",
+  "icons": [
+    {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
