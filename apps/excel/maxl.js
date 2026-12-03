@@ -18157,11 +18157,108 @@ function mxlXpcMst(){
  });
 }
 
+// v179 «دوسها بنفسك» — play the shortcut on the drawn keyboard, keys in the right order
+MXL_XPC_PAGES.push({id:"prs",icon:"👆",t:"دوسها بنفسك",d:"الصفحة بتقولك الاختصار بيعمل إيه — وانت تدوس المفاتيح على الكيبورد المرسوم بالترتيب الصح"});
+
+function xpcPrsPool(){
+ var keys={};
+ XPC_KBD.forEach(function(row){row.forEach(function(ky){ky.t.forEach(function(t){keys[t]=1;});});});
+ return MXL_KTS.filter(function(r){
+  if(r.d.indexOf("مش واضح")!==-1)return false;
+  return r.k.split(" + ").every(function(t){return keys[t];});
+ });
+}
+var prsRt={prog:0,miss:false,fb:null,flash:null};
+function mxlXpcPrs(){
+ setV("mxlXpcPrs");mxCat=-1;setT("دوسها بنفسك");setBack(true);
+ store.prs=store.prs||{pos:0,qi:0,score:0,perfect:0,miss:0,rounds:0,total:0};
+ var st=store.prs;
+ if(typeof st.pos!=="number")st.pos=0;
+ if(typeof st.qi!=="number")st.qi=0;
+ var pool=xpcPrsPool();
+ var h=xpcCSS()+'<style>.xpcKbd{direction:ltr;background:#e2e8f0;border-radius:12px;padding:6px;margin-top:10px}'
+ +'.xpcKbdRow{display:flex;gap:2px;margin-bottom:2px}'
+ +'.xpcKbdRow:last-child{margin-bottom:0}'
+ +'.xpcKey{flex:1 1 0;min-width:0;background:#fff;border:1px solid #0f766e;border-bottom:2px solid #64748b;border-radius:5px;font-size:10px;font-weight:700;color:#1e293b;padding:6px 0;text-align:center;overflow:hidden;white-space:nowrap;cursor:pointer}'
+ +'.xpcKeyHit{background:#14532d;color:#fff;border-color:#14532d}'
+ +'.xpcKeyPulse{background:#fef3c7;border-color:#d97706;color:#92400e}'
+ +'.xpcSlot{display:inline-block;min-width:34px;text-align:center;border:2px dashed #94a3b8;border-radius:8px;padding:4px 8px;margin:2px;font-weight:700;font-size:14px;color:#94a3b8;direction:ltr}'
+ +'.xpcSlotOn{border-style:solid;border-color:var(--green);color:var(--green2);background:var(--mint)}'
+ +'</style>'
+ +'<div class="card"><h3 style="text-align:center">👆 دوسها بنفسك</h3>'
+ +'<div class="taskbox"><b>المطلوب:</b> السؤال بيوصف اختصار — دوس المفاتيح على الكيبورد تحت بالترتيب الصح، زي ما بتدوس على كيبورد حقيقي. 10 اختصارات في الجولة.</div>'
+ +'<div class="card" style="background:var(--mint);margin-top:10px"><b>📋 القاعدة:</b> دوسة صح بتملي خانة ✅ — دوسة غلط بتفرّغ الخانات، بس بنوريك المفتاح الصح باللون البرتقالي قبل ما تعيد. الاختصارات اللي محتاجة ماوس مش موجودة هنا.</div>';
+ if(st.qi>=10){
+  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">🏆</div>'
+  +'<div class="xpcChdQ" style="font-size:18px;font-weight:800;text-align:center;margin:8px 0">خلصت الجولة: '+st.score+' من 10</div>'
+  +'<div class="sub" style="text-align:center">مظبوط من أول مرة: '+st.perfect+' · مجموع الدوسات الغلط: '+st.miss+' · الجولات: '+st.rounds+'</div>'
+  +'<button class="btn" id="xpcPrsAgain" style="margin-top:10px">🔄 جولة جديدة</button></div>';
+ }else{
+  var row=pool[(st.pos+st.qi)%pool.length];
+  var seq=row.k.split(" + ");
+  h+='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>اختصار '+(st.qi+1)+' من 10</span><span>مظبوط: '+st.score+' · غلط: '+st.miss+'</span></div>'
+  +'<div class="sub" style="margin-top:8px">نفّذ الاختصار اللي بيعمل:</div>'
+  +'<div style="font-size:18px;font-weight:800;text-align:center;line-height:1.8;margin:8px 0 2px">'+esc(row.d)+'</div>'
+  +'<div style="text-align:center;margin:6px 0" dir="ltr">';
+  for(var si=0;si<seq.length;si++){
+   h+='<span class="xpcSlot'+(si<prsRt.prog?" xpcSlotOn":"")+'">'+(si<prsRt.prog?esc(seq[si]):"؟")+'</span>';
+  }
+  h+='</div>';
+  if(prsRt.fb==="ok")h+='<div class="feedback ok">مظبوط! 🎉 دست '+esc(row.k)+' صح بالترتيب.</div><button class="btn" id="xpcPrsNext" style="margin-top:10px">'+(st.qi>=9?"النتيجة 🏁":"التالي ⬅")+'</button>';
+  else if(prsRt.fb==="no")h+='<div class="feedback bad">لأ — المفتاح الصح دلوقتي هو <b dir="ltr">'+esc(seq[0])+'</b>. الخانات اتفرّغت، عيد من الأول (المفتاح الصح مضوّي برتقاني تحت).</div>';
+  h+='<div class="xpcKbd">';
+  XPC_KBD.forEach(function(r2){
+   h+='<div class="xpcKbdRow">';
+   r2.forEach(function(ky){
+    var cls="xpcKey";
+    if(prsRt.flash&&ky.t.indexOf(prsRt.flash)>=0)cls+=" xpcKeyPulse";
+    h+='<div class="'+cls+'" data-xpcprk="'+esc(ky.t.join("|"))+'" style="flex-grow:'+(ky.w||1)+(ky.l.length>4?";font-size:8px":"")+'">'+esc(ky.l)+'</div>';
+   });
+   h+='</div>';
+  });
+  h+='</div></div>';
+ }
+ h+='</div>';
+ mx$("#app").innerHTML=h;
+ var again=mx$("#xpcPrsAgain");
+ if(again)again.addEventListener("click",function(){st.pos+=10;st.qi=0;st.score=0;st.perfect=0;st.miss=0;prsRt={prog:0,miss:false,fb:null,flash:null};ssave();mxlXpcPrs();});
+ if(st.qi>=10)return;
+ var row2=pool[(st.pos+st.qi)%pool.length];
+ var seq2=row2.k.split(" + ");
+ var nx=mx$("#xpcPrsNext");
+ if(nx)nx.addEventListener("click",function(){
+  st.qi++;st.total++;
+  if(st.qi>=10)st.rounds++;
+  prsRt={prog:0,miss:false,fb:null,flash:null};
+  ssave();mxlXpcPrs();
+ });
+ if(prsRt.fb==="ok")return;
+ mx$("#app").querySelectorAll("[data-xpcprk]").forEach(function(el){
+  el.addEventListener("click",function(){
+   var toks=el.getAttribute("data-xpcprk").split("|");
+   var exp=seq2[prsRt.prog];
+   if(toks.indexOf(exp)>=0){
+    prsRt.prog++;prsRt.flash=null;
+    if(prsRt.prog>=seq2.length){
+     st.score++;if(!prsRt.miss)st.perfect++;
+     prsRt.fb="ok";ssave();
+    }
+   }else{
+    st.miss++;prsRt.miss=true;prsRt.prog=0;prsRt.fb="no";prsRt.flash=exp;ssave();
+   }
+   mxlXpcPrs();
+  });
+ });
+ // after a wrong tap, the feedback shows but the trainer must accept the next tap: clear fb on next tap render
+ if(prsRt.fb==="no")prsRt.fb=null;
+}
+
 function mxlXpcPage(id){
  if(id==="kts"){mxlXpcKts();return;}
  if(id==="kbd"){mxlXpcKbd();return;}
  if(id==="chd"){mxlXpcChd();return;}
  if(id==="mst"){mxlXpcMst();return;}
+ if(id==="prs"){mxlXpcPrs();return;}
  mxlXpc();
 }
 function xpcKtsRows(q){
@@ -18347,6 +18444,7 @@ var XPC_KBD=[
  [{l:"Ctrl",t:["Ctrl"],w:1.4},{l:"Win",t:["Win"],w:1.3},{l:"Alt",t:["Alt"],w:1.3},{l:"Space",t:["Space"],w:5.6},{l:"Alt",t:["Alt"],w:1.3},{l:"Win",t:["Win"],w:1.3},{l:"Ctrl",t:["Ctrl"],w:1.4}],
  [{l:"Delete",t:["Delete"]},{l:"Home",t:["Home"]},{l:"End",t:["End"]},{l:"PgUp",t:["Page Up"]},{l:"PgDn",t:["Page Down"]},{l:"←",t:["←"]},{l:"↑",t:["↑"]},{l:"↓",t:["↓"]},{l:"→",t:["→"]}]
 ];
+window.XPC_KBD=XPC_KBD;
 function xpcKbdTokens(){
  var T={};
  MXL_KTS.forEach(function(r){r.k.split(" + ").forEach(function(t){T[t]=1;});});
