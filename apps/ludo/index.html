@@ -88,7 +88,8 @@ footer a{color:inherit;text-decoration:underline;display:inline-block;padding:13
 .mini{display:inline-flex;gap:4px;align-items:center;background:#fffaf0;border-radius:10px;padding:6px 8px;margin:6px 0;color:#222;font-size:22px}
 .mini b{width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #c9c2b0;font-size:14px}
 body.spec #ctl,body.spec #trapb,body.spec #cvb,body.spec #spb{display:none!important}.specb{text-align:center;font-size:12px;opacity:.8}
-.cel{font-size:34px;text-align:center;animation:pu 1s 3}body.rm .cel{animation:none}
+.cel{font-size:34px;text-align:center;display:table;margin:0 auto;animation:celp 1s 3}@keyframes celp{50%{transform:scale(1.22)}}
+body.rm .cel{animation:none}
 #bar.g3{display:grid;grid-template-columns:repeat(3,1fr)}#bar.g4{display:grid;grid-template-columns:repeat(4,1fr)}
 .chip.sm b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:10.5px}.chip.sm span:not(.dot){font-size:10px;opacity:.85}
 body.wheel .pawn{width:7.4%}body.wheel .pawn.can{animation:pu .7s infinite}body.wheel .pawn.can::after{inset:-7px;border:3px solid #ffd24a;box-shadow:0 0 0 2px #000b,0 0 12px 3px #ffd24a}
@@ -846,7 +847,7 @@ function win(P){
   if(DEMO)$('#log').textContent='WIN '+P.name+' turns='+G.turns;
   refreshUI();bc();
   setTimeout(()=>{
-    $('#mb').innerHTML=`<div id="win"><div class="t trophy">${me?'🏆':'😅'}</div><h2>${me?'مبروك! كسبت':'كسب '+(R.team?'الفريق اللي فيه ':'')+P.name}</h2><div class="cel">🎉🏆🎉</div><p>${winTxt(me)}</p>${FRESH.length?`<div class="fresh">🏆 إنجاز جديد: ${FRESH.map(a=>a[1]+' '+a[2]).join('، ')}</div>`:''}${me?'<button class="seg" id="shr" style="width:100%;margin-bottom:8px">📤 شارك فوزك</button>':''}${NET&&!NET.host?'<p class="stats">مستني صاحب الغرفة لو عايز يلعب تاني...</p>':'<button class="big" id="again">العب تاني</button>'}<button class="act close" style="width:100%" id="tohome">القائمة</button></div>`;
+    $('#mb').innerHTML=`<div id="win"><div class="t trophy">${me?'🏆':'😅'}</div><h2>${me?'مبروك! كسبت':'كسب '+(R.team?'الفريق اللي فيه ':'')+P.name}</h2>${me?'<div class="cel">🎉🏆🎉</div>':''}<p>${winTxt(me)}</p>${FRESH.length?`<div class="fresh">🏆 إنجاز جديد: ${FRESH.map(a=>a[1]+' '+a[2]).join('، ')}</div>`:''}${me?'<button class="seg" id="shr" style="width:100%;margin-bottom:8px">📤 شارك فوزك</button>':''}${NET&&!NET.host?'<p class="stats">مستني صاحب الغرفة لو عايز يلعب تاني...</p>':'<button class="big" id="again">العب تاني</button>'}<button class="act close" style="width:100%" id="tohome">القائمة</button></div>`;
     $('#m').style.display='flex';
     if($('#again'))$('#again').onclick=()=>{$('#m').style.display='none';if(G&&G.road!=null){const rd=store.get('road',{step:0,done:0});if(rd.step>=ROAD.length){showRoad();return}startRoad();return}if(NET&&NET.host)hostStart();else newGame()};
     if(G&&G.road!=null&&$('#again')){const rd=store.get('road',{step:0,done:0});$('#again').textContent=me?(rd.step>=ROAD.length?'🏆 شوف إنجازك':'الخطوة الجاية ➡️'):'جرّب تاني 💪'}
