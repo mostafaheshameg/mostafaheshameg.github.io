@@ -24,6 +24,12 @@
       '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
       '<script data-cfasync="false" src="https://bauval.org/22/' + C.key + '"><\/script></body>';
     box.appendChild(tag); box.appendChild(f);
+    // No fill (adblock or empty inventory): remove the slot so no stray "إعلان" label stays.
+    setTimeout(function () {
+      try {
+        if (!f.contentWindow || f.contentWindow.length === 0) box.remove();
+      } catch (e) { /* cross-origin access denied means the ad frame is alive */ }
+    }, 6000);
     var host = C.target ? document.querySelector(C.target) : null;
     if (host) { box.style.margin = '0'; host.style.height = 'auto'; host.style.contain = 'layout'; host.appendChild(box); }
     else {

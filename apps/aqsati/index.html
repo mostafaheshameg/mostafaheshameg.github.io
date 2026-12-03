@@ -499,7 +499,7 @@ if(location.hash==="#new"){ setTimeout(newPlanSheet,60); }
 if(window.MHAuth){
   try{
     var slot=document.createElement("div"); slot.style.display="none"; document.body.appendChild(slot);
-    MHAuth.init({ appId:"aqsati", getData:function(){ return {plans:store.plans,income:store.income,ntfLead:store.ntfLead,ntfTime:store.ntfTime}; }, applyData:applyCloud, container:slot });
+    MHAuth.init({ appId:"aqsati", getData:function(){ return {plans:store.plans,income:+store.income||0,ntfLead:store.ntfLead==null?1:store.ntfLead,ntfTime:store.ntfTime||""}; }, applyData:applyCloud, container:slot });
     if(window.MHAdmin){try{MHAdmin.init({appId:"aqsati"});}catch(e){}}
   }catch(e){}
 }

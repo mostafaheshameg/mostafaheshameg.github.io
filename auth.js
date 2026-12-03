@@ -77,17 +77,27 @@
     if (user && opts) pull();
   }
 
+  function lwKey() { return 'mhauth.lw.' + (opts && opts.appId); }
+  function localTs() { try { return +localStorage.getItem(lwKey()) || 0; } catch (e) { return 0; } }
+  function stamp() { try { localStorage.setItem(lwKey(), String(Date.now())); } catch (e) {} }
+
   function pull() {
     var id = opts.appId;
     docRef().get().then(function (snap) {
       var all = snap.exists ? (snap.data().apps || {}) : {};
       var mine = all[id];
+      // Never let a late cloud read wipe fresher local writes: apply the cloud
+      // copy only when it is newer than the last local save; otherwise upload ours.
       if (mine && mine.data) {
-        applying = true;
-        try { opts.applyData(mine.data); } finally { applying = false; }
+        if ((mine.updatedAt || 0) > localTs()) {
+          applying = true;
+          try { opts.applyData(mine.data); } finally { applying = false; }
+        } else {
+          push();
+        }
       } else {
         var legacy = null;
-        try { legacy = opts.legacyData && snap.exists ? opts.legacyData(snap.data()) : null; } catch (e) {}
+        try { legacy = opts.legacyData && snap.exists && !localTs() ? opts.legacyData(snap.data()) : null; } catch (e) {}
         if (legacy) {
           applying = true;
           try { opts.applyData(legacy); } finally { applying = false; }
@@ -101,12 +111,15 @@
     if (!user || !db || !opts || applying) return;
     var data;
     try { data = opts.getData(); } catch (e) { return; }
+    try { data = JSON.parse(JSON.stringify(data)); } catch (e) {} // strip undefined; Firestore rejects it
+    if (data == null) return;
     var patch = { apps: {} };
     patch.apps[opts.appId] = { data: data, updatedAt: Date.now() };
     docRef().set(patch, { merge: true }).catch(function () { /* next change retries */ });
   }
 
   function save() {
+    stamp();
     if (!user || applying) return;
     clearTimeout(timer);
     timer = setTimeout(push, 1500);
