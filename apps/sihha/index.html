@@ -119,7 +119,7 @@ function render(){
   else{
     list.innerHTML=en.map(function(e){
       var main,chip;
-      if(e.t==="p"){main=e.s+"/"+e.d;chip=clsP(e.s,e.d);}
+      if(e.t==="p"){main=e.s+"/"+e.b;chip=clsP(e.s,e.b);}
       else{main=e.v+" مجم";chip=clsS(e.v,e.x);}
       return '<div class="en"><div class="v"><b>'+main+'</b><small>'+(e.t==="p"?"ضغط":"سكر · "+ctxName(e.x))+' · '+esc(fmtDt(e.d))+'</small></div><span class="chip '+chip.c+'">'+chip.t+'</span><button class="del" type="button" data-del="'+e.i+'" aria-label="امسح">×</button></div>';
     }).join("");
@@ -128,7 +128,7 @@ function render(){
   var pw=st.en.filter(function(e){return e.t==="p"&&new Date(e.d).getTime()>=w;});
   var sw=st.en.filter(function(e){return e.t==="s"&&new Date(e.d).getTime()>=w;});
   var h="";
-  if(pw.length){var ms=Math.round(pw.reduce(function(a,e){return a+e.s;},0)/pw.length),md=Math.round(pw.reduce(function(a,e){return a+e.d;},0)/pw.length);h+='<div class="avg"><span>الضغط ('+pw.length+' قراءة)</span><b>'+ms+"/"+md+'</b></div>';}
+  if(pw.length){var ms=Math.round(pw.reduce(function(a,e){return a+e.s;},0)/pw.length),md=Math.round(pw.reduce(function(a,e){return a+e.b;},0)/pw.length);h+='<div class="avg"><span>الضغط ('+pw.length+' قراءة)</span><b>'+ms+"/"+md+'</b></div>';}
   if(sw.length){var mv=Math.round(sw.reduce(function(a,e){return a+e.v;},0)/sw.length);h+='<div class="avg"><span>السكر ('+sw.length+' قراءة)</span><b>'+mv+' مجم</b></div>';}
   document.getElementById("avgCard").style.display=h?"":"none";
   document.getElementById("avgs").innerHTML=h;
@@ -148,7 +148,7 @@ document.getElementById("add").addEventListener("click",function(){
     var s=+document.getElementById("sys").value,d=+document.getElementById("dia").value;
     if(!s||!d){alert("اكتب القيمتين");return;}
     if(s<50||s>260||d<30||d>160){alert("القيم مش منطقية، راجعها");return;}
-    st.en.push({i:Date.now(),t:"p",s:s,d:d,d:new Date(dt).toISOString()});
+    st.en.push({i:Date.now(),t:"p",s:s,b:d,d:new Date(dt).toISOString()});
     document.getElementById("sys").value="";document.getElementById("dia").value="";
   }else{
     var v=+document.getElementById("sg").value,x=document.getElementById("ctx").value;
