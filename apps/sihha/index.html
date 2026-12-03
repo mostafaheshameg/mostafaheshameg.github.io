@@ -16,6 +16,7 @@ body{font-family:-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var
 header.top{padding:10px 2px 14px}
 header.top h1{font-size:22px}
 header.top p{color:var(--ink2);font-size:13px;margin-top:3px}
+header.top p.note{background:#fef9c3;color:#713f12;border-radius:10px;padding:8px 10px;margin-top:10px;line-height:1.6}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .seg{display:flex;gap:6px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:none;font:inherit;font-weight:700;font-size:15px;padding:9px 0;border-radius:9px;color:var(--ink2);cursor:pointer;min-height:var(--tap)}
@@ -47,7 +48,8 @@ footer.site a{color:#a8a29e;text-decoration:none}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><h1>ضغط وسكر</h1><p>سجّل قراءاتك وشوف متوسط الأسبوع. كل حاجة على موبايلك، من غير نت.</p></header>
+<header class="top"><h1>ضغط وسكر</h1><p>سجّل قراءاتك وشوف متوسط الأسبوع. كل حاجة على موبايلك، من غير نت.</p>
+<p class="note">ده سجل شخصي بس، مش نصيحة طبية ولا تشخيص. الكلمات اللي جنب القراءات للتقريب فقط، واسأل دكتور في أي قلق.</p></header>
 
 <div class="card">
   <div class="seg">
@@ -98,17 +100,14 @@ function pad(n){return (n<10?"0":"")+n;}
 function nowLocal(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());}
 function fmtDt(iso){try{var d=new Date(iso);return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+"، "+d.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});}catch(e){return iso;}}
 function clsP(s,d){
-  if(s<90||d<60) return {t:"منخفض",c:"low"};
-  if(s>=140||d>=90) return {t:"عالي",c:"bad"};
-  if(s>=120||d>=80) return {t:"مرتفع شوية",c:"warn"};
-  return {t:"طبيعي",c:"ok"};
+  if(s<90||d<60) return {t:"أقل من المعتاد",c:"low"};
+  if(s>=120||d>=80) return {t:"أعلى من المعتاد",c:"warn"};
+  return {t:"ضمن المعتاد",c:"ok"};
 }
 function clsS(v,x){
-  if(x==="f"){ if(v<70)return{t:"منخفض",c:"low"}; if(v<100)return{t:"طبيعي",c:"ok"}; if(v<126)return{t:"ماقبل السكر",c:"warn"}; return{t:"عالي",c:"bad"}; }
-  if(v<70)return{t:"منخفض",c:"low"};
-  if(v<140)return{t:"طبيعي",c:"ok"};
-  if(v<200)return{t:"مرتفع",c:"warn"};
-  return{t:"عالي",c:"bad"};
+  if(v<70) return {t:"أقل من المعتاد",c:"low"};
+  if(x==="f"){ return v<100?{t:"ضمن المعتاد",c:"ok"}:{t:"أعلى من المعتاد",c:"warn"}; }
+  return v<140?{t:"ضمن المعتاد",c:"ok"}:{t:"أعلى من المعتاد",c:"warn"};
 }
 function ctxName(x){return x==="f"?"فاطر":x==="m"?"بعد الأكل":"عشوائي";}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
