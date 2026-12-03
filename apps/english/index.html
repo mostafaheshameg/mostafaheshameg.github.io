@@ -348,7 +348,7 @@ function setupHtml(){
   h+='<div class="card"><h2>عايز تخلّص المنهج في قد إيه؟</h2><div class="dur">';
   pres.forEach(function(p){h+='<button data-d="'+p[0]+'" class="'+(setupDays===p[0]?"on":"")+'">'+p[1]+'<small>'+ar(p[0])+' يوم</small></button>'});
   h+='<button data-d="custom" class="'+(pres.every(function(p){return p[0]!==setupDays})?"on":"")+'">مدة تانية<small>اكتبها</small></button></div>';
-  h+='<div class="fld" style="margin-top:10px"><label class="muted" for="cust">عدد الأيام (من ٥ لـ ٧٣٠)</label><input class="inp" id="cust" type="number" inputmode="numeric" min="5" max="730" value="'+ar(setupDays)+'"></div></div>';
+  h+='<div class="fld" style="margin-top:10px"><label class="muted" for="cust">عدد الأيام (من ٥ لـ ٧٣٠)</label><input class="inp" id="cust" type="text" inputmode="numeric" min="5" max="730" value="'+ar(setupDays)+'"></div></div>';
   if(!setupMode){
     h+='<div class="card"><h2>مستواك</h2><div class="seg"><button data-l="0" class="'+(setupLevel===0?"on":"")+'">من الصفر</button><button data-l="1" class="'+(setupLevel===1?"on":"")+'">عندي أساس</button></div><div class="muted" style="margin-top:6px">«عندي أساس» بيبدأ بعد أول ٥ وحدات (تحيات، ضمائر، أرقام، ألوان، عائلة).</div></div>';
   }
