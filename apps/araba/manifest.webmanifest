@@ -1,0 +1,20 @@
+{
+  "name": "مصاريف العربية",
+  "short_name": "مصاريف العربية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#be123c",
+  "description": "بنزين وزيت وكاوتش وصيانة وتصليح، وتكلفة كل ١٠٠ كم، وإيه اللي ميعاده بالكيلومتر. من غير نت.",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

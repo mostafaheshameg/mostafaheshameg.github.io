@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مصاريف العربية</title>
 <meta name="description" content="بنزين وزيت وكاوتش وصيانة وتصليح، وتكلفة كل ١٠٠ كم، وإيه اللي ميعاده بالكيلومتر. من غير نت.">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#be123c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
@@ -136,5 +139,9 @@ function toast(t,act,fn){var e=document.createElement("div");e.className="toast"
 load();render();
 })();
 </script>
+<script src="/auth.js"></script>
+<script src="/mh-admin.js"></script>
+<script src="/mh-notify.js?v=3" defer></script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
