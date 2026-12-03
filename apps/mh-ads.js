@@ -28,7 +28,18 @@
     box.appendChild(tag); box.appendChild(f);
     var shown = false;
     window.addEventListener('message', function (ev) {
-      if (ev.source === f.contentWindow && ev.origin === 'https://mh-ads-frame.github.io' && ev.data === 'mh-ad-ok' && !shown) { shown = true; box.style.cssText = SHOW; }
+      if (ev.source === f.contentWindow && ev.origin === 'https://mh-ads-frame.github.io' && ev.data === 'mh-ad-ok' && !shown) {
+        shown = true; box.style.cssText = SHOW;
+        // Narrow host (e.g. 232px home card): scale the 320px banner down instead of clipping it.
+        var avail = box.parentNode ? box.parentNode.clientWidth : 0;
+        if (avail && avail < w) {
+          var sc = avail / w, wrap = document.createElement('div');
+          wrap.style.cssText = 'width:' + Math.floor(w * sc) + 'px;height:' + Math.ceil(h * sc) + 'px;margin:0 auto;overflow:hidden';
+          f.parentNode.insertBefore(wrap, f); wrap.appendChild(f);
+          f.style.cssText = 'border:0;display:block;max-width:none;width:' + w + 'px;height:' + h + 'px;transform:scale(' + sc + ');transform-origin:0 0';
+          box.style.minHeight = '0';
+        }
+      }
     });
     // No fill (blocked or empty inventory): remove the slot entirely.
     setTimeout(function () { if (!shown) box.remove(); }, 14000);
