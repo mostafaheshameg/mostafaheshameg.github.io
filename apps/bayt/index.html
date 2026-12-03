@@ -56,7 +56,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .hint{font-size:12px;color:var(--ink3);margin-top:10px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
-.toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.toast button{pointer-events:auto;padding:13px 10px;margin:-13px -10px -13px 4px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
 </head>
@@ -83,10 +83,21 @@ function note(b,m){var k=key(m);return st.notes[k]&&st.notes[k][b.id]||"";}
 function yr(y){var t=0,rows=[];for(var i=0;i<12;i++){var m=y*12+i,s=0;st.bills.forEach(function(b){if(isP(b,m))s+=amt(b,m);});if(s>0){rows.push([i,s]);t+=s;}}return {t:t,rows:rows};}
 function dueDay(b,m){return Math.min(b.d,dim(m));}
 function status(b,m){if(isP(b,m))return "";var c=cur();if(m>c)return "";var d=new Date().getDate(),dd=dueDay(b,m);if(m<c)return "late";if(dd<d)return "late";if(dd===d)return "today";if(dd-d<=3)return "soon";return "";}
+function nextCard(m){
+ if(!st.bills.length||m!==cur())return "";
+ var best=null,bd=null;
+ st.bills.forEach(function(x){ if(isP(x,m))return; var dd=dueDay(x,m); if(!best||dd<bd){best=x;bd=dd;} });
+ if(!best)return "";
+ var left=bd-new Date().getDate();
+ function dw(n){return n===1?"يوم":n===2?"يومين":(n<=10?ai(n)+" أيام":ai(n)+" يوم");}
+ var when=left<0?("متأخرة "+dw(-left)):left===0?"النهارده":left===1?"بكرة":("بعد "+dw(left));
+ return '<div class="card"><div class="tots">أقرب استحقاق</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+esc(best.n)+' · '+when+'</div><div class="tots" style="margin-top:2px">'+fmt(amt(best,m))+' ج.م · يوم '+ai(bd)+'</div></div>';
+}
 function render(){
  var h='<div class="wrap"><header class="top"><h1>مصاريف البيت الشهرية</h1></header>';
  var m=ym,L=st.bills.slice().sort(function(a,b){return dueDay(a,m)-dueDay(b,m);});
  h+='<div class="mon"><button data-m="-1" aria-label="الشهر اللي فات">›</button><b>'+MN[m%12]+" "+ai(Math.floor(m/12))+'</b><button data-m="1" aria-label="الشهر اللي بعده">‹</button></div>';
+ h+=nextCard(ym);
  if(!L.length){h+='<div class="card"><h2>ابدأ بأول فاتورة</h2><p class="in">ضيف الحاجات اللي بتتدفع كل شهر: الإيجار، الكهربا، النت، الجمعية. هتتسجل مرة واحدة وتظهر كل شهر.</p><button class="btn full" data-add="1">+ فاتورة</button></div>';}
  else{
   var tot=0,left=0,n=0;L.forEach(function(b){tot+=amt(b,m);if(!isP(b,m)){left+=b.a;n++;}});
@@ -98,7 +109,7 @@ function render(){
   var Y=Math.floor(m/12),yy=yr(Y);
   if(yy.t>0){h+='<div class="card"><h2>اتدفع في '+ai(Y)+'<small class="yt">'+fmt(yy.t)+' ج.م</small></h2>';yy.rows.forEach(function(r){h+='<div class="res"><div class="line"><span>'+MN[r[0]]+'</span><b>'+fmt(r[1])+'</b></div></div>';});h+='</div>';}
  }
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function cmp(m,tot){var p=0,c=0;st.bills.forEach(function(b){if(isP(b,m-1)){p+=amt(b,m-1);c++;}});if(!c||p<=0)return "";var d=Math.round((tot-p)*100)/100;if(d===0)return '<div class="tots">زي الشهر اللي فات بالظبط</div>';return '<div class="tots">'+(d<0?"أخف":"أتقل")+" من الشهر اللي فات بـ "+fmt(Math.abs(d))+" ج.م</div>";}

@@ -57,7 +57,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .hint{font-size:12px;color:var(--ink3);margin-top:10px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
-.toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.toast button{pointer-events:auto;padding:13px 10px;margin:-13px -10px -13px 4px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
 </head>
@@ -92,7 +92,7 @@ function render(){
   L.forEach(function(p){var b=bal(p.id);h+='<button class="pp'+(b===0?" z":"")+'" data-p="'+p.id+'"><span class="t"><b>'+esc(p.n)+'</b></span><span class="a">'+(b===0?'<span style="color:var(--ink3)">خلصنا ✓</span>':'<span class="'+(b>0?"pos":"neg")+'">'+fmt(Math.abs(b))+' ج.م</span><small>'+(b>0?"ليك عنده":"عليك له")+' · '+since(p.id)+'</small>')+'</span></button>';});
   h+='<div class="row"><button class="btn ghost" data-addp="1">+ شخص</button></div></div>';
  }
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);var i=s.querySelector("input");if(i&&!i.value)i.focus();}
@@ -110,11 +110,18 @@ function openP(id){
  var h='<h3>'+esc(nm(id))+'</h3><div class="big '+(b>0?"pos":b<0?"neg":"")+'">'+(b===0?'خلصنا ✓':fmt(Math.abs(b))+' ج.م')+'</div><div class="tots">'+(b>0?"ليك عنده":b<0?"عليك له":"مفيش بينكم حاجة")+'</div>';
  h+='<div class="row"><button class="btn" data-en="1">سلّفته</button><button class="btn ghost" data-en="-1">استلفت منه</button></div>';
  if(b!==0)h+='<div class="row"><button class="btn ghost" id="kh">خلصنا</button></div>';
+ h+='<div class="row"><button class="btn ghost" id="wk">ابعت تذكير</button></div>';
  if(E.length){h+='<div style="margin-top:12px">';E.forEach(function(e){h+='<button class="en" data-del="'+e.id+'"><span class="t">'+(e.s?"خلصنا":e.a>0?"سلّفته":"استلفت منه")+(e.n?" · "+esc(e.n):"")+'<small>'+dt(e.d)+'</small></span><span class="'+(e.a>0?"pos":"neg")+'">'+fmt(Math.abs(e.a))+'</span></button>';});h+='</div><div class="hint">اضغط على أي سطر لمسحه.</div>';}
  h+='<div class="row"><button class="btn danger" id="dp">مسح الشخص</button><button class="btn ghost" id="cl">قفل</button></div>';
  sheet(h);
  document.getElementById("cl").onclick=close;
  var k=document.getElementById("kh");if(k)k.onclick=function(){var snap=JSON.stringify(st),cur=bal(id);st.en.push({id:uid(),p:id,a:rnd(-cur),d:today(),s:1});save();render();openP(id);undo("اتقفل الحساب","" +snap);};
+ var wk=document.getElementById("wk");
+ if(wk)wk.onclick=function(){
+   var tx=nm(id)+": فاضل بينا "+fmt(Math.abs(b))+" ج.م ("+(b>0?"ليك عنده":"عليك له")+")";
+   if(navigator.share){navigator.share({text:tx}).catch(function(){});}
+   else window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+ };
  document.getElementById("dp").onclick=function(){var snap=JSON.stringify(st);st.people=st.people.filter(function(p){return p.id!==id;});st.en=st.en.filter(function(e){return e.p!==id;});save();close();render();undo("اتمسح",snap);};
 }
 function addE(id,sg){

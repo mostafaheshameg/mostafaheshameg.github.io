@@ -59,7 +59,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .hint{font-size:12px;color:var(--ink3);margin-top:10px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
-.toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.toast button{pointer-events:auto;padding:13px 10px;margin:-13px -10px -13px 4px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
 </head>
@@ -84,8 +84,18 @@ function sorted(){return st.en.slice().sort(function(a,b){return a.d<b.d?1:a.d>b
 function per100(){var F=st.en.filter(function(e){return e.t==="f"&&e.k!=null;}).sort(function(a,b){return a.k-b.k;});if(F.length<2)return null;var l=F[F.length-1],p=F[F.length-2],d=l.k-p.k;if(d<=0)return null;return {v:l.a/d*100,d:d};}
 function left(v,k){return v.l+v.e-k;}
 window.__left=left;
+function carCompare(){
+ var now=today().slice(0,7);
+ var p=new Date();p.setDate(1);p.setMonth(p.getMonth()-1);
+ var pm=p.getFullYear()+"-"+("0"+(p.getMonth()+1)).slice(-2);
+ function sumOf(k){var s=0,c=0;st.en.forEach(function(e){if(String(e.d).slice(0,7)===k){s+=e.a;c++;}});return {s:Math.round(s*100)/100,c:c};}
+ var A=sumOf(now),B=sumOf(pm);
+ if(!A.c||!B.c)return "";
+ var d=Math.round((A.s-B.s)*100)/100;
+ return '<div class="card"><div class="tots">الشهر ده مقابل اللي فات</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+(d===0?"زي الشهر اللي فات بالظبط":((d<0?"أخف":"أتقل")+" من الشهر اللي فات بـ "+fmt(Math.abs(d))+" ج.م"))+'</div><div class="tots" style="margin-top:2px">الشهر ده '+fmt(A.s)+' · اللي فات '+fmt(B.s)+'</div></div>';
+}
 function render(){
- var h='<div class="wrap"><header class="top"><h1>مصاريف العربية</h1></header>',now=today().slice(0,7),ms=0;
+ var h='<div class="wrap"><header class="top"><h1>مصاريف العربية</h1></header>',now=today().slice(0,7),ms=0;h+=carCompare();
  st.en.forEach(function(e){if(e.d.slice(0,7)===now)ms+=e.a;});
  var p=per100(),ck=curKm();
  h+='<div class="card"><div class="tots">صرفت الشهر ده</div><div class="tot">'+fmt(ms)+' ج.م</div>';
@@ -100,7 +110,7 @@ function render(){
  h+='</div>';
  var E=sorted();
  if(E.length){h+='<div class="card"><h2>المصاريف</h2>';E.forEach(function(e){h+='<button class="sv" data-en="'+e.id+'"><span class="t"><b>'+TY[e.t]+(e.n?" · "+esc(e.n):"")+'</b><small>'+dt(e.d)+(e.k!=null?" · "+fmt(e.k)+" كم":"")+'</small></span><span class="a">'+fmt(e.a)+'</span></button>';});h+='</div>';}
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}

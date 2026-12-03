@@ -62,7 +62,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .hint{font-size:12px;color:var(--ink3);margin-top:10px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
-.toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.toast button{pointer-events:auto;padding:13px 10px;margin:-13px -10px -13px 4px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
 </head>
@@ -128,14 +128,32 @@ function optHtml(i){
  if(o.m==="r")h+='<div class="seg"><button class="chip'+(o.t==="f"?" on":"")+'" data-t="'+i+':f">ثابتة على أصل المبلغ</button><button class="chip'+(o.t==="d"?" on":"")+'" data-t="'+i+':d">متناقصة على الباقي</button></div><div class="hint">'+(o.t==="f"?"الفايدة = المبلغ المتقسط × النسبة × السنين، وتتقسم على الشهور.":"الفايدة كل شهر على اللي لسه باقي من المبلغ.")+'</div>';
  h+='<div id="r'+i+'">'+resHtml(o)+'</div></div>';return h;
 }
+function cmpText(){
+ var a=calc(st.o[0]),b=calc(st.o[1]);
+ if(a.e||b.e)return "";
+ var na=st.o[0].n||"الخيار أ",nb=st.o[1].n||"الخيار ب",L=["مقارنة تقسيط"];
+ [[na,a],[nb,b]].forEach(function(p){
+   L.push(p[0]+": هتدفع في الآخر "+fmt(p[1].total)+" ج.م"+(p[1].inst!=null?" · القسط "+fmt(p[1].inst)+" ج.م":""));
+ });
+ var d=r2(a.total-b.total);
+ L.push(d===0?"الاتنين بنفس الإجمالي":((d<0?na:nb)+" أرخص بـ "+fmt(Math.abs(d))+" ج.م"));
+ return L.join("\n");
+}
+function shareCmp(){
+ var tx=cmpText();
+ if(!tx){toast("كمّل الخيارين الأول");return;}
+ if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
+ window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+}
 function render(){
- var h='<div class="wrap"><header class="top"><h1>حاسبة التقسيط</h1></header>'+optHtml(0)+optHtml(1)+'<div class="card" id="cmp" style="'+(cmpHtml()?"":"display:none")+'">'+cmpHtml()+'</div>';
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ var h='<div class="wrap"><header class="top"><h1>حاسبة التقسيط</h1></header>'+optHtml(0)+optHtml(1)+'<div class="card" id="cmp" style="'+(cmpHtml()?"":"display:none")+'">'+cmpHtml()+'</div>'+'<div class="row" id="cmpShare" style="'+(cmpHtml()?"":"display:none")+'"><button class="btn ghost full" id="shCmp">ابعت المقارنة</button></div>';
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 document.addEventListener("input",function(e){var t=e.target,i=t.getAttribute&&t.getAttribute("data-o");if(i===null||i===undefined)return;i=+i;st.o[i][t.getAttribute("data-f")]=t.value;save();
- document.getElementById("r"+i).innerHTML=resHtml(st.o[i]);var c=document.getElementById("cmp"),h=cmpHtml();c.innerHTML=h;c.style.display=h?"":"none";});
+ document.getElementById("r"+i).innerHTML=resHtml(st.o[i]);var c=document.getElementById("cmp"),h=cmpHtml();c.innerHTML=h;c.style.display=h?"":"none";var cs=document.getElementById("cmpShare");if(cs)cs.style.display=h?"":"none";});
 document.addEventListener("click",function(e){var x;
+ if(e.target.closest("#shCmp")){shareCmp();return;}
  if((x=e.target.closest("[data-m]"))){var p=x.getAttribute("data-m").split(":");st.o[+p[0]].m=p[1];save();render();return;}
  if((x=e.target.closest("[data-t]"))){var q=x.getAttribute("data-t").split(":");st.o[+q[0]].t=q[1];save();render();return;}
 });
