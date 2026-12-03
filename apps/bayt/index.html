@@ -90,7 +90,7 @@ function render(){
  if(!L.length){h+='<div class="card"><h2>ابدأ بأول فاتورة</h2><p class="in">ضيف الحاجات اللي بتتدفع كل شهر: الإيجار، الكهربا، النت، الجمعية. هتتسجل مرة واحدة وتظهر كل شهر.</p><button class="btn full" data-add="1">+ فاتورة</button></div>';}
  else{
   var tot=0,left=0,n=0;L.forEach(function(b){tot+=amt(b,m);if(!isP(b,m)){left+=b.a;n++;}});
-  h+='<div class="card"><div class="tots">'+(n?"لسه عليك الشهر ده":"الشهر ده خلص")+'</div><div class="tot">'+(n?fmt(left)+" ج.م":"كله اتدفع ✓")+'</div><div class="tots">'+(n?ai(n)+" من "+ai(L.length)+" فواتير · الإجمالي "+fmt(tot)+" ج.م":"إجمالي الشهر "+fmt(tot)+" ج.م")+'</div>'+(n?'':cmp(m,tot))+'</div>';
+  h+='<div class="card"><div class="tots">'+(n?"لسه عليك الشهر ده":"الشهر ده خلص")+'</div><div class="tot">'+(n?fmt(left)+" ج.م":"كله اتدفع ✓")+'</div><div class="tots">'+(n?ai(n)+" من "+ai(L.length)+" فواتير · الإجمالي "+fmt(tot)+" ج.م":"إجمالي الشهر "+fmt(tot)+" ج.م")+'</div>'+(n?'':cmp(m,tot))+(m===cur()?'<div class="tots">الشهر الجاي هتدفع حوالي '+fmt(st.bills.reduce(function(x,b){return x+b.a;},0))+' ج.م</div>':'')+'</div>';
   h+='<div class="card">';
   L.forEach(function(b){var p=isP(b,m),s=status(b,m),sub="يوم "+ai(dueDay(b,m))+(s==="late"?" · متأخرة":s==="today"?" · النهارده":s==="soon"?" · قريب":"");
    h+='<div class="bill'+(p?" ok":"")+(s==="late"?" late":"")+'"><button class="tick" data-tick="'+b.id+'" aria-label="'+(p?"الغي الدفع":"اتدفعت")+'">'+(p?"✓":"")+'</button><button class="t" data-edit="'+b.id+'"><b>'+esc(b.n)+'</b><span>'+sub+(b.v&&!p?" · متغيرة":"")+'</span>'+(note(b,m)?'<span class="nt">'+esc(note(b,m))+'</span>':'')+'</button><span class="a">'+fmt(amt(b,m))+'</span></div>';});
