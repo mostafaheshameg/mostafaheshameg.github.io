@@ -78,12 +78,14 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 </style>
 <script src="/auth.js"></script>
 <script src="/mh-admin.js"></script>
+<script src="/mh-notify.js?v=3"></script>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="topbar">
       <h1>أوراقي <small>وثائقك المهمة وتواريخ انتهائها، في مكان واحد</small></h1>
+      <button class="icobtn" id="ntfBtn" title="التنبيهات" aria-label="التنبيهات">🔕</button>
       <button class="icobtn" id="acctBtn" title="الحساب" aria-label="الحساب">👤</button>
     </div>
   </header>
@@ -247,6 +249,31 @@ $("#list").addEventListener("click",function(e){
   }
 });
 $("#acctBtn").addEventListener("click",function(){ if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
+
+/* ----- expiry reminders (mh-notify) ----- */
+function renderBell(){ var b=$("#ntfBtn"); if(b) b.textContent=(window.MHN&&MHN.enabled())?"🔔":"🔕"; }
+function ntfProv(){
+  if(!window.MHN) return;
+  MHN.provider(function(){
+    var out=[], now=new Date();
+    store.docs.forEach(function(doc){
+      var d=daysLeft(doc);
+      var nm=doc.name&&doc.name.trim()?doc.name:typeOf(doc.type).n;
+      [30,7,1,0].forEach(function(mark){
+        if(d!==mark) return;
+        var at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,0,0,0);
+        var when=mark===0?"ينتهي النهاردة":mark===1?"باقي يوم واحد":"باقي "+mark+" يوم";
+        out.push({id:"doc-"+doc.id+"-"+mark,at:at.getTime(),title:"أوراقي: "+when+" على "+nm,body:"تاريخ الانتهاء "+fmtDate(doc.expiry)});
+      });
+    });
+    return out;
+  });
+}
+$("#ntfBtn").addEventListener("click",function(){
+  if(!window.MHN){ toast("الإشعارات مش متاحة على الجهاز ده"); return; }
+  if(MHN.enabled()){ MHN.off(); toast("التنبيهات اتقفلت"); renderBell(); return; }
+  MHN.ask(function(ok){ if(ok){ ntfProv(); if(window.MHN&&MHN.sync) MHN.sync(true); toast("التنبيهات اتفعلت"); } renderBell(); });
+});
 window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } toast("رجعت الشبكة — بنزامن بياناتك"); });
 
 /* ----- cloud sync ----- */
@@ -258,7 +285,7 @@ function applyCloud(obj){
 }
 
 /* ----- boot ----- */
-load(); render();
+load(); render(); renderBell(); ntfProv();
 if(window.MHAuth){
   try{
     var slot=document.createElement("div"); slot.style.display="none"; document.body.appendChild(slot);

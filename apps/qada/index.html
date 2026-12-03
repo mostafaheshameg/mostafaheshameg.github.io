@@ -81,9 +81,16 @@ function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+
 function dt(s){var p=s.split("-");return ai(parseInt(p[2],10))+" "+MN[parseInt(p[1],10)-1]+" "+ai(p[0]);}
 function done(y){return st.log.filter(function(e){return e.k==="q"&&e.y===y;}).length;}
 function totals(){var o=0,d=0,v=0;st.yr.forEach(function(y){o+=Math.max(0,y.n-done(y.id));});st.log.forEach(function(e){if(e.k==="q")d++;else v++;});return {left:o,q:d,v:v};}
+function dnum(s){var p=s.split("-");return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5);}
+function streaks(){var ds={};st.log.forEach(function(e){ds[dnum(e.d)]=1;});var a=Object.keys(ds).map(Number).sort(function(x,y){return x-y;});
+ var best=0,run=0,prev=null;a.forEach(function(n){run=(prev!==null&&n===prev+1)?run+1:1;if(run>best)best=run;prev=n;});
+ var t=dnum(today()),cur=0,n=ds[t]?t:t-1;while(ds[n]){cur++;n--;}
+ var mo=today().slice(0,7),m=st.log.filter(function(e){return e.d.slice(0,7)===mo;}).length;
+ return {cur:cur,best:best,mo:m};}
 function render(){
  var T=totals(),h='<div class="wrap"><header class="top"><h1>قضاء الصيام</h1></header>';
  h+='<div class="card three"><div><div class="tots">لسه عليك</div><div class="big">'+ai(T.left)+'</div></div><div><div class="tots">صمت قضاء</div><div class="big">'+ai(T.q)+'</div></div><div><div class="tots">صمت تطوع</div><div class="big">'+ai(T.v)+'</div></div></div>';
+ if(st.log.length){var S=streaks();h+='<div class="card three"><div><div class="tots">أيام متتالية</div><div class="big">'+ai(S.cur)+'</div></div><div><div class="tots">أطول تتابع</div><div class="big">'+ai(S.best)+'</div></div><div><div class="tots">الشهر ده</div><div class="big">'+ai(S.mo)+'</div></div></div>';}
  h+='<div class="card"><h2>الأيام اللي عليك</h2>';
  if(!st.yr.length)h+='<p class="in" style="margin:0">ضيف السنة وعدد الأيام اللي عليك منها، وكل ما تصوم يوم اضغط «صمت يوم».</p>';
  st.yr.slice().sort(function(a,b){return b.id<a.id?-1:1;}).forEach(function(y){var d=done(y.id),l=y.n-d;
