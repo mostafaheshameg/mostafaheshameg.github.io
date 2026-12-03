@@ -84,6 +84,7 @@ label.f input{width:100%;height:var(--tap);border:1px solid var(--line);border-r
 
 .tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin-inline-start:6px;vertical-align:middle;background:var(--accent);color:#fff}
 .tag.upd{background:var(--pos)}
+.tag:not(.upd):not(.late):not(.soon){display:none}h3 .tag.tag.tag{display:inline-block}
 .tag.late{background:var(--neg)}
 .tag.soon{background:#b45309}
 .next{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:-6px 0 16px}
