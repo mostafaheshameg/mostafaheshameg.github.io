@@ -34,6 +34,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .psub{font-size:12.5px;color:var(--ink2);margin-top:2px}
 .bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--pos);border-radius:99px}
 .emptyg .eico{width:56px;height:56px;color:var(--brand,#0e7490);margin:0 auto 10px;display:block}.esteps{list-style:none;counter-reset:s;margin:0 0 12px;padding:0;text-align:right}.esteps li{counter-increment:s;position:relative;padding:6px 34px 6px 0;font-size:14px;color:var(--ink)}.esteps li:before{content:counter(s);position:absolute;right:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}.eex{background:var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ink2);margin:0 0 16px}
+.turn{background:var(--card);border:2px solid var(--brand,#0e7490);border-radius:var(--r);padding:12px 14px;margin:0 0 12px}.turn .tt{font-size:12.5px;color:var(--ink2)}.turn .tn{font-size:22px;font-weight:800}.turn .td{font-size:14px;color:var(--ink2)}.turn.done{border-color:var(--line)}.ordh{font-size:14px;font-weight:700;margin:4px 2px 6px}.mem.cur{outline:2px solid var(--brand,#0e7490);outline-offset:-2px;border-radius:12px;background:var(--line)}
 .empty{text-align:center;padding:34px 18px;border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}.empty h3{margin:0 0 6px;font-size:17px}.empty p{color:var(--ink2);font-size:14px;margin:0 0 16px}
 .btn{background:var(--accent);color:#fff;border:0;border-radius:14px;height:var(--tap);padding:0 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 :root[data-theme="dark"] .btn{color:#06222a}
@@ -160,21 +161,30 @@ function renderHome(){
 }
 function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>';}
 
+function turnLine(c){
+  var ci=curIdx(c),m,d,ds;
+  if(ci<0){m=c.members[0];return '<div class="turn"><div class="tt">الدور الأول على</div><div class="tn">'+esc(m.name)+'</div><div class="td">الجمعية بتبدأ '+mLabel(c,0)+'</div></div>';}
+  if(ci>=n(c))return '<div class="turn done"><div class="tt">الجمعية خلصت</div><div class="td">كل الأدوار اتقبضت</div></div>';
+  m=c.members[ci];d=dueDate(c,ci);
+  ds=c.due?'يوم '+d.getDate()+' '+MN[d.getMonth()]:'في '+mLabel(c,ci);
+  return '<div class="turn"><div class="tt">الدور الشهر ده على</div><div class="tn">'+esc(m.name)+'</div><div class="td">يقبض '+money(pot(c))+' · '+ds+'</div></div>';
+}
 function renderCircle(id,sel){
   var c=find(id);if(!c){renderHome();return;}
   var ci=curIdx(c);if(sel==null)sel=clampIdx(c);
   view={name:"circle",id:id,sel:sel};
   var h='<div class="wrap"><header class="top"><button class="back" data-home>← كل الجمعيات</button><div class="topbar"><h1>'+esc(c.name)+'</h1><span class="spacer"></span><button class="iconbtn" data-edit aria-label="تعديل">✎</button></div><div class="psub">'+n(c)+' أعضاء · '+money(c.amount)+' كل شهر · القبض '+money(pot(c))+'</div>'+(function(){var di=dueInfo(c);return di?'<div class="due '+di.k+'" style="margin-top:2px">'+di.t+(c.due?' · يوم '+c.due+' كل شهر':'')+pillN()+'</div>':(c.due?'<div class="due">ميعاد الدفع يوم '+c.due+' كل شهر</div>':'');})()+'</header>';
   if(c.note)h+='<div class="note">'+esc(c.note)+'</div>';
+  h+=turnLine(c);
   h+='<div class="months">';
   for(var i=0;i<n(c);i++){var full=paidIn(c,i)===n(c);h+='<button class="mchip'+(i===sel?" on":"")+(i===ci?" now":"")+(full?" full":"")+'" data-m="'+i+'"><b>'+(i+1)+'</b>'+MN[ymAdd(c.start,i).m]+'</button>';}
   h+='</div>';
   var r=c.members[sel],pc=paidIn(c,sel);
   h+='<div class="recv"><div class="t">القابض في '+mLabel(c,sel)+'</div><div class="n">'+esc(r.name)+'</div><div class="a">'+money(pot(c))+' · اتجمع '+money(pc*c.amount)+' ('+pc+' من '+n(c)+')</div><div class="bar"><i style="width:'+Math.round(pc/n(c)*100)+'%"></i></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-rcv style="height:38px;font-size:13px">'+((c.rcv&&c.rcv[sel])?"✓ القابض استلم يوم "+rcvLbl(c.rcv[sel]):"القابض استلم الفلوس؟")+'</button></div></div>';
-  h+='<ul class="list">';
+  h+='<div class="ordh">ترتيب القبض</div><ul class="list">';
   c.members.forEach(function(m,k){
     var p=m.paid&&m.paid[sel];
-    h+='<li class="mem"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr"> '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===sel?"بيقبض الشهر ده":"قبض في "+MN[ymAdd(c.start,k).m])+'</span></span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
+    h+='<li class="mem'+(k===ci?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr"> '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===ci?"دوره الشهر ده":k===sel?"بيقبض الشهر ده":(k<ci?"قبض في ":"هيقبض في ")+MN[ymAdd(c.start,k).m])+'</span></span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
   });
   h+='</ul><div class="row"><button class="btn ghost" data-share>ابعت الكشف'+pillU()+'</button><button class="btn ghost" data-allpaid>الكل دفع</button></div><div class="row"><button class="btn ghost" data-img>صورة الكشف للمشاركة</button></div><div class="row"><button class="btn ghost" data-remind>ذكّر اللي لسه'+pillN()+'</button><button class="btn ghost" data-csv>Excel'+pillN()+'</button></div>'+foot()+'</div>';
   root.innerHTML=h;
