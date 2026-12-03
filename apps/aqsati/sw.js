@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "aqsati-v26";
+const VERSION = "aqsati-v27";
 const RUNTIME = "aqsati-rt-v24";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-extras.js?v=1", "/mh-notify.js?v=3", "/mh-admin.js?v=1"];
 
@@ -9,7 +9,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith("aqsati-") && k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
