@@ -335,7 +335,7 @@ var STD={},stdOpen=false;
 function loadStd(lg){var c=STD[lg];if(c&&Date.now()-(c.t||0)<6e5)return;STD[lg]={loading:true,t:Date.now()};
   fetch("https://site.api.espn.com/apis/v2/sports/soccer/"+lg+"/standings").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){var gs=(d.children||[]).map(function(ch){return {name:ch.name||"",rows:((ch.standings&&ch.standings.entries)||[]).map(function(e){var s={};(e.stats||[]).forEach(function(x){s[x.name]=x.displayValue;});return {n:e.team.displayName,logo:(e.team.logos&&e.team.logos[0]&&e.team.logos[0].href)||"",rank:+s.rank||0,p:s.gamesPlayed||"0",gd:s.pointDifferential||"0",pts:s.points||"0"};}).sort(function(a,b){return a.rank-b.rank;})};}).filter(function(g){return g.rows.length;});STD[lg]={groups:gs,rows:gs.length?1:0,t:Date.now(),empty:!gs.length};render();}).catch(function(){STD[lg]={err:true,t:Date.now()};render();});}
 function stdView(lg){var c=STD[lg];if(!c||c.loading)return '<div class="note">جاري تحميل الترتيب...</div>';if(c.err)return '<div class="note">تعذر تحميل الترتيب دلوقتي.</div>';if(c.empty)return '<div class="note">مفيش ترتيب متاح للبطولة دي.</div>';
-  return c.groups.map(function(g){return (c.groups.length>1&&g.name?'<div class="mkh">'+esc(g.name)+'</div>':'')+'<table class="std"><thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>فرق</th><th>نقاط</th></tr></thead><tbody>'+g.rows.map(function(r){return '<tr><td>'+r.rank+'</td><td class="tn">'+(r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<bdi>'+esc(tName({n:r.n}))+'</bdi></td><td>'+esc(r.p)+'</td><td dir="ltr">'+esc(r.gd)+'</td><td class="pt">'+esc(r.pts)+'</td></tr>';}).join("")+'</tbody></table>';}).join("");}
+  return c.groups.map(function(g){return (c.groups.length>1&&g.name?'<div class="mkh">'+esc(g.name)+'</div>':'')+'<table class="std"><thead><tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>فرق</th><th>نقاط</th></tr></thead><tbody>'+g.rows.map(function(r){return '<tr><td>'+r.rank+'</td><td class="tn">'+(r.logo?'<img src="'+esc(r.logo)+'" alt="'+esc(tName({n:r.n}))+'" loading="lazy" onerror="this.remove()">':'')+'<bdi>'+esc(tName({n:r.n}))+'</bdi></td><td>'+esc(r.p)+'</td><td dir="ltr">'+esc(r.gd)+'</td><td class="pt">'+esc(r.pts)+'</td></tr>';}).join("")+'</tbody></table>';}).join("");}
 function chipsRow(){
   var lgs={};LIST.forEach(function(m){lgs[m.lg]=1;});
   var h='<input id="tq" type="search" class="stake" style="height:44px;font-size:15px;margin:0 0 8px;text-align:right" placeholder="ابحث عن فريق" aria-label="ابحث عن فريق" value="'+esc(TQ)+'" autocomplete="off"><div class="chips2">';
@@ -398,7 +398,7 @@ function tKey(n){return String(n||"").toLowerCase().normalize("NFD").replace(/[\
 var TSTRIP={fc:1,afc:1,sc:1,cf:1,fk:1,cd:1,ac:1,bk:1,sk:1,club:1,the:1,al:0};
 function tName(t){var n=t&&t.n;if(!n)return"";var k=tKey(n);if(TAR[k])return TAR[k];var ws=String(n).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean),a=ws.filter(function(w){return !TSTRIP[w];}).join("");if(a&&TAR[a])return TAR[a];var b=ws.filter(function(w){return !TSTRIP[w]&&w!=="al";}).join("");if(b&&TAR[b])return TAR[b];return n;}
 function tIso(t){return "\u2068"+tName(t)+"\u2069";}
-function badge(t){var ch=Array.from(String(tName(t)||"?").replace(/^(ال|\s)+/,"")||"?")[0]||"?";return '<div class="badge" style="background:'+esc(t.col)+'">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" width="32" height="32" loading="lazy" onerror="var p=this.parentNode;this.remove();p.innerHTML=\'<b>\'+this.dataset.l+\'</b>\'" data-l="'+esc(ch)+'">':'<b>'+esc(ch)+'</b>')+'</div>';}
+function badge(t){var ch=Array.from(String(tName(t)||"?").replace(/^(ال|\s)+/,"")||"?")[0]||"?";return '<div class="badge" style="background:'+esc(t.col)+'">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="'+esc(tName(t))+'" width="32" height="32" loading="lazy" onerror="var p=this.parentNode;this.remove();p.innerHTML=\'<b>\'+this.dataset.l+\'</b>\'" data-l="'+esc(ch)+'">':'<b>'+esc(ch)+'</b>')+'</div>';}
 function hhmm(t){var d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
 function inSlip(id,pick){return slip.some(function(s){return s.m===id&&s.pick===pick;});}
 var authState=(function(){try{return localStorage.getItem("tawaqqa.in")==="1"?"in":"wait";}catch(e){return "wait";}})();
@@ -883,5 +883,16 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventLis
 })();
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+<script>
+(function(){
+  var D="٠١٢٣٤٥٦٧٨٩",re=/[0-9]/g,busy=0;
+  function skip(n){for(var e=n.parentNode;e&&e.nodeType===1;e=e.parentNode){var t=e.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||t==="OPTION"||t==="SCRIPT"||t==="STYLE"||t==="CANVAS"||e.getAttribute("dir")==="ltr"||e.getAttribute("lang")==="en")return true;}return false;}
+  function conv(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode())){re.lastIndex=0;if(re.test(n.nodeValue)&&!skip(n))L.push(n);}
+    re.lastIndex=0;L.forEach(function(x){x.nodeValue=x.nodeValue.replace(re,function(d){return D[d];});});}
+  function run(){busy=0;try{conv(document.body);}catch(e){}}
+  new MutationObserver(function(){if(!busy){busy=1;requestAnimationFrame(run);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  run();
+})();
+</script>
 </body>
 </html>

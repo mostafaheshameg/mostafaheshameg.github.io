@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "english-v2";
+const VERSION = "english-v3";
 const RUNTIME = "english-rt-v1";
 const SHELL = ["./", "./index.html", "./data.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "/auth.js"];
 

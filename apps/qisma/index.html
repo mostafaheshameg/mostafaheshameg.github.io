@@ -105,7 +105,7 @@ function render(){
     h+='<div class="card"><h2>المصاريف'+(st.items.length?'<small>'+st.items.length+'</small>':'')+'</h2>';
     st.items.forEach(function(it){var all=it.s.length===n;h+='<button class="item" data-it="'+it.id+'"><span class="t"><b>'+esc(it.t||"مصروف")+'</b><span>دفعها '+esc(nm(it.p))+' · '+(all?'على الكل':'على '+it.s.length)+'</span></span><span class="a">'+money(it.a)+'</span></button>';});
     h+='<button class="btn full" data-ai style="margin-top:8px">ضيف مصروف</button>';
-    h+='<h2 style="margin-top:14px">خدمة وضريبة <small>بتتحسب على كل المصاريف</small></h2><div class="chips">'+[0,12,14,26].map(function(v){return '<button class="chip'+(+st.extra===v?' on':'')+'" data-ex="'+v+'">'+(v?new Intl.NumberFormat('ar-EG').format(v)+'٪':'بدون')+'</button>';}).join("")+'<span class="chip'+([0,12,14,26].indexOf(+st.extra)<0?' on':'')+'" style="padding:0 8px"><input id="ex" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="نسبة تانية" value="'+([0,12,14,26].indexOf(+st.extra)<0?esc(st.extra):'')+'" style="width:104px;height:44px;border-radius:8px;padding:0 6px;font-size:16px"><b>%</b></span></div></div>';
+    h+='<h2 style="margin-top:14px">خدمة وضريبة <small>بتتحسب على كل المصاريف</small></h2><div class="chips">'+[0,12,14,26].map(function(v){return '<button class="chip'+(+st.extra===v?' on':'')+'" data-ex="'+v+'">'+(v?new Intl.NumberFormat('ar-EG').format(v)+'٪':'بدون')+'</button>';}).join("")+'<span class="chip'+([0,12,14,26].indexOf(+st.extra)<0?' on':'')+'" style="padding:0 8px"><input id="ex" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="نسبة تانية" value="'+([0,12,14,26].indexOf(+st.extra)<0?esc(st.extra):'')+'" style="width:104px;height:44px;border:0;background:transparent;border-radius:8px;padding:0 6px;font-size:16px"><b>%</b></span></div></div>';
   }
   if(n>=2&&st.items.length){
     h+='<div class="card res"><div class="tots">إجمالي الحساب</div><div class="tot">'+money(c.tot/100)+'</div>';
@@ -113,7 +113,7 @@ function render(){
     st.people.forEach(function(p,i){var b=c.bal[i]/100;h+='<button class="line" data-me="'+i+'" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;cursor:pointer;text-align:inherit"><span>'+esc(p)+'</span><span class="'+(b>0?'pos':b<0?'neg':'')+'">'+(b>0?'له '+money(b):b<0?'عليه '+money(-b):'متساوي')+'</span></button>';});
     h+='<div class="hint" style="margin-top:6px">اضغط على اسمك عشان تشوف حسابك إنت بس.</div>';
     h+='<h2 style="margin-top:12px">مين يدفع لمين</h2>';
-    if(c.tr.length)c.tr.forEach(function(t){var d=isSd(t);h+='<button class="pay'+(d?' sd':'')+'" data-sd="'+tkey(t)+'" data-v="'+t.v+'"><span><b>'+esc(nm(t.f))+'</b> يدفع لـ <b>'+esc(nm(t.t))+'</b> '+money(t.v/100)+'</span><i>'+(d?'اتسوّت ✓':'لسه')+'</i></button>';});
+    if(c.tr.length)c.tr.forEach(function(t){var d=isSd(t);h+='<button class="pay'+(d?' sd':'')+'" data-sd="'+tkey(t)+'" data-v="'+t.v+'"><span>على <b>'+esc(nm(t.f))+'</b> لـ <b>'+esc(nm(t.t))+'</b> '+money(t.v/100)+'</span><i>'+(d?'اتسوّت ✓':'لسه')+'</i></button>';});
     var late=[];c.tr.forEach(function(t){if(!isSd(t)&&late.indexOf(t.f)<0)late.push(t.f);});
     if(late.length){var ln=nudge(late);h+='<div class="nud"><span>'+esc(ln)+'</span><button class="btn ghost" data-copy="'+esc(ln)+'">انسخ السطر</button></div>';}
     if(c.tr.length&&c.tr.every(isSd))h+='<div class="hint" style="text-align:center;font-weight:700;color:var(--pos)">الحساب اتسوّى بالكامل ✓</div>';
@@ -163,7 +163,7 @@ function meSheet(i){
   var m=meLines(i),big,sub,txt,c0=calc(),open=0,all=0;
   c0.tr.forEach(function(t){if(t.f===i||t.t===i){all++;if(!isSd(t))open+=t.f===i?-t.v:t.v;}});
   if(m.b<0){m.l.forEach(function(x){});}
-  var line=function(t){var d=isSd(t);return (t.f===i?'ادفع '+money(t.v/100)+' لـ '+nm(t.t):nm(t.f)+' يدفعلك '+money(t.v/100))+(d?' (اتسوّت ✓)':'');};
+  var line=function(t){var d=isSd(t);return (t.f===i?'عليك '+money(t.v/100)+' لـ '+nm(t.t):'على '+nm(t.f)+' '+money(t.v/100)+' ليك')+(d?' (اتسوّت ✓)':'');};
   if(all&&open===0){big='حسابك خلص ✓';sub=c0.tr.filter(function(t){return t.f===i||t.t===i;}).map(line);}
   else if(m.b<0){big='عليك '+money(-open/100);sub=c0.tr.filter(function(t){return t.f===i;}).map(line);}
   else if(m.b>0){big='ليك '+money(open/100);sub=c0.tr.filter(function(t){return t.t===i;}).map(line);}

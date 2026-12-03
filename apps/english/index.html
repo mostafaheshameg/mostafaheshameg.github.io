@@ -97,7 +97,7 @@ nav.nav button.on{color:var(--accent)}
 .bdg{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;font-size:11px;line-height:1.35}
 .bdg .e{font-size:26px;display:block}.bdg.off{opacity:.4;filter:grayscale(1)}
 .week{display:flex;gap:6px;justify-content:space-between}
-.wd{flex:1;text-align:center;font-size:11px;color:var(--ink2)}
+.wd{flex:1;min-width:0;text-align:center;font-size:11px;color:var(--ink2)}
 .wd i{display:block;margin:3px auto 0;width:100%;max-width:34px;border-radius:8px;background:var(--line);min-height:6px}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:6px 0;min-height:48px;border-bottom:1px solid var(--line);font-size:14px}
 .sw:last-child{border-bottom:none}
@@ -431,7 +431,7 @@ function planHtml(){
   h+='<button class="btn sec sm" id="bChange">غيّر مدة الخطة</button></div>';
   h+='<div class="card"><h2>آخر ١٠ أيام</h2><div class="week">';
   var mx=1;for(var k=9;k>=0;k--){var x=(S.days[addDays(today(),-k)]||{}).xp||0;if(x>mx)mx=x}
-  for(k=9;k>=0;k--){var dd=addDays(today(),-k),xp=(S.days[dd]||{}).xp||0;h+='<div class="wd">'+(k===0?"النهارده":ar(+dd.slice(8)))+'<i style="height:'+(6+Math.round(xp/mx*44))+'px;background:'+(xp?"var(--accent)":"var(--line)")+'"></i></div>'}
+  for(k=9;k>=0;k--){var dd=addDays(today(),-k),xp=(S.days[dd]||{}).xp||0;h+='<div class="wd">'+(k===0?"اليوم":ar(+dd.slice(8)))+'<i style="height:'+(6+Math.round(xp/mx*44))+'px;background:'+(xp?"var(--accent)":"var(--line)")+'"></i></div>'}
   h+='</div></div>';
   h+='<h2 style="font-size:16px;margin:16px 2px 8px">الوحدات</h2>';
   UNITS.forEach(function(u){
@@ -444,7 +444,7 @@ function planHtml(){
 /* drill hub */
 function drillHtml(){
   var L=S.ptr,w=Object.keys(S.wrong).filter(function(k){return S.wrong[k]>0&&+k<S.ptr}).length;
-  function dr(id,e,t,s,dis){return '<button class="dr" data-dr="'+id+'"'+(dis?" disabled":"")+'><span class="e">'+e+'</span><b>'+t+'</b><span>'+s+'</span></button>'}
+  function dr(id,e,t,s,dis){if(dis){var RS={review:"مفيش كلمات مستحقة دلوقتي",mix:"بيفتح بعد ما تتعلم ٤ كلمات",listen:"بيفتح بعد ٤ كلمات (ومحتاج صوت الجهاز)",spell:"بيفتح بعد ما تتعلم ٤ كلمات",order:"بيفتح بعد ما تتعلم ٦ كلمات",match:"بيفتح بعد ما تتعلم ٥ كلمات",speed:"بيفتح بعد ما تتعلم ٦ كلمات",weak:"لسه مفيش كلمات صعبة"};if(RS[id])s=RS[id];}return '<button class="dr" data-dr="'+id+'"'+(dis?" disabled":"")+'><span class="e">'+e+'</span><b>'+t+'</b><span>'+s+'</span></button>'}
   var h='<div class="card"><h2>تدرّب واختبر نفسك</h2><div class="muted">كل ما تتدرب أكتر الكلمة بتثبت. كل إجابة صح بتديك نقاط.</div></div><div class="drill">';
   h+=dr("review","🔁","مراجعة مستحقة",ar(dueItems().length)+" كلمة",dueItems().length===0);
   h+=dr("mix","🎯","اختبار متنوع","١٠ أسئلة من اللي اتعلمته",L<4);

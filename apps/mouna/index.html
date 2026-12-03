@@ -133,7 +133,7 @@ var KEY="mouna.v1", THEMEKEY="mouna.theme";
 var store={v:1,items:[],buys:[],offers:[],budget:0,budgetPeriod:"month",household:0};
 var nf=new Intl.NumberFormat("ar-EG");
 var UNITS=["كيلو","كيلوجرام","كجم","جرام","جم","لتر","كيس","علبة","كرتونة","عبوة","رغيف","دستة","شيكارة","زجاجة","برطمان"];
-function money(n){ return nf.format(Math.round(Math.abs(+n||0)))+" ج.م"; }
+function money(n){ return "\u200F"+nf.format(Math.round(Math.abs(+n||0)))+"\u00A0ج.م\u200F"; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function fixStore(o){
