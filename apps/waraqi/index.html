@@ -50,8 +50,8 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 .chip.ok{background:var(--pos-soft);color:var(--pos)}
 .chip.soon{background:var(--warn-soft);color:var(--warn)}
 .chip.exp{background:var(--neg-soft);color:var(--neg)}
-.rowbtns{display:flex;gap:6px;margin-top:8px}
-.mbtn{border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:9px;font-family:inherit;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer}
+.rowbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mbtn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:9px;font-family:inherit;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer}
 .mbtn.del{color:var(--neg)}
 .empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--r);padding:34px 16px;text-align:center;color:var(--ink2);font-size:14px;margin-top:8px}
 .empty b{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}
@@ -91,6 +91,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 .embtns{display:flex;gap:10px;margin-top:8px}
 .embtns button{flex:1;min-height:var(--tap);border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .embtns button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.rchips{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 <script src="/auth.js"></script>
 <script src="/mh-admin.js"></script>
@@ -109,7 +110,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
   <div class="tabs" id="tabs"></div>
   <button class="emopen" id="emBtn">🆘 ورقة الطوارئ</button>
   <div id="list"></div>
-  <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>
+  <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 </div>
 <button class="fab" id="addBtn">＋ ضيف وثيقة</button>
 <div class="sheetbg" id="sheetBg"></div>
@@ -118,6 +119,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
   <div class="fld"><label>نوع الوثيقة</label><div class="types" id="types"></div></div>
   <div class="fld"><label>اسم مخصص (اختياري)</label><input id="fName" type="text" placeholder="مثال: بطاقة البنك، عقد الشقة"></div>
   <div class="fld"><label>تاريخ الانتهاء</label><input id="fDate" type="date" dir="ltr"></div>
+  <div class="fld"><label>أو جدّد بسرعة</label><div class="rchips" id="rChips"><button type="button" class="mbtn" data-addyr="1">سنة</button><button type="button" class="mbtn" data-addyr="5">٥ سنين</button><button type="button" class="mbtn" data-addyr="10">١٠ سنين</button></div></div>
   <div class="fld"><label>رقم الوثيقة أو ملاحظة (اختياري)</label><input id="fNote" type="text" placeholder="أي حاجة تفتكرك بيها"></div>
   <button class="save" id="saveBtn">حفظ</button>
   <button class="cancel" id="cancelBtn">إلغاء</button>
@@ -199,13 +201,14 @@ function renderList(){
     return '<div class="doc" data-id="'+doc.id+'">'+
       '<div class="em">'+ty.e+'</div>'+
       '<div class="inf"><div class="nm">'+esc(nm)+'</div><div class="sub">'+sub+'</div>'+
-      '<div class="rowbtns"><button class="mbtn" data-edit="'+doc.id+'">تعديل</button><button class="mbtn del" data-del="'+doc.id+'">مسح</button></div></div>'+
+      '<div class="rowbtns"><button class="mbtn" data-edit="'+doc.id+'">تعديل</button><button class="mbtn del" data-del="'+doc.id+'">مسح</button>'+(d<=30?'<button class="mbtn" data-renew="'+doc.id+'">جدّد</button>':'')+'</div></div>'+
       '<span class="chip '+c.cls+'">'+c.txt+'</span></div>';
   }).join("");
 }
 function render(){ renderStats(); renderTabs(); renderList(); emSync(); }
 
 /* ----- sheet ----- */
+function addYears(iso,n){ var p=String(iso||"").split("-"); var d=p.length===3?new Date(+p[0],+p[1]-1,+p[2]):new Date(); if(isNaN(d))d=new Date(); d.setFullYear(d.getFullYear()+n); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 function openSheet(doc){
   editId=doc?doc.id:null;
   selType=doc?doc.type:"idcard";
@@ -248,6 +251,12 @@ $("#types").addEventListener("click",function(e){
   var t=e.target.closest("[data-type]"); if(!t) return;
   selType=t.dataset.type; renderTypes();
 });
+$("#rChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-addyr]"); if(!b) return;
+  var cur=$("#fDate").value||emTodayIso();
+  $("#fDate").value=addYears(cur,+b.dataset.addyr);
+  toast("التاريخ بقى "+fmtDate($("#fDate").value));
+});
 $("#tabs").addEventListener("click",function(e){
   var t=e.target.closest("[data-tab]"); if(!t) return;
   filter=t.dataset.tab; renderTabs(); renderList();
@@ -255,6 +264,9 @@ $("#tabs").addEventListener("click",function(e){
 $("#list").addEventListener("click",function(e){
   var ed=e.target.closest("[data-edit]");
   if(ed){ var doc=store.docs.filter(function(d){return d.id===ed.dataset.edit})[0]; if(doc) openSheet(doc); return; }
+  var ren=e.target.closest("[data-renew]");
+  if(ren){ var d4=store.docs.filter(function(d){return d.id===ren.dataset.renew})[0];
+    if(d4){ var c4=JSON.parse(JSON.stringify(d4)); c4.expiry=addYears(d4.expiry,1); openSheet(c4); } return; }
   var del=e.target.closest("[data-del]");
   if(del){
     var doc2=store.docs.filter(function(d){return d.id===del.dataset.del})[0];

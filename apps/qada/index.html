@@ -60,7 +60,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .hint{font-size:12px;color:var(--ink3);margin-top:10px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
-.toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.toast button{pointer-events:auto;padding:13px 10px;margin:-13px -10px -13px 4px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
 </head>
@@ -90,6 +90,17 @@ function streaks(){var ds={};st.log.forEach(function(e){ds[dnum(e.d)]=1;});var a
 function render(){
  var T=totals(),h='<div class="wrap"><header class="top"><h1>قضاء الصيام</h1></header>';
  h+='<div class="card three"><div><div class="tots">لسه عليك</div><div class="big">'+ai(T.left)+'</div></div><div><div class="tots">صمت قضاء</div><div class="big">'+ai(T.q)+'</div></div><div><div class="tots">صمت تطوع</div><div class="big">'+ai(T.v)+'</div></div></div>';
+ var lg=st.log.filter(function(e){return e.d===today();})[0];
+ var tgt=st.yr.slice().sort(function(a,b){return a.id<b.id?-1:1;}).filter(function(y){return y.n-done(y.id)>0;})[0];
+ h+='<div class="card"><div class="tots">النهارده</div>';
+ if(lg){
+   h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">'+(lg.k==="q"?"صمت قضاء ✓":"صمت تطوع ✓")+'</div><div class="hint" style="margin:2px 0 0">مسجّل النهارده</div></div></div>';
+ } else if(tgt){
+   h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">لسه مسجّلش صيام</div><div class="hint" style="margin:2px 0 0">هيتحسب على '+esc(tgt.l)+' · باقي '+ai(Math.max(0,tgt.n-done(tgt.id)))+' يوم</div></div><button class="btn" data-today="q" style="flex:none">صمت النهارده</button></div>';
+ } else {
+   h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">لسه مسجّلش صيام</div><div class="hint" style="margin:2px 0 0">مفيش أيام قضاء باقية — سجّل تطوع لو صمت</div></div><button class="btn ghost" data-today="v" style="flex:none">صمت تطوع</button></div>';
+ }
+ h+='</div>';
  if(st.log.length){var S=streaks();h+='<div class="card three"><div><div class="tots">أيام متتالية</div><div class="big">'+ai(S.cur)+'</div></div><div><div class="tots">أطول تتابع</div><div class="big">'+ai(S.best)+'</div></div><div><div class="tots">الشهر ده</div><div class="big">'+ai(S.mo)+'</div></div></div>';}
  h+='<div class="card"><h2>الأيام اللي عليك</h2>';
  if(!st.yr.length)h+='<p class="in" style="margin:0">ضيف السنة وعدد الأيام اللي عليك منها، وكل ما تصوم يوم اضغط «صمت يوم».</p>';
@@ -99,7 +110,7 @@ function render(){
  h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button></div></div>';
  if(st.log.length){var L=st.log.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});h+='<div class="card"><h2>السجل</h2>';
   L.forEach(function(e){var y=st.yr.filter(function(z){return z.id===e.y;})[0];h+='<button class="sv" data-log="'+e.id+'"><span class="t"><b>'+dt(e.d)+'</b><small>'+(e.k==="q"?"قضاء"+(y?" · "+esc(y.l):""):"تطوع")+'</small></span></button>';});h+='</div>';}
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}
@@ -124,6 +135,10 @@ function dayForm(k,y,e){
  var x=document.getElementById("dx");if(x)x.onclick=function(){var snap=JSON.stringify(st);st.log=st.log.filter(function(z){return z.id!==e.id;});save();close();render();undo("اتمسح",snap);};
 }
 document.addEventListener("click",function(ev){var t=ev.target,x;
+ if((x=t.closest("[data-today]"))){var k2=x.getAttribute("data-today");
+  if(k2==="v"){addLog("v",null,today());}
+  else{var tg=st.yr.slice().sort(function(a,b){return a.id<b.id?-1:1;}).filter(function(y){return y.n-done(y.id)>0;})[0];if(tg)addLog("q",tg.id,today());else toast("مفيش أيام قضاء باقية");}
+  return;}
  if(t.closest("[data-addy]")){yForm(null);return;}
  if((x=t.closest("[data-yr]"))){var y=st.yr.filter(function(z){return z.id===x.getAttribute("data-yr");})[0];if(y)yForm(y);return;}
  if((x=t.closest("[data-fast]"))){addLog("q",x.getAttribute("data-fast"),today());return;}
