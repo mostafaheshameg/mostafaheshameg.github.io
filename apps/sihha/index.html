@@ -58,12 +58,12 @@ footer.site a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:#a
   </div>
   <div id="rowP">
     <div class="two">
-      <div><div class="lbl">الضغط العالي (الانقباضي)</div><input id="sys" type="number" inputmode="numeric" min="50" max="260" placeholder="120"></div>
-      <div><div class="lbl">الضغط الواطي (الانبساطي)</div><input id="dia" type="number" inputmode="numeric" min="30" max="160" placeholder="80"></div>
+      <div><div class="lbl">الضغط العالي (الانقباضي)</div><input id="sys" type="text" inputmode="numeric" min="50" max="260" placeholder="120"></div>
+      <div><div class="lbl">الضغط الواطي (الانبساطي)</div><input id="dia" type="text" inputmode="numeric" min="30" max="160" placeholder="80"></div>
     </div>
   </div>
   <div id="rowS" style="display:none">
-    <div class="lbl">قراءة السكر (مجم/دل)</div><input id="sg" type="number" inputmode="numeric" min="30" max="600" placeholder="100">
+    <div class="lbl">قراءة السكر (مجم/دل)</div><input id="sg" type="text" inputmode="numeric" min="30" max="600" placeholder="100">
     <div class="lbl">القراءة دي إيه؟</div>
     <select id="ctx">
       <option value="f">فاطر (صايم)</option>
@@ -74,6 +74,11 @@ footer.site a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:#a
   <div class="lbl">الميعاد</div>
   <input id="dt" type="datetime-local"><div id="dtl" class="hint" style="margin-top:4px;font-weight:700"></div>
   <button class="btn" id="add" type="button">سجّل القراءة</button>
+</div>
+
+<div class="card" id="stkCard" style="display:none">
+  <div class="sub">سلسلة التسجيل</div>
+  <div id="stk"></div>
 </div>
 
 <div class="card" id="avgCard" style="display:none">
@@ -132,7 +137,52 @@ function render(){
   if(sw.length){var mv=Math.round(sw.reduce(function(a,e){return a+e.v;},0)/sw.length);h+='<div class="avg"><span>السكر ('+ai(sw.length)+' قراءة)</span><b>'+ai(mv)+' مجم</b></div>';}
   document.getElementById("avgCard").style.display=h?"":"none";
   document.getElementById("avgs").innerHTML=h;
+  var sk=streakInfo(),sc=document.getElementById("stkCard"),sl=document.getElementById("stk");
+  if(sc&&sl){
+    if(!st.en.length){sc.style.display="none";sl.innerHTML="";}
+    else{
+      sc.style.display="";
+      var line = sk.today
+        ? '<div class="avg"><span>مسجّل <b>'+dayWord(sk.n)+'</b> ورا بعض</span><span class="chip ok">النهارده ✓</span></div>'
+        : '<div class="avg"><span>'+(sk.n?('لسه مسجّلتش النهارده · سلسلتك '+dayWord(sk.n)):'لسه مسجّلتش النهارده')+'</span><span class="chip warn">ناقص</span></div>';
+      if(sk.best>sk.n) line+='<div class="avg"><span>أطول سلسلة</span><b>'+dayWord(sk.best)+'</b></div>';
+      sl.innerHTML=line;
+    }
+  }
+
 }
+function dayKey(d){var x=new Date(d);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());}
+function dayWord(n){return n===1?"يوم واحد":n===2?"يومين":(n<=10?ai(n)+" أيام":ai(n)+" يوم");}
+function streakInfo(){
+  var days={};st.en.forEach(function(e){var t=new Date(e.d);if(!isNaN(t))days[dayKey(t)]=1;});
+  var now=new Date(),n=0,d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var today=!!days[dayKey(d)];
+  if(!today)d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1);
+  while(days[dayKey(d)]){n++;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1);}
+  var keys=Object.keys(days).sort(),best=0,run=0,prev=null;
+  keys.forEach(function(k){var p=k.split("-"),t=new Date(+p[0],+p[1]-1,+p[2]).getTime();
+    if(prev!=null&&Math.round((t-prev)/864e5)===1)run++;else run=1;
+    if(run>best)best=run;prev=t;});
+  return {n:n,today:today,best:Math.max(best,n)};
+}
+/* أرقام عربية مقبولة في حقول الأرقام */
+(function(){
+  var AR=/[\u0660-\u0669\u06F0-\u06F9]/;
+  function lat(v){
+    return String(v).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); })
+                    .replace(/[\u06F0-\u06F9]/g,function(d){ return String(d.charCodeAt(0)-0x06F0); });
+  }
+  document.addEventListener("input",function(e){
+    var el=e.target;
+    if(!el || el.tagName!=="INPUT") return;
+    var im=(el.getAttribute("inputmode")||"").toLowerCase();
+    if(im!=="decimal" && im!=="numeric") return;
+    var v=el.value||""; if(!AR.test(v)) return;
+    var pos=el.selectionStart, nv=lat(v);
+    el.value=nv;
+    try{ if(pos!=null) el.setSelectionRange(pos,pos); }catch(err){}
+  },true);
+})();
 function setMode(m){
   mode=m;
   document.getElementById("tP").className=m==="p"?"on":"";
