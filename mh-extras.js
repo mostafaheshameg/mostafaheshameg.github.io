@@ -30,7 +30,7 @@
     ".mhx-btn.on{border-color:var(--accent,#2a6);color:var(--accent,#2a6)}" +
     ".mhx-btn:disabled{opacity:.5}" +
     ".mhx-bar{position:fixed;inset-inline:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:95;background:#1f2937;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}" +
-    ".mhx-bar button{margin-inline-start:auto;border:0;background:#fff;color:#111;border-radius:10px;padding:8px 14px;font-weight:700;font-family:inherit;cursor:pointer}" +
+    ".mhx-bar button{margin-inline-start:auto;border:0;background:#fff;color:#111;border-radius:10px;padding:8px 14px;min-height:44px;min-width:44px;font-weight:700;font-family:inherit;cursor:pointer}" +
     ".mhx-off{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:94;background:#92400e;color:#fff;border-radius:99px;padding:3px 12px;font-size:11.5px}";
   document.head.appendChild(css);
 

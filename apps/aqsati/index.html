@@ -178,6 +178,15 @@ function closeSheet(){ if(sheetEl){ sheetEl.remove(); sheetEl=null; } }
 function buzz(){ if(navigator.vibrate) try{ navigator.vibrate(10); }catch(e){} }
 
 /* ---------- views ---------- */
+function weekStrip(){
+  var L=[],tot=0;
+  store.plans.forEach(function(p){var n=nextInfo(p);if(n&&n.days>=0&&n.days<=7){var m=planMonthly(p);L.push({p:p,n:n,m:m});tot+=m;}});
+  if(!L.length)return "";
+  L.sort(function(a,b){return a.n.days-b.n.days;});
+  return '<div class="badges" style="display:block;text-align:start;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)"><b>هتدفع الأسبوع ده '+money(tot)+'</b> · '+(L.length===1?'قسط واحد':L.length===2?'قسطين':L.length+' أقساط')
+    + L.slice(0,3).map(function(x){return '<div style="font-size:13px;margin-top:4px">'+esc(x.p.name)+' · '+dayLabel(x.n.date)+' ('+rel(x.n.days)+') · '+money(x.m)+'</div>';}).join("")
+    + (L.length>3?'<div style="font-size:12px;margin-top:4px">و '+(L.length-3)+' كمان</div>':'')+'</div>';
+}
 function renderHome(){
   var t=totals();
   var arr=store.plans.slice();
@@ -213,7 +222,7 @@ function renderHome(){
     + '<main class="wrap">'
       + '<section class="summary"><div class="lbl">القسط الشهري الكلي</div><div class="big">'+money(t.monthly)+'</div>'
         + '<div class="chips"><div class="chip"><div class="t">إجمالي المتبقي</div><div class="v">'+money(t.left)+'</div></div>'
-        + '<div class="chip"><div class="t">عدد الأقساط</div><div class="v">'+store.plans.length+'</div></div></div>'+burden+lateTxt+'</section>'+nextCard
+        + '<div class="chip"><div class="t">عدد الأقساط</div><div class="v">'+store.plans.length+'</div></div></div>'+burden+lateTxt+'</section>'+nextCard+weekStrip()
       + '<div style="margin:0 0 12px"><button class="btn ghost wide" data-cmp style="width:100%;min-height:44px">قارن عرضين</button></div>'
       + '<div class="sectionhead"><h2>الأقساط</h2><span class="count">'+store.plans.length+' حاجة</span></div>'
       + tools + list + empty
@@ -323,6 +332,8 @@ function renderPlan(id){
     + '<div class="preview">القسط الشهري <b>'+money(m)+'</b><br>مدفوع '+pc+' من '+total+' · فاضل '+money(m*Math.max(0,total-pc))+'<div style="height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px"><i style="display:block;height:100%;width:'+Math.round(pc/total*100)+'%;background:var(--accent)"></i></div>'+(pc>=total?'خلّصت القسط كله 🎉':'آخر قسط: '+esc(monthLabel(p.start,total-1)))+'</div>'
     + (p.vendor||p.note?'<div class="hint" style="margin:0 0 10px">'+(p.vendor?esc(p.vendor):"")+(p.vendor&&p.note?" · ":"")+(p.note?esc(p.note):"")+'</div>':'')
     + '<div class="hint" style="margin:0 0 10px">يوم الاستحقاق كل شهر: '+(+p.dueDay||1)+'</div>'
+    + (function(){var left=total-pc,fee=+p.feePct||0;if(left<1||!(fee>0))return "";var rem=m*left,feePart=rem*fee/(100+fee);
+        return '<div class="preview" style="margin-bottom:10px">لو سدّدت الباقي كله دلوقتي: <b>'+money(rem)+'</b><br>منهم مصاريف <b>'+money(feePart)+'</b> ممكن توفّرها لو الجهة شالتها. اسألهم قبل ما تدفع.</div>';})()
     + '<ul class="months">'+rows+'</ul>'
     + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" id="editPlan" style="flex:1">تعديل <span class="tag">جديد</span></button><button class="btn ghost" id="shPlan" style="flex:1">مشاركة</button></div>'
     + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" id="rcptPlan" style="flex:1">إيصال آخر قسط (صورة)</button>'+((p.receipts&&p.receipts.length)?'<button class="btn ghost" id="rcptLog" style="flex:1">سجل الإيصالات ('+p.receipts.length+')</button>':'')+'</div>'
@@ -363,12 +374,12 @@ function newPlanSheet(ed){
   openSheet('<h3>'+(ed?"تعديل القسط":"قسط جديد")+'</h3>'
     + '<label class="f"><span>اسم الحاجة</span><input id="fName" type="text" placeholder="مثال: تلاجة، لابتوب، موبايل" value="'+esc(E.name||"")+'"></label>'
     + '<label class="f"><span>الجهة (اختياري) <span class="tag">جديد</span></span><input id="fVendor" type="text" placeholder="مثال: بنك، شركة تقسيط، معرض" value="'+esc(E.vendor||"")+'"></label>'
-    + '<div class="row2"><label class="f"><span>السعر الكلي</span><input id="fTotal" type="number" inputmode="decimal" placeholder="0" value="'+(E.total||"")+'"></label>'
-    + '<label class="f"><span>المقدم</span><input id="fDown" type="number" inputmode="decimal" placeholder="0" value="'+(E.down||"")+'"></label></div>'
-    + '<div class="row2"><label class="f"><span>عدد الشهور</span><input id="fMonths" type="number" inputmode="numeric" placeholder="12" value="'+(E.months||"")+'"></label>'
-    + '<label class="f"><span>مصاريف % (اختياري)</span><input id="fFee" type="number" inputmode="decimal" placeholder="0" value="'+(E.feePct||"")+'"></label></div>'
+    + '<div class="row2"><label class="f"><span>السعر الكلي</span><input id="fTotal" type="text" inputmode="decimal" placeholder="0" value="'+(E.total||"")+'"></label>'
+    + '<label class="f"><span>المقدم</span><input id="fDown" type="text" inputmode="decimal" placeholder="0" value="'+(E.down||"")+'"></label></div>'
+    + '<div class="row2"><label class="f"><span>عدد الشهور</span><input id="fMonths" type="text" inputmode="numeric" placeholder="12" value="'+(E.months||"")+'"></label>'
+    + '<label class="f"><span>مصاريف % (اختياري)</span><input id="fFee" type="text" inputmode="decimal" placeholder="0" value="'+(E.feePct||"")+'"></label></div>'
     + '<label class="f"><span>يبدأ من شهر</span><input id="fStart" type="month" value="'+(E.start||ym)+'"></label>'
-    + '<div class="row2"><label class="f"><span>يوم الاستحقاق من الشهر <span class="tag">جديد</span></span><input id="fDue" type="number" inputmode="numeric" min="1" max="31" placeholder="1" value="'+(E.dueDay||"")+'"></label>'
+    + '<div class="row2"><label class="f"><span>يوم الاستحقاق من الشهر <span class="tag">جديد</span></span><input id="fDue" type="text" inputmode="numeric" min="1" max="31" placeholder="1" value="'+(E.dueDay||"")+'"></label>'
     + '<label class="f"><span>ملاحظة (اختياري)</span><input id="fNote" type="text" value="'+esc(E.note||"")+'"></label></div>'
     + '<div class="preview" id="prev">اكتب السعر وعدد الشهور ويظهرلك القسط.</div>'
     + '<button class="btn" id="savePlan" style="width:100%">حفظ القسط</button>'
@@ -425,7 +436,7 @@ function settingsSheet(){
     + '<div id="ntfRow" style="display:'+((window.MHN&&MHN.enabled())?'flex':'none')+';gap:8px;margin-bottom:14px;align-items:center"><div style="flex:1;font-size:13px">فكّرني قبلها بـ</div>'
       + '<select id="ntfLead" style="height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 8px;font-family:inherit"><option value="0">يوم القسط بس</option><option value="1">يوم</option><option value="3">3 أيام</option><option value="7">أسبوع</option></select>'
       + '<input id="ntfTime" type="time" value="'+(store.ntfTime||"09:00")+'" style="height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 8px"></div>'
-    + '<label class="f"><span>دخلك الشهري (اختياري) <span class="tag">جديد</span></span><input id="setInc" type="number" inputmode="decimal" placeholder="مثال: 12000" value="'+(+store.income||"")+'"></label>'
+    + '<label class="f"><span>دخلك الشهري (اختياري) <span class="tag">جديد</span></span><input id="setInc" type="text" inputmode="decimal" placeholder="مثال: 12000" value="'+(+store.income||"")+'"></label>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مشاركة وتصدير <span class="tag">جديد</span></div><div style="font-size:12.5px;color:var(--ink2)">ملخص واتساب أو ملف Excel</div></div>'
       + '<button class="btn ghost" id="shAll" style="height:42px;padding:0 12px">مشاركة</button><button class="btn ghost" id="csvBtn" style="height:42px;padding:0 12px">Excel</button></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">نزّل ملف فيه كل الأقساط</div></div>'
@@ -645,5 +656,21 @@ trim();
   run();
 })();
 </script>
+<script>
+(function(){
+  var map={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9","٫":".","،":".","٬":""};
+  var re=/[٠-٩۰-۹٫،٬]/g;
+  document.addEventListener("input",function(e){
+    var t=e.target;if(!t||t.tagName!=="INPUT")return;
+    var ty=(t.getAttribute("type")||"text").toLowerCase();
+    if(ty!=="text"&&ty!=="tel"&&ty!=="search")return;
+    if(t.getAttribute("inputmode")!=="decimal"&&t.getAttribute("inputmode")!=="numeric")return;
+    var v=t.value;if(!re.test(v)){re.lastIndex=0;return;}re.lastIndex=0;
+    var p=t.selectionStart;t.value=v.replace(re,function(c){return map[c];});
+    try{t.setSelectionRange(p,p);}catch(x){}
+  },true);
+})();
+</script>
+<script src="/mh-digits.js?v=1" defer></script>
 </body>
 </html>
