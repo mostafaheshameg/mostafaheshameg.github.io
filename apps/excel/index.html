@@ -696,6 +696,7 @@ function commitBar(silent){
  else if(v!==sheet.raw(sel)){raw[sel]=v;sheet=FX.makeSheet(raw);drawGrid();}
  if(!silent)$("#fin").focus();
 }
+function errAr(e){var m={"#NAME?":"غالبًا اسم الدالة متكتب غلط. راجع حروف اسم الدالة.","#VALUE!":"قيمة مش مفهومة. راجع الأقواس وأنواع القيم في المعادلة.","#DIV/0!":"قسمة على صفر أو على خلية فاضية.","#REF!":"مرجع خلية مش موجود.","#N/A":"القيمة المطلوبة مش موجودة في النطاق.","#NUM!":"رقم مش صالح للدالة دي.","#NULL!":"النطاقات مش متقاطعة."};return m[e]||"في خطأ في المعادلة. راجعها خطوة خطوة.";}
 function checkTask(){
  var t=curL.tasks[curT],fb=$("#fb"),miss=[];
  if(t.quiz){if(qsel<0){fb.className="feedback bad";fb.textContent="اختار إجابة الأول.";return;}if(qsel!==t.quiz.a)miss=["الاختيار"];}else{commitBar(true);
@@ -712,7 +713,9 @@ function checkTask(){
  if(t.quiz){if(miss.length)S.wrong["q:"+curL.id+":"+curT]=1;else delete S.wrong["q:"+curL.id+":"+curT];save();}
  if(miss.length){
   fb.className="feedback bad";
-  fb.innerHTML=(t.quiz?"إجابة غلط. الإجابة الصحيحة: <b>"+escF(t.quiz.opts[t.quiz.a])+"</b>. ":"لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>")+"تلميح: "+escF(t.hint||"");
+  var errCells=[];
+  if(!t.quiz){Object.keys(t.need||{}).forEach(function(a){if(miss.indexOf(a)>=0){var g=sheet.get(a);if(g&&typeof g==="object"&&g.err)errCells.push('<b dir="ltr">'+escF(a)+'</b> فيها <b dir="ltr">'+escF(g.err)+'</b>: '+escF(errAr(g.err)));}});}
+  fb.innerHTML=(t.quiz?"إجابة غلط. الإجابة الصحيحة: <b>"+escF(t.quiz.opts[t.quiz.a])+"</b>. ":"لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>")+"تلميح: "+escF(t.hint||"")+(errCells.length?"<br>⚠️ "+errCells.join("<br>⚠️ "):"");
  }else{
   fb.className="feedback ok";
   var last=curT===curL.tasks.length-1;
