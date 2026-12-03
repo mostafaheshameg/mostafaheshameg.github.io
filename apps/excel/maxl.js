@@ -6343,7 +6343,7 @@ function mxlGsCase(ci,val,att,msg){
   h+='<div class="entry" style="'+style+'"><div class="eicon" style="font-size:14px">'+esc(c[0])+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(lbl)+(isAdj?' <span class="lv">(دي اللي بتظبطها)</span>':'')+(isKey?' <span class="lv">(الهدف)</span>':'')+'</h4><div dir="ltr" style="text-align:left;font-size:13px;overflow-wrap:anywhere">'+(typeof c[2]==="string"&&c[2].charAt(0)==="="?fxLtr(c[2])+' → ':'')+esc(gsShow(v))+'</div></div><div class="st">'+(isAdj?'🎚️':(isKey?'🎯':''))+'</div></div>';
  });
  if(!hit){
-  h+='<div class="taskbox" style="margin-top:8px"><b>'+esc(gsLabel(cs,cs.adj))+':</b> <input id="gsInp" dir="ltr" inputmode="decimal" value="'+gsShow(val)+'" style="width:90px;padding:6px;border:2px solid #b45309;border-radius:8px;font-size:15px;text-align:center"> <button class="btn" id="gsTry" style="padding:6px 12px">جرّب</button>'
+  h+='<div class="taskbox" style="margin-top:8px"><b>'+esc(gsLabel(cs,cs.adj))+':</b> <input id="gsInp" dir="ltr" inputmode="decimal" value="'+gsShow(val)+'" style="width:100px;padding:6px;border:2px solid #b45309;border-radius:8px;font-size:16px;text-align:center"> <button class="btn" id="gsTry" style="padding:6px 12px">جرّب</button>'
   +'<div class="row2" style="margin-top:6px;flex-wrap:wrap;justify-content:center">'
   +'<button class="btn g" data-mxgsa="-100">−100</button><button class="btn g" data-mxgsa="-10">−10</button><button class="btn g" data-mxgsa="-1">−1</button>'
   +'<button class="btn g" data-mxgsa="1">+1</button><button class="btn g" data-mxgsa="10">+10</button><button class="btn g" data-mxgsa="100">+100</button></div></div>'
@@ -9085,7 +9085,7 @@ function mxlChStudio(){
  +MXL_CH_D.map(function(d,i){return '<button class="chip" data-chs="'+i+'" style="cursor:pointer;'+(MXL_CH.src===i?'background:#16a34a;color:#fff;border-color:#16a34a':'')+'">'+esc(d.t)+'</button>';}).join("")
  +'<button class="chip" data-chs="99" style="cursor:pointer;'+(MXL_CH.src===99?'background:#16a34a;color:#fff;border-color:#16a34a':'')+'">✍️ أرقامي</button>'
  +'</div>'
- +(MXL_CH.src===99?'<textarea id="chCustom" rows="4" style="width:100%;margin-top:8px;font-size:13px;padding:6px;border:1px solid #d1d5db;border-radius:8px" dir="rtl">'+esc(MXL_CH.custom)+'</textarea>':'')
+ +(MXL_CH.src===99?'<textarea id="chCustom" rows="4" style="width:100%;margin-top:8px;font-size:16px;padding:6px;border:1px solid #d1d5db;border-radius:8px" dir="rtl">'+esc(MXL_CH.custom)+'</textarea>':'')
  +'<div style="display:flex;gap:6px;justify-content:center;margin-top:8px">'
  +'<button class="chip" data-cht="bar" style="cursor:pointer;'+(MXL_CH.type==="bar"?'background:#1d4ed8;color:#fff;border-color:#1d4ed8':'')+'">📊 أعمدة</button>'
  +'<button class="chip" data-cht="line" style="cursor:pointer;'+(MXL_CH.type==="line"?'background:#1d4ed8;color:#fff;border-color:#1d4ed8':'')+'">📈 خط</button>'
@@ -9167,8 +9167,8 @@ function mxlSv(){
  if(!sv||!sv.target){
   var h='<div class="card" style="text-align:center"><h3>🎯 هدف التوفير</h3>'
   +'<div class="sub">حدّد حاجة نفسك فيها ومبلغها، وسجّل كل مرة توفّر فيها — هنقولك فاضل قد إيه وهتوصل إمتى بالمعدل ده.</div>'
-  +'<input id="svName" placeholder="اسم الهدف — مثال: موبايل جديد" style="width:100%;margin-top:8px;padding:8px;font-size:14px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box">'
-  +'<input id="svTarget" inputmode="numeric" placeholder="المبلغ المطلوب — مثال: 15000" style="width:100%;margin-top:6px;padding:8px;font-size:14px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box" dir="ltr">'
+  +'<input id="svName" placeholder="اسم الهدف — مثال: موبايل جديد" style="width:100%;margin-top:8px;padding:8px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box">'
+  +'<input id="svTarget" inputmode="numeric" placeholder="المبلغ المطلوب — مثال: 15000" style="width:100%;margin-top:6px;padding:8px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box" dir="ltr">'
   +'<div id="svErr" class="sub" style="color:#b91c1c"></div>'
   +'<button id="svGo" class="cta" style="width:100%;margin-top:8px">ابدأ الهدف 🎯</button></div>';
   mx$("#app").innerHTML=h;
@@ -9205,7 +9205,7 @@ function mxlSv(){
   h+='<div class="card" style="text-align:center;background:#f0fdf4;border:1px solid #86efac"><h3>🎉 مبروووك! وصلت لهدفك</h3><div class="sub">'+esc(sv.name)+' بقت حقيقة — ادخارك نفع. تقدر تبدأ هدف جديد تحت.</div></div>';
  }else{
   h+='<div class="card"><h4 style="text-align:center">💰 وفّرت كام النهارده؟</h4>'
-  +'<div style="display:flex;gap:6px;margin-top:6px"><input id="svAmt" inputmode="numeric" placeholder="المبلغ" style="flex:1;padding:8px;font-size:14px;border:1px solid #d1d5db;border-radius:8px" dir="ltr">'
+  +'<div style="display:flex;gap:6px;margin-top:6px"><input id="svAmt" inputmode="numeric" placeholder="المبلغ" style="flex:1;padding:8px;font-size:16px;border:1px solid #d1d5db;border-radius:8px" dir="ltr">'
   +'<button id="svAdd" class="cta" style="padding:8px 16px">سجّل</button></div>'
   +'<div id="svErr2" class="sub" style="color:#b91c1c"></div></div>';
   if(proj)h+='<div class="card" style="text-align:center"><h4>🔮 التوقع</h4><div class="sub">'+proj+'</div></div>';
