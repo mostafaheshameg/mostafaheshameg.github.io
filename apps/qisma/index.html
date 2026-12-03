@@ -41,6 +41,7 @@ input,select{width:100%;height:46px;border:1px solid var(--line);border-radius:1
 .item:last-of-type{border-bottom:0}
 .item .t{flex:1;min-width:0}.item .t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .t span{font-size:12.5px;color:var(--ink2)}.item .a{font-weight:800;font-size:15px}
 .res .line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.res .line:last-child{border-bottom:0}
+.me{font-size:30px;font-weight:800;margin:6px 0 10px}
 .pos{color:var(--pos);font-weight:700}.neg{color:var(--neg);font-weight:700}
 .pay{background:var(--accent-soft);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:15px}
 .pay b{color:var(--accent)}
@@ -96,12 +97,13 @@ function render(){
     h+='<div class="card"><h2>المصاريف'+(st.items.length?'<small>'+st.items.length+'</small>':'')+'</h2>';
     st.items.forEach(function(it){var all=it.s.length===n;h+='<button class="item" data-it="'+it.id+'"><span class="t"><b>'+esc(it.t||"مصروف")+'</b><span>دفعها '+esc(nm(it.p))+' · '+(all?'على الكل':'على '+it.s.length)+'</span></span><span class="a">'+money(it.a)+'</span></button>';});
     h+='<button class="btn full" data-ai style="margin-top:8px">ضيف مصروف</button>';
-    h+='<h2 style="margin-top:14px">خدمة وضريبة <small>بتتحسب على كل المصاريف</small></h2><div class="chips">'+[0,12,14,26].map(function(v){return '<button class="chip'+(+st.extra===v?' on':'')+'" data-ex="'+v+'">'+(v?v+'%':'بدون')+'</button>';}).join("")+'</div></div>';
+    h+='<h2 style="margin-top:14px">خدمة وضريبة <small>بتتحسب على كل المصاريف</small></h2><div class="chips">'+[0,12,14,26].map(function(v){return '<button class="chip'+(+st.extra===v?' on':'')+'" data-ex="'+v+'">'+(v?v+'%':'بدون')+'</button>';}).join("")+'<span class="chip'+([0,12,14,26].indexOf(+st.extra)<0?' on':'')+'" style="padding:0 8px"><input id="ex" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="نسبة تانية" value="'+([0,12,14,26].indexOf(+st.extra)<0?esc(st.extra):'')+'" style="width:88px;height:32px;border-radius:8px;padding:0 6px;font-size:14px"><b>%</b></span></div></div>';
   }
   if(n>=2&&st.items.length){
     h+='<div class="card res"><div class="tots">إجمالي الحساب</div><div class="tot">'+money(c.tot/100)+'</div>';
     h+='<h2 style="margin-top:10px">كل واحد</h2>';
-    st.people.forEach(function(p,i){var b=c.bal[i]/100;h+='<div class="line"><span>'+esc(p)+'</span><span class="'+(b>0?'pos':b<0?'neg':'')+'">'+(b>0?'له '+money(b):b<0?'عليه '+money(-b):'متساوي')+'</span></div>';});
+    st.people.forEach(function(p,i){var b=c.bal[i]/100;h+='<button class="line" data-me="'+i+'" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;cursor:pointer;text-align:inherit"><span>'+esc(p)+'</span><span class="'+(b>0?'pos':b<0?'neg':'')+'">'+(b>0?'له '+money(b):b<0?'عليه '+money(-b):'متساوي')+'</span></button>';});
+    h+='<div class="hint" style="margin-top:6px">اضغط على اسمك عشان تشوف حسابك إنت بس.</div>';
     h+='<h2 style="margin-top:12px">مين يدفع لمين</h2>';
     if(c.tr.length)c.tr.forEach(function(t){h+='<div class="pay"><b>'+esc(nm(t.f))+'</b> يدفع لـ <b>'+esc(nm(t.t))+'</b> '+money(t.v/100)+'</div>';});
     else h+='<div class="pay">الحساب متساوي، محدش يدفع لحد.</div>';
@@ -110,6 +112,7 @@ function render(){
   h+=foot()+'</div>';
   var keep=document.getElementById("pn"),v=keep?keep.value:"";
   document.getElementById("app").innerHTML=h;
+  var ex=document.getElementById("ex");if(ex){var ap=function(){var v=parseFloat(ex.value);if(!(v>=0))v=0;if(v>100)v=100;st.extra=Math.round(v*100)/100;save();render();};ex.addEventListener("change",ap);ex.addEventListener("keydown",function(e){if(e.key==="Enter"){ex.blur();}});}
   var pn=document.getElementById("pn");if(pn){pn.value=v;pn.addEventListener("keydown",function(e){if(e.key==="Enter")addP();});}
 }
 var sheet=null;
@@ -136,6 +139,19 @@ function itemSheet(id){
   }
   var s=openSheet(body());wire(s);
 }
+function meLines(i){var c=calc(),b=c.bal[i],o=[];
+  c.tr.forEach(function(t){if(t.f===i)o.push({d:-1,o:t.t,v:t.v});else if(t.t===i)o.push({d:1,o:t.f,v:t.v});});return {b:b,l:o};}
+function meSheet(i){
+  var m=meLines(i),big,sub,txt;
+  if(m.b<0){big='عليك '+money(-m.b/100);sub=m.l.map(function(x){return 'ادفع '+money(x.v/100)+' لـ '+nm(x.o);});}
+  else if(m.b>0){big='ليك '+money(m.b/100);sub=m.l.map(function(x){return nm(x.o)+' يدفعلك '+money(x.v/100);});}
+  else{big='حسابك متساوي';sub=['محدش يدفع لحد.'];}
+  txt=nm(i)+": "+big+(sub.length?" ("+sub.join("، ")+")":"");
+  var cls=m.b<0?'neg':m.b>0?'pos':'';
+  var s=openSheet('<h3>'+esc(nm(i))+'</h3><div class="me '+cls+'">'+big+'</div>'+sub.map(function(x){return '<div class="pay">'+esc(x)+'</div>';}).join("")+'<div class="hint">من إجمالي '+money(calc().tot/100)+(+st.extra?' بالخدمة والضريبة '+st.extra+'%':'')+'</div><div class="row"><button class="btn" id="sh">ابعتها له</button><button class="btn ghost" id="cl">تمام</button></div>');
+  s.querySelector("#cl").onclick=closeSheet;
+  s.querySelector("#sh").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank","noopener");};
+}
 function shareText(){
   var c=calc(),L=["قسمة الحساب","الإجمالي: "+money(c.tot/100)+(+st.extra?" (بالخدمة والضريبة "+st.extra+"%)":"")];
   if(c.tr.length){L.push("");c.tr.forEach(function(t){L.push(nm(t.f)+" يدفع لـ "+nm(t.t)+" "+money(t.v/100));});}else L.push("الحساب متساوي");
@@ -150,6 +166,7 @@ document.addEventListener("click",function(e){var t=e.target,el;
   if((el=t.closest("[data-it]"))){itemSheet(el.getAttribute("data-it"));return;}
   if(t.closest("[data-ai]")){itemSheet(null);return;}
   if((el=t.closest("[data-ex]"))){st.extra=+el.getAttribute("data-ex");save();render();return;}
+  if((el=t.closest("[data-me]"))){meSheet(+el.getAttribute("data-me"));return;}
   if(t.closest("[data-share]")){shareText();return;}
   if(t.closest("[data-reset]")){var s2=openSheet('<h3>تبدأ من جديد؟</h3><p class="hint" style="font-size:14px;color:var(--ink)">هيتمسح كل الأسامي والمصاريف.</p><div class="row"><button class="btn danger" id="y">أيوه، امسح</button><button class="btn ghost" id="n">لأ</button></div>');s2.querySelector("#n").onclick=closeSheet;s2.querySelector("#y").onclick=function(){var p=snap();st={v:1,people:[],items:[],extra:0};save();closeSheet();render();toast("اتمسح","تراجع",function(){restore(p);});};return;}
 });
