@@ -162,13 +162,15 @@ function renderHome(){
 }
 function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>';}
 
+function mLeft(d){return d===1?"باقي شهر":d===2?"باقي شهرين":d<=10?"باقي "+d+" شهور":"باقي "+d+" شهر";}
 function turnLine(c){
   var ci=curIdx(c),m,d,ds;
-  if(ci<0){m=c.members[0];return '<div class="turn"><div class="tt">الدور الأول على</div><div class="tn">'+esc(m.name)+'</div><div class="td">الجمعية بتبدأ '+mLabel(c,0)+'</div></div>';}
+  if(ci<0){m=c.members[0];return '<div class="turn"><div class="tt">الدور الأول على</div><div class="tn">'+esc(m.name)+'</div><div class="td">الجمعية بتبدأ '+mLabel(c,0)+' · '+mLeft(-ci)+'</div></div>';}
   if(ci>=n(c))return '<div class="turn done"><div class="tt">الجمعية خلصت</div><div class="td">كل الأدوار اتقبضت</div></div>';
   m=c.members[ci];d=dueDate(c,ci);
   ds=c.due?'يوم '+d.getDate()+' '+MN[d.getMonth()]:'في '+mLabel(c,ci);
-  return '<div class="turn"><div class="tt">الدور الشهر ده على</div><div class="tn">'+esc(m.name)+'</div><div class="td">يقبض '+money(pot(c))+' · '+ds+'</div></div>';
+  var nx=ci+1<n(c)?'<div class="td">الدور الجاي على '+esc(c.members[ci+1].name)+' · '+mLeft(1)+'</div>':'';
+  return '<div class="turn"><div class="tt">الدور الشهر ده على</div><div class="tn">'+esc(m.name)+'</div><div class="td">يقبض '+money(pot(c))+' · '+ds+'</div>'+nx+'</div>';
 }
 function swapSheet(c,a){
   var h='<h3 id="sheetTitle">بدّل دور '+esc(c.members[a].name)+' مع مين؟</h3><p class="sub" style="margin:0 0 10px;color:var(--ink2);font-size:14px">دور '+esc(c.members[a].name)+' الحالي: '+MN[ymAdd(c.start,a).m]+'</p>';
@@ -203,7 +205,7 @@ function renderCircle(id,sel){
   h+='<div class="ordh">ترتيب القبض</div><ul class="list">';
   c.members.forEach(function(m,k){
     var p=m.paid&&m.paid[sel];
-    h+='<li class="mem'+(k===ci?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr"> '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===ci?"دوره الشهر ده":k===sel?"بيقبض الشهر ده":(k<ci?"قبض في ":"هيقبض في ")+MN[ymAdd(c.start,k).m])+'</span>'+(n(c)>1?'<button class="swp" data-swap="'+k+'">⇄ بدّل الدور</button>':'')+'</span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
+    h+='<li class="mem'+(k===ci?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr"> '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===ci?"دوره الشهر ده":k===sel?"بيقبض الشهر ده":(k<ci?"قبض في "+MN[ymAdd(c.start,k).m]:"هيقبض في "+MN[ymAdd(c.start,k).m]+" · "+mLeft(k-ci)))+'</span>'+(n(c)>1?'<button class="swp" data-swap="'+k+'">⇄ بدّل الدور</button>':'')+'</span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
   });
   h+='</ul><div class="row"><button class="btn ghost" data-share>ابعت الكشف'+pillU()+'</button><button class="btn ghost" data-allpaid>الكل دفع</button></div><div class="row"><button class="btn ghost" data-img>صورة الكشف للمشاركة</button><button class="btn ghost" data-ordimg>صورة ترتيب الدور</button></div><div class="row"><button class="btn ghost" data-remind>ذكّر اللي لسه'+pillN()+'</button><button class="btn ghost" data-csv>Excel'+pillN()+'</button></div>'+foot()+'</div>';
   root.innerHTML=h;
@@ -348,7 +350,7 @@ function orderPng(c,cb){
     x.beginPath();x.arc(W-84,y+31,20,0,7);x.fillStyle=cur?ac:"#cfd6da";x.fill();
     x.textAlign="center";x.fillStyle=cur?"#fff":"#12191d";x.font="bold 24px "+F;x.fillText(String(k+1),W-84,y+40);
     x.textAlign="right";x.fillStyle="#12191d";x.font="bold 30px "+F;x.fillText(String(m.name).slice(0,22),W-122,y+42);
-    x.textAlign="left";x.fillStyle=cur?"#8a5a00":"#5d6a72";x.font="26px "+F;x.fillText((cur?"الدور دلوقتي · ":(got?"قبض · ":""))+mLabel(c,k),64,y+40);y+=74;});
+    x.textAlign="left";x.fillStyle=cur?"#8a5a00":"#5d6a72";x.font="26px "+F;x.fillText((cur?"الدور دلوقتي · ":(got?"قبض · ":""))+mLabel(c,k)+(k>ci?" · "+mLeft(k-ci):""),64,y+40);y+=74;});
   x.textAlign="center";x.fillStyle="#8a979e";x.font="22px "+F;x.fillText("جمعيتي",W/2,H-24);
   cv.toBlob(cb,"image/png");
 }
