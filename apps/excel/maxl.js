@@ -6842,7 +6842,7 @@ window.MXL_DV=MXL_DV;
 window.MXL_DV_T={check:dvCheck,run:dvRun,txt:dvRuleTxt};
 
 var LSKEY="excel-maxl-v1";
-var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null,dpt:null,err:null,ev:null,bl:null,lg:null,ab:null,dt:null,rb:null,pk:null,rd:null,fin:null,hunt:null,pred:null,asm:null,cmp:null,rsc:null,tale:null,hcd:null,dep:null,clk:null,prot:null,gs:null,cp:null,nm:null,dv:null,dnum:null,flt:null,chf:null,inv:null,tgt:null,shr:null,brk:null,wif:null,tim:null,lon:null,ezm:null,grw:null,cur:null,stk:null,txm:null,bnz:null,dyw:null,rtg:null,ksh:null,stw:null,khr:null,drg:null,bqt:null,hsl:null,wsf:null,ord:null,gym:null,ktb:null,ksm:null,tzk:null,trm:null,tnk:null,qsm:null,shn:null,ywm:null,njh:null,msf:null,swq:null,dqq:null,srr:null,mtr:null,fkh:null,wzn:null,prk:null,qta:null,dkh:null,gsl:null,trt:null,mws:null,hyt:null,syd:null,lst:null,zbn:null,eys:null};
+var store={ex:{},qz:{},fc:{},qt:{},rc:{},bh:{},gh:{w:0,l:0},iv:{best:0,n:0},rq:{n:0},sc:{},tch:{n:0,sum:0},plan:null,mist:[],sr:[],bdg:null,cert:null,cap:null,qk:null,act:null,pz:null,sv:null,fxl:null,gen:null,duels:null,life:null,story:null,audit:null,bank:null,rep:null,look:null,qst:null,shft:null,txt:null,stat:null,cls:null,vte:null,pct:null,att:null,dpt:null,err:null,ev:null,bl:null,lg:null,ab:null,dt:null,rb:null,pk:null,rd:null,fin:null,hunt:null,pred:null,asm:null,cmp:null,rsc:null,tale:null,hcd:null,dep:null,clk:null,prot:null,gs:null,cp:null,nm:null,dv:null,dnum:null,flt:null,chf:null,inv:null,tgt:null,shr:null,brk:null,wif:null,tim:null,lon:null,ezm:null,grw:null,cur:null,stk:null,txm:null,bnz:null,dyw:null,rtg:null,ksh:null,stw:null,khr:null,drg:null,bqt:null,hsl:null,wsf:null,ord:null,gym:null,ktb:null,ksm:null,tzk:null,trm:null,tnk:null,qsm:null,shn:null,ywm:null,njh:null,msf:null,swq:null,dqq:null,srr:null,mtr:null,fkh:null,wzn:null,prk:null,qta:null,dkh:null,gsl:null,trt:null,mws:null,hyt:null,syd:null,lst:null,zbn:null,eys:null,mdb:null,blt:null};
 function sload(){
  if(OWN){try{var d=JSON.parse(localStorage.getItem(LSKEY)||"{}");store.ex=d.ex||{};store.qz=d.qz||{};store.fc=d.fc||{};store.qt=d.qt||{};store.rc=d.rc||{};store.bh=d.bh||{};store.gh=d.gh||{w:0,l:0};store.iv=d.iv||{best:0,n:0};store.rq=d.rq||{n:0};store.sc=d.sc||{};store.tch=d.tch||{n:0,sum:0};store.plan=d.plan||null;store.mist=d.mist||[];store.sr=d.sr||[];store.bdg=d.bdg||null;store.cert=d.cert||null;store.cap=d.cap||null;store.qk=d.qk||null;store.act=d.act||null;store.pz=d.pz||null;store.sv=d.sv||null;store.fxl=d.fxl||null;store.gen=d.gen||null;store.duels=d.duels||null;store.life=d.life||null;store.story=d.story||null;store.audit=d.audit||null;store.bank=d.bank||null;store.rep=d.rep||null;store.look=d.look||null;store.qst=d.qst||null;store.shft=d.shft||null;store.txt=d.txt||null;store.stat=d.stat||null;store.cls=d.cls||null;store.vte=d.vte||null;store.pct=d.pct||null;store.att=d.att||null;store.dpt=d.dpt||null;store.err=d.err||null;store.ev=d.ev||null;store.bl=d.bl||null;store.lg=d.lg||null;store.ab=d.ab||null;store.dt=d.dt||null;store.rb=d.rb||null;store.rd=d.rd||null;store.fin=d.fin||null;store.hunt=d.hunt||null;store.pred=d.pred||null;store.asm=d.asm||null;store.cmp=d.cmp||null;store.rsc=d.rsc||null;store.tale=d.tale||null;store.hcd=d.hcd||null;store.dep=d.dep||null;store.clk=d.clk||null;store.prot=d.prot||null;store.gs=d.gs||null;store.cp=d.cp||null;store.nm=d.nm||null;store.dv=d.dv||null;store.pk=d.pk||null;bdgMig=!d.bdg&&!!(d.ex||d.qz||d.fc||d.iv||d.tch||d.sr||d.rc);}catch(e){}}
  else{S.mxl=S.mxl||{ex:{},qz:{},fc:{},qt:{}};store.ex=S.mxl.ex;store.qz=S.mxl.qz;store.fc=S.mxl.fc=S.mxl.fc||{};store.qt=S.mxl.qt=S.mxl.qt||{};store.rc=S.mxl.rc=S.mxl.rc||{};store.bh=S.mxl.bh=S.mxl.bh||{};store.gh=S.mxl.gh=S.mxl.gh||{w:0,l:0};store.iv=S.mxl.iv=S.mxl.iv||{best:0,n:0};store.rq=S.mxl.rq=S.mxl.rq||{n:0};store.sc=S.mxl.sc=S.mxl.sc||{};store.tch=S.mxl.tch=S.mxl.tch||{n:0,sum:0};store.plan=(S.mxl.plan!==undefined?S.mxl.plan:null);store.mist=S.mxl.mist=S.mxl.mist||[];store.sr=S.mxl.sr=S.mxl.sr||[];store.cert=S.mxl.cert=S.mxl.cert||null;store.cap=S.mxl.cap=S.mxl.cap||null;store.qk=S.mxl.qk=S.mxl.qk||null;store.act=S.mxl.act=S.mxl.act||null;store.pz=S.mxl.pz=S.mxl.pz||null;store.sv=S.mxl.sv=S.mxl.sv||null;store.fxl=S.mxl.fxl=S.mxl.fxl||null;store.gen=S.mxl.gen=S.mxl.gen||null;store.duels=S.mxl.duels=S.mxl.duels||null;store.life=S.mxl.life=S.mxl.life||null;store.story=S.mxl.story=S.mxl.story||null;store.audit=S.mxl.audit=S.mxl.audit||null;store.bank=S.mxl.bank=S.mxl.bank||null;store.rep=S.mxl.rep=S.mxl.rep||null;store.look=S.mxl.look=S.mxl.look||null;store.qst=S.mxl.qst=S.mxl.qst||null;store.shft=S.mxl.shft=S.mxl.shft||null;store.txt=S.mxl.txt=S.mxl.txt||null;store.stat=S.mxl.stat=S.mxl.stat||null;store.cls=S.mxl.cls=S.mxl.cls||null;store.vte=S.mxl.vte=S.mxl.vte||null;store.pct=S.mxl.pct=S.mxl.pct||null;store.att=S.mxl.att=S.mxl.att||null;store.dpt=S.mxl.dpt=S.mxl.dpt||null;store.err=S.mxl.err=S.mxl.err||null;store.ev=S.mxl.ev=S.mxl.ev||null;store.bl=S.mxl.bl=S.mxl.bl||null;store.lg=S.mxl.lg=S.mxl.lg||null;store.ab=S.mxl.ab=S.mxl.ab||null;store.dt=S.mxl.dt=S.mxl.dt||null;store.rb=S.mxl.rb=S.mxl.rb||null;store.rd=S.mxl.rd=S.mxl.rd||null;store.fin=S.mxl.fin=S.mxl.fin||null;store.hunt=S.mxl.hunt=S.mxl.hunt||null;store.pred=S.mxl.pred=S.mxl.pred||null;store.asm=S.mxl.asm=S.mxl.asm||null;store.cmp=S.mxl.cmp=S.mxl.cmp||null;store.rsc=S.mxl.rsc=S.mxl.rsc||null;store.tale=S.mxl.tale=S.mxl.tale||null;store.hcd=S.mxl.hcd=S.mxl.hcd||null;store.dep=S.mxl.dep=S.mxl.dep||null;store.clk=S.mxl.clk=S.mxl.clk||null;store.prot=S.mxl.prot=S.mxl.prot||null;store.gs=S.mxl.gs=S.mxl.gs||null;store.cp=S.mxl.cp=S.mxl.cp||null;store.nm=S.mxl.nm=S.mxl.nm||null;store.dv=S.mxl.dv=S.mxl.dv||null;store.pk=S.mxl.pk=S.mxl.pk||null;bdgMig=!S.mxl.bdg&&!!(S.mxl.ex||S.mxl.qz||S.mxl.fc||S.mxl.iv||S.mxl.tch||S.mxl.sr||S.mxl.rc);store.bdg=S.mxl.bdg=S.mxl.bdg||null;}
@@ -9469,6 +9469,8 @@ var MXL_HOW={
  lst:{a:function(){return MXL_LST;},t:"lst"},
  zbn:{a:function(){return MXL_ZBN;},t:"zbn"},
  eys:{a:function(){return MXL_EYS;},t:"eys"},
+ mdb:{a:function(){return MXL_MDB;},t:"mdb"},
+ blt:{a:function(){return MXL_BLT;},t:"blt"},
  ev:{a:function(){return MXL_EV;},t:"ev",line:"فكّ المعادلة من جوه لبره: كل خطوة بتحسب جزء أصغر من اللي قبلها."},
  life:{a:function(){return MXL_LIFE;},t:"doc"},
  story:{a:function(){return MXL_STORY.days;},t:"story"},
@@ -9554,6 +9556,8 @@ function mxlHowLine(key,ci,qi){
  if(R.t==="lst"){var qs2=cs.qs[qi||0];return qs2&&qs2.raw?"هتكتب معادلة في "+esc(qs2.cell)+" — "+esc(LST_GLOSS[qs2.raw]||hwGloss(qs2.raw)):"VLOOKUP بتدور وترجّع — وIFERROR بتستر الخطأ.";}
  if(R.t==="zbn"){var qs2=cs.qs[qi||0];return qs2&&qs2.raw?"هتكتب معادلة في "+esc(qs2.cell)+" — "+esc(ZBN_GLOSS[qs2.raw]||hwGloss(qs2.raw)):"دوال النصوص: LEN تعدّ وLEFT تقصّ وCONCAT تلزّق.";}
  if(R.t==="eys"){var qs2=cs.qs[qi||0];return qs2&&qs2.raw?"هتكتب معادلة في "+esc(qs2.cell)+" — "+esc(EYS_GLOSS[qs2.raw]||hwGloss(qs2.raw)):"SUMIF وCOUNTIF: نطاق وشرط — وCOUNTA تعدّ المليان بس.";}
+ if(R.t==="mdb"){var qs2=cs.qs[qi||0];return qs2&&qs2.raw?"هتكتب معادلة في "+esc(qs2.cell)+" — "+esc(MDB_GLOSS[qs2.raw]||hwGloss(qs2.raw)):"MATCH تجيب رقم الصف وINDEX تطلّع القيمة — وIFNA تلحق المش موجود.";}
+ if(R.t==="blt"){var qs2=cs.qs[qi||0];return qs2&&qs2.raw?"هتكتب معادلة في "+esc(qs2.cell)+" — "+esc(BLT_GLOSS[qs2.raw]||hwGloss(qs2.raw)):"POWER للأس وSQRT للجذر وINT تقصّ الكسر وABS تشيل السالب.";}
  return R.line||"افهم المطلوب كويس قبل ما تكتب.";
 }
 function mxlHowSteps(key,ci,qi){
@@ -9620,6 +9624,8 @@ function mxlHowSteps(key,ci,qi){
  if(t==="lst")return hwLstSteps(cs,qi);
  if(t==="zbn")return hwZbnSteps(cs,qi);
  if(t==="eys")return hwEysSteps(cs,qi);
+ if(t==="mdb")return hwMdbSteps(cs,qi);
+ if(t==="blt")return hwBltSteps(cs,qi);
  if(t==="ev"){
   S.push("<b>المعادلة اللي بنفكّها:</b><br>"+hwF(cs.formula)+"<br><span class=\"lv\">القيم: "+Object.keys(cs.cells||{}).map(function(k){return k+" = "+hwV(cs.cells[k]);}).join("، ")+"</span>");
   for(i=0;i<=(qi||0);i++){
@@ -17338,6 +17344,278 @@ function mxlEysCase(ci){
 }
 window.MXL_EYS=MXL_EYS;
 
+/* ===== v170: مكتبة الكتب (INDEX / MATCH / IFNA، عناوين متخيّلة، قيم مثال ثابتة) ===== */
+var MXL_MDB=[
+{icon:"📍",t:"في أنهي صف",tag:"MATCH",
+ brief:"مكتبة فيها 6 كتب، كل كتاب ليه رف وسعر (عناوين متخيّلة). MATCH بتقولك الكتاب في أنهي صف في القايمة — بترجّع رقم مش قيمة.",
+ hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
+ cells:{"A1":"أسرار البحر","B1":3,"C1":60,"A2":"رحلة للقمر","B2":1,"C2":75,"A3":"حكايات جدو","B3":4,"C3":45,"A4":"الطبخ السريع","B4":2,"C4":50,"A5":"تعلم الرسم","B5":5,"C5":55,"A6":"مغامرات سليم","B6":6,"C6":70,"A7":"صف «حكايات جدو»","A8":"صف الرّف 5","A9":"سعر الكتاب التاني"},
+ qs:[
+  {cell:"C7",ask:"اكتب في C7 رقم صف كتاب «حكايات جدو» بـMATCH — القيمة، نطاق العناوين، و0 في الآخر عشان تطابق بالظبط.",raw:"MATCH",ans:"=MATCH(\"حكايات جدو\",A1:A6,0)",hint:"=MATCH(\"حكايات جدو\",A1:A6,0)",need:3,alt:{A1:"حكايات جدو",A3:"أسرار البحر"},altNeed:1},
+  {cell:"C8",ask:"في C8: الرّف رقم 5 في أنهي صف؟ MATCH على عمود الرفوف — ورقم الرّف رقم عادي من غير تنصيص.",raw:"MATCH",ans:"=MATCH(5,B1:B6,0)",hint:"=MATCH(5,B1:B6,0)",need:5,alt:{B2:5,B5:1},altNeed:2},
+  {cell:"C9",ask:"في C9: INDEX بتعمل العكس — تجيب القيمة من رقم الصف. هات سعر الكتاب اللي في الصف التاني من عمود الأسعار.",raw:"INDEX",ans:"=INDEX(C1:C6,2)",hint:"=INDEX(C1:C6,2)",need:75,alt:{C2:95},altNeed:95}
+ ]},
+{icon:"💰",t:"السعر بالاسم",tag:"INDEX + MATCH",
+ brief:"MATCH بتجيب رقم الصف، وINDEX بتطلّع القيمة منه — الاتنين مع بعض بيدوّروا في أي عمود، مش زي VLOOKUP اللي لازم العمود الأول.",
+ hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
+ cells:{"A1":"مغامرات فوزي","B1":2,"C1":40,"A2":"وردة الصحراء","B2":5,"C2":85,"A3":"نجوم الليل","B3":1,"C3":55,"A4":"أسرار المطبخ","B4":6,"C4":60,"A5":"رحلة النيل","B5":3,"C5":35,"A6":"قصص عمر","B6":4,"C6":75,"A7":"صف «نجوم الليل»","A8":"سعر الصف التالت","A9":"سعر «نجوم الليل»"},
+ qs:[
+  {cell:"C7",ask:"اكتب في C7 رقم صف «نجوم الليل» بـMATCH على عمود العناوين.",raw:"MATCH",ans:"=MATCH(\"نجوم الليل\",A1:A6,0)",hint:"=MATCH(\"نجوم الليل\",A1:A6,0)",need:3,alt:{A1:"نجوم الليل",A3:"مغامرات فوزي"},altNeed:1},
+  {cell:"C8",ask:"في C8: سعر الكتاب اللي في الصف التالت بـINDEX على عمود الأسعار.",raw:"INDEX",ans:"=INDEX(C1:C6,3)",hint:"=INDEX(C1:C6,3)",need:55,alt:{C3:65},altNeed:65},
+  {cell:"C9",ask:"في C9: الخطوة الكاملة — سعر «نجوم الليل» بـINDEX حوالين MATCH من غير ما تعرف رقم الصف بنفسك.",raw:"INDEX",ans:"=INDEX(C1:C6,MATCH(\"نجوم الليل\",A1:A6,0))",hint:"=INDEX(C1:C6,MATCH(\"نجوم الليل\",A1:A6,0))",need:55,alt:{C3:65},altNeed:65}
+ ]},
+{icon:"🗄️",t:"الرّف بالاسم",tag:"أي عمود",
+ brief:"أقوى حاجة في INDEX + MATCH: بتجيب من أي عمود — حتى اللي على شمال عمود البحث. هات رف الكتاب بالاسم، وبعدين سعره.",
+ hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
+ cells:{"A1":"حديقة الحيوان","B1":4,"C1":65,"A2":"كنوز الفراعنة","B2":2,"C2":90,"A3":"سباق السيارات","B3":6,"C3":50,"A4":"طيور مصر","B4":1,"C4":45,"A5":"ألعاب ذكاء","B5":5,"C5":70,"A6":"بحر الكلام","B6":3,"C6":55,"A7":"صف «طيور مصر»","A8":"رف «طيور مصر»","A9":"سعر «طيور مصر»"},
+ qs:[
+  {cell:"C7",ask:"اكتب في C7 رقم صف «طيور مصر» بـMATCH.",raw:"MATCH",ans:"=MATCH(\"طيور مصر\",A1:A6,0)",hint:"=MATCH(\"طيور مصر\",A1:A6,0)",need:4,alt:{A1:"طيور مصر",A4:"حديقة الحيوان"},altNeed:1},
+  {cell:"C8",ask:"في C8: رف «طيور مصر» — INDEX على عمود الرفوف (B) وMATCH على عمود العناوين (A). عمودين مختلفين وعادي جدًا.",raw:"INDEX",ans:"=INDEX(B1:B6,MATCH(\"طيور مصر\",A1:A6,0))",hint:"=INDEX(B1:B6,MATCH(\"طيور مصر\",A1:A6,0))",need:1,alt:{B4:7},altNeed:7},
+  {cell:"C9",ask:"في C9: سعر «طيور مصر» — نفس الـMATCH بس INDEX على عمود الأسعار.",raw:"INDEX",ans:"=INDEX(C1:C6,MATCH(\"طيور مصر\",A1:A6,0))",hint:"=INDEX(C1:C6,MATCH(\"طيور مصر\",A1:A6,0))",need:45,alt:{C4:85},altNeed:85}
+ ]},
+{icon:"🏆",t:"أغلى كتاب",tag:"MATCH + MAX",
+ brief:"عايز اسم أغلى كتاب مش سعره بس: MAX تجيب أعلى سعر، MATCH تلاقي صفه، وINDEX تطلّع اسمه من عمود العناوين.",
+ hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
+ cells:{"A1":"قلعة الرمل","B1":1,"C1":55,"A2":"بيت الشجر","B2":3,"C2":80,"A3":"مدينة الذهب","B3":5,"C3":45,"A4":"جزيرة الكنز","B4":2,"C4":95,"A5":"غابة النمور","B5":6,"C5":60,"A6":"وادي الذئاب","B6":4,"C6":70,"A7":"أعلى سعر","A8":"صف الأغلى","A9":"اسم الأغلى"},
+ qs:[
+  {cell:"C7",ask:"اكتب في C7 أعلى سعر في المكتبة بـMAX على عمود الأسعار.",raw:"MAX",ans:"=MAX(C1:C6)",hint:"=MAX(C1:C6)",need:95,alt:{C4:70},altNeed:80},
+  {cell:"C8",ask:"في C8: في أنهي صف السعر ده؟ MATCH على عمود الأسعار والقيمة اللي بتدور عليها هي MAX نفسها.",raw:"MATCH",ans:"=MATCH(MAX(C1:C6),C1:C6,0)",hint:"=MATCH(MAX(C1:C6),C1:C6,0)",need:4,alt:{C4:70},altNeed:2},
+  {cell:"C9",ask:"في C9: اسم أغلى كتاب — INDEX على عمود العناوين برقم الصف اللي MATCH هتجيبه من MAX.",raw:"INDEX",ans:"=INDEX(A1:A6,MATCH(MAX(C1:C6),C1:C6,0))",hint:"=INDEX(A1:A6,MATCH(MAX(C1:C6),C1:C6,0))",need:"جزيرة الكنز",alt:{C4:70},altNeed:"بيت الشجر"}
+ ]},
+{icon:"❓",t:"كتاب مش موجود",tag:"IFNA",
+ brief:"لو دوّرت على كتاب مش في المكتبة، MATCH بترجّع خطأ #N/A. IFNA بتلحق الخطأ ده وتحط مكانه كلمة مرتّبة.",
+ hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
+ cells:{"A1":"حرف عربي","B1":2,"C1":50,"A2":"أرقام ومرح","B2":4,"C2":65,"A3":"علوم بسيطة","B3":1,"C3":40,"A4":"فن وإبداع","B4":5,"C4":75,"A5":"رياضة ولعب","B5":3,"C5":55,"A6":"موسيقى حلوة","B6":6,"C6":60,"A7":"سعر «سيرة حياة»","A8":"سعر «فن وإبداع»","A9":"رف «علوم بسيطة»"},
+ qs:[
+  {cell:"C7",ask:"اكتب في C7 سعر «سيرة حياة» بـINDEX + MATCH، وحوالينهم IFNA ترجّع «مش موجود» لو الكتاب مش في القايمة.",raw:"IFNA",ans:"=IFNA(INDEX(C1:C6,MATCH(\"سيرة حياة\",A1:A6,0)),\"مش موجود\")",hint:"=IFNA(INDEX(C1:C6,MATCH(\"سيرة حياة\",A1:A6,0)),\"مش موجود\")",need:"مش موجود",alt:{A3:"سيرة حياة"},altNeed:40},
+  {cell:"C8",ask:"في C8: نفس الشكل بس «فن وإبداع» موجودة فعلًا — IFNA هنا هتسيب السعر يعدّي عادي.",raw:"IFNA",ans:"=IFNA(INDEX(C1:C6,MATCH(\"فن وإبداع\",A1:A6,0)),\"مش موجود\")",hint:"=IFNA(INDEX(C1:C6,MATCH(\"فن وإبداع\",A1:A6,0)),\"مش موجود\")",need:75,alt:{A4:"خيال وإبداع"},altNeed:"مش موجود"},
+  {cell:"C9",ask:"في C9: رف «علوم بسيطة» بـINDEX على عمود الرفوف وIFNA تحمي من المش موجود.",raw:"IFNA",ans:"=IFNA(INDEX(B1:B6,MATCH(\"علوم بسيطة\",A1:A6,0)),\"مش موجود\")",hint:"=IFNA(INDEX(B1:B6,MATCH(\"علوم بسيطة\",A1:A6,0)),\"مش موجود\")",need:1,alt:{A3:"علوم مرحة"},altNeed:"مش موجود"}
+ ]}
+];
+function mdbSheet(cs,upTo){var raw={};for(var k in cs.cells)raw[k]=cs.cells[k];
+ for(var q=0;q<upTo&&q<cs.qs.length;q++)raw[cs.qs[q].cell]=cs.qs[q].ans;return raw;}
+var MDB_GLOSS={MATCH:"بتلاقي مكان قيمة في نطاق وترجّع رقم صفها — والـ0 في الآخر معناها تطابق بالظبط",INDEX:"بتجيب القيمة اللي في صف معيّن من نطاق — عكس MATCH بالظبط",MAX:"بتجيب أكبر قيمة في النطاق",IFNA:"بتلحق خطأ #N/A بالظبط وترجّع قيمة بديلة مكانه — غير كده بتسيب النتيجة تعدّي"};
+function hwMdbSteps(cs,qi){
+ var q=cs.qs[qi||0];if(!q)return [];
+ var S=[];
+ var rows=[],n=0;
+ while(cs.cells["A"+(n+1)]!==undefined){
+  var r=n+1,parts=[];
+  cs.cols.forEach(function(c){
+   var v=cs.cells[c+r];if(v===undefined)return;
+   if(typeof v==="string"&&v.charAt(0)==="=")return;
+   parts.push(esc(String(v)));
+  });
+  rows.push("• "+parts.join(" — "));n++;
+ }
+ S.push("<b>اللي قدامك:</b> "+cs.hdr.map(esc).join(" / ")+"<br>"+rows.join("<br>")
+ +"<br><span class=\"lv\">MATCH بترجّع رقم الصف مش القيمة، والـ0 في آخرها معناها تطابق بالظبط. INDEX بتاخد رقم الصف وترجّع القيمة — ولو الكلمة مش موجودة بيطلّع #N/A وهنا IFNA بتلحقه."+(qi>0?" الخانات اللي خلّصتها محفوظة والمعادلة الجديدة بتقرا منها.":"")+"</span>");
+ S.push("<b>المطلوب:</b> "+esc(q.ask));
+ if(q.raw)S.push("<b>الفكرة:</b> "+esc(MDB_GLOSS[q.raw]||hwGloss(q.raw)));
+ S.push("<b>اكتب في "+esc(q.cell)+":</b><br>"+hwF(q.ans));
+ S.push("<b>المفروض يطلعلك:</b> <bdi><b>"+esc(tgtShow(q.need))+"</b></bdi>");
+ return S;
+}
+function mxlMdb(){
+ setV("mxlMdb");mxCat=-1;setT("مكتبة الكتب");setBack(true);
+ var done=(store.mdb&&store.mdb.done)||{};
+ var dn=0;MXL_MDB.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗄️ مكتبة الكتب</h3>'
+ +'<div class="sub">MATCH بتجيب رقم الصف وINDEX بتطلّع القيمة — مع بعض بيدوّروا في أي عمود مش بس الأول. ولما الكتاب مش موجود، IFNA بتحط كلمة مرتّبة مكان الخطأ. كل العناوين متخيّلة — 5 حالات بقيم مثال ثابتة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
+ MXL_MDB.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxmdbc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlMdbCase(ci){
+ var cs=MXL_MDB[ci];if(!cs){mxlMdb();return;}
+ var done=(store.mdb&&store.mdb.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var dd={0:1,1:1,2:1};
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات المكتبة اتحسبت صح.</div>'
+  +shrPaper(cs,dd)
+  +'<div class="row2"><button class="btn" id="mdbBack">رجوع للحالات</button>'+(ci<MXL_MDB.length-1?'<button class="btn g" id="mdbNext">اللي بعدها ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#mdbBack").onclick=function(){mxlMdb();};
+  var nx=mx$("#mdbNext");if(nx)nx.onclick=function(){mxlMdbCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +shrPaper(cs,dd)
+ +mxlHowBox("mdb",ci,qi)
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h2;
+ var inp=mx$("#mxin");
+ function run(v,over){
+  var raw=mdbSheet(cs,qi);
+  if(over)for(var k2 in over)raw[k2]=over[k2];
+  raw[q.cell]=v;var g;try{g=FX.makeSheet(raw).get(q.cell);}catch(e){g=null;}return g;
+ }
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
+  var got=run(v);
+  if(got&&got.err){mistAdd({k:"mdb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi> — لو الكتاب مش موجود، IFNA هي اللي بتلحق الخطأ ده."+hint;return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"mdb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
+  if(!tgtEq(got,q.need)){mistAdd({k:"mdb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط — راجع النطاق ورقم الصف، وافتكر الـ0 في آخر MATCH."+hint;return;}
+  if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"mdb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو البيانات اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
+  store.mdb=store.mdb||{done:{}};store.mdb.done[ci+"|"+qi]=1;ssave();
+  fb.className="feedback ok";
+  fb.innerHTML="مظبوطة! ✓ "+esc(q.cell)+" = <bdi><b>"+esc(tgtShow(got))+"</b></bdi>"
+  +"<br><button class=\"btn\" id=\"mdbGo\" style=\"margin:4px\">"+(qi<2?"الخانة اللي بعدها ←":"اقفل الحسبة ✓")+"</button>";
+  mx$("#mdbGo").onclick=function(){mxlMdbCase(ci);};
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlMdb();};
+}
+window.MXL_MDB=MXL_MDB;
+
+/* ===== v171: بلاط الأوضة (SQRT / POWER / INT / ABS / MOD، قيم مثال ثابتة) ===== */
+var MXL_BLT=[
+{icon:"🟦",t:"كام بلاطة",tag:"POWER + INT",
+ brief:"أوضة 450 سم × 300 سم وبلاطة مربعة ضلعها 50 سم (قيم مثال). POWER بتحسب مساحة البلاطة، وINT بتقصّ الكسر من الناتج.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"طول الأوضة (سم)","B1":450,"A2":"عرض الأوضة (سم)","B2":300,"A3":"ضلع البلاطة (سم)","B3":50,"A4":"مساحة الأوضة","A5":"مساحة البلاطة","A6":"عدد البلاط"},
+ qs:[
+  {cell:"B4",ask:"اكتب في B4 مساحة الأوضة — الطول في العرض.",raw:"B1",ans:"=B1*B2",hint:"=B1*B2",need:135000,alt:{B1:400},altNeed:120000},
+  {cell:"B5",ask:"في B5: مساحة البلاطة بـPOWER — الضلع أس 2.",raw:"POWER",ans:"=POWER(B3,2)",hint:"=POWER(B3,2)",need:2500,alt:{B3:40},altNeed:1600},
+  {cell:"B6",ask:"في B6: عدد البلاط — مساحة الأوضة على مساحة البلاطة، وحوالين القسمة INT تقصّ أي كسر (مفيش نص بلاطة).",raw:"INT",ans:"=INT(B1*B2/POWER(B3,2))",hint:"=INT(B1*B2/POWER(B3,2))",need:54,alt:{B1:470},altNeed:56}
+ ]},
+{icon:"📐",t:"ضلع الأوضة المربعة",tag:"SQRT",
+ brief:"أوضة مربعة مساحتها 36 متر مربع. SQRT بتعمل عكس التربيع — بتجيب الضلع من المساحة.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"مساحة الأوضة (م²)","B1":36,"A2":"ضلع أوضة تانية (م)","B2":8,"A3":"ضلع الأوضة المربعة","A4":"مساحة الأوضة التانية","A5":"محيط الأوضة المربعة"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 ضلع الأوضة المربعة بـSQRT على المساحة.",raw:"SQRT",ans:"=SQRT(B1)",hint:"=SQRT(B1)",need:6,alt:{B1:49},altNeed:7},
+  {cell:"B4",ask:"في B4: مساحة الأوضة التانية بـPOWER — الضلع 8 أس 2.",raw:"POWER",ans:"=POWER(B2,2)",hint:"=POWER(B2,2)",need:64,alt:{B2:9},altNeed:81},
+  {cell:"B5",ask:"في B5: محيط الأوضة المربعة — 4 في الضلع، والضلع بـSQRT من المساحة.",raw:"SQRT",ans:"=4*SQRT(B1)",hint:"=4*SQRT(B1)",need:24,alt:{B1:49},altNeed:28}
+ ]},
+{icon:"✂️",t:"الفرق بين أوضتين",tag:"ABS",
+ brief:"صالة 18 متر وأوضة 12 متر. ABS بترجّع الفرق موجب على طول — من غير ما يهمك مين الأكبر.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"مساحة الصالة (م²)","B1":18,"A2":"مساحة الأوضة (م²)","B2":12,"A3":"الفرق بينهم","A4":"الفرق بالعكس","A5":"فرق البلاط (بلاطة 50 سم)"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 الفرق بين الصالة والأوضة بـABS — الصالة ناقص الأوضة.",raw:"ABS",ans:"=ABS(B1-B2)",hint:"=ABS(B1-B2)",need:6,alt:{B1:20},altNeed:8},
+  {cell:"B4",ask:"في B4: نفس الفرق بس بالعكس — الأوضة ناقص الصالة. ABS هتخليه موجب برضه.",raw:"ABS",ans:"=ABS(B2-B1)",hint:"=ABS(B2-B1)",need:6,alt:{B2:14},altNeed:4},
+  {cell:"B5",ask:"في B5: الفرق ده يعادل كام بلاطة 50 سم × 50 سم؟ ABS على الفرق، مقسوم على POWER(0.5,2) — نص متر أس 2.",raw:"ABS",ans:"=ABS(B1-B2)/POWER(0.5,2)",hint:"=ABS(B1-B2)/POWER(0.5,2)",need:24,alt:{B1:20},altNeed:32}
+ ]},
+{icon:"📦",t:"علب البلاط",tag:"INT + MOD",
+ brief:"محتاج 54 بلاطة والعلبة فيها 8. INT بتقولك كام علبة كاملة، وMOD بتقولك باقي القسمة — البلاط الفضفاض.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"البلاط المطلوب","B1":54,"A2":"العلبة فيها","B2":8,"A3":"علب كاملة","A4":"بلاط فضفاض","A5":"بلاط العلب الكاملة"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 عدد العلب الكاملة بـINT على القسمة — المطلوب على اللي في العلبة.",raw:"INT",ans:"=INT(B1/B2)",hint:"=INT(B1/B2)",need:6,alt:{B1:70},altNeed:8},
+  {cell:"B4",ask:"في B4: البلاط الفضفاض اللي فاضل بـMOD — باقي قسمة المطلوب على اللي في العلبة.",raw:"MOD",ans:"=MOD(B1,B2)",hint:"=MOD(B1,B2)",need:6,alt:{B1:69},altNeed:5},
+  {cell:"B5",ask:"في B5: العلب الكاملة فيها كام بلاطة إجمالي؟ INT على القسمة، في اللي في العلبة.",raw:"INT",ans:"=INT(B1/B2)*B2",hint:"=INT(B1/B2)*B2",need:48,alt:{B1:70},altNeed:64}
+ ]},
+{icon:"📏",t:"قطر الأوضة",tag:"SQRT + POWER",
+ brief:"أوضة 3 متر × 4 متر. قطرها بقاعدة فيثاغورس: جذر مجموع مربعي الضلعين — SQRT حوالين POWERين.",
+ hdr:["البند","القيمة"],cols:["A","B"],
+ cells:{"A1":"طول الأوضة (م)","B1":3,"A2":"عرض الأوضة (م)","B2":4,"A3":"مربع القطر","A4":"القطر","A5":"فرق الضلعين"},
+ qs:[
+  {cell:"B3",ask:"اكتب في B3 مربع القطر — POWER للطول أس 2 زائد POWER للعرض أس 2.",raw:"POWER",ans:"=POWER(B1,2)+POWER(B2,2)",hint:"=POWER(B1,2)+POWER(B2,2)",need:25,alt:{B1:6,B2:8},altNeed:100},
+  {cell:"B4",ask:"في B4: القطر نفسه — SQRT على خانة مربع القطر اللي خلّصتها.",raw:"SQRT",ans:"=SQRT(B3)",hint:"=SQRT(B3)",need:5,alt:{B1:6,B2:8},altNeed:10},
+  {cell:"B5",ask:"في B5: الفرق بين الطول والعرض بـABS.",raw:"ABS",ans:"=ABS(B1-B2)",hint:"=ABS(B1-B2)",need:1,alt:{B1:6,B2:8},altNeed:2}
+ ]}
+];
+function bltSheet(cs,upTo){var raw={};for(var k in cs.cells)raw[k]=cs.cells[k];
+ for(var q=0;q<upTo&&q<cs.qs.length;q++)raw[cs.qs[q].cell]=cs.qs[q].ans;return raw;}
+var BLT_GLOSS={SQRT:"الجذر التربيعي — الرقم اللي لو ضربته في نفسه يديك العدد",POWER:"الأس — POWER(رقم, 2) يعني الرقم في نفسه",INT:"بتقصّ الكسر وترجّع العدد الصحيح اللي تحته — مفيش نص بلاطة",ABS:"القيمة المطلقة — بتشيل السالب وتخلّي الفرق موجب على طول",MOD:"باقي القسمة — اللي بيفضل بعد ما توزّع بالتساوي"};
+function hwBltSteps(cs,qi){
+ var q=cs.qs[qi||0];if(!q)return [];
+ var S=[];
+ var rows=[],n=0;
+ while(cs.cells["A"+(n+1)]!==undefined){
+  var r=n+1,parts=[];
+  cs.cols.forEach(function(c){
+   var v=cs.cells[c+r];if(v===undefined)return;
+   if(typeof v==="string"&&v.charAt(0)==="=")return;
+   parts.push(esc(String(v)));
+  });
+  rows.push("• "+parts.join(" — "));n++;
+ }
+ S.push("<b>اللي قدامك:</b> "+cs.hdr.map(esc).join(" / ")+"<br>"+rows.join("<br>")
+ +"<br><span class=\"lv\">POWER(رقم, 2) يعني الرقم في نفسه، وSQRT بتعمل العكس. INT بتقصّ الكسر نهائي (مش بتقرّب)، وABS بتشيل السالب، وMOD بتجيب باقي القسمة."+(qi>0?" الخانات اللي خلّصتها محفوظة والمعادلة الجديدة بتقرا منها.":"")+"</span>");
+ S.push("<b>المطلوب:</b> "+esc(q.ask));
+ if(q.raw)S.push("<b>الفكرة:</b> "+esc(BLT_GLOSS[q.raw]||hwGloss(q.raw)));
+ S.push("<b>اكتب في "+esc(q.cell)+":</b><br>"+hwF(q.ans));
+ S.push("<b>المفروض يطلعلك:</b> <bdi><b>"+esc(tgtShow(q.need))+"</b></bdi>");
+ return S;
+}
+function mxlBlt(){
+ setV("mxlBlt");mxCat=-1;setT("بلاط الأوضة");setBack(true);
+ var done=(store.blt&&store.blt.done)||{};
+ var dn=0;MXL_BLT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🟦 بلاط الأوضة</h3>'
+ +'<div class="sub">حسابات التشطيب الحقيقية: POWER تحسب المساحة من الضلع، SQRT ترجّع الضلع من المساحة، INT تقصّ الكسر، ABS تشيل السالب، وMOD تجيب باقي القسمة. 5 حالات بقيم مثال ثابتة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
+ MXL_BLT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
+  h+='<div class="entry" data-mxbltc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
+ });
+ mx$("#app").innerHTML=h;
+}
+function mxlBltCase(ci){
+ var cs=MXL_BLT[ci];if(!cs){mxlBlt();return;}
+ var done=(store.blt&&store.blt.done)||{};
+ var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
+ if(qi>=3){
+  var dd={0:1,1:1,2:1};
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات البلاط اتحسبت صح.</div>'
+  +shrPaper(cs,dd)
+  +'<div class="row2"><button class="btn" id="bltBack">رجوع للحالات</button>'+(ci<MXL_BLT.length-1?'<button class="btn g" id="bltNext">اللي بعدها ←</button>':"")+'</div></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#bltBack").onclick=function(){mxlBlt();};
+  var nx=mx$("#bltNext");if(nx)nx.onclick=function(){mxlBltCase(ci+1);};
+  return;
+ }
+ var q=cs.qs[qi];
+ var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +shrPaper(cs,dd)
+ +mxlHowBox("blt",ci,qi)
+ +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
+ +'<div class="feedback" id="mxfb"></div></div>';
+ mx$("#app").innerHTML=h2;
+ var inp=mx$("#mxin");
+ function run(v,over){
+  var raw=bltSheet(cs,qi);
+  if(over)for(var k2 in over)raw[k2]=over[k2];
+  raw[q.cell]=v;var g;try{g=FX.makeSheet(raw).get(q.cell);}catch(e){g=null;}return g;
+ }
+ function submit(){
+  var v=inp.value.trim();if(!v)return;
+  var fb=mx$("#mxfb");
+  if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
+  var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
+  var got=run(v);
+  if(got&&got.err){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
+  if(!tgtEq(got,q.need)){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط — افتكر: INT بتقصّ مش بتقرّب، وABS بتشيل السالب."+hint;return;}
+  if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو البيانات اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
+  store.blt=store.blt||{done:{}};store.blt.done[ci+"|"+qi]=1;ssave();
+  fb.className="feedback ok";
+  fb.innerHTML="مظبوطة! ✓ "+esc(q.cell)+" = <bdi><b>"+esc(tgtShow(got))+"</b></bdi>"
+  +"<br><button class=\"btn\" id=\"bltGo\" style=\"margin:4px\">"+(qi<2?"الخانة اللي بعدها ←":"اقفل الحسبة ✓")+"</button>";
+  mx$("#bltGo").onclick=function(){mxlBltCase(ci);};
+ }
+ mx$("#mxOk").onclick=submit;
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+ mx$("#mxSkip").onclick=function(){mxlBlt();};
+}
+window.MXL_BLT=MXL_BLT;
+
 function mxlTools(){
  setV("mxlTools");mxCat=-1;setT("أدوات الماكسل");setBack(true);
  var h='<div class="card" style="text-align:center"><h3>🧰 أدوات الماكسل</h3><div class="sub">كل الأدوات الإضافية في مكان واحد.</div></div>';
@@ -17520,6 +17798,10 @@ function mxlTools(){
  h+='<div class="entry" data-mxzbn="1"><div class="eicon">✂️</div><div><h4>أسماء الزباين</h4><span class="lv">LEN وLEFT وTRIM وCONCAT على الأسماء — حسبة على الكلام مش الأرقام'+(zbD?' · خلّصت '+zbD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var eyD=0;if(store.eys&&store.eys.done)for(var ey2 in store.eys.done)eyD++;
  h+='<div class="entry" data-mxeys="1"><div class="eicon">🧾</div><div><h4>إيصالات الشهر</h4><span class="lv">SUMIF تجمع تصنيف واحد وCOUNTIF تعدّ بشرط وCOUNTA تعدّ المليان بس'+(eyD?' · خلّصت '+eyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ var mdD=0;if(store.mdb&&store.mdb.done)for(var md2 in store.mdb.done)mdD++;
+ h+='<div class="entry" data-mxmdb="1"><div class="eicon">🗄️</div><div><h4>مكتبة الكتب</h4><span class="lv">MATCH تجيب رقم الصف وINDEX تطلّع القيمة — أقوى من VLOOKUP'+(mdD?' · خلّصت '+mdD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ var blD=0;if(store.blt&&store.blt.done)for(var bl2 in store.blt.done)blD++;
+ h+='<div class="entry" data-mxblt="1"><div class="eicon">🟦</div><div><h4>بلاط الأوضة</h4><span class="lv">SQRT وPOWER وINT وABS — حسابات تشطيب حقيقية'+(blD?' · خلّصت '+blD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var nmD=0;if(store.nm&&store.nm.done)for(var nm2 in store.nm.done)nmD++;
  h+='<div class="entry" data-mxnm="1"><div class="eicon">🏷️</div><div><h4>سمّي خاناتك</h4><span class="lv">اربط الأسماء بالخانات بحيث المعادلة تطلع صح'+(nmD?' · سمّيت '+nmD+'/5':'')+'</span></div><div class="st">‹</div></div>';
  var cpD=0;if(store.cp&&store.cp.done)for(var cp2 in store.cp.done)cpD++;
@@ -17772,6 +18054,10 @@ function bindClicks(){
  var mxzbn=e.target.closest("[data-mxzbn]");if(mxzbn){mxlZbn();return;}
  var mxeysc=e.target.closest("[data-mxeysc]");if(mxeysc){mxlEysCase(+mxeysc.dataset.mxeysc);return;}
  var mxeys=e.target.closest("[data-mxeys]");if(mxeys){mxlEys();return;}
+ var mxmdbc=e.target.closest("[data-mxmdbc]");if(mxmdbc){mxlMdbCase(+mxmdbc.dataset.mxmdbc);return;}
+ var mxmdb=e.target.closest("[data-mxmdb]");if(mxmdb){mxlMdb();return;}
+ var mxbltc=e.target.closest("[data-mxbltc]");if(mxbltc){mxlBltCase(+mxbltc.dataset.mxbltc);return;}
+ var mxblt=e.target.closest("[data-mxblt]");if(mxblt){mxlBlt();return;}
   var mpk2=e.target.closest("[data-mxpk]");if(mpk2){mxlPk();return;}
   var mpkc=e.target.closest("[data-mxpkc]");if(mpkc){mxlPkCase(+mpkc.dataset.mxpkc);return;}
   var mev2=e.target.closest("[data-mxev]");if(mev2){mxlEv();return;}
@@ -17906,5 +18192,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,grw:mxlGrw,grwc:mxlGrwCase,cur:mxlCur,curc:mxlCurCase,stk:mxlStk,stkc:mxlStkCase,txm:mxlTxm,txmc:mxlTxmCase,bnz:mxlBnz,bnzc:mxlBnzCase,dyw:mxlDyw,dywc:mxlDywCase,rtg:mxlRtg,rtgc:mxlRtgCase,ksh:mxlKsh,kshc:mxlKshCase,stw:mxlStw,stwc:mxlStwCase,khr:mxlKhr,khrc:mxlKhrCase,drg:mxlDrg,drgc:mxlDrgCase,bqt:mxlBqt,bqtc:mxlBqtCase,hsl:mxlHsl,hslc:mxlHslCase,wsf:mxlWsf,wsfc:mxlWsfCase,ord:mxlOrd,ordc:mxlOrdCase,gym:mxlGym,gymc:mxlGymCase,ktb:mxlKtb,ktbc:mxlKtbCase,ksm:mxlKsm,ksmc:mxlKsmCase,tzk:mxlTzk,tzkc:mxlTzkCase,trm:mxlTrm,trmc:mxlTrmCase,tnk:mxlTnk,tnkc:mxlTnkCase,qsm:mxlQsm,qsmc:mxlQsmCase,shn:mxlShn,shnc:mxlShnCase,ywm:mxlYwm,ywmc:mxlYwmCase,njh:mxlNjh,njhc:mxlNjhCase,msf:mxlMsf,msfc:mxlMsfCase,swq:mxlSwq,swqc:mxlSwqCase,dqq:mxlDqq,dqqc:mxlDqqCase,srr:mxlSrr,srrc:mxlSrrCase,mtr:mxlMtr,mtrc:mxlMtrCase,fkh:mxlFkh,fkhc:mxlFkhCase,wzn:mxlWzn,wznc:mxlWznCase,prk:mxlPrk,prkc:mxlPrkCase,qta:mxlQta,qtac:mxlQtaCase,dkh:mxlDkh,dkhc:mxlDkhCase,gsl:mxlGsl,gslc:mxlGslCase,trt:mxlTrt,trtc:mxlTrtCase,mws:mxlMws,mwsc:mxlMwsCase,hyt:mxlHyt,hytc:mxlHytCase,syd:mxlSyd,sydc:mxlSydCase,lst:mxlLst,lstc:mxlLstCase,zbn:mxlZbn,zbnc:mxlZbnCase,eys:mxlEys,eysc:mxlEysCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},curCat:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,grw:mxlGrw,grwc:mxlGrwCase,cur:mxlCur,curc:mxlCurCase,stk:mxlStk,stkc:mxlStkCase,txm:mxlTxm,txmc:mxlTxmCase,bnz:mxlBnz,bnzc:mxlBnzCase,dyw:mxlDyw,dywc:mxlDywCase,rtg:mxlRtg,rtgc:mxlRtgCase,ksh:mxlKsh,kshc:mxlKshCase,stw:mxlStw,stwc:mxlStwCase,khr:mxlKhr,khrc:mxlKhrCase,drg:mxlDrg,drgc:mxlDrgCase,bqt:mxlBqt,bqtc:mxlBqtCase,hsl:mxlHsl,hslc:mxlHslCase,wsf:mxlWsf,wsfc:mxlWsfCase,ord:mxlOrd,ordc:mxlOrdCase,gym:mxlGym,gymc:mxlGymCase,ktb:mxlKtb,ktbc:mxlKtbCase,ksm:mxlKsm,ksmc:mxlKsmCase,tzk:mxlTzk,tzkc:mxlTzkCase,trm:mxlTrm,trmc:mxlTrmCase,tnk:mxlTnk,tnkc:mxlTnkCase,qsm:mxlQsm,qsmc:mxlQsmCase,shn:mxlShn,shnc:mxlShnCase,ywm:mxlYwm,ywmc:mxlYwmCase,njh:mxlNjh,njhc:mxlNjhCase,msf:mxlMsf,msfc:mxlMsfCase,swq:mxlSwq,swqc:mxlSwqCase,dqq:mxlDqq,dqqc:mxlDqqCase,srr:mxlSrr,srrc:mxlSrrCase,mtr:mxlMtr,mtrc:mxlMtrCase,fkh:mxlFkh,fkhc:mxlFkhCase,wzn:mxlWzn,wznc:mxlWznCase,prk:mxlPrk,prkc:mxlPrkCase,qta:mxlQta,qtac:mxlQtaCase,dkh:mxlDkh,dkhc:mxlDkhCase,gsl:mxlGsl,gslc:mxlGslCase,trt:mxlTrt,trtc:mxlTrtCase,mws:mxlMws,mwsc:mxlMwsCase,hyt:mxlHyt,hytc:mxlHytCase,syd:mxlSyd,sydc:mxlSydCase,lst:mxlLst,lstc:mxlLstCase,zbn:mxlZbn,zbnc:mxlZbnCase,eys:mxlEys,eysc:mxlEysCase,mdb:mxlMdb,mdbc:mxlMdbCase,blt:mxlBlt,bltc:mxlBltCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},curCat:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
