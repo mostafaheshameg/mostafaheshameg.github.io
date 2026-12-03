@@ -21,18 +21,14 @@
     var f = document.createElement('iframe');
     f.width = w; f.height = h;
     f.setAttribute('scrolling', 'no');
-    f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
     f.style.cssText = 'border:0;display:block;max-width:100%;margin:0 auto';
-    f.srcdoc = '<body style="margin:0"><script>atOptions={"key":"' + C.key +
-      '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
-      '<script data-cfasync="false" src="https://bauval.org/22/' + C.key + '"><\/script>' +
-      '<script>var n=0,t=setInterval(function(){n++;try{var i=document.querySelector("iframe"),d=i&&i.contentDocument;' +
-      'if(d&&d.querySelector("img,video,canvas,object,embed,iframe")){clearInterval(t);parent.postMessage("mh-ad-ok","*");}}catch(e){}' +
-      'if(n>24)clearInterval(t);},500);<\/script></body>';
+    // Ad code runs on its own origin (mh-ads-frame.github.io), never on the app origin.
+    f.src = 'https://mh-ads-frame.github.io/ad.html';
     box.appendChild(tag); box.appendChild(f);
     var shown = false;
     window.addEventListener('message', function (ev) {
-      if (ev.source === f.contentWindow && ev.data === 'mh-ad-ok' && !shown) { shown = true; box.style.cssText = SHOW; }
+      if (ev.source === f.contentWindow && ev.origin === 'https://mh-ads-frame.github.io' && ev.data === 'mh-ad-ok' && !shown) { shown = true; box.style.cssText = SHOW; }
     });
     // No fill (blocked or empty inventory): remove the slot entirely.
     setTimeout(function () { if (!shown) box.remove(); }, 14000);
