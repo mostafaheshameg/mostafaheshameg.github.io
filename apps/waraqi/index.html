@@ -75,6 +75,22 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 .toast.show{display:block}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
 .site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
+.emopen{width:100%;min-height:var(--tap);margin:0 0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.emscrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.embox{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+.embox h3{margin:0;font-size:19px}
+.embox .emdate{font-size:12.5px;color:var(--ink2);margin-bottom:10px}
+.emrow{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.emrow .e{font-size:20px;width:34px;text-align:center;flex:none}
+.emrow .t{flex:1;min-width:0}
+.emrow .n{font-weight:800;font-size:14.5px}
+.emrow .s{font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}
+.emhide{display:flex;align-items:center;gap:10px;min-height:var(--tap);font-size:13.5px;margin-top:6px}
+.emhide input{width:22px;height:22px}
+.emwarn{font-size:12.5px;color:var(--neg);min-height:20px}
+.embtns{display:flex;gap:10px;margin-top:8px}
+.embtns button{flex:1;min-height:var(--tap);border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.embtns button.go{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 <script src="/auth.js"></script>
 <script src="/mh-admin.js"></script>
@@ -91,6 +107,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
   </header>
   <div class="stats" id="stats"></div>
   <div class="tabs" id="tabs"></div>
+  <button class="emopen" id="emBtn">🆘 ورقة الطوارئ</button>
   <div id="list"></div>
   <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>
 </div>
@@ -134,7 +151,7 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){retur
 function typeOf(id){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===id) return TYPES[i]; return TYPES[TYPES.length-1]; }
 function todayMs(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
 function daysLeft(doc){ var t=new Date(doc.expiry+"T00:00:00"); return Math.round((t.getTime()-todayMs())/86400000); }
-function fmtDays(n){ if(n===1) return "يوم"; if(n===2) return "يومين"; if(n>=3&&n<=10) return n+" أيام"; return n+" يوم"; }
+function fmtDays(n){ if(n===1) return "يوم"; if(n===2) return "يومين"; if(n>=3&&n<=10) return ai(n)+" أيام"; return ai(n)+" يوم"; }
 function chipInfo(d){
   if(d<0) return {cls:"exp",txt:"منتهية من "+fmtDays(-d)};
   if(d===0) return {cls:"exp",txt:"تنتهي النهارده"};
@@ -148,9 +165,9 @@ function renderStats(){
   var soon=0,exp=0;
   store.docs.forEach(function(doc){ var d=daysLeft(doc); if(d<0) exp++; else if(d<=30) soon++; });
   $("#stats").innerHTML=
-    '<div class="stat"><b>'+store.docs.length+'</b><span>وثيقة</span></div>'+
-    '<div class="stat s-warn"><b>'+soon+'</b><span>قربت تنتهي</span></div>'+
-    '<div class="stat s-neg"><b>'+exp+'</b><span>منتهية</span></div>';
+    '<div class="stat"><b>'+ai(store.docs.length)+'</b><span>وثيقة</span></div>'+
+    '<div class="stat s-warn"><b>'+ai(soon)+'</b><span>قربت تنتهي</span></div>'+
+    '<div class="stat s-neg"><b>'+ai(exp)+'</b><span>منتهية</span></div>';
 }
 var TABS=[["all","الكل"],["ok","سارية"],["soon","قربت تنتهي"],["exp","منتهية"]];
 function renderTabs(){
@@ -178,7 +195,7 @@ function renderList(){
   $("#list").innerHTML=docs.map(function(doc){
     var ty=typeOf(doc.type), d=daysLeft(doc), c=chipInfo(d);
     var nm=doc.name&&doc.name.trim()?doc.name:ty.n;
-    var sub=ty.n+" · ينتهي "+fmtDate(doc.expiry)+(doc.note?" · "+esc(doc.note):"");
+    var sub=ty.n+" · ينتهي "+fmtDate(doc.expiry)+(doc.note?" · "+esc(ai(doc.note)):"");
     return '<div class="doc" data-id="'+doc.id+'">'+
       '<div class="em">'+ty.e+'</div>'+
       '<div class="inf"><div class="nm">'+esc(nm)+'</div><div class="sub">'+sub+'</div>'+
@@ -186,7 +203,7 @@ function renderList(){
       '<span class="chip '+c.cls+'">'+c.txt+'</span></div>';
   }).join("");
 }
-function render(){ renderStats(); renderTabs(); renderList(); }
+function render(){ renderStats(); renderTabs(); renderList(); emSync(); }
 
 /* ----- sheet ----- */
 function openSheet(doc){
@@ -262,7 +279,7 @@ function ntfProv(){
       [30,7,1,0].forEach(function(mark){
         if(d!==mark) return;
         var at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,0,0,0);
-        var when=mark===0?"ينتهي النهاردة":mark===1?"باقي يوم واحد":"باقي "+mark+" يوم";
+        var when=mark===0?"ينتهي النهاردة":mark===1?"باقي يوم واحد":"باقي "+ai(mark)+" يوم";
         out.push({id:"doc-"+doc.id+"-"+mark,at:at.getTime(),title:"أوراقي: "+when+" على "+nm,body:"تاريخ الانتهاء "+fmtDate(doc.expiry)});
       });
     });
@@ -285,6 +302,77 @@ function applyCloud(obj){
 }
 
 /* ----- boot ----- */
+/* ----- ورقة الطوارئ ----- */
+function ai(x){ return String(x).replace(/[0-9]/g,function(c){ return "٠١٢٣٤٥٦٧٨٩"[c]; }); }
+function emNote(s,hide){ return ai(String(s).replace(/[0-9٠-٩A-Za-z]{5,}/g,function(t){ return "\u2066"+(hide?new Array(t.length-3).join("•")+t.slice(-4):t)+"\u2069"; })); }
+function emRows(hide){
+  return store.docs.slice().sort(function(a,b){ return a.expiry<b.expiry?-1:1; }).map(function(doc){
+    var ty=typeOf(doc.type), c=chipInfo(daysLeft(doc));
+    var note=doc.note?emNote(doc.note,hide):"";
+    return {e:ty.e,n:doc.name&&doc.name.trim()?doc.name:ty.n,note:note,date:fmtDate(doc.expiry),chip:ai(c.txt),cls:c.cls};
+  });
+}
+function emTodayIso(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function emDraw(hide){
+  var rows=emRows(hide), W=1080, P=48, RH=170, H=230+rows.length*RH+110;
+  var cv=document.createElement("canvas"); cv.width=W; cv.height=H; var x=cv.getContext("2d");
+  var F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+  x.direction="rtl"; x.textAlign="right"; x.textBaseline="alphabetic";
+  x.fillStyle="#f4f7f6"; x.fillRect(0,0,W,H);
+  x.fillStyle="#0f766e"; x.fillRect(0,0,W,190);
+  x.fillStyle="#fff"; x.font="bold 66px "+F; x.fillText("ورقة الطوارئ",W-P,92);
+  x.font="34px "+F; x.fillText(ai(fmtDate(emTodayIso()))+" · أوراقي",W-P,148);
+  var col={ok:"#0b7a52",soon:"#b45309",exp:"#c0392b"}, bg={ok:"#e2f4ec",soon:"#fdf0dd",exp:"#fce8e5"};
+  function fit(t,max){ while(t.length>3&&x.measureText(t).width>max) t=t.slice(0,-2); return t; }
+  rows.forEach(function(r,i){
+    var y=230+i*RH;
+    x.fillStyle="#fff"; x.strokeStyle="#e2e8e5"; x.lineWidth=2;
+    x.beginPath(); if(x.roundRect) x.roundRect(P,y,W-2*P,RH-16,22); else x.rect(P,y,W-2*P,RH-16); x.fill(); x.stroke();
+    x.fillStyle="#12201d"; x.font="52px "+F; x.fillText(r.e,W-P-24,y+84);
+    x.font="bold 40px "+F; x.fillText(fit(r.n,560),W-P-110,y+58);
+    x.fillStyle="#55635f"; x.font="32px "+F; x.fillText(fit(r.note||"",560),W-P-110,y+100);
+    x.fillText("ينتهي "+r.date,W-P-110,y+138);
+    x.textAlign="left"; x.font="bold 30px "+F; var tw=x.measureText(r.chip).width+36;
+    x.fillStyle=bg[r.cls]; x.fillRect(P+24,y+46,tw,52); x.fillStyle=col[r.cls]; x.fillText(r.chip,P+24+18,y+84);
+    x.textAlign="right";
+  });
+  x.fillStyle="#8b968f"; x.font="28px "+F; x.textAlign="center";
+  x.fillText(hide?"الأرقام الطويلة مخفية، ظاهر آخر ٤ بس":"الأرقام ظاهرة كاملة",W/2,H-52);
+  return cv;
+}
+function emShare(hide){
+  var cv=emDraw(hide);
+  cv.toBlob(function(b){
+    if(!b){ toast("معرفتش أعمل الصورة"); return; }
+    var f=new File([b],"waraqi-emergency.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:"ورقة الطوارئ"}).catch(function(){});
+    }else{
+      var a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="waraqi-emergency.png";
+      document.body.appendChild(a); a.click(); a.remove(); toast("اتحفظت الصورة على الجهاز");
+    }
+  },"image/png");
+}
+function emOpen(){
+  if(!store.docs.length) return;
+  var el=document.createElement("div"); el.className="emscrim";
+  function paint(){
+    var hide=el.querySelector("#emHide")?el.querySelector("#emHide").checked:true;
+    el.innerHTML='<div class="embox" role="dialog" aria-modal="true"><h3>ورقة الطوارئ</h3><div class="emdate">'+esc(ai(fmtDate(emTodayIso())))+'</div>'+
+      emRows(false).map(function(r){ return '<div class="emrow"><div class="e">'+r.e+'</div><div class="t"><div class="n">'+esc(r.n)+'</div>'+(r.note?'<div class="s">'+esc(r.note)+'</div>':'')+'<div class="s">ينتهي '+esc(r.date)+'</div></div><span class="chip '+r.cls+'">'+esc(r.chip)+'</span></div>'; }).join("")+
+      '<label class="emhide"><input type="checkbox" id="emHide"'+(hide?" checked":"")+'>اخفي الأرقام في الصورة (آخر ٤ بس)</label>'+
+      '<div class="emwarn">'+(hide?"":"الصورة هتبقى فيها الأرقام كاملة، ابعتها لحد تثق فيه بس.")+'</div>'+
+      '<div class="embtns"><button class="go" id="emGo">ابعت صورة</button><button id="emX">قفل</button></div></div>';
+    el.querySelector("#emHide").onchange=paint;
+    el.querySelector("#emGo").onclick=function(){ emShare(el.querySelector("#emHide").checked); };
+    el.querySelector("#emX").onclick=function(){ el.remove(); };
+  }
+  el.addEventListener("click",function(e){ if(e.target===el) el.remove(); });
+  paint(); document.body.appendChild(el);
+}
+function emSync(){ var b=$("#emBtn"); if(b) b.style.display=store.docs.length?"":"none"; }
+$("#emBtn").addEventListener("click",emOpen);
+
 load(); render(); renderBell(); ntfProv();
 if(window.MHAuth){
   try{
