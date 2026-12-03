@@ -17755,6 +17755,143 @@ function mxlRhlCase(ci){
 }
 window.MXL_RHL=MXL_RHL;
 
+/* ===== v173: إكسيل الكمبيوتر — قسم جديد في المكتبة، أول صفحة: مرجع اختصارات الكيبورد منقول من بوستر المستخدم (من غير اختراع ولا حذف) ===== */
+var MXL_XPC_PAGES=[
+ {id:"kts",icon:"⌨️",t:"اختصارات الكيبورد",d:"76 اختصار لـ Alt وShift وCtrl منقولة من البوستر — مع بحث سريع بالمفتاح أو بالكلمة"}
+];
+var MXL_KTS=[
+ {k:"Alt + Shift + S",d:"حفظ بصيغة مختلفة",s:"alt"},
+ {k:"Alt + Shift + Tab",d:"التبديل بين البرامج بترتيب عكسي",s:"alt"},
+ {k:"Alt + Space",d:"فتح قائمة النافذة",s:"alt"},
+ {k:"Alt + ↓",d:"عرض قائمة النوافذ",s:"alt"},
+ {k:"Alt + ←",d:"العودة إلى الصفحة السابقة",s:"alt"},
+ {k:"Alt + →",d:"الانتقال إلى الصفحة التالية",s:"alt"},
+ {k:"Alt + Home",d:"الانتقال إلى بداية المستند",s:"alt"},
+ {k:"Alt + F4",d:"إغلاق البرنامج",s:"alt"},
+ {k:"Alt + Enter",d:"فتح نافذة خصائص العنصر",s:"alt"},
+ {k:"Alt + Tab",d:"التبديل بين البرامج المفتوحة",s:"alt"},
+ {k:"Alt + Esc",d:"فتح قائمة ابدأ",s:"alt"},
+ {k:"Alt + Print Screen",d:"التقاط لقطة شاشة للنافذة الحالية فقط",s:"alt"},
+ {k:"Alt + .",d:"إدراج رمز خاص",s:"alt"},
+ {k:"Alt + =",d:"إدراج معادلة رياضية",s:"alt"},
+ {k:"Alt + 1",d:"عرض قائمة الروابط",s:"alt"},
+ {k:"Alt + F",d:"فتح قائمة ملف",s:"alt"},
+ {k:"Alt + D",d:"الذهاب إلى شريط العنوان",s:"alt"},
+ {k:"Alt + P",d:"فتح خيارات الطباعة",s:"alt"},
+ {k:"Alt + C",d:"نسخ التنسيق",s:"alt"},
+ {k:"Alt + V",d:"فتح قائمة عرض",s:"alt"},
+ {k:"Alt + E",d:"فتح قائمة تحرير",s:"alt"},
+ {k:"Alt + R",d:"الوصف مش واضح في الصورة (مكتوبة «Aift + R» وبداية الوصف «فتح علامة…»)",s:"alt"},
+ {k:"Shift + Esc",d:"إدارة المهام",s:"shift"},
+ {k:"Shift + Tab",d:"الانتقال للخلف بين العناصر",s:"shift"},
+ {k:"Shift + Enter",d:"إدخال سطر جديد في الخلايا",s:"shift"},
+ {k:"Shift + Space",d:"تحديد مساحة أكبر",s:"shift"},
+ {k:"Shift + Delete",d:"حذف نهائي (بدون سلة المحذوفات)",s:"shift"},
+ {k:"Shift + F10",d:"قائمة السياق",s:"shift"},
+ {k:"Shift + F12",d:"حفظ باسم",s:"shift"},
+ {k:"Shift + F1",d:"مساعدة في البرنامج",s:"shift"},
+ {k:"Shift + F3",d:"إعادة تسمية الملف",s:"shift"},
+ {k:"Shift + F4",d:"تغيير حالة النص",s:"shift"},
+ {k:"Shift + F5",d:"بحث مرة أخرى",s:"shift"},
+ {k:"Shift + End",d:"تحديد حتى نهاية السطر",s:"shift"},
+ {k:"Shift + Home",d:"تحديد حتى بداية السطر",s:"shift"},
+ {k:"Shift + Page Up",d:"الانتقال لصفحة لأعلى",s:"shift"},
+ {k:"Shift + Page Down",d:"الانتقال لصفحة لأسفل",s:"shift"},
+ {k:"Shift + ↑",d:"تحديد نص لأعلى",s:"shift"},
+ {k:"Shift + ↓",d:"تحديد نص لأسفل",s:"shift"},
+ {k:"Shift + Click",d:"تحديد عدة عناصر",s:"shift"},
+ {k:"Shift + Win + D",d:"إظهار سطح المكتب",s:"shift"},
+ {k:"Shift + Win + T",d:"الانتقال بين التطبيقات في شريط المهام",s:"shift"},
+ {k:"Ctrl + Alt + P",d:"عرض لوحة الأشكال",s:"shift"},
+ {k:"Shift + Win + L",d:"قفل الكمبيوتر",s:"shift"},
+ {k:"Shift + Win + V",d:"فتح سجل الحافظة",s:"shift"},
+ {k:"Shift + Alt + R",d:"إدارة الألوان",s:"shift"},
+ {k:"Shift + PrtSc",d:"أخذ لقطة شاشة لمنطقة محددة",s:"shift"},
+ {k:"Shift + Win + M",d:"تصغير جميع النوافذ",s:"shift"},
+ {k:"Shift + Win + ↑",d:"تكبير النافذة",s:"shift"},
+ {k:"Shift + Alt + T",d:"إضافة نص بخط عريض",s:"shift"},
+ {k:"Shift + Ctrl + V",d:"الوصف مش واضح في الصورة",s:"shift"},
+ {k:"Ctrl + A",d:"تظليل الكل للداخل",s:"ctrl"},
+ {k:"Ctrl + B",d:"خط عريض",s:"ctrl"},
+ {k:"Ctrl + I",d:"مائل",s:"ctrl"},
+ {k:"Ctrl + U",d:"تسطير",s:"ctrl"},
+ {k:"Ctrl + C",d:"نسخ",s:"ctrl"},
+ {k:"Ctrl + V",d:"لصق",s:"ctrl"},
+ {k:"Ctrl + Z",d:"تراجع",s:"ctrl"},
+ {k:"Ctrl + Y",d:"إعادة",s:"ctrl"},
+ {k:"Ctrl + P",d:"طباعة مستند",s:"ctrl"},
+ {k:"Ctrl + S",d:"حفظ",s:"ctrl"},
+ {k:"Ctrl + M",d:"الوصف مش واضح في الصورة",s:"ctrl"},
+ {k:"Ctrl + N",d:"فتح محاذاة لليمين",s:"ctrl"},
+ {k:"Ctrl + R",d:"محاذاة تنسيق",s:"ctrl"},
+ {k:"Ctrl + T",d:"الوصف مش واضح في الصورة",s:"ctrl"},
+ {k:"Ctrl + W",d:"إغلاق النافذة",s:"ctrl"},
+ {k:"Ctrl + Tab",d:"التنقل بين علامة التبويب",s:"ctrl"},
+ {k:"Ctrl + Shift + T",d:"إعادة فتح علامة التبويب",s:"ctrl"},
+ {k:"Ctrl + 9",d:"إخفاء الصفوف",s:"ctrl"},
+ {k:"Ctrl + 0",d:"إظهار الصفوف",s:"ctrl"},
+ {k:"Ctrl + Shift + C",d:"نسخ التنسيق",s:"ctrl"},
+ {k:"Ctrl + Shift + V",d:"لصق التنسيق",s:"ctrl"},
+ {k:"Ctrl + Shift + <",d:"تصغير الخط",s:"ctrl"},
+ {k:"Ctrl + Alt + S",d:"حفظ باسم",s:"ctrl"},
+ {k:"Ctrl + Alt + T",d:"إدراج جدول",s:"ctrl"},
+ {k:"Ctrl + Alt + V",d:"لصق خاص",s:"ctrl"}
+];
+var MXL_KTS_SECS=[{id:"alt",t:"اختصارات Alt"},{id:"shift",t:"اختصارات Shift"},{id:"ctrl",t:"اختصارات Ctrl"}];
+function xpcCSS(){return '<style>.xpcK{display:inline-block;background:#1e293b;color:#fff;border-radius:8px;padding:4px 12px;font-weight:700;font-size:16px;white-space:nowrap}'
+ +'.xpcRow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px dashed #e2e8f0}'
+ +'.xpcD{flex:1;font-size:14px;line-height:1.7}'
+ +'.xpcSec{margin:14px 0 4px;font-weight:800;color:#0f766e;font-size:15px}'
+ +'.xpcQ{width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid #cbd5e1;border-radius:12px;font-size:15px;font-family:inherit;margin-top:10px}'
+ +'</style>';}
+function mxlXpc(){
+ setV("mxlXpc");mxCat=-1;setT("إكسيل الكمبيوتر");setBack(true);
+ var h='<div class="card" style="text-align:center"><h3>💻 إكسيل الكمبيوتر</h3><div class="sub">قسم حاجات إكسيل على الكمبيوتر: اختصارات الكيبورد وحيل الشغل — والصفحات بتزيد واحدة واحدة.</div></div>';
+ MXL_XPC_PAGES.forEach(function(p){
+  h+='<div class="entry" data-mxxpcp="'+p.id+'"><div class="eicon">'+p.icon+'</div><div><h4>'+esc(p.t)+'</h4><span class="lv">'+esc(p.d)+'</span></div><div class="st">‹</div></div>';
+ });
+ h+='<div class="card" style="opacity:.55;text-align:center"><div class="sub" style="margin:0">✨ صفحات تانية في القسم ده — قريبًا</div></div>';
+ mx$("#app").innerHTML=h;
+}
+function mxlXpcPage(id){
+ if(id==="kts"){mxlXpcKts();return;}
+ mxlXpc();
+}
+function xpcKtsRows(q){
+ q=(q||"").trim();
+ var qk=q.toLowerCase().replace(/[\s\+]+/g,"");
+ var h="",any=false;
+ MXL_KTS_SECS.forEach(function(sec){
+  var rows=MXL_KTS.filter(function(r){
+   if(r.s!==sec.id)return false;
+   if(!q)return true;
+   var rk=r.k.toLowerCase().replace(/[\s\+]+/g,"");
+   return rk.indexOf(qk)>=0||r.d.indexOf(q)>=0;
+  });
+  if(!rows.length)return;
+  any=true;
+  h+='<div class="xpcSec">'+esc(sec.t)+' ('+rows.length+')</div>';
+  rows.forEach(function(r){
+   h+='<div class="xpcRow"><span class="xpcK" dir="ltr">'+esc(r.k)+'</span><span class="xpcD">'+esc(r.d)+'</span></div>';
+  });
+ });
+ if(!any)h='<div class="sub" style="text-align:center;padding:16px">مفيش اختصار يطابق «'+esc(q)+'» — جرّب مفتاح تاني أو كلمة من الوصف.</div>';
+ return h;
+}
+function mxlXpcKts(){
+ setV("mxlXpcKts");mxCat=-1;setT("اختصارات الكيبورد");setBack(true);
+ var h=xpcCSS()+'<div class="card"><h3 style="text-align:center">⌨️ اختصارات الكيبورد</h3>'
+ +'<div class="sub" style="text-align:center">كل اختصارات البوستر في مكان واحد — دور بالمفتاح (زي alt tab) أو بكلمة من الوصف (زي «لصق»).</div>'
+ +'<input id="xpcQ" class="xpcQ" placeholder="دور على اختصار…" autocomplete="off">'
+ +'<div id="xpcRows">'+xpcKtsRows("")+'</div></div>';
+ mx$("#app").innerHTML=h;
+ var inp=mx$("#xpcQ");
+ inp.addEventListener("input",function(){
+  mx$("#xpcRows").innerHTML=xpcKtsRows(inp.value);
+ });
+}
+window.MXL_XPC_PAGES=MXL_XPC_PAGES;window.MXL_KTS=MXL_KTS;
+
 function mxlTools(){
  setV("mxlTools");mxCat=-1;setT("أدوات الماكسل");setBack(true);
  var h='<div class="card" style="text-align:center"><h3>🧰 أدوات الماكسل</h3><div class="sub">كل الأدوات الإضافية في مكان واحد.</div></div>';
@@ -17943,6 +18080,7 @@ function mxlTools(){
  h+='<div class="entry" data-mxblt="1"><div class="eicon">🟦</div><div><h4>بلاط الأوضة</h4><span class="lv">SQRT وPOWER وINT وABS — حسابات تشطيب حقيقية'+(blD?' · خلّصت '+blD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var rhD=0;if(store.rhl&&store.rhl.done)for(var rh2 in store.rhl.done)rhD++;
  h+='<div class="entry" data-mxrhl="1"><div class="eicon">🚦</div><div><h4>اشتراطات الرحلة</h4><span class="lv">AND لازم كلها صح وOR واحدة تكفي وNOT بتقلب — جوّا IF'+(rhD?' · خلّصت '+rhD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxxpc="1"><div class="eicon">💻</div><div><h4>إكسيل الكمبيوتر</h4><span class="lv">قسم إكسيل على الكمبيوتر — أول صفحة: مرجع اختصارات الكيبورد Alt وShift وCtrl مع بحث</span></div><div class="st">‹</div></div>';
  var nmD=0;if(store.nm&&store.nm.done)for(var nm2 in store.nm.done)nmD++;
  h+='<div class="entry" data-mxnm="1"><div class="eicon">🏷️</div><div><h4>سمّي خاناتك</h4><span class="lv">اربط الأسماء بالخانات بحيث المعادلة تطلع صح'+(nmD?' · سمّيت '+nmD+'/5':'')+'</span></div><div class="st">‹</div></div>';
  var cpD=0;if(store.cp&&store.cp.done)for(var cp2 in store.cp.done)cpD++;
@@ -18201,6 +18339,8 @@ function bindClicks(){
  var mxblt=e.target.closest("[data-mxblt]");if(mxblt){mxlBlt();return;}
  var mxrhlc=e.target.closest("[data-mxrhlc]");if(mxrhlc){mxlRhlCase(+mxrhlc.dataset.mxrhlc);return;}
  var mxrhl=e.target.closest("[data-mxrhl]");if(mxrhl){mxlRhl();return;}
+ var mxxpc=e.target.closest("[data-mxxpc]");if(mxxpc){mxlXpc();return;}
+ var mxxpcp=e.target.closest("[data-mxxpcp]");if(mxxpcp){mxlXpcPage(mxxpcp.dataset.mxxpcp);return;}
   var mpk2=e.target.closest("[data-mxpk]");if(mpk2){mxlPk();return;}
   var mpkc=e.target.closest("[data-mxpkc]");if(mpkc){mxlPkCase(+mpkc.dataset.mxpkc);return;}
   var mev2=e.target.closest("[data-mxev]");if(mev2){mxlEv();return;}
@@ -18335,5 +18475,5 @@ if(OWN){
  fromHash();
  window.addEventListener("hashchange",fromHash);
 }
-window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,grw:mxlGrw,grwc:mxlGrwCase,cur:mxlCur,curc:mxlCurCase,stk:mxlStk,stkc:mxlStkCase,txm:mxlTxm,txmc:mxlTxmCase,bnz:mxlBnz,bnzc:mxlBnzCase,dyw:mxlDyw,dywc:mxlDywCase,rtg:mxlRtg,rtgc:mxlRtgCase,ksh:mxlKsh,kshc:mxlKshCase,stw:mxlStw,stwc:mxlStwCase,khr:mxlKhr,khrc:mxlKhrCase,drg:mxlDrg,drgc:mxlDrgCase,bqt:mxlBqt,bqtc:mxlBqtCase,hsl:mxlHsl,hslc:mxlHslCase,wsf:mxlWsf,wsfc:mxlWsfCase,ord:mxlOrd,ordc:mxlOrdCase,gym:mxlGym,gymc:mxlGymCase,ktb:mxlKtb,ktbc:mxlKtbCase,ksm:mxlKsm,ksmc:mxlKsmCase,tzk:mxlTzk,tzkc:mxlTzkCase,trm:mxlTrm,trmc:mxlTrmCase,tnk:mxlTnk,tnkc:mxlTnkCase,qsm:mxlQsm,qsmc:mxlQsmCase,shn:mxlShn,shnc:mxlShnCase,ywm:mxlYwm,ywmc:mxlYwmCase,njh:mxlNjh,njhc:mxlNjhCase,msf:mxlMsf,msfc:mxlMsfCase,swq:mxlSwq,swqc:mxlSwqCase,dqq:mxlDqq,dqqc:mxlDqqCase,srr:mxlSrr,srrc:mxlSrrCase,mtr:mxlMtr,mtrc:mxlMtrCase,fkh:mxlFkh,fkhc:mxlFkhCase,wzn:mxlWzn,wznc:mxlWznCase,prk:mxlPrk,prkc:mxlPrkCase,qta:mxlQta,qtac:mxlQtaCase,dkh:mxlDkh,dkhc:mxlDkhCase,gsl:mxlGsl,gslc:mxlGslCase,trt:mxlTrt,trtc:mxlTrtCase,mws:mxlMws,mwsc:mxlMwsCase,hyt:mxlHyt,hytc:mxlHytCase,syd:mxlSyd,sydc:mxlSydCase,lst:mxlLst,lstc:mxlLstCase,zbn:mxlZbn,zbnc:mxlZbnCase,eys:mxlEys,eysc:mxlEysCase,mdb:mxlMdb,mdbc:mxlMdbCase,blt:mxlBlt,bltc:mxlBltCase,rhl:mxlRhl,rhlc:mxlRhlCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},curCat:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
+window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,grw:mxlGrw,grwc:mxlGrwCase,cur:mxlCur,curc:mxlCurCase,stk:mxlStk,stkc:mxlStkCase,txm:mxlTxm,txmc:mxlTxmCase,bnz:mxlBnz,bnzc:mxlBnzCase,dyw:mxlDyw,dywc:mxlDywCase,rtg:mxlRtg,rtgc:mxlRtgCase,ksh:mxlKsh,kshc:mxlKshCase,stw:mxlStw,stwc:mxlStwCase,khr:mxlKhr,khrc:mxlKhrCase,drg:mxlDrg,drgc:mxlDrgCase,bqt:mxlBqt,bqtc:mxlBqtCase,hsl:mxlHsl,hslc:mxlHslCase,wsf:mxlWsf,wsfc:mxlWsfCase,ord:mxlOrd,ordc:mxlOrdCase,gym:mxlGym,gymc:mxlGymCase,ktb:mxlKtb,ktbc:mxlKtbCase,ksm:mxlKsm,ksmc:mxlKsmCase,tzk:mxlTzk,tzkc:mxlTzkCase,trm:mxlTrm,trmc:mxlTrmCase,tnk:mxlTnk,tnkc:mxlTnkCase,qsm:mxlQsm,qsmc:mxlQsmCase,shn:mxlShn,shnc:mxlShnCase,ywm:mxlYwm,ywmc:mxlYwmCase,njh:mxlNjh,njhc:mxlNjhCase,msf:mxlMsf,msfc:mxlMsfCase,swq:mxlSwq,swqc:mxlSwqCase,dqq:mxlDqq,dqqc:mxlDqqCase,srr:mxlSrr,srrc:mxlSrrCase,mtr:mxlMtr,mtrc:mxlMtrCase,fkh:mxlFkh,fkhc:mxlFkhCase,wzn:mxlWzn,wznc:mxlWznCase,prk:mxlPrk,prkc:mxlPrkCase,qta:mxlQta,qtac:mxlQtaCase,dkh:mxlDkh,dkhc:mxlDkhCase,gsl:mxlGsl,gslc:mxlGslCase,trt:mxlTrt,trtc:mxlTrtCase,mws:mxlMws,mwsc:mxlMwsCase,hyt:mxlHyt,hytc:mxlHytCase,syd:mxlSyd,sydc:mxlSydCase,lst:mxlLst,lstc:mxlLstCase,zbn:mxlZbn,zbnc:mxlZbnCase,eys:mxlEys,eysc:mxlEysCase,mdb:mxlMdb,mdbc:mxlMdbCase,blt:mxlBlt,bltc:mxlBltCase,rhl:mxlRhl,rhlc:mxlRhlCase,xpc:mxlXpc,xpcp:mxlXpcPage,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},curCat:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
