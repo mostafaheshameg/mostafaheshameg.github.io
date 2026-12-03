@@ -149,11 +149,77 @@ function applyTheme(t){ document.documentElement.setAttribute("data-theme",t); }
 function getTheme(){ try{ return localStorage.getItem(THEMEKEY)||"auto"; }catch(e){ return "auto"; } }
 function setTheme(t){ try{ localStorage.setItem(THEMEKEY,t); }catch(e){} applyTheme(t); }
 var toastTimer;
-function toast(msg){
+function toast(msg,undo){
   var old=document.querySelector(".toast"); if(old) old.remove();
   var d=document.createElement("div"); d.className="toast"; d.innerHTML="<div>"+esc(msg)+"</div>";
-  document.body.appendChild(d); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ d.remove(); },2600);
+  if(typeof undo==="function"){
+    var box=d.firstChild; box.style.display="flex"; box.style.alignItems="center"; box.style.gap="10px";
+    var b=document.createElement("button"); b.type="button"; b.textContent="تراجع";
+    b.style.cssText="pointer-events:auto;flex:none;background:transparent;border:1px solid currentColor;color:inherit;border-radius:99px;padding:4px 12px;font:inherit;font-weight:800;cursor:pointer;min-height:32px";
+    b.addEventListener("click",function(){ d.remove(); undo(); });
+    box.appendChild(b);
+  }
+  document.body.appendChild(d); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ d.remove(); },4000);
 }
+
+/* ---------- مصروف النهارده + تسجيل شراء سريع ---------- */
+function todaySpend(){
+  var n=new Date(), s=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+  return store.buys.filter(function(b){ var t=new Date(b.at||0).getTime(); return t>=s; }).reduce(function(a,b){ return a+(+b.price||0); },0);
+}
+function quickBuySheet(){
+  var names=store.items.map(function(it){ return it.name; });
+  openSheet('<h3>سجّل شراء</h3>'
+    + '<div class="hint">اللي دفعته في السوق. لو كتبت اسم صنف موجود، الكمية بتزيد في المونة وسعره بيتحدّث.</div>'
+    + '<label class="f"><span>دفعت كام؟</span><input id="qbAmt" type="text" inputmode="decimal" placeholder="45"></label>'
+    + '<label class="f"><span>الصنف (اختياري)</span><input id="qbName" type="text" list="qbList" placeholder="طماطم" autocomplete="off"></label>'
+    + '<datalist id="qbList">'+names.map(function(n){ return '<option value="'+esc(n)+'"></option>'; }).join("")+'</datalist>'
+    + '<div class="row2"><label class="f"><span>الكمية (اختياري)</span><input id="qbQty" type="text" inputmode="decimal" placeholder="3"></label>'
+      + '<label class="f"><span>الوحدة</span><input id="qbUnit" type="text" placeholder="كيلو"></label></div>'
+    + '<button class="btn" id="qbSave" style="width:100%">سجّل</button>'
+    + '<div class="hint">من غير اسم صنف، المبلغ بس بيتحسب على مصروف الشهر.</div>');
+  sheetEl.querySelector("#qbSave").addEventListener("click",function(){
+    var amt=Math.max(0,Math.min(1e8,+document.getElementById("qbAmt").value||0));
+    var name=(document.getElementById("qbName").value||"").trim().slice(0,80);
+    var qty=Math.max(0,Math.min(1e6,+document.getElementById("qbQty").value||0));
+    var unit=(document.getElementById("qbUnit").value||"").trim();
+    if(!amt && !qty){ toast("اكتب المبلغ أو الكمية"); return; }
+    var snap=JSON.parse(JSON.stringify(store));
+    if(amt) store.buys.push({id:uid(),name:name||"مصروف",qty:qty,price:amt,at:new Date().toISOString()});
+    if(name && qty>0){
+      var ex=null; store.items.forEach(function(x){ if(normalize(x.name)===normalize(name)) ex=x; });
+      if(ex){
+        ex.qty=Math.round(((+ex.qty||0)+qty)*100)/100;
+        if(unit) ex.unit=unit;
+        if(amt) ex.price=Math.round(amt/qty*100)/100, ex.pu=1;
+        ex.updatedAt=new Date().toISOString();
+      } else {
+        store.items.push({id:uid(),name:name,qty:qty,unit:unit,price:(amt&&qty?Math.round(amt/qty*100)/100:0),pu:1,threshold:1,photo:"",expiry:"",updatedAt:new Date().toISOString()});
+      }
+    }
+    save(); buzz(); closeSheet(); renderHome();
+    toast(amt?("اتسجل "+money(amt)+(qty>0?" · "+name:"")+" — والمصروف اتحدّث"):"اتسجلت الكمية",
+      function(){ store=snap; save(); renderHome(); toast("اتلغى التسجيل"); });
+  });
+}
+/* أرقام عربية مقبولة في كل حقول الأرقام */
+(function(){
+  var AR=/[\u0660-\u0669\u06F0-\u06F9]/;
+  function lat(v){
+    return String(v).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); })
+                    .replace(/[\u06F0-\u06F9]/g,function(d){ return String(d.charCodeAt(0)-0x06F0); });
+  }
+  document.addEventListener("input",function(e){
+    var el=e.target;
+    if(!el || el.tagName!=="INPUT") return;
+    var im=(el.getAttribute("inputmode")||"").toLowerCase();
+    if(im!=="decimal" && im!=="numeric") return;
+    var v=el.value||""; if(!AR.test(v)) return;
+    var pos=el.selectionStart, nv=lat(v);
+    el.value=nv;
+    try{ if(pos!=null) el.setSelectionRange(pos,pos); }catch(err){}
+  },true);
+})();
 var sheetEl=null;
 function openSheet(html){
   closeSheet();
@@ -333,6 +399,7 @@ function advisorCard(){
           + '<div class="s">من غير ميزانية مش هقدر أقولك تشتري إيه ولا بكام.</div>')
     + warn
     + '<div class="chips" style="margin-top:10px">'
+      + '<button class="chip" data-quickbuy>سجّل شراء</button>'
       + '<button class="chip" data-plan>قائمة الشراء ('+pl.list.length+')</button>'
       + '<button class="chip" data-assist>قوللي ميزانيتي</button>'
       + '<button class="chip" data-ai>اسأل المستشار</button>'
@@ -537,7 +604,7 @@ function cookSheet(hits, onDone){
   var rows=hits.map(function(it,i){
     var q=+it.qty||0, def=q>1?1:q;
     return '<label class="f"><span>'+esc(it.name)+' — عندك '+esc(fmtQty(it))+'</span>'
-      + '<input id="ck'+i+'" type="number" inputmode="decimal" step="0.25" min="0" value="'+def+'"></label>';
+      + '<input id="ck'+i+'" type="text" inputmode="decimal" min="0" value="'+def+'"></label>';
   }).join("");
   openSheet('<h3>طبخت إيه النهاردة؟</h3>'
     + '<div class="hint">هخصم الكميات دي من المونة. عدّلها لو محتاج، وتقدر ترجع بالتراجع بعدها.</div>'
@@ -712,7 +779,8 @@ function renderHome(){
       + '<div class="cards">'
         + '<div class="card" data-spend role="button" tabindex="0"><div class="t">'+periodName+'</div><div class="v">'+money(spend)+'</div>'
           + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"٪"):"حدّد ميزانية من الإعدادات")+'</div>'
-          + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+'</div>'
+          + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')
+          + '<div class="s" style="margin-top:6px">النهارده '+money(todaySpend())+(budget>0?(' · مسموح '+money(dailyAllowance())):'')+'</div></div>'
         + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+low.length+' ناقص'+(ex.length?' · '+ex.length+' قرب ينتهي':'')+'</div></div>'
       + '</div>'
       + advisorCard()
@@ -775,10 +843,10 @@ function itemSheet(id){
     + '<div class="row2"><button class="btn ghost sm" data-qty="1" style="flex:1;height:44px">+ زوّد</button>'
       + '<button class="btn ghost sm" data-qty="-1" style="flex:1;height:44px">− قلّل</button></div>'
     + '<div style="height:10px"></div>'
-    + '<label class="f"><span>الكمية</span><input id="eQty" type="number" inputmode="decimal" step="0.25" value="'+(+it.qty||0)+'"></label>'
+    + '<label class="f"><span>الكمية</span><input id="eQty" type="text" inputmode="decimal" value="'+(+it.qty||0)+'"></label>'
     + '<div class="row2"><label class="f"><span>الوحدة</span><input id="eUnit" type="text" value="'+esc(it.unit||"")+'" placeholder="كيلو / كيس / علبة"></label>'
-      + '<label class="f"><span>سعر الوحدة</span><input id="ePrice" type="number" inputmode="decimal" value="'+(+it.price||0)+'"></label></div>'
-    + '<label class="f"><span>ينبّهني لما الكمية توصل لـ</span><input id="eTh" type="number" inputmode="decimal" step="0.25" value="'+(it.threshold==null?1:+it.threshold)+'"></label>'
+      + '<label class="f"><span>سعر الوحدة</span><input id="ePrice" type="text" inputmode="decimal" value="'+(+it.price||0)+'"></label></div>'
+    + '<label class="f"><span>ينبّهني لما الكمية توصل لـ</span><input id="eTh" type="text" inputmode="decimal" value="'+(it.threshold==null?1:+it.threshold)+'"></label>'
     + '<label class="f"><span>النوع</span><select id="eCat" style="width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit">'+catList().map(function(c){ return '<option'+(c===(it.cat||catOfName(it.name))?' selected':'')+'>'+esc(c)+'</option>'; }).join("")+'</select></label>'
     + '<label class="f"><span>تاريخ الانتهاء (اختياري)</span><input id="eExp" type="date" value="'+esc(it.expiry||"")+'"></label>'
     + '<div class="chips" style="margin-bottom:12px">'
@@ -842,9 +910,9 @@ function addSheet(pre){
     + (SR?'<button class="mic" id="micBtn">'+I.mic+' اتكلم: "عندي ٣ كيلو طماطم بـ ٢٥ جنيه"</button>'
         :'<div class="hint">الصوت مش متاح في المتصفح ده — استخدم الكتابة تحت (الصوت شغال في كروم).</div>')
     + '<label class="f"><span>الصنف</span><input id="aName" type="text" value="'+esc(pre.name)+'" placeholder="طماطم"></label>'
-    + '<div class="row2"><label class="f"><span>الكمية</span><input id="aQty" type="number" inputmode="decimal" step="0.25" value="'+(pre.qty==null?"":pre.qty)+'" placeholder="3"></label>'
+    + '<div class="row2"><label class="f"><span>الكمية</span><input id="aQty" type="text" inputmode="decimal" value="'+(pre.qty==null?"":pre.qty)+'" placeholder="3"></label>'
       + '<label class="f"><span>الوحدة</span><input id="aUnit" type="text" value="'+esc(pre.unit||"")+'" placeholder="كيلو"></label></div>'
-    + '<label class="f"><span>السعر الإجمالي اللي دفعته (اختياري)</span><input id="aPrice" type="number" inputmode="decimal" value="'+(pre.price==null?"":pre.price)+'" placeholder="25"></label>'
+    + '<label class="f"><span>السعر الإجمالي اللي دفعته (اختياري)</span><input id="aPrice" type="text" inputmode="decimal" value="'+(pre.price==null?"":pre.price)+'" placeholder="25"></label>'
     + '<label class="f"><span>تاريخ الانتهاء (اختياري)</span><input id="aExp" type="date"></label>'
     + '<div class="chips" style="margin-bottom:12px"><button class="chip" data-catalog>'+'اختار من الكتالوج</button><button class="chip" id="aPhoto">'+I.cam+' ضيف صورة</button><span class="hint" id="photoNote" style="margin:0"></span></div>'
     + '<input id="photoInput2" type="file" accept="image/*" capture="environment" style="display:none">'
@@ -927,7 +995,7 @@ function searchSheet(id){
     + '<div class="hint">التطبيق مش بيجيب عروض لوحده. دوس على أي بحث يفتحلك النتايج الحقيقية، ولو لقيت عرض حلو احفظه هنا.</div>'
     + '<div class="chips" style="margin-bottom:14px">'+links.map(function(l){ return '<a class="chip" href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>'; }).join("")+'</div>'
     + '<label class="f"><span>عنوان العرض</span><input id="oTitle" type="text" placeholder="طماطم ٥ كيلو"></label>'
-    + '<div class="row2"><label class="f"><span>السعر</span><input id="oPrice" type="number" inputmode="decimal" placeholder="40"></label>'
+    + '<div class="row2"><label class="f"><span>السعر</span><input id="oPrice" type="text" inputmode="decimal" placeholder="40"></label>'
       + '<label class="f"><span>المحل</span><input id="oStore" type="text" placeholder="سوق / سوبرماركت"></label></div>'
     + '<label class="f"><span>اللينك (اختياري)</span><input id="oUrl" type="url" placeholder="https://"></label>'
     + '<label class="f"><span>ملاحظة</span><input id="oNote" type="text" placeholder="لحد امتى / فرع معين"></label>'
@@ -985,7 +1053,7 @@ function settingsSheet(){
       + '<div style="font-size:12.5px;color:var(--ink2)">'+(u?esc(u.email||"متزامن")+" · متزامن بين أجهزتك":"مش داخل. سجّل دخولك والمونة تتزامن.")+'</div></div>'
       + '<button class="btn ghost" id="acctBtn" style="height:42px;padding:0 14px">'+(u?"حسابي":"دخول")+'</button></div>'
     +(window.MHAdmin&&MHAdmin.isAdmin()?'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">👑 الأدمن</div><div style="font-size:12.5px;color:var(--ink2)">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
-    + '<label class="f"><span>الميزانية</span><input id="setBudget" type="number" inputmode="decimal" value="'+(+store.budget||"")+'" placeholder="5000"></label>'
+    + '<label class="f"><span>الميزانية</span><input id="setBudget" type="text" inputmode="decimal" value="'+(+store.budget||"")+'" placeholder="5000"></label>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">عدد الأفراد</div><div style="font-size:12.5px;color:var(--ink2)">بيدخل في الكميات المقترحة</div></div>'
       + '<div style="display:flex;gap:6px;align-items:center"><button class="btn ghost" data-hhstep="-1" style="height:38px;width:38px;padding:0;font-size:18px">−</button>'
       + '<div style="min-width:28px;text-align:center;font-weight:800">'+hh()+'</div>'
@@ -1085,6 +1153,7 @@ document.addEventListener("click",function(e){
   if(e.target.closest("[data-settings]")){ settingsSheet(); return; }
   var st=e.target.closest("[data-step]"); if(st){ var x=null; store.items.forEach(function(y){ if(y.id===st.dataset.id) x=y; });
     if(x){ x.qty=Math.max(0,Math.round(((+x.qty||0)+(+st.dataset.step)*stepSize(x))*100)/100); x.updatedAt=new Date().toISOString(); save(); buzz(); renderHome(); } return; }
+  if(e.target.closest("[data-quickbuy]")){ quickBuySheet(); return; }
   if(e.target.closest("[data-spend]")){ spendSheet(); return; }
   var s=e.target.closest("[data-search]"); if(s){ searchSheet(s.dataset.search); return; }
   var it=e.target.closest("[data-item]"); if(it){ itemSheet(it.dataset.item); return; }

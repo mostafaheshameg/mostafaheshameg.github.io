@@ -444,7 +444,7 @@ function viewToday(){
   if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
   if(LIST.length)h+=chipsRow();
   if(LIST.length&&!TQ)h+=todayLine();
-  var fcd="";if(LIST.length&&lgF==="all"&&!TQ)fcd=favCard();h+=(fcd.indexOf("data-fl=\"1\"")>=0)?fcd+liveBets():liveBets()+fcd;if(LIST.length&&lgF==="all"&&!TQ)h+=podCard();
+  var fcd="";if(LIST.length&&lgF==="all"&&!TQ)fcd=favCard();h+=(fcd.indexOf("data-fl=\"1\"")>=0)?fcd+liveBets():liveBets()+fcd;if(LIST.length&&lgF==="all"&&!TQ)h+=todayCard()+podCard();
   if(loaded){if(!FR.ready&&!FR.loading)setTimeout(loadFr,0);setTimeout(loadCrowd,50);}
   var lastDay="",shown=0;
   if(!LIST.length&&!netErr)h+='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
@@ -506,6 +506,16 @@ function loadCrowd(){if(cwBusy||!loaded||Date.now()-cwAt<60e3)return;var ids=[];
 function cwBar(e,lab){if(!e)return"";var n=e.n,a=Math.round(e.h/n*100),c=Math.round(e.a/n*100),b=Math.max(0,100-a-c);return '<div class="cw"><span><b>'+esc(lab)+' ('+n+')</b><span style="gap:8px"><b dir="ltr" style="color:var(--win)">'+a+'%</b><b dir="ltr">'+b+'%</b><b dir="ltr" style="color:var(--gold)">'+c+'%</b></span></span><div class="cwb"><i style="width:'+a+'%"></i><i style="width:'+b+'%"></i><i style="width:'+c+'%"></i></div></div>';}
 function crowdBlock(m){if(m.state!=="pre")return"";return cwBar(CW.all[m.id],"الجمهور")+cwBar(CW.lg[m.id],"شلة "+(CW.lgn||""));}
 function podOf(){var now=Date.now(),best=null,bs=9;LIST.forEach(function(m){if(m.state!=="pre"||!m.p||!canBet(m,now)||m.t-now>30*36e5)return;var sp=Math.max(m.p.h,m.p.d,m.p.a);if(sp<bs){bs=sp;best=m;}});return best;}
+function cDay(t){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date(t));}catch(e){return"";}}
+function myPick(id){var r=null;(st.bets||[]).forEach(function(b){(b.sel||[]).forEach(function(q){if(q.m===id&&!r)r=b;});});return r;}
+function todayCard(){var now=Date.now(),td=cDay(now),idx={};LGS.forEach(function(l,i){idx[l[0]]=i;});
+  var l=LIST.filter(function(m){return (m.state==="pre"||m.state==="in")&&!m.done&&m.p&&cDay(m.t)===td&&((m.state==="pre"&&canBet(m,now))||myPick(m.id));});
+  l.sort(function(a,b){return (isFav(b)?1:0)-(isFav(a)?1:0)||(idx[a.lg]!=null?idx[a.lg]:99)-(idx[b.lg]!=null?idx[b.lg]:99)||a.t-b.t;});l=l.slice(0,3);if(!l.length)return"";
+  var dn=l.filter(function(m){return myPick(m.id);}).length,h='<div class="match"><div class="mt"><span><b>ماتشات النهاردة</b></span><span>'+(dn===l.length?'خلصت كلها':'عملت '+dn+' من '+l.length)+'</span></div>';
+  l.forEach(function(m){var mp=myPick(m.id),pk="h",pv=-1;["h","d","a"].forEach(function(k){if(m.p[k]>pv){pv=m.p[k];pk=k;}});
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><div data-detail="'+esc(m.id)+'" style="min-width:0;cursor:pointer"><div style="font-weight:700;font-size:14px"><bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi></div><div class="note" style="margin:2px 0 0">'+(m.state==="in"?"شغال دلوقتي":hhmm(m.t))+'</div></div>'
+     +(mp?'<span class="note" style="margin:0;color:#38d98a;white-space:nowrap">\u2713 توقعت</span>':'<button class="btn gold" data-tpick="'+esc(m.id)+'|'+pk+'" style="flex:none;height:44px;padding:0 12px;font-size:13px">'+esc(pickText(m,pk).replace(/^[^:]*: /,""))+'</button>')+'</div>';});
+  return h+(dn===l.length?'<div class="note" style="margin:6px 0 0">خلصت توقعات النهاردة. ارجع بكرة لماتشات جديدة.</div>':'<div class="note" style="margin:6px 0 0">دوس على الزرار يفتحلك القسيمة وإنت اللي بتأكد.</div>')+'</div>';}
 function podCard(){var m=podOf();if(!m)return"";var o=canBet(m,Date.now());
   return '<div class="match pod"><div class="mt"><span>أصعب ماتش في التوقع</span><span>'+hhmm(m.t)+'</span></div><div style="font-weight:800;margin:4px 0"><bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi></div><div class="note" style="margin:0 0 8px">الأودز متقاربة، يعني مفيش فايز واضح. توقعك إيه؟</div><div class="odds">'+[["h","1"],["d","تعادل"],["a","2"]].map(function(p){return '<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(o?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';}).join("")+'</div></div>';}
 var GP={};
@@ -871,6 +881,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-pzadd]")){var kd=document.getElementById("pz_k").value;api("/admin/prize-save",{kind:kd,network:kd==="credit"?document.getElementById("pz_n").value:"",title:document.getElementById("pz_t").value,cost:+document.getElementById("pz_c").value,enabled:false}).then(function(){toast("اتضافت (غير مفعّلة)");loadAdmin();}).catch(function(){toast("راجع الاسم وعدد النقاط");});return;}
   var gr=t.closest("[data-grant]");if(gr){var q2=gr.dataset.grant.split("|"),inp=document.querySelector('[data-amt="'+q2[0]+'"]'),n=rd2(+inp.value||0);if(!n||n<0){toast("اكتب عدد موجب");return;}api("/admin/grant",{uid:q2[0],delta:n*(+q2[1]),note:"admin"}).then(function(j){toast("تم. الرصيد الجديد "+fp(j.bal));loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
   var dt=t.closest("[data-detail]");if(dt&&!t.closest("[data-pick]")){detailSheet(dt.dataset.detail);return;}
+  var tp=t.closest("[data-tpick]");if(tp){buzz();var ta=tp.dataset.tpick.split("|"),tm=mById(ta[0]);if(!tm||!canBet(tm,Date.now())){toast("الماتش ده اتقفل");render();return;}if(!slip.length)stakeV=Math.max(1,Math.min(stakeV||50,Math.floor(st.bal)||1));if(!slip.some(function(q){return q.m===ta[0];}))slip.push({m:ta[0],pick:ta[1]});try{localStorage.setItem("tawaqqa.onb","1");localStorage.setItem("tawaqqa.wn",String(WNV));}catch(e){}render();slipSheet();return;}
   var p=t.closest("[data-pick]");if(p){buzz();var a=p.dataset.pick.split("|"),id=a[0],pk=a[1];var i=-1;slip.forEach(function(s,k){if(s.m===id)i=k;});
     if(i>=0&&slip[i].pick===pk)slip.splice(i,1);else if(i>=0)slip[i].pick=pk;else slip.push({m:id,pick:pk});render();return;}
   if(t.closest("[data-slip]")){slipSheet();return;}
