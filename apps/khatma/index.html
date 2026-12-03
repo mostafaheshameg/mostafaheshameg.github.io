@@ -48,6 +48,7 @@ h1{font-size:21px;margin:0;font-weight:700;flex:1}
 .toast button{background:none;border:0;color:var(--gold);font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{color:inherit}
 .ded{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.logbox{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.logh{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:4px}.logr{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}.logr span:last-child{color:var(--ink3);white-space:nowrap}
 .fin{font-size:12.5px;color:var(--ink3);text-align:center;margin-top:8px}
 </style>
 </head>
@@ -75,7 +76,8 @@ function title(){return st.name||"ختمة العيلة";}
 function names(){var s={},a=[];st.juz.forEach(function(j){if(j.w&&!s[j.w]){s[j.w]=1;a.push(j.w);}});return a.slice(0,8);}
 function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>';}
 function render(){
-  var k=counts(),h='<div class="wrap"><header class="top"><h1>'+esc(title())+'</h1><button class="optbtn" data-opt>خيارات</button></header>';
+  var k=counts();if(k.d===30&&!st.fin){st.fin=Date.now();save();}else if(k.d<30&&st.fin){st.fin=0;save();}
+  var h='<div class="wrap"><header class="top"><h1>'+esc(title())+'</h1><button class="optbtn" data-opt>خيارات</button></header>';
   h+='<div class="summary">'+(st.ded?'<div class="ded">'+esc(st.ded)+'</div>':'')+'<div class="lbl">خلص</div><div class="big">'+k.d+' من 30</div><div class="seg"><i class="d" style="width:'+(k.d/30*100)+'%"></i><i class="c" style="width:'+(k.c/30*100)+'%"></i></div><div class="stats"><div><b>'+k.d+'</b>خلّصوا</div><div><b>'+k.c+'</b>محجوزة</div><div><b>'+k.f.length+'</b>فاضل</div></div></div>';
   if(!k.c&&!k.d){h+='<div class="left"><h2>ابدأ من هنا</h2><p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">اضغط على أي جزء واحجزه باسم اللي هيقرأه، أو اكتب الأسماء وكلهم يتوزعوا مرة واحدة. بعدها ابعت صورة للجروب.</p><button class="btn" data-dist style="width:100%">وزّع الأجزاء على الأسماء</button></div>';}
   else{h+='<div class="left"><h2>اللي فاضل</h2>';
@@ -131,14 +133,17 @@ function distSheet(){
     save();closeSheet();render();toast("اتوزّعت "+f.length+" جزء على "+l.length,"تراجع",function(){restore(p);});
   };
 }
+function dfull(t){var d=new Date(t);return d.getDate()+" "+MN[d.getMonth()]+" "+d.getFullYear();}
+function logHtml(){var l=(st.log||[]).slice().reverse().slice(0,12);if(!l.length)return "";
+  return '<div class="logbox"><div class="logh">سجل الختمات</div>'+l.map(function(e){return '<div class="logr"><span>'+esc(e.d||e.n||"ختمة العيلة")+'</span><span>'+dfull(e.t)+'</span></div>';}).join("")+'</div>';}
 function optSheet(){
-  var s=openSheet('<h3>خيارات</h3><label style="display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px">اسم الختمة</label><input id="tn" value="'+esc(st.name)+'" placeholder="ختمة العيلة" maxlength="30"><label style="display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px">إهداء الختمة (اختياري)</label><input id="td" value="'+esc(st.ded)+'" placeholder="مثلاً: ختمة عن روح جدي" maxlength="40"><div class="row"><button class="btn ghost" id="sn">احفظ</button></div><div class="row"><button class="btn danger" id="nw">ختمة جديدة (يفضّي كل الأجزاء)</button></div><div class="hint">البيانات محفوظة على موبايلك بس، ومفيش حاجة بتتبعت لأي حد غير لما إنت تشارك الصورة.</div>');
+  var s=openSheet('<h3>خيارات</h3><label style="display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px">اسم الختمة</label><input id="tn" value="'+esc(st.name)+'" placeholder="ختمة العيلة" maxlength="30"><label style="display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px">إهداء الختمة (اختياري)</label><input id="td" value="'+esc(st.ded)+'" placeholder="مثلاً: ختمة عن روح جدي" maxlength="40"><div class="row"><button class="btn ghost" id="sn">احفظ</button></div><div class="row"><button class="btn danger" id="nw">ختمة جديدة (يفضّي كل الأجزاء)</button></div>'+logHtml()+'<div class="hint">البيانات محفوظة على موبايلك بس، ومفيش حاجة بتتبعت لأي حد غير لما إنت تشارك الصورة.</div>');
   s.querySelector("#sn").onclick=function(){st.name=s.querySelector("#tn").value.trim().slice(0,30);st.ded=s.querySelector("#td").value.trim().slice(0,40);save();closeSheet();render();};
   s.querySelector("#nw").onclick=function(){
     var k=counts(),msg=k.d===30?'الختمة خلصت. تبدأ واحدة جديدة؟':'لسه '+(30-k.d)+' جزء ما خلصوش. تفضّي الأجزاء كلها وتبدأ من الأول؟';
     var s2=openSheet('<h3>ختمة جديدة</h3><p class="sub" style="font-size:15px;color:var(--ink)">'+msg+'</p><div class="row"><button class="btn" id="y">أيوه، ابدأ</button><button class="btn ghost" id="n">لأ</button></div>');
     s2.querySelector("#n").onclick=closeSheet;
-    s2.querySelector("#y").onclick=function(){var p=snap(),pr=st.rounds,wasAll=k.d===30;if(wasAll)st.rounds++;st.juz=fresh().juz;save();closeSheet();render();toast("بدأت ختمة جديدة","تراجع",function(){st.rounds=pr;restore(p);});};
+    s2.querySelector("#y").onclick=function(){var p=snap(),pr=st.rounds,pf=st.fin,wasAll=k.d===30;if(wasAll){st.rounds++;if(!st.log)st.log=[];st.log.push({t:st.fin||Date.now(),n:st.name,d:st.ded});}st.fin=0;st.juz=fresh().juz;save();closeSheet();render();toast("بدأت ختمة جديدة","تراجع",function(){st.rounds=pr;if(wasAll)st.log.pop();st.fin=pf;restore(p);});};
   };
 }
 function groups(){var g={},o=[];st.juz.forEach(function(j,i){if(!j.w)return;if(!g[j.w]){g[j.w]={n:j.w,a:[],dn:[]};o.push(g[j.w]);}(j.d?g[j.w].dn:g[j.w].a).push(i+1);});return o;}
