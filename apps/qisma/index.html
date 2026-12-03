@@ -64,10 +64,10 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 (function(){
 "use strict";
 var KEY="qisma.v1";
-var st={v:1,people:[],items:[],extra:0,sd:{},last:[],hist:[]};
+var st={v:1,people:[],items:[],extra:0,sd:{},last:[],hist:[],cur:null};
 var nf=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2});
 function money(n){return nf.format(Math.round(n*100)/100)+" ج.م";}
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.people)&&Array.isArray(o.items)){st=o;if(!st.sd)st.sd={};if(!st.last)st.last=[];if(!st.hist)st.hist=[];}}}catch(e){}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.people)&&Array.isArray(o.items)){st=o;if(!st.sd)st.sd={};if(!st.last)st.last=[];if(!st.hist)st.hist=[];if(!("cur" in st))st.cur=null;}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
@@ -95,7 +95,7 @@ function saveSplit(){
   if(!st.items.length){toast("مفيش مصاريف تحفظها");return;}
   var p=snap();
   var rec={id:uid(),at:new Date().toISOString(),people:st.people.slice(),items:JSON.parse(JSON.stringify(st.items)),extra:+st.extra||0,sd:JSON.parse(JSON.stringify(st.sd||{})),name:splitName(st)};
-  st.hist.unshift(rec); if(st.hist.length>15) st.hist=st.hist.slice(0,15);
+  var idx=-1; if(st.cur)(st.hist||[]).forEach(function(y,k){if(y.id===st.cur)idx=k;});if(idx>-1){rec.id=st.cur;st.hist[idx]=rec;st.cur=rec.id;save();render();toast("اتحدّثت "+splitName(st),"تراجع",function(){restore(p);});return;}st.hist.unshift(rec); if(st.hist.length>15) st.hist=st.hist.slice(0,15); st.cur=rec.id;
   save();render();
   toast("اتحفظت في قسماتك","تراجع",function(){restore(p);});
 }
@@ -107,12 +107,13 @@ function openSplit(id){
   st.items=JSON.parse(JSON.stringify(x.items));
   st.extra=+x.extra||0;
   st.sd=JSON.parse(JSON.stringify(x.sd||{}));
+  st.cur=x.id;
   save();render();
   toast("فتحت «"+splitName(x)+"»","تراجع",function(){restore(p);});
 }
 function rmSplit(id){
   var p=snap();
-  st.hist=(st.hist||[]).filter(function(y){return y.id!==id;});
+  st.hist=(st.hist||[]).filter(function(y){return y.id!==id;});if(st.cur===id)st.cur=null;
   save();render();
   toast("القسمة اتمسحت","تراجع",function(){restore(p);});
 }
@@ -153,8 +154,75 @@ function isSd(t){return st.sd&&st.sd[tkey(t)]===t.v;}
 function nudge(a){var n=a.map(nm);var j=n.length===1?n[0]:n.slice(0,-1).join("، ")+" و"+n[n.length-1];return "لسه "+j+" ما سوّوش حسابهم.";}
 function fb(t){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();}
 function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
+
+/* ---- حسابك معاهم: صافي اللي بينك وبين كل واحد من القسمات المحفوظة ---- */
+function syncCur(){
+  if(!st.cur) return;
+  (st.hist||[]).forEach(function(x){
+    if(x.id===st.cur) x.sd=JSON.parse(JSON.stringify(st.sd||{}));
+  });
+}
+function splitsWord(k){
+  if(k===1) return "قسمة واحدة";
+  if(k===2) return "قسمتين";
+  var s=nf.format(k);
+  if(k>=3&&k<=10) return s+" قسمات";
+  return s+" قسمة";
+}
+function ledger(){
+  var m={},ord=[];
+  function rec(name){
+    if(!m[name]){m[name]={n:name,v:0,rows:[]};ord.push(name);}
+    return m[name];
+  }
+  (st.hist||[]).forEach(function(x){
+    var c=calcOf(x);if(!c)return;
+    var per={};
+    (c.tr||[]).forEach(function(t){
+      if(x.sd&&x.sd[tkey(t)]===t.v)return;
+      var f=x.people[t.f],g=x.people[t.t];
+      if(f!=null&&f!=="")per[f]=(per[f]||0)-t.v;
+      if(g!=null&&g!=="")per[g]=(per[g]||0)+t.v;
+    });
+    Object.keys(per).forEach(function(name){
+      var v=per[name];if(!v)return;
+      var o=rec(name);o.v+=v;o.rows.push({x:x,v:v});
+    });
+  });
+  var out=[];
+  ord.forEach(function(k){var o=m[k];if(Math.round(o.v)!==0)out.push(o);});
+  out.sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v);});
+  return out;
+}
+function ledgerHtml(){
+  var L=ledger();if(!L.length)return "";
+  var h='<div class="card"><h2>حسابك معاهم<small>من القسمات المحفوظة</small></h2>';
+  h+=L.map(function(o){
+    return '<button data-lg="'+esc(o.n)+'" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;cursor:pointer;text-align:inherit;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0">'
+      +'<span style="display:flex;flex-direction:column;min-width:0"><b style="font-weight:700">'+esc(o.n)+'</b><small style="font-size:12px;color:var(--ink3)">'+splitsWord(o.rows.length)+'</small></span>'
+      +'<span class="'+(o.v>0?'pos':'neg')+'" style="white-space:nowrap">'+(o.v>0?'ليك عنده ':'عليك له ')+money(Math.abs(o.v)/100)+'</span></button>';
+  }).join("");
+  return h+'<div class="hint">من القسمات اللي حفظتها بس. أي تحويل اتعلّم «اتسوّت» مش محسوب.</div></div>';
+}
+function ledgerSheet(name){
+  var o=null;ledger().forEach(function(z){if(z.n===name)o=z;});
+  if(!o){toast("مفيش حاجة");return;}
+  var big=o.v>0?"ليك عنده "+money(o.v/100):"عليك له "+money(-o.v/100);
+  var rows=o.rows.map(function(r){
+    var ds="";try{ds=new Date(r.x.at).toLocaleDateString("ar-EG",{day:"numeric",month:"long"});}catch(e){}
+    return '<button class="pay" data-lgopen="'+r.x.id+'" style="font:inherit;cursor:pointer;min-height:44px"><span>'+esc(splitName(r.x))+(ds?'<br><small style="font-size:12px;color:var(--ink3)">'+esc(ds)+'</small>':'')+'</span><i style="font-size:13px;font-weight:700;color:'+(r.v>0?'var(--pos)':'var(--neg)')+'">'+(r.v>0?"ليك ":"عليك ")+money(Math.abs(r.v)/100)+'</i></button>';
+  }).join("");
+  var s=openSheet('<h3>'+esc(name)+'</h3><div class="me '+(o.v>0?'pos':'neg')+'" style="font-size:26px">'+big+'</div>'
+    +rows
+    +'<div class="hint">اضغط على قسمة تفتحها، وتعلّم التحويل «اتسوّت» من جواها.</div>'
+    +'<div class="row"><button class="btn ghost" id="cl">تمام</button></div>');
+  s.querySelector("#cl").onclick=closeSheet;
+  Array.prototype.forEach.call(s.querySelectorAll("[data-lgopen]"),function(b){
+    b.onclick=function(){var id=b.getAttribute("data-lgopen");closeSheet();openSplit(id);};
+  });
+}
 function render(){
-  var c=calc(),n=st.people.length,h='<div class="wrap"><header class="top"><h1>قسمة الحساب</h1>'+(n||st.items.length?'<button class="optbtn" data-reset>ابدأ من جديد</button>':'')+'</header>';
+  var c=calc(),n=st.people.length,h='<div class="wrap"><header class="top"><h1>قسمة الحساب</h1>'+(n||st.items.length?'<button class="optbtn" data-reset>ابدأ من جديد</button>':'')+'</header>';h+=ledgerHtml();
   h+='<div class="card"><h2>مين معاك؟'+(n?'<small>'+n+' أشخاص</small>':'')+'</h2>';
   if(!n)h+='<p class="in">اكتب أسامي الشلة، وبعدها ضيف اللي اتدفع ومين دفعه. التطبيق يقولك مين يدفع لمين.</p>';
   h+='<div class="chips">'+st.people.map(function(p,i){return '<span class="chip pc"><button class="pn" data-rn="'+i+'">'+esc(p)+'</button><button class="x" data-rp="'+i+'" aria-label="مسح '+esc(p)+'">×</button></span>';}).join("")+'</div>';
@@ -270,8 +338,9 @@ document.addEventListener("click",function(e){var t=e.target,el;
   if((el=t.closest("[data-it]"))){itemSheet(el.getAttribute("data-it"));return;}
   if(t.closest("[data-ai]")){itemSheet(null);return;}
   if((el=t.closest("[data-ex]"))){st.extra=+el.getAttribute("data-ex");save();render();return;}
+  if((el=t.closest("[data-lg]"))){ledgerSheet(el.getAttribute("data-lg"));return;}
   if((el=t.closest("[data-me]"))){meSheet(+el.getAttribute("data-me"));return;}
-  if((el=t.closest("[data-sd]"))){var k=el.getAttribute("data-sd"),v=+el.getAttribute("data-v"),p=snap(),was=st.sd[k]===v;if(was)delete st.sd[k];else st.sd[k]=v;save();render();toast(was?"رجعت لسه":"اتعلّمت اتسوّت","تراجع",function(){restore(p);});return;}
+  if((el=t.closest("[data-sd]"))){var k=el.getAttribute("data-sd"),v=+el.getAttribute("data-v"),p=snap(),was=st.sd[k]===v;if(was)delete st.sd[k];else st.sd[k]=v;syncCur();save();render();toast(was?"رجعت لسه":"اتعلّمت اتسوّت","تراجع",function(){restore(p);});return;}
   if((el=t.closest("[data-copy]"))){var tx=el.getAttribute("data-copy");var done=function(){toast("اتنسخ");};
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(done,function(){fb(tx);done();});}else{fb(tx);done();}return;}
   if(t.closest("[data-save]")){saveSplit();return;}
@@ -282,8 +351,8 @@ document.addEventListener("click",function(e){var t=e.target,el;
   if(t.closest("[data-last]")){var p2=snap();st.people=st.last.slice();save();render();toast("اتضافت الشلة اللي فاتت","تراجع",function(){restore(p2);});return;}
   if(t.closest("[data-share]")){shareText();return;}
   if(t.closest("[data-reset]")){var s2=openSheet('<h3>تبدأ من جديد؟</h3><p class="hint" style="font-size:14px;color:var(--ink)">تحب تفضّي المصاريف وتسيب الأسامي، ولا تمسح كل حاجة؟</p><div class="row"><button class="btn" id="y1">فضّي المصاريف بس</button></div><div class="row"><button class="btn danger" id="y2">امسح كل حاجة</button></div><div class="row"><button class="btn ghost" id="n">إلغاء</button></div>');s2.querySelector("#n").onclick=closeSheet;
-    s2.querySelector("#y1").onclick=function(){var p=snap();st.items=[];st.sd={};st.extra=0;save();closeSheet();render();toast("اتفضّت المصاريف","تراجع",function(){restore(p);});};
-    s2.querySelector("#y2").onclick=function(){var p=snap(),l=st.people.slice();st={v:1,people:[],items:[],extra:0,sd:{},last:l};save();closeSheet();render();toast("اتمسح","تراجع",function(){restore(p);});};return;}
+    s2.querySelector("#y1").onclick=function(){var p=snap();st.items=[];st.sd={};st.extra=0;st.cur=null;save();closeSheet();render();toast("اتفضّت المصاريف","تراجع",function(){restore(p);});};
+    s2.querySelector("#y2").onclick=function(){var p=snap(),l=st.people.slice();st={v:1,people:[],items:[],extra:0,sd:{},last:l,cur:null};save();closeSheet();render();toast("اتمسح","تراجع",function(){restore(p);});};return;}
 });
 function rmP(i){var p=snap();st.people.splice(i,1);st.items.forEach(function(it){it.s=it.s.filter(function(x){return x!==i;}).map(function(x){return x>i?x-1:x;});if(it.p===i)it.p=0;else if(it.p>i)it.p--;});st.items=st.items.filter(function(it){return it.s.length;});save();render();toast("اتمسح","تراجع",function(){restore(p);});}
 load();render();
