@@ -1,0 +1,20 @@
+{
+  "name": "حاسبة الدرجات",
+  "short_name": "حاسبة الدرجات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#a21caf",
+  "description": "اجمع درجاتك واعرف نسبتك، وعايز تجيب كام في آخر امتحان عشان توصل للنسبة اللي عايزها. من غير نت.",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
