@@ -18417,6 +18417,7 @@ function mxlXpcPage(id){
  if(id==="prs"){mxlXpcPrs();return;}
  if(id==="chp"){mxlXpcChp();return;}
  if(id==="fng"){mxlXpcFng();return;}
+ if(id==="res"){mxlXpcRes();return;}
  mxlXpc();
 }
 function xpcKtsRows(q){
@@ -19220,7 +19221,7 @@ if(OWN){
   if(mxView==="mxlDvCase"){mxlDv();return;}
   if(mxView==="mxlPk"){mxlTools();return;}
   if(mxView==="mxlPkCase"){mxlPk();return;}
-  if(mxView==="mxlXpcKts"||mxView==="mxlXpcKbd"||mxView==="mxlXpcChd"||mxView==="mxlXpcMst"||mxView==="mxlXpcPrs"||mxView==="mxlXpcChp"||mxView==="mxlXpcFng"){mxlXpc();return;}
+  if(mxView==="mxlXpcKts"||mxView==="mxlXpcKbd"||mxView==="mxlXpcChd"||mxView==="mxlXpcMst"||mxView==="mxlXpcPrs"||mxView==="mxlXpcChp"||mxView==="mxlXpcFng"||mxView==="mxlXpcRes"){mxlXpc();return;}
   if(mxView==="mxlXpcDuel"){location.hash="";mxlXpc();return;}
   if(mxView==="mxlXpc"){mxlTools();return;}
   if(mxView==="mxlExLib"){maxlHome();return;}
@@ -19375,6 +19376,114 @@ function mxlXpcFng(){
  });
  var nx=mx$("#fngNext");
  if(nx)nx.addEventListener("click",function(){fngSt.ans=null;fngSt.i++;mxlXpcFng();});
+}
+
+// v183 «الاختصار النجاة» — 5-second real-situation reaction drill on the drawn keyboard
+MXL_XPC_PAGES.push({id:"res",icon:"🚨",t:"الاختصار النجاة",d:"موقف حقيقي بيحصل — وعندك 5 ثواني بس تدوس الاختصار الصح على الكيبورد قبل ما الموقف يقع"});
+var RES_SC=[
+ {k:"Ctrl + Z",s:"راحت منك! مسحت عمود كامل فيه أرقام الشهر كله بالغلط — ارجع خطوة ورا بسرعة!"},
+ {k:"Ctrl + S",s:"النور بيقطع كتير النهاردة وانت شغال بقالك ساعتين من غير حفظ — احفظ الشغل حالًا!"},
+ {k:"Ctrl + W",s:"مديرك واقف ورا كتفك وانت فاتح حاجة ملهاش علاقة بالشغل — اقفل النافذة في ثانية!"},
+ {k:"Ctrl + Shift + T",s:"قفلت التاب اللي كان فيه كل حاجة بالغلط — رجّعه قبل ما تتوه!"},
+ {k:"Ctrl + Y",s:"عملت تراجع مرة زيادة وضاعت منك خطوة كانت صح — قدّمها تاني بسرعة!"},
+ {k:"Ctrl + A",s:"عايز تنقل كل اللي في الصفحة مرة واحدة — حدد الكل بضربة واحدة!"},
+ {k:"Ctrl + P",s:"العميل واقف على الباب مستني الورق مطبوع دلوقتي — افتح الطباعة فورًا!"},
+ {k:"Shift + Delete",s:"الملفات دي لازم تتمسح نهائي مش تروح سلة المحذوفات — احذفها صح!"},
+ {k:"Shift + F12",s:"الملف الأصلي ممنوع يتبوظ — احفظ نسخة جديدة منه باسم مختلف بسرعة!"},
+ {k:"Ctrl + V",s:"الكود اللي نسخته هيضيع لو الجهاز رستّرت — الصقه في مكانه دلوقتي!"}
+];
+window.RES_SC=RES_SC;
+var resRt={phase:"intro",pos:0,qi:0,sc:0,prog:0,dl:null,tid:null,tid2:null};
+function resClearT(){if(resRt.tid){clearTimeout(resRt.tid);resRt.tid=null;}if(resRt.tid2){clearTimeout(resRt.tid2);resRt.tid2=null;}}
+function mxlXpcRes(){
+ setV("mxlXpcRes");mxCat=-1;setT("الاختصار النجاة");setBack(true);
+ resClearT();
+ var h=xpcCSS()+'<style>.xpcKbd{direction:ltr;background:#e2e8f0;border-radius:12px;padding:6px;margin-top:10px}'
+ +'.xpcKbdRow{display:flex;gap:2px;margin-bottom:2px}'
+ +'.xpcKbdRow:last-child{margin-bottom:0}'
+ +'.xpcKey{flex:1 1 0;min-width:0;background:#fff;border:1px solid #0f766e;border-bottom:2px solid #64748b;border-radius:5px;font-size:10px;font-weight:700;color:#1e293b;padding:6px 0;text-align:center;overflow:hidden;white-space:nowrap;cursor:pointer}'
+ +'.xpcKeyHit{background:#14532d;color:#fff;border-color:#14532d}'
+ +'.xpcKeyPulse{background:#fef3c7;border-color:#d97706;color:#92400e}'
+ +'.xpcSlot{display:inline-block;min-width:34px;text-align:center;border:2px dashed #94a3b8;border-radius:8px;padding:4px 8px;margin:2px;font-weight:700;font-size:14px;color:#94a3b8;direction:ltr}'
+ +'.xpcSlotOn{border-style:solid;border-color:var(--green);color:var(--green2);background:var(--mint)}'
+ +'.resBar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:8px;direction:ltr}'
+ +'.resBarIn{height:100%;background:linear-gradient(90deg,#dc2626,#f59e0b);border-radius:99px}'
+ +'@keyframes resShrink{from{width:100%}to{width:0%}}'
+ +'.resQ{font-size:17px;font-weight:800;text-align:center;line-height:1.9;margin:8px 0 2px}'
+ +'</style>';
+ if(resRt.phase==="intro"){
+  h+='<div class="card" style="text-align:center"><h3>🚨 الاختصار النجاة</h3>'
+  +'<div class="sub">10 مواقف حقيقية بتتحط فيها — وكل موقف ليه اختصار واحد بينقذك. عندك <b>5 ثواني بس</b> تدوس المفاتيح الصح على الكيبورد بالترتيب قبل ما الموقف يقع.</div>'
+  +'<div class="sub" style="margin-top:6px">دوسة غلط أو وقت خلص = الموقع وقع، وهنوريك الصح ثانية وبعدين نكمل على طول. مفيش وقفة!</div>'
+  +'<button class="btn" id="resGo" style="margin-top:12px">يلا بينا 🎮</button></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#resGo").addEventListener("click",function(){resRt={phase:"q",pos:resRt.pos,qi:0,sc:0,prog:0,dl:null,tid:null,tid2:null};mxlXpcRes();});
+  return;
+ }
+ if(resRt.qi>=10){
+  var v=resRt.sc>=9?"منقذ محترف! مفيش موقف ياخدك 🏆":(resRt.sc>=6?"رد فعلك كويس — لسه شوية تدريب 💪":"المواقف غلبتك المرة دي — جرّب تاني وخد بالك من الإضاءة البرتقالية 😅");
+  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+(resRt.sc>=9?"🏆":(resRt.sc>=6?"💪":"😅"))+'</div>'
+  +'<div class="resQ">نجوت من '+resRt.sc+' موقف من 10</div>'
+  +'<div class="sub" style="text-align:center;margin-top:6px">'+v+'</div>'
+  +'<button class="btn" id="resAgain" style="margin-top:12px">🔄 جولة جديدة (مواقف بترتيب مختلف)</button>'
+  +'<button class="btn g" id="resBack" style="margin-top:8px">ارجع للقسم</button></div>';
+  mx$("#app").innerHTML=h;
+  mx$("#resAgain").addEventListener("click",function(){resRt={phase:"q",pos:resRt.pos+3,qi:0,sc:0,prog:0,dl:null,tid:null,tid2:null};mxlXpcRes();});
+  mx$("#resBack").addEventListener("click",function(){MAXL.xpc();});
+  return;
+ }
+ var sc=RES_SC[(resRt.pos+resRt.qi)%RES_SC.length];
+ var seq=sc.k.split(" + ");
+ h+='<div class="card"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>موقف '+(resRt.qi+1)+' من 10</span><span>نجوت: '+resRt.sc+'</span></div>'
+ +'<div class="resBar"><div class="resBarIn" id="resBarIn"></div></div>'
+ +'<div class="resQ">'+esc(sc.s)+'</div>'
+ +'<div style="text-align:center;margin:6px 0" dir="ltr">';
+ for(var si=0;si<seq.length;si++){
+  h+='<span class="xpcSlot'+(si<resRt.prog?" xpcSlotOn":"")+'">'+(si<resRt.prog?esc(seq[si]):"؟")+'</span>';
+ }
+ h+='</div>';
+ if(resRt.phase==="ok")h+='<div class="feedback ok">نجوت! 🎉 '+esc(sc.k)+' في وقتها.</div>';
+ else if(resRt.phase==="no")h+='<div class="feedback bad">الموقف وقع! الصح كان: <b dir="ltr">'+esc(sc.k)+'</b> — المفاتيح الصح مضوّية برتقاني تحت، خد بالك منها للموقف الجاي.</div>';
+ h+='<div class="xpcKbd">';
+ XPC_KBD.forEach(function(r2){
+  h+='<div class="xpcKbdRow">';
+  r2.forEach(function(ky){
+   var cls="xpcKey";
+   if(resRt.phase==="no"&&seq.some(function(t){return ky.t.indexOf(t)>=0;}))cls+=" xpcKeyPulse";
+   h+='<div class="'+cls+'" data-xpcresk="'+esc(ky.t.join("|"))+'" style="flex-grow:'+(ky.w||1)+(ky.l.length>4?";font-size:8px":"")+'">'+esc(ky.l)+'</div>';
+  });
+  h+='</div>';
+ });
+ h+='</div></div>';
+ mx$("#app").innerHTML=h;
+ if(resRt.phase==="q"){
+  if(!resRt.dl)resRt.dl=Date.now()+5000;
+  var rem=Math.max(0,resRt.dl-Date.now());
+  var bar=mx$("#resBarIn");
+  if(bar)bar.style.cssText="animation:resShrink 5000ms linear forwards;animation-delay:-"+(5000-rem)+"ms";
+  resRt.tid=setTimeout(function(){
+   if(mxView!=="mxlXpcRes")return;
+   resRt.phase="no";resRt.prog=0;resRt.dl=null;mxlXpcRes();
+   resRt.tid2=setTimeout(function(){if(mxView!=="mxlXpcRes")return;resRt.qi++;resRt.phase="q";resRt.prog=0;mxlXpcRes();},1600);
+  },rem);
+  mx$("#app").querySelectorAll("[data-xpcresk]").forEach(function(el){
+   el.addEventListener("click",function(){
+    if(resRt.phase!=="q")return;
+    var toks=el.getAttribute("data-xpcresk").split("|");
+    var exp=seq[resRt.prog];
+    if(toks.indexOf(exp)>=0){
+     resRt.prog++;
+     if(resRt.prog>=seq.length){
+      resRt.phase="ok";resRt.sc++;resRt.dl=null;resClearT();xpcMastBump(sc.k,1);mxlXpcRes();
+      resRt.tid2=setTimeout(function(){if(mxView!=="mxlXpcRes")return;resRt.qi++;resRt.phase="q";resRt.prog=0;mxlXpcRes();},800);
+     }else mxlXpcRes();
+    }else{
+     resRt.phase="no";resRt.prog=0;resRt.dl=null;resClearT();mxlXpcRes();
+     resRt.tid2=setTimeout(function(){if(mxView!=="mxlXpcRes")return;resRt.qi++;resRt.phase="q";resRt.prog=0;mxlXpcRes();},1600);
+    }
+   });
+  });
+ }
 }
 
 window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,grw:mxlGrw,grwc:mxlGrwCase,cur:mxlCur,curc:mxlCurCase,stk:mxlStk,stkc:mxlStkCase,txm:mxlTxm,txmc:mxlTxmCase,bnz:mxlBnz,bnzc:mxlBnzCase,dyw:mxlDyw,dywc:mxlDywCase,rtg:mxlRtg,rtgc:mxlRtgCase,ksh:mxlKsh,kshc:mxlKshCase,stw:mxlStw,stwc:mxlStwCase,khr:mxlKhr,khrc:mxlKhrCase,drg:mxlDrg,drgc:mxlDrgCase,bqt:mxlBqt,bqtc:mxlBqtCase,hsl:mxlHsl,hslc:mxlHslCase,wsf:mxlWsf,wsfc:mxlWsfCase,ord:mxlOrd,ordc:mxlOrdCase,gym:mxlGym,gymc:mxlGymCase,ktb:mxlKtb,ktbc:mxlKtbCase,ksm:mxlKsm,ksmc:mxlKsmCase,tzk:mxlTzk,tzkc:mxlTzkCase,trm:mxlTrm,trmc:mxlTrmCase,tnk:mxlTnk,tnkc:mxlTnkCase,qsm:mxlQsm,qsmc:mxlQsmCase,shn:mxlShn,shnc:mxlShnCase,ywm:mxlYwm,ywmc:mxlYwmCase,njh:mxlNjh,njhc:mxlNjhCase,msf:mxlMsf,msfc:mxlMsfCase,swq:mxlSwq,swqc:mxlSwqCase,dqq:mxlDqq,dqqc:mxlDqqCase,srr:mxlSrr,srrc:mxlSrrCase,mtr:mxlMtr,mtrc:mxlMtrCase,fkh:mxlFkh,fkhc:mxlFkhCase,wzn:mxlWzn,wznc:mxlWznCase,prk:mxlPrk,prkc:mxlPrkCase,qta:mxlQta,qtac:mxlQtaCase,dkh:mxlDkh,dkhc:mxlDkhCase,gsl:mxlGsl,gslc:mxlGslCase,trt:mxlTrt,trtc:mxlTrtCase,mws:mxlMws,mwsc:mxlMwsCase,hyt:mxlHyt,hytc:mxlHytCase,syd:mxlSyd,sydc:mxlSydCase,lst:mxlLst,lstc:mxlLstCase,zbn:mxlZbn,zbnc:mxlZbnCase,eys:mxlEys,eysc:mxlEysCase,mdb:mxlMdb,mdbc:mxlMdbCase,blt:mxlBlt,bltc:mxlBltCase,rhl:mxlRhl,rhlc:mxlRhlCase,xpc:mxlXpc,xpcp:mxlXpcPage,mkh:mxlMkh,mkhc:mxlMkhCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},curCat:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
