@@ -17933,8 +17933,11 @@ function xpcCSS(){return '<style>.xpcK{display:inline-block;background:#1e293b;c
 function mxlXpc(){
  setV("mxlXpc");mxCat=-1;setT("إكسيل الكمبيوتر");setBack(true);
  var h='<div class="card" style="text-align:center"><h3>💻 إكسيل الكمبيوتر</h3><div class="sub">قسم حاجات إكسيل على الكمبيوتر: اختصارات الكيبورد وحيل الشغل — والصفحات بتزيد واحدة واحدة.</div></div>';
+ var mstN=xpcMastTotal(),mstT=xpcChdPool("all").length,mstP=Math.round(mstN*100/mstT);
+ h+='<div class="entry" data-mxxpcp="chp" style="display:block"><div class="eicon">🏅</div><div style="flex:1"><h4>إتقانك: '+mstN+' من '+mstT+' ('+mstP+'%)</h4><div style="height:8px;background:#e2e8f0;border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+mstP+'%;background:linear-gradient(90deg,#0f766e,#10b981);border-radius:6px"></div></div></div><div class="st">‹</div></div>';
  MXL_XPC_PAGES.forEach(function(p){
   if(p.id==="mst"&&!xpcMstCount())return;
+  if(p.id==="chp")return;
   h+='<div class="entry" data-mxxpcp="'+p.id+'"><div class="eicon">'+p.icon+'</div><div><h4>'+esc(p.t)+'</h4><span class="lv">'+esc(p.d)+'</span></div><div class="st">‹</div></div>';
  });
  h+='<div class="card" style="opacity:.55;text-align:center"><div class="sub" style="margin:0">✨ صفحات تانية في القسم ده — قريبًا</div></div>';
@@ -18033,9 +18036,9 @@ function mxlXpcChd(){
     st.ans=oi;st.total++;
     st.mist=st.mist||{};
     var mk=q2.row.k;
-    if(oi===q2.correct){st.score++;st.streak++;st.right++;if(st.streak>st.best)st.best=st.streak;
+    if(oi===q2.correct){st.score++;st.streak++;st.right++;if(st.streak>st.best)st.best=st.streak;xpcMastBump(mk,1);
      if(st.mist[mk]){st.mist[mk].ok++;if(st.mist[mk].ok>=2)delete st.mist[mk];}}
-    else{st.streak=0;st.mist[mk]={k:q2.row.k,d:q2.row.d,s:q2.row.s,ok:0};}
+    else{st.streak=0;xpcMastBump(mk,-1);st.mist[mk]={k:q2.row.k,d:q2.row.d,s:q2.row.s,ok:0};}
     ssave();mxlXpcChd();
    });
   });
@@ -18142,9 +18145,9 @@ function mxlXpcMst(){
    var oi=+el.getAttribute("data-xpcmsto");
    st.mr.ans=oi;
    if(oi===q2.correct){
-    item2.ok++;
+    item2.ok++;xpcMastBump(item2.k,1);
     if(item2.ok>=2){st.mr.grad=item2.k;delete st.mist[item2.k];}
-   }else item2.ok=0;
+   }else{item2.ok=0;xpcMastBump(item2.k,-1);}
    ssave();mxlXpcMst();
   });
  });
@@ -18240,11 +18243,11 @@ function mxlXpcPrs(){
    if(toks.indexOf(exp)>=0){
     prsRt.prog++;prsRt.flash=null;
     if(prsRt.prog>=seq2.length){
-     st.score++;if(!prsRt.miss)st.perfect++;
+     st.score++;if(!prsRt.miss)st.perfect++;xpcMastBump(row2.k,1);
      prsRt.fb="ok";ssave();
     }
    }else{
-    st.miss++;prsRt.miss=true;prsRt.prog=0;prsRt.fb="no";prsRt.flash=exp;ssave();
+    st.miss++;prsRt.miss=true;prsRt.prog=0;prsRt.fb="no";prsRt.flash=exp;xpcMastBump(row2.k,-1);ssave();
    }
    mxlXpcPrs();
   });
@@ -18253,12 +18256,84 @@ function mxlXpcPrs(){
  if(prsRt.fb==="no")prsRt.fb=null;
 }
 
+// v180 «شارة بطل الاختصارات» — mastery tracker + shareable certificate picture
+MXL_XPC_PAGES.push({id:"chp",icon:"🏅",t:"شارة بطل الاختصارات",d:"عدّاد إتقانك للـ 72 اختصار — شارات عند 25% و50% و75% وشهادة بطل بصورة تقدر تشاركها عند المية"});
+
+function xpcMastBump(k,d){
+ store.chd=store.chd||{f:"all",pos:0,qi:0,ans:null,score:0,streak:0,best:0,rounds:0,total:0,right:0};
+ var st=store.chd;st.mast=st.mast||{};
+ var v=(st.mast[k]||0)+d;
+ st.mast[k]=Math.max(0,Math.min(2,v));
+}
+function xpcMastTotal(){
+ var m=(store.chd&&store.chd.mast)||{};
+ var n=0;for(var k in m)if(m[k]>=2)n++;
+ return n;
+}
+function mxlXpcChp(){
+ setV("mxlXpcChp");mxCat=-1;setT("شارة بطل الاختصارات");setBack(true);
+ var tot=xpcChdPool("all").length;
+ var n=xpcMastTotal();
+ var pct=Math.round(n*100/tot);
+ var lv=[{p:25,t:"البرونزية 🥉"},{p:50,t:"الفضية 🥈"},{p:75,t:"الذهبية 🥇"},{p:100,t:"بطل الاختصارات 🏆"}];
+ var h=xpcCSS()+'<style>.xpcBar{height:14px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:8px 0}'
+ +'.xpcBarIn{height:100%;background:linear-gradient(90deg,#0f766e,#10b981);border-radius:10px}'
+ +'.xpcBdg{display:inline-block;border:2px solid #cbd5e1;border-radius:12px;padding:8px 6px;margin:3px;width:calc(50% - 8px);box-sizing:border-box;text-align:center;font-size:13px;font-weight:700;color:#94a3b8}'
+ +'.xpcBdgOn{border-color:var(--green);color:var(--green2);background:var(--mint)}'
+ +'</style>'
+ +'<div class="card"><h3 style="text-align:center">🏅 شارة بطل الاختصارات</h3>'
+ +'<div class="taskbox"><b>المطلوب:</b> اتقن كل الـ '+tot+' اختصار: كل إجابة صح في «تحدي الاختصارات» أو «راجِع غلطاتي» أو تنفيذ صح في «دوسها بنفسك» بتحسب — والغلطة بتنقص. الاختصار بيتقن بعد صحتين.</div>'
+ +'<div class="card" style="margin-top:10px;text-align:center"><b>أتقنت '+n+' من '+tot+' ('+pct+'%)</b>'
+ +'<div class="xpcBar"><div class="xpcBarIn" style="width:'+pct+'%"></div></div>';
+ lv.forEach(function(b){
+  h+='<div class="xpcBdg'+(pct>=b.p?" xpcBdgOn":"")+'">'+(pct>=b.p?"✅":"🔒")+' '+b.t+'<br><span style="font-size:11px">'+b.p+'%</span></div>';
+ });
+ h+='</div>';
+ if(pct>=100){
+  h+='<div class="card" style="margin-top:10px;text-align:center"><b>🎓 شهادتك جاهزة!</b>'
+  +'<canvas id="xpcCertCv" width="1080" height="760" style="width:100%;border-radius:12px;margin-top:8px"></canvas>'
+  +'<button class="btn g" id="xpcCertDl" style="margin-top:10px">📥 حمّل الشهادة (صورة)</button></div>';
+ }else{
+  h+='<div class="card" style="margin-top:10px;text-align:center;opacity:.65"><div style="font-size:36px">🎓</div>'
+  +'<div class="sub">شهادة «بطل الاختصارات» مقفولة — فاضل '+(tot-n)+' اختصار تتقنهم.</div></div>';
+ }
+ h+='</div>';
+ mx$("#app").innerHTML=h;
+ if(pct>=100){
+  var cv=mx$("#xpcCertCv"),cx=cv.getContext("2d");
+  var g=cx.createLinearGradient(0,0,1080,760);g.addColorStop(0,"#052e16");g.addColorStop(1,"#065f46");
+  cx.fillStyle=g;cx.fillRect(0,0,1080,760);
+  cx.strokeStyle="#34d399";cx.lineWidth=10;cx.strokeRect(30,30,1020,700);
+  cx.strokeStyle="#a7f3d0";cx.lineWidth=2;cx.strokeRect(48,48,984,664);
+  cx.fillStyle="#a7f3d0";cx.textAlign="center";cx.direction="rtl";
+  cx.font="700 44px sans-serif";cx.fillText("الماكسل — إكسيل الكمبيوتر",540,140);
+  cx.fillStyle="#ffffff";cx.font="800 72px sans-serif";cx.fillText("شهادة بطل الاختصارات",540,250);
+  cx.font="700 40px sans-serif";cx.fillText("🏆",540,340);
+  cx.font="400 36px sans-serif";
+  cx.fillText("نشهد بأن صاحب هذه الشهادة أتقن كل الـ "+tot+" اختصار",540,430);
+  cx.fillText("من مرجع كيبورد إكسيل: تحدي ومراجعة وتنفيذ على الكيبورد",540,485);
+  var dt=new Date();
+  var dstr=dt.getDate()+"/"+(dt.getMonth()+1)+"/"+dt.getFullYear();
+  cx.fillStyle="#a7f3d0";cx.font="400 30px sans-serif";
+  cx.fillText("بتاريخ "+dstr,540,560);
+  cx.font="700 28px sans-serif";cx.direction="ltr";
+  cx.fillText("© 2026 Mostafa Hesham — all rights reserved",540,670);
+  mx$("#xpcCertDl").addEventListener("click",function(){
+   var a=document.createElement("a");
+   a.download="shortcuts-champion.png";
+   a.href=cv.toDataURL("image/png");
+   a.click();
+  });
+ }
+}
+
 function mxlXpcPage(id){
  if(id==="kts"){mxlXpcKts();return;}
  if(id==="kbd"){mxlXpcKbd();return;}
  if(id==="chd"){mxlXpcChd();return;}
  if(id==="mst"){mxlXpcMst();return;}
  if(id==="prs"){mxlXpcPrs();return;}
+ if(id==="chp"){mxlXpcChp();return;}
  mxlXpc();
 }
 function xpcKtsRows(q){
