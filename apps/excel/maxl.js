@@ -17940,6 +17940,7 @@ function mxlXpc(){
 }
 function mxlXpcPage(id){
  if(id==="kts"){mxlXpcKts();return;}
+ if(id==="kbd"){mxlXpcKbd();return;}
  mxlXpc();
 }
 function xpcKtsRows(q){
@@ -18113,6 +18114,73 @@ function mxlMkhCase(ci){
  mx$("#mxSkip").onclick=function(){mxlMkh();};
 }
 window.MXL_MKH=MXL_MKH;
+
+/* ===== v175: كيبورد الكمبيوتر — صفحة تانية في قسم إكسيل الكمبيوتر: كيبورد مرسوم، الضغط على مفتاح يفلتر مرجع الاختصارات ===== */
+MXL_XPC_PAGES.push({id:"kbd",icon:"🖮",t:"كيبورد الكمبيوتر",d:"كيبورد مرسوم زي الحقيقي — دوس على أي مفتاح يورّيك الاختصارات اللي بتستخدمه"});
+var XPC_KBD=[
+ [{l:"Esc",t:["Esc"]},{l:"F1",t:["F1"]},{l:"F2",t:["F2"]},{l:"F3",t:["F3"]},{l:"F4",t:["F4"]},{l:"F5",t:["F5"]},{l:"F6",t:["F6"]},{l:"F7",t:["F7"]},{l:"F8",t:["F8"]},{l:"F9",t:["F9"]},{l:"F10",t:["F10"]},{l:"F11",t:["F11"]},{l:"F12",t:["F12"]},{l:"Prt",t:["PrtSc","Print Screen"]}],
+ [{l:"`",t:["`"]},{l:"1",t:["1"]},{l:"2",t:["2"]},{l:"3",t:["3"]},{l:"4",t:["4"]},{l:"5",t:["5"]},{l:"6",t:["6"]},{l:"7",t:["7"]},{l:"8",t:["8"]},{l:"9",t:["9"]},{l:"0",t:["0"]},{l:"-",t:["-"]},{l:"=",t:["="]},{l:"⌫",t:["Backspace"],w:1.8}],
+ [{l:"Tab",t:["Tab"],w:1.6},{l:"Q",t:["Q"]},{l:"W",t:["W"]},{l:"E",t:["E"]},{l:"R",t:["R"]},{l:"T",t:["T"]},{l:"Y",t:["Y"]},{l:"U",t:["U"]},{l:"I",t:["I"]},{l:"O",t:["O"]},{l:"P",t:["P"]},{l:"[",t:["["]},{l:"]",t:["]"]},{l:"\\",t:["\\"],w:1.4}],
+ [{l:"Caps",t:["Caps"],w:1.9},{l:"A",t:["A"]},{l:"S",t:["S"]},{l:"D",t:["D"]},{l:"F",t:["F"]},{l:"G",t:["G"]},{l:"H",t:["H"]},{l:"J",t:["J"]},{l:"K",t:["K"]},{l:"L",t:["L"]},{l:";",t:[";"]},{l:"'",t:["'"]},{l:"Enter",t:["Enter"],w:2.1}],
+ [{l:"Shift",t:["Shift"],w:2.4},{l:"Z",t:["Z"]},{l:"X",t:["X"]},{l:"C",t:["C"]},{l:"V",t:["V"]},{l:"B",t:["B"]},{l:"N",t:["N"]},{l:"M",t:["M"]},{l:",",t:[","]},{l:".",t:["."]},{l:"/",t:["/"]},{l:"Shift",t:["Shift"],w:2.6}],
+ [{l:"Ctrl",t:["Ctrl"],w:1.4},{l:"Win",t:["Win"],w:1.3},{l:"Alt",t:["Alt"],w:1.3},{l:"Space",t:["Space"],w:5.6},{l:"Alt",t:["Alt"],w:1.3},{l:"Win",t:["Win"],w:1.3},{l:"Ctrl",t:["Ctrl"],w:1.4}],
+ [{l:"Delete",t:["Delete"]},{l:"Home",t:["Home"]},{l:"End",t:["End"]},{l:"PgUp",t:["Page Up"]},{l:"PgDn",t:["Page Down"]},{l:"←",t:["←"]},{l:"↑",t:["↑"]},{l:"↓",t:["↓"]},{l:"→",t:["→"]}]
+];
+function xpcKbdTokens(){
+ var T={};
+ MXL_KTS.forEach(function(r){r.k.split(" + ").forEach(function(t){T[t]=1;});});
+ return T;
+}
+function mxlXpcKbd(){
+ setV("mxlXpcKbd");mxCat=-1;setT("كيبورد الكمبيوتر");setBack(true);
+ var T=xpcKbdTokens();
+ var h=xpcCSS()+'<style>.xpcKbd{direction:ltr;background:#e2e8f0;border-radius:12px;padding:6px;margin-top:10px}'
+ +'.xpcKbdRow{display:flex;gap:2px;margin-bottom:2px}'
+ +'.xpcKbdRow:last-child{margin-bottom:0}'
+ +'.xpcKey{flex:1 1 0;min-width:0;background:#f8fafc;border:1px solid #94a3b8;border-bottom:2px solid #64748b;border-radius:5px;font-size:10px;font-weight:700;color:#1e293b;padding:6px 0;text-align:center;overflow:hidden;white-space:nowrap}'
+ +'.xpcKeyLive{cursor:pointer;background:#fff;border-color:#0f766e}'
+ +'.xpcKeyOff{opacity:.35}'
+ +'.xpcKeyOn{background:#1e293b;color:#fff;border-color:#1e293b}'
+ +'</style>'
+ +'<div class="card"><h3 style="text-align:center">🖮 كيبورد الكمبيوتر</h3>'
+ +'<div class="sub" style="text-align:center">دوس على أي مفتاح مضيء يورّيك الاختصارات اللي بتستخدمه — ودوس عليه تاني يلغي. المفاتيح الباهتة مالهاش اختصار في المرجع.</div>'
+ +'<div class="xpcKbd">';
+ XPC_KBD.forEach(function(row){
+  h+='<div class="xpcKbdRow">';
+  row.forEach(function(ky){
+   var live=ky.t.some(function(t){return T[t];});
+   h+='<div class="xpcKey '+(live?"xpcKeyLive":"xpcKeyOff")+'"'+(live?' data-xpck="'+esc(ky.t.join("|"))+'"':"")+' style="flex-grow:'+(ky.w||1)+(ky.l.length>4?";font-size:8px":"")+'">'+esc(ky.l)+'</div>';
+  });
+  h+='</div>';
+ });
+ h+='</div><div id="xpcKbdRes" style="direction:rtl"><div class="sub" style="text-align:center;padding:14px">اختار مفتاح من الكيبورد فوق 👆</div></div></div>';
+ mx$("#app").innerHTML=h;
+ var active=null;
+ mx$("#app").querySelectorAll("[data-xpck]").forEach(function(el){
+  el.addEventListener("click",function(){
+   var toks=el.dataset.xpck.split("|");
+   if(active===el.dataset.xpck){
+    active=null;
+    mx$("#app").querySelectorAll(".xpcKeyOn").forEach(function(x){x.classList.remove("xpcKeyOn");});
+    mx$("#xpcKbdRes").innerHTML='<div class="sub" style="text-align:center;padding:14px">اختار مفتاح من الكيبورد فوق 👆</div>';
+    return;
+   }
+   active=el.dataset.xpck;
+   mx$("#app").querySelectorAll(".xpcKeyOn").forEach(function(x){x.classList.remove("xpcKeyOn");});
+   mx$("#app").querySelectorAll('[data-xpck="'+el.dataset.xpck+'"]').forEach(function(x){x.classList.add("xpcKeyOn");});
+   var rows=MXL_KTS.filter(function(r){
+    var rt=r.k.split(" + ");
+    return toks.some(function(t){return rt.indexOf(t)>=0;});
+   });
+   var label=toks[0];
+   var h2='<div class="xpcSec">اختصارات مفتاح '+esc(label)+' ('+rows.length+') — دوس عليه تاني للإلغاء</div>';
+   rows.forEach(function(r){
+    h2+='<div class="xpcRow"><span class="xpcK" dir="ltr">'+esc(r.k)+'</span><span class="xpcD">'+esc(r.d)+'</span></div>';
+   });
+   mx$("#xpcKbdRes").innerHTML=h2;
+  });
+ });
+}
 
 function mxlTools(){
  setV("mxlTools");mxCat=-1;setT("أدوات الماكسل");setBack(true);
