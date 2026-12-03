@@ -188,6 +188,11 @@
       <div class="panel">
         <h2>ماتش كورة ⚽</h2>
         <button class="big-btn" id="quickStartBtn" style="background:#1b5e20;font-size:1.1rem;">ابدأ الماتش ⚽</button>
+        <div id="s7bCard" style="display:none;background:#fff3e0;border:1px solid #ef6c00;border-radius:12px;padding:8px;margin:8px 0 0;">
+          <b style="color:#e65100;">⚔️ تحدي الصاحب</b>
+          <p id="s7bText" style="margin:4px 0;font-size:.8rem;line-height:1.6;color:#333;"></p>
+          <button class="big-btn" id="s7bPlayBtn" style="background:#ef6c00;">العب التحدي ⚔️</button>
+        </div>
         <p style="text-align:center;margin:8px 0 0;font-size:.8rem;opacity:.85;">أو ظبط نجمك وملعبك الأول:</p>
         <p style="text-align:center;margin:4px 0 0;">اختار نجمك:</p>
         <div class="stars" id="stars"></div>
@@ -247,7 +252,18 @@
         <button class="big-btn" id="againBtn">العب تاني ⚽</button>
         <button class="big-btn" id="leagueTableBtn" style="background:#8d6e63;display:none;">جدول الدوري 📊</button>
         <button class="big-btn" id="journalBtn" style="background:#8d6e63;">جورنال الحارة 📰</button>
+        <button class="big-btn" id="s7bBtn" style="background:#0277bd;">تحدي صاحبك 🔗</button>
         <button class="big-btn" id="homeBtn" style="background:#37474f;">القائمة الرئيسية 🏠</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="s7bOv">
+      <div class="panel">
+        <h2>تحدي الصاحب ⚔️</h2>
+        <p id="s7bMsg" style="text-align:center;margin:6px 0;font-size:.85rem;line-height:1.7;"></p>
+        <input id="s7bLink" readonly style="width:100%;box-sizing:border-box;font-size:.72rem;padding:8px;border:1px solid #bbb;border-radius:8px;direction:ltr;text-align:left;">
+        <button class="big-btn" id="s7bCopyBtn">نسخ اللينك 🔗</button>
+        <button class="big-btn" id="s7bCloseBtn" style="background:#546e7a;">قفل ✕</button>
       </div>
     </div>
 
@@ -483,14 +499,6 @@ soundBtn.addEventListener('click',function(){
   if(crowdGain){ try{ crowdGain.gain.value=soundOn?0.02:0; }catch(e){} }
   try{ localStorage.setItem(LS_SOUND,soundOn?'on':'off'); }catch(e){}
   if(soundOn) sKick();
-});
-document.getElementById('homeBtn').addEventListener('click',function(){
-  ac(); sWhistle();
-  endOv.classList.remove('open');
-  document.getElementById('journalOv').classList.remove('open');
-  renderShop(); renderDerbyLine(); renderUltrasLine(); renderMondialLine(); renderBossLine();
-  renderTasks(); renderStreak(); renderBadges();
-  startOv.classList.add('open');
 });
 helpBtn.addEventListener('click',function(){ startOv.classList.add('open'); });
 
@@ -1221,7 +1229,7 @@ function newMatch(pitch){
     ref:{badDone:false, badCd:20+Math.random()*18, appeal:null, appealT:0, used:false, bookedT:0, bx:0, by:0},
     transferBoost:false, poached:false, story:false, storyCh:0, shortHanded:false,
     hype:0, hypeOn:0, hypeSwellT:0, hypeHudT:0, halfDone:false, quiz:false, t0:MATCH_LEN,
-    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match', twist:null, twistEarned:0
+    stats:{saves:0, late:false, maxDeficit:0}, endCtx:'match', twist:null, twistEarned:0, s7b:null
   };
   var mf=st.players.filter(function(p){return p.team===0&&p.role==='MF';})[0];
   if(mf){ st.ball.owner=mf; }
@@ -2367,6 +2375,50 @@ function renderTasks(){
   });
   el.innerHTML=html;
 }
+/* ---------- تحدي الصاحب ⚔️ ---------- */
+var s7bPending=null, s7bOrigRandom=null;
+function s7bEncode(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function s7bDecode(t){ try{ return JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))))); }catch(e){ return null; } }
+function s7bMakeRng(seed){ var a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function s7bReadHash(){
+  var m=(location.hash||'').match(/s7b=([A-Za-z0-9\-_]+)/);
+  if(!m) return;
+  var d=s7bDecode(m[1]);
+  if(!d||typeof d.g!=='number'||typeof d.seed!=='number') return;
+  s7bPending=d;
+  var card=document.getElementById('s7bCard'); if(!card) return;
+  card.style.display='block';
+  document.getElementById('s7bText').textContent='صاحبك جاب '+d.g+' جون'+(typeof d.o==='number'?(' وخصمه '+d.o):'')+' في ماتش واحد.. تقدر تكسره؟ نفس الماتش ونفس الظروف عندك.';
+}
+function s7bStart(){
+  if(!s7bPending) return;
+  var d=s7bPending; s7bPending=null;
+  document.getElementById('s7bCard').style.display='none';
+  if(typeof d.star==='number') starIdx=Math.max(0,d.star);
+  if(typeof d.pitch==='number') pitchIdx=Math.max(0,d.pitch);
+  startOv.classList.remove('open');
+  lastMode='match';
+  document.getElementById('awayName').textContent=awayNow;
+  s7bOrigRandom=Math.random; Math.random=s7bMakeRng(d.seed);
+  newMatch();
+  st.s7b={g:d.g,o:d.o};
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  askTactics(function(){
+    st.running=true;
+    crowdStart();
+    applyTwist();
+    flash('تحدي الصاحب ⚔️ المطلوب: أكتر من '+d.g+' جون!');
+    kickoffComment('تحدي الصاحب.. المطلوب تعدّي '+d.g+' جون 🎙️');
+  });
+}
+function s7bCreate(){
+  if(!st) return;
+  var d={g:st.my,o:st.op,star:starIdx,pitch:pitchIdx,seed:Math.floor(Math.random()*1000000000)};
+  var link=location.href.split('#')[0]+'#s7b='+s7bEncode(d);
+  document.getElementById('s7bLink').value=link;
+  document.getElementById('s7bMsg').textContent='ابعت اللينك ده لصاحبك: هيلعب نفس الماتش بنفس الظروف ويحاول يكسر الـ '+st.my+' جون بتاعتك ⚔️';
+  document.getElementById('s7bOv').classList.add('open');
+}
 /* ---------- مزاج الحارة: تويست عشوائي لكل ماتش عادي ---------- */
 var TWISTS=[
   {id:'golden',icon:'⚡',name:'جون وخلاص',desc:'أول جون يكسب الماتش كله!',apply:function(){ st.golden=true; }},
@@ -2376,7 +2428,8 @@ var TWISTS=[
 ];
 function applyTwist(){
   if(st.versus||st.boss||st.derby||st.challenge||st.street||st.cup||st.story||st.league||st.mondial) return;
-  var tw=pickr(TWISTS); st.twist=tw; tw.apply();
+  var pool=st.s7b?TWISTS.filter(function(t){ return t.id!=='golden'; }):TWISTS;
+  var tw=pickr(pool); st.twist=tw; tw.apply();
   flash('مزاج الحارة: '+tw.icon+' '+tw.name,2400);
   comment('مزاج الحارة: '+tw.name+' — '+tw.desc+' 🎙️');
 }
@@ -2553,7 +2606,7 @@ function buildJournal(){
 function openEnd(){
   if(st&&st.ultrasUp>0){
     var eb=document.getElementById('endBest');
-    eb.textContent='🔥 جمهورك طلع مستوى: '+ULTRAS_NAMES[st.ultrasUp]+'! '+(eb.textContent||'');
+    eb.innerHTML='🔥 جمهورك طلع مستوى: '+ULTRAS_NAMES[st.ultrasUp]+'!'+(eb.innerHTML?'<br>':'')+eb.innerHTML;
     sDerbyWin();
   }
   endOv.classList.add('open');
@@ -2573,7 +2626,14 @@ function fillEndStats(){
 function endMatch(){
   st.running=false; st.over=true;
   endBest.textContent='';
-  if(st.twistEarned>0){ endBest.innerHTML='💰 جون بفلوس: +'+st.twistEarned+' كريديت'; }
+  if(st.s7b){
+    var s7v=st.my>st.s7b.g?'🏆 كسرت تحدي صاحبك! جبت '+st.my+' وهو جاب '+st.s7b.g:(st.my===st.s7b.g?'🤝 تعادلت مع صاحبك ('+st.my+' - '+st.s7b.g+')':'😤 صاحبك كسبك المرة دي ('+st.my+' - '+st.s7b.g+').. العب تاني!');
+    st.s7b=null;
+    endBest.innerHTML=s7v;
+    flash(s7v,2600);
+  }
+  if(s7bOrigRandom){ Math.random=s7bOrigRandom; s7bOrigRandom=null; }
+  if(st.twistEarned>0){ endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+'💰 جون بفلوس: +'+st.twistEarned+' كريديت'; }
   fillEndStats();
   taskBump('matches3',1);
   if(st.my>st.op){ taskBump('win1',1); if(st.op===0) taskBump('cleansheet',1); }
@@ -3626,6 +3686,27 @@ document.getElementById('cupBtn').addEventListener('click',function(){
   startOv.classList.remove('open');
   startCup();
 });
+document.getElementById('s7bPlayBtn').addEventListener('click',function(){ ac(); sWhistle(); s7bStart(); });
+document.getElementById('s7bBtn').addEventListener('click',function(){ ac(); s7bCreate(); });
+document.getElementById('s7bCopyBtn').addEventListener('click',function(){
+  ac();
+  var inp=document.getElementById('s7bLink');
+  inp.select(); try{ inp.setSelectionRange(0,99999); }catch(e){}
+  var done=false; try{ done=document.execCommand('copy'); }catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(inp.value).then(function(){ flash('اللينك اتنسخ! ابعته لصاحبك 🔗'); }).catch(function(){ flash(done?'اللينك اتنسخ! 🔗':'ظلل اللينك واعمل نسخ'); });
+  } else { flash(done?'اللينك اتنسخ! ابعته لصاحبك 🔗':'ظلل اللينك واعمل نسخ'); }
+});
+document.getElementById('s7bCloseBtn').addEventListener('click',function(){ ac(); document.getElementById('s7bOv').classList.remove('open'); });
+document.getElementById('homeBtn').addEventListener('click',function(){
+  ac(); sWhistle();
+  endOv.classList.remove('open');
+  document.getElementById('journalOv').classList.remove('open');
+  document.getElementById('s7bOv').classList.remove('open');
+  renderShop(); renderDerbyLine(); renderUltrasLine(); renderMondialLine(); renderBossLine();
+  renderTasks(); renderStreak(); renderBadges();
+  startOv.classList.add('open');
+});
 againBtn.addEventListener('click',function(){
   ac(); sWhistle();
   endOv.classList.remove('open');
@@ -3651,6 +3732,7 @@ againBtn.addEventListener('click',function(){
   renderMondialLine();
   renderBossLine();
   checkReturnBonus();
+  s7bReadHash();
   renderTasks();
   renderStreak();
   renderBadges();

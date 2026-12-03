@@ -107,7 +107,7 @@ var S={done:{},exam:{},wrong:{}};
 function $(s){return document.querySelector(s);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function escF(s){s=String(s);var re=/=(?:[A-Za-z0-9_.$=+\-*\/^&():,'<>!#%@ ]|"[^"]*")+|[A-Za-z0-9_.$]*[A-Za-z][A-Za-z0-9_.$=+\-*\/^():,<>!#%@]*/g,out="",last=0,m;while((m=re.exec(s))){var f=m[0],lead=(f.match(/^ +/)||[""])[0],trail=(f.match(/ +$/)||[""])[0];out+=esc(s.slice(last,m.index))+esc(lead)+'<span class="lt">'+esc(f.slice(lead.length,f.length-trail.length))+"</span>"+esc(trail);last=m.index+f.length;}return out+esc(s.slice(last));}
-function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"{}");if(d&&d.done)S.done=d.done;if(d&&d.exam)S.exam=d.exam;if(d&&d.name)S.name=d.name;if(d&&d.wrong)S.wrong=d.wrong;if(d&&d.exT)S.exT=d.exT;if(d&&d.mxl)S.mxl=d.mxl;}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(SK)||"{}");if(d&&d.done)S.done=d.done;if(d&&d.exam)S.exam=d.exam;if(d&&d.name)S.name=d.name;if(d&&d.wrong)S.wrong=d.wrong;if(d&&d.exT)S.exT=d.exT;if(d&&d.mxl)S.mxl=d.mxl;if(d&&d.ch)S.ch=d.ch;}catch(e){}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
 
 /* ---------- المحتوى: الدروس ---------- */
@@ -639,12 +639,13 @@ function home(){
  });
  var dn=function(a){return a.filter(function(i){return S.done[LESSONS[i].id];}).length;};
  var exPass=0,exTotal=0;LVS.forEach(function(lv){if(EXAMS[lv]){exTotal++;if(S.exam[lv]===100)exPass++;}});
- var rc=reviewItems().length,ck=certOK();
+ var rc=reviewItems().length,ck=certOK();var chst=(S.ch&&S.ch.streak)||0;
  var h='<div class="hero"><h2>أهلًا بيك في إكسلها</h2><p>اتعلم إكسل بالممارسة: دروس قصيرة بالعربي وتدريب عملي على جدول حقيقي جوّه التطبيق.</p></div>';
  var core=mainIdx.concat(projIdx);done=dn(core);var coreN=core.length;
  var next=-1;for(var ni=0;ni<core.length;ni++){if(!S.done[LESSONS[core[ni]].id]){next=core[ni];break;}}
  if(done>0&&next>=0){h+='<div class="card resume" data-l="'+next+'" style="cursor:pointer;border-color:var(--accent);background:var(--accent-soft,#eef2ff)"><h3 style="margin:0 0 2px">كمّل من حيث وقفت</h3><div class="sub">'+esc(LESSONS[next].title)+' ‹</div></div>';}
  h+='<div class="card"><h3>تقدمك</h3><div class="sub">أنجزت '+done+' من '+coreN+' '+plD(coreN)+' (الكورس الأساسي والمشاريع)</div><div class="pbar"><div style="width:'+Math.round(done*100/coreN)+'%"></div></div><div class="sub" style="margin-top:8px">الامتحانات: '+exPass+' من '+exTotal+' بعلامة كاملة (مستقلة عن الدروس)</div><button class="btn" id="rstProg" style="margin-top:8px;font-size:12px;background:transparent;color:var(--muted,#667);border:1px solid var(--line,#ccd)">إعادة ضبط التقدم</button></div>';
+ h+='<div class="entry" data-sec="ch"><div class="eicon">🎯</div><div><h4>تحدي الصيغة اليومي</h4><span class="lv">لغز معادلة جديد كل يوم · دقيقتين و3 محاولات'+(chst?' · 🔥 سلسلتك '+chst:'')+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="course"><div class="eicon">📗</div><div><h4>الكورس الأساسي</h4><span class="lv">4 مستويات من الصفر للاحتراف · '+dn(mainIdx)+'/'+mainIdx.length+' '+plD(mainIdx.length)+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="func"><div class="eicon fni">∑</div><div><h4>دليل شرح دوال الإكسيل</h4><span class="lv">مجلد لكل فئة، وفيه درس لكل دالة بشرح بسيط وتدريب مكثف · '+dn(fnIdx)+'/'+fnIdx.length+' '+plD(fnIdx.length)+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="lib"><div class="eicon">📚</div><div><h4>مكتبة الدوال</h4><span class="lv">كل دوال إكسل بفئاتها الأصلية مع وصف عربي وحالة كل دالة</span></div><div class="st">‹</div></div>';
@@ -998,15 +999,16 @@ function route(){
  if(hh==="#/lib"&&window.libHome){libHome();return;}
  if(hh==="#/projects"){projectsHome();return;}
  if(hh==="#/exams"){examsHome();return;}
+ if(hh==="#/ch"){chHome();return;}
  home();
 }
 /* ---------- أحداث عامة ---------- */
-$("#back").onclick=function(){if(view==="funcCat"){funcHome();}else if(view==="libCat"&&window.libHome){libHome();}else if((view==="lesson"||view==="exam")&&ret){ret();}else if(view==="func"){home();}else if(view==="lesson"||view==="exam"||view==="cert"||view==="review"||view==="course"||view==="proj"||view==="exams"||view==="lib"){home();}else if(view==="terms"){location.hash="";home();}};
+$("#back").onclick=function(){if(view==="funcCat"){funcHome();}else if(view==="libCat"&&window.libHome){libHome();}else if((view==="lesson"||view==="exam")&&ret){ret();}else if(view==="func"){home();}else if(view==="lesson"||view==="exam"||view==="cert"||view==="review"||view==="course"||view==="proj"||view==="exams"||view==="lib"||view==="ch"){home();}else if(view==="terms"){location.hash="";home();}};
 $("#app").addEventListener("click",function(e){
  if(e.target.closest("[data-cert]")){certView();return;}
  if(e.target.closest("[data-rev]")){reviewView();return;}
  var fc=e.target.closest("[data-fcat]");if(fc){funcCat(fc.dataset.fcat);return;}
- var sec=e.target.closest("[data-sec]");if(sec){var s2=sec.dataset.sec;if(s2==="course")courseHome();else if(s2==="func")funcHome();else if(s2==="proj")projectsHome();else if(s2==="exams")examsHome();else if(s2==="lib"&&window.libHome)libHome();return;}
+ var sec=e.target.closest("[data-sec]");if(sec){var s2=sec.dataset.sec;if(s2==="course")courseHome();else if(s2==="func")funcHome();else if(s2==="proj")projectsHome();else if(s2==="exams")examsHome();else if(s2==="lib"&&window.libHome)libHome();else if(s2==="ch")chHome();return;}
  var x=e.target.closest("[data-x]");if(x){examView(x.dataset.x);return;}
  var l=e.target.closest("[data-l]");if(l){openLesson(+l.dataset.l);}
 });
@@ -2165,5 +2167,108 @@ v45Hash();
 })();
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+<script>
+/* ---------- تحدي الصيغة اليومي ---------- */
+var CHP=[{"setup":{"A1":"12","A2":"18","A3":"25"},"ask":"دي مبيعات 3 فروع في A1:A3. اجمعهم في C1.","ans":{"C1":"=SUM(A1:A3)"},"rawHas":{"C1":"SUM"},"hint":"=SUM(A1:A3)","need":{"C1":55}},{"setup":{"A1":"10","A2":"20","A3":"30"},"ask":"احسب متوسط الدرجات في A1:A3 واكتبه في C1.","ans":{"C1":"=AVERAGE(A1:A3)"},"rawHas":{"C1":"AVERAGE"},"hint":"=AVERAGE(A1:A3)","need":{"C1":20}},{"setup":{"A1":"45","A2":"78","A3":"62","A4":"91"},"ask":"هات أعلى رقم في A1:A4 واكتبه في C1.","ans":{"C1":"=MAX(A1:A4)"},"rawHas":{"C1":"MAX"},"hint":"=MAX(A1:A4)","need":{"C1":91}},{"setup":{"A1":"33","A2":"17","A3":"28"},"ask":"هات أقل رقم في A1:A3 واكتبه في C1.","ans":{"C1":"=MIN(A1:A3)"},"rawHas":{"C1":"MIN"},"hint":"=MIN(A1:A3)","need":{"C1":17}},{"setup":{"A1":"تم","A2":"لأ","A3":"تم","A4":"تم","A5":"لأ"},"ask":"عدّ كام «تم» في A1:A5 واكتب العدد في C1.","ans":{"C1":"=COUNTIF(A1:A5,\"تم\")"},"rawHas":{"C1":"COUNTIF"},"hint":"=COUNTIF(A1:A5,\"تم\")","need":{"C1":3}},{"setup":{"A1":"مبيعات","B1":"100","A2":"مشتريات","B2":"50","A3":"مبيعات","B3":"150","A4":"مشتريات","B4":"70"},"ask":"اجمع مبالغ «مبيعات» بس من الجدول واكتب المجموع في C1.","ans":{"C1":"=SUMIF(A1:A4,\"مبيعات\",B1:B4)"},"rawHas":{"C1":"SUMIF"},"hint":"=SUMIF(A1:A4,\"مبيعات\",B1:B4)","need":{"C1":250}},{"setup":{"A1":"75"},"ask":"في C1 اكتب معادلة ترجّع «ناجح» لو الدرجة في A1 خمسين أو أكتر، و«راسب» لو أقل.","ans":{"C1":"=IF(A1>=50,\"ناجح\",\"راسب\")"},"rawHas":{"C1":"IF"},"hint":"=IF(A1>=50,\"ناجح\",\"راسب\")","need":{"C1":"ناجح"}},{"setup":{"A1":"30"},"ask":"نفس القاعدة: «ناجح» لو A1 خمسين أو أكتر و«راسب» لو أقل. اكتبها في C1.","ans":{"C1":"=IF(A1>=50,\"ناجح\",\"راسب\")"},"rawHas":{"C1":"IF"},"hint":"=IF(A1>=50,\"ناجح\",\"راسب\")","need":{"C1":"راسب"}},{"setup":{"A1":"تفاح","B1":"15","A2":"موز","B2":"10","A3":"برتقال","B3":"12","A4":"عنب","B4":"20","D1":"موز"},"ask":"هات سعر الصنف المكتوب في D1 من الجدول واكتبه في C1.","ans":{"C1":"=VLOOKUP(D1,A1:B4,2,FALSE)"},"rawHas":{"C1":"VLOOKUP"},"hint":"=VLOOKUP(D1,A1:B4,2,FALSE)","need":{"C1":10}},{"setup":{"A1":"5","A2":"12","A3":"9","A4":"21","A5":"7"},"ask":"هات القيمة التالتة في النطاق A1:A5 واكتبها في C1.","ans":{"C1":"=INDEX(A1:A5,3)"},"rawHas":{"C1":"INDEX"},"hint":"=INDEX(A1:A5,3)","need":{"C1":9}},{"setup":{"A1":"تفاح","A2":"موز","A3":"قهوة","A4":"شاي"},"ask":"«قهوة» ترتيبها كام في القائمة A1:A4؟ اكتب معادلتها في C1.","ans":{"C1":"=MATCH(\"قهوة\",A1:A4,0)"},"rawHas":{"C1":"MATCH"},"hint":"=MATCH(\"قهوة\",A1:A4,0)","need":{"C1":3}},{"setup":{"A1":"مبيعات 2026"},"ask":"اكتب في C1 معادلة ترجّع كلمة «مبيعات» بس من النص في A1 (أول 6 حروف).","ans":{"C1":"=LEFT(A1,6)"},"rawHas":{"C1":"LEFT"},"hint":"=LEFT(A1,6)","need":{"C1":"مبيعات"}},{"setup":{"A1":"EX-2026"},"ask":"اكتب في C1 معادلة ترجّع السنة بس (آخر 4 حروف) من الكود في A1.","ans":{"C1":"=RIGHT(A1,4)"},"rawHas":{"C1":"RIGHT"},"hint":"=RIGHT(A1,4)","need":{"C1":"2026"}},{"setup":{"A1":"تحدي"},"ask":"عدّ حروف الكلمة في A1 واكتب العدد في C1.","ans":{"C1":"=LEN(A1)"},"rawHas":{"C1":"LEN"},"hint":"=LEN(A1)","need":{"C1":4}},{"setup":{"A1":"أحمد","B1":"محمد"},"ask":"ادمج الاسمين في C1 بمسافة بينهم (الناتج: أحمد محمد).","ans":{"C1":"=A1&\" \"&B1"},"rawHas":{"C1":"&"},"hint":"=A1&\" \"&B1","need":{"C1":"أحمد محمد"}},{"setup":{"A1":"3.456"},"ask":"قرّب الرقم في A1 لأقرب رقم عشري واحد في C1.","ans":{"C1":"=ROUND(A1,1)"},"rawHas":{"C1":"ROUND"},"hint":"=ROUND(A1,1)","need":{"C1":3.5}},{"setup":{"A1":"2","A2":"3","A3":"4","B1":"10","B2":"20","B3":"30"},"ask":"الكميات في A والأسعار في B. احسب إجمالي الفاتورة (ضرب كل كمية في سعرها وجمع) في C1.","ans":{"C1":"=SUMPRODUCT(A1:A3,B1:B3)"},"rawHas":{"C1":"SUMPRODUCT"},"hint":"=SUMPRODUCT(A1:A3,B1:B3)","need":{"C1":200}},{"setup":{"A1":"5","A3":"نص","A4":"8"},"ask":"عدّ الخلايا المليانة بس في A1:A4 واكتب العدد في C1.","ans":{"C1":"=COUNTA(A1:A4)"},"rawHas":{"C1":"COUNTA"},"hint":"=COUNTA(A1:A4)","need":{"C1":3}},{"setup":{"A1":"5","A2":"نص","A3":"9"},"ask":"عدّ الخلايا اللي فيها أرقام بس (مش نصوص) في A1:A3 واكتب العدد في C1.","ans":{"C1":"=COUNT(A1:A3)"},"rawHas":{"C1":"COUNT"},"hint":"=COUNT(A1:A3)","need":{"C1":2}},{"setup":{"A1":"10","A2":"0"},"ask":"اقسم A1 على A2 في C1، ولو حصل خطأ خلّي الناتج كلمة «غلط».","ans":{"C1":"=IFERROR(A1/A2,\"غلط\")"},"rawHas":{"C1":"IFERROR"},"hint":"=IFERROR(A1/A2,\"غلط\")","need":{"C1":"غلط"}},{"setup":{"A1":"-25"},"ask":"هات القيمة المطلقة للرقم في A1 واكتبها في C1.","ans":{"C1":"=ABS(A1)"},"rawHas":{"C1":"ABS"},"hint":"=ABS(A1)","need":{"C1":25}},{"setup":{"A1":"5"},"ask":"احسب مربع الرقم في A1 (5 أس 2) واكتبه في C1.","ans":{"C1":"=A1^2"},"rawHas":{"C1":"^"},"hint":"=A1^2","need":{"C1":25}},{"setup":{"A1":"17"},"ask":"احسب باقي قسمة 17 على 5 واكتبه في C1.","ans":{"C1":"=MOD(A1,5)"},"rawHas":{"C1":"MOD"},"hint":"=MOD(A1,5)","need":{"C1":2}},{"setup":{"A1":"7.9"},"ask":"اشيل الكسور من الرقم في A1 (من غير تقريب) واكتب الناتج في C1.","ans":{"C1":"=INT(A1)"},"rawHas":{"C1":"INT"},"hint":"=INT(A1)","need":{"C1":7}},{"setup":{"A1":"excel"},"ask":"حوّل النص في A1 لحروف كبيرة كلها واكتب الناتج في C1.","ans":{"C1":"=UPPER(A1)"},"rawHas":{"C1":"UPPER"},"hint":"=UPPER(A1)","need":{"C1":"EXCEL"}},{"setup":{"A1":"8","B1":"12"},"ask":"اكتب في C1 معادلة ترجّع TRUE لو A1 أكبر من 5 وB1 أكبر من 10 مع بعض.","ans":{"C1":"=AND(A1>5,B1>10)"},"rawHas":{"C1":"AND"},"hint":"=AND(A1>5,B1>10)","need":{"C1":true}},{"setup":{"A1":"10","A2":"50","A3":"20","A4":"60"},"ask":"احسب متوسط الأرقام الأكبر من 30 بس في A1:A4 واكتبه في C1.","ans":{"C1":"=AVERAGEIF(A1:A4,\">30\")"},"rawHas":{"C1":"AVERAGEIF"},"hint":"=AVERAGEIF(A1:A4,\">30\")","need":{"C1":55}},{"setup":{"A1":"5","A2":"12","A3":"9","A4":"21","A5":"7"},"ask":"هات تاني أكبر رقم في A1:A5 واكتبه في C1.","ans":{"C1":"=LARGE(A1:A5,2)"},"rawHas":{"C1":"LARGE"},"hint":"=LARGE(A1:A5,2)","need":{"C1":12}},{"setup":{"A1":"5","A2":"12","A3":"9","A4":"21","A5":"7"},"ask":"هات تاني أصغر رقم في A1:A5 واكتبه في C1.","ans":{"C1":"=SMALL(A1:A5,2)"},"rawHas":{"C1":"SMALL"},"hint":"=SMALL(A1:A5,2)","need":{"C1":7}},{"setup":{"A1":"مبيعات","B1":"100","A2":"مشتريات","B2":"50","A3":"مبيعات","B3":"200","A4":"مبيعات","B4":"150","A5":"مشتريات","B5":"70"},"ask":"عدّ عمليات «مبيعات» اللي مبلغها أكبر من 120 واكتب العدد في C1.","ans":{"C1":"=COUNTIFS(A1:A5,\"مبيعات\",B1:B5,\">120\")"},"rawHas":{"C1":"COUNTIFS"},"hint":"=COUNTIFS(A1:A5,\"مبيعات\",B1:B5,\">120\")","need":{"C1":2}}];
+function chToday(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function chDayNum(){var d=new Date();var local=new Date(d.getFullYear(),d.getMonth(),d.getDate());return Math.floor((local-new Date(2026,11,1))/86400000)+1;}
+function chIdx(){var d=new Date();var days=Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);return ((days%CHP.length)+CHP.length)%CHP.length;}
+function chSt(){S.ch=S.ch||{last:"",streak:0,best:0,hist:{}};S.ch.hist=S.ch.hist||{};return S.ch;}
+function chStop(){if(window._chiv){clearInterval(window._chiv);window._chiv=null;}}
+function chFmtT(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function chDays(n){return n===1?"يوم":n===2?"يومين":n<=10?"أيام":"يوم";}
+function chGrid(rec){var sq="";for(var i=1;i<=3;i++){if(rec.r==="w"){sq+=i<rec.n?"⬛":i===rec.n?"🟩":"⬜";}else{sq+="⬛";}}return sq;}
+function chShareText(num,rec,st){
+ var g=chGrid(rec);
+ var line2=rec.r==="w"?g+" "+rec.n+"/3 ⏱️ "+chFmtT(rec.t):g+" X/3 ⏱️ "+chFmtT(rec.t);
+ return "تحدي الصيغة اليومي #"+num+"\n"+line2+"\n🔥 "+st.streak+" "+chDays(st.streak);
+}
+function chCopy2(txt,fb){
+ try{
+  var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.focus();ta.select();document.execCommand("copy");document.body.removeChild(ta);
+  if(fb){fb.className="feedback ok";fb.textContent="اتنسخت ✓ ابعتها لصحابك وتحدّاهم!";}
+ }catch(e){if(fb){fb.className="feedback";fb.textContent=txt;}}
+}
+function chShare(num,rec,st){
+ var txt=chShareText(num,rec,st),fb=document.getElementById("fb");
+ if(navigator.share){navigator.share({text:txt}).catch(function(){});return;}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(txt).then(function(){if(fb){fb.className="feedback ok";fb.textContent="اتنسخت ✓ ابعتها لصحابك وتحدّاهم!";}}).catch(function(){chCopy2(txt,fb);});
+  return;
+ }
+ chCopy2(txt,fb);
+}
+function chResultCard(pz,st,num,rec){
+ var won=rec.r==="w";
+ var h='<div class="card"><h3>🎯 تحدي الصيغة اليومي <span class="chip">#'+num+'</span></h3>'
+ +'<div class="sub">لغز جديد كل يوم · دقيقتين · 3 محاولات</div></div>';
+ h+='<div class="card">'+(won?'<h3>ممتاز! حليت تحدي النهارده 🎉</h3>':'<h3>خلصت محاولات النهارده 😅</h3>')
+ +'<div dir="ltr" style="text-align:center;font-size:28px;letter-spacing:6px;margin:6px 0">'+chGrid(rec)+'</div>'
+ +'<div class="sub" style="text-align:center">'+(won?"حليته في المحاولة "+rec.n+" من 3 · وقتك "+chFmtT(rec.t):"المعادلة الصح كانت: <b dir=\"ltr\">"+esc(pz.ans.C1)+"</b>")+'</div>'
+ +'<div class="sub" style="text-align:center;margin-top:4px">🔥 سلسلتك: '+st.streak+" "+chDays(st.streak)+' · أحسن سلسلة: '+st.best+'</div>'
+ +'<div class="sub" style="text-align:center">ارجع بكرة لتحدي جديد 💪</div>'
+ +'<div class="row2"><button class="btn g" id="chshare">شارك نتيجتك</button><button class="btn" id="chhome">الرئيسية</button></div>'
+ +'<div class="feedback" id="fb"></div></div>';
+ $("#app").innerHTML=h;
+ $("#chshare").onclick=function(){chShare(num,rec,st);};
+ $("#chhome").onclick=function(){home();};
+}
+function chWin(pz,st,day,num,n,t){
+ var y=new Date();y.setDate(y.getDate()-1);
+ var ys=y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);
+ st.streak=(st.last===ys)?st.streak+1:1;
+ if(st.streak>st.best)st.best=st.streak;
+ st.last=day;st.hist[day]={r:"w",n:n,t:t};save();
+ chResultCard(pz,st,num,st.hist[day]);
+}
+function chLose(pz,st,day,num,t){
+ st.streak=0;st.last=day;st.hist[day]={r:"l",n:3,t:t};save();
+ chResultCard(pz,st,num,st.hist[day]);
+}
+function chCheck(pz,st,day,num){
+ var c=window._ch;if(!c||c.over)return;
+ commitBar(true);
+ var cell="C1",want=pz.need[cell],got=sheet.get(cell),ok=false;
+ if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<=1e-9;}
+ else{ok=String(got).trim()===String(want).trim();}
+ var r=sheet.raw(cell).toUpperCase();
+ if(r.indexOf(pz.rawHas[cell].toUpperCase())<0)ok=false;
+ c.n++;
+ var sq="";for(var i=1;i<=3;i++)sq+=i<c.n?"⬛":i===c.n?(ok?"🟩":"⬛"):"⬜";
+ var tries=document.getElementById("chtries");if(tries)tries.textContent=sq;
+ if(ok){c.over=true;chStop();chWin(pz,st,day,num,c.n,Math.round((Date.now()-c.t0)/1000));return;}
+ if(c.n>=3){c.over=true;chStop();chLose(pz,st,day,num,Math.round((Date.now()-c.t0)/1000));return;}
+ var left=3-c.n,fb=document.getElementById("fb");
+ fb.className="feedback bad";
+ fb.innerHTML="لأ، مش دي. فاضلك "+left+" "+(left===1?"محاولة":"محاولتين")+".<br>تلميح: "+esc(pz.hint);
+}
+function chHome(){
+ chStop();view="ch";ret=null;head("تحدي الصيغة اليومي");$("#back").style.display="";
+ var st=chSt(),day=chToday(),idx=chIdx(),pz=CHP[idx],num=chDayNum(),rec=st.hist[day];
+ if(rec){chResultCard(pz,st,num,rec);return;}
+ var h='<div class="card"><h3>🎯 تحدي الصيغة اليومي <span class="chip">#'+num+'</span> <span class="chip" id="chtimer">⏱️ 2:00</span></h3>'
+ +'<div class="sub">لغز معادلة واحد جديد كل يوم: دقيقتين و3 محاولات. سلسلتك: 🔥 '+st.streak+' · أحسن سلسلة: '+st.best+'</div></div>';
+ h+='<div class="taskbox"><b>اللغز:</b> '+pz.ask+'</div>';
+ h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">C1</div><input id="fin" dir="ltr" style="text-align:left" placeholder="اكتب معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
+ h+='<div class="gridwrap"><table class="grid" id="grid"></table></div><div class="gh">↔ الجدول بيمتد لحد العمود H، اسحبه يمين وشمال.</div>';
+ h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="bcheck">جرّب الإجابة</button></div>';
+ h+='<div class="sub" id="chtries" dir="ltr" style="text-align:center;font-size:20px;letter-spacing:4px;margin-top:6px">⬜⬜⬜</div>';
+ h+='<div class="feedback" id="fb"></div></div>';
+ $("#app").innerHTML=h;
+ window._ch={n:0,t0:Date.now(),over:false};
+ raw={};givens={};Object.keys(pz.setup).forEach(function(k){raw[k]=pz.setup[k];givens[k]=1;});
+ sheet=FX.makeSheet(raw);sel="C1";drawGrid();fillBar();
+ $("#bapply").onclick=function(){commitBar();};
+ $("#bcheck").onclick=function(){chCheck(pz,st,day,num);};
+ window._chiv=setInterval(function(){
+  if(view!=="ch"||!document.getElementById("chtimer")){chStop();return;}
+  var c=window._ch;if(!c||c.over){chStop();return;}
+  var rem=120-Math.floor((Date.now()-c.t0)/1000);
+  if(rem<=0){c.over=true;chStop();chLose(pz,st,day,num,120);return;}
+  var el=document.getElementById("chtimer");if(el)el.textContent="⏱️ "+chFmtT(rem);
+ },1000);
+}
+</script>
 </body>
 </html>
