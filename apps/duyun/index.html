@@ -73,6 +73,8 @@ function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤�
 function ar(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/٫/g,".").replace(/٬/g,"");}
 function num(v){var n=parseFloat(ar(v).replace(/,/g,"."));return isFinite(n)&&n>0?Math.round(n*100)/100:NaN;}
 function fmt(n){n=Math.round(n*100)/100;return ai(n.toLocaleString("en-US",{maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
+function since(id){var t=0,st0=null;st.en.forEach(function(e){if(e.p!==id)return;if(t===0)st0=e.d;t=rnd(t+e.a);if(t===0)st0=null;});if(!st0||t===0)return "";var p=st0.split("-"),a=new Date(+p[0],+p[1]-1,+p[2]),n=new Date(),days=Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-a)/864e5);if(days<0)days=0;
+ if(days===0)return "من النهارده";if(days===1)return "من إمبارح";if(days<11)return "من "+ai(days)+" أيام";if(days<30)return "من "+ai(days)+" يوم";var m=Math.floor(days/30);if(m===1)return "من شهر";if(m===2)return "من شهرين";if(m<11)return "من "+ai(m)+" شهور";var y=Math.floor(days/365);if(y<1)return "من "+ai(m)+" شهر";return y===1?"من سنة":y===2?"من سنتين":"من "+ai(y)+" سنين";}
 function rnd(n){return Math.round(n*100)/100;}
 function bal(id){var t=0;st.en.forEach(function(e){if(e.p===id)t+=e.a;});return rnd(t);}
 function nm(id){var p=st.people.filter(function(x){return x.id===id;})[0];return p?p.n:"";}
@@ -87,7 +89,7 @@ function render(){
   h+='<div class="card two"><div><div class="tots">ليك عند الناس</div><div class="big" style="color:var(--pos)">'+fmt(up)+'</div></div><div><div class="tots">عليك للناس</div><div class="big" style="color:var(--neg)">'+fmt(down)+'</div></div></div>';
   var L=st.people.slice().sort(function(a,b){var x=bal(a.id),y=bal(b.id);if((x===0)!==(y===0))return x===0?1:-1;return Math.abs(y)-Math.abs(x);});
   h+='<div class="card">';
-  L.forEach(function(p){var b=bal(p.id);h+='<button class="pp'+(b===0?" z":"")+'" data-p="'+p.id+'"><span class="t"><b>'+esc(p.n)+'</b></span><span class="a">'+(b===0?'<span style="color:var(--ink3)">خلصنا ✓</span>':'<span class="'+(b>0?"pos":"neg")+'">'+fmt(Math.abs(b))+' ج.م</span><small>'+(b>0?"ليك عنده":"عليك له")+'</small>')+'</span></button>';});
+  L.forEach(function(p){var b=bal(p.id);h+='<button class="pp'+(b===0?" z":"")+'" data-p="'+p.id+'"><span class="t"><b>'+esc(p.n)+'</b></span><span class="a">'+(b===0?'<span style="color:var(--ink3)">خلصنا ✓</span>':'<span class="'+(b>0?"pos":"neg")+'">'+fmt(Math.abs(b))+' ج.م</span><small>'+(b>0?"ليك عنده":"عليك له")+' · '+since(p.id)+'</small>')+'</span></button>';});
   h+='<div class="row"><button class="btn ghost" data-addp="1">+ شخص</button></div></div>';
  }
  h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
