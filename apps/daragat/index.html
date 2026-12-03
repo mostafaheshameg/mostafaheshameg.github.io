@@ -61,7 +61,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .hint{font-size:12px;color:var(--ink3);margin-top:10px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
-.toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.toast button{pointer-events:auto;padding:13px 10px;margin:-13px -10px -13px 4px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
 </head>
@@ -93,14 +93,20 @@ function result(){var S=sums(),t=st.t,T=num(t.p),w=num(t.w),o=num(t.o);
  else if(n.x>100)s='مش هينفع. حتى لو جبت الدرجة النهائية هتوصل لـ <b>'+fmt(n.max)+'٪</b> بس.';
  else s='محتاج <b>'+fmtc(n.x)+'٪</b> في آخر امتحان، يعني <b>'+fmtc(n.x/100*out)+'</b> من '+fmt(out)+'.<div class="tots" style="margin-top:4px">لو جبت صفر هتنزل لـ '+fmt(n.min)+'٪.</div>';
  return '<div class="res2">'+s+'</div>';}
+function goalLine(){
+ var S=sums(),T=num(st.t.p);
+ if(S.p===null||isNaN(T)||T<=0||T>100)return "";
+ var g=r1(T-S.p);
+ return '<div class="tots" style="margin-top:4px;font-weight:700">'+(g>0?('هدفك '+fmt(T)+'٪ · ناقصك '+fmt(g)+'٪'):(g===0?'وصلت هدفك '+fmt(T)+'٪ ✓':'هدفك '+fmt(T)+'٪ · فوقه بـ '+fmt(-g)+'٪'))+'</div>';
+}
 function render(){
  var S=sums(),h='<div class="wrap"><header class="top"><h1>حاسبة الدرجات</h1></header>';
- h+='<div class="card"><div class="tots">نسبتك لحد دلوقتي</div><div class="pct">'+(S.p===null?"—":fmt(S.p)+"٪")+'</div><div class="tots">'+(S.p===null?"ضيف أول درجة":"مجموعك "+fmt(S.g)+" من "+fmt(S.o))+'</div></div>';
+ h+='<div class="card"><div class="tots">نسبتك لحد دلوقتي</div><div class="pct">'+(S.p===null?"—":fmt(S.p)+"٪")+'</div><div class="tots">'+(S.p===null?"ضيف أول درجة":"مجموعك "+fmt(S.g)+" من "+fmt(S.o))+'</div>'+goalLine()+'</div>';
  h+='<div class="card"><h2>الدرجات</h2>';
  st.it.forEach(function(e){h+='<button class="mk" data-it="'+e.id+'"><span class="t">'+esc(e.n||"درجة")+'</span><span class="a"><b>'+fmt(e.g)+'</b> من '+fmt(e.o)+'</span></button>';});
  h+='<div class="row"><button class="btn ghost" data-add="1">+ درجة</button></div></div>';
  h+='<div class="card"><h2>عايز أجيب كام في آخر امتحان</h2><div class="three2"><div><label>الهدف ٪</label><input id="tp" inputmode="decimal" placeholder="٨٥" value="'+esc(st.t.p)+'"></div><div><label>اللي فاضل ٪</label><input id="tw" inputmode="decimal" placeholder="٤٠" value="'+esc(st.t.w)+'"></div><div><label>الامتحان من</label><input id="to" inputmode="decimal" placeholder="١٠٠" value="'+esc(st.t.o)+'"></div></div><div id="rs">'+result()+'</div><div class="hint">اللي فاضل = نسبة الامتحان الجاي (أو الباقي كله) من الدرجة النهائية. الدرجات اللي فوق بتتحسب على الباقي.</div></div>';
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}
