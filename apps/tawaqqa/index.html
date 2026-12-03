@@ -196,6 +196,8 @@ function foolView(){var all=(st.bets||[]).filter(function(b){return (b.status===
   return '<div class="note" style="margin-top:0">الفريق اللي بيخدعك: <b style="color:var(--gold)">'+esc(tName(best.t))+'</b> \u00b7 غلطت في '+best.l+' من '+best.n+rv+'</div>';}
 function favStat(name){var l=(st.bets||[]).filter(function(b){if(b.status!=="won"&&b.status!=="lost")return false;if(!b.sel||b.sel.length!==1)return false;var q=b.sel[0];return q.h&&q.a&&(q.h.n===name||q.a.n===name);});
   l.sort(function(a,b){return (b.t||0)-(a.t||0);});l=l.slice(0,5);if(l.length<3)return null;var w=0;l.forEach(function(b){if(b.status==="won")w++;});return {w:w,n:l.length};}
+function todayLine(){var now=Date.now(),best=null,bf=false;LIST.forEach(function(m){if(m.done||m.state==="post")return;if(lgF!=="all"&&m.lg!==lgF)return;if(m.state==="pre"&&(m.t-now>24*36e5||m.t<now-6e4))return;var f=isFav(m),d=m.state==="in"?0:Math.abs(m.t-now);if(!best||(f&&!bf)||(f===bf&&d<best.d)){best={m:m,d:d};bf=f;}});
+  if(!best)return"";var m=best.m;return '<div data-detail="'+esc(m.id)+'" style="margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(246,197,77,.1);cursor:pointer;font-size:13px;font-weight:700"><span style="color:var(--gold)">ماتش النهاردة:</span> '+esc(tName(m.h))+' ضد '+esc(tName(m.a))+' \u00b7 '+(m.state==="in"?"شغال دلوقتي":hhmm(m.t))+' \u2039</div>';}
 function favCard(){
   var now=Date.now(),l=[];LIST.forEach(function(m){if(m.done||m.state==="post"||!isFav(m))return;if(m.state==="pre"&&m.t-now>48*36e5)return;l.push(m);});
   if(!l.length)return"";l.sort(function(a,b){return (a.state==="in"?0:1)-(b.state==="in"?0:1)||a.t-b.t;});
@@ -419,6 +421,7 @@ function viewToday(){
   if(loaded&&pn)h+='<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer">عندك <b style="color:var(--gold)">'+pn+'</b> توقع مستني نتيجة ‹</button>';
   if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
   if(LIST.length)h+=chipsRow();
+  if(LIST.length&&!TQ)h+=todayLine();
   if(LIST.length&&lgF==="all"&&!TQ)var fcd=favCard();h+=(fcd.indexOf("data-fl=\"1\"")>=0)?fcd+liveBets():liveBets()+fcd;if(LIST.length&&lgF==="all"&&!TQ)h+=podCard();
   if(loaded){if(!FR.ready&&!FR.loading)setTimeout(loadFr,0);setTimeout(loadCrowd,50);}
   var lastDay="",shown=0;
