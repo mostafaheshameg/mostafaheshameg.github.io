@@ -160,7 +160,7 @@ function renderHome(){
   var sq=root.querySelector("#srch");
   if(sq)sq.addEventListener("input",function(){var q=sq.value.trim().toLowerCase();root.querySelectorAll("li.card[data-q]").forEach(function(li){li.style.display=(!q||li.getAttribute("data-q").indexOf(q)>-1)?"":"none";});});
 }
-function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>';}
+function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
 
 function mLeft(d){return d===1?"باقي شهر":d===2?"باقي شهرين":d<=10?"باقي "+d+" شهور":"باقي "+d+" شهر";}
 function turnLine(c){

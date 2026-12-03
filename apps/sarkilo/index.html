@@ -63,6 +63,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
 .toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
+.fr{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-top:6px;font-size:13px}.fr.fw{border-color:var(--pos);background:var(--pos-soft)}
 </style>
 </head>
 <body>
@@ -72,8 +73,8 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 var KEY="sarkilo.v1";
 var FAM={w:{n:"وزن",per:"للكيلو",u:[["g","جرام",0.001],["k","كيلو",1]]},v:{n:"سوائل",per:"للتر",u:[["m","مل",0.001],["l","لتر",1]]},c:{n:"عدد",per:"للقطعة",u:[["p","قطعة",1]]}};
 function blank(f){return {p:"",s:"",u:FAM[f].u[FAM[f].u.length-1][0],x:""};}
-var st={f:"w",k:[blank("w"),blank("w"),blank("w")]};
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&FAM[o.f]&&Array.isArray(o.k)&&o.k.length===3)st=o;}}catch(e){}}
+var st={f:"w",k:[blank("w"),blank("w"),blank("w")],fam:{n:"",c:""}};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&FAM[o.f]&&Array.isArray(o.k)&&o.k.length===3){st=o;if(!st.fam)st.fam={n:"",c:""};}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
@@ -85,6 +86,22 @@ function factor(f,u){var L=FAM[f].u;for(var i=0;i<L.length;i++)if(L[i][0]===u)re
 function unit(f,k){var p=num(k.p),s=num(k.s),x=k.x===""?1:num(k.x);if(isNaN(p)||isNaN(s)||isNaN(x))return null;return p/(s*x*factor(f,k.u));}
 function all(){var f=st.f,U=st.k.map(function(k){return unit(f,k);}),best=Infinity;U.forEach(function(u){if(u!==null&&u<best)best=u;});var n=U.filter(function(u){return u!==null;}).length;return {U:U,best:best,n:n};}
 window.__unit=function(f,k){return unit(f,k);};
+var FU={w:"كيلو",v:"لتر",c:"قطعة"};
+function packSize(f,k){var s=num(k.s),x=k.x===""?1:num(k.x);if(isNaN(s)||isNaN(x))return NaN;return s*x*factor(f,k.u);}
+function famHtml(){
+ var f=st.f,A=all(),n=num(st.fam.n),c=num(st.fam.c);
+ if(isNaN(n)||isNaN(c)||A.n<2)return '<div class="m">اكتب عدد الأفراد والاستهلاك، وعبوتين على الأقل</div>';
+ var need=n*c,rows=[],mx=0,mn=Infinity,mi=-1;
+ A.U.forEach(function(u,i){if(u===null)return;var cost=u*need,sz=packSize(f,st.k[i]),days=sz/need*30;if(cost>mx)mx=cost;if(cost<mn){mn=cost;mi=i;}rows.push({i:i,cost:cost,days:days});});
+ var h='<div class="m" style="margin:8px 0 4px">الأسرة بتستهلك '+fmt(need,false)+' '+FU[f]+' في الشهر</div>';
+ rows.forEach(function(r){h+='<div class="fr'+(r.i===mi?' fw':'')+'"><b>العبوة '+["أ","ب","ج"][r.i]+'</b><span>'+fmt(r.cost,false)+' ج.م في الشهر · العبوة بتكفي '+fp(r.days)+' يوم</span></div>';});
+ var save=mx-mn;
+ h+=save>0.5?'<div class="bn" style="margin-top:8px">العبوة '+["أ","ب","ج"][mi]+' توفّر '+fmt(save,false)+' ج.م في الشهر ('+fmt(save*12,false)+' في السنة) عن الأغلى</div>':'<div class="bn off" style="margin-top:8px">نفس التكلفة تقريبًا</div>';
+ return h;
+}
+function famCard(){
+ return '<div class="card" id="fam"><h2>الأرخص للأسرة</h2><div class="g3" style="grid-template-columns:1fr 1fr"><div><label>عدد الأفراد</label><input data-fm="n" inputmode="numeric" placeholder="٤" value="'+esc(st.fam.n)+'"></div><div><label>استهلاك الفرد في الشهر ('+FU[st.f]+')</label><input data-fm="c" inputmode="decimal" placeholder="٢" value="'+esc(st.fam.c)+'"></div></div><div id="famr">'+famHtml()+'</div></div>';
+}
 function card(i){
  var k=st.k[i],f=st.f,A=all(),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9,h="";
  h+='<div class="card pk'+(win?" win":"")+'" id="c'+i+'"><h2>العبوة '+["أ","ب","ج"][i]+'</h2><div class="g3"><div><label>السعر (ج.م)</label><input data-i="'+i+'" data-f="p" inputmode="decimal" placeholder="٠" value="'+esc(k.p)+'"></div><div><label>الحجم</label><input data-i="'+i+'" data-f="s" inputmode="decimal" placeholder="٠" value="'+esc(k.s)+'"></div>';
@@ -100,13 +117,13 @@ function banner(){var A=all();if(A.n<2)return '<div class="bn off">اكتب سع
 function render(){
  var f=st.f,h='<div class="wrap"><header class="top"><h1>سعر الكيلو</h1></header><div class="seg">';
  ["w","v","c"].forEach(function(x){h+='<button class="chip'+(x===f?" on":"")+'" data-fam="'+x+'">'+FAM[x].n+'</button>';});
- h+='</div><div id="bn">'+banner()+'</div>'+card(0)+card(1)+card(2)+'';
+ h+='</div><div id="bn">'+banner()+'</div>'+card(0)+card(1)+card(2)+famCard();
  h+='<div class="row"><button class="btn ghost" id="clr">فضّي</button></div>';
  h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
-function refresh(){var A=all();for(var i=0;i<3;i++){var c=document.getElementById("c"+i),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9;c.classList.toggle("win",win);document.getElementById("r"+i).innerHTML=res(i);}document.getElementById("bn").innerHTML=banner();}
-function onchg(e){var t=e.target,i=t.getAttribute&&t.getAttribute("data-i");if(i===null||i===undefined)return;st.k[+i][t.getAttribute("data-f")]=t.value;save();refresh();}
+function refresh(){var A=all();for(var i=0;i<3;i++){var c=document.getElementById("c"+i),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9;c.classList.toggle("win",win);document.getElementById("r"+i).innerHTML=res(i);}document.getElementById("bn").innerHTML=banner();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();}
+function onchg(e){var t=e.target;if(t.getAttribute&&t.getAttribute("data-fm")){st.fam[t.getAttribute("data-fm")]=t.value;save();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();return;}var i=t.getAttribute&&t.getAttribute("data-i");if(i===null||i===undefined)return;st.k[+i][t.getAttribute("data-f")]=t.value;save();refresh();}
 document.addEventListener("input",onchg);document.addEventListener("change",onchg);
 document.addEventListener("click",function(e){var x;
  if((x=e.target.closest("[data-fam]"))){var f=x.getAttribute("data-fam");if(f!==st.f){st.f=f;st.k=[blank(f),blank(f),blank(f)];save();render();}return;}

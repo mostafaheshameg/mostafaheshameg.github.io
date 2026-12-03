@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نمو - أدوات زيادة المتابعين</title>
+<meta name="description" content="أدوات مجانية بالعربي لصناع المحتوى والمحلات: كابشن وبايو، هاشتاجات، خطة ٣٠ يوم، أحسن وقت للنشر، من غير نت.">
+<meta name="theme-color" content="#2a1457">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نمو">
+<meta property="og:title" content="نمو - أدوات زيادة المتابعين"><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
+<style>
+:root{--bg:#120a26;--bg2:#1c1040;--card:#251656;--card2:#2e1c6b;--ink:#f4f0ff;--ink2:#b9acdc;--acc:#2dd4bf;--acc2:#a78bfa;--hot:#fb7185;--ok:#4ade80;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.6}
+body{min-height:100vh;background:radial-gradient(900px 400px at 100% -10%,#4c1d95 0,transparent 60%),radial-gradient(700px 400px at 0 0,#0f766e55 0,transparent 60%),var(--bg);background-attachment:fixed}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 96px}
+h1,h2,h3{margin:0;line-height:1.3}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--acc2),var(--acc));display:grid;place-items:center;font-style:normal;color:#120a26;font-size:20px}
+.btn{border:0;border-radius:14px;min-height:44px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer;color:#120a26;background:linear-gradient(135deg,var(--acc2),var(--acc))}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:0 12px;font-size:14px}
+.btn.block{width:100%}
+.card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px #0005}
+.card h2{font-size:18px;margin-bottom:8px}
+.muted{color:var(--ink2);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.grow{flex:1;min-width:0}
+label{display:block;font-size:14px;color:var(--ink2);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0e0720;color:var(--ink);font:inherit;padding:8px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#120a26;font-weight:700;border-color:transparent}
+.out{background:#0e0720;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;white-space:pre-wrap;word-break:break-word;font-size:15.5px}
+.out .acts{display:flex;gap:8px;margin-top:10px}
+.big{font-size:19px;font-weight:700;line-height:1.6}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:rgba(167,139,250,.2);color:var(--acc2);margin-bottom:6px}
+.streak{display:flex;align-items:center;gap:12px}
+.streak b{font-size:34px;color:var(--acc)}
+.bar{height:10px;border-radius:99px;background:#0e0720;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:99px}
+.days{display:grid;gap:8px}
+.day{display:flex;gap:10px;align-items:flex-start;background:#0e0720;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.day.today{border-color:var(--acc)}
+.day.done{opacity:.6}
+.day .n{min-width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-weight:800;flex:none}
+.day .t{flex:1;min-width:0;font-size:15px}
+.day button.ck{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ok);font-size:20px;cursor:pointer}
+.day.done button.ck{background:var(--ok);color:#052e16}
+.ck-item{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ck-item input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--acc)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#0b0618f2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabs button{min-height:56px;border:0;background:none;color:var(--ink2);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.tabs button span{font-size:20px;line-height:1}
+.tabs button.on{color:var(--acc);font-weight:700}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#fff;color:#120a26;padding:10px 18px;border-radius:99px;font-weight:700;z-index:50;font-size:14px;max-width:90%}
+footer{text-align:center;font-size:12px;color:var(--ink2);margin:18px 0 6px}
+footer a{color:var(--acc2)}
+#mh-home-ad{margin:8px 0}
+.note{border-right:3px solid var(--hot);padding:6px 10px;background:#fb718522;border-radius:8px;font-size:13.5px;margin:10px 0}
+.seo-intro{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="seo-intro"><h1>نمو</h1><p>نمو تطبيق مجاني بالعربي لصناع المحتوى وأصحاب المحلات: يكتبلك كابشن وبايو من قوالب جاهزة، ويديك هاشتاجات حسب مجالك، وخطة نشر ٣٠ يوم، وأحسن أوقات النشر، وقايمة تظبيط البروفايل. شغال من غير نت.</p></div>
+<div id="app">
+  <div class="top">
+    <div class="logo"><i>↗</i><span>نمو</span></div>
+    <button class="btn ghost sm" id="acct">حسابي</button>
+  </div>
+  <div id="view"></div>
+  <div id="mh-home-ad"></div>
+  <footer>
+    <span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><br>
+    <a href="/terms.html">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.
+  </footer>
+</div>
+<div class="tabs"><div id="tabs"></div></div>
+<script src="/auth.js"></script>
+<script>
+(function(){
+"use strict";
+var KEY="numoo.v1";
+var AR="٠١٢٣٤٥٦٧٨٩";
+function n(x){return String(x).replace(/\d/g,function(d){return AR[d]});}
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+var NICHES={
+ food:{n:"مطاعم وأكل",e:"🍔",noun:"الأكل",cta:"اطلب دلوقتي",ideas:["صوّر تحضير طبقك الأشهر من أول المكونات لحد التقديم","اعمل مقارنة: طلبك العادي ضد الطلب السري اللي مش في المنيو","اسأل متابعينك: أي طبق تحبه تشوفه في المنيو الجديد؟","صوّر ريأكشن أول لقمة لزبون (بإذنه)","اعرض سعر وجبة كاملة وقولهم تكفي كام واحد","وريهم المطبخ نضيف وازاي بتختار الخامات","عرض اليوم الواحد: وجبة بسعر خاص لأول ١٠ طلبات","اعمل تحدي: مين يخلص الطبق الكبير؟"],tags:{big:["#أكل","#مصر","#طعام","#food","#foodie"],mid:["#أكل_مصري","#مطاعم_مصر","#اكل_شوارع","#وصفات","#egyptianfood"],small:["#أكل_المحلة","#مطعم_جديد","#ديلفري","#اكلة_النهاردة","#وجبة_سريعة"]}},
+ fashion:{n:"ملابس وموضة",e:"👗",noun:"القطعة",cta:"كلمنا واحجز مقاسك",ideas:["٣ طرق لتنسيق قطعة واحدة","قبل وبعد: تنسيق بسيط بيغير الشكل","وريهم القماش من قريب وازاي تعرف الجودة","اعمل جدول المقاسات وانصحهم يختاروا ازاي","اعرض الألوان المتاحة واسألهم تحبوا أنهي؟","صوّر تغليف الطلب قبل ما يتسلم","رأي زبونة اشترت وتنسيقها لخروجة","قطعة الأسبوع بسعر خاص"],tags:{big:["#موضة","#ستايل","#fashion","#ootd","#مصر"],mid:["#ملابس_مصر","#تنسيق_ملابس","#اطلالة","#ملابس_حريمي","#ملابس_رجالي"],small:["#ستايل_يومي","#محل_ملابس","#تخفيضات","#لبس_الخروج","#مقاسات_كبيرة"]}},
+ beauty:{n:"تجميل وعناية",e:"💄",noun:"المنتج",cta:"ابعتلنا رسالة وجرّب",ideas:["روتين عناية في ٣ خطوات بسيطة","صوّر تجربة المنتج على الإيد وقول رأيك بصراحة","خرافة شائعة عن العناية وإيه الصح","قبل وبعد بإضاءة ثابتة (من غير فلاتر)","اسأل: مشكلتك الأكبر في بشرتك إيه؟","وريهم ازاي تقرأ مكونات المنتج","مكياج سريع في ٥ دقايق للشغل","عرض باقة هدية للمناسبات"],tags:{big:["#جمال","#مكياج","#عناية","#beauty","#skincare"],mid:["#عناية_بالبشرة","#مكياج_مصري","#روتين_العناية","#عناية_بالشعر","#makeuptutorial"],small:["#نصائح_جمال","#بيوتي_مصر","#ميك_اب_خفيف","#بشرة_دهنية","#روتين_يومي"]}},
+ tech:{n:"موبايلات وإلكترونيات",e:"📱",noun:"الجهاز",cta:"كلمنا نجهزهولك",ideas:["اعمل مقارنة بين جهازين في نفس السعر","٣ إعدادات في الموبايل مش بيعرفوها","فتح كرتونة جهاز جديد وأول انطباع","نصيحة لحماية البطارية تعيش أكتر","أحسن إكسسوارات تحت ١٠٠ جنيه","اسأل: تفضل أنهي جهاز لميزانية ١٥ ألف؟","اعرض ضمان المحل وازاي تتعامل مع العطل","جهاز مستعمل: ازاي تفحصه قبل ما تشتري"],tags:{big:["#تكنولوجيا","#موبايل","#tech","#smartphone","#مصر"],mid:["#موبايلات","#اكسسوارات_موبايل","#مراجعة_موبايل","#نصائح_تقنية","#اندرويد"],small:["#صيانة_موبايل","#محل_موبايلات","#عروض_موبايل","#حماية_شاشة","#جهاز_مستعمل"]}},
+ edu:{n:"تعليم ودروس",e:"📚",noun:"الدرس",cta:"سجّل مكانك",ideas:["نصيحة مذاكرة في ٣٠ ثانية","سؤال النهاردة: حله في الكومنتات","خطأ شائع بيقع فيه الطلبة وازاي تتفاداه","جدول مذاكرة أسبوعي جاهز للتحميل","قصة نجاح طالب (بإذنه) وإيه اللي اتغير","ملخص درس في صورة واحدة","اسأل: أنهي مادة بتحتاج شرح أكتر؟","نصيحة قبل الامتحان بيوم"],tags:{big:["#تعليم","#مذاكرة","#دراسة","#طلاب","#مصر"],mid:["#دروس_خصوصية","#ثانوية_عامة","#نصائح_دراسية","#تعلم","#مدرس"],small:["#ملخصات","#اسئلة_وحلول","#تنظيم_الوقت","#مذاكرة_ذكية","#مراجعة_نهائية"]}},
+ fit:{n:"صحة ورياضة",e:"💪",noun:"التمرين",cta:"ابدأ معانا النهاردة",ideas:["تمرين ١٠ دقايق من البيت من غير أدوات","خطأ شائع في تمرين وازاي تصلحه","وجبة صحية رخيصة وسهلة","تحدي ٧ أيام وتابعوا معايا","قبل وبعد (بنتيجة حقيقية وبإذن صاحبها)","خرافة عن الدايت وإيه الحقيقة","جدول تمرين للمبتدئين","اسأل: هدفك إيه الشهر ده؟"],tags:{big:["#رياضة","#لياقة","#fitness","#gym","#صحة"],mid:["#تمارين_منزلية","#جيم_مصر","#اكل_صحي","#كمال_اجسام","#تخسيس"],small:["#تحدي_رياضي","#مدرب_شخصي","#لياقة_بدنية","#تمارين_للمبتدئين","#رياضة_يومية"]}},
+ service:{n:"خدمات وعقارات",e:"🛠️",noun:"الخدمة",cta:"احجز معاد",ideas:["قبل وبعد شغل حقيقي عملته","٣ أسئلة لازم تسألها قبل ما تتعاقد مع أي حد","وريهم خطوات الشغل من أول ما يكلموك لحد التسليم","رأي عميل راضي (بإذنه)","نصيحة توفر على الزبون فلوس","سؤال شائع وإجابته بالتفصيل","اعرض أسعار تقريبية بصراحة","شغل الأسبوع: مشروع خلص"],tags:{big:["#خدمات","#مصر","#شغل","#business","#تسويق"],mid:["#خدمات_منزلية","#عقارات_مصر","#صيانة","#تشطيب","#مقاول"],small:["#شغل_نضيف","#ضمان_الشغل","#خدمة_عملاء","#عروض_خدمات","#المحلة_الكبرى"]}},
+ creator:{n:"صانع محتوى عام",e:"🎬",noun:"الفيديو",cta:"تابعني ومتفوتش الجاي",ideas:["اعمل فيديو ٣٠ ثانية تحكي فيه أول يوم ليك في المجال","جاوب على أكتر سؤال بيتسأل ليك","٣ حاجات اتعلمتها الشهر ده","قصة موقف مضحك حصلك","رأيك الصريح في ترند الأسبوع","وراء الكواليس: يومك من الصبح","اسأل متابعينك يختاروا موضوع الفيديو الجاي","اعمل تحدي بسيط وادعي حد يكمله"],tags:{big:["#ريلز","#تيك_توك","#reels","#viral","#مصر"],mid:["#صناعة_محتوى","#صانع_محتوى","#ترند","#تحدي","#كوميدي"],small:["#محتوى_عربي","#نصايح_سوشيال","#افكار_فيديو","#بدايتي","#متابعين_جدد"]}}
+};
+var GENERIC=["اعمل بوست تعريفي: مين انت وبتقدم إيه وليه","شارك أكتر خطأ اتعلمت منه","اعمل استطلاع رأي في الستوري","اشكر متابعينك وقولهم رقمك الحالي","شارك اقتباس أو نصيحة ليها علاقة بمجالك","اعمل سؤال وجواب: اسألني أي حاجة","وريهم مكان شغلك أو ركنك الخاص","اعرض هدف الشهر وتابع التقدم","رد على تعليق بفيديو أو بوست","قارن بين حاجتين من مجالك"];
+var FORMATS=[["تعليمي","📘"],["وراء الكواليس","🎥"],["عرض أو منتج","🛍️"],["تفاعلي","💬"],["قصة أو تجربة","📖"],["ترفيهي","😄"],["مراجعة الأسبوع","🔁"]];
+var TONES={
+ friendly:{n:"ودود",hooks:["يا جماعة، {t} 😍","صباح الخير على الناس الحلوة ☀️ عندنا {t}","حد يعرف يقاوم {t}؟ 😍","جاهزين لحاجة جديدة؟ ✨ {t}","ده اللي كنتوا مستنيينه 👇 {t}"],bodies:["جهزنا {t} بحب وبعناية علشانكم. {n}","{t} متاح دلوقتي وبأسعار تعجبكم. {n}","جرّبوا {t} وقولولنا رأيكم بصراحة. {n}","كل يوم بنحاول نقدملكم الأحسن في {t}. {n}"],ctas:["{c} 💌","{c} وقولنا رأيك في الكومنتات","اعمل منشن لصاحبك اللي لازم يشوف ده 👥","احفظ البوست لو عجبك 🔖"]},
+ pro:{n:"رسمي ومحترف",hooks:["نقدم لكم {t}.","جديد لدينا: {t}.","للراغبين في الجودة: {t}.","تعرّف على {t}."],bodies:["نلتزم بالجودة والدقة في كل تفصيلة. {n}","نوفر {t} بمعايير واضحة وخدمة عملاء متابعة. {n}","نحرص على رضاكم قبل أي شيء. {n}","تواصل معنا للاستفسار عن التفاصيل والأسعار. {n}"],ctas:["{c}.","للتواصل: رسالة خاصة.","اضغط على الرابط في البايو.","شاركنا رأيك في التعليقات."]},
+ funny:{n:"خفيف وظريف",hooks:["لو محتاج حاجة تفرحك: {t} 😂","قولي إيه أحلى من {t}؟ أنا مستني 😅","بصراحة {t} ده حاجة تانية 🔥","محدش قالك إن {t} هيغير يومك؟ 😎"],bodies:["مش بنبالغ، بس {t} فعلاً بيفرق. {n}","جربت قبل كده؟ لو لأ يبقى فاتك كتير. {n}","اللي جرّب رجع تاني، والكلام ده بالتجربة 😁 {n}","صدقني مش هتندم، وده بنقوله بضمير 🙌 {n}"],ctas:["{c} قبل ما يخلص 🏃","اعمل شير لصاحبك اللي هيقولك شكراً 😂","اكتب إيموجي يعبر عنك في الكومنتات 👇","{c}"]}
+};
+var BIO_STYLES=[
+ function(o){return o.what+" "+o.e+"\n"+(o.city?"📍 "+o.city+"\n":"")+"📩 "+(o.contact||"كلمنا رسالة خاصة")+"\n👇 "+o.cta;},
+ function(o){return o.name+" | "+o.what+"\n"+(o.value?"✔️ "+o.value+"\n":"")+(o.city?"📍 "+o.city+" · ":"")+"📩 "+(o.contact||"الرسائل مفتوحة");},
+ function(o){return o.e+" "+o.what+(o.city?" في "+o.city:"")+"\n"+(o.value?o.value+"\n":"")+"اطلب أو استفسر 👇\n"+(o.contact||"رسالة خاصة");}
+];
+var TIMING=[
+ ["انستجرام","الأفضل بالليل من ٨ لـ ١١ مساءً، وفي الأجازة من ١٢ ظهراً. الريلز بتاخد وصول أكتر من الصور.","٣ لـ ٥ بوستات في الأسبوع + ستوري يومياً. اللي يفرق: أول ساعة من النشر، رد على كل تعليق فيها."],
+ ["تيك توك","من ٩ مساءً لحد ١ بعد نص الليل، والجمعة والسبت أنشط. أول ٣ ثواني في الفيديو هما كل حاجة.","١ فيديو كل يوم لو تقدر، أو ٣ في الأسبوع بانتظام. الاستمرار أهم من الكمال."],
+ ["فيسبوك","من ٧ لـ ١٠ مساءً، وكمان بعد الفجر بساعة. البوست بصورة حقيقية أحسن من الصور الجاهزة.","بوست كل يوم أو يومين. جروبات منطقتك بتجيب زباين محليين (التزم بقواعد الجروب)."],
+ ["يوتيوب شورتس","من ٦ لـ ١٠ مساءً. عنوان قصير وواضح وأول جملة تشد.","٣ شورتس في الأسبوع على الأقل. اسأل سؤال في آخر الفيديو علشان تاخد كومنتات."]
+];
+var CHECK={
+ "كل المنصات":["صورة بروفايل واضحة (وش أو لوجو) بخلفية بسيطة","اسم مكتوب فيه كلمة تدل على مجالك علشان البحث","بايو من سطرين: بتقدم إيه + للمهتمين اعمل إيه","رقم تواصل أو رابط واتساب","مكانك (المدينة) لو شغلك محلي","حساب Business أو Creator علشان تشوف الإحصائيات"],
+ "المحتوى":["٩ منشورات على الأقل قبل ما تطلب متابعين","شكل واحد ثابت لألوانك وخطوطك","هايلايت للأسئلة الشائعة والأسعار","بوست مثبت يعرّف بيك","تعليق على ٥ حسابات في مجالك كل يوم (تعليق حقيقي)","رد على كل رسالة وتعليق في نفس اليوم"],
+ "النمو":["اكتب هاشتاجات مناسبة (٥ لـ ١٠ مش ٣٠)","اعمل تعاون (Collab) مع حساب قريب منك","اطلب من زباينك يعملوا تاج أو يرشحوك","حط رابط حسابك على كارت المحل والفاتورة","شارك محتوى متابعينك (بإذنهم)","راجع الإحصائيات أسبوعياً وكرر اللي نجح"]
+};
+var TIPS=["الناس بتتابع اللي بيفيدها أو بيضحكها أو بيلهمها. اسأل نفسك: بوستي ده بيعمل واحدة منهم؟","أول سطر هو إعلان البوست كله. اكتبه كأنه عنوان.","متشتريش متابعين: بتقتل الوصول بتاعك وبتخلي الأرقام تتفضح.","التزام ٣٠ يوم أحسن من حماس ٣ أيام.","رد على التعليقات في أول ساعة، الخوارزمية بتحب كده."];
+
+var S={niche:"food",name:"",city:"",streak:{last:"",count:0,best:0},planStart:"",done:[],check:{},seed:1};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(var k in o)S[k]=o[k];}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
+function dstr(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
+function today(){return dstr(new Date());}
+function dayNum(s){var p=s.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5);}
+function streakNow(){var s=S.streak;if(!s.last)return 0;return dayNum(today())-dayNum(s.last)<=1?s.count:0;}
+function doneToday(){return S.streak.last===today();}
+function niche(){return NICHES[S.niche]||NICHES.food;}
+function ideaOfDay(){var N=niche(),all=N.ideas.concat(GENERIC),d=dayNum(today()),h=0,k=S.niche;for(var i=0;i<k.length;i++)h+=k.charCodeAt(i);return {t:all[(d*7+h)%all.length],f:FORMATS[d%7]};}
+function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},1800);}
+function copy(txt){
+  function fb(){var a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("اتنسخ ✔");}catch(e){toast("انسخه يدوي");}a.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ ✔");},fb);}else fb();
+}
+function share(txt){if(navigator.share){navigator.share({text:txt}).catch(function(){});}else copy(txt);}
+
+var tab="home",tmp={outs:{},sel:{},cap:{tone:"friendly",topic:"",ex:""},more:"menu"};
+var TABS=[["home","🏠","الرئيسية"],["cap","✍️","كابشن"],["tags","#️⃣","هاشتاج"],["plan","📅","الخطة"],["more","⋯","أكتر"]];
+function drawTabs(){$("#tabs").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(tab===t[0]?"on":"")+'" aria-label="'+t[2]+'"><span>'+t[1]+'</span>'+t[2]+'</button>';}).join("");}
+function nicheChips(cur,attr){return '<div class="chips">'+Object.keys(NICHES).map(function(k){return '<button class="chip'+(cur===k?" on":"")+'" data-'+attr+'="'+k+'">'+NICHES[k].e+" "+NICHES[k].n+'</button>';}).join("")+'</div>';}
+function out(txt,id,extra){return '<div class="out">'+esc(txt)+(extra||"")+'<div class="acts"><button class="btn sm" data-copy="'+id+'">نسخ</button><button class="btn ghost sm" data-share="'+id+'">مشاركة</button></div></div>';}
+
+function vHome(){
+  var I=ideaOfDay(),st=streakNow(),done=doneToday(),N=niche(),pd=S.done.length;
+  return '<div class="card"><div class="muted">فكرة النهاردة · '+N.e+" "+N.n+'</div><div class="tag">'+I.f[1]+" "+I.f[0]+'</div><div class="big">'+esc(I.t)+'</div>'+
+   '<div class="row" style="margin-top:12px"><button class="btn grow" id="doneBtn">'+(done?"✔ نفذتها النهاردة":"نفذت الفكرة النهاردة")+'</button><button class="btn ghost" id="toCap">اكتب الكابشن</button></div></div>'+
+   '<div class="card"><div class="streak"><b>'+n(st)+'</b><div><div style="font-weight:700">'+(st?"يوم متتالي 🔥":"ابدأ سلسلتك النهاردة")+'</div><div class="muted">أطول سلسلة: '+n(Math.max(S.streak.best||0,st))+" يوم</div></div></div>"+
+   '<div class="muted" style="margin-top:8px">'+(done?"كمّل بكرة علشان السلسلة متتقطعش.":"اضغط الزر فوق بعد ما تنشر.")+'</div></div>'+
+   '<div class="card"><h2>خطة ٣٠ يوم</h2><div class="bar"><i style="width:'+Math.round(pd/30*100)+'%"></i></div><div class="muted" style="margin-top:6px">خلصت '+n(pd)+" من "+n(30)+' يوم</div><button class="btn ghost block" id="toPlan" style="margin-top:10px">افتح الخطة</button></div>'+
+   '<div class="card"><h2>نصيحة</h2><div>'+esc(TIPS[dayNum(today())%TIPS.length])+'</div></div>'+
+   '<div class="note">نمو بيساعدك تنظم محتواك وتكتبه أسرع. الزيادة الحقيقية في المتابعين بتيجي من محتوى كويس واستمرار، ومحدش يقدر يضمن رقم معين.</div>';
+}
+function vCap(){
+  var c=tmp.cap;
+  return '<div class="card"><h2>مولّد الكابشن</h2><label>مجالك</label>'+nicheChips(S.niche,"nc")+
+   '<label>الأسلوب</label><div class="chips">'+Object.keys(TONES).map(function(k){return '<button class="chip'+(c.tone===k?" on":"")+'" data-tone="'+k+'">'+TONES[k].n+'</button>';}).join("")+'</div>'+
+   '<label for="topic">بتتكلم عن إيه؟ (اسم المنتج أو الموضوع)</label><input id="topic" placeholder="مثال: بيتزا مشكل" value="'+esc(c.topic)+'">'+
+   '<label for="detail">تفصيلة تضيفها (اختياري): سعر، عرض، مكان</label><input id="detail" placeholder="مثال: بـ ٩٩ جنيه لحد الجمعة" value="'+esc(c.ex)+'">'+
+   '<button class="btn block" id="genCap" style="margin-top:12px">اكتبلي ٣ كابشنات</button></div><div id="capOut">'+(tmp.capHtml||"")+'</div>'+
+   '<div class="card"><h2>مولّد البايو</h2>'+
+   '<label for="bn">اسمك أو اسم المحل</label><input id="bn" value="'+esc(S.name)+'" placeholder="الاسم">'+
+   '<label for="bw">بتعمل إيه؟</label><input id="bw" placeholder="مثال: أحلى حلويات منزلية" value="'+esc(tmp.bw||"")+'">'+
+   '<label for="bv">ميزتك (اختياري)</label><input id="bv" placeholder="مثال: توصيل لحد البيت" value="'+esc(tmp.bv||"")+'">'+
+   '<label for="bc">المدينة (اختياري)</label><input id="bc" value="'+esc(S.city)+'" placeholder="المدينة">'+
+   '<label for="bt">وسيلة التواصل (اختياري)</label><input id="bt" dir="ltr" placeholder="رقم واتساب أو رابط" value="'+esc(tmp.bt||"")+'">'+
+   '<button class="btn block" id="genBio" style="margin-top:12px">اكتبلي ٣ بايوهات</button></div><div id="bioOut">'+(tmp.bioHtml||"")+'</div>';
+}
+function genCaps(){
+  var c=tmp.cap,N=niche(),T=TONES[c.tone];
+  c.topic=$("#topic").value.trim();c.ex=$("#detail").value.trim();
+  var t=c.topic||N.noun;
+  function fill(s){return s.replace(/\{t\}/g,t).replace(/\{n\}/g,c.ex?c.ex+".":"").replace(/\{c\}/g,N.cta).replace(/\s+$/,"");}
+  var hs=shuffle(T.hooks),bs=shuffle(T.bodies),cs=shuffle(T.ctas),tg=N.tags.mid.slice(0,3).concat(N.tags.small.slice(0,2)).join(" ");
+  tmp.capHtml="";
+  for(var i=0;i<3;i++){var id="c"+i;tmp.outs[id]=fill(hs[i%hs.length])+"\n\n"+fill(bs[i%bs.length])+"\n\n"+fill(cs[i%cs.length])+"\n\n"+tg;tmp.capHtml+=out(tmp.outs[id],id);}
+  $("#capOut").innerHTML=tmp.capHtml;
+}
+function genBios(){
+  S.name=$("#bn").value.trim();S.city=$("#bc").value.trim();tmp.bw=$("#bw").value.trim();tmp.bv=$("#bv").value.trim();tmp.bt=$("#bt").value.trim();save();
+  var N=niche(),o={name:S.name||"اسمك",what:tmp.bw||N.n,value:tmp.bv,city:S.city,contact:tmp.bt,e:N.e,cta:N.cta};
+  tmp.bioHtml=BIO_STYLES.map(function(f,i){var id="b"+i,s=f(o);tmp.outs[id]=s;return out(s,id,'<div class="muted" style="margin-top:6px">'+n(s.length)+" حرف"+(s.length>150?" (أكتر من ١٥٠، قصّره لانستجرام)":" ✔")+'</div>');}).join("");
+  $("#bioOut").innerHTML=tmp.bioHtml;
+}
+function vTags(){
+  var N=niche(),sel=tmp.sel,cnt=0;
+  var tiers=[["big","كبيرة (وصول واسع، منافسة عالية)"],["mid","متوسطة (الأفضل للبداية)"],["small","صغيرة (جمهور محلي مستهدف)"]];
+  tiers.forEach(function(t){N.tags[t[0]].forEach(function(x){if(sel[x])cnt++;});});
+  return '<div class="card"><h2>هاشتاجات حسب مجالك</h2>'+nicheChips(S.niche,"nt")+
+   '<div class="muted" style="margin-top:8px">النصيحة: ٥ لـ ١٠ هاشتاجات مختلطة (كبيرة + متوسطة + صغيرة) أحسن من ٣٠ عشوائية.</div></div>'+
+   tiers.map(function(t){return '<div class="card"><h2 style="font-size:16px">'+t[1]+'</h2><div class="chips">'+N.tags[t[0]].map(function(x){return '<button class="chip'+(sel[x]?" on":"")+'" dir="auto" data-h="'+x+'">'+x+'</button>';}).join("")+'</div></div>';}).join("")+
+   '<div class="row"><button class="btn grow" id="mixTags">اختار لي مجموعة جاهزة</button><button class="btn ghost grow" id="copyTags">نسخ ('+n(cnt)+')</button></div>';
+}
+function shuffleSeed(a,seed){a=a.slice();var s=seed;function r(){s=(s*9301+49297)%233280;return s/233280;}for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function planItems(){var ideas=shuffleSeed(niche().ideas.concat(GENERIC),S.seed||1),res=[];for(var i=0;i<30;i++)res.push({f:FORMATS[i%7],t:ideas[i%ideas.length]});return res;}
+function curDay(){if(!S.planStart)return 0;return Math.max(1,Math.min(30,dayNum(today())-dayNum(S.planStart)+1));}
+function vPlan(){
+  if(!S.planStart){return '<div class="card"><h2>خطة محتوى ٣٠ يوم</h2><p class="muted">كل يوم فكرة جاهزة وشكل مختلف علشان محتواك ميبقاش مكرر. اختار مجالك وابدأ.</p>'+nicheChips(S.niche,"np")+'<button class="btn block" id="startPlan" style="margin-top:12px">ابدأ الخطة من النهاردة</button></div>';}
+  var items=planItems(),cd=curDay(),dn=S.done.length;
+  return '<div class="card"><h2>خطتك · '+niche().e+" "+niche().n+'</h2><div class="muted">النهاردة اليوم '+n(cd)+" · خلصت "+n(dn)+'</div><div class="bar" style="margin-top:10px"><i style="width:'+Math.round(dn/30*100)+'%"></i></div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="newPlan">أفكار جديدة</button><button class="btn ghost sm" id="resetPlan">ابدأ من الأول</button></div></div>'+
+   '<div class="days">'+items.map(function(it,i){var d=i+1,dd=S.done.indexOf(d)>=0;return '<div class="day'+(dd?" done":"")+(d===cd?" today":"")+'"><div class="n">'+n(d)+'</div><div class="t"><div class="tag">'+it.f[1]+" "+it.f[0]+'</div><div>'+esc(it.t)+'</div></div><button class="ck" data-d="'+d+'" aria-label="تم">'+(dd?"✔":"○")+'</button></div>';}).join("")+'</div>';
+}
+function vMore(){
+  var m=tmp.more,back='<button class="btn ghost sm" id="mBack" style="margin-bottom:10px">← رجوع</button>';
+  if(m==="time"){return back+'<div class="card"><h2>أحسن وقت للنشر</h2><p class="muted">دي أوقات عامة لجمهور مصر مبنية على عادات الناس، مش رقم مضمون. جرّب وقارن بإحصائيات حسابك (Insights) وكرر اللي نجح.</p></div>'+TIMING.map(function(t){return '<div class="card"><h2 style="font-size:17px">'+t[0]+'</h2><p>⏰ '+t[1]+'</p><p class="muted">'+t[2]+'</p></div>';}).join("");}
+  if(m==="check"){var total=0,dn=0;Object.keys(CHECK).forEach(function(g){CHECK[g].forEach(function(x,i){total++;if(S.check[g+i])dn++;});});
+    return back+'<div class="card"><h2>تظبيط البروفايل</h2><div class="bar"><i style="width:'+Math.round(dn/total*100)+'%"></i></div><div class="muted" style="margin-top:6px">'+n(dn)+" من "+n(total)+'</div></div>'+
+     Object.keys(CHECK).map(function(g){return '<div class="card"><h2 style="font-size:16px">'+g+'</h2>'+CHECK[g].map(function(x,i){return '<label class="ck-item"><input type="checkbox" data-ck="'+g+i+'"'+(S.check[g+i]?" checked":"")+'><span>'+esc(x)+'</span></label>';}).join("")+'</div>';}).join("");}
+  if(m==="set"){return back+'<div class="card"><h2>الإعدادات</h2><label>مجالك الأساسي</label>'+nicheChips(S.niche,"ns")+'<label for="sn">اسمك أو اسم المحل</label><input id="sn" value="'+esc(S.name)+'"><label for="sc">المدينة</label><input id="sc" value="'+esc(S.city)+'"><button class="btn block" id="saveSet" style="margin-top:12px">حفظ</button></div>'+
+    '<div class="card"><h2>حسابي</h2><p class="muted">سجّل دخول علشان بياناتك تتحفظ وتفتحها من أي موبايل.</p><button class="btn block" id="acct2">دخول / حسابي</button></div>'+
+    '<div class="card"><h2>عن التطبيق</h2><p class="muted">نمو بيشتغل على موبايلك من غير نت، ومبيطلبش باسورد أي حساب سوشيال، ومبيشتريش ولا بيزوّد متابعين بشكل مصطنع.</p></div>';}
+  return '<div class="card"><h2>أكتر</h2><div class="days"><button class="btn ghost block" data-m="time">⏰ أحسن وقت للنشر</button><button class="btn ghost block" data-m="check">✅ قايمة تظبيط البروفايل</button><button class="btn ghost block" data-m="set">⚙️ الإعدادات والحساب</button></div></div>';
+}
+function render(){$("#view").innerHTML=tab==="home"?vHome():tab==="cap"?vCap():tab==="tags"?vTags():tab==="plan"?vPlan():vMore();drawTabs();}
+function go(t){tab=t;if(t==="more")tmp.more="menu";render();window.scrollTo(0,0);}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button,input");if(!b)return;var D=b.dataset||{};
+  if(D.t){go(D.t);return;}
+  if(b.id==="acct"||b.id==="acct2"){if(window.MHAuth)MHAuth.open();else toast("الحساب مش متاح دلوقتي");return;}
+  if(b.id==="doneBtn"){if(!doneToday()){var s=S.streak,diff=s.last?dayNum(today())-dayNum(s.last):99;s.count=(diff===1)?s.count+1:1;s.last=today();s.best=Math.max(s.best||0,s.count);save();toast("برافو! "+n(s.count)+" يوم 🔥");}render();return;}
+  if(b.id==="toCap"){go("cap");return;}
+  if(b.id==="toPlan"){go("plan");return;}
+  if(D.nc||D.nt||D.np||D.ns){S.niche=D.nc||D.nt||D.np||D.ns;tmp.sel={};tmp.capHtml="";tmp.bioHtml="";save();render();return;}
+  if(D.tone){tmp.cap.tone=D.tone;tmp.cap.topic=$("#topic").value;tmp.cap.ex=$("#detail").value;render();return;}
+  if(b.id==="genCap"){genCaps();return;}
+  if(b.id==="genBio"){genBios();return;}
+  if(D.copy){copy(tmp.outs[D.copy]);return;}
+  if(D.share){share(tmp.outs[D.share]);return;}
+  if(D.h){tmp.sel[D.h]=!tmp.sel[D.h];var y0=window.scrollY;render();window.scrollTo(0,y0);return;}
+  if(b.id==="mixTags"){var N=niche();tmp.sel={};shuffle(N.tags.big).slice(0,2).concat(shuffle(N.tags.mid).slice(0,3),shuffle(N.tags.small).slice(0,3)).forEach(function(x){tmp.sel[x]=1;});render();return;}
+  if(b.id==="copyTags"){var N2=niche(),p=[];["big","mid","small"].forEach(function(k){N2.tags[k].forEach(function(x){if(tmp.sel[x])p.push(x);});});if(!p.length){toast("اختار هاشتاجات الأول");return;}copy(p.join(" "));return;}
+  if(b.id==="startPlan"){S.planStart=today();S.done=[];S.seed=(Date.now()%100000)+1;save();render();return;}
+  if(b.id==="newPlan"){S.seed=(S.seed||1)+7919;save();render();return;}
+  if(b.id==="resetPlan"){if(confirm("تبدأ الخطة من الأول؟")){S.planStart="";S.done=[];save();render();}return;}
+  if(D.d){var d=+D.d,i=S.done.indexOf(d);if(i>=0)S.done.splice(i,1);else S.done.push(d);save();var y1=window.scrollY;render();window.scrollTo(0,y1);return;}
+  if(D.m){tmp.more=D.m;render();window.scrollTo(0,0);return;}
+  if(b.id==="mBack"){tmp.more="menu";render();return;}
+  if(b.id==="saveSet"){S.name=$("#sn").value.trim();S.city=$("#sc").value.trim();save();toast("اتحفظ ✔");return;}
+  if(D.ck){S.check[D.ck]=b.checked;save();var y2=window.scrollY;render();window.scrollTo(0,y2);return;}
+});
+
+load();render();
+if(window.MHAuth){
+  try{
+    var slot=document.createElement("div");slot.style.display="none";document.body.appendChild(slot);
+    MHAuth.init({appId:"numoo",getData:function(){return S;},applyData:function(d){if(d&&typeof d==="object"){for(var k in d)S[k]=d[k];try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}render();}},container:slot});
+  }catch(e){}
+}
+if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+})();
+</script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script><script src="../mh-ads.js" defer></script>
+</body>
+</html>

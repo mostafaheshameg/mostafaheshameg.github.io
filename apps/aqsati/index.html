@@ -93,9 +93,10 @@ label.f input{width:100%;height:var(--tap);border:1px solid var(--line);border-r
 .tools{display:flex;gap:8px;margin:0 0 10px}
 .tools input,.tools select{height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 10px;font-size:14px;font-family:inherit}
 .tools input{flex:1;min-width:0}
-.paynow{border:0;background:var(--pos-soft);color:var(--pos);border-radius:10px;height:32px;padding:0 12px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px}
+.paynow{border:0;background:var(--pos-soft);color:var(--pos);border-radius:10px;height:44px;padding:0 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px}
 .badges{font-size:13px;margin-top:6px;color:var(--ink2)}
 .wn li{margin:0 0 10px;font-size:14px}
+.cmph{font-weight:800;margin:10px 0 2px;color:var(--accent)}.cmpc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.8}.cmpc.win{border-color:#0f7a4a;background:rgba(15,122,74,.08)}.cmpv{margin-top:8px;font-weight:800;font-size:16px;text-align:center;color:#0f7a4a}.cmpv small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
 </style>
 <meta property="og:title" content="أقساطي"><meta property="og:description" content="احسب قسطك الشهري وتابع اللي دفعته واللي فاضل، من غير نت."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/aqsati/"><style>.seo-intro{max-width:520px;margin:0 auto;padding:24px 18px;font-family:inherit;line-height:1.8}.seo-intro h1{font-size:22px;margin:0 0 8px}.seo-intro li{margin:4px 0}</style><style>footer.site-foot{margin-bottom:96px}</style><style>.mhx-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}</style></head>
 <body>
@@ -115,7 +116,7 @@ var I={
 };
 var KEY="aqsati.v1", THEMEKEY="aqsati.theme";
 var store={v:1,plans:[]};
-var nf=new Intl.NumberFormat("en-US");
+var nf=new Intl.NumberFormat("ar-EG");
 function money(n){ return nf.format(Math.round(Math.abs(n)))+" ج.م"; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -141,7 +142,7 @@ function daysTo(d){ return Math.round((startOfDay(d)-startOfDay(new Date()))/864
 function nextInfo(p){ var i=nextIdx(p); if(i<0) return null; var d=dueDate(p,i); return {i:i,date:d,days:daysTo(d)}; }
 function dz(n){n=Math.abs(n);return n===1?"يوم":n===2?"يومين":(n>=3&&n<=10)?n+" أيام":n+" يوم";}
 function rel(n){ if(n<0) return "متأخر "+dz(n); if(n===0) return "النهارده"; if(n===1) return "بكرة"; return "بعد "+dz(n); }
-function dayLabel(d){ try{ return d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}); }catch(e){ return d.getDate()+"/"+(d.getMonth()+1); } }
+function dayLabel(d){ try{ return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long"}); }catch(e){ return d.getDate()+"/"+(d.getMonth()+1); } }
 function nearest(){
   var best=null; store.plans.forEach(function(p){ var n=nextInfo(p); if(n&&(!best||n.days<best.n.days)) best={p:p,n:n}; }); return best;
 }
@@ -151,7 +152,7 @@ function monthLabel(ym,i){
   var base=new Date((ym||"").slice(0,7)+"-01T00:00:00");
   if(isNaN(base.getTime())) base=new Date();
   var d=new Date(base.getFullYear(), base.getMonth()+i, 1);
-  try{ return d.toLocaleDateString("ar-EG-u-nu-latn",{month:"long",year:"numeric"}); }catch(e){ return (d.getMonth()+1)+"/"+d.getFullYear(); }
+  try{ return d.toLocaleDateString("ar-EG",{month:"long",year:"numeric"}); }catch(e){ return (d.getMonth()+1)+"/"+d.getFullYear(); }
 }
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme",t);
@@ -213,10 +214,11 @@ function renderHome(){
       + '<section class="summary"><div class="lbl">القسط الشهري الكلي</div><div class="big">'+money(t.monthly)+'</div>'
         + '<div class="chips"><div class="chip"><div class="t">إجمالي المتبقي</div><div class="v">'+money(t.left)+'</div></div>'
         + '<div class="chip"><div class="t">عدد الأقساط</div><div class="v">'+store.plans.length+'</div></div></div>'+burden+lateTxt+'</section>'+nextCard
+      + '<div style="margin:0 0 12px"><button class="btn ghost wide" data-cmp style="width:100%;min-height:44px">قارن عرضين</button></div>'
       + '<div class="sectionhead"><h2>الأقساط</h2><span class="count">'+store.plans.length+' حاجة</span></div>'
       + tools + list + empty
       + '<div class="footnote">كل حاجة بتتحسب على موبايلك، والتطبيق شغال من غير نت.'
-        + '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>'
+        + '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
     + '</main>'
     + '<button class="fab" data-newplan>'+I.plus+'قسط جديد</button>';
   var qb=document.getElementById("qBox"), sb=document.getElementById("sortBox");
@@ -231,8 +233,65 @@ function payPng(p,i,cb,sn){
   x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,150);x.direction="rtl";x.textAlign="center";x.fillStyle="#fff";x.font="bold 46px "+F;x.fillText("إيصال دفع قسط",W/2,92);
   function row(y,k,v,big){x.textAlign="right";x.fillStyle="#6b7780";x.font="28px "+F;x.fillText(k,W-60,y);x.textAlign="left";x.fillStyle="#12191d";x.font=(big?"bold 44px ":"bold 30px ")+F;x.fillText(v,60,y);x.strokeStyle="#e5eaed";x.lineWidth=2;x.beginPath();x.moveTo(60,y+30);x.lineTo(W-60,y+30);x.stroke();}
   row(250,"القسط",String(p.name).slice(0,26));if(p.vendor)row(335,"الجهة",String(p.vendor).slice(0,26));
-  row(430,"عن شهر",monthLabel(p.start,i));row(530,"المبلغ",money(m),true);row(620,"المدفوع",pc+" من "+total);if(sn){x.textAlign="center";x.fillStyle="#8a979e";x.font="22px "+F;x.fillText("تاريخ الإيصال: "+new Date(sn.ts).toLocaleDateString("ar-EG-u-nu-latn"),W/2,780);}row(710,"المتبقي",money(m*Math.max(0,total-pc)),true);
+  row(430,"عن شهر",monthLabel(p.start,i));row(530,"المبلغ",money(m),true);row(620,"المدفوع",pc+" من "+total);if(sn){x.textAlign="center";x.fillStyle="#8a979e";x.font="22px "+F;x.fillText("تاريخ الإيصال: "+new Date(sn.ts).toLocaleDateString("ar-EG"),W/2,780);}row(710,"المتبقي",money(m*Math.max(0,total-pc)),true);
   x.textAlign="center";x.fillStyle="#8a979e";x.font="24px "+F;x.fillText("أقساطي",W/2,820);cv.toBlob(cb,"image/png");
+}
+
+/* ---- قارن عرضين ---- */
+var CMPF=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:1});
+function cN(v){return CMPF.format(v);}
+function cMoney(v){return new Intl.NumberFormat("ar-EG",{maximumFractionDigits:0}).format(Math.round(v))+" ج.م";}
+function cNum(el){var v=parseFloat(String(el.value||"").replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,""));return isFinite(v)?v:0;}
+function cmpCalc(o){
+  if(!(o.cash>0&&o.m>0&&o.n>=1))return null;
+  var fin=o.cash-o.down,total=o.down+o.m*o.n,extra=total-o.cash,rate=0;
+  if(fin<=0)return null;
+  if(o.m*o.n>fin){var lo=0,hi=1;for(var i=0;i<80;i++){var r=(lo+hi)/2,pv=r<1e-9?o.m*o.n:o.m*(1-Math.pow(1+r,-o.n))/r;if(pv>fin)lo=r;else hi=r;}rate=(lo+hi)/2;}
+  return {total:total,extra:extra,extraPct:extra/o.cash*100,rate:rate*100,yr:rate*1200,fin:fin};
+}
+function cmpRead(){return ["a","b"].map(function(k){return {cash:cNum(document.getElementById("c"+k+"1")),down:cNum(document.getElementById("c"+k+"2")),m:cNum(document.getElementById("c"+k+"3")),n:Math.round(cNum(document.getElementById("c"+k+"4")))};});}
+function cmpVerdict(r,o){
+  if(!r[0]||!r[1])return null;
+  var d=r[0].total-r[1].total,cashDiff=o[0].cash!==o[1].cash;
+  if(Math.abs(d)<1)return {t:"العرضين تكلفتهم واحدة",w:-1,d:0,cashDiff:cashDiff};
+  var w=d<0?0:1;return {t:"عرض "+(w?"ب":"أ")+" أرخص بـ "+cMoney(Math.abs(d)),w:w,d:Math.abs(d),cashDiff:cashDiff};
+}
+function cmpHtml(){
+  var o=cmpRead(),r=[cmpCalc(o[0]),cmpCalc(o[1])],v=cmpVerdict(r,o);
+  var h=['أ','ب'].map(function(nm,i){var x=r[i];
+    if(!x)return '<div class="cmpc"><b>عرض '+nm+'</b><div>اكتب السعر والقسط والشهور</div></div>';
+    return '<div class="cmpc'+(v&&v.w===i?' win':'')+'"><b>عرض '+nm+'</b><div>هتدفع كله <b>'+cMoney(x.total)+'</b></div><div>زيادة عن الكاش <b>'+cMoney(x.extra)+'</b> ('+cN(x.extraPct)+'٪)</div><div>الفايدة الحقيقية <b>'+cN(x.rate)+'٪ في الشهر</b> · ≈ '+cN(x.yr)+'٪ في السنة</div></div>';}).join("");
+  return h+(v?'<div class="cmpv">'+v.t+(v.cashDiff?' <small>(السعر الكاش مختلف بين العرضين، المقارنة على إجمالي اللي هتدفعه)</small>':'')+'</div>':'');
+}
+function cmpSheet(){
+  function fl(k,nm){return '<div class="row2"><label class="f"><span>سعر الكاش</span><input id="c'+k+'1" type="text" inputmode="decimal" placeholder="٠"></label><label class="f"><span>المقدم</span><input id="c'+k+'2" type="text" inputmode="decimal" placeholder="٠"></label></div><div class="row2"><label class="f"><span>القسط الشهري</span><input id="c'+k+'3" type="text" inputmode="decimal" placeholder="٠"></label><label class="f"><span>عدد الشهور</span><input id="c'+k+'4" type="text" inputmode="numeric" placeholder="١٢"></label></div>';}
+  openSheet('<h3>قارن عرضين</h3><div class="hint" style="margin:0 0 8px">اكتب تفاصيل كل عرض، والتطبيق يقولك مين الأرخص بجد.</div>'
+    +'<div class="cmph">عرض أ</div>'+fl("a")+'<div class="cmph">عرض ب</div>'+fl("b")
+    +'<div id="cmpRes"></div><div class="row"><button class="btn wide" id="cmpShare" style="width:100%;margin-top:10px">ابعت المقارنة كصورة</button></div>');
+  var upd=function(){document.getElementById("cmpRes").innerHTML=cmpHtml();};
+  ["a","b"].forEach(function(k){for(var i=1;i<=4;i++)document.getElementById("c"+k+i).addEventListener("input",upd);});
+  document.getElementById("cmpShare").addEventListener("click",function(){
+    var o=cmpRead(),r=[cmpCalc(o[0]),cmpCalc(o[1])];if(!r[0]||!r[1]){toast("اكتب بيانات العرضين الأول");return;}
+    cmpPng(o,r,sendPng);});
+}
+function cmpPng(o,r,cb){
+  var W=800,H=1120,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d"),v=cmpVerdict(r,o);
+  var ac=(getComputedStyle(document.documentElement).getPropertyValue("--accent")||"#1d4ed8").trim()||"#1d4ed8",F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,150);x.direction="rtl";x.textAlign="center";x.fillStyle="#fff";x.font="bold 46px "+F;x.fillText("مقارنة عرضين تقسيط",W/2,92);
+  function row(y,k,a,b,win){x.textAlign="right";x.fillStyle="#6b7780";x.font="26px "+F;x.fillText(k,W-40,y);x.textAlign="center";x.font="bold 30px "+F;x.fillStyle=win===0?"#0f7a4a":"#12191d";x.fillText(a,270,y);x.fillStyle=win===1?"#0f7a4a":"#12191d";x.fillText(b,120,y);x.strokeStyle="#e5eaed";x.lineWidth=2;x.beginPath();x.moveTo(40,y+26);x.lineTo(W-40,y+26);x.stroke();}
+  x.textAlign="center";x.font="bold 30px "+F;x.fillStyle=ac;x.fillText("عرض أ",270,210);x.fillText("عرض ب",120,210);
+  var y=270,w=v?v.w:-1;
+  row(y,"سعر الكاش",cMoney(o[0].cash),cMoney(o[1].cash));y+=80;
+  row(y,"المقدم",cMoney(o[0].down),cMoney(o[1].down));y+=80;
+  row(y,"القسط الشهري",cMoney(o[0].m),cMoney(o[1].m));y+=80;
+  row(y,"عدد الشهور",cN(o[0].n),cN(o[1].n));y+=80;
+  row(y,"هتدفع كله",cMoney(r[0].total),cMoney(r[1].total),w);y+=80;
+  row(y,"زيادة عن الكاش",cMoney(r[0].extra),cMoney(r[1].extra),w);y+=80;
+  row(y,"الفايدة في الشهر",cN(r[0].rate)+"٪",cN(r[1].rate)+"٪",r[0].rate<r[1].rate?0:r[0].rate>r[1].rate?1:-1);y+=80;
+  row(y,"الفايدة في السنة",cN(r[0].yr)+"٪",cN(r[1].yr)+"٪",r[0].rate<r[1].rate?0:r[0].rate>r[1].rate?1:-1);y+=90;
+  x.textAlign="center";x.fillStyle="#0f7a4a";x.font="bold 38px "+F;x.fillText(v?v.t:"",W/2,y+30);
+  x.fillStyle="#8a979e";x.font="22px "+F;x.fillText("حساب تقريبي من الأرقام المكتوبة.",W/2,H-70);x.font="24px "+F;x.fillText("أقساطي",W/2,H-30);
+  cv.toBlob(function(b){cb(b);},"image/png");
 }
 function sendPng(b){if(!b){toast("مقدرتش أعمل الإيصال");return;}var f=null;try{f=new File([b],"receipt.png",{type:"image/png"});}catch(e){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
@@ -240,7 +299,7 @@ function sendPng(b){if(!b){toast("مقدرتش أعمل الإيصال");return;
 function receiptLog(p){
   var L=(p.receipts||[]).slice().reverse(),h='<h3>سجل الإيصالات</h3>';
   if(!L.length)h+='<div class="hint">لسه مفيش إيصالات.</div>';
-  L.forEach(function(r,k){h+='<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>'+esc(monthLabel(p.start,r.i))+'</b><div class="hint" style="margin:0">'+esc(new Date(r.ts).toLocaleDateString("ar-EG-u-nu-latn"))+' · مدفوع '+r.pc+'</div></div><button class="btn ghost" data-rr="'+k+'" style="height:40px;padding:0 14px">صورة</button></div>';});
+  L.forEach(function(r,k){h+='<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>'+esc(monthLabel(p.start,r.i))+'</b><div class="hint" style="margin:0">'+esc(new Date(r.ts).toLocaleDateString("ar-EG"))+' · مدفوع '+r.pc+'</div></div><button class="btn ghost" data-rr="'+k+'" style="height:40px;padding:0 14px">صورة</button></div>';});
   h+='<button class="btn ghost" id="rlBack" style="width:100%;margin-top:10px">رجوع</button>';
   openSheet(h);
   sheetEl.querySelectorAll("[data-rr]").forEach(function(b){b.addEventListener("click",function(){var r=L[+b.dataset.rr];payPng(p,r.i,sendPng,r);});});
@@ -420,11 +479,12 @@ function settingsSheet(){
 
 /* ---------- v2 features ---------- */
 function shareText(t){
+  t=String(t).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});
   if(navigator.share){ navigator.share({text:t}).catch(function(){}); return; }
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
 }
 function summaryText(){
-  var t=totals(), L=["ملخص أقساطي ("+new Date().toLocaleDateString("ar-EG-u-nu-latn")+")"];
+  var t=totals(), L=["ملخص أقساطي ("+new Date().toLocaleDateString("ar-EG")+")"];
   store.plans.forEach(function(p){ var n=nextInfo(p); L.push("• "+p.name+": "+money(planMonthly(p))+" / شهر"+(n?" · الجاي "+dayLabel(n.date):" · خلص")); });
   L.push("القسط الشهري الكلي: "+money(t.monthly)); L.push("إجمالي المتبقي: "+money(t.left)); return L.join("\n");
 }
@@ -478,6 +538,7 @@ document.addEventListener("click",function(e){
 },true);
 
 document.addEventListener("click",function(e){
+  if(e.target.closest("[data-cmp]")){ cmpSheet(); return; }
   if(e.target.closest("[data-newplan]")){ newPlanSheet(); return; }
   if(e.target.closest("[data-settings]")){ settingsSheet(); return; }
   var open=e.target.closest("[data-open]");
@@ -572,5 +633,17 @@ trim();
 })();
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+<script>
+(function(){
+  var D="٠١٢٣٤٥٦٧٨٩",re=/[0-9]/g,busy=0;
+  var ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t){var a=Array.prototype.slice.call(arguments);a[0]=String(t).replace(re,function(d){return D[d];});return ft.apply(this,a);};
+  function skip(n){for(var e=n.parentNode;e&&e.nodeType===1;e=e.parentNode){var t=e.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||t==="OPTION"||t==="SCRIPT"||t==="STYLE"||t==="FOOTER"||e.getAttribute("dir")==="ltr"||(e.classList&&e.classList.contains("site-foot")))return true;}return false;}
+  function conv(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode())){re.lastIndex=0;if(re.test(n.nodeValue)&&!skip(n))L.push(n);}
+    re.lastIndex=0;L.forEach(function(x){x.nodeValue=x.nodeValue.replace(re,function(d){return D[d];});});}
+  function run(){busy=0;try{conv(document.body);}catch(e){}}
+  new MutationObserver(function(){if(!busy){busy=1;requestAnimationFrame(run);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  run();
+})();
+</script>
 </body>
 </html>
