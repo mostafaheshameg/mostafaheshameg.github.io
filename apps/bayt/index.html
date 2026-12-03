@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مصاريف البيت الشهرية</title>
+<meta name="description" content="فواتير البيت الثابتة كل شهر: إيجار، كهربا، نت، جمعية. عليك كام لسه الشهر ده. من غير نت.">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta property="og:title" content="مصاريف البيت الشهرية"><meta property="og:description" content="فواتير البيت الثابتة وعليك كام لسه."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#12171d;--ink2:#56616c;--ink3:#8a949e;--line:#e1e6ee;--accent:#1d4ed8;--accent-soft:#e3ebfd;--pos:#0b7a52;--pos-soft:#e2f4ec;--neg:#c0392b;--neg-soft:#fdecea;--r:18px;--tap:44px}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1118;--card:#141b24;--ink:#eef2f7;--ink2:#a2afbd;--ink3:#78879a;--line:#232e3b;--accent:#7fa6ff;--accent-soft:#14213f;--pos:#3ddc9a;--pos-soft:#0f2b22;--neg:#ff8a7a;--neg-soft:#3a1c18}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",system-ui,Tahoma,Arial,sans-serif;line-height:1.6;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px;display:flex;align-items:center;gap:10px}
+h1{font-size:21px;margin:0;font-weight:700;flex:1}
+.optbtn{height:var(--tap);padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;font:inherit;font-size:14px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}.card h2 small{font-size:12px;color:var(--ink3);font-weight:400}
+.card p.in{margin:0 0 10px;font-size:14px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chip .x{color:var(--ink3);font-weight:400;font-size:16px;line-height:1}
+.addrow{display:flex;gap:8px;margin-top:10px}
+input,select{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit}
+.addrow input{flex:1}
+.btn{min-height:var(--tap);border-radius:14px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 16px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--card);color:var(--neg);border:1px solid var(--line)}
+.btn.full{width:100%}
+.row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:inherit;font:inherit;color:var(--ink)}
+.item:last-of-type{border-bottom:0}
+.item .t{flex:1;min-width:0}.item .t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .t span{font-size:12.5px;color:var(--ink2)}.item .a{font-weight:800;font-size:15px}
+.res .line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.res .line:last-child{border-bottom:0}
+.nud{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--ink2)}.nud span{flex:1}.nud .btn{min-height:38px;padding:0 12px;font-size:13px;white-space:nowrap}
+.bill{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.bill:last-child{border-bottom:0}.tick{width:var(--tap);height:var(--tap);flex:none;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:#fff;font-size:22px;cursor:pointer;font-family:inherit}.bill.ok .tick{background:var(--pos);border-color:var(--pos)}.bill .t{flex:1;min-width:0;background:none;border:0;text-align:inherit;font:inherit;color:var(--ink);cursor:pointer;padding:0}.bill .t b{display:block;font-size:15px}.bill .t span{font-size:12.5px;color:var(--ink2)}.bill.ok .t b{text-decoration:line-through;color:var(--ink3)}.bill .a{font-weight:800;font-size:15px}.late span{color:var(--neg)!important;font-weight:700}.mon{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mon button{width:var(--tap);height:var(--tap);border:1px solid var(--line);background:var(--card);border-radius:14px;font-size:20px;color:var(--ink);cursor:pointer}.mon b{font-size:17px}
+.me{font-size:30px;font-weight:800;margin:6px 0 10px}
+.pos{color:var(--pos);font-weight:700}.neg{color:var(--neg);font-weight:700}
+.pay{background:var(--accent-soft);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;font-family:inherit;color:var(--ink);text-align:inherit}
+div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);white-space:nowrap}.pay.sd{background:var(--pos-soft)}.pay.sd span{text-decoration:line-through;color:var(--ink3)}.pay.sd i{color:var(--pos);font-weight:700}
+.pay b{color:var(--accent)}
+.tot{font-size:26px;font-weight:800;margin:0 0 2px}.tots{font-size:13px;color:var(--ink2)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
+.hint{font-size:12px;color:var(--ink3);margin-top:10px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
+.toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{color:inherit}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+var KEY="bayt.v1",st={bills:[],paid:{}},ym=cur(),el;
+var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function cur(){var d=new Date();return d.getFullYear()*12+d.getMonth();}
+function key(m){var y=Math.floor(m/12),n=m%12+1;return y+"-"+(n<10?"0":"")+n;}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.bills)){st=o;if(!st.paid)st.paid={};}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function ar(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/٫/g,".").replace(/٬/g,"");}
+function num(v){var n=parseFloat(ar(v).replace(/,/g,"."));return isFinite(n)&&n>=0?n:NaN;}
+function fmt(n){n=Math.round(n*100)/100;return n.toLocaleString("ar-EG",{maximumFractionDigits:2});}
+function dim(m){return new Date(Math.floor(m/12),m%12+1,0).getDate();}
+function isP(b,m){return (st.paid[key(m)]||[]).indexOf(b.id)>=0;}
+function setP(b,m,v){var k=key(m),a=(st.paid[k]||[]).filter(function(x){return x!==b.id;});if(v)a.push(b.id);st.paid[k]=a;save();}
+function dueDay(b,m){return Math.min(b.d,dim(m));}
+function status(b,m){if(isP(b,m))return "";var c=cur();if(m>c)return "";var d=new Date().getDate(),dd=dueDay(b,m);if(m<c)return "late";if(dd<d)return "late";if(dd===d)return "today";if(dd-d<=3)return "soon";return "";}
+function render(){
+ var h='<div class="wrap"><header class="top"><h1>مصاريف البيت الشهرية</h1></header>';
+ var m=ym,L=st.bills.slice().sort(function(a,b){return dueDay(a,m)-dueDay(b,m);});
+ h+='<div class="mon"><button data-m="-1" aria-label="الشهر اللي فات">›</button><b>'+MN[m%12]+" "+Math.floor(m/12)+'</b><button data-m="1" aria-label="الشهر اللي بعده">‹</button></div>';
+ if(!L.length){h+='<div class="card"><h2>ابدأ بأول فاتورة</h2><p class="in">ضيف الحاجات اللي بتتدفع كل شهر: الإيجار، الكهربا، النت، الجمعية. هتتسجل مرة واحدة وتظهر كل شهر.</p><button class="btn full" data-add="1">+ فاتورة</button></div>';}
+ else{
+  var tot=0,left=0,n=0;L.forEach(function(b){tot+=b.a;if(!isP(b,m)){left+=b.a;n++;}});
+  h+='<div class="card"><div class="tots">'+(n?"لسه عليك الشهر ده":"الشهر ده خلص")+'</div><div class="tot">'+(n?fmt(left)+" ج.م":"كله اتدفع ✓")+'</div><div class="tots">'+(n?n+" من "+L.length+" فواتير · الإجمالي "+fmt(tot)+" ج.م":"إجمالي الشهر "+fmt(tot)+" ج.م")+'</div></div>';
+  h+='<div class="card">';
+  L.forEach(function(b){var p=isP(b,m),s=status(b,m),sub="يوم "+dueDay(b,m)+(s==="late"?" · متأخرة":s==="today"?" · النهارده":s==="soon"?" · قريب":"");
+   h+='<div class="bill'+(p?" ok":"")+(s==="late"?" late":"")+'"><button class="tick" data-tick="'+b.id+'" aria-label="'+(p?"الغي الدفع":"اتدفعت")+'">'+(p?"✓":"")+'</button><button class="t" data-edit="'+b.id+'"><b>'+esc(b.n)+'</b><span>'+sub+'</span></button><span class="a">'+fmt(b.a)+'</span></div>';});
+  h+='<div class="row"><button class="btn ghost" data-add="1">+ فاتورة</button></div></div>';
+ }
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ document.getElementById("app").innerHTML=h;
+}
+function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);var i=s.querySelector("input");if(i&&!i.value)i.focus();}
+function close(){var s=document.getElementById("sc");if(s)s.remove();}
+function form(b){
+ sheet('<h3>'+(b?"تعديل الفاتورة":"فاتورة جديدة")+'</h3><label>الاسم</label><input id="fn" maxlength="30" placeholder="مثلا: الكهربا" value="'+esc(b?b.n:"")+'"><label>المبلغ (ج.م)</label><input id="fa" inputmode="decimal" placeholder="٠" value="'+(b?b.a:"")+'"><label>بتستحق يوم كام في الشهر؟ (١ إلى ٣١)</label><input id="fd" inputmode="numeric" placeholder="مثلا: ١٠" value="'+(b?b.d:"")+'"><div class="hint">لو الشهر أقصر، هتستحق آخر يوم فيه.</div><div class="row"><button class="btn" id="fs">حفظ</button>'+(b?'<button class="btn danger" id="fx">مسح</button>':'<button class="btn ghost" id="fc">لأ</button>')+'</div>');
+ document.getElementById("fs").onclick=function(){var n=document.getElementById("fn").value.trim(),a=num(document.getElementById("fa").value),d=Math.round(num(document.getElementById("fd").value));
+  if(!n){toast("اكتب اسم الفاتورة");return;}if(!(a>=0)||isNaN(a)){toast("المبلغ مش واضح");return;}if(!(d>=1&&d<=31)){toast("اليوم من ١ لـ ٣١");return;}
+  if(b){b.n=n;b.a=a;b.d=d;}else st.bills.push({id:"b"+Date.now().toString(36),n:n,a:a,d:d});save();close();render();};
+ var c=document.getElementById("fc");if(c)c.onclick=close;
+ var x=document.getElementById("fx");if(x)x.onclick=function(){var snap=JSON.stringify(st);st.bills=st.bills.filter(function(z){return z.id!==b.id;});save();close();render();toast("اتمسحت","تراجع",function(){st=JSON.parse(snap);save();render();});};
+}
+document.addEventListener("click",function(e){var t=e.target,x;
+ if((x=t.closest("[data-m]"))){var v=ym+parseInt(x.getAttribute("data-m"),10);if(v<cur()-24||v>cur()+12)return;ym=v;render();return;}
+ if((x=t.closest("[data-tick]"))){var b=st.bills.filter(function(z){return z.id===x.getAttribute("data-tick");})[0];if(!b)return;var was=isP(b,ym),mm=ym;setP(b,mm,!was);render();toast(was?"اتلغى الدفع":"اتدفعت ✓","تراجع",function(){setP(b,mm,was);render();});return;}
+ if((x=t.closest("[data-edit]"))){var b2=st.bills.filter(function(z){return z.id===x.getAttribute("data-edit");})[0];if(b2)form(b2);return;}
+ if(t.closest("[data-add]")){form(null);return;}
+});
+function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
+load();render();
+})();
+</script>
+<script src="/auth.js"></script>
+<script src="/mh-admin.js"></script>
+<script src="/mh-notify.js?v=3" defer></script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
