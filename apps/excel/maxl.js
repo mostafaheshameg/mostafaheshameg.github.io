@@ -19606,5 +19606,37 @@ function mxlXpcCmb(){
  });
 }
 
+/* fxsym: formula symbols accessory bar — appears above the phone keyboard for any formula input */
+(function(){
+ var symBar=null,bound=null;
+ var SYMS=["=","+","-","*","/","(",")",":",",","<",">","&","\"","$","%","^",";"];
+ function isFxInp(el){return el&&el.tagName==="INPUT"&&(el.classList.contains("xwrite")||el.classList.contains("rwrite")||el.id==="fin"||/^xf\d+/.test(el.id));}
+ function mkBar(){
+  var b=document.createElement("div");b.className="fxsym";
+  b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:10000;display:none;direction:ltr;background:#f8fafc;border-top:1px solid #cbd5e1;padding:6px 8px calc(6px + env(safe-area-inset-bottom));flex-wrap:wrap;gap:6px;justify-content:center;box-shadow:0 -2px 8px rgba(0,0,0,.08)";
+  SYMS.forEach(function(t){
+   var btn=document.createElement("button");btn.type="button";btn.textContent=t;btn.setAttribute("aria-label","أدخل "+t);
+   btn.style.cssText="min-width:38px;min-height:38px;border:1px solid #94a3b8;border-bottom:2px solid #64748b;border-radius:8px;background:#fff;font:700 15px Consolas,monospace;color:#1e293b;touch-action:manipulation";
+   btn.addEventListener("pointerdown",function(e){e.preventDefault();});
+   btn.addEventListener("pointerup",function(e){
+    e.preventDefault();
+    if(!bound)return;var inp=bound;
+    var st=inp.selectionStart==null?inp.value.length:inp.selectionStart,en=inp.selectionEnd==null?inp.value.length:inp.selectionEnd;
+    inp.value=inp.value.slice(0,st)+t+inp.value.slice(en);
+    var p=st+t.length;try{inp.setSelectionRange(p,p);}catch(_){}
+    inp.focus();
+   });
+   b.appendChild(btn);
+  });
+  document.body.appendChild(b);return b;
+ }
+ function place(){if(!symBar)return;var off=0;var vv=window.visualViewport;if(vv)off=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);var kb=document.getElementById("mhkb");if(kb&&kb.style.display!=="none")off=Math.max(off,kb.offsetHeight);symBar.style.bottom=off+"px";}
+ var tick=null;
+ function show(inp){bound=inp;if(!symBar)symBar=mkBar();symBar.style.display="flex";place();setTimeout(place,80);setTimeout(place,250);if(!tick)tick=setInterval(function(){if(symBar&&symBar.style.display!=="none")place();},400);}
+ function hideSoon(){setTimeout(function(){var a=document.activeElement;if(isFxInp(a)){show(a);return;}if(symBar)symBar.style.display="none";bound=null;},120);}
+ document.addEventListener("focusin",function(e){if(isFxInp(e.target))show(e.target);});
+ document.addEventListener("focusout",function(e){if(isFxInp(e.target))hideSoon();});
+ if(window.visualViewport){window.visualViewport.addEventListener("resize",place);window.visualViewport.addEventListener("scroll",place);}
+})();
 window.MAXL={home:maxlHome,cat:maxlCat,ex:exRun,qz:qzRun,fc:fcRun,bh:bhRun,race:mxlRaceIntro,ghost:mxlGhostIntro,clinic:mxlClinic,iv:ivRun,tr:mxlTr,rq:mxlRq,map:mxlMap,sc:mxlScList,sci:mxlSc,teach:mxlTeach,plan:mxlPlan,mist:mxlMist,sr:mxlSr,bdg:mxlBdg,cert:mxlCert,cap:mxlCap,lab:mxlLabList,tpl:mxlTpl,qk:mxlQkHome,wk:mxlWk,pz:mxlPzList,ch:mxlChStudio,sv:mxlSv,exlib:mxlExLibCat,fx:mxlFxRun,tools:mxlTools,gen:mxlGen,duel:mxlDuel,life:mxlLife,lifer:mxlLifeRun,story:mxlStory,storyd:mxlStoryDay,audit:mxlAudit,audc:mxlAuditCase,bank:mxlBank,bankc:mxlBankCase,rep:mxlRep,repc:mxlRepCase,look:mxlLook,lookc:mxlLookCase,qst:mxlQst,qstc:mxlQstCase,shft:mxlShft,shftc:mxlShftCase,txt:mxlTxt,txtc:mxlTxtCase,stat:mxlStat,statc:mxlStatCase,cls:mxlCls,clsc:mxlClsCase,vte:mxlVte,vtec:mxlVteCase,pct:mxlPct,pctc:mxlPctCase,att:mxlAtt,attc:mxlAttCase,dpt:mxlDpt,dptc:mxlDptCase,err:mxlErr,errc:mxlErrCase,bl:mxlBl,blc:mxlBlCase,lg:mxlLg,lgc:mxlLgCase,ab:mxlAb,abc:mxlAbCase,dt:mxlDt,dtc:mxlDtCase,rb:mxlRb,rbc:mxlRbCase,rd:mxlRd,rdc:mxlRdCase,fin:mxlFin,hunt:mxlHunt,huntc:mxlHuntCase,pred:mxlPred,predc:mxlPredCase,asm:mxlAsm,asmc:mxlAsmCase,cmp:mxlCmp,cmpc:mxlCmpCase,rsc:mxlRsc,rscc:mxlRscCase,tale:mxlTale,talec:mxlTaleCase,hcd:mxlHcd,hcdc:mxlHcdCase,dep:mxlDep,depc:mxlDepCase,clk:mxlClk,clkc:mxlClkCase,prot:mxlProt,protc:mxlProtCase,gs:mxlGs,gsc:mxlGsCase,cp:mxlCp,cpc:mxlCpCase,nm:mxlNm,nmc:mxlNmCase,dv:mxlDv,dvc:mxlDvCase,dnum:mxlDnum,dnumc:mxlDnumCase,flt:mxlFlt,fltc:mxlFltCase,chf:mxlChf,chfc:mxlChfCase,inv:mxlInv,invc:mxlInvCase,tgt:mxlTgt,tgtc:mxlTgtCase,shr:mxlShr,shrc:mxlShrCase,brk:mxlBrk,brkc:mxlBrkCase,wif:mxlWif,wifc:mxlWifCase,tim:mxlTim,timc:mxlTimCase,lon:mxlLon,lonc:mxlLonCase,ezm:mxlEzm,ezmc:mxlEzmCase,grw:mxlGrw,grwc:mxlGrwCase,cur:mxlCur,curc:mxlCurCase,stk:mxlStk,stkc:mxlStkCase,txm:mxlTxm,txmc:mxlTxmCase,bnz:mxlBnz,bnzc:mxlBnzCase,dyw:mxlDyw,dywc:mxlDywCase,rtg:mxlRtg,rtgc:mxlRtgCase,ksh:mxlKsh,kshc:mxlKshCase,stw:mxlStw,stwc:mxlStwCase,khr:mxlKhr,khrc:mxlKhrCase,drg:mxlDrg,drgc:mxlDrgCase,bqt:mxlBqt,bqtc:mxlBqtCase,hsl:mxlHsl,hslc:mxlHslCase,wsf:mxlWsf,wsfc:mxlWsfCase,ord:mxlOrd,ordc:mxlOrdCase,gym:mxlGym,gymc:mxlGymCase,ktb:mxlKtb,ktbc:mxlKtbCase,ksm:mxlKsm,ksmc:mxlKsmCase,tzk:mxlTzk,tzkc:mxlTzkCase,trm:mxlTrm,trmc:mxlTrmCase,tnk:mxlTnk,tnkc:mxlTnkCase,qsm:mxlQsm,qsmc:mxlQsmCase,shn:mxlShn,shnc:mxlShnCase,ywm:mxlYwm,ywmc:mxlYwmCase,njh:mxlNjh,njhc:mxlNjhCase,msf:mxlMsf,msfc:mxlMsfCase,swq:mxlSwq,swqc:mxlSwqCase,dqq:mxlDqq,dqqc:mxlDqqCase,srr:mxlSrr,srrc:mxlSrrCase,mtr:mxlMtr,mtrc:mxlMtrCase,fkh:mxlFkh,fkhc:mxlFkhCase,wzn:mxlWzn,wznc:mxlWznCase,prk:mxlPrk,prkc:mxlPrkCase,qta:mxlQta,qtac:mxlQtaCase,dkh:mxlDkh,dkhc:mxlDkhCase,gsl:mxlGsl,gslc:mxlGslCase,trt:mxlTrt,trtc:mxlTrtCase,mws:mxlMws,mwsc:mxlMwsCase,hyt:mxlHyt,hytc:mxlHytCase,syd:mxlSyd,sydc:mxlSydCase,lst:mxlLst,lstc:mxlLstCase,zbn:mxlZbn,zbnc:mxlZbnCase,eys:mxlEys,eysc:mxlEysCase,mdb:mxlMdb,mdbc:mxlMdbCase,blt:mxlBlt,bltc:mxlBltCase,rhl:mxlRhl,rhlc:mxlRhlCase,xpc:mxlXpc,xpcp:mxlXpcPage,mkh:mxlMkh,mkhc:mxlMkhCase,pk:mxlPk,pkc:mxlPkCase,ev:mxlEv,evc:mxlEvCase,cat:function(){return mxCat;},catv:maxlCat,data:function(){return MAXL_DATA;},curCat:function(){return mxCat;},bind:bindClicks,ready:function(){return true;}};
 })();
