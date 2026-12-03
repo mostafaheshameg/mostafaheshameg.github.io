@@ -35,6 +35,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--pos);border-radius:99px}
 .emptyg .eico{width:56px;height:56px;color:var(--brand,#0e7490);margin:0 auto 10px;display:block}.esteps{list-style:none;counter-reset:s;margin:0 0 12px;padding:0;text-align:right}.esteps li{counter-increment:s;position:relative;padding:6px 34px 6px 0;font-size:14px;color:var(--ink)}.esteps li:before{content:counter(s);position:absolute;right:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}.eex{background:var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ink2);margin:0 0 16px}
 .turn{background:var(--card);border:2px solid var(--brand,#0e7490);border-radius:var(--r);padding:12px 14px;margin:0 0 12px}.turn .tt{font-size:12.5px;color:var(--ink2)}.turn .tn{font-size:22px;font-weight:800}.turn .td{font-size:14px;color:var(--ink2)}.turn.done{border-color:var(--line)}.ordh{font-size:14px;font-weight:700;margin:4px 2px 6px}.mem.cur{outline:2px solid var(--brand,#0e7490);outline-offset:-2px;border-radius:12px;background:var(--line)}
+.swp{display:block;margin-top:4px;padding:2px 0;background:none;border:0;color:var(--brand,#0e7490);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}
 .empty{text-align:center;padding:34px 18px;border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}.empty h3{margin:0 0 6px;font-size:17px}.empty p{color:var(--ink2);font-size:14px;margin:0 0 16px}
 .btn{background:var(--accent);color:#fff;border:0;border-radius:14px;height:var(--tap);padding:0 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 :root[data-theme="dark"] .btn{color:#06222a}
@@ -169,13 +170,31 @@ function turnLine(c){
   ds=c.due?'يوم '+d.getDate()+' '+MN[d.getMonth()]:'في '+mLabel(c,ci);
   return '<div class="turn"><div class="tt">الدور الشهر ده على</div><div class="tn">'+esc(m.name)+'</div><div class="td">يقبض '+money(pot(c))+' · '+ds+'</div></div>';
 }
+function swapSheet(c,a){
+  var h='<h3 id="sheetTitle">بدّل دور '+esc(c.members[a].name)+' مع مين؟</h3><p class="sub" style="margin:0 0 10px;color:var(--ink2);font-size:14px">دور '+esc(c.members[a].name)+' الحالي: '+MN[ymAdd(c.start,a).m]+'</p>';
+  c.members.forEach(function(m,k){if(k===a)return;h+='<button class="btn ghost swpick" data-pk="'+k+'" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:8px"><span>'+esc(m.name)+'</span><span style="color:var(--ink2);font-size:13px">'+MN[ymAdd(c.start,k).m]+'</span></button>';});
+  h+='<button class="btn ghost" data-no style="width:100%">لأ</button>';
+  openSheet(h);
+  sheet.querySelector("[data-no]").onclick=closeSheet;
+  Array.prototype.forEach.call(sheet.querySelectorAll("[data-pk]"),function(b){b.onclick=function(){swapConfirm(c,a,+b.dataset.pk);};});
+}
+function swapConfirm(c,a,b){
+  var A=c.members[a],B=c.members[b];
+  openSheet('<h3 id="sheetTitle">تبديل الدور</h3><p style="margin:0 0 14px;font-size:15px">'+esc(A.name)+' هيقبض في '+MN[ymAdd(c.start,b).m]+' و'+esc(B.name)+' هيقبض في '+MN[ymAdd(c.start,a).m]+'. اللي دفعوه بيفضل مسجل على كل واحد زي ما هو.</p><div class="row"><button class="btn" data-yes>أيوه، بدّل</button><button class="btn ghost" data-no>لأ</button></div>');
+  sheet.querySelector("[data-no]").onclick=closeSheet;
+  sheet.querySelector("[data-yes]").onclick=function(){
+    var sel=view.sel;
+    c.members[a]=B;c.members[b]=A;save();closeSheet();buzz();renderCircle(c.id,sel);
+    toast("اتبدّل الدور","تراجع",function(){c.members[a]=A;c.members[b]=B;save();renderCircle(c.id,sel);});
+  };
+}
 function renderCircle(id,sel){
   var c=find(id);if(!c){renderHome();return;}
   var ci=curIdx(c);if(sel==null)sel=clampIdx(c);
   view={name:"circle",id:id,sel:sel};
   var h='<div class="wrap"><header class="top"><button class="back" data-home>← كل الجمعيات</button><div class="topbar"><h1>'+esc(c.name)+'</h1><span class="spacer"></span><button class="iconbtn" data-edit aria-label="تعديل">✎</button></div><div class="psub">'+n(c)+' أعضاء · '+money(c.amount)+' كل شهر · القبض '+money(pot(c))+'</div>'+(function(){var di=dueInfo(c);return di?'<div class="due '+di.k+'" style="margin-top:2px">'+di.t+(c.due?' · يوم '+c.due+' كل شهر':'')+pillN()+'</div>':(c.due?'<div class="due">ميعاد الدفع يوم '+c.due+' كل شهر</div>':'');})()+'</header>';
   if(c.note)h+='<div class="note">'+esc(c.note)+'</div>';
-  h+=turnLine(c);
+  if(sel!==ci)h+=turnLine(c);
   h+='<div class="months">';
   for(var i=0;i<n(c);i++){var full=paidIn(c,i)===n(c);h+='<button class="mchip'+(i===sel?" on":"")+(i===ci?" now":"")+(full?" full":"")+'" data-m="'+i+'"><b>'+(i+1)+'</b>'+MN[ymAdd(c.start,i).m]+'</button>';}
   h+='</div>';
@@ -184,7 +203,7 @@ function renderCircle(id,sel){
   h+='<div class="ordh">ترتيب القبض</div><ul class="list">';
   c.members.forEach(function(m,k){
     var p=m.paid&&m.paid[sel];
-    h+='<li class="mem'+(k===ci?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr"> '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===ci?"دوره الشهر ده":k===sel?"بيقبض الشهر ده":(k<ci?"قبض في ":"هيقبض في ")+MN[ymAdd(c.start,k).m])+'</span></span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
+    h+='<li class="mem'+(k===ci?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr"> '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===ci?"دوره الشهر ده":k===sel?"بيقبض الشهر ده":(k<ci?"قبض في ":"هيقبض في ")+MN[ymAdd(c.start,k).m])+'</span>'+(n(c)>1?'<button class="swp" data-swap="'+k+'">⇄ بدّل الدور</button>':'')+'</span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
   });
   h+='</ul><div class="row"><button class="btn ghost" data-share>ابعت الكشف'+pillU()+'</button><button class="btn ghost" data-allpaid>الكل دفع</button></div><div class="row"><button class="btn ghost" data-img>صورة الكشف للمشاركة</button></div><div class="row"><button class="btn ghost" data-remind>ذكّر اللي لسه'+pillN()+'</button><button class="btn ghost" data-csv>Excel'+pillN()+'</button></div>'+foot()+'</div>';
   root.innerHTML=h;
@@ -336,6 +355,7 @@ document.addEventListener("click",function(e){
   var o=t.closest("[data-open]");if(o){renderCircle(o.dataset.open);return;}
   if(view.name!=="circle")return;
   var c=find(view.id);if(!c)return;
+  var sw=t.closest("[data-swap]");if(sw){swapSheet(c,+sw.dataset.swap);return;}
   var m=t.closest("[data-m]");if(m){renderCircle(c.id,+m.dataset.m);return;}
   var g=t.closest("[data-tog]");
   if(g){var k=+g.dataset.tog,mem=c.members[k];if(!mem.paid)mem.paid=[];var was=!!mem.paid[view.sel];mem.paid[view.sel]=!was;save();buzz();var sc=window.scrollY;renderCircle(c.id,view.sel);window.scrollTo(0,sc);var vs=view.sel;toast((was?"اتشال الدفع: ":"اتسجل الدفع: ")+mem.name,"تراجع",function(){mem.paid[vs]=was;save();renderCircle(c.id,vs);});return;}
