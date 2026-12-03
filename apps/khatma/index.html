@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ختمة العيلة</title>
+<meta name="description" content="وزّع أجزاء القرآن الـ30 على العيلة، كل واحد يحجز جزءه ويعلّم لما يخلّصه، وابعت صورة بالحالة للجروب. من غير نت.">
+<meta name="theme-color" content="#0b7a52">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a52'/%3E%3Cpath d='M32 18c-6-4-14-4-20-1v30c6-3 14-3 20 1 6-4 14-4 20-1V17c-6-3-14-3-20 1z' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M32 18v30' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<meta property="og:title" content="ختمة العيلة"><meta property="og:description" content="وزّع أجزاء القرآن على العيلة وتابع مين خلّص."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#12191d;--ink2:#56646c;--ink3:#8a979e;--line:#e1e8e5;--accent:#0b7a52;--accent-soft:#e2f4ec;--gold:#e9a62b;--gold-soft:#fff1c9;--r:18px;--tap:44px}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1311;--card:#141d1a;--ink:#eef3f1;--ink2:#a2b3ad;--ink3:#78898f;--line:#233029;--accent:#3ddc9a;--accent-soft:#0f2b22;--gold-soft:#3a2f12}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",system-ui,Tahoma,Arial,sans-serif;line-height:1.6;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px;display:flex;align-items:center;gap:10px}
+h1{font-size:21px;margin:0;font-weight:700;flex:1}
+.optbtn{height:var(--tap);padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;font:inherit;font-size:14px;cursor:pointer}
+.summary{background:linear-gradient(160deg,var(--accent-soft),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0 12px}
+.summary .lbl{font-size:13px;color:var(--ink2)}.summary .big{font-size:28px;font-weight:800;margin:2px 0 8px}
+.seg{display:flex;height:9px;background:var(--line);border-radius:99px;overflow:hidden}.seg i{display:block;height:100%}.seg .d{background:var(--accent)}.seg .c{background:var(--gold)}
+.stats{display:flex;gap:8px;margin-top:12px}.stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:12px;color:var(--ink2)}.stats b{display:block;font-size:16px;color:var(--ink)}
+.left{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.left h2{font-size:15px;margin:0 0 8px}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:40px;height:36px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 8px}
+.allin{color:var(--accent);font-weight:700;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 6px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.tile b{font-size:19px;line-height:1.2}.tile span{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.tile.c{background:var(--gold-soft);border-color:var(--gold)}.tile.d{background:var(--accent-soft);border-color:var(--accent)}.tile.d span{color:var(--accent);font-weight:700}
+.row{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;min-height:var(--tap);border-radius:14px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 12px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--card);color:#c0392b;border:1px solid var(--line)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:18px}.sheet .sub{font-size:13px;color:var(--ink2);margin:0 0 10px}
+.sheet input,.sheet textarea{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit}
+.sheet textarea{height:130px;padding:10px 12px}
+.hint{font-size:12px;color:var(--ink3);margin-top:10px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
+.toast button{background:none;border:0;color:var(--gold);font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{color:inherit}
+.ded{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.fin{font-size:12.5px;color:var(--ink3);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+var KEY="khatma.v1";
+/* JN: juz opening words - PENDING HUMAN CHECK. Swap this single line only. */
+var JN=["الم","سيقول","تلك الرسل","لن تنالوا","والمحصنات","لا يحب الله","وإذا سمعوا","ولو أننا","قال الملأ","واعلموا","يعتذرون","وما من دابة","وما أبرئ","ربما","سبحان الذي","قال ألم","اقترب","قد أفلح","وقال الذين","أمّن خلق","اتل ما أوحي","ومن يقنت","وما لي","فمن أظلم","إليه يرد","حم","قال فما خطبكم","قد سمع الله","تبارك","عمّ"];
+var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+/* TODO(release): replace __DUA_TEXT__ with the exact supplication wording supplied by the reviewer. While it is unreplaced the card stays hidden. */
+var DUA="__DUA_TEXT__";
+function duaOn(){return DUA&&DUA.indexOf("__DUA")!==0;}
+var st=fresh();
+function fresh(){var j=[];for(var i=0;i<30;i++)j.push({w:"",d:0});return {v:1,name:"",ded:"",rounds:0,juz:j};}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.juz)&&o.juz.length===30)st=o;}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function snap(){return JSON.stringify(st.juz);}
+function restore(s){st.juz=JSON.parse(s);save();render();}
+function counts(){var d=0,c=0,f=[];st.juz.forEach(function(j,i){if(j.d)d++;else if(j.w)c++;else f.push(i+1);});return {d:d,c:c,f:f};}
+function title(){return st.name||"ختمة العيلة";}
+function names(){var s={},a=[];st.juz.forEach(function(j){if(j.w&&!s[j.w]){s[j.w]=1;a.push(j.w);}});return a.slice(0,8);}
+function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>';}
+function render(){
+  var k=counts(),h='<div class="wrap"><header class="top"><h1>'+esc(title())+'</h1><button class="optbtn" data-opt>خيارات</button></header>';
+  h+='<div class="summary">'+(st.ded?'<div class="ded">'+esc(st.ded)+'</div>':'')+'<div class="lbl">خلص</div><div class="big">'+k.d+' من 30</div><div class="seg"><i class="d" style="width:'+(k.d/30*100)+'%"></i><i class="c" style="width:'+(k.c/30*100)+'%"></i></div><div class="stats"><div><b>'+k.d+'</b>خلّصوا</div><div><b>'+k.c+'</b>محجوزة</div><div><b>'+k.f.length+'</b>فاضل</div></div></div>';
+  if(!k.c&&!k.d){h+='<div class="left"><h2>ابدأ من هنا</h2><p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">اضغط على أي جزء واحجزه باسم اللي هيقرأه، أو اكتب الأسماء وكلهم يتوزعوا مرة واحدة. بعدها ابعت صورة للجروب.</p><button class="btn" data-dist style="width:100%">وزّع الأجزاء على الأسماء</button></div>';}
+  else{h+='<div class="left"><h2>اللي فاضل</h2>';
+  if(k.f.length){h+='<div class="chips">'+k.f.map(function(n){return '<button class="chip" data-j="'+(n-1)+'">'+n+'</button>';}).join("")+'</div>';}
+  else h+='<div class="allin">كل الأجزاء اتحجزت ✓</div>';
+  h+='</div>';}
+  if(k.d===30&&duaOn())h+='<div class="left"><h2>الختمة خلصت</h2><p style="margin:0 0 10px;font-size:16px;line-height:2">'+esc(DUA)+'</p><button class="btn ghost" data-dua style="width:100%">ابعت للجروب</button></div>';
+  h+='<div class="grid">';
+  st.juz.forEach(function(j,i){h+='<button class="tile'+(j.d?' d':j.w?' c':'')+'" data-j="'+i+'"><b>'+(i+1)+'</b><span>'+(j.w?esc(j.w):'فاضي')+'</span></button>';});
+  h+='</div><div class="row"><button class="btn" data-img>صورة للمشاركة</button><button class="btn ghost" data-txt>ابعت كنص</button></div>'+(k.c||k.d?'<div class="row"><button class="btn ghost" data-dist>وزّع الباقي على ناس</button></div>':'');
+  if(st.rounds)h+='<div class="fin">ختمات خلصت قبل كده: '+st.rounds+'</div>';
+  h+=foot()+'</div>';
+  document.getElementById("app").innerHTML=h;
+}
+var sheet=null;
+function openSheet(h){closeSheet();sheet=document.createElement("div");sheet.className="scrim";sheet.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+h+'</div>';sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});document.body.appendChild(sheet);return sheet;}
+function closeSheet(){if(sheet){sheet.remove();sheet=null;}}
+var tt;function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
+function jsheet(i){
+  var j=st.juz[i],s,h='<h3>الجزء '+(i+1)+'</h3><p class="sub">'+esc(JN[i])+'</p>';
+  if(!j.w){
+    h+='<input id="nm" placeholder="اسم اللي هيقرأه" maxlength="24" autocomplete="off">';
+    var rn=names();if(rn.length)h+='<div class="chips" style="margin-top:10px">'+rn.map(function(n){return '<button class="chip" data-pick="'+esc(n)+'">'+esc(n)+'</button>';}).join("")+'</div>';
+    h+='<div class="row"><button class="btn" id="ok">احجزه</button><button class="btn ghost" id="no">لأ</button></div>';
+    s=openSheet(h);var inp=s.querySelector("#nm");
+    function go(v){v=(v||"").trim();if(!v){toast("اكتب الاسم");return;}var p=snap();j.w=v.slice(0,24);j.d=0;save();closeSheet();render();toast("اتحجز الجزء "+(i+1)+" لـ "+j.w,"تراجع",function(){restore(p);});}
+    s.querySelector("#ok").onclick=function(){go(inp.value);};s.querySelector("#no").onclick=closeSheet;
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")go(inp.value);});
+    Array.prototype.forEach.call(s.querySelectorAll("[data-pick]"),function(b){b.onclick=function(){go(b.getAttribute("data-pick"));};});
+    return;
+  }
+  h+='<p class="sub" style="font-size:15px;color:var(--ink)">'+esc(j.w)+(j.d?' · خلّصه ✓':' · لسه بيقرأه')+'</p>';
+  h+='<div class="row">'+(j.d?'<button class="btn ghost" id="un">رجّعه لمحجوز</button>':'<button class="btn" id="dn">خلّصه</button>')+'</div>';
+  h+='<label style="display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px">غيّر الاسم</label><input id="nm" value="'+esc(j.w)+'" maxlength="24" autocomplete="off"><div class="row"><button class="btn ghost" id="sv">احفظ الاسم</button><button class="btn danger" id="fk">فكّ الحجز</button></div>';
+  s=openSheet(h);
+  function act(fn,msg){var p=snap();fn();save();closeSheet();render();toast(msg,"تراجع",function(){restore(p);});}
+  var dn=s.querySelector("#dn"),un=s.querySelector("#un");
+  if(dn)dn.onclick=function(){act(function(){j.d=1;},"الجزء "+(i+1)+" خلص");};
+  if(un)un.onclick=function(){act(function(){j.d=0;},"رجع محجوز");};
+  s.querySelector("#sv").onclick=function(){var v=s.querySelector("#nm").value.trim();if(!v){toast("اكتب الاسم");return;}act(function(){j.w=v.slice(0,24);},"اتغيّر الاسم");};
+  s.querySelector("#fk").onclick=function(){act(function(){j.w="";j.d=0;},"الجزء "+(i+1)+" رجع فاضي");};
+}
+function distSheet(){
+  var k=counts();
+  if(!k.f.length){toast("كل الأجزاء اتحجزت");return;}
+  var s=openSheet('<h3>وزّع الباقي على ناس</h3><p class="sub">فاضل '+k.f.length+' جزء. اكتب كل اسم في سطر، والأجزاء بتتقسم عليهم بالتساوي.</p><textarea id="ns" placeholder="أحمد&#10;منى&#10;محمود"></textarea><div class="row"><button class="btn" id="ok">وزّع</button><button class="btn ghost" id="no">لأ</button></div><div class="hint">الأجزاء المحجوزة قبل كده مش بتتغير.</div>');
+  s.querySelector("#no").onclick=closeSheet;
+  s.querySelector("#ok").onclick=function(){
+    var l=s.querySelector("#ns").value.split("\n").map(function(x){return x.trim().slice(0,24);}).filter(Boolean);
+    if(!l.length){toast("اكتب اسم واحد على الأقل");return;}
+    var p=snap(),f=counts().f,base=Math.floor(f.length/l.length),extra=f.length%l.length,pos=0;
+    l.forEach(function(nm,idx){var c=base+(idx<extra?1:0);for(var q=0;q<c;q++){st.juz[f[pos]-1].w=nm;st.juz[f[pos]-1].d=0;pos++;}});
+    save();closeSheet();render();toast("اتوزّعت "+f.length+" جزء على "+l.length,"تراجع",function(){restore(p);});
+  };
+}
+function optSheet(){
+  var s=openSheet('<h3>خيارات</h3><label style="display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px">اسم الختمة</label><input id="tn" value="'+esc(st.name)+'" placeholder="ختمة العيلة" maxlength="30"><label style="display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px">إهداء الختمة (اختياري)</label><input id="td" value="'+esc(st.ded)+'" placeholder="مثلاً: ختمة عن روح جدي" maxlength="40"><div class="row"><button class="btn ghost" id="sn">احفظ</button></div><div class="row"><button class="btn danger" id="nw">ختمة جديدة (يفضّي كل الأجزاء)</button></div><div class="hint">البيانات محفوظة على موبايلك بس، ومفيش حاجة بتتبعت لأي حد غير لما إنت تشارك الصورة.</div>');
+  s.querySelector("#sn").onclick=function(){st.name=s.querySelector("#tn").value.trim().slice(0,30);st.ded=s.querySelector("#td").value.trim().slice(0,40);save();closeSheet();render();};
+  s.querySelector("#nw").onclick=function(){
+    var k=counts(),msg=k.d===30?'الختمة خلصت. تبدأ واحدة جديدة؟':'لسه '+(30-k.d)+' جزء ما خلصوش. تفضّي الأجزاء كلها وتبدأ من الأول؟';
+    var s2=openSheet('<h3>ختمة جديدة</h3><p class="sub" style="font-size:15px;color:var(--ink)">'+msg+'</p><div class="row"><button class="btn" id="y">أيوه، ابدأ</button><button class="btn ghost" id="n">لأ</button></div>');
+    s2.querySelector("#n").onclick=closeSheet;
+    s2.querySelector("#y").onclick=function(){var p=snap(),pr=st.rounds,wasAll=k.d===30;if(wasAll)st.rounds++;st.juz=fresh().juz;save();closeSheet();render();toast("بدأت ختمة جديدة","تراجع",function(){st.rounds=pr;restore(p);});};
+  };
+}
+function groups(){var g={},o=[];st.juz.forEach(function(j,i){if(!j.w)return;if(!g[j.w]){g[j.w]={n:j.w,a:[],dn:[]};o.push(g[j.w]);}(j.d?g[j.w].dn:g[j.w].a).push(i+1);});return o;}
+function dstr(){var d=new Date();return d.getDate()+" "+MN[d.getMonth()];}
+function textShare(){
+  var k=counts(),L=[title()+" · "+dstr()];if(st.ded)L.push(st.ded);L.push("خلص "+k.d+" من 30");
+  var g=groups();g.forEach(function(x){var p=[];if(x.dn.length)p.push("خلّص: "+x.dn.join("، "));if(x.a.length)p.push("لسه: "+x.a.join("، "));L.push(x.n+" - "+p.join(" | "));});
+  L.push(k.f.length?"اللي فاضل: "+k.f.join("، "):"كل الأجزاء اتحجزت");
+  window.open("https://wa.me/?text="+encodeURIComponent(L.join("\n")),"_blank","noopener");
+}
+function fit(x,t,max,size,weight,F){var s=size;x.font=weight+" "+s+"px "+F;while(x.measureText(t).width>max&&s>12){s-=1;x.font=weight+" "+s+"px "+F;}}
+function png(cb){
+  var W=800,cw=144,ch=96,gap=10,cols=5,k=counts(),F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+  var leftTxt=k.f.length?k.f.join("، "):"";var rowsN=6,gridTop=250,H=gridTop+rowsN*(ch+gap)+(k.f.length?170:110);
+  var cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");x.direction="rtl";
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#0b7a52";x.fillRect(0,0,W,170);
+  x.textAlign="center";x.fillStyle="#fff";fit(x,title(),W-80,46,"bold",F);x.fillText(title(),W/2,78);
+  x.font="28px "+F;x.fillText("خلص "+k.d+" من 30 · "+dstr(),W/2,st.ded?112:124);if(st.ded){fit(x,st.ded,W-100,26,"bold",F);x.fillText(st.ded,W/2,150);}
+  var bx=40,bw=W-80,by=196;x.fillStyle="#e1e8e5";x.fillRect(bx,by,bw,16);x.fillStyle="#0b7a52";x.fillRect(bx+bw-bw*k.d/30,by,bw*k.d/30,16);x.fillStyle="#e9a62b";x.fillRect(bx+bw-bw*(k.d+k.c)/30,by,bw*k.c/30,16);
+  x.textAlign="center";x.fillStyle="#56646c";x.font="24px "+F;x.fillText("خلّصوا "+k.d+" · محجوزة "+k.c+" · فاضل "+k.f.length,W/2,238);
+  var gx=(W-(cols*cw+(cols-1)*gap))/2;
+  st.juz.forEach(function(j,i){
+    var r=Math.floor(i/cols),c=i%cols,cx=W-gx-(c+1)*cw-c*gap+0,cy=gridTop+10+r*(ch+gap);
+    var bg=j.d?"#e2f4ec":j.w?"#fff1c9":"#f3f5f6",bd=j.d?"#0b7a52":j.w?"#e9a62b":"#d5dcdf";
+    x.fillStyle=bg;x.fillRect(cx,cy,cw,ch);x.strokeStyle=bd;x.lineWidth=2;x.strokeRect(cx+1,cy+1,cw-2,ch-2);
+    x.textAlign="center";x.fillStyle="#12191d";x.font="bold 34px "+F;x.fillText(String(i+1),cx+cw/2,cy+42);
+    x.fillStyle=j.d?"#0b7a52":"#56646c";if(j.w){fit(x,j.w,cw-14,22,j.d?"bold":"normal",F);x.fillText(j.w,cx+cw/2,cy+78);}else{x.font="22px "+F;x.fillStyle="#9aa6ac";x.fillText("فاضي",cx+cw/2,cy+78);}
+  });
+  var y=gridTop+10+rowsN*(ch+gap)+14;x.textAlign="center";
+  if(k.f.length){x.fillStyle="#12191d";x.font="bold 28px "+F;x.fillText("اللي فاضل",W/2,y+20);x.fillStyle="#56646c";var words=leftTxt.split(" ");var line="",yy=y+60;x.font="bold 30px "+F;words.forEach(function(w){var t=line?line+" "+w:w;if(x.measureText(t).width>W-100&&line){x.fillText(line,W/2,yy);yy+=42;line=w;}else line=t;});if(line)x.fillText(line,W/2,yy);}
+  else{x.fillStyle="#0b7a52";x.font="bold 30px "+F;x.fillText("كل الأجزاء اتحجزت",W/2,y+30);}
+  x.fillStyle="#8a979e";x.font="22px "+F;x.fillText("ختمة العيلة",W/2,H-20);
+  cv.toBlob(cb,"image/png");
+}
+function shareImg(){png(function(b){if(!b){toast("مقدرتش أعمل الصورة");return;}var f=null;try{f=new File([b],"khatma.png",{type:"image/png"});}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="khatma.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");});}
+document.addEventListener("click",function(e){var t=e.target,el;
+  if((el=t.closest("[data-j]"))){jsheet(+el.getAttribute("data-j"));return;}
+  if(t.closest("[data-img]")){shareImg();return;}
+  if(t.closest("[data-dua]")){window.open("https://wa.me/?text="+encodeURIComponent(DUA),"_blank","noopener");return;}
+  if(t.closest("[data-txt]")){textShare();return;}
+  if(t.closest("[data-dist]")){distSheet();return;}
+  if(t.closest("[data-opt]")){optSheet();return;}
+});
+load();render();
+})();
+</script>
+<script src="/auth.js"></script>
+<script src="/mh-admin.js"></script>
+<script src="/mh-notify.js?v=3" defer></script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>

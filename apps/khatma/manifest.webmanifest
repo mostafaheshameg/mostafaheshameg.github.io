@@ -1,0 +1,35 @@
+{
+  "name": "ختمة العيلة",
+  "short_name": "ختمة العيلة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f6",
+  "theme_color": "#0b7a52",
+  "description": "وزّع أجزاء القرآن الـ30 على العيلة، كل واحد يحجز جزءه ويعلّم لما يخلّصه، وابعت صورة بالحالة للجروب. من غير نت.",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
