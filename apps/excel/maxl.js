@@ -1561,7 +1561,7 @@ function mxlGen(ci){
  var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">🧠 '+esc(tpl.fn)+'</span> <span class="chip">مستوى '+LVLN[lvl]+'</span>'
  +'<div class="sub" style="margin-top:6px">تمرين متولّد على مقاسك: بيتجدد كل مرة، وبيتظبط على مستواك وغلطاتك.'+(st.ok?' حليت '+st.ok+' '+plT(st.ok)+' متولّد في القسم ده قبل كده.':'')+'</div>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(g.ask)+'</div>'
- +gridPrev(g.setup)
+ +gridPrev(g.setup,g.cell)
  +mxlHowBox("gen",0)+'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
@@ -1580,6 +1580,7 @@ function mxlGen(ci){
   var raw={};Object.keys(g.setup).forEach(function(k){raw[k]=g.setup[k];});
   raw[g.cell]=v;
   var got;try{got=FX.makeSheet(raw).get(g.cell);}catch(e){got=null;}
+  if(got&&got.err){p.tr++;p.weak[tpl.fn]=(p.weak[tpl.fn]||0)+1;mistAdd({k:"gen",ci:ci,fn:tpl.fn});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(g.hint);return;}
   var want=g.need,ok=false;
   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
   else if(typeof want==="boolean"){ok=got===want;}
@@ -1662,7 +1663,7 @@ function mxlDuelPlay(seed,ci){
   window.MXL_DUEL_CUR={i:i,ans:g.ans,fn:r.fn,ci:r.ci,seed:seed,cat:ci};
   var h='<div class="card"><span class="chip">🤝 تمرين '+(i+1)+'/5</span> <span class="chip">'+esc(MAXL_DATA[r.ci].cat)+'</span> <span class="chip">'+esc(r.fn)+'</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(g.ask)+'</div>'
-  +gridPrev(g.setup)
+  +gridPrev(g.setup,g.cell)
   +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
   +'<div class="row2"><button class="btn" id="mxOk" style="flex:1">تحقّق من الإجابة</button></div>'
   +'<div class="feedback" id="mxfb"></div></div>';
@@ -2650,7 +2651,7 @@ function mxlQstCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=qstSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"qst",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"qst",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"qst",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الحسبة دي محتاجة دالة "+q.raw+".";return;}
   var want=q.need,ok=typeof got==="number"&&Math.abs(got-want)<1;
   if(ok){
@@ -2776,7 +2777,7 @@ function mxlShftCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=shftSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"shft",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"shft",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"shft",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الحسبة دي محتاجة دالة "+q.raw+".";return;}
   var want=q.need,ok=false;
   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
@@ -2904,7 +2905,7 @@ function mxlTxtCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=txtSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"txt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"txt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"txt",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس المهمة دي محتاجة تستخدم "+q.raw+".";return;}
   var want=q.need,ok=false;
   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<1e-6;}
@@ -3037,7 +3038,7 @@ function mxlStatCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=statSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"stat",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"stat",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"stat",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس التحليل ده محتاج دالة "+q.raw+".";return;}
   var want=q.need,ok=typeof got==="number"&&Math.abs(got-want)<0.051;
   if(ok){
@@ -3174,7 +3175,7 @@ function mxlClsCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=clsSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"cls",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"cls",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"cls",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس القرار ده محتاج دالة "+q.raw+".";return;}
   var want=q.need,ok=false;
   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
@@ -3309,7 +3310,7 @@ function mxlVteCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=vteSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"vte",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"vte",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"vte",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الفرز ده محتاج دالة "+q.raw+".";return;}
   var want=q.need,ok=false;
   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
@@ -3451,7 +3452,7 @@ function mxlPctCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=pctSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"pct",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"pct",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"pct",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الحسبة دي محتاجة دالة "+q.raw+".";return;}
   var want=q.need,ok=false;
   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
@@ -3597,7 +3598,7 @@ function mxlAttCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=attSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"att",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"att",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"att",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الحسبة دي محتاجة دالة "+q.raw+".";return;}
   var want=q.need,ok=false;
   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
@@ -3733,7 +3734,7 @@ function mxlDptCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var raw=dptSetup(cs);raw.G1=v;
   var got;try{got=FX.makeSheet(raw).get("G1");}catch(e){got=null;}
-  if(got&&got.err){mistAdd({k:"dpt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+".<br>تلميح: "+esc(q.hint);return;}
+  if(got&&got.err){mistAdd({k:"dpt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ "+esc(got.err)+": "+esc(errAr(got.err))+"<br>تلميح: "+esc(q.hint);return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"dpt",si:ci,ei:qi});fb.className="feedback bad";fb.textContent="قريب! بس الحسبة دي محتاجة دالة "+q.raw+".";return;}
   var want=q.need,ok=false;
   if(typeof want==="number"){ok=typeof got==="number"&&Math.abs(got-want)<0.051;}
@@ -4531,7 +4532,7 @@ function mxlDtCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"dt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"dt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"dt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الحل ده محتاج "+esc(q.raw)+" في المعادلة."+hint;return;}
   var ok=dtEq(got,q.need);
   if(!ok){mistAdd({k:"dt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(dtShow(got,q.need))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
@@ -4832,7 +4833,7 @@ function mxlPkCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"pk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"pk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"pk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الحل ده محتاج "+esc(q.raw)+" في المعادلة."+hint;return;}
   var ok=pkEq(got,q.need);
   if(!ok){mistAdd({k:"pk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(pkShow(got,q.need))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
@@ -4958,7 +4959,7 @@ function mxlRdCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"rd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"rd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"rd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الحل ده محتاج "+esc(q.raw)+" في المعادلة."+hint;return;}
   var ok=rdEq(got,q.need);
   if(!ok){mistAdd({k:"rd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(rdShow(got,q.need))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
@@ -5237,7 +5238,7 @@ function mxlHuntCase(ci,pick){
   if(v.charAt(0)!=="="){fb2.className="feedback bad";fb2.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var ref=cs.col+(cs.bi+1);
   var got=hnGet(hnCells(cs,v),ref),want=hnGet(hnCells(cs,cs.ok),ref);
-  if(got&&got.err){fb2.className="feedback bad";fb2.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>.";return;}
+  if(got&&got.err){fb2.className="feedback bad";fb2.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err));return;}
   if(!hnEq(got,want)){fb2.className="feedback bad";fb2.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(hnShow(got))+"</bdi> وده لسه مش المظبوط. فكّر المعادلة المفروض تعمل إيه بالظبط.";return;}
   var bad=false;
   cs.alts.forEach(function(a){
@@ -6880,6 +6881,7 @@ function ssave(){
 }
 function mx$(s){return document.querySelector(s);}
 function escM(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function errAr(e){var m={"#NAME?":"غالبًا اسم الدالة متكتب غلط. راجع حروف اسم الدالة.","#VALUE!":"قيمة مش مفهومة. راجع الأقواس وأنواع القيم في المعادلة.","#DIV/0!":"قسمة على صفر أو على خلية فاضية.","#REF!":"مرجع خلية مش موجود.","#N/A":"القيمة المطلوبة مش موجودة في النطاق.","#NUM!":"رقم مش صالح للدالة دي.","#NULL!":"النطاقات مش متقاطعة."};return m[e]||"في خطأ في المعادلة. راجعها خطوة خطوة.";}
 function esc(s){return (typeof window.esc==="function")?window.esc(s):escM(s);}
 function escF(s){return (typeof window.escF==="function")?window.escF(s):escM(s);}
 function mmss(u){u=Math.max(0,Math.round(u));return Math.floor(u/60)+":"+("0"+(u%60)).slice(-2);}
@@ -6996,8 +6998,9 @@ function maxlCat(ci){
  mxBindCopy();
 }
 /* ===== محرك التمارين والامتحان (نفس أسلوب التطبيق) ===== */
-function gridPrev(setup){
+function gridPrev(setup,mark){
  var sh=FX.makeSheet(setup),cells=Object.keys(setup).filter(function(a){return /^[A-H]\d+$/.test(a);});
+ if(mark&&/^[A-H]\d+$/.test(mark)&&cells.indexOf(mark)<0)cells.push(mark);
  if(!cells.length)return "";
  var maxR=0,maxC=0;
  cells.forEach(function(a){var m=/^([A-H])(\d+)$/.exec(a);maxC=Math.max(maxC,"ABCDEFGH".indexOf(m[1]));maxR=Math.max(maxR,+m[2]);});
@@ -7005,7 +7008,10 @@ function gridPrev(setup){
  for(var c=0;c<=maxC;c++)h+="<th>"+"ABCDEFGH"[c]+"</th>";
  h+="</tr>";
  for(var r=1;r<=maxR;r++){h+='<tr><th class="rn">'+r+"</th>";
-  for(var c2=0;c2<=maxC;c2++){var a="ABCDEFGH"[c2]+r;h+="<td>"+esc(sh.display(a))+"</td>";}
+  for(var c2=0;c2<=maxC;c2++){var a="ABCDEFGH"[c2]+r;
+   if(a===mark&&!(a in setup))h+='<td style="background:#fef9c3;font-weight:700;text-align:center">✍️</td>';
+   else if(a===mark)h+='<td style="background:#fef9c3">'+esc(sh.display(a))+"</td>";
+   else h+="<td>"+esc(sh.display(a))+"</td>";}
   h+="</tr>";}
  return h+"</table></div>";
 }
@@ -7512,7 +7518,7 @@ function ivRun(){
    };
   }else{
    var cell=Object.keys(q.need)[0];
-   mx$("#app").innerHTML=head+gridPrev(q.setup)
+   mx$("#app").innerHTML=head+gridPrev(q.setup,cell)
     +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
     +'<div class="row2"><button class="btn" id="ivOk">رد على المحاور</button></div><div class="feedback" id="ivfb"></div></div>';
    var inp=mx$("#mxin");
@@ -8000,7 +8006,7 @@ function mxlSc(i){
   var h='<div class="card"><span class="chip">'+sc.icon+" "+esc(sc.t)+'</span> <span class="chip">خطوة '+(idx+1)+'/'+sc.steps.length+'</span>'
   +(idx===0?'<div class="sub" style="margin-top:6px">'+esc(sc.d)+'</div>':'')
   +'<div class="taskbox"><b>الخطوة '+(idx+1)+':</b> '+esc(st.ask)+' <span class="chip" dir="ltr">'+st.cell+'</span></div>'
-  +gridPrev(prevSetup(solved))
+  +gridPrev(prevSetup(solved),st.cell)
   +(idx>0?'<div class="sub" style="margin-top:4px">الخلايا اللي حسبتها قبل كده ظاهرة بنتايجها في الشيت — تقدر تستخدمها في معادلتك.</div>':'')
   +'<input id="scin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
   +'<div class="row2"><button class="btn g" id="scSkip">تخطي</button><button class="btn" id="scOk">تحقّق</button></div>'
@@ -8266,7 +8272,7 @@ function mistRetry(ts){
   var cell=Object.keys(it.need)[0];
   mx$("#app").innerHTML='<div class="card"><span class="chip">📓 '+esc(it.src)+'</span>'
   +'<div class="taskbox" style="margin-top:8px"><b>المطلوب:</b> '+esc(it.ask)+' <span class="chip" dir="ltr">'+cell+'</span></div>'
-  +gridPrev(it.setup)
+  +gridPrev(it.setup,cell)
   +'<input id="mrin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
   +'<button class="btn" id="mrOk">تحقّق</button><div class="feedback" id="mrfb"></div></div>';
   var inp=mx$("#mrin");
@@ -8424,7 +8430,7 @@ function srRun(ts){
   var cell=Object.keys(it.need)[0];
   mx$("#app").innerHTML='<div class="card"><span class="chip">🧠 '+esc(it.src)+'</span>'
   +'<div class="taskbox" style="margin-top:8px"><b>المطلوب:</b> '+esc(it.ask)+' <span class="chip" dir="ltr">'+cell+'</span></div>'
-  +gridPrev(it.setup)
+  +gridPrev(it.setup,cell)
   +'<input id="srin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
   +'<button class="btn" id="srOk">تحقّق</button><div class="feedback" id="srfb"></div></div>';
   var inp=mx$("#srin");
@@ -8672,7 +8678,7 @@ function mxlCap(){
  mx$("#app").innerHTML='<div class="card"><span class="chip">🎓 '+esc(MXL_CAP.t)+'</span> <span class="chip">خطوة '+(i+1)+'/'+n+'</span>'
  +'<div class="pbar" style="margin:8px 0"><div class="pf" style="width:'+Math.round(i*100/n)+'%"></div></div>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(s.ask)+' <span class="chip" dir="ltr">'+s.cell+'</span></div>'
- +gridPrev(capPrevRaw(i))
+ +gridPrev(capPrevRaw(i),s.cell)
  +'<input id="capIn" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn" id="capOk">تحقّق</button></div><div class="feedback" id="capfb"></div></div>';
  var inp=mx$("#capIn");
@@ -9924,7 +9930,7 @@ function mxlDnumCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"dnum",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"dnum",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"dnum",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الحل ده محتاج "+esc(q.raw)+" في المعادلة."+hint;return;}
   var ok=dnEq(got,q.need);
   if(!ok){mistAdd({k:"dnum",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(dnShow(got))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
@@ -10100,7 +10106,7 @@ window.MXL_FLT=MXL_FLT;
 
 /* ---------- v117: شيت مصغّر + خطوات حل لتمارين المكتبة لكل دالة (mxlFxRun / exRun / bhRun) ---------- */
 function fxGrid(x,cell){
- var g=gridPrev(x.setup);if(g)return g;
+ var g=gridPrev(x.setup,cell);if(g)return g+'<div class="gh">معادلتك هتتكتب في الخلية '+esc(cell)+' (المعلّمة ✍️ فوق).</div>';
  var m=/^([A-H])(\d+)$/.exec(cell||"C1");
  var cc=m?"ABCDEFGH".indexOf(m[1]):2, rr=m?+m[2]:1;
  var cols=Math.min(7,Math.max(2,cc)), rows=Math.min(6,Math.max(2,rr));
@@ -10529,7 +10535,7 @@ function mxlInvCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"inv",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"inv",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"inv",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   var ok=typeof got==="number"&&Math.abs(got-q.need)<0.0051;
   if(!ok){mistAdd({k:"inv",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(invShow(got))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
@@ -10702,7 +10708,7 @@ function mxlTgtCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"tgt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"tgt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"tgt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"tgt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"tgt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -10867,7 +10873,7 @@ function mxlShrCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"shr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"shr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"shr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML=(q.raw.charAt(0)==="$"?"قريب! بس لازم تثبّت خانة الإجمالي بعلامة الدولار — اكتب "+esc(q.raw)+" في المعادلة.":"قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة.")+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"shr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"shr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -11007,7 +11013,7 @@ function mxlBrkCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"brk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"brk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"brk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"brk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"brk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -11146,7 +11152,7 @@ function mxlWifCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"wif",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"wif",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"wif",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"wif",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. راجع الخانات والمعاملات."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"wif",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -11282,7 +11288,7 @@ function mxlTimCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"tim",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"tim",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"tim",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"tim",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر إن الوقت كسر من اليوم — لو طالع رقم صغير أوي، اضرب في 24."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"tim",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو المواعيد اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -11420,7 +11426,7 @@ function mxlLonCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"lon",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"lon",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"lon",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"lon",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: فايدة = مبلغ × نسبة × مدة."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"lon",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -11556,7 +11562,7 @@ function mxlEzmCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"ezm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"ezm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"ezm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"ezm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: التكلفة = السعر × الكمية."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"ezm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -11692,7 +11698,7 @@ function mxlGrwCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الجديد = القديم × (1 + النسبة)."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"grw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -11828,7 +11834,7 @@ function mxlCurCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: دولار × سعر الصرف = جنيه، والعكس بالقسمة."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"cur",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -11964,7 +11970,7 @@ function mxlStkCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الحالي = الافتتاحي + الوارد − المباع."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"stk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -12100,7 +12106,7 @@ function mxlTxmCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"txm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"txm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"txm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"txm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: فتحة العداد + الكيلومترات × سعر الكيلو."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"txm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -12236,7 +12242,7 @@ function mxlBnzCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"bnz",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"bnz",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"bnz",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"bnz",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: لترات المسافة = الاستهلاك × المسافة ÷ 100."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"bnz",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -12372,7 +12378,7 @@ function mxlDywCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"dyw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"dyw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"dyw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"dyw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الحساب = العمال × الأيام × أجر اليوم."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"dyw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -12508,7 +12514,7 @@ function mxlRtgCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"rtg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"rtg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"rtg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"rtg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: المتوسط = المجموع ÷ العدد."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"rtg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -12644,7 +12650,7 @@ function mxlKshCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"ksh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"ksh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"ksh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"ksh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: حساب الصنف = العدد × السعر."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"ksh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -12780,7 +12786,7 @@ function mxlStwCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"stw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"stw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"stw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"stw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: النسبة = خطواتك ÷ الهدف × 100."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"stw",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -12916,7 +12922,7 @@ function mxlKhrCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"khr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"khr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"khr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"khr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: كل شريحة بتتحسب بسعرها."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"khr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -13052,7 +13058,7 @@ function mxlDrgCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"drg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"drg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"drg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"drg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: المتوسط = المجموع ÷ عدد المواد."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"drg",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -13188,7 +13194,7 @@ function mxlBqtCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"bqt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"bqt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"bqt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"bqt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الميزانية اليومية = الفاضل ÷ الأيام الباقية."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"bqt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -13324,7 +13330,7 @@ function mxlHslCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"hsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"hsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"hsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"hsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: عدد الأسابيع = المتبقي ÷ التوفير الأسبوعي."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"hsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -13460,7 +13466,7 @@ function mxlWsfCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"wsf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"wsf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"wsf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"wsf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الكمية الجديدة = الكمية الأصلية × المعامل."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"wsf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -13596,7 +13602,7 @@ function mxlOrdCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"ord",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"ord",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"ord",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"ord",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: سعر القطعة في العرض = سعر العرض ÷ عدد القطع."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"ord",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -13732,7 +13738,7 @@ function mxlGymCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"gym",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"gym",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"gym",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"gym",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: تكلفة الحصة = الاشتراك ÷ عدد الحصص."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"gym",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -13868,7 +13874,7 @@ function mxlKtbCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"ktb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"ktb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"ktb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"ktb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: عدد الأيام = عدد الصفحات ÷ صفحات اليوم."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"ktb",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -14004,7 +14010,7 @@ function mxlKsmCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"ksm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"ksm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"ksm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"ksm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الخصم التاني من السعر المخفض مش الأصلي."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"ksm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -14140,7 +14146,7 @@ function mxlTzkCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"tzk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"tzk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"tzk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"tzk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الصغير بنص التذكرة والإجمالي = السعر × العدد."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"tzk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -14276,7 +14282,7 @@ function mxlTrmCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"trm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"trm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"trm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"trm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: سيليزيوس لفهرنهايت = ×9÷5+32 والعكس = اطرح 32 الأول وبعدين ×5÷9."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"trm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -14412,7 +14418,7 @@ function mxlTnkCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"tnk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"tnk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"tnk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"tnk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الكيلومترات = اللترات × الكيلو باللتر والعكس بالقسمة."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"tnk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -14548,7 +14554,7 @@ function mxlQsmCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"qsm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"qsm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"qsm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"qsm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: القسمة على العدد الصح — والبقشيش بيتضاف قبل القسمة."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"qsm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -14684,7 +14690,7 @@ function mxlShnCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"shn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"shn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"shn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"shn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الشحن = الوزن × سعر الكيلو والرسوم بتتضاف بعدين."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"shn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -14820,7 +14826,7 @@ function mxlYwmCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"ywm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"ywm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"ywm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"ywm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الباقي = المصروف − اللي اتصرف والحد اليومي = الباقي ÷ الأيام الباقية."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"ywm",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -14956,7 +14962,7 @@ function mxlNjhCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"njh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"njh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"njh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"njh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: النسبة = المجموع ÷ الكلي والمطلوب = الهدف − اللي جمعته."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"njh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -15092,7 +15098,7 @@ function mxlMsfCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"msf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"msf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"msf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"msf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: السرعة = المسافة ÷ الزمن والزمن = المسافة ÷ السرعة."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"msf",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -15228,7 +15234,7 @@ function mxlSwqCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"swq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"swq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"swq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"swq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: إجمالي الصنف = السعر × الكمية واللي هتدفعه = الإجمالي − الخصم."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"swq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -15364,7 +15370,7 @@ function mxlDqqCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"dqq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"dqq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"dqq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"dqq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الساعة = 60 دقيقة — اضرب في 60 أو اقسم على 60 حسب الاتجاه."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"dqq",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -15500,7 +15506,7 @@ function mxlSrrCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"srr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"srr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"srr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"srr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الحرق = الدقايق × سعرات الدقيقة والفرق عن الهدف = الهدف − اللي حرقته."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"srr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -15636,7 +15642,7 @@ function mxlMtrCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"mtr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"mtr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"mtr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"mtr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: المتر = 100 سنتيمتر — اضرب في 100 أو اقسم على 100 حسب الاتجاه."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"mtr",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -15773,7 +15779,7 @@ function mxlFkhCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"fkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"fkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"fkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"fkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الفكة = المدفوع − الحساب، والورق بـROUNDDOWN والباقي بـMOD."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"fkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -15909,7 +15915,7 @@ function mxlWznCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"wzn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"wzn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"wzn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"wzn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الفرق = الحالي − المطلوب، وABS بتشيل السالب، والمتوسط بـAVERAGE."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"wzn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -16046,7 +16052,7 @@ function mxlPrkCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"prk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"prk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"prk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"prk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: ساعات الدفع بـROUNDUP والسقف بـMIN."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"prk",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -16183,7 +16189,7 @@ function mxlQtaCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"qta",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"qta",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"qta",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"qta",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: تكلفة اليوم = تكلفة الجرام × جرامات اليوم، والأيام الكاملة بـROUNDDOWN."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"qta",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -16320,7 +16326,7 @@ function mxlDkhCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"dkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"dkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"dkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"dkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: IF بتشيك الشرط الأول وبعدين ترجّع — والكلمة بين علامتين تنصيص."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"dkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -16457,7 +16463,7 @@ function mxlGslCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"gsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"gsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"gsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"gsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: المتاح ينفع ينقص بـROUNDDOWN، والمطلوب لازم يكفي بـROUNDUP."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"gsl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -16594,7 +16600,7 @@ function mxlTrtCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"trt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"trt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"trt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"trt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: النصيب الكامل بـROUNDDOWN والباقي بـMOD."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"trt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -16731,7 +16737,7 @@ function mxlMwsCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"mws",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"mws",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"mws",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"mws",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: الحسبة رقم والقرار كلمة — والكلمة بتتحط بين علامتين تنصيص."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"mws",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -16868,7 +16874,7 @@ function mxlHytCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"hyt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"hyt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"hyt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"hyt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: في البنيان كل جزء بيتلّف لفوق بـROUNDUP."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"hyt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -17005,7 +17011,7 @@ function mxlSydCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"syd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"syd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"syd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"syd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: النطاق B1:B4 بيشمل كل الخلايا من الأولى للأخيرة."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"syd",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -17142,7 +17148,7 @@ function mxlLstCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"lst",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"lst",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"lst",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"lst",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: VLOOKUP بتاخد اللي تدور عليه والنطاق ورقم العمود و0 — وIFERROR بتستر الخطأ."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"lst",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الأرقام اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -17279,7 +17285,7 @@ function mxlZbnCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"zbn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"zbn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"zbn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"zbn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. افتكر: أي كلمة بتكتبها بإيدك لازم تتقفل بعلامتين تنصيص."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"zbn",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو البيانات اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -17416,7 +17422,7 @@ function mxlEysCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"eys",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"eys",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"eys",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"eys",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط. راجع نطاق الخلايا والشرط — والشرط لازم يتقفل بعلامتين تنصيص."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"eys",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو البيانات اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -17690,7 +17696,7 @@ function mxlBltCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط — افتكر: INT بتقصّ مش بتقرّب، وABS بتشيل السالب."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"blt",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو البيانات اتغيّرت — متكتبش النتيجة ثابتة مكان الخانات."+hint;return;}
@@ -17827,7 +17833,7 @@ function mxlRhlCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"rhl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"rhl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"rhl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"rhl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط — راجع الشروط: AND لازم كلها صح وOR واحدة تكفي."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"rhl",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو البيانات اتغيّرت — متكتبش الكلمة ثابتة مكان الشرط."+hint;return;}
@@ -18591,7 +18597,7 @@ function mxlMkhCase(ci){
   if(v.charAt(0)!=="="){fb.className="feedback bad";fb.textContent="لازم تكتب معادلة تبدأ بعلامة =";return;}
   var hint='<br>تلميح: <bdi dir="ltr">'+esc(q.hint)+'</bdi>';
   var got=run(v);
-  if(got&&got.err){mistAdd({k:"mkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>."+hint;return;}
+  if(got&&got.err){mistAdd({k:"mkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="المعادلة طلّعت خطأ <bdi dir=\"ltr\">"+esc(got.err)+"</bdi>: "+esc(errAr(got.err))+hint;return;}
   if(q.raw&&v.toUpperCase().indexOf(q.raw.toUpperCase())<0){mistAdd({k:"mkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="قريب! بس الخانة دي محتاجة "+esc(q.raw)+" في المعادلة."+hint;return;}
   if(!tgtEq(got,q.need)){mistAdd({k:"mkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة طلعت <bdi dir=\"ltr\">"+esc(tgtShow(got))+"</bdi> وده مش مظبوط — افتكر إن أول خانة رقمها 1، وعدّ الخانات على الكود زي ما هو."+hint;return;}
   if(!tgtEq(run(v,q.alt),q.altNeed)){mistAdd({k:"mkh",si:ci,ei:qi});fb.className="feedback bad";fb.innerHTML="النتيجة صح بس المعادلة مش شغالة لو الكود اتغيّر — متكتبش الجزء ثابت مكان MID."+hint;return;}
