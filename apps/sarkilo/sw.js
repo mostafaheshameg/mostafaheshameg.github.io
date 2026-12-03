@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "sarkilo-v2";
+const VERSION = "sarkilo-v3";
 const RUNTIME = "sarkilo-rt-v1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1"];
 
@@ -42,7 +42,7 @@ self.addEventListener("fetch", (e) => {
 
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { try { d = { body: e.data.text() }; } catch (y) {} }
-  e.waitUntil(self.registration.showNotification(d.title || "دفتر الديون", { body: d.body || "", icon: "icon-192.png", badge: "badge-96.png", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "سعر الكيلو", { body: d.body || "", icon: "icon-192.png", badge: "badge-96.png", dir: "rtl", lang: "ar", tag: d.tag || d.id, data: { url: d.url || "./" } }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
