@@ -19630,10 +19630,22 @@ function mxlXpcCmb(){
   });
   document.body.appendChild(b);return b;
  }
- function place(){if(!symBar)return;var off=0;var vv=window.visualViewport;if(vv)off=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);var kb=document.getElementById("mhkb");if(kb&&kb.style.display!=="none")off=Math.max(off,kb.offsetHeight);symBar.style.bottom=off+"px";}
+ function kbVisible(){var kb=document.getElementById("mhkb");return !!(kb&&kb.style.display!=="none");}
+ function place(){if(!symBar)return;var off=0;var vv=window.visualViewport;if(vv)off=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);symBar.style.bottom=off+"px";}
+ function refresh(){
+  if(!symBar)symBar=mkBar();
+  var tog=document.querySelector(".mhkbtog");
+  if(bound&&!kbVisible()){
+   symBar.style.display="flex";place();
+   if(tog&&tog.style.display!=="none")tog.style.bottom=(symBar.offsetHeight+10)+"px";
+  }else{
+   symBar.style.display="none";
+   if(tog)tog.style.bottom="";
+  }
+ }
  var tick=null;
- function show(inp){bound=inp;if(!symBar)symBar=mkBar();symBar.style.display="flex";place();setTimeout(place,80);setTimeout(place,250);if(!tick)tick=setInterval(function(){if(symBar&&symBar.style.display!=="none")place();},400);}
- function hideSoon(){setTimeout(function(){var a=document.activeElement;if(isFxInp(a)){show(a);return;}if(symBar)symBar.style.display="none";bound=null;},120);}
+ function show(inp){bound=inp;refresh();setTimeout(refresh,80);setTimeout(refresh,250);if(!tick)tick=setInterval(refresh,400);}
+ function hideSoon(){setTimeout(function(){var a=document.activeElement;if(isFxInp(a)){show(a);return;}bound=null;refresh();},120);}
  document.addEventListener("focusin",function(e){if(isFxInp(e.target))show(e.target);});
  document.addEventListener("focusout",function(e){if(isFxInp(e.target))hideSoon();});
  if(window.visualViewport){window.visualViewport.addEventListener("resize",place);window.visualViewport.addEventListener("scroll",place);}
