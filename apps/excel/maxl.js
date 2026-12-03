@@ -17934,6 +17934,7 @@ function mxlXpc(){
  setV("mxlXpc");mxCat=-1;setT("إكسيل الكمبيوتر");setBack(true);
  var h='<div class="card" style="text-align:center"><h3>💻 إكسيل الكمبيوتر</h3><div class="sub">قسم حاجات إكسيل على الكمبيوتر: اختصارات الكيبورد وحيل الشغل — والصفحات بتزيد واحدة واحدة.</div></div>';
  MXL_XPC_PAGES.forEach(function(p){
+  if(p.id==="mst"&&!xpcMstCount())return;
   h+='<div class="entry" data-mxxpcp="'+p.id+'"><div class="eicon">'+p.icon+'</div><div><h4>'+esc(p.t)+'</h4><span class="lv">'+esc(p.d)+'</span></div><div class="st">‹</div></div>';
  });
  h+='<div class="card" style="opacity:.55;text-align:center"><div class="sub" style="margin:0">✨ صفحات تانية في القسم ده — قريبًا</div></div>';
@@ -17966,6 +17967,11 @@ function mxlXpcChd(){
  setV("mxlXpcChd");mxCat=-1;setT("تحدي الاختصارات");setBack(true);
  store.chd=store.chd||{f:"all",pos:0,qi:0,ans:null,score:0,streak:0,best:0,rounds:0,total:0,right:0};
  var st=store.chd;
+ if(typeof st.pos!=="number")st.pos=0;
+ if(typeof st.qi!=="number")st.qi=0;
+ if(typeof st.score!=="number")st.score=0;
+ if(typeof st.streak!=="number")st.streak=0;
+ if(!st.f)st.f="all";
  var pool=xpcChdPool(st.f);
  var secs=[{id:"all",t:"الكل"},{id:"alt",t:"Alt"},{id:"shift",t:"Shift"},{id:"ctrl",t:"Ctrl"}];
  var h=xpcCSS()+'<style>.xpcChdQ{font-size:18px;font-weight:800;text-align:center;line-height:1.8;margin:8px 0 2px}'
@@ -18025,8 +18031,11 @@ function mxlXpcChd(){
     if(st.ans!==null)return;
     var oi=+el.getAttribute("data-xpcchdo");
     st.ans=oi;st.total++;
-    if(oi===q2.correct){st.score++;st.streak++;st.right++;if(st.streak>st.best)st.best=st.streak;}
-    else st.streak=0;
+    st.mist=st.mist||{};
+    var mk=q2.row.k;
+    if(oi===q2.correct){st.score++;st.streak++;st.right++;if(st.streak>st.best)st.best=st.streak;
+     if(st.mist[mk]){st.mist[mk].ok++;if(st.mist[mk].ok>=2)delete st.mist[mk];}}
+    else{st.streak=0;st.mist[mk]={k:q2.row.k,d:q2.row.d,s:q2.row.s,ok:0};}
     ssave();mxlXpcChd();
    });
   });
@@ -18049,10 +18058,110 @@ function mxlDayCard(){
  +'<div class="lv" style="margin-top:6px;color:#64748b">كل يوم اختصار جديد من المرجع</div></div>';
 }
 
+// v178 «كشكول الغلطات» — personal mistake notebook + «راجِع غلطاتي» review page
+MXL_XPC_PAGES.push({id:"mst",icon:"📓",t:"راجِع غلطاتي",d:"الاختصارات اللي غلطت فيها في التحدي — الاختصار يخرج من الكشكول بعد إجابتين صح ورا بعض"});
+
+function xpcMstCount(){
+ return (store.chd&&store.chd.mist)?Object.keys(store.chd.mist).length:0;
+}
+function xpcMstOpts(pool,item){
+ var pidx=-1;for(var pi=0;pi<pool.length;pi++)if(pool[pi].k===item.k){pidx=pi;break;}
+ var opts=[item.k],seen={};seen[item.k]=1;
+ var offs=[5,11,17,23,29,37,43,53,61,71];
+ for(var oi=0;oi<offs.length&&opts.length<4;oi++){
+  var k2=pool[(Math.max(pidx,0)+offs[oi])%pool.length].k;
+  if(!seen[k2]){seen[k2]=1;opts.push(k2);}
+ }
+ var cp=Math.max(pidx,0)%opts.length;
+ var tmp=opts[0];opts[0]=opts[cp];opts[cp]=tmp;
+ return {opts:opts,correct:cp};
+}
+function mxlXpcMst(){
+ setV("mxlXpcMst");mxCat=-1;setT("راجِع غلطاتي");setBack(true);
+ store.chd=store.chd||{f:"all",pos:0,qi:0,ans:null,score:0,streak:0,best:0,rounds:0,total:0,right:0};
+ var st=store.chd;
+ st.mist=st.mist||{};
+ st.mr=st.mr||{i:0,ans:null,grad:null};
+ var keys=Object.keys(st.mist);
+ var h=xpcCSS()+'<style>.xpcChdQ{font-size:18px;font-weight:800;text-align:center;line-height:1.8;margin:8px 0 2px}'
+ +'.xpcChdOpt{text-align:center;direction:ltr;font-weight:700}'
+ +'.xpcChdOk{border-color:var(--green)!important;background:var(--mint)!important}'
+ +'.xpcChdNo{border-color:#dc2626!important;background:#fef2f2!important}'
+ +'</style>'
+ +'<div class="card"><h3 style="text-align:center">📓 راجِع غلطاتي</h3>'
+ +'<div class="taskbox"><b>المطلوب:</b> دي الاختصارات اللي غلطت فيها في تحدي الاختصارات — جاوب عليها صح مرتين ورا بعض وهتخرج من الكشكول للأبد.</div>'
+ +'<div class="card" style="background:var(--mint);margin-top:10px"><b>📋 القاعدة:</b> إجابة صح بتقرّبك خطوة ✅ — غلطة بترجع العدّاد صفر. فاضل في الكشكول: <b>'+keys.length+'</b> اختصار.</div>';
+ if(!keys.length&&!st.mr.grad){
+  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">💪</div>'
+  +'<div class="xpcChdQ">الكشكول فاضي — كله متقن!</div>'
+  +'<div class="sub" style="text-align:center">العِب تحدي الاختصارات وأي غلطة هتتسجل هنا لوحدها عشان ترجع لها.</div></div>';
+ }else if(st.mr.grad){
+  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">🎓</div>'
+  +'<div class="xpcChdQ">صح مرتين ورا بعض — اتقنته!</div>'
+  +'<div class="sub" style="text-align:center"><b dir="ltr">'+esc(st.mr.grad)+'</b> خرج من الكشكول للأبد. فاضل '+keys.length+' اختصار.</div>'
+  +'<button class="btn" id="xpcMstNext" style="margin-top:10px">'+(keys.length?'التالي ⬅':'النهائي 💪')+'</button></div>';
+ }else{
+  if(st.mr.i>=keys.length)st.mr.i=0;
+  var item=st.mist[keys[st.mr.i]];
+  var q=xpcMstOpts(xpcChdPool("all"),item);
+  h+='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>مراجعة '+(st.mr.i+1)+' من '+keys.length+'</span><span>صح متتالي: '+item.ok+' من 2</span></div>'
+  +'<div class="sub" style="margin-top:8px">إيه الاختصار اللي بيعمل:</div>'
+  +'<div class="xpcChdQ">'+esc(item.d)+'</div>';
+  q.opts.forEach(function(o,oi){
+   var cls="qopt xpcChdOpt";
+   if(st.mr.ans!==null){
+    if(oi===q.correct)cls+=" xpcChdOk";
+    else if(oi===st.mr.ans)cls+=" xpcChdNo";
+   }
+   h+='<button class="'+cls+'" data-xpcmsto="'+oi+'"'+(st.mr.ans!==null?" disabled":"")+'>'+esc(o)+'</button>';
+  });
+  if(st.mr.ans!==null){
+   if(st.mr.ans===q.correct)h+='<div class="feedback ok">صح! ✅ فاضل إجابة صح واحدة ويخرج من الكشكول.</div>';
+   else h+='<div class="feedback bad">غلط — الصح: <b dir="ltr">'+esc(item.k)+'</b> ('+esc(item.d)+') — العدّاد رجع صفر.</div>';
+   h+='<button class="btn" id="xpcMstNext" style="margin-top:10px">التالي ⬅</button>';
+  }
+  h+='</div>';
+ }
+ h+='</div>';
+ mx$("#app").innerHTML=h;
+ if(!keys.length||st.mr.grad){
+  var nx0=mx$("#xpcMstNext");
+  if(nx0)nx0.addEventListener("click",function(){
+   st.mr.grad=null;st.mr.ans=null;
+   var ks0=Object.keys(st.mist);
+   if(ks0.length&&st.mr.i>=ks0.length)st.mr.i=0;
+   ssave();mxlXpcMst();
+  });
+  return;
+ }
+ var item2=st.mist[keys[st.mr.i]];
+ var q2=xpcMstOpts(xpcChdPool("all"),item2);
+ mx$("#app").querySelectorAll("[data-xpcmsto]").forEach(function(el){
+  el.addEventListener("click",function(){
+   if(st.mr.ans!==null)return;
+   var oi=+el.getAttribute("data-xpcmsto");
+   st.mr.ans=oi;
+   if(oi===q2.correct){
+    item2.ok++;
+    if(item2.ok>=2){st.mr.grad=item2.k;delete st.mist[item2.k];}
+   }else item2.ok=0;
+   ssave();mxlXpcMst();
+  });
+ });
+ var nx=mx$("#xpcMstNext");
+ if(nx)nx.addEventListener("click",function(){
+  st.mr.ans=null;
+  var ks=Object.keys(st.mist);
+  if(ks.length)st.mr.i=(st.mr.i+1)%ks.length;else st.mr.i=0;
+  ssave();mxlXpcMst();
+ });
+}
+
 function mxlXpcPage(id){
  if(id==="kts"){mxlXpcKts();return;}
  if(id==="kbd"){mxlXpcKbd();return;}
  if(id==="chd"){mxlXpcChd();return;}
+ if(id==="mst"){mxlXpcMst();return;}
  mxlXpc();
 }
 function xpcKtsRows(q){
