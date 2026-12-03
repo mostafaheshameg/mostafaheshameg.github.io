@@ -58,11 +58,11 @@ h1{font-size:21px;margin:0;font-weight:700;flex:1}
 (function(){
 "use strict";
 var KEY="khatma.v1";
-/* JN: juz opening words - PENDING HUMAN CHECK. Swap this single line only. */
-var JN=["الم","سيقول","تلك الرسل","لن تنالوا","والمحصنات","لا يحب الله","وإذا سمعوا","ولو أننا","قال الملأ","واعلموا","يعتذرون","وما من دابة","وما أبرئ","ربما","سبحان الذي","قال ألم","اقترب","قد أفلح","وقال الذين","أمّن خلق","اتل ما أوحي","ومن يقنت","وما لي","فمن أظلم","إليه يرد","حم","قال فما خطبكم","قد سمع الله","تبارك","عمّ"];
+/* JN: juz opening words - verified against the Madinah division (v5). Swap this single line only. */
+var JN=["آلم","سيقول","تلك الرسل","كل الطعام","والمحصنات","لا يحب الله","لتجدن","ولو أننا","قال الملأ","واعلموا","إنما السبيل","وما من دابة","وما أبرئ","الر","سبحان الذي","قال ألم","اقترب للناس","قد أفلح","وقال الذين","فما كان","ولا تجادلوا","ومن يقنت","وما أنزلنا","فمن أظلم","إليه يرد","حم","قال فما خطبكم","قد سمع الله","تبارك الذي","عمّ"];
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-/* TODO(release): replace __DUA_TEXT__ with the exact supplication wording supplied by the reviewer. While it is unreplaced the card stays hidden. */
-var DUA="__DUA_TEXT__";
+/* Wording supplied by the reviewer. Do not edit. If the placeholder marker is ever restored the card stays hidden. */
+var DUA="اللَّهُمَّ اجْعَلِ الْقُرْآنَ رَبِيعَ قُلُوبِنَا، وَنُورَ صُدُورِنَا، وَجَلَاءَ أَحْزَانِنَا، وَذَهَابَ هُمُومِنَا. رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ، وَتُبْ عَلَيْنَا إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ. اللَّهُمَّ تَقَبَّلْ خَتْمَنَا، وَاجْعَلِ الْقُرْآنَ حُجَّةً لَنَا لَا عَلَيْنَا، وَآخِرُ دُعْوَانَا أَنِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ.";
 function duaOn(){return DUA&&DUA.indexOf("__DUA")!==0;}
 var st=fresh();
 function fresh(){var j=[];for(var i=0;i<30;i++)j.push({w:"",d:0});return {v:1,name:"",ded:"",rounds:0,juz:j};}
@@ -84,7 +84,7 @@ function render(){
   if(k.f.length){h+='<div class="chips">'+k.f.map(function(n){return '<button class="chip" data-j="'+(n-1)+'">'+n+'</button>';}).join("")+'</div>';}
   else h+='<div class="allin">كل الأجزاء اتحجزت ✓</div>';
   h+='</div>';}
-  if(k.d===30&&duaOn())h+='<div class="left"><h2>الختمة خلصت</h2><p style="margin:0 0 10px;font-size:16px;line-height:2">'+esc(DUA)+'</p><button class="btn ghost" data-dua style="width:100%">ابعت للجروب</button></div>';
+  if(k.d===30&&duaOn())h+='<div class="left"><h2>دعاء</h2><p style="margin:0 0 10px;font-size:16px;line-height:2">'+esc(DUA)+'</p><button class="btn ghost" data-dua style="width:100%">ابعت للجروب</button></div>';
   h+='<div class="grid">';
   st.juz.forEach(function(j,i){h+='<button class="tile'+(j.d?' d':j.w?' c':'')+'" data-j="'+i+'"><b>'+(i+1)+'</b><span>'+(j.w?esc(j.w):'فاضي')+'</span></button>';});
   h+='</div><div class="row"><button class="btn" data-img>صورة للمشاركة</button><button class="btn ghost" data-txt>ابعت كنص</button></div>'+(k.c||k.d?'<div class="row"><button class="btn ghost" data-dist>وزّع الباقي على ناس</button></div>':'');
