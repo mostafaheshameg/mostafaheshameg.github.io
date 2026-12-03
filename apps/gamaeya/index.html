@@ -263,7 +263,7 @@ function histSheet(c,k){
   var m=c.members[k],cnt=0,h='';
   for(var i=0;i<n(c);i++){var p=!!(m.paid&&m.paid[i]);if(p)cnt++;h+='<div class="'+(p?"y":"")+'">'+MN[ymAdd(c.start,i).m]+'<br>'+(p?"✓":"-")+'</div>';}
   var curUnpaid=!(m.paid&&m.paid[view.sel]),bef=0;for(var j=0;j<k;j++){if(m.paid&&m.paid[j])bef++;}
-  var befLine=k>0?'<div class="psub">دفعت لحد دورك '+money(bef*c.amount)+' · وبتقبض '+money(pot(c))+'</div>':'';
+  var befLine=k>0?'<div class="psub">دفع لحد دوره '+money(bef*c.amount)+' · وبيقبض '+money(pot(c))+'</div>':'';
   var s2=openSheet('<h3>'+esc(m.name)+pillN()+'</h3><div class="psub">دفع '+cnt+' من '+n(c)+' شهر · '+money(cnt*c.amount)+' · باقي '+money((n(c)-cnt)*c.amount)+'</div><div class="psub">بيقبض في '+mLabel(c,k)+'</div>'+befLine+'<div class="hist">'+h+'</div>'
    +(curUnpaid?'<a class="btn" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(m.phone,"أهلاً "+m.name+"، تذكير بقسط "+c.name+" عن "+mLabel(c,view.sel)+": "+money(c.amount)+(c.due?" قبل يوم "+c.due:"")+".")+'">ذكّره على واتساب</a>':'<div class="hint">دافع عن الشهر المحدد ✓</div>')
    +(m.phone?'':'<div class="hint">ضيف رقمه من زر التعديل عشان الرسالة توصله مباشرة.</div>'));
