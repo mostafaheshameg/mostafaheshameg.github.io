@@ -1661,7 +1661,7 @@ function mxlDuelPlay(seed,ci){
   var r=rounds[i],g=r.g;
   window.MXL_DUEL_CUR={i:i,ans:g.ans,fn:r.fn,ci:r.ci,seed:seed,cat:ci};
   var h='<div class="card"><span class="chip">🤝 تمرين '+(i+1)+'/5</span> <span class="chip">'+esc(MAXL_DATA[r.ci].cat)+'</span> <span class="chip">'+esc(r.fn)+'</span>'
-  +'<div class="taskbox"><b>المطلوب:</b> '+esc(g.ask)+'</div>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(g.ask)+'</div>'
   +gridPrev(g.setup)
   +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
   +'<div class="row2"><button class="btn" id="mxOk" style="flex:1">تحقّق من الإجابة</button></div>'
@@ -6997,7 +6997,7 @@ function exRun(ci){
   var fnT=(x.rawHas&&x.rawHas[cell]||"").toUpperCase();
   setV("mxlEx");setT("✍️ تمرين"+(fnT?": "+fnT:""));setBack(true);
   var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">تمرين '+(idx+1)+'/'+exs.length+'</span>'
-  +'<div class="taskbox"><b>المطلوب:</b> '+esc(x.ask)+'</div>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(x.ask)+'</div>'
   +fxGrid(x,cell)+mxlHowBox("fxex",0,0)
   +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
   +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
@@ -9822,13 +9822,13 @@ function mxlDnumCase(ci){
  }
  var q=cs.qs[qi];
  var h2=lifeCSS()+'<div class="card"><span class="chip">📅 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +dnPaper(cs)
  +mxG1Note()
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("dnum",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  window.MXL_DNUM_CUR={ci:ci,qi:qi,ans:q.ans};
@@ -9991,12 +9991,12 @@ function mxlFltCase(ci){
  }
  var q=cs.qs[qi];
  var h2=lifeCSS()+'<div class="card"><span class="chip">🗃️ '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +fltPaper(cs)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("flt",ci,qi)
  +'<input id="mxin" class="cin" placeholder="اكتب الإجابة هنا — اسم أو رقم، من غير معادلة" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">جاوب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -10266,9 +10266,9 @@ function mxlChfCase(ci){
  }
  var q=cs.qs[qi];
  var h2=lifeCSS()+'<div class="card"><span class="chip">🧭 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +chfPaper(cs)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("chf",ci,qi)
  +'<div id="chOpts" style="display:flex;flex-direction:column;gap:8px;margin:10px 0">'
  +q.opts.map(function(o,j){return '<button class="btn" data-chfopt="'+j+'" style="width:100%"><bdi dir="ltr" style="font-family:monospace;font-weight:700">'+esc(o.f)+'</bdi></button>';}).join('')
@@ -10426,12 +10426,12 @@ function mxlInvCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">🧾 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +invPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("inv",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -10598,12 +10598,12 @@ function mxlTgtCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">🎯 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +tgtPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("tgt",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -10762,12 +10762,12 @@ function mxlShrCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("shr",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -10901,12 +10901,12 @@ function mxlBrkCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("brk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -11039,12 +11039,12 @@ function mxlWifCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("wif",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -11174,12 +11174,12 @@ function mxlTimCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("tim",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -11311,12 +11311,12 @@ function mxlLonCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("lon",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -11446,12 +11446,12 @@ function mxlEzmCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("ezm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -11581,12 +11581,12 @@ function mxlGrwCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("grw",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -11716,12 +11716,12 @@ function mxlCurCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("cur",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -11851,12 +11851,12 @@ function mxlStkCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("stk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -11986,12 +11986,12 @@ function mxlTxmCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("txm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -12121,12 +12121,12 @@ function mxlBnzCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("bnz",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -12256,12 +12256,12 @@ function mxlDywCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("dyw",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -12391,12 +12391,12 @@ function mxlRtgCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("rtg",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -12526,12 +12526,12 @@ function mxlKshCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("ksh",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -12661,12 +12661,12 @@ function mxlStwCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("stw",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -12796,12 +12796,12 @@ function mxlKhrCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("khr",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -12931,12 +12931,12 @@ function mxlDrgCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("drg",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -13066,12 +13066,12 @@ function mxlBqtCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("bqt",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -13201,12 +13201,12 @@ function mxlHslCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("hsl",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -13336,12 +13336,12 @@ function mxlWsfCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("wsf",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -13471,12 +13471,12 @@ function mxlOrdCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("ord",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -13606,12 +13606,12 @@ function mxlGymCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("gym",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -13741,12 +13741,12 @@ function mxlKtbCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("ktb",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -13876,12 +13876,12 @@ function mxlKsmCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("ksm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -14011,12 +14011,12 @@ function mxlTzkCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("tzk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -14146,12 +14146,12 @@ function mxlTrmCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("trm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -14281,12 +14281,12 @@ function mxlTnkCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("tnk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -14416,12 +14416,12 @@ function mxlQsmCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("qsm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -14551,12 +14551,12 @@ function mxlShnCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("shn",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -14686,12 +14686,12 @@ function mxlYwmCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("ywm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -14821,12 +14821,12 @@ function mxlNjhCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("njh",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -14956,12 +14956,12 @@ function mxlMsfCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("msf",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -15091,12 +15091,12 @@ function mxlSwqCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("swq",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -15226,12 +15226,12 @@ function mxlDqqCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("dqq",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -15361,12 +15361,12 @@ function mxlSrrCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("srr",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
@@ -15496,12 +15496,12 @@ function mxlMtrCase(ci){
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
- +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("mtr",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">احسب</button></div>'
+ +'<div class="row2"><button class="btn g" id="mxSkip">تخطي</button><button class="btn" id="mxOk">تحقّق من الإجابة</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
  mx$("#app").innerHTML=h2;
  var inp=mx$("#mxin");
