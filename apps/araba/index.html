@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مصاريف العربية</title>
+<meta name="description" content="بنزين وزيت وكاوتش وصيانة وتصليح، وتكلفة كل ١٠٠ كم، وإيه اللي ميعاده بالكيلومتر. من غير نت.">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta property="og:title" content="مصاريف العربية"><meta property="og:description" content="مصاريف العربية وميعاد الصيانة بالكيلومتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#12171d;--ink2:#56616c;--ink3:#8a949e;--line:#e1e6ee;--accent:#1d4ed8;--accent-soft:#e3ebfd;--pos:#0b7a52;--pos-soft:#e2f4ec;--neg:#c0392b;--neg-soft:#fdecea;--r:18px;--tap:44px}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1118;--card:#141b24;--ink:#eef2f7;--ink2:#a2afbd;--ink3:#78879a;--line:#232e3b;--accent:#7fa6ff;--accent-soft:#14213f;--pos:#3ddc9a;--pos-soft:#0f2b22;--neg:#ff8a7a;--neg-soft:#3a1c18}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",system-ui,Tahoma,Arial,sans-serif;line-height:1.6;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px;display:flex;align-items:center;gap:10px}
+h1{font-size:21px;margin:0;font-weight:700;flex:1}
+.optbtn{height:var(--tap);padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;font:inherit;font-size:14px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}.card h2 small{font-size:12px;color:var(--ink3);font-weight:400}
+.card p.in{margin:0 0 10px;font-size:14px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chip .x{color:var(--ink3);font-weight:400;font-size:16px;line-height:1}
+.addrow{display:flex;gap:8px;margin-top:10px}
+input,select{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit}
+.addrow input{flex:1}
+.btn{min-height:var(--tap);border-radius:14px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 16px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--card);color:var(--neg);border:1px solid var(--line)}
+.btn.full{width:100%}
+.row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:inherit;font:inherit;color:var(--ink)}
+.item:last-of-type{border-bottom:0}
+.item .t{flex:1;min-width:0}.item .t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .t span{font-size:12.5px;color:var(--ink2)}.item .a{font-weight:800;font-size:15px}
+.res .line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.res .line:last-child{border-bottom:0}
+.nud{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--ink2)}.nud span{flex:1}.nud .btn{min-height:38px;padding:0 12px;font-size:13px;white-space:nowrap}
+.bill{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.bill:last-child{border-bottom:0}.tick{width:var(--tap);height:var(--tap);flex:none;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:#fff;font-size:22px;cursor:pointer;font-family:inherit}.bill.ok .tick{background:var(--pos);border-color:var(--pos)}.bill .t{flex:1;min-width:0;background:none;border:0;text-align:inherit;font:inherit;color:var(--ink);cursor:pointer;padding:0}.bill .t b{display:block;font-size:15px}.bill .t span{font-size:12.5px;color:var(--ink2)}.bill.ok .t b{text-decoration:line-through;color:var(--ink3)}.bill .a{font-weight:800;font-size:15px}.late span{color:var(--neg)!important;font-weight:700}.mon{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mon button{width:var(--tap);height:var(--tap);border:1px solid var(--line);background:var(--card);border-radius:14px;font-size:20px;color:var(--ink);cursor:pointer}.mon b{font-size:17px}
+.bill .nt{display:block;color:var(--ink3);font-style:italic}.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}.chk input{width:22px;height:22px}
+.yt{font-size:15px!important;font-weight:800!important;color:var(--ink)!important}
+.pp{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer}.pp:last-of-type{border-bottom:0}.pp .t{flex:1;min-width:0}.pp b{display:block;font-size:16px}.pp small{color:var(--ink3);font-size:12.5px}.pp .a{font-weight:800;font-size:15px;text-align:end}.pp .a small{display:block;font-weight:400}.pp.z{opacity:.55}.en{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer}.en .t{flex:1;min-width:0;font-size:14px}.en .t small{display:block;color:var(--ink3);font-size:12px}.big{font-size:28px;font-weight:800;margin:4px 0 8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .tots{margin:0}
+.sv{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer}.sv .t{flex:1;min-width:0}.sv b{display:block;font-size:15px}.sv small{color:var(--ink3);font-size:12.5px}.sv .a{font-weight:700;font-size:14px;text-align:end}.sv .a.neg{color:var(--neg)}.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sub{display:flex;justify-content:space-between;align-items:center;margin:2px 0 6px}.sub h2{margin:0}
+.dw{position:relative;height:46px}.dv{height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;align-items:center;padding:0 12px;font-size:16px}.dw input{position:absolute;inset:0;opacity:0;height:46px;width:100%}
+.me{font-size:30px;font-weight:800;margin:6px 0 10px}
+.pos{color:var(--pos);font-weight:700}.neg{color:var(--neg);font-weight:700}
+.pay{background:var(--accent-soft);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;font-family:inherit;color:var(--ink);text-align:inherit}
+div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);white-space:nowrap}.pay.sd{background:var(--pos-soft)}.pay.sd span{text-decoration:line-through;color:var(--ink3)}.pay.sd i{color:var(--pos);font-weight:700}
+.pay b{color:var(--accent)}
+.tot{font-size:26px;font-weight:800;margin:0 0 2px}.tots{font-size:13px;color:var(--ink2)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
+.hint{font-size:12px;color:var(--ink3);margin-top:10px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
+.toast button{background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
+.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{color:inherit}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+var KEY="araba.v1",st={en:[],sv:[]};
+var TY={f:"بنزين",o:"زيت",t:"كاوتش",m:"صيانة",r:"تصليح",x:"تانية"},MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.en)){st=o;if(!Array.isArray(st.sv))st.sv=[];}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
+function ar(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/٫/g,".").replace(/٬/g,"");}
+function num(v){var n=parseFloat(ar(v).replace(/,/g,"."));return isFinite(n)&&n>=0?Math.round(n*100)/100:NaN;}
+function fmt(n){n=Math.round(n*100)/100;return ai(n.toLocaleString("en-US",{maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
+function uid(){return "x"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function dt(s){var p=s.split("-");return ai(parseInt(p[2],10))+" "+MN[parseInt(p[1],10)-1]+" "+ai(p[0]);}
+function curKm(){var m=0;st.en.forEach(function(e){if(e.k!=null&&e.k>m)m=e.k;});return m;}
+function sorted(){return st.en.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});}
+function per100(){var F=st.en.filter(function(e){return e.t==="f"&&e.k!=null;}).sort(function(a,b){return a.k-b.k;});if(F.length<2)return null;var l=F[F.length-1],p=F[F.length-2],d=l.k-p.k;if(d<=0)return null;return {v:l.a/d*100,d:d};}
+function left(v,k){return v.l+v.e-k;}
+window.__left=left;
+function render(){
+ var h='<div class="wrap"><header class="top"><h1>مصاريف العربية</h1></header>',now=today().slice(0,7),ms=0;
+ st.en.forEach(function(e){if(e.d.slice(0,7)===now)ms+=e.a;});
+ var p=per100(),ck=curKm();
+ h+='<div class="card"><div class="tots">صرفت الشهر ده</div><div class="tot">'+fmt(ms)+' ج.م</div>';
+ if(p)h+='<div class="tots">البنزين: '+fmt(p.v)+' ج.م لكل ١٠٠ كم · آخر تفويلتين ('+fmt(p.d)+' كم)، على أساس إنك بتفوّل الخزان كل مرة</div>';
+ else h+='<div class="tots">'+(st.en.length?"سجّل عداد تفويلتين ورا بعض عشان تعرف التكلفة لكل ١٠٠ كم":"سجّل أول مصروف")+'</div>';
+ if(ck)h+='<div class="tots">العداد: '+fmt(ck)+' كم</div>';
+ h+='<div class="row"><button class="btn full" data-add="1">+ مصروف</button></div></div>';
+ h+='<div class="card"><div class="sub"><h2>الصيانة بالكيلو</h2><button class="chip" data-addsv="1">+ خدمة</button></div>';
+ if(!st.sv.length)h+='<p class="in" style="margin:0">ضيف حاجة زي «زيت المحرك كل ٥٬٠٠٠ كم» وهيقولك باقي كام.</p>';
+ st.sv.map(function(v){return {v:v,left:left(v,ck)};}).sort(function(a,b){return a.left-b.left;}).forEach(function(o){var v=o.v,late=o.left<0;
+  h+='<button class="sv" data-sv="'+v.id+'"><span class="t"><b>'+esc(v.n)+'</b><small>كل '+fmt(v.e)+' كم · آخر مرة عند '+fmt(v.l)+'</small></span><span class="a'+(late?" neg":"")+'">'+(late?"متأخرة "+fmt(-o.left)+" كم":"باقي "+fmt(o.left)+" كم")+'</span></button>';});
+ h+='</div>';
+ var E=sorted();
+ if(E.length){h+='<div class="card"><h2>المصاريف</h2>';E.forEach(function(e){h+='<button class="sv" data-en="'+e.id+'"><span class="t"><b>'+TY[e.t]+(e.n?" · "+esc(e.n):"")+'</b><small>'+dt(e.d)+(e.k!=null?" · "+fmt(e.k)+" كم":"")+'</small></span><span class="a">'+fmt(e.a)+'</span></button>';});h+='</div>';}
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ document.getElementById("app").innerHTML=h;
+}
+function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}
+function close(){var s=document.getElementById("sc");if(s)s.remove();}
+function undo(msg,snap){toast(msg,"تراجع",function(){st=JSON.parse(snap);save();render();});}
+function entry(e){
+ var t=e?e.t:"f";
+ var ch="";Object.keys(TY).forEach(function(k){ch+='<button type="button" class="chip'+(k===t?" on":"")+'" data-ty="'+k+'">'+TY[k]+'</button>';});
+ sheet('<h3>'+(e?"تعديل المصروف":"مصروف جديد")+'</h3><div class="chips2" id="tys">'+ch+'</div><label>المبلغ (ج.م)</label><input id="ea" inputmode="decimal" placeholder="٠" value="'+(e?ai(e.a):"")+'"><label>العداد بالكيلو (اختياري)</label><input id="ek" inputmode="numeric" placeholder="'+(curKm()?fmt(curKm()):"٠")+'" value="'+(e&&e.k!=null?ai(e.k):"")+'"><label>ملاحظة (اختياري)</label><input id="en" maxlength="40" value="'+esc(e?e.n:"")+'"><label>التاريخ</label><div class="dw"><div class="dv" id="edv">'+dt(e?e.d:today())+'</div><input id="ed" type="date" value="'+(e?e.d:today())+'" aria-label="التاريخ"></div><div class="row"><button class="btn" id="es">حفظ</button>'+(e?'<button class="btn danger" id="ex">مسح</button>':'<button class="btn ghost" id="ec">لأ</button>')+'</div>');
+ var cur=t;
+ document.getElementById("tys").onclick=function(ev){var b=ev.target.closest("[data-ty]");if(!b)return;cur=b.getAttribute("data-ty");[].forEach.call(document.querySelectorAll("#tys .chip"),function(c){c.classList.toggle("on",c===b);});};
+ document.getElementById("ed").onchange=function(){var v=this.value;if(v)document.getElementById("edv").textContent=dt(v);};
+ var c=document.getElementById("ec");if(c)c.onclick=close;
+ document.getElementById("es").onclick=function(){var a=num(document.getElementById("ea").value),kv=document.getElementById("ek").value.trim(),k=kv?Math.round(num(kv)):null,d=document.getElementById("ed").value;
+  if(isNaN(a)||a<=0){toast("المبلغ مش واضح");return;}if(kv&&isNaN(k)){toast("العداد مش واضح");return;}if(!d)d=today();
+  var snap=JSON.stringify(st),o={t:cur,a:a,k:k,n:document.getElementById("en").value.trim(),d:d};
+  if(e){e.t=o.t;e.a=o.a;e.k=o.k;e.n=o.n;e.d=o.d;}else{o.id=uid();o.i=Date.now();st.en.push(o);}save();close();render();undo("اتسجل",snap);};
+ var x=document.getElementById("ex");if(x)x.onclick=function(){var snap=JSON.stringify(st);st.en=st.en.filter(function(z){return z.id!==e.id;});save();close();render();undo("اتمسح",snap);};
+}
+function svForm(v){
+ sheet('<h3>'+(v?esc(v.n):"خدمة جديدة")+'</h3><label>الاسم</label><input id="sn" maxlength="30" placeholder="مثلا: زيت المحرك" value="'+esc(v?v.n:"")+'"><label>كل كام كم؟</label><input id="se" inputmode="numeric" placeholder="٥٠٠٠" value="'+(v?ai(v.e):"")+'"><label>اتعملت آخر مرة عند كم؟</label><input id="sl" inputmode="numeric" placeholder="'+(curKm()?fmt(curKm()):"٠")+'" value="'+(v?ai(v.l):(curKm()?ai(curKm()):""))+'"><div class="row"><button class="btn" id="ss">حفظ</button>'+(v?'<button class="btn ghost" id="sd">اتعملت دلوقتي</button>':'<button class="btn ghost" id="sc2">لأ</button>')+'</div>'+(v?'<div class="row"><button class="btn danger" id="sx">مسح الخدمة</button></div>':''));
+ var c=document.getElementById("sc2");if(c)c.onclick=close;
+ document.getElementById("ss").onclick=function(){var n=document.getElementById("sn").value.trim(),e=Math.round(num(document.getElementById("se").value)),l=Math.round(num(document.getElementById("sl").value));
+  if(!n){toast("اكتب الاسم");return;}if(!(e>0)){toast("اكتب كل كام كم");return;}if(isNaN(l)){toast("اكتب العداد وقت آخر مرة");return;}
+  var snap=JSON.stringify(st);if(v){v.n=n;v.e=e;v.l=l;}else st.sv.push({id:uid(),n:n,e:e,l:l});save();close();render();undo("اتحفظت",snap);};
+ var d=document.getElementById("sd");if(d)d.onclick=function(){if(!curKm()){toast("سجّل العداد في أي مصروف الأول");return;}var snap=JSON.stringify(st);v.l=curKm();save();close();render();undo("اتسجلت عند "+fmt(v.l)+" كم",snap);};
+ var x=document.getElementById("sx");if(x)x.onclick=function(){var snap=JSON.stringify(st);st.sv=st.sv.filter(function(z){return z.id!==v.id;});save();close();render();undo("اتمسحت",snap);};
+}
+document.addEventListener("click",function(e){var t=e.target,x;
+ if(t.closest("[data-add]")){entry(null);return;}
+ if(t.closest("[data-addsv]")){svForm(null);return;}
+ if((x=t.closest("[data-en]"))){var en=st.en.filter(function(z){return z.id===x.getAttribute("data-en");})[0];if(en)entry(en);return;}
+ if((x=t.closest("[data-sv]"))){var v=st.sv.filter(function(z){return z.id===x.getAttribute("data-sv");})[0];if(v)svForm(v);return;}
+});
+function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
+load();render();
+})();
+</script>
+</body>
+</html>
