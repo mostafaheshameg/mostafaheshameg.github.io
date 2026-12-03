@@ -796,7 +796,7 @@ function chatRender(){var l=$("#chlist");if(!l)return;var h="";SG.chat.forEach(f
  l.innerHTML=h||'<div style="color:#9ab;text-align:center;margin-top:20px">مفيش رسايل لسه. ابدأ الكلام!</div>';l.scrollTop=l.scrollHeight;}
 /* ---- voice ---- */
 var VA2=null;
-function vcMk(){if(VC.pc){try{VC.pc.close();}catch(e){}}var pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun.cloudflare.com:3478"]}]});VC.pc=pc;VC.q=[];VC.pcAt=Date.now();VC.state="new";VC.inHeard=0;VC.outLvlAt=Date.now();VC.outHot=0;
+function vcMk(){if(VC.pc){try{VC.pc.close();}catch(e){}}var pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478","stun:stun.stunprotocol.org:3478"]}]});VC.pc=pc;VC.q=[];VC.pcAt=Date.now();VC.state="new";VC.inHeard=0;VC.outLvlAt=Date.now();VC.outHot=0;
  VC.stream.getTracks().forEach(function(t){pc.addTrack(t,VC.stream);});
  pc.onicecandidate=function(e){if(e.candidate)sgSend("ice",e.candidate.toJSON());};
  pc.ontrack=function(e){VC.audio.srcObject=e.streams[0];vcPlay();};
@@ -826,6 +826,7 @@ function vcTick(){if(!VC)return;if(!sgCtx()){vcStop();return;}var now=Date.now()
  if(!(VC.pc&&VC.state==="connected")&&!VC.pc&&now-VC.t0>6000&&G.me===0&&now-(VC.pcAt||0)>10000){sgSend("hello",1);}
  if(now-(VC.vsAt||0)>8000){VC.vsAt=now;vcState();}
  if(VC.state!=="connected"&&VC.pc&&now-VC.pcAt>15000&&(VC.rcN||0)<4)vcReconnect(1);
+ if(!VC.badTold&&VC.state!=="connected"&&((VC.rcN||0)>=4||now-VC.t0>25000)){VC.badTold=1;toast("الصوت مش شغال على الشبكة دي، اكتب ✍️");}
  vcUi();}
 function vcStop(){var b=$("#vcbtn");if(b)b.remove();if(!VC)return;try{clearInterval(VC.poll);clearInterval(VC.mt);try{if(VC.cx)VC.cx.close();}catch(e){}clearTimeout(VC.rc);if(VC.pc)VC.pc.close();VC.stream.getTracks().forEach(function(t){t.stop();});if(VC.audio)VC.audio.remove();}catch(e){}VC=null;}
 function vcTalk(on){if(!VC)return;VC.talk=on?1:0;VC.stream.getAudioTracks().forEach(function(t){t.enabled=!!on;});vcState();vcUi();}
@@ -835,7 +836,7 @@ function vcRecStart(){if(!VC||VC.rec)return;try{if(!window.MediaRecorder){toast(
  mr.onstop=function(){try{tr.stop();}catch(e){}var rec=VC&&VC.rec;if(VC)VC.rec=null;vcUi();if(!rec||rec.cancel)return;var mime=mr.mimeType||mt||"audio/webm";new Blob(ch,{type:mime}).arrayBuffer().then(function(buf){var u8=new Uint8Array(buf),bin="";for(var i=0;i<u8.length;i++)bin+=String.fromCharCode(u8[i]);var b64=btoa(bin);if(b64.length>16000){toast("الرسالة طويلة، جرّب أقصر");return;}var id=Date.now().toString(36),n=Math.ceil(b64.length/5000),k;for(k=0;k<n;k++){sgSend("ice",{x:"clip",id:id,i:k,n:n,m:mime,b:b64.slice(k*5000,(k+1)*5000),s:G.me,nm:S.name||"لاعب"});}chatAdd({id:"v"+id,s:G.me,nm:S.name||"",v:URL.createObjectURL(new Blob([u8],{type:mime})),at:Date.now()});if(SG.open)chatRender();toast("اتبعتت الرسالة ✓");});};
  VC.rec={mr:mr,t:setTimeout(function(){vcRecStop();},6000)};mr.start();vcUi();}catch(e){VC.rec=null;toast("المايك مش شغّال دلوقتي");}}
 function vcRecStop(c){if(!VC||!VC.rec)return;var r0=VC.rec;clearTimeout(r0.t);if(c)r0.cancel=1;try{if(r0.mr.state!=="inactive")r0.mr.stop();}catch(e){}}
-function vcStatus(){var now=Date.now();if(!VC.pc||VC.state!=="connected"){var peerSeen=VC.peer&&now-VC.peer.at<20000;return {k:(VC.rcN>=4||(now-VC.t0>25000&&VC.state!=="connecting"))?"bad":"wait",a:(VC.rcN>=4||now-VC.t0>25000)?"📵 الصوت مش واصل":"⏳ بيتوصّل...",b:peerSeen?"الخصم فاتح الدردشة. بنحاول نوصّل.":"الخصم لسه ما فتحش الدردشة الصوتية. اطلب منه يدوس «🎤 دردشة صوتية»."};}
+function vcStatus(){var now=Date.now();if(!VC.pc||VC.state!=="connected"){var peerSeen=VC.peer&&now-VC.peer.at<20000;var bad=(VC.rcN||0)>=4||(now-VC.t0>25000&&VC.state!=="connecting");return {k:bad?"bad":"wait",a:bad?"📵 الصوت مش شغال على الشبكة دي":"⏳ بيتوصّل...",b:bad?"اكتب في الشات أو ابعت رسالة صوتية 🎙. جرّب 🔄 أو اقفل وافتح تاني.":(peerSeen?"الخصم فاتح الدردشة. بنحاول نوصّل.":"الخصم لسه ما فتحش الدردشة الصوتية. اطلب منه يدوس «🎤 دردشة صوتية».")};}
  var ql=(VC.loss>=.05)?"مقطّعة":(VC.q2==="weak"||VC.loss>=.02)?"ضعيفة":"ممتازة";var a="📶 الصوت وصل · الجودة "+ql,me=VC.talk?((now-(VC.outHot||0)>7000&&now-VC.pcAt>7000)?"مايكك مفتوح بس مش بيلقط صوت":"مايكك مفتوح"):"مايكك مقفول (دوس 🎤 عشان يسمعوك)",hz="";
  if(VC.peer&&now-VC.peer.at<25000){if(!VC.peer.mic)hz="هو مايكه مقفول";else if(VC.peer.mute)hz="هو كاتم صوتك";else hz=(now-(VC.inHeard||0)<5000)?"🔈 سامعه":"فاتح المايك بس لسه مفيش صوت";}else hz="حالة الخصم مش معروفة";
  if(VC.blocked)hz="دوس على أي مكان عشان تسمعه";return {k:VC.q2||"good",a:a,b:"إنت: "+me+" | هو: "+hz};}
