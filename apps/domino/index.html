@@ -16,6 +16,7 @@
 [data-board="night"]{--board:#1e293b;--bg:#0b1220;--card:#162033;--line:#2b3a55}
 [data-board="gold"]{--board:#7c5a12;--bg:#2a1d05;--card:#3a2808;--line:#6d5214}
 [data-board="wine"]{--board:#6b1d2a;--bg:#2a0a10;--card:#3b1019;--line:#6d2a38}
+[data-board="sand"]{--board:#c2a15c;--bg:#241b0d;--card:#332712;--line:#7a6335}[data-board="sand"] .board .sub{color:#4a3a16}
 [data-tile="blue"]{--tile:#dbeafe;--pip:#1e3a8a}
 [data-tile="hc"]{--tile:#fff;--pip:#000}[data-tile="hc"] .tile{outline:2px solid #000;outline-offset:-2px}[data-tile="hc"] .pips i{width:calc(var(--ts)*.23);height:calc(var(--ts)*.23)}[data-tile="hc"] .hand .tile .pips i{width:calc(var(--tw)*.21);height:calc(var(--tw)*.21)}.tile.ghost::before{content:"";position:absolute;inset:-10px}
 [data-tile="black"]{--tile:#1c1c1c;--pip:#f5f5f5}
@@ -281,7 +282,7 @@ function migC(){if(typeof S.spent!=="number")S.spent=0;if(typeof S.earned!=="num
 function load(){try{var o=JSON.parse(localStorage.getItem(SK)||"{}");for(var k in o)S[k]=o[k];}catch(e){} migC(); if(S.voice===undefined)S.voice=1; if(S.amb===undefined)S.amb=1; if((S.best||0)>(S.won||0))S.best=S.won||0; today();}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
 function today(){var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();if(S.day!==k){S.day=k;S.d={played:0,won:0,inv:0,ds:0,hw:0,claimed:{}};}}
-function applyStyle(){document.documentElement.setAttribute("data-tile",S.theme==="black"||S.theme==="green"||S.theme==="blue"||S.theme==="hc"||S.theme==="ph"||S.theme==="rm"?S.theme:"");document.documentElement.setAttribute("data-board",S.board==="night"||S.board==="gold"||S.board==="wine"?S.board:"");}
+function applyStyle(){document.documentElement.setAttribute("data-tile",S.theme==="black"||S.theme==="green"||S.theme==="blue"||S.theme==="hc"||S.theme==="ph"||S.theme==="rm"?S.theme:"");document.documentElement.setAttribute("data-board",S.board==="night"||S.board==="gold"||S.board==="wine"||S.board==="sand"?S.board:"");}
 var $=function(s,r){return (r||document).querySelector(s);};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var tt;function toast(m){var t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(function(){t.style.display="none";},2200);}
@@ -520,7 +521,7 @@ function roomMenu(){var lg=window.MHAuth&&MHAuth.user();$("#app").innerHTML='<di
  +'<div class="card"><h3>ادخل غرفة</h3><input class="in" id="cd" maxlength="5" placeholder="الكود" autocapitalize="characters"><button class="btn g" data-act="joinRoom">ادخل</button></div>'+foot()+'</div>';
  var m=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);if(m&&!G){$("#cd").value=m[1].toUpperCase();}}
 function misView(){today();$("#app").innerHTML='<div class="wrap">'+head("المهمات اليومية","home")+'<div class="card">'+MIS.map(function(m){var v=misVal(m),ok=v>=m.g,cl=S.d.claimed[m.id];return '<div class="mis"><div class="t">'+m.t+'<small>'+v+' / '+m.g+' · الجايزة '+m.r+' 🪙</small><div class="prog"><i style="width:'+(v/m.g*100)+'%"></i></div></div>'+(cl?'<span class="sub">✓ خدتها</span>':'<button class="btn s'+(ok?'':' g')+'" '+(ok?'':'disabled')+' data-claim="'+m.id+'">خد</button>')+'</div>';}).join("")+'</div><p class="sub">العملات للعب بس: مش بتتشترى بفلوس ومش بتتحوّل لفلوس ومالهاش علاقة بأي رهان. بتصرفها على أشكال القطع والطاولة.</p>'+foot()+'</div>';}
-var ITEMS=[["tile","ivory","قطع عاج",0],["tile","black","قطع سودا",100],["tile","green","قطع خضرا",150],["board","classic","طاولة خضرا",0],["board","night","طاولة ليلي",80],["board","gold","طاولة دهبي",200],["board","wine","طاولة عنابي",250],["tile","blue","قطع زرقا",300],["tile","hc","قطع عالية الوضوح",0],["tile","ph","قطع فرعوني 👑",400],["tile","rm","قطع رمضان 🌙",500,"ramadan"]];
+var ITEMS=[["tile","ivory","قطع عاج",0],["tile","black","قطع سودا",100],["tile","green","قطع خضرا",150],["board","classic","طاولة خضرا",0],["board","night","طاولة ليلي",80],["board","gold","طاولة دهبي",200],["board","wine","طاولة عنابي",250],["tile","blue","قطع زرقا",300],["tile","hc","قطع عالية الوضوح",0],["tile","ph","قطع فرعوني 👑",400],["tile","rm","قطع رمضان 🌙",500,"ramadan"],["board","sand","طاولة رملي ⏳",300]];
 var PK="mhd.pad",P={n:2,names:["أنا","هو","التالت","الرابع"],target:101,rounds:[]};
 try{var _p=JSON.parse(localStorage.getItem(PK)||"null");if(_p&&_p.names)P=_p;}catch(e){}
 function padSave(){try{localStorage.setItem(PK,JSON.stringify(P));}catch(e){}}
