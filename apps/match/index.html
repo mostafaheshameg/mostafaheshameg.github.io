@@ -247,6 +247,7 @@
         <button class="big-btn" id="againBtn">العب تاني ⚽</button>
         <button class="big-btn" id="leagueTableBtn" style="background:#8d6e63;display:none;">جدول الدوري 📊</button>
         <button class="big-btn" id="journalBtn" style="background:#8d6e63;">جورنال الحارة 📰</button>
+        <button class="big-btn" id="homeBtn" style="background:#37474f;">القائمة الرئيسية 🏠</button>
       </div>
     </div>
 
@@ -482,6 +483,14 @@ soundBtn.addEventListener('click',function(){
   if(crowdGain){ try{ crowdGain.gain.value=soundOn?0.02:0; }catch(e){} }
   try{ localStorage.setItem(LS_SOUND,soundOn?'on':'off'); }catch(e){}
   if(soundOn) sKick();
+});
+document.getElementById('homeBtn').addEventListener('click',function(){
+  ac(); sWhistle();
+  endOv.classList.remove('open');
+  document.getElementById('journalOv').classList.remove('open');
+  renderShop(); renderDerbyLine(); renderUltrasLine(); renderMondialLine(); renderBossLine();
+  renderTasks(); renderStreak(); renderBadges();
+  startOv.classList.add('open');
 });
 helpBtn.addEventListener('click',function(){ startOv.classList.add('open'); });
 
@@ -2368,8 +2377,8 @@ var TWISTS=[
 function applyTwist(){
   if(st.versus||st.boss||st.derby||st.challenge||st.street||st.cup||st.story||st.league||st.mondial) return;
   var tw=pickr(TWISTS); st.twist=tw; tw.apply();
-  flash('مزاج الحارة النهاردة: '+tw.icon+' '+tw.name+' — '+tw.desc,3400);
-  comment('مزاج الحارة: '+tw.name+'! 🎙️');
+  flash('مزاج الحارة: '+tw.icon+' '+tw.name,2400);
+  comment('مزاج الحارة: '+tw.name+' — '+tw.desc+' 🎙️');
 }
 function openQuiz(){
   var q=QUIZ[Math.floor(Math.random()*QUIZ.length)];
