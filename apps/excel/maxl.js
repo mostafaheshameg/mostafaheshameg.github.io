@@ -6930,7 +6930,7 @@ function maxlHome(){
  MAXL_DATA.forEach(function(c,ci){if(store.ex[ci])exD++;if(store.qz[ci]!=null)qzD++;});
  var h='<div class="card"><h3>الماكسل</h3><div class="sub">مكتبة تمارين إكسل بالعربي: تمرين عملي لكل دالة بتتصحح بمحرك المعادلات الحقيقي — اختار قسم، اختار دالة، وحل. ولو عايز الشرح، ابحث عن أي دالة فوق.</div>'
  +'<button class="btn g" id="mxshare" style="font-size:13px">🔗 انسخ لينك الماكسل لوحده</button></div>';
- h+='<div class="mxsearch"><input id="mxq" class="cin" placeholder="ابحث عن دالة… مثال: VLOOKUP أو جمع" autocomplete="off"></div><div id="mxres"></div><div id="mxcats">';
+ h+=mxlDayCard();h+='<div class="mxsearch"><input id="mxq" class="cin" placeholder="ابحث عن دالة… مثال: VLOOKUP أو جمع" autocomplete="off"></div><div id="mxres"></div><div id="mxcats">';
  var fxlH=store.fxl||{};
  var gN=(store.gen&&store.gen.n)||0;
  h+='<div class="entry" data-mxgen="-1"><div class="eicon">🧠</div><div><h4>تمرين على مقاسك</h4><span class="lv">تمرين جديد بيتولّد كل مرة حسب مستواك وغلطاتك — واللي بتغلط فيه بيرجعلك بصيغة جديدة'+(gN?' · حليت '+gN+' لحد دلوقتي':'')+'</span></div><div class="st">‹</div></div>';
@@ -6942,6 +6942,7 @@ function maxlHome(){
  h+='<div class="entry" data-mxtools="1"><div class="eicon">🧰</div><div><h4>أدوات الماكسل</h4><span class="lv">المعمل والقوالب والتحديات والشهادة وغيرها — كل الأدوات الإضافية هنا</span></div><div class="st">‹</div></div>';
  h+='</div>';
  mx$("#app").innerHTML=h;
+ var dy=mx$("#mxday");if(dy)dy.onclick=function(){MAXL.xpcp("chd");};
  var q=mx$("#mxq");
  q.addEventListener("input",function(){mxSearch(q.value);});
  mx$("#mxshare").onclick=function(){
@@ -18033,6 +18034,21 @@ function mxlXpcChd(){
   if(nx)nx.addEventListener("click",function(){st.ans=null;st.qi++;if(st.qi>=10)st.rounds++;ssave();mxlXpcChd();});
  }
 }
+// v177 «اختصار اليوم» — daily shortcut widget on the maxl home screen
+function mxlDayCard(){
+ var pool=(typeof xpcChdPool==="function")?xpcChdPool("all"):MXL_KTS.filter(function(r){return r.d.indexOf("مش واضح")===-1;});
+ if(!pool.length)return "";
+ var now=new Date();
+ var doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+ var r=pool[doy%pool.length];
+ return '<div class="card" style="background:linear-gradient(135deg,#f0fdf4,#ecfeff);text-align:center">'
+ +'<div class="lv" style="font-weight:800;color:#0f766e">⌨️ اختصار اليوم</div>'
+ +'<div style="margin:8px 0"><span dir="ltr" style="display:inline-block;background:#1e293b;color:#fff;border-radius:8px;padding:4px 14px;font-weight:700;font-size:16px">'+esc(r.k)+'</span></div>'
+ +'<div class="sub" style="margin:0 0 8px">'+esc(r.d)+'</div>'
+ +'<button class="btn g" id="mxday" style="font-size:13px">🎯 جرّب نفسك</button>'
+ +'<div class="lv" style="margin-top:6px;color:#64748b">كل يوم اختصار جديد من المرجع</div></div>';
+}
+
 function mxlXpcPage(id){
  if(id==="kts"){mxlXpcKts();return;}
  if(id==="kbd"){mxlXpcKbd();return;}
