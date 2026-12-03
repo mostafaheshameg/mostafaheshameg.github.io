@@ -35,7 +35,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--pos);border-radius:99px}
 .emptyg .eico{width:56px;height:56px;color:var(--brand,#0e7490);margin:0 auto 10px;display:block}.esteps{list-style:none;counter-reset:s;margin:0 0 12px;padding:0;text-align:right}.esteps li{counter-increment:s;position:relative;padding:6px 34px 6px 0;font-size:14px;color:var(--ink)}.esteps li:before{content:counter(s);position:absolute;right:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}.eex{background:var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ink2);margin:0 0 16px}
 .turn{background:var(--card);border:2px solid var(--brand,#0e7490);border-radius:var(--r);padding:12px 14px;margin:0 0 12px}.turn .tt{font-size:12.5px;color:var(--ink2)}.turn .tn{font-size:22px;font-weight:800}.turn .td{font-size:14px;color:var(--ink2)}.turn.done{border-color:var(--line)}.ordh{font-size:14px;font-weight:700;margin:4px 2px 6px}.mem.cur{outline:2px solid var(--brand,#0e7490);outline-offset:-2px;border-radius:12px;background:var(--line)}
-.swp{display:block;margin-top:4px;padding:2px 0;background:none;border:0;color:var(--brand,#0e7490);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}
+.swp{display:block;margin-top:0;padding:0;min-height:44px;min-width:56px;text-align:start;background:none;border:0;color:var(--brand,#0e7490);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}
 .empty{text-align:center;padding:34px 18px;border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}.empty h3{margin:0 0 6px;font-size:17px}.empty p{color:var(--ink2);font-size:14px;margin:0 0 16px}
 .btn{background:var(--accent);color:#fff;border:0;border-radius:14px;height:var(--tap);padding:0 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 :root[data-theme="dark"] .btn{color:#06222a}
@@ -53,7 +53,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .mem{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px}
 .mem .no{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
 .mem .nm{flex:1;font-weight:600;font-size:15px}.mem .tag{font-size:11.5px;color:var(--ink3);display:block;font-weight:400}
-.tog{width:76px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.tog{width:76px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
 .tog.paid{background:var(--pos-soft);border-color:var(--pos);color:var(--pos)}
 .row{display:flex;gap:8px;margin:12px 0}.row .btn{flex:1;padding:0 8px;font-size:14px}
 .back{border:0;background:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;padding:10px 0;font-family:inherit}
@@ -201,7 +201,7 @@ function renderCircle(id,sel){
   for(var i=0;i<n(c);i++){var full=paidIn(c,i)===n(c);h+='<button class="mchip'+(i===sel?" on":"")+(i===ci?" now":"")+(full?" full":"")+'" data-m="'+i+'"><b>'+(i+1)+'</b>'+MN[ymAdd(c.start,i).m]+'</button>';}
   h+='</div>';
   var r=c.members[sel],pc=paidIn(c,sel);
-  h+='<div class="recv"><div class="t">القابض في '+mLabel(c,sel)+'</div><div class="n">'+esc(r.name)+'</div><div class="a">'+money(pot(c))+' · اتجمع '+money(pc*c.amount)+' ('+pc+' من '+n(c)+')</div><div class="bar"><i style="width:'+Math.round(pc/n(c)*100)+'%"></i></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-rcv style="height:38px;font-size:13px">'+((c.rcv&&c.rcv[sel])?"✓ القابض استلم يوم "+rcvLbl(c.rcv[sel]):"القابض استلم الفلوس؟")+'</button></div></div>';
+  h+='<div class="recv"><div class="t">القابض في '+mLabel(c,sel)+'</div><div class="n">'+esc(r.name)+'</div><div class="a">'+money(pot(c))+' · اتجمع '+money(pc*c.amount)+' ('+pc+' من '+n(c)+')</div><div class="bar"><i style="width:'+Math.round(pc/n(c)*100)+'%"></i></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-rcv style="height:44px;font-size:13px">'+((c.rcv&&c.rcv[sel])?"✓ القابض استلم يوم "+rcvLbl(c.rcv[sel]):"القابض استلم الفلوس؟")+'</button></div></div>';
   h+='<div class="ordh">ترتيب القبض</div><ul class="list">';
   c.members.forEach(function(m,k){
     var p=m.paid&&m.paid[sel];
@@ -217,6 +217,10 @@ function closeSheet(){if(sheet){sheet.remove();sheet=null;}}
 var tt;function toast(t,act,fn){var e=document.createElement("div");e.className="toast"+(act?" act":"");e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act){e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});}setTimeout(function(){e.remove();},act?4500:1900);}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
 
+function aiD(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});}
+function enD(v){return String(v).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632;});}
+function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function seededOrder(list,seed){var a=list.slice().sort(function(x,y){return x<y?-1:x>y?1:0;}),r=rng(seed);for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function newSheet(c){
   var edit=!!c;
@@ -228,6 +232,7 @@ function newSheet(c){
    +'<label>ميعاد الدفع كل شهر (يوم من 1 لـ 28) '+pillN()+'</label><input id="fD" type="number" inputmode="numeric" min="1" max="28" placeholder="مثلاً 5" value="'+(edit&&c.due?c.due:"")+'">'
    +'<label>الأعضاء بالترتيب (اسم في كل سطر). الأول بيقبض أول شهر. تقدر تكتب رقم الموبايل بعد الاسم للتذكير على واتساب. '+pillN()+'</label><textarea id="fM" placeholder="أحمد 01012345678\nمنى\nمحمود">'+esc(names)+'</textarea>'
    +'<label>ملاحظات '+pillN()+'</label><input id="fNote" placeholder="مثلاً: الدفع كاش أول الشهر" value="'+(edit?esc(c.note||""):"")+'">'
+   +(edit?'':'<label>رقم القرعة (اختياري). نفس الرقم ونفس الأسماء بيدّوا نفس الترتيب عند أي حد</label><input id="fSd" inputmode="numeric" maxlength="6" placeholder="هيتحدد لوحده">')
    +'<div class="row">'+(edit?'':'<button class="btn ghost" id="fR">قرعة</button>')+'<button class="btn" id="fOk">'+(edit?"حفظ":"إنشاء")+'</button></div>'
    +(edit?'<div class="row"><button class="btn ghost" id="fNew">ابدأ دورة جديدة بنفس الأعضاء'+pillN()+'</button></div><div class="row"><button class="btn danger" id="fDel">مسح الجمعية</button></div><div class="hint">لو غيّرت عدد الأعضاء، المدفوعات الجديدة بتبدأ من الصفر.</div>':'<div class="hint">القرعة بتخلط ترتيب الأسماء اللي كتبتها.</div>'));
   var ta=s.querySelector("#fM");
@@ -235,11 +240,17 @@ function newSheet(c){
     var o=ymAdd(c.start,n(c));var st=o.y+"-"+String(o.m+1).padStart(2,"0");
     var nc={id:uid(),name:c.name+" (دورة جديدة)",amount:c.amount,start:st,due:c.due||0,note:c.note||"",rcv:[],members:c.members.map(function(m){return {name:m.name,phone:m.phone||"",paid:[]};})};
     store.circles.push(nc);save();closeSheet();renderCircle(nc.id);toast("الدورة الجديدة اتعملت، غيّر الترتيب لو عايز");});
-  var rb=s.querySelector("#fR");if(rb)rb.addEventListener("click",function(){var l=ta.value.split("\n").map(function(x){return x.trim();}).filter(Boolean);ta.value=shuffle(l).join("\n");toast("اتعملت قرعة");
+  var drawSeed=0,drawTxt="";
+  var rb=s.querySelector("#fR");if(rb)rb.addEventListener("click",function(){
+    var sd=s.querySelector("#fSd"),typed=parseInt(enD(sd.value).replace(/[^0-9]/g,""),10);
+    var seed=typed>0?typed:100000+Math.floor(Math.random()*900000);
+    var raw=ta.value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
+    if(raw.length<2){toast("ضيف عضوين على الأقل");return;}
+    var L=seededOrder(raw,seed);ta.value=L.join("\n");sd.value=aiD(seed);drawSeed=seed;drawTxt=ta.value;toast("اتعملت قرعة");
     var pv=s.querySelector("#fRp");if(!pv){pv=document.createElement("div");pv.id="fRp";pv.className="hint";pv.style.cssText="font-weight:700;color:var(--ink)";rb.parentNode.parentNode.insertBefore(pv,rb.parentNode.nextSibling);}
-    var nm=function(x){var p=parseLine(x);return p&&p.name?p.name:x;},L=ta.value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
-    pv.textContent=L.length>1?"الأول: "+nm(L[0])+" · الأخير: "+nm(L[L.length-1]):"";});
-  ta.addEventListener("input",function(){var pv=s.querySelector("#fRp");if(pv)pv.remove();});
+    var nm=function(x){var p=parseLine(x);return p&&p.name?p.name:x;};
+    pv.textContent="رقم القرعة "+aiD(seed)+" · الأول: "+nm(L[0])+" · الأخير: "+nm(L[L.length-1]);});
+  ta.addEventListener("input",function(){var pv=s.querySelector("#fRp");if(pv)pv.remove();drawSeed=0;});
   s.querySelector("#fOk").addEventListener("click",function(){
     var name=s.querySelector("#fN").value.trim()||"جمعيتي",amt=+s.querySelector("#fA").value,st=s.querySelector("#fS").value||ymNow();
     var l=ta.value.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(parseLine);
@@ -254,6 +265,7 @@ function newSheet(c){
       save();closeSheet();renderCircle(c.id,Math.min(view.sel,n(c)-1));toast("اتحفظ");
     }else{
       var nc={id:uid(),name:name,amount:amt,start:st,due:due,note:note,rcv:[],members:l.map(function(o){return {name:o.name,phone:o.phone,paid:[]};})};
+      if(drawSeed&&ta.value===drawTxt)nc.seed=drawSeed;
       store.circles.push(nc);save();buzz();closeSheet();renderCircle(nc.id);toast("الجمعية اتعملت");
     }
   });
@@ -356,7 +368,7 @@ function orderPng(c,cb){
     x.textAlign="center";x.fillStyle=cur?"#fff":"#12191d";x.font="bold 24px "+F;x.fillText(String(k+1),W-84,y+40);
     x.textAlign="right";x.fillStyle="#12191d";x.font="bold 30px "+F;x.fillText(String(m.name).slice(0,22),W-122,y+42);
     x.textAlign="left";x.fillStyle=cur?"#8a5a00":"#5d6a72";x.font="26px "+F;x.fillText((cur?"الدور دلوقتي · ":(got?"قبض · ":""))+mLabel(c,k)+(k>ci?" · "+mLeft(k-ci):""),64,y+40);y+=74;});
-  x.textAlign="center";x.fillStyle="#8a979e";x.font="22px "+F;x.fillText("جمعيتي",W/2,H-24);
+  x.textAlign="center";x.fillStyle="#8a979e";x.font="22px "+F;x.fillText(c.seed?"قرعة رقم "+aiD(c.seed)+" · نفس الرقم ونفس الأسماء بيدّوا نفس الترتيب":"جمعيتي",W/2,H-24);
   cv.toBlob(cb,"image/png");
 }
 function shareOrderImg(c){orderPng(c,function(b){if(!b){toast("مقدرتش أعمل الصورة");return;}var f=null;try{f=new File([b],"gamaeya-order.png",{type:"image/png"});}catch(e){}

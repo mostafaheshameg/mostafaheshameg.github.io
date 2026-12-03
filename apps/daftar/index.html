@@ -43,7 +43,7 @@ body{
   background:var(--bg); color:var(--ink);
   font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   font-size:16px; line-height:1.5; overscroll-behavior-y:none;
-  padding-bottom:env(safe-area-inset-bottom);
+  padding-bottom:calc(env(safe-area-inset-bottom) + 96px);
 }
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
@@ -298,7 +298,7 @@ function save(){
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
 /* ---------- helpers ---------- */
-var nf=new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
+var nf=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2});
 function money(n){ return nf.format(Math.abs(n)) + " ج.م"; }
 function moneySigned(n){ return money(n); }
 function todayISO(){
@@ -311,8 +311,8 @@ function fmtDate(iso){
     var diff=Math.round((new Date(todayISO()+"T00:00:00")-d)/86400000);
     if(diff===0) return "النهارده";
     if(diff===1) return "امبارح";
-    if(diff>1 && diff<7) return "من "+diff+" أيام";
-    return d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long",year:(d.getFullYear()!==new Date().getFullYear())?"numeric":undefined});
+    if(diff>1 && diff<7) return "من "+new Intl.NumberFormat("ar-EG").format(diff)+" أيام";
+    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:(d.getFullYear()!==new Date().getFullYear())?"numeric":undefined});
   }catch(e){ return iso; }
 }
 function esc(s){
@@ -990,7 +990,8 @@ function addTxSheet(personId,type){
       date:document.getElementById("dt").value || todayISO(), due:document.getElementById("duedt").value||"", createdAt:Date.now()});
     if(window.MHN&&MHN.sync&&MHN.enabled()) MHN.sync(true);
     save(); closeSheet(); buzz(); renderPerson(p.id);
-    toast(type==="due" ? "اتسجل: ليك عنده "+money(v) : "اتسجل: عليك له "+money(v));
+    var newTx=store.tx[store.tx.length-1];
+    toastAct(type==="due" ? "اتسجل: ليك عنده "+money(v) : "اتسجل: عليك له "+money(v),"إيصال",function(){rcptGo(newTx);});
     thanksOffer(p.id,prevB);
   });
   amt.addEventListener("keydown",function(e){ if(e.key==="Enter") document.getElementById("saveTx").click(); });
@@ -1014,6 +1015,8 @@ function settingsSheet(){
     + '<div class="settingsrow"><div><div class="st">إيه الجديد</div><div class="sd">كل اللي اتحدّث في الإصدار '+VER+'</div></div>'
       + '<button class="btn ghost" id="newsBtn" style="height:42px;padding:0 14px">اعرض</button></div>'
     + yearRow()
+    + '<div class="settingsrow"><div><div class="st">اسمك على الإيصال</div><div class="sd">'+esc(ownerName()||"مش متحدد")+'</div></div>'
+      + '<button class="btn ghost" id="ownBtn" style="height:44px;padding:0 14px">تغيير</button></div>'
     + '<div class="settingsrow"><div><div class="st">نسخة احتياطية</div><div class="sd">نزّل ملف فيه كل الناس والحركات</div></div>'
       + '<button class="btn ghost" id="exportBtn" style="height:42px;padding:0 14px">'+I.down+'تنزيل</button></div>'
     + '<div class="settingsrow"><div><div class="st">تصدير جدول (CSV)</div><div class="sd">يفتح في إكسل: الناس والحركات</div></div>'
@@ -1024,6 +1027,7 @@ function settingsSheet(){
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
     + '<div class="hint">الدفتر شغال أوفلاين ومحتاجش نت. البيانات متخزنة في المتصفح بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.3 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>');
 
+  document.getElementById("ownBtn").addEventListener("click",function(){var v=prompt("اسمك على الإيصال",ownerName());if(v===null)return;try{localStorage.setItem("daftar.owner",v.trim().slice(0,24));}catch(e){}settingsSheet();});
   document.getElementById("newsBtn").addEventListener("click",newsSheet);
   document.getElementById("ntfBtn").addEventListener("click",function(){
     if(!window.MHN){ toast("التنبيهات مش متاحة دلوقتي"); return; }
@@ -1098,21 +1102,40 @@ document.getElementById("importfile").addEventListener("change",function(e){
 /* ---------- v1.3 sheets ---------- */
 function receiptPng(t,cb){
   var p=personById(t.personId)||{name:""},bal=balanceOf(t.personId);
-  var W=800,H=900,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  var own=ownerName(),W=800,H=own?1000:900,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
   var cs=getComputedStyle(document.documentElement),ac=(cs.getPropertyValue("--accent")||"#0f766e").trim()||"#0f766e";
   x.fillStyle="#ffffff";x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,150);
   x.direction="rtl";x.textAlign="center";var F='"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
   x.fillStyle="#fff";x.font="bold 46px "+F;x.fillText("إيصال حركة",W/2,92);
   function row(y,k,v,big){x.textAlign="right";x.fillStyle="#6b7780";x.font="28px "+F;x.fillText(k,W-60,y);x.textAlign="left";x.fillStyle="#12191d";x.font=(big?"bold 44px ":"bold 30px ")+F;x.fillText(v,60,y);x.strokeStyle="#e5eaed";x.lineWidth=2;x.beginPath();x.moveTo(60,y+30);x.lineTo(W-60,y+30);x.stroke();}
   x.direction="rtl";
-  row(250,"الاسم",p.name);
-  row(340,"النوع",t.type==="due"?"ليك عنده":"عليك له");
-  row(450,"المبلغ",money(t.amount),true);
-  row(540,"التاريخ",t.date||todayISO());
-  if(t.note)row(630,"ملاحظة",String(t.note).slice(0,28));
-  row(720,"الرصيد بعدها",bal===0?"متساوي":(bal>0?"ليك ":"عليك ")+money(bal),true);
-  x.textAlign="center";x.fillStyle="#8a979e";x.font="24px "+F;x.fillText("دفتر الحساب",W/2,840);
+  var y=250;
+  if(own){row(y,"صاحب الدفتر",own.slice(0,24));y+=90;}
+  row(y,"الاسم",p.name.slice(0,24));y+=90;
+  row(y,"النوع",t.type==="due"?"ليك عنده":"عليك له");y+=110;
+  row(y,"المبلغ",money(t.amount),true);y+=90;
+  row(y,"التاريخ",new Date((t.date||todayISO())+"T00:00:00").toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"}));y+=90;
+  if(t.note){row(y,"ملاحظة",String(t.note).slice(0,28));y+=90;}
+  row(y,"الرصيد بعدها",bal===0?"متساوي":(bal>0?"ليك ":"عليك ")+money(bal),true);
+  x.textAlign="center";x.fillStyle="#8a979e";x.font="24px "+F;x.fillText("دفتر الحساب",W/2,H-60);
   c.toBlob(function(b){cb(b);},"image/png");
+}
+function ownerName(){try{return (localStorage.getItem("daftar.owner")||"").trim();}catch(e){return "";}}
+function rcptGo(t){
+  if(localStorage.getItem("daftar.owner")!==null){shareReceipt(t);return;}
+  openSheet('<h3 id="sheetTitle">اسمك على الإيصال</h3><div class="hint" style="margin:0 0 12px">الإيصال هيظهر عليه اسمك واسم الشخص والتاريخ. الاسم بيتحفظ على موبايلك بس.</div>'
+    + '<div class="field"><label for="ownNm">اسمك</label><input id="ownNm" autocomplete="off" maxlength="24"></div>'
+    + '<div class="rowbtns"><button class="btn wide" id="ownGo">كمّل</button></div>'
+    + '<div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="ownSkip">من غير اسمي</button></div>');
+  function fin(v){try{localStorage.setItem("daftar.owner",v);}catch(e){}closeSheet();setTimeout(function(){shareReceipt(t);},120);}
+  document.getElementById("ownGo").addEventListener("click",function(){fin(document.getElementById("ownNm").value.trim());});
+  document.getElementById("ownSkip").addEventListener("click",function(){fin("");});
+}
+function toastAct(msg,label,fn){
+  var el=document.getElementById("toast");
+  el.innerHTML=esc(msg)+'<span class="undo" id="actBtn">'+esc(label)+'</span>';el.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("on");},6000);
+  document.getElementById("actBtn").onclick=function(){el.classList.remove("on");fn();};
 }
 function shareReceipt(t){
   receiptPng(t,function(b){
@@ -1130,8 +1153,8 @@ function editTxSheet(tid){
     + '<div class="field"><label for="edt">التاريخ</label><input id="edt" type="date" value="'+esc(t.date||todayISO())+'"></div>'
     + '<div class="field"><label for="edue">ميعاد السداد</label><input id="edue" type="date" value="'+esc(t.due||"")+'"></div>'
     + '<div class="rowbtns"><button class="btn wide" id="saveEdit">حفظ التعديل</button></div>'
-    + '<div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="rcptBtn">إيصال كصورة للمشاركة</button></div>');
-  document.getElementById("rcptBtn").addEventListener("click",function(){shareReceipt(t);});
+    + '<div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="rcptBtn">إيصال واتساب (صورة)</button></div>');
+  document.getElementById("rcptBtn").addEventListener("click",function(){rcptGo(t);});
   document.getElementById("saveEdit").addEventListener("click",function(){
     var v=parseFloat(String(document.getElementById("eamt").value).replace(/[^\d.]/g,""));
     if(!isFinite(v)||v<=0){ toast("اكتب مبلغ صح"); return; }
@@ -1461,6 +1484,17 @@ var sh=document.getElementById("sheet");
 if(sh)new MutationObserver(function(){row(sh);}).observe(sh,{childList:true,subtree:true});
 document.addEventListener("visibilitychange",function(){if(document.hidden){hiddenAt=Date.now();}else if(get()&&hiddenAt&&Date.now()-hiddenAt>30000){unlock();}});
 if(get()){document.addEventListener("DOMContentLoaded",unlock);if(document.readyState!=="loading")unlock();}
+})();
+</script>
+<script>
+(function(){
+  var D="٠١٢٣٤٥٦٧٨٩",re=/[0-9]/g,busy=0;
+  function skip(n){for(var e=n.parentNode;e&&e.nodeType===1;e=e.parentNode){var t=e.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||t==="OPTION"||t==="SCRIPT"||t==="STYLE"||t==="FOOTER"||e.getAttribute("dir")==="ltr"||(e.classList&&(e.classList.contains("phone")||e.classList.contains("site-foot"))))return true;}return false;}
+  function conv(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode())){if(re.test(n.nodeValue)){re.lastIndex=0;if(!skip(n))L.push(n);}re.lastIndex=0;}
+    L.forEach(function(x){x.nodeValue=x.nodeValue.replace(re,function(d){return D[d];});});}
+  function run(){busy=0;try{conv(document.body);}catch(e){}}
+  new MutationObserver(function(){if(!busy){busy=1;requestAnimationFrame(run);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  run();
 })();
 </script>
 </body>
