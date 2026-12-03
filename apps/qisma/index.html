@@ -53,7 +53,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow:auto}
 .sheet h3{margin:0 0 8px;font-size:18px}.sheet label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .hint{font-size:12px;color:var(--ink3);margin-top:10px}
-.toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 24px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;pointer-events:auto}
 .toast button{min-height:44px;min-width:44px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
@@ -105,7 +105,7 @@ function render(){
     h+='<div class="card"><h2>المصاريف'+(st.items.length?'<small>'+st.items.length+'</small>':'')+'</h2>';
     st.items.forEach(function(it){var all=it.s.length===n;h+='<button class="item" data-it="'+it.id+'"><span class="t"><b>'+esc(it.t||"مصروف")+'</b><span>دفعها '+esc(nm(it.p))+' · '+(all?'على الكل':'على '+it.s.length)+'</span></span><span class="a">'+money(it.a)+'</span></button>';});
     h+='<button class="btn full" data-ai style="margin-top:8px">ضيف مصروف</button>';
-    h+='<h2 style="margin-top:14px">خدمة وضريبة <small>بتتحسب على كل المصاريف</small></h2><div class="chips">'+[0,12,14,26].map(function(v){return '<button class="chip'+(+st.extra===v?' on':'')+'" data-ex="'+v+'">'+(v?v+'%':'بدون')+'</button>';}).join("")+'<span class="chip'+([0,12,14,26].indexOf(+st.extra)<0?' on':'')+'" style="padding:0 8px"><input id="ex" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="نسبة تانية" value="'+([0,12,14,26].indexOf(+st.extra)<0?esc(st.extra):'')+'" style="width:104px;height:44px;border-radius:8px;padding:0 6px;font-size:16px"><b>%</b></span></div></div>';
+    h+='<h2 style="margin-top:14px">خدمة وضريبة <small>بتتحسب على كل المصاريف</small></h2><div class="chips">'+[0,12,14,26].map(function(v){return '<button class="chip'+(+st.extra===v?' on':'')+'" data-ex="'+v+'">'+(v?new Intl.NumberFormat('ar-EG').format(v)+'٪':'بدون')+'</button>';}).join("")+'<span class="chip'+([0,12,14,26].indexOf(+st.extra)<0?' on':'')+'" style="padding:0 8px"><input id="ex" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="نسبة تانية" value="'+([0,12,14,26].indexOf(+st.extra)<0?esc(st.extra):'')+'" style="width:104px;height:44px;border-radius:8px;padding:0 6px;font-size:16px"><b>%</b></span></div></div>';
   }
   if(n>=2&&st.items.length){
     h+='<div class="card res"><div class="tots">إجمالي الحساب</div><div class="tot">'+money(c.tot/100)+'</div>';
@@ -132,7 +132,7 @@ function openSheet(h){closeSheet();sheet=document.createElement("div");sheet.cla
 function closeSheet(){if(sheet){sheet.remove();sheet=null;}}
 function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
 function renSheet(i){
-  var s=openSheet('<h3>غيّر الاسم</h3><input id="rn" value="'+esc(st.people[i])+'" maxlength="20" autocomplete="off"><div class="row"><button class="btn" id="ok">احفظ</button><button class="btn ghost" id="no">لأ</button></div>');
+  var s=openSheet('<h3>غيّر الاسم</h3><input id="rn" value="'+esc(st.people[i])+'" maxlength="20" autocomplete="off"><div class="row"><button class="btn" id="ok">احفظ</button><button class="btn ghost" id="no">إلغاء</button></div>');
   s.querySelector("#no").onclick=closeSheet;
   function go(){var v=s.querySelector("#rn").value.trim().slice(0,20);if(!v)return;if(v!==st.people[i]&&st.people.indexOf(v)>-1){toast("الاسم ده موجود");return;}var p=snap();st.people[i]=v;save();closeSheet();render();toast("اتغيّر الاسم","تراجع",function(){restore(p);});}
   s.querySelector("#ok").onclick=go;s.querySelector("#rn").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
@@ -141,7 +141,7 @@ function addP(){var inp=document.getElementById("pn"),v=(inp.value||"").trim().s
 function itemSheet(id){
   var n=st.people.length,it=id?st.items.filter(function(x){return x.id===id;})[0]:null;
   var cur=it?{t:it.t,a:it.a,p:it.p,s:it.s.slice()}:{t:"",a:"",p:0,s:st.people.map(function(_,i){return i;})};
-  function body(){return '<h3>'+(it?'تعديل مصروف':'مصروف جديد')+'</h3><label>إيه ده؟ (اختياري)</label><input id="it" value="'+esc(cur.t)+'" placeholder="عشا، تاكسي، مياه…" maxlength="30"><label>المبلغ (ج.م)</label><input id="ia" type="number" inputmode="decimal" min="0" step="any" value="'+esc(cur.a)+'" placeholder="0"><label>مين دفعه؟</label><div class="chips">'+st.people.map(function(p,i){return '<button class="chip'+(cur.p===i?' on':'')+'" data-pp="'+i+'">'+esc(p)+'</button>';}).join("")+'</div><label>اتقسم على مين؟</label><div class="chips">'+st.people.map(function(p,i){return '<button class="chip'+(cur.s.indexOf(i)>-1?' on':'')+'" data-ss="'+i+'">'+esc(p)+'</button>';}).join("")+'</div><div class="row"><button class="btn" id="ok">'+(it?'احفظ':'ضيف')+'</button><button class="btn ghost" id="no">لأ</button></div>'+(it?'<div class="row"><button class="btn danger" id="del">امسح المصروف</button></div>':'');}
+  function body(){return '<h3>'+(it?'تعديل مصروف':'مصروف جديد')+'</h3><label>إيه ده؟ (اختياري)</label><input id="it" value="'+esc(cur.t)+'" placeholder="عشا، تاكسي، مياه…" maxlength="30"><label>المبلغ (ج.م)</label><input id="ia" type="number" inputmode="decimal" min="0" step="any" value="'+esc(cur.a)+'" placeholder="0"><label>مين دفعه؟</label><div class="chips">'+st.people.map(function(p,i){return '<button class="chip'+(cur.p===i?' on':'')+'" data-pp="'+i+'">'+esc(p)+'</button>';}).join("")+'</div><label>اتقسم على مين؟</label><div class="chips">'+st.people.map(function(p,i){return '<button class="chip'+(cur.s.indexOf(i)>-1?' on':'')+'" data-ss="'+i+'">'+esc(p)+'</button>';}).join("")+'</div><div class="row"><button class="btn" id="ok">'+(it?'احفظ':'ضيف')+'</button><button class="btn ghost" id="no">إلغاء</button></div>'+(it?'<div class="row"><button class="btn danger" id="del">امسح المصروف</button></div>':'');}
   function draw(){var keepT=sheet?sheet.querySelector("#it").value:cur.t,keepA=sheet?sheet.querySelector("#ia").value:cur.a;cur.t=keepT;cur.a=keepA;var s=openSheet(body());wire(s);}
   function wire(s){
     Array.prototype.forEach.call(s.querySelectorAll("[data-pp]"),function(b){b.onclick=function(){cur.p=+b.getAttribute("data-pp");draw();};});
@@ -180,7 +180,7 @@ function png(cb){
   var cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");x.direction="rtl";
   x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#1d4ed8";x.fillRect(0,0,W,170);
   x.textAlign="center";x.fillStyle="#fff";x.font="bold 44px "+F;x.fillText("قسمة الحساب",W/2,74);
-  x.font="28px "+F;x.fillText("الإجمالي "+money(c.tot/100)+(+st.extra?" · بالخدمة والضريبة "+new Intl.NumberFormat("ar-EG").format(+st.extra)+"%":""),W/2,124);
+  x.font="28px "+F;x.fillText("الإجمالي "+money(c.tot/100)+(+st.extra?" · بالخدمة والضريبة "+new Intl.NumberFormat("ar-EG").format(+st.extra)+"٪":""),W/2,124);
   var y=200;
   function fit(t,max,size,w){var s=size;x.font=w+" "+s+"px "+F;while(x.measureText(t).width>max&&s>14){s--;x.font=w+" "+s+"px "+F;}}
   st.people.forEach(function(p,i){var b=c.bal[i]/100;x.fillStyle="#f3f5fa";x.fillRect(40,y,W-80,rowH);
@@ -204,7 +204,7 @@ function shareText(){
 }
 document.addEventListener("click",function(e){var t=e.target,el;
   if((el=t.closest("[data-rp]"))){var i=+el.getAttribute("data-rp"),used=st.items.some(function(it){return it.p===i||it.s.indexOf(i)>-1;});
-    if(used){var s=openSheet('<h3>مسح '+esc(st.people[i])+'؟</h3><p class="hint" style="font-size:14px;color:var(--ink)">اسمه داخل في مصاريف. لو مسحته المصاريف دي هتتحسب من غيره.</p><div class="row"><button class="btn danger" id="y">امسحه</button><button class="btn ghost" id="n">لأ</button></div>');s.querySelector("#n").onclick=closeSheet;s.querySelector("#y").onclick=function(){rmP(i);closeSheet();};}
+    if(used){var s=openSheet('<h3>مسح '+esc(st.people[i])+'؟</h3><p class="hint" style="font-size:14px;color:var(--ink)">اسمه داخل في مصاريف. لو مسحته المصاريف دي هتتحسب من غيره.</p><div class="row"><button class="btn danger" id="y">امسحه</button><button class="btn ghost" id="n">إلغاء</button></div>');s.querySelector("#n").onclick=closeSheet;s.querySelector("#y").onclick=function(){rmP(i);closeSheet();};}
     else rmP(i);
     return;}
   if(t.closest("[data-ap]")){addP();return;}
@@ -219,7 +219,7 @@ document.addEventListener("click",function(e){var t=e.target,el;
   if((el=t.closest("[data-rn]"))){renSheet(+el.getAttribute("data-rn"));return;}
   if(t.closest("[data-last]")){var p2=snap();st.people=st.last.slice();save();render();toast("اتضافت الشلة اللي فاتت","تراجع",function(){restore(p2);});return;}
   if(t.closest("[data-share]")){shareText();return;}
-  if(t.closest("[data-reset]")){var s2=openSheet('<h3>تبدأ من جديد؟</h3><p class="hint" style="font-size:14px;color:var(--ink)">تحب تفضّي المصاريف وتسيب الأسامي، ولا تمسح كل حاجة؟</p><div class="row"><button class="btn" id="y1">فضّي المصاريف بس</button></div><div class="row"><button class="btn danger" id="y2">امسح كل حاجة</button></div><div class="row"><button class="btn ghost" id="n">لأ</button></div>');s2.querySelector("#n").onclick=closeSheet;
+  if(t.closest("[data-reset]")){var s2=openSheet('<h3>تبدأ من جديد؟</h3><p class="hint" style="font-size:14px;color:var(--ink)">تحب تفضّي المصاريف وتسيب الأسامي، ولا تمسح كل حاجة؟</p><div class="row"><button class="btn" id="y1">فضّي المصاريف بس</button></div><div class="row"><button class="btn danger" id="y2">امسح كل حاجة</button></div><div class="row"><button class="btn ghost" id="n">إلغاء</button></div>');s2.querySelector("#n").onclick=closeSheet;
     s2.querySelector("#y1").onclick=function(){var p=snap();st.items=[];st.sd={};st.extra=0;save();closeSheet();render();toast("اتفضّت المصاريف","تراجع",function(){restore(p);});};
     s2.querySelector("#y2").onclick=function(){var p=snap(),l=st.people.slice();st={v:1,people:[],items:[],extra:0,sd:{},last:l};save();closeSheet();render();toast("اتمسح","تراجع",function(){restore(p);});};return;}
 });

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d4ed8">
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <meta property="og:title" content="سعر الكيلو"><meta property="og:description" content="سعر الكيلو وميعاد الصيانة بالكيلومتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#12171d;--ink2:#56616c;--ink3:#8a949e;--line:#e1e6ee;--accent:#1d4ed8;--accent-soft:#e3ebfd;--pos:#0b7a52;--pos-soft:#e2f4ec;--neg:#c0392b;--neg-soft:#fdecea;--r:18px;--tap:44px}
@@ -73,8 +73,8 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 var KEY="sarkilo.v1";
 var FAM={w:{n:"وزن",per:"للكيلو",u:[["g","جرام",0.001],["k","كيلو",1]]},v:{n:"سوائل",per:"للتر",u:[["m","مل",0.001],["l","لتر",1]]},c:{n:"عدد",per:"للقطعة",u:[["p","قطعة",1]]}};
 function blank(f){return {p:"",s:"",u:FAM[f].u[FAM[f].u.length-1][0],x:""};}
-var st={f:"w",k:[blank("w"),blank("w"),blank("w")],fam:{n:"",c:""}};
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&FAM[o.f]&&Array.isArray(o.k)&&o.k.length===3){st=o;if(!st.fam)st.fam={n:"",c:""};}}}catch(e){}}
+var st={f:"w",k:[blank("w"),blank("w"),blank("w")],fam:{n:"4",c:"2"}};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&FAM[o.f]&&Array.isArray(o.k)&&o.k.length===3){st=o;if(!st.fam||(st.fam.n===""&&st.fam.c===""))st.fam={n:"4",c:"2"};}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
@@ -127,7 +127,7 @@ function onchg(e){var t=e.target;if(t.getAttribute&&t.getAttribute("data-fm")){s
 document.addEventListener("input",onchg);document.addEventListener("change",onchg);
 document.addEventListener("click",function(e){var x;
  if((x=e.target.closest("[data-fam]"))){var f=x.getAttribute("data-fam");if(f!==st.f){st.f=f;st.k=[blank(f),blank(f),blank(f)];save();render();}return;}
- if(e.target.closest("#clr")){var snap=JSON.stringify(st);st.k=[blank(st.f),blank(st.f),blank(st.f)];save();render();toast("اتفضّت","تراجع",function(){st=JSON.parse(snap);save();render();});}
+ if(e.target.closest("#clr")){var cb=e.target.closest("#clr");if(cb.dataset.a!=="1"){cb.dataset.a="1";cb.textContent="متأكد؟ اضغط تاني";setTimeout(function(){cb.dataset.a="";cb.textContent="فضّي";},2500);return;}var snap=JSON.stringify(st);st.k=[blank(st.f),blank(st.f),blank(st.f)];save();render();toast("اتفضّت","تراجع",function(){st=JSON.parse(snap);save();render();});}
 });
 function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
 load();render();
