@@ -44,7 +44,13 @@
         for (var k = 0; k < fs0.length; k++) {
           normalizeFoot(fs0[k]);
           if (!fs0[k].__mhFoot && window.MutationObserver) {
-            fs0[k].__mhFoot = new MutationObserver(function () { normalizeFoot(this.__el); });
+            fs0[k].__mhFoot = new MutationObserver(function () {
+              /* Guard: never fight another script forever. Give up after 12 rewrites. */
+              var f2 = this.__el;
+              f2.__mhN = (f2.__mhN || 0) + 1;
+              if (f2.__mhN > 12) { try { this.disconnect(); } catch (x) {} return; }
+              normalizeFoot(f2);
+            });
             fs0[k].__mhFoot.__el = fs0[k];
             fs0[k].__mhFoot.observe(fs0[k], { childList: true, subtree: true, characterData: true });
           }
