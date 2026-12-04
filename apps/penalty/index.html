@@ -73,7 +73,14 @@
     transition:transform .28s cubic-bezier(.2,.9,.3,1.2), top .28s;
     z-index:3; pointer-events:none;
   }
-  .keeper .body{font-size:56px; line-height:84px; text-align:center; filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));}
+  .keeper svg{width:100%; height:100%; color:#fff; filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));}
+  svg{width:1em; height:1em; vertical-align:-.12em;}
+  .icon-btn svg{width:22px; height:22px;}
+  header h1 svg{width:1.05em; height:1.05em;}
+  .hint svg{width:1em; height:1em; vertical-align:-.15em;}
+  .msg .ic{width:1em; height:1em; margin-inline-end:.35em; vertical-align:-.12em;}
+  .ic{display:inline-flex; align-items:center; justify-content:center; width:1em; height:1em;}
+  .ic svg{width:100%; height:100%;}
   .ball{
     position:absolute; bottom:8%; left:50%; width:44px; height:44px;
     transform:translateX(-50%); z-index:4; pointer-events:none;
@@ -106,8 +113,9 @@
     font-size:.8rem; opacity:.85; z-index:2; pointer-events:none;
   }
   .misses{display:flex; gap:4px; justify-content:center; padding:6px 0 0;}
-  .misses span{font-size:1rem; filter:grayscale(1) opacity(.4);}
-  .misses span.used{filter:none;}
+  .misses span{display:inline-flex; width:17px; height:17px; color:rgba(255,255,255,.28);}
+  .misses span svg{width:100%; height:100%;}
+  .misses span.used{color:#ff9a9a;}
   /* بطولة الركلات */
   .tour{display:flex; flex-direction:column; gap:6px; padding:8px 12px 0;}
   .tour-btn{
@@ -116,6 +124,8 @@
     cursor:pointer; padding:8px 10px;
   }
   .tour-btn:active{transform:scale(.985);}
+  .tour-btn .ic{width:1.1em; height:1.1em; margin-inline-end:.4em; vertical-align:-.18em;}
+  .tour-line .ic{width:1em; height:1em; margin-inline-end:.3em; vertical-align:-.15em; color:var(--gold);}
   .tour-line{font-size:.76rem; opacity:.92; text-align:center; min-height:18px;}
   footer{
     padding:12px; text-align:center; font-size:.75rem; opacity:.9; line-height:1.7;
@@ -144,10 +154,10 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>⚽ ضربات الجزاء</h1>
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9H10L8.7 9.8 12 7.4z"/><path d="M12 3v4.4M3.7 9.4l5 .5M20.3 9.4l-5 .5M7.4 20.3l2.6-6.6M16.6 20.3l-2.6-6.6"/></svg> ضربات الجزاء</h1>
     <div style="display:flex;gap:8px;">
-      <button class="icon-btn" id="soundBtn" aria-label="الصوت">🔊</button>
-      <button class="icon-btn" id="helpBtn" aria-label="طريقة اللعب">❓</button>
+      <button class="icon-btn" id="soundBtn" aria-label="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 9.2a4.5 4.5 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg></button>
+      <button class="icon-btn" id="helpBtn" aria-label="طريقة اللعب" style="font-weight:800; font-size:1.15rem">؟</button>
     </div>
   </header>
 
@@ -160,7 +170,7 @@
 
   <div class="pitch" id="pitch">
     <div class="goal" id="goal"></div>
-    <div class="keeper" id="keeper"><div class="body">🧤</div></div>
+    <div class="keeper" id="keeper"><svg viewBox="0 0 64 84" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="17" r="8.5"/><path d="M32 26v23"/><path d="M32 30L13 19M32 30l19-11"/><path d="M32 49L21 76M32 49l11 27"/></svg></div>
     <div class="pen-arc"></div>
     <div class="aimline" id="aimline"></div>
     <div class="spot"></div>
@@ -168,30 +178,30 @@
       <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#222" stroke-width="3"/><polygon points="50,28 70,42 62,66 38,66 30,42" fill="#222"/><line x1="50" y1="28" x2="50" y2="6" stroke="#222" stroke-width="3"/><line x1="70" y1="42" x2="92" y2="32" stroke="#222" stroke-width="3"/><line x1="62" y1="66" x2="76" y2="88" stroke="#222" stroke-width="3"/><line x1="38" y1="66" x2="24" y2="88" stroke="#222" stroke-width="3"/><line x1="30" y1="42" x2="8" y2="32" stroke="#222" stroke-width="3"/></svg>
     </div>
     <div class="msg" id="msg"></div>
-    <div class="hint">اسحب من الكورة ناحية الجون وشوّت 👆</div>
+    <div class="hint">اسحب من الكورة ناحية الجون وشوّت <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5V6M6 12l6-6 6 6"/></svg></div>
   </div>
-  <div class="misses" id="misses"><span>❌</span><span>❌</span><span>❌</span></div>
+  <div class="misses" id="misses"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span></div>
 
   <div class="tour">
-    <button class="tour-btn" id="tourStart">🏆 ابدأ بطولة الركلات</button>
+    <button class="tour-btn" id="tourStart"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4.4a5 5 0 0 1-10 0V4z"/><path d="M7 5.6H4.2v1.5a3 3 0 0 0 3 3M17 5.6h2.8v1.5a3 3 0 0 1-3 3"/><path d="M12 13.4V17M8.7 21h6.6M9.3 21c0-2.1 1.2-4 2.7-4s2.7 1.9 2.7 4"/></svg></span> ابدأ بطولة الركلات</button>
     <div class="tour-line" id="tourLine"></div>
   </div>
 
   <p class="desc">لعبة ضربات جزاء مصرية خفيفة: اسحب الكورة ناحية المرمى عشان تشوّت، والحارس بيقرأ لعبك ويزيد صعوبة كل مستوى. سجّل أطول سلسلة أهداف، وأعلى نتيجة بتتحفظ على موبايلك. وفيه بطولة من ٥ ركلات بتصعّب مع كل جولة. بتشتغل أوفلاين من غير نت.</p>
 
-  <footer><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> · <a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 10px;margin:-13px -10px">الشروط والخصوصية</a> · <span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
+  <footer><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> · <a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 10px;margin:-13px -10px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 </div>
 
 <div class="modal" id="howto">
   <div class="card">
-    <h2>طريقة اللعب ⚽</h2>
+    <h2>طريقة اللعب <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9H10L8.7 9.8 12 7.4z"/><path d="M12 3v4.4M3.7 9.4l5 .5M20.3 9.4l-5 .5M7.4 20.3l2.6-6.6M16.6 20.3l-2.6-6.6"/></svg></h2>
     <ul>
       <li>اسحب من الكورة ناحية الجون: اتجاه السحب بيحدد ناحية الشوطة، وطول السحب بيحدد قوتها.</li>
       <li>شوطة ضعيفة أوي = الحارس هيمسكها بسهولة. قوية أوي = هتطلع فوق العارضة.</li>
       <li>الحارس بيقرأ لعبك ويزيد ذكاءه كل مستوى، فنوّع شوطاتك.</li>
       <li>٣ كور ضايعة والجيم يخلص. أعلى نتيجة بتتحفظ عندك.</li>
     </ul>
-    <button id="closeHowto" style="min-height:44px">يلا نلعب 🔥</button>
+    <button id="closeHowto" style="min-height:44px">يلا نلعب</button>
   </div>
 </div>
 
@@ -215,6 +225,18 @@
 
   /* أرقام عربية-هندية في كل الشاشات: النصوص الثابتة والمتغيرة والرسايل */
   var ARD='٠١٢٣٤٥٦٧٨٩';
+
+  var SVG={
+    ball:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9H10L8.7 9.8 12 7.4z"/><path d="M12 3v4.4M3.7 9.4l5 .5M20.3 9.4l-5 .5M7.4 20.3l2.6-6.6M16.6 20.3l-2.6-6.6"/></svg>',
+    trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4.4a5 5 0 0 1-10 0V4z"/><path d="M7 5.6H4.2v1.5a3 3 0 0 0 3 3M17 5.6h2.8v1.5a3 3 0 0 1-3 3"/><path d="M12 13.4V17M8.7 21h6.6M9.3 21c0-2.1 1.2-4 2.7-4s2.7 1.9 2.7 4"/></svg>',
+    keeper:'<svg viewBox="0 0 64 84" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="17" r="8.5"/><path d="M32 26v23"/><path d="M32 30L13 19M32 30l19-11"/><path d="M32 49L21 76M32 49l11 27"/></svg>',
+    snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 9.2a4.5 4.5 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg>',
+    mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M16 9.6l5 4.8M21 9.6l-5 4.8"/></svg>'
+  };
+  function iconEl(name){
+    var w=document.createElement('span'); w.className='ic';
+    w.innerHTML=SVG[name]||''; return w;
+  }
   function toAr(s){ return String(s).replace(/[0-9]/g,function(d){ return ARD[+d]; }); }
   var ARSKIP='input,textarea,select,script,style,.code,[data-noar],[dir="ltr"]';
   function arFix(root){
@@ -237,7 +259,7 @@
     tourBest=parseInt(localStorage.getItem(LS_TOUR)||'0',10)||0;
     soundOn=localStorage.getItem(LS_SOUND)!=='off';
   }catch(e){}
-  soundBtn.textContent=soundOn?'🔊':'🔇';
+  soundBtn.innerHTML=SVG[soundOn?'snd':'mute'];
 
   /* الصوت: WebAudio من غير ملفات */
   var actx=null;
@@ -274,7 +296,7 @@
 
   soundBtn.addEventListener('click',function(){
     soundOn=!soundOn;
-    soundBtn.textContent=soundOn?'🔊':'🔇';
+    soundBtn.innerHTML=SVG[soundOn?'snd':'mute'];
     try{ localStorage.setItem(LS_SOUND,soundOn?'on':'off'); }catch(e){}
     if(soundOn) sndKick();
   });
@@ -289,8 +311,11 @@
 
   function level(){ return 1+Math.floor(score/5); }
 
-  function say(text,color){
-    msg.textContent=toAr(text); msg.style.color=color||'#fff';
+  function say(text,color,ic){
+    msg.textContent='';
+    if(ic) msg.appendChild(iconEl(ic));
+    msg.appendChild(document.createTextNode(toAr(text)));
+    msg.style.color=color||'#fff';
     msg.classList.add('show');
     setTimeout(function(){ msg.classList.remove('show'); },900);
   }
@@ -384,13 +409,13 @@
 
       if(goal){
         score++; streak++; sndGoal();
-        say(streak>=5?'🔥 جون عالمي! '+streak+' ورا بعض':'⚽ جوووول!','#f6c445');
+        say(streak>=5?'جون عالمي! '+streak+' ورا بعض':'جوووول!','#f6c445','ball');
       } else if(saved){
         streak=0; misses++; sndSave();
-        say('🧤 الحارس طلعها!','#ffd1d1');
+        say('الحارس طلعها!','#ffd1d1','keeper');
       } else {
         streak=0; misses++; sndMiss();
-        say(tooStrong?'🎈 طارت فوق العارضة!':'😱 جنب القائم!','#ffd1d1');
+        say(tooStrong?'طارت فوق العارضة!':'جنب القائم!','#ffd1d1');
       }
       updateStats();
 
@@ -417,15 +442,21 @@
     setTimeout(function(){
       score=0; streak=0; misses=0; updateStats();
       resetBall(); resetKeeper(); busy=false;
-      say('جولة جديدة، يلا! ⚽','#fff');
+      say('جولة جديدة، يلا!','#fff');
     },1600);
   }
 
   /* ===== بطولة الركلات: ٥ ركلات، الحارس بيصعّب كل جولة ===== */
   function tourRender(){
-    if(tourOn){ elTourLine.textContent=toAr('الجولة '+tourRound+' من 5 · أهدافك '+score); }
-    else if(tourBest>0){ elTourLine.textContent=toAr('أفضل بطولة: '+tourBest+' من 5'); }
-    else { elTourLine.textContent='لسه مفيش بطولة — ٥ ركلات والحارس بيصعّب'; }
+    elTourLine.textContent='';
+    if(tourOn){
+      elTourLine.appendChild(document.createTextNode(toAr('الجولة '+tourRound+' من 5 · أهدافك '+score)));
+    } else if(tourBest>0){
+      elTourLine.appendChild(iconEl('trophy'));
+      elTourLine.appendChild(document.createTextNode(toAr('أفضل بطولة: '+tourBest+' من 5')));
+    } else {
+      elTourLine.appendChild(document.createTextNode('لسه مفيش بطولة — ٥ ركلات والحارس بيصعّب'));
+    }
   }
   function startTour(){
     if(tourOn||busy) return;
@@ -434,22 +465,22 @@
     elTourBtn.textContent='اقفل البطولة';
     elMisses.style.display='none';
     resetBall(); resetKeeper(); tourRender(); updateStats();
-    say('يلا، أول ركلة! 🏆','#f6c445');
+    say('يلا، أول ركلة!','#f6c445','trophy');
   }
   function endTour(){
     var g=score, better=g>tourBest;
     if(better){ tourBest=g; try{ localStorage.setItem(LS_TOUR,String(g)); }catch(e){} }
     tourOn=false; tourRound=0;
-    elTourBtn.textContent='🏆 ابدأ بطولة الركلات';
+    elTourBtn.innerHTML='<span class="ic">'+SVG.trophy+'</span> ابدأ بطولة الركلات';
     elMisses.style.display='';
     score=casual?casual.score:0; streak=casual?casual.streak:0; misses=casual?casual.misses:0;
     resetBall(); resetKeeper(); busy=false; tourRender(); updateStats();
     sndEnd();
-    say(better?('أحسن بطولة لحد دلوقتي! '+g+' من 5 🏆'):('خلصت البطولة: '+g+' من 5'),'#f6c445');
+    say(better?('أحسن بطولة لحد دلوقتي! '+g+' من 5'):('خلصت البطولة: '+g+' من 5'),'#f6c445','trophy');
   }
   function cancelTour(){
     tourOn=false; tourRound=0;
-    elTourBtn.textContent='🏆 ابدأ بطولة الركلات';
+    elTourBtn.innerHTML='<span class="ic">'+SVG.trophy+'</span> ابدأ بطولة الركلات';
     elMisses.style.display='';
     score=casual?casual.score:0; streak=casual?casual.streak:0; misses=casual?casual.misses:0;
     resetBall(); resetKeeper(); busy=false; tourRender(); updateStats();

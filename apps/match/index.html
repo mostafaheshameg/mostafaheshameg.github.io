@@ -136,15 +136,26 @@
   .j-body{font-size:.76rem; line-height:1.85; text-align:justify; border-top:1px solid #20201c; padding-top:6px; column-count:2; column-gap:10px;}
   .desc{font-size:.78rem; opacity:.85; padding:8px 14px; text-align:center; line-height:1.7; margin:0;}
   footer{padding:10px 12px 14px; text-align:center; font-size:.75rem; opacity:.9;}
+  .ic{width:1.05em;height:1.05em;display:inline-block;vertical-align:-.16em;flex:0 0 auto;pointer-events:none}
+  .icon-btn .ic{width:1.3em;height:1.3em;vertical-align:-.3em}
+  .big-btn .ic,.gbtn .ic{width:1.15em;height:1.15em;vertical-align:-.2em}
+  .ti .ic{width:1.8rem;height:1.8rem;vertical-align:middle}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  .j-sub .ic,.desc .ic{width:1em;height:1em}
+  .pdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin:0 .1em;vertical-align:.05em}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><symbol id="i-ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8"/><path d="M12 7.9l3.7 2.7-1.4 4.3h-4.6L8.3 10.6z"/></symbol><symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6.5 9H3.5v6h3L11 19z"/><path d="M15.5 8.6a5 5 0 010 6.8M18 6a8.6 8.6 0 010 12"/></symbol><symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6.5 9H3.5v6h3L11 19z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></symbol><symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 014.4 2.1c0 1.2-.9 1.6-1.6 2.2-.6.5-.9 1-.9 1.9"/><circle cx="11.9" cy="17.6" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-wall" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.6h18M9 4v5.3M15 9.3v5.3M9 14.6V20"/></symbol><symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8" r="3.3"/><path d="M3 19.2c0-3.1 2.5-5.2 5.6-5.2s5.6 2.1 5.6 5.2"/><circle cx="17.2" cy="7.2" r="2.5"/><path d="M15.8 13.6c2.9-.4 5.4 1.5 5.4 4.6"/></symbol><symbol id="i-medal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="4.8"/><path d="M8.6 10.4L6 3.2h4l2 3.8 2-3.8h4l-2.6 7.2"/></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8 8.6 8.6 0 1020.2 14.6z"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5.2 8.5 4.6 5 4.6v13.1c3.5 0 5.4.6 7 1.9 1.6-1.3 3.5-1.9 7-1.9V4.6c-3.5 0-5.4.6-7 2z"/><path d="M12 6.6v13"/></symbol><symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5h16"/><path d="M4.6 18.5L3 7.4l5.2 3.4L12 4.6l3.8 6.2L21 7.4l-1.6 11.1"/></symbol><symbol id="i-glove" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20.5V9.4a1.9 1.9 0 013.8 0v2.9"/><path d="M11.8 12.3V6.6a1.9 1.9 0 013.8 0v5.7"/><path d="M15.6 12.3V9a1.9 1.9 0 013.8 0v6.6c0 3-2.4 5.4-5.4 5.4h-1.6c-1.8 0-3-.9-3.9-2.4L6 14"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13.4 2.2L5.2 13.6h4.9L9.9 21.8l8.9-11.9h-5.1z"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.4l1.9 6.3 6.3 1.9-6.3 1.9L12 18.8l-1.9-6.3L3.8 10.6l6.3-1.9z"/><path d="M18.6 16.4l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z"/></symbol><symbol id="i-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.2h9.4a2.6 2.6 0 10-2.6-2.6M3 12.4h13a2.6 2.6 0 11-2.6 2.6M3 16.6h6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.6" width="6" height="10.4" rx="3"/><path d="M5.4 11a6.6 6.6 0 0013.2 0M12 17.6V21M9 21h6"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l9 16.2H3z"/><path d="M12 9.6v4"/><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 11L12 4l8.6 7v8.4a1.6 1.6 0 01-1.6 1.6h-4.4v-6h-5.2v6H5a1.6 1.6 0 01-1.6-1.6z"/></symbol><symbol id="i-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="1.6"/><path d="M6.8 8.4h6.6M6.8 12h10.4M6.8 15.6h10.4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 13.6a4.2 4.2 0 005.9 0l3-3a4.2 4.2 0 10-5.9-5.9l-1.5 1.5"/><path d="M13.6 10.4a4.2 4.2 0 00-5.9 0l-3 3a4.2 4.2 0 105.9 5.9l1.5-1.5"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-bars" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3.6" y="12.6" width="4.4" height="7.8" rx="1"/><rect x="9.8" y="8.4" width="4.4" height="12" rx="1"/><rect x="16" y="4.2" width="4.4" height="16.2" rx="1"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.6L7.2 12l7.4 7.4"/></symbol><symbol id="i-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.2"/><path d="M3 9.6h18M3 14.4h18M8.4 5v14M13.2 5v14M18 5v14"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2v15.6M7.6 20h8.8"/><path d="M4.6 7.4h14.8"/><path d="M7.6 7.4L4.6 13.6h6zM16.4 7.4l-3 6.2h6z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l8 3v6c0 5-3.6 8.1-8 9.1-4.4-1-8-4.1-8-9.1v-6z"/></symbol><symbol id="i-swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 18.4L16 8M13.4 5.4h5.2v5.2M18.4 18.4L8 8M10.6 5.4H5.4v5.2"/><path d="M4.4 16.2l3.4 3.4M19.6 16.2l-3.4 3.4"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.4" width="14" height="16.4" rx="2"/><rect x="9" y="2.6" width="6" height="3.6" rx="1.2"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 15.6a5.6 5.6 0 117.4 0c-.8.8-1.2 1.5-1.2 2.6h-5c0-1.1-.4-1.8-1.2-2.6z"/><path d="M9.8 20.4h4.4M10.6 22.2h2.8"/></symbol><symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 9.4L5.4 4.2h13.2l1.8 5.2z"/><path d="M5 9.4V19a1 1 0 001 1h12a1 1 0 001-1V9.4"/><path d="M9.4 20v-5.4h5.2V20"/></symbol><symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3.4"/></symbol><symbol id="i-star" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 3.2l2.7 5.8 6.3.8-4.6 4.4 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.8l6.3-.8z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 12.6l5.2 5.2L19.8 7.4"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.4" width="14" height="10.2" rx="2"/><path d="M8.4 10.4V7.8a3.6 3.6 0 017.2 0v2.6"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.2 4.8l11.4 7.2-11.4 7.2z"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 12a8.2 8.2 0 11-2.6-6"/><path d="M20.4 4.2v5h-5"/></symbol><symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.6" r="7.4"/><path d="M12 9.6v4.2l2.6 2M9.2 2.6h5.6"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.4" width="16" height="9.8" rx="1.2"/><rect x="3" y="6.6" width="18" height="3.8" rx="1.2"/><path d="M12 6.6V20.2"/><path d="M12 6.6C10.2 3.2 6.2 4 7.6 6.6M12 6.6C13.8 3.2 17.8 4 16.4 6.6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><ellipse cx="12" cy="12" rx="3.8" ry="8.4"/><path d="M3.6 12h16.8"/></symbol><symbol id="i-confetti" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="4" y="4.6" width="2.6" height="2.6" rx=".6" transform="rotate(-20 5.3 5.9)"/><rect x="16.6" y="3.4" width="2.6" height="2.6" rx=".6" transform="rotate(25 17.9 4.7)"/><circle cx="12" cy="8" r="1.4"/><circle cx="7.4" cy="14.6" r="1.4"/><circle cx="16.4" cy="13.4" r="1.4"/><circle cx="12.6" cy="19.4" r="1.4"/><rect x="18.4" y="18.2" width="2.4" height="2.4" rx=".6" transform="rotate(30 19.6 19.4)"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 20.6S4.4 15.8 4.4 10.6A4.2 4.2 0 0112 8a4.2 4.2 0 017.6 2.6c0 5.2-7.6 10-7.6 10z"/></symbol><symbol id="i-dot" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="5.6"/></symbol><symbol id="i-fire" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12.4 2.2c.4 3-1.4 4-2.6 5.6-1.2 1.6-1.6 3-1.2 4.4.5-1.1 1.3-1.8 2.3-2.2-.4 1.6.2 2.6 1.2 3.4 1.3 1 2 2 1.6 3.4 1.9-.9 3.1-2.8 3.1-5 0-4-3-6.2-4.4-9.6z"/><path d="M8.6 12.4c-1.1 1.3-1.7 2.6-1.7 4 0 3.1 2.3 5.4 5.1 5.4s5.1-2.3 5.1-5.4"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.6 3.6h8.8v5.2a4.4 4.4 0 01-8.8 0z"/><path d="M7.6 5.2H4.6v1.4a3.4 3.4 0 003.4 3.4M16.4 5.2h3v1.4a3.4 3.4 0 01-3.4 3.4"/><path d="M12 13.2v3.4M9.4 20.4h5.2M10.2 16.6h3.6"/></symbol><symbol id="i-whistle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.6h9.4l4.4-2.6v9.2L13.4 13.6H8.6a4.6 4.6 0 010-9.2z" transform="translate(0,1.6)"/><circle cx="8.4" cy="15.2" r="4.4"/></symbol></svg>
 <div class="wrap">
   <header>
-    <h1>⚽ ماتش كورة <span style="font-size:.78rem;background:#f6c445;color:#333;border-radius:8px;padding:2px 8px;vertical-align:middle;">تجريبي</span></h1>
+    <h1><svg class="ic"><use href="#i-ball"/></svg> ماتش كورة <span style="font-size:.78rem;background:#f6c445;color:#333;border-radius:8px;padding:2px 8px;vertical-align:middle;">تجريبي</span></h1>
     <div style="display:flex;gap:8px;">
-      <button class="icon-btn" id="soundBtn" aria-label="الصوت">🔊</button>
-      <button class="icon-btn" id="helpBtn" aria-label="طريقة اللعب">❓</button>
+      <button class="icon-btn" id="soundBtn" aria-label="الصوت"><svg class="ic"><use href="#i-sound"/></svg></button>
+      <button class="icon-btn" id="helpBtn" aria-label="طريقة اللعب"><svg class="ic"><use href="#i-help"/></svg></button>
     </div>
   </header>
 
@@ -163,13 +174,13 @@
         <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
           <button class="gbtn sm" id="btnSwitch">بدّل</button>
           <button class="gbtn sm" id="btnThrough">بينية</button>
-          <button class="gbtn sm" id="btnSkill" style="background:#6a1b9a;">مهارة ✨</button>
-          <button class="gbtn sm" id="btnMic" title="نادِ زميلك بالصوت">🎤</button>
+          <button class="gbtn sm" id="btnSkill" style="background:#6a1b9a;">مهارة <svg class="ic"><use href="#i-sparkle"/></svg></button>
+          <button class="gbtn sm" id="btnMic" title="نادِ زميلك بالصوت"><svg class="ic"><use href="#i-mic"/></svg></button>
         </div>
         <button class="gbtn" id="btnPass">تمريرة</button>
         <button class="gbtn" id="btnShoot">شوطة</button>
       </div>
-      <button class="gbtn" id="btnSprint">جري 💨</button>
+      <button class="gbtn" id="btnSprint">جري <svg class="ic"><use href="#i-wind"/></svg></button>
     </div>
     <div class="controls" id="controls2" style="display:none;">
       <div class="joy" id="joy2"><div class="knob" id="knob2"></div></div>
@@ -181,17 +192,17 @@
     <div id="goalFlash"></div>
     <div id="commentator"></div>
     <div id="tacBadge"></div>
-    <button id="btnAppeal">اعتراض! ✊</button>
+    <button id="btnAppeal">اعتراض! <svg class="ic"><use href="#i-alert"/></svg></button>
     <div id="hypeWrap"><i id="hypeFill"></i></div>
 
     <div class="overlay open" id="startOv">
       <div class="panel">
-        <h2>ماتش كورة ⚽</h2>
-        <button class="big-btn" id="quickStartBtn" style="background:#1b5e20;font-size:1.1rem;">ابدأ الماتش ⚽</button>
+        <h2>ماتش كورة <svg class="ic"><use href="#i-ball"/></svg></h2>
+        <button class="big-btn" id="quickStartBtn" style="background:#1b5e20;font-size:1.1rem;">ابدأ الماتش <svg class="ic"><use href="#i-ball"/></svg></button>
         <div id="s7bCard" style="display:none;background:#fff3e0;border:1px solid #ef6c00;border-radius:12px;padding:8px;margin:8px 0 0;">
-          <b style="color:#e65100;">⚔️ تحدي الصاحب</b>
+          <b style="color:#e65100;"><svg class="ic"><use href="#i-swords"/></svg> تحدي الصاحب</b>
           <p id="s7bText" style="margin:4px 0;font-size:.8rem;line-height:1.6;color:#333;"></p>
-          <button class="big-btn" id="s7bPlayBtn" style="background:#ef6c00;">العب التحدي ⚔️</button>
+          <button class="big-btn" id="s7bPlayBtn" style="background:#ef6c00;">العب التحدي <svg class="ic"><use href="#i-swords"/></svg></button>
         </div>
         <p style="text-align:center;margin:8px 0 0;font-size:.8rem;opacity:.85;">أو ظبط نجمك وملعبك الأول:</p>
         <p style="text-align:center;margin:4px 0 0;">اختار نجمك:</p>
@@ -199,25 +210,25 @@
         <p style="text-align:center;margin:8px 0 2px;font-size:.8rem;">اختار الملعب:</p>
         <div id="pitches" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px;"></div>
         <button class="big-btn" id="startBtn">ماتش عادي 🔥</button>
-        <button class="big-btn" id="streetBtn" style="background:#546e7a;">كورة الشوارع 🧱</button>
-        <button class="big-btn" id="versusBtn" style="background:#00695c;">تحدي الجيران 👥</button>
-        <button class="big-btn" id="leagueBtn" style="background:#8d6e63;">دوري الحارة 🏅</button>
-        <button class="big-btn" id="cupBtn" style="background:#4a148c;">الدورة الرمضانية 🌙</button>
-        <button class="big-btn" id="storyBtn" style="background:#5d4037;">ماتش القصة 📖</button>
-        <button class="big-btn" id="derbyBtn" style="background:#6a1b9a;">ديربي الروح 🟣</button>
+        <button class="big-btn" id="streetBtn" style="background:#546e7a;">كورة الشوارع <svg class="ic"><use href="#i-wall"/></svg></button>
+        <button class="big-btn" id="versusBtn" style="background:#00695c;">تحدي الجيران <svg class="ic"><use href="#i-people"/></svg></button>
+        <button class="big-btn" id="leagueBtn" style="background:#8d6e63;">دوري الحارة <svg class="ic"><use href="#i-medal"/></svg></button>
+        <button class="big-btn" id="cupBtn" style="background:#4a148c;">الدورة الرمضانية <svg class="ic"><use href="#i-moon"/></svg></button>
+        <button class="big-btn" id="storyBtn" style="background:#5d4037;">ماتش القصة <svg class="ic"><use href="#i-book"/></svg></button>
+        <button class="big-btn" id="derbyBtn" style="background:#6a1b9a;">ديربي الروح <svg class="ic" style="color:#b06bd6"><use href="#i-dot"/></svg></button>
         <p id="derbyRecord" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
         <p id="ultrasLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
-        <button class="big-btn" id="mondialBtn" style="background:#f57f17;">مونديال الحارة 🏆</button>
+        <button class="big-btn" id="mondialBtn" style="background:#f57f17;">مونديال الحارة <svg class="ic"><use href="#i-trophy"/></svg></button>
         <p id="mondialLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
-        <button class="big-btn" id="bossBtn" style="background:#4e342e;">تحدي الأسطورة 👑</button>
+        <button class="big-btn" id="bossBtn" style="background:#4e342e;">تحدي الأسطورة <svg class="ic"><use href="#i-crown"/></svg></button>
         <p id="bossLine" style="text-align:center;margin:-2px 0 6px;font-size:.78rem;opacity:.85;"></p>
-        <button class="big-btn" id="gkBtn" style="background:#00695c;">وضع الحارس 🧤</button>
-        <button class="big-btn" id="jglBtn" style="background:#37474f;">تدريب النجم ⚽</button>
+        <button class="big-btn" id="gkBtn" style="background:#00695c;">وضع الحارس <svg class="ic"><use href="#i-glove"/></svg></button>
+        <button class="big-btn" id="jglBtn" style="background:#37474f;">تدريب النجم <svg class="ic"><use href="#i-ball"/></svg></button>
         <div id="challengeCard" style="background:rgba(246,196,69,.14);border:1px solid #f6c445;border-radius:12px;padding:8px;margin:10px 0 4px;">
-          <b>⭐ تحدي النجوم - تحدي الأسبوع</b>
+          <b><svg class="ic"><use href="#i-star"/></svg> تحدي النجوم - تحدي الأسبوع</b>
           <p id="chText" style="margin:4px 0;font-size:.8rem;line-height:1.6;"></p>
           <p id="chBest" style="margin:2px 0;font-size:.78rem;opacity:.85;"></p>
-          <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي ⚡</button>
+          <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي <svg class="ic"><use href="#i-bolt"/></svg></button>
         </div>
         <ul>
           <li>حرك نجمك بالجويستيك (الدايرة الشمال).</li>
@@ -231,11 +242,11 @@
         <p id="streakLine" style="text-align:center;font-size:.78rem;margin:4px 0 0;color:#bf360c;font-weight:800;"></p>
         <p id="badgeCase" style="text-align:center;font-size:.8rem;margin:2px 0;"></p>
         <div id="taskCard" style="background:#f1f8e9;border:1px solid #43a047;border-radius:12px;padding:8px;margin:10px 0 0;">
-          <b style="color:#1b5e20;">✅ مهام النهاردة <small style="opacity:.7;">(كل مهمة بـ ٢٠ كريديت)</small></b>
+          <b style="color:#1b5e20;"><svg class="ic"><use href="#i-check"/></svg> مهام النهاردة <small style="opacity:.7;">(كل مهمة بـ ٢٠ كريديت)</small></b>
           <div id="taskRows" style="font-size:.78rem;margin-top:4px;color:#222;"></div>
         </div>
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
-          <b>🏪 كشك الحارة - كريديتك: <span id="crCount">٠</span> 💰</b>
+          <b><svg class="ic"><use href="#i-shop"/></svg> كشك الحارة - كريديتك: <span id="crCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
           <div id="shopRows"></div>
         </div>
         <p style="text-align:center;font-size:.68rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. اللعبة نسخة تجريبية وكل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي سيرفر.</p>
@@ -249,35 +260,35 @@
         <p id="endText" style="text-align:center;margin:6px 0;"></p>
         <p id="endBest" style="text-align:center;margin:6px 0;font-size:.8rem;opacity:.8;"></p>
         <div id="endStats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0;"></div>
-        <button class="big-btn" id="againBtn">العب تاني ⚽</button>
-        <button class="big-btn" id="leagueTableBtn" style="background:#8d6e63;display:none;">جدول الدوري 📊</button>
-        <button class="big-btn" id="journalBtn" style="background:#8d6e63;">جورنال الحارة 📰</button>
-        <button class="big-btn" id="s7bBtn" style="background:#0277bd;">تحدي صاحبك 🔗</button>
-        <button class="big-btn" id="homeBtn" style="background:#37474f;">القائمة الرئيسية 🏠</button>
+        <button class="big-btn" id="againBtn">العب تاني <svg class="ic"><use href="#i-ball"/></svg></button>
+        <button class="big-btn" id="leagueTableBtn" style="background:#8d6e63;display:none;">جدول الدوري <svg class="ic"><use href="#i-bars"/></svg></button>
+        <button class="big-btn" id="journalBtn" style="background:#8d6e63;">جورنال الحارة <svg class="ic"><use href="#i-news"/></svg></button>
+        <button class="big-btn" id="s7bBtn" style="background:#0277bd;">تحدي صاحبك <svg class="ic"><use href="#i-link"/></svg></button>
+        <button class="big-btn" id="homeBtn" style="background:#37474f;">القائمة الرئيسية <svg class="ic"><use href="#i-home"/></svg></button>
       </div>
     </div>
 
     <div class="overlay" id="s7bOv">
       <div class="panel">
-        <h2>تحدي الصاحب ⚔️</h2>
+        <h2>تحدي الصاحب <svg class="ic"><use href="#i-swords"/></svg></h2>
         <p id="s7bMsg" style="text-align:center;margin:6px 0;font-size:.85rem;line-height:1.7;"></p>
         <input id="s7bLink" readonly style="width:100%;box-sizing:border-box;font-size:.72rem;padding:8px;border:1px solid #bbb;border-radius:8px;direction:ltr;text-align:left;">
-        <button class="big-btn" id="s7bCopyBtn">نسخ اللينك 🔗</button>
-        <button class="big-btn" id="s7bCloseBtn" style="background:#546e7a;">قفل ✕</button>
+        <button class="big-btn" id="s7bCopyBtn">نسخ اللينك <svg class="ic"><use href="#i-link"/></svg></button>
+        <button class="big-btn" id="s7bCloseBtn" style="background:#546e7a;">قفل <svg class="ic"><use href="#i-close"/></svg></button>
       </div>
     </div>
 
     <div class="overlay" id="leagueOv">
       <div class="panel">
-        <h2>دوري الحارة 🏅</h2>
+        <h2>دوري الحارة <svg class="ic"><use href="#i-medal"/></svg></h2>
         <p id="leagueRound" style="text-align:center;margin:4px 0;font-size:.8rem;opacity:.85;"></p>
         <div id="leagueTable" style="margin:6px 0;"></div>
         <div id="marketCard" style="display:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:8px 0 4px;text-align:right;">
-          <b>🔄 سوق الانتقالات - كريديتك: <span id="mCrCount">٠</span> 💰</b>
+          <b><svg class="ic"><use href="#i-refresh"/></svg> سوق الانتقالات - كريديتك: <span id="mCrCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
           <div id="marketRows"></div>
         </div>
-        <button class="big-btn" id="leaguePlay">العب الجولة ⚽</button>
-        <button class="big-btn" id="leagueNew" style="background:#00695c;display:none;">دوري جديد 🔄</button>
+        <button class="big-btn" id="leaguePlay">العب الجولة <svg class="ic"><use href="#i-ball"/></svg></button>
+        <button class="big-btn" id="leagueNew" style="background:#00695c;display:none;">دوري جديد <svg class="ic"><use href="#i-refresh"/></svg></button>
         <button class="big-btn" id="leagueClose" style="background:#546e7a;">قفل</button>
       </div>
     </div>
@@ -290,15 +301,15 @@
         <img class="j-photo" id="jPhoto" alt="صورة من الماتش"/>
         <div class="j-cap" id="jCap"></div>
         <canvas id="jHeat" width="120" height="186" style="display:none;margin:8px auto;border-radius:8px;border:1px solid rgba(0,0,0,.15);"></canvas>
-        <div id="jHeatCap" style="display:none;font-size:.75rem;text-align:center;opacity:.8;">نقاط حظك في الحارة 🎯</div>
+        <div id="jHeatCap" style="display:none;font-size:.75rem;text-align:center;opacity:.8;">نقاط حظك في الحارة <svg class="ic"><use href="#i-target"/></svg></div>
         <div class="j-body" id="jBody"></div>
-        <button class="big-btn" id="jClose" style="margin-top:8px;">ارجع 🔙</button>
+        <button class="big-btn" id="jClose" style="margin-top:8px;">ارجع <svg class="ic"><use href="#i-back"/></svg></button>
       </div>
     </div>
 
     <div class="overlay" id="pensOv">
       <div class="panel" style="max-width:344px;">
-        <h2>ركلات الترجيح 🥅</h2>
+        <h2>ركلات الترجيح <svg class="ic"><use href="#i-goal"/></svg></h2>
         <p id="pensScore" style="text-align:center;margin:2px 0;font-size:1rem;font-weight:800;color:var(--gold);direction:ltr;">٠ - ٠</p>
         <p id="pensRounds" style="text-align:center;margin:2px 0 6px;font-size:.8rem;letter-spacing:2px;direction:ltr;"></p>
         <div id="pensStage" style="position:relative;width:320px;margin:0 auto;">
@@ -319,28 +330,28 @@
 
     <div class="overlay" id="mondialOv">
       <div class="panel">
-        <h2>مونديال الحارة 🏆</h2>
+        <h2>مونديال الحارة <svg class="ic"><use href="#i-trophy"/></svg></h2>
         <p id="mondialRound" style="text-align:center;margin:2px 0 6px;font-size:.85rem;color:#f6c445;"></p>
         <div id="mondialBracket" style="font-size:.78rem;text-align:center;line-height:1.9;"></div>
-        <button class="big-btn" id="mondialPlay">العب ماتشك ⚽</button>
+        <button class="big-btn" id="mondialPlay">العب ماتشك <svg class="ic"><use href="#i-ball"/></svg></button>
         <button class="big-btn" id="mondialClose" style="background:#546e7a;">قفل</button>
       </div>
     </div>
 
     <div class="overlay" id="tacticsOv">
       <div class="panel">
-        <h2>خطة الحارة 📋</h2>
+        <h2>خطة الحارة <svg class="ic"><use href="#i-clipboard"/></svg></h2>
         <p style="text-align:center;margin:2px 0 8px;font-size:.8rem;">اختار خطة الماتش.. ولكل خطة مزاياها ومخاطرها:</p>
         <div class="tacs">
-          <div class="tac-card" data-tac="attack"><div class="ti">⚔️</div><div class="tn">هجومي</div><div class="td">الفريق يطالع، اتنين ورا الكورة السايبة وضغط أشرس.. بس الحارس مكشوف والمرتدات خطر</div></div>
-          <div class="tac-card" data-tac="balance"><div class="ti">⚖️</div><div class="tn">متوازن</div><div class="td">كورة عقل من غير مغامرة.. زي ما انت متعود</div></div>
-          <div class="tac-card" data-tac="defense"><div class="ti">🛡️</div><div class="tn">دفاعي</div><div class="td">قفل الضهر: الكورة محروسة والحارس أصلب.. بس زمايلك مش هيطالعوا كتير</div></div>
+          <div class="tac-card" data-tac="attack"><div class="ti"><svg class="ic"><use href="#i-swords"/></svg></div><div class="tn">هجومي</div><div class="td">الفريق يطالع، اتنين ورا الكورة السايبة وضغط أشرس.. بس الحارس مكشوف والمرتدات خطر</div></div>
+          <div class="tac-card" data-tac="balance"><div class="ti"><svg class="ic"><use href="#i-scale"/></svg></div><div class="tn">متوازن</div><div class="td">كورة عقل من غير مغامرة.. زي ما انت متعود</div></div>
+          <div class="tac-card" data-tac="defense"><div class="ti"><svg class="ic"><use href="#i-shield"/></svg></div><div class="tn">دفاعي</div><div class="td">قفل الضهر: الكورة محروسة والحارس أصلب.. بس زمايلك مش هيطالعوا كتير</div></div>
         </div>
       </div>
     </div>
     <div class="overlay" id="storyOv">
       <div class="panel">
-        <h2>ماتش القصة 📖</h2>
+        <h2>ماتش القصة <svg class="ic"><use href="#i-book"/></svg></h2>
         <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;">حكاية الحارة في ٥ فصول.. اكسب كل فصل عشان تفتح اللي بعده:</p>
         <div id="storyRows"></div>
         <button class="big-btn" id="storyClose" style="background:#546e7a;">قفل</button>
@@ -349,32 +360,32 @@
 
     <div class="overlay" id="jglOv">
       <div class="panel" style="text-align:center;">
-        <h2>تدريب النجم ⚽</h2>
+        <h2>تدريب النجم <svg class="ic"><use href="#i-ball"/></svg></h2>
         <p style="font-size:.78rem;margin:2px 0;">دوس على الكورة عشان تفضل طايرة.. لو نزلت الأرض الجولة تخلص! أحسن رقم النهاردة بيكسب كريديت.</p>
         <canvas id="jglCanvas" width="300" height="300" style="width:100%;max-width:300px;border-radius:12px;background:linear-gradient(#1b5e20,#2e7d32);touch-action:none;"></canvas>
         <p style="margin:6px 0 2px;font-size:1rem;"><b id="jglScore">٠</b> لمسة</p>
         <p id="jglBest" style="font-size:.78rem;opacity:.8;margin:2px 0;"></p>
         <p id="jglMsg" style="font-size:.8rem;margin:4px 0;min-height:1.5em;color:#c62828;font-weight:bold;"></p>
-        <button class="big-btn" id="jglClose" style="background:#546e7a;">ارجع 🔙</button>
+        <button class="big-btn" id="jglClose" style="background:#546e7a;">ارجع <svg class="ic"><use href="#i-back"/></svg></button>
       </div>
     </div>
 
     <div class="overlay" id="gkOv">
       <div class="panel">
-        <h2>وضع الحارس 🧤</h2>
+        <h2>وضع الحارس <svg class="ic"><use href="#i-glove"/></svg></h2>
         <p style="font-size:.78rem;margin:2px 0;">اسحب صوابعك يمين وشمال عشان تتحرك على الخط.. اسحب بسرعة عشان تطير! ٦٠ ثانية، كل تصدي بيكسب.</p>
-        <p style="margin:2px 0;font-size:.85rem;"><b id="gkScore">٠</b> تصدي | ⏱ <span id="gkTime">٦٠</span></p>
+        <p style="margin:2px 0;font-size:.85rem;"><b id="gkScore">٠</b> تصدي | <svg class="ic"><use href="#i-timer"/></svg> <span id="gkTime">٦٠</span></p>
         <canvas id="gkCanvas" width="320" height="420" style="width:100%;max-width:320px;border-radius:12px;background:#2e7d32;touch-action:none;display:block;margin:0 auto;"></canvas>
         <p id="gkMsg" style="font-size:.8rem;margin:4px 0;min-height:1.5em;color:#c62828;font-weight:bold;text-align:center;"></p>
         <p id="gkBest" style="font-size:.78rem;opacity:.8;margin:2px 0;text-align:center;"></p>
-        <button class="big-btn" id="gkClose" style="background:#546e7a;">ارجع 🔙</button>
+        <button class="big-btn" id="gkClose" style="background:#546e7a;">ارجع <svg class="ic"><use href="#i-back"/></svg></button>
       </div>
     </div>
 
     <div class="overlay" id="quizOv">
       <div class="panel">
-        <h2>معلوماتية الحارة 🧠</h2>
-        <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;opacity:.85;">استراحة بين الشوطين.. ملخص الشوط الأول 📊</p>
+        <h2>معلوماتية الحارة <svg class="ic"><use href="#i-bulb"/></svg></h2>
+        <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;opacity:.85;">استراحة بين الشوطين.. ملخص الشوط الأول <svg class="ic"><use href="#i-bars"/></svg></p>
         <div id="quizStats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px;"></div>
         <p style="text-align:center;margin:2px 0 6px;font-size:.8rem;opacity:.85;">وسؤال للجمهور:</p>
         <p id="quizQ" style="text-align:center;font-weight:800;font-size:1rem;margin:6px 0;line-height:1.8;"></p>
@@ -393,6 +404,8 @@
 /* ---------- أرقام عربية (٠١٢٣) في كل الواجهة ---------- */
 var AR_D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function arNum(v){ return String(v).replace(/[0-9]/g,function(d){ return AR_D[+d]; }); }
+function dot(c){ var m={g:'#43a047',r:'#e53935',p:'#8e5bd0',k:'#37474f',w:'#bdbdbd'}; return '<i class="pdot" style="background:'+(m[c]||m.w)+'"></i>'; }
+function icn(n,st){ return '<svg class="ic"'+(st?' style="'+st+'"':'')+'><use href="#i-'+n+'"/></svg>'; }
 var AR_SKIP={SCRIPT:1,STYLE:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,NOSCRIPT:1,TITLE:1,CANVAS:1};
 function arSkipEl(el){
   while(el&&el.nodeType===1){
@@ -494,7 +507,7 @@ window.addEventListener('resize',resize);
 var LS_BEST='match_best', LS_SOUND='match_sound';
 var bestGoals=0; try{ bestGoals=parseInt(localStorage.getItem(LS_BEST)||'0',10)||0; }catch(e){}
 var soundOn=true; try{ soundOn=localStorage.getItem(LS_SOUND)!=='off'; }catch(e){}
-soundBtn.textContent=soundOn?'🔊':'🔇';
+soundBtn.innerHTML=icn(soundOn?'sound':'mute');
 
 /* ---------- صوت ---------- */
 var actx=null;
@@ -551,7 +564,7 @@ var sDerbyIntro=function(){ tone(98,0.5,'sawtooth',0.12,0); tone(65,0.7,'sawtoot
 var sDerbyWin=function(){ tone(392,0.15,'sine',0.18,0); tone(494,0.15,'sine',0.18,0.14); tone(587,0.15,'sine',0.18,0.28); tone(784,0.5,'sine',0.2,0.42); noise(1.4,0.14); };
 
 soundBtn.addEventListener('click',function(){
-  soundOn=!soundOn; soundBtn.textContent=soundOn?'🔊':'🔇';
+  soundOn=!soundOn; soundBtn.innerHTML=icn(soundOn?'sound':'mute');
   if(crowdGain){ try{ crowdGain.gain.value=soundOn?0.02:0; }catch(e){} }
   try{ localStorage.setItem(LS_SOUND,soundOn?'on':'off'); }catch(e){}
   if(soundOn) sKick();
@@ -693,13 +706,13 @@ function endMondial(win){
     if(md.champ===GAME_DATA.home){
       st.mondialChamp=true;
       var tr=loadTrophies(); tr.push({when:Date.now(),mondial:true}); saveTrophies(tr);
-      endTitle.textContent='بطل مونديال الحارة! 🏆🌍';
+      endTitle.innerHTML='بطل مونديال الحارة! '+icn('trophy')+''+icn('globe')+'';
       endText.textContent='الشوربجية على قمة الحارة كلها! المونديال دخل الخزانة يا معلم!';
       endBest.textContent='بطولاتك: '+tr.length+' 🏆';
       addCredits(250);
       sDerbyWin();
     } else {
-      endTitle.textContent='في الطريق للقب! 🔥';
+      endTitle.innerHTML='في الطريق للقب! '+icn('fire')+'';
       endText.textContent='كسبت '+st.my+'-'+st.op+(st.pensNote?(' بالترجيح '+st.pensNote):'')+'. الماتش الجاي ('+MONDIAL_ROUNDS[md.round]+'): '+mondialOpp(md);
       endBest.textContent='';
       addCredits(40+rnd*20);
@@ -709,7 +722,7 @@ function endMondial(win){
     if(ultrasLevel(uls.pts)>ulv0) st.ultrasUp=ultrasLevel(uls.pts);
     renderUltrasLine();
   } else {
-    endTitle.textContent='الحارة ودعت المونديال 😔';
+    endTitle.textContent='الحارة ودعت المونديال ';
     endText.textContent='خسرت '+st.my+'-'+st.op+(st.pensNote?(' بالترجيح '+st.pensNote):'')+'. البطل: '+md.champ+'. الأسبوع الجاي الحساب يتفتح من جديد!';
     endBest.textContent='';
     addCredits(10);
@@ -759,11 +772,11 @@ function pushGoalMem(x,y,starN){
 }
 function starList(){ var l=GAME_DATA.stars.slice(); if(legendOwned()) l.push(legendOfWeek()); return l; }
 var PITCHES=[
-  {id:'grass', name:'نجيل 🌿'},
-  {id:'night', name:'ليلي 🌙'},
-  {id:'beach', name:'شاطئ 🏖️'},
-  {id:'roof',  name:'سطح 🏢'},
-  {id:'school',name:'مدرسة 🏫'}
+  {id:'grass', name:'نجيل'},
+  {id:'night', name:'ليلي'},
+  {id:'beach', name:'شاطئ'},
+  {id:'roof',  name:'سطح'},
+  {id:'school',name:'مدرسة'}
 ];
 var pitchIdx=0;
 function renderPitches(){
@@ -1186,9 +1199,9 @@ function renderShop(){
   lrow.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid rgba(246,196,69,.5);';
   var llab=document.createElement('span');
   llab.style.fontSize='.78rem';
-  llab.innerHTML='⭐ أسطورة الأسبوع: <b style="color:'+lg.color+'">'+lg.name+'</b><br><span style="font-size:.75rem;opacity:.65;">'+lg.role+' - متاح لهذا الأسبوع بس!</span>';
+  llab.innerHTML=icn('star')+' أسطورة الأسبوع: <b style="color:'+lg.color+'">'+lg.name+'</b><br><span style="font-size:.75rem;opacity:.65;">'+lg.role+' - متاح لهذا الأسبوع بس!</span>';
   var lb=document.createElement('button');
-  lb.innerHTML=owned?'ملكك ✅':(legendCost()+' 💰'+(bossWonWeek()?' <s style="opacity:.6">300</s>':''));
+  lb.innerHTML=owned?'ملكك '+icn('check'):(legendCost()+' '+icn('coin')+(bossWonWeek()?' <s style="opacity:.6">300</s>':''));
   lb.style.cssText='padding:10px 14px;min-height:44px;border-radius:10px;border:none;font-size:.78rem;cursor:pointer;background:'+(owned?'#666':(cr>=legendCost()?'#f6c445':'#9e9e9e'))+';color:'+(owned||cr<legendCost()?'#eee':'#222')+';font-weight:bold;';
   if(!owned) lb.addEventListener('click',function(){
     var c=loadCr();
@@ -1205,9 +1218,9 @@ function renderShop(){
     row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 0;border-top:1px solid rgba(255,255,255,.12);';
     var lab=document.createElement('span');
     lab.style.fontSize='.74rem';
-    lab.innerHTML=d.name+' <span style="opacity:.8">'+'⭐'.repeat(lvl)+'</span><br><span style="font-size:.75rem;opacity:.65;">'+d.desc+'</span>';
+    lab.innerHTML=d.name+' <span style="opacity:.8">'+icn('star').repeat(lvl)+'</span><br><span style="font-size:.75rem;opacity:.65;">'+d.desc+'</span>';
     var b=document.createElement('button');
-    b.textContent=maxed?'ماكس ✅':('+'+cost+' 💰');
+    b.innerHTML=maxed?'ماكس '+icn('check'):('+'+cost+' '+icn('coin'));
     b.style.cssText='padding:10px 14px;min-height:44px;border-radius:10px;border:none;font-size:.78rem;cursor:pointer;background:'+(maxed?'#666':(cr>=cost?'#f6c445':'#9e9e9e'))+';color:'+(maxed||cr<cost?'#eee':'#222')+';font-weight:bold;';
     if(!maxed) b.addEventListener('click',function(){
       var c=loadCr();
@@ -1223,7 +1236,7 @@ function renderShop(){
 function addCredits(n){
   var cr=loadCr()+n;
   try{ localStorage.setItem(LS_CR,String(cr)); }catch(e){}
-  endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+'💰 +'+n+' كريديت حارة (المجموع: '+cr+')';
+  endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+''+icn('coin')+' +'+n+' كريديت حارة (المجموع: '+cr+')';
   renderShop();
 }
 
@@ -2102,7 +2115,7 @@ function renderStory(){
     row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12);opacity:'+(locked?'.45':'1')+';';
     var lab=document.createElement('span');
     lab.style.cssText='font-size:.76rem;text-align:right;';
-    lab.innerHTML=(passed?'✅ ':(locked?'🔒 ':'▶️ '))+'<b>'+(i+1)+'. '+ch.t+'</b><br><span style="font-size:.75rem;opacity:.7;">'+ch.d+'</span>';
+    lab.innerHTML=(passed?icn('check')+' ':(locked?icn('lock')+' ':icn('play')+' '))+'<b>'+(i+1)+'. '+ch.t+'</b><br><span style="font-size:.75rem;opacity:.7;">'+ch.d+'</span>';
     row.appendChild(lab);
     if(current){
       var b=document.createElement('button');
@@ -2228,9 +2241,9 @@ function comment(txt){
 
 /* ---------- خطة الحارة 📋 ---------- */
 var TACTICS={
-  attack:{name:'هجومي', icon:'⚔️', shift:-30, line:'الخطة هجومية.. الفريق كله طالع ⚔️'},
-  balance:{name:'متوازن', icon:'⚖️', shift:0, line:'خطة متوازنة.. كورة عقل ⚖️'},
-  defense:{name:'دفاعي', icon:'🛡️', shift:30, line:'الخطة دفاعية.. قفلنا الضهر 🛡️'}
+  attack:{name:'هجومي', icon:'⚔️', ic:'swords', shift:-30, line:'الخطة هجومية.. الفريق كله طالع ⚔️'},
+  balance:{name:'متوازن', icon:'⚖️', ic:'scale', shift:0, line:'خطة متوازنة.. كورة عقل ⚖️'},
+  defense:{name:'دفاعي', icon:'🛡️', ic:'shield', shift:30, line:'الخطة دفاعية.. قفلنا الضهر 🛡️'}
 };
 var tacCb=null;
 function askTactics(cb){ tacCb=cb; document.getElementById('tacticsOv').classList.add('open'); }
@@ -2347,11 +2360,11 @@ function payReturnBonus(){
 }
 /* ---------- أوسمة الحارة ---------- */
 var BADGES=[
-  {id:'g100', icon:'⚽', name:'هداف الحارة', cond:'100 جون', test:function(lt){ return lt.goals>=100; }},
-  {id:'w50', icon:'🏆', name:'زعيم الحارة', cond:'50 فوز', test:function(lt){ return lt.wins>=50; }},
-  {id:'wall10', icon:'🧤', name:'سور الحارة', cond:'10 تصديات في جولة حارس واحدة', test:function(lt){ return lt.gkBest>=10; }},
-  {id:'comeback2', icon:'👊', name:'قلب الأسد', cond:'قلبة من 0-2', test:function(lt){ return lt.comebacks>=1; }},
-  {id:'derby5', icon:'🟣', name:'كابوس الديربي', cond:'5 انتصارات ديربي', test:function(lt,uls){ return (uls&&uls.derbyWins||0)>=5; }}
+  {id:'g100', icon:'ball', name:'هداف الحارة', cond:'100 جون', test:function(lt){ return lt.goals>=100; }},
+  {id:'w50', icon:'trophy', name:'زعيم الحارة', cond:'50 فوز', test:function(lt){ return lt.wins>=50; }},
+  {id:'wall10', icon:'glove', name:'سور الحارة', cond:'10 تصديات في جولة حارس واحدة', test:function(lt){ return lt.gkBest>=10; }},
+  {id:'comeback2', icon:'heart', name:'قلب الأسد', cond:'قلبة من 0-2', test:function(lt){ return lt.comebacks>=1; }},
+  {id:'derby5', icon:'dot', name:'كابوس الديربي', cond:'5 انتصارات ديربي', test:function(lt,uls){ return (uls&&uls.derbyWins||0)>=5; }}
 ];
 function loadLifetime(){ try{ var r=JSON.parse(localStorage.getItem('match_lifetime')||'null'); if(r) return {goals:r.goals||0,wins:r.wins||0,gkBest:r.gkBest||0,comebacks:r.comebacks||0}; }catch(e){} return {goals:0,wins:0,gkBest:0,comebacks:0}; }
 function saveLifetime(lt){ try{ localStorage.setItem('match_lifetime',JSON.stringify(lt)); }catch(e){} }
@@ -2364,7 +2377,7 @@ function checkBadges(){
     if(b.test(lt,uls)){
       un.push(b.id); changed=true;
       sGoal();
-      flash('وسام جديد: '+b.icon+' '+b.name+' ('+b.cond+') 🏅',2600);
+      flash('وسام جديد: '+b.name+' ('+b.cond+')',2600);
     }
   });
   if(changed){ saveBadges(un); renderBadges(); }
@@ -2372,7 +2385,7 @@ function checkBadges(){
 function renderBadges(){
   var el=document.getElementById('badgeCase'); if(!el) return;
   var un=loadBadges();
-  el.textContent=un.length?('🏅 أوسمتك ('+un.length+'): '+un.map(function(id){ var b=BADGES.filter(function(q){return q.id===id;})[0]; return b?b.icon:''; }).join(' ')):'';
+  el.innerHTML=un.length?(icn('medal')+' أوسمتك ('+un.length+'): '+un.map(function(id){ var b=BADGES.filter(function(q){return q.id===id;})[0]; return b?icn(b.icon,b.icon==='dot'?'color:#b06bd6':''):''; }).join(' ')):'';
 }
 /* ---------- سلسلة الحارة ---------- */
 function loadStreak(){ try{ var r=JSON.parse(localStorage.getItem('match_streak')||'null'); if(r) return {cur:r.cur||0,best:r.best||0}; }catch(e){} return {cur:0,best:0}; }
@@ -2426,7 +2439,7 @@ function renderTasks(){
     var t=taskById(id);
     var pr=Math.min(rec.prog[id]||0,t.target);
     html+='<div style="display:flex;justify-content:space-between;margin:3px 0;">'+
-      '<span>'+(rec.done[id]?'✅':'⬜')+' '+t.name+'</span>'+
+      '<span>'+(rec.done[id]?icn('check'):icn('box'))+' '+t.name+'</span>'+
       '<span style="font-weight:800;">'+(rec.done[id]?'تم':pr+'/'+t.target)+'</span></div>';
   });
   el.innerHTML=html;
@@ -2689,7 +2702,7 @@ function endMatch(){
     flash(s7v,2600);
   }
   if(s7bOrigRandom){ Math.random=s7bOrigRandom; s7bOrigRandom=null; }
-  if(st.twistEarned>0){ endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+'💰 جون بفلوس: +'+st.twistEarned+' كريديت'; }
+  if(st.twistEarned>0){ endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+icn('coin')+' جون بفلوس: +'+st.twistEarned+' كريديت'; }
   fillEndStats();
   taskBump('matches3',1);
   if(st.my>st.op){ taskBump('win1',1); if(st.op===0) taskBump('cleansheet',1); }
@@ -2730,19 +2743,19 @@ function endMatch(){
       if(ch===GAME_DATA.home){
         st.leagueChamp=true;
         var tr3=loadTrophies(); tr3.push({when:Date.now(),week:weekKey(),league:true}); saveTrophies(tr3);
-        endTitle.textContent='بطل دوري الحارة! 🏆🎉';
+        endTitle.innerHTML='بطل دوري الحارة! '+icn('trophy')+''+icn('confetti')+'';
         endText.textContent='الشوربجية على القمة! الدوري دخل الخزانة يا معلم!';
-        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('بطولاتك: '+tr3.length+' 🏆');
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('بطولاتك: '+tr3.length+' '+icn('trophy')+'');
         addCredits(200);
       } else {
-        endTitle.textContent='الدوري راح 😔';
+        endTitle.textContent='الدوري راح ';
         endText.textContent='بطل الدوري: '+ch+'. الموسم الجاي لينا!';
                 addCredits(st.my>st.op?30:(st.my===st.op?10:5));
       }
     } else {
-      if(st.my>st.op){ endTitle.textContent='٣ نقاط في الجيب! 💪'; }
-      else if(st.my===st.op){ endTitle.textContent='نقطة عادلة 🤝'; }
-      else { endTitle.textContent='نقاط ضاعت 😤'; }
+      if(st.my>st.op){ endTitle.textContent='٣ نقاط في الجيب! '; }
+      else if(st.my===st.op){ endTitle.textContent='نقطة عادلة '; }
+      else { endTitle.textContent='نقاط ضاعت '; }
       endText.textContent='النتيجة: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+lopp+'. باقي '+(5-lg.round)+(5-lg.round===1?' جولة':' جولات')+'.';
             addCredits(st.my>st.op?30:(st.my===st.op?10:5));
     }
@@ -2757,11 +2770,11 @@ function endMatch(){
       var nx=st.storyCh+1, doneAll=nx>=STORY.length;
       saveStory(nx);
       var tr4=loadTrophies(); tr4.push({when:Date.now(),story:true,ch:st.storyCh}); saveTrophies(tr4);
-      endTitle.textContent=doneAll?'بطل حكاية الحارة! 📖🏆':'الفصل خلص! 📖🎉';
+      endTitle.innerHTML=doneAll?'بطل حكاية الحارة! '+icn('book')+''+icn('trophy')+'':'الفصل خلص! '+icn('book')+''+icn('confetti')+'';
       endText.textContent=doneAll?'خلصت الحكاية كلها.. اسمك بقى أسطورة في الحارة!':'كسبت "'+sch.t+'"! الفصل الجاي اتفتح: '+STORY[nx].t;
             addCredits(doneAll?150:50);
     } else {
-      endTitle.textContent='الحكاية وقفت هنا 😤';
+      endTitle.textContent='الحكاية وقفت هنا ';
       endText.textContent='"'+sch.t+'" محتاج كسب.. حاول تاني يا بطل.';
             addCredits(5);
     }
@@ -2773,7 +2786,7 @@ function endMatch(){
     var rv=loadRival(), cap=GAME_DATA.rival.captain;
     if(st.my>st.op){
       rv.w++; rv.level=Math.min(rv.level+1,6);
-      endTitle.textContent='الديربي أحمر! 🔴🔥';
+      endTitle.innerHTML='الديربي أحمر! '+icn('dot','color:#e53935')+''+icn('fire')+'';
       endText.textContent='كسبت '+GAME_DATA.rival.team+' '+st.my+'-'+st.op+'. '+cap+' مش هينام الليلة!';
       addCredits(120);
       sDerbyWin();
@@ -2782,12 +2795,12 @@ function endMatch(){
       return;
     } else {
       rv.l++; rv.level=Math.max(1,rv.level-1);
-      endTitle.textContent='الصقور خطفوا الديربي 🟣';
+      endTitle.innerHTML='الصقور خطفوا الديربي '+icn('dot','color:#8e5bd0')+'';
       endText.textContent='خسرت '+st.my+'-'+st.op+'. '+cap+' بيقول في الحارة: ملعبنا دايماً 😏';
       addCredits(15);
     }
     saveRival(rv);
-    endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' 🔥');
+    endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('المواجهات: '+rv.w+' فوز - '+rv.d+' تعادل - '+rv.l+' خسارة | مستوى الصقور الجاي: '+rv.level+' '+icn('fire')+'');
     renderDerbyLine();
     openEnd();
     return;
@@ -2798,12 +2811,12 @@ function endMatch(){
     var lgn=legendOfWeek().name.split(' (')[0];
     if(st.my>st.op){
       try{ localStorage.setItem('match_bosswin',weekKey()); }catch(e){}
-      endTitle.textContent='هزمت الأسطورة! 👑🔥';
+      endTitle.innerHTML='هزمت الأسطورة! '+icn('crown')+''+icn('fire')+'';
       endText.textContent=lgn+' سلّمك البراءة: سعره في الكشك بقى 200 بدل 300 لآخر الأسبوع!';
       addCredits(100);
       sDerbyWin();
     } else {
-      endTitle.textContent='الأسطورة حافظت على هيبتها 👑';
+      endTitle.innerHTML='الأسطورة حافظت على هيبتها '+icn('crown')+'';
       endText.textContent=(st.my===st.op?'تعادلت':'خسرت')+' '+st.my+'-'+st.op+' مع عصابة '+lgn+'. التحدي خلص الأسبوع ده.. جهز نفسك للي جاي!';
       addCredits(10);
     }
@@ -2822,9 +2835,9 @@ function endMatch(){
   }
   if(st.versus){
     st.endCtx='versus';
-    if(st.my>st.op){ endTitle.textContent='انت كسبت! 🏆'; endText.textContent='النتيجة: انت '+st.my+' - '+st.op+' صاحبك. الحارة كلها شهدت 😎'; }
-    else if(st.op>st.my){ endTitle.textContent='صاحبك كسب 😅'; endText.textContent='النتيجة: انت '+st.my+' - '+st.op+' صاحبك. ريماچ ولا استسلام؟'; }
-    else { endTitle.textContent='تعادل! 🤝'; endText.textContent='النتيجة: '+st.my+' - '+st.op+'. محتاجين ماتش حسم!'; }
+    if(st.my>st.op){ endTitle.innerHTML='انت كسبت! '+icn('trophy')+''; endText.innerHTML='النتيجة: انت '+st.my+' - '+st.op+' صاحبك. الحارة كلها شهدت '; }
+    else if(st.op>st.my){ endTitle.textContent='صاحبك كسب '; endText.textContent='النتيجة: انت '+st.my+' - '+st.op+' صاحبك. ريماچ ولا استسلام؟'; }
+    else { endTitle.textContent='تعادل! '; endText.textContent='النتيجة: '+st.my+' - '+st.op+'. محتاجين ماتش حسم!'; }
         addCredits(10);
     openEnd();
     return;
@@ -2837,21 +2850,21 @@ function endMatch(){
         cup.finalOpp=cup.others[Math.random()<0.5?0:1];
         cup.opp=cup.finalOpp;
         var r1=1+Math.floor(Math.random()*3), r2=Math.floor(Math.random()*r1);
-        endTitle.textContent='للنهائي يا بطل! 🌙';
+        endTitle.innerHTML='للنهائي يا بطل! '+icn('moon')+'';
         endText.textContent='كسبت '+st.my+'-'+st.op+'. النهائي ضد '+cup.finalOpp+'! (النص التاني: '+cup.others[0]+' '+r1+'-'+r2+' '+cup.others[1]+')';
-        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('كسب النهائي = كأس الدورة 🏆');
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('كسب النهائي = كأس الدورة '+icn('trophy')+'');
         addCredits(40);
       } else {
         var tr=loadTrophies(); tr.push({when:Date.now(),week:weekKey()}); saveTrophies(tr);
-        endTitle.textContent='بطل الدورة الرمضانية! 🏆🌙';
+        endTitle.innerHTML='بطل الدورة الرمضانية! '+icn('trophy')+''+icn('moon')+'';
         endText.textContent='كسبت النهائي '+st.my+'-'+st.op+' ضد '+cup.opp+'. الكأس في خزانتك يا معلم!';
-        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('بطولاتك: '+tr.length+' 🏆');
+        endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+('بطولاتك: '+tr.length+' '+icn('trophy')+'');
         st.endCtx='cupChampion';
         addCredits(150);
         cup=null; lastMode='match';
       }
     } else {
-      endTitle.textContent='خرجت من الدورة 😔';
+      endTitle.textContent='خرجت من الدورة ';
       endText.textContent='خسرت '+st.my+'-'+st.op+' ضد '+cup.opp+'. الدورة الجاية أحسن!';
             st.endCtx='cupOut';
       addCredits(5);
@@ -2872,7 +2885,7 @@ function endMatch(){
     var hof=loadHof();
     if(score>0) hof.push({score:score, star:star().name.split(' ')[0], week:k});
     hof.sort(function(a,b){ return b.score-a.score; }); hof=hof.slice(0,5); saveHof(hof);
-    endTitle.textContent='نتيجة التحدي ⭐';
+    endTitle.innerHTML='نتيجة التحدي '+icn('star')+'';
     endText.textContent='جبت '+g+' جون ونقاطك '+score+' نقطة'+(isNew?'.. رقم قياسي جديد! 🏆':'.');
     var html='أفضل نتيجة الأسبوع ده: '+Math.max(score,prev);
     if(hof.length){ html+='<br>قاعة المشاهير: '+hof.map(function(h,i){ return (i+1)+'. '+h.star+' ('+h.score+')'; }).join(' - '); }
@@ -2882,9 +2895,9 @@ function endMatch(){
     return;
   }
   var msg;
-  if(st.my>st.op){ msg='كسبان يا بطل! 🏆'; endTitle.textContent='مبروووك! 🎉'; }
-  else if(st.my===st.op){ msg='تعادل. الماتش الجاي هتكسب! 💪'; endTitle.textContent='تعادل 🤝'; }
-  else { msg='خسرت المرة دي.. شد حيلك! 😤'; endTitle.textContent='نهاية الماتش'; }
+  if(st.my>st.op){ msg='كسبان يا بطل!'; endTitle.innerHTML='مبروووك! '+icn('confetti')+''; }
+  else if(st.my===st.op){ msg='تعادل. الماتش الجاي هتكسب! '; endTitle.textContent='تعادل '; }
+  else { msg='خسرت المرة دي.. شد حيلك! '; endTitle.textContent='نهاية الماتش'; }
   endText.textContent='النتيجة: '+GAME_DATA.home+' '+st.my+' - '+st.op+' '+(st.cup&&cup?cup.opp:awayNow)+'. '+msg;
   if(st.my>bestGoals){
     bestGoals=st.my;
@@ -2899,7 +2912,7 @@ function endMatch(){
 function updateHud(){
   myScoreEl.textContent=st.my; opScoreEl.textContent=st.op;
   var tb=document.getElementById('tacBadge');
-  if(tb){ var on=st.tactic&&st.tactic!=='balance'&&!st.over; tb.style.display=on?'block':'none'; if(on) tb.textContent=TACTICS[st.tactic].icon+' '+TACTICS[st.tactic].name; }
+  if(tb){ var on=st.tactic&&st.tactic!=='balance'&&!st.over; tb.style.display=on?'block':'none'; if(on) tb.innerHTML=icn(TACTICS[st.tactic].ic)+' '+TACTICS[st.tactic].name; }
   var hw=document.getElementById('hypeWrap');
   if(hw){
     var showH=st.running&&!st.over&&(st.hype>0||st.hypeOn>0);
@@ -3202,7 +3215,7 @@ function draw(){
   }
   if(st.weather==='wind'||st.weather==='storm'){
     ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.font='bold 11px sans-serif'; ctx.textAlign='left';
-    ctx.fillText('🌬 '+(st.windDir<0?'◀◀':'▶▶'), 6, 14);
+    ctx.fillText((st.windDir<0?'◀◀':'▶▶'), 6, 14);
   }
   ctx.restore();
   drawUltrasOv();
@@ -3238,7 +3251,7 @@ function drawUltrasOv(){
     ctx.fillStyle='#f5f5f5'; ctx.fillRect(bx,by,bw,12);
     ctx.strokeStyle='#e53935'; ctx.lineWidth=1; ctx.strokeRect(bx,by,bw,12);
     ctx.fillStyle='#c62828'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(st.derby?'الديربي أحمر ❤':'يلا يا شوربجية ❤',CW/2,by+9);
+    ctx.fillText(st.derby?'الديربي أحمر':'يلا يا شوربجية',CW/2,by+9);
   }
   if(lv>=4&&st.t>st.t0-4){
     var num=String(star().num), cell=6;
@@ -3253,7 +3266,7 @@ function drawUltrasOv(){
   }
   if(lv>=5){
     ctx.fillStyle='#fff'; ctx.font='bold 8px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('الألتراس 🔥',CW/2,y0+hh-3);
+    ctx.fillText('الألتراس',CW/2,y0+hh-3);
   }
 }
 
@@ -3277,9 +3290,9 @@ function pensUI(){
   var dots='', i;
   for(i=0;i<5;i++){
     var k=pens.kicks[i];
-    dots+=(k?(k.my?(k.op?'🟢🟣':'🟢⚫'):(k.op?'🔴🟣':'🔴⚫')):'⚪⚪')+(i<4?'  ':'');
+    dots+=(k?(k.my?(k.op?dot('g')+dot('p'):dot('g')+dot('k')):(k.op?dot('r')+dot('p'):dot('r')+dot('k'))):dot('w')+dot('w'))+(i<4?'  ':'');
   }
-  document.getElementById('pensRounds').textContent=dots;
+  document.getElementById('pensRounds').innerHTML=dots;
   document.getElementById('pensZones').style.display=pens.anim||pens.over?'none':'grid';
   document.getElementById('pensHint').textContent=pens.over?'':(pens.anim?'...':(pens.hint||'اختار زاوية وشوت! حارس الصقور بيتفرج عليك 👀'));
 }
@@ -3394,7 +3407,7 @@ function finishPens(){
   var rv=loadRival();
   if(win){
     rv.w++; rv.level=Math.min(rv.level+1,6);
-    endTitle.textContent='الديربي أحمر بالترجيح! 🎯🔴';
+    endTitle.innerHTML='الديربي أحمر بالترجيح! '+icn('target')+''+icn('dot','color:#e53935')+'';
     endText.textContent='ركلات الترجيح '+pens.my+'-'+pens.op+'. '+GAME_DATA.rival.captain+' راح يشرب كباية ليمون بالنعناع!';
     addCredits(120);
     var uls=loadUltras(), ulv0=ultrasLevel(uls.pts);
@@ -3405,7 +3418,7 @@ function finishPens(){
     sDerbyWin();
   } else {
     rv.l++; rv.level=Math.max(1,rv.level-1);
-    endTitle.textContent='الصقور خطفوا الديربي بالترجيح 🟣';
+    endTitle.innerHTML='الصقور خطفوا الديربي بالترجيح '+icn('dot','color:#8e5bd0')+'';
     endText.textContent='ركلات الترجيح '+pens.my+'-'+pens.op+'. '+GAME_DATA.rival.captain+' بيقول: قولنا لكم ملعبنا 😏';
     addCredits(15);
     sBad();
@@ -3907,7 +3920,6 @@ if('serviceWorker' in navigator){
 }
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script><script src="/mh-digits.js?v=2" defer></script>
-<script src="../mh-ads.js" defer></script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script><script src="/mh-digits.js?v=1" defer></script><script src="../mh-ads.js" defer></script>
 </body>
 </html>

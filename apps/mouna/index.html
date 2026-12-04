@@ -133,7 +133,7 @@ var KEY="mouna.v1", THEMEKEY="mouna.theme";
 var store={v:1,items:[],buys:[],offers:[],budget:0,budgetPeriod:"month",household:0};
 var nf=new Intl.NumberFormat("ar-EG");
 var UNITS=["كيلو","كيلوجرام","كجم","جرام","جم","لتر","كيس","علبة","كرتونة","عبوة","رغيف","دستة","شيكارة","زجاجة","برطمان"];
-function money(n){ return "\u200F"+nf.format(Math.round(Math.abs(+n||0)))+"\u00A0ج.م\u200F"; }
+function money(n){ return "\u200F"+nf.format(Math.round(Math.abs(+n||0))).replace(/,/g,"٬")+"\u00A0ج.م\u200F"; }
 /* يقبل الأرقام العربي ٠-٩ والفارسي ۰-۹ والفاصلة العربي ٫ */
 function numv(s){
   s=String(s==null?"":s)
@@ -839,7 +839,7 @@ function spendSheet(){
 }
 function fmtQty(it){
   var q=(+it.qty||0);
-  var s=(Math.round(q*100)/100).toString();
+  var s=(Math.round(q*100)/100).toString().replace(".","٫");
   return s+" "+(it.unit||"");
 }
 
@@ -1246,6 +1246,6 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=2" defer></script>
+<script src="/mh-digits.js?v=1" defer></script>
 </body>
 </html>

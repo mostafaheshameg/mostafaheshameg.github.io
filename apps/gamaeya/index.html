@@ -91,7 +91,7 @@ var KEY="gamaeya.v1",THEMEKEY="gamaeya.theme";
 var store={v:1,circles:[]};
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var nf=new Intl.NumberFormat("en-US");
-function money(n){return nf.format(Math.round(n))+" ج.م";}
+function money(n){return nf.format(Math.round(n)).replace(/,/g,"٬")+" ج.م";}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.circles))store=o;}}catch(e){}}
