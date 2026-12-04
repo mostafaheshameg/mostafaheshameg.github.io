@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نرد — ستوديو ألعاب | تصميم وتطوير ألعاب موبايل وويب</title>
+<meta name="description" content="نرد ستوديو ألعاب مصري: تصميم وتطوير ألعاب موبايل وألعاب ويب بالعربي، من الفكرة لحد الإطلاق. شوف ألعابنا الحية وكل تطبيقاتنا.">
+<meta name="theme-color" content="#0E1118">
+<meta property="og:type" content="website">
+<meta property="og:title" content="نرد — ستوديو ألعاب">
+<meta property="og:description" content="بنصمم ونبني ألعاب موبايل وألعاب ويب بالعربي، من الفكرة لحد الإطلاق.">
+<meta property="og:image" content="img/games/ludo.jpg">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF8F3; --card:#FFFFFF; --ink:#12151C; --ink-2:#5C6472; --line:#E7E2D6;
+  --amber:#F5B841; --amber-deep:#C88A16; --night:#0E1118; --night-2:#171C26; --night-line:#262C39;
+  --radius:20px; --max:1000px;
+  --shadow:0 1px 2px rgba(18,21,28,.05), 0 12px 28px rgba(18,21,28,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Cairo","Segoe UI","Noto Naskh Arabic",system-ui,-apple-system,Tahoma,Arial,sans-serif;
+  line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%; display:block}
+body{overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:var(--max); margin:0 auto; padding:0 18px}
+h1,h2,h3{margin:0; line-height:1.35; letter-spacing:-.2px}
+p{margin:0}
+.eyebrow{font-size:13px; font-weight:600; color:var(--amber-deep); letter-spacing:.2px}
+
+/* ===== header ===== */
+.hdr{position:sticky; top:0; z-index:40; background:rgba(250,248,243,.86); backdrop-filter:saturate(1.4) blur(12px); border-bottom:1px solid transparent; transition:border-color .2s ease, box-shadow .2s ease}
+.hdr.scrolled{border-bottom-color:var(--line); box-shadow:0 6px 18px rgba(18,21,28,.05)}
+.hdr-in{max-width:var(--max); margin:0 auto; padding:10px 18px; display:flex; align-items:center; gap:12px}
+.brand{display:flex; align-items:center; gap:9px; text-decoration:none; flex:none}
+.brand img{width:34px; height:34px; border-radius:9px}
+.brand-t{display:flex; flex-direction:column; line-height:1.15}
+.brand-t b{font-size:18px; font-weight:800}
+.brand-t i{font-style:normal; font-size:10.5px; color:var(--ink-2); font-weight:600}
+.nav{display:flex; gap:4px; margin-inline-start:auto}
+.nav a{text-decoration:none; font-size:14px; font-weight:600; color:var(--ink-2); padding:7px 10px; border-radius:10px}
+.nav a:hover{color:var(--ink); background:#F0EDE4}
+.hdr .btn{flex:none}
+@media (max-width:760px){ .nav{display:none} .hdr .btn{margin-inline-start:auto} }
+
+/* ===== buttons ===== */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+  font-family:inherit; font-weight:800; font-size:14.5px; padding:12px 20px; border-radius:14px;
+  border:1px solid transparent; cursor:pointer; transition:transform .12s ease, box-shadow .18s ease, background .18s ease}
+.btn:active{transform:translateY(1px)}
+.btn-amber{background:var(--amber); color:#22190A; box-shadow:0 8px 18px rgba(200,138,22,.28)}
+.btn-amber:hover{background:#FFC555}
+.btn-ghost{background:transparent; color:#fff; border-color:rgba(255,255,255,.28)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.6)}
+.btn-line{background:#fff; color:var(--ink); border-color:var(--line)}
+.btn-line:hover{border-color:#CFC7B4}
+
+/* ===== hero ===== */
+.hero{background:radial-gradient(120% 90% at 80% 0%, #22293A 0%, var(--night) 55%); color:#fff; position:relative; overflow:hidden; padding:0}
+.hero:after{content:""; position:absolute; inset:-45% -10% auto -10%; height:75%;
+  background:radial-gradient(45% 80% at 78% 0%, rgba(245,184,65,.12), transparent 72%); pointer-events:none}
+.hero-in{max-width:var(--max); margin:0 auto; padding:38px 18px 46px; position:relative; z-index:1}
+.hero h1{font-size:clamp(30px,7vw,54px); font-weight:800; letter-spacing:-.8px}
+.hero h1 em{font-style:normal; color:var(--amber)}
+.lede{margin-top:16px; font-size:clamp(14.5px,3.6vw,17px); color:#C3C9D6; max-width:560px}
+.cta-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:26px}
+.stats{display:flex; gap:26px; list-style:none; padding:0; margin:34px 0 0; flex-wrap:wrap}
+.stats li{display:flex; flex-direction:column}
+.stats b{font-size:24px; font-weight:800; color:var(--amber)}
+.stats span{font-size:12.5px; color:#98A0B0}
+
+/* ===== sections ===== */
+section{padding:44px 0}
+@media (min-width:760px){ section{padding:56px 0} }
+.sec-head{margin-bottom:26px}
+.sec-head h2{font-size:clamp(23px,5.2vw,32px); font-weight:800}
+.sec-head p{margin-top:8px; color:var(--ink-2); font-size:14.5px; max-width:620px}
+.dark{background:#0B0E15; color:#fff; border-top:1px solid #1B2130; border-bottom:1px solid #1B2130}
+.dark .sec-head p{color:#A8B0C0}
+.dark .sec-head h2{color:#fff}
+
+/* ===== services ===== */
+.services{display:grid; grid-template-columns:1fr; gap:14px}
+@media (min-width:620px){ .services{grid-template-columns:1fr 1fr} }
+@media (min-width:980px){ .services{grid-template-columns:repeat(4,1fr)} }
+.svc{min-width:0; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 18px; box-shadow:var(--shadow)}
+.svc .ic{width:42px; height:42px; border-radius:13px; background:#FDF2D8; color:var(--amber-deep);
+  display:grid; place-items:center; margin-bottom:12px}
+.svc .ic svg{width:22px; height:22px}
+.svc h3{font-size:16.5px; font-weight:800; margin-bottom:6px}
+.svc p{font-size:13.5px; color:var(--ink-2); line-height:1.8}
+
+/* ===== games ===== */
+.games{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (min-width:560px){ .games{gap:16px} }
+@media (min-width:900px){ .games{grid-template-columns:repeat(3,1fr)} }
+.game{display:block; min-width:0; text-decoration:none; background:var(--night-2); border:1px solid var(--night-line);
+  border-radius:var(--radius); overflow:hidden; transition:transform .16s ease, border-color .16s ease}
+.game:hover{transform:translateY(-3px); border-color:#3A4356}
+.game .shot{position:relative; background:#0A0D13; overflow:hidden}
+.game .shot img{width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; object-position:top center}
+.game .body{padding:11px 12px 13px}
+@media (min-width:560px){ .game .body{padding:14px 15px 16px} }
+.game h3{font-size:14px; font-weight:800; color:#fff}
+@media (min-width:560px){ .game h3{font-size:16px} }
+.game p{font-size:11.5px; color:#A8B0C0; margin-top:4px; line-height:1.65}
+@media (min-width:560px){ .game p{font-size:13px; margin-top:5px; line-height:1.7} }
+.game .go{margin-top:8px; display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--amber)}
+.chip-tag{position:absolute; top:8px; inset-inline-start:8px; font-size:10px; font-weight:800;
+  background:rgba(14,17,24,.78); color:#fff; border:1px solid rgba(255,255,255,.16); padding:3px 7px; border-radius:8px; backdrop-filter:blur(6px)}
+@media (min-width:560px){ .chip-tag{top:10px; inset-inline-start:10px; font-size:11px; padding:4px 9px} }
+
+/* ===== apps ===== */
+.filters{display:flex; gap:8px; overflow-x:auto; padding:2px 0 14px; margin:0; list-style:none; scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none; font-family:inherit; font-size:13px; font-weight:700; color:var(--ink-2);
+  background:#fff; border:1px solid var(--line); padding:8px 14px; border-radius:999px; cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+.apps{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (min-width:700px){ .apps{grid-template-columns:repeat(3,1fr)} }
+@media (min-width:980px){ .apps{grid-template-columns:repeat(4,1fr)} }
+.app{position:relative; min-width:0; display:flex; flex-direction:column; text-decoration:none; background:var(--card);
+  border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow); transition:transform .14s ease, border-color .14s ease}
+.app:hover{transform:translateY(-2px); border-color:#D6CEBB}
+.app .ico{width:46px; height:46px; border-radius:13px; overflow:hidden; margin-bottom:10px; background:#F2EEE4}
+.app .ico img{width:100%; height:100%; object-fit:cover}
+.app h3{font-size:14.5px; font-weight:800; line-height:1.4}
+.app p{font-size:12px; color:var(--ink-2); margin-top:4px; line-height:1.7; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.badge-new{position:absolute; top:10px; inset-inline-end:10px; font-size:10px; font-weight:800; color:#7A5200;
+  background:#FDF0D0; border:1px solid #F3DCA4; padding:2px 7px; border-radius:7px}
+.apps-note{margin-top:16px; font-size:13px; color:var(--ink-2)}
+.apps-note a{font-weight:700; text-decoration:none; border-bottom:1px solid #CFC7B4}
+
+/* ===== about ===== */
+.about{display:grid; gap:26px}
+@media (min-width:860px){ .about{grid-template-columns:1.05fr .95fr; gap:40px; align-items:start} }
+.about p{font-size:14.5px; color:var(--ink-2); line-height:1.95}
+.about p + p{margin-top:12px}
+.steps{list-style:none; padding:0; margin:0; counter-reset:s}
+.steps li{position:relative; padding-inline-start:46px; padding-bottom:18px; counter-increment:s}
+.steps li:before{content:counter(s); position:absolute; inset-inline-start:0; top:2px; width:30px; height:30px; border-radius:50%;
+  background:var(--ink); color:var(--amber); font-weight:800; font-size:14px; display:grid; place-items:center}
+.steps b{display:block; font-size:15px; font-weight:800}
+.steps span{font-size:13.5px; color:var(--ink-2); line-height:1.8}
+.steps li:not(:last-child):after{content:""; position:absolute; inset-inline-start:14.5px; top:34px; bottom:2px; width:1px; background:var(--line)}
+
+/* ===== contact ===== */
+.contact{background:linear-gradient(160deg,#1B2130,#0E1118 70%); color:#fff; border-radius:26px; padding:34px 24px; text-align:center;
+  border:1px solid #242B39}
+.contact h2{font-size:clamp(22px,5vw,30px); font-weight:800}
+.contact p{margin-top:10px; color:#AEB6C6; font-size:14px; max-width:520px; margin-inline:auto}
+.contact .cta-row{justify-content:center}
+.mail{margin-top:16px; font-size:13px; color:#98A0B0; direction:ltr; unicode-bidi:embed}
+.mail a{color:var(--amber); text-decoration:none; font-weight:700}
+
+/* ===== footer ===== */
+footer{padding:34px 0 40px; text-align:center; font-size:12.5px; color:var(--ink-2); border-top:1px solid var(--line); margin-top:44px}
+footer p{line-height:2}
+footer a{color:inherit; text-decoration:none; border-bottom:1px solid #D8D1C0}
+footer a:hover{color:var(--ink)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--amber-deep); outline-offset:3px}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#top" aria-label="نرد ستوديو ألعاب">
+      <img src="logo.svg" alt="" width="34" height="34">
+      <span class="brand-t"><b>نرد</b><i>ستوديو ألعاب</i></span>
+    </a>
+    <nav class="nav" aria-label="تنقل">
+      <a href="#games">ألعابنا</a>
+      <a href="#services">الخدمات</a>
+      <a href="#apps">التطبيقات</a>
+      <a href="#about">مين نرد</a>
+    </nav>
+    <a class="btn btn-amber" href="#contact">اطلب مشروع</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-in">
+      <p class="eyebrow">ستوديو ألعاب مصري</p>
+      <h1>بنصمم ألعاب <em>الناس تلعبها كل يوم</em></h1>
+      <p class="lede">نرد ستوديو بيحوّل الفكرة للعبة شغّالة: تصميم، بناء، وإطلاق. ألعاب موبايل وألعاب ويب بالعربي، بتفتح من لينك وتشتغل على أي تليفون — حتى من غير نت.</p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="#games">شوف ألعابنا</a>
+        <a class="btn btn-ghost" href="#contact">عندي فكرة لعبة</a>
+      </div>
+      <ul class="stats">
+        <li><b id="stat-games">٥</b><span>ألعاب حية</span></li>
+        <li><b id="stat-apps">٢٦</b><span>تطبيق شغّال</span></li>
+        <li><b>١٠٠٪</b><span>بالعربي وأوفلاين</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="games" class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>أعمالنا</h2>
+        <p>ألعاب شغّالة دلوقتي — دوس والعبها من المتصفح على طول. مش صور تصميم ولا عروض تقديمية.</p>
+      </div>
+      <div class="games" id="games-grid"></div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>بنعمل إيه</h2>
+        <p>من الفكرة الأولى لحد ما اللعبة تبقى في إيد اللاعبين.</p>
+      </div>
+      <div class="services">
+        <article class="svc">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.3" fill="currentColor" stroke="none"/></svg></div>
+          <h3>تصميم اللعبة</h3>
+          <p>إيه اللي يخلّي اللعبة ممتعة: الميكانيكا، نظام النقاط والعملات، المستويات، وصعوبة بتزيد مع الوقت — بوثيقة تصميم تتنفذ حرف بحرف.</p>
+        </article>
+        <article class="svc">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M2.5 9h19"/><circle cx="5.6" cy="6.5" r=".85" fill="currentColor" stroke="none"/><circle cx="8.2" cy="6.5" r=".85" fill="currentColor" stroke="none"/></svg></div>
+          <h3>ألعاب ويب (HTML5)</h3>
+          <p>لعبة تفتح من لينك على أي موبايل من غير تحميل ومن غير متجر، وتتحفظ على الشاشة الرئيسية زي التطبيقات.</p>
+        </article>
+        <article class="svc">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.2 18.6h3.6"/></svg></div>
+          <h3>ألعاب موبايل</h3>
+          <p>نسخة أندرويد (APK) بأيقونة وإشعارات وحجم صغير، شغّالة من غير نت وبتتحدّث لوحدها.</p>
+        </article>
+        <article class="svc">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.4l5.6 3.6L10 15.6z" fill="currentColor" stroke="none"/></svg></div>
+          <h3>نماذج لعب قابلة للتجربة</h3>
+          <p>نموذج تلعبه بإيدك في أيام مش أسابيع، تجرّب الفكرة وتحسّها قبل ما تدفع في اللعبة الكاملة.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="apps">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>كل التطبيقات</h2>
+        <p>الستوديو بيبني كمان تطبيقات بسيطة بالعربي بتشتغل من المتصفح. دي كلها شغّالة ومجانية.</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="تصفية التطبيقات"></div>
+      <div class="apps" id="apps-grid"></div>
+      <p class="apps-note">بتابع الستوديو؟ <a href="/apps/">صفحة التطبيقات الكاملة</a> فيها نسخة APK لكل تطبيق.</p>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about">
+      <div>
+        <div class="sec-head" style="margin-bottom:14px">
+          <h2>مين نرد؟</h2>
+        </div>
+        <p>نرد ستوديو ألعاب صغير بيشتغل من مصر. بنصمم ونبني ألعاب موبايل وألعاب ويب بالعربي: من دومينو أونلاين تلعبها مع صحابك في غرفة بكود، لألعاب كورة سريعة تخلص في دقيقة.</p>
+        <p>بنكتب كل حاجة بالعربي، وبنخلي اللعبة تشتغل على تليفون عادي ومن غير نت — لأن دي الحاجة اللي بتفرق فعلًا عند اللاعب. وبنلعب كل حاجة بنبنيها قبل ما نسلّمها.</p>
+      </div>
+      <div>
+        <div class="sec-head" style="margin-bottom:14px">
+          <h2 style="font-size:19px">إزاي بنشتغل</h2>
+        </div>
+        <ol class="steps">
+          <li><b>نسمع الفكرة</b><span>رسالة أو مكالمة قصيرة: اللعبة بتعمل إيه، ولمين.</span></li>
+          <li><b>تصميم قبل الكود</b><span>ميكانيكا وشاشات وقصة اللعبة، وبنوافق عليها قبل ما نبدأ.</span></li>
+          <li><b>بناء وتجربة</b><span>نبني، تلعبها، ونعدّل لحد ما تحس إنها مظبوطة.</span></li>
+          <li><b>إطلاق</b><span>اللعبة تطلع بلينك أو APK، ونجهّز التحديثات اللي بعدها.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="padding-top:12px">
+    <div class="wrap">
+      <div class="contact">
+        <h2>عندك فكرة لعبة؟ خلينا نبنيها</h2>
+        <p>ابعت الفكرة في رسالة: اللعبة بتعمل إيه، ولمين، وعلى موبايل ولا ويب. هنرد عليك ونقولك الخطوة اللي بعدها.</p>
+        <div class="cta-row">
+          <a class="btn btn-amber" id="mail-btn" href="#">ابعت الفكرة</a>
+        </div>
+        <p class="mail">أو على الإيميل: <a id="mail-text" href="#">…</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>نرد — ستوديو ألعاب. تصميم وتطوير ألعاب موبايل وويب.</p>
+    <p>© <span dir="ltr" data-noar="1">2026</span> مصطفى هشام. كل الحقوق محفوظة.</p>
+    <p><a href="/apps/">كل التطبيقات</a></p>
+    <p><a href="/terms.html">الشروط والخصوصية</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ====== بيانات التواصل: عدّل الإيميل من هنا بس ====== */
+  var CONTACT_EMAIL = "mostafaheshameg@gmail.com";
+  var MAIL_SUBJECT = "طلب مشروع لعبة";
+  var MAIL_BODY = [
+    "السلام عليكم،",
+    "",
+    "عندي فكرة لعبة:",
+    "- الفكرة:",
+    "- المنصة (موبايل / ويب):",
+    "- ميعاد التسليم اللي بتصوره:",
+    "",
+    "مستني ردكم، شكرًا."
+  ].join("\n");
+
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function ar(n){ return String(n).replace(/\d/g, function(d){ return AR[+d]; }); }
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  /* ---------- contact ---------- */
+  var href = "mailto:" + CONTACT_EMAIL +
+             "?subject=" + encodeURIComponent(MAIL_SUBJECT) +
+             "&body=" + encodeURIComponent(MAIL_BODY);
+  var mb = document.getElementById("mail-btn");
+  var mt = document.getElementById("mail-text");
+  if (mb) mb.href = href;
+  if (mt) { mt.href = href; mt.textContent = CONTACT_EMAIL; }
+
+  /* ---------- games ---------- */
+  fetch("games.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(games){
+    var grid = document.getElementById("games-grid");
+    if (!grid) return;
+    games.forEach(function(g){
+      var a = el("a", "game");
+      a.href = g.url;
+      a.innerHTML =
+        '<div class="shot">' +
+          '<img src="' + g.img + '" alt="' + g.name + '" loading="lazy" width="480" height="600">' +
+          (g.tag ? '<span class="chip-tag">' + g.tag + '</span>' : '') +
+        '</div>' +
+        '<div class="body">' +
+          '<h3>' + g.name + '</h3>' +
+          '<p>' + g.desc + '</p>' +
+          '<span class="go">العب دلوقتي ←</span>' +
+        '</div>';
+      grid.appendChild(a);
+    });
+    var sg = document.getElementById("stat-games");
+    if (sg) sg.textContent = ar(games.length);
+  }).catch(function(){});
+
+  /* ---------- apps ---------- */
+  var CATS = [
+    {id:"all",   label:"الكل"},
+    {id:"game",  label:"ألعاب"},
+    {id:"tool",  label:"أدوات وحسابات"},
+    {id:"learn", label:"تعلّم"},
+    {id:"faith", label:"دين"},
+    {id:"health",label:"صحة"}
+  ];
+
+  fetch("apps.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(apps){
+    var grid = document.getElementById("apps-grid");
+    var bar  = document.getElementById("filters");
+    if (!grid) return;
+
+    function draw(cat){
+      grid.innerHTML = "";
+      var list = apps.filter(function(a){ return cat === "all" || a.cat === cat; });
+      list.forEach(function(a){
+        var card = el("a", "app");
+        card.href = a.url;
+        card.innerHTML =
+          '<span class="ico"><img src="' + a.icon + '" alt="" loading="lazy" width="46" height="46"></span>' +
+          (a.new ? '<span class="badge-new">جديد</span>' : '') +
+          '<h3>' + a.name + '</h3>' +
+          '<p>' + a.desc + '</p>';
+        grid.appendChild(card);
+      });
+    }
+
+    if (bar) {
+      CATS.forEach(function(c, i){
+        var b = el("button", null, c.label);
+        b.type = "button";
+        b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        b.addEventListener("click", function(){
+          [].forEach.call(bar.children, function(x){ x.setAttribute("aria-pressed","false"); });
+          b.setAttribute("aria-pressed","true");
+          draw(c.id);
+        });
+        bar.appendChild(b);
+      });
+    }
+    draw("all");
+
+    var sa = document.getElementById("stat-apps");
+    if (sa) sa.textContent = ar(apps.length);
+  }).catch(function(){});
+
+  /* ---------- header shadow ---------- */
+  var hdr = document.getElementById("hdr");
+  function onScroll(){ if (hdr) hdr.classList.toggle("scrolled", window.scrollY > 6); }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>

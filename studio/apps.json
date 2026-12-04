@@ -1,0 +1,218 @@
+[
+ {
+  "name": "وصّلها",
+  "desc": "اطلب توصيل، تابع طلبك، وسجّل طلباتك من غير نت.",
+  "url": "/apps/wasselha/",
+  "icon": "img/apps/wasselha.png",
+  "cat": "tool",
+  "new": true
+ },
+ {
+  "name": "نمو",
+  "desc": "نمو: كابشن وهاشتاجات وخطة ٣٠ يوم لزيادة متابعينك",
+  "url": "/apps/numoo/",
+  "icon": "img/apps/numoo.png",
+  "cat": "tool",
+  "new": true
+ },
+ {
+  "name": "إنجليزي بسهولة",
+  "desc": "اتعلم إنجليزي بخطة يومية: كلمات ونطق وقاموس واختبارات، من غير نت.",
+  "url": "/apps/english/",
+  "icon": "img/apps/english.png",
+  "cat": "learn",
+  "new": true
+ },
+ {
+  "name": "ضغط وسكر",
+  "desc": "سجّل قراءات الضغط والسكر وشوف متوسط الأسبوع.",
+  "url": "/apps/sihha/",
+  "icon": "img/apps/sihha.png",
+  "cat": "health",
+  "new": true
+ },
+ {
+  "name": "سعر الكيلو",
+  "desc": "أنهي عبوة أرخص بالكيلو أو باللتر أو بالقطعة.",
+  "url": "/apps/sarkilo/",
+  "icon": "img/apps/sarkilo.png",
+  "cat": "tool",
+  "new": true
+ },
+ {
+  "name": "حاسبة التقسيط",
+  "desc": "هتدفع كام فعلا بالتقسيط، والزيادة عن الكاش بالجنيه وبالنسبة.",
+  "url": "/apps/taqseet/",
+  "icon": "img/apps/taqseet.png",
+  "cat": "tool",
+  "new": true
+ },
+ {
+  "name": "حاسبة الدرجات",
+  "desc": "اجمع درجاتك واعرف نسبتك، وكام فاضل في آخر امتحان.",
+  "url": "/apps/daragat/",
+  "icon": "img/apps/daragat.png",
+  "cat": "tool",
+  "new": true
+ },
+ {
+  "name": "ميّه",
+  "desc": "سجّل كوبايات الميّه كل يوم بهدف وسلسلة أيام.",
+  "url": "/apps/mayya/",
+  "icon": "img/apps/mayya.png",
+  "cat": "health",
+  "new": false
+ },
+ {
+  "name": "زكاتي",
+  "desc": "احسب زكاة مالك وذهبك وافتكر ميعاد الحول.",
+  "url": "/apps/zakat/",
+  "icon": "img/apps/zakat.png",
+  "cat": "faith",
+  "new": false
+ },
+ {
+  "name": "قضاء الصيام",
+  "desc": "عدّاد أيام القضاء والتطوع، بسجل بالتاريخ.",
+  "url": "/apps/qada/",
+  "icon": "img/apps/qada.png",
+  "cat": "faith",
+  "new": false
+ },
+ {
+  "name": "مصاريف العربية",
+  "desc": "بنزين وصيانة وتكلفة كل ١٠٠ كم، وإيه اللي ميعاده بالكيلومتر.",
+  "url": "/apps/araba/",
+  "icon": "img/apps/araba.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "دفتر الديون",
+  "desc": "مين ليك عنده ومين عليك له، لكل واحد رصيده وخلصنا بضغطة.",
+  "url": "/apps/duyun/",
+  "icon": "img/apps/duyun.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "مصاريف البيت",
+  "desc": "فواتير البيت الثابتة كل شهر: إيجار، كهربا، نت، وعليك كام لسه.",
+  "url": "/apps/bayt/",
+  "icon": "img/apps/bayt.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "قسمة الحساب",
+  "desc": "اقسم حساب الخروجة على الشلة: مين دفع إيه، ومين يدفع لمين.",
+  "url": "/apps/qisma/",
+  "icon": "img/apps/qisma.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "ختمة العيلة",
+  "desc": "وزّع أجزاء القرآن الـ٣٠ على العيلة، كل واحد يحجز جزءه ويعلّم لما يخلّصه.",
+  "url": "/apps/khatma/",
+  "icon": "img/apps/khatma.png",
+  "cat": "faith",
+  "new": false
+ },
+ {
+  "name": "أوراقي",
+  "desc": "سجّل البطاقة والجواز والرخص وكل ورقة ليها تاريخ انتهاء، واعرف فاضل قد إيه عليها قبل ما تفوت.",
+  "url": "/apps/waraqi/",
+  "icon": "img/apps/waraqi.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "ماتش كورة (تجريبي)",
+  "desc": "ماتش ٥ ضد ٥ على الموبايل: جويستيك للحركة وأزرار تمريرة وشوطة، وشغالة أوفلاين.",
+  "url": "/apps/match/",
+  "icon": "img/apps/match.png",
+  "cat": "game",
+  "new": false
+ },
+ {
+  "name": "لودو القوافل",
+  "desc": "لعبة لودو بتاعة القوافل على الموبايل: اتسابق بالقوافل لحد البيت، وشغالة أوفلاين.",
+  "url": "/apps/ludo/",
+  "icon": "img/apps/ludo.png",
+  "cat": "game",
+  "new": false
+ },
+ {
+  "name": "ضربات الجزاء",
+  "desc": "اسحب وشوّت في الجون واغلب الحارس، وسجّل أطول سلسلة أهداف.",
+  "url": "/apps/penalty/",
+  "icon": "img/apps/penalty.png",
+  "cat": "game",
+  "new": false
+ },
+ {
+  "name": "دومينو",
+  "desc": "العب دومينو أونلاين مع أصحابك في غرف خاصة، فردي أو فرق.",
+  "url": "/apps/domino/",
+  "icon": "img/apps/domino.png",
+  "cat": "game",
+  "new": false
+ },
+ {
+  "name": "توقّع",
+  "desc": "لعبة توقعات كورة مجانية بنقاط وهمية، من غير فلوس حقيقية.",
+  "url": "/apps/tawaqqa/",
+  "icon": "img/apps/tawaqqa.png",
+  "cat": "game",
+  "new": false
+ },
+ {
+  "name": "جمعيتي",
+  "desc": "نظّم جمعيتك: مين دفع، مين قبض، والدور على مين.",
+  "url": "/apps/gamaeya/",
+  "icon": "img/apps/gamaeya.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "مونة البيت",
+  "desc": "سجّل المونة بالصوت أو الصورة، اعرف الناقص، وتابع مصروف الشهر.",
+  "url": "/apps/mouna/",
+  "icon": "img/apps/mouna.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "إكسلها",
+  "desc": "اتعلم إكسل خطوة بخطوة: دروس ودوال وتمارين واختبارات، بالعربي.",
+  "url": "/apps/excel/",
+  "icon": "img/apps/excel.png",
+  "cat": "learn",
+  "new": false
+ },
+ {
+  "name": "أقساطي",
+  "desc": "احسب القسط الشهري لأي حاجة، وتابع اللي دفعته واللي فاضل.",
+  "url": "/apps/aqsati/",
+  "icon": "img/apps/aqsati.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "دفتر الحساب",
+  "desc": "سجّل فلوسك عند الناس وفلوس الناس عندك، والرصيد بيتحسب لوحده.",
+  "url": "/apps/daftar/",
+  "icon": "img/apps/daftar.png",
+  "cat": "tool",
+  "new": false
+ },
+ {
+  "name": "تطبيق القرآن",
+  "desc": "قراءة وصوت ومواقيت الصلاة، شغال أوفلاين.",
+  "url": "/quran/",
+  "icon": "img/apps/root-quran.png",
+  "cat": "faith",
+  "new": false
+ }
+]
