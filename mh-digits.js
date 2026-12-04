@@ -20,59 +20,32 @@
       '.site-foot.mh-foot-bar>a{padding:10px 8px;margin:0}';
     (document.head || document.documentElement).appendChild(st);
     var fix = function () {
-      /* The rights line: Arabic words, the year stays Latin even in apps that Arabize
-         digits while rendering. Touches footer text only, never script strings. */
+      /* The rights line: Arabic words and Arabic-Indic digits everywhere, per the site-wide
+         decision. A footer that prints the year in Latin digits has it converted here; a year
+         that is already Arabic is left alone, so the pass is idempotent. Footer text only,
+         never script strings. */
       try {
         var reEn = /©[\s\u200e\u200f\u061c]*(\d{4})\s*Mostafa\s*Hesham[,،]?\s*all\s*rights\s*reserved\.?/i;
-        var reArYr = /©[\s\u200e\u200f\u061c]*([٠-٩]{4})/;
+        var reLatYr = /©([\s\u200e\u200f\u061c]*)([0-9]{4})/;
+        var toAr = function (y) {
+          return y.replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 1632); });
+        };
         var normalizeFoot = function (f) {
           var tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null, false), tn;
           while ((tn = tw.nextNode())) {
             var tv = tn.nodeValue;
-            if (!tv) continue;
+            if (!tv || tv.indexOf('\u00a9') < 0) continue;
             if (reEn.test(tv)) {
-              tn.nodeValue = tv.replace(reEn, '© $1 مصطفى هشام. جميع الحقوق محفوظة.');
-              if (tn.parentNode && tn.parentNode.getAttribute && tn.parentNode.getAttribute('dir') === 'ltr') tn.parentNode.setAttribute('dir', 'auto');
-            } else if (reArYr.test(tv)) {
-              tn.nodeValue = tv.replace(reArYr, function (m, y) {
-                return '© ' + y.replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); });
-              });
+              tn.nodeValue = tv.replace(reEn, function (m, y) { return '\u00a9 ' + toAr(y) + ' \u0645\u0635\u0637\u0641\u0649 \u0647\u0634\u0627\u0645. \u062c\u0645\u064a\u0639 \u0627\u0644\u062d\u0642\u0648\u0642 \u0645\u062d\u0641\u0648\u0638\u0629.'; });
+            } else if (reLatYr.test(tv)) {
+              tn.nodeValue = tv.replace(reLatYr, function (m, sp, y) { return '\u00a9' + sp + toAr(y); });
             }
           }
-        };
-        /* The year gets its own dir="ltr" (and data-noar) span, so an app that Arabizes
-           every text node it sees skips it by its own rule instead of fighting us.
-           Idempotent: a year already inside such a span is left alone. */
-        var wrapYear = function (f) {
-          var tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null, false), tn;
-          while ((tn = tw.nextNode())) {
-            var tv = tn.nodeValue || '';
-            if (!/©/.test(tv)) continue;
-            var pn = tn.parentNode;
-            if (!pn || !pn.getAttribute) continue;
-            if (pn.getAttribute('dir') === 'ltr' || pn.getAttribute('data-noar') === '1') continue;
-            var m = tv.match(/©[\s\u200e\u200f\u061c]*([0-9]{4})/);
-            if (!m) continue;
-            var idx = tv.indexOf(m[1], m.index);
-            if (idx < 0) continue;
-            var before = tv.slice(0, idx), after = tv.slice(idx + 4);
-            var sp = document.createElement('span');
-            sp.setAttribute('dir', 'ltr');
-            sp.setAttribute('data-noar', '1');
-            sp.textContent = m[1];
-            if (before) pn.insertBefore(document.createTextNode(before), tn);
-            pn.insertBefore(sp, tn);
-            if (after) pn.insertBefore(document.createTextNode(after), tn);
-            pn.removeChild(tn);
-            return true;
-          }
-          return false;
         };
         var footPass = function () {
           var fs0 = document.querySelectorAll('.site-foot,footer');
           for (var k = 0; k < fs0.length; k++) {
             normalizeFoot(fs0[k]);
-            for (var y = 0; y < 4 && wrapYear(fs0[k]); y++) {}
             if (!fs0[k].__mhFoot && window.MutationObserver) {
               fs0[k].__mhFoot = new MutationObserver(function () {
                 /* Guard: never fight another script forever. Give up after 12 rewrites. */
@@ -80,7 +53,6 @@
                 f2.__mhN = (f2.__mhN || 0) + 1;
                 if (f2.__mhN > 12) { try { this.disconnect(); } catch (x) {} return; }
                 normalizeFoot(f2);
-                for (var y2 = 0; y2 < 4 && wrapYear(f2); y2++) {}
               });
               fs0[k].__mhFoot.__el = fs0[k];
               fs0[k].__mhFoot.observe(fs0[k], { childList: true, subtree: true, characterData: true });
@@ -185,7 +157,7 @@
     document.addEventListener('DOMContentLoaded', fix);
     setTimeout(fix, 1200);
     setTimeout(fix, 3000);
-    /* Apps that re-render their footer after the first paint: keep the year Latin. */
+    /* Apps that re-render their footer after the first paint: re-run the same pass. */
     var ticks = 0, iv = setInterval(function () { fix(); if (++ticks > 12) clearInterval(iv); }, 700);
   } catch (x) {}
 
