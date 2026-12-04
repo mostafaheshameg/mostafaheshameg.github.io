@@ -251,7 +251,7 @@ function payPng(p,i,cb,sn){
 var CMPF=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:1});
 function cN(v){return CMPF.format(v);}
 function cMoney(v){return new Intl.NumberFormat("ar-EG",{maximumFractionDigits:0}).format(Math.round(v))+" ج.م";}
-function cNum(el){var v=parseFloat(String(el.value||"").replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,""));return isFinite(v)?v:0;}
+function cNum(el){var v=parseFloat(String((el&&el.value)||"").replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-0x06F0);}).replace(/\u066B/g,".").replace(/[,\u060C\u066C\u00A0\u202F]/g,"").replace(/[^0-9.]/g,""));return isFinite(v)?v:0;}
 function cmpCalc(o){
   if(!(o.cash>0&&o.m>0&&o.n>=1))return null;
   var fin=o.cash-o.down,total=o.down+o.m*o.n,extra=total-o.cash,rate=0;
@@ -387,14 +387,14 @@ function newPlanSheet(ed){
     + '<div class="hint">المصاريف بتتحسب على المبلغ المتبقي بعد المقدم.</div>');
 
   function calc(){
-    var total=+document.getElementById("fTotal").value||0;
-    var down=+document.getElementById("fDown").value||0;
-    var months=Math.max(1,+document.getElementById("fMonths").value||1);
-    var fee=+document.getElementById("fFee").value||0;
+    var total=cNum(document.getElementById("fTotal"));
+    var down=cNum(document.getElementById("fDown"));
+    var months=Math.max(1,cNum(document.getElementById("fMonths"))||1);
+    var fee=cNum(document.getElementById("fFee"));
     var fin=Math.max(0,total-down);
     var m=fin*(1+fee/100)/months;
     document.getElementById("prev").innerHTML = fin>0
-      ? 'القسط الشهري <b>'+money(m)+'</b><br>على '+months+' شهر · إجمالي هتدفعه '+money(m*months+down)
+      ? 'القسط الشهري <b>'+money(m)+'</b><br>على '+cN(months)+' شهر · إجمالي هتدفعه '+money(m*months+down)
       : 'اكتب السعر وعدد الشهور ويظهرلك القسط.';
     return {m:m,fin:fin};
   }
@@ -403,16 +403,16 @@ function newPlanSheet(ed){
 
   document.getElementById("savePlan").addEventListener("click",function(){
     var name=(document.getElementById("fName").value||"").trim();
-    var total=+document.getElementById("fTotal").value||0;
-    var months=Math.max(1,+document.getElementById("fMonths").value||1);
+    var total=cNum(document.getElementById("fTotal"));
+    var months=Math.max(1,cNum(document.getElementById("fMonths"))||1);
     if(!name){ toast("اكتب اسم الحاجة"); return; }
     if(total<=0){ toast("اكتب السعر الكلي"); return; }
-    var due=Math.min(31,Math.max(1,Math.round(+document.getElementById("fDue").value||1)));
+    var due=Math.min(31,Math.max(1,Math.round(cNum(document.getElementById("fDue"))||1)));
     var obj={
       id:ed?ed.id:uid(), name:name, total:total,
       vendor:(document.getElementById("fVendor").value||"").trim(), note:(document.getElementById("fNote").value||"").trim(), dueDay:due,
-      down:+document.getElementById("fDown").value||0,
-      months:months, feePct:+document.getElementById("fFee").value||0,
+      down:cNum(document.getElementById("fDown")),
+      months:months, feePct:cNum(document.getElementById("fFee")),
       start:document.getElementById("fStart").value||"", paid:ed?(ed.paid||[]).slice(0,months):[]
     };
     if(ed){ store.plans=store.plans.map(function(x){ return x.id===ed.id?obj:x; }); } else store.plans.push(obj);
@@ -660,7 +660,7 @@ trim();
 <script>
 (function(){
   var map={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9","٫":".","،":".","٬":""};
-  var re=/[٠-٩۰-۹٫،٬]/g;
+  var re=/(?!)/g;
   document.addEventListener("input",function(e){
     var t=e.target;if(!t||t.tagName!=="INPUT")return;
     var ty=(t.getAttribute("type")||"text").toLowerCase();
@@ -672,6 +672,6 @@ trim();
   },true);
 })();
 </script>
-<script src="/mh-digits.js?v=2" defer></script>
+<script src="/mh-digits.js?v=1" defer></script>
 </body>
 </html>
