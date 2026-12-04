@@ -129,6 +129,8 @@ function pastForm(){
  };
 }
 function hy(){try{var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric"});if(/islamic-umalqura/.test(f.resolvedOptions().calendar))return parseInt(f.formatToParts(new Date())[0].value,10);}catch(e){}return 0;}
+function lblOk(l){l=String(l||"").trim();if(!l)return false;var v=ar(l).replace(/[^0-9]/g,"");if(/^[\s0-9٠-٩۰-۹.,٫٬\/\-—·]*$/.test(l)&&(!v||parseInt(v,10)===0))return false;return true;}
+function tgtTxt(y){var r="باقي "+ai(Math.max(0,y.n-done(y.id)))+" يوم صيام عليك";if(!lblOk(y.l))return r;var l=String(y.l).trim(),nm=/^[\s0-9٠-٩۰-۹]+$/.test(l)?"سنة "+ai(l):l;return "هيتحسب على "+esc(nm)+"، "+r;}
 function toRam(){try{var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});if(!/islamic-umalqura/.test(f.resolvedOptions().calendar))return null;var n=new Date(),b=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12);for(var i=0;i<=400;i++){var c=new Date(b.getTime()+i*864e5),o={};f.formatToParts(c).forEach(function(p){if(p.type==="month"||p.type==="day")o[p.type]=parseInt(p.value,10);});if(o.month===9&&o.day===1)return i;}}catch(e){}return null;}
 function ramCard(T){var d=toRam();if(d===null||d<=0)return "";var t='<div class="card"><div class="tots">رمضان الجاي</div><div class="big" style="font-size:22px">باقي '+ai(d)+' يوم</div>';
  if(T.left>0){var w=Math.max(1,Math.ceil(d/7)),per=Math.ceil(T.left/w);t+='<div class="hint" style="margin:0">عليك '+ai(T.left)+' يوم قضاء'+(T.left>d?' ومش هيكفوا الوقت، ابدأ من النهارده':'، يعني حوالي '+ai(per)+' يوم في الأسبوع')+'. الميعاد على تقويم أم القرى وممكن يفرق يوم.</div>';}
@@ -144,7 +146,7 @@ function render(){
  if(lg){
    h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">'+(lg.k==="q"?"صمت قضاء ✓":"صمت تطوع ✓")+'</div><div class="hint" style="margin:2px 0 0">مسجّل النهارده</div></div></div>';
  } else if(tgt){
-   h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">لسه مسجّلش صيام</div><div class="hint" style="margin:2px 0 0">هيتحسب على '+esc(tgt.l)+' · باقي '+ai(Math.max(0,tgt.n-done(tgt.id)))+' يوم صيام عليك</div></div><button class="btn" data-today="q" style="flex:none">صمت النهارده</button></div>';
+   h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">لسه مسجّلش صيام</div><div class="hint" style="margin:2px 0 0">'+tgtTxt(tgt)+'</div></div><button class="btn" data-today="q" style="flex:none">صمت النهارده</button></div>';
  } else {
    h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">لسه مسجّلش صيام</div><div class="hint" style="margin:2px 0 0">مفيش أيام قضاء باقية — سجّل تطوع لو صمت</div></div><button class="btn ghost" data-today="v" style="flex:none">صمت تطوع</button></div>';
  }
@@ -169,7 +171,7 @@ function addLog(k,y,d){if(taken(d)){toast("اليوم ده متسجل");return;}
 function yForm(y){
  sheet('<h3>'+(y?esc(y.l):"سنة جديدة")+'</h3><label>اسم السنة</label><input id="yl" maxlength="24" placeholder="'+(hy()?"مثلا: رمضان "+ai(hy()-1):"مثلا: رمضان الماضي")+'" value="'+esc(y?y.l:"")+'"><label>عدد الأيام اللي عليك</label><input id="yn" inputmode="numeric" placeholder="٠" value="'+(y?ai(y.n):"")+'"><div class="row"><button class="btn" id="ys">حفظ</button>'+(y?'<button class="btn danger" id="yx">مسح السنة</button>':'<button class="btn ghost" id="yc">لأ</button>')+'</div>');
  var c=document.getElementById("yc");if(c)c.onclick=close;
- document.getElementById("ys").onclick=function(){var l=document.getElementById("yl").value.trim(),n=int(document.getElementById("yn").value);if(!l){toast("اكتب اسم السنة");return;}if(isNaN(n)){toast("اكتب عدد الأيام");return;}
+ document.getElementById("ys").onclick=function(){var l=document.getElementById("yl").value.trim(),n=int(document.getElementById("yn").value);if(!lblOk(l)){toast("اكتب اسم السنة، مثلا رمضان "+ai(hy()?hy()-1:1447));return;}if(isNaN(n)){toast("اكتب عدد الأيام");return;}
   if(st.yr.some(function(z){return z.l===l&&(!y||z.id!==y.id);})){toast("السنة دي موجودة");return;}
   var snap=JSON.stringify(st);if(y){y.l=l;y.n=n;}else st.yr.push({id:uid(),l:l,n:n});save();close();render();undo("اتحفظت",snap);};
  var x=document.getElementById("yx");if(x)x.onclick=function(){var snap=JSON.stringify(st);st.yr=st.yr.filter(function(z){return z.id!==y.id;});st.log=st.log.filter(function(e){return e.y!==y.id;});save();close();render();undo("اتمسحت السنة وسجلها",snap);};
