@@ -828,6 +828,7 @@ async function doRoll(){
   G.busy=true;
   S.roll();vib(20);
   G.dice=[1+Math.floor(rnd()*6),R.dice===1?0:1+Math.floor(rnd()*6)];
+  try{if(window.LDStats)LDStats.add(G.cur,G.dice,(G.pl[G.cur]||{}).name,(G.pl[G.cur]||{}).ai)}catch(e){}
   G.used=[false,R.dice===1];G.phase='act';
   renderDice(true);bc();
   await sleep(385);
@@ -1355,5 +1356,56 @@ window.__ludo={newGame,get G(){return G}};
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script><script src="/mh-digits.js?v=18" defer></script>
 <script src="../mh-ads.js" defer></script>
 <script>(function(){function t(){var s=document.getElementById('mh-ad-slot');if(!s)return;var g=document.getElementById('game'),l=document.getElementById('lobby');var on=(g&&g.style.display==='block')||(l&&l.style.display==='block');s.style.display=on?'none':'';}function w(id){var e=document.getElementById(id);if(e)new MutationObserver(t).observe(e,{attributes:true,attributeFilter:['style']});}w('game');w('lobby');setTimeout(t,2700);setTimeout(t,3300);})();</script>
+
+<style id="ld-stats-css">
+#ldStats{margin:12px 0 0;padding:14px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+#ldStats h3{margin:0 0 4px;font-size:.92rem;color:#ffd166}
+#ldStats p{margin:0 0 10px;font-size:.74rem;opacity:.7;line-height:1.7}
+#ldStats .row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.76rem}
+#ldStats .nm{flex:0 0 64px;font-weight:700}
+#ldStats .bars{flex:1 1 auto;display:flex;gap:3px;align-items:flex-end;height:34px}
+#ldStats .bars i{flex:1 1 0;background:linear-gradient(180deg,#ffd166,#e0a82e);border-radius:3px;min-height:2px;opacity:.85}
+#ldStats .avg{flex:0 0 52px;text-align:left;font-variant-numeric:tabular-nums;opacity:.8}
+#ldStats button{width:100%;min-height:44px;margin-top:6px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;font-family:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+</style>
+<script id="ld-stats-js">
+(function(){
+  var K='ludo.dstats';
+  function load(){try{var o=JSON.parse(localStorage.getItem(K)||'null');return (o&&o.p)?o:{p:{},v:{}}}catch(e){return {p:{},v:{}}}}
+  function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+  window.LDStats={add:function(pi,dice,name,ai){
+    var o=load(),key=String(pi);
+    o.p[key]=o.p[key]||{n:0,s:0,name:name||('لاعب '+(pi+1)),ai:!!ai};
+    o.p[key].name=name||o.p[key].name; o.p[key].ai=!!ai;
+    o.v[key]=o.v[key]||[0,0,0,0,0,0];
+    dice.forEach(function(d){if(d>=1&&d<=6){o.p[key].n++;o.p[key].s+=d;o.v[key][d-1]++}});
+    save(o);
+    if(document.getElementById('ldStats'))paint();
+  }};
+  function paint(){
+    var o=load(),ks=Object.keys(o.p).filter(function(k){return o.p[k].n>0});
+    var host=document.getElementById('ldStats');
+    if(!host){host=document.createElement('div');host.id='ldStats';var h=document.getElementById('home');if(!h)return;(h.appendChild(host))}
+    if(!ks.length){host.innerHTML='<h3>عدالة النرد</h3><p>لسه مفيش رميات مسجلة. أول ما تلعب، هتلاقي هنا توزيع النرد لكل لاعب — عشان تتأكد إن النرد مش متحيّز.</p>';return}
+    var html='<h3>عدالة النرد</h3><p>توزيع كل الأرقام لكل لاعب من أول ما بدأت تلعب على الجهاز ده. لو الأعمدة متقاربة، النرد عادل.</p>';
+    var AR=function(t){return String(t).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});};
+    ks.forEach(function(k){
+      var p=o.p[k],v=o.v[k]||[0,0,0,0,0,0],mx=Math.max.apply(null,v)||1,avg=AR((p.s/p.n).toFixed(2).replace('.','٫'));
+      var nm=p.name+((p.ai&&p.name.indexOf('كمبيوتر')<0)?' (كمبيوتر)':'');
+      html+='<div class="row"><span class="nm">'+nm+'</span><span class="bars">'+
+        v.map(function(c,i){return '<i style="height:'+Math.max(8,Math.round(c/mx*100))+'%" title="'+AR(i+1)+' · '+AR(c)+'"></i>'}).join('')+
+        '</span><span class="avg">'+avg+'</span></div>';
+    });
+    html+='<button type="button" id="ldStatsClr">امسح الإحصاء</button>';
+    host.innerHTML=html;
+    host.querySelector('#ldStatsClr').addEventListener('click',function(){save({p:{},v:{}});paint()});
+  }
+  function boot(){paint();var t=null,mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){if(!document.getElementById('ldStats'))paint()},400)});mo.observe(document.body,{childList:true,subtree:true})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+
+<script src="/mh-notify.js?v=4" defer></script>
+<script src="/mh-admin.js?v=2" defer></script>
 </body>
 </html>

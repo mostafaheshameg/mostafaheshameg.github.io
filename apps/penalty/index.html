@@ -214,7 +214,8 @@ button{font-family:inherit}
     <ul>
       <li>اسحب من الكورة ناحية الجون: اتجاه السحب بيحدد ناحية الشوطة، وطول السحب بيحدد قوتها.</li>
       <li>شوطة ضعيفة أوي = الحارس هيمسكها بسهولة. قوية أوي = هتطلع فوق العارضة.</li>
-      <li>الحارس بيقرأ لعبك ويزيد ذكاءه كل مستوى، فنوّع شوطاتك.</li>
+      <li>الحارس مش بيشوف تسديدتك — بيقرا آخر ٨ شوطات بتوعك. غيّر الناحية كل ركلة وخلّيه يغلط.</li>
+      <li>قوة الحارس معلنة تحت النتيجة: نسبة قراءته لاتجاهك ونسبة تصديه لو خمّن صح.</li>
       <li>٣ كور ضايعة والجيم يخلص. أعلى نتيجة بتتحفظ عندك.</li>
     </ul>
     <button id="closeHowto" style="min-height:44px">يلا نلعب</button>
@@ -389,6 +390,27 @@ button{font-family:inherit}
   });
   pitch.addEventListener('pointercancel',function(){ dragging=false; aimline.style.opacity='0'; aimline.style.height='0'; });
 
+  /* ===== عدالة الحارس: بيقرا عادتك مش التسديدة الحالية ===== */
+  var LS_ZONES='pen_zones';
+  function zoneHist(){ try{ var h=JSON.parse(localStorage.getItem(LS_ZONES)||'[]'); return Array.isArray(h)?h.slice(-8):[]; }catch(e){ return []; } }
+  function pushZone(z){ try{ var h=zoneHist(); h.push(z); localStorage.setItem(LS_ZONES,JSON.stringify(h.slice(-8))); }catch(e){} }
+  function kDive(lvl){
+    var h=zoneHist(), guessP=Math.min(0.28+(lvl||1)*0.06,0.72);
+    if(h.length>=2 && Math.random()<guessP){
+      var c=[0,0,0];
+      for(var i=0;i<h.length;i++){ if(h[i]>=0&&h[i]<3) c[h[i]]++; }
+      var best=0;
+      for(var j=1;j<3;j++){ if(c[j]>c[best]) best=j; }
+      return best;
+    }
+    return [0,1,2][Math.floor(Math.random()*3)];
+  }
+  function fairOdds(lvl){
+    var readP=Math.round(Math.min(0.28+(lvl||1)*0.06,0.72)*100);
+    var saveP=Math.round(Math.min(0.55+(lvl||1)*0.05,0.85)*100);
+    return {readP:readP, saveP:saveP};
+  }
+
   function shoot(dx,dy){
     busy=true;
     var rect=pitch.getBoundingClientRect();
@@ -397,9 +419,9 @@ button{font-family:inherit}
     var zone=dirX<-0.33?0:(dirX>0.33?2:1);                /* يمين/نص/شمال بالنسبة للجون */
 
     var lvl=tourOn?tourRound:level();
-    /* الحارس: فرصة تخمين الناحية الصح بتزيد مع المستوى */
-    var guessP=Math.min(0.28+lvl*0.06,0.72);
-    var kZone=Math.random()<guessP?zone:[0,1,2][Math.floor(Math.random()*3)];
+    /* الحارس مش بيشوف التسديدة الحالية — بيقرا عادتك من آخر شوطاتك */
+    var kZone=kDive(lvl);
+    pushZone(zone);
 
     var targetX=rect.width*0.5 + dirX*rect.width*0.36 - rect.width*0.5; /* بالنسبة لمركز الكورة */
     var targetY=-(rect.height*0.55);
@@ -555,5 +577,54 @@ button{font-family:inherit}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>
+
+<style id="pn-fair-css">
+#pnFair{margin:10px auto 2px;max-width:420px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.78rem;color:rgba(255,255,255,.78)}
+#pnFair .pf{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 11px;white-space:nowrap}
+#pnFair .pf b{color:#f6c445;font-weight:800}
+</style>
+<script id="pn-fair-js">
+(function(){
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+  function lvlNow(){
+    var el=document.getElementById('level');
+    if(!el) return 1;
+    var t=(el.textContent||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
+    var v=parseInt(t,10);
+    return isNaN(v)||v<1?1:v;
+  }
+  function names(l){ if(l<=2) return 'مبتدئ'; if(l<=4) return 'متوسط'; if(l<=7) return 'محترف'; return 'عالمي'; }
+  function mount(){
+    var bar=document.querySelector('.scorebar');
+    if(!bar||document.getElementById('pnFair')) return;
+    var d=document.createElement('div');
+    d.id='pnFair';
+    d.setAttribute('aria-live','polite');
+    bar.parentNode.insertBefore(d,bar.nextSibling);
+    var help=document.querySelector('.howto ol, .howto ul');
+    if(help){
+      var li=document.createElement('li');
+      li.textContent='الحارس مش بيشوف تسديدتك: بيقرا آخر ٨ شوطات بتوعك، فغيّر الناحية كل ركلة.';
+      help.appendChild(li);
+    }
+    tick();
+  }
+  function tick(){
+    var d=document.getElementById('pnFair');
+    if(!d) return;
+    var l=lvlNow();
+    var readP=Math.round(Math.min(0.28+l*0.06,0.72)*100);
+    var saveP=Math.round(Math.min(0.55+l*0.05,0.85)*100);
+    var html='<span class="pf">مستوى الحارس: <b>'+names(l)+'</b></span>'+
+             '<span class="pf">بيقرا ناحيتك: <b>'+ar(readP)+'٪</b></span>'+
+             '<span class="pf">بيصد لو خمّن صح: <b>'+ar(saveP)+'٪</b></span>';
+    if(d.getAttribute('data-v')!==html){ d.innerHTML=html; d.setAttribute('data-v',html); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
+  setInterval(tick,900);
+})();
+</script>
+<script src="/mh-notify.js?v=4" defer></script>
+<script src="/mh-admin.js?v=2" defer></script>
 </body>
 </html>
