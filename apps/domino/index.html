@@ -475,7 +475,7 @@ var view="home";
 function route(){var a=$("#app");if(G&&G.st&&G.screen==="game"){drawGame();return;}try{document.body.classList.remove("gm");}catch(e){}
  ({home:home,pad:padView,stats:statsView,play:playMenu,room:roomMenu,mis:misView,store:storeView,rules:rulesView,lobby:lobby,hist:histView,badges:badgesView})[view]();}
 function go(v){killEnd();view=v;try{document.title="دومينو";}catch(e){}route();window.scrollTo(0,0);}
-function foot(){return '<div class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span> · <a href="/terms.html">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.</div>';}
+function foot(){return '<div class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></div>';}
 var head_=function(t,b){return head(t,b);};
 function fzm(){document.body.classList.toggle("fzm",!!S.focus);document.body.classList.toggle("big",!!S.big);}
 function head(t,back){return '<div class="bar">'+(back?'<button class="chip" data-go="'+back+'">→ رجوع</button>':'')+'<div class="sp"></div><div class="coins">🪙 '+S.coins+'</div></div>'+(t?'<h1>'+t+'</h1>':'');}
