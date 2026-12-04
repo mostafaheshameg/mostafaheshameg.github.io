@@ -61,12 +61,15 @@ function stats(){var d=new Date(),tot=0,ok=0,best=0,run=0,ks=Object.keys(st.log)
 function render(){
  var t=key(new Date()),c=cnt(t),pct=Math.min(100,Math.round(c/st.goal*100));
  var h='<div class="wrap"><header class="top"><h1>ميّه</h1></header>';
- h+='<div class="card hero"><div class="tots">النهارده</div><div class="cups">'+(c?ai(c):"—")+'</div><div class="of">من '+ai(st.goal)+' كوباية'+(c?'، '+litre(c)+' لتر':'')+'</div>'+'<div class="bar"><i style="width:'+pct+'%"></i></div>';
- h+=c>=st.goal?'<div class="done">كمّلت هدف النهارده ✓</div>':'<div class="tots">باقي '+ai(st.goal-c)+' كوباية</div>';
+ h+='<div class="card hero"><div class="tots">النهارده</div><div class="cups">'+(c?ai(c):"—")+'</div>';
+ if(c)h+='<div class="of">من '+ai(st.goal)+' كوباية، '+litre(c)+' لتر</div>';
+ else h+='<div class="of" style="margin-bottom:2px;color:var(--ink);font-weight:700">لسه ما شربتش النهارده</div><div class="of">الهدف '+ai(st.goal)+' كوبايات</div>';
+ h+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
+ h+=c>=st.goal?'<div class="done">كمّلت هدف النهارده ✓</div>':(c?'<div class="tots">باقي '+ai(st.goal-c)+' كوباية</div>':'');
  h+='<div class="row"><button class="btn ghost" data-m="1" '+(c?'':'disabled style="opacity:.5"')+'>− كوباية</button><button class="btn big" data-p="1">+ كوباية</button></div></div>';
  var S=stats(),sk=streak();
  h+='<div class="card three"><div><div class="tots">أيام متتالية</div><b>'+(sk?ai(sk):"—")+'</b></div><div><div class="tots">أيام الهدف</div><b>'+(S.ok?ai(S.ok):"—")+'</b></div><div><div class="tots">إجمالي الكوبايات</div><b>'+(S.tot?ai(S.tot):"—")+'</b></div></div>';
- h+='<div class="card"><h2>آخر ٧ أيام</h2><div class="days">';
+ var any=Object.keys(st.log).length>0;h+='<div class="card"><h2>آخر ٧ أيام</h2>'+(any?'':'<div class="hint" style="text-align:center;margin:0 0 4px">لسه مفيش أيام مسجلة</div>')+'<div class="days"'+(any?'':' style="height:56px"')+'>';
  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var n=cnt(key(d)),hh=Math.max(4,Math.min(100,Math.round(n/st.goal*100)));h+='<div class="'+(n>=st.goal?"ok":"")+'"><i style="height:'+hh+'%"></i><span>'+DN[d.getDay()]+'</span></div>';}
  h+='</div></div>';
  h+='<div class="card"><h2>الإعدادات</h2><div class="g2"><div><label for="goal">هدفك (كوباية)</label><input id="goal" inputmode="numeric" dir="ltr" style="text-align:right" value="'+ai(st.goal)+'"></div><div><label for="ml">حجم الكوباية (مل)</label><input id="ml" inputmode="numeric" dir="ltr" style="text-align:right" value="'+ai(st.ml)+'"></div></div><div class="hint">الهدف والحجم بتحددهم إنت. ده عدّاد بس، مش نصيحة طبية.</div></div>';
