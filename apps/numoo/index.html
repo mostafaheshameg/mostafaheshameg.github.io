@@ -7,7 +7,7 @@
 <meta name="description" content="أدوات مجانية بالعربي لصناع المحتوى والمحلات: كابشن وبايو، هاشتاجات، خطة ٣٠ يوم، أحسن وقت للنشر، من غير نت.">
 <meta name="theme-color" content="#2a1457">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -84,7 +84,7 @@ footer a{color:var(--acc2);display:inline-block;padding:14px 12px;margin:-14px -
   <div id="view"></div>
   <div id="mh-home-ad"></div>
   <footer>
-    <span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><br>
+    <span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><br>
     <a href="/terms.html">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.
   </footer>
 </div>
@@ -224,10 +224,11 @@ function vMore(){
   if(m==="check"){var total=0,dn=0;Object.keys(CHECK).forEach(function(g){CHECK[g].forEach(function(x,i){total++;if(S.check[g+i])dn++;});});
     return back+'<div class="card"><h2>تظبيط البروفايل</h2><div class="bar"><i style="width:'+Math.round(dn/total*100)+'%"></i></div><div class="muted" style="margin-top:6px">'+n(dn)+" من "+n(total)+'</div></div>'+
      Object.keys(CHECK).map(function(g){return '<div class="card"><h2 style="font-size:16px">'+g+'</h2>'+CHECK[g].map(function(x,i){return '<label class="ck-item"><input type="checkbox" data-ck="'+g+i+'"'+(S.check[g+i]?" checked":"")+'><span>'+esc(x)+'</span></label>';}).join("")+'</div>';}).join("");}
+  if(m==="price"){return back+priceHtml();}
   if(m==="set"){return back+'<div class="card"><h2>الإعدادات</h2><label>مجالك الأساسي</label>'+nicheChips(S.niche,"ns")+'<label for="sn">اسمك أو اسم المحل</label><input id="sn" value="'+esc(S.name)+'"><label for="sc">المدينة</label><input id="sc" value="'+esc(S.city)+'"><button class="btn block" id="saveSet" style="margin-top:12px">حفظ</button></div>'+
     '<div class="card"><h2>حسابي</h2><p class="muted">سجّل دخول علشان بياناتك تتحفظ وتفتحها من أي موبايل.</p><button class="btn block" id="acct2">دخول / حسابي</button></div>'+
     '<div class="card"><h2>عن التطبيق</h2><p class="muted">نمو بيشتغل على موبايلك من غير نت، ومبيطلبش باسورد أي حساب سوشيال، ومبيشتريش ولا بيزوّد متابعين بشكل مصطنع.</p></div>';}
-  return '<div class="card"><h2>أكتر</h2><div class="days"><button class="btn ghost block" data-m="time">'+ic("⏰")+' أحسن وقت للنشر</button><button class="btn ghost block" data-m="check">'+ic("✅")+' قايمة تظبيط البروفايل</button><button class="btn ghost block" data-m="set">'+ic("⚙️")+' الإعدادات والحساب</button></div></div>';
+  return '<div class="card"><h2>أكتر</h2><div class="days"><button class="btn ghost block" data-m="time">'+ic("⏰")+' أحسن وقت للنشر</button><button class="btn ghost block" data-m="price">صورة السعر للرعاية</button><button class="btn ghost block" data-m="check">'+ic("✅")+' قايمة تظبيط البروفايل</button><button class="btn ghost block" data-m="set">'+ic("⚙️")+' الإعدادات والحساب</button></div></div>';
 }
 function render(){$("#view").innerHTML=tab==="home"?vHome():tab==="cap"?vCap():tab==="tags"?vTags():tab==="plan"?vPlan():vMore();drawTabs();}
 function go(t){tab=t;if(t==="more")tmp.more="menu";render();window.scrollTo(0,0);}
@@ -274,5 +275,81 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventLis
 
 <script src="/mh-notify.js?v=4" defer></script>
 <script src="/mh-admin.js?v=2" defer></script>
+
+<style id="nm-price-css">
+#priceBox label{display:block;font-size:13px;color:var(--muted,#6b7280);margin:10px 0 4px;font-weight:700}
+#priceOut{margin-top:12px;border-radius:14px;padding:12px;background:rgba(0,0,0,.04)}
+#priceOut b{font-size:20px}
+#priceOut .pr-row{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:5px 0;border-top:1px dashed rgba(0,0,0,.12)}
+#priceOut .pr-row:first-of-type{border-top:0}
+</style>
+<script id="nm-price-js">
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(t){return String(t).replace(/[0-9]/g,function(d){return AR[+d]});}
+  function num(v){
+    if(v==null)return NaN;
+    var t=String(v).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)}).replace(/[۰-۹]/g,function(d){return String(d.charCodeAt(0)-1776)}).replace(/[,٬\s]/g,'').replace(/٫/g,'.');
+    var n=parseFloat(t);return isFinite(n)?n:NaN;
+  }
+  function egp(n){return ar(Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'٬'))+' ج.م';}
+  window.priceHtml=function(){
+    var v='<div class="card" id="priceBox"><h2>حاسبة سعر الرعاية</h2>'+
+      '<p class="muted">اكتب أرقامك واعرف تسعّر البوست بكام. الأرقام تقديرية للسوق المصري ومش وعد بسعر معيّن.</p>'+
+      '<label for="prV">متوسط المشاهدات للبوست (ريلز أو فيديو)</label>'+
+      '<input id="prV" inputmode="numeric" placeholder="مثلاً ٥٠٠٠">'+
+      '<label for="prF">عدد المتابعين</label>'+
+      '<input id="prF" inputmode="numeric" placeholder="مثلاً ٢٠٠٠٠">'+
+      '<label for="prE">نسبة التفاعل ٪ (اختياري)</label>'+
+      '<input id="prE" inputmode="decimal" placeholder="مثلاً ٣">'+
+      '<button class="btn block" id="prGo" style="margin-top:12px">احسب السعر</button>'+
+      '<div id="priceOut"></div></div>';
+    return v;
+  };
+  function calc(){
+    var out=document.getElementById('priceOut');
+    if(!out)return;
+    var views=num((document.getElementById('prV')||{}).value);
+    var fol=num((document.getElementById('prF')||{}).value);
+    var er=num((document.getElementById('prE')||{}).value);
+    if(!(views>0)&&!(fol>0)){out.innerHTML='<div class="muted">اكتب المشاهدات أو المتابعين الأول.</div>';return;}
+    var base=views>0?views:fol*0.25;
+    var mult=1;
+    if(er>0){mult=1+(er-2)/10;if(mult<0.8)mult=0.8;if(mult>1.6)mult=1.6;}
+    var low=base/1000*60*mult, high=base/1000*120*mult;
+    var story=low*0.4, storyH=high*0.4;
+    var packL=low*3*0.85, packH=high*3*0.85;
+    out.innerHTML='<div><b>'+egp(low)+' – '+egp(high)+'</b><div class="muted" style="font-size:12.5px;margin-top:2px">للبوست الواحد</div></div>'+
+      '<div class="pr-row"><span>ستوري (٤٠٪ من البوست)</span><span>'+egp(story)+' – '+egp(storyH)+'</span></div>'+
+      '<div class="pr-row"><span>باكدج ٣ بوستات (خصم ١٥٪)</span><span>'+egp(packL)+' – '+egp(packH)+'</span></div>'+
+      '<div class="pr-row"><span>معامل التفاعل اللي اتحسب</span><span>×'+ar(mult.toFixed(2))+'</span></div>';
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('#prGo'):null;
+    if(b){calc();return;}
+  },true);
+})();
+</script>
+
+<script id="ft-ar-js">
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function conv(t){return t.replace(/[0-9]/g,function(d){return AR[+d]});}
+  function walk(n){
+    var i,c;
+    for(i=0;i<n.childNodes.length;i++){
+      c=n.childNodes[i];
+      if(c.nodeType===3){ if(/[0-9]/.test(c.nodeValue)) c.nodeValue=conv(c.nodeValue); }
+      else if(c.nodeType===1 && !/^(SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(c.tagName)) walk(c);
+    }
+  }
+  function fix(){
+    var els=document.querySelectorAll('footer,.site-foot,.foot');
+    for(var i=0;i<els.length;i++) walk(els[i]);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+  setInterval(fix,1500);
+})();
+</script>
 </body>
 </html>

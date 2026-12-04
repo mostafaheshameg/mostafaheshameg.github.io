@@ -7,7 +7,7 @@
 <meta name="description" content="دومينو مصري أونلاين: العب ضد الكمبيوتر أو مع صحابك بكود غرفة. 2 و3 و4 لاعبين وفريقين.">
 <meta name="theme-color" content="#14532d">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -178,6 +178,7 @@ var DM = (function () {
     st.boneyard = tiles; st.chain = []; st.spinner = null; st.passes = 0; st.phase = "play"; st.round += 1; st.result = null;
     if (starter < 0 || starter == null) { var s = highestStarter(st.hands); st.turn = s.seat; st.must = s.tile; }
     else { st.turn = starter; st.must = null; }
+    try { if (window.DMFair) DMFair.note(st.turn); } catch (e) {}
     st.log = [];
   }
   function ends(st) { if (!st.chain.length) return null; return [st.chain[0][0], st.chain[st.chain.length - 1][1]]; }
@@ -488,7 +489,7 @@ var view="home";
 function route(){var a=$("#app");if(G&&G.st&&G.screen==="game"){drawGame();return;}try{document.body.classList.remove("gm");}catch(e){}
  ({home:home,pad:padView,stats:statsView,play:playMenu,room:roomMenu,mis:misView,store:storeView,rules:rulesView,lobby:lobby,hist:histView,badges:badgesView})[view]();}
 function go(v){killEnd();view=v;try{document.title="دومينو";}catch(e){}route();window.scrollTo(0,0);}
-function foot(){return '<div class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></div>';}
+function foot(){return '<div class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></div>';}
 var head_=function(t,b){return head(t,b);};
 function fzm(){document.body.classList.toggle("fzm",!!S.focus);document.body.classList.toggle("big",!!S.big);}
 function head(t,back){return '<div class="bar">'+(back?'<button class="chip" data-go="'+back+'">→ رجوع</button>':'')+'<div class="sp"></div><div class="coins">🪙 '+S.coins+'</div></div>'+(t?'<h1>'+t+'</h1>':'');}
@@ -565,7 +566,11 @@ function cfgLabel(){var L={easy:"سهل",med:"متوسط",hard:"صعب"};return 
 function modeChips(){var m=[[2,false,"لاعبان"],[3,false,"3 لاعبين"],[4,false,"4 لاعبين"],[4,true,"فريقين 2 ضد 2"]];
  return '<div class="row">'+m.map(function(x){return '<button class="chip'+(cfg.n===x[0]&&cfg.teams===x[1]?" on":"")+'" data-mode="'+x[0]+(x[1]?"t":"")+'">'+x[2]+'</button>';}).join("")+'</div>';}
 function lenChips(){var m=[[0,"عادية"],[1,"قصيرة (للمشاوير)"]];if(cfg.n===2&&!cfg.teams)m.push([2,"طويلة (لـ 151)"]);var cur=cfg.short?1:cfg.long?2:0;return '<div class="row">'+m.map(function(x){return '<button class="chip'+(cur===x[0]?" on":"")+'" data-len="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';}
-function lvlChips(){return '<div class="row">'+[["easy","سهل"],["med","متوسط"],["hard","صعب"]].map(function(x){return '<button class="chip'+(cfg.lvl===x[0]?" on":"")+'" data-lvl="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';}
+function lvlChips(){
+  var WHY={easy:"\u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631 \u0628\u064a\u062e\u062a\u0627\u0631 \u062d\u0631\u0643\u0629 \u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0645\u0646 \u0627\u0644\u0645\u0633\u0645\u0648\u062d \u2014 \u0623\u0633\u0647\u0644 \u0645\u0633\u062a\u0648\u0649.",
+       med:"\u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631 \u0628\u064a\u0644\u0639\u0628 \u062d\u0631\u0643\u0629 \u0643\u0648\u064a\u0633\u0629 \u0623\u063a\u0644\u0628 \u0627\u0644\u0648\u0642\u062a \u2014 \u062a\u0648\u0627\u0632\u0646.",
+       hard:"\u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631 \u0628\u064a\u0644\u0639\u0628 \u0623\u0641\u0636\u0644 \u062d\u0631\u0643\u0629 \u0645\u062a\u0627\u062d\u0629 \u0648\u064a\u062d\u0633\u0628 \u0627\u0644\u0637\u0631\u0641\u064a\u0646 \u2014 \u0623\u0635\u0639\u0628 \u0645\u0633\u062a\u0648\u0649."};
+  return '<div class="row">'+[["easy","\u0633\u0647\u0644"],["med","\u0645\u062a\u0648\u0633\u0637"],["hard","\u0635\u0639\u0628"]].map(function(x){return '<button class="chip'+(cfg.lvl===x[0]?" on":"")+'" data-lvl="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div><div class="lvlwhy">'+(WHY[cfg.lvl||"med"])+'</div>';}
 function playMenu(){$("#app").innerHTML='<div class="wrap">'+head("ضد الكمبيوتر","home")+'<div class="card"><h3>عدد اللاعبين</h3>'+modeChips()+'</div><div class="card"><h3>مستوى الكمبيوتر</h3>'+lvlChips()+'</div><div class="card"><h3>طول المباراة</h3>'+lenChips()+'</div><div class="card"><h3>وضع التدريب 🎓</h3><div class="sub" style="margin:0 0 8px">ماتش للتجربة من غير ضغط: مش بيتحسب في إحصائياتك ولا عملاتك ولا مهماتك.</div><button class="chip'+(cfg.prac?" on":"")+'" data-prac="1">'+(cfg.prac?"شغّال ✓":"مقفول")+'</button></div><div class="card"><h3>وضع السرعة ⚡</h3><div class="sub" style="margin:0 0 8px">15 ثانية لكل حركة. الوقت خلص؟ بنلعب ليك حركة عشوائية.</div><button class="chip'+(cfg.blitz?" on":"")+'" data-blitz="1">'+(cfg.blitz?"شغّال ✓":"مقفول")+'</button></div><div class="card"><h3>تحدي صاحبك 🔥</h3><div class="sub" style="margin:0 0 8px">اعمل ماتش بقطع معروفة وابعت الكود لصاحبك، وهو يلعب بنفس القطع بالظبط وتقارنوا النتيجة.</div><button class="btn g s" data-act="duelNew">اعمل تحدي جديد</button><div style="height:8px"></div><input class="in" id="duelcode" placeholder="عندك كود؟ اكتبه هنا" maxlength="5" style="text-transform:uppercase"><button class="btn g s" data-act="duelJoin">العب بنفس القطع</button></div><div class="card"><h3>حلّها 🧩</h3><div class="sub" style="margin:0 0 8px">أحجية دومينو جديدة كل أسبوع: اكسب الجولة في حركة واحدة. حليت '+(puzGet().done.length)+' من '+PUZZLES.length+'.</div><button class="btn g s" data-act="puz">العب الأحجية</button></div><div class="card"><h3>بطولة القهوة ☕🏆</h3><div class="sub" style="margin:0 0 8px">'+cupStatus()+'</div><button class="btn g s" data-act="cup">'+(cupGet().won?"كسبتها الأسبوع ده ✓":"العب ماتش البطولة")+'</button></div><div class="card"><h3>تحدي النهارده</h3><div class="sub" style="margin:0 0 8px">نفس القطع لكل اللاعبين النهارده، لحد 101. '+(S.dly&&S.dly.k===dkey()?'نتيجتك: '+(S.dly.w?"كسبت":"خسرت")+' ('+S.dly.me+' - '+S.dly.opp+')'+dlyResetTxt():'محاولة واحدة بتتحسب.')+((S.dlyStreak||0)>1?' 🔥 '+dlyWord(S.dlyStreak)+' ورا بعض':'')+'</div><button class="btn g s" data-act="daily">'+(S.dly&&S.dly.k===dkey()?"العب تاني (للمتعة)":"ابدأ التحدي")+'</button>'+(S.dly&&S.dly.k===dkey()?'<button class="btn g s" data-act="shareDaily">شارك نتيجة النهارده</button>':'')+'</div><div class="card"><h3>لعبة العيلة</h3><div class="sub" style="margin:0 0 8px">موبايل واحد بيلف بينكم، من غير كمبيوتر. بنخبّي الإيد بين كل دور.</div><button class="btn g s" data-act="family">ابدأ لعبة العيلة</button></div><div class="ststart"><button class="btn" data-act="startLocal">ابدأ</button></div>'+foot()+'</div>';}
 function nameIn(){nameAuto();return '<div class="card"><h3>اسمك</h3><div style="display:flex;gap:10px;align-items:center"><span id="avprev" style="width:48px;height:48px;border-radius:50%;background:#f5c542;color:#000;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden;font-weight:700;font-size:20px;'+rankRing()+'">'+avBox()+'</span><input class="in nm" id="nm" maxlength="16" placeholder="اسمك" value="'+esc(S.name)+'"></div><div class="sub" style="margin:8px 0 0">'+(accName()&&!S.nameMan?"الاسم من حسابك، بيتحفظ لوحده. ":"الاسم بيتحفظ لوحده. ")+'<label style="display:inline-block;margin-top:6px;padding:5px 10px;border:1px solid var(--accent);border-radius:10px">📷 صورة (اختياري)<input type="file" id="avf" accept="image/*" style="display:none"></label>'+(S.avatar?' · <a href="#" data-act="avdel" style="color:inherit">شيل الصورة</a>':"")+'</div></div>';}
 function fnm(k){var f=String(k||"").trim().split(/\s+/)[0];return f||String(k||"");}
@@ -614,7 +619,7 @@ function checkBadges(){S.bdg=S.bdg||{};BADGES.forEach(function(b){if(!S.bdg[b.id
 function badgesView(){S.bdg=S.bdg||{};var un=0;var cards=BADGES.map(function(b){var has=!!S.bdg[b.id];if(has)un++;var dt=has&&typeof S.bdg[b.id]==="number"&&S.bdg[b.id]>1?new Date(S.bdg[b.id]).toLocaleDateString("ar-EG"):"";return '<div class="mis'+(has&&b.id==="top"?" gold":"")+'"><div class="t">'+(has?b.t:"🔒 ???")+'<small>'+(has?(dt?"مفتوح من "+dt:"مفتوح"):"لسه مقفول")+'</small></div><b>'+(has?"✓":"—")+'</b></div>';}).join("");
  $("#app").innerHTML='<div class="wrap">'+head("أوسمتك","home")+'<div class="card"><h3>جمعت '+un+' من '+BADGES.length+' وسام</h3>'+cards+'</div>'+(un?'<button class="btn g" data-act="shareBadges">شارك أوسمتك 🏅</button>':"")+foot()+'</div>';}
 function shareBadges(){S.bdg=S.bdg||{};var un=BADGES.filter(function(b){return S.bdg[b.id];});if(!un.length)return;var t="أوسمتي في الدومينو: "+un.length+" من "+BADGES.length+" 🏅 ("+un.map(function(b){return b.t;}).join("، ")+") تعالى نلعب: https://mostafaheshameg.github.io/apps/domino/";try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){toast("اتنسخ، ابعته لصحابك");},function(){toast(t);});}catch(e){toast(t);}}
-function statsView(){var pl=S.played||0,wr=pl?Math.round((S.won||0)/pl*100):0;var rows=[["مباريات لعبتها",pl],["مباريات كسبتها",S.won||0],["نسبة الفوز",wr+"%"],["سلسلة الفوز الحالية",S.streak||0],["أطول سلسلة فوز",S.best||0],["لقبك",RANKS[rankOf(S.won||0)][1]],["بطولات القهوة 🏆",S.cups||0],["فوز على السهل / المتوسط / الصعب",((S.wl||{}).easy||0)+" / "+((S.wl||{}).med||0)+" / "+((S.wl||{}).hard||0)],["رصيدك","🪙 "+S.coins],["حاجات في المتجر معاك",(S.owned||[]).length+" من "+ITEMS.length]];$("#app").innerHTML='<div class="wrap">'+head("إحصائياتك","home")+'<div class="card">'+rows.map(function(x){return '<div class="mis"><div class="t">'+x[0]+'</div><b>'+x[1]+'</b></div>';}).join("")+'</div>'+(S.rec&&(S.rec.margin||S.rec.pts||S.rec.fast||S.rec.cb||S.rec.soh)?'<div class="card"><h3>أرقامي القياسية 🏅</h3>'+recRows()+'</div>':'')+h2hHtml()+'<button class="btn" data-act="shareStats">شارك نتيجتك مع صحابك</button><button class="btn g" data-act="pcard" style="margin-top:8px">كارت اللاعب</button>'+foot()+'</div>';}
+function statsView(){var pl=S.played||0,wr=pl?Math.round((S.won||0)/pl*100):0;var rows=[["مباريات لعبتها",pl],["مين بدأ الجولات (إنت/الخصم)",(window.DMFair?DMFair.row():"—")],["مباريات كسبتها",S.won||0],["نسبة الفوز",wr+"%"],["سلسلة الفوز الحالية",S.streak||0],["أطول سلسلة فوز",S.best||0],["لقبك",RANKS[rankOf(S.won||0)][1]],["بطولات القهوة 🏆",S.cups||0],["فوز على السهل / المتوسط / الصعب",((S.wl||{}).easy||0)+" / "+((S.wl||{}).med||0)+" / "+((S.wl||{}).hard||0)],["رصيدك","🪙 "+S.coins],["حاجات في المتجر معاك",(S.owned||[]).length+" من "+ITEMS.length]];$("#app").innerHTML='<div class="wrap">'+head("إحصائياتك","home")+'<div class="card">'+rows.map(function(x){return '<div class="mis"><div class="t">'+x[0]+'</div><b>'+x[1]+'</b></div>';}).join("")+'</div>'+(S.rec&&(S.rec.margin||S.rec.pts||S.rec.fast||S.rec.cb||S.rec.soh)?'<div class="card"><h3>أرقامي القياسية 🏅</h3>'+recRows()+'</div>':'')+h2hHtml()+'<button class="btn" data-act="shareStats">شارك نتيجتك مع صحابك</button><button class="btn g" data-act="pcard" style="margin-top:8px">كارت اللاعب</button>'+foot()+'</div>';}
 function ramadanSeason(){var d=new Date(),m=d.getMonth()+1,dd=d.getDate();return (m===1&&dd>=25)||m===2||(m===3&&dd<=15);}
 function storeView(){$("#app").innerHTML='<div class="wrap">'+head("المتجر","home")+'<div class="card" style="text-align:center"><h3>رصيدك '+S.coins+' 🪙</h3><div class="sub" style="margin:0">العملات بتتجمع من اللعب بس</div></div>'+'<div class="card">'+ITEMS.filter(function(it){return it[4]!=="ramadan"||ramadanSeason();}).map(function(it){var own=S.owned.indexOf(it[1])>=0,sel=(it[0]==="tile"?S.theme:S.board)===it[1];return '<div class="mis"><div class="t">'+it[2]+'<small>'+(it[0]==="tile"?"شكل القطع":"لون الطاولة")+(!own&&S.coins<it[3]?' · ناقصك '+(it[3]-S.coins)+' 🪙':'')+'</small></div>'+(sel?'<span class="sub">✓ مستخدم</span>':own?'<button class="btn s g" data-use="'+it[1]+'">استخدم</button>':'<button class="btn s'+(S.coins>=it[3]?'':' g')+'" data-buy="'+it[1]+'">'+it[3]+' 🪙</button>')+'</div>';}).join("")+'</div><p class="sub">كل حاجة هنا بالعملات اللي بتكسبها من اللعب بس.</p>'+foot()+'</div>';}
 function rulesView(){$("#app").innerHTML='<div class="wrap">'+head("القواعد (دومينو مصري)","home")+'<div class="card" style="line-height:1.9;font-size:14.5px">• 28 قطعة (من 0-0 لحد 6-6)، كل لاعب 7 قطع.<br>• في لاعبين اتنين: الباقي (14) سحب. في 3 لاعبين: الباقي (7) سحب. في 4 لاعبين: كل القطع اتوزعت ومفيش سحب.<br>• أول جولة: صاحب أعلى دبل (6-6 وبعده 5-5...) بيبدأ بيه. لو مفيش دبل، بيبدأ صاحب أكبر مجموع. الجولات بعدها بيبدأ الفايز.<br>• اللعب ضد عقارب الساعة: ضيف قطعة مطابقة لأي طرف في الخط.<br>• أول دبل بيتلعب بيتحط بالعرض في نص السلسلة، واللعب بيكمّل من الطرفين (يمين وشمال) بس.<br>• مفيش عندك قطعة؟ دوس «اسحب» واسحب من الباقي بنفسك كل مرة (لو فيه سحب)، ولو الباقي خلص دوس «عدّي». لو 20 ثانية عدّوا من غير حركة، اللعبة بتتحرك لوحدها.<br>• الجولة بتخلص لما حد يخلّص قطعه (فايز)، أو تتقفل (محدش يقدر يلعب): يكسب اللي مجموع قطعه أقل.<br>• النقط: مجموع نقط قطع الخصوم. أول واحد (أو فريق في 2 ضد 2) يوصل 101 نقطة في لعب اتنين، أو 151 نقطة في 3 و4 لاعبين و2 ضد 2، يكسب المباراة.<br>• لو التقفيل تعادل بين خصمين، الجولة بتتعاد من غير نقط.<br>• اللعب أونلاين: لو عدّى 20 ثانية على دورك بيلعب الكمبيوتر بدالك عشان اللعبة متقفش.</div>'+foot()+'</div>';}
@@ -1264,5 +1269,42 @@ window.__T={get G(){return G},DM:DM,drawGame:drawGame};
  try{new MutationObserver(adSync).observe(document.body,{childList:true,subtree:true});}catch(e){}
  setInterval(adSync,900);adSync();})();</script>
 <script src="/mh-digits.js?v=18" defer></script>
+
+<style id="dm-fair-css">
+.lvlwhy{font-size:12px;line-height:1.6;opacity:.75;margin:6px 2px 0}
+</style>
+<script id="dm-fair-js">
+(function(){
+  var K='domino.fair';
+  function ar(t){return String(t).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});}
+  function load(){try{var o=JSON.parse(localStorage.getItem(K)||'null');return (o&&typeof o.me==='number')?o:{me:0,op:0}}catch(e){return {me:0,op:0}}}
+  function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+  window.DMFair={
+    note:function(seat){var o=load();if(seat===0)o.me++;else o.op++;save(o);},
+    row:function(){var o=load(),t=o.me+o.op;if(!t)return '—';return ar(o.me)+' / '+ar(o.op)+' ('+ar(t)+' جولة)'}
+  };
+})();
+</script>
+
+<script id="ft-ar-js">
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function conv(t){return t.replace(/[0-9]/g,function(d){return AR[+d]});}
+  function walk(n){
+    var i,c;
+    for(i=0;i<n.childNodes.length;i++){
+      c=n.childNodes[i];
+      if(c.nodeType===3){ if(/[0-9]/.test(c.nodeValue)) c.nodeValue=conv(c.nodeValue); }
+      else if(c.nodeType===1 && !/^(SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(c.tagName)) walk(c);
+    }
+  }
+  function fix(){
+    var els=document.querySelectorAll('footer,.site-foot,.foot');
+    for(var i=0;i<els.length;i++) walk(els[i]);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+  setInterval(fix,1500);
+})();
+</script>
 </body>
 </html>
