@@ -40,7 +40,7 @@
             }
           }
         };
-        var fs0 = document.querySelectorAll('.site-foot,footer.site,footer.site');
+        var fs0 = document.querySelectorAll('.site-foot,footer');
         for (var k = 0; k < fs0.length; k++) {
           normalizeFoot(fs0[k]);
           if (!fs0[k].__mhFoot && window.MutationObserver) {
@@ -50,7 +50,7 @@
           }
         }
       } catch (x) {}
-      var fs = document.querySelectorAll('.site-foot,footer.site,footer.site');
+      var fs = document.querySelectorAll('.site-foot,footer');
       for (var i = 0; i < fs.length; i++) {
         var f = fs[i];
         if (f.className.indexOf('mh-foot-') >= 0) continue;
