@@ -387,6 +387,61 @@ function monthStats(){
   store.tx.forEach(function(t){ if(!t.wo&&(t.date||"")>=li){ wn++; if(t.type==="due") wa+=t.amount; else wb+=t.amount; } });
   return {a:a,b:b,top:top,tb:tb,wa:wa,wb:wb,wn:wn};
 }
+/* ---------- تقرير الشهر ---------- */
+function mkLabel(mk){
+  var p=String(mk).split("-");
+  return new Date(+p[0],+p[1]-1,1).toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+}
+function statsFor(mk){
+  var a=0,b=0,notes={};
+  store.tx.forEach(function(t){
+    if(t.wo || (t.date||"").slice(0,7)!==mk) return;
+    if(t.type==="due") a+=t.amount; else b+=t.amount;
+    var k=(t.note||"").trim(); if(k) notes[k]=(notes[k]||0)+t.amount;
+  });
+  var top="",tv=0;
+  Object.keys(notes).forEach(function(k){ if(notes[k]>tv){ tv=notes[k]; top=k; } });
+  return {a:a,b:b,top:top,tv:tv};
+}
+function prevMK(){ var d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2); }
+function reportData(){
+  var mk=todayISO().slice(0,7), c=statsFor(mk), p=statsFor(prevMK());
+  var moved=c.a+c.b, pmoved=p.a+p.b;
+  return {mk:mk,label:mkLabel(mk),c:c,p:p,moved:moved,pmoved:pmoved,
+    pct: pmoved>0 ? Math.round((moved-pmoved)/pmoved*100) : null};
+}
+function reportText(){
+  var r=reportData(), L=[];
+  L.push("تقرير دفتر الحساب — "+r.label);
+  L.push("اتسجل ليك: "+money(r.c.a));
+  L.push("اتسجل عليك: "+money(r.c.b));
+  L.push("الصافي: "+moneySigned(r.c.a-r.c.b));
+  if(r.pct!==null) L.push("مقارنة بـ"+mkLabel(prevMK())+": "+(r.pct===0?"نفس الحركة":(r.pct>0?"زيادة ":"أقل ")+nf.format(Math.abs(r.pct))+"٪"));
+  else L.push("مفيش حركة الشهر اللي فات للمقارنة");
+  if(r.c.top) L.push("أكبر بند ("+r.c.top+"): "+money(r.c.tv));
+  return L.join("\n");
+}
+function reportSheet(){
+  var r=reportData();
+  function row(l,v){ return '<div class="srow"><span>'+l+'</span><b class="num">'+v+'</b></div>'; }
+  var cmp = r.pct===null ? "مفيش حركة" : (r.pct===0 ? "نفس الحركة" : (r.pct>0?"+":"−")+nf.format(Math.abs(r.pct))+"٪");
+  openSheet('<h3 id="sheetTitle">تقرير '+esc(r.label)+'</h3>'
+    + '<div class="stats" style="margin:0 0 10px">'
+      + row("اتسجل ليك", money(r.c.a))
+      + row("اتسجل عليك", money(r.c.b))
+      + row("الصافي", moneySigned(r.c.a-r.c.b))
+      + row("مقارنة بالشهر اللي فات", cmp)
+      + (r.c.top ? row("أكبر بند ("+esc(r.c.top)+")", money(r.c.tv)) : "")
+    + '</div>'
+    + '<div class="rowbtns"><button class="btn wide" id="rptShare">شارك التقرير</button></div>'
+    + '<div class="hint">الشهر من أوله لآخره، والحركات اللي اتسجلت فيه بس. «أكبر بند» من الملاحظات اللي كتبتها.</div>');
+  var b=document.getElementById("rptShare");
+  if(b) b.addEventListener("click",function(){
+    var txt=reportText();
+    if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
+    else { window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank"); }
+  });
+}
 function ymOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);}
 function recCount(pid){return (store.rec||[]).filter(function(r){return r.personId===pid;}).length;}
 function recApply(){
@@ -859,6 +914,7 @@ function renderHome(){
           + (ms.top?'<div class="srow"><span>أكتر واحد عليه فلوس</span><b>'+esc(ms.top.name)+' · '+money(ms.tb)+'</b></div>':'')
           + (store.people.length>1?'<button class="btn ghost wide" data-ledgerimg="1" style="margin-top:10px;height:44px">شارك الحساب كله كصورة</button>':'')
           + '</div>'; })() : '')
+      + (store.tx.length ? '<div class="actions" style="margin:0 0 10px"><button class="btn ghost wide" data-report style="height:44px">تقرير الشهر</button></div>' : '')
       + (store.people.length>1 ? '<div class="chipsrow">'
           + [["all","الكل"],["pos","ليك عندهم"],["neg","عليك ليهم"],["late","متأخرين"]].map(function(c){ return '<button data-filt="'+c[0]+'" class="'+(filt===c[0]?"on":"")+'">'+c[1]+'</button>'; }).join("")
           + '</div>' : '')
@@ -1296,6 +1352,7 @@ document.addEventListener("click",function(e){
   if((el=e.target.closest("[data-gopers]"))){ var gid=el.dataset.gopers; closeSheet(); go("#/p/"+encodeURIComponent(gid)); return; }
   if((el=e.target.closest("[data-ledgerimg]"))){ ledgerImg(); return; }
   if((el=e.target.closest("[data-stmtimg]"))){ stmtPick(el.dataset.stmtimg); return; }
+  if((el=e.target.closest("[data-report]"))){ reportSheet(); return; }
   if((el=e.target.closest("[data-statement]"))){
     var txt=statementText(el.dataset.statement);
     if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
@@ -1530,6 +1587,6 @@ if(get()){document.addEventListener("DOMContentLoaded",unlock);if(document.ready
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=2" defer></script>
+<script src="/mh-digits.js?v=1" defer></script>
 </body>
 </html>

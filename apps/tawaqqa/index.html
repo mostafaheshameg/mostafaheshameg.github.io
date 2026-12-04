@@ -200,9 +200,9 @@ function todayLine(){var now=Date.now(),best=null,bf=false;LIST.forEach(function
   if(!best)return"";var m=best.m;return '<div data-detail="'+esc(m.id)+'" style="margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(246,197,77,.1);cursor:pointer;font-size:13px;font-weight:700"><span style="color:var(--gold)">ماتش النهاردة:</span> '+esc(tName(m.h))+' ضد '+esc(tName(m.a))+' \u00b7 '+(m.state==="in"?"شغال دلوقتي":hhmm(m.t))+' \u2039</div>';}
 function favCard(){
   var now=Date.now(),l=[];LIST.forEach(function(m){if(m.done||m.state==="post"||!isFav(m))return;if(m.state==="pre"&&m.t-now>48*36e5)return;l.push(m);});
-  if(!l.length)return"";l.sort(function(a,b){return (a.state==="in"?0:1)-(b.state==="in"?0:1)||a.t-b.t;});
+  if(!l.length&&!FAV.length)return"";l.sort(function(a,b){return (a.state==="in"?0:1)-(b.state==="in"?0:1)||a.t-b.t;});
   var anyLv=l.some(function(m){return m.state==="in";});
-  var h='<div'+(anyLv?' data-fl="1"':'')+' style="border:1px solid rgba(246,197,77,'+(anyLv?'.8':'.45')+');border-radius:12px;padding:8px 10px;margin:10px 0;background:rgba(246,197,77,.06)"><div style="font-weight:800;font-size:13px;margin-bottom:2px">\u2605 ماتشات فرقك</div>';
+  var h='<div'+(anyLv?' data-fl="1"':'')+' style="border:1px solid rgba(246,197,77,'+(anyLv?'.8':'.45')+');border-radius:12px;padding:8px 10px;margin:10px 0;background:rgba(246,197,77,.06)"><div style="font-weight:800;font-size:13px;margin-bottom:2px">\u2605 ماتشات فرقك</div>'+(l.length?'':'<div class="note" style="margin:2px 0 0;font-size:12px">مفيش ماتشات لفرقك في اليومين الجايين.</div>');
   l.slice(0,3).forEach(function(m){var st1=m.state==="in"?'<span class="fdot"></span><b style="color:#f6c54d">'+m.hg+' - '+m.ag+(m.min!=null?' ('+m.min+'\u2032)':'')+'</b>'+(GW[m.id]?' <span class="aw" data-aw="'+esc(m.id)+'" style="color:#f6c54d;font-size:11px">\u26bd جول جديد</span>':''):(lockChip(m.t)||'<span style="opacity:.8">'+hhmm(m.t)+'</span>');
     h+='<div data-detail="'+m.id+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px;cursor:pointer"><span style="font-weight:700">'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'</span><span style="white-space:nowrap;font-size:12px">'+st1+' \u2039</span></div>';});
   var seen={},lines="";l.slice(0,3).forEach(function(m){[m.h,m.a].forEach(function(t){if(FAV.indexOf(t.n)<0||seen[t.n])return;seen[t.n]=1;var fs=favStat(t.n);if(fs)lines+='<div style="font-size:11.5px;opacity:.8;margin-top:4px">\u2605 '+esc(tName(t))+': صح '+fs.w+' من '+fs.n+' في توقعاتك</div>';});});
@@ -488,7 +488,8 @@ function viewToday(){
     h+=(fin?'':'</div>')+crowdBlock(m)+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ‹':'كل الأسواق ‹')+'</button></div>';
     
   });
-  if(LIST.length&&!shown)h+='<div class="match" style="text-align:center"><b>مفيش مباريات بالفلتر ده</b><div class="note">جرّب "الكل" أو دوري تاني'+(TQ?' أو امسح البحث':'')+'.</div></div>';
+  if(LIST.length&&!shown&&flt==="fav"&&!FAV.length)h+='<div class="match" style="text-align:center"><b>لسه مفيش فرق في مفضلتي</b><div class="note">دوس على ☆ في أي ماتش عشان تتابع الفريق وتلاقيه هنا.</div><button class="btn gold" data-flt="all" style="margin-top:8px">روح المباريات</button></div>';
+  else if(LIST.length&&!shown)h+='<div class="match" style="text-align:center"><b>مفيش مباريات بالفلتر ده</b><div class="note">جرّب "الكل" أو دوري تاني'+(TQ?' أو امسح البحث':'')+'.</div></div>';
   h+='<div class="note">'+(lastUpd?"آخر تحديث "+hhmm(lastUpd)+". ":"")+'<button class="btn" data-refresh style="height:44px;font-size:12px;padding:0 10px">\u21bb حدّث</button> بيانات المباريات والنتايج من ESPN.</div>';
   return h;
 }
@@ -949,6 +950,6 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventLis
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=2" defer></script>
+<script src="/mh-digits.js?v=1" defer></script>
 </body>
 </html>

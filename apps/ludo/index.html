@@ -119,6 +119,7 @@ body.wheel .pawn{width:7.4%}body.wheel .pawn.can{animation:pu .7s infinite}body.
   <button class="seg" id="tutb" style="width:100%;min-height:44px;margin-bottom:8px">🎓 كيف تلعب (شرح سريع)</button>
   <button class="seg" id="setb" style="width:100%;min-height:44px;margin-bottom:8px">⚙️ الإعدادات والإتاحة</button>
   <button class="seg" id="stb" style="width:100%;min-height:44px;margin-bottom:10px">📊 إحصائياتي</button>
+  <button class="seg" id="hisb" style="width:100%;min-height:44px;margin-bottom:10px">🗂️ سجل الماتشات</button>
   <div class="lbl" style="margin-top:0">اختار الوضع</div>
   <div id="modes"></div>
   <button class="seg" id="mhelp" style="width:100%;min-height:44px;margin-top:6px">📖 شرح الوضع ده</button>
@@ -375,6 +376,31 @@ function showStatsModal(){
   ${rows?`<table style="width:100%;font-size:13px;text-align:center;border-collapse:collapse"><tr style="opacity:.7"><td>الوضع</td><td>لعب</td><td>كسب</td><td>نسبة</td></tr>${rows}</table>`:'<p style="opacity:.7">لسه ماحصلش لعب. ابدأ لعبة!</p>'}
   <div class="lbl">🏆 إنجازاتي</div><div class="ach">${ACH.map(a=>`<span class="${a[3](x)?'on':''}" title="${a[2]}">${a[1]}<small>${a[2]}</small></span>`).join('')}</div>
   <p style="font-size:11px;opacity:.6">الإحصائيات محفوظة على جهازك. الأكل والفخاخ بتتحسب في اللعب ضد الكمبيوتر وفي الغرفة اللي انت صاحبها.</p>`);
+}
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const modeName=k=>k==='daily'?'تحدي اليوم':k==='road'?'طريق البطولة':k==='practice'?'تدريب':(MODES[k]?MODES[k].n:'ماتش');
+const durTxt=s=>{const m=Math.floor(s/60),r=s%60;return m?(ar(m)+' د '+(r?ar(r)+' ث':'').trim()).trim():ar(r)+' ث'};
+function histAdd(P){
+  try{
+    if(!G||G.histDone||!P)return;G.histDone=true;
+    const sec=Math.max(1,Math.round((Date.now()-(G.t0||Date.now()))/1000));
+    const h=store.get('hist',[]);
+    h.unshift({ts:Date.now(),w:P.name,n:G.pl.length,d:R.dice||1,s:sec,m:G.modeKey||'classic'});
+    store.set('hist',h.slice(0,40));
+  }catch(e){}
+}
+function showHist(){
+  const h=store.get('hist',[]),cnt={};
+  h.forEach(x=>{cnt[x.w]=(cnt[x.w]||0)+1});
+  let top='',tc=0;Object.keys(cnt).forEach(k=>{if(cnt[k]>tc){tc=cnt[k];top=k}});
+  const rows=h.slice(0,20).map(x=>{
+    const dt=new Date(x.ts);
+    return `<div class="rstep"><b>🏆 ${esc(x.w)}</b><span>${ar(x.n)} لاعبين · ${x.d===2?'نردين':'نرد واحد'} · ${durTxt(x.s)} · ${modeName(x.m)}</span><small>${ar(dt.getDate())} ${MON[dt.getMonth()]} ${ar(dt.getFullYear())}</small></div>`;
+  }).join('');
+  modal(`<h2>🗂️ سجل الماتشات</h2>
+  ${h.length?`<div class="fresh">🏆 أكتر لاعب فاز: <b>${esc(top)}</b> (${ar(tc)})</div>`:''}
+  <p style="font-size:13px;opacity:.85">${h.length?(h.length===1?'آخر ماتش محفوظ على جهازك.':'آخر '+ar(h.length)+' ماتشات محفوظين على جهازك.'):'لسه مفيش ماتشات مسجلة. أول ماتش يخلص هيتسجل هنا لوحده.'}</p>
+  ${rows}`);
 }
 function renderDaily(){
   const d=dailyDef(dayKey()),x=stx().daily,done=x.last===dayKey()&&x.won;
@@ -676,7 +702,7 @@ function newGame(){
 function buildGame(defs,pc){
   setGeo(defs.length);
   G={pl:defs.map(d=>({seat:d.seat,ai:d.ai,me:d.me,net:d.net,name:d.name,pawns:Array(pc).fill(-1),traps:{left:3,at:[]},els:[]})),
-     cur:0,dice:[0,0],used:[false,false],sel:null,mode:'move',conv:true,phase:'roll',busy:false,over:false,rolls:1,extra:false,reveal:DEMO,turns:0,v:0,gem:null};
+     t0:Date.now(),cur:0,dice:[0,0],used:[false,false],sel:null,mode:'move',conv:true,phase:'roll',busy:false,over:false,rolls:1,extra:false,reveal:DEMO,turns:0,v:0,gem:null};
   if(R.gem&&!NET||R.gem&&NET&&NET.host)spawnGem();
   bw().innerHTML=boardSVG();
   G.pl.forEach(P=>{for(let i=0;i<pc;i++){const e=document.createElement('div');e.className='pawn';e.style.setProperty('--pw',(PU/VB*100)+'%');e.dataset.s=GLY[P.seat%8];e.style.background=`radial-gradient(circle at 35% 30%,#fff9 0,${SEATS[P.seat].c} 55%)`;e.style.zIndex=5;e.onclick=()=>pawnTap(P,i);bw().appendChild(e);P.els.push(e)}});
@@ -846,6 +872,7 @@ function win(P){
   if(G.pl.some(p=>p.me)&&G.modeKey!=='practice'){statGame(G.modeKey||'classic',me,G.turns);if(NET)statAdd('net');FRESH=newAch()}
   if(!me&&G.pl.some(p=>p.me))setTimeout(()=>S0.lose(),900);
   const st=store.get('st',{g:0,w:0});st.g++;if(me)st.w++;store.set('st',st);
+  histAdd(P);
   if(DEMO)$('#log').textContent='WIN '+P.name+' turns='+G.turns;
   refreshUI();bc();
   setTimeout(()=>{
@@ -1202,7 +1229,7 @@ $('#quit').onclick=()=>{if(G&&!G.over&&!confirm('تخرج من اللعبة؟'))
 $('#nm').value=store.get('nm','');
 $('#cd').addEventListener('input',e=>{const v=NF(e.target.value);if(v!==e.target.value)e.target.value=v});
 (()=>{try{const j=JSON.parse(sessionStorage.getItem('ludo_net')||'null');if(!j||Date.now()-j.t>20*60000||MOCK)return;const b=document.createElement('button');b.className='big';b.style.cssText='margin-bottom:10px;min-height:46px;font-size:16px';b.textContent='↩️ ارجع لغرفة '+j.code;$('#home').prepend(b);b.onclick=()=>{b.remove();startNet(false,{code:j.code,token:j.token,seat:j.seat},j.name)}}catch(e){}})();
-renderDaily();$('#stb').onclick=showStatsModal;(()=>{const b=document.createElement('button');b.className='seg';b.id='roadb';b.style.cssText='width:100%;min-height:46px;margin-bottom:8px;border-color:#ffd24a66';const u=()=>{const r=store.get('road',{step:0,done:0});b.textContent='🏆 طريق البطولة '+(r.step>=ROAD.length?'(خلّصته)':'('+ar(r.step)+'/'+ar(ROAD.length)+')')};u();b.onclick=showRoad;$('#tutb').before(b);window.__roadU=u})();(()=>{const b=$('#spb'),u=()=>{b.textContent=pref.fast?'⏩ سريع':'▶️ عادي';b.classList.toggle('on',pref.fast)};u();b.onclick=()=>{pref.fast=!pref.fast;store.set('fast',pref.fast);if(!DEMO)SP=pref.fast?0.45:1;u()}})();$('#setb').onclick=showPrefs;$('#tutb').onclick=()=>showTut(0);applyPrefs();addEventListener('resize',applyPrefs);if(!store.get('tut',false)&&!DEMO&&Q.toString()==='')setTimeout(()=>showTut(0),700);$('#mhelp').onclick=()=>modal(rulesHTML(rulesNow(),cfg.mode));renderModes();seg('#gp','np');seg('#gk','pc');document.querySelectorAll('#gk .seg').forEach(b=>b.addEventListener('click',()=>store.set('pcSet',true)));seg('#gl','lv');(()=>{const h=document.createElement('div');h.className='lbl';h.style.cssText='font-size:12px;opacity:.75;margin:4px 0 0';$('#gl').after(h);const T=['سهل: الكمبيوتر بيلعب شبه عشوائي وبيغلط كتير، مناسب للتعلّم.','متوسط: بيحب ياكل ويهرب من الخطر، لكن بيغلط أحياناً.','صعب: بيحسب الخطر وبيحمي بيادقه وبيستغل القوافل والفخاخ.'];const u=()=>{h.textContent=T[cfg.lv]||''};document.querySelectorAll('#gl .seg').forEach(b=>b.addEventListener('click',()=>setTimeout(u,0)));u()})();(()=>{const h=document.createElement('div');h.id='pch';h.className='lbl';h.style.cssText='font-size:12px;color:#ffd24a;margin:4px 0 0';$('#gk').after(h);const u=()=>{h.textContent=(cfg.np>=5&&!store.get('pcSet',false)&&cfg.mode!=='fast')?'٥+ لاعبين: بيدقين لكل لاعب تلقائي عشان اللعبة متطولش (غيّرها لو عايز)':''};document.querySelectorAll('#gp .seg').forEach(b=>b.addEventListener('click',()=>{store.set('pcSet',false);setTimeout(u,0)}));document.querySelectorAll('#gk .seg').forEach(b=>b.addEventListener('click',()=>setTimeout(u,0)));u()})();showStats();
+renderDaily();$('#stb').onclick=showStatsModal;$('#hisb').onclick=showHist;(()=>{const b=document.createElement('button');b.className='seg';b.id='roadb';b.style.cssText='width:100%;min-height:46px;margin-bottom:8px;border-color:#ffd24a66';const u=()=>{const r=store.get('road',{step:0,done:0});b.textContent='🏆 طريق البطولة '+(r.step>=ROAD.length?'(خلّصته)':'('+ar(r.step)+'/'+ar(ROAD.length)+')')};u();b.onclick=showRoad;$('#tutb').before(b);window.__roadU=u})();(()=>{const b=$('#spb'),u=()=>{b.textContent=pref.fast?'⏩ سريع':'▶️ عادي';b.classList.toggle('on',pref.fast)};u();b.onclick=()=>{pref.fast=!pref.fast;store.set('fast',pref.fast);if(!DEMO)SP=pref.fast?0.45:1;u()}})();$('#setb').onclick=showPrefs;$('#tutb').onclick=()=>showTut(0);applyPrefs();addEventListener('resize',applyPrefs);if(!store.get('tut',false)&&!DEMO&&Q.toString()==='')setTimeout(()=>showTut(0),700);$('#mhelp').onclick=()=>modal(rulesHTML(rulesNow(),cfg.mode));renderModes();seg('#gp','np');seg('#gk','pc');document.querySelectorAll('#gk .seg').forEach(b=>b.addEventListener('click',()=>store.set('pcSet',true)));seg('#gl','lv');(()=>{const h=document.createElement('div');h.className='lbl';h.style.cssText='font-size:12px;opacity:.75;margin:4px 0 0';$('#gl').after(h);const T=['سهل: الكمبيوتر بيلعب شبه عشوائي وبيغلط كتير، مناسب للتعلّم.','متوسط: بيحب ياكل ويهرب من الخطر، لكن بيغلط أحياناً.','صعب: بيحسب الخطر وبيحمي بيادقه وبيستغل القوافل والفخاخ.'];const u=()=>{h.textContent=T[cfg.lv]||''};document.querySelectorAll('#gl .seg').forEach(b=>b.addEventListener('click',()=>setTimeout(u,0)));u()})();(()=>{const h=document.createElement('div');h.id='pch';h.className='lbl';h.style.cssText='font-size:12px;color:#ffd24a;margin:4px 0 0';$('#gk').after(h);const u=()=>{h.textContent=(cfg.np>=5&&!store.get('pcSet',false)&&cfg.mode!=='fast')?'٥+ لاعبين: بيدقين لكل لاعب تلقائي عشان اللعبة متطولش (غيّرها لو عايز)':''};document.querySelectorAll('#gp .seg').forEach(b=>b.addEventListener('click',()=>{store.set('pcSet',false);setTimeout(u,0)}));document.querySelectorAll('#gk .seg').forEach(b=>b.addEventListener('click',()=>setTimeout(u,0)));u()})();showStats();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(Q.has('mock')){window.__mockGo=1}
 if(Q.has('shp')){pref.shapes=true;pref.big=true;applyPrefs()}

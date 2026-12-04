@@ -93,6 +93,7 @@ function shareSummary(){
  if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
  window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
 }
+var dq="";
 function render(){
  var h='<div class="wrap"><header class="top"><h1>دفتر الديون</h1></header>';
  if(!st.people.length){h+='<div class="card"><h2>ابدأ بأول اسم</h2><p class="in">اكتب اسم اللي بينك وبينه فلوس، وسجّل كل مرة سلّفته أو استلفت منه. الرصيد بيتحسب لوحده.</p><button class="btn full" data-addp="1">+ شخص</button></div>';}
@@ -100,12 +101,17 @@ function render(){
   var up=0,down=0;st.people.forEach(function(p){var b=bal(p.id);if(b>0)up+=b;else if(b<0)down-=b;});
   h+='<div class="card two"><div><div class="tots">ليك عند الناس</div><div class="big" style="color:var(--pos)">'+fmt(up)+'</div></div><div><div class="tots">عليك للناس</div><div class="big" style="color:var(--neg)">'+fmt(down)+'</div></div></div>';
   var L=st.people.slice().sort(function(a,b){var x=bal(a.id),y=bal(b.id);if((x===0)!==(y===0))return x===0?1:-1;return Math.abs(y)-Math.abs(x);});
+  if(st.people.length>5)h+='<div class="card" style="padding:10px"><input id="dq" type="search" placeholder="دوّر على اسم" autocomplete="off" aria-label="دوّر على اسم" value="'+esc(dq)+'" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)"></div>';
+  if(dq)L=L.filter(function(p){return String(p.n).indexOf(dq.trim())>=0;});
   h+='<div class="card">';
+  if(!L.length)h+='<div class="in" style="padding:8px 4px">مفيش حد بالاسم ده.</div>';
   L.forEach(function(p){var b=bal(p.id);h+='<button class="pp'+(b===0?" z":"")+'" data-p="'+p.id+'"><span class="t"><b>'+esc(p.n)+'</b></span><span class="a">'+(b===0?'<span style="color:var(--ink3)">خلصنا ✓</span>':'<span class="'+(b>0?"pos":"neg")+'">'+fmt(Math.abs(b))+' ج.م</span><small>'+(b>0?"ليك عنده":"عليك له")+' · '+since(p.id)+'</small>')+'</span></button>';});
   h+='<div class="row"><button class="btn ghost" data-addp="1">+ شخص</button>'+(st.people.length?'<button class="btn ghost" data-share="1">ابعت الملخص</button>':'')+'</div></div>';
  }
  h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
+ var qi=document.getElementById("dq");
+ if(qi)qi.addEventListener("input",function(){dq=this.value;render();var n2=document.getElementById("dq");if(n2){n2.focus();try{n2.setSelectionRange(n2.value.length,n2.value.length);}catch(e){}}});
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);var i=s.querySelector("input");if(i&&!i.value)i.focus();}
 function close(){var s=document.getElementById("sc");if(s)s.remove();}
@@ -159,6 +165,6 @@ load();render();
 <script src="/mh-notify.js?v=3" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=2" defer></script>
+<script src="/mh-digits.js?v=1" defer></script>
 </body>
 </html>
