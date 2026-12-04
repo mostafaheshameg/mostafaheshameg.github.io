@@ -87,7 +87,7 @@ var DUA="اللَّهُمَّ اجْعَلِ الْقُرْآنَ رَبِيعَ
 function duaOn(){return DUA&&DUA.indexOf("__DUA")!==0;}
 var st=fresh();
 function fresh(){var j=[];for(var i=0;i<30;i++)j.push({w:"",d:0});return {v:1,name:"",ded:"",rounds:0,juz:j};}
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.juz)&&o.juz.length===30)st=o;}}catch(e){}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.juz)&&o.juz.length===30)st=o;}}catch(e){} if(typeof st.me!=="string")st.me="";}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function snap(){return JSON.stringify(st.juz);}
@@ -116,10 +116,35 @@ function sharePerson(n){
  if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
  window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
 }
+function meCard(){
+  var m=st.me||"";
+  if(!m) return '<button class="btn ghost" data-me style="width:100%;margin:0 0 12px">أنا مين؟ اختار اسمك</button>';
+  var mine=[],done=0;
+  st.juz.forEach(function(j,i){if(j.w===m){mine.push(i);if(j.d)done++;}});
+  var pend=mine.filter(function(i){return !st.juz[i].d;});
+  var h='<div class="left"><h2>دورك يا '+esc(m)+'</h2>';
+  if(!mine.length)h+='<p style="margin:0;font-size:14px;color:var(--ink2)">مفيش أجزاء محجوزة باسمك. دوس على أي جزء فاضي واحجزه.</p>';
+  else{
+    h+='<div class="fin" style="text-align:right;margin:0 0 8px">خلّصت '+ai(done)+' من '+ai(mine.length)+(pend.length?' · فاضل '+ai(pend.length)+' عليك':' · خلّصت كل حاجة ✓')+'</div>';
+    if(pend.length)h+='<div class="chips">'+pend.map(function(i){return '<button class="chip" data-j="'+i+'">'+ai(i+1)+'</button>';}).join("")+'</div>';
+  }
+  h+='<button class="btn ghost" data-me style="width:100%;margin-top:10px">مش أنا؟ غيّر الاسم</button></div>';
+  return h;
+}
+function meSheet(){
+  var ns=names(),h='<h3>أنا مين؟</h3><p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">اختار اسمك من الختمة، والتطبيق هيوريك أجزاءك وخلّصت كام.</p>';
+  h+=ns.length?'<div class="chips" style="margin-bottom:12px">'+ns.map(function(n){return '<button class="chip" data-mepick="'+esc(n)+'">'+esc(n)+'</button>';}).join("")+'</div>':'';
+  h+='<button class="btn ghost" id="meClear" style="width:100%">امسح اسمي</button>';
+  openSheet(h);
+  var sc=document.querySelector(".sheet");if(!sc)return;
+  sc.querySelectorAll("[data-mepick]").forEach(function(b){b.onclick=function(){st.me=b.getAttribute("data-mepick");save();closeSheet();render();toast("أهلاً "+st.me);};});
+  var c=sc.querySelector("#meClear");if(c)c.onclick=function(){st.me="";save();closeSheet();render();toast("اتمسح الاسم");};
+}
 function render(){
   var k=counts();if(k.d===30&&!st.fin){st.fin=Date.now();save();}else if(k.d<30&&st.fin){st.fin=0;save();}
   var h='<div class="wrap"><header class="top"><h1>'+esc(title())+'</h1><button class="optbtn" data-opt aria-label="خيارات الختمة">خيارات</button></header>';
   h+='<div class="summary">'+(st.ded?'<div class="ded">'+esc(st.ded)+'</div>':'')+'<div class="lbl">خلص</div><div class="big">'+k.d+' من 30</div><div class="seg"><i class="d" style="width:'+(k.d/30*100)+'%"></i><i class="c" style="width:'+(k.c/30*100)+'%"></i></div><div class="stats"><div><b>'+k.d+'</b>خلّصوا</div><div><b>'+k.c+'</b>محجوزة</div><div><b>'+k.f.length+'</b>فاضل</div></div></div>';
+  h+=meCard();
   var gg=groups();
   if(gg.length){
     var lastAt=0; st.juz.forEach(function(j){ if(j.at&&j.at>lastAt) lastAt=j.at; });
@@ -234,6 +259,7 @@ function shareImg(){png(function(b){if(!b){toast("مقدرتش أعمل الصو
   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="khatma.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");});}
 document.addEventListener("click",function(e){var t=e.target,el;
+  if((el=t.closest("[data-me]"))){meSheet();return;}
   if((el=t.closest("[data-j]"))){jsheet(+el.getAttribute("data-j"));return;}
   if(t.closest("[data-img]")){shareImg();return;}
   if(t.closest("[data-dua]")){window.open("https://wa.me/?text="+encodeURIComponent(DUA),"_blank","noopener");return;}
@@ -311,8 +337,8 @@ load();render();
 
 
 <style id="mh-tw-css">
-.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto}
-.mhTw select{min-height:44px;flex:0 0 auto;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
+.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto;flex-wrap:wrap;min-width:0}
+.mhTw select{min-height:44px;flex:1 1 62px;min-width:0;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
 .mhTw-c{font-weight:800;opacity:.65}
 .mhTw-p{min-height:44px;min-width:46px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
 </style>

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <meta property="og:title" content="حاسبة الدرجات"><meta property="og:description" content="حاسبة الدرجات وميعاد الصيانة بالكيلومتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
@@ -35,6 +35,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'DG',system-ui,"
 .tots{font-size:12px;color:var(--ink2)}
 .mk{display:flex;align-items:center;gap:10px;width:100%;text-align:inherit;font:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 0;color:var(--ink);cursor:pointer;min-height:var(--tap)}
 .mk:last-of-type{border-bottom:0}
+.simchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px}
+.simchips .simc{min-height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.simchips .simc.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.simres{font-size:15.5px;font-weight:800;margin-top:2px}
+.simres .ok{color:var(--pos);font-weight:700;font-size:12.5px;margin-inline-start:6px}
+.simres .warn{color:var(--neg);font-weight:700;font-size:12.5px;margin-inline-start:6px}
 .mk .t{flex:1;min-width:0;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk .a{font-size:13px;color:var(--ink2);white-space:nowrap}
 .mk .a b{font-size:16px;font-weight:800;color:var(--ink)}
@@ -59,15 +65,16 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .sheet label{margin:12px 0 5px;font-size:12px}
 .sheet input{text-align:start}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;pointer-events:auto;display:flex;gap:10px;align-items:center}.toast button{background:none;border:0;color:var(--mark);font-family:inherit;font-weight:700;font-size:13px;padding:6px;cursor:pointer}
-.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
+.site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 (function(){
-var KEY="daragat.v1",st={it:[],t:{p:"",w:"",o:""}};
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.it)){st=o;if(!st.t)st.t={p:"",w:"",o:""};}}}catch(e){}}
+var KEY="daragat.v1",st={it:[],t:{p:"",w:"",o:""},sim:80};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.it)){st=o;if(!st.t)st.t={p:"",w:"",o:""};if(typeof st.sim!=="number")st.sim=80;}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
@@ -113,14 +120,26 @@ function shareText(){
  if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
  window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
 }
+function simBlock(){
+ var S=sums(),w=num(st.t.w);
+ if(S.p===null||isNaN(w)||w<=0||w>100)return "";
+ var base=(100-w)*S.p/100, out=(isNaN(num(st.t.o))||num(st.t.o)<=0)?100:num(st.t.o);
+ var x=+st.sim||0, res=base+w*x/100, T=num(st.t.p);
+ var chips=[50,60,70,80,90,100].map(function(v){return '<button class="simc'+(x===v?' on':'')+'" type="button" data-sim="'+v+'">'+ai(v)+'٪</button>';}).join("");
+ var tag=(isNaN(T)||T<=0)?"":(res>=T?'<span class="ok">فوق الهدف ✓</span>':'<span class="warn">تحت الهدف</span>');
+ return '<div class="tots" style="margin-top:12px;font-weight:800">لو جبت في آخر امتحان</div>'
+  +'<div class="simchips">'+chips+'</div>'
+  +'<div class="simres">هتوصل لـ <b>'+fmt(res)+'٪</b> '+tag+'</div>'
+  +'<div class="tots" style="margin-top:2px">يعني '+fmtc(x/100*out)+' من '+fmt(out)+'</div>';
+}
 function render(){
  var S=sums(),h='<div class="wrap"><header class="top"><div class="brand"><span class="mark2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v14.5H6.5A2.5 2.5 0 0 0 4 21V6.5Z"/><path d="M8 8h8M8 12h5"/></svg></span><div><h1>حاسبة الدرجات</h1><p>نسبتك دلوقتي، ومحتاج كام في الجاي</p></div></div></header>';
  h+='<div class="card"><div class="tots">نسبتك لحد دلوقتي</div><div class="pct'+(S.p===null?" none":"")+'">'+(S.p===null?"—":fmt(S.p)+"٪")+'</div><div class="tots">'+(S.p===null?"ضيف أول درجة":"مجموعك "+fmt(S.g)+" من "+fmt(S.o))+'</div>'+goalLine()+'</div>';
  h+='<div class="card"><h2>الدرجات</h2>'+(st.it.length?'':'<div class="empty">مفيش درجات لسه — اضغط «+ درجة» وسجّل أول مادة.<br>مثال: ميد ترم ١٨ من ٢٠</div>');
  st.it.forEach(function(e){h+='<button class="mk" data-it="'+e.id+'"><span class="t">'+esc(e.n||"درجة")+'</span><span class="a"><b>'+fmt(e.g)+'</b> من '+fmt(e.o)+'</span></button>';});
  h+='<div class="row"><button class="btn ghost" data-add="1">+ درجة</button>'+(st.it.length?'<button class="btn ghost" data-sh="1">ابعت درجاتك</button>':'')+'</div></div>';
- h+='<div class="card"><h2>عايز أجيب كام في آخر امتحان</h2><div class="three2"><div><label>الهدف ٪</label><input id="tp" inputmode="decimal" aria-label="الهدف بالنسبة المئوية" value="'+esc(st.t.p)+'"></div><div><label>اللي فاضل ٪</label><input id="tw" inputmode="decimal" aria-label="نسبة اللي فاضل" value="'+esc(st.t.w)+'"></div><div><label>الامتحان من</label><input id="to" inputmode="decimal" aria-label="الامتحان من كام" value="'+esc(st.t.o)+'"></div></div><div class="hint" style="margin-top:8px">مثال: هدف ٨٥٪، فاصل ٤٠٪، الامتحان من ١٠٠</div><div id="rs">'+result()+'</div><div class="hint">اللي فاضل = نسبة الامتحان الجاي (أو الباقي كله) من الدرجة النهائية. الدرجات اللي فوق بتتحسب على الباقي.</div></div>';
- h+='<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<div class="card"><h2>عايز أجيب كام في آخر امتحان</h2><div class="three2"><div><label>الهدف ٪</label><input id="tp" inputmode="decimal" aria-label="الهدف بالنسبة المئوية" value="'+esc(st.t.p)+'"></div><div><label>اللي فاضل ٪</label><input id="tw" inputmode="decimal" aria-label="نسبة اللي فاضل" value="'+esc(st.t.w)+'"></div><div><label>الامتحان من</label><input id="to" inputmode="decimal" aria-label="الامتحان من كام" value="'+esc(st.t.o)+'"></div></div><div class="hint" style="margin-top:8px">مثال: هدف ٨٥٪، فاصل ٤٠٪، الامتحان من ١٠٠</div><div id="rs">'+result()+'</div><div class="hint">اللي فاضل = نسبة الامتحان الجاي (أو الباقي كله) من الدرجة النهائية. الدرجات اللي فوق بتتحسب على الباقي.</div>'+simBlock()+'</div>';
+ h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}
@@ -137,6 +156,7 @@ function form(e){
 document.addEventListener("click",function(ev){var t=ev.target,x;
  if(t.closest("[data-sh]")){shareText();return;}
   if(t.closest("[data-add]")){form(null);return;}
+ if((x=t.closest("[data-sim]"))){st.sim=+x.getAttribute("data-sim");save();render();return;}
  if((x=t.closest("[data-it]"))){var e=st.it.filter(function(z){return z.id===x.getAttribute("data-it");})[0];if(e)form(e);return;}
 });
 document.addEventListener("input",function(ev){var i=ev.target;if(i.id==="tp"||i.id==="tw"||i.id==="to"){st.t={p:document.getElementById("tp").value,w:document.getElementById("tw").value,o:document.getElementById("to").value};save();document.getElementById("rs").innerHTML=result();}});
@@ -169,7 +189,7 @@ load();render();
 </style>
 <script id="dr-pro-js">
 (function(){
-  var A="daragat", T="درجاتي", SEL="#rs", ACC="#2b5d8c", KEY='pro_hist_'+A;
+  var A="daragat", T="درجاتي", SEL=".site-foot", ACC="#2b5d8c", KEY='pro_hist_'+A;
   function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
   function save(arr){try{localStorage.setItem(KEY,JSON.stringify(arr.slice(0,6)))}catch(e){}}
   function toast(m){var d=document.createElement('div');d.className='pro-toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}},2200)}
@@ -179,7 +199,7 @@ load();render();
   function mount(){
     var el=box(); if(!el||!el.parentNode) return null;
     var card=document.getElementById('proCard');
-    if(!card){card=document.createElement('div');card.id='proCard';el.parentNode.insertBefore(card,el.nextSibling);}
+    if(!card){card=document.createElement('div');card.id='proCard';el.parentNode.insertBefore(card,el);}
     return card;
   }
   function draw(){
