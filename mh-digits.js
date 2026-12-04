@@ -63,7 +63,7 @@
               if (e2.children.length) continue;
               var t2 = (e2.textContent || '').trim();
               if (!t2 || t2.length > 18) continue;
-              var m2 = t2.match(/^([0٠]+)(\s+\S{1,12})$/);
+              var m2 = t2.match(/^([0٠]+)(\s+[\u0621-\u064A]{2,12})$/);
               if (m2 && e2.getAttribute('data-mhz') !== '1') {
                 e2.textContent = '—' + m2[2];
                 e2.setAttribute('data-mhz', '1');
