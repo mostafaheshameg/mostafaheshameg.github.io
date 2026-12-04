@@ -299,7 +299,7 @@ function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(
 
 /* ---------- helpers ---------- */
 var nf=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2});
-function money(n){ return nf.format(Math.abs(n)) + " ج.م"; }
+function money(n){ return nf.format(Math.abs(n)).replace(/,/g,"٬") + " ج.م"; }
 function moneySigned(n){ return money(n); }
 function todayISO(){
   var d=new Date(), m=("0"+(d.getMonth()+1)).slice(-2), day=("0"+d.getDate()).slice(-2);

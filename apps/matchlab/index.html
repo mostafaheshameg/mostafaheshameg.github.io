@@ -58,6 +58,11 @@ html,body{overflow-x:hidden;max-width:100%}
 table{width:100%;border-collapse:collapse;font-size:13px;text-align:center}td,th{padding:5px 3px;border-bottom:1px solid #1b5a43}
 .chip.sel{outline:2px solid #fff}
 input[type=file]{width:100%;max-width:100%;background:#07241b;border:1px solid #2b7a5c;border-radius:8px;padding:8px;color:#a9d6c3;font-size:12px}
+input.sr-only{position:absolute;width:1px!important;max-width:1px!important;height:1px!important;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.filepick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:10px;border:1px dashed #2b7a5c;background:#0b3a2a;color:#eef7f2;font-size:14px;font-weight:700;cursor:pointer;text-align:center;padding:8px 10px}
+.filepick:active{transform:scale(.99)}
+.filepick svg{width:20px;height:20px;flex:none}
+.fname{font-size:12px;color:#a9d6c3;margin-top:6px;text-align:center;word-break:break-word}
 .qr{display:flex;align-items:center;gap:4px;background:#123d2e;border-radius:10px;padding:6px 8px;margin:4px 0;font-size:13px}
 .qr b{flex:1;font-weight:400}
 .qr button{padding:6px 7px;font-size:12px;border-radius:8px;line-height:1.2;flex:none}
@@ -96,7 +101,9 @@ footer{text-align:center;font-size:12px;color:#7fb39d;padding:16px 8px 28px}
 <div class="card" id="s1">
   <h2>١) الفيديو</h2>
   <div class="step"><b>١</b><span>اختار فيديو من الموبايل. التحليل بيتم على جهازك، مفيش حاجة بتترفع على النت.</span></div>
-  <input type="file" id="file" accept="video/*">
+  <label class="filepick" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5"/><path d="M12 4v10.5M7.5 8.5L12 4l4.5 4.5"/></svg><span>اختار فيديو من الموبايل</span></label>
+  <input type="file" id="file" accept="video/*" class="sr-only">
+  <div class="fname" id="fileName">لسه مختارتش فيديو</div>
   <div class="note" style="margin-top:8px">أحسن نتيجة: كاميرا ثابتة من فوق أو من الجنب، والملعب كله باين، ولاعيبة بألوان قمصان مختلفة عن الأرضية.</div>
 </div>
 
@@ -938,6 +945,7 @@ window.__bootOK=true;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{if(r&&r.update)r.update()}).catch(()=>{});
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=2" defer></script>
+<script src="/mh-digits.js?v=1" defer></script>
+<script>(function(){var f=document.getElementById("file"),n=document.getElementById("fileName");if(!f||!n)return;f.addEventListener("change",function(){var x=f.files&&f.files[0];n.textContent=x?x.name:"لسه مختارتش فيديو";});})();</script>
 </body>
 </html>

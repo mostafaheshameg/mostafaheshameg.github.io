@@ -323,14 +323,22 @@ function saveCrm(){try{localStorage.setItem("tawaqqa.crm",JSON.stringify(CRM));}
 function clubRem(m){return !!(m&&((m.h&&CRM[m.h.n])||(m.a&&CRM[m.a.n])));}
 function remOn(m){return !!REM[m.id]||clubRem(m);}
 function hasBetOn(id){return (st.bets||[]).some(function(b){return (b.sel||[]).some(function(q){return q.m===id;});});}
-function remBtn(m){if(m.state!=="pre"||m.t-Date.now()<=30e3||hasBetOn(m.id))return"";var on=remOn(m);return ' <button class="star'+(on?" on":"")+'" data-rem="'+esc(m.id)+'" aria-label="تذكير">'+(on?"\u23F0":"\uD83D\uDD14")+'</button>';}
-function remTick(){var now=Date.now(),ch=false,hit=null;Object.keys(REM).forEach(function(id){var t=REM[id];if(now>t+60e3){delete REM[id];ch=true;return;}if(hasBetOn(id)){delete REM[id];ch=true;return;}if(t-now<=15*6e4&&!hit)hit=id;});
+function ico(k){if(k==="clock")return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></svg>';return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.7 2.5H4.3L6 16.5z"/><path d="M10.2 20.3a2 2 0 0 0 3.6 0"/></svg>';}
+function remBtn(m){if(m.state!=="pre"||m.t-Date.now()<=30e3||hasBetOn(m.id))return"";var on=remOn(m);return ' <button class="star'+(on?" on":"")+'" data-rem="'+esc(m.id)+'" aria-label="تذكير">'+(on?ico("clock"):ico("bell"))+'</button>';}
+function remTick(){var now=Date.now(),ch=false,hit=null,kind="win";Object.keys(REM).forEach(function(id){var t=REM[id];if(now>t+60e3){delete REM[id];ch=true;return;}if(hasBetOn(id)){delete REM[id];ch=true;return;}if(t-now<=15*6e4&&!hit)hit=id;});
   if(!hit){LIST.forEach(function(m){if(hit||!clubRem(m)||REMOFF[m.id]||hasBetOn(m.id)||m.state!=="pre")return;var dt=m.t-Date.now();if(dt>0&&dt<=15*6e4)hit=m.id;});}
+  if(!hit){var sn=[];try{sn=JSON.parse(localStorage.getItem("tawaqqa.crmn")||"[]")||[];}catch(e){}
+    LIST.forEach(function(m){if(hit||!clubRem(m)||!m.done||sn.indexOf(m.id)>=0)return;var bb=null;(st.bets||[]).forEach(function(x){if(bb)return;if(x.status==="pending")return;if((x.sel||[]).some(function(q){return q.m===m.id;}))bb=x;});if(!bb)return;if(Date.now()-(m.t||0)>6*36e5)return;hit=m.id;kind="set";});
+    if(hit){sn.push(hit);try{localStorage.setItem("tawaqqa.crmn",JSON.stringify(sn.slice(-100)));}catch(e){}}}
   if(ch)saveRem();var el=document.getElementById("remBn");if(!hit){if(el)el.remove();return;}
-  var m=KM[hit];if(!m)return;var mins=Math.max(1,Math.round((m.t-now)/6e4));var tx='\u23F0 '+esc(tName(m.h))+' ضد '+esc(tName(m.a))+' بيتقفل كمان '+mins+' د \u2039';
+  var m=KM[hit];if(!m)return;var tx;
+  if(kind==="set"){var bb=null;(st.bets||[]).forEach(function(x){if(bb)return;if(x.status==="pending")return;if((x.sel||[]).some(function(q){return q.m===m.id;}))bb=x;});
+    var oc=!bb?"":(bb.status==="won"?" · توقعك كسب +"+fp(bb.pay)+" نقطة":(bb.status==="lost"?" · توقعك خسر":" · توقعك اتلغى واترجعت النقاط"));
+    tx=ico("clock")+' خلصت: '+esc(tName(m.h))+' '+m.hg+' - '+m.ag+' '+esc(tName(m.a))+oc+' \u2039';}
+  else{var mins=Math.max(1,Math.round((m.t-now)/6e4));tx=ico("clock")+' '+esc(tName(m.h))+' ضد '+esc(tName(m.a))+' بيتقفل كمان '+mins+' د \u2039';}
   if(!el){el=document.createElement("div");el.id="remBn";el.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:9999;background:#1d3a2c;color:#f6c54d;border:1px solid #f6c54d;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px;cursor:pointer;text-align:center";document.body.appendChild(el);
-    el.addEventListener("click",function(e){var id=el.dataset.id;if(e.target.getAttribute("data-x")){delete REM[id];REMOFF[id]=1;saveRem();el.remove();return;}el.remove();if(id&&KM[id])detailSheet(id);});}
-  el.dataset.id=hit;el.innerHTML='<span data-x="1" style="float:left;padding:0 6px;opacity:.8">\u2715</span>'+tx;}
+    el.addEventListener("click",function(e){var id=el.dataset.id;if(e.target.getAttribute("data-x")){delete REM[id];REMOFF[id]=1;saveRem();el.remove();return;}el.remove();if(el.dataset.kind==="set"){tab="bets";render();}else if(id&&KM[id])detailSheet(id);});}
+  el.dataset.id=hit;el.dataset.kind=kind;el.innerHTML='<span data-x="1" style="float:left;padding:0 6px;opacity:.8">\u2715</span>'+tx;}
 setInterval(remTick,20000);setTimeout(remTick,1500);
 function saveFav(){try{localStorage.setItem("tawaqqa.fav",JSON.stringify(FAV));}catch(e){}}
 function isFav(m){return FAV.indexOf(m.h.n)>=0||FAV.indexOf(m.a.n)>=0;}
@@ -806,8 +814,13 @@ function viewBets(){
   bl.forEach(function(b){
     var tg=b.status==="won"?'<span class="tag win">كسبت +'+fp(b.pay)+'</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':b.status==="void"?'<span class="tag">اتلغت واترجعت النقاط</span>':'<span class="tag">لسه</span>';
     h+='<div class="match"><div class="mt"><span>'+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
-    b.sel.forEach(function(s){var m=s;h+='<div class="sel-item"><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+(b.status==="pending"&&s.t?' · '+whenTxt(s.t):'')+(b.sel.length===1&&agSet().indexOf(s.m+'|'+s.pick)>=0?' · <span style="color:var(--gold)">ضد التيار</span>':'')+'</small></div></div>';});
-    h+='<div class="note">النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · النقاط اللي هتكسبها <bdi>'+fp(b.stake*b.odds)+'</bdi>'+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:44px;font-size:13px">شارك توقعك</button></div>';});
+    b.sel.forEach(function(s){var m=s;var kk=KM[s.m]||{};var sc=(kk.hg!=null&&(kk.done||kk.state==="in"))?' · <b style="color:var(--ink)">'+kk.hg+' - '+kk.ag+'</b>':'';
+    h+='<div class="sel-item"><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+sc+(b.status==="pending"&&s.t?' · '+whenTxt(s.t):'')+(b.sel.length===1&&agSet().indexOf(s.m+'|'+s.pick)>=0?' · <span style="color:var(--gold)">ضد التيار</span>':'')+'</small></div></div>';});
+    var nl=b.status==="won"?'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · كسبت <b style="color:var(--win)">+'+fp(b.pay)+'</b>':
+      b.status==="lost"?'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · خسرت':
+      b.status==="void"?'اترجعت لك <bdi>'+fp(b.stake)+'</bdi> نقطة':
+      'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · النقاط اللي هتكسبها <bdi>'+fp(b.stake*b.odds)+'</bdi>';
+    h+='<div class="note">'+nl+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:44px;font-size:13px">شارك توقعك</button></div>';});
   return h;
 }
 var sheet=null,shH=false,shBk=0;function openSheet(h){if(sheet){sheet.remove();sheet=null;}if(!shH){try{history.pushState({sh:1},"");shH=true;}catch(e){}}sheet=document.createElement("div");sheet.className="scrim";sheet.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+h+'</div>';sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});document.body.appendChild(sheet);return sheet;}

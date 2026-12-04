@@ -119,7 +119,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
   <h3 id="sheetTitle">وثيقة جديدة</h3>
   <div class="fld"><label>نوع الوثيقة</label><div class="types" id="types"></div></div>
   <div class="fld"><label>اسم مخصص (اختياري)</label><input id="fName" type="text" placeholder="مثال: بطاقة البنك، عقد الشقة"></div>
-  <div class="fld"><label>تاريخ الانتهاء</label><input id="fDate" type="date" dir="ltr"></div>
+  <div class="fld"><label>تاريخ الانتهاء</label><input id="fDate" type="text" inputmode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" autocomplete="off"></div>
   <div class="fld"><label>أو جدّد بسرعة</label><div class="rchips" id="rChips"><button type="button" class="mbtn" data-addyr="1">سنة</button><button type="button" class="mbtn" data-addyr="5">٥ سنين</button><button type="button" class="mbtn" data-addyr="10">١٠ سنين</button></div></div>
   <div class="fld"><label>رقم الوثيقة أو ملاحظة (اختياري)</label><input id="fNote" type="text" placeholder="أي حاجة تفتكرك بيها"></div>
   <button class="save" id="saveBtn">حفظ</button>
@@ -258,7 +258,7 @@ function openSheet(doc){
   selType=doc?doc.type:"idcard";
   $("#sheetTitle").textContent=doc?"تعديل الوثيقة":"وثيقة جديدة";
   $("#fName").value=doc?(doc.name||""):"";
-  $("#fDate").value=doc?doc.expiry:"";
+  $("#fDate").value=doc?d2txt(doc.expiry):"";
   $("#fNote").value=doc?(doc.note||""):"";
   $("#saveBtn").textContent=doc?"حفظ التعديل":"حفظ الوثيقة";
   renderTypes();
@@ -272,8 +272,8 @@ function renderTypes(){
   }).join("");
 }
 function saveDoc(){
-  var dt=$("#fDate").value;
-  if(!dt){ toast("اختار تاريخ الانتهاء"); return; }
+  var dt=txt2d($("#fDate").value);
+  if(!dt){ toast("اكتب التاريخ يوم/شهر/سنة"); return; }
   var rec={ id:editId||("d"+Date.now().toString(36)), type:selType,
     name:$("#fName").value.trim(), expiry:dt, note:$("#fNote").value.trim() };
   if(editId){
@@ -297,9 +297,9 @@ $("#types").addEventListener("click",function(e){
 });
 $("#rChips").addEventListener("click",function(e){
   var b=e.target.closest("[data-addyr]"); if(!b) return;
-  var cur=$("#fDate").value||emTodayIso();
-  $("#fDate").value=addYears(cur,+b.dataset.addyr);
-  toast("التاريخ بقى "+fmtDate($("#fDate").value));
+  var cur=txt2d($("#fDate").value)||emTodayIso();
+  $("#fDate").value=d2txt(addYears(cur,+b.dataset.addyr));
+  toast("التاريخ بقى "+fmtDate(addYears(cur,+b.dataset.addyr)));
 });
 $("#tabs").addEventListener("click",function(e){
   var t=e.target.closest("[data-tab]"); if(!t) return;
@@ -362,6 +362,16 @@ function applyCloud(obj){
 
 /* ----- boot ----- */
 /* ----- ورقة الطوارئ ----- */
+function d2txt(iso){ if(!iso) return ""; var p=String(iso).split("-"); if(p.length!==3) return ""; return ai(p[2])+"/"+ai(p[1])+"/"+ai(p[0]); }
+function txt2d(t){
+  var s=String(t||"").replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776);}).replace(/[^0-9]+/g," ").trim();
+  var p=s.split(" "); if(p.length!==3) return "";
+  var d=+p[0],m=+p[1],y=+p[2];
+  if(y<100) y+=2000;
+  if(!(y>=1900&&y<=2200&&m>=1&&m<=12&&d>=1&&d<=31)) return "";
+  var dt=new Date(y,m-1,d); if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d) return "";
+  return y+"-"+("0"+m).slice(-2)+"-"+("0"+d).slice(-2);
+}
 function ai(x){ return String(x).replace(/[0-9]/g,function(c){ return "٠١٢٣٤٥٦٧٨٩"[c]; }); }
 function emNote(s,hide){ return ai(String(s).replace(/[0-9٠-٩A-Za-z]{5,}/g,function(t){ return "\u2066"+(hide?new Array(t.length-3).join("•")+t.slice(-4):t)+"\u2069"; })); }
 function emRows(hide){

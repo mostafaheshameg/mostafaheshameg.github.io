@@ -66,7 +66,8 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 var KEY="qisma.v1";
 var st={v:1,people:[],items:[],extra:0,sd:{},last:[],hist:[],cur:null};
 var nf=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2});
-function money(n){return nf.format(Math.round(n*100)/100)+" ج.م";}
+function numv(v){var t=String(v==null?"":v).replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);}).replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);}).replace(/\u066B/g,".").replace(/[,\u060C\u066C\u00A0\u202F]/g,"").replace(/[^0-9.]/g,"");return t===""?NaN:parseFloat(t);}
+function money(n){return nf.format(Math.round(n*100)/100).replace(/,/g,"٬")+" ج.م";}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.people)&&Array.isArray(o.items)){st=o;if(!st.sd)st.sd={};if(!st.last)st.last=[];if(!st.hist)st.hist=[];if(!("cur" in st))st.cur=null;}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -133,7 +134,7 @@ function histHtml(){
 }
 /* أرقام عربية مقبولة في حقول الأرقام */
 (function(){
-  var AR=/[\u0660-\u0669\u06F0-\u06F9]/;
+  var AR=/(?!)/;
   function lat(v){
     return String(v).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-0x0660); })
                     .replace(/[\u06F0-\u06F9]/g,function(d){ return String(d.charCodeAt(0)-0x06F0); });
@@ -251,7 +252,7 @@ function render(){
   h+=histHtml()+foot()+'</div>';
   var keep=document.getElementById("pn"),v=keep?keep.value:"";
   document.getElementById("app").innerHTML=h;
-  var ex=document.getElementById("ex");if(ex){var ap=function(){var v=parseFloat(ex.value);if(!(v>=0))v=0;if(v>100)v=100;st.extra=Math.round(v*100)/100;save();render();};ex.addEventListener("change",ap);ex.addEventListener("keydown",function(e){if(e.key==="Enter"){ex.blur();}});}
+  var ex=document.getElementById("ex");if(ex){var ap=function(){var v=numv(ex.value);if(!(v>=0))v=0;if(v>100)v=100;st.extra=Math.round(v*100)/100;save();render();};ex.addEventListener("change",ap);ex.addEventListener("keydown",function(e){if(e.key==="Enter"){ex.blur();}});}
   var pn=document.getElementById("pn");if(pn){pn.value=v;pn.addEventListener("keydown",function(e){if(e.key==="Enter")addP();});}
 }
 var sheet=null;
@@ -275,7 +276,7 @@ function itemSheet(id){
     Array.prototype.forEach.call(s.querySelectorAll("[data-ss]"),function(b){b.onclick=function(){var i=+b.getAttribute("data-ss"),k=cur.s.indexOf(i);if(k>-1)cur.s.splice(k,1);else cur.s.push(i);cur.s.sort(function(a,b){return a-b;});draw();};});
     s.querySelector("#no").onclick=closeSheet;
     s.querySelector("#ok").onclick=function(){
-      var a=parseFloat(s.querySelector("#ia").value);if(!(a>0)){toast("اكتب المبلغ");return;}if(!cur.s.length){toast("اختار حد يتقسم عليه");return;}
+      var a=numv(s.querySelector("#ia").value);if(!(a>0)){toast("اكتب المبلغ");return;}if(!cur.s.length){toast("اختار حد يتقسم عليه");return;}
       var p=snap(),t=s.querySelector("#it").value.trim().slice(0,30);
       if(it){it.t=t;it.a=a;it.p=cur.p;it.s=cur.s.slice();}else st.items.push({id:uid(),t:t,a:a,p:cur.p,s:cur.s.slice()});
       save();closeSheet();render();toast(it?"اتحفظ":"اتضاف المصروف","تراجع",function(){restore(p);});
@@ -374,6 +375,6 @@ load();render();
 })();
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=2" defer></script>
+<script src="/mh-digits.js?v=1" defer></script>
 </body>
 </html>
