@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <meta property="og:title" content="قضاء الصيام"><meta property="og:description" content="قضاء الصيام وميعاد الصيانة بالكيلومتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
@@ -64,12 +64,16 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .btn:active{transform:scale(.99)}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:var(--card);color:var(--neg);border:1px solid var(--line)}
+.planchips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.planchips button{min-width:44px;min-height:44px;padding:0 8px;border-radius:12px;border:1px solid var(--line,#e6e3d9);background:var(--card,#fff);color:var(--ink);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.planchips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .hint{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.8}
 .scrim{position:fixed;inset:0;background:rgba(10,10,20,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto}
 .sheet h3{font-family:'QDHead';margin:0 0 10px;font-size:21px;font-weight:700}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;pointer-events:auto;display:flex;gap:10px;align-items:center}.toast button{background:none;border:0;color:var(--gold);font-family:inherit;font-weight:700;font-size:13px;padding:6px;cursor:pointer}
-.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
+.site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
 </head>
 <body>
@@ -78,7 +82,7 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 (function(){
 var KEY="qada.v1",st={yr:[],log:[]};
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.yr)&&Array.isArray(o.log))st=o;}}catch(e){}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.yr)&&Array.isArray(o.log))st=o;}}catch(e){} if(!Array.isArray(st.plan))st.plan=[];}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
@@ -144,10 +148,31 @@ function ramCard(T){var d=toRam();if(d===null||d<=0)return "";var t='<div class=
  if(T.left>0){var w=Math.max(1,Math.ceil(d/7)),per=Math.ceil(T.left/w);t+='<div class="hint" style="margin:0">عليك '+ai(T.left)+' يوم قضاء'+(T.left>d?' ومش هيكفوا الوقت، ابدأ من النهارده':'، يعني حوالي '+ai(per)+' يوم في الأسبوع')+'. الميعاد على تقويم أم القرى وممكن يفرق يوم.</div>';}
  else t+='<div class="hint" style="margin:0">مفيش عليك قضاء. الميعاد على تقويم أم القرى وممكن يفرق يوم.</div>';
  return t+'</div>';}
+var DOW=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+function planCard(T){
+  if(!T.left) return "";
+  var plan=st.plan||[],h='<div class="card"><div class="tots">خطة الأسبوع</div>';
+  h+='<div class="planchips">'+DOW.map(function(n,i){return '<button type="button" class="'+(plan.indexOf(i)>=0?'on':'')+'" data-plan="'+i+'">'+n+'</button>';}).join("")+'</div>';
+  if(!plan.length){h+='<div class="hint" style="margin:0">اختار الأيام اللي تحب تصوم فيها القضاء، والتطبيق يقولك هتخلص إمتى.</div>';return h+'</div>';}
+  var left=T.left,n=0,end=null,dt=new Date();
+  for(var i=1;i<=400&&n<left;i++){dt=new Date(Date.now()+i*864e5);if(plan.indexOf(dt.getDay())>=0){n++;if(n===left)end=dt;}}
+  var per=plan.length;
+  h+='<div class="hint" style="margin:8px 0 0">'+ai(per)+' يوم في الأسبوع · فاضل '+ai(left)+' يوم';
+  if(end)h+=' · تخلص يوم '+ai(end.getDate())+'/'+ai(end.getMonth()+1)+'/'+ai(end.getFullYear());
+  else h+=' · الخطة طويلة عن ٤٠٠ يوم، زوّد الأيام';
+  h+='</div>';
+  var td=new Date().getDay();
+  if(plan.indexOf(td)>=0){
+    var doneToday=st.log.some(function(e){return e.d===today()&&e.k==="q";});
+    h+='<div class="hint" style="margin:6px 0 0;font-weight:800;color:'+(doneToday?'#0f7a54':'#a16207')+'">'+(doneToday?'النهارده من خطتك ✓':'النهارده يوم من خطتك — سجّله من كارت «النهارده»')+'</div>';
+  }
+  return h+'</div>';
+}
 function render(){
  var T=totals(),h='<div class="wrap"><header class="top"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12.4A6.6 6.6 0 1 1 9.6 5a5.4 5.4 0 0 0 7.4 7.4Z"/></svg></span><div><h1>قضاء الصيام</h1><p>عدّاد أيام القضاء والتطوع</p></div></div></header>';
  h+='<div class="card three"><div><div class="tots">لسه عليك</div><div class="big">'+(T.left?ai(T.left):'<span class="z">—</span>')+'</div></div><div><div class="tots">صمت قضاء</div><div class="big">'+(T.q?ai(T.q):'<span class="z">—</span>')+'</div></div><div><div class="tots">صمت تطوع</div><div class="big">'+(T.v?ai(T.v):'<span class="z">—</span>')+'</div></div></div>';
  h+=ramCard(T);
+ h+=planCard(T);
  var lg=st.log.filter(function(e){return e.d===today();})[0];
  var tgt=st.yr.slice().sort(function(a,b){return a.id<b.id?-1:1;}).filter(function(y){return y.n-done(y.id)>0;})[0];
  h+='<div class="card"><div class="tots">النهارده</div>';
@@ -168,7 +193,7 @@ function render(){
  h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button><button class="btn ghost" data-past="1">يوم فات</button></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-shareprog="1" style="width:100%">ابعت تقدمك</button></div></div>';
  if(st.log.length){var L=st.log.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});h+='<div class="card"><h2>السجل</h2>';
   L.forEach(function(e){var y=st.yr.filter(function(z){return z.id===e.y;})[0];h+='<button class="sv" data-log="'+e.id+'"><span class="t"><b>'+dt(e.d)+'</b><small>'+(e.k==="q"?"قضاء"+(y?" · "+esc(y.l):""):"تطوع")+'</small></span></button>';});h+='</div>';}
- h+='<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}
@@ -197,6 +222,7 @@ document.addEventListener("click",function(ev){var t=ev.target,x;
   if(k2==="v"){addLog("v",null,today());}
   else{var tg=st.yr.slice().sort(function(a,b){return a.id<b.id?-1:1;}).filter(function(y){return y.n-done(y.id)>0;})[0];if(tg)addLog("q",tg.id,today());else toast("مفيش أيام قضاء باقية");}
   return;}
+ if((x=t.closest("[data-plan]"))){var pi=+x.getAttribute("data-plan");if(!Array.isArray(st.plan))st.plan=[];var k=st.plan.indexOf(pi);if(k>=0)st.plan.splice(k,1);else st.plan.push(pi);save();render();return;}
  if(t.closest("[data-addy]")){yForm(null);return;}
  if((x=t.closest("[data-yr]"))){var y=st.yr.filter(function(z){return z.id===x.getAttribute("data-yr");})[0];if(y)yForm(y);return;}
  if((x=t.closest("[data-fast]"))){addLog("q",x.getAttribute("data-fast"),today());return;}
