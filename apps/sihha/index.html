@@ -89,6 +89,7 @@ footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:#a
 <div class="card">
   <div class="sub">السجل</div>
   <div id="list"></div>
+  <div id="shwrap" style="display:none"><button class="btn" id="shRead" type="button" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">ابعت قراءاتك</button></div>
 </div>
 </div>
 
@@ -117,6 +118,34 @@ function clsS(v,x){
 function ctxName(x){return x==="f"?"فاطر":x==="m"?"بعد الأكل":"عشوائي";}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function ai(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});}
+function rdW(n){
+ if(n===1)return "قراءة واحدة";
+ if(n===2)return "قراءتين";
+ var s=ai(n);
+ if(n>=3&&n<=10)return s+" قراءات";
+ return s+" قراءة";
+}
+function shareText(){
+ var en=st.en.slice().sort(function(a,b){return a.d<b.d?1:-1;});
+ if(!en.length){alert("مفيش قراءات لسه");return;}
+ var L=["ضغط وسكر — سجل قراءاتي"];
+ var w=Date.now()-7*864e5;
+ var pw=st.en.filter(function(e){return e.t==="p"&&new Date(e.d).getTime()>=w;});
+ var sw=st.en.filter(function(e){return e.t==="s"&&new Date(e.d).getTime()>=w;});
+ var parts=[];
+ if(pw.length){parts.push("الضغط "+ai(Math.round(pw.reduce(function(a,e){return a+e.s;},0)/pw.length)+"/"+Math.round(pw.reduce(function(a,e){return a+e.b;},0)/pw.length))+" ("+rdW(pw.length)+")");}
+ if(sw.length){parts.push("السكر "+ai(Math.round(sw.reduce(function(a,e){return a+e.v;},0)/sw.length))+" مجم ("+rdW(sw.length)+")");}
+ if(parts.length)L.push("متوسط آخر ٧ أيام: "+parts.join(" · "));
+ L.push("");
+ en.slice(0,10).forEach(function(e){
+   L.push("· "+fmtDt(e.d)+" — "+(e.t==="p"?"ضغط "+ai(e.s+"/"+e.b):"سكر "+ai(e.v)+" مجم ("+ctxName(e.x)+")"));
+ });
+ if(en.length>10)L.push("(آخر ١٠ من "+ai(en.length)+" قراءة)");
+ L.push("","سجل شخصي، مش نصيحة طبية.");
+ var tx=L.join("\n");
+ if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
+ window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+}
 function render(){
   var list=document.getElementById("list");
   var en=st.en.slice().sort(function(a,b){return a.d<b.d?1:-1;});
@@ -135,6 +164,7 @@ function render(){
   var h="";
   if(pw.length){var ms=Math.round(pw.reduce(function(a,e){return a+e.s;},0)/pw.length),md=Math.round(pw.reduce(function(a,e){return a+e.b;},0)/pw.length);h+='<div class="avg"><span>الضغط ('+ai(pw.length)+' قراءة)</span><b>'+ai(ms+"/"+md)+'</b></div>';}
   if(sw.length){var mv=Math.round(sw.reduce(function(a,e){return a+e.v;},0)/sw.length);h+='<div class="avg"><span>السكر ('+ai(sw.length)+' قراءة)</span><b>'+ai(mv)+' مجم</b></div>';}
+  var shw=document.getElementById("shwrap");if(shw)shw.style.display=st.en.length?"":"none";
   document.getElementById("avgCard").style.display=h?"":"none";
   document.getElementById("avgs").innerHTML=h;
   var sk=streakInfo(),sc=document.getElementById("stkCard"),sl=document.getElementById("stk");
@@ -190,6 +220,7 @@ function setMode(m){
   document.getElementById("rowP").style.display=m==="p"?"":"none";
   document.getElementById("rowS").style.display=m==="s"?"":"none";
 }
+document.getElementById("shRead").addEventListener("click",function(){shareText();});
 document.getElementById("tP").addEventListener("click",function(){setMode("p");});
 document.getElementById("tS").addEventListener("click",function(){setMode("s");});
 document.getElementById("add").addEventListener("click",function(){
