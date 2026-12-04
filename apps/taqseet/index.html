@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <meta property="og:title" content="حاسبة التقسيط"><meta property="og:description" content="حاسبة التقسيط وميعاد الصيانة بالكيلومتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
@@ -56,8 +56,8 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .hint{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.75}
 .chip[data-copya]{width:100%;justify-content:center;min-height:44px;border:1px dashed var(--line);background:var(--bg);border-radius:12px;font:inherit;font-size:12.5px;font-weight:700;color:var(--accent);cursor:pointer;margin-top:8px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;pointer-events:auto;display:flex;gap:10px;align-items:center}.toast button{background:none;border:0;color:#f0b429;font-family:inherit;font-weight:700;font-size:13px;padding:6px;cursor:pointer}
-.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
-footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
+.site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
 </head>
 <body>
@@ -111,14 +111,14 @@ function cmpHtml(){
  var w=d<0?na:nb;
  return '<div class="cmpc">'+esc(w)+' أرخص بـ '+fmt(Math.abs(d))+' ج.م في الآخر.</div><div class="hint">المقارنة على اللي هتدفعه في الآخر بس، حتى لو سعر الكاش مختلف بين الاتنين.</div>';
 }
-function field(i,k,l,ph){return '<div><label for="f'+i+k+'">'+l+'</label><input id="f'+i+k+'" data-o="'+i+'" data-f="'+k+'" inputmode="decimal" placeholder="'+ph+'" aria-label="'+l+'" value="'+esc(st.o[i][k])+'"></div>';}
+function field(i,k,l,ph){return '<div><label for="f'+i+k+'">'+l+'</label><input id="f'+i+k+'" data-o="'+i+'" data-f="'+k+'" inputmode="decimal" placeholder="'+ph+'" aria-label="'+l+'" value="'+esc((String(st.o[i][k])==="0"||String(st.o[i][k])==="٠")?"":st.o[i][k])+'"></div>';}
 function optHtml(i){
  var o=st.o[i],h='<div class="card opt"><h2>'+(i?"الخيار ب":"الخيار أ")+'</h2><input data-o="'+i+'" data-f="n" maxlength="20" placeholder="اسم (مثلا: المحل)" aria-label="اسم الخيار" value="'+esc(o.n)+'">';
  if(i&&(String(st.o[0].c).trim()!==""||String(st.o[0].k).trim()!==""))h+='<button class="chip" data-copya="1" style="margin-top:8px;width:100%;justify-content:center;min-height:44px">هات سعر الكاش والشهور من أ</button>';
  h+='<div class="seg"><button class="chip'+(o.m==="i"?" on":"")+'" data-m="'+i+':i">عارف القسط</button><button class="chip'+(o.m==="r"?" on":"")+'" data-m="'+i+':r">عارف النسبة</button></div>';
- h+='<div class="grid2">'+field(i,"c","سعر الكاش","٠")+field(i,"d","المقدم","٠");
- if(o.m==="i")h+=field(i,"i","القسط الشهري","٠")+field(i,"k","عدد الشهور","١٢");
- else h+=field(i,"r","النسبة السنوية ٪","٠")+field(i,"k","عدد الشهور","١٢");
+ h+='<div class="grid2">'+field(i,"c","سعر الكاش","٥٠٠٠٠")+field(i,"d","المقدم","مثلا ١٠٠٠٠");
+ if(o.m==="i")h+=field(i,"i","القسط الشهري","٢٥٠٠")+field(i,"k","عدد الشهور","١٢");
+ else h+=field(i,"r","النسبة السنوية ٪","١٥")+field(i,"k","عدد الشهور","١٢");
  h+='</div>';
  if(o.m==="r")h+='<div class="seg"><button class="chip'+(o.t==="f"?" on":"")+'" data-t="'+i+':f">ثابتة على أصل المبلغ</button><button class="chip'+(o.t==="d"?" on":"")+'" data-t="'+i+':d">متناقصة على الباقي</button></div><div class="hint">'+(o.t==="f"?"الفايدة = المبلغ المتقسط × النسبة × السنين، وتتقسم على الشهور.":"الفايدة كل شهر على اللي لسه باقي من المبلغ.")+'</div>';
  h+='<div id="r'+i+'">'+resHtml(o)+'</div></div>';return h;
@@ -149,7 +149,7 @@ function toast(t,act,fn){
 }
 function render(){
  var h='<div class="wrap"><header class="top"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><div><h1>حاسبة التقسيط</h1><p>شوف هتدفع كام في الآخر قبل ما توقّع</p></div></div></header>'+optHtml(0)+optHtml(1)+'<div class="card" id="cmp" style="'+(cmpHtml()?"":"display:none")+'">'+cmpHtml()+'</div>'+'<div class="row" id="cmpShare" style="'+(cmpHtml()?"":"display:none")+'"><button class="btn ghost full" id="shCmp">ابعت المقارنة</button></div>';
- h+='<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 document.addEventListener("input",function(e){var t=e.target,i=t.getAttribute&&t.getAttribute("data-o");if(i===null||i===undefined)return;i=+i;st.o[i][t.getAttribute("data-f")]=t.value;save();

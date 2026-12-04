@@ -53,8 +53,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .empty b{display:block;color:var(--ink2);font-size:13.5px;font-weight:600;margin-bottom:4px}
 .sub{font-size:12px;font-weight:600;color:var(--ink2);margin:0 0 8px}
 .dw{position:relative}.dw #dt{width:100%;cursor:pointer;font-size:14px;font-weight:600;min-height:50px}.dw #dtp{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-footer.site{position:static;margin-top:22px;background:transparent;color:var(--ink3);border-top:1px solid var(--line);font-size:11px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:14px 8px;text-align:center;line-height:1.8}
-footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
+footer.site{position:static;margin-top:22px;background:transparent;color:var(--ink3);border-top:1px solid var(--line);font-size:11px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 12px;padding:14px 8px;text-align:center;line-height:1.8}
 footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:var(--ink2);text-decoration:none}
 </style>
 </head>
@@ -70,14 +69,12 @@ footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:va
   </div>
   <div id="rowP">
     <div class="two">
-      <div><div class="lbl">الضغط العالي (الانقباضي)</div><input id="sys" type="text" inputmode="numeric" min="50" max="260"></div>
-      <div><div class="lbl">الضغط الواطي (الانبساطي)</div><input id="dia" type="text" inputmode="numeric" min="30" max="160"></div>
+      <div><div class="lbl">الضغط العالي (الانقباضي)</div><input id="sys" type="text" inputmode="numeric" min="50" max="260" placeholder="١٢٠"></div>
+      <div><div class="lbl">الضغط الواطي (الانبساطي)</div><input id="dia" type="text" inputmode="numeric" min="30" max="160" placeholder="٨٠"></div>
     </div>
-    <div class="hintx" style="margin-top:6px;font-size:11.5px;color:var(--ink3)">مثال: ضغط ١٢٠/٨٠ الصبح</div>
   </div>
   <div id="rowS" style="display:none">
-    <div class="lbl">قراءة السكر (مجم/دل)</div><input id="sg" type="text" inputmode="numeric" min="30" max="600">
-    <div class="hintx" style="margin-top:6px;font-size:11.5px;color:var(--ink3)">مثال: سكر ١٠٠ مجم فاطر</div>
+    <div class="lbl">قراءة السكر (مجم/دل)</div><input id="sg" type="text" inputmode="numeric" min="30" max="600" placeholder="١٠٠">
     <div class="lbl">القراءة دي إيه؟</div>
     <select id="ctx">
       <option value="f">فاطر (صايم)</option>
@@ -107,7 +104,7 @@ footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:va
 </div>
 </div>
 
-<footer class="site"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
+<footer class="site"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 
 <script>
 (function(){
@@ -399,7 +396,7 @@ if(window.MHAuth){
     if(!wrap||document.getElementById('shNtf'))return;
     var b=document.createElement('div');b.id='shNtf';
     b.innerHTML='<h2>تذكير القياس</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب من الموبايل.')+'</p>'+
-      '<div class="row2"><input type="time" id="shT" value="'+getT()+'" aria-label="ميعاد التذكير">'+
+      '<div class="row2"><input type="hidden" id="shT" value="'+getT()+'"><div class="mhTw" data-i="shT"></div>'+
       '<button type="button" id="shTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="shTest">اختبر التذكير</button></div>';
     var ft=wrap.querySelector('footer'); if(ft)wrap.insertBefore(b,ft); else wrap.appendChild(b);
@@ -423,5 +420,58 @@ if(window.MHAuth){
 })();
 </script>
 
+
+<style id="mh-tw-css">
+.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto}
+.mhTw select{min-height:44px;flex:0 0 auto;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
+.mhTw-c{font-weight:800;opacity:.65}
+.mhTw-p{min-height:44px;min-width:46px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
+</style>
+
+<script id="mh-tw-js">
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]});}
+  function pad(n){return (n<10?'0':'')+n;}
+  function parse(v){var p=String(v||'20:00').split(':'),h=parseInt(p[0],10),m=parseInt(p[1],10);if(isNaN(h))h=20;if(isNaN(m))m=0;return {h:(h%24+24)%24,m:(m%60+60)%60};}
+  function fmt(v){var p=parse(v),h=p.h%12;if(h===0)h=12;return ar(h)+':'+(p.m<10?AR[0]:'')+ar(p.m)+' '+(p.h>=12?'م':'ص');}
+  function build(wrap){
+    if(wrap.getAttribute('data-built'))return;
+    var inp=document.getElementById(wrap.getAttribute('data-i'));
+    if(!inp)return;
+    wrap.setAttribute('data-built','1');
+    var v=parse(inp.value),h12=v.h%12;if(h12===0)h12=12;var pm=v.h>=12;
+    var hs='',ms='',i;
+    for(i=1;i<=12;i++)hs+='<option value="'+i+'"'+(i===h12?' selected':'')+'>'+ar(i)+'</option>';
+    for(i=0;i<60;i++)ms+='<option value="'+i+'"'+(i===v.m?' selected':'')+'>'+(i<10?AR[0]:'')+ar(i)+'</option>';
+    wrap.innerHTML='<select class="mhTw-h" aria-label="الساعة">'+hs+'</select>'+
+      '<span class="mhTw-c">:</span>'+
+      '<select class="mhTw-m" aria-label="الدقيقة">'+ms+'</select>'+
+      '<button type="button" class="mhTw-p" aria-label="ص/م">'+(pm?'م':'ص')+'</button>';
+    var selH=wrap.querySelector('.mhTw-h'),selM=wrap.querySelector('.mhTw-m'),btn=wrap.querySelector('.mhTw-p');
+    function apply(){
+      var h=parseInt(selH.value,10)%12, m=parseInt(selM.value,10), pm2=btn.textContent==='م';
+      if(pm2)h+=12;
+      var val=pad(h)+':'+pad(m);
+      inp.value=val;
+      try{inp.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}
+      setTimeout(function(){
+        var ts=document.querySelectorAll('[id$="Toast"]');
+        for(var k=0;k<ts.length;k++){ if((ts[k].textContent||'').indexOf('الميعاد')>-1) ts[k].textContent='الميعاد بقى '+fmt(val); }
+      },0);
+    }
+    selH.addEventListener('change',apply);
+    selM.addEventListener('change',apply);
+    btn.addEventListener('click',function(){btn.textContent=btn.textContent==='م'?'ص':'م';apply();});
+  }
+  function scan(){
+    var ws=document.querySelectorAll('.mhTw:not([data-built])');
+    for(var i=0;i<ws.length;i++)build(ws[i]);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+  setInterval(scan,700);
+  document.addEventListener('DOMContentLoaded',function(){try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}});
+})();
+</script>
 </body>
 </html>

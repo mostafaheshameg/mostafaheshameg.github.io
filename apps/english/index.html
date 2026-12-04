@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- © 2026 مصطفى هشام. جميع الحقوق محفوظة. -->
+<!-- © ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -8,7 +8,7 @@
 <meta name="description" content="اختار المدة اللي تناسبك (أسبوع، شهر، سنة…) والتطبيق يبني لك خطة يومية: كلمات ونطق وقاموس واختبارات كتير وسلسلة أيام، من غير نت.">
 <meta name="theme-color" content="#4338ca">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -166,6 +166,12 @@ nav.nav button.on{color:var(--accent)}
 <script src="data.js"></script>
 <script src="data-x1.js"></script>
 <script src="data-x2.js"></script>
+<style id="en-path-css">
+.today-path{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;font-weight:800}
+.today-path .tp{flex:1 1 0;text-align:center;padding:8px 4px;border-radius:11px;border:1px solid var(--line);opacity:.65}
+.today-path .tp.on{opacity:1;border-color:var(--accent);background:rgba(0,0,0,.05)}
+.today-path .tpl{opacity:.4}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -179,7 +185,7 @@ nav.nav button.on{color:var(--accent)}
   </header>
   <div id="view"></div>
 </div>
-<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
+<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 <nav class="nav" id="nav">
   <button data-t="home" class="on"><span class="i">🏠</span>اليوم</button>
   <button data-t="plan"><span class="i">🗺️</span>الخطة</button>
@@ -272,7 +278,25 @@ function pickVoice(){
   voice=best?best.v:null;
 }
 function ttsOk(){return !!(window.speechSynthesis&&window.SpeechSynthesisUtterance)}
-if(ttsOk()){pickVoice();try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){speechSynthesis.onvoiceschanged=pickVoice}}
+if(ttsOk()){pickVoice();pickArVoice();try{speechSynthesis.addEventListener("voiceschanged",function(){pickVoice();pickArVoice()})}catch(e){speechSynthesis.onvoiceschanged=function(){pickVoice();pickArVoice()}}}
+var arVoice=null;
+function pickArVoice(){
+  try{
+    var vs=speechSynthesis.getVoices()||[];
+    for(var i=0;i<vs.length;i++){var l=(vs[i].lang||"").toLowerCase();if(l.indexOf("ar")===0){arVoice=vs[i];return}}
+  }catch(e){}
+}
+function speakAr(text,slow){
+  if(!ttsOk()){toast("الصوت مش متاح على الجهاز ده");return}
+  try{
+    if(!arVoice)pickArVoice();
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=arVoice?arVoice.lang:"ar-EG";if(arVoice)u.voice=arVoice;
+    u.rate=slow?0.7:0.95;u.pitch=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
 function speak(text,slow){
   if(!ttsOk()){toast("الصوت مش متاح على الجهاز ده");return}
   try{
@@ -430,7 +454,13 @@ function homeHtml(){
   h+='<div class="bar"><i style="width:'+pct+'%"></i></div><p style="margin:6px 0 0;font-size:12px">'+ar(lvD)+' من '+ar(lvN)+' ('+ar(pct)+'٪) · مستوى '+LV().id+'</p>';
   if(!finished){
     var n=want>0?Math.min(want,12):5;
-    h+='<div style="margin-top:12px"><button class="btn" id="bLesson">'+(want>0?"ابدأ درس اليوم ("+ar(n)+")":"درس إضافي ("+ar(n)+" كلمات)")+'</button></div>';
+    var stepLbl,stepN;
+    if(want>0&&!dn.lesson){stepLbl="ابدأ درس النهاردة ("+ar(n)+" كلمة)";stepN=1}
+    else if(due>0&&!dn.review){stepLbl="راجع "+ar(due)+" كلمة مستحقة";stepN=2}
+    else if(S.ptr>=1&&!dn.mix){stepLbl="اختبار سريع (١٠ أسئلة)";stepN=3}
+    else {stepLbl="درس إضافي ("+ar(n)+" كلمات)";stepN=1}
+    h+='<div class="today-path" aria-label="مسار النهاردة"><span class="tp'+(dn.lesson?" on":"")+'">١ درس</span><span class="tpl">›</span><span class="tp'+(dn.review?" on":"")+'">٢ مراجعة</span><span class="tpl">›</span><span class="tp'+(dn.mix?" on":"")+'">٣ اختبار</span></div>';
+    h+='<div style="margin-top:8px"><button class="btn" id="bNext" data-step="'+stepN+'">'+stepLbl+'</button></div>';
     if(want>12)h+='<p style="margin:6px 0 0;font-size:12px">مقسّم على أجزاء، كل جزء ١٢ كلمة.</p>';
   }else h+='<div style="margin-top:12px"><button class="btn" id="bExam">ابدأ امتحان مستوى '+LV().id+'</button></div>';
   h+='</div>';
@@ -439,10 +469,10 @@ function homeHtml(){
   h+='<div class="card"><h2>مهام النهارده</h2><div class="tasks">';
   h+=taskBtn("tLesson","📚","درس الكلمات",dn.lesson?"خلصته ✓":(want>0?ar(want)+" كلمة":"مفيش جديد"),dn.lesson);
   h+=taskBtn("tReview","🔁","مراجعة",due?ar(due)+" كلمة مستحقة":"مفيش مستحق",dn.review||(!due&&S.ptr>0&&false),due===0);
-  h+=taskBtn("tMix","🎯","اختبار اليوم",dn.mix?"خلصته ✓":"١٠ أسئلة متنوعة",dn.mix,S.ptr<4);
+  h+=taskBtn("tMix","🎯","اختبار اليوم",dn.mix?"خلصته ✓":"١٠ أسئلة متنوعة",dn.mix,S.ptr<1);
   h+='</div></div>';
   var w=wordOfDay();
-  if(w)h+='<div class="card"><h2>كلمة اليوم</h2><div class="word" style="margin:0"><button class="spk" data-say="'+esc(w.en)+'" aria-label="نطق">🔊</button><div class="t"><div class="w"><span class="en">'+esc(w.en)+'</span></div><div class="m">'+esc(w.ar)+'</div><div class="pr">'+esc(w.pr)+'</div><div class="ex"><span class="en">'+esc(w.ex)+'</span><br>'+esc(w.exa)+'</div></div><button class="spk slow" data-slow="'+esc(w.en)+'" aria-label="نطق بطيء">🐢</button></div></div>';
+  if(w)h+='<div class="card"><h2>كلمة اليوم</h2><div class="word" style="margin:0"><button class="spk" data-say="'+esc(w.en)+'" aria-label="نطق">🔊</button><div class="t"><div class="w"><span class="en">'+esc(w.en)+'</span></div><div class="m">'+esc(w.ar)+' <button class="spk ar" style="display:inline-flex;vertical-align:middle;width:36px;height:36px;font-size:14px;flex:none" data-sayar="'+esc(w.ar)+'" aria-label="نطق عربي">ع🔊</button></div><div class="pr">'+esc(w.pr)+'</div><div class="ex"><span class="en">'+esc(w.ex)+'</span><br>'+esc(w.exa)+'</div></div><button class="spk slow" data-slow="'+esc(w.en)+'" aria-label="نطق بطيء">🐢</button></div></div>';
   var tipU=latestTip();
   if(tipU)h+='<div class="tipc"><b>قاعدة سريعة: '+esc(tipU.t)+'</b><br>'+esc(tipU.tip)+'</div>';
   h+='<div class="card"><h2>الأبجدية بالنطق</h2><div class="muted" style="margin-bottom:8px">اضغط على حرف تسمع اسمه وكلمة عليه.</div><button class="btn sec sm" id="bAlpha">افتح الحروف</button></div>';
@@ -491,12 +521,12 @@ function drillHtml(){
   function dr(id,e,t,s,dis){if(dis){var RS={review:"مفيش كلمات مستحقة دلوقتي",mix:"بيفتح بعد ما تتعلم ٤ كلمات",listen:"بيفتح بعد ٤ كلمات (ومحتاج صوت الجهاز)",spell:"بيفتح بعد ما تتعلم ٤ كلمات",order:"بيفتح بعد ما تتعلم ٦ كلمات",match:"بيفتح بعد ما تتعلم ٥ كلمات",speed:"بيفتح بعد ما تتعلم ٦ كلمات",weak:"لسه مفيش كلمات صعبة"};if(RS[id])s=RS[id];}return '<button class="dr" data-dr="'+id+'"'+(dis?" disabled":"")+'><span class="e">'+e+'</span><b>'+t+'</b><span>'+s+'</span></button>'}
   var h='<div class="card"><h2>تدرّب واختبر نفسك</h2><div class="muted">كل ما تتدرب أكتر الكلمة بتثبت. كل إجابة صح بتديك نقاط.</div></div><div class="drill">';
   h+=dr("review","🔁","مراجعة مستحقة",ar(dueItems().length)+" كلمة",dueItems().length===0);
-  h+=dr("mix","🎯","اختبار متنوع","١٠ أسئلة من اللي اتعلمته",L<4);
-  h+=dr("listen","🎧","اختبار سماع","اسمع واختار الكلمة",L<4||!ttsOk());
-  h+=dr("spell","⌨️","تهجئة","اكتب الكلمة صح",L<4);
-  h+=dr("order","🧩","رتّب الجملة","اعمل الجملة من كلمات",L<6);
-  h+=dr("match","🔗","وصّل الكلمات","إنجليزي بعربي",L<5);
-  h+=dr("speed","⏱️","جولة سرعة","٦٠ ثانية، كام إجابة؟",L<6);
+  h+=dr("mix","🎯","اختبار متنوع","١٠ أسئلة من اللي اتعلمته",L<1);
+  h+=dr("listen","🎧","اختبار سماع","اسمع واختار الكلمة",!ttsOk());
+  h+=dr("spell","⌨️","تهجئة","اكتب الكلمة صح",L<1);
+  h+=dr("order","🧩","رتّب الجملة","اعمل الجملة من كلمات",L<2);
+  h+=dr("match","🔗","وصّل الكلمات","إنجليزي بعربي",L<1);
+  h+=dr("speed","⏱️","جولة سرعة","٦٠ ثانية، كام إجابة؟",L<2);
   h+=dr("weak","💪","كلماتي الصعبة",ar(w)+" كلمة غلطت فيها",w===0);
   h+=dr("final","👑","امتحان مستوى "+LV().id,"٣٠ سؤال من المستوى",S.ptr-LV().from<50);
   h+='</div>';
@@ -881,7 +911,7 @@ function cardStep(ls){
   $("#ovBar").style.width=Math.round(ls.k/ls.batch.length*50)+"%";
   $("#ovCnt").textContent=ar(ls.k+1)+"/"+ar(ls.batch.length);
   var u=UNITS[it.u];
-  body.innerHTML='<div class="q-title">'+u.e+' '+esc(u.t)+' · كلمة جديدة</div><div class="q-main" style="padding:22px 14px"><div class="big" style="font-size:36px"><span class="en">'+esc(it.en)+'</span></div><div class="sub" style="font-size:15px;margin-top:6px">'+esc(it.pr)+'</div><div class="row" style="margin:12px 0;justify-content:center"><button class="spk" style="flex:none;width:64px;height:64px;font-size:28px" data-say="'+esc(it.en)+'" aria-label="نطق">🔊</button><button class="spk slow" style="flex:none;width:64px;height:64px;font-size:26px" data-slow="'+esc(it.en)+'" aria-label="نطق بطيء">🐢</button></div><div class="big ar" style="margin-top:6px">'+esc(it.ar)+'</div></div><div class="card" style="margin-top:0"><div class="muted">مثال</div><div style="font-size:18px;font-weight:700;margin:4px 0"><span class="en">'+esc(it.ex)+'</span></div><div class="muted">'+esc(it.exa)+'</div><button class="chip" style="margin-top:8px" data-say="'+esc(it.ex)+'">🔊 اسمع الجملة</button></div>'+(ls.k===0&&u.tip&&u.from===it.id?'<div class="tipc"><b>قاعدة الوحدة</b><br>'+esc(u.tip)+'</div>':'');
+  body.innerHTML='<div class="q-title">'+u.e+' '+esc(u.t)+' · كلمة جديدة</div><div class="q-main" style="padding:22px 14px"><div class="big" style="font-size:36px"><span class="en">'+esc(it.en)+'</span></div><div class="sub" style="font-size:15px;margin-top:6px">'+esc(it.pr)+'</div><div class="row" style="margin:12px 0;justify-content:center"><button class="spk" style="flex:none;width:64px;height:64px;font-size:28px" data-say="'+esc(it.en)+'" aria-label="نطق">🔊</button><button class="spk slow" style="flex:none;width:64px;height:64px;font-size:26px" data-slow="'+esc(it.en)+'" aria-label="نطق بطيء">🐢</button></div><div class="big ar" style="margin-top:6px">'+esc(it.ar)+' <button class="spk ar" style="display:inline-flex;vertical-align:middle;width:40px;height:40px;font-size:16px;flex:none" data-sayar="'+esc(it.ar)+'" aria-label="نطق عربي">ع🔊</button></div></div><div class="card" style="margin-top:0"><div class="muted">مثال</div><div style="font-size:18px;font-weight:700;margin:4px 0"><span class="en">'+esc(it.ex)+'</span></div><div class="muted">'+esc(it.exa)+'</div><button class="chip" style="margin-top:8px" data-say="'+esc(it.ex)+'">🔊 اسمع الجملة</button></div>'+(ls.k===0&&u.tip&&u.from===it.id?'<div class="tipc"><b>قاعدة الوحدة</b><br>'+esc(u.tip)+'</div>':'');
   foot.innerHTML='<button class="btn" id="cNext">'+(ls.k===ls.batch.length-1?"ابدأ التمرين":"التالي")+'</button>';
   $("#cNext").onclick=function(){if(ls.k<ls.batch.length-1){ls.k++;cardStep(ls)}else lessonQuiz(ls)};
   setTimeout(function(){if($("#ov").classList.contains("open")&&sess&&sess.mode==="lessoncards")speak(it.en)},200);
@@ -950,13 +980,14 @@ function openAlpha(){
 
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
-  var t=e.target.closest?e.target.closest("[data-say],[data-slow],[data-fav],[data-del],[data-ut],[data-dr]"):null;
+  var t=e.target.closest?e.target.closest("[data-say],[data-slow],[data-sayar],[data-fav],[data-del],[data-ut],[data-dr]"):null;
   if(!t)return;
   if(t.hasAttribute("data-say")){e.preventDefault();speak(t.getAttribute("data-say"),false);return}
   if(t.hasAttribute("data-slow")){e.preventDefault();speak(t.getAttribute("data-slow"),true);return}
   if(t.hasAttribute("data-fav")){var id=t.getAttribute("data-fav");if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();t.classList.toggle("on");return}
   if(t.hasAttribute("data-del")){S.custom.splice(+t.getAttribute("data-del"),1);save();bindDict();return}
   if(t.hasAttribute("data-ut")&&!t.disabled){runDrill("unit",+t.getAttribute("data-ut"));return}
+  if(t.hasAttribute("data-sayar")){speakAr(t.getAttribute("data-sayar"));return}
   if(t.hasAttribute("data-dr")&&!t.disabled){runDrill(t.getAttribute("data-dr"));return}
 });
 document.addEventListener("click",function(e){
@@ -971,11 +1002,12 @@ $("#ovClose").onclick=function(){
 $("#acctBtn").onclick=function(){if(window.MHAuth)MHAuth.open();else toast("الحساب مش متاح دلوقتي")};
 $("#view").addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t)return;var id=t.id;
-  if(id==="bLesson")startLesson();
+  if(id==="bNext"){var st=+(el.getAttribute("data-step")||1);if(st===2)runDrill("review");else if(st===3)runDrill("mix");else startLesson()}
+  else if(id==="bLesson")startLesson();
   else if(id==="bExam")runDrill("final");
   else if(id==="tLesson"){if(wantToday()>0||S.ptr<END())startLesson()}
   else if(id==="tReview")runDrill("review");
-  else if(id==="tMix"){if(S.ptr>=4)runDrill("mix");else toast("اتعلم كام كلمة الأول")}
+  else if(id==="tMix"){if(S.ptr>=1)runDrill("mix");else toast("ابدأ درسك الأول الأول")}
   else if(id==="bAlpha")openAlpha();
   else if(id==="bChange"){setupMode=true;setupDays=S.plan.days;render()}
   else if(id==="tgSound"){S.st.sound=!S.st.sound;save();render();if(S.st.sound)beep(true)}

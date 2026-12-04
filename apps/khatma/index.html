@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a52'/%3E%3Cpath d='M32 18c-6-4-14-4-20-1v30c6-3 14-3 20 1 6-4 14-4 20-1V17c-6-3-14-3-20 1z' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M32 18v30' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
 <meta property="og:title" content="ختمة العيلة"><meta property="og:description" content="وزّع أجزاء القرآن على العيلة وتابع مين خلّص."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
@@ -69,7 +69,8 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto}
 .sheet h3{margin:0 0 10px;font-size:18px;font-weight:700}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;pointer-events:auto;display:flex;gap:10px;align-items:center}.toast button{background:none;border:0;color:#e9b26a;font-family:inherit;font-weight:700;font-size:13px;padding:6px;cursor:pointer}
-.site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
+.site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
 </head>
 <body>
@@ -94,7 +95,7 @@ function restore(s){st.juz=JSON.parse(s);save();render();}
 function counts(){var d=0,c=0,f=[];st.juz.forEach(function(j,i){if(j.d)d++;else if(j.w)c++;else f.push(i+1);});return {d:d,c:c,f:f};}
 function title(){return st.name||"ختمة العيلة";}
 function names(){var s={},a=[];st.juz.forEach(function(j){if(j.w&&!s[j.w]){s[j.w]=1;a.push(j.w);}});return a.slice(0,8);}
-function foot(){return '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
+function foot(){return '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
 function fa(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,a=[];while((n=w.nextNode())){var p=n.parentNode;if(p&&(p.closest&&p.closest("[dir=ltr],textarea,script,style")))continue;a.push(n);}a.forEach(function(t){t.nodeValue=ai(t.nodeValue);});}
 function cntJ(n){
@@ -284,7 +285,7 @@ load();render();
     if(!wrap||document.getElementById('khNtf'))return;
     var b=document.createElement('div');b.id='khNtf';
     b.innerHTML='<h2>تذكير الورد</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب من الموبايل.')+'</p>'+
-      '<div class="row2"><input type="time" id="khT" value="'+getT()+'" aria-label="ميعاد التذكير">'+
+      '<div class="row2"><input type="hidden" id="khT" value="'+getT()+'"><div class="mhTw" data-i="khT"></div>'+
       '<button type="button" id="khTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="khTest">اختبر التذكير</button></div>';
     var ft=wrap.querySelector('footer'); if(ft)wrap.insertBefore(b,ft); else wrap.appendChild(b);
@@ -308,5 +309,58 @@ load();render();
 })();
 </script>
 
+
+<style id="mh-tw-css">
+.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto}
+.mhTw select{min-height:44px;flex:0 0 auto;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
+.mhTw-c{font-weight:800;opacity:.65}
+.mhTw-p{min-height:44px;min-width:46px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
+</style>
+
+<script id="mh-tw-js">
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]});}
+  function pad(n){return (n<10?'0':'')+n;}
+  function parse(v){var p=String(v||'20:00').split(':'),h=parseInt(p[0],10),m=parseInt(p[1],10);if(isNaN(h))h=20;if(isNaN(m))m=0;return {h:(h%24+24)%24,m:(m%60+60)%60};}
+  function fmt(v){var p=parse(v),h=p.h%12;if(h===0)h=12;return ar(h)+':'+(p.m<10?AR[0]:'')+ar(p.m)+' '+(p.h>=12?'م':'ص');}
+  function build(wrap){
+    if(wrap.getAttribute('data-built'))return;
+    var inp=document.getElementById(wrap.getAttribute('data-i'));
+    if(!inp)return;
+    wrap.setAttribute('data-built','1');
+    var v=parse(inp.value),h12=v.h%12;if(h12===0)h12=12;var pm=v.h>=12;
+    var hs='',ms='',i;
+    for(i=1;i<=12;i++)hs+='<option value="'+i+'"'+(i===h12?' selected':'')+'>'+ar(i)+'</option>';
+    for(i=0;i<60;i++)ms+='<option value="'+i+'"'+(i===v.m?' selected':'')+'>'+(i<10?AR[0]:'')+ar(i)+'</option>';
+    wrap.innerHTML='<select class="mhTw-h" aria-label="الساعة">'+hs+'</select>'+
+      '<span class="mhTw-c">:</span>'+
+      '<select class="mhTw-m" aria-label="الدقيقة">'+ms+'</select>'+
+      '<button type="button" class="mhTw-p" aria-label="ص/م">'+(pm?'م':'ص')+'</button>';
+    var selH=wrap.querySelector('.mhTw-h'),selM=wrap.querySelector('.mhTw-m'),btn=wrap.querySelector('.mhTw-p');
+    function apply(){
+      var h=parseInt(selH.value,10)%12, m=parseInt(selM.value,10), pm2=btn.textContent==='م';
+      if(pm2)h+=12;
+      var val=pad(h)+':'+pad(m);
+      inp.value=val;
+      try{inp.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}
+      setTimeout(function(){
+        var ts=document.querySelectorAll('[id$="Toast"]');
+        for(var k=0;k<ts.length;k++){ if((ts[k].textContent||'').indexOf('الميعاد')>-1) ts[k].textContent='الميعاد بقى '+fmt(val); }
+      },0);
+    }
+    selH.addEventListener('change',apply);
+    selM.addEventListener('change',apply);
+    btn.addEventListener('click',function(){btn.textContent=btn.textContent==='م'?'ص':'م';apply();});
+  }
+  function scan(){
+    var ws=document.querySelectorAll('.mhTw:not([data-built])');
+    for(var i=0;i<ws.length;i++)build(ws[i]);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+  setInterval(scan,700);
+  document.addEventListener('DOMContentLoaded',function(){try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}});
+})();
+</script>
 </body>
 </html>
