@@ -282,7 +282,7 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
           <b><svg class="ic"><use href="#i-shop"/></svg> كشك الحارة - كريديتك: <span id="crCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
           <div id="shopRows"></div>
         </div>
-        <p style="text-align:center;font-size:.68rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. اللعبة نسخة تجريبية وكل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي سيرفر.</p>
+        <p style="text-align:center;font-size:.75rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. اللعبة نسخة تجريبية وكل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي سيرفر.</p>
         <div id="mh-home-ad" style="margin:10px 0 0;min-height:64px;overflow:hidden"></div>
       </div>
     </div>
@@ -379,12 +379,12 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
         <div id="pensStage" style="position:relative;width:320px;margin:0 auto;">
           <canvas id="pensCanvas" width="320" height="210" style="border-radius:10px;display:block;"></canvas>
           <div id="pensZones" style="position:absolute;left:40px;top:30px;width:240px;height:96px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);">
-            <button data-z="0" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
-            <button data-z="1" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
-            <button data-z="2" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
-            <button data-z="3" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
-            <button data-z="4" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
-            <button data-z="5" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="0" aria-label="شوط في يمين فوق" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="1" aria-label="شوط في النص فوق" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="2" aria-label="شوط في شمال فوق" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="3" aria-label="شوط في يمين تحت" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="4" aria-label="شوط في النص تحت" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
+            <button data-z="5" aria-label="شوط في شمال تحت" style="background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.3);border-radius:8px;"></button>
           </div>
         </div>
         <p id="pensHint" style="text-align:center;margin:6px 0 2px;font-size:.8rem;">اختار زاوية وشوت! حارس الصقور بيتفرج عليك </p>
@@ -459,7 +459,7 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
   </div>
 
   <p class="desc">لعبة كورة قدم مصرية: ماتش ٥ ضد ٥ بجويستيك وأزرار تمريرة وشوطة، اختار نجمك المفضل، العب ضد خصم وحارس بذكاء اصطناعي بيزيد صعوبة. أعلى نتيجة بتتحفظ على موبايلك، وبتشتغل أوفلاين من غير نت.</p>
-  <footer><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="color:inherit;display:inline-block;padding:15px 10px;margin:-15px -10px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>
+  <footer><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="color:inherit;display:inline-block;padding:15px 10px;margin:-15px -10px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>
 </div>
 
 <script>
@@ -2572,7 +2572,7 @@ function drawShotCard(c,W,H,d){
   c.fillStyle='#8b9c92'; c.font=Math.round(S(21))+'px Tahoma,Arial,sans-serif';
   c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,S(856));
   c.fillStyle='#a7b6ad'; c.font=Math.round(S(19))+'px Tahoma,Arial,sans-serif';
-  var dp=c.direction; c.direction='ltr'; c.fillText('© 2026 مصطفى هشام. جميع الحقوق محفوظة.',W/2,S(890)); c.direction=dp||'inherit';
+  var dp=c.direction; c.direction='ltr'; c.fillText('© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.',W/2,S(890)); c.direction=dp||'inherit';
 }
 function openShot(i){
   var d=matchShots[i]; if(!d) return;
@@ -2673,7 +2673,7 @@ function drawSheet(){
   c.textAlign='center'; c.fillStyle='#8b9c92'; c.font='24px Tahoma,Arial,sans-serif';
   c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,H-96);
   c.fillStyle='#a7b6ad'; c.font='20px Tahoma,Arial,sans-serif';
-  var dprev=c.direction; c.direction='ltr'; c.fillText('© 2026 مصطفى هشام. جميع الحقوق محفوظة.',W/2,H-62); c.direction=dprev||'inherit';
+  var dprev=c.direction; c.direction='ltr'; c.fillText('© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.',W/2,H-62); c.direction=dprev||'inherit';
 }
 function openSheet(){ drawSheet(); var o=document.getElementById('sheetOv'); if(o) o.classList.add('open'); }
 function sheetBlob(cb){
@@ -3620,6 +3620,7 @@ function pensUserShoot(zone){
   pens.shots.push(zone); pensSaveHist(zone);
   sKick();
   var scored=Math.random()<(keeperZone===zone?0.22:(Math.floor(keeperZone/3)===Math.floor(zone/3)&&Math.abs(keeperZone-zone)===1?0.85:0.97));
+  try{ if(window.MPenStat) MPenStat.add(scored); }catch(e){}
   pensAnimKick(zone,keeperZone,function(){
     if(scored){ pens.my++; sGoal(); }
     else { sBad(); }
@@ -4201,5 +4202,38 @@ if('serviceWorker' in navigator){
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script><script src="/mh-digits.js?v=18" defer></script><script src="../mh-ads.js" defer></script>
 <script src="/mh-notify.js?v=4" defer></script>
 <script src="/mh-admin.js?v=2" defer></script>
+
+<style id="m-penstat-css">
+#mPenStat{margin:8px auto 0;max-width:320px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:11.5px;color:rgba(255,255,255,.8)}
+#mPenStat span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 10px}
+#mPenStat b{color:#ffd166}
+</style>
+<script id="m-penstat-js">
+(function(){
+  var K='match.penstat';
+  function ar(t){return String(t).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});}
+  function load(){try{var o=JSON.parse(localStorage.getItem(K)||'null');return (o&&typeof o.n==='number')?o:{n:0,g:0}}catch(e){return {n:0,g:0}}}
+  function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+  window.MPenStat={add:function(goal){var o=load();o.n++;if(goal)o.g++;save(o);paint();}};
+  function paint(){
+    var host=document.getElementById('mPenStat');
+    var rounds=document.getElementById('pensRounds');
+    if(!rounds) return;
+    if(!host){host=document.createElement('div');host.id='mPenStat';rounds.parentNode.insertBefore(host,rounds.nextSibling);}
+    var o=load(),pct=o.n?Math.round(o.g/o.n*100):0;
+    var h='<span>ركلاتك: <b>'+ar(o.g)+' من '+ar(o.n)+'</b>'+(o.n?' ('+ar(pct)+'٪)':'')+'</span>'+
+          '<span>الحارس بيقرا آخر ٣ شوطات: <b>٧٠٪</b></span>'+
+          '<span>لو خمّن صح: فرصتك <b>٢٢٪</b></span>';
+    if(host.getAttribute('data-v')!==h){host.innerHTML=h;host.setAttribute('data-v',h);}
+  }
+  function boot(){
+    paint();
+    var mo=new MutationObserver(function(){paint();});
+    document.addEventListener('DOMContentLoaded',function(){try{mo.observe(document.body,{childList:true,subtree:true});}catch(e){}});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  setInterval(paint,1200);
+})();
+</script>
 </body>
 </html>

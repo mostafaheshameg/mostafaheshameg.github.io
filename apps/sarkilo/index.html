@@ -7,7 +7,7 @@
 <meta name="description" content="قارن بين عبوتين أو تلاتة من نفس الحاجة واعرف أنهي أرخص بالكيلو أو باللتر أو بالقطعة. حساب بس، من غير نت.">
 <meta name="theme-color" content="#1d4ed8">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <meta property="og:title" content="سعر الكيلو"><meta property="og:description" content="قارن بين عبوتين أو تلاتة واعرف الأرخص بالكيلو أو باللتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
@@ -85,7 +85,7 @@ function num(v){var s=ar(v).replace(/,/g,".").trim();if(s==="")return NaN;var n=
 function fmt(n,d){n=Math.round(n*100)/100;return ai(n.toLocaleString("en-US",{minimumFractionDigits:d?2:0,maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
 function fp(n){var v=n<10?Math.round(n*10)/10:Math.round(n);return ai(v.toLocaleString("en-US",{maximumFractionDigits:1})).replace(/\./g,"٫");}
 function factor(f,u){var L=FAM[f].u;for(var i=0;i<L.length;i++)if(L[i][0]===u)return L[i][2];return 1;}
-function unit(f,k){var p=num(k.p),s=num(k.s),x=k.x===""?1:num(k.x);if(isNaN(p)||isNaN(s)||isNaN(x))return null;return p/(s*x*factor(f,k.u));}
+function unit(f,k){var p=num(k.p),s=num(k.s),x=k.x===""?1:num(k.x);var d=(k.d===""||k.d==null)?0:num(k.d);if(isNaN(p)||isNaN(s)||isNaN(x))return null;if(!isNaN(d)&&d>0&&d<100)p=p*(1-d/100);return p/(s*x*factor(f,k.u));}
 function all(){var f=st.f,U=st.k.map(function(k){return unit(f,k);}),best=Infinity;U.forEach(function(u){if(u!==null&&u<best)best=u;});var n=U.filter(function(u){return u!==null;}).length;return {U:U,best:best,n:n};}
 window.__unit=function(f,k){return unit(f,k);};
 var FU={w:"كيلو",v:"لتر",c:"قطعة"};
@@ -106,8 +106,8 @@ function famCard(){
 }
 function card(i){
  var k=st.k[i],f=st.f,A=all(),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9,h="";
- h+='<div class="card pk'+(win?" win":"")+'" id="c'+i+'"><h2>العبوة '+["أ","ب","ج"][i]+'</h2><div class="g3"><div><label>السعر (ج.م)</label><input data-i="'+i+'" data-f="p" inputmode="decimal" placeholder="٠" aria-label="السعر بالجنيه" value="'+esc(k.p)+'"></div><div><label>الحجم</label><input data-i="'+i+'" data-f="s" inputmode="decimal" placeholder="٠" aria-label="الحجم" value="'+esc(k.s)+'"></div>';
- h+='<div><label>الوحدة</label><select data-i="'+i+'" data-f="u" aria-label="الوحدة">'+FAM[f].u.map(function(x){return '<option value="'+x[0]+'"'+(k.u===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+'</select></div><div><label>عددهم (لو باكو)</label><input data-i="'+i+'" data-f="x" inputmode="numeric" placeholder="١" aria-label="عدد العبوات في الباكو" value="'+esc(k.x)+'"></div></div>';
+ h+='<div class="card pk'+(win?" win":"")+'" id="c'+i+'"><h2>العبوة '+["أ","ب","ج"][i]+'</h2><div class="g3"><div><label>السعر (ج.م)</label><input data-i="'+i+'" data-f="p" inputmode="decimal" placeholder="مثلاً ٢٠" aria-label="السعر بالجنيه" value="'+esc(k.p)+'"></div><div><label>الحجم</label><input data-i="'+i+'" data-f="s" inputmode="decimal" placeholder="مثلاً ٥٠٠" aria-label="الحجم" value="'+esc(k.s)+'"></div>';
+ h+='<div><label>الوحدة</label><select data-i="'+i+'" data-f="u" aria-label="الوحدة">'+FAM[f].u.map(function(x){return '<option value="'+x[0]+'"'+(k.u===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+'</select></div><div><label>عددهم (لو باكو)</label><input data-i="'+i+'" data-f="x" inputmode="numeric" placeholder="١" aria-label="عدد العبوات في الباكو" value="'+esc(k.x)+'"></div><div><label>خصم ٪ (اختياري)</label><input data-i="'+i+'" data-f="d" inputmode="decimal" placeholder="مثلاً ١٥" aria-label="نسبة الخصم على العبوة" value="'+esc(k.d||"")+'"></div></div>';
  h+='<div id="r'+i+'">'+res(i)+'</div></div>';return h;
 }
 function res(i){var A=all(),u=A.U[i],f=st.f;if(u===null)return "";var win=A.n>=2&&u-A.best<A.best*1e-9,h='<div class="u">'+fmt(u,true)+' ج.م '+FAM[f].per+(win?'<span class="w">الأرخص</span>':'')+'</div>';
@@ -121,7 +121,7 @@ function render(){
  ["w","v","c"].forEach(function(x){h+='<button class="chip'+(x===f?" on":"")+'" data-fam="'+x+'">'+FAM[x].n+'</button>';});
  h+='</div><div id="bn">'+banner()+'</div>'+card(0)+card(1)+card(2)+famCard()+saveCard();
  h+='<div class="row"><button class="btn ghost" id="clr">فضّي</button></div>';
- h+='<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function refresh(){var A=all();for(var i=0;i<3;i++){var c=document.getElementById("c"+i),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9;c.classList.toggle("win",win);document.getElementById("r"+i).innerHTML=res(i);}document.getElementById("bn").innerHTML=banner();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();}
