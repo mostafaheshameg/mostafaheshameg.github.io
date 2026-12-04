@@ -1030,11 +1030,40 @@ function moreSheet(){
    +'<div class="row" style="margin-bottom:8px"><button class="btn" data-wn>ما الجديد <span class="nw">جديد</span></button><button class="btn" data-ntf>'+((window.MHN&&MHN.enabled())?"التنبيهات: شغالة":"فعّل التنبيهات")+'</button></div>'
    +((st.admin||(st.req&&st.req.status==="pending"))?'':'<div class="row" style="margin-bottom:8px"><button class="btn" data-reqpts>اطلب نقاط</button></div>')
    +'<div class="row" style="margin-bottom:12px"><button class="btn" data-prefs>التفضيلات (لغة، حجم الخط، تثبيت)</button></div>'
-   +'<div class="row" style="margin-bottom:8px"><button class="btn" data-status>حالة التطبيق</button></div>'
+   +'<div class="row" style="margin-bottom:8px"><button class="btn" data-stats>الأرقام</button><button class="btn" data-status>حالة التطبيق</button></div>'
    
    +'<div class="note">لعبة مجانية للتسلية. النقاط مجانية ومينفعش تتشرى ولا تتحول لفلوس. مفيش إيداع ولا سحب ولا دفع. لو طلبت جايزة بنجمع رقم موبايلك لتسليمها بس، ومبنشاركوش مع حد. المباريات والنتايج الحقيقية من ESPN، والأودز محسوبة جوه اللعبة، مش مأخوذة من أي موقع مراهنات.<br><a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 6px">الشروط والخصوصية</a></div>');
   s.querySelector("#acct").addEventListener("click",function(){closeSheet();if(window.MHAuth)MHAuth.open();});
   
+}
+function statsSheet(){
+  var h='<h3>الأرقام</h3><div class="note" style="margin-top:0">أرقام التطبيق كله، مش حسابك. أي رقم تحت ٢٠ حالة بيتكتب جنبه «عينة صغيرة» من غير نسبة.</div><div id="sth2"><div class="note">بنجيب الأرقام...</div></div>';
+  var s=openSheet(h);
+  var MN=20;
+  function rw(l,v,c){return '<div class="row" style="margin:6px 0"><span>'+l+'</span><b style="color:'+(c||"var(--ink)")+'">'+v+'</b></div>';}
+  function pc(n,k){if(!n||n<MN)return '<span style="color:var(--ink3);font-size:12px">عينة صغيرة</span>';return adg(Math.round(100*k/n))+'٪';}
+  function ct(x){return (x&&x.n>=MN)?' ('+adg(x.hits||0)+'/'+adg(x.n||0)+')':'';}
+  var PL={h:"فوز الأرض",d:"تعادل",a:"فوز الضيف",x1:"فرصة مزدوجة",x2:"فرصة مزدوجة",'12':"مفيش تعادل",dnbh:"تعادل مردود",dnba:"تعادل مردود",y:"الاتنين يسجلوا",n:"مش الاتنين"};
+  function pl(k){if(PL[k])return PL[k];if(/^o/.test(k))return "أكتر من "+ar2(k.slice(1));if(/^u/.test(k))return "أقل من "+ar2(k.slice(1));return k;}
+  fetch(WK+"/stats").then(function(r){return r.json();}).then(function(j){
+    var b=s.querySelector("#sth2");if(!b)return;
+    if(!j||j.ok!==1){b.innerHTML='<div class="note" style="color:#e0a35a;margin-top:0">الأرقام مش متاحة دلوقتي. جرّب بعد شوية.</div>';return;}
+    var c=j.cal||{},bt=j.bets||{},o='';
+    o+='<div class="sectionhead" style="margin:8px 2px 4px;font-weight:800">التوقعات المقفولة قبل الماتش</div>';
+    o+=rw("دقة النتيجة",pc(c.n,c.hits)+(c.n<MN?'':' من '+adg(c.n)),"var(--gold)");
+    ["h","d","a"].forEach(function(k){var x=(c.by||{})[k]||{n:0,hits:0};o+=rw("توقع "+PL[k],pc(x.n,x.hits)+ct(x));});
+    (c.bands||[]).forEach(function(x){
+      var lab=(x.b==="none")?"من غير سعر سوق":("أودز "+ar2(x.b));
+      var line=pc(x.n,x.hits);
+      if(x.n>=MN&&x.avgP!=null)line+=' · الموديل قال '+adg(Math.round(x.avgP*100))+'٪';
+      o+=rw(lab,line);
+    });
+    o+='<div class="sectionhead" style="margin:12px 2px 4px;font-weight:800">توقعات اللاعبين (فردية)</div>';
+    o+=rw("الدقة",pc(bt.n,bt.hits)+(bt.n<MN?'':' من '+adg(bt.n)),"var(--gold)");
+    Object.keys(bt.by||{}).forEach(function(k){var x=bt.by[k];o+=rw(pl(k),pc(x.n,x.hits)+ct(x));});
+    o+='<div class="note">«الموديل قال» = متوسط احتمال الموديل للتوقعات في الشريحة دي. لو الدقة أعلى منه يبقى الموديل متحفظ، ولو أقل يبقى متحمس.</div>';
+    b.innerHTML=o;
+  }).catch(function(){var b=s.querySelector("#sth2");if(b)b.innerHTML='<div class="note" style="color:#e0a35a;margin-top:0">مفيش اتصال. جرّب تاني.</div>';});
 }
 function statusSheet(){
   var h='<h3>حالة التطبيق</h3><div id="sth"><div class="note" style="margin-top:0">بنجيب الحالة...</div></div>';
@@ -1080,6 +1109,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-seal]")){sealSheet();return;}
   var vv=t.closest("[data-verify]");if(vv){sealVerify(vv.dataset.verify);return;}
   var dp=t.closest("[data-dpick]");if(dp){var q=dp.dataset.dpick.split("|"),i2=-1;slip.forEach(function(s2,k){if(s2.m===q[0])i2=k;});if(i2>=0&&slip[i2].pick===q[1])slip.splice(i2,1);else if(i2>=0)slip[i2].pick=q[1];else slip.push({m:q[0],pick:q[1]});render();detailSheet(q[0]);return;}
+  if(t.closest("[data-stats]")){closeSheet();statsSheet();return;}
   if(t.closest("[data-status]")){closeSheet();statusSheet();return;}
   if(t.closest("[data-dslip]")){closeSheet();slipSheet();return;}
   var aw=t.closest("[data-aw]");if(aw){delete GW[aw.dataset.aw];aw.remove();return;}
