@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/tawaqqa/">
 <meta name="theme-color" content="#0b1f17">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -536,9 +536,9 @@ var authState=(function(){try{return localStorage.getItem("tawaqqa.in")==="1"?"i
 function setAuth(u){authState=u?"in":"out";try{localStorage.setItem("tawaqqa.in",u?"1":"0");}catch(e){}if(!u){st={bal:0,bets:[],admin:false,uid:"",email:""};try{localStorage.removeItem("tawaqqa.ui");}catch(e){}}render();if(u)sync();}
 function gateView(){
   var wait=authState==="wait",off=!window.MHAuth;
-  return '<div class="wrap"><div class="gate"><div class="gatelogo"><img src="icon.svg" alt="شعار توقّع" width="96" height="96"></div><h1>توقّع</h1><p>توقّع نتايج مباريات حقيقية بنقاط لعب. مجانية 100%، والنقاط مبتتباعش ومبتتحولش لفلوس.</p><div class="note" style="margin:0 0 14px;line-height:1.9">اختار نتيجة مباريات حقيقية من الدوري المصري والإنجليزي والإسباني وأبطال أوروبا وغيرهم. وزّع نقاطك، وانتظر النتيجة، واكسب نقاط وطلّع في ترتيب الأسبوع. الجوايز بدعم الرعاة بتظهر لما تتفعّل.</div>'
+  return '<div class="wrap"><div class="gate"><div class="gatelogo"><img src="icon.svg" alt="شعار توقّع" width="96" height="96"></div><h1>توقّع</h1><p>توقّع نتايج مباريات حقيقية بنقاط لعب. مجانية ١٠٠٪، والنقاط مبتتباعش ومبتتحولش لفلوس.</p><div class="note" style="margin:0 0 14px;line-height:1.9">اختار نتيجة مباريات حقيقية من الدوري المصري والإنجليزي والإسباني وأبطال أوروبا وغيرهم. وزّع نقاطك، وانتظر النتيجة، واكسب نقاط وطلّع في ترتيب الأسبوع. الجوايز بدعم الرعاة بتظهر لما تتفعّل.</div>'
    +(wait?'<div class="note">جاري التحقق من حسابك...</div>':'<button class="slipbtn" data-login style="max-width:320px">'+(off?"محتاج إنترنت للدخول":"سجّل دخولك أو أنشئ حساب")+'</button>'+(HAS_APP?'<button class="slipbtn" data-glogin style="max-width:320px;margin-top:10px;background:#fff;color:#222">المتابعة بحساب جوجل</button><div class="note" style="margin-top:6px">هيفتح Chrome لتسجيل الدخول وبعدين يرجّعك للتطبيق.</div>':'')+(IS_WV&&!HAS_APP?'<div class="note" style="margin-top:10px">جوجل بيمنع الدخول من جوه التطبيق. سجّل بالبريد وكلمة المرور (أنشئ حساب جديد أو سجّل دخول)، أو افتح الرابط في Chrome لو عايز تدخل بجوجل.</div>':'')+'<div class="note">لازم تسجّل دخولك عشان تلعب. حسابك بيحفظ توقعاتك ورصيدك.</div>')
-   +'<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div></div>';
+   +'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div></div>';
 }
 function render(){
   if(authState!=="in"){app.innerHTML=gateView();return;}
@@ -546,7 +546,7 @@ function render(){
   var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><span class="bal">'+(loaded?fp(st.bal):"...")+' نقطة</span><button class="ib" data-login aria-label="تسجيل الدخول" style="width:auto;padding:0 12px;font-size:13px">'+((window.MHAuth&&MHAuth.user&&MHAuth.user())?"حسابي":"دخول")+'</button><button class="ib" data-more aria-label="المزيد">⋯</button></header>';
   h+='<div class="tabs"'+((st.admin||st.plane)?' style="gap:3px"':'')+'><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">توقعاتي</button><button class="tab'+(tab==="prizes"?" on":"")+'" data-tab="prizes">الجوايز</button><button class="tab'+(tab==="friends"?" on":"")+'" data-tab="friends">الأصحاب</button>'+((st.plane||st.admin)?'<button class="tab'+(tab==="games"?" on":"")+'" data-tab="games">الألعاب</button>':'')+(st.admin?'<button class="tab'+(tab==="admin"?" on":"")+'" data-tab="admin">الأدمن</button>':"")+'</div>';
   if(tab==="today")h+=viewToday();else if(tab==="admin")h+=viewAdmin();else if(tab==="prizes")h+=viewPrizes();else if(tab==="friends")h+=viewFriends();else if(tab==="games")h+=viewGames();else h+=viewBets();if(!(tab==="games"&&GM==="plane"))plStop();
-  h+='<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
   if(tab==="today"&&slip.length){var o=slipOdds(),mo=o;
     h+='<div class="slipbar"><div class="slipin"><button class="slipbtn" data-slip>قسيمة التوقعات ('+slip.length+') · أودز '+mo.toFixed(2)+'</button></div></div>';}
   var y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
@@ -1021,10 +1021,31 @@ function moreSheet(){
    +'<div class="row" style="margin-bottom:8px"><button class="btn" data-wn>ما الجديد <span class="nw">جديد</span></button><button class="btn" data-ntf>'+((window.MHN&&MHN.enabled())?"التنبيهات: شغالة":"فعّل التنبيهات")+'</button></div>'
    +((st.admin||(st.req&&st.req.status==="pending"))?'':'<div class="row" style="margin-bottom:8px"><button class="btn" data-reqpts>اطلب نقاط</button></div>')
    +'<div class="row" style="margin-bottom:12px"><button class="btn" data-prefs>التفضيلات (لغة، حجم الخط، تثبيت)</button></div>'
+   +'<div class="row" style="margin-bottom:8px"><button class="btn" data-status>حالة التطبيق</button></div>'
    
    +'<div class="note">لعبة مجانية للتسلية. النقاط مجانية ومينفعش تتشرى ولا تتحول لفلوس. مفيش إيداع ولا سحب ولا دفع. لو طلبت جايزة بنجمع رقم موبايلك لتسليمها بس، ومبنشاركوش مع حد. المباريات والنتايج الحقيقية من ESPN، والأودز محسوبة جوه اللعبة، مش مأخوذة من أي موقع مراهنات.<br><a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 6px">الشروط والخصوصية</a></div>');
   s.querySelector("#acct").addEventListener("click",function(){closeSheet();if(window.MHAuth)MHAuth.open();});
   
+}
+function statusSheet(){
+  var h='<h3>حالة التطبيق</h3><div id="sth"><div class="note" style="margin-top:0">بنجيب الحالة...</div></div>';
+  var s=openSheet(h);
+  function rw(l,v,c){return '<div class="row" style="margin:6px 0"><span>'+l+'</span><b style="color:'+(c||"var(--ink)")+'">'+v+'</b></div>';}
+  function ago(ms){var d=Math.round((Date.now()-ms)/6e4);return d<1?"دلوقتي":(d<60?("من "+adg(d)+" دقيقة"):("من "+adg(Math.round(d/60))+" ساعة"));}
+  function box(){return s.querySelector("#sth");}
+  fetch(WK+"/health").then(function(r){return r.json();}).then(function(j){
+    var b=box();if(!b)return;
+    if(!j||j.ok!==true){b.innerHTML='<div class="note" style="color:#e0a35a;margin-top:0">الحالة مش متاحة دلوقتي. جرّب تاني بعد شوية.</div><button class="btn" data-strefresh style="width:100%;margin-top:8px">جرّب تاني</button>';stBind();return;}
+    var good=(j.ta===true),h2=rw("مصدر الأرقام",good?"شغال":"مش بيرد",good?"var(--win)":"#e0a35a");
+    if(j.ls_ts)h2+=rw("آخر تحديث للأسعار",hhmm(j.ls_ts)+" · "+ago(j.ls_ts));
+    h2+=rw("ماتشات محفوظة",adg(Math.round(j.ls_rows||0)));
+    h2+=rw("توقعات مقفولة بالختم",adg(Math.round(j.seal_rows||0)));
+    h2+=rw("عينة المعايرة",adg(Math.round(j.cal_rows||0)));
+    if(!good&&j.ta_err)h2+='<div class="note">السبب: '+esc(String(j.ta_err))+'</div>';
+    h2+='<button class="btn" data-strefresh style="width:100%;margin-top:8px">حدّث</button><div class="note">دي حالة التطبيق نفسه، مش حالة حسابك.</div>';
+    b.innerHTML=h2;stBind();
+  }).catch(function(){var b=box();if(b){b.innerHTML='<div class="note" style="color:#e0a35a;margin-top:0">مفيش اتصال. جرّب تاني.</div><button class="btn" data-strefresh style="width:100%;margin-top:8px">جرّب تاني</button>';stBind();}});
+  function stBind(){var r=s.querySelector("[data-strefresh]");if(r)r.addEventListener("click",function(){closeSheet();statusSheet();});}
 }
 document.addEventListener("toggle",function(e){if(e.target&&e.target.id==="adv")admOpen=e.target.open;},true);
 document.addEventListener("input",function(e){var q=e.target;if(!q||(q.id!=="tq"&&q.id!=="adm_q"))return;if(q.id==="adm_q")AQ=q.value.trim();else TQ=q.value.trim();var pos=q.selectionStart;render();var n=document.getElementById(q.id);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}});
@@ -1034,6 +1055,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-seal]")){sealSheet();return;}
   var vv=t.closest("[data-verify]");if(vv){sealVerify(vv.dataset.verify);return;}
   var dp=t.closest("[data-dpick]");if(dp){var q=dp.dataset.dpick.split("|"),i2=-1;slip.forEach(function(s2,k){if(s2.m===q[0])i2=k;});if(i2>=0&&slip[i2].pick===q[1])slip.splice(i2,1);else if(i2>=0)slip[i2].pick=q[1];else slip.push({m:q[0],pick:q[1]});render();detailSheet(q[0]);return;}
+  if(t.closest("[data-status]")){closeSheet();statusSheet();return;}
   if(t.closest("[data-dslip]")){closeSheet();slipSheet();return;}
   var aw=t.closest("[data-aw]");if(aw){delete GW[aw.dataset.aw];aw.remove();return;}
   var rb=t.closest("[data-rem]");if(rb){var rid=rb.dataset.rem,mm=KM[rid];if(clubRem(mm)){toast("التذكير على الفريق ده شغال من مفضلتي");return;}if(REM[rid])delete REM[rid];else if(mm){REM[rid]=mm.t;}saveRem();buzz();toast(REM[rid]?"هنفكرك قبل القفل بـ 15 دقيقة":"اتلغى التذكير");render();return;}if(t.closest("[data-crm]")){var cn=t.closest("[data-crm]").dataset.crm;if(CRM[cn])delete CRM[cn];else CRM[cn]=1;saveCrm();buzz();toast(CRM[cn]?"هنفكرك قبل كل ماتش للفريق ده":"اتقفل تذكير الفريق");render();return;}
