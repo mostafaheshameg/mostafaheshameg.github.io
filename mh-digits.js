@@ -28,13 +28,24 @@
         var reEn = /©[\s\u200e\u200f\u061c]*(\d{4})\s*Mostafa\s*Hesham[,،]?\s*all\s*rights\s*reserved\.?/i;
         var reLatYr = /©([\s\u200e\u200f\u061c]*)([0-9]{4})/;
         var toAr = function (y) {
-          return y.replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 1632); });
+          return y.replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 48 + 1632); });
         };
         var normalizeFoot = function (f) {
           var tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null, false), tn;
           while ((tn = tw.nextNode())) {
             var tv = tn.nodeValue;
-            if (!tv || tv.indexOf('\u00a9') < 0) continue;
+            if (!tv) continue;
+            if (tv.indexOf('\u00a9') < 0) {
+              if (/^\s*[0-9]{4}\s*$/.test(tv)) {
+                var pn0 = tn.parentNode;
+                if (pn0 && pn0.getAttribute && (pn0.getAttribute('data-noar') === '1' || pn0.getAttribute('dir') === 'ltr')) {
+                  tn.nodeValue = toAr(tv.trim());
+                  pn0.removeAttribute('data-noar');
+                  pn0.removeAttribute('dir');
+                }
+              }
+              continue;
+            }
             if (reEn.test(tv)) {
               tn.nodeValue = tv.replace(reEn, function (m, y) { return '\u00a9 ' + toAr(y) + ' \u0645\u0635\u0637\u0641\u0649 \u0647\u0634\u0627\u0645. \u062c\u0645\u064a\u0639 \u0627\u0644\u062d\u0642\u0648\u0642 \u0645\u062d\u0641\u0648\u0638\u0629.'; });
             } else if (reLatYr.test(tv)) {
