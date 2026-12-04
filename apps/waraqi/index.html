@@ -46,6 +46,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 .doc .inf{flex:1;min-width:0}
 .doc .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .doc .sub{font-size:12.5px;color:var(--ink2)}
+.topbar h1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;display:inline-block;vertical-align:middle}
 .chip{flex:none;font-size:12px;font-weight:800;border-radius:9px;padding:5px 10px}
 .chip.ok{background:var(--pos-soft);color:var(--pos)}
 .chip.soon{background:var(--warn-soft);color:var(--warn)}
@@ -105,7 +106,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 <div class="wrap">
   <header class="top">
     <div class="topbar">
-      <h1>أوراقي <small>وثائقك المهمة وتواريخ انتهائها، في مكان واحد</small></h1>
+      <h1>أوراقي <small>وثائقك وتواريخ انتهائها</small></h1>
       <button class="icobtn" id="ntfBtn" title="التنبيهات" aria-label="التنبيهات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 9.5-4.8M18 11v5.5l2 2H4zM10 20a2 2 0 0 0 4 0M4 4l16 16"/></svg></button>
       <button class="icobtn" id="acctBtn" title="الحساب" aria-label="الحساب"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20c0-3.6 3.6-5.5 7.5-5.5s7.5 1.9 7.5 5.5"/></svg></button>
     </div>
@@ -187,9 +188,9 @@ function renderStats(){
   var soon=0,exp=0;
   store.docs.forEach(function(doc){ var d=daysLeft(doc); if(d<0) exp++; else if(d<=30) soon++; });
   $("#stats").innerHTML=
-    '<div class="stat"><b>'+ai(store.docs.length)+'</b><span>وثيقة</span></div>'+
-    '<div class="stat s-warn"><b>'+ai(soon)+'</b><span>قربت تنتهي</span></div>'+
-    '<div class="stat s-neg"><b>'+ai(exp)+'</b><span>منتهية</span></div>';
+    '<div class="stat"><b>'+cnt(store.docs.length)+'</b><span>وثيقة</span></div>'+
+    '<div class="stat s-warn"><b>'+cnt(soon)+'</b><span>قربت تنتهي</span></div>'+
+    '<div class="stat s-neg"><b>'+cnt(exp)+'</b><span>منتهية</span></div>';
 }
 var TABS=[["all","الكل"],["ok","سارية"],["soon","قربت تنتهي"],["exp","منتهية"]];
 function renderTabs(){
@@ -377,6 +378,7 @@ function txt2d(t){
   return y+"-"+("0"+m).slice(-2)+"-"+("0"+d).slice(-2);
 }
 function ai(x){ return String(x).replace(/[0-9]/g,function(c){ return "٠١٢٣٤٥٦٧٨٩"[c]; }); }
+function cnt(n){return (+n===0)?'0':ai(n);}
 function emNote(s,hide){ return ai(String(s).replace(/[0-9٠-٩A-Za-z]{5,}/g,function(t){ return "\u2066"+(hide?new Array(t.length-3).join("•")+t.slice(-4):t)+"\u2069"; })); }
 function emRows(hide){
   return store.docs.slice().sort(function(a,b){ return a.expiry<b.expiry?-1:1; }).map(function(doc){
