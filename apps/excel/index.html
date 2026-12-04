@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- © 2026 مصطفى هشام. جميع الحقوق محفوظة. -->
+<!-- © ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. -->
 <html lang="ar" dir="rtl">
 <!-- v43-v46: الماكسل + تحدي الدقيقتين + اتدرب على شيتك + محاكي الشغل + إحصائياتي -->
 <!-- v44: تحدي الدقيقتين اليومي + اتدرب على شيتك -->
@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <meta name="theme-color" content="#107c41">
 <meta name="description" content="اتعلم إكسل بالعربي خطوة بخطوة: دروس قصيرة وتدريب عملي وامتحانات ودليل شرح لدوال إكسل.">
 <title>إكسلها — اتعلم إكسل خطوة بخطوة</title>
@@ -121,7 +121,7 @@ function arEntry(v){
 <button class="auth-btn" id="authBtn">دخول بحساب جوجل</button>
 </header>
 <div class="wrap" id="app"><div class="card"><h2>إكسلها: اتعلم إكسل بالعربي</h2><p>دروس قصيرة بالعربي من الصفر للاحتراف، وتدريب عملي على جدول حقيقي جوّه التطبيق، وامتحانات لكل مستوى، ودليل شرح لأكتر من 450 دالة في إكسل.</p><noscript><p>التطبيق محتاج تفعيل JavaScript.</p></noscript></div></div>
-<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="#/terms">الشروط والخصوصية</a><span style="opacity:.75">قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
+<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="#/terms">الشروط والخصوصية</a><span style="opacity:.75;display:block">قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 <script src="https://mostafaheshameg.github.io/auth.js?v=2"></script>
 <script src="fx.js"></script>
 <script src="fx_math.js"></script>
@@ -1026,7 +1026,7 @@ function terms(){
  +'<b>البيانات:</b> تقدّمك في الدروس بيتخزن على جهازك. لو سجّلت دخول بحساب جوجل بيتخزن نسخة من تقدّمك على حسابك (Firebase) عشان تكمّل من أي جهاز. مفيش إعلانات ولا بيع لأي بيانات.<br><br>'
  +'<b>الاستخدام:</b> التطبيق مجاني للاستخدام الشخصي. ممنوع نسخ التصميم أو الكود بدون إذن كتابي من المؤلف. التطبيق متاح «كما هو» بدون ضمانات.<br><br>'
  +'<b>حذف البيانات:</b> امسح بيانات التطبيق من إعدادات المتصفح، ولو عندك حساب سجّل دخول وامسح التقدم من جهازك وهيتمزامن.<br><br>'
- +'<span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span></div></div>'
+ +'<span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div></div>'
  +'<button class="btn g" id="bhome">الرئيسية</button>';
  $("#bhome").onclick=function(){location.hash="";home();};
 }
@@ -1968,7 +1968,7 @@ window.home=function(){
    var td=chToday();
    var card=document.createElement("div");
    card.className="card";card.id="chalCard";card.style.cssText="cursor:pointer;border-color:var(--accent)";
-   card.innerHTML='<h3 style="margin:0 0 2px">'+ico("clock")+' تحدي الدقيقتين <span class="chip" style="background:#fff3d6;color:#8a5a00">'+ico("flame")+' '+(S.streak.n||0)+' '+stW(S.streak.n)+'</span></h3><div class="sub">'+(td&&td.best?'أفضل نتيجة النهارده: '+td.best+' ✓ تعالى كسّرها':'دقيقتين معادلات كل يوم تحافظ على سلسلتك')+'</div>';
+   card.innerHTML='<h3 style="margin:0 0 2px">'+ico("clock")+' تحدي الدقيقتين <span class="chip" style="background:#fff3d6;color:#8a5a00">'+((S.streak.n||0)>0?ico("flame")+' ':'')+(S.streak.n||0)+' '+stW(S.streak.n)+'</span></h3><div class="sub">'+(td&&td.best?'أفضل نتيجة النهارده: '+td.best+' ✓ تعالى كسّرها':'دقيقتين معادلات كل يوم تحافظ على سلسلتك')+'</div>';
    card.onclick=function(){chalView();};
    hero.insertAdjacentElement("afterend",card);
   }
@@ -2158,7 +2158,7 @@ function statsView(){
   h+='</div>';
  }
  h+='<div class="card"><h3>محاكي الشغل</h3><div class="sub">المنصب: <b>'+jobTitle()+'</b> · المرتب: <b>'+S.job.salary+'</b> جنيه · مهمات منجزة: '+Math.min(S.job.step,JOBS.length)+'/'+JOBS.length+'</div></div>';
- h+='<div class="card"><div class="sub">إصدار التطبيق: 48 · <span dir="ltr">© 2026 Mostafa Hesham</span></div></div>';
+ h+='<div class="card"><div class="sub">إصدار التطبيق: 48 · <span dir="ltr">© ٢٠٢٦ Mostafa Hesham</span></div></div>';
  h+='<button class="btn g" id="stHome">الرئيسية</button>';
  $("#app").innerHTML=h;
  $("#stHome").onclick=home;
