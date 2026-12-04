@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "ludo-v33";
+const VERSION = "ludo-v34";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
-const RUNTIME = "ludo-rt-v33";
+const RUNTIME = "ludo-rt-v34";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f))).then(() => c.add("../mh-ads.js").catch(() => {}))).catch(() => {}).then(() => self.skipWaiting()));

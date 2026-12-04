@@ -113,11 +113,25 @@ function nextCard(m){
  var when=left<0?("متأخرة "+dw(-left)):left===0?"النهارده":left===1?"بكرة":("بعد "+dw(left));
  return '<div class="card"><div class="tots">أقرب استحقاق</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+esc(best.n)+' · '+when+'</div><div class="tots" style="margin-top:2px">'+fmt(amt(best,m))+' ج.م · يوم '+ai(bd)+'</div></div>';
 }
+function monthTotal(m){var t=0;st.bills.forEach(function(b){if(isP(b,m))t+=amt(b,m);});return t;}
+function cmpCard(m){
+  var now=monthTotal(m),prev=monthTotal(m-1);
+  if(!now&&!prev)return "";
+  var diff=now-prev,pct=prev>0?Math.round(Math.abs(diff)/prev*100):null,big=null;
+  st.bills.forEach(function(b){var a=isP(b,m)?amt(b,m):0,q=isP(b,m-1)?amt(b,m-1):0,d=a-q;if(d>0&&(!big||d>big.d))big={n:b.n,d:d};});
+  var h='<div class="card"><h2>'+MN[m%12]+' مقابل '+MN[(m+11)%12]+'</h2>';
+  h+='<div class="res"><div class="line"><span>'+MN[m%12]+'</span><b>'+fmt(now)+' ج.م</b></div><div class="line"><span>'+MN[(m+11)%12]+'</span><b>'+fmt(prev)+' ج.م</b></div></div>';
+  if(prev>0)h+='<div class="tots" style="margin-top:6px;font-weight:800;color:'+(diff>0?'#c0392b':'#0f7a54')+'">'+(diff>0?'زاد ':'قلّ ')+fmt(Math.abs(diff))+' ج.م'+(pct!==null?' ('+(diff>0?'+':'−')+ai(pct)+'٪)':'')+'</div>';
+  else h+='<div class="tots" style="margin-top:6px">مفيش مدفوعات الشهر اللي فات للمقارنة</div>';
+  if(big)h+='<div class="tots">أكبر زيادة: '+esc(big.n)+' (+'+fmt(big.d)+' ج.م)</div>';
+  return h+'</div>';
+}
 function render(){
  var h='<div class="wrap"><header class="top"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/></svg></span><div><h1>مصاريف البيت</h1><p>فاتورة فاتورة، والشهر يخلص مرتاح</p></div></div></header>';
  var m=ym,L=st.bills.slice().sort(function(a,b){return dueDay(a,m)-dueDay(b,m);});
  h+='<div class="mon"><button data-m="-1" aria-label="الشهر اللي فات">›</button><b>'+MN[m%12]+" "+ai(Math.floor(m/12))+'</b><button data-m="1" aria-label="الشهر اللي بعده">‹</button></div>';
  h+=nextCard(ym);
+ h+=cmpCard(ym);
  if(!L.length){h+='<div class="card"><h2>ابدأ بأول فاتورة</h2><p class="in">ضيف الحاجات اللي بتتدفع كل شهر: الإيجار، الكهربا، النت، الجمعية. هتتسجل مرة واحدة وتظهر كل شهر.</p><button class="btn full" data-add="1">+ فاتورة</button></div>';}
  else{
   var tot=0,left=0,n=0;L.forEach(function(b){tot+=amt(b,m);if(!isP(b,m)){left+=b.a;n++;}});
@@ -229,8 +243,8 @@ load();render();
 
 
 <style id="mh-tw-css">
-.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto}
-.mhTw select{min-height:44px;flex:0 0 auto;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
+.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto;flex-wrap:wrap;min-width:0}
+.mhTw select{min-height:44px;flex:1 1 62px;min-width:0;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
 .mhTw-c{font-weight:800;opacity:.65}
 .mhTw-p{min-height:44px;min-width:46px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
 </style>

@@ -119,6 +119,16 @@ function carCompare(){
  var d=Math.round((A.s-B.s)*100)/100;
  return '<div class="card"><div class="tots">الشهر ده مقابل اللي فات</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+(d===0?"زي الشهر اللي فات بالظبط":((d<0?"أخف":"أتقل")+" من الشهر اللي فات بـ "+fmt(Math.abs(d))+" ج.م"))+'</div><div class="tots" style="margin-top:2px">الشهر ده '+fmt(A.s)+' · اللي فات '+fmt(B.s)+'</div></div>';
 }
+function byType(){
+  var now=today().slice(0,7),o={},t=0;
+  st.en.forEach(function(e){if(e.d.slice(0,7)===now){o[e.t]=(o[e.t]||0)+e.a;t+=e.a;}});
+  if(!t)return "";
+  var rows=Object.keys(o).map(function(k){return {k:k,v:o[k]};}).sort(function(a,b){return b.v-a.v;});
+  var h='<div class="card"><h2>مصاريف الشهر بالفئات</h2>';
+  rows.forEach(function(r){var pc=Math.round(r.v/t*100);
+    h+='<div class="fbar"><span class="ft">'+(TY[r.k]||r.k)+'</span><span class="fb"><i style="width:'+pc+'%"></i></span><b>'+fmt(r.v)+'</b><span class="fp">'+ai(pc)+'٪</span></div>';});
+  return h+'</div>';
+}
 function render(){
  var h='<div class="wrap"><header class="top"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5h14M6.5 16.5V13l1.6-4.2A2 2 0 0 1 10 7.5h4a2 2 0 0 1 1.9 1.3L17.5 13v3.5"/><circle cx="8" cy="17.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/></svg></span><div><h1>مصاريف العربية</h1><p>بنزين وصيانة وتكلفة الكيلو</p></div></div></header>',now=today().slice(0,7),ms=0;h+=carCompare();
  st.en.forEach(function(e){if(e.d.slice(0,7)===now)ms+=e.a;});
@@ -131,6 +141,7 @@ function render(){
  if(T.n)h+='<div class="tots">إجمالي اللي صرفته: '+fmt(T.sum)+' ج.م على '+cntW(T.n)+'</div>';
  if(T.per)h+='<div class="tots">كل كيلومتر بيكلفك '+fmt(T.per)+' ج.م <span style="color:var(--ink3)">(محسوبة على '+fmt(T.km)+' كم من أول قراءة عداد لآخرها)</span></div>';
  h+='<div class="row"><button class="btn full" data-add="1">+ مصروف</button></div></div>';
+ h+=byType();
  h+='<div class="card"><div class="sub"><h2>الصيانة بالكيلو</h2><button class="chip" data-addsv="1">+ خدمة</button></div>';
  if(!st.sv.length)h+='<p class="in" style="margin:0">ضيف حاجة زي «زيت المحرك كل ٥٬٠٠٠ كم» وهيقولك باقي كام.</p>';
  st.sv.map(function(v){return {v:v,left:left(v,ck)};}).sort(function(a,b){return a.left-b.left;}).forEach(function(o){var v=o.v,late=o.left<0;
@@ -243,8 +254,14 @@ load();render();
 
 
 <style id="mh-tw-css">
-.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto}
-.mhTw select{min-height:44px;flex:0 0 auto;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
+.fbar{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:13px}
+.fbar .ft{width:58px;flex:none;color:var(--ink2);font-weight:700}
+.fbar .fb{flex:1;min-width:0;height:10px;border-radius:99px;background:var(--line,#e6e3d9);overflow:hidden}
+.fbar .fb i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.fbar b{font-size:13px}
+.fbar .fp{width:36px;text-align:end;color:var(--ink3);font-size:12px}
+.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto;flex-wrap:wrap;min-width:0}
+.mhTw select{min-height:44px;flex:1 1 62px;min-width:0;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
 .mhTw-c{font-weight:800;opacity:.65}
 .mhTw-p{min-height:44px;min-width:46px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
 </style>
