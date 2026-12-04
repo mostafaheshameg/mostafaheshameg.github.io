@@ -164,6 +164,8 @@
   .gbtn.sm .ic{width:1.1em;height:1.1em}
   #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
   .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
   .j-sub .ic,.desc .ic{width:1em;height:1em}
   .pdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin:0 .1em;vertical-align:.05em}
 </style>
@@ -2556,9 +2558,10 @@ function drawShotCard(c,W,H,d){
   c.font='bold '+Math.round(S(40))+'px Tahoma,Arial,sans-serif';
   c.fillText('الدقيقة '+arNum(d.t)+(d.who?(' · جون '+d.who):''),W/2,S(702));
   c.fillStyle='#8b9c92'; c.font=Math.round(S(22))+'px Tahoma,Arial,sans-serif';
-  var dp=c.direction; c.direction='ltr'; c.fillText('© 2026 Mostafa Hesham',W/2,S(856)); c.direction=dp||'inherit';
-  c.fillStyle='#a7b6ad'; c.font=Math.round(S(20))+'px Tahoma,Arial,sans-serif';
-  c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,S(892));
+  c.fillStyle='#8b9c92'; c.font=Math.round(S(21))+'px Tahoma,Arial,sans-serif';
+  c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,S(856));
+  c.fillStyle='#a7b6ad'; c.font=Math.round(S(19))+'px Tahoma,Arial,sans-serif';
+  var dp=c.direction; c.direction='ltr'; c.fillText('© 2026 Mostafa Hesham, all rights reserved',W/2,S(890)); c.direction=dp||'inherit';
 }
 function openShot(i){
   var d=matchShots[i]; if(!d) return;
@@ -2657,9 +2660,9 @@ function drawSheet(){
   });
   c.strokeStyle='#e3eae5'; c.beginPath(); c.moveTo(112,y-22); c.lineTo(W-112,y-22); c.stroke();
   c.textAlign='center'; c.fillStyle='#8b9c92'; c.font='24px Tahoma,Arial,sans-serif';
-  var dprev=c.direction; c.direction='ltr'; c.fillText('© 2026 Mostafa Hesham',W/2,H-96); c.direction=dprev||'inherit';
-  c.fillStyle='#a7b6ad'; c.font='22px Tahoma,Arial,sans-serif';
-  c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,H-64);
+  c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,H-96);
+  c.fillStyle='#a7b6ad'; c.font='20px Tahoma,Arial,sans-serif';
+  var dprev=c.direction; c.direction='ltr'; c.fillText('© 2026 Mostafa Hesham, all rights reserved',W/2,H-62); c.direction=dprev||'inherit';
 }
 function openSheet(){ drawSheet(); var o=document.getElementById('sheetOv'); if(o) o.classList.add('open'); }
 function sheetBlob(cb){
