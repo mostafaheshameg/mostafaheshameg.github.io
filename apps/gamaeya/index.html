@@ -25,6 +25,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 h1{font-size:21px;margin:0;font-weight:700}.spacer{flex:1}
 .iconbtn{width:var(--tap);height:var(--tap);border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;display:grid;place-items:center;cursor:pointer;font-size:20px}
 .iconbtn svg{width:22px;height:22px}
+.iconbtn.lbl{width:auto;padding:0 14px;font-size:13px;font-weight:800;color:var(--accent);white-space:nowrap}
 .summary{background:linear-gradient(160deg,var(--accent-soft),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0 18px}
 .summary .lbl{font-size:13px;color:var(--ink2)}.summary .big{font-size:28px;font-weight:800;margin:2px 0 4px}
 .sectionhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}.sectionhead h2{font-size:16px;margin:0}.sectionhead .count{font-size:12px;color:var(--ink3)}
@@ -33,7 +34,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .ptop{display:flex;align-items:baseline;gap:8px}.pname{font-weight:700;font-size:15px;flex:1}.pamt{font-weight:800;font-size:15px;color:var(--accent)}
 .psub{font-size:12.5px;color:var(--ink2);margin-top:2px}
 .bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--pos);border-radius:99px}
-.emptyg .eico{width:56px;height:56px;color:var(--brand,#0e7490);margin:0 auto 10px;display:block}.esteps{list-style:none;counter-reset:s;margin:0 0 12px;padding:0;text-align:right}.esteps li{counter-increment:s;position:relative;padding:6px 34px 6px 0;font-size:14px;color:var(--ink)}.esteps li:before{content:counter(s);position:absolute;right:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}.eex{background:var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ink2);margin:0 0 16px}
+.emptyg .eico{width:56px;height:56px;color:var(--brand,#0e7490);margin:0 auto 10px;display:block}.esteps{list-style:none;counter-reset:s;margin:0 0 12px;padding:0;text-align:right}.esteps li{counter-increment:s;position:relative;padding:6px 34px 6px 0;font-size:14px;color:var(--ink)}.esteps li:before{content:counter(s, arabic-indic);position:absolute;right:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}.eex{background:var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ink2);margin:0 0 16px}
 .turn{background:var(--card);border:2px solid var(--brand,#0e7490);border-radius:var(--r);padding:12px 14px;margin:0 0 12px}.turn .tt{font-size:12.5px;color:var(--ink2)}.turn .tn{font-size:22px;font-weight:800}.turn .td{font-size:14px;color:var(--ink2)}.turn.done{border-color:var(--line)}.ordh{font-size:14px;font-weight:700;margin:4px 2px 6px}.mem.cur{outline:2px solid var(--brand,#0e7490);outline-offset:-2px;border-radius:12px;background:var(--line)}
 .swp{display:block;margin-top:0;padding:0;min-height:44px;min-width:56px;text-align:start;background:none;border:0;color:var(--brand,#0e7490);font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}
 .empty{text-align:center;padding:34px 18px;border:1px dashed var(--line);border-radius:var(--r);background:var(--card)}.empty h3{margin:0 0 6px;font-size:17px}.empty p{color:var(--ink2);font-size:14px;margin:0 0 16px}
@@ -159,7 +160,7 @@ function renderHome(){
   view={name:"home"};
   var cs=store.circles.filter(function(c){return !isDone(c);}),fin=store.circles.filter(isDone),due=0;
   cs.forEach(function(c){var i=clampIdx(c);if(curIdx(c)>=0&&curIdx(c)<n(c)){due+=(n(c)-paidIn(c,i));}});
-  var h='<div class="wrap"><header class="top"><div class="topbar"><h1>جمعيتي</h1><span class="spacer"></span><button class="iconbtn" data-wn aria-label="الجديد" title="الجديد">'+ic(IC.spark)+'</button><button class="iconbtn" data-settings aria-label="الإعدادات" title="الإعدادات">'+ic(IC.gear)+'</button></div></header>';
+  var h='<div class="wrap"><header class="top"><div class="topbar"><h1>جمعيتي</h1><span class="spacer"></span><button class="iconbtn lbl" data-wn aria-label="ما الجديد في التطبيق">الجديد</button><button class="iconbtn" data-settings aria-label="الإعدادات" title="الإعدادات">'+ic(IC.gear)+'</button></div></header>';
   if(!store.circles.length){
     h+='<div class="empty emptyg" style="margin-top:20px"><svg class="eico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="14" r="4"/><circle cx="49" cy="38" r="4"/><circle cx="15" cy="38" r="4"/><path d="M32 30v8M28 34h8"/></svg><h3>الجمعية هنا بتتابع لوحدها</h3><p>كل شهر الأعضاء بيدفعوا، وواحد منهم بيقبض. التطبيق بيفكرك مين دفع ومين لسه ودوره إمتى.</p><ol class="esteps"><li>سمّي الجمعية وحدد المبلغ الشهري</li><li>ضيف الأعضاء ورتّب الأدوار</li><li>علّم مين دفع كل شهر</li></ol><div class="eex">مثال: 10 أعضاء × 500 ج.م = 5,000 ج.م يقبضها واحد كل شهر</div><button class="btn" data-new>ابدأ أول جمعية</button></div>';
   }else{
@@ -184,7 +185,7 @@ function renderHome(){
   var sq=root.querySelector("#srch");
   if(sq)sq.addEventListener("input",function(){var q=sq.value.trim().toLowerCase();root.querySelectorAll("li.card[data-q]").forEach(function(li){li.style.display=(!q||li.getAttribute("data-q").indexOf(q)>-1)?"":"none";});});
 }
-function foot(){return '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
+function foot(){return '<footer class="site-foot"><span>© <span dir="ltr" data-noar="1">2026</span> مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
 
 function mLeft(d){return d===1?"باقي شهر":d===2?"باقي شهرين":d<=10?"باقي "+d+" شهور":"باقي "+d+" شهر";}
 function turnLine(c){

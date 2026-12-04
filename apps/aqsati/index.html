@@ -32,6 +32,7 @@ h1{font-size:21px;margin:0;font-weight:700}
 .spacer{flex:1}
 .iconbtn{width:var(--tap);height:var(--tap);border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;display:grid;place-items:center;cursor:pointer}
 .iconbtn svg{width:22px;height:22px}
+.iconbtn.lbl{width:auto;padding:0 14px;font-size:13px;font-weight:800;color:var(--accent);white-space:nowrap}
 .summary{background:linear-gradient(160deg,var(--accent-soft),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0 18px}
 .summary .lbl{font-size:13px;color:var(--ink2)}
 .summary .big{font-size:30px;font-weight:800;letter-spacing:-.5px;margin:2px 0 10px}
@@ -229,13 +230,13 @@ function renderHome(){
 
   document.getElementById("view").innerHTML =
     '<header class="top"><div class="wrap"><div class="topbar"><h1>أقساطي</h1><div class="spacer"></div>'
-      + '<button class="iconbtn" data-whatsnew aria-label="ما الجديد في التطبيق" title="ما الجديد في التطبيق">'+I.spark+'</button><button class="iconbtn" data-settings aria-label="الإعدادات">'+I.gear+'</button></div></div></header>'
+      + '<button class="iconbtn lbl" data-whatsnew aria-label="ما الجديد في التطبيق">الجديد</button><button class="iconbtn" data-settings aria-label="الإعدادات">'+I.gear+'</button></div></div></header>'
     + '<main class="wrap">'
-      + '<section class="summary"><div class="lbl">القسط الشهري الكلي</div><div class="big">'+money(t.monthly)+'</div>'
-        + '<div class="chips"><div class="chip"><div class="t">إجمالي المتبقي</div><div class="v">'+money(t.left)+'</div></div>'
-        + '<div class="chip"><div class="t">عدد الأقساط</div><div class="v">'+store.plans.length+'</div></div></div>'+burden+lateTxt+'</section>'+nextCard+weekStrip()
+      + '<section class="summary"><div class="lbl">القسط الشهري الكلي</div><div class="big">'+(t.monthly?money(t.monthly):'— ج.م')+'</div>'
+        + '<div class="chips"><div class="chip"><div class="t">إجمالي المتبقي</div><div class="v">'+(t.left?money(t.left):'— ج.م')+'</div></div>'
+        + '<div class="chip"><div class="t">عدد الأقساط</div><div class="v">'+(store.plans.length||'—')+'</div></div></div>'+burden+lateTxt+'</section>'+nextCard+weekStrip()
       + '<div style="margin:0 0 12px"><button class="btn ghost wide" data-cmp style="width:100%;min-height:44px">قارن عرضين</button></div>'
-      + '<div class="sectionhead"><h2>الأقساط</h2><span class="count">'+store.plans.length+' حاجة</span></div>'
+      + '<div class="sectionhead"><h2>الأقساط</h2>'+(store.plans.length?'<span class="count">'+store.plans.length+' حاجة</span>':'')+'</div>'
       + tools + list + empty
       + '<div class="footnote">كل حاجة بتتحسب على موبايلك، والتطبيق شغال من غير نت.'
         + '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
