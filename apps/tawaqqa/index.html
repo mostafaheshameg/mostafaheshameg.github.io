@@ -305,6 +305,9 @@ function settle(){
 }
 var slip=[],tab="today",app=document.getElementById("app");
 var TQ="",FAV=[],lgF="all",flt="all",bflt="all",WNV=3;
+var LGM={};try{LGM=JSON.parse(localStorage.getItem("tawaqqa.lgm")||"{}")||{};}catch(e){LGM={};}
+function lgmHit(c){if(!c||c==="all")return;LGM[c]=(+LGM[c]||0)+1;try{var k=Object.keys(LGM);if(k.length>6){k.sort(function(x,y){return LGM[x]-LGM[y];});delete LGM[k[0]];}localStorage.setItem("tawaqqa.lgm",JSON.stringify(LGM));}catch(e){}}
+function lgmTop(){var a=Object.keys(LGM).filter(function(c){return +LGM[c]>=2;});a.sort(function(x,y){return LGM[y]-LGM[x];});return a;}
 try{FAV=JSON.parse(localStorage.getItem("tawaqqa.fav")||"[]")||[];}catch(e){}
 var REM={};try{REM=JSON.parse(localStorage.getItem("tawaqqa.rem")||"{}")||{};}catch(e){REM={};}
 function saveRem(){try{localStorage.setItem("tawaqqa.rem",JSON.stringify(REM));}catch(e){}}
@@ -450,7 +453,9 @@ function viewToday(){
   if(loaded){if(!FR.ready&&!FR.loading)setTimeout(loadFr,0);setTimeout(loadCrowd,50);}
   var lastDay="",shown=0;
   if(!LIST.length&&!netErr)h+='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  LIST.filter(passF).forEach(function(m){shown++;
+  var _top=lgmTop(),_arr=LIST.filter(passF);
+  if(_top.length&&lgF==="all"&&!TQ)_arr.sort(function(a,b){var da=dayKey(new Date(a.t)),db=dayKey(new Date(b.t));if(da<db)return -1;if(da>db)return 1;function tr(m){if(m.done||m.state==="in")return 0;return _top.indexOf(m.lg)<0?2:1;}var ta=tr(a),tb=tr(b);if(ta!==tb)return ta-tb;return a.t-b.t;});
+  _arr.forEach(function(m){shown++;
     var dk=new Date(m.t).toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
     if(dk!==lastDay){h+='<div class="sectionhead" style="margin:12px 2px 6px;font-weight:800">'+esc(dk)+'</div>';lastDay=dk;}
     var open=canBet(m,now),fin=m.done;var lv=m.state==="in",sl=susLeft(m);
@@ -636,7 +641,7 @@ function statsPanel(m,id){
   fetch(API+m.lg+"/summary?event="+id).then(function(r){return r.json();}).then(function(j){var o={h:{},a:{}};((j.boxscore&&j.boxscore.teams)||[]).forEach(function(t){var d=t.homeAway==="away"?o.a:o.h;(t.statistics||[]).forEach(function(x){d[x.name]=x.displayValue;});});STC[id]=(Object.keys(o.h).length&&Object.keys(o.a).length)?o:null;draw(STC[id]);}).catch(function(){});
 }
 function detailSheet(id){
-  var m=mById(id);if(!m)return;detId=id;var open=canBet(m,Date.now()),y=sheet?sheet.querySelector(".sheet").scrollTop:0;
+  var m=mById(id);if(!m)return;lgmHit(m.lg);detId=id;var open=canBet(m,Date.now()),y=sheet?sheet.querySelector(".sheet").scrollTop:0;
   var h='<div class="dhead"><button class="x" data-close>✕</button><div class="teams" style="margin:0"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div><div class="vs">'+hhmm(m.t)+'</div><div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="note" style="text-align:center">'+esc(lgName(m.lg))+(m.state==="in"?" · مباشر "+(m.min!=null?m.min+" دقيقة":"")+" · "+m.hg+" - "+m.ag:"")+(m.done?" · انتهت "+m.hg+" - "+m.ag:"")+(open?"":" · التوقع مقفول")+'</div></div>';
   h+='<div class="note">اختيار واحد لكل مباراة في القسيمة. الأودز محسوبة جوه اللعبة، نقاط لعب بس.</div>';
   if(m.done){var mine=(st.bets||[]).filter(function(b){return b.sel.some(function(q){return q.m===id;});});
@@ -850,7 +855,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-lgnew]")){var s1=openSheet('<h3>اعمل شلة</h3><input class="stake" id="lg_n" maxlength="24" placeholder="اسم الشلة" style="text-align:right"><button class="slipbtn" id="lg_go" style="margin-top:10px">إنشاء</button>');s1.querySelector("#lg_go").addEventListener("click",function(){var b=s1.querySelector("#lg_go");b.disabled=true;api("/league/create",{name:s1.querySelector("#lg_n").value}).then(function(j){closeSheet();toast("اتعملت الشلة. ابعت الكود لصحابك");FR.open=j.code;loadBoard(j.code);loadFr();lgShare(j.code,j.name);}).catch(function(e){b.disabled=false;lgErr(e);});});return;}
   if(t.closest("[data-lgcode]")){var s2=openSheet('<h3>ادخل بكود</h3><input class="stake" id="lg_c" maxlength="8" dir="ltr" placeholder="الكود" style="text-align:center;text-transform:uppercase"><button class="slipbtn" id="lg_go2" style="margin-top:10px">دخول</button>');s2.querySelector("#lg_go2").addEventListener("click",function(){var v=s2.querySelector("#lg_c").value;joinLeague(v,closeSheet);});return;}
   if(t.closest("[data-recap]")){buzz();var u2=inviteLink(),tx2=recapText();recapCard(function(bl){var f=null;try{f=bl&&new File([bl],"tawaqqa-week.png",{type:"image/png"});}catch(e){}if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:tx2+" "+u2}).catch(function(){});}else if(navigator.share){navigator.share({title:"توقّع",text:tx2,url:u2}).catch(function(){});}else{try{navigator.clipboard.writeText(tx2+" "+u2);toast("اتنسخ الملخص");}catch(e){toast(tx2);}}});return;}
-  var lf=t.closest("[data-lgf]");if(lf){lgF=lf.dataset.lgf;render();return;}if(t.closest("[data-std]")){stdOpen=!stdOpen;render();return;}
+  var lf=t.closest("[data-lgf]");if(lf){lgF=lf.dataset.lgf;lgmHit(lgF);render();return;}if(t.closest("[data-std]")){stdOpen=!stdOpen;render();return;}
   var bf=t.closest("[data-bflt]");if(bf){bflt=bf.dataset.bflt;render();return;}
   if(t.closest("[data-onbq]")){var now0=Date.now(),qm=null;LIST.forEach(function(x){if(!qm&&x.state==="pre"&&canBet(x,now0))qm=x;});if(!qm){toast("مفيش ماتش مفتوح دلوقتي، جرّب بعد شوية");return;}
     var qp="h",qv=-1;if(qm.p)["h","d","a"].forEach(function(k){if(qm.p[k]>qv){qv=qm.p[k];qp=k;}});
