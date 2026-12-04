@@ -79,6 +79,17 @@ function dim(m){return new Date(Math.floor(m/12),m%12+1,0).getDate();}
 function isP(b,m){return (st.paid[key(m)]||[]).indexOf(b.id)>=0;}
 function setP(b,m,v,amt){var k=key(m),a=(st.paid[k]||[]).filter(function(x){return x!==b.id;});if(v)a.push(b.id);st.paid[k]=a;if(!st.act[k])st.act[k]={};if(v)st.act[k][b.id]=(amt==null?b.a:amt);else delete st.act[k][b.id];save();}
 function amt(b,m){var k=key(m);return isP(b,m)&&st.act[k]&&st.act[k][b.id]!=null?st.act[k][b.id]:b.a;}
+function prevAmts(b,mm){
+ var out=[];
+ for(var i=1;i<=6&&out.length<3;i++){var m=mm-i;if(isP(b,m))out.unshift(amt(b,m));}
+ return out;
+}
+function prevLine(b,mm){
+ var pa=prevAmts(b,mm);
+ if(!pa.length)return "";
+ var w=pa.length===1?"الشهر اللي فات":pa.length===2?"آخر شهرين":"آخر "+ai(pa.length)+" شهور";
+ return w+": "+pa.map(function(x){return fmt(x);}).join(" · ")+" ج.م";
+}
 function note(b,m){var k=key(m);return st.notes[k]&&st.notes[k][b.id]||"";}
 function yr(y){var t=0,rows=[];for(var i=0;i<12;i++){var m=y*12+i,s=0;st.bills.forEach(function(b){if(isP(b,m))s+=amt(b,m);});if(s>0){rows.push([i,s]);t+=s;}}return {t:t,rows:rows};}
 function dueDay(b,m){return Math.min(b.d,dim(m));}
@@ -125,7 +136,7 @@ function form(b){
  var x=document.getElementById("fx");if(x)x.onclick=function(){var snap=JSON.stringify(st);st.bills=st.bills.filter(function(z){return z.id!==b.id;});save();close();render();toast("اتمسحت","تراجع",function(){st=JSON.parse(snap);save();render();});};
 }
 function ask(b,mm){
- sheet('<h3>'+esc(b.n)+'</h3><label>اتدفعت بكام فعلا؟ (ج.م)</label><input id="fa2" inputmode="decimal" value="'+ai(b.a)+'"><div class="hint">المبلغ ده هيبقى تقدير الشهر الجاي.</div><div class="row"><button class="btn" id="ok2">اتدفعت ✓</button><button class="btn ghost" id="no2">لأ</button></div>');
+ sheet('<h3>'+esc(b.n)+'</h3><label>اتدفعت بكام فعلا؟ (ج.م)</label><input id="fa2" inputmode="decimal" value="'+ai(b.a)+'"><div class="hint">المبلغ ده هيبقى تقدير الشهر الجاي.</div>'+(prevLine(b,mm)?'<div class="hint" style="font-weight:700">'+prevLine(b,mm)+'</div>':'')+'<div class="row"><button class="btn" id="ok2">اتدفعت ✓</button><button class="btn ghost" id="no2">لأ</button></div>');
  var i=document.getElementById("fa2");i.select();
  document.getElementById("no2").onclick=close;
  document.getElementById("ok2").onclick=function(){var a=num(i.value);if(isNaN(a)){toast("المبلغ مش واضح");return;}var snap=JSON.stringify(st);setP(b,mm,true,a);b.a=a;save();close();render();toast("اتدفعت ✓","تراجع",function(){st=JSON.parse(snap);save();render();});};
