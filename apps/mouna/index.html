@@ -7,7 +7,7 @@
 <meta name="description" content="سجّل مونة البيت بالصوت أو الصورة، اعرف الناقص، وتابع مصروف الشهر.">
 <meta name="theme-color" content="#b45309">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -78,7 +78,6 @@ button.chip[data-hh]{min-width:44px;min-height:44px;justify-content:center}a.chi
 .footnote{font-size:12px;color:var(--ink3);text-align:center;margin:22px 0 0}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
-footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 .chat{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
 .bub{max-width:88%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .bub.me{align-self:flex-start;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
@@ -108,6 +107,7 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 .sheet .btn{min-height:44px}.sheet .btn.ghost[style*="width:38px"]{min-width:44px}
 #ntfTime{font-size:16px}
 
+footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 
 .empty{margin-bottom:calc(env(safe-area-inset-bottom) + 88px)}
 
@@ -462,7 +462,7 @@ function renderAdvisorPage(){
         + '<input id="aiIn" type="text" placeholder="اكتب سؤالك..." autocomplete="off" enterkeyhint="send">'
         + '<button class="btn" id="aiSend">ابعت</button>'
       + '</div>'
-      + '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>'
+      + '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>'
     + '</main>';
 
   var inp=document.getElementById("aiIn"), box=document.getElementById("chat");
@@ -561,7 +561,7 @@ function renderCatalogPage(){
       + '<label class="f" style="margin-top:10px"><input id="catQ" type="text" placeholder="دور على صنف…" autocomplete="off"></label>'
       + '<div class="chips" id="catChips"></div>'
       + '<div class="catgrid" id="catGrid"></div>'
-      + '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>'
+      + '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>'
     + '</main>';
   var cats=["الكل"]; CATALOG.forEach(function(c){ if(cats.indexOf(c[2])<0) cats.push(c[2]); });
   var active="الكل", q="";
@@ -699,7 +699,7 @@ function renderPlanPage(){
       + (pl.included.length?'<div class="row2" style="margin:0 0 12px"><button class="btn" data-planshare style="flex:1;height:46px">مشاركة القائمة</button><button class="btn ghost" data-plancopy style="flex:1;height:46px">نسخ القائمة</button></div>':'')
       + listHtml + deferHtml + soonHtml() + daysHtml
       + '<div class="hint">دي خطة بقواعد ثابتة على أسعارك اللي سجلتها وعلى العروض اللي حفظتها، والكميات محسوبة على عدد أفراد البيت ('+hh()+' أفراد) — حسابات من أسعارك وعدد الأفراد. لو غيّرت السعر أو حفظت عرض أرخص، الخطة بتتغير معاها.</div>'
-      + '<div class="footnote">© 2026 مصطفى هشام. جميع الحقوق محفوظة.<br><a href="/terms.html" style="color:inherit">الشروط والخصوصية</a><br>قد يعرض التطبيق إعلانات من طرف ثالث.</div>'
+      + '<div class="footnote">© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a> <span style="opacity:.85">قد يعرض التطبيق إعلانات من طرف ثالث.</span></div>'
     + '</main>';
 }
 
@@ -809,7 +809,7 @@ function renderHome(){
       + (store.items.length>6 ? '<div style="margin:0 0 8px"><input id="pq" type="search" placeholder="دوّر على صنف" autocomplete="off" aria-label="دوّر على صنف" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)"></div>' : '')
       + list + '<div id="pqEmpty" class="hint" style="display:none">مفيش صنف بالاسم ده.</div>' + empty + exHtml + lowHtml + offersHtml
       + '<div class="footnote">كل حاجة محفوظة على موبايلك، والتطبيق شغال من غير نت.'
-        + '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer></div>'
+        + '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer></div>'
     + '</main>'
     + '<button class="fab" data-add>'+I.plus+'ضيف صنف</button>';
 }
@@ -1099,7 +1099,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="impBtn" style="height:42px;padding:0 14px">استرجاع</button><input id="impFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">الصوت بيشتغل في كروم ومحتاج نت. الصور بتتصغّر وبتتحفظ على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
+    + '<div class="hint">الصوت بيشتغل في كروم ومحتاج نت. الصور بتتصغّر وبتتحفظ على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
 
   sheetEl.querySelector("#setBudget").addEventListener("change",function(){ store.budget=numv(this.value); save(); });
   sheetEl.querySelectorAll("[data-bp]").forEach(function(b){ b.addEventListener("click",function(){ store.budgetPeriod=b.dataset.bp; save(); settingsSheet(); }); });
