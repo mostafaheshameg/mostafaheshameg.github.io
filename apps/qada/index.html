@@ -110,7 +110,7 @@ function streaks(){var ds={};st.log.forEach(function(e){ds[dnum(e.d)]=1;});var a
  var mo=today().slice(0,7),m=st.log.filter(function(e){return e.d.slice(0,7)===mo;}).length;
  return {cur:cur,best:best,mo:m};}
 function pastForm(){
- var opts=st.yr.slice().sort(function(a,b){return b.id<a.id?-1:1;}).map(function(y){var l=y.n-done(y.id);return '<option value="'+y.id+'">'+esc(y.l)+(l>0?" · باقي "+ai(l):"")+'</option>';}).join("");
+ var opts=st.yr.slice().sort(function(a,b){return b.id<a.id?-1:1;}).map(function(y){var l=y.n-done(y.id);return '<option value="'+y.id+'">'+esc(lblOk(y.l)?(/^[\s0-9٠-٩۰-۹]+$/.test(String(y.l).trim())?"سنة "+ai(String(y.l).trim()):y.l):"سنة")+(l>0?"، باقي "+ai(l)+" يوم":"")+'</option>';}).join("");
  sheet('<h3>سجّل يوم فات</h3>'
   +'<label>اليوم ده إيه؟</label><select id="pk"><option value="q">قضاء</option><option value="v">تطوع</option></select>'
   +(st.yr.length?'<label>يتحسب على</label><select id="py">'+opts+'</select>':'')
@@ -155,7 +155,7 @@ function render(){
  h+='<div class="card"><h2>الأيام اللي عليك</h2>';
  if(!st.yr.length)h+='<p class="in" style="margin:0">ضيف السنة وعدد الأيام اللي عليك منها، وكل ما تصوم يوم اضغط «صمت يوم».</p>';
  st.yr.slice().sort(function(a,b){return b.id<a.id?-1:1;}).forEach(function(y){var d=done(y.id),l=y.n-d;
-  h+='<div class="yr'+(l<=0?" ok":"")+'"><button class="t" data-yr="'+y.id+'"><b>'+esc(y.l)+'</b><small>عليك '+ai(y.n)+' · صمت '+ai(d)+(l>0?' · باقي '+ai(l)+' يوم صيام':l===0?' · خلصت ✓':' · صمت زيادة '+ai(-l))+'</small></button>'+(l>0?'<button class="btn" data-fast="'+y.id+'">صمت يوم</button>':'')+'</div>';});
+  h+='<div class="yr'+(l<=0?" ok":"")+'"><button class="t" data-yr="'+y.id+'"><b>'+esc(y.l)+'</b><small>عليك '+ai(y.n)+' يوم<br>'+(d>0?'صمت '+ai(d)+' يوم':'لسه ما صمتش')+(l>0?'<br>باقي '+ai(l)+' يوم صيام':l===0?'<br>خلصت ✓':'<br>صمت زيادة '+ai(-l)+' يوم')+'</small></button>'+(l>0?'<button class="btn" data-fast="'+y.id+'">صمت يوم</button>':'')+'</div>';});
  h+='<div class="row"><button class="btn ghost" data-addy="1">+ سنة</button></div></div>';
  h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button><button class="btn ghost" data-past="1">يوم فات</button></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-shareprog="1" style="width:100%">ابعت تقدمك</button></div></div>';
  if(st.log.length){var L=st.log.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});h+='<div class="card"><h2>السجل</h2>';
