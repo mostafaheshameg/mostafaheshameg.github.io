@@ -128,9 +128,15 @@ function pastForm(){
   close();addLog(k,k==="q"?py.value:null,d);
  };
 }
+function toRam(){try{var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});if(!/islamic-umalqura/.test(f.resolvedOptions().calendar))return null;var n=new Date(),b=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12);for(var i=0;i<=400;i++){var c=new Date(b.getTime()+i*864e5),o={};f.formatToParts(c).forEach(function(p){if(p.type==="month"||p.type==="day")o[p.type]=parseInt(p.value,10);});if(o.month===9&&o.day===1)return i;}}catch(e){}return null;}
+function ramCard(T){var d=toRam();if(d===null||d<=0)return "";var t='<div class="card"><div class="tots">رمضان الجاي</div><div class="big" style="font-size:22px">باقي '+ai(d)+' يوم</div>';
+ if(T.left>0){var w=Math.max(1,Math.ceil(d/7)),per=Math.ceil(T.left/w);t+='<div class="hint" style="margin:0">عليك '+ai(T.left)+' يوم قضاء'+(T.left>d?' ومش هيكفوا الوقت، ابدأ من النهارده':'، يعني حوالي '+ai(per)+' يوم في الأسبوع')+'. الميعاد على تقويم أم القرى وممكن يفرق يوم.</div>';}
+ else t+='<div class="hint" style="margin:0">مفيش عليك قضاء. الميعاد على تقويم أم القرى وممكن يفرق يوم.</div>';
+ return t+'</div>';}
 function render(){
  var T=totals(),h='<div class="wrap"><header class="top"><h1>قضاء الصيام</h1></header>';
  h+='<div class="card three"><div><div class="tots">لسه عليك</div><div class="big">'+ai(T.left)+'</div></div><div><div class="tots">صمت قضاء</div><div class="big">'+ai(T.q)+'</div></div><div><div class="tots">صمت تطوع</div><div class="big">'+ai(T.v)+'</div></div></div>';
+ h+=ramCard(T);
  var lg=st.log.filter(function(e){return e.d===today();})[0];
  var tgt=st.yr.slice().sort(function(a,b){return a.id<b.id?-1:1;}).filter(function(y){return y.n-done(y.id)>0;})[0];
  h+='<div class="card"><div class="tots">النهارده</div>';
