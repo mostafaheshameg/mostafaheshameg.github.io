@@ -806,6 +806,7 @@ function plGo(){var b=document.getElementById("plgo");if(!b||b.disabled)return;v
     b.disabled=true;api("/plane/bet",{stake:+v,auto:a===""?null:+a}).then(function(j){plSetBal(j.balh);plPoll();}).catch(function(e){b.disabled=false;var m={closed:"الرهان قفل، استنى الجولة الجاية",already_in:"إنت داخل الجولة دي",no_balance:"رصيدك مش كفاية",plane_off:"الطيارة مقفولة دلوقتي",bad_stake:"قيمة الرهان غلط",bad_auto:"السحب التلقائي غلط"};toast(m[e&&e.err]||"حصلت مشكلة، جرّب تاني");plPoll();});}
   else if(mode==="cash"){b.disabled=true;api("/plane/cash",{}).then(function(j){if(j.bust)toast("الطيارة وقعت قبل السحب");else{plSetBal(j.balh);toast("سحبت عند "+plF(j.m)+"x: +"+plF(j.p));}plPoll();}).catch(function(){b.disabled=false;toast("حصلت مشكلة، جرّب تاني");plPoll();});}}
 function whenTxt(t){var n=Date.now();if(!t)return"";if(t<=n)return "الماتش بدأ";var d=cDay(t);return (d===cDay(n)?"النهاردة ":d===cDay(n+864e5)?"بكرة ":d.slice(8)+"/"+d.slice(5,7)+" ")+hhmm(t);}
+function bDate(t){if(!t)return"";var n=Date.now(),d=cDay(t),dd=new Date(t);var day=d===cDay(n)?"النهاردة":d===cDay(n-864e5)?"امبارح":dd.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"});return day+" · "+hhmm(t);}
 function bId(b){return String(b.id||b.t||"");}
 function srSeen(){try{var o=JSON.parse(localStorage.getItem("tawaqqa.sr")||"null");return Array.isArray(o)?o:null;}catch(e){return null;}}
 function srSettled(){return (st.bets||[]).filter(function(b){return b.status==="won"||b.status==="lost"||b.status==="void";});}
@@ -820,10 +821,11 @@ function viewBets(){
   [["all","الكل"],["pending","لسه"],["won","كسبت"],["lost","خسرت"]].forEach(function(c){h+='<button class="fc'+(bflt===c[0]?" on":"")+'" data-bflt="'+c[0]+'">'+c[1]+'</button>';});
   h+='</div>';
   var bl=st.bets.filter(function(b){return bflt==="all"||b.status===bflt;});
+  bl.sort(function(a,b){return (+b.t||0)-(+a.t||0);});
   if(!bl.length)h+='<div class="match" style="text-align:center"><b>مفيش توقعات هنا</b><div class="note">جرّب فلتر تاني.</div></div>';
   bl.forEach(function(b){
     var tg=b.status==="won"?'<span class="tag win">كسبت +'+fp(b.pay)+'</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':b.status==="void"?'<span class="tag">اتلغت واترجعت النقاط</span>':'<span class="tag">لسه</span>';
-    h+='<div class="match"><div class="mt"><span>'+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
+    h+='<div class="match"><div class="mt"><span>'+(bDate(b.t)?bDate(b.t)+" · ":"")+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
     b.sel.forEach(function(s){var m=s;var kk=KM[s.m]||{};var sc=(kk.hg!=null&&(kk.done||kk.state==="in"))?' · <b style="color:var(--ink)">'+kk.hg+' - '+kk.ag+'</b>':'';
     h+='<div class="sel-item"><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+sc+(b.status==="pending"&&s.t?' · '+whenTxt(s.t):'')+(b.sel.length===1&&agSet().indexOf(s.m+'|'+s.pick)>=0?' · <span style="color:var(--gold)">ضد التيار</span>':'')+'</small></div></div>';});
     var nl=b.status==="won"?'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · كسبت <b style="color:var(--win)">+'+fp(b.pay)+'</b>':
