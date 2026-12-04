@@ -20,6 +20,18 @@
       '.site-foot.mh-foot-bar>a{padding:10px 8px;margin:0}';
     (document.head || document.documentElement).appendChild(st);
     var fix = function () {
+      /* The rights line in Arabic. The year stays Latin, everything else is Arabic. */
+      try {
+        var re = /©\s*(\d{4})\s*Mostafa\s*Hesham[,،]?\s*all\s*rights\s*reserved\.?/i;
+        var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
+        while ((n = w.nextNode())) {
+          var v = n.nodeValue;
+          if (!v || v.indexOf('Mostafa') < 0 || !re.test(v)) continue;
+          n.nodeValue = v.replace(re, '© $1 مصطفى هشام. جميع الحقوق محفوظة.');
+          var el = n.parentNode;
+          if (el && el.getAttribute && el.getAttribute('dir') === 'ltr') el.setAttribute('dir', 'auto');
+        }
+      } catch (x) {}
       var fs = document.querySelectorAll('.site-foot,footer.site,footer.site');
       for (var i = 0; i < fs.length; i++) {
         var f = fs[i];
