@@ -681,10 +681,10 @@ function home(){
  if(done>0&&next>=0){h+='<div class="card resume" data-l="'+next+'" style="cursor:pointer;border-color:var(--accent);background:var(--accent-soft,#eef2ff)"><h3 style="margin:0 0 2px">كمّل من حيث وقفت</h3><div class="sub">'+esc(LESSONS[next].title)+' ‹</div></div>';}
  h+='<div class="card"><h3>تقدمك</h3><div class="sub">أنجزت '+done+' من '+coreN+' '+plD(coreN)+' (الكورس الأساسي والمشاريع)</div><div class="pbar"><div style="width:'+Math.round(done*100/coreN)+'%"></div></div><div class="sub" style="margin-top:8px">الامتحانات: '+exPass+' من '+exTotal+' بعلامة كاملة (مستقلة عن الدروس)</div><button class="btn" id="rstProg" style="margin-top:8px;font-size:12px;background:transparent;color:var(--muted,#667);border:1px solid var(--line,#ccd)">إعادة ضبط التقدم</button></div>';
  h+='<div class="entry" data-sec="ch"><div class="eicon">'+ico("target")+'</div><div><h4>تحدي الصيغة اليومي</h4><span class="lv">لغز معادلة جديد كل يوم · دقيقتين و3 محاولات'+(chst?' · '+ico("flame")+' سلسلتك '+chst:'')+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-sec="course"><div class="eicon">'+ico("book")+'</div><div><h4>الكورس الأساسي</h4><span class="lv">4 مستويات من الصفر للاحتراف · '+dn(mainIdx)+'/'+mainIdx.length+' '+plD(mainIdx.length)+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-sec="func"><div class="eicon fni">∑</div><div><h4>دليل شرح دوال الإكسيل</h4><span class="lv">مجلد لكل فئة، وفيه درس لكل دالة بشرح بسيط وتدريب مكثف · '+dn(fnIdx)+'/'+fnIdx.length+' '+plD(fnIdx.length)+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-sec="course"><div class="eicon">'+ico("book")+'</div><div><h4>الكورس الأساسي</h4><span class="lv">4 مستويات من الصفر للاحتراف · '+dn(mainIdx)+' من '+mainIdx.length+' '+plD(mainIdx.length)+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-sec="func"><div class="eicon fni">∑</div><div><h4>دليل شرح دوال الإكسيل</h4><span class="lv">مجلد لكل فئة، وفيه درس لكل دالة بشرح بسيط وتدريب مكثف · '+dn(fnIdx)+' من '+fnIdx.length+' '+plD(fnIdx.length)+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="lib"><div class="eicon">'+ico("books")+'</div><div><h4>مكتبة الدوال</h4><span class="lv">كل دوال إكسل بفئاتها الأصلية مع وصف عربي وحالة كل دالة</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-sec="proj"><div class="eicon">'+ico("tools")+'</div><div><h4>المشاريع</h4><span class="lv">طبّق اللي اتعلمته على مشاريع حقيقية · '+dn(projIdx)+'/'+projIdx.length+' مشاريع</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-sec="proj"><div class="eicon">'+ico("tools")+'</div><div><h4>المشاريع</h4><span class="lv">طبّق اللي اتعلمته على مشاريع حقيقية · '+dn(projIdx)+' من '+projIdx.length+' مشاريع</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="tpl"><div class="eicon">'+ico("grid")+'</div><div><h4>قوالب جاهزة</h4><span class="lv">٤ قوالب محاسبية بمعادلاتها: ميزانية الشهر، مصاريف، ديون، أقساط</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="exams"><div class="eicon">★</div><div><h4>الامتحانات</h4><span class="lv">امتحان لكل مستوى: اختيارات وكتابة معادلات وحل عملي · النجاح 100%</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-rev="1"><div class="eicon">↻</div><div><h4>راجع غلطاتك'+(rc?' ('+rc+')':'')+'</h4><span class="lv">'+(rc?'أسئلة غلطت فيها قبل كده، جاوبها صح وهتتشال':'مفيش غلطات متسجلة — ممتاز')+'</span></div><div class="st">‹</div></div>';
@@ -734,8 +734,8 @@ function folderRow(attr,icon,name,sub,st){return '<div class="entry" '+attr+'><d
 function funcHome(){
  ret=funcHome;view="func";head("دليل شرح دوال الإكسيل");$("#back").style.display="";
  var tot=0,dn=0;FLVS.forEach(function(lv){var c=fcount(lv);tot+=c.n;dn+=c.d;});
- var h='<div class="card"><h3>دليل شرح دوال الإكسيل ∑</h3><div class="sub">اختار الفئة (مجلد) وافتحها هتلاقي دوالها ودروسها. كل درس فيه شرح بسيط وتمارين مكثفة بتتصحح تلقائي. '+dn+'/'+tot+' '+plD(tot)+'.</div></div>';
- FLVS.forEach(function(lv){var c=fcount(lv);if(!c.n)return;h+=folderRow('data-fcat="'+lv+'"',''+ico("folder")+'',lv,c.d+'/'+c.n+' '+plD(c.n)+''+(EXAMS[lv]?' · وامتحان القسم':''),'‹');});
+ var h='<div class="card"><h3>دليل شرح دوال الإكسيل ∑</h3><div class="sub">اختار الفئة (مجلد) وافتحها هتلاقي دوالها ودروسها. كل درس فيه شرح بسيط وتمارين مكثفة بتتصحح تلقائي. '+dn+' من '+tot+' '+plD(tot)+'.</div></div>';
+ FLVS.forEach(function(lv){var c=fcount(lv);if(!c.n)return;h+=folderRow('data-fcat="'+lv+'"',''+ico("folder")+'',lv,c.d+' من '+c.n+' '+plD(c.n)+''+(EXAMS[lv]?' · وامتحان القسم':''),'‹');});
  $("#app").innerHTML=h;
 }
 function funcCat(lv){
