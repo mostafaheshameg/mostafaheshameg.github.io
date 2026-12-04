@@ -25,9 +25,8 @@
       try {
         var reEn = /©\s*(\d{4})\s*Mostafa\s*Hesham[,،]?\s*all\s*rights\s*reserved\.?/i;
         var reArYr = /©\s*([٠-٩]{4})/;
-        var fs0 = document.querySelectorAll('.site-foot,footer.site,footer.site');
-        for (var k = 0; k < fs0.length; k++) {
-          var tw = document.createTreeWalker(fs0[k], NodeFilter.SHOW_TEXT, null, false), tn;
+        var normalizeFoot = function (f) {
+          var tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null, false), tn;
           while ((tn = tw.nextNode())) {
             var tv = tn.nodeValue;
             if (!tv) continue;
@@ -39,6 +38,15 @@
                 return '© ' + y.replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); });
               });
             }
+          }
+        };
+        var fs0 = document.querySelectorAll('.site-foot,footer.site,footer.site');
+        for (var k = 0; k < fs0.length; k++) {
+          normalizeFoot(fs0[k]);
+          if (!fs0[k].__mhFoot && window.MutationObserver) {
+            fs0[k].__mhFoot = new MutationObserver(function () { normalizeFoot(this.__el); });
+            fs0[k].__mhFoot.__el = fs0[k];
+            fs0[k].__mhFoot.observe(fs0[k], { childList: true, subtree: true, characterData: true });
           }
         }
       } catch (x) {}
