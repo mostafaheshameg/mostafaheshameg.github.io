@@ -50,7 +50,7 @@
   .stat .lbl{font-size:.68rem; opacity:.85;}
   /* الملعب */
   .pitch{
-    position:relative; margin:0 12px; flex:1; min-height:340px;
+    position:relative; margin:0 12px; flex:1; min-height:320px;
     border-radius:18px 18px 0 0; overflow:hidden;
     background:
       repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 24px,transparent 24px 48px),
@@ -108,10 +108,19 @@
   .misses{display:flex; gap:4px; justify-content:center; padding:6px 0 0;}
   .misses span{font-size:1rem; filter:grayscale(1) opacity(.4);}
   .misses span.used{filter:none;}
+  /* بطولة الركلات */
+  .tour{display:flex; flex-direction:column; gap:6px; padding:8px 12px 0;}
+  .tour-btn{
+    min-height:46px; border-radius:12px; border:1px solid rgba(246,196,69,.55);
+    background:rgba(246,196,69,.16); color:#fff; font:inherit; font-weight:800; font-size:.95rem;
+    cursor:pointer; padding:8px 10px;
+  }
+  .tour-btn:active{transform:scale(.985);}
+  .tour-line{font-size:.76rem; opacity:.92; text-align:center; min-height:18px;}
   footer{
     padding:12px; text-align:center; font-size:.75rem; opacity:.9; line-height:1.7;
   }
-  .desc{font-size:.78rem; opacity:.85; padding:0 14px 8px; text-align:center; line-height:1.7;}
+  .desc{font-size:.75rem; opacity:.85; padding:0 14px 6px; text-align:center; line-height:1.65;}
   /* نافذة الشرح */
   .modal{
     position:fixed; inset:0; background:rgba(0,0,0,.6); display:none;
@@ -163,7 +172,12 @@
   </div>
   <div class="misses" id="misses"><span>❌</span><span>❌</span><span>❌</span></div>
 
-  <p class="desc">لعبة ضربات جزاء مصرية خفيفة: اسحب الكورة ناحية المرمى عشان تشوّت، والحارس بيقرأ لعبك ويزيد صعوبة كل مستوى. سجّل أطول سلسلة أهداف، وأعلى نتيجة بتتحفظ على موبايلك. بتشتغل أوفلاين من غير نت.</p>
+  <div class="tour">
+    <button class="tour-btn" id="tourStart">🏆 ابدأ بطولة الركلات</button>
+    <div class="tour-line" id="tourLine"></div>
+  </div>
+
+  <p class="desc">لعبة ضربات جزاء مصرية خفيفة: اسحب الكورة ناحية المرمى عشان تشوّت، والحارس بيقرأ لعبك ويزيد صعوبة كل مستوى. سجّل أطول سلسلة أهداف، وأعلى نتيجة بتتحفظ على موبايلك. وفيه بطولة من ٥ ركلات بتصعّب مع كل جولة. بتشتغل أوفلاين من غير نت.</p>
 
   <footer><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> · <a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 10px;margin:-13px -10px">الشروط والخصوصية</a> · <span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 </div>
@@ -190,11 +204,14 @@
       elScore=document.getElementById('score'), elStreak=document.getElementById('streak'),
       elBest=document.getElementById('best'), elLevel=document.getElementById('level'),
       elMisses=document.getElementById('misses'),
+      elTourBtn=document.getElementById('tourStart'), elTourLine=document.getElementById('tourLine'),
       soundBtn=document.getElementById('soundBtn'), helpBtn=document.getElementById('helpBtn'),
       howto=document.getElementById('howto'), closeHowto=document.getElementById('closeHowto');
 
   var LS_BEST='pen_best', LS_SOUND='pen_sound', LS_SEEN='pen_seen';
   var score=0, streak=0, misses=0, busy=false, soundOn=true;
+  var LS_TOUR='pen_tour';
+  var tourOn=false, tourRound=0, tourBest=0, casual=null;
 
   /* أرقام عربية-هندية في كل الشاشات: النصوص الثابتة والمتغيرة والرسايل */
   var ARD='٠١٢٣٤٥٦٧٨٩';
@@ -217,6 +234,7 @@
 
   try{
     elBest.textContent=toAr(localStorage.getItem(LS_BEST)||'0');
+    tourBest=parseInt(localStorage.getItem(LS_TOUR)||'0',10)||0;
     soundOn=localStorage.getItem(LS_SOUND)!=='off';
   }catch(e){}
   soundBtn.textContent=soundOn?'🔊':'🔇';
@@ -278,6 +296,11 @@
   }
 
   function updateStats(){
+    if(tourOn){
+      elScore.textContent=toAr(score); elStreak.textContent=toAr(streak);
+      elLevel.textContent=toAr(tourRound); elBest.textContent=toAr(tourBest);
+      return;
+    }
     elScore.textContent=toAr(score); elStreak.textContent=toAr(streak); elLevel.textContent=toAr(level());
     var best=0; try{ best=parseInt(localStorage.getItem(LS_BEST)||'0',10)||0; }catch(e){}
     if(score>best){ best=score; try{ localStorage.setItem(LS_BEST,String(best)); }catch(e){} elBest.classList.add('flash'); setTimeout(function(){elBest.classList.remove('flash');},500); }
@@ -332,7 +355,7 @@
     var dirX=Math.max(-1,Math.min(1,dx/90));              /* -1 .. 1 */
     var zone=dirX<-0.33?0:(dirX>0.33?2:1);                /* يمين/نص/شمال بالنسبة للجون */
 
-    var lvl=level();
+    var lvl=tourOn?tourRound:level();
     /* الحارس: فرصة تخمين الناحية الصح بتزيد مع المستوى */
     var guessP=Math.min(0.28+lvl*0.06,0.72);
     var kZone=Math.random()<guessP?zone:[0,1,2][Math.floor(Math.random()*3)];
@@ -371,6 +394,15 @@
       }
       updateStats();
 
+      if(tourOn){
+        if(tourRound>=5){ setTimeout(endTour,900); }
+        else {
+          tourRound++; misses=0;
+          setTimeout(function(){ tourRender(); updateStats(); resetBall(); resetKeeper(); busy=false; },950);
+        }
+        return;
+      }
+
       if(misses>=3){
         setTimeout(endGame,900);
       } else {
@@ -389,7 +421,44 @@
     },1600);
   }
 
+  /* ===== بطولة الركلات: ٥ ركلات، الحارس بيصعّب كل جولة ===== */
+  function tourRender(){
+    if(tourOn){ elTourLine.textContent=toAr('الجولة '+tourRound+' من 5 · أهدافك '+score); }
+    else if(tourBest>0){ elTourLine.textContent=toAr('أفضل بطولة: '+tourBest+' من 5'); }
+    else { elTourLine.textContent='لسه مفيش بطولة — ٥ ركلات والحارس بيصعّب'; }
+  }
+  function startTour(){
+    if(tourOn||busy) return;
+    casual={score:score,streak:streak,misses:misses};
+    tourOn=true; tourRound=1; score=0; streak=0; misses=0;
+    elTourBtn.textContent='اقفل البطولة';
+    elMisses.style.display='none';
+    resetBall(); resetKeeper(); tourRender(); updateStats();
+    say('يلا، أول ركلة! 🏆','#f6c445');
+  }
+  function endTour(){
+    var g=score, better=g>tourBest;
+    if(better){ tourBest=g; try{ localStorage.setItem(LS_TOUR,String(g)); }catch(e){} }
+    tourOn=false; tourRound=0;
+    elTourBtn.textContent='🏆 ابدأ بطولة الركلات';
+    elMisses.style.display='';
+    score=casual?casual.score:0; streak=casual?casual.streak:0; misses=casual?casual.misses:0;
+    resetBall(); resetKeeper(); busy=false; tourRender(); updateStats();
+    sndEnd();
+    say(better?('أحسن بطولة لحد دلوقتي! '+g+' من 5 🏆'):('خلصت البطولة: '+g+' من 5'),'#f6c445');
+  }
+  function cancelTour(){
+    tourOn=false; tourRound=0;
+    elTourBtn.textContent='🏆 ابدأ بطولة الركلات';
+    elMisses.style.display='';
+    score=casual?casual.score:0; streak=casual?casual.streak:0; misses=casual?casual.misses:0;
+    resetBall(); resetKeeper(); busy=false; tourRender(); updateStats();
+    say('قفلت البطولة');
+  }
+  elTourBtn.addEventListener('click',function(){ if(tourOn) cancelTour(); else startTour(); });
+
   updateStats();
+  tourRender();
 
   /* شبكة أمان: أي رقم لاتيني يظهر بعد كده (رسالة، عدّاد، أي حاجة) بيتحول */
   try{
