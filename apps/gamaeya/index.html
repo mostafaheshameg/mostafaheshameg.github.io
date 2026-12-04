@@ -92,6 +92,8 @@ var store={v:1,circles:[]};
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var nf=new Intl.NumberFormat("en-US");
 function money(n){return nf.format(Math.round(n)).replace(/,/g,"٬")+" ج.م";}
+function ic(p,sz){var z=sz||20;return '<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';}
+var IC={spark:"M12 3l2.2 5.3L20 10.5l-5.8 2.2L12 18l-2.2-5.3L4 10.5l5.8-2.2z",gear:"M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M19.1 14.6a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H2.4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V2.4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",pen:"M4 20l4.2-1L19 8.2l-3.2-3.2L5 15.8zM14.6 6.6l3.2 3.2"};
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.circles))store=o;}}catch(e){}}
@@ -147,7 +149,7 @@ function renderHome(){
   view={name:"home"};
   var cs=store.circles.filter(function(c){return !isDone(c);}),fin=store.circles.filter(isDone),due=0;
   cs.forEach(function(c){var i=clampIdx(c);if(curIdx(c)>=0&&curIdx(c)<n(c)){due+=(n(c)-paidIn(c,i));}});
-  var h='<div class="wrap"><header class="top"><div class="topbar"><h1>جمعيتي</h1><span class="spacer"></span><button class="iconbtn" data-wn aria-label="الجديد">✨</button><button class="iconbtn" data-settings aria-label="الإعدادات">⚙</button></div></header>';
+  var h='<div class="wrap"><header class="top"><div class="topbar"><h1>جمعيتي</h1><span class="spacer"></span><button class="iconbtn" data-wn aria-label="الجديد" title="الجديد">'+ic(IC.spark)+'</button><button class="iconbtn" data-settings aria-label="الإعدادات" title="الإعدادات">'+ic(IC.gear)+'</button></div></header>';
   if(!store.circles.length){
     h+='<div class="empty emptyg" style="margin-top:20px"><svg class="eico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="14" r="4"/><circle cx="49" cy="38" r="4"/><circle cx="15" cy="38" r="4"/><path d="M32 30v8M28 34h8"/></svg><h3>الجمعية هنا بتتابع لوحدها</h3><p>كل شهر الأعضاء بيدفعوا، وواحد منهم بيقبض. التطبيق بيفكرك مين دفع ومين لسه ودوره إمتى.</p><ol class="esteps"><li>سمّي الجمعية وحدد المبلغ الشهري</li><li>ضيف الأعضاء ورتّب الأدوار</li><li>علّم مين دفع كل شهر</li></ol><div class="eex">مثال: 10 أعضاء × 500 ج.م = 5,000 ج.م يقبضها واحد كل شهر</div><button class="btn" data-new>ابدأ أول جمعية</button></div>';
   }else{
@@ -227,7 +229,7 @@ function renderCircle(id,sel){
   var c=find(id);if(!c){renderHome();return;}
   var ci=curIdx(c);if(sel==null)sel=clampIdx(c);
   view={name:"circle",id:id,sel:sel};
-  var h='<div class="wrap"><header class="top"><button class="back" data-home>← كل الجمعيات</button><div class="topbar"><h1>'+esc(c.name)+'</h1><span class="spacer"></span><button class="iconbtn" data-edit aria-label="تعديل">✎</button></div><div class="psub">'+n(c)+' أعضاء · '+money(c.amount)+' كل شهر · القبض '+money(pot(c))+'</div>'+(function(){var di=dueInfo(c);return di?'<div class="due '+di.k+'" style="margin-top:2px">'+di.t+(c.due?' · يوم '+c.due+' كل شهر':'')+pillN()+'</div>':(c.due?'<div class="due">ميعاد الدفع يوم '+c.due+' كل شهر</div>':'');})()+'</header>';
+  var h='<div class="wrap"><header class="top"><button class="back" data-home>← كل الجمعيات</button><div class="topbar"><h1>'+esc(c.name)+'</h1><span class="spacer"></span><button class="iconbtn" data-edit aria-label="تعديل" title="تعديل">'+ic(IC.pen)+'</button></div><div class="psub">'+n(c)+' أعضاء · '+money(c.amount)+' كل شهر · القبض '+money(pot(c))+'</div>'+(function(){var di=dueInfo(c);return di?'<div class="due '+di.k+'" style="margin-top:2px">'+di.t+(c.due?' · يوم '+c.due+' كل شهر':'')+pillN()+'</div>':(c.due?'<div class="due">ميعاد الدفع يوم '+c.due+' كل شهر</div>':'');})()+'</header>';
   if(c.note)h+='<div class="note">'+esc(c.note)+'</div>';
   h+=turnLine(c);
   h+='<div class="months">';
@@ -335,7 +337,7 @@ function csvExport(c){
 }
 function whatsNew(){
   var items=[["جديد","رقم موبايل لكل عضو، وزر واتساب يذكّر اللي لسه مدفعش"],["جديد","ميعاد الدفع الشهري وعدّاد: باقي كام يوم أو متأخر كام يوم"],["جديد","تاريخ كل عضو: دفع كام شهر وباقي عليه كام (دوس على اسمه)"],["جديد","تسجيل إن القابض استلم الفلوس وفي أنهي يوم"],["جديد","ملاحظات لكل جمعية"],["جديد","ابدأ دورة جديدة بنفس الأعضاء بضغطة"],["جديد","الجمعيات اللي خلصت في قسم لوحدها"],["جديد","زر تراجع بعد أي تسجيل دفع بالغلط"],["جديد","تصدير جدول Excel (CSV) لأي جمعية"],["جديد","إجمالي اللي اتجمع الشهر ده على كل الجمعيات"],["تم تحديثه لـ","كشف الواتساب: فيه المبلغ والميعاد والقابض الجاي"],["تم تحديثه لـ","الشاشة الرئيسية: ترتيب أوضح وعدّاد الاستحقاق"]];
-  var h='<h3>الجديد في جمعيتي ✨</h3><ul>';
+  var h='<h3>الجديد في جمعيتي</h3><ul>';
   items.forEach(function(x){h+='<li><span class="pill'+(x[0]==="جديد"?"":" up")+'" style="margin:0 0 0 8px">'+x[0]+'</span>'+esc(x[1])+'</li>';});
   h+='</ul><div class="hint">التحديثات بتنزل لوحدها من غير ما تنزّل التطبيق تاني.</div><div class="row"><button class="btn" id="wnOk">تمام</button></div>';
   var sh=openSheet(h.replace('<ul>','<div class="wn"><ul>').replace('</ul>','</ul></div>'));sh.querySelector("#wnOk").addEventListener("click",closeSheet);
@@ -349,7 +351,7 @@ function settings(){
   var s=openSheet('<h3>الإعدادات</h3>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الحساب</div><div style="font-size:12.5px;color:var(--ink2)">'+(u?esc(u.email||"متزامن")+" · متزامن بين أجهزتك":"مش داخل. سجّل دخولك وبياناتك تتزامن.")+'</div></div><button class="btn ghost" id="acct" style="height:42px;padding:0 14px">'+(u?"حسابي":"دخول")+'</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الشكل</div></div><div style="display:flex;gap:6px">'+tb("auto","تلقائي")+tb("light","فاتح")+tb("dark","غامق")+'</div></div>'
-      +(window.MHAdmin&&MHAdmin.isAdmin()?'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">👑 الأدمن</div><div style="font-size:12.5px;color:var(--ink2)">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
+      +(window.MHAdmin&&MHAdmin.isAdmin()?'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الأدمن</div><div style="font-size:12.5px;color:var(--ink2)">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
 +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الجديد في التطبيق'+pillN()+'</div></div><button class="btn ghost" id="wnb" style="height:42px;padding:0 14px">عرض</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">تنبيهات الجمعية</div><div style="font-size:12.5px;color:var(--ink2)">فكّرك أول كل شهر تسجّل الدفعات</div></div><button class="btn ghost" id="ntfBtn" style="height:42px;padding:0 14px">'+((window.MHN&&MHN.enabled())?"مفعّل ✓":"فعّل")+'</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">ملف فيه كل الجمعيات</div></div><button class="btn ghost" id="exp" style="height:42px;padding:0 14px">تنزيل</button></div>'

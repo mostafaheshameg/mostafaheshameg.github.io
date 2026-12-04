@@ -519,7 +519,7 @@ $('detect').onclick=async()=>{
   keep.sort((a,b)=>score(b)-score(a));
   cands=keep.slice(0,12).concat(extra.sort((a,b)=>score(b)-score(a)).slice(0,6));
   const nMain=Math.min(keep.length,12);
-  $('detProg').textContent=nMain?'لقيت '+ar(nMain)+' لاعب. سمّيهم تحت.':'مفيش لاعيبة واضحة. جرب تضيف يدوي.';
+  $('detProg').textContent=nMain?(nMain>10?'لقيت '+ar(nMain)+' لاعب — هتضيف أول '+ar(10)+'. سمّيهم تحت.':'لقيت '+ar(nMain)+' لاعب. سمّيهم تحت.'):'مفيش لاعيبة واضحة. جرب تضيف يدوي.';
   $('detBox').style.display=cands.length?'block':'none';
   const box=$('cands');box.innerHTML='';
   const mkDiv=(c,i,checked)=>{
@@ -864,7 +864,7 @@ $('shareImg').onclick=async()=>{
   attachEvents();
   const c=document.createElement('canvas');c.width=540;
   const rows=[...stats].sort((a,b)=>b.dist-a.dist);
-  const H=150+rows.length*96+70;c.height=H;
+  const H=150+rows.length*96+96;c.height=H;
   const g=c.getContext('2d');
   g.fillStyle='#07241b';g.fillRect(0,0,c.width,H);
   g.strokeStyle='#1f8f66';g.lineWidth=3;g.strokeRect(6,6,c.width-12,H-12);
@@ -887,7 +887,8 @@ $('shareImg').onclick=async()=>{
     y+=96;
   });
   g.fillStyle='#7fb39d';g.font='13px system-ui,sans-serif';
-  g.fillText('أرقام تقريبية من تتبع الفيديو على الجهاز · © 2026 Mostafa Hesham',c.width-24,H-30);
+  g.textAlign='right';g.fillText('أرقام تقريبية من تتبع الفيديو على الجهاز',c.width-24,H-48);
+  g.direction='ltr';g.fillText('© 2026 Mostafa Hesham',c.width-24,H-26);g.direction='rtl';
   const done=async blob=>{
     const f=new File([blob],'match-summary.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){

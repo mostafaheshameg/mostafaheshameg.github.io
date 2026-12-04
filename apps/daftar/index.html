@@ -707,7 +707,7 @@ function thanksOffer(pid,prev){
   var p=personById(pid);if(!p||!(prev>0)||balanceOf(pid)!==0)return;
   var msg="شكراً يا "+p.name+"، حسابنا اتسدد بالكامل. الله يبارك فيك 🙏";
   setTimeout(function(){
-    openSheet('<h3 id="sheetTitle">الحساب اتقفل 🎉</h3><div class="hint" style="margin:0 0 12px">'+esc(p.name)+' سدّد كل اللي عليه. تحب تبعتله شكر؟</div><div class="rowbtns"><button class="btn wide" id="thxGo">ابعت شكر على واتساب</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="thxNo">لا، مش لازم</button></div>');
+    openSheet('<h3 id="sheetTitle">الحساب اتقفل</h3><div class="hint" style="margin:0 0 12px">'+esc(p.name)+' سدّد كل اللي عليه. تحب تبعتله شكر؟</div><div class="rowbtns"><button class="btn wide" id="thxGo">ابعت شكر على واتساب</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="thxNo">لا، مش لازم</button></div>');
     document.getElementById("thxNo").addEventListener("click",closeSheet);
     document.getElementById("thxGo").addEventListener("click",function(){closeSheet();window.open("https://wa.me/"+(p.phone?p.phone.replace(/^\+/,""):"")+"?text="+encodeURIComponent(msg),"_blank");});
   },350);
@@ -1092,7 +1092,7 @@ function settingsSheet(){
   openSheet('<h3 id="sheetTitle">الإعدادات</h3>'
     + '<div class="settingsrow"><div><div class="st">الحساب</div><div class="sd" id="acctSub">'+esc(acct.sub)+'</div></div>'
       + '<button class="btn ghost" id="acctBtn" style="height:42px;padding:0 14px">'+esc(acct.label)+'</button></div>'
-    +(window.MHAdmin&&MHAdmin.isAdmin()?'<div class="settingsrow"><div><div class="st">👑 الأدمن</div><div class="sd">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
+    +(window.MHAdmin&&MHAdmin.isAdmin()?'<div class="settingsrow"><div><div class="st">الأدمن</div><div class="sd">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
     + '<div class="settingsrow"><div><div class="st">الشكل</div><div class="sd">فاتح، غامق، أو زي الموبايل</div></div>'
       + '<div class="themeseg" id="thseg">'
         + '<button data-th="auto" class="'+(th==="auto"?"on":"")+'">تلقائي</button>'

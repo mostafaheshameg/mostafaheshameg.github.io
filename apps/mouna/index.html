@@ -769,7 +769,7 @@ function renderHome(){
 
   var lowHtml = low.length ? '<div class="sectionhead"><h2>ناقص في البيت</h2><span class="count">'+low.length+' صنف</span></div>'
     + '<ul class="items">'+low.map(function(it){
-        return '<li class="item" data-search="'+it.id+'"><div class="thumb">🔎</div>'
+        return '<li class="item" data-search="'+it.id+'"><div class="thumb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div>'
           + '<div class="meta"><div class="nm">'+esc(it.name)+'</div><div class="sub">دوس تدوّر على عروض أو أقرب مكان</div></div>'
           + '<div class="amt">'+money((+it.qty||0)*(+it.price||0))+'</div></li>';
       }).join("")+'</ul>' : "";
@@ -1064,7 +1064,7 @@ function settingsSheet(){
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الحساب</div>'
       + '<div style="font-size:12.5px;color:var(--ink2)">'+(u?esc(u.email||"متزامن")+" · متزامن بين أجهزتك":"مش داخل. سجّل دخولك والمونة تتزامن.")+'</div></div>'
       + '<button class="btn ghost" id="acctBtn" style="height:42px;padding:0 14px">'+(u?"حسابي":"دخول")+'</button></div>'
-    +(window.MHAdmin&&MHAdmin.isAdmin()?'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">👑 الأدمن</div><div style="font-size:12.5px;color:var(--ink2)">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
+    +(window.MHAdmin&&MHAdmin.isAdmin()?'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">الأدمن</div><div style="font-size:12.5px;color:var(--ink2)">لوحة التحكم</div></div><button class="btn ghost" id="admb" style="height:42px;padding:0 14px">فتح</button></div>':'')
     + '<label class="f"><span>الميزانية</span><input id="setBudget" type="text" inputmode="decimal" value="'+(+store.budget||"")+'" placeholder="5000"></label>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">عدد الأفراد</div><div style="font-size:12.5px;color:var(--ink2)">بيدخل في الكميات المقترحة</div></div>'
       + '<div style="display:flex;gap:6px;align-items:center"><button class="btn ghost" data-hhstep="-1" style="height:38px;width:38px;padding:0;font-size:18px">−</button>'
