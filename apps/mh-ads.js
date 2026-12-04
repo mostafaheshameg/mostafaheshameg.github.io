@@ -18,6 +18,7 @@
     var tag = document.createElement('div');
     tag.textContent = 'إعلان';
     tag.style.cssText = 'font-size:10px;opacity:.55;margin-bottom:2px';
+    tag.style.display = 'none'; /* the label only appears with a real ad */
     var f = document.createElement('iframe');
     f.width = w; f.height = h;
     f.setAttribute('scrolling', 'no');
@@ -26,10 +27,11 @@
     // Ad code runs on its own origin (mh-ads-frame.github.io), never on the app origin.
     f.src = 'https://mh-ads-frame.github.io/ad.html';
     box.appendChild(tag); box.appendChild(f);
-    var shown = false;
+    var shown = false, hostEl = null;
     window.addEventListener('message', function (ev) {
       if (ev.source === f.contentWindow && ev.origin === 'https://mh-ads-frame.github.io' && ev.data === 'mh-ad-ok' && !shown) {
-        shown = true; box.style.cssText = SHOW;
+        shown = true; tag.style.display = ''; box.style.cssText = SHOW;
+        if (hostEl) hostEl.style.display = '';
         // Narrow host (e.g. 232px home card): scale the 320px banner down instead of clipping it.
         var avail = box.parentNode ? box.parentNode.clientWidth : 0;
         if (avail && avail < w) {
@@ -42,9 +44,10 @@
       }
     });
     // No fill (blocked or empty inventory): remove the slot entirely.
-    setTimeout(function () { if (!shown) box.remove(); }, 14000);
+    setTimeout(function () { if (!shown) { box.remove(); if (hostEl) hostEl.style.display = 'none'; } }, 6000);
     var host = C.target ? document.querySelector(C.target) : null;
-    if (host) { SHOW = SHOW.replace('margin:16px auto','margin:0 auto'); host.appendChild(box); host.style.contain = 'layout'; }
+    hostEl = host;
+    if (host) { SHOW = SHOW.replace('margin:16px auto','margin:0 auto'); host.appendChild(box); host.style.contain = 'layout'; host.style.display = 'none'; }
     else {
       var ft = document.querySelector('footer');
       if (ft && ft.parentNode) ft.parentNode.insertBefore(box, ft);

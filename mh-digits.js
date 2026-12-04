@@ -6,6 +6,16 @@
    digits: 1,500 -> 1500, while 1,50 is left as typed.
    type=number becomes text+inputmode so the browser keeps what was typed. */
 (function () {
+  /* Footer: the «الشروط والخصوصية» link on its own line, no underline through the Arabic
+     letters (it used to strike through the descenders), with a little air above it. */
+  try {
+    var st = document.createElement('style');
+    st.textContent = '.site-foot,footer.site,footer.site-foot{line-height:1.75}' +
+      '.site-foot>*{display:block}' +
+      '.site-foot a,footer a[href$="/terms.html"],footer a[href="#/terms"],footer a#ft{text-decoration:none;color:inherit;opacity:.8;display:inline-block;margin:6px 0 2px}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (x) {}
+
   var reDigit = /[٠-٩۰-۹٫٬]/;
   var reShape = /^[\d٠-٩۰-۹.,٫٬+\-\s\/:]*$/;
   var reComma = /[٬,](?=\d{3}(?!\d))/g;
