@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14122b">
 <title>لودو القوافل</title>
 <link rel="manifest" href="manifest.json">
@@ -124,6 +124,21 @@ h1 .ic{width:24px;height:24px;vertical-align:-5px;margin-left:3px}
 .trap.gem .ic{width:1em;height:1em;color:#0aa2c2}
 .tgt .ic{width:1em;height:1em;color:#fff}
 </style>
+
+<style id="ld-identity">
+@font-face{font-family:'LD';src:url('../fonts/Baloo_Bhaijaan_2-ar.woff2') format('woff2');font-weight:400 800;font-display:swap}
+body,button,input,select{font-family:'LD',system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+.goal-line{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-radius:14px;padding:10px 13px;font-size:13px;font-weight:600;line-height:1.7;margin-bottom:10px}
+header{padding:calc(env(safe-area-inset-top) + 10px) 12px 8px}
+header h1{font-size:1.15rem;font-weight:700}
+header h1 small{font-size:11.5px;opacity:.8}
+.seg{border-radius:13px;min-height:44px;font-size:13.5px;font-weight:600}
+.ib{min-width:44px;min-height:44px;border-radius:13px}
+.card{border-radius:18px}
+.lbl{font-size:12.5px;font-weight:700}
+input.name{min-height:48px;border-radius:13px;font-size:16px}
+.stats{font-size:12.5px}
+</style>
 </head>
 <body>
 <div id="app">
@@ -137,6 +152,7 @@ h1 .ic{width:24px;height:24px;vertical-align:-5px;margin-left:3px}
 </header>
 
 <section id="home" class="card">
+<div class="goal-line">الهدف: وصّل كل بيدقك لنص اللوحة قبل الباقي — أول واحد يخلّص يكسب.</div>
   <div id="daily" class="card" style="margin-bottom:10px;background:#ffd24a14"></div>
   <button class="seg" id="tutb" style="width:100%;min-height:44px;margin-bottom:8px"><i data-i="cap"></i> كيف تلعب (شرح سريع)</button>
   <button class="seg" id="setb" style="width:100%;min-height:44px;margin-bottom:8px"><i data-i="gear"></i> الإعدادات والإتاحة</button>

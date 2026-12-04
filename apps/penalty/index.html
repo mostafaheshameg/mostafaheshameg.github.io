@@ -150,6 +150,22 @@
   .flash{animation:flash .5s;}
   @keyframes flash{0%{filter:brightness(2);}100%{filter:none;}}
 </style>
+
+<style id="pn-identity">
+@font-face{font-family:'PN';src:url('../fonts/Baloo_Bhaijaan_2-ar.woff2') format('woff2');font-weight:400 800;font-display:swap}
+body{font-family:'PN',"Segoe UI",Tahoma,Arial,sans-serif}
+header{padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;background:rgba(0,0,0,.18);border-bottom:1px solid rgba(255,255,255,.12)}
+header h1{font-size:1.15rem;font-weight:700;letter-spacing:-.2px}
+.icon-btn{border-radius:13px;background:rgba(255,255,255,.16)}
+.scorebar{gap:8px;padding:10px 12px}
+.stat{background:rgba(0,0,0,.28);border-radius:14px;padding:8px 4px;border-color:rgba(255,255,255,.14)}
+.stat .num{font-size:1.35rem;font-weight:700}
+.stat .lbl{font-size:.75rem;font-weight:600;opacity:.9}
+.hint{font-size:.8rem;line-height:1.7;background:rgba(0,0,0,.22);border-radius:12px;padding:8px 12px;margin:8px 12px 0;display:flex;align-items:center;gap:6px;justify-content:center}
+.msg{font-size:.95rem}
+.btn,.again,.cta{border-radius:14px}
+button{font-family:inherit}
+</style>
 </head>
 <body>
 <div class="wrap">

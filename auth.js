@@ -243,7 +243,7 @@
     var st = document.createElement('style'); st.id = 'mha-css';
     st.textContent = [
       '.mha-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1px solid rgba(128,128,128,.35);border-radius:999px;background:#fff;color:#1f2a2e;font:600 14px/1 system-ui,Tahoma,Arial,sans-serif;cursor:pointer}',
-      '.mha-float{position:fixed;top:6px;left:6px;z-index:9998;box-shadow:0 2px 10px rgba(0,0,0,.15);max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 10px;font-size:12px;min-height:0;height:auto;opacity:.92}',
+      '.mha-float{position:fixed;top:6px;left:6px;z-index:9998;box-shadow:0 2px 10px rgba(0,0,0,.15);max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 13px;font-size:12.5px;min-height:44px;height:44px;display:inline-flex;align-items:center;opacity:.94}',
       '.mha-back{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}',
       '.mha-sheet{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#fff;color:#1f2a2e;border-radius:20px 20px 0 0;padding:20px 18px 26px;direction:rtl;font:16px/1.7 system-ui,Tahoma,Arial,sans-serif}',
       '.mha-sheet h2{margin:0 0 4px;font-size:20px}',
