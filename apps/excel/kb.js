@@ -64,7 +64,7 @@
       });
     }
     var last = document.createElement("div"); last.className = "r";
-    last.appendChild(btn("⌨ نظام", "sys act", function () { setOn(false); }));
+    var _sysB = btn("نظام", "sys act", function () { setOn(false); }); _sysB.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="2" y="7" width="20" height="11" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M6 14h.01M18 14h.01M9 14h6"/></svg> نظام'; _sysB.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 3px;font-size:12px'; last.appendChild(_sysB);
     last.appendChild(btn("◀", "act", function () { move(-1); }));
     last.appendChild(btn("▶", "act", function () { move(1); }));
     last.appendChild(btn("مسافة", "sp", function () { ins(" "); }));
@@ -78,7 +78,7 @@
     if (!box || box.style.display === "none") return;
     pad = box.offsetHeight; document.body.style.paddingBottom = (pad + 8) + "px";
   }
-  var tog = document.createElement("button"); tog.className = "mhkbtog"; tog.type = "button"; tog.textContent = "⌨ كيبورد إكسل";
+  var tog = document.createElement("button"); tog.className = "mhkbtog"; tog.type = "button"; tog.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="2" y="7" width="20" height="11" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M6 14h.01M18 14h.01M9 14h6"/></svg> كيبورد إكسل';
   tog.onclick = function () { setOn(true); if (cur) cur.focus(); };
   document.body.appendChild(tog);
   function show() { if (!box) build(); box.style.display = ""; tog.style.display = "none"; layout(); }

@@ -68,12 +68,12 @@
       } else {
         var needs = t.need || {}, ks = Object.keys(needs), ls = [];
         ks.slice(0, 4).forEach(function (c) { ls.push(lt(c) + (needs[c] === "__any__" ? " أي قيمة تكتبها" : " = " + lt(needs[c]))); });
-        h = "<b>شرح مبسط:</b> دوس على الخلية، اكتب القيمة في شريط المعادلة، وبعدين دوس «تم». المطلوب: " + ls.join("، ") + ".";
+        h = "<b>شرح مبسط:</b> دوس على الخلية، اكتب القيمة في شريط المعادلة، وبعدين دوس «تم»." + (ls.length ? " المطلوب: " + ls.join("، ") + "." : "");
       }
     } catch (e) { h = ""; }
     if (!h) return "";
     return '<div class="xplain" style="margin-top:8px;padding:10px;border-radius:12px;background:#fff;border:1px solid var(--line,#d9e3dc);font-size:13.5px;line-height:1.9">' + h +
-      '<div><button class="btn g" id="bdemo" style="margin-top:8px">🎬 مش فاهم؟ شوف الحل خطوة خطوة</button></div></div>';
+      '<div><button class="btn g" id="bdemo" style="margin-top:8px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="9"/><path d="M10 8.4l6 3.6-6 3.6z"/></svg> مش فاهم؟ شوف الحل خطوة خطوة</button></div></div>';
   }
   /* ---- demo ---- */
   var timers = [];

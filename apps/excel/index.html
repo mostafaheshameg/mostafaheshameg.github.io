@@ -81,7 +81,7 @@ footer.site-foot a{color:#9fd4b4;text-decoration:none;display:inline-block;paddi
 <body>
 <script>
 /* v203: icons + digit helpers */
-(function(){var css=".eicon svg{width:22px;height:22px;display:block}svg.ic{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sq{display:inline-block;width:18px;height:18px;border-radius:4px;margin:0 3px;vertical-align:-3px;border:1px solid rgba(0,0,0,.12)}.sq.b{background:#222}.sq.g{background:#3fa34d}.sq.w{background:#eee}";var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);})();
+(function(){var css=".eicon svg{width:22px;height:22px;display:block}svg.ic{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sq{display:inline-block;width:15px;height:15px;border-radius:50%;margin:0 5px;vertical-align:-2px;box-sizing:border-box;border:2px solid #b9c7be;background:#fff}.sq.b{background:#334155;border-color:#334155}.sq.g{background:#16a34a;border-color:#16a34a}.sq.w{background:#fff;border-color:#b9c7be}";var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);})();
 var ICO={
  flame:'<path d="M12 3s5 4 5 9a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 1-2 1-4 1-7z"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -2275,7 +2275,7 @@ function chCheck(pz,st,day,num){
  if(r.indexOf(pz.rawHas[cell].toUpperCase())<0)ok=false;
  c.n++;
  var sq="";for(var i=1;i<=3;i++)sq+=i<c.n?"⬛":i===c.n?(ok?"🟩":"⬛"):"⬜";
- var tries=document.getElementById("chtries");if(tries)tries.innerHTML=sqHtml(sq);
+ var tries=document.getElementById("chtriesSq");if(tries)tries.innerHTML=sqHtml(sq);var _lbl=document.getElementById("chtriesLbl");if(_lbl){var _left=3-c.n;_lbl.textContent=ok?"المحاولات · صح ✓":(_left>0?"المحاولات · فاضل "+arShow(_left):"المحاولات · خلصت");}
  if(ok){c.over=true;chStop();chWin(pz,st,day,num,c.n,Math.round((Date.now()-c.t0)/1000));return;}
  if(c.n>=3){c.over=true;chStop();chLose(pz,st,day,num,Math.round((Date.now()-c.t0)/1000));return;}
  var left=3-c.n,fb=document.getElementById("fb");
@@ -2292,7 +2292,7 @@ function chHome(){
  h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">C1</div><input id="fin" dir="ltr" style="text-align:left" placeholder="اكتب معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
  h+='<div class="gridwrap"><table class="grid" id="grid"></table></div><div class="gh">↔ الجدول بيمتد لحد العمود H، اسحبه يمين وشمال.</div>';
  h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="bcheck">جرّب الإجابة</button></div>';
- h+='<div class="sub" id="chtries" dir="ltr" style="text-align:center;font-size:20px;letter-spacing:4px;margin-top:6px">'+sqHtml("⬜⬜⬜")+'</div>';
+ h+='<div class="sub" id="chtries" style="text-align:center;font-size:13.5px;margin-top:10px"><span id="chtriesLbl" style="opacity:.8;font-weight:700">المحاولات · فاضل ٣</span> <span id="chtriesSq" dir="ltr" style="letter-spacing:1px;vertical-align:middle;margin-inline-start:6px">'+sqHtml("⬜⬜⬜")+'</span></div>';
  h+='<div class="feedback" id="fb"></div></div>';
  $("#app").innerHTML=h;
  window._ch={n:0,t0:Date.now(),over:false};
