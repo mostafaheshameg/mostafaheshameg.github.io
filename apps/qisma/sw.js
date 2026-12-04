@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "qisma-v20";
-const RUNTIME = "qisma-rt-v6";
+const VERSION = "qisma-v21";
+const RUNTIME = "qisma-rt-v7";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/Kufam-ar.woff2"];
 
 self.addEventListener("install", (e) => {
