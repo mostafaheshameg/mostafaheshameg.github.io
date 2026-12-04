@@ -23,8 +23,8 @@
       /* The rights line: Arabic words, the year stays Latin even in apps that Arabize
          digits while rendering. Touches footer text only, never script strings. */
       try {
-        var reEn = /©\s*(\d{4})\s*Mostafa\s*Hesham[,،]?\s*all\s*rights\s*reserved\.?/i;
-        var reArYr = /©\s*([٠-٩]{4})/;
+        var reEn = /©[\s\u200e\u200f\u061c]*(\d{4})\s*Mostafa\s*Hesham[,،]?\s*all\s*rights\s*reserved\.?/i;
+        var reArYr = /©[\s\u200e\u200f\u061c]*([٠-٩]{4})/;
         var normalizeFoot = function (f) {
           var tw = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null, false), tn;
           while ((tn = tw.nextNode())) {
