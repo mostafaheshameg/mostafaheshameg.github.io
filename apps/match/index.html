@@ -160,6 +160,10 @@
   .gbtn.sm .ic{width:1.1em;height:1.1em}
   #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
   .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
   .j-sub .ic,.desc .ic{width:1em;height:1em}
   .pdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin:0 .1em;vertical-align:.05em}
 </style>
@@ -276,6 +280,10 @@
         <p id="endText" style="text-align:center;margin:6px 0;"></p>
         <p id="endBest" style="text-align:center;margin:6px 0;font-size:.8rem;opacity:.8;"></p>
         <div id="endStats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0;"></div>
+        <div id="shotWrap" style="display:none;margin:8px 0 0;">
+          <div style="font-size:.8rem;font-weight:800;color:#1b5e20;text-align:right;">لقطات الجون <svg class="ic"><use href="#i-target"/></svg></div>
+          <div id="shotGallery" style="display:flex;gap:8px;overflow-x:auto;padding:6px 0;"></div>
+        </div>
         <button class="big-btn" id="againBtn">العب تاني <svg class="ic"><use href="#i-ball"/></svg></button>
         <button class="big-btn" id="leagueTableBtn" style="background:#8d6e63;display:none;">جدول الدوري <svg class="ic"><use href="#i-bars"/></svg></button>
         <button class="big-btn" id="journalBtn" style="background:#8d6e63;">جورنال الحارة <svg class="ic"><use href="#i-news"/></svg></button>
@@ -296,6 +304,18 @@
           <button class="big-btn" id="sheetSaveBtn" style="margin:0;flex:1;font-size:1rem;background:#00695c;">حفظ <svg class="ic"><use href="#i-save"/></svg></button>
         </div>
         <button class="big-btn" id="sheetCloseBtn" style="margin:0;background:#546e7a;font-size:.95rem;">قفل <svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+
+    <div class="overlay" id="shotOv">
+      <div class="panel" style="max-width:340px;max-height:94vh;overflow:auto;padding:14px;">
+        <h2 style="margin:0 0 8px">لقطة الجون <svg class="ic"><use href="#i-target"/></svg></h2>
+        <canvas id="shotCanvas" width="720" height="960" style="width:auto;height:auto;max-width:100%;max-height:40vh;border-radius:12px;display:block;margin:0 auto 10px;background:#0b6b3a;"></canvas>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button class="big-btn" id="shotShareBtn" style="margin:0;flex:1;font-size:1rem;">مشاركة <svg class="ic"><use href="#i-share"/></svg></button>
+          <button class="big-btn" id="shotSaveBtn" style="margin:0;flex:1;font-size:1rem;background:#00695c;">حفظ <svg class="ic"><use href="#i-save"/></svg></button>
+        </div>
+        <button class="big-btn" id="shotCloseBtn" style="margin:0;background:#546e7a;font-size:.95rem;">قفل <svg class="ic"><use href="#i-close"/></svg></button>
       </div>
     </div>
 
@@ -1314,6 +1334,7 @@ function formation(team){
   return arr;
 }
 function newMatch(pitch){
+  matchShots=[];
   awayNow=GAME_DATA.awayPool[Math.floor(Math.random()*GAME_DATA.awayPool.length)];
   document.getElementById('awayName').textContent=awayNow;
   document.getElementById('homeName').textContent=GAME_DATA.home;
@@ -2021,6 +2042,7 @@ function goal(team){
     return;
   }
   st.celeb=b.kickedBy?{p:b.kickedBy,t:2.8,star:(st.starSet&&b.kickedBy.set===st.starSet)}:null;
+  recordShot(team,b.kickedBy);
   st.netT=1.0; st.netSide=team===0?'top':'bottom';
   st.pendingReplay=true;
   burst(b.x,b.y,team===0?'#f6c445':'#7fb3ff',30);
@@ -2475,6 +2497,119 @@ function renderTasks(){
   });
   el.innerHTML=html;
 }
+/* ---------- لقطة الجون ---------- */
+var matchShots=[];
+function recordShot(team,p){
+  try{
+    if(!st||!st.players||!st.ball) return;
+    var nm='';
+    if(p){
+      var isStar=!!((st.starSet&&p.set===st.starSet)||p.isBoss);
+      if(isStar){ try{ nm=String(star().name).split(' ')[0]; }catch(e){ nm=''; } }
+    }
+    if(!nm) nm = team===0 ? GAME_DATA.home : (st.oppName||awayNow||'الخصم');
+    var tot=(st.t0||MATCH_LEN), el=Math.max(0,tot-st.t);
+    matchShots.push({
+      t:Math.max(1,Math.ceil(el/60)), who:nm, team:team,
+      ball:{x:st.ball.x/FW,y:st.ball.y/FH},
+      sp:p?{x:p.x/FW,y:p.y/FH}:{x:st.ball.x/FW,y:st.ball.y/FH},
+      ps:st.players.map(function(q){ return {x:q.x/FW,y:q.y/FH,team:q.team,star:!!(q.set||q.isBoss)}; })
+    });
+    if(matchShots.length>8) matchShots.shift();
+  }catch(e){}
+}
+function drawShotCard(c,W,H,d){
+  var k=W/720, S=function(v){ return v*k; };
+  var g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0c6f3c'); g.addColorStop(1,'#05361e');
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.save(); c.shadowColor='rgba(0,0,0,.35)'; c.shadowBlur=S(34); c.shadowOffsetY=S(12);
+  c.fillStyle='#fff'; sheetRR(c,S(44),S(44),W-S(88),H-S(88),S(36)); c.fill(); c.restore();
+  c.textAlign='center'; c.fillStyle='#0b6b3a';
+  c.font='bold '+Math.round(S(46))+'px Tahoma,Arial,sans-serif'; c.fillText('ماتش كورة',W/2,S(120));
+  c.fillStyle='#71837a'; c.font=Math.round(S(26))+'px Tahoma,Arial,sans-serif'; c.fillText('لقطة الجون',W/2,S(160));
+  var px=S(60), py=S(208), pw=W-2*px, ph=S(420);
+  c.fillStyle='#2e7d32'; c.fillRect(px,py,pw,ph);
+  c.save(); c.globalAlpha=.10; c.fillStyle='#fff';
+  for(var i=0;i<10;i+=2) c.fillRect(px, py+ph*i/10, pw, ph/10);
+  c.restore();
+  c.strokeStyle='rgba(255,255,255,.85)'; c.lineWidth=Math.max(1,S(3));
+  c.strokeRect(px,py,pw,ph);
+  c.beginPath(); c.moveTo(px,py+ph/2); c.lineTo(px+pw,py+ph/2); c.stroke();
+  c.beginPath(); c.arc(px+pw/2,py+ph/2,Math.min(pw,ph)*0.15,0,Math.PI*2); c.stroke();
+  c.strokeRect(px+pw*0.26,py,pw*0.48,ph*0.12);
+  c.strokeRect(px+pw*0.26,py+ph-ph*0.12,pw*0.48,ph*0.12);
+  var r=Math.max(2.5,S(11));
+  d.ps.forEach(function(q){
+    var x=px+q.x*pw, y=py+q.y*ph;
+    c.beginPath(); c.arc(x,y,r,0,Math.PI*2);
+    c.fillStyle=(q.team===0?'#1e88e5':'#e53935'); c.fill();
+    c.lineWidth=Math.max(1,S(2)); c.strokeStyle='rgba(255,255,255,.9)'; c.stroke();
+  });
+  if(d.sp){
+    var sx=px+d.sp.x*pw, sy=py+d.sp.y*ph;
+    c.beginPath(); c.arc(sx,sy,r+S(6),0,Math.PI*2); c.strokeStyle='#f6c445'; c.lineWidth=Math.max(1,S(4)); c.stroke();
+  }
+  var bx=px+d.ball.x*pw, by=py+d.ball.y*ph;
+  c.beginPath(); c.arc(bx,by,Math.max(2.5,S(8)),0,Math.PI*2); c.fillStyle='#fff'; c.fill();
+  c.strokeStyle='#1b1b1b'; c.lineWidth=Math.max(1,S(2)); c.stroke();
+  c.textAlign='center'; c.fillStyle='#0b6b3a';
+  c.font='bold '+Math.round(S(40))+'px Tahoma,Arial,sans-serif';
+  c.fillText('الدقيقة '+arNum(d.t)+(d.who?(' · جون '+d.who):''),W/2,S(702));
+  c.fillStyle='#8b9c92'; c.font=Math.round(S(22))+'px Tahoma,Arial,sans-serif';
+  var dp=c.direction; c.direction='ltr'; c.fillText('© 2026 Mostafa Hesham',W/2,S(856)); c.direction=dp||'inherit';
+  c.fillStyle='#a7b6ad'; c.font=Math.round(S(20))+'px Tahoma,Arial,sans-serif';
+  c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,S(892));
+}
+function openShot(i){
+  var d=matchShots[i]; if(!d) return;
+  var cv=document.getElementById('shotCanvas'); if(!cv) return;
+  drawShotCard(cv.getContext('2d'),cv.width,cv.height,d);
+  var o=document.getElementById('shotOv'); if(o) o.classList.add('open');
+}
+function renderShotGallery(){
+  var w=document.getElementById('shotWrap'), g=document.getElementById('shotGallery');
+  if(!w||!g) return;
+  g.innerHTML='';
+  if(!matchShots.length){ w.style.display='none'; return; }
+  w.style.display='block';
+  matchShots.forEach(function(d,i){
+    var b=document.createElement('button');
+    b.style.cssText='padding:0;border:0;background:none;flex:0 0 auto;cursor:pointer';
+    var cv=document.createElement('canvas'); cv.width=150; cv.height=200;
+    cv.style.cssText='width:75px;height:100px;border-radius:8px;display:block;box-shadow:0 1px 4px rgba(0,0,0,.35)';
+    try{ drawShotCard(cv.getContext('2d'),150,200,d); }catch(e){}
+    b.appendChild(cv);
+    b.addEventListener('click',function(){ ac(); openShot(i); });
+    g.appendChild(b);
+  });
+}
+function cvSave(id,name){
+  var cv=document.getElementById(id);
+  if(!cv||!cv.toBlob){ flash('مش قادر أحفظ الصورة هنا'); return; }
+  try{
+    cv.toBlob(function(b){
+      if(!b){ flash('مش قادر أحفظ الصورة هنا'); return; }
+      var u=URL.createObjectURL(b), a=document.createElement('a');
+      a.href=u; a.download=name; document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} if(a.parentNode) a.parentNode.removeChild(a); },2500);
+      flash('الصورة اتحفظت في تنزيلاتك');
+    },'image/png');
+  }catch(e){ flash('مش قادر أحفظ الصورة هنا'); }
+}
+function cvShare(id,name,title){
+  var cv=document.getElementById(id);
+  if(!cv||!cv.toBlob){ cvSave(id,name); return; }
+  try{
+    cv.toBlob(function(b){
+      if(!b){ cvSave(id,name); return; }
+      var f=null; try{ f=new File([b],name,{type:'image/png'}); }catch(e){ f=null; }
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){
+        navigator.share({files:[f],title:title}).catch(function(){});
+      } else { cvSave(id,name); }
+    },'image/png');
+  }catch(e){ cvSave(id,name); }
+}
+
 /* ---------- ورقة الأرقام ---------- */
 function sheetNums(){
   var lt=loadLifetime(), sk=loadStreak();
@@ -3872,8 +4007,12 @@ var _endMatchOrig=endMatch;
 endMatch=function(){
   var r=_endMatchOrig.apply(this,arguments);
   trimTails(endTitle); trimTails(endText); trimTails(document.getElementById('endBest'));
+  try{ renderShotGallery(); }catch(e){}
   return r;
 };
+document.getElementById('shotShareBtn').addEventListener('click',function(){ ac(); cvShare('shotCanvas','match-goal.png','لقطة الجون - ماتش كورة'); });
+document.getElementById('shotSaveBtn').addEventListener('click',function(){ ac(); cvSave('shotCanvas','match-goal.png'); });
+document.getElementById('shotCloseBtn').addEventListener('click',function(){ ac(); document.getElementById('shotOv').classList.remove('open'); });
 document.getElementById('sheetBtn').addEventListener('click',function(){ ac(); openSheet(); });
 document.getElementById('sheetShareBtn').addEventListener('click',function(){ ac(); sheetShare(); });
 document.getElementById('sheetSaveBtn').addEventListener('click',function(){ ac(); sheetSave(); });
@@ -3896,6 +4035,7 @@ document.getElementById('homeBtn').addEventListener('click',function(){
   document.getElementById('journalOv').classList.remove('open');
   document.getElementById('s7bOv').classList.remove('open');
   document.getElementById('sheetOv').classList.remove('open');
+  document.getElementById('shotOv').classList.remove('open');
   renderShop(); renderDerbyLine(); renderUltrasLine(); renderMondialLine(); renderBossLine();
   renderTasks(); renderStreak(); renderBadges();
   startOv.classList.add('open');
