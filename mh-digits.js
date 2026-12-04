@@ -6,14 +6,33 @@
    digits: 1,500 -> 1500, while 1,50 is left as typed.
    type=number becomes text+inputmode so the browser keeps what was typed. */
 (function () {
-  /* Footer: the «الشروط والخصوصية» link on its own line, no underline through the Arabic
-     letters (it used to strike through the descenders), with a little air above it. */
+  /* Footer, once for the whole site: the «الشروط والخصوصية» link loses the underline that
+     struck through the Arabic descenders, and stops overlapping the © line (its tap-target
+     padding carried negative margins). Static footers stack on separate lines; a fixed footer
+     bar keeps one row and wraps instead of growing over the page. */
   try {
     var st = document.createElement('style');
-    st.textContent = '.site-foot,footer.site,footer.site-foot{line-height:1.75}' +
-      '.site-foot>*{display:block}' +
-      '.site-foot a,footer a[href$="/terms.html"],footer a[href="#/terms"],footer a#ft{text-decoration:none;color:inherit;opacity:.8;display:inline-block;margin:6px 0 2px}';
+    st.textContent =
+      '.site-foot a,footer a[href$="/terms.html"],footer a[href="#/terms"],footer a#ft{text-decoration:none;color:inherit;opacity:.8;display:inline-block;padding:12px 8px;margin:0}' +
+      '.site-foot.mh-foot-stack{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.7}' +
+      '.site-foot.mh-foot-stack>a{padding:6px 8px;margin:2px 0 0}' +
+      '.site-foot.mh-foot-bar{display:flex;flex-wrap:wrap;justify-content:center;column-gap:12px;row-gap:0;line-height:1.6}' +
+      '.site-foot.mh-foot-bar>a{padding:10px 8px;margin:0}';
     (document.head || document.documentElement).appendChild(st);
+    var fix = function () {
+      var fs = document.querySelectorAll('.site-foot,footer.site,footer.site');
+      for (var i = 0; i < fs.length; i++) {
+        var f = fs[i];
+        if (f.className.indexOf('mh-foot-') >= 0) continue;
+        var fixed = false;
+        try { fixed = getComputedStyle(f).position === 'fixed'; } catch (x) {}
+        f.className += fixed ? ' mh-foot-bar' : ' mh-foot-stack';
+      }
+    };
+    fix();
+    document.addEventListener('DOMContentLoaded', fix);
+    setTimeout(fix, 1500);
+    setTimeout(fix, 4000);
   } catch (x) {}
 
   var reDigit = /[٠-٩۰-۹٫٬]/;
