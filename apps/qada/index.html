@@ -80,6 +80,18 @@ function uid(){return "x"+Date.now().toString(36)+Math.floor(Math.random()*1e4).
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function dt(s){var p=s.split("-");return ai(parseInt(p[2],10))+" "+MN[parseInt(p[1],10)-1]+" "+ai(p[0]);}
 function done(y){return st.log.filter(function(e){return e.k==="q"&&e.y===y;}).length;}
+function daysWord(k){k=Math.abs(k);if(k===1)return " يوم";if(k===2)return " يومين";if(k>=3&&k<=10)return " "+ai(k)+" أيام";return " "+ai(k)+" يوم";}
+function shareProg(){
+  var T=totals(), S=streaks(), L=["قضاء الصيام"];
+  L.push("لسه عليك:"+daysWord(T.left));
+  L.push("صمت قضاء:"+daysWord(T.q));
+  var all=T.q+T.left;
+  if(all>0)L.push("خلصت "+ai(Math.round(T.q/all*100))+"٪ من اللي عليك");
+  if(S.cur>0)L.push("متتابع"+daysWord(S.cur));
+  var tx=L.join("\n");
+  if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
+  window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+}
 function totals(){var o=0,d=0,v=0;st.yr.forEach(function(y){o+=Math.max(0,y.n-done(y.id));});st.log.forEach(function(e){if(e.k==="q")d++;else v++;});return {left:o,q:d,v:v};}
 function dnum(s){var p=s.split("-");return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5);}
 function streaks(){var ds={};st.log.forEach(function(e){ds[dnum(e.d)]=1;});var a=Object.keys(ds).map(Number).sort(function(x,y){return x-y;});
@@ -126,7 +138,7 @@ function render(){
  st.yr.slice().sort(function(a,b){return b.id<a.id?-1:1;}).forEach(function(y){var d=done(y.id),l=y.n-d;
   h+='<div class="yr'+(l<=0?" ok":"")+'"><button class="t" data-yr="'+y.id+'"><b>'+esc(y.l)+'</b><small>عليك '+ai(y.n)+' · صمت '+ai(d)+(l>0?' · باقي '+ai(l):l===0?' · خلصت ✓':' · صمت زيادة '+ai(-l))+'</small></button>'+(l>0?'<button class="btn" data-fast="'+y.id+'">صمت يوم</button>':'')+'</div>';});
  h+='<div class="row"><button class="btn ghost" data-addy="1">+ سنة</button></div></div>';
- h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button><button class="btn ghost" data-past="1">يوم فات</button></div></div>';
+ h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button><button class="btn ghost" data-past="1">يوم فات</button></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-shareprog="1" style="width:100%">ابعت تقدمك</button></div></div>';
  if(st.log.length){var L=st.log.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});h+='<div class="card"><h2>السجل</h2>';
   L.forEach(function(e){var y=st.yr.filter(function(z){return z.id===e.y;})[0];h+='<button class="sv" data-log="'+e.id+'"><span class="t"><b>'+dt(e.d)+'</b><small>'+(e.k==="q"?"قضاء"+(y?" · "+esc(y.l):""):"تطوع")+'</small></span></button>';});h+='</div>';}
  h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
@@ -161,6 +173,7 @@ document.addEventListener("click",function(ev){var t=ev.target,x;
  if(t.closest("[data-addy]")){yForm(null);return;}
  if((x=t.closest("[data-yr]"))){var y=st.yr.filter(function(z){return z.id===x.getAttribute("data-yr");})[0];if(y)yForm(y);return;}
  if((x=t.closest("[data-fast]"))){addLog("q",x.getAttribute("data-fast"),today());return;}
+ if(t.closest("[data-shareprog]")){shareProg();return;}
  if(t.closest("[data-past]")){pastForm();return;}
  if(t.closest("[data-vol]")){addLog("v",null,today());return;}
  if((x=t.closest("[data-log]"))){var e=st.log.filter(function(z){return z.id===x.getAttribute("data-log");})[0];if(e)dayForm(e.k,e.y,e);return;}
@@ -175,6 +188,6 @@ load();render();
 <script src="/mh-notify.js?v=3" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=2" defer></script>
+<script src="/mh-digits.js?v=1" defer></script>
 </body>
 </html>
