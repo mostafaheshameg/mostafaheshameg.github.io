@@ -182,5 +182,63 @@ load();render();
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
 <script src="/mh-digits.js?v=18" defer></script>
+
+<style id="ar-ntf-css">
+#arNtf{margin:14px 0 0;padding:14px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08))}
+#arNtf h2{margin:0 0 4px;font-size:.95rem}
+#arNtf p{margin:0 0 10px;font-size:.78rem;opacity:.66;line-height:1.7}
+#arNtf .row2{display:flex;gap:8px;align-items:center}
+#arNtf input[type=time]{flex:0 0 118px;min-height:46px;border:1px solid var(--line,rgba(0,0,0,.14));border-radius:13px;padding:0 10px;font-family:inherit;font-size:15px;font-weight:700;background:transparent;color:inherit}
+#arNtf button{flex:1 1 0;min-height:46px;border-radius:13px;border:none;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer;background:var(--accent,#333);color:#fff}
+#arNtf button.ghost{background:transparent;color:inherit;border:1px solid var(--line,rgba(0,0,0,.14))}
+#arToast{position:fixed;inset-inline:16px;bottom:22px;z-index:9999;background:#111;color:#fff;padding:12px 16px;border-radius:14px;font-size:.85rem;text-align:center}
+</style>
+<script id="ar-ntf-js">
+(function(){
+  var TK='araba.ntf.time', testAt=0;
+  function getT(){try{return localStorage.getItem(TK)||'10:00'}catch(e){return '10:00'}}
+  function setT(v){try{localStorage.setItem(TK,v)}catch(e){}}
+  function toast(m){var d=document.createElement('div');d.id='arToast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}},2400)}
+  function on(){return !!(window.MHN&&MHN.enabled&&MHN.enabled())}
+  function supported(){return !!(window.MHN&&MHN.supported&&MHN.supported())}
+  function provider(){
+    var out=[],now=Date.now(),t=getT().split(':'),hh=+t[0]||9,mm=+t[1]||0;
+    for(var i=0;i<3;i++){
+      var d=new Date();d.setDate(d.getDate()+i);d.setHours(hh,mm,0,0);
+      if(d.getTime()>now+60000)out.push({id:'araba-'+d.toDateString(),at:d.getTime(),title:'صيانة العربية',body:'افتكر تعمل صيانة عربيتك وسجّل المصاريف في عربيتي'});
+    }
+    if(testAt>now)out.push({id:'artest'+testAt,at:testAt,title:'التذكير شغال',body:'ده تذكير تجريبي من تطبيق عربيتي'});
+    return out;
+  }
+  function register(){if(window.MHN&&MHN.provider){try{MHN.provider(provider)}catch(e){}}}
+  function paint(){
+    var wrap=document.querySelector('.wrap');
+    if(!wrap||document.getElementById('arNtf'))return;
+    var b=document.createElement('div');b.id='arNtf';
+    b.innerHTML='<h2>تذكير الصيانة</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب من الموبايل.')+'</p>'+
+      '<div class="row2"><input type="time" id="arT" value="'+getT()+'" aria-label="ميعاد التذكير">'+
+      '<button type="button" id="arTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
+      '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="arTest">اختبر التذكير</button></div>';
+    var ft=wrap.querySelector('footer'); if(ft)wrap.insertBefore(b,ft); else wrap.appendChild(b);
+    b.querySelector('#arT').addEventListener('change',function(e){setT(e.target.value||'10:00');register();toast('الميعاد بقى '+getT())});
+    b.querySelector('#arTgl').addEventListener('click',function(){
+      if(!window.MHN){toast('الإشعارات مش متاحة هنا');return}
+      MHN.toggle(function(state){
+        if(state){register();toast('التذكير شغّلناه')}else toast('التذكير اتقفل');
+        var c=document.getElementById('arNtf');if(c)c.querySelector('#arTgl').textContent=on()?'اقفل التذكير':'شغّل التذكير';
+      });
+    });
+    b.querySelector('#arTest').addEventListener('click',function(){
+      if(!window.MHN){toast('الإشعارات مش متاحة هنا');return}
+      if(!on()){toast('شغّل التذكير الأول');return}
+      testAt=Date.now()+5000;register();toast('هيوصل إشعار تجريبي خلال ٥ ثواني');
+    });
+  }
+  function boot(){register();paint();var t=null,mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(paint,250)});mo.observe(document.body,{childList:true,subtree:true})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)register()});
+})();
+</script>
+
 </body>
 </html>
