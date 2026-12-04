@@ -80,6 +80,11 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 </style>
 <meta property="og:title" content="جمعيتي"><meta property="og:description" content="نظّم جمعيتك: مين دفع، مين قبض، والدور على مين، من غير نت."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/gamaeya/"><style>.seo-intro{max-width:520px;margin:0 auto;padding:24px 18px;font-family:inherit;line-height:1.8}.seo-intro h1{font-size:22px;margin:0 0 8px}.seo-intro li{margin:4px 0}</style><style>footer.site-foot{margin-bottom:96px}</style><style>.mhx-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}
 footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
+
+.empty{margin-bottom:calc(env(safe-area-inset-bottom) + 88px)}
+
+.fab{transition:opacity .18s ease,transform .18s ease}
+.fab-hidden .fab{opacity:0;pointer-events:none;transform:translateY(14px)}
 </style></head>
 <body>
 <div id="view"><div class="seo-intro"><h1>جمعيتي</h1><p>جمعيتي تطبيق مجاني بالعربي لتنظيم الجمعيات الشهرية بين الأهل والزملاء. ضيف الأعضاء، حدد ترتيب القبض، وتابع مين دفع كل شهر ومين لسه.</p><ul><li>أنشئ جمعية بمبلغ شهري وعدد أعضاء وتاريخ بداية.</li><li>علّم من دفع كل شهر وشوف المتبقي على كل عضو.</li><li>ابعت تذكير واتساب لمن لم يدفع.</li><li>ابدأ دورة جديدة بنفس الأعضاء بضغطة.</li><li>شغال أوفلاين مع نسخة احتياطية وتصدير إكسل.</li></ul><p>© 2026 Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
@@ -563,5 +568,10 @@ trim();
 })();
 </script>
 <script src="/mh-digits.js?v=7" defer></script>
+<script>(function(){function t(){var f=document.querySelector('.fab'),ft=document.querySelector('footer');if(!f||!ft)return;var a=f.getBoundingClientRect(),b=ft.getBoundingClientRect();var hit=(a.top<b.bottom-1&&a.bottom>b.top+1&&a.left<b.right-1&&a.right>b.left+1);document.body.classList.toggle('fab-hidden',hit);}
+function on(){t();}
+addEventListener('scroll',on,{passive:true});addEventListener('resize',on);document.addEventListener('DOMContentLoaded',on);
+var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;t();});}).observe(document.body,{childList:true,subtree:true});
+setTimeout(t,300);t();})();</script>
 </body>
 </html>
