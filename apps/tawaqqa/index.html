@@ -308,6 +308,9 @@ var TQ="",FAV=[],lgF="all",myLg=0,flt="all",bflt="all",WNV=3;
 var LGM={};try{LGM=JSON.parse(localStorage.getItem("tawaqqa.lgm")||"{}")||{};}catch(e){LGM={};}
 function lgmHit(c){if(!c||c==="all")return;LGM[c]=(+LGM[c]||0)+1;try{var k=Object.keys(LGM);if(k.length>6){k.sort(function(x,y){return LGM[x]-LGM[y];});delete LGM[k[0]];}localStorage.setItem("tawaqqa.lgm",JSON.stringify(LGM));}catch(e){}}
 function lgmTop(){var a=Object.keys(LGM).filter(function(c){return +LGM[c]>=2;});a.sort(function(x,y){return LGM[y]-LGM[x];});return a;}
+var TMM={};try{TMM=JSON.parse(localStorage.getItem("tawaqqa.tmm")||"{}")||{};}catch(e){TMM={};}
+function tmmHit(m){if(!m)return;var ns=[m.h&&m.h.n,m.a&&m.a.n];ns.forEach(function(n){if(!n)return;TMM[n]=(+TMM[n]||0)+1;});try{var k=Object.keys(TMM);if(k.length>8){k.sort(function(x,y){return TMM[x]-TMM[y];});delete TMM[k[0]];}localStorage.setItem("tawaqqa.tmm",JSON.stringify(TMM));}catch(e){}}
+function tmmTop(){var a=Object.keys(TMM).filter(function(c){return +TMM[c]>=2;});a.sort(function(x,y){return TMM[y]-TMM[x];});return a;}
 try{FAV=JSON.parse(localStorage.getItem("tawaqqa.fav")||"[]")||[];}catch(e){}
 var REM={};try{REM=JSON.parse(localStorage.getItem("tawaqqa.rem")||"{}")||{};}catch(e){REM={};}
 function saveRem(){try{localStorage.setItem("tawaqqa.rem",JSON.stringify(REM));}catch(e){}}
@@ -348,7 +351,7 @@ function chipsRow(){
   if(_tp.length)h+='<button class="fc'+(myLg?" on":"")+'" data-mylg="1">دورياتك</button>';
   Object.keys(lgs).forEach(function(c){h+='<button class="fc'+(lgF===c?" on":"")+'" data-lgf="'+esc(c)+'">'+esc(lgName(c)||c)+'</button>';});
   h+='</div>';
-  if(_tp.length&&!TQ)h+='<div class="note" style="margin:2px 0 6px;font-size:12px;padding:6px 8px">بنقدم دورياتك اللي بتفتحها</div>';
+  if((_tp.length||tmmTop().length)&&!TQ)h+='<div class="note" style="margin:2px 0 6px;font-size:12px;padding:6px 8px">بنقدم دورياتك وفرقك اللي بتفتحها</div>';
   if(lgF!=="all"&&lgF!=="egypt"){h+='<button class="more" data-std style="margin:0 0 6px">'+(stdOpen?"إخفاء الترتيب":"عرض ترتيب "+esc(lgName(lgF)||"البطولة"))+'</button>';if(stdOpen){loadStd(lgF);h+=stdView(lgF);}}
   return h;
 }
@@ -458,7 +461,8 @@ function viewToday(){
   var lastDay="",shown=0;
   if(!LIST.length&&!netErr)h+='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   var _top=lgmTop(),_arr=LIST.filter(passF);
-  if(_top.length&&lgF==="all"&&!TQ)_arr.sort(function(a,b){var da=dayKey(new Date(a.t)),db=dayKey(new Date(b.t));if(da<db)return -1;if(da>db)return 1;function tr(m){if(m.done||m.state==="in")return 0;return _top.indexOf(m.lg)<0?2:1;}var ta=tr(a),tb=tr(b);if(ta!==tb)return ta-tb;return a.t-b.t;});
+  var _tmt=tmmTop();
+  if((_top.length||_tmt.length)&&lgF==="all"&&!TQ)_arr.sort(function(a,b){var da=dayKey(new Date(a.t)),db=dayKey(new Date(b.t));if(da<db)return -1;if(da>db)return 1;function tr(m){if(m.done||m.state==="in")return 0;if(_tmt.indexOf(m.h&&m.h.n)>=0||_tmt.indexOf(m.a&&m.a.n)>=0)return 1;return _top.indexOf(m.lg)<0?3:2;}var ta=tr(a),tb=tr(b);if(ta!==tb)return ta-tb;return a.t-b.t;});
   _arr.forEach(function(m){shown++;
     var dk=new Date(m.t).toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
     if(dk!==lastDay){h+='<div class="sectionhead" style="margin:12px 2px 6px;font-weight:800">'+esc(dk)+'</div>';lastDay=dk;}
@@ -645,7 +649,7 @@ function statsPanel(m,id){
   fetch(API+m.lg+"/summary?event="+id).then(function(r){return r.json();}).then(function(j){var o={h:{},a:{}};((j.boxscore&&j.boxscore.teams)||[]).forEach(function(t){var d=t.homeAway==="away"?o.a:o.h;(t.statistics||[]).forEach(function(x){d[x.name]=x.displayValue;});});STC[id]=(Object.keys(o.h).length&&Object.keys(o.a).length)?o:null;draw(STC[id]);}).catch(function(){});
 }
 function detailSheet(id){
-  var m=mById(id);if(!m)return;lgmHit(m.lg);detId=id;var open=canBet(m,Date.now()),y=sheet?sheet.querySelector(".sheet").scrollTop:0;
+  var m=mById(id);if(!m)return;lgmHit(m.lg);tmmHit(m);detId=id;var open=canBet(m,Date.now()),y=sheet?sheet.querySelector(".sheet").scrollTop:0;
   var h='<div class="dhead"><button class="x" data-close>✕</button><div class="teams" style="margin:0"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div><div class="vs">'+hhmm(m.t)+'</div><div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="note" style="text-align:center">'+esc(lgName(m.lg))+(m.state==="in"?" · مباشر "+(m.min!=null?m.min+" دقيقة":"")+" · "+m.hg+" - "+m.ag:"")+(m.done?" · انتهت "+m.hg+" - "+m.ag:"")+(open?"":" · التوقع مقفول")+'</div></div>';
   h+='<div class="note">اختيار واحد لكل مباراة في القسيمة. الأودز محسوبة جوه اللعبة، نقاط لعب بس.</div>';
   if(m.done){var mine=(st.bets||[]).filter(function(b){return b.sel.some(function(q){return q.m===id;});});
