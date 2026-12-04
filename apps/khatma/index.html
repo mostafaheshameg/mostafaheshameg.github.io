@@ -83,6 +83,24 @@ function names(){var s={},a=[];st.juz.forEach(function(j){if(j.w&&!s[j.w]){s[j.w
 function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
 function fa(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,a=[];while((n=w.nextNode())){var p=n.parentNode;if(p&&(p.closest&&p.closest("[dir=ltr],textarea,script,style")))continue;a.push(n);}a.forEach(function(t){t.nodeValue=ai(t.nodeValue);});}
+function cntJ(n){
+ if(n===1)return "جزء واحد";
+ if(n===2)return "جزئين";
+ var s=ai(n);
+ if(n>=3&&n<=10)return s+" أجزاء";
+ return s+" جزء";
+}
+function sharePerson(n){
+ var x=null;groups().forEach(function(g){if(g.n===n)x=g;});
+ if(!x){toast("مش لاقي الاسم");return;}
+ var L=[title()+" — "+n];
+ var all=x.a.concat(x.dn).sort(function(a,b){return a-b;});
+ if(all.length)L.push("أجزاءك في الختمة: "+all.map(function(i){return ai(i);}).join("، ")+" ("+cntJ(all.length)+")");
+ L.push("خلّصت "+ai(x.dn.length)+(x.a.length?" · فاضل "+ai(x.a.length):" · خلّصت كل حاجة ✓"));
+ var tx=L.join("\n");
+ if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
+ window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+}
 function render(){
   var k=counts();if(k.d===30&&!st.fin){st.fin=Date.now();save();}else if(k.d<30&&st.fin){st.fin=0;save();}
   var h='<div class="wrap"><header class="top"><h1>'+esc(title())+'</h1><button class="optbtn" data-opt>خيارات</button></header>';
@@ -93,7 +111,7 @@ function render(){
     gg.sort(function(a,b){ return (b.a.length-a.a.length)||(a.n<b.n?-1:1); });
     h+='<div class="left"><h2>مين وصل لفين</h2>';
     gg.forEach(function(x){ var tot=x.a.length+x.dn.length, pc=tot?Math.round(x.dn.length/tot*100):0;
-      h+='<div class="pp2"><div class="pr"><b>'+esc(x.n)+'</b><span>'+ai(x.dn.length)+' من '+ai(tot)+(x.a.length?' · فاضل '+ai(x.a.length):' · خلّص ✓')+'</span></div><div class="pbar"><i style="width:'+pc+'%"></i></div></div>'; });
+      h+='<div class="pp2"><div class="pr"><b>'+esc(x.n)+'</b><span>'+ai(x.dn.length)+' من '+ai(tot)+(x.a.length?' · فاضل '+ai(x.a.length):' · خلّص ✓')+'</span><button data-ps="'+esc(x.n)+'" aria-label="ابعت لـ'+esc(x.n)+'" style="flex:none;align-self:center;min-height:44px;min-width:44px;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 6px">ابعت</button></div><div class="pbar"><i style="width:'+pc+'%"></i></div></div>'; });
     if(lastAt)h+='<div class="fin" style="text-align:right;margin-top:8px">آخر تحديث: '+agoTxt(lastAt)+'</div>';
     h+='</div>';
   }
@@ -206,6 +224,7 @@ document.addEventListener("click",function(e){var t=e.target,el;
   if(t.closest("[data-dua]")){window.open("https://wa.me/?text="+encodeURIComponent(DUA),"_blank","noopener");return;}
   if(t.closest("[data-txt]")){textShare();return;}
   if(t.closest("[data-dist]")){distSheet();return;}
+  if(t.closest("[data-ps]")){sharePerson(t.closest("[data-ps]").getAttribute("data-ps"));return;}
   if(t.closest("[data-opt]")){optSheet();return;}
 });
 load();render();
