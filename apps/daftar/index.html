@@ -265,8 +265,10 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 
 .empty{margin-bottom:calc(env(safe-area-inset-bottom) + 88px)}
 
-.fab{transition:opacity .18s ease,transform .18s ease}
-.fab-hidden .fab{opacity:0;pointer-events:none;transform:translateY(14px)}
+.fab{transform:translateY(var(--fab-lift,0px));transition:transform .18s ease,opacity .18s ease}
+.fab-lifted .fab{z-index:4}
+
+.fab-hide .fab{opacity:0;pointer-events:none}
 </style></head>
 <body>
 <div id="view"><div class="seo-intro"><h1>دفتر الحساب</h1><p>دفتر الحساب تطبيق مجاني بالعربي لتسجيل الديون بينك وبين الأصحاب والعملاء والجيران. سجّل كل مبلغ ليك عند حد أو عليك لحد، والتطبيق يحسب الرصيد الصافي لكل شخص وللدفتر كله.</p><ul><li>أضف شخص وسجّل حركة: إقراض، اقتراض، أو سداد.</li><li>شوف الرصيد الصافي لكل شخص ولكل الدفتر في لحظة.</li><li>ابعت تذكير مهذّب بالواتساب لمن عليه فلوس.</li><li>صدّر الدفتر لملف إكسل أو نسخة احتياطية.</li><li>شغال بدون إنترنت، وبياناتك محفوظة على جهازك.</li></ul><p>© 2026 Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
@@ -1598,10 +1600,19 @@ if(get()){document.addEventListener("DOMContentLoaded",unlock);if(document.ready
 })();
 </script>
 <script src="/mh-digits.js?v=7" defer></script>
-<script>(function(){function t(){var f=document.querySelector('.fab'),ft=document.querySelector('footer');if(!f||!ft)return;var a=f.getBoundingClientRect(),b=ft.getBoundingClientRect();var hit=(a.top<b.bottom-1&&a.bottom>b.top+1&&a.left<b.right-1&&a.right>b.left+1);document.body.classList.toggle('fab-hidden',hit);}
-function on(){t();}
-addEventListener('scroll',on,{passive:true});addEventListener('resize',on);document.addEventListener('DOMContentLoaded',on);
+<script>(function(){var f=null,ft=null,r=document.documentElement,applied=0;
+function t(){f=(f&&document.contains(f))?f:document.querySelector('.fab');ft=document.querySelector('footer');
+if(!f||!ft){document.body.classList.remove('fab-hide');r.style.setProperty('--fab-lift','0px');applied=0;return;}
+var empty=!!document.querySelector('.empty');
+var a=f.getBoundingClientRect(),b=ft.getBoundingClientRect();
+var nat=a.bottom+applied;
+var collide=(nat>b.top-10)&&(b.top<innerHeight+1);
+if(empty&&collide){document.body.classList.add('fab-hide');if(applied){applied=0;r.style.setProperty('--fab-lift','0px');}return;}
+document.body.classList.remove('fab-hide');
+var over=collide?(nat-b.top+10):0;if(over>240)over=240;
+if(Math.abs(over-applied)>0.5){applied=over;r.style.setProperty('--fab-lift',(over>0.5?('-'+Math.round(over)+'px'):'0px'));}}
+addEventListener('scroll',t,{passive:true});addEventListener('resize',t);document.addEventListener('DOMContentLoaded',t);
 var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;t();});}).observe(document.body,{childList:true,subtree:true});
-setTimeout(t,300);t();})();</script>
+setTimeout(t,300);setTimeout(t,900);setInterval(t,800);t();})();</script>
 </body>
 </html>
