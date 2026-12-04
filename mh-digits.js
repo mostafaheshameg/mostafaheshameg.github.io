@@ -63,6 +63,7 @@
           f.style.flexWrap = 'wrap';
           f.style.justifyContent = 'center';
           if (fixed) { f.style.flexDirection = 'row'; f.style.columnGap = '12px'; }
+          else if (f.style.marginBottom !== '96px') { f.style.marginBottom = '96px'; }
           else { f.style.flexDirection = 'column'; f.style.alignItems = 'center'; f.style.rowGap = '2px'; }
         } catch (x) {}
       }
