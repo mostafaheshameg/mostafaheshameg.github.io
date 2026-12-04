@@ -75,7 +75,6 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:700;z-index:20;display:none;max-width:90%}
 .toast.show{display:block}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
-.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 .emopen{width:100%;min-height:var(--tap);margin:0 0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .emscrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
 .embox{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
@@ -101,14 +100,45 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 <script src="/auth.js"></script>
 <script src="/mh-admin.js"></script>
 <script src="/mh-notify.js?v=3"></script>
+
+<style id="wr-identity">
+@font-face{font-family:'WR';src:url('../fonts/Markazi_Text-ar.woff2') format('woff2');font-weight:400 700;font-display:swap}
+:root{--bg:#f7f5f0;--card:#fffdf9;--ink:#1d2321;--ink2:#5b6563;--ink3:#939b98;--line:#e8e2d7;--accent:#334155;--accent-soft:#eceff4;--pos:#0f7a54;--pos-soft:#e7f4ee;--warn:#a16207;--warn-soft:#fbf0d9;--neg:#b3261e;--neg-soft:#fbeae8;--r:16px;--tap:46px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1211;--card:#181d1c;--ink:#eef1ef;--ink2:#aab2af;--ink3:#7e8784;--line:#262d2b;--accent:#a9b8cc;--accent-soft:#1c2229;--pos:#4ade80;--pos-soft:#10291f;--warn:#e9c07a;--warn-soft:#2a2115;--neg:#ff8a7a;--neg-soft:#331a18}}
+body{font-family:'WR',Georgia,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16.5px;line-height:1.85;background:var(--bg)}
+.topbar h1{font-size:27px;font-weight:700;letter-spacing:-.3px}
+.topbar h1 small{font-size:12.5px;color:var(--ink2);margin-top:1px}
+.icobtn{width:auto;min-width:44px;height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;font-family:inherit;border-radius:12px;background:var(--card);color:var(--ink2);border:1px solid var(--line)}
+.icobtn svg{width:18px;height:18px}
+.icobtn span{white-space:nowrap}
+.stats{gap:8px;margin:16px 0 12px}
+.stat{border-radius:14px;padding:12px 6px;background:var(--card)}
+.stat b{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.stat span{font-size:11px;line-height:1.5;display:block;margin-top:2px}
+.tabs{gap:6px;margin:2px 0 14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:0 14px;font-size:12.5px;font-weight:700;border-radius:11px;background:var(--card);min-height:44px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.doc{border-radius:16px;padding:14px;gap:12px;border-left:3px solid var(--accent-soft)}
+.doc .em{width:44px;height:44px;border-radius:12px;font-size:21px;background:var(--accent-soft)}
+.doc .nm{font-size:16.5px;font-weight:700}
+.doc .sub{font-size:12px;margin-top:1px}
+.chip{font-size:11px;font-weight:700;border-radius:8px;padding:4px 9px}
+.mbtn{border-radius:10px;font-size:12px;background:var(--card)}
+.empty{border-radius:16px;padding:30px 18px;font-size:14px;line-height:1.9;border-width:1.5px}
+.empty b{font-size:18px;font-weight:700;margin-bottom:6px}
+.fab{border-radius:15px;min-height:56px;font-size:16.5px;font-weight:700;font-family:inherit;background:var(--accent);box-shadow:0 10px 26px rgba(29,35,33,.22)}
+.sheet{border-radius:24px 24px 0 0}
+.toast div{border-radius:99px}
+</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="topbar">
       <h1>أوراقي <small>وثائقك وتواريخ انتهائها</small></h1>
-      <button class="icobtn" id="ntfBtn" title="التنبيهات" aria-label="التنبيهات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 9.5-4.8M18 11v5.5l2 2H4zM10 20a2 2 0 0 0 4 0M4 4l16 16"/></svg></button>
-      <button class="icobtn" id="acctBtn" title="الحساب" aria-label="الحساب"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20c0-3.6 3.6-5.5 7.5-5.5s7.5 1.9 7.5 5.5"/></svg></button>
+      <button class="icobtn" id="ntfBtn" title="التنبيهات" aria-label="التنبيهات"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>التنبيهات</span></button>
+      <button class="icobtn" id="acctBtn" title="الحساب" aria-label="الحساب"><span>الحساب</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20c0-3.6 3.6-5.5 7.5-5.5s7.5 1.9 7.5 5.5"/></svg></button>
     </div>
   </header>
   <div class="stats" id="stats"></div>
@@ -332,7 +362,7 @@ $("#bkSave").addEventListener("click",function(){ backupNow(); });
  $("#acctBtn").addEventListener("click",function(){ if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
 
 /* ----- expiry reminders (mh-notify) ----- */
-function renderBell(){ var b=$("#ntfBtn"); if(b) b.innerHTML=(window.MHN&&MHN.enabled())?ico(ICONS.bell):ico(ICONS.belloff); }
+function renderBell(){ var b=$("#ntfBtn"); if(b) b.innerHTML=((window.MHN&&MHN.enabled())?ico(ICONS.bell):ico(ICONS.belloff))+'<span>التنبيهات</span>'; }
 function ntfProv(){
   if(!window.MHN) return;
   MHN.provider(function(){
