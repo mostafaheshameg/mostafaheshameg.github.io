@@ -99,12 +99,29 @@ function goalLine(){
  var g=r1(T-S.p);
  return '<div class="tots" style="margin-top:4px;font-weight:700">'+(g>0?('هدفك '+fmt(T)+'٪ · ناقصك '+fmt(g)+'٪'):(g===0?'وصلت هدفك '+fmt(T)+'٪ ✓':'هدفك '+fmt(T)+'٪ · فوقه بـ '+fmt(-g)+'٪'))+'</div>';
 }
+function shareText(){
+ var S=sums();
+ if(S.p===null){toast("ضيف درجة الأول");return;}
+ var L=["حاسبة الدرجات","نسبتي لحد دلوقتي: "+fmt(S.p)+"٪ ("+fmt(S.g)+" من "+fmt(S.o)+")"];
+ var T=num(st.t.p),w=num(st.t.w),o=num(st.t.o);
+ if(!isNaN(T)&&T>0&&T<=100)L.push("هدفي "+fmt(T)+"٪");
+ if(st.it.length){L.push("");st.it.forEach(function(e){L.push("· "+(e.n||"درجة")+": "+fmt(e.g)+" من "+fmt(e.o));});}
+ if(!isNaN(T)&&!isNaN(w)&&w>0&&w<=100&&T<=100){
+  var n=need(S.p,T,w),out=isNaN(o)||o<=0?100:o;
+  if(n.x<=0)L.push("","وصلت الهدف خلاص.");
+  else if(n.x>100)L.push("","حتى لو جبت الدرجة النهائية هتوصل لـ "+fmt(n.max)+"٪ بس.");
+  else L.push("","محتاج "+fmtc(n.x)+"٪ في آخر امتحان، يعني "+fmtc(n.x/100*out)+" من "+fmt(out)+".");
+ }
+ var tx=L.join("\n");
+ if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
+ window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+}
 function render(){
  var S=sums(),h='<div class="wrap"><header class="top"><h1>حاسبة الدرجات</h1></header>';
  h+='<div class="card"><div class="tots">نسبتك لحد دلوقتي</div><div class="pct">'+(S.p===null?"—":fmt(S.p)+"٪")+'</div><div class="tots">'+(S.p===null?"ضيف أول درجة":"مجموعك "+fmt(S.g)+" من "+fmt(S.o))+'</div>'+goalLine()+'</div>';
  h+='<div class="card"><h2>الدرجات</h2>';
  st.it.forEach(function(e){h+='<button class="mk" data-it="'+e.id+'"><span class="t">'+esc(e.n||"درجة")+'</span><span class="a"><b>'+fmt(e.g)+'</b> من '+fmt(e.o)+'</span></button>';});
- h+='<div class="row"><button class="btn ghost" data-add="1">+ درجة</button></div></div>';
+ h+='<div class="row"><button class="btn ghost" data-add="1">+ درجة</button>'+(st.it.length?'<button class="btn ghost" data-sh="1">ابعت درجاتك</button>':'')+'</div></div>';
  h+='<div class="card"><h2>عايز أجيب كام في آخر امتحان</h2><div class="three2"><div><label>الهدف ٪</label><input id="tp" inputmode="decimal" placeholder="٨٥" value="'+esc(st.t.p)+'"></div><div><label>اللي فاضل ٪</label><input id="tw" inputmode="decimal" placeholder="٤٠" value="'+esc(st.t.w)+'"></div><div><label>الامتحان من</label><input id="to" inputmode="decimal" placeholder="١٠٠" value="'+esc(st.t.o)+'"></div></div><div id="rs">'+result()+'</div><div class="hint">اللي فاضل = نسبة الامتحان الجاي (أو الباقي كله) من الدرجة النهائية. الدرجات اللي فوق بتتحسب على الباقي.</div></div>';
  h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
@@ -121,7 +138,8 @@ function form(e){
  var x=document.getElementById("mx");if(x)x.onclick=function(){var snap=JSON.stringify(st);st.it=st.it.filter(function(z){return z.id!==e.id;});save();close();render();undo("اتمسحت",snap);};
 }
 document.addEventListener("click",function(ev){var t=ev.target,x;
- if(t.closest("[data-add]")){form(null);return;}
+ if(t.closest("[data-sh]")){shareText();return;}
+  if(t.closest("[data-add]")){form(null);return;}
  if((x=t.closest("[data-it]"))){var e=st.it.filter(function(z){return z.id===x.getAttribute("data-it");})[0];if(e)form(e);return;}
 });
 document.addEventListener("input",function(ev){var i=ev.target;if(i.id==="tp"||i.id==="tw"||i.id==="to"){st.t={p:document.getElementById("tp").value,w:document.getElementById("tw").value,o:document.getElementById("to").value};save();document.getElementById("rs").innerHTML=result();}});
