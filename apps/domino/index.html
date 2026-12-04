@@ -302,8 +302,10 @@ var S={coins:0,played:0,won:0,streak:0,best:0,name:"",theme:"ivory",board:"class
 function addC(n){S.coins+=n;S.earned=(S.earned||0)+n;}
 function migC(){if(typeof S.spent!=="number")S.spent=0;if(typeof S.earned!=="number")S.earned=S.coins+S.spent;}
 function load(){try{var o=JSON.parse(localStorage.getItem(SK)||"{}");for(var k in o)S[k]=o[k];}catch(e){} migC(); if(S.voice===undefined)S.voice=1; if(S.amb===undefined)S.amb=1; if((S.best||0)>(S.won||0))S.best=S.won||0; today();}
-var TABID=Math.random().toString(36).slice(2)+Date.now().toString(36),TABOK=true,SAVEWARN=false;
-function tabBeat(){try{var l=JSON.parse(localStorage.getItem("dmtab")||"null"),now=Date.now();if(l&&l.id!==TABID&&now-l.at<12000){TABOK=false;}else{if(!TABOK){try{load();}catch(e){}}TABOK=true;localStorage.setItem("dmtab",JSON.stringify({id:TABID,at:now}));}}catch(e){}
+var TABID=Math.random().toString(36).slice(2)+Date.now().toString(36),TABOK=true,TABSEEN="",SAVEWARN=false;
+function tabDrop(){try{var l=JSON.parse(localStorage.getItem("dmtab")||"null");if(l&&l.id===TABID)localStorage.removeItem("dmtab");}catch(e){}}
+try{window.addEventListener("pagehide",tabDrop);window.addEventListener("beforeunload",tabDrop);}catch(e){}
+function tabBeat(){try{var l=JSON.parse(localStorage.getItem("dmtab")||"null"),now=Date.now();var other=l&&l.id!==TABID&&(now-(l.at||0))<6500;if(other){var sig=l.id+"@"+l.at;if(TABSEEN.indexOf(l.id+"@")===0&&TABSEEN!==sig)TABOK=false;else TABOK=true;TABSEEN=sig;}else{if(!TABOK){try{load();}catch(e){}}TABOK=true;TABSEEN="";localStorage.setItem("dmtab",JSON.stringify({id:TABID,at:now}));}}catch(e){}
  try{document.body.classList.toggle("ro",!TABOK);}catch(e){}
  try{if(typeof vcUi==="function")vcUi();}catch(e){}
  var b=$("#tablock");if(TABOK){if(b)b.remove();return;}
