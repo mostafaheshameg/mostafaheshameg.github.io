@@ -134,6 +134,17 @@ var store={v:1,items:[],buys:[],offers:[],budget:0,budgetPeriod:"month",househol
 var nf=new Intl.NumberFormat("ar-EG");
 var UNITS=["كيلو","كيلوجرام","كجم","جرام","جم","لتر","كيس","علبة","كرتونة","عبوة","رغيف","دستة","شيكارة","زجاجة","برطمان"];
 function money(n){ return "\u200F"+nf.format(Math.round(Math.abs(+n||0)))+"\u00A0ج.م\u200F"; }
+/* يقبل الأرقام العربي ٠-٩ والفارسي ۰-۹ والفاصلة العربي ٫ */
+function numv(s){
+  s=String(s==null?"":s)
+    .replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
+    .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);})
+    .replace(/\u066B/g,".")
+    .replace(/[,\u060C\u066C\u00A0\u202F]/g,"")
+    .replace(/[^\d.]/g,"");
+  var n=parseFloat(s);
+  return isNaN(n)?0:n;
+}
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function fixStore(o){
@@ -179,9 +190,9 @@ function quickBuySheet(){
     + '<button class="btn" id="qbSave" style="width:100%">سجّل</button>'
     + '<div class="hint">من غير اسم صنف، المبلغ بس بيتحسب على مصروف الشهر.</div>');
   sheetEl.querySelector("#qbSave").addEventListener("click",function(){
-    var amt=Math.max(0,Math.min(1e8,+document.getElementById("qbAmt").value||0));
+    var amt=Math.max(0,Math.min(1e8,numv(document.getElementById("qbAmt").value)));
     var name=(document.getElementById("qbName").value||"").trim().slice(0,80);
-    var qty=Math.max(0,Math.min(1e6,+document.getElementById("qbQty").value||0));
+    var qty=Math.max(0,Math.min(1e6,numv(document.getElementById("qbQty").value)));
     var unit=(document.getElementById("qbUnit").value||"").trim();
     if(!amt && !qty){ toast("اكتب المبلغ أو الكمية"); return; }
     var snap=JSON.parse(JSON.stringify(store));
@@ -614,7 +625,7 @@ function cookSheet(hits, onDone){
   sheetEl.querySelector("#ckNo").addEventListener("click",function(){ closeSheet(); });
   sheetEl.querySelector("#ckGo").addEventListener("click",function(){
     var list=hits.map(function(it,i){
-      var v=+document.getElementById("ck"+i).value||0;
+      var v=numv(document.getElementById("ck"+i).value);
       return {id:it.id, amount:v};
     });
     closeSheet();
@@ -872,10 +883,10 @@ function itemSheet(id){
     shrink(f,function(dataUrl){ it.photo=dataUrl; save(); itemSheet(id); renderHome(); toast("الصورة اتحفظت"); });
   });
   sheetEl.querySelector("#saveItem").addEventListener("click",function(){
-    it.qty=Math.max(0,Math.min(1e6,+document.getElementById("eQty").value||0));
+    it.qty=Math.max(0,Math.min(1e6,numv(document.getElementById("eQty").value)));
     it.unit=(document.getElementById("eUnit").value||"").trim();
-    var np=Math.max(0,Math.min(1e8,+document.getElementById("ePrice").value||0)); if(np!==(+it.price||0)) it.pu=1; it.price=np;
-    it.threshold=+document.getElementById("eTh").value||0;
+    var np=Math.max(0,Math.min(1e8,numv(document.getElementById("ePrice").value))); if(np!==(+it.price||0)) it.pu=1; it.price=np;
+    it.threshold=numv(document.getElementById("eTh").value);
     it.expiry=document.getElementById("eExp").value||"";
     it.cat=document.getElementById("eCat").value||"";
     it.updatedAt=new Date().toISOString();
@@ -955,9 +966,9 @@ function addSheet(pre){
 
   sheetEl.querySelector("#saveAdd").addEventListener("click",function(){
     var name=(document.getElementById("aName").value||"").trim();
-    var qty=Math.max(0,Math.min(1e6,+document.getElementById("aQty").value||0));
+    var qty=Math.max(0,Math.min(1e6,numv(document.getElementById("aQty").value)));
     var unit=(document.getElementById("aUnit").value||"").trim();
-    var price=Math.max(0,Math.min(1e8,+document.getElementById("aPrice").value||0));
+    var price=Math.max(0,Math.min(1e8,numv(document.getElementById("aPrice").value)));
     var exp=document.getElementById("aExp").value||"";
     if(!name){ toast("اكتب اسم الصنف"); return; }
     var existing=null, hint="";
@@ -1003,7 +1014,7 @@ function searchSheet(id){
     + '<button class="btn" id="saveOffer" style="width:100%">احفظ العرض</button>');
   sheetEl.querySelector("#saveOffer").addEventListener("click",function(){
     var title=(document.getElementById("oTitle").value||"").trim()||it.name;
-    var price=+document.getElementById("oPrice").value||0;
+    var price=numv(document.getElementById("oPrice").value);
     var url=(document.getElementById("oUrl").value||"").trim();
     store.offers.push({id:uid(),title:title,price:price,store:(document.getElementById("oStore").value||"").trim(),url:url,note:(document.getElementById("oNote").value||"").trim(),at:new Date().toISOString()});
     save(); closeSheet(); renderHome(); toast("العرض اتحفظ");
@@ -1081,7 +1092,7 @@ function settingsSheet(){
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
     + '<div class="hint">الصوت بيشتغل في كروم ومحتاج نت. الصور بتتصغّر وبتتحفظ على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>');
 
-  sheetEl.querySelector("#setBudget").addEventListener("change",function(){ store.budget=+this.value||0; save(); });
+  sheetEl.querySelector("#setBudget").addEventListener("change",function(){ store.budget=numv(this.value); save(); });
   sheetEl.querySelectorAll("[data-bp]").forEach(function(b){ b.addEventListener("click",function(){ store.budgetPeriod=b.dataset.bp; save(); settingsSheet(); }); });
   sheetEl.querySelectorAll("[data-hhstep]").forEach(function(b){ b.addEventListener("click",function(){ store.household=Math.max(1,Math.min(20,hh()+(+b.dataset.hhstep))); save(); settingsSheet(); }); });
   sheetEl.querySelector("#acctBtn").addEventListener("click",function(){ closeSheet(); if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
