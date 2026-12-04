@@ -106,61 +106,62 @@ function strength(c){var rec=(c.records&&c.records[0]&&c.records[0].summary)||""
 function samp(c){var rec=(c&&c.records&&c.records[0]&&c.records[0].summary)||"",m=rec.match(/^(\d+)-(\d+)-(\d+)/),n=m?(+m[1]+ +m[2]+ +m[3]):0,f=(c&&c.form)?String(c.form).length:0;return Math.max(n,f);}
 function probs(sh,sa){var dr=(sh-sa)*260+70;var pe=1/(1+Math.pow(10,-dr/400));var pd=0.27-0.08*Math.min(1,Math.abs(dr)/400);return {h:(1-pd)*pe,d:pd,a:(1-pd)*(1-pe)};}
 function oddsOf(p){function o(x){return Math.max(1.05,Math.round(100/(x*1.07))/100);}return {h:o(p.h),d:o(p.d),a:o(p.a)};}
-function pickPct(m,pk,o){if(!m||!m.p)return null;var p=1/((+o)*1.07);if(!(p>0))return null;return p>0.97?0.97:p;}
+function pickMeta(m,pk){var g=markets(m);for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++)if(g[i].i[j][0]===pk)return {o:g[i].i[j][2],p:g[i].i[j][3]};return {o:1,p:null};}
 function anLine(m){var a=(m&&m.nh)||0,b=(m&&m.na)||0,n=Math.min(a,b),mx=Math.max(a,b),lv=m&&m.state==="in",pre=lv?"لحظية حسب النتيجة والوقت · ":"";
   if(n>=5)return {ok:1,t:pre+"عينة "+adg(n)+" ماتش لكل فريق"};
   if(mx>0)return {ok:0,t:pre+"عينة صغيرة ("+adg(n>0?n:mx)+" ماتش)، النسبة تقريبية"};
   return {ok:0,t:pre+"مفيش نتايج قديمة كفاية، النسبة تقديرية"};}
-function pctHtml(m,pk,o,sz){var p=pickPct(m,pk,o);if(p==null)return "";var c=p<0.35?"#e0a35a":p>=0.6?"#6fe0a0":"var(--ink3)";
+function pctHtml(p,sz){if(p==null||!(p>=0))return "";var c=p<0.35?"#e0a35a":p>=0.6?"#6fe0a0":"var(--ink3)";
   return '<span style="display:block;font-size:'+(sz||11)+'px;font-weight:800;color:'+c+';line-height:1.25">'+adg(Math.round(p*100))+'٪</span>'+(p<0.35?'<span style="display:block;font-size:9px;font-weight:600;color:#e0a35a;line-height:1.2">فرصة ضعيفة</span>':'');}
 function pmf(l,n){var a=[Math.exp(-l)];for(var i=1;i<=n;i++)a.push(a[i-1]*l/i);return a;}
 function mtx(lh,la,N){var ph=pmf(lh,N),pa=pmf(la,N),M=[];for(var i=0;i<=N;i++){M.push([]);for(var j=0;j<=N;j++)M[i].push(ph[i]*pa[j]);}return M;}
 function sumP(M,f){var t=0;for(var i=0;i<M.length;i++)for(var j=0;j<M[i].length;j++)if(f(i,j))t+=M[i][j];return t;}
 function od(p){p=Math.min(Math.max(p,0.004),0.97);return Math.min(150,Math.max(1.03,Math.round(100/(p*1.07))/100));}
 function cdf(l,k){var p=pmf(l,Math.max(0,Math.floor(k)));return p.reduce(function(a,b){return a+b;},0);}
-function ouItems(pre,lam,lines,u1,u2){var r=[];lines.forEach(function(L){var pu=cdf(lam,Math.floor(L));r.push([pre+"o"+L,u1+" "+L,od(1-pu)]);});lines.forEach(function(L){var pu=cdf(lam,Math.floor(L));r.push([pre+"u"+L,u2+" "+L,od(pu)]);});return r;}
+function ouItems(pre,lam,lines,u1,u2){var r=[];lines.forEach(function(L){var pu=cdf(lam,Math.floor(L));r.push(it(pre+"o"+L,u1+" "+L,1-pu));});lines.forEach(function(L){var pu=cdf(lam,Math.floor(L));r.push(it(pre+"u"+L,u2+" "+L,pu));});return r;}
 function csList(m){var M=mtx(m.lh,m.la,6),a=[];for(var i=0;i<=4;i++)for(var j=0;j<=4;j++)a.push([i+"-"+j,M[i][j]]);a.sort(function(x,y){return y[1]-x[1];});return a.slice(0,9);}
 function liveMarkets(m){
   var mn=Math.min(89,Math.max(0,m.min||0)),rem=Math.max(0.04,(90-mn)/90),M=mtx(m.lh*rem,m.la*rem,8),hg=m.hg||0,ag=m.ag||0,hn=tIso(m.h),an=tIso(m.a),g=[];
   function P(f){return sumP(M,function(i,j){return f(hg+i,ag+j);});}
   var ph=P(function(a,b){return a>b;}),pd=P(function(a,b){return a===b;}),pa=1-ph-pd;
-  g.push({t:"نتيجة المباراة (1X2) - لحظي",c:3,i:[["h","فوز "+hn,od(ph)],["d","تعادل",od(pd)],["a","فوز "+an,od(pa)]]});
-  g.push({t:"فرصة مزدوجة",c:3,i:[["x1",hn+" أو تعادل",od(ph+pd)],["12","مفيش تعادل",od(ph+pa)],["x2",an+" أو تعادل",od(pa+pd)]]});
-  if(ph+pa>0.02)g.push({t:"التعادل مردود (الفلوس ترجع لو تعادل)",c:2,i:[["dnbh","فوز "+hn,od(ph/(ph+pa))],["dnba","فوز "+an,od(pa/(ph+pa))]]});
-  var ov=[],tot=hg+ag;[0.5,1.5,2.5,3.5,4.5,5.5].forEach(function(L){if(L<tot)return;var pu=P(function(a,b){return a+b<L;});ov.push(["o"+L,"أكتر من "+L,od(1-pu)]);ov.push(["u"+L,"أقل من "+L,od(pu)]);});
+  g.push({t:"نتيجة المباراة (1X2) - لحظي",c:3,i:[it("h","فوز "+hn,ph),it("d","تعادل",pd),it("a","فوز "+an,pa)]});
+  g.push({t:"فرصة مزدوجة",c:3,i:[it("x1",hn+" أو تعادل",ph+pd),it("12","مفيش تعادل",ph+pa),it("x2",an+" أو تعادل",pa+pd)]});
+  if(ph+pa>0.02)g.push({t:"التعادل مردود (الفلوس ترجع لو تعادل)",c:2,i:[it("dnbh","فوز "+hn,ph/(ph+pa)),it("dnba","فوز "+an,pa/(ph+pa))]});
+  var ov=[],tot=hg+ag;[0.5,1.5,2.5,3.5,4.5,5.5].forEach(function(L){if(L<tot)return;var pu=P(function(a,b){return a+b<L;});ov.push(it("o"+L,"أكتر من "+L,1-pu));ov.push(it("u"+L,"أقل من "+L,pu));});
   if(ov.length)g.push({t:"إجمالي الأهداف",c:2,i:ov});
   var py=P(function(a,b){return a>0&&b>0;});
-  var byn=[];if(py>0.01)byn.push(["y","أيوه",od(py)]);if(1-py>0.01)byn.push(["n","لأ",od(1-py)]);
+  var byn=[];if(py>0.01)byn.push(it("y","أيوه",py));if(1-py>0.01)byn.push(it("n","لأ",1-py));
   if(byn.length)g.push({t:"الاتنين يسجلوا؟",c:2,i:byn});
   return g;
 }
 function canBet(m,now){return (m.state==="pre"&&now<m.t)||(m.state==="in"&&m.min!=null&&m.min>=1&&m.min<=80);}
+function it(pk,lb,p){return [pk,lb,od(p),p];}
 function markets(m){
   if(m.state==="in"&&m.min!=null)return liveMarkets(m);
   var p=m.p,hn=tIso(m.h),an=tIso(m.a),M=mtx(m.lh,m.la,9),g=[];
-  g.push({t:"نتيجة المباراة (1X2)",c:3,i:[["h","فوز "+hn,od(p.h)],["d","تعادل",od(p.d)],["a","فوز "+an,od(p.a)]]});
-  g.push({t:"فرصة مزدوجة",c:3,i:[["x1",hn+" أو تعادل",od(p.h+p.d)],["12","مفيش تعادل",od(p.h+p.a)],["x2",an+" أو تعادل",od(p.a+p.d)]]});
-  g.push({t:"التعادل مردود (الفلوس ترجع لو تعادل)",c:2,i:[["dnbh","فوز "+hn,od(p.h/(p.h+p.a))],["dnba","فوز "+an,od(p.a/(p.h+p.a))]]});
-  var ov=[],un=[];[0.5,1.5,2.5,3.5,4.5].forEach(function(L){var pu=sumP(M,function(i,j){return i+j<L;});ov.push(["o"+L,"أكتر من "+L,od(1-pu)]);un.push(["u"+L,"أقل من "+L,od(pu)]);});
+  g.push({t:"نتيجة المباراة (1X2)",c:3,i:[it("h","فوز "+hn,p.h),it("d","تعادل",p.d),it("a","فوز "+an,p.a)]});
+  g.push({t:"فرصة مزدوجة",c:3,i:[it("x1",hn+" أو تعادل",p.h+p.d),it("12","مفيش تعادل",p.h+p.a),it("x2",an+" أو تعادل",p.a+p.d)]});
+  g.push({t:"التعادل مردود (الفلوس ترجع لو تعادل)",c:2,i:[it("dnbh","فوز "+hn,p.h/(p.h+p.a)),it("dnba","فوز "+an,p.a/(p.h+p.a))]});
+  var ov=[],un=[];[0.5,1.5,2.5,3.5,4.5].forEach(function(L){var pu=sumP(M,function(i,j){return i+j<L;});ov.push(it("o"+L,"أكتر من "+L,1-pu));un.push(it("u"+L,"أقل من "+L,pu));});
   g.push({t:"إجمالي الأهداف",c:2,i:ov.map(function(x,k){return [x,un[k]];}).reduce(function(a,b){return a.concat(b);},[])});
   var py=sumP(M,function(i,j){return i>0&&j>0;});
-  g.push({t:"الاتنين يسجلوا؟",c:2,i:[["y","أيوه",od(py)],["n","لأ",od(1-py)]]});
+  g.push({t:"الاتنين يسجلوا؟",c:2,i:[it("y","أيوه",py),it("n","لأ",1-py)]});
   var cs=csList(m),tot=0;cs.forEach(function(x){tot+=x[1];});
-  g.push({t:"النتيجة بالظبط",c:3,i:cs.map(function(x){return ["cs:"+x[0],x[0].replace("-"," - "),od(x[1])];}).concat([["cs:other","أي نتيجة تانية",od(1-tot)]])});
+  g.push({t:"النتيجة بالظبط",c:3,i:cs.map(function(x){return it("cs:"+x[0],x[0].replace("-"," - "),x[1]);}).concat([it("cs:other","أي نتيجة تانية",1-tot)])});
   var H=mtx(m.lh*0.45,m.la*0.45,6),h1=sumP(H,function(i,j){return i>j;}),d1=sumP(H,function(i,j){return i===j;}),a1=1-h1-d1;
-  g.push({t:"نتيجة الشوط الأول",c:3,i:[["ht-h","فوز "+hn,od(h1)],["ht-d","تعادل",od(d1)],["ht-a","فوز "+an,od(a1)]]});
+  g.push({t:"نتيجة الشوط الأول",c:3,i:[it("ht-h","فوز "+hn,h1),it("ht-d","تعادل",d1),it("ht-a","فوز "+an,a1)]});
   function pHF(x,y){var S2=mtx(m.lh*0.55,m.la*0.55,6),t=0;for(var i=0;i<H.length;i++)for(var j=0;j<H[i].length;j++){var hh=i>j?"h":i<j?"a":"d";if(hh!==x)continue;for(var k=0;k<S2.length;k++)for(var l=0;l<S2[k].length;l++){var ff=i+k>j+l?"h":i+k<j+l?"a":"d";if(ff===y)t+=H[i][j]*S2[k][l];}}return t;}
   var nl={};nl.h=hn;nl.d="تعادل";nl.a=an;
-  g.push({t:"شوط أول / نهاية المباراة",c:3,i:["hh","hd","ha","dh","dd","da","ah","ad","aa"].map(function(cb){return ["htft:"+cb,nl[cb[0]]+" / "+nl[cb[1]],od(pHF(cb[0],cb[1]))];})});
-  var hc=[];[["h",1],["h",2],["a",1],["a",2]].forEach(function(v){var s2=v[0],L=v[1];var pw=sumP(M,function(i,j){return (s2==="h"?i-j:j-i)>L;}),pp=sumP(M,function(i,j){return (s2==="h"?i-j:j-i)===L;});if(pw>0.012)hc.push(["hc:"+s2+L,(s2==="h"?hn:an)+" (-"+L+")",od(pw/Math.max(0.05,1-pp))]);});
+  g.push({t:"شوط أول / نهاية المباراة",c:3,i:["hh","hd","ha","dh","dd","da","ah","ad","aa"].map(function(cb){return it("htft:"+cb,nl[cb[0]]+" / "+nl[cb[1]],pHF(cb[0],cb[1]));})});
+  var hc=[];[["h",1],["h",2],["a",1],["a",2]].forEach(function(v){var s2=v[0],L=v[1];var pw=sumP(M,function(i,j){return (s2==="h"?i-j:j-i)>L;}),pp=sumP(M,function(i,j){return (s2==="h"?i-j:j-i)===L;});if(pw>0.012)hc.push(it("hc:"+s2+L,(s2==="h"?hn:an)+" (-"+L+")",pw/Math.max(0.05,1-pp)));});
   if(hc.length)g.push({t:"هانديكاب (الفارق بالظبط = استرداد)",c:2,i:hc});
-  g.push({t:"يكسب وشباكة نظيفة",c:2,i:[["wtn:h",hn,od(sumP(M,function(i,j){return i>0&&j===0;}))],["wtn:a",an,od(sumP(M,function(i,j){return j>0&&i===0;}))]]});
+  g.push({t:"يكسب وشباكة نظيفة",c:2,i:[it("wtn:h",hn,sumP(M,function(i,j){return i>0&&j===0;})),it("wtn:a",an,sumP(M,function(i,j){return j>0&&i===0;}))]});
   var b01=sumP(M,function(i,j){return i+j<=1;}),b23=sumP(M,function(i,j){var tt=i+j;return tt>=2&&tt<=3;});
-  g.push({t:"نطاق الأهداف",c:3,i:[["gb:0-1","0 أو 1",od(b01)],["gb:2-3","2 أو 3",od(b23)],["gb:4+","4 أو أكتر",od(Math.max(0.004,1-b01-b23))]]});
+  g.push({t:"نطاق الأهداف",c:3,i:[it("gb:0-1","0 أو 1",b01),it("gb:2-3","2 أو 3",b23),it("gb:4+","4 أو أكتر",Math.max(0.004,1-b01-b23))]});
   var pl1=pmf((m.lh+m.la)*0.45,7),pl2=pmf((m.lh+m.la)*0.55,7),sh1=0,sh2=0,seq=0;
   for(var gi=0;gi<pl1.length;gi++)for(var gj=0;gj<pl2.length;gj++){if(gi>gj)sh1+=pl1[gi]*pl2[gj];else if(gi<gj)sh2+=pl1[gi]*pl2[gj];else seq+=pl1[gi]*pl2[gj];}
-  g.push({t:"أكتر شوط فيه أهداف",c:3,i:[["hsh:1","الشوط الأول",od(sh1)],["hsh:2","الشوط التاني",od(sh2)],["hsh:eq","تساوي",od(seq)]]});
-  if(m.lg!=="egypt")g.push({t:"الكورنرات (تقديري)",c:2,i:ouItems("c",10.3,[8.5,9.5,10.5,11.5],"أكتر من","أقل من").map(function(x){return [x[0].replace("co","co").replace(/^c(o|u)/,"c$1"),x[1],x[2]];})});
+  g.push({t:"أكتر شوط فيه أهداف",c:3,i:[it("hsh:1","الشوط الأول",sh1),it("hsh:2","الشوط التاني",sh2),it("hsh:eq","تساوي",seq)]});
+  if(m.lg!=="egypt")g.push({t:"الكورنرات (تقديري)",c:2,i:ouItems("c",10.3,[8.5,9.5,10.5,11.5],"أكتر من","أقل من").map(function(x){return [x[0].replace("co","co").replace(/^c(o|u)/,"c$1"),x[1],x[2],x[3]];})});
   if(m.lg!=="egypt")g.push({t:"الكروت (أصفر + أحمر، تقديري)",c:2,i:ouItems("k",4.2,[3.5,4.5,5.5],"أكتر من","أقل من")});
   return g;
 }
@@ -498,7 +499,7 @@ function viewToday(){
     h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(m.state==="pre"?(lockChip(m.t)?' · '+lockChip(m.t):(cdText(m.t)?' · <span class="cd">'+cdText(m.t)+'</span>':"")):"")+'</span><span>'+tag+susRing(m)+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button>'+remBtn(m)+'</span></div>'+gfFlash(m)+'<div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
     if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:12px;color:#f6c54d">\u25cf مباشر '+(m.min!=null?m.min+"\u2032":"")+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
     h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div>'+(fin?'':leg+'<div class="odds">');
-    if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){var o1=oddFor(m,p[0]);h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+o1.toFixed(2)+'"><small>'+p[1]+'</small><b>'+o1.toFixed(2)+'</b>'+pctHtml(m,p[0],o1,10)+'</button>';});
+    if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){var o1=pickMeta(m,p[0]);h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+o1.o.toFixed(2)+'"><small>'+p[1]+'</small><b>'+o1.o.toFixed(2)+'</b>'+pctHtml(o1.p,10)+'</button>';});
     if(!fin)h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
     if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:12px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
     h+=(fin?'':'</div>')+crowdBlock(m)+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ‹':'كل الأسواق ‹')+'</button></div>';
@@ -560,7 +561,7 @@ function todayCard(){var now=Date.now(),td=cDay(now),idx={};LGS.forEach(function
      +(mp?'<span class="note" style="margin:0;color:#38d98a;white-space:nowrap">\u2713 توقعت</span>':'<button class="btn gold" data-tpick="'+esc(m.id)+'|'+pk+'" style="flex:none;height:44px;padding:0 12px;font-size:13px">'+esc(pickText(m,pk).replace(/^[^:]*: /,""))+'</button>')+'</div>';});
   return h+(dn===l.length?'<div class="note" style="margin:6px 0 0">خلصت توقعات النهاردة. '+(function(){var tm=cDay(now+864e5),c=LIST.filter(function(m){return m.state==="pre"&&cDay(m.t)===tm;}).length;return c?'بكرة فيه '+(c===1?'ماتش':c===2?'ماتشين':c+(c<=10?' ماتشات':' ماتش'))+'، ارجع تشوفهم.':'ارجع بكرة لماتشات جديدة.';})()+'</div>':'<div class="note" style="margin:6px 0 0">دوس على الزرار يفتحلك القسيمة وإنت اللي بتأكد.</div>')+'</div>';}
 function podCard(){var m=podOf();if(!m)return"";var o=canBet(m,Date.now());
-  return '<div class="match pod"><div class="mt"><span>أصعب ماتش في التوقع</span><span>'+hhmm(m.t)+'</span></div><div style="font-weight:800;margin:4px 0"><bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi></div><div class="note" style="margin:0 0 8px">الأودز متقاربة، يعني مفيش فايز واضح. توقعك إيه؟</div><div class="odds">'+[["h","1"],["d","تعادل"],["a","2"]].map(function(p){var o2=oddFor(m,p[0]);return '<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(o?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+o2.toFixed(2)+'</b>'+pctHtml(m,p[0],o2,10)+'</button>';}).join("")+'</div></div>';}
+  return '<div class="match pod"><div class="mt"><span>أصعب ماتش في التوقع</span><span>'+hhmm(m.t)+'</span></div><div style="font-weight:800;margin:4px 0"><bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi></div><div class="note" style="margin:0 0 8px">الأودز متقاربة، يعني مفيش فايز واضح. توقعك إيه؟</div><div class="odds">'+[["h","1"],["d","تعادل"],["a","2"]].map(function(p){var o2=pickMeta(m,p[0]);return '<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(o?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+o2.o.toFixed(2)+'</b>'+pctHtml(o2.p,10)+'</button>';}).join("")+'</div></div>';}
 var GP={};
 function loadGP(c){var ids=[];LIST.forEach(function(m){if(m.done&&m.state==="post"&&ids.length<60)ids.push(m.id);});if(!ids.length){GP[c]={rows:[]};return;}
   api("/crowd",{ids:ids,code:c,done:true}).then(function(j){var mp=j.map||{},rows=[];LIST.forEach(function(m){var e=mp[m.id];if(!e||!m.done)return;var top=Math.max(e.h,e.d,e.a),ks=["h","d","a"].filter(function(k){return e[k]===top;});if(ks.length!==1)return;var res=m.hg>m.ag?"h":m.hg===m.ag?"d":"a";rows.push({m:m,pick:ks[0],ok:ks[0]===res,n:e.n});});rows.sort(function(a,b){return b.m.t-a.m.t;});GP[c]={rows:rows};render();}).catch(function(){GP[c]={rows:[]};render();});}
@@ -688,7 +689,7 @@ function detailSheet(id){
     h+='</div>';}
   if(m.done)h+='<div class="mkt" id="dstats"></div>';
   if(!m.done)markets(m).forEach(function(g){h+='<div class="mkt"><div class="mkh">'+esc(g.t)+'</div><div class="odds" style="grid-template-columns:repeat('+g.c+',1fr)">';
-    g.i.forEach(function(x){h+='<button class="od'+(inSlip(id,x[0])?" sel":"")+'" '+(open?"":"disabled")+' data-dpick="'+id+'|'+x[0]+'"><small style="font-size:12px">'+esc(x[1])+'</small><b>'+x[2].toFixed(2)+'</b>'+pctHtml(m,x[0],x[2],11)+'</button>';});h+='</div></div>';});
+    g.i.forEach(function(x){h+='<button class="od'+(inSlip(id,x[0])?" sel":"")+'" '+(open?"":"disabled")+' data-dpick="'+id+'|'+x[0]+'"><small style="font-size:12px">'+esc(x[1])+'</small><b>'+x[2].toFixed(2)+'</b>'+pctHtml(x[3],11)+'</button>';});h+='</div></div>';});
   if(slip.length)h+='<button class="slipbtn" data-dslip style="position:sticky;bottom:0">قسيمة التوقعات ('+slip.length+') · أودز '+slipOdds().toFixed(2)+'</button>';
   closeSheet();var sh=openSheet(h);sh.querySelector(".sheet").scrollTop=y;statsPanel(m,id);
 }
