@@ -1,9 +1,12 @@
+var MXI={"clipboard": "<rect x=\"6\" y=\"4\" width=\"12\" height=\"17\" rx=\"2\"/><path d=\"M9 4h6v3H9z\"/>", "trophy": "<path d=\"M8 4h8v4a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 3\"/><path d=\"M16 6h3a3 3 0 0 1-3 3\"/><path d=\"M12 12v5\"/><path d=\"M8 21h8\"/>", "calc": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8\"/><path d=\"M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2\"/>", "receipt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "grad": "<path d=\"M3 9l9-4 9 4-9 4z\"/><path d=\"M7 12v4c0 1 2 2 5 2s5-1 5-2v-4\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "chart": "<path d=\"M4 20V10\"/><path d=\"M10 20V4\"/><path d=\"M16 20v-7\"/><path d=\"M22 20H2\"/>", "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "tag": "<path d=\"M3 12l9-9h7v7l-9 9z\"/><circle cx=\"16\" cy=\"8\" r=\"1.5\"/>", "trend": "<path d=\"M3 17l6-6 4 4 7-7\"/><path d=\"M14 8h6v6\"/>", "box": "<path d=\"M3 8l9-5 9 5v8l-9 5-9-5z\"/><path d=\"M3 8l9 5 9-5M12 13v8\"/>", "money": "<path d=\"M3 7h18v10H3z\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/>", "briefcase": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M9 7V5h6v2\"/>", "thumb": "<path d=\"M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z\"/><path d=\"M7 20h9a2 2 0 0 0 2-1.6l1-5A2 2 0 0 0 17 11h-4l1-4a2 2 0 0 0-2-2l-4 6z\"/>", "flag": "<path d=\"M6 3v18\"/><path d=\"M6 4h11l-2 4 2 4H6\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"17\" cy=\"20\" r=\"1.5\"/><path d=\"M3 4h2l2.5 11h11l2-8H6\"/>", "scales": "<path d=\"M12 4v16M6 20h12\"/><path d=\"M4 8h16\"/><path d=\"M4 8l-2 5h4zM20 8l-2 5h4z\"/>", "refresh": "<path d=\"M20 12a8 8 0 1 1-3-6\"/><path d=\"M20 4v5h-5\"/>", "brain": "<path d=\"M9 4a3 3 0 0 0-3 3 3 3 0 0 0 0 6 3 3 0 0 0 3 3h1V4z\"/><path d=\"M15 4a3 3 0 0 1 3 3 3 3 0 0 1 0 6 3 3 0 0 1-3 3h-1V4z\"/>", "puzzle": "<path d=\"M10 3h4v3a2 2 0 1 0 4 0h3v4h-3a2 2 0 1 0 0 4h3v4h-4v-3a2 2 0 1 0-4 0v3H9v-4h3a2 2 0 1 0 0-4H9V3z\"/>", "person": "<circle cx=\"12\" cy=\"8\" r=\"3\"/><path d=\"M6 21v-2a6 6 0 0 1 12 0v2\"/>", "checkbadge": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12l3 3 5-6\"/>", "books": "<path d=\"M5 4h4v16H5z\"/><path d=\"M11 4h4v16h-4z\"/><path d=\"M16 5l3 1-2 14-3-1z\"/>", "pencil": "<path d=\"M4 20h4L20 8l-4-4L4 16z\"/>", "party": "<path d=\"M4 20l6-14 8 8z\"/><path d=\"M15 4l1 2\"/><path d=\"M19 8l-2 1\"/>", "medal": "<circle cx=\"12\" cy=\"9\" r=\"5\"/><path d=\"M9 13l-2 8 5-3 5 3-2-8\"/>", "handshake": "<path d=\"M3 12l4-4 5 3 5-3 4 4-4 5-5-3-5 3z\"/>", "bank": "<path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18\"/>", "bulb": "<path d=\"M9 18h6\"/><path d=\"M10 21h4\"/><path d=\"M12 3a6 6 0 0 1 4 10c-.6.6-1 1.4-1 2H9c0-.6-.4-1.4-1-2A6 6 0 0 1 12 3z\"/>", "coin": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 8v8M9 10h6M9 14h6\"/>", "ghost": "<path d=\"M6 20V10a6 6 0 0 1 12 0v10l-3-2-3 2-3-2z\"/><path d=\"M10 10h.01M14 10h.01\"/>", "flame": "<path d=\"M12 3s5 4 5 9a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 1-2 1-4 1-7z\"/>", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"2\"/><circle cx=\"6\" cy=\"18\" r=\"2\"/><path d=\"M8 8l12 10M8 16L20 6\"/>", "cake": "<path d=\"M4 20h16v-6H4z\"/><path d=\"M8 14V9M12 14V8M16 14V9\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"M16 16l4 4\"/>", "card": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18\"/>", "phone": "<rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2\"/><path d=\"M11 18h2\"/>", "flask": "<path d=\"M9 3h6v5l4 11a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3L9 8z\"/>", "notebook": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M9 3v18\"/>", "car": "<path d=\"M4 16v-3l2-5h12l2 5v3\"/><path d=\"M3 16h18\"/><circle cx=\"7\" cy=\"18\" r=\"1.5\"/><circle cx=\"17\" cy=\"18\" r=\"1.5\"/>", "folder": "<path d=\"M3 7h6l2 2h10v10H3z\"/>", "bug": "<circle cx=\"12\" cy=\"13\" r=\"4\"/><path d=\"M12 9V5M8 11L5 9M16 11l3-2M8 15H4M16 15h4\"/>", "numbers": "<path d=\"M5 8h14M5 16h14M9 4l-2 16M17 4l-2 16\"/>", "book": "<path d=\"M4 5a2 2 0 0 1 2-2h11v16H6a2 2 0 0 0-2 2z\"/><path d=\"M4 5v14\"/>", "scroll": "<path d=\"M6 4h10a2 2 0 0 1 2 2v12a2 2 0 0 0 2 2H8a2 2 0 0 1-2-2z\"/>", "pin": "<path d=\"M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2\"/>", "cash": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"10\" rx=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "weights": "<path d=\"M4 9h16v11H4z\"/><path d=\"M8 9V6a4 4 0 0 1 8 0v3\"/>", "fuel": "<path d=\"M6 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16\"/><path d=\"M15 9h3l1 2v7a2 2 0 0 1-4 0\"/>", "wrench": "<path d=\"M15 4a5 5 0 0 0-4 8L4 19l2 2 7-7a5 5 0 0 0 8-4l-3 2-2-2 2-3z\"/>", "repeat": "<path d=\"M4 9V7a3 3 0 0 1 3-3h10l-2-2M20 15v2a3 3 0 0 1-3 3H7l2 2\"/>", "run": "<circle cx=\"14\" cy=\"5\" r=\"2\"/><path d=\"M13 9l-3 4 3 2 1 5M10 13l-4 2M16 10l3 2\"/>", "sparkle": "<path d=\"M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\"/>", "star": "<path d=\"M12 3l2.6 5.6L21 9.6l-4.5 4.3L17.6 21 12 17.9 6.4 21l1.1-7.1L3 9.6l6.4-1z\"/>", "ruler": "<rect x=\"2\" y=\"9\" width=\"20\" height=\"6\" rx=\"1\"/><path d=\"M7 9v3M12 9v3M17 9v3\"/>", "link": "<path d=\"M10 14a4 4 0 0 0 6 0l2-2a4 4 0 0 0-6-6l-1 1\"/><path d=\"M14 10a4 4 0 0 0-6 0l-2 2a4 4 0 0 0 6 6l1-1\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "key": "<circle cx=\"8\" cy=\"8\" r=\"4\"/><path d=\"M11 11l9 9M17 17l2-2M14 14l2-2\"/>", "warn": "<path d=\"M12 4l9 16H3z\"/><path d=\"M12 10v4\"/><path d=\"M12 17h.01\"/>", "bell": "<path d=\"M6 16V10a6 6 0 0 1 12 0v6l2 2H4z\"/><path d=\"M10 20a2 2 0 0 0 4 0\"/>", "shield": "<path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/>", "map": "<path d=\"M9 4L3 6v15l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v15M15 6v15\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9l-2 5-5 2 2-5z\"/>", "microscope": "<path d=\"M9 4h4v7H9z\"/><path d=\"M6 21h13\"/><path d=\"M11 11a5 5 0 0 0 2 9\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4 12H2M22 12h-2M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2\"/>", "house": "<path d=\"M4 11l8-7 8 7\"/><path d=\"M6 11v9h12v-9\"/>", "store": "<path d=\"M4 9h16v11H4z\"/><path d=\"M4 9l2-5h12l2 5\"/>", "hospital": "<path d=\"M5 21V6h14v15\"/><path d=\"M12 10v6M9 13h6\"/>", "school": "<path d=\"M3 20l9-5 9 5z\"/><path d=\"M6 20V11h12v9\"/>", "factory": "<path d=\"M3 21V10l5 3V10l5 3V10l5 3v8z\"/>", "truck": "<rect x=\"2\" y=\"8\" width=\"12\" height=\"9\"/><path d=\"M14 11h4l3 3v3h-7z\"/><circle cx=\"6\" cy=\"19\" r=\"1.5\"/><circle cx=\"17\" cy=\"19\" r=\"1.5\"/>", "bus": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 12h18\"/><circle cx=\"7\" cy=\"19\" r=\"1.5\"/><circle cx=\"17\" cy=\"19\" r=\"1.5\"/>", "bike": "<circle cx=\"6\" cy=\"17\" r=\"3\"/><circle cx=\"18\" cy=\"17\" r=\"3\"/><path d=\"M9 17l3-6h4l2 6M12 11V7h3\"/>", "plane": "<path d=\"M3 13l18-8-8 18-2-7z\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19\"/>", "moon": "<path d=\"M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z\"/>", "snow": "<path d=\"M12 2v20M4 6l16 12M20 6L4 18\"/>", "drop": "<path d=\"M12 3s6 6 6 10a6 6 0 0 1-12 0c0-4 6-10 6-10z\"/>", "temp": "<path d=\"M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z\"/>", "battery": "<rect x=\"2\" y=\"8\" width=\"18\" height=\"9\" rx=\"2\"/><path d=\"M22 11v3\"/>", "plug": "<path d=\"M9 3v6M15 3v6\"/><path d=\"M6 9h12v3a6 6 0 0 1-12 0z\"/><path d=\"M12 18v3\"/>", "shieldCheck": "<path d=\"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>", "gift": "<rect x=\"3\" y=\"9\" width=\"18\" height=\"12\" rx=\"1\"/><path d=\"M3 13h18M12 9v12\"/><path d=\"M12 9C9 9 8 7 8 6a2 2 0 0 1 4 0zM12 9c3 0 4-2 4-3a2 2 0 0 0-4 0z\"/>", "ticket": "<path d=\"M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z\"/>", "camera": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>", "image": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 15l5-4 4 3 3-2 6 5\"/>", "music": "<circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"18\" cy=\"16\" r=\"2\"/><path d=\"M9 18V6l11-2v12\"/>", "video": "<rect x=\"3\" y=\"6\" width=\"13\" height=\"12\" rx=\"2\"/><path d=\"M16 10l5-3v10l-5-3z\"/>", "game": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"9\" rx=\"4\"/><path d=\"M8 11v3M6.5 12.5h3M15 11h.01M18 13h.01\"/>", "dice": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M9 9h.01M15 9h.01M9 15h.01M15 15h.01\"/>", "cards": "<rect x=\"4\" y=\"3\" width=\"10\" height=\"14\" rx=\"1\"/><path d=\"M8 21h10a1 1 0 0 0 1-1V8\"/>", "robot": "<rect x=\"4\" y=\"8\" width=\"16\" height=\"11\" rx=\"2\"/><path d=\"M12 4v4M8 13h.01M16 13h.01M9 16h6\"/>", "key2": "<path d=\"M15 4l5 5-3 3-5-5z\"/><path d=\"M12 7L4 15v4h4l8-8\"/>", "palette": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 10h.01M12 8h.01M16 10h.01M9 15h.01\"/>", "brush": "<path d=\"M4 20c3 0 4-2 4-4l-2-2c-2 0-4 1-4 4z\"/><path d=\"M8 14L18 4l2 2L10 16\"/>", "bookmark": "<path d=\"M6 3h12v18l-6-4-6 4z\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20a6 6 0 0 1 12 0\"/><path d=\"M16 6a3 3 0 0 1 0 6M18 20a6 6 0 0 0-3-5\"/>", "chat": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 7l9 6 9-6\"/>", "bell2": "<path d=\"M12 3a6 6 0 0 0-6 6v5l-2 2h16l-2-2V9a6 6 0 0 0-6-6z\"/>", "eye": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "finger": "<path d=\"M12 4v10a3 3 0 0 0 6 0V8\"/><path d=\"M6 12V9a6 6 0 0 1 12 0\"/>", "hand": "<path d=\"M8 11V5a2 2 0 0 1 4 0v6M12 11V4a2 2 0 0 1 4 0v7M16 11V6a2 2 0 0 1 4 0v9a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-3\"/>", "walk": "<circle cx=\"13\" cy=\"4\" r=\"2\"/><path d=\"M11 21l2-5-3-3 2-4 3 3 3 1M9 21l2-6\"/>", "swim": "<circle cx=\"15\" cy=\"6\" r=\"2\"/><path d=\"M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0\"/><path d=\"M8 12l4-3 4 2\"/>", "heart": "<path d=\"M12 20s-7-4-7-9a4 4 0 0 1 7-3 4 4 0 0 1 7 3c0 5-7 9-7 9z\"/>", "apple": "<path d=\"M12 8a5 5 0 0 0-5 5c0 4 3 8 5 8s5-4 5-8a5 5 0 0 0-5-5z\"/><path d=\"M12 8V4\"/>", "leaf": "<path d=\"M20 4C10 4 4 10 4 18c8 0 14-6 16-14z\"/><path d=\"M4 20L14 10\"/>", "square": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/>", "tooth": "<path d=\"M8 3c3 0 4 2 4 2s1-2 4-2c3 0 4 3 4 6 0 5-2 12-4 12-2 0-2-5-4-5s-2 5-4 5c-2 0-4-7-4-12 0-3 1-6 4-6z\"/>", "empty": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" stroke-dasharray=\"3 3\"/>", "back": "<path d=\"M10 5L4 11l6 6\"/><path d=\"M4 11h9a6 6 0 0 1 0 12h-2\"/>", "bag": "<path d=\"M5 8h14l1 12H4z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/>", "swords": "<path d=\"M4 4l7 7M20 4l-7 7\"/><path d=\"M4 4h3v3M20 4h-3v3\"/><path d=\"M6 20l6-6M18 20l-6-6\"/><path d=\"M6 20H4v-2M18 20h2v-2\"/>", "times": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "swap": "<path d=\"M4 9h14l-3-3\"/><path d=\"M20 15H6l3 3\"/>", "chain": "<path d=\"M9 12a3 3 0 0 1 3-3h3a3 3 0 0 1 0 6h-1\"/><path d=\"M15 12a3 3 0 0 1-3 3H9a3 3 0 0 1 0-6h1\"/>", "download": "<path d=\"M12 4v10\"/><path d=\"M8 11l4 4 4-4\"/><path d=\"M5 19h14\"/>", "keyboard": "<rect x=\"2\" y=\"7\" width=\"20\" height=\"11\" rx=\"2\"/><path d=\"M6 11h.01M10 11h.01M14 11h.01M18 11h.01M6 14h.01M18 14h.01M9 14h6\"/>", "arrowL": "<path d=\"M19 12H6\"/><path d=\"M11 6l-6 6 6 6\"/>", "divide": "<path d=\"M5 12h14\"/><circle cx=\"12\" cy=\"6.5\" r=\"1.4\"/><circle cx=\"12\" cy=\"17.5\" r=\"1.4\"/>", "backspace": "<path d=\"M9 5h11v14H9L3 12z\"/><path d=\"M12 9l6 6M18 9l-6 6\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "zap": "<path d=\"M13 2L4 14h6l-1 8 9-12h-6z\"/>", "crane": "<path d=\"M6 21V5h13\"/><path d=\"M6 5L3 8\"/><path d=\"M15 5v4\"/><path d=\"M13 9h4v3h-4z\"/><path d=\"M9 21h8\"/>"};
+(function(){var base=window.ICO||{};for(var k in MXI){if(!base[k])base[k]=MXI[k];}window.ICO=base;})();
+window.ico=window.ico||function(n){var p=(window.ICO||{})[n]||"";return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';};
 /* maxl.js - الماكسل: مكتبة دوال إكسل بالعربي + تمارين وامتحان لكل قسم.
    شغال جوّه تطبيق إكسلها وكصفحة مستقلة (maxl.html). © 2026 Mostafa Hesham, all rights reserved. */
 var MAXL_DATA = [
  {
   "cat": "الدوال الرياضية والحسابية",
-  "icon": "🔢",
+  "icon": ico("numbers"),
   "items": [
    {
     "n": "SUM",
@@ -99,7 +102,7 @@ var MAXL_DATA = [
  },
  {
   "cat": "الدوال الشرطية والمنطقية",
-  "icon": "🧠",
+  "icon": ico("brain"),
   "items": [
    {
     "n": "IF",
@@ -165,7 +168,7 @@ var MAXL_DATA = [
  },
  {
   "cat": "دوال البحث والربط",
-  "icon": "🔎",
+  "icon": ico("search"),
   "items": [
    {
     "n": "VLOOKUP",
@@ -303,7 +306,7 @@ var MAXL_DATA = [
  },
  {
   "cat": "الدوال الإحصائية والعد",
-  "icon": "📊",
+  "icon": ico("chart"),
   "items": [
    {
     "n": "AVERAGE",
@@ -447,7 +450,7 @@ var MAXL_DATA = [
  },
  {
   "cat": "الدوال النصية",
-  "icon": "📝",
+  "icon": ico("pencil"),
   "items": [
    {
     "n": "LEFT",
@@ -609,7 +612,7 @@ var MAXL_DATA = [
  },
  {
   "cat": "دوال التاريخ والوقت",
-  "icon": "📅",
+  "icon": ico("calendar"),
   "items": [
    {
     "n": "TODAY",
@@ -765,7 +768,7 @@ var MAXL_DATA = [
  },
  {
   "cat": "أخطاء المعادلات والنظام",
-  "icon": "⚠️",
+  "icon": ico("warn"),
   "items": [
    {
     "n": "#N/A",
@@ -987,7 +990,7 @@ var MAXL_DATA = [
  },
  {
   "cat": "الأخطاء المنطقية والتنسيق",
-  "icon": "🧩",
+  "icon": ico("puzzle"),
   "items": [
    {
     "n": "الأرقام المخزنة كنصوص (Numbers Stored as Text)",
@@ -1119,7 +1122,7 @@ var MAXL_DATA = [
  },
  {
   "cat": "أدوات الوقاية ومعالجة الأخطاء",
-  "icon": "🛡️",
+  "icon": ico("shield"),
   "items": [
    {
     "n": "دالة IFERROR",
@@ -1558,7 +1561,7 @@ function mxlGen(ci){
  window.MXL_GEN_G=g;
  setV("mxlGen");setT("تمرين على مقاسك");setBack(true);
  var st=genStats(ci);
- var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">🧠 '+esc(tpl.fn)+'</span> <span class="chip">مستوى '+LVLN[lvl]+'</span>'
+ var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">'+ico("brain")+' '+esc(tpl.fn)+'</span> <span class="chip">مستوى '+LVLN[lvl]+'</span>'
  +'<div class="sub" style="margin-top:6px">تمرين متولّد على مقاسك: بيتجدد كل مرة، وبيتظبط على مستواك وغلطاتك.'+(st.ok?' حليت '+st.ok+' '+plT(st.ok)+' متولّد في القسم ده قبل كده.':'')+'</div>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(g.ask)+'</div>'
  +gridPrev(g.setup,g.cell)
@@ -1589,7 +1592,7 @@ function mxlGen(ci){
    p.ok++;store.gen.n++;if(p.weak[tpl.fn])p.weak[tpl.fn]--;
    ssave();
    fb.className="feedback ok";
-   fb.innerHTML='مظبوطة! ✓<br><button class="btn" id="genNew" style="margin:4px">🧠 تمرين جديد</button><button class="btn g" id="genBack" style="margin:4px">رجوع لمكتبة التمارين</button>';
+   fb.innerHTML='مظبوطة! ✓<br><button class="btn" id="genNew" style="margin:4px">'+ico("brain")+' تمرين جديد</button><button class="btn g" id="genBack" style="margin:4px">رجوع لمكتبة التمارين</button>';
    mx$("#genNew").onclick=function(){mxlGen(ci);};
    mx$("#genBack").onclick=function(){mxlExLibCat(ci);};
   }
@@ -1625,12 +1628,12 @@ function duelLink(seed,ci,enc){return SHARE_URL+"#/maxl/d/"+seed.toString(36)+"-
 function mxlDuel(){
  setV("mxlDuel");mxCat=-1;setT("تحدي صاحبك");setBack(true);
  var myD=store.duels||{},myN=Object.keys(myD).length;
- var h='<div class="card" style="text-align:center"><h3>🤝 تحدي صاحبك</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("handshake")+' تحدي صاحبك</h3>'
  +'<div class="sub">بنولّد 5 تمارين جديدة مربوطة بلينك واحد: ابعت اللينك لصاحبك، يحل نفس التمارين بالظبط، ولينك نتيجته يرجعلك — من غير تسجيل ولا سيرفر.'+(myN?' لعبت '+myN+' تحدي قبل كده.':'')+'</div>'
  +'<div style="margin:8px 0 2px"><b>اختار قسم التحدي:</b></div><div id="duelCats">'
- +'<button class="chip" data-duelcat="-1" style="cursor:pointer">🎲 متنوع</button>';
+ +'<button class="chip" data-duelcat="-1" style="cursor:pointer">'+ico("dice")+' متنوع</button>';
  for(var i=0;i<6;i++)h+='<button class="chip" data-duelcat="'+i+'" style="cursor:pointer">'+esc(MAXL_DATA[i].cat)+'</button>';
- h+='</div><button class="btn" id="duelGo" style="margin-top:10px">ولّد لينك التحدي 🤝</button><div id="duelOut"></div></div>';
+ h+='</div><button class="btn" id="duelGo" style="margin-top:10px">ولّد لينك التحدي '+ico("handshake")+'</button><div id="duelOut"></div></div>';
  mx$("#app").innerHTML=h;
  var sel=-1;
  mx$("#duelCats").addEventListener("click",function(e){
@@ -1661,7 +1664,7 @@ function mxlDuelPlay(seed,ci){
  function round(){
   var r=rounds[i],g=r.g;
   window.MXL_DUEL_CUR={i:i,ans:g.ans,fn:r.fn,ci:r.ci,seed:seed,cat:ci};
-  var h='<div class="card"><span class="chip">🤝 تمرين '+(i+1)+'/5</span> <span class="chip">'+esc(MAXL_DATA[r.ci].cat)+'</span> <span class="chip">'+esc(r.fn)+'</span>'
+  var h='<div class="card"><span class="chip">'+ico("handshake")+' تمرين '+(i+1)+'/5</span> <span class="chip">'+esc(MAXL_DATA[r.ci].cat)+'</span> <span class="chip">'+esc(r.fn)+'</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(g.ask)+'</div>'
   +gridPrev(g.setup,g.cell)
   +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -1683,7 +1686,7 @@ function mxlDuelPlay(seed,ci){
    else if(typeof want==="boolean"){ok=got===want;}
    else{ok=got!=null&&String(got).trim()===String(want).trim();}
    done=true;
-   var nb='<button class="btn" id="duelNext" style="margin-top:6px">'+(i<4?"التمرين اللي بعده ←":"شوف النتيجة 🏁")+"</button>";
+   var nb='<button class="btn" id="duelNext" style="margin-top:6px">'+(i<4?"التمرين اللي بعده ←":"شوف النتيجة "+ico("flag"))+"</button>";
    if(ok){bits|=(1<<i);fb.className="feedback ok";fb.innerHTML="مظبوطة! ✓<br>"+nb;}
    else{fb.className="feedback bad";fb.innerHTML='غلط ✗ الإجابة الصح كانت: <code dir="ltr">'+esc(g.ans)+"</code><br>"+nb;}
    mx$("#duelNext").onclick=function(){i++;if(i<5)round();else finish();};
@@ -1697,7 +1700,7 @@ function mxlDuelPlay(seed,ci){
   var sc=duelScore(bits);
   var link=duelLink(seed,ci,duelEnc(bits,t));
   setV("mxlDuelRes");setT("نتيجة التحدي");setBack(true);
-  var h='<div class="card" style="text-align:center"><h3>🏁 خلّصت التحدي!</h3>'
+  var h='<div class="card" style="text-align:center"><h3>'+ico("flag")+' خلّصت التحدي!</h3>'
   +'<div style="font-size:34px;font-weight:800;margin:8px 0">'+sc+'/5</div>'
   +'<div class="sub">في '+mmss(t)+'</div>'
   +'<div class="taskbox" style="margin-top:10px;text-align:right"><b>ابعت لينك نتيجتك لصاحبك</b> عشان يشوف مين كسب:<br><code dir="ltr" style="word-break:break-all;font-size:12px">'+esc(link)+'</code></div>'
@@ -1719,18 +1722,18 @@ function mxlDuelResult(seed,ci,enc){
  var sc=duelScore(d.bits);
  var mine=(store.duels&&store.duels[seed])||null;
  setV("mxlDuelRes");setT("نتيجة التحدي");setBack(true);
- var h='<div class="card" style="text-align:center"><h3>🤝 نتيجة صاحبك</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("handshake")+' نتيجة صاحبك</h3>'
  +'<div style="font-size:34px;font-weight:800;margin:8px 0">'+sc+'/5</div>'
  +'<div class="sub">في '+mmss(d.t)+'</div>';
  if(mine){
   var mySc=duelScore(mine.r);
   h+='<div class="taskbox" style="margin-top:10px"><b>نتيجتك انت:</b> '+mySc+'/5 في '+mmss(mine.t)+'</div>';
   var win;
-  if(sc>mySc)win="صاحبك كسب التحدي 🏆";
-  else if(sc<mySc)win="كسبت انت التحدي 🏆";
-  else if(d.t<mine.t)win="تعادلتوا في النقاط، بس صاحبك كان أسرع 🏆";
-  else if(d.t>mine.t)win="تعادلتوا في النقاط، بس انت كنت أسرع 🏆";
-  else win="تعادل كامل! 🤝";
+  if(sc>mySc)win="صاحبك كسب التحدي "+ico("trophy");
+  else if(sc<mySc)win="كسبت انت التحدي "+ico("trophy");
+  else if(d.t<mine.t)win="تعادلتوا في النقاط، بس صاحبك كان أسرع "+ico("trophy");
+  else if(d.t>mine.t)win="تعادلتوا في النقاط، بس انت كنت أسرع "+ico("trophy");
+  else win="تعادل كامل! "+ico("handshake");
   h+='<div style="font-size:20px;font-weight:800;margin:8px 0">'+win+'</div>';
  }else{
   h+='<div class="sub" style="margin-top:8px">انت لسه ملعبتش التحدي ده — العبه وقارن بنفسك!</div>';
@@ -1743,38 +1746,38 @@ function mxlDuelResult(seed,ci,enc){
 
 /* ---------- v76: شيت من الحياة — ورق حقيقي بيتقرى ويتحسب ---------- */
 var MXL_LIFE=[
- {icon:"🧾",t:"فاتورة سوبر ماركت",place:"سوبر ماركت البركة — شارع الجيش",no:"457",stamp:"مدفوعة ✓",lvl:"سهل",
+ {icon:ico("receipt"),t:"فاتورة سوبر ماركت",place:"سوبر ماركت البركة — شارع الجيش",no:"457",stamp:"مدفوعة ✓",lvl:"سهل",
   cols:[{l:"A",t:"الصنف"},{l:"B",t:"الكمية"},{l:"C",t:"سعر الوحدة"}],
   rows:[["زيت",2,45],["رز",3,30],["سكر",1,25],["مكرونة",4,12]],
   ask:"بص على الفاتورة: في E1 احسب إجمالي الفاتورة كلها بمعادلة واحدة (كمية × سعر لكل صنف).",
   cell:"E1",need:253,raw:"SUMPRODUCT",ans:"=SUMPRODUCT(B1:B4,C1:C4)",hint:"=SUMPRODUCT(B1:B4,C1:C4)"},
- {icon:"💰",t:"كشف مرتبات",place:"شركة النور للتجارة — إدارة الحسابات",no:"12",stamp:"يعتمد ✓",lvl:"سهل",
+ {icon:ico("money"),t:"كشف مرتبات",place:"شركة النور للتجارة — إدارة الحسابات",no:"12",stamp:"يعتمد ✓",lvl:"سهل",
   cols:[{l:"A",t:"الموظف"},{l:"B",t:"الأساسي"},{l:"C",t:"الحافز"},{l:"D",t:"الخصم"}],
   rows:[["أحمد",5000,500,200],["سارة",6200,800,0],["محمود",4500,300,150]],
   ask:"من كشف المرتبات: في F1 احسب صافي مرتب سارة (الأساسي + الحافظ - الخصم).",
   cell:"F1",need:7000,raw:null,ans:"=B2+C2-D2",hint:"=B2+C2-D2"},
- {icon:"📋",t:"دفتر حضور",place:"مدرسة المستقبل — فصل 3/أ",no:"88",stamp:"الموجه ✓",lvl:"سهل",
+ {icon:ico("clipboard"),t:"دفتر حضور",place:"مدرسة المستقبل — فصل 3/أ",no:"88",stamp:"الموجه ✓",lvl:"سهل",
   cols:[{l:"A",t:"الطالب"},{l:"B",t:"الحالة"}],
   rows:[["يوسف","حاضر"],["مالك","غائب"],["حبيبة","حاضر"],["جنى","حاضر"],["آدم","غائب"],["سلمى","حاضر"]],
   ask:"من دفتر الحضور: في D1 احسب عدد الطلبة الحاضرين النهاردة.",
   cell:"D1",need:4,raw:"COUNTIF",ans:'=COUNTIF(B1:B6,"حاضر")',hint:'=COUNTIF(B1:B6,"حاضر")'},
- {icon:"🛒",t:"مبيعات محل إلكترونيات",place:"محل التقنية الحديثة — قسم المبيعات",no:"1024",stamp:"يُحسب ✓",lvl:"متوسط",
+ {icon:ico("cart"),t:"مبيعات محل إلكترونيات",place:"محل التقنية الحديثة — قسم المبيعات",no:"1024",stamp:"يُحسب ✓",lvl:"متوسط",
   cols:[{l:"A",t:"المنتج"},{l:"B",t:"السعر"}],
   rows:[["موبايل",5000],["سماعة",350],["شاحن",200],["جراب",150]],
   note:"عرض النهاردة: خصم 10% على إجمالي الفاتورة",
   ask:"في D1 احسب إجمالي المبيعات بعد خصم الـ10% (اقرأ الملاحظة المكتوبة على الورقة).",
   cell:"D1",need:5130,raw:"SUM",ans:"=SUM(B1:B4)*0.9",hint:"=SUM(B1:B4)*0.9"},
- {icon:"📦",t:"كرت مخزن",place:"مكتبة المعرفة — المخزن",no:"63",stamp:"جرد ✓",lvl:"متوسط",
+ {icon:ico("box"),t:"كرت مخزن",place:"مكتبة المعرفة — المخزن",no:"63",stamp:"جرد ✓",lvl:"متوسط",
   cols:[{l:"A",t:"الصنف"},{l:"B",t:"وارد"},{l:"C",t:"منصرف"}],
   rows:[["كراس 100 ورقة",100,30],["قلم جاف أزرق",250,120],["أستيكة",50,10],["مسطرة 30 سم",40,15]],
   ask:"من كرت المخزن: في E1 احسب إجمالي رصيد كل الأصناف (كل الوارد - كل المنصرف).",
   cell:"E1",need:265,raw:"SUM",ans:"=SUM(B1:B4)-SUM(C1:C4)",hint:"=SUM(B1:B4)-SUM(C1:C4)"},
- {icon:"🎓",t:"كشف درجات",place:"مدرسة المستقبل — رصد الدرجات",no:"31",stamp:"الكنترول ✓",lvl:"متوسط",
+ {icon:ico("grad"),t:"كشف درجات",place:"مدرسة المستقبل — رصد الدرجات",no:"31",stamp:"الكنترول ✓",lvl:"متوسط",
   cols:[{l:"A",t:"الاسم"},{l:"B",t:"رياضيات"},{l:"C",t:"عربي"},{l:"D",t:"علوم"}],
   rows:[["يوسف",80,75,90],["مالك",90,85,95],["حبيبة",70,95,80],["جنى",85,80,75],["آدم",60,70,65]],
   ask:"من كشف الدرجات: في F1 احسب متوسط مادة الرياضيات للفصل كله.",
   cell:"F1",need:77,raw:"AVERAGE",ans:"=AVERAGE(B1:B5)",hint:"=AVERAGE(B1:B5)"},
- {icon:"☕",t:"فاتورة كافيه بالضريبة",place:"كافيه الركن — المعادي",no:"2093",stamp:"14% ضريبة",lvl:"أصعب شوية",
+ {icon:ico("cake"),t:"فاتورة كافيه بالضريبة",place:"كافيه الركن — المعادي",no:"2093",stamp:"14% ضريبة",lvl:"أصعب شوية",
   cols:[{l:"A",t:"الطلب"},{l:"B",t:"السعر"},{l:"C",t:"العدد"}],
   rows:[["قهوة تركي",25,3],["كابتشينو",45,1],["كرواسون",40,2]],
   note:"الأسعار قبل الضريبة — يضاف 14% على الإجمالي",
@@ -1810,14 +1813,14 @@ function lifePrev(d){
   h+='<tr><td class="rn">'+(ri+1)+'</td>'+r.map(function(v){return '<td>'+esc(String(v))+'</td>';}).join('')+'</tr>';
  });
  h+='</table>';
- if(d.note)h+='<div class="lifenote">✏️ '+esc(d.note)+'</div>';
+ if(d.note)h+='<div class="lifenote">'+ico("pencil")+' '+esc(d.note)+'</div>';
  h+='</div>';
  return h;
 }
 function mxlLife(){
  setV("mxlLife");mxCat=-1;setT("شيت من الحياة");setBack(true);
  var done=(store.life&&store.life.done)||{},dn=Object.keys(done).length;
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📸 شيت من الحياة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("camera")+' شيت من الحياة</h3>'
  +'<div class="sub">دي مش جداول معقمة: دي ورقة حقيقية — فاتورة، كشف مرتبات، دفتر حضور. اقراها كويس واكتب المعادلة اللي تحسب المطلوب منها.'+(dn?' خلّصت '+dn+' من '+MXL_LIFE.length:'')+'</div></div>';
  MXL_LIFE.forEach(function(d,i){
   h+='<div class="entry" data-mxliferun="'+i+'"><div class="eicon">'+d.icon+'</div><div><h4>'+esc(d.t)+'</h4><span class="lv">'+esc(d.place.split("—")[0])+' · '+esc(d.lvl)+(done[i]?' · خلّصتها <span style="color:#15803d;font-weight:700">✓</span>':'')+'</span></div><div class="st">‹</div></div>';
@@ -1827,7 +1830,7 @@ function mxlLife(){
 function mxlLifeRun(i){
  var d=MXL_LIFE[i];if(!d){mxlLife();return;}
  setV("mxlLifeRun");mxCat=-1;setT(d.t);setBack(true);
- var h=lifeCSS()+'<div class="card"><span class="chip">📸 شيت من الحياة</span> <span class="chip">'+esc(d.lvl)+'</span>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("camera")+' شيت من الحياة</span> <span class="chip">'+esc(d.lvl)+'</span>'
  +lifePrev(d)
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(d.ask)+'</div>'
  +mxlHowBox("life",i)+'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -1865,53 +1868,53 @@ function mxlLifeRun(i){
 /* ---------- v77: وضع القصة — أسبوع في المحل ---------- */
 var MXL_STORY={title:"أسبوع في المحل",shop:"محل بقالة الحاج محمود — عمّك",
  days:[
- {day:"السبت",icon:"📦",t:"تجهيز البضاعة",
+ {day:"السبت",icon:ico("box"),t:"تجهيز البضاعة",
   intro:"أول يوم ليك بتساعد عمّك الحاج محمود في المحل. وصلت بضاعة من الموزع، وعمّك عايز يعرف اتحط فيها كام رأس مال.",
-  doc:{icon:"📦",t:"فاتورة شراء من الموزع",place:"شركة التوريدات المتحدة — لمحل بقالة الحاج محمود",no:"3301",stamp:"استلام ✓",lvl:"يوم 1",
+  doc:{icon:ico("box"),t:"فاتورة شراء من الموزع",place:"شركة التوريدات المتحدة — لمحل بقالة الحاج محمود",no:"3301",stamp:"استلام ✓",lvl:"يوم 1",
    cols:[{l:"A",t:"الصنف"},{l:"B",t:"الكمية"},{l:"C",t:"سعر الجملة"}],
    rows:[["زيت",10,40],["رز",20,28],["سكر",15,24]],
    ask:"في E1 احسب إجمالي تكلفة البضاعة كلها بمعادلة واحدة (كمية × سعر جملة لكل صنف).",
    cell:"E1",need:1320,raw:"SUMPRODUCT",ans:"=SUMPRODUCT(B1:B3,C1:C3)",hint:"=SUMPRODUCT(B1:B3,C1:C3)"}},
- {day:"الحد",icon:"🧾",t:"أول يوم بيع",
+ {day:"الحد",icon:ico("receipt"),t:"أول يوم بيع",
   intro:"النهاردة أول يوم بيع حقيقي. عمّك بيسجل كل اللي اتباع، وعايز إجمالي مبيعات اليوم.",
-  doc:{icon:"🧾",t:"مبيعات يوم الحد",place:"محل بقالة الحاج محمود",no:"12",stamp:"يومية ✓",lvl:"يوم 2",
+  doc:{icon:ico("receipt"),t:"مبيعات يوم الحد",place:"محل بقالة الحاج محمود",no:"12",stamp:"يومية ✓",lvl:"يوم 2",
    cols:[{l:"A",t:"الصنف"},{l:"B",t:"الكمية المباعة"},{l:"C",t:"سعر البيع"}],
    rows:[["زيت",4,48],["رز",9,35],["سكر",6,30]],
    ask:"في E1 احسب إجمالي مبيعات النهاردة بمعادلة واحدة.",
    cell:"E1",need:687,raw:"SUMPRODUCT",ans:"=SUMPRODUCT(B1:B3,C1:C3)",hint:"=SUMPRODUCT(B1:B3,C1:C3)"}},
- {day:"التلات",icon:"📒",t:"الحسابات المعلقة",
+ {day:"التلات",icon:ico("notebook"),t:"الحسابات المعلقة",
   intro:"فيه زبائن بتاخد بالآجل. عمّك بيسجل في دفتر مين دفع ومين لسه، وعايز يعرف كام فلوس بره لسه مترجعتش.",
-  doc:{icon:"📒",t:"دفتر الآجل",place:"محل بقالة الحاج محمود",no:"7",stamp:"آجل ✓",lvl:"يوم 3",
+  doc:{icon:ico("notebook"),t:"دفتر الآجل",place:"محل بقالة الحاج محمود",no:"7",stamp:"آجل ✓",lvl:"يوم 3",
    cols:[{l:"A",t:"الزبون"},{l:"B",t:"المبلغ"},{l:"C",t:"اتدفع؟"}],
    rows:[["أم محمد",120,"لأ"],["الحاج سيد",85,"أه"],["أسطى رمضان",200,"لأ"],["مدام هالة",60,"أه"]],
    ask:'في E1 احسب إجمالي الفلوس اللي لسه متحصلتش (اللي مكتوب قدامها "لأ").',
    cell:"E1",need:320,raw:"SUMIF",ans:'=SUMIF(C1:C4,"لأ",B1:B4)',hint:'=SUMIF(C1:C4,"لأ",B1:B4)'}},
- {day:"الاربع",icon:"🏷️",t:"المخزن بينقص",
+ {day:"الاربع",icon:ico("tag"),t:"المخزن بينقص",
   intro:"نص الأسبوع، وعمّك قلقان إن في أصناف بتخلص. الورقة فيها رصيد كل صنف — المطلوب تعرف كام صنف محتاج طلبية جديدة (رصيده أقل من 10).",
-  doc:{icon:"🏷️",t:"كرت جرد سريع",place:"محل بقالة الحاج محمود — المخزن",no:"45",stamp:"جرد ✓",lvl:"يوم 4",
+  doc:{icon:ico("tag"),t:"كرت جرد سريع",place:"محل بقالة الحاج محمود — المخزن",no:"45",stamp:"جرد ✓",lvl:"يوم 4",
    cols:[{l:"A",t:"الصنف"},{l:"B",t:"الرصيد الحالي"}],
    rows:[["زيت",8],["رز",25],["سكر",6],["مكرونة",40]],
    ask:"في D1 احسب كام صنف رصيده أقل من 10 (دول اللي محتاجين طلبية).",
    cell:"D1",need:2,raw:"COUNTIF",ans:'=COUNTIF(B1:B4,"<10")',hint:'=COUNTIF(B1:B4,"<10")'}},
- {day:"الخميس",icon:"🎉",t:"يوم البيع الكبير",
+ {day:"الخميس",icon:ico("party"),t:"يوم البيع الكبير",
   intro:"الخميس يوم السوق! مبيعات كتير النهاردة، وعمّك قرر يعمل خصم 5% على كل حاجة. احسب الإجمالي بعد الخصم.",
-  doc:{icon:"🎉",t:"مبيعات يوم الخميس",place:"محل بقالة الحاج محمود",no:"58",stamp:"خصم 5%",lvl:"يوم 5",
+  doc:{icon:ico("party"),t:"مبيعات يوم الخميس",place:"محل بقالة الحاج محمود",no:"58",stamp:"خصم 5%",lvl:"يوم 5",
    cols:[{l:"A",t:"الفاتورة"},{l:"B",t:"قيمتها"}],
    rows:[["فاتورة 1",200],["فاتورة 2",250],["فاتورة 3",180],["فاتورة 4",170]],
    note:"عرض الخميس: خصم 5% على إجمالي مبيعات اليوم",
    ask:"في D1 احسب إجمالي مبيعات الخميس بعد خصم الـ5% (اقرأ الملاحظة على الورقة).",
    cell:"D1",need:760,raw:"SUM",ans:"=SUM(B1:B4)*0.95",hint:"=SUM(B1:B4)*0.95"}},
- {day:"الجمعة",icon:"🧑‍🔧",t:"حساب العامل",
+ {day:"الجمعة",icon:ico("person")+"‍"+ico("wrench"),t:"حساب العامل",
   intro:"آخر يوم شغل في الأسبوع، ولازم تحسب يومية شعبان العامل. ساعاته متسجلة يوم بيوم، وسعر الساعة مكتوب على الورقة.",
-  doc:{icon:"🧑‍🔧",t:"كشف ساعات شعبان",place:"محل بقالة الحاج محمود",no:"9",stamp:"مرتب ✓",lvl:"يوم 6",
+  doc:{icon:ico("person")+"‍"+ico("wrench"),t:"كشف ساعات شعبان",place:"محل بقالة الحاج محمود",no:"9",stamp:"مرتب ✓",lvl:"يوم 6",
    cols:[{l:"A",t:"اليوم"},{l:"B",t:"ساعات الشغل"}],
    rows:[["السبت",8],["الحد",6],["التلات",7],["الاربع",8],["الخميس",5],["الجمعة",6]],
    note:"سعر الساعة: 15 جنيه",
    ask:"في D1 احسب مرتب شعبان عن الأسبوع كله (إجمالي الساعات × سعر الساعة).",
    cell:"D1",need:600,raw:"SUM",ans:"=SUM(B1:B6)*15",hint:"=SUM(B1:B6)*15"}},
- {day:"السبت الجاي",icon:"🏆",t:"تقرير الأسبوع",
+ {day:"السبت الجاي",icon:ico("trophy"),t:"تقرير الأسبوع",
   intro:"الأسبوع خلص! عمّك جمع كل الأرقام في ورقة واحدة ومستني منك الخلاصة: المحل كسب كام الأسبوع ده صافي؟",
-  doc:{icon:"🏆",t:"ملخص أسبوع المحل",place:"محل بقالة الحاج محمود — الحسابات",no:"100",stamp:"ختامي ✓",lvl:"يوم 7",
+  doc:{icon:ico("trophy"),t:"ملخص أسبوع المحل",place:"محل بقالة الحاج محمود — الحسابات",no:"100",stamp:"ختامي ✓",lvl:"يوم 7",
    cols:[{l:"A",t:"البند"},{l:"B",t:"القيمة بالجنيه"}],
    rows:[["إجمالي مبيعات الأسبوع",2347],["تكلفة البضاعة المباعة",900],["مرتب شعبان",600],["مصاريف نور ومياه",120]],
    note:"صافي الربح = المبيعات - التكلفة - المرتب - المصاريف",
@@ -1921,17 +1924,17 @@ var MXL_STORY={title:"أسبوع في المحل",shop:"محل بقالة الح
 function mxlStory(){
  setV("mxlStory");mxCat=-1;setT("أسبوع في المحل");setBack(true);
  var done=(store.story&&store.story.done)||{},dn=Object.keys(done).length;
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📖 أسبوع في المحل</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("book")+' أسبوع في المحل</h3>'
  +'<div class="sub">قصة في 7 أيام: بتساعد عمّك الحاج محمود في محل البقالة. كل يوم ورقة جديدة بأرقام مكملة بعضها — من أول تجهيز البضاعة لحد تقرير الأسبوع. كل يوم بيتفتح بعد اللي قبله.'+(dn?' — واقف عند يوم '+Math.min(dn+1,7)+' من 7':'')+'</div></div>';
  MXL_STORY.days.forEach(function(d,i){
   var open=(i===0||done[i-1]);
   if(open){
    h+='<div class="entry" data-mxstoryday="'+i+'"><div class="eicon">'+d.icon+'</div><div><h4>'+esc(d.day)+' — '+esc(d.t)+'</h4><span class="lv">'+esc(d.intro.slice(0,60))+'…'+(done[i]?' · خلّصته <span style="color:#15803d;font-weight:700">✓</span>':'')+'</span></div><div class="st">‹</div></div>';
   }else{
-   h+='<div class="entry" style="opacity:.55;cursor:default"><div class="eicon">🔒</div><div><h4>'+esc(d.day)+' — '+esc(d.t)+'</h4><span class="lv">خلّص يوم "'+esc(MXL_STORY.days[i-1].t)+'" الأول عشان يتفتح</span></div><div class="st">‹</div></div>';
+   h+='<div class="entry" style="opacity:.55;cursor:default"><div class="eicon">'+ico("lock")+'</div><div><h4>'+esc(d.day)+' — '+esc(d.t)+'</h4><span class="lv">خلّص يوم "'+esc(MXL_STORY.days[i-1].t)+'" الأول عشان يتفتح</span></div><div class="st">‹</div></div>';
   }
  });
- if(dn>=7)h+='<div class="card" style="text-align:center"><div class="sub">🎓 خلّصت الأسبوع كله! الحاج محمود فخور بيك — تقدر تعيد أي يوم من فوق.</div></div>';
+ if(dn>=7)h+='<div class="card" style="text-align:center"><div class="sub">'+ico("grad")+' خلّصت الأسبوع كله! الحاج محمود فخور بيك — تقدر تعيد أي يوم من فوق.</div></div>';
  mx$("#app").innerHTML=h;
 }
 function mxlStoryDay(i){
@@ -1939,7 +1942,7 @@ function mxlStoryDay(i){
  var done=(store.story&&store.story.done)||{};
  if(i>0&&!done[i-1]){mxlStory();return;}
  setV("mxlStoryDay");mxCat=-1;setT(d.day+" — "+d.t);setBack(true);
- var h=lifeCSS()+'<div class="card"><span class="chip">📖 '+esc(d.day)+'</span> <span class="chip">يوم '+(i+1)+'/7</span>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("book")+' '+esc(d.day)+'</span> <span class="chip">يوم '+(i+1)+'/7</span>'
  +'<div class="taskbox" style="background:#eff6ff;border-color:#93c5fd"><b>الحكاية:</b> '+esc(d.intro)+'</div>'
  +lifePrev(d.doc)
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(d.doc.ask)+'</div>'
@@ -1967,7 +1970,7 @@ function mxlStoryDay(i){
     mx$("#stNext").onclick=function(){mxlStoryDay(i+1);};
     mx$("#stBack").onclick=function(){mxlStory();};
    }else{
-    fb.innerHTML="مظبوطة! ✓<br><b>🎓 خلّصت أسبوع المحل كله!</b> المحل كسب 727 جنيه صافي الأسبوع ده — والحاج محمود قال عليك «محاسب حقيقي»."
+    fb.innerHTML="مظبوطة! ✓<br><b>"+ico("grad")+" خلّصت أسبوع المحل كله!</b> المحل كسب 727 جنيه صافي الأسبوع ده — والحاج محمود قال عليك «محاسب حقيقي»."
     +'<br><button class="btn" id="stBack" style="margin:4px">أيام الأسبوع ✓</button>';
     mx$("#stBack").onclick=function(){mxlStory();};
    }
@@ -1981,7 +1984,7 @@ function mxlStoryDay(i){
 
 /* ---------- v78: المدقق — مطابقة الكشوف ---------- */
 var MXL_AUD=[
- {icon:"☕",t:"كشفا الكاشير والمحاسب",place:"كافيه الركن — المعادي",no:"77",stamp:"قيد التدقيق",
+ {icon:ico("cake"),t:"كشفا الكاشير والمحاسب",place:"كافيه الركن — المعادي",no:"77",stamp:"قيد التدقيق",
   aT:"كشف الكاشير",bT:"كشف المحاسب",itemT:"الصنف",
   rowsA:[["شاي",200],["قهوة",450],["عصير",300],["كيك",180],["ساندوتش",260]],
   rowsB:[["شاي",200],["قهوة",450],["عصير",320],["كيك",180],["ساندوتش",230]],
@@ -1992,7 +1995,7 @@ var MXL_AUD=[
     need:10,raw:"SUM",ans:"=SUM(B1:B5)-SUM(E1:E5)",hint:"=SUM(B1:B5)-SUM(E1:E5)"},
    {ask:"أكبر فرق في صنف ساندوتش (الصف 5): في G1 احسب قيمة الفرق بالموجب.",
     need:30,raw:"ABS",ans:"=ABS(B5-E5)",hint:"=ABS(B5-E5)"}]},
- {icon:"🏪",t:"مبيعات فرعين",place:"سوبر ماركت البركة — المعادي ومدينة نصر",no:"12",stamp:"مقارنة فروع",
+ {icon:ico("store"),t:"مبيعات فرعين",place:"سوبر ماركت البركة — المعادي ومدينة نصر",no:"12",stamp:"مقارنة فروع",
   aT:"فرع المعادي",bT:"فرع مدينة نصر",itemT:"الصنف",
   rowsA:[["مياه",1200],["عصير",950],["بسكويت",800],["شيبسي",400]],
   rowsB:[["مياه",1100],["عصير",900],["بسكويت",850],["شيبسي",400]],
@@ -2003,7 +2006,7 @@ var MXL_AUD=[
     need:100,raw:"SUM",ans:"=SUM(B1:B4)-SUM(E1:E4)",hint:"=SUM(B1:B4)-SUM(E1:E4)"},
    {ask:"في G1 احسب كام صنف باع نفس الكمية في الفرعين (متطابق).",
     need:1,raw:"IF",ans:"=IF(B1=E1,1,0)+IF(B2=E2,1,0)+IF(B3=E3,1,0)+IF(B4=E4,1,0)",hint:"=IF(B1=E1,1,0)+IF(B2=E2,1,0)+IF(B3=E3,1,0)+IF(B4=E4,1,0)"}]},
- {icon:"📦",t:"جرد المخزن والدفتر",place:"مكتبة المعرفة — المخزن",no:"63",stamp:"عجز؟",
+ {icon:ico("box"),t:"جرد المخزن والدفتر",place:"مكتبة المعرفة — المخزن",no:"63",stamp:"عجز؟",
   aT:"رصيد الدفتر",bT:"الجرد الفعلي",itemT:"الصنف",
   rowsA:[["كراسات",50],["أقلام",30],["أستيكة",12],["مساطر",80],["مقلمات",25]],
   rowsB:[["كراسات",50],["أقلام",28],["أستيكة",12],["مساطر",75],["مقلمات",25]],
@@ -2014,7 +2017,7 @@ var MXL_AUD=[
     need:7,raw:"SUM",ans:"=SUM(B1:B5)-SUM(E1:E5)",hint:"=SUM(B1:B5)-SUM(E1:E5)"},
    {ask:"عجز المساطر (الصف 4) بالظبط كام قطعة؟ في G1 احسبه بالموجب.",
     need:5,raw:"ABS",ans:"=ABS(B4-E4)",hint:"=ABS(B4-E4)"}]},
- {icon:"💼",t:"المرتبات والبنك",place:"شركة النور للتجارة — الحسابات والبنك",no:"301",stamp:"تحويل بنكي",
+ {icon:ico("briefcase"),t:"المرتبات والبنك",place:"شركة النور للتجارة — الحسابات والبنك",no:"301",stamp:"تحويل بنكي",
   aT:"كشف الحسابات",bT:"كشف البنك",itemT:"الموظف",
   rowsA:[["أحمد",5000],["سارة",6200],["محمود",4500],["منى",5800]],
   rowsB:[["أحمد",5000],["سارة",6100],["محمود",4500],["منى",5800]],
@@ -2025,7 +2028,7 @@ var MXL_AUD=[
     need:100,raw:"SUM",ans:"=SUM(B1:B4)-SUM(E1:E4)",hint:"=SUM(B1:B4)-SUM(E1:E4)"},
    {ask:"فرق مرتب سارة (الصف 2) كام بالموجب؟ احسبه في G1.",
     need:100,raw:"ABS",ans:"=ABS(B2-E2)",hint:"=ABS(B2-E2)"}]},
- {icon:"🎓",t:"رصد المدرس والكنترول",place:"مدرسة المستقبل — كنترول 3/أ",no:"31",stamp:"مراجعة رصد",
+ {icon:ico("grad"),t:"رصد المدرس والكنترول",place:"مدرسة المستقبل — كنترول 3/أ",no:"31",stamp:"مراجعة رصد",
   aT:"رصد المدرس",bT:"رصد الكنترول",itemT:"الطالب",
   rowsA:[["يوسف",80],["مالك",90],["حبيبة",70],["جنى",85],["آدم",60]],
   rowsB:[["يوسف",80],["مالك",90],["حبيبة",75],["جنى",85],["آدم",60]],
@@ -2053,7 +2056,7 @@ function mxlAudit(){
  setV("mxlAudit");mxCat=-1;setT("المدقق");setBack(true);
  var done=(store.audit&&store.audit.done)||{};
  var dn=0;MXL_AUD.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🕵️ المدقق</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("search")+' المدقق</h3>'
  +'<div class="sub">ورقتين المفروض يكونوا متطابقين — بس فيهم اختلافات مدسوسة. شغل المدقق الحقيقي: بالمعادلات، طلّع كام فرق، الفرق الصافي كام، وأنهي صف فيه المشكلة. ('+dn+' من '+MXL_AUD.length*3+' سؤال)</div></div>';
  MXL_AUD.forEach(function(cs,i){
   var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
@@ -2066,9 +2069,9 @@ function mxlAuditCase(ci){
  setV("mxlAuditCase");mxCat=-1;setT(cs.t);setBack(true);
  var done=(store.audit&&store.audit.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
- setV("mxlAuditCase");mxCat=-1;setT("🕵️ "+cs.t);setBack(true);
+ setV("mxlAuditCase");mxCat=-1;setT(ico("search")+" "+cs.t);setBack(true);
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🕵️ القضية اتقفلت ✓</h3><div class="sub">خلّصت تدقيق "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("search")+' القضية اتقفلت ✓</h3><div class="sub">خلّصت تدقيق "'+esc(cs.t)+'" — 3/3.</div>'
   +'<div class="row2" style="margin-top:8px"><button class="btn g" id="audBack">قايمة القضايا</button>'+(ci+1<MXL_AUD.length?'<button class="btn" id="audNext">القضية اللي بعدها ←</button>':'')+'</div></div>';
   mx$("#app").innerHTML=h;
   mx$("#audBack").onclick=function(){mxlAudit();};
@@ -2076,7 +2079,7 @@ function mxlAuditCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🕵️ '+esc(cs.t)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("search")+' '+esc(cs.t)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
  +audPaper(cs.aT,cs.itemT,"القيمة","A",cs.rowsA)
  +audPaper(cs.bT,cs.itemT,"القيمة","D",cs.rowsB)
  +mxG1Note()
@@ -2112,7 +2115,7 @@ function mxlAuditCase(ci){
 
 /* ---------- v79: موظف البنك — قرار الموافقة ---------- */
 var MXL_BANK=[
- {icon:"🏦",t:"قروض شخصية",place:"بنك الأمل — فرع المعادي",no:"201",stamp:"طلبات جديدة",
+ {icon:ico("bank"),t:"قروض شخصية",place:"بنك الأمل — فرع المعادي",no:"201",stamp:"طلبات جديدة",
   rule:"قاعدة البنك: القرض يتقبل لو المرتب 5000 أو أكتر والسن من 21 لـ 55 سنة.",
   cols:[["الاسم","A"],["المرتب","B"],["السن","C"],["القرار","D"]],
   rows:[["كريم",6000,30,"مقبول"],["سلوى",4500,40,"مرفوض"],["هاني",8000,58,"مرفوض"],["دعاء",5200,25,"مقبول"],["وليد",7000,33,"مقبول"]],
@@ -2123,7 +2126,7 @@ var MXL_BANK=[
     need:3,raw:"COUNTIF",ans:'=COUNTIF(D1:D5,"مقبول")',hint:'=COUNTIF(D1:D5,"مقبول")'},
    {ask:"طلب سلوى (الصف 2) مرفوض. في G1 اكتب معادلة تطلّع سبب الرفض كتابة: لو المرتب أقل من 5000 تكتب \"المرتب أقل من الحد\"، ولو السن خارج النطاق تكتب \"السن خارج النطاق\".",
     need:"المرتب أقل من الحد",raw:"IF",ans:'=IF(B2<5000,"المرتب أقل من الحد",IF(OR(C2<21,C2>55),"السن خارج النطاق","مقبول"))',hint:'=IF(B2<5000,"المرتب أقل من الحد",IF(OR(C2<21,C2>55),"السن خارج النطاق","مقبول"))'}]},
- {icon:"🚗",t:"قروض السيارات",place:"بنك النيل — قسم السيارات",no:"88",stamp:"عروض التقسيط",
+ {icon:ico("car"),t:"قروض السيارات",place:"بنك النيل — قسم السيارات",no:"88",stamp:"عروض التقسيط",
   rule:"قاعدة البنك: القرض يتقبل لو في كفيل (نعم) أو المرتب 10000 أو أكتر.",
   cols:[["الاسم","A"],["المرتب","B"],["كفيل","C"],["القرار","D"]],
   rows:[["شريف",9000,"نعم","مقبول"],["أميرة",12000,"لا","مقبول"],["بسنت",7000,"لا","مرفوض"],["طارق",15000,"نعم","مقبول"]],
@@ -2134,7 +2137,7 @@ var MXL_BANK=[
     need:3,raw:"COUNTIF",ans:'=COUNTIF(D1:D4,"مقبول")',hint:'=COUNTIF(D1:D4,"مقبول")'},
    {ask:"في G1 احسب مجموع مرتبات اللي اتقبلوا بس. (اجمع عمود B بس للصفوف اللي قرارها مقبول).",
     need:36000,raw:"SUMIF",ans:'=SUMIF(D1:D4,"مقبول",B1:B4)',hint:'=SUMIF(D1:D4,"مقبول",B1:B4)'}]},
- {icon:"💳",t:"بطاقات ائتمان",place:"بنك المستقبل — إدارة البطاقات",no:"145",stamp:"تحليل ائتماني",
+ {icon:ico("card"),t:"بطاقات ائتمان",place:"بنك المستقبل — إدارة البطاقات",no:"145",stamp:"تحليل ائتماني",
   rule:"قاعدة البنك: البطاقة تتقبل لو المرتب 8000 أو أكتر والمديونية الشهرية 2000 أو أقل.",
   cols:[["الاسم","A"],["المرتب","B"],["المديونية","C"],["القرار","D"]],
   rows:[["رانيا",9000,1500,"مقبول"],["مصطفى",8500,3000,"مرفوض"],["نورهان",7500,500,"مرفوض"],["شيماء",11000,2000,"مقبول"],["حسن",9500,1000,"مقبول"]],
@@ -2145,7 +2148,7 @@ var MXL_BANK=[
     need:3,raw:"COUNTIF",ans:'=COUNTIF(D1:D5,"مقبول")',hint:'=COUNTIF(D1:D5,"مقبول")'},
    {ask:"في G1 احسب مجموع المديونيات الشهرية للمرفوضين بس.",
     need:3500,raw:"SUMIF",ans:'=SUMIF(D1:D5,"مرفوض",C1:C5)',hint:'=SUMIF(D1:D5,"مرفوض",C1:C5)'}]},
- {icon:"🏠",t:"تمويل عقاري",place:"بنك العاصمة — التمويل العقاري",no:"67",stamp:"مبالغ كبيرة",
+ {icon:ico("house"),t:"تمويل عقاري",place:"بنك العاصمة — التمويل العقاري",no:"67",stamp:"مبالغ كبيرة",
   rule:"قاعدة البنك: التمويل يتقبل لو المرتب 15000 أو أكتر والسن 25 سنة أو أكتر.",
   cols:[["الاسم","A"],["المرتب","B"],["السن","C"],["القرار","D"]],
   rows:[["عمر",18000,35,"مقبول"],["مريم",14000,30,"مرفوض"],["خالد",20000,24,"مرفوض"],["هبة",16000,28,"مقبول"]],
@@ -2156,7 +2159,7 @@ var MXL_BANK=[
     need:2,raw:"COUNTIF",ans:'=COUNTIF(D1:D4,"مقبول")',hint:'=COUNTIF(D1:D4,"مقبول")'},
    {ask:"طلب خالد (الصف 3) مرفوض. في G1 اكتب معادلة تطلّع السبب كتابة: لو المرتب أقل من 15000 تكتب \"المرتب أقل من الحد\"، ولو السن أقل من 25 تكتب \"السن أقل من 25\".",
     need:"السن أقل من 25",raw:"IF",ans:'=IF(B3<15000,"المرتب أقل من الحد",IF(C3<25,"السن أقل من 25","مقبول"))',hint:'=IF(B3<15000,"المرتب أقل من الحد",IF(C3<25,"السن أقل من 25","مقبول"))'}]},
- {icon:"🛵",t:"تمويل مشروعات صغيرة",place:"بنك المشروعات — شباب وأصحاب عربيات",no:"19",stamp:"دعم المشروعات",
+ {icon:ico("bike"),t:"تمويل مشروعات صغيرة",place:"بنك المشروعات — شباب وأصحاب عربيات",no:"19",stamp:"دعم المشروعات",
   rule:"قاعدة البنك: التمويل يتقبل لو دخل المشروع 7000 أو أكتر والخبرة سنتين أو أكتر.",
   cols:[["الاسم","A"],["دخل المشروع","B"],["سنين الخبرة","C"],["القرار","D"]],
   rows:[["أسطى محمود",8000,20,"مقبول"],["كابتن رضا",6500,5,"مرفوض"],["أستاذة نادية",9000,1,"مرفوض"],["الحاج سمير",7500,8,"مقبول"],["مازن",10000,3,"مقبول"]],
@@ -2194,7 +2197,7 @@ function mxlBank(){
  setV("mxlBank");mxCat=-1;setT("موظف البنك");setBack(true);
  var done=(store.bank&&store.bank.done)||{};
  var dn=0;MXL_BANK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏦 موظف البنك</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bank")+' موظف البنك</h3>'
  +'<div class="sub">قاعد مكان موظف الائتمان: قدامك كشف طلبات وقاعدة البنك مكتوبة فوق. اكتب قرار كل طلب بمعادلة، وعدّ المقبولين، واجمع فلوسهم — بالـ AND والـ OR والـ COUNTIF والـ SUMIF. ('+dn+' من '+MXL_BANK.length*3+' سؤال)</div></div>';
  MXL_BANK.forEach(function(cs,i){
   var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
@@ -2207,9 +2210,9 @@ function mxlBankCase(ci){
  setV("mxlBankCase");mxCat=-1;setT(cs.t);setBack(true);
  var done=(store.bank&&store.bank.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
- setV("mxlBankCase");mxCat=-1;setT("🏦 "+cs.t);setBack(true);
+ setV("mxlBankCase");mxCat=-1;setT(ico("bank")+" "+cs.t);setBack(true);
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏦 الوردية خلصت ✓</h3><div class="sub">خلّصت كل طلبات "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bank")+' الوردية خلصت ✓</h3><div class="sub">خلّصت كل طلبات "'+esc(cs.t)+'" — 3/3.</div>'
   +'<div class="row2" style="margin-top:8px"><button class="btn g" id="bankBack">قايمة الأقسام</button>'+(ci+1<MXL_BANK.length?'<button class="btn" id="bankNext">القسم اللي بعده ←</button>':'')+'</div></div>';
   mx$("#app").innerHTML=h;
   mx$("#bankBack").onclick=function(){mxlBank();};
@@ -2217,8 +2220,8 @@ function mxlBankCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🏦 '+esc(cs.t)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📜 '+esc(cs.rule)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("bank")+' '+esc(cs.t)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("scroll")+' '+esc(cs.rule)+'</b></div>'
  +bankPaper(cs,q.blank||0)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -2253,7 +2256,7 @@ function mxlBankCase(ci){
 
 /* ---------- v80: اعمل تقرير المدير ---------- */
 var MXL_REP=[
- {icon:"🛒",t:"تقرير المبيعات الأسبوعي",place:"سوبر ماركت البركة — فرعين",no:"51",stamp:"تقرير للمدير",
+ {icon:ico("cart"),t:"تقرير المبيعات الأسبوعي",place:"سوبر ماركت البركة — فرعين",no:"51",stamp:"تقرير للمدير",
   brief:"المدير عايز تقرير آخر 3 أيام للفرعين. كشف المبيعات تحت، والتقرير فاضي — كل معادلة صح بتملى سطر فيه.",
   cols:[["اليوم","A"],["الفرع","B"],["المبيعات","C"]],
   rows:[["السبت","المعادي",5000],["السبت","نصر",4200],["الحد","المعادي",6100],["الحد","نصر",3800],["التلات","المعادي",5500],["التلات","نصر",4600]],
@@ -2264,7 +2267,7 @@ var MXL_REP=[
     need:2,raw:"COUNTIFS",ans:'=COUNTIFS(B1:B6,"المعادي",C1:C6,">5000")',hint:'=COUNTIFS(B1:B6,"المعادي",C1:C6,">5000")',line:"أيام المعادي فوق 5000",unit:" يوم"},
    {ask:"آخر سطر: حالة الأسبوع. هدف الفرعين مع بعض 25000 — لو الإجمالي عدّى الهدف اكتب \"الأسبوع أخضر\"، غير كده \"الأسبوع محتاج شغل\".",
     need:"الأسبوع أخضر",raw:"IF",ans:'=IF(SUM(C1:C6)>=25000,"الأسبوع أخضر","الأسبوع محتاج شغل")',hint:'=IF(SUM(C1:C6)>=25000,"الأسبوع أخضر","الأسبوع محتاج شغل")',line:"حالة الأسبوع",unit:""}]},
- {icon:"☕",t:"تقرير طلبات الكافيه",place:"كافيه الركن — المعادي",no:"23",stamp:"تقرير للمدير",
+ {icon:ico("cake"),t:"تقرير طلبات الكافيه",place:"كافيه الركن — المعادي",no:"23",stamp:"تقرير للمدير",
   brief:"صاحب الكافيه حاسس إن الدليفري بقى أهم من المحلي بس عايز الرقم يتكلم. كشف طلبات النهارده تحت.",
   cols:[["الطلب","A"],["النوع","B"],["القيمة","C"]],
   rows:[["طلب 1","دليفري",250],["طلب 2","محلي",120],["طلب 3","دليفري",300],["طلب 4","دليفري",150],["طلب 5","محلي",90],["طلب 6","دليفري",400]],
@@ -2275,7 +2278,7 @@ var MXL_REP=[
     need:4,raw:"COUNTIF",ans:'=COUNTIF(B1:B6,"دليفري")',hint:'=COUNTIF(B1:B6,"دليفري")',line:"عدد طلبات الدليفري",unit:" طلب"},
    {ask:"آخر سطر — سؤال صاحب الكافيه نفسه: هل الدليفري جاب أكتر من نص إجمالي النهارده؟ لو أيوه اكتب \"الدليفري هو البطل\"، غير كده \"المحلي أقوى\". (قارن SUMIF الدليفري بنص SUM الكل).",
     need:"الدليفري هو البطل",raw:"IF",ans:'=IF(SUMIF(B1:B6,"دليفري",C1:C6)>SUM(C1:C6)/2,"الدليفري هو البطل","المحلي أقوى")',hint:'=IF(SUMIF(B1:B6,"دليفري",C1:C6)>SUM(C1:C6)/2,"الدليفري هو البطل","المحلي أقوى")',line:"الدليفري أكتر من النص؟",unit:""}]},
- {icon:"👗",t:"تقرير أقسام المحل",place:"محل ستايل — ملابس",no:"76",stamp:"تقرير للمدير",
+ {icon:ico("tag"),t:"تقرير أقسام المحل",place:"محل ستايل — ملابس",no:"76",stamp:"تقرير للمدير",
   brief:"تقرير نهاية الأسبوع لأقسام المحل: أنهي قسم شاغل، وأنهي صنف بيكسر الدنيا.",
   cols:[["القسم","A"],["الصنف","B"],["الإيراد","C"]],
   rows:[["رجالي","بدلة",4500],["حريمي","فستان",4000],["أطفال","طقم",3200],["رجالي","قميص",2100],["حريمي","بلوزة",1200]],
@@ -2286,7 +2289,7 @@ var MXL_REP=[
     need:3,raw:"COUNTIF",ans:'=COUNTIF(C1:C5,">3000")',hint:'=COUNTIF(C1:C5,">3000")',line:"أصناف فوق 3000",unit:" صنف"},
    {ask:"آخر سطر: متوسط إيراد الصنف الواحد في قسم الرجالي.",
     need:3300,raw:"AVERAGEIF",ans:'=AVERAGEIF(A1:A5,"رجالي",C1:C5)',hint:'=AVERAGEIF(A1:A5,"رجالي",C1:C5)',line:"متوسط صنف الرجالي",unit:" جنيه"}]},
- {icon:"🚕",t:"تقرير أسطول التوصيل",place:"شركة وصّل — دليفري",no:"34",stamp:"تقرير للمدير",
+ {icon:ico("car"),t:"تقرير أسطول التوصيل",place:"شركة وصّل — دليفري",no:"34",stamp:"تقرير للمدير",
   brief:"المشرف عايز يقارن بين سائقين آخر يومين: مين ياخد حافز الأسبوع؟",
   cols:[["السائق","A"],["اليوم","B"],["الرحلات","C"],["الإيراد","D"]],
   rows:[["سيد","السبت",12,1800],["عماد","السبت",9,1305],["سيد","الحد",11,1650],["عماد","الحد",10,1450]],
@@ -2297,7 +2300,7 @@ var MXL_REP=[
     need:2755,raw:"SUMIF",ans:'=SUMIF(A1:A4,"عماد",D1:D4)',hint:'=SUMIF(A1:A4,"عماد",D1:D4)',line:"إيراد عماد",unit:" جنيه"},
    {ask:"آخر سطر — قرار الحافز: مين جاب إيراد أكتر في اليومين؟ قارن SUMIF سيد بـ SUMIF عماد على عمود الإيراد، واكتب اسم الكسبان.",
     need:"سيد",raw:"IF",ans:'=IF(SUMIF(A1:A4,"سيد",D1:D4)>SUMIF(A1:A4,"عماد",D1:D4),"سيد","عماد")',hint:'=IF(SUMIF(A1:A4,"سيد",D1:D4)>SUMIF(A1:A4,"عماد",D1:D4),"سيد","عماد")',line:"صاحب الحافز",unit:""}]},
- {icon:"📚",t:"تقرير المكتبة",place:"مكتبة المعرفة",no:"92",stamp:"تقرير للمدير",
+ {icon:ico("books"),t:"تقرير المكتبة",place:"مكتبة المعرفة",no:"92",stamp:"تقرير للمدير",
   brief:"المديرة عايزة تعرف أداء الأسبوع قبل ما تطلب بضاعة جديدة. الهدف كان 10000 جنيه.",
   cols:[["القسم","A"],["الصنف","B"],["الإيراد","C"]],
   rows:[["كتب","روايات",2400],["أدوات","أقلام",900],["كتب","مراجعة",3100],["أدوات","كراسات",1200],["كتب","قصص أطفال",1500]],
@@ -2329,7 +2332,7 @@ function repDataPaper(cs){
  return h+'</table></div>';
 }
 function repReportPaper(cs,done,ci){
- var h='<div class="lifepaper" style="transform:rotate(-.4deg);border-color:#86efac"><div class="lifehead" style="font-size:13px">📈 تقرير المدير — '+esc(cs.t)+'</div>'
+ var h='<div class="lifepaper" style="transform:rotate(-.4deg);border-color:#86efac"><div class="lifehead" style="font-size:13px">'+ico("trend")+' تقرير المدير — '+esc(cs.t)+'</div>'
  +'<table class="lifetbl">';
  cs.qs.forEach(function(q,qi){
   var solved=done[ci+"|"+qi];
@@ -2341,7 +2344,7 @@ function mxlRep(){
  setV("mxlRep");mxCat=-1;setT("تقرير المدير");setBack(true);
  var done=(store.rep&&store.rep.done)||{};
  var dn=0;MXL_REP.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 اعمل تقرير المدير</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("trend")+' اعمل تقرير المدير</h3>'
  +'<div class="sub">المدير طلب تقرير، والتقرير فاضي سطر سطر. كل معادلة صح بتملى سطر فيه قدامك: SUMIF وCOUNTIF وAVERAGEIF وIF — وفي الآخر تقرير كامل جاهز. ('+dn+' من '+MXL_REP.length*3+' سطر)</div></div>';
  MXL_REP.forEach(function(cs,i){
   var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
@@ -2354,9 +2357,9 @@ function mxlRepCase(ci){
  setV("mxlRepCase");mxCat=-1;setT(cs.t);setBack(true);
  var done=(store.rep&&store.rep.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
- setV("mxlRepCase");mxCat=-1;setT("📈 "+cs.t);setBack(true);
+ setV("mxlRepCase");mxCat=-1;setT(ico("trend")+" "+cs.t);setBack(true);
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 التقرير خلص ✓</h3><div class="sub">تقرير "'+esc(cs.t)+'" جاهز يتبعت للمدير.</div></div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("trend")+' التقرير خلص ✓</h3><div class="sub">تقرير "'+esc(cs.t)+'" جاهز يتبعت للمدير.</div></div>'
   +repReportPaper(cs,done,ci)
   +'<div class="card"><div class="row2"><button class="btn g" id="repBack">قايمة التقارير</button>'+(ci+1<MXL_REP.length?'<button class="btn" id="repNext">التقرير اللي بعده ←</button>':'')+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -2365,8 +2368,8 @@ function mxlRepCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">📈 '+esc(cs.t)+'</span> <span class="chip">سطر '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("trend")+' '+esc(cs.t)+'</span> <span class="chip">سطر '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +repDataPaper(cs)
  +repReportPaper(cs,done,ci)
  +mxG1Note()
@@ -2402,60 +2405,60 @@ function mxlRepCase(ci){
 
 /* ---------- v81: شباك الاستعلامات — VLOOKUP ---------- */
 var MXL_LOOK=[
- {icon:"📦",t:"شركة شحن سريع",place:"شركة شحن سريع — شباك الاستعلامات",no:"501",stamp:"شغل شباك",
+ {icon:ico("box"),t:"شركة شحن سريع",place:"شركة شحن سريع — شباك الاستعلامات",no:"501",stamp:"شغل شباك",
   brief:"انت قاعد على شباك الاستعلامات. جدول الشحنات قدامك، والعملاء بيسألوا برقم الشحنة.",
   cols:[["رقم الشحنة","A"],["اسم العميل","B"],["المنطقة","C"],["قيمة الشحنة","D"]],
   rows:[[501,"طارق","مدينة نصر",1200],[502,"لميس","المعادي",850],[503,"حاتم","وسط البلد",2100],[504,"رنا","مصر الجديدة",640],[505,"عمرو","أكتوبر",1500]],
   qs:[
-   {ask:"🧍 عميل واقف على الشباك: «شحنة رقم 503 بتاعت مين؟» — في G1 اكتب معادلة تجيب اسم العميل من الجدول.",
+   {ask:ico("person")+" عميل واقف على الشباك: «شحنة رقم 503 بتاعت مين؟» — في G1 اكتب معادلة تجيب اسم العميل من الجدول.",
     need:"حاتم",raw:"VLOOKUP",ans:"=VLOOKUP(503,A1:D5,2,0)",hint:"=VLOOKUP(503,A1:D5,2,0)"},
-   {ask:"🧍 واحدة بتسأل: «شحنة 502 رايحة أنهي منطقة؟» — هات المنطقة من الجدول في G1.",
+   {ask:ico("person")+" واحدة بتسأل: «شحنة 502 رايحة أنهي منطقة؟» — هات المنطقة من الجدول في G1.",
     need:"المعادي",raw:"VLOOKUP",ans:"=VLOOKUP(502,A1:D5,3,0)",hint:"=VLOOKUP(502,A1:D5,3,0)"},
-   {ask:"🧍 عميل بيدور على شحنة رقم 999 — الرقم ده مش في الجدول أصلاً! اكتب معادلة لو الشحنة مش موجودة ترد عليه بـ \"مش موجودة عندنا\" بدل ما يطلعلك خطأ.",
+   {ask:" عميل بيدور على شحنة رقم 999 — الرقم ده مش في الجدول أصلاً! اكتب معادلة لو الشحنة مش موجودة ترد عليه بـ \"مش موجودة عندنا\" بدل ما يطلعلك خطأ.",
     need:"مش موجودة عندنا",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(999,A1:D5,2,0),"مش موجودة عندنا")',hint:'=IFERROR(VLOOKUP(999,A1:D5,2,0),"مش موجودة عندنا")'}]},
- {icon:"🏦",t:"بنك الأمل",place:"بنك الأمل — خدمة العملاء",no:"202",stamp:"شغل شباك",
+ {icon:ico("bank"),t:"بنك الأمل",place:"بنك الأمل — خدمة العملاء",no:"202",stamp:"شغل شباك",
   brief:"شباك خدمة عملاء البنك. جدول العملاء قدامك — والكود هو مفتاح كل سؤال.",
   cols:[["كود العميل","A"],["الاسم","B"],["نوع الحساب","C"],["الرصيد","D"]],
   rows:[[201,"فؤاد","جاري",45000],[202,"سوسن","توفير",82000],[203,"بهاء","جاري",12700],[204,"نادية","توفير",55300]],
   qs:[
-   {ask:"🧍 «أنا عميل كود 202 — الاسم متسجل إزاي عندكم؟» — هات الاسم في G1.",
+   {ask:ico("person")+" «أنا عميل كود 202 — الاسم متسجل إزاي عندكم؟» — هات الاسم في G1.",
     need:"سوسن",raw:"VLOOKUP",ans:"=VLOOKUP(202,A1:D4,2,0)",hint:"=VLOOKUP(202,A1:D4,2,0)"},
-   {ask:"🧍 موظف الفرع التاني بيسألك: رصيد العميل 203 كام؟ — هات الرصيد في G1.",
+   {ask:ico("person")+" موظف الفرع التاني بيسألك: رصيد العميل 203 كام؟ — هات الرصيد في G1.",
     need:12700,raw:"VLOOKUP",ans:"=VLOOKUP(203,A1:D4,4,0)",hint:"=VLOOKUP(203,A1:D4,4,0)"},
-   {ask:"🧍 عميل قال كود 300 — وده مش موجود في الجدول. اكتب معادلة ترد بـ \"الكود غلط\" من غير ما يظهر خطأ.",
+   {ask:" عميل قال كود 300 — وده مش موجود في الجدول. اكتب معادلة ترد بـ \"الكود غلط\" من غير ما يظهر خطأ.",
     need:"الكود غلط",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(300,A1:D4,2,0),"الكود غلط")',hint:'=IFERROR(VLOOKUP(300,A1:D4,2,0),"الكود غلط")'}]},
- {icon:"🏫",t:"مدرسة المستقبل",place:"مدرسة المستقبل — الكنترول",no:"300",stamp:"شغل شباك",
+ {icon:ico("school"),t:"مدرسة المستقبل",place:"مدرسة المستقبل — الكنترول",no:"300",stamp:"شغل شباك",
   brief:"يوم إعلان النتيجة، وأولياء الأمور على الشباك بيسألوا بكود الطالب.",
   cols:[["كود الطالب","A"],["الاسم","B"],["الفصل","C"],["المجموع","D"]],
   rows:[[301,"يوسف","3أ",410],[302,"ملك","3ب",385],[303,"حمزة","3أ",440],[304,"لينا","3ب",392],[305,"فريدة","3أ",455]],
   qs:[
-   {ask:"🧍 ولي أمر: «كود 303 جاب كام من 500؟» — هات المجموع في G1.",
+   {ask:ico("person")+" ولي أمر: «كود 303 جاب كام من 500؟» — هات المجموع في G1.",
     need:440,raw:"VLOOKUP",ans:"=VLOOKUP(303,A1:D5,4,0)",hint:"=VLOOKUP(303,A1:D5,4,0)"},
-   {ask:"🧍 واحدة بتسأل: «الطالب 305 في أنهي فصل؟» — هات الفصل في G1.",
+   {ask:ico("person")+" واحدة بتسأل: «الطالب 305 في أنهي فصل؟» — هات الفصل في G1.",
     need:"3أ",raw:"VLOOKUP",ans:"=VLOOKUP(305,A1:D5,3,0)",hint:"=VLOOKUP(305,A1:D5,3,0)"},
-   {ask:"🧍 ولية أمر مدخلة كود 400 — مش موجود في الكشف. اكتب معادلة ترد بـ \"الكود مش مسجل\" بدل الخطأ.",
+   {ask:" ولية أمر مدخلة كود 400 — مش موجود في الكشف. اكتب معادلة ترد بـ \"الكود مش مسجل\" بدل الخطأ.",
     need:"الكود مش مسجل",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(400,A1:D5,2,0),"الكود مش مسجل")',hint:'=IFERROR(VLOOKUP(400,A1:D5,2,0),"الكود مش مسجل")'}]},
- {icon:"🦷",t:"عيادة ابتسامة",place:"عيادة ابتسامة — الحجوزات",no:"11",stamp:"شغل شباك",
+ {icon:ico("tooth"),t:"عيادة ابتسامة",place:"عيادة ابتسامة — الحجوزات",no:"11",stamp:"شغل شباك",
   brief:"شباك حجوزات العيادة والتليفون مش بيسكت. جدول حجوزات النهارده قدامك.",
   cols:[["رقم الحجز","A"],["المريض","B"],["الدكتور","C"],["الساعة","D"]],
   rows:[[11,"سامح","د. أحمد سمير",5],[12,"هبة","د. منى شريف",6],[13,"جورج","د. أحمد سمير",7],[14,"داليا","د. منى شريف",8]],
   qs:[
-   {ask:"🧍 مكالمة: «أنا حاجز رقم 12 — مين الاسم المسجل؟» — هات اسم المريض في G1.",
+   {ask:ico("person")+" مكالمة: «أنا حاجز رقم 12 — مين الاسم المسجل؟» — هات اسم المريض في G1.",
     need:"هبة",raw:"VLOOKUP",ans:"=VLOOKUP(12,A1:D4,2,0)",hint:"=VLOOKUP(12,A1:D4,2,0)"},
-   {ask:"🧍 مكالمة تانية: «حجز 13 مع أنهي دكتور؟» — هات الدكتور في G1.",
+   {ask:ico("person")+" مكالمة تانية: «حجز 13 مع أنهي دكتور؟» — هات الدكتور في G1.",
     need:"د. أحمد سمير",raw:"VLOOKUP",ans:"=VLOOKUP(13,A1:D4,3,0)",hint:"=VLOOKUP(13,A1:D4,3,0)"},
-   {ask:"🧍 حد بيسأل عن حجز رقم 99 — مش موجود. اكتب معادلة ترد بـ \"الحجز مش موجود\" بدل الخطأ.",
+   {ask:" حد بيسأل عن حجز رقم 99 — مش موجود. اكتب معادلة ترد بـ \"الحجز مش موجود\" بدل الخطأ.",
     need:"الحجز مش موجود",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(99,A1:D4,2,0),"الحجز مش موجود")',hint:'=IFERROR(VLOOKUP(99,A1:D4,2,0),"الحجز مش موجود")'}]},
- {icon:"📱",t:"محل موبايلات",place:"محل موبايل وورلد — شباك البيع",no:"70",stamp:"شغل شباك",
+ {icon:ico("phone"),t:"محل موبايلات",place:"محل موبايل وورلد — شباك البيع",no:"70",stamp:"شغل شباك",
   brief:"شباك المحل وقت الزحمة. كشف الأصناف قدامك والعملاء بيسألوا بكود الصنف.",
   cols:[["كود الصنف","A"],["الصنف","B"],["المخزون","C"],["السعر","D"]],
   rows:[[71,"شاحن سريع",25,350],[72,"جراب شفاف",40,120],[73,"سماعة بلوتوث",8,750],[74,"اسكرينة",60,80],[75,"باور بانك",5,900]],
   qs:[
-   {ask:"🧍 عميل: «الصنف كود 73 بكام؟» — هات السعر في G1.",
+   {ask:ico("person")+" عميل: «الصنف كود 73 بكام؟» — هات السعر في G1.",
     need:750,raw:"VLOOKUP",ans:"=VLOOKUP(73,A1:D5,4,0)",hint:"=VLOOKUP(73,A1:D5,4,0)"},
-   {ask:"🧍 عميل تاني: «فاضل كام قطعة من كود 75؟» — هات المخزون في G1.",
+   {ask:ico("person")+" عميل تاني: «فاضل كام قطعة من كود 75؟» — هات المخزون في G1.",
     need:5,raw:"VLOOKUP",ans:"=VLOOKUP(75,A1:D5,3,0)",hint:"=VLOOKUP(75,A1:D5,3,0)"},
-   {ask:"🧍 عميل بيسأل عن كود 80 — مش موجود في الكشف. اكتب معادلة ترد بـ \"الصنف ده مش عندنا\" بدل الخطأ.",
+   {ask:" عميل بيسأل عن كود 80 — مش موجود في الكشف. اكتب معادلة ترد بـ \"الصنف ده مش عندنا\" بدل الخطأ.",
     need:"الصنف ده مش عندنا",raw:"IFERROR",ans:'=IFERROR(VLOOKUP(80,A1:D5,2,0),"الصنف ده مش عندنا")',hint:'=IFERROR(VLOOKUP(80,A1:D5,2,0),"الصنف ده مش عندنا")'}]}
 ];
 function lookSetup(cs){
@@ -2481,7 +2484,7 @@ function mxlLook(){
  setV("mxlLook");mxCat=-1;setT("شباك الاستعلامات");setBack(true);
  var done=(store.look&&store.look.done)||{};
  var dn=0;MXL_LOOK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔎 شباك الاستعلامات</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("search")+' شباك الاستعلامات</h3>'
  +'<div class="sub">قاعد على الشباك والعملاء بيسألوا برقم الكود. VLOOKUP هي شغلتك: تجيب أي معلومة من الجدول بالكود — وIFERROR ترد بأدب لما الكود مش موجود. ('+dn+' من '+MXL_LOOK.length*3+' استعلام)</div></div>';
  MXL_LOOK.forEach(function(cs,i){
   var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
@@ -2494,9 +2497,9 @@ function mxlLookCase(ci){
  setV("mxlLookCase");mxCat=-1;setT(cs.t);setBack(true);
  var done=(store.look&&store.look.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
- setV("mxlLookCase");mxCat=-1;setT("🔎 "+cs.t);setBack(true);
+ setV("mxlLookCase");mxCat=-1;setT(ico("search")+" "+cs.t);setBack(true);
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔎 الشباك اتقفل ✓</h3><div class="sub">رديت على كل الاستعلامات في "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("search")+' الشباك اتقفل ✓</h3><div class="sub">رديت على كل الاستعلامات في "'+esc(cs.t)+'" — 3/3.</div>'
   +'<div class="row2" style="margin-top:8px"><button class="btn g" id="lookBack">قايمة الشبابيك</button>'+(ci+1<MXL_LOOK.length?'<button class="btn" id="lookNext">الشباك اللي بعده ←</button>':'')+'</div></div>';
   mx$("#app").innerHTML=h;
   mx$("#lookBack").onclick=function(){mxlLook();};
@@ -2504,8 +2507,8 @@ function mxlLookCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🔎 '+esc(cs.t)+'</span> <span class="chip">استعلام '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>💼 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("search")+' '+esc(cs.t)+'</span> <span class="chip">استعلام '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("briefcase")+' '+esc(cs.brief)+'</b></div>'
  +lookPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>'+esc(q.ask)+'</b></div>'
@@ -2541,7 +2544,7 @@ function mxlLookCase(ci){
 
 /* ---------- v82: قسط عربيتك — حاسبة الأقساط PMT ---------- */
 var MXL_QST=[
- {icon:"🚗",t:"عربية مستعملة",place:"معرض النور للعربيات",no:"101",stamp:"إعلان تقسيط",
+ {icon:ico("car"),t:"عربية مستعملة",place:"معرض النور للعربيات",no:"101",stamp:"إعلان تقسيط",
   brief:"العربية اللي عاجباك سعرها 800 ألف كاش، والمعرض بيقسّط بفايدة سنوية 24% على 3 سنين. قبل ما تتفاوض، احسبها صح.",
   rows:[["السعر الكاش","B",800000],["الفايدة السنوية (%)","B",24],["عدد الشهور","B",36]],
   qs:[
@@ -2551,7 +2554,7 @@ var MXL_QST=[
     need:1129896,raw:"PMT",ans:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3",hint:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3",line:"إجمالي المدفوع"},
    {ask:"في G1 احسب المفاجأة: الفايدة كلفتك كام فوق سعر الكاش؟ (إجمالي المدفوع - السعر الكاش).",
     need:329896,raw:"PMT",ans:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3-B1",hint:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3-B1",line:"كلفة الفايدة"}]},
- {icon:"📱",t:"موبايل جديد",place:"موبايل ستور — عرض التقسيط",no:"12",stamp:"بدون فايدة؟",
+ {icon:ico("phone"),t:"موبايل جديد",place:"موبايل ستور — عرض التقسيط",no:"12",stamp:"بدون فايدة؟",
   brief:"الإعلان بيقول «قسّط من غير فايدة!» — موبايل بـ 54 ألف على 12 شهر. اتأكد بنفسك إن العرض حقيقي.",
   rows:[["السعر الكاش","B",54000],["الفايدة السنوية (%)","B",0],["عدد الشهور","B",12]],
   qs:[
@@ -2561,7 +2564,7 @@ var MXL_QST=[
     need:54000,raw:"PMT",ans:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3",hint:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3",line:"إجمالي المدفوع"},
    {ask:"في G1 احسب كلفة الفايدة (إجمالي المدفوع - السعر الكاش). النتيجة بتقولك إن العرض صادق ولا لأ.",
     need:0,raw:"PMT",ans:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3-B1",hint:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3-B1",line:"كلفة الفايدة"}]},
- {icon:"🧊",t:"تلاجة للبيت",place:"معرض الأجهزة الكهربائية",no:"55",stamp:"إعلان تقسيط",
+ {icon:ico("box"),t:"تلاجة للبيت",place:"معرض الأجهزة الكهربائية",no:"55",stamp:"إعلان تقسيط",
   brief:"ماما عايزة التلاجة الجديدة: 38 ألف كاش، أو تقسيط بفايدة 18% على سنتين. احسبها قبل ما نقرر.",
   rows:[["السعر الكاش","B",38000],["الفايدة السنوية (%)","B",18],["عدد الشهور","B",24]],
   qs:[
@@ -2571,7 +2574,7 @@ var MXL_QST=[
     need:45528,raw:"PMT",ans:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3",hint:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3",line:"إجمالي المدفوع"},
    {ask:"في G1 احسب كلفة الفايدة زيادة عن سعر الكاش.",
     need:7528,raw:"PMT",ans:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3-B1",hint:"=ROUND(PMT(B2/100/12,B3,-B1),0)*B3-B1",line:"كلفة الفايدة"}]},
- {icon:"🛵",t:"موتوسيكل شغل",place:"معرض الحاج متولي",no:"77",stamp:"فيه مقدم",
+ {icon:ico("bike"),t:"موتوسيكل شغل",place:"معرض الحاج متولي",no:"77",stamp:"فيه مقدم",
   brief:"الموتوسيكل بـ 85 ألف، بس المعرض طالب مقدم 25 ألف والباقي تقسيط بفايدة 27% على 30 شهر. هنا الحسبة فيها تكة: القسط على الباقي بس!",
   rows:[["السعر الكاش","B",85000],["الفايدة السنوية (%)","B",27],["عدد الشهور","B",30],["المقدم","B",25000]],
   qs:[
@@ -2581,7 +2584,7 @@ var MXL_QST=[
     need:108160,raw:"PMT",ans:"=B4+ROUND(PMT(B2/100/12,B3,-(B1-B4)),0)*B3",hint:"=B4+ROUND(PMT(B2/100/12,B3,-(B1-B4)),0)*B3",line:"إجمالي اللي من جيبك"},
    {ask:"في G1 احسب كلفة الفايدة: إجمالي اللي طلع من جيبك - السعر الكاش.",
     need:23160,raw:"PMT",ans:"=B4+ROUND(PMT(B2/100/12,B3,-(B1-B4)),0)*B3-B1",hint:"=B4+ROUND(PMT(B2/100/12,B3,-(B1-B4)),0)*B3-B1",line:"كلفة الفايدة"}]},
- {icon:"🏠",t:"شقة العمر",place:"شركة الإسكان الحديث",no:"300",stamp:"قرار كبير",
+ {icon:ico("house"),t:"شقة العمر",place:"شركة الإسكان الحديث",no:"300",stamp:"قرار كبير",
   brief:"الشقة بمليون ونص كاش. مقدم 500 ألف والباقي على 5 سنين بفايدة 21%. دي أكبر حسبة في حياتك — اعملها بالمعادلة مش بالقلق.",
   rows:[["السعر الكاش","B",1500000],["الفايدة السنوية (%)","B",21],["عدد الشهور","B",60],["المقدم","B",500000]],
   qs:[
@@ -2609,7 +2612,7 @@ function mxlQst(){
  setV("mxlQst");mxCat=-1;setT("قسط عربيتك");setBack(true);
  var done=(store.qst&&store.qst.done)||{};
  var dn=0;MXL_QST.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💰 قسط عربيتك</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("money")+' قسط عربيتك</h3>'
  +'<div class="sub">«هتقسط بكام في الشهر؟» — أشهر سؤال مالي في مصر. دالة PMT بتحسب القسط الحقيقي، ومعادلة واحدة صغيرة بتكشفلك الفايدة كلّفتك كام فوق سعر الكاش. 5 مشتريات حقيقية: عربية، موبايل، تلاجة، موتوسيكل، وشقة. ('+dn+' من '+MXL_QST.length*3+' حسبة)</div></div>';
  MXL_QST.forEach(function(cs,i){
   var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
@@ -2622,10 +2625,10 @@ function mxlQstCase(ci){
  setV("mxlQstCase");mxCat=-1;setT(cs.t);setBack(true);
  var done=(store.qst&&store.qst.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
- setV("mxlQstCase");mxCat=-1;setT("💰 "+cs.t);setBack(true);
+ setV("mxlQstCase");mxCat=-1;setT(ico("money")+" "+cs.t);setBack(true);
  if(qi>=3){
   var rows='';cs.qs.forEach(function(q){rows+='<tr><td>'+esc(q.line)+'</td><td style="text-align:left;font-weight:700">'+esc(String(q.need))+' جنيه</td></tr>';});
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💰 الحسبة خلصت ✓</h3><div class="sub">حسبة "'+esc(cs.t)+'" كاملة قدامك — القرار بقى قرارك.</div></div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("money")+' الحسبة خلصت ✓</h3><div class="sub">حسبة "'+esc(cs.t)+'" كاملة قدامك — القرار بقى قرارك.</div></div>'
   +'<div class="lifepaper" style="transform:rotate(-.4deg)"><div class="lifehead" style="font-size:13px">'+esc(cs.t)+' — نتيجة الحسبة</div><table class="lifetbl">'+rows+'</table></div>'
   +'<div class="card"><div class="row2"><button class="btn g" id="qstBack">قايمة الحسبات</button>'+(ci+1<MXL_QST.length?'<button class="btn" id="qstNext">الحسبة اللي بعدها ←</button>':'')+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -2634,8 +2637,8 @@ function mxlQstCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">💰 '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📢 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("money")+' '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("chat")+' '+esc(cs.brief)+'</b></div>'
  +qstPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -2669,7 +2672,7 @@ function mxlQstCase(ci){
 
 /* ---------- v83: مدير الشفتات — دوال التواريخ ---------- */
 var MXL_SHFT=[
- {icon:"🏭",t:"مصنع المدينة",place:"مصنع المدينة — مكتب الجدولة",no:"12",stamp:"مذكرة شفتات",
+ {icon:ico("factory"),t:"مصنع المدينة",place:"مصنع المدينة — مكتب الجدولة",no:"12",stamp:"مذكرة شفتات",
   brief:"انت مسؤول الجدولة. مذكرة النهارده مؤرخة في خلية B1 — كل الحسبات بتطلع منها. (في الشغل الحقيقي بيكفي تحط TODAY() مكانها وكل حاجة بتحسب نفسها كل يوم).",
   rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"]],
   qs:[
@@ -2679,7 +2682,7 @@ var MXL_SHFT=[
     need:"ويك إند",raw:"WEEKDAY",ans:'=IF(OR(WEEKDAY(DATE(2026,12,25))=6,WEEKDAY(DATE(2026,12,25))=7),"ويك إند","يوم شغل")',hint:'=IF(OR(WEEKDAY(DATE(2026,12,25))=6,WEEKDAY(DATE(2026,12,25))=7),"ويك إند","يوم شغل")'},
    {ask:"صيانة المكن خلصت يوم 1 ديسمبر. في G1 احسب عدى عليها كام يوم لحد النهارده.",
     need:1,raw:"DATE",ans:"=B1-DATE(2026,12,1)",hint:"=B1-DATE(2026,12,1)"}]},
- {icon:"🏥",t:"مستشفى السلام",place:"مستشفى السلام — شؤون العاملين",no:"44",stamp:"ملف موظفة",
+ {icon:ico("hospital"),t:"مستشفى السلام",place:"مستشفى السلام — شؤون العاملين",no:"44",stamp:"ملف موظفة",
   brief:"شؤون العاملين طالبة أعمار دقيقة للتأمينات. تاريخ ميلاد الممرضة سوسن متسجل في B2.",
   rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"],["ميلاد الممرضة سوسن","B2","=DATE(1990,3,15)","15 مارس 1990"]],
   qs:[
@@ -2689,7 +2692,7 @@ var MXL_SHFT=[
     need:440,raw:"DATEDIF",ans:'=DATEDIF(B2,B1,"M")',hint:'=DATEDIF(B2,B1,"M")'},
    {ask:"في G1 احسب فاضل كام سنة على معاش سوسن (سن المعاش 60).",
     need:24,raw:"DATEDIF",ans:'=60-DATEDIF(B2,B1,"Y")',hint:'=60-DATEDIF(B2,B1,"Y")'}]},
- {icon:"☕",t:"كافيه الركن",place:"كافيه الركن — اشتراكات الرواد",no:"30",stamp:"سجل الاشتراكات",
+ {icon:ico("cake"),t:"كافيه الركن",place:"كافيه الركن — اشتراكات الرواد",no:"30",stamp:"سجل الاشتراكات",
   brief:"الكافيه عامل اشتراك شهري للرواد: 30 يوم بإنترنت ومشروب يومي. اشتراك عميلنا اتجدد يوم 15 نوفمبر.",
   rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"]],
   qs:[
@@ -2699,7 +2702,7 @@ var MXL_SHFT=[
     need:12,raw:"MONTH",ans:"=MONTH(DATE(2026,11,15)+30)",hint:"=MONTH(DATE(2026,11,15)+30)"},
    {ask:"لو العميل جدد 30 يوم كمان على نفس الاشتراك (يعني 60 يوم من 15 نوفمبر) — يخلص في شهر رقم كام؟ النتيجة فيها مفاجأة: السنة خلصت!",
     need:1,raw:"MONTH",ans:"=MONTH(DATE(2026,11,15)+60)",hint:"=MONTH(DATE(2026,11,15)+60)"}]},
- {icon:"🛒",t:"سوبر ماركت البركة",place:"سوبر ماركت البركة — المخزن",no:"90",stamp:"مراجعة صلاحية",
+ {icon:ico("cart"),t:"سوبر ماركت البركة",place:"سوبر ماركت البركة — المخزن",no:"90",stamp:"مراجعة صلاحية",
   brief:"مراجعة صلاحية المخزن. اللي يطلع بالسالب يبقى منتهي ولازم ينزل من الرف فوراً.",
   rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"]],
   qs:[
@@ -2709,7 +2712,7 @@ var MXL_SHFT=[
     need:-2,raw:"DATE",ans:"=DATE(2026,9,1)+90-B1",hint:"=DATE(2026,9,1)+90-B1"},
    {ask:"لبن اتنتج 20 نوفمبر وصلاحيته 21 يوم بس. في G1 احسب فاضل كام يوم على انتهائه.",
     need:9,raw:"DATE",ans:"=DATE(2026,11,20)+21-B1",hint:"=DATE(2026,11,20)+21-B1"}]},
- {icon:"🛡️",t:"شركة أمن الحراسة",place:"شركة أمن الحراسة — العقود",no:"7",stamp:"متابعة عقود",
+ {icon:ico("shield"),t:"شركة أمن الحراسة",place:"شركة أمن الحراسة — العقود",no:"7",stamp:"متابعة عقود",
   brief:"متابعة عقود الحراسة: كل عقد له تاريخ توقيع، والإدارة عايزة تعرف قعد كام يوم وشهر وسنة.",
   rows:[["تاريخ النهارده","B1","=DATE(2026,12,2)","2 ديسمبر 2026"]],
   qs:[
@@ -2737,7 +2740,7 @@ function mxlShft(){
  setV("mxlShft");mxCat=-1;setT("مدير الشفتات");setBack(true);
  var done=(store.shft&&store.shft.done)||{};
  var dn=0;MXL_SHFT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📅 مدير الشفتات</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calendar")+' مدير الشفتات</h3>'
  +'<div class="sub">فاضل كام يوم على المرتب؟ الموظف عنده كام سنة؟ الصلاحية خلصت ولا لسه؟ دوال التواريخ: DATE وDATEDIF وWEEKDAY وDAY وMONTH — كل مذكرة مؤرخة في خلية B1، وكل حسبة بتطلع منها. ('+dn+' من '+MXL_SHFT.length*3+' حسبة)</div></div>';
  MXL_SHFT.forEach(function(cs,i){
   var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
@@ -2750,9 +2753,9 @@ function mxlShftCase(ci){
  setV("mxlShftCase");mxCat=-1;setT(cs.t);setBack(true);
  var done=(store.shft&&store.shft.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
- setV("mxlShftCase");mxCat=-1;setT("📅 "+cs.t);setBack(true);
+ setV("mxlShftCase");mxCat=-1;setT(ico("calendar")+" "+cs.t);setBack(true);
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📅 الوردية اتظبطت ✓</h3><div class="sub">خلّصت كل حسبات "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calendar")+' الوردية اتظبطت ✓</h3><div class="sub">خلّصت كل حسبات "'+esc(cs.t)+'" — 3/3.</div>'
   +'<div class="row2" style="margin-top:8px"><button class="btn g" id="shftBack">قايمة الورديات</button>'+(ci+1<MXL_SHFT.length?'<button class="btn" id="shftNext">الوردية اللي بعدها ←</button>':'')+'</div></div>';
   mx$("#app").innerHTML=h;
   mx$("#shftBack").onclick=function(){mxlShft();};
@@ -2760,8 +2763,8 @@ function mxlShftCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">📅 '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>🗓️ '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("calendar")+' '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("calendar")+' '+esc(cs.brief)+'</b></div>'
  +shftPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -2797,7 +2800,7 @@ function mxlShftCase(ci){
 
 /* ---------- v84: منضّف الداتا — دوال النصوص ---------- */
 var MXL_TXT=[
- {icon:"👥",t:"كشف العملاء الوسخ",place:"شركة النور — خدمة العملاء",no:"31",stamp:"داتا مستلمة",
+ {icon:ico("users"),t:"كشف العملاء الوسخ",place:"شركة النور — خدمة العملاء",no:"31",stamp:"داتا مستلمة",
   brief:"كشف العملاء جه من فرع تاني والناس كاتبة بإيدها: مسافات على الجناب وفي النص. بص على علامات التنصيص في الورقة — المسافات دي حقيقية وموجودة في الخلية.",
   rows:[["A1","اسم العميل (زي ما اتكتب)","  أحمد   سامي  ",'"  أحمد   سامي  "']],
   qs:[
@@ -2807,7 +2810,7 @@ var MXL_TXT=[
     need:9,raw:"LEN",ans:"=LEN(TRIM(A1))",hint:"=LEN(TRIM(A1))"},
    {ask:"في G1 طلّع الاسم الأول بس من الاسم النضيف. (خد من الشمال لحد أول مسافة — FIND تجيب مكانها).",
     need:"أحمد",raw:"FIND",ans:'=LEFT(TRIM(A1),FIND(" ",TRIM(A1))-1)',hint:'=LEFT(TRIM(A1),FIND(" ",TRIM(A1))-1)'}]},
- {icon:"📦",t:"أكواد الأوردرات",place:"شركة شحن سريع — الفرز",no:"52",stamp:"داتا مستلمة",
+ {icon:ico("box"),t:"أكواد الأوردرات",place:"شركة شحن سريع — الفرز",no:"52",stamp:"داتا مستلمة",
   brief:"سيستم الشحن بيطلع أكواد مركبة: نوع الشحنة - شرطة - رقمها. المطلوب يتفككوا.",
   rows:[["A1","كود أوردر","ORD-1042",null],["A2","كود أوردر","SHP-2087",null],["A3","كود أوردر","ORD-3315",null]],
   qs:[
@@ -2817,7 +2820,7 @@ var MXL_TXT=[
     need:"SHP",raw:"LEFT",ans:"=LEFT(A2,3)",hint:"=LEFT(A2,3)"},
    {ask:"الأكواد مش دايماً نفس الطول! في G1 طلّع الرقم من A3 من غير ما تعد الخانات: FIND تجيب مكان الشرطة، والرقم يبدأ بعدها.",
     need:"3315",raw:"FIND",ans:'=MID(A3,FIND("-",A3)+1,10)',hint:'=MID(A3,FIND("-",A3)+1,10)'}]},
- {icon:"📧",t:"إيميلات الشركة",place:"شركة النور — تجهيز الحسابات",no:"14",stamp:"موظفين جدد",
+ {icon:ico("mail"),t:"إيميلات الشركة",place:"شركة النور — تجهيز الحسابات",no:"14",stamp:"موظفين جدد",
   brief:"موظفين جدد داخلين الأسبوع الجاي، والـ IT طالب منك تجاهز لكل واحد إيميله وتوقيعه بالمعادلات.",
   rows:[["A1","الاسم الأول","Ahmed",null],["B1","اسم العيلة","Samy",null]],
   qs:[
@@ -2827,7 +2830,7 @@ var MXL_TXT=[
     need:"Ahmed",raw:"UPPER",ans:"=UPPER(LEFT(A1,1))&LOWER(MID(A1,2,10))",hint:"=UPPER(LEFT(A1,1))&LOWER(MID(A1,2,10))"},
    {ask:"في G1 اعمل توقيع الإيميل: الاسم الكامل، شرطة، واسم القسم: Ahmed Samy - قسم المبيعات",
     need:"Ahmed Samy - قسم المبيعات",raw:"&",ans:'=TRIM(A1&" "&B1)&" - قسم المبيعات"',hint:'=TRIM(A1&" "&B1)&" - قسم المبيعات"'}]},
- {icon:"📱",t:"أرقام التليفونات",place:"محل موبايل وورلد — قايمة العملاء",no:"63",stamp:"داتا مستلمة",
+ {icon:ico("phone"),t:"أرقام التليفونات",place:"محل موبايل وورلد — قايمة العملاء",no:"63",stamp:"داتا مستلمة",
   brief:"قايمة تليفونات العملاء مكتوبة بالشرط، وبعضها ناقص خانات. قبل ما نعمل حملة رسايل لازم نتأكد إن كل رقم 11 خانة.",
   rows:[["A1","تليفون عميل","010-1234-567",null],["A2","تليفون عميلة","010-1234-5678",null],["A3","تليفون عميل","010-123-456",null]],
   qs:[
@@ -2837,7 +2840,7 @@ var MXL_TXT=[
     need:"كامل",raw:"IF",ans:'=IF(LEN(SUBSTITUTE(A2,"-",""))=11,"كامل","ناقص")',hint:'=IF(LEN(SUBSTITUTE(A2,"-",""))=11,"كامل","ناقص")'},
    {ask:"رقم A3 ناقص. في G1 احسب كام خانة ناقصة عشان يكمل 11.",
     need:2,raw:"LEN",ans:'=11-LEN(SUBSTITUTE(A3,"-",""))',hint:'=11-LEN(SUBSTITUTE(A3,"-",""))'}]},
- {icon:"🏷️",t:"ملصقات الرفوف",place:"سوبر ماركت البركة — المخزن",no:"88",stamp:"ملصقات جديدة",
+ {icon:ico("tag"),t:"ملصقات الرفوف",place:"سوبر ماركت البركة — المخزن",no:"88",stamp:"ملصقات جديدة",
   brief:"بضاعة مستوردة نزلت والملصقات لازم تتطبع النهارده: اسم نضيف بالإنجليزي، والسعر، وكود الصنف.",
   rows:[["A1","اسم المنتج","  Olive Oil  ",'"  Olive Oil  "'],["B1","السعر",85,null],["A2","كود الصنف","EG-OIL-42",null]],
   qs:[
@@ -2865,7 +2868,7 @@ function mxlTxt(){
  setV("mxlTxt");mxCat=-1;setT("منضّف الداتا");setBack(true);
  var done=(store.txt&&store.txt.done)||{};
  var dn=0;MXL_TXT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>✂️ منضّف الداتا</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("scissors")+' منضّف الداتا</h3>'
  +'<div class="sub">أول حاجة بتحصل لأي حد بيستلم شيت من حد تاني: الداتا وسخة. TRIM وLEFT وRIGHT وMID وFIND وLEN وSUBSTITUTE و& — 5 ملفات واصلة من ناس بتكتب بإيدها، وكل ملف 3 مهام تنضيف. ('+dn+' من '+MXL_TXT.length*3+' مهمة)</div></div>';
  MXL_TXT.forEach(function(cs,i){
   var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
@@ -2878,9 +2881,9 @@ function mxlTxtCase(ci){
  setV("mxlTxtCase");mxCat=-1;setT(cs.t);setBack(true);
  var done=(store.txt&&store.txt.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
- setV("mxlTxtCase");mxCat=-1;setT("✂️ "+cs.t);setBack(true);
+ setV("mxlTxtCase");mxCat=-1;setT(ico("scissors")+" "+cs.t);setBack(true);
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>✂️ الملف اتنضّف ✓</h3><div class="sub">خلّصت تنضيف "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("scissors")+' الملف اتنضّف ✓</h3><div class="sub">خلّصت تنضيف "'+esc(cs.t)+'" — 3/3.</div>'
   +'<div class="row2" style="margin-top:8px"><button class="btn g" id="txtBack">قايمة الملفات</button>'+(ci+1<MXL_TXT.length?'<button class="btn" id="txtNext">الملف اللي بعده ←</button>':'')+'</div></div>';
   mx$("#app").innerHTML=h;
   mx$("#txtBack").onclick=function(){mxlTxt();};
@@ -2888,8 +2891,8 @@ function mxlTxtCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">✂️ '+esc(cs.t)+'</span> <span class="chip">مهمة '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>🧹 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("scissors")+' '+esc(cs.t)+'</span> <span class="chip">مهمة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("wrench")+' '+esc(cs.brief)+'</b></div>'
  +txtPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -2925,7 +2928,7 @@ function mxlTxtCase(ci){
 
 /* ---------- v85: محلل الدرجات — الإحصاء ---------- */
 var MXL_STAT=[
- {icon:"🏫",t:"فصل 3/أ — التحليل العام",place:"مدرسة المستقبل — الكنترول",no:"3أ",stamp:"تحليل درجات",
+ {icon:ico("school"),t:"فصل 3/أ — التحليل العام",place:"مدرسة المستقبل — الكنترول",no:"3أ",stamp:"تحليل درجات",
   brief:"كنترول آخر السنة. درجات مادة الرياضيات لفصل 3/أ قدامك، والمديرة عايزة التحليل الكامل: المتوسط، الوسيط، ونسبة النجاح.",
   names:["يوسف","مريم","كريم","سلمى","عمر","ليلى","حسن","جنى"],
   grades:[78,92,65,88,71,95,58,83],
@@ -2936,7 +2939,7 @@ var MXL_STAT=[
     need:80.5,raw:"MEDIAN",ans:"=MEDIAN(B1:B8)",hint:"=MEDIAN(B1:B8)"},
    {ask:"في G1 احسب نسبة النجاح كام في المية (درجة النجاح 60). عدّ الناجحين بـ COUNTIF، اقسم على عدد الطلبة COUNT، واضرب في 100.",
     need:88,raw:"COUNTIF",ans:'=ROUND(COUNTIF(B1:B8,">=60")/COUNT(B1:B8)*100,0)',hint:'=ROUND(COUNTIF(B1:B8,">=60")/COUNT(B1:B8)*100,0)'}]},
- {icon:"🧪",t:"فصل 3/ب — فصل متماسك",place:"مدرسة المستقبل — الكنترول",no:"3ب",stamp:"تحليل درجات",
+ {icon:ico("flask"),t:"فصل 3/ب — فصل متماسك",place:"مدرسة المستقبل — الكنترول",no:"3ب",stamp:"تحليل درجات",
   brief:"الفصل ده درجاته قريبة من بعض بشكل ملفت. حلّله ولاحظ الرقم اللي بيثبت ده.",
   names:["آدم","فريدة","زياد","هنا","مالك","سلمى","يحيى","ريم"],
   grades:[70,72,68,71,69,70,71,69],
@@ -2947,7 +2950,7 @@ var MXL_STAT=[
     need:1.3,raw:"STDEV",ans:"=ROUND(STDEV(B1:B8),1)",hint:"=ROUND(STDEV(B1:B8),1)"},
    {ask:"في G1 احسب الفرق بين أعلى درجة وأقل درجة في الفصل.",
     need:4,raw:"MAX",ans:"=MAX(B1:B8)-MIN(B1:B8)",hint:"=MAX(B1:B8)-MIN(B1:B8)"}]},
- {icon:"🎨",t:"فصل 3/ج — فصل متفاوت",place:"مدرسة المستقبل — الكنترول",no:"3ج",stamp:"تحليل درجات",
+ {icon:ico("palette"),t:"فصل 3/ج — فصل متفاوت",place:"مدرسة المستقبل — الكنترول",no:"3ج",stamp:"تحليل درجات",
   brief:"الفصل ده متوسطه هيطلع قريب من 3/ب... بس شكل الدرجات حكاية تانية خالص. اكتشفها بالأرقام.",
   names:["حمزة","ملك","ياسين","فاطمة","عمر","حبيبة","آسر","ديمة"],
   grades:[95,98,42,50,96,40,97,44],
@@ -2958,7 +2961,7 @@ var MXL_STAT=[
     need:28.2,raw:"STDEV",ans:"=ROUND(STDEV(B1:B8),1)",hint:"=ROUND(STDEV(B1:B8),1)"},
    {ask:"في G1 احسب الوسيط MEDIAN. سؤال للتفكير: الوسيط ولا المتوسط أصدق وصف للفصل ده؟ (اكتب الوسيط بس).",
     need:72.5,raw:"MEDIAN",ans:"=MEDIAN(B1:B8)",hint:"=MEDIAN(B1:B8)"}]},
- {icon:"🥇",t:"فصل 3/د — الترتيب",place:"مدرسة المستقبل — الكنترول",no:"3د",stamp:"أوائل الفصل",
+ {icon:ico("medal"),t:"فصل 3/د — الترتيب",place:"مدرسة المستقبل — الكنترول",no:"3د",stamp:"أوائل الفصل",
   brief:"أهالي بيتصلوا يسألوا عن ترتيب ولادهم. جدول الفصل بالأسماء قدامك.",
   names:["يوسف","مريم","كريم","سلمى","عمر","ليلى","حسن","جنى"],
   grades:[78,92,65,88,71,95,58,83],
@@ -2969,7 +2972,7 @@ var MXL_STAT=[
     need:8,raw:"RANK",ans:"=RANK(B7,B1:B8)",hint:"=RANK(B7,B1:B8)"},
    {ask:"في G1 احسب كام طالب درجته فوق متوسط الفصل. (تكة حلوة: معيار COUNTIF ممكن يكون \">\" & AVERAGE(...)).",
     need:4,raw:"COUNTIF",ans:'=COUNTIF(B1:B8,">"&AVERAGE(B1:B8))',hint:'=COUNTIF(B1:B8,">"&AVERAGE(B1:B8))'}]},
- {icon:"📋",t:"فصل 3/هـ — النجاح والرسوب",place:"مدرسة المستقبل — الكنترول",no:"3هـ",stamp:"قرار الدعم",
+ {icon:ico("clipboard"),t:"فصل 3/هـ — النجاح والرسوب",place:"مدرسة المستقبل — الكنترول",no:"3هـ",stamp:"قرار الدعم",
   brief:"المديرة عايزة تعرف الفصل ده محتاج دعم تقوية ولا لأ. درجة النجاح 50.",
   names:["كريم","نور","عادل","منى","طه","سلمى","زين","أمنية"],
   grades:[55,72,49,81,66,45,90,68],
@@ -2998,7 +3001,7 @@ function mxlStat(){
  setV("mxlStat");mxCat=-1;setT("محلل الدرجات");setBack(true);
  var done=(store.stat&&store.stat.done)||{};
  var dn=0;MXL_STAT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📊 محلل الدرجات</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("chart")+' محلل الدرجات</h3>'
  +'<div class="sub">كنترول آخر السنة: 5 فصول درجاتهم قدامك. المتوسط بس مش كفاية — الوسيط، الانحراف المعياري، الترتيب، ونسب النجاح هي اللي بتحكي الحقيقة. ('+dn+' من '+MXL_STAT.length*3+' تحليل)</div></div>';
  MXL_STAT.forEach(function(cs,i){
   var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
@@ -3011,9 +3014,9 @@ function mxlStatCase(ci){
  setV("mxlStatCase");mxCat=-1;setT(cs.t);setBack(true);
  var done=(store.stat&&store.stat.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
- setV("mxlStatCase");mxCat=-1;setT("📊 "+cs.t);setBack(true);
+ setV("mxlStatCase");mxCat=-1;setT(ico("chart")+" "+cs.t);setBack(true);
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📊 التحليل خلص ✓</h3><div class="sub">خلّصت تحليل "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("chart")+' التحليل خلص ✓</h3><div class="sub">خلّصت تحليل "'+esc(cs.t)+'" — 3/3.</div>'
   +'<div class="row2" style="margin-top:8px"><button class="btn g" id="statBack">قايمة الفصول</button>'+(ci+1<MXL_STAT.length?'<button class="btn" id="statNext">الفصل اللي بعده ←</button>':'')+'</div></div>';
   mx$("#app").innerHTML=h;
   mx$("#statBack").onclick=function(){mxlStat();};
@@ -3021,8 +3024,8 @@ function mxlStatCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">📊 '+esc(cs.t)+'</span> <span class="chip">تحليل '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("chart")+' '+esc(cs.t)+'</span> <span class="chip">تحليل '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +statPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -3056,7 +3059,7 @@ function mxlStatCase(ci){
 
 /* ---------- v86: مصنّف النتائج — IF الشرطية ---------- */
 var MXL_CLS=[
- {icon:"🎓",t:"تقديرات الفصل",place:"مدرسة المستقبل — الكنترول",no:"تقديرات",stamp:"عمود التقديرات",
+ {icon:ico("grad"),t:"تقديرات الفصل",place:"مدرسة المستقبل — الكنترول",no:"تقديرات",stamp:"عمود التقديرات",
   brief:"المديرة زهقت من كتابة التقديرات بإيدها. عايزة عمود يكتب «ممتاز / جيد جداً / جيد / راسب» لوحده حسب الدرجة.",
   cols:["الطالب","الدرجة"],
   rows:[["يوسف",78],["مريم",92],["كريم",65],["سلمى",88],["عمر",71],["ليلى",95],["حسن",58],["جنى",83]],
@@ -3067,7 +3070,7 @@ var MXL_CLS=[
     need:"ممتاز",raw:"IF",ans:'=IF(B2>=90,"ممتاز",IF(B2>=75,"جيد جداً",IF(B2>=60,"جيد","راسب")))',hint:'=IF(B2>=90,"ممتاز",IF(B2>=75,"جيد جداً",IF(B2>=60,"جيد","راسب")))'},
    {ask:"في G1 عدّ كام طالب في الفصل واخد ممتاز (90 أو أكتر). (COUNTIF بشرط).",
     need:2,raw:"COUNTIF",ans:'=COUNTIF(B1:B8,">=90")',hint:'=COUNTIF(B1:B8,">=90")'}]},
- {icon:"🚨",t:"قرار الدعم",place:"مدرسة المستقبل — الكنترول",no:"قرار",stamp:"دعم تقوية؟",
+ {icon:ico("warn"),t:"قرار الدعم",place:"مدرسة المستقبل — الكنترول",no:"قرار",stamp:"دعم تقوية؟",
   brief:"قاعدة المدرسة: لو نسبة الرسوب في الفصل عدّت 20%، الفصل ياخد دعم تقوية. درجة النجاح 50. القرار ده المفروض يطلع لوحده من الكشف.",
   cols:["الطالب","الدرجة"],
   rows:[["أحمد",55],["بسمة",72],["كريم",49],["داليا",81],["عمرو",66],["سلمى",45],["طارق",90],["هنا",68]],
@@ -3078,7 +3081,7 @@ var MXL_CLS=[
     need:"دعم تقوية",raw:"IF",ans:'=IF(COUNTIF(B1:B8,"<50")/COUNT(B1:B8)>0.2,"دعم تقوية","الفصل تمام")',hint:'=IF(COUNTIF(B1:B8,"<50")/COUNT(B1:B8)>0.2,"دعم تقوية","الفصل تمام")'},
    {ask:"في G1 عدّ كام طالب محتاج متابعة فردية (درجته أقل من 60).",
     need:3,raw:"COUNTIF",ans:'=COUNTIF(B1:B8,"<60")',hint:'=COUNTIF(B1:B8,"<60")'}]},
- {icon:"💼",t:"مكافآت البائعين",place:"شركة النور للتجارة — المبيعات",no:"مكافآت",stamp:"آخر الشهر",
+ {icon:ico("briefcase"),t:"مكافآت البائعين",place:"شركة النور للتجارة — المبيعات",no:"مكافآت",stamp:"آخر الشهر",
   brief:"مدير المبيعات بيحاسب على المكافآت: البائع يستاهل لو مبيعاته 10000 أو أكتر وفي نفس الوقت غيابه يومين أو أقل. شرطين مع بعض يعني AND.",
   cols:["البائع","المبيعات","أيام الغياب"],
   rows:[["أحمد",12000,1],["سارة",9500,0],["خالد",15000,3],["منى",11000,2],["طارق",8000,1],["هبة",13000,0]],
@@ -3089,7 +3092,7 @@ var MXL_CLS=[
     need:"لأ",raw:"AND",ans:'=IF(AND(B3>=10000,C3<=2),"مكافأة","لأ")',hint:'=IF(AND(B3>=10000,C3<=2),"مكافأة","لأ")'},
    {ask:"في G1 عدّ كام بائع يستاهل فعلاً. (COUNTIFS بعدّ بشرطين في نفس الوقت).",
     need:3,raw:"COUNTIFS",ans:'=COUNTIFS(B1:B6,">=10000",C1:C6,"<=2")',hint:'=COUNTIFS(B1:B6,">=10000",C1:C6,"<=2")'}]},
- {icon:"🎟️",t:"قبول الدورة",place:"أكاديمية المستقبل — القبول",no:"قبول",stamp:"دورة الإكسل",
+ {icon:ico("ticket"),t:"قبول الدورة",place:"أكاديمية المستقبل — القبول",no:"قبول",stamp:"دورة الإكسل",
   brief:"دورة الإكسل المتقدم ليها شرط قبول مرن: المتقدم يتقبل لو سنه 18 أو أكتر، أو عنده خبرة سنتين على الأقل — أي شرط منهم يكفي. يعني OR.",
   cols:["المتقدم","السن","سنين الخبرة"],
   rows:[["آية",17,3],["عمر",19,0],["نور",16,1],["ياسين",20,1],["سلمى",17,0]],
@@ -3100,7 +3103,7 @@ var MXL_CLS=[
     need:"معتذرين",raw:"OR",ans:'=IF(OR(B3>=18,C3>=2),"مقبول","معتذرين")',hint:'=IF(OR(B3>=18,C3>=2),"مقبول","معتذرين")'},
    {ask:"في G1 عدّ كام متقدم سنه فوق الـ18 بالظبط (يعني أكبر من 18).",
     need:2,raw:"COUNTIF",ans:'=COUNTIF(B1:B5,">18")',hint:'=COUNTIF(B1:B5,">18")'}]},
- {icon:"📦",t:"تنبيه المخزون",place:"سوبر ماركت البركة — المخزن",no:"مخزون",stamp:"طلبيات الأسبوع",
+ {icon:ico("box"),t:"تنبيه المخزون",place:"سوبر ماركت البركة — المخزن",no:"مخزون",stamp:"طلبيات الأسبوع",
   brief:"أمين المخزن بيلف يشوف إيه اللي قرب يخلص. القاعدة: لو المخزون وصل لحد الطلب أو نزل تحته، الصنف يتكتب في طلبية الأسبوع.",
   cols:["الصنف","المخزون الحالي","حد الطلب"],
   rows:[["أرز",5,10],["سكر",20,10],["زيت",8,8],["شاي",3,5]],
@@ -3137,7 +3140,7 @@ function clsPaper(cs){
 function mxlCls(){
  setV("mxlCls");mxCat=-1;setT("مصنّف النتائج");setBack(true);
  var dn=0;var done=(store.cls&&store.cls.done)||{};for(var i=0;i<MXL_CLS.length;i++){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;}
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚦 مصنّف النتائج</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("warn")+' مصنّف النتائج</h3>'
  +'<div class="sub">5 ملفات قرارات حقيقية: IF المتداخلة، AND، OR، وقرارات بتطلع لوحدها من الشيت.<br>خلّصت '+dn+' من 15 قرار.</div></div>';
  for(var i=0;i<MXL_CLS.length;i++){var cs=MXL_CLS[i];var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxclsc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 قرارات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -3149,7 +3152,7 @@ function mxlClsCase(ci){
  var done=(store.cls&&store.cls.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚦 التصنيف خلص ✓</h3><div class="sub">خلّصت قرارات "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("warn")+' التصنيف خلص ✓</h3><div class="sub">خلّصت قرارات "'+esc(cs.t)+'" — 3/3.</div>'
   +clsPaper(cs)
   +'<div class="row2"><button class="btn" id="clsBack">رجوع للملفات</button>'+(ci<MXL_CLS.length-1?'<button class="btn g" id="clsNext">الملف اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -3158,8 +3161,8 @@ function mxlClsCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🚦 '+esc(cs.t)+'</span> <span class="chip">قرار '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("warn")+' '+esc(cs.t)+'</span> <span class="chip">قرار '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +clsPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -3195,7 +3198,7 @@ function mxlClsCase(ci){
 
 /* ---------- v87: رئيس اللجنة — INDEX/MATCH ---------- */
 var MXL_VTE=[
- {icon:"🗳️",t:"انتخابات اتحاد الطلبة",place:"مدرسة المستقبل — لجنة الفرز",no:"فرز ١",stamp:"نتيجة رسمية",
+ {icon:ico("box"),t:"انتخابات اتحاد الطلبة",place:"مدرسة المستقبل — لجنة الفرز",no:"فرز ١",stamp:"نتيجة رسمية",
   brief:"الصناديق اتقفلت والأصوات اتعدّت. دورك كرئيس لجنة: تطلّع الفائز بالاسم من الكشف — من غير ما تدور بعينك.",
   cols:["المرشح","الأصوات"],
   rows:[["ليلى",63],["كريم",41],["سارة",55],["عمر",38],["مريم",47]],
@@ -3206,7 +3209,7 @@ var MXL_VTE=[
     need:"ليلى",raw:"INDEX",ans:"=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))"},
    {ask:"في G1 احسب الفائز خد كام في المية من إجمالي الأصوات. MAX على SUM في 100، مقرّبة من غير كسور.",
     need:26,raw:"MAX",ans:"=ROUND(MAX(B1:B5)/SUM(B1:B5)*100,0)",hint:"=ROUND(MAX(B1:B5)/SUM(B1:B5)*100,0)"}]},
- {icon:"🥈",t:"سباق المركز التاني",place:"نادي الشباب — انتخابات مجلس الإدارة",no:"فرز ٢",stamp:"نتيجة رسمية",
+ {icon:ico("medal"),t:"سباق المركز التاني",place:"نادي الشباب — انتخابات مجلس الإدارة",no:"فرز ٢",stamp:"نتيجة رسمية",
   brief:"الكل بيتكلم عن الفائز، بس مجلس الإدارة عايز يعرف مين جاي تاني — ده اللي هيبقى نائب الرئيس. LARGE بتجيب تاني أكبر رقم.",
   cols:["المرشح","الأصوات"],
   rows:[["حسن",70],["دينا",66],["طارق",52],["ولاء",49],["سامي",44]],
@@ -3217,7 +3220,7 @@ var MXL_VTE=[
     need:"دينا",raw:"INDEX",ans:"=INDEX(A1:A5,MATCH(LARGE(B1:B5,2),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(LARGE(B1:B5,2),B1:B5,0))"},
    {ask:"في G1 احسب الفرق بالأصوات بين الأول والتاني. MAX ناقص LARGE(...,2).",
     need:4,raw:"LARGE",ans:"=MAX(B1:B5)-LARGE(B1:B5,2)",hint:"=MAX(B1:B5)-LARGE(B1:B5,2)"}]},
- {icon:"🔎",t:"دور على المرشح",place:"لجنة النادي — شكاوى الناخبين",no:"فرز ٣",stamp:"استعلام",
+ {icon:ico("search"),t:"دور على المرشح",place:"لجنة النادي — شكاوى الناخبين",no:"فرز ٣",stamp:"استعلام",
   brief:"ناخبين بيتصلوا يسألوا: «سلمى خدت كام صوت؟» بدل ما تدور بعينك في الكشف، MATCH تديك رقم الصف وINDEX تجيب الرقم اللي فيه.",
   cols:["المرشح","الأصوات"],
   rows:[["آية",88],["يوسف",34],["نور",100],["كريم",57],["سلمى",76],["عمر",43]],
@@ -3228,7 +3231,7 @@ var MXL_VTE=[
     need:76,raw:"INDEX",ans:'=INDEX(B1:B6,MATCH("سلمى",A1:A6,0))',hint:'=INDEX(B1:B6,MATCH("سلمى",A1:A6,0))'},
    {ask:"في G1 عدّ كام مرشح خد 100 صوت بالظبط. (COUNTIF برقم من غير علامات).",
     need:1,raw:"COUNTIF",ans:"=COUNTIF(B1:B6,100)",hint:"=COUNTIF(B1:B6,100)"}]},
- {icon:"📉",t:"اللي محتاج دعاية",place:"حملة انتخابية — غرفة العمليات",no:"فرز ٤",stamp:"تقرير داخلي",
+ {icon:ico("trend"),t:"اللي محتاج دعاية",place:"حملة انتخابية — غرفة العمليات",no:"فرز ٤",stamp:"تقرير داخلي",
   brief:"مدير الحملة عايز يعرف مين أضعف مرشح عشان يوجه له الدعاية الجاية. MIN هتقولك الرقم، والكومبو هيجيب الاسم.",
   cols:["المرشح","الأصوات"],
   rows:[["منى",59],["هشام",29],["رنا",81],["تامر",37],["داليا",52]],
@@ -3239,7 +3242,7 @@ var MXL_VTE=[
     need:"هشام",raw:"INDEX",ans:"=INDEX(A1:A5,MATCH(MIN(B1:B5),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(MIN(B1:B5),B1:B5,0))"},
    {ask:"في G1 عدّ كام مرشح خد أقل من 50 صوت — دول كلهم محتاجين الدعاية مش هو بس.",
     need:2,raw:"COUNTIF",ans:'=COUNTIF(B1:B5,"<50")',hint:'=COUNTIF(B1:B5,"<50")'}]},
- {icon:"🏆",t:"إعلان النتيجة",place:"مسرح المدرسة — الحفل الختامي",no:"فرز ٥",stamp:"إعلان رسمي",
+ {icon:ico("trophy"),t:"إعلان النتيجة",place:"مسرح المدرسة — الحفل الختامي",no:"فرز ٥",stamp:"إعلان رسمي",
   brief:"لحظة الإعلان على المسرح. محتاج جملة تتكتب لوحدها: اسم الفائز وعدد أصواته — علامة & بلزق النصوص والأرقام في بعض.",
   cols:["المرشح","الأصوات"],
   rows:[["فارس",95],["لمى",72],["شريف",88],["بسنت",64],["عصام",79]],
@@ -3271,7 +3274,7 @@ function mxlVte(){
  setV("mxlVte");mxCat=-1;setT("رئيس اللجنة");setBack(true);
  var done=(store.vte&&store.vte.done)||{};
  var dn=0;MXL_VTE.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗳️ رئيس اللجنة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("box")+' رئيس اللجنة</h3>'
  +'<div class="sub">5 لجان فرز حقيقية: MAX وMIN وLARGE وكومبو INDEX+MATCH اللي بيغلب VLOOKUP.<br>خلّصت '+dn+' من 15 فرز.</div></div>';
  MXL_VTE.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxvtec="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -3284,7 +3287,7 @@ function mxlVteCase(ci){
  var done=(store.vte&&store.vte.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗳️ الفرز خلص ✓</h3><div class="sub">خلّصت فرز "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("box")+' الفرز خلص ✓</h3><div class="sub">خلّصت فرز "'+esc(cs.t)+'" — 3/3.</div>'
   +vtePaper(cs)
   +'<div class="row2"><button class="btn" id="vteBack">رجوع للجان</button>'+(ci<MXL_VTE.length-1?'<button class="btn g" id="vteNext">اللجنة اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -3293,8 +3296,8 @@ function mxlVteCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🗳️ '+esc(cs.t)+'</span> <span class="chip">فرز '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("box")+' '+esc(cs.t)+'</span> <span class="chip">فرز '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +vtePaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -3328,10 +3331,10 @@ function mxlVteCase(ci){
  mx$("#mxSkip").onclick=function(){mxlVte();};
 }
 
-function mxG1Note(){return '<div class="sub" style="text-align:center;margin:0 0 2px">✏️ معادلتك بتتنفذ في خلية الإجابة <b dir="ltr">G1</b></div>';}
+function mxG1Note(){return '<div class="sub" style="text-align:center;margin:0 0 2px">'+ico("pencil")+' معادلتك بتتنفذ في خلية الإجابة <b dir="ltr">G1</b></div>';}
 /* ---------- v88: عروض المول — النسب المئوية ---------- */
 var MXL_PCT=[
- {icon:"🏷️",t:"خصومات البلاك فرايدي",place:"مول النخبة — الكاشير",no:"عرض ١",stamp:"بلاك فرايدي",
+ {icon:ico("tag"),t:"خصومات البلاك فرايدي",place:"مول النخبة — الكاشير",no:"عرض ١",stamp:"بلاك فرايدي",
   brief:"البلاك فرايدي بدأ وكل صنف ليه نسبة خصم — النسبة متسجلة كرقم عشري: 0.25 يعني 25%. الكاشير محتاج الأسعار الجديدة قبل الزحمة.",
   cols:["الصنف","السعر الأصلي","نسبة الخصم"],
   rows:[["شنطة",800,0.25],["سنيكرز",1200,0.3],["جاكيت",950,0.15],["نظارة",400,0.5],["ساعة",2000,0.1]],
@@ -3342,7 +3345,7 @@ var MXL_PCT=[
     need:600,raw:null,ans:"=B1*(1-C1)",hint:"=B1*(1-C1)"},
    {ask:"في G1 احسب عميل هياخد السنيكرز والنظارة مع بعض — هيدفع كام بعد خصم الاتنين؟ جمّع سعر كل واحد بعد خصمه.",
     need:1040,raw:null,ans:"=B2*(1-C2)+B4*(1-C4)",hint:"=B2*(1-C2)+B4*(1-C4)"}]},
- {icon:"🧾",t:"فاتورة الضريبة",place:"محل موبايلات سمسم — الكاشير",no:"عرض ٢",stamp:"فاتورة رسمية",
+ {icon:ico("receipt"),t:"فاتورة الضريبة",place:"محل موبايلات سمسم — الكاشير",no:"عرض ٢",stamp:"فاتورة رسمية",
   brief:"أسعار المحل معروضة قبل الضريبة، وضريبة القيمة المضافة 14% بتتحط على السعر قبل ما العميل يدفع. الفاتورة لازم تطلع مظبوطة.",
   cols:["الصنف","السعر قبل الضريبة"],
   rows:[["موبايل",5000],["سماعة",350],["جراب",120],["شاحن",280]],
@@ -3353,7 +3356,7 @@ var MXL_PCT=[
     need:5700,raw:null,ans:"=B1*1.14",hint:"=B1*1.14"},
    {ask:"في G1 احسب إجمالي الفاتورة كلها بالضريبة: SUM للأصناف الأربعة، والنتيجة في 1.14.",
     need:6555,raw:null,ans:"=ROUND(SUM(B1:B4)*1.14,2)",hint:"=ROUND(SUM(B1:B4)*1.14,2)"}]},
- {icon:"💰",t:"عمولة المندوب",place:"شركة الأمل للتوزيع — الحسابات",no:"عرض ٣",stamp:"آخر الشهر",
+ {icon:ico("money"),t:"عمولة المندوب",place:"شركة الأمل للتوزيع — الحسابات",no:"عرض ٣",stamp:"آخر الشهر",
   brief:"الشركة بتديل المندوب 5% من مبيعاته آخر كل شهر. قسم الحسابات عايز العمولات جاهزة قبل صرف المرتبات.",
   cols:["المندوب","مبيعات الشهر"],
   rows:[["وليد",45000],["دينا",62000],["شريف",38000]],
@@ -3364,7 +3367,7 @@ var MXL_PCT=[
     need:3100,raw:"MAX",ans:"=MAX(B1:B3)*0.05",hint:"=MAX(B1:B3)*0.05"},
    {ask:"في G1 احسب إجمالي العمولات اللي الشركة هتدفعها للتلاتة: SUM لكل المبيعات في 0.05.",
     need:7250,raw:"SUM",ans:"=SUM(B1:B3)*0.05",hint:"=SUM(B1:B3)*0.05"}]},
- {icon:"📈",t:"زيادة المرتبات",place:"شركة الأمل — الموارد البشرية",no:"عرض ٤",stamp:"قرار إداري",
+ {icon:ico("trend"),t:"زيادة المرتبات",place:"شركة الأمل — الموارد البشرية",no:"عرض ٤",stamp:"قرار إداري",
   brief:"قرار الزيادة السنوية نزل وكل موظف ليه نسبته. الموارد البشرية عايزة المرتبات الجديدة قبل أول الشهر.",
   cols:["الموظف","المرتب الحالي","نسبة الزيادة"],
   rows:[["حسن",6000,0.07],["سامية",8500,0.1],["كمال",5000,0.05]],
@@ -3375,7 +3378,7 @@ var MXL_PCT=[
     need:850,raw:null,ans:"=B2*C2",hint:"=B2*C2"},
    {ask:"في G1 احسب إجمالي مرتبات الشركة بعد الزيادة: اجمع مرتب كل موظف بعد زيادته، مقرّب من غير كسور.",
     need:21020,raw:null,ans:"=ROUND(B1*(1+C1)+B2*(1+C2)+B3*(1+C3),0)",hint:"=ROUND(B1*(1+C1)+B2*(1+C2)+B3*(1+C3),0)"}]},
- {icon:"🎯",t:"حرب العروض",place:"مول النخبة — بين محلين",no:"عرض ٥",stamp:"مقارنة أسعار",
+ {icon:ico("target"),t:"حرب العروض",place:"مول النخبة — بين محلين",no:"عرض ٥",stamp:"مقارنة أسعار",
   brief:"نفس اللابتوب في محلين بسعرين وخصمين مختلفين. العميل واقف محتار — احسبها وقوله يروح فين.",
   cols:["المتجر","السعر","نسبة الخصم"],
   rows:[["محل النور",15000,0.1],["محل الهدى",14500,0.05]],
@@ -3413,7 +3416,7 @@ function mxlPct(){
  setV("mxlPct");mxCat=-1;setT("عروض المول");setBack(true);
  var done=(store.pct&&store.pct.done)||{};
  var dn=0;MXL_PCT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏷️ عروض المول</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("tag")+' عروض المول</h3>'
  +'<div class="sub">5 مواقف نسب مئوية حقيقية: خصومات وضريبة وعمولات وزيادة مرتب — من غير أي دالة جاهزة.<br>خلّصت '+dn+' من 15 عرض.</div></div>';
  MXL_PCT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxpctc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 حسبات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -3426,7 +3429,7 @@ function mxlPctCase(ci){
  var done=(store.pct&&store.pct.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏷️ العرض خلص ✓</h3><div class="sub">خلّصت حسبات "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("tag")+' العرض خلص ✓</h3><div class="sub">خلّصت حسبات "'+esc(cs.t)+'" — 3/3.</div>'
   +pctPaper(cs)
   +'<div class="row2"><button class="btn" id="pctBack">رجوع للعروض</button>'+(ci<MXL_PCT.length-1?'<button class="btn g" id="pctNext">العرض اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -3435,8 +3438,8 @@ function mxlPctCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🏷️ '+esc(cs.t)+'</span> <span class="chip">عرض '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("tag")+' '+esc(cs.t)+'</span> <span class="chip">عرض '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +pctPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -3472,7 +3475,7 @@ function mxlPctCase(ci){
 
 /* ---------- v89: حضور وانصراف — حسابات الوقت ---------- */
 var MXL_ATT=[
- {icon:"⏰",t:"يوم واحد في الشركة",place:"شركة الأمل — البوابة",no:"شيفت ١",stamp:"كشف حضور",
+ {icon:ico("clock"),t:"يوم واحد في الشركة",place:"شركة الأمل — البوابة",no:"شيفت ١",stamp:"كشف حضور",
   brief:"إكسل بيخزن الوقت كجزء من اليوم: الفرق بين الانصراف والحضور في 24 يديك ساعات الشغل. جرّبها على كشف النهارده.",
   cols:["الموظف","الحضور","الانصراف"],
   rows:[["حسن","9:00","17:30"],["سارة","8:45","16:00"],["عمرو","10:15","19:00"]],
@@ -3483,7 +3486,7 @@ var MXL_ATT=[
     need:7.25,raw:null,ans:"=ROUND((C2-B2)*24,2)",hint:"=ROUND((C2-B2)*24,2)"},
    {ask:"في G1 احسب ساعات شغل عمرو (صف 3).",
     need:8.75,raw:null,ans:"=ROUND((C3-B3)*24,2)",hint:"=ROUND((C3-B3)*24,2)"}]},
- {icon:"💸",t:"الأوفرتايم",place:"شركة الأمل — الحسابات",no:"شيفت ٢",stamp:"أوفرتايم",
+ {icon:ico("cash"),t:"الأوفرتايم",place:"شركة الأمل — الحسابات",no:"شيفت ٢",stamp:"أوفرتايم",
   brief:"القاعدة: أي ساعة فوق الـ8 بتتصرف أوفرتايم. يعني الأوفرتايم = أكبر رقم من (ساعات الشغل ناقص 8) وصفر — ودي شغلانة MAX.",
   cols:["الموظف","الحضور","الانصراف"],
   rows:[["وليد","9:00","19:15"],["منى","9:00","17:00"],["كريم","8:30","18:30"]],
@@ -3494,7 +3497,7 @@ var MXL_ATT=[
     need:0,raw:"MAX",ans:"=ROUND(MAX((C2-B2)*24-8,0),2)",hint:"=ROUND(MAX((C2-B2)*24-8,0),2)"},
    {ask:"في G1 احسب إجمالي أوفرتايم الفريق كله: اجمع أوفرتايم التلاتة بعلامة +.",
     need:4.25,raw:"MAX",ans:"=ROUND(MAX((C1-B1)*24-8,0)+MAX((C2-B2)*24-8,0)+MAX((C3-B3)*24-8,0),2)",hint:"=ROUND(MAX((C1-B1)*24-8,0)+MAX((C2-B2)*24-8,0)+MAX((C3-B3)*24-8,0),2)"}]},
- {icon:"🚨",t:"باب التأخير",place:"شركة الأمل — البوابة",no:"شيفت ٣",stamp:"قاعدة الخصم",
+ {icon:ico("warn"),t:"باب التأخير",place:"شركة الأمل — البوابة",no:"شيفت ٣",stamp:"قاعدة الخصم",
   brief:"بداية الشغل الرسمية 9:00 والسماح ربع ساعة. اللي بيتأخر أكتر من 15 دقيقة عليه خصم. الفرق في الوقت في 1440 يديك الدقايق.",
   cols:["الموظف","وقت الحضور"],
   rows:[["آية","8:55"],["يوسف","9:20"],["نادين","9:10"],["طارق","9:45"]],
@@ -3505,7 +3508,7 @@ var MXL_ATT=[
     need:"خصم",raw:"IF",ans:"=IF((B2-TIME(9,0,0))*1440>15,\"خصم\",\"مافيش خصم\")",hint:"=IF((B2-TIME(9,0,0))*1440>15,\"خصم\",\"مافيش خصم\")"},
    {ask:"في G1 عدّ كام موظف عليه خصم النهارده: اجمع أربع IF بترجع 1 أو 0، واحدة لكل صف.",
     need:2,raw:"IF",ans:"=IF((B1-TIME(9,0,0))*1440>15,1,0)+IF((B2-TIME(9,0,0))*1440>15,1,0)+IF((B3-TIME(9,0,0))*1440>15,1,0)+IF((B4-TIME(9,0,0))*1440>15,1,0)",hint:"=IF((B1-TIME(9,0,0))*1440>15,1,0)+IF((B2-TIME(9,0,0))*1440>15,1,0)+IF((B3-TIME(9,0,0))*1440>15,1,0)+IF((B4-TIME(9,0,0))*1440>15,1,0)"}]},
- {icon:"🏭",t:"شيفت الليل",place:"مصنع النور — ورديات",no:"شيفت ٤",stamp:"وردية ليلية",
+ {icon:ico("factory"),t:"شيفت الليل",place:"مصنع النور — ورديات",no:"شيفت ٤",stamp:"وردية ليلية",
   brief:"شيفت الليل بيبدأ قبل نص الليل ويخلص بعده — الطرح العادي هيديك رقم سالب! الحل: MOD(الفرق,1) بتلف اليوم وترجع الجزء الصح.",
   cols:["الشيفت","البداية","النهاية"],
   rows:[["شيفت أ","22:00","6:00"],["شيفت ب","20:30","4:15"],["شيفت الصبح","8:00","16:00"]],
@@ -3516,7 +3519,7 @@ var MXL_ATT=[
     need:7.75,raw:"MOD",ans:"=ROUND(MOD(C2-B2,1)*24,2)",hint:"=ROUND(MOD(C2-B2,1)*24,2)"},
    {ask:"في G1 احسب إجمالي ساعات الشيفتين الليليين مع بعض. (لاحظ إن نفس القاعدة شغالة على شيفت الصبح برضه — MOD مش بتبوظ الطرح العادي).",
     need:15.75,raw:"MOD",ans:"=ROUND(MOD(C1-B1,1)*24+MOD(C2-B2,1)*24,2)",hint:"=ROUND(MOD(C1-B1,1)*24+MOD(C2-B2,1)*24,2)"}]},
- {icon:"🧮",t:"مرتب الساعات",place:"ورشة الأسطى — الحسابات",no:"شيفت ٥",stamp:"أجر يومي",
+ {icon:ico("calc"),t:"مرتب الساعات",place:"ورشة الأسطى — الحسابات",no:"شيفت ٥",stamp:"أجر يومي",
   brief:"الورشة بتحاسب بالساعة وكل واحد ليه أجر مختلف. المرتب اليومي = ساعات الشغل في أجر الساعة.",
   cols:["العامل","الحضور","الانصراف","أجر الساعة"],
   rows:[["سمير","9:00","17:00",25],["هدى","10:00","18:30",30]],
@@ -3559,7 +3562,7 @@ function mxlAtt(){
  setV("mxlAtt");mxCat=-1;setT("حضور وانصراف");setBack(true);
  var done=(store.att&&store.att.done)||{};
  var dn=0;MXL_ATT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⏰ حضور وانصراف</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("clock")+' حضور وانصراف</h3>'
  +'<div class="sub">5 شيفتات حقيقية: ساعات الشغل والأوفرتايم وخصم التأخير وشيفت الليل — حسابات الوقت زي ما الموارد البشرية بتعملها.<br>خلّصت '+dn+' من 15 حسبة.</div></div>';
  MXL_ATT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxattc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 حسبات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -3572,7 +3575,7 @@ function mxlAttCase(ci){
  var done=(store.att&&store.att.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⏰ الشيفت خلص ✓</h3><div class="sub">خلّصت حسبات "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("clock")+' الشيفت خلص ✓</h3><div class="sub">خلّصت حسبات "'+esc(cs.t)+'" — 3/3.</div>'
   +attPaper(cs)
   +'<div class="row2"><button class="btn" id="attBack">رجوع للشيفتات</button>'+(ci<MXL_ATT.length-1?'<button class="btn g" id="attNext">الشيفت اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -3581,8 +3584,8 @@ function mxlAttCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">⏰ '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("clock")+' '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +attPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -3618,7 +3621,7 @@ function mxlAttCase(ci){
 
 /* ---------- v90: ملخص الأقسام — SUMIFS/AVERAGEIFS ---------- */
 var MXL_DPT=[
- {icon:"🗂️",t:"مبيعات الفروع",place:"شركة الأمل — الإدارة",no:"تقرير ١",stamp:"ملخص شهري",
+ {icon:ico("folder"),t:"مبيعات الفروع",place:"شركة الأمل — الإدارة",no:"تقرير ١",stamp:"ملخص شهري",
   brief:"المدير عايز ملخص مبيعات فرع المعادي من غير ما يفلتر بإيده. SUMIFS بتجمع بشرط — أو بشرطين — من غير ما تلمس الداتا.",
   cols:["الفرع","القسم","المبيعات"],
   rows:[["المعادي","أدوات",1200],["مدينة نصر","ملابس",800],["المعادي","أدوات",500],["المعادي","ملابس",950],["مدينة نصر","أدوات",700],["المعادي","ملابس",1100]],
@@ -3629,7 +3632,7 @@ var MXL_DPT=[
     need:1700,raw:"SUMIFS",ans:'=SUMIFS(C1:C6,A1:A6,"المعادي",B1:B6,"أدوات")',hint:'=SUMIFS(C1:C6,A1:A6,"المعادي",B1:B6,"أدوات")'},
    {ask:"في G1 احسب فرع المعادي بيمثل كام في المية من مبيعات الشركة كلها: SUMIFS على SUM في 100، مقرّبة من غير كسور.",
     need:71,raw:"SUMIFS",ans:'=ROUND(SUMIFS(C1:C6,A1:A6,"المعادي")/SUM(C1:C6)*100,0)',hint:'=ROUND(SUMIFS(C1:C6,A1:A6,"المعادي")/SUM(C1:C6)*100,0)'}]},
- {icon:"📊",t:"تقييم الخدمة",place:"شركة الأمل — الجودة",no:"تقرير ٢",stamp:"استبيان العملاء",
+ {icon:ico("chart"),t:"تقييم الخدمة",place:"شركة الأمل — الجودة",no:"تقرير ٢",stamp:"استبيان العملاء",
   brief:"العملاء قيّموا الخدمة من 5 في كل فرع وقسم. الجودة عايزة المتوسطات — AVERAGEIFS بتحسب متوسط بشرط.",
   cols:["الفرع","القسم","التقييم"],
   rows:[["المعادي","أدوات",4.5],["مدينة نصر","ملابس",3.5],["المعادي","أدوات",4],["المعادي","ملابس",4.8],["مدينة نصر","أدوات",3.9],["المعادي","ملابس",4.2]],
@@ -3640,7 +3643,7 @@ var MXL_DPT=[
     need:4.17,raw:"AVERAGEIFS",ans:'=ROUND(AVERAGEIFS(C1:C6,B1:B6,"ملابس"),2)',hint:'=ROUND(AVERAGEIFS(C1:C6,B1:B6,"ملابس"),2)'},
    {ask:"في G1 احسب متوسط قسم الأدوات في مدينة نصر بس — بشرطين.",
     need:3.9,raw:"AVERAGEIFS",ans:'=ROUND(AVERAGEIFS(C1:C6,A1:A6,"مدينة نصر",B1:B6,"أدوات"),2)',hint:'=ROUND(AVERAGEIFS(C1:C6,A1:A6,"مدينة نصر",B1:B6,"أدوات"),2)'}]},
- {icon:"🧾",t:"عدّ الفواتير",place:"شركة الأمل — الحسابات",no:"تقرير ٣",stamp:"جرد الفواتير",
+ {icon:ico("receipt"),t:"عدّ الفواتير",place:"شركة الأمل — الحسابات",no:"تقرير ٣",stamp:"جرد الفواتير",
   brief:"الحسابات بتسأل أسئلة عددية: كام فاتورة كبيرة؟ كام فاتورة في قسم معين في فرع معين؟ COUNTIF وCOUNTIFS هما الرد.",
   cols:["الفرع","القسم","قيمة الفاتورة"],
   rows:[["المعادي","أدوات",1200],["مدينة نصر","ملابس",800],["المعادي","أدوات",500],["المعادي","ملابس",950],["مدينة نصر","أدوات",700],["المعادي","ملابس",1100]],
@@ -3651,7 +3654,7 @@ var MXL_DPT=[
     need:1,raw:"COUNTIFS",ans:'=COUNTIFS(A1:A6,"مدينة نصر",B1:B6,"أدوات")',hint:'=COUNTIFS(A1:A6,"مدينة نصر",B1:B6,"أدوات")'},
    {ask:"في G1 عدّ كام فاتورة في المعادي قيمتها فوق 600 جنيه — شرط نص وشرط رقم في نفس الدالة.",
     need:3,raw:"COUNTIFS",ans:'=COUNTIFS(A1:A6,"المعادي",C1:C6,">600")',hint:'=COUNTIFS(A1:A6,"المعادي",C1:C6,">600")'}]},
- {icon:"🏆",t:"أعلى وأقل فاتورة",place:"شركة الأمل — الإدارة",no:"تقرير ٤",stamp:"القص واللزق",
+ {icon:ico("trophy"),t:"أعلى وأقل فاتورة",place:"شركة الأمل — الإدارة",no:"تقرير ٤",stamp:"القص واللزق",
   brief:"المدير عايز يعرف سقف وأرضية الفواتير في كل فرع. MAXIFS وMINIFS بيجيبوا الأعلى والأقل بشرط — من غير ترتيب ولا فلترة.",
   cols:["الفرع","القسم","قيمة الفاتورة"],
   rows:[["المعادي","أدوات",1200],["مدينة نصر","ملابس",800],["المعادي","أدوات",500],["المعادي","ملابس",950],["مدينة نصر","أدوات",700],["المعادي","ملابس",1100]],
@@ -3662,7 +3665,7 @@ var MXL_DPT=[
     need:500,raw:"MINIFS",ans:'=MINIFS(C1:C6,A1:A6,"المعادي")',hint:'=MINIFS(C1:C6,A1:A6,"المعادي")'},
    {ask:"في G1 احسب الفرق بين أعلى وأقل فاتورة في المعادي — الدالتين في معادلة واحدة.",
     need:700,raw:"MAXIFS",ans:'=MAXIFS(C1:C6,A1:A6,"المعادي")-MINIFS(C1:C6,A1:A6,"المعادي")',hint:'=MAXIFS(C1:C6,A1:A6,"المعادي")-MINIFS(C1:C6,A1:A6,"المعادي")'}]},
- {icon:"🧮",t:"تقرير المدير النهائي",place:"شركة الأمل — مكتب المدير",no:"تقرير ٥",stamp:"قرار نهائي",
+ {icon:ico("calc"),t:"تقرير المدير النهائي",place:"شركة الأمل — مكتب المدير",no:"تقرير ٥",stamp:"قرار نهائي",
   brief:"آخر تقرير قبل اجتماع الإدارة: كل اللي اتعلمته في الملفات اللي فاتت هيتركب في ثلاث حسبات تحسم القرار.",
   cols:["الفرع","القسم","المبيعات"],
   rows:[["المعادي","أدوات",1200],["مدينة نصر","ملابس",800],["المعادي","أدوات",500],["المعادي","ملابس",950],["مدينة نصر","أدوات",700],["المعادي","ملابس",1100]],
@@ -3695,7 +3698,7 @@ function mxlDpt(){
  setV("mxlDpt");mxCat=-1;setT("ملخص الأقسام");setBack(true);
  var done=(store.dpt&&store.dpt.done)||{};
  var dn=0;MXL_DPT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗂️ ملخص الأقسام</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("folder")+' ملخص الأقسام</h3>'
  +'<div class="sub">5 تقارير تجميع حقيقية: SUMIFS وAVERAGEIFS وCOUNTIFS وMAXIFS — البيفوت بس بالمعادلات.<br>خلّصت '+dn+' من 15 حسبة.</div></div>';
  MXL_DPT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxdptc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.place.split("—")[0])+' · 3 حسبات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -3708,7 +3711,7 @@ function mxlDptCase(ci){
  var done=(store.dpt&&store.dpt.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗂️ التقرير خلص ✓</h3><div class="sub">خلّصت حسبات "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("folder")+' التقرير خلص ✓</h3><div class="sub">خلّصت حسبات "'+esc(cs.t)+'" — 3/3.</div>'
   +dptPaper(cs)
   +'<div class="row2"><button class="btn" id="dptBack">رجوع للتقارير</button>'+(ci<MXL_DPT.length-1?'<button class="btn g" id="dptNext">التقرير اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -3717,8 +3720,8 @@ function mxlDptCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🗂️ '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("folder")+' '+esc(cs.t)+'</span> <span class="chip">حسبة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +dptPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -3754,7 +3757,7 @@ function mxlDptCase(ci){
 
 /* ---------- v91: مصلّح الأخطاء — IFERROR/IFNA/ISERROR ---------- */
 var MXL_ERR=[
- {icon:"➗",t:"القسمة على صفر",place:"شركة الأمل — متابعة الأهداف",no:"عطل ١",stamp:"#DIV/0!",
+ {icon:ico("divide"),t:"القسمة على صفر",place:"شركة الأمل — متابعة الأهداف",no:"عطل ١",stamp:"#DIV/0!",
   brief:"نسبة تحقيق الهدف = المبيعات ÷ الهدف. فرع ب هدفه صفر (لسه متحددش) فالمعادلة B2/C2 بتطلع #DIV/0! وبتبوظ التقرير. اخفي الغلط بـ IFERROR(المعادلة, القيمة البديلة).",
   cols:["الفرع","المبيعات","الهدف"],
   rows:[["فرع أ",50,100],["فرع ب",20,0],["فرع ج",30,60]],
@@ -3765,7 +3768,7 @@ var MXL_ERR=[
     need:"مفيش هدف",raw:"IFERROR",ans:'=IFERROR(B2/C2,"مفيش هدف")',hint:'=IFERROR(B2/C2,"مفيش هدف")'},
    {ask:"في G1 اجمع نسب التحقيق للتلات فروع وكل نسبة بتتغلف بـ IFERROR(...,0)، مقرّب لرقمين عشريين.",
     need:1,raw:"IFERROR",ans:"=ROUND(IFERROR(B1/C1,0)+IFERROR(B2/C2,0)+IFERROR(B3/C3,0),2)",hint:"=ROUND(IFERROR(B1/C1,0)+IFERROR(B2/C2,0)+IFERROR(B3/C3,0),2)"}]},
- {icon:"🔍",t:"اللي مش موجود",place:"سوبر ماركت البركة — الأسعار",no:"عطل ٢",stamp:"#N/A",
+ {icon:ico("search"),t:"اللي مش موجود",place:"سوبر ماركت البركة — الأسعار",no:"عطل ٢",stamp:"#N/A",
   brief:"VLOOKUP بتطلع #N/A لما الصنف مش في القايمة. الكاشير مش عايز يشوف غلط، عايز «مش موجود». IFERROR أو IFNA (بتصيد #N/A بس) هما الحل.",
   cols:["الصنف","السعر"],
   rows:[["شاي",12],["سكر",30],["زيت",65]],
@@ -3776,7 +3779,7 @@ var MXL_ERR=[
     need:"مش موجود",raw:"IFNA",ans:'=IFNA(VLOOKUP("عدس",A1:B3,2,FALSE),"مش موجود")',hint:'=IFNA(VLOOKUP("عدس",A1:B3,2,FALSE),"مش موجود")'},
    {ask:"في G1 احسب فاتورة فيها سكر وعدس: سعر السكر + سعر العدس، وأي صنف مش موجود يتحسب صفر (IFERROR حوالين كل VLOOKUP).",
     need:30,raw:"IFERROR",ans:'=IFERROR(VLOOKUP("سكر",A1:B3,2,FALSE),0)+IFERROR(VLOOKUP("عدس",A1:B3,2,FALSE),0)',hint:'=IFERROR(VLOOKUP("سكر",A1:B3,2,FALSE),0)+IFERROR(VLOOKUP("عدس",A1:B3,2,FALSE),0)'}]},
- {icon:"🔤",t:"نص وسط الأرقام",place:"شركة النور — المبيعات",no:"عطل ٣",stamp:"#VALUE!",
+ {icon:ico("numbers"),t:"نص وسط الأرقام",place:"شركة النور — المبيعات",no:"عطل ٣",stamp:"#VALUE!",
   brief:"في الخانة B2 مكتوب «غير متاح» بدل رقم. أي + أو - عليها بتطلع #VALUE!. هنا الأحسن تحل السبب الحقيقي: دوال بتتجاهل النص، مش تخبي الغلط.",
   cols:["البائع","المبيعات"],
   rows:[["أحمد",500],["سارة","غير متاح"],["خالد",300]],
@@ -3787,7 +3790,7 @@ var MXL_ERR=[
     need:2,raw:"COUNT",ans:"=COUNT(B1:B3)",hint:"=COUNT(B1:B3)"},
    {ask:"في G1 عدّ كام خانة فيها نص بدل رقم: IF(ISNUMBER(خانة),0,1) لكل واحدة من التلاتة وبعدين اجمعهم.",
     need:1,raw:"ISNUMBER",ans:"=IF(ISNUMBER(B1),0,1)+IF(ISNUMBER(B2),0,1)+IF(ISNUMBER(B3),0,1)",hint:"=IF(ISNUMBER(B1),0,1)+IF(ISNUMBER(B2),0,1)+IF(ISNUMBER(B3),0,1)"}]},
- {icon:"🩺",t:"كشّاف الأخطاء",place:"شركة الأمل — المراجعة",no:"عطل ٤",stamp:"ISERROR",
+ {icon:ico("hospital"),t:"كشّاف الأخطاء",place:"شركة الأمل — المراجعة",no:"عطل ٤",stamp:"ISERROR",
   brief:"المراجع مش عايز يخبي الغلط، عايز يعرف فين. ISERROR(معادلة) بترجع صح لو المعادلة غلط. جوه IF تقدر تكتب «غلط» أو «تمام» وتشوف المشاكل بعينك.",
   cols:["الفرع","المبيعات","الهدف"],
   rows:[["أ",50,0],["ب",20,0],["ج",30,60]],
@@ -3798,7 +3801,7 @@ var MXL_ERR=[
     need:"تمام",raw:"ISERROR",ans:'=IF(ISERROR(B3/C3),"غلط","تمام")',hint:'=IF(ISERROR(B3/C3),"غلط","تمام")'},
    {ask:"في G1 عدّ كام فرع حسابه غلط: التلات IF(ISERROR(...),1,0) بينهم علامة +.",
     need:2,raw:"ISERROR",ans:"=IF(ISERROR(B1/C1),1,0)+IF(ISERROR(B2/C2),1,0)+IF(ISERROR(B3/C3),1,0)",hint:"=IF(ISERROR(B1/C1),1,0)+IF(ISERROR(B2/C2),1,0)+IF(ISERROR(B3/C3),1,0)"}]},
- {icon:"🧯",t:"تقرير نضيف",place:"شركة الأمل — مكتب المدير",no:"عطل ٥",stamp:"قبل الاجتماع",
+ {icon:ico("wrench"),t:"تقرير نضيف",place:"شركة الأمل — مكتب المدير",no:"عطل ٥",stamp:"قبل الاجتماع",
   brief:"تقرير الاجتماع لازم يطلع من غير ولا خطأ. فرع 2 هدفه صفر. حل بالسبب والعلاج: IFERROR تخبي بس COUNTIF تفلتر الأهداف السليمة.",
   cols:["الفرع","المبيعات","الهدف"],
   rows:[["فرع 1",40,80],["فرع 2",25,0],["فرع 3",60,120]],
@@ -3836,7 +3839,7 @@ function mxlErr(){
  setV("mxlErr");mxCat=-1;setT("مصلّح الأخطاء");setBack(true);
  var done=(store.err&&store.err.done)||{};
  var dn=0;MXL_ERR.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧯 مصلّح الأخطاء</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("wrench")+' مصلّح الأخطاء</h3>'
  +'<div class="sub">5 أعطال حقيقية: #DIV/0! و#N/A و#VALUE! — تخبيها بـ IFERROR وIFNA، وتكشفها بـ ISERROR، وتفرّق بين «أخفي الغلط» و«أحل الغلط».<br>خلّصت '+dn+' من 15 إصلاح.</div></div>';
  MXL_ERR.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxerrc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv"><bdi dir="ltr">'+esc(cs.stamp)+'</bdi> · 3 إصلاحات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -3849,7 +3852,7 @@ function mxlErrCase(ci){
  var done=(store.err&&store.err.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧯 العطل اتصلّح ✓</h3><div class="sub">خلّصت إصلاحات "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("wrench")+' العطل اتصلّح ✓</h3><div class="sub">خلّصت إصلاحات "'+esc(cs.t)+'" — 3/3.</div>'
   +errPaper(cs)
   +'<div class="row2"><button class="btn" id="errBack">رجوع للأعطال</button>'+(ci<MXL_ERR.length-1?'<button class="btn g" id="errNext">العطل اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -3858,8 +3861,8 @@ function mxlErrCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🧯 '+esc(cs.t)+'</span> <span class="chip"><bdi dir="ltr">'+esc(cs.stamp)+'</bdi></span> <span class="chip">إصلاح '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("wrench")+' '+esc(cs.t)+'</span> <span class="chip"><bdi dir="ltr">'+esc(cs.stamp)+'</bdi></span> <span class="chip">إصلاح '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +errPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -3895,21 +3898,21 @@ function mxlErrCase(ci){
 
 /* ---------- v92: دوّر المعادلة — Evaluate Formula ---------- */
 var MXL_EV=[
- {icon:"🏷️",t:"سعر بعد الخصم",place:"مول النخبة — الكاشير",stamp:"خصم",
+ {icon:ico("tag"),t:"سعر بعد الخصم",place:"مول النخبة — الكاشير",stamp:"خصم",
   brief:"الكاشير كتب معادلة والسعر طلع غريب. فكّها من جوه لبرة: ابدأ بأصغر قوس واحسب قيمته، وبعدين اللي حواليه.",
   cells:{B1:850,C1:0.15},formula:"=ROUND(B1*(1-C1),0)",
   steps:[
    {expr:"1-C1",ask:"قيمة (1-C1) لوحدها كام؟",hint:"1 ناقص نسبة الخصم."},
    {expr:"B1*(1-C1)",ask:"قيمة B1*(1-C1) كام (من غير التقريب)؟",hint:"السعر في الناتج اللي حسبته في الخطوة اللي فاتت."},
    {expr:"ROUND(B1*(1-C1),0)",ask:"والمعادلة كلها طلعت كام؟",hint:"ROUND بتقرّب لأقرب رقم صحيح."}]},
- {icon:"🎓",t:"تقدير الطالب",place:"مدرسة المستقبل — الكنترول",stamp:"IF متداخلة",
+ {icon:ico("grad"),t:"تقدير الطالب",place:"مدرسة المستقبل — الكنترول",stamp:"IF متداخلة",
   brief:"IF جوه IF جوه IF. إكسل بيجرب الشرط الأول، لو مظبوط يوقف، لو لأ يكمّل للي بعده. اتبع نفس الخطوات.",
   cells:{B1:72},formula:'=IF(B1>=90,"ممتاز",IF(B1>=75,"جيد جداً",IF(B1>=60,"جيد","راسب")))',
   steps:[
    {expr:'IF(B1>=90,"ممتاز","لأ")',ask:"قيمة IF(B1>=90,\"ممتاز\",\"لأ\") كام؟ اكتب الكلمة.",hint:"72 أكبر من أو يساوي 90؟"},
    {expr:'IF(B1>=75,"جيد جداً","لأ")',ask:"قيمة IF(B1>=75,\"جيد جداً\",\"لأ\") كام؟",hint:"72 أكبر من أو يساوي 75؟"},
    {expr:'IF(B1>=90,"ممتاز",IF(B1>=75,"جيد جداً",IF(B1>=60,"جيد","راسب")))',ask:"والمعادلة كلها طلعت إيه؟",hint:"أول شرط مظبوط هو اللي بيحدد النتيجة."}]},
- {icon:"📊",t:"نسبة النجاح",place:"مدرسة المستقبل — الكنترول",stamp:"COUNTIF",
+ {icon:ico("chart"),t:"نسبة النجاح",place:"مدرسة المستقبل — الكنترول",stamp:"COUNTIF",
   cells:{B1:40,B2:75,B3:90,B4:55,B5:80},
   brief:"معادلة نسبة نجاح من ثلاث دوال متداخلة. فكّها دالة دالة.",
   formula:'=ROUND(COUNTIF(B1:B5,">=60")/COUNT(B1:B5)*100,0)',
@@ -3917,7 +3920,7 @@ var MXL_EV=[
    {expr:'COUNTIF(B1:B5,">=60")',ask:"قيمة COUNTIF(B1:B5,\">=60\") كام؟",hint:"كام درجة 60 أو أكتر؟"},
    {expr:"COUNT(B1:B5)",ask:"قيمة COUNT(B1:B5) كام؟",hint:"COUNT بتعدّ الخلايا اللي فيها أرقام."},
    {expr:'ROUND(COUNTIF(B1:B5,">=60")/COUNT(B1:B5)*100,0)',ask:"والمعادلة كلها طلعت كام؟",hint:"الناجحين ÷ كل الطلبة × 100."}]},
- {icon:"✂️",t:"اسم نضيف",place:"شركة النور — الداتا",stamp:"نصوص",
+ {icon:ico("scissors"),t:"اسم نضيف",place:"شركة النور — الداتا",stamp:"نصوص",
   cells:{A1:"ahmed   ali"},
   brief:"الاسم واصل بمسافات زيادة بين الكلمتين. المعادلة بتنضّفه وتاخد منه جزء وتكبّره. فكّها من جوه.",
   formula:"=UPPER(LEFT(TRIM(A1),5))",
@@ -3925,7 +3928,7 @@ var MXL_EV=[
    {expr:"TRIM(A1)",ask:"قيمة TRIM(A1) كام؟ اكتب الاسم بمسافة واحدة بين الكلمتين.",hint:"TRIM بتسيب مسافة واحدة بس بين الكلمات."},
    {expr:"LEFT(TRIM(A1),5)",ask:"قيمة LEFT(TRIM(A1),5) كام؟",hint:"أول 5 حروف من الاسم بعد التنضيف."},
    {expr:"UPPER(LEFT(TRIM(A1),5))",ask:"والمعادلة كلها طلعت إيه؟",hint:"UPPER بتكبّر الحروف الإنجليزي."}]},
- {icon:"💼",t:"مكافأة البائع",place:"شركة الأمل — المبيعات",stamp:"AND",
+ {icon:ico("briefcase"),t:"مكافأة البائع",place:"شركة الأمل — المبيعات",stamp:"AND",
   cells:{B1:12000,C1:1},
   brief:"البائع ياخد 5% مكافأة لو مبيعاته 10000 أو أكتر وغيابه يومين أو أقل. شوف المعادلة هتطلّع كام.",
   formula:"=IF(AND(B1>=10000,C1<=2),B1*0.05,0)",
@@ -3953,7 +3956,7 @@ function mxlEv(){
  setV("mxlEv");mxCat=-1;setT("دوّر المعادلة");setBack(true);
  var done=(store.ev&&store.ev.done)||{};
  var dn=0;MXL_EV.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔁 دوّر المعادلة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("repeat")+' دوّر المعادلة</h3>'
  +'<div class="sub">5 معادلات طويلة تفكّها من جوه لبرة زي «Evaluate Formula»: كل خطوة تكتب قيمتها، لحد النتيجة النهائية.<br>خلّصت '+dn+' من 15 خطوة.</div></div>';
  MXL_EV.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxevc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.stamp)+' · 3 خطوات'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -3966,7 +3969,7 @@ function mxlEvCase(ci){
  var done=(store.ev&&store.ev.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔁 فكّيتها ✓</h3><div class="sub">فكّيت معادلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("repeat")+' فكّيتها ✓</h3><div class="sub">فكّيت معادلة "'+esc(cs.t)+'" — 3/3.</div>'
   +evPaper(cs)
   +'<div class="row2"><button class="btn" id="evBack">رجوع للمعادلات</button>'+(ci<MXL_EV.length-1?'<button class="btn g" id="evNext">المعادلة اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -3976,8 +3979,8 @@ function mxlEvCase(ci){
  }
  var q=cs.steps[qi];
  var need=evCalc(cs,q.expr);
- var h=lifeCSS()+'<div class="card"><span class="chip">🔁 '+esc(cs.t)+'</span> <span class="chip">خطوة '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("repeat")+' '+esc(cs.t)+'</span> <span class="chip">خطوة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +evPaper(cs)
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'<div dir="ltr" style="text-align:left;font-family:monospace;font-size:13px;margin-top:4px;word-break:break-all">'+esc(q.expr)+'</div></div>'
  +mxlHowBox("ev",ci,qi)+'<input id="mxin" class="cin" style="text-align:center" placeholder="اكتب النتيجة هنا (رقم أو كلمة)" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -4007,35 +4010,35 @@ function mxlEvCase(ci){
 
 /* ---------- v93: فاتورة الكهربا — شرائح IF/MIN/MAX ---------- */
 var MXL_BL=[
- {icon:"💡",t:"سعر الكيلو",place:"شركة الكهربا — العدّادات",tag:"شريحة واحدة",
+ {icon:ico("bulb"),t:"سعر الكيلو",place:"شركة الكهربا — العدّادات",tag:"شريحة واحدة",
   brief:"سعر الكيلووات 0.5 جنيه. فاتورة العميل = الاستهلاك × السعر. العداد بيتقرا في الخانة B وكل عميل في صف.",
   cols:["العميل","الاستهلاك"],rows:[["أحمد",40],["منى",80]],
   qs:[
    {ask:"في G1 احسب فاتورة أحمد (B1) بسعر 0.5 للكيلو.",need:20,raw:"B1",ans:"=B1*0.5",hint:"=B1*0.5",alt:{B1:100},altNeed:50},
    {ask:"في G1 فاتورة منى (B2) بنفس السعر + 5 جنيه رسوم خدمة ثابتة.",need:45,raw:"B2",ans:"=B2*0.5+5",hint:"=B2*0.5+5",alt:{B2:10},altNeed:10},
    {ask:"في G1 إجمالي فواتير الاتنين: اجمع الاستهلاك بـ SUM(B1:B2) واضرب في 0.5.",need:60,raw:"SUM",ans:"=SUM(B1:B2)*0.5",hint:"=SUM(B1:B2)*0.5",alt:{B1:10,B2:10},altNeed:10}]},
- {icon:"🪜",t:"شريحتين",place:"شركة الكهربا — الشرايح",tag:"IF و MIN/MAX",
+ {icon:ico("numbers"),t:"شريحتين",place:"شركة الكهربا — الشرايح",tag:"IF و MIN/MAX",
   brief:"أول 50 كيلو بـ 0.5 جنيه، وأي كيلو بعد الـ 50 بـ 0.8 جنيه. يعني اللي استهلك 80 بيدفع 50×0.5 + 30×0.8.",
   cols:["العميل","الاستهلاك"],rows:[["خالد",80],["هدى",30]],
   qs:[
    {ask:"في G1 فاتورة خالد (B1) بـ IF: لو B1 أقل من أو يساوي 50 يبقى B1*0.5، غير كده 50*0.5+(B1-50)*0.8.",need:49,raw:"IF",ans:"=IF(B1<=50,B1*0.5,50*0.5+(B1-50)*0.8)",hint:"=IF(B1<=50,B1*0.5,50*0.5+(B1-50)*0.8)",alt:{B1:30},altNeed:15},
    {ask:"في G1 نفس فاتورة خالد من غير IF: MIN(B1,50)*0.5 + MAX(B1-50,0)*0.8.",need:49,raw:"MAX",ans:"=MIN(B1,50)*0.5+MAX(B1-50,0)*0.8",hint:"=MIN(B1,50)*0.5+MAX(B1-50,0)*0.8",alt:{B1:30},altNeed:15},
    {ask:"في G1 فاتورة هدى (B2) بطريقة MIN/MAX، وراجع إنها مبتدفعش من الشريحة التانية.",need:15,raw:"MIN",ans:"=MIN(B2,50)*0.5+MAX(B2-50,0)*0.8",hint:"=MIN(B2,50)*0.5+MAX(B2-50,0)*0.8",alt:{B2:100},altNeed:65}]},
- {icon:"🏢",t:"تلات شرائح",place:"شركة الكهربا — الشقق",tag:"MIN و MAX مركبين",
+ {icon:ico("bank"),t:"تلات شرائح",place:"شركة الكهربا — الشقق",tag:"MIN و MAX مركبين",
   brief:"لحد 50 كيلو بـ 0.5، من 51 لـ 100 بـ 0.8، وفوق الـ 100 بـ 1.2. كل شريحة بتتحسب لوحدها: الكمية اللي وقعت فيها × سعرها.",
   cols:["العميل","الاستهلاك"],rows:[["سامي",130],["نور",70]],
   qs:[
    {ask:"في G1 فاتورة سامي (B1): MIN(B1,50)*0.5 + MAX(MIN(B1,100)-50,0)*0.8 + MAX(B1-100,0)*1.2.",need:101,raw:"MIN",ans:"=MIN(B1,50)*0.5+MAX(MIN(B1,100)-50,0)*0.8+MAX(B1-100,0)*1.2",hint:"=MIN(B1,50)*0.5+MAX(MIN(B1,100)-50,0)*0.8+MAX(B1-100,0)*1.2",alt:{B1:70},altNeed:41},
    {ask:"في G1 فاتورة نور (B2) بنفس المعادلة بس على B2.",need:41,raw:"MAX",ans:"=MIN(B2,50)*0.5+MAX(MIN(B2,100)-50,0)*0.8+MAX(B2-100,0)*1.2",hint:"=MIN(B2,50)*0.5+MAX(MIN(B2,100)-50,0)*0.8+MAX(B2-100,0)*1.2",alt:{B2:130},altNeed:101},
    {ask:"في G1 فاتورة سامي (B1) بعد إضافة 7 جنيه خدمة ثابتة.",need:108,raw:"MIN",ans:"=MIN(B1,50)*0.5+MAX(MIN(B1,100)-50,0)*0.8+MAX(B1-100,0)*1.2+7",hint:"=MIN(B1,50)*0.5+MAX(MIN(B1,100)-50,0)*0.8+MAX(B1-100,0)*1.2+7",alt:{B1:70},altNeed:48}]},
- {icon:"🧾",t:"الحد الأدنى للفاتورة",place:"شركة الكهربا — الحد الأدنى",tag:"MAX",
+ {icon:ico("receipt"),t:"الحد الأدنى للفاتورة",place:"شركة الكهربا — الحد الأدنى",tag:"MAX",
   brief:"السعر 0.5 للكيلو، بس مهما كان الاستهلاك قليل الفاتورة مش بتقل عن 15 جنيه. MAX(15, الحسبة) بتحل المشكلة.",
   cols:["العميل","الاستهلاك"],rows:[["عمرو",20],["ليلى",90]],
   qs:[
    {ask:"في G1 فاتورة عمرو (B1) مع الحد الأدنى 15: MAX(15,B1*0.5).",need:15,raw:"MAX",ans:"=MAX(15,B1*0.5)",hint:"=MAX(15,B1*0.5)",alt:{B1:100},altNeed:50},
    {ask:"في G1 فاتورة ليلى (B2) بنفس القاعدة.",need:45,raw:"MAX",ans:"=MAX(15,B2*0.5)",hint:"=MAX(15,B2*0.5)",alt:{B2:10},altNeed:15},
    {ask:"في G1 فاتورة عمرو بعد ضريبة 14% (اضرب في 1.14) ومقرّبة لرقمين عشريين.",need:17.1,raw:"ROUND",ans:"=ROUND(MAX(15,B1*0.5)*1.14,2)",hint:"=ROUND(MAX(15,B1*0.5)*1.14,2)",alt:{B1:100},altNeed:57}]},
- {icon:"🎁",t:"خصم التوفير",place:"شركة الكهربا — مكافأة التوفير",tag:"IF",
+ {icon:ico("gift"),t:"خصم التوفير",place:"شركة الكهربا — مكافأة التوفير",tag:"IF",
   brief:"السعر 0.6 للكيلو. اللي يستهلك أقل من 100 كيلو ياخد خصم 10% (يدفع 90%). غير كده يدفع كامل.",
   cols:["العميل","الاستهلاك"],rows:[["رامي",80],["سلمى",150]],
   qs:[
@@ -4069,7 +4072,7 @@ function mxlBl(){
  setV("mxlBl");mxCat=-1;setT("فاتورة الكهربا");setBack(true);
  var done=(store.bl&&store.bl.done)||{};
  var dn=0;MXL_BL.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💡 فاتورة الكهربا</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bulb")+' فاتورة الكهربا</h3>'
  +'<div class="sub">5 أنواع فواتير كهربا: سعر ثابت، شرايح، حد أدنى وخصم — ابني المعادلة بـ IF وMIN وMAX والفاتورة تتحسب صح لأي استهلاك.<br>خلّصت '+dn+' من 15 فاتورة.</div></div>';
  MXL_BL.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxblc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 فواتير'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -4082,7 +4085,7 @@ function mxlBlCase(ci){
  var done=(store.bl&&store.bl.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧯 الفواتير اتحسبت ✓</h3><div class="sub">خلّصت فواتير "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("wrench")+' الفواتير اتحسبت ✓</h3><div class="sub">خلّصت فواتير "'+esc(cs.t)+'" — 3/3.</div>'
   +blPaper(cs)
   +'<div class="row2"><button class="btn" id="blBack">رجوع للفواتير</button>'+(ci<MXL_BL.length-1?'<button class="btn g" id="blNext">النوع اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -4091,8 +4094,8 @@ function mxlBlCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">💡 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">فاتورة '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("bulb")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">فاتورة '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +blPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -4129,35 +4132,35 @@ function mxlBlCase(ci){
 
 /* ---------- v94: ترتيب الدوري — RANK/COUNTIFS/INDEX-MATCH ---------- */
 var MXL_LG=[
- {icon:"🥇",t:"المركز بالنقاط",place:"دوري المحترفين — الجدول",tag:"RANK",
+ {icon:ico("medal"),t:"المركز بالنقاط",place:"دوري المحترفين — الجدول",tag:"RANK",
   brief:"الدوري فيه 5 فرق. الترتيب بيتحسب بالنقاط: الأكتر نقاط هو رقم 1. RANK(النقاط, النطاق) بتقولك المركز من غير ما ترتب الجدول.",
   cols:["الفريق","النقاط","فرق الأهداف"],rows:[["الأهلي", 45, 12], ["الزمالك", 38, 8], ["بيراميدز", 30, 5], ["سموحة", 22, -3], ["الإسماعيلي", 15, -6]],
   qs:[
    {ask:"في G1 اعرف مركز بيراميدز (B3) بين الفرق بـ RANK(B3,B1:B5).",need:3,raw:"RANK",ans:"=RANK(B3,B1:B5)",hint:"=RANK(B3,B1:B5)",alt:{"B3": 50},altNeed:1},
    {ask:"في G1 اعرف مركز سموحة (B4) من الآخر: ضيف 1 كمعامل تالت في RANK عشان الترتيب يبقى من الأقل.",need:2,raw:"RANK",ans:"=RANK(B4,B1:B5,1)",hint:"=RANK(B4,B1:B5,1)",alt:{"B4": 5},altNeed:1},
    {ask:"في G1 اكتب «دوري الأبطال» لو مركز الزمالك (B2) أول 2، وغير كده «عادي». استخدم IF مع RANK.",need:"دوري الأبطال",raw:"IF",ans:"=IF(RANK(B2,B1:B5)<=2,\"دوري الأبطال\",\"عادي\")",hint:"=IF(RANK(B2,B1:B5)<=2,\"دوري الأبطال\",\"عادي\")",alt:{"B2": 10},altNeed:"عادي"}]},
- {icon:"🤝",t:"تعادل في النقاط",place:"دوري المحترفين — تعادل",tag:"RANK مرتين",
+ {icon:ico("handshake"),t:"تعادل في النقاط",place:"دوري المحترفين — تعادل",tag:"RANK مرتين",
   brief:"الأهلي والزمالك معاهم 30 نقطة. RANK بتدي الاتنين نفس المركز، ولازم نفرق بينهم.",
   cols:["الفريق","النقاط","فرق الأهداف"],rows:[["الأهلي", 30, 10], ["الزمالك", 30, 12], ["بيراميدز", 25, 5], ["سموحة", 20, -2], ["الإسماعيلي", 20, -4]],
   qs:[
    {ask:"في G1 اعرف مركز الأهلي (B1) بـ RANK وشوف إن الزمالك ليه نفس المركز.",need:1,raw:"RANK",ans:"=RANK(B1,B1:B5)",hint:"=RANK(B1,B1:B5)",alt:{"B1": 10},altNeed:5},
    {ask:"في G1 فك التعادل للأهلي: RANK(B1,B1:B5) + COUNTIFS(B1:B5,B1,C1:C5,\">\"&C1) — يعني كام فريق بنفس النقاط وفرق أهدافه أحسن.",need:2,raw:"COUNTIFS",ans:"=RANK(B1,B1:B5)+COUNTIFS(B1:B5,B1,C1:C5,\">\"&C1)",hint:"=RANK(B1,B1:B5)+COUNTIFS(B1:B5,B1,C1:C5,\">\"&C1)",alt:{"C1": 20},altNeed:1},
    {ask:"في G1 نفس فك التعادل للزمالك (B2/C2).",need:1,raw:"COUNTIFS",ans:"=RANK(B2,B1:B5)+COUNTIFS(B1:B5,B2,C1:C5,\">\"&C2)",hint:"=RANK(B2,B1:B5)+COUNTIFS(B1:B5,B2,C1:C5,\">\"&C2)",alt:{"C2": -10},altNeed:2}]},
- {icon:"⚔️",t:"فرق الأهداف",place:"دوري المحترفين — القمة",tag:"COUNTIFS",
+ {icon:ico("swords"),t:"فرق الأهداف",place:"دوري المحترفين — القمة",tag:"COUNTIFS",
   brief:"تلات فرق معاهم 28 نقطة. القاعدة: مركزك = RANK + عدد الفرق اللي بنفس نقاطك وفرق أهدافها أكبر من فرقك.",
   cols:["الفريق","النقاط","فرق الأهداف"],rows:[["المصري", 28, 8], ["الاتحاد", 28, 3], ["طلائع الجيش", 28, -1], ["إنبي", 15, -2], ["الجونة", 15, -5]],
   qs:[
    {ask:"في G1 المركز النهائي للمصري (B1) بفك التعادل.",need:1,raw:"COUNTIFS",ans:"=RANK(B1,B1:B5)+COUNTIFS(B1:B5,B1,C1:C5,\">\"&C1)",hint:"=RANK(B1,B1:B5)+COUNTIFS(B1:B5,B1,C1:C5,\">\"&C1)",alt:{"C1": -10},altNeed:3},
    {ask:"في G1 المركز النهائي للاتحاد (B2).",need:2,raw:"COUNTIFS",ans:"=RANK(B2,B1:B5)+COUNTIFS(B1:B5,B2,C1:C5,\">\"&C2)",hint:"=RANK(B2,B1:B5)+COUNTIFS(B1:B5,B2,C1:C5,\">\"&C2)",alt:{"C2": 20},altNeed:1},
    {ask:"في G1 المركز النهائي للجونة (B5).",need:5,raw:"COUNTIFS",ans:"=RANK(B5,B1:B5)+COUNTIFS(B1:B5,B5,C1:C5,\">\"&C5)",hint:"=RANK(B5,B1:B5)+COUNTIFS(B1:B5,B5,C1:C5,\">\"&C5)",alt:{"C5": 0},altNeed:4}]},
- {icon:"🏅",t:"مين صاحب المركز",place:"دوري المحترفين — اسم الفريق",tag:"INDEX و MATCH و LARGE",
+ {icon:ico("medal"),t:"مين صاحب المركز",place:"دوري المحترفين — اسم الفريق",tag:"INDEX و MATCH و LARGE",
   brief:"مش عايز الرقم، عايز اسم الفريق. LARGE(النقاط,ن) بتجيب النقطة رقم ن من فوق، وMATCH بتلاقي صفها، وINDEX بتجيب الاسم.",
   cols:["الفريق","النقاط","فرق الأهداف"],rows:[["الأهلي", 41, 9], ["الزمالك", 36, 6], ["بيراميدز", 33, 4], ["سموحة", 27, -1], ["المقاولون", 19, -7]],
   qs:[
    {ask:"في G1 اسم المتصدر: INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0)).",need:"الأهلي",raw:"INDEX",ans:"=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))",alt:{"B5": 99},altNeed:"المقاولون"},
    {ask:"في G1 اسم صاحب المركز التالت بـ LARGE(B1:B5,3) جوه MATCH.",need:"بيراميدز",raw:"LARGE",ans:"=INDEX(A1:A5,MATCH(LARGE(B1:B5,3),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(LARGE(B1:B5,3),B1:B5,0))",alt:{"B1": 30, "B2": 10, "B3": 50, "B4": 20, "B5": 40},altNeed:"الأهلي"},
    {ask:"في G1 اسم صاحب المركز الأخير بـ MIN.",need:"المقاولون",raw:"MIN",ans:"=INDEX(A1:A5,MATCH(MIN(B1:B5),B1:B5,0))",hint:"=INDEX(A1:A5,MATCH(MIN(B1:B5),B1:B5,0))",alt:{"B1": 1},altNeed:"الأهلي"}]},
- {icon:"🏃",t:"المطاردة",place:"دوري المحترفين — الصراع",tag:"LARGE و COUNTIF",
+ {icon:ico("run"),t:"المطاردة",place:"دوري المحترفين — الصراع",tag:"LARGE و COUNTIF",
   brief:"الجماهير بتسأل: الفرق بين الأول والتاني كام؟ وكام فريق لسه في السباق؟ كلها أرقام من نفس العمود.",
   cols:["الفريق","النقاط","فرق الأهداف"],rows:[["الأهلي", 52, 15], ["الزمالك", 49, 11], ["بيراميدز", 47, 8], ["سموحة", 40, 1], ["إنبي", 31, -6]],
   qs:[
@@ -4191,7 +4194,7 @@ function mxlLg(){
  setV("mxlLg");mxCat=-1;setT("ترتيب الدوري");setBack(true);
  var done=(store.lg&&store.lg.done)||{};
  var dn=0;MXL_LG.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏆 ترتيب الدوري</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("trophy")+' ترتيب الدوري</h3>'
  +'<div class="sub">5 جداول دوري: RANK للمركز، COUNTIFS لفك التعادل بفرق الأهداف، وINDEX/MATCH/LARGE لاسم صاحب المركز.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_LG.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxlgc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':''+(cd===3?' ✓':''))+'</span></div><div class="st">‹</div></div>';
@@ -4204,7 +4207,7 @@ function mxlLgCase(ci){
  var done=(store.lg&&store.lg.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧯 الجدول اتظبط ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("wrench")+' الجدول اتظبط ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +lgPaper(cs)
   +'<div class="row2"><button class="btn" id="lgBack">رجوع للجداول</button>'+(ci<MXL_LG.length-1?'<button class="btn g" id="lgNext">الجدول اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -4213,8 +4216,8 @@ function mxlLgCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h=lifeCSS()+'<div class="card"><span class="chip">🏆 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("trophy")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +lgPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
@@ -4251,35 +4254,35 @@ function mxlLgCase(ci){
 
 /* ---------- v95: قفل الخانة بـ $ ---------- */
 var MXL_AB=[
- {icon:"🧾",t:"نسبة الضريبة",tag:"خانة واحدة مقفولة",
+ {icon:ico("receipt"),t:"نسبة الضريبة",tag:"خانة واحدة مقفولة",
   brief:"3 أصناف أسعارها في B2:B4، ونسبة الضريبة 14% في E1. هتكتب المعادلة في أول خانة وتسحبها لتحت، فلازم نسبة الضريبة تفضل واقفة على E1 مهما سحبت. القفل: $E$1.",
   cells:{"A1": "الصنف", "B1": "السعر", "D1": "الضريبة", "E1": 0.14, "A2": "قلم", "B2": 100, "A3": "كراسة", "B3": 200, "A4": "شنطة", "B4": 300},
   qs:[
    {ask:"اكتب في C2 قيمة الضريبة (السعر × النسبة) وهتتسحب لحد C4.",origin:"C2",nr:3,nc:1,ans:"=B2*$E$1",hint:"=B2*$E$1",need:[[14], [28], [42]]},
    {ask:"اكتب في C2 السعر بعد الضريبة: السعر + السعر × النسبة.",origin:"C2",nr:3,nc:1,ans:"=B2+B2*$E$1",hint:"=B2+B2*$E$1",need:[[114], [228], [342]]},
    {ask:"اكتب في C2 السعر بعد خصم بنفس النسبة (1 - النسبة) ومقرّب لأقرب جنيه بـ ROUND.",origin:"C2",nr:3,nc:1,ans:"=ROUND(B2*(1-$E$1),0)",hint:"=ROUND(B2*(1-$E$1),0)",need:[[86], [172], [258]]}]},
- {icon:"✖️",t:"جدول الضرب",tag:"قفل الصف والعمود",
+ {icon:ico("times"),t:"جدول الضرب",tag:"قفل الصف والعمود",
   brief:"الكميات في A2:A4 (1 و2 و3) والأسعار في B1:D1 (10 و20 و30). كل خانة = كمية × سعر. لما تسحب يمين لازم الكمية تفضل في عمود A، ولما تسحب تحت لازم السعر يفضل في صف 1. يعني $A2 و B$1.",
   cells:{"A1": "كمية", "B1": 10, "C1": 20, "D1": 30, "F1": 0.1, "F2": 5, "A2": 1, "A3": 2, "A4": 3},
   qs:[
    {ask:"اكتب في B2 الكمية × السعر وهتتسحب على B2:D4 (9 خانات).",origin:"B2",nr:3,nc:3,ans:"=$A2*B$1",hint:"=$A2*B$1",need:[[10, 20, 30], [20, 40, 60], [30, 60, 90]]},
    {ask:"اكتب في B2 الكمية × السعر بعد خصم 10% اللي في F1.",origin:"B2",nr:3,nc:3,ans:"=$A2*B$1*(1-$F$1)",hint:"=$A2*B$1*(1-$F$1)",need:[[9, 18, 27], [18, 36, 54], [27, 54, 81]]},
    {ask:"اكتب في B2 الكمية × السعر + 5 جنيه شحن ثابتة في F2.",origin:"B2",nr:3,nc:3,ans:"=$A2*B$1+$F$2",hint:"=$A2*B$1+$F$2",need:[[15, 25, 35], [25, 45, 65], [35, 65, 95]]}]},
- {icon:"💼",t:"الراتب وسيناريوهات الزيادة",tag:"قفل الصف والعمود",
+ {icon:ico("briefcase"),t:"الراتب وسيناريوهات الزيادة",tag:"قفل الصف والعمود",
   brief:"الرواتب في A2:A4 (4000 و5000 و6000) وسيناريوهات الزيادة في B1:D1 (5% و10% و15%). كل صف راتب وكل عمود سيناريو.",
   cells:{"A1": "الراتب", "B1": 0.05, "C1": 0.1, "D1": 0.15, "F1": 100, "A2": 4000, "A3": 5000, "A4": 6000},
   qs:[
    {ask:"اكتب في B2 الراتب بعد الزيادة: الراتب × (1 + نسبة السيناريو) وهتتسحب على B2:D4.",origin:"B2",nr:3,nc:3,ans:"=$A2*(1+B$1)",hint:"=$A2*(1+B$1)",need:[[4200, 4400, 4600], [5250, 5500, 5750], [6300, 6600, 6900]]},
    {ask:"اكتب في B2 مبلغ الزيادة بس (الراتب × النسبة).",origin:"B2",nr:3,nc:3,ans:"=$A2*B$1",hint:"=$A2*B$1",need:[[200, 400, 600], [250, 500, 750], [300, 600, 900]]},
    {ask:"اكتب في B2 الراتب بعد الزيادة ناقص 100 جنيه تأمين ثابتة في F1، مقرّب بـ ROUND لأقرب جنيه.",origin:"B2",nr:3,nc:3,ans:"=ROUND($A2*(1+B$1)-$F$1,0)",hint:"=ROUND($A2*(1+B$1)-$F$1,0)",need:[[4100, 4300, 4500], [5150, 5400, 5650], [6200, 6500, 6800]]}]},
- {icon:"🥧",t:"نسبة من الإجمالي",tag:"خانة واحدة مقفولة",
+ {icon:ico("cake"),t:"نسبة من الإجمالي",tag:"خانة واحدة مقفولة",
   brief:"مبيعات 3 فروع في B2:B4 والإجمالي في B5 (=SUM). كل فرع نسبته من الإجمالي، والإجمالي لازم يتقفل $B$5 وإلا هيتحرك لتحت ويطلع فاضي.",
   cells:{"A1": "الفرع", "B1": "المبيعات", "A2": "فرع 1", "B2": 200, "A3": "فرع 2", "B3": 300, "A4": "فرع 3", "B4": 500, "A5": "الإجمالي", "B5": "=SUM(B2:B4)", "E1": 50000},
   qs:[
    {ask:"اكتب في C2 نسبة الفرع من الإجمالي (المبيعات ÷ الإجمالي) وهتتسحب لتحت.",origin:"C2",nr:3,nc:1,ans:"=B2/$B$5",hint:"=B2/$B$5",need:[[0.2], [0.3], [0.5]]},
    {ask:"اكتب في C2 النسبة كرقم من 100 (اضرب في 100 وقرّب بـ ROUND لأقرب رقم صحيح).",origin:"C2",nr:3,nc:1,ans:"=ROUND(B2/$B$5*100,0)",hint:"=ROUND(B2/$B$5*100,0)",need:[[20], [30], [50]]},
    {ask:"اكتب في C2 نصيب الفرع من ميزانية الإعلانات اللي في E1: النسبة × E1.",origin:"C2",nr:3,nc:1,ans:"=B2/$B$5*$E$1",hint:"=B2/$B$5*$E$1",need:[[10000], [15000], [25000]]}]},
- {icon:"💱",t:"أسعار الصرف",tag:"قفل الصف والعمود",
+ {icon:ico("cash"),t:"أسعار الصرف",tag:"قفل الصف والعمود",
   brief:"الأسعار بالجنيه في A2:A4 (500 و1200 و2500). سعر الدولار 0.02 في C1 وسعر اليورو 0.018 في D1، ورسوم 1 في F1.",
   cells:{"A1": "جنيه", "C1": 0.02, "D1": 0.018, "F1": 1, "A2": 500, "A3": 1200, "A4": 2500},
   qs:[
@@ -4367,7 +4370,7 @@ function mxlAb(){
  setV("mxlAb");mxCat=-1;setT("قفل الخانة بـ $");setBack(true);
  var done=(store.ab&&store.ab.done)||{};
  var dn=0;MXL_AB.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📌 قفل الخانة بـ $</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("pin")+' قفل الخانة بـ $</h3>'
  +'<div class="sub">5 جداول تتعلّم فيها تسحب المعادلة من غير ما تتكسر: $E$1 للخانة الثابتة، و$A2 وB$1 لقفل العمود أو الصف بس. التطبيق بيسحب معادلتك على كل الخانات ويوريك فين اتكسرت.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_AB.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxabc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -4380,7 +4383,7 @@ function mxlAbCase(ci){
  var done=(store.ab&&store.ab.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📌 الجدول اتقفل صح ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("pin")+' الجدول اتقفل صح ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +abPaper(cs)
   +'<div class="row2"><button class="btn" id="abBack">رجوع للجداول</button>'+(ci<MXL_AB.length-1?'<button class="btn g" id="abNext">الجدول اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -4389,8 +4392,8 @@ function mxlAbCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h2=lifeCSS()+'<div class="card"><span class="chip">📌 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("pin")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +abPaper(cs)
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("ab",ci,qi)+'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -4425,35 +4428,35 @@ window.MXL_AB=MXL_AB;
 
 /* ---------- v96: حسبة التواريخ ---------- */
 var MXL_DT=[
- {icon:"🎂",t:"العمر",tag:"DATEDIF و طرح التواريخ",
+ {icon:ico("cake"),t:"العمر",tag:"DATEDIF و طرح التواريخ",
   brief:"التاريخ في الإكسل رقم متسلسل، فطرح تاريخين بيديك عدد الأيام. وDATEDIF(من, إلى, \"Y\") بتدي السنين الكاملة. التاريخ «النهارده» هنا ثابت عشان الإجابة تتحقق.",
   cells:{"A1": "تاريخ الميلاد", "B1": "=DATE(2000,5,11)", "A2": "تاريخ النهارده", "B2": "=DATE(2026,12,2)"},dates:["B1", "B2"],
   qs:[
    {ask:"في G1 احسب العمر بالسنين الكاملة بـ DATEDIF(B1,B2,\"Y\").",raw:"DATEDIF",ans:"=DATEDIF(B1,B2,\"Y\")",hint:"=DATEDIF(B1,B2,\"Y\")",need:26,alt:{"B2": "=DATE(2030,5,10)"},altNeed:29},
    {ask:"في G1 احسب عدد الأيام اللي عاشها بطرح التاريخين.",raw:"B2",ans:"=B2-B1",hint:"=B2-B1",need:9701,alt:{"B2": "=DATE(2000,5,12)"},altNeed:1},
    {ask:"في G1 احسب عدد الشهور الكاملة بـ DATEDIF بحرف \"M\".",raw:"DATEDIF",ans:"=DATEDIF(B1,B2,\"M\")",hint:"=DATEDIF(B1,B2,\"M\")",need:318,alt:{"B2": "=DATE(2001,5,11)"},altNeed:12}]},
- {icon:"💳",t:"القسط الشهري",tag:"EDATE",
+ {icon:ico("card"),t:"القسط الشهري",tag:"EDATE",
   brief:"أول قسط في آخر يناير وعدد الأقساط 6 شهور. EDATE(تاريخ, عدد الشهور) بتجيب نفس اليوم بعد كذا شهر وبتظبط الشهور القصيرة لوحدها.",
   cells:{"A1": "أول قسط", "B1": "=DATE(2026,1,31)", "A2": "عدد الشهور", "B2": 6},dates:["B1"],
   qs:[
    {ask:"في G1 تاريخ آخر قسط: EDATE(B1,B2).",raw:"EDATE",ans:"=EDATE(B1,B2)",hint:"=EDATE(B1,B2)",need:"2026-07-31",alt:{"B2": 12},altNeed:"2027-01-31"},
    {ask:"في G1 تاريخ القسط بعد 3 شهور بـ EDATE (الإكسل هيرجّع 30 أبريل لوحده).",raw:"EDATE",ans:"=EDATE(B1,3)",hint:"=EDATE(B1,3)",need:"2026-04-30",alt:{"B1": "=DATE(2026,2,15)"},altNeed:"2026-05-15"},
    {ask:"في G1 رقم شهر آخر قسط: MONTH حوالين EDATE(B1,B2).",raw:"MONTH",ans:"=MONTH(EDATE(B1,B2))",hint:"=MONTH(EDATE(B1,B2))",need:7,alt:{"B2": 3},altNeed:4}]},
- {icon:"🗓️",t:"آخر يوم في الشهر",tag:"EOMONTH",
+ {icon:ico("calendar"),t:"آخر يوم في الشهر",tag:"EOMONTH",
   brief:"فاتورة بتاريخ 10 فبراير 2026. EOMONTH(تاريخ, 0) بتجيب آخر يوم في نفس الشهر، و1 بتجيب آخر يوم الشهر اللي بعده. وبتعرف السنة الكبيسة لوحدها.",
   cells:{"A1": "تاريخ الفاتورة", "B1": "=DATE(2026,2,10)"},dates:["B1"],
   qs:[
    {ask:"في G1 آخر يوم في شهر الفاتورة: EOMONTH(B1,0).",raw:"EOMONTH",ans:"=EOMONTH(B1,0)",hint:"=EOMONTH(B1,0)",need:"2026-02-28",alt:{"B1": "=DATE(2028,2,10)"},altNeed:"2028-02-29"},
    {ask:"في G1 كام يوم فاضل لآخر الشهر: EOMONTH(B1,0)-B1.",raw:"EOMONTH",ans:"=EOMONTH(B1,0)-B1",hint:"=EOMONTH(B1,0)-B1",need:18,alt:{"B1": "=DATE(2026,3,10)"},altNeed:21},
    {ask:"في G1 موعد السداد آخر يوم الشهر اللي بعده بـ EOMONTH(B1,1).",raw:"EOMONTH",ans:"=EOMONTH(B1,1)",hint:"=EOMONTH(B1,1)",need:"2026-03-31",alt:{"B1": "=DATE(2026,11,5)"},altNeed:"2026-12-31"}]},
- {icon:"💼",t:"أيام الشغل",tag:"NETWORKDAYS و WORKDAY",
+ {icon:ico("briefcase"),t:"أيام الشغل",tag:"NETWORKDAYS و WORKDAY",
   brief:"مشروع من 15 يناير لـ 31 يناير 2026. NETWORKDAYS بتعدّ أيام الشغل (من غير السبت والأحد) وبتاخد قايمة إجازات. وWORKDAY بتجيب تاريخ بعد عدد أيام شغل.",
   cells:{"A1": "البداية", "B1": "=DATE(2026,1,15)", "A2": "النهاية", "B2": "=DATE(2026,1,31)", "A3": "إجازة رسمية", "B3": "=DATE(2026,1,22)"},dates:["B1", "B2", "B3"],
   qs:[
    {ask:"في G1 عدد أيام الشغل بين البداية والنهاية بـ NETWORKDAYS(B1,B2).",raw:"NETWORKDAYS",ans:"=NETWORKDAYS(B1,B2)",hint:"=NETWORKDAYS(B1,B2)",need:12,alt:{"B2": "=DATE(2026,1,16)"},altNeed:2},
    {ask:"في G1 نفس العدد بس مع خصم الإجازة الرسمية في B3 (معامل تالت).",raw:"NETWORKDAYS",ans:"=NETWORKDAYS(B1,B2,B3)",hint:"=NETWORKDAYS(B1,B2,B3)",need:11,alt:{"B2": "=DATE(2026,1,23)"},altNeed:6},
    {ask:"في G1 تاريخ التسليم بعد 10 أيام شغل من البداية بـ WORKDAY(B1,10).",raw:"WORKDAY",ans:"=WORKDAY(B1,10)",hint:"=WORKDAY(B1,10)",need:"2026-01-29",alt:{"B1": "=DATE(2026,2,2)"},altNeed:"2026-02-16"}]},
- {icon:"🧩",t:"فك التاريخ وركّبه",tag:"YEAR و MONTH و DAY و DATE",
+ {icon:ico("puzzle"),t:"فك التاريخ وركّبه",tag:"YEAR و MONTH و DAY و DATE",
   brief:"تاريخ واحد 15 مارس 2026. YEAR وMONTH وDAY بيفكّوه، وDATE(سنة, شهر, يوم) بتركّبه تاني، وWEEKDAY(تاريخ,2) بتدي رقم اليوم والاتنين = 1.",
   cells:{"A1": "التاريخ", "B1": "=DATE(2026,3,15)"},dates:["B1"],
   qs:[
@@ -4488,7 +4491,7 @@ function mxlDt(){
  setV("mxlDt");mxCat=-1;setT("حسبة التواريخ");setBack(true);
  var done=(store.dt&&store.dt.done)||{};
  var dn=0;MXL_DT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎂 حسبة التواريخ</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cake")+' حسبة التواريخ</h3>'
  +'<div class="sub">5 مواقف بتواريخ ثابتة: العمر بـ DATEDIF، الأقساط بـ EDATE، آخر الشهر بـ EOMONTH، أيام الشغل بـ NETWORKDAYS وWORKDAY، وتفكيك التاريخ.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_DT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxdtc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -4501,7 +4504,7 @@ function mxlDtCase(ci){
  var done=(store.dt&&store.dt.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎂 المسألة اتحلّت ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cake")+' المسألة اتحلّت ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +dtPaper(cs)
   +'<div class="row2"><button class="btn" id="dtBack">رجوع للمواقف</button>'+(ci<MXL_DT.length-1?'<button class="btn g" id="dtNext">الموقف اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -4510,8 +4513,8 @@ function mxlDtCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h2=lifeCSS()+'<div class="card"><span class="chip">🎂 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("cake")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +dtPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+(dtIsD(q.need)?' <br><small>(النتيجة هتتعرض كتاريخ)</small>':'')+'</div>'
@@ -4551,35 +4554,35 @@ window.MXL_DT=MXL_DT;
 
 /* ---------- v97: الرصيد التراكمي ---------- */
 var MXL_RB=[
- {icon:"🏦",t:"الرصيد الجاري",tag:"SUM بمدى بيكبر",
+ {icon:ico("bank"),t:"الرصيد الجاري",tag:"SUM بمدى بيكبر",
   brief:"كشف حساب: الموجب إيداع والسالب سحب. الرصيد بعد كل عملية = مجموع كل المبالغ من أول صف لحد الصف ده. يعني بداية المدى تتقفل $B$2 ونهايته تتحرك B2 ثم B3...",
   cells:{"A1": "العملية", "B1": "المبلغ", "A2": "مرتب", "B2": 1000, "A3": "إيجار", "B3": -200, "A4": "كهربا", "B4": -300, "A5": "تحويل", "B5": 500, "A6": "قسط", "B6": -1200, "A7": "مكافأة", "B7": 400, "D1": "افتتاحي", "E1": 500},
   qs:[
    {ask:"اكتب في C2 الرصيد بعد كل عملية: SUM($B$2:B2) وهتتسحب لحد C7.",origin:"C2",nr:6,nc:1,lock:true,ans:"=SUM($B$2:B2)",hint:"=SUM($B$2:B2)",need:[[1000], [800], [500], [1000], [-200], [200]]},
    {ask:"اكتب في C2 الرصيد لو الحساب بدأ برصيد افتتاحي 500 في E1.",origin:"C2",nr:6,nc:1,lock:true,ans:"=$E$1+SUM($B$2:B2)",hint:"=$E$1+SUM($B$2:B2)",need:[[1500], [1300], [1000], [1500], [300], [700]]},
    {ask:"اكتب في G1 الرصيد النهائي بعد كل العمليات (مجموع B2:B7) من غير سحب.",origin:"G1",nr:1,nc:1,lock:false,ans:"=SUM(B2:B7)",hint:"=SUM(B2:B7)",need:[[200]]}]},
- {icon:"📈",t:"أعلى وأقل رصيد",tag:"MAX و MIN",
+ {icon:ico("trend"),t:"أعلى وأقل رصيد",tag:"MAX و MIN",
   brief:"نفس الكشف بس الرصيد الجاري موجود جاهز في C2:C7. اسأل عن أعلى رصيد وصل له الحساب وأقل رصيد.",
   cells:{"A1": "العملية", "B1": "المبلغ", "C1": "الرصيد", "A2": "مرتب", "B2": 1000, "C2": "=SUM($B$2:B2)", "A3": "إيجار", "B3": -200, "C3": "=SUM($B$2:B3)", "A4": "كهربا", "B4": -300, "C4": "=SUM($B$2:B4)", "A5": "تحويل", "B5": 500, "C5": "=SUM($B$2:B5)", "A6": "قسط", "B6": -1200, "C6": "=SUM($B$2:B6)", "A7": "مكافأة", "B7": 400, "C7": "=SUM($B$2:B7)"},
   qs:[
    {ask:"في G1 أعلى رصيد وصله الحساب بـ MAX على C2:C7.",origin:"G1",nr:1,nc:1,lock:false,ans:"=MAX(C2:C7)",hint:"=MAX(C2:C7)",need:[[1000]]},
    {ask:"في G1 أقل رصيد (الحساب نزل تحت الصفر؟) بـ MIN على C2:C7.",origin:"G1",nr:1,nc:1,lock:false,ans:"=MIN(C2:C7)",hint:"=MIN(C2:C7)",need:[[-200]]},
    {ask:"في G1 الفرق بين أعلى وأقل رصيد.",origin:"G1",nr:1,nc:1,lock:false,ans:"=MAX(C2:C7)-MIN(C2:C7)",hint:"=MAX(C2:C7)-MIN(C2:C7)",need:[[1200]]}]},
- {icon:"🏧",t:"السحب والإيداع",tag:"SUMIF و COUNTIF",
+ {icon:ico("bank"),t:"السحب والإيداع",tag:"SUMIF و COUNTIF",
   brief:"إيه إجمالي الإيداعات وإجمالي السحب وعدد مرات السحب؟ SUMIF وCOUNTIF بشرط \"<0\" أو \">0\" على عمود المبالغ.",
   cells:{"A1": "العملية", "B1": "المبلغ", "A2": "مرتب", "B2": 1000, "A3": "إيجار", "B3": -200, "A4": "كهربا", "B4": -300, "A5": "تحويل", "B5": 500, "A6": "قسط", "B6": -1200, "A7": "مكافأة", "B7": 400},
   qs:[
    {ask:"في G1 عدد مرات السحب (المبالغ السالبة) بـ COUNTIF(B2:B7,\"<0\").",origin:"G1",nr:1,nc:1,lock:false,ans:"=COUNTIF(B2:B7,\"<0\")",hint:"=COUNTIF(B2:B7,\"<0\")",need:[[3]]},
    {ask:"في G1 إجمالي السحب بـ SUMIF على المبالغ السالبة.",origin:"G1",nr:1,nc:1,lock:false,ans:"=SUMIF(B2:B7,\"<0\")",hint:"=SUMIF(B2:B7,\"<0\")",need:[[-1700]]},
    {ask:"في G1 إجمالي الإيداعات بـ SUMIF على الموجبة.",origin:"G1",nr:1,nc:1,lock:false,ans:"=SUMIF(B2:B7,\">0\")",hint:"=SUMIF(B2:B7,\">0\")",need:[[1900]]}]},
- {icon:"🔢",t:"عدّاد جاري",tag:"COUNT و COUNTIF بمدى بيكبر",
+ {icon:ico("numbers"),t:"عدّاد جاري",tag:"COUNT و COUNTIF بمدى بيكبر",
   brief:"نفس فكرة المدى اللي بيكبر بس بدل المجموع عايزين عدّاد: كام عملية لحد دلوقتي وكام سحب لحد دلوقتي.",
   cells:{"A1": "العملية", "B1": "المبلغ", "A2": "مرتب", "B2": 1000, "A3": "إيجار", "B3": -200, "A4": "كهربا", "B4": -300, "A5": "تحويل", "B5": 500, "A6": "قسط", "B6": -1200, "A7": "مكافأة", "B7": 400},
   qs:[
    {ask:"اكتب في D2 رقم العملية بـ COUNT($B$2:B2) وهتتسحب لحد D7.",origin:"D2",nr:6,nc:1,lock:true,ans:"=COUNT($B$2:B2)",hint:"=COUNT($B$2:B2)",need:[[1], [2], [3], [4], [5], [6]]},
    {ask:"اكتب في D2 عدد مرات السحب لحد الصف ده بـ COUNTIF($B$2:B2,\"<0\").",origin:"D2",nr:6,nc:1,lock:true,ans:"=COUNTIF($B$2:B2,\"<0\")",hint:"=COUNTIF($B$2:B2,\"<0\")",need:[[0], [1], [2], [2], [3], [3]]},
    {ask:"اكتب في D2 إجمالي السحب لحد الصف ده بـ SUMIF($B$2:B2,\"<0\").",origin:"D2",nr:6,nc:1,lock:true,ans:"=SUMIF($B$2:B2,\"<0\")",hint:"=SUMIF($B$2:B2,\"<0\")",need:[[0], [-200], [-500], [-500], [-1700], [-1700]]}]},
- {icon:"📊",t:"متوسط وأعلى متحرك",tag:"AVERAGE و MAX و MIN",
+ {icon:ico("chart"),t:"متوسط وأعلى متحرك",tag:"AVERAGE و MAX و MIN",
   brief:"مبيعات شهرية في B2:B7. التقرير بيعرض لكل شهر المتوسط لحد الشهر ده، وأعلى شهر لحد دلوقتي، وأقل شهر لحد دلوقتي.",
   cells:{"A1": "العملية", "B1": "المبلغ", "A2": "مرتب", "B2": 300, "A3": "إيجار", "B3": 500, "A4": "كهربا", "B4": 200, "A5": "تحويل", "B5": 800, "A6": "قسط", "B6": 400, "A7": "مكافأة", "B7": 900},
   qs:[
@@ -4667,7 +4670,7 @@ function mxlRb(){
  setV("mxlRb");mxCat=-1;setT("الرصيد التراكمي");setBack(true);
  var done=(store.rb&&store.rb.done)||{};
  var dn=0;MXL_RB.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 الرصيد التراكمي</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("trend")+' الرصيد التراكمي</h3>'
  +'<div class="sub">5 كشوف حساب: الرصيد الجاري بمدى بيكبر SUM($B$2:B2)، وأعلى وأقل رصيد، وSUMIF وCOUNTIF، وعدّادات ومتوسطات متحركة. التطبيق بيسحب معادلتك على كل الصفوف ويوريك فين اتكسرت.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_RB.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxrbc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -4680,7 +4683,7 @@ function mxlRbCase(ci){
  var done=(store.rb&&store.rb.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 الكشف اتظبط ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("trend")+' الكشف اتظبط ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +rbPaper(cs)
   +'<div class="row2"><button class="btn" id="rbBack">رجوع للكشوف</button>'+(ci<MXL_RB.length-1?'<button class="btn g" id="rbNext">الكشف اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -4689,8 +4692,8 @@ function mxlRbCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h2=lifeCSS()+'<div class="card"><span class="chip">📈 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("trend")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +rbPaper(cs)
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +mxlHowBox("rb",ci,qi)+'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -4725,35 +4728,35 @@ window.MXL_RB=MXL_RB;
 
 /* ---------- v98: اختار بالرقم ---------- */
 var MXL_PK=[
- {icon:"💳",t:"طريقة الدفع",tag:"CHOOSE و SWITCH",
+ {icon:ico("card"),t:"طريقة الدفع",tag:"CHOOSE و SWITCH",
   brief:"الكاشير بيسجّل طريقة الدفع برقم: 1 كاش، 2 فيزا، 3 تقسيط. CHOOSE(الرقم, الأول, التاني, التالت) بتختار بالترتيب، وSWITCH بتطابق القيمة وتديك النتيجة. وفيزا بخصم 5% والتقسيط بزيادة 10%.",
   cells:{"A1": "طريقة الدفع (رقم)", "B1": 2, "A2": "السعر", "B2": 850},dates:[],
   qs:[
    {ask:"في G1 اكتب اسم طريقة الدفع بـ CHOOSE(B1,\"كاش\",\"فيزا\",\"تقسيط\").",raw:"CHOOSE",ans:"=CHOOSE(B1,\"كاش\",\"فيزا\",\"تقسيط\")",hint:"=CHOOSE(B1,\"كاش\",\"فيزا\",\"تقسيط\")",need:"فيزا",alt:{"B1": 3},altNeed:"تقسيط"},
    {ask:"في G1 السعر بعد التعديل: B2 × CHOOSE(B1,1,0.95,1.1).",raw:"CHOOSE",ans:"=B2*CHOOSE(B1,1,0.95,1.1)",hint:"=B2*CHOOSE(B1,1,0.95,1.1)",need:807.5,alt:{"B1": 3},altNeed:935},
    {ask:"في G1 نفس الاسم بس بـ SWITCH(B1,1,\"كاش\",2,\"فيزا\",\"تقسيط\") — آخر قيمة من غير رقم هي الافتراضي.",raw:"SWITCH",ans:"=SWITCH(B1,1,\"كاش\",2,\"فيزا\",\"تقسيط\")",hint:"=SWITCH(B1,1,\"كاش\",2,\"فيزا\",\"تقسيط\")",need:"فيزا",alt:{"B1": 1},altNeed:"كاش"}]},
- {icon:"📦",t:"حالة الطلب",tag:"SWITCH و IFERROR و IFNA",
+ {icon:ico("box"),t:"حالة الطلب",tag:"SWITCH و IFERROR و IFNA",
   brief:"الطلب ليه كود: 1 جديد، 2 قيد التجهيز، 3 اتشحن، 4 اتسلم. لو الكود مش من دول لازم تظهر «غير معروف» بدل خطأ.",
   cells:{"A1": "كود الحالة", "B1": 4},dates:[],
   qs:[
    {ask:"في G1 ترجم الكود بـ SWITCH وآخر معامل «غير معروف» كقيمة افتراضية.",raw:"SWITCH",ans:"=SWITCH(B1,1,\"جديد\",2,\"قيد التجهيز\",3,\"اتشحن\",4,\"اتسلم\",\"غير معروف\")",hint:"=SWITCH(B1,1,\"جديد\",2,\"قيد التجهيز\",3,\"اتشحن\",4,\"اتسلم\",\"غير معروف\")",need:"اتسلم",alt:{"B1": 9},altNeed:"غير معروف"},
    {ask:"في G1 نفس الترجمة بـ CHOOSE بس غلّفها بـ IFERROR(...,\"غير معروف\") عشان الكود 9 مفيش ليه اختيار.",raw:"IFERROR",ans:"=IFERROR(CHOOSE(B1,\"جديد\",\"قيد التجهيز\",\"اتشحن\",\"اتسلم\"),\"غير معروف\")",hint:"=IFERROR(CHOOSE(B1,\"جديد\",\"قيد التجهيز\",\"اتشحن\",\"اتسلم\"),\"غير معروف\")",need:"اتسلم",alt:{"B1": 9},altNeed:"غير معروف"},
    {ask:"في G1 SWITCH على 1 جديد و2 جاري و3 اتشحن من غير افتراضي، وغلّفها بـ IFNA(...,\"مفيش\").",raw:"IFNA",ans:"=IFNA(SWITCH(B1,1,\"جديد\",2,\"جاري\",3,\"اتشحن\"),\"مفيش\")",hint:"=IFNA(SWITCH(B1,1,\"جديد\",2,\"جاري\",3,\"اتشحن\"),\"مفيش\")",need:"مفيش",alt:{"B1": 2},altNeed:"جاري"}]},
- {icon:"🎓",t:"تقدير الدرجة",tag:"IFS",
+ {icon:ico("grad"),t:"تقدير الدرجة",tag:"IFS",
   brief:"90 فما فوق ممتاز، 75 جيد جدا، 60 مقبول، وأقل من كده راسب. IFS(شرط1, نتيجة1, شرط2, نتيجة2, ...) بتلاقي أول شرط صح، وآخر شرط TRUE بيمسك أي حاجة تانية.",
   cells:{"A1": "درجة أحمد", "B1": 75, "A2": "درجة منى", "B2": 55},dates:[],
   qs:[
    {ask:"في G1 تقدير أحمد (B1) بـ IFS وآخر شرط TRUE «راسب».",raw:"IFS",ans:"=IFS(B1>=90,\"ممتاز\",B1>=75,\"جيد جدا\",B1>=60,\"مقبول\",TRUE,\"راسب\")",hint:"=IFS(B1>=90,\"ممتاز\",B1>=75,\"جيد جدا\",B1>=60,\"مقبول\",TRUE,\"راسب\")",need:"جيد جدا",alt:{"B1": 92},altNeed:"ممتاز"},
    {ask:"في G1 تقدير منى (B2) بنفس الطريقة.",raw:"IFS",ans:"=IFS(B2>=90,\"ممتاز\",B2>=75,\"جيد جدا\",B2>=60,\"مقبول\",TRUE,\"راسب\")",hint:"=IFS(B2>=90,\"ممتاز\",B2>=75,\"جيد جدا\",B2>=60,\"مقبول\",TRUE,\"راسب\")",need:"راسب",alt:{"B2": 60},altNeed:"مقبول"},
    {ask:"في G1 مكافأة أحمد بـ IFS: 500 لـ 90+ و300 لـ 75+ و100 لـ 60+ وغير كده 0.",raw:"IFS",ans:"=IFS(B1>=90,500,B1>=75,300,B1>=60,100,TRUE,0)",hint:"=IFS(B1>=90,500,B1>=75,300,B1>=60,100,TRUE,0)",need:300,alt:{"B1": 50},altNeed:0}]},
- {icon:"🎟️",t:"خصم حسب الفئة",tag:"CHOOSE و SWITCH جوه معادلة",
+ {icon:ico("ticket"),t:"خصم حسب الفئة",tag:"CHOOSE و SWITCH جوه معادلة",
   brief:"التذكرة سعرها 400. فئة الزبون برقم: 1 عادي (0% خصم)، 2 طالب (20%)، 3 كبار السن (30%). الخصم بيتحدد من الفئة جوه المعادلة.",
   cells:{"A1": "الفئة (رقم)", "B1": 3, "A2": "السعر", "B2": 400, "A3": "رسوم ثابتة", "B3": 10},dates:[],
   qs:[
    {ask:"في G1 السعر بعد الخصم: B2*(1-CHOOSE(B1,0,0.2,0.3)).",raw:"CHOOSE",ans:"=B2*(1-CHOOSE(B1,0,0.2,0.3))",hint:"=B2*(1-CHOOSE(B1,0,0.2,0.3))",need:280,alt:{"B1": 2},altNeed:320},
    {ask:"في G1 نفس الحسبة بـ SWITCH(B1,1,0,2,0.2,3,0.3,0) — الصفر الأخير لأي فئة مش معروفة.",raw:"SWITCH",ans:"=B2*(1-SWITCH(B1,1,0,2,0.2,3,0.3,0))",hint:"=B2*(1-SWITCH(B1,1,0,2,0.2,3,0.3,0))",need:280,alt:{"B1": 7},altNeed:400},
    {ask:"في G1 السعر بعد الخصم + الرسوم الثابتة في B3 ومقرّب بـ ROUND لأقرب جنيه.",raw:"ROUND",ans:"=ROUND(B2*(1-CHOOSE(B1,0,0.2,0.3))+B3,0)",hint:"=ROUND(B2*(1-CHOOSE(B1,0,0.2,0.3))+B3,0)",need:290,alt:{"B1": 1},altNeed:410}]},
- {icon:"📅",t:"اليوم والأجر",tag:"CHOOSE و SWITCH",
+ {icon:ico("calendar"),t:"اليوم والأجر",tag:"CHOOSE و SWITCH",
   brief:"رقم اليوم بيبدأ من الاتنين = 1 لحد الأحد = 7. الجمعة (5) والسبت (6) إجازة، وأجر اليوم العادي 200.",
   cells:{"A1": "رقم اليوم", "B1": 3, "A2": "أجر اليوم", "B2": 200},dates:[],
   qs:[
@@ -4789,7 +4792,7 @@ function mxlPk(){
  setV("mxlPk");mxCat=-1;setT("اختار بالرقم");setBack(true);
  var done=(store.pk&&store.pk.done)||{};
  var dn=0;MXL_PK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎛️ اختار بالرقم</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("gear")+' اختار بالرقم</h3>'
  +'<div class="sub">5 مواقف أكواد بالرقم: CHOOSE تختار بالترتيب، SWITCH تطابق القيمة، IFS بدل IF المتداخلة، ومعاهم IFERROR وIFNA للأكواد الغلط.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_PK.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxpkc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -4802,7 +4805,7 @@ function mxlPkCase(ci){
  var done=(store.pk&&store.pk.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎛️ الموقف اتحلّ ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("gear")+' الموقف اتحلّ ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +pkPaper(cs)
   +'<div class="row2"><button class="btn" id="pkBack">رجوع للمواقف</button>'+(ci<MXL_PK.length-1?'<button class="btn g" id="pkNext">الموقف اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -4811,8 +4814,8 @@ function mxlPkCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h2=lifeCSS()+'<div class="card"><span class="chip">🎛️ '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("gear")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +pkPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+(pkIsD(q.need)?' <br><small></small>':'')+'</div>'
@@ -4852,35 +4855,35 @@ window.MXL_PK=MXL_PK;
 
 /* ---------- v99: التقريب ---------- */
 var MXL_RD=[
- {icon:"🚚",t:"الشحن بالكيلو",tag:"ROUNDUP و CEILING",
+ {icon:ico("truck"),t:"الشحن بالكيلو",tag:"ROUNDUP و CEILING",
   brief:"شركة الشحن بتحاسب 12 جنيه على كل كيلو بدأ، يعني 2.3 كيلو بتتحسب 3 كيلو. ROUNDUP(رقم, 0) بتقرّب لفوق دايما. وCEILING(رقم, 0.5) بتقرّب لأقرب نص كيلو لفوق.",
   cells:{"A1": "الوزن (كيلو)", "B1": 2.3, "A2": "رسوم ثابتة", "B2": 5},dates:[],
   qs:[
    {ask:"في G1 أجرة الشحن: ROUNDUP(B1,0) × 12.",raw:"ROUNDUP",ans:"=ROUNDUP(B1,0)*12",hint:"=ROUNDUP(B1,0)*12",need:36,alt:{"B1": 4},altNeed:48},
    {ask:"في G1 شركة تانية بتقرّب لنص كيلو لفوق: CEILING(B1,0.5) × 12.",raw:"CEILING",ans:"=CEILING(B1,0.5)*12",hint:"=CEILING(B1,0.5)*12",need:30,alt:{"B1": 2.6},altNeed:36},
    {ask:"في G1 أجرة الشحن بالكيلو الكامل + الرسوم الثابتة في B2.",raw:"ROUNDUP",ans:"=ROUNDUP(B1,0)*12+B2",hint:"=ROUNDUP(B1,0)*12+B2",need:41,alt:{"B1": 1},altNeed:17}]},
- {icon:"📦",t:"علب التغليف",tag:"ROUNDUP و INT",
+ {icon:ico("box"),t:"علب التغليف",tag:"ROUNDUP و INT",
   brief:"عندنا 47 قطعة والعلبة بتشيل 12. عايزين نعرف كام علبة نحتاج، وكام علبة مليانة، وكام قطعة فاضلة. ROUNDUP بتجيب العدد الكلي، وINT بتجيب الكامل بس.",
   cells:{"A1": "عدد القطع", "B1": 47, "A2": "سعة العلبة", "B2": 12},dates:[],
   qs:[
    {ask:"في G1 عدد العلب اللازمة: ROUNDUP(B1/B2,0).",raw:"ROUNDUP",ans:"=ROUNDUP(B1/B2,0)",hint:"=ROUNDUP(B1/B2,0)",need:4,alt:{"B1": 49},altNeed:5},
    {ask:"في G1 عدد العلب المليانة بس بـ INT(B1/B2).",raw:"INT",ans:"=INT(B1/B2)",hint:"=INT(B1/B2)",need:3,alt:{"B1": 60},altNeed:5},
    {ask:"في G1 القطع الفاضلة: B1 ناقص (العلب المليانة × السعة).",raw:"INT",ans:"=B1-INT(B1/B2)*B2",hint:"=B1-INT(B1/B2)*B2",need:11,alt:{"B1": 60},altNeed:0}]},
- {icon:"🪙",t:"الفكّة",tag:"MROUND و CEILING و FLOOR",
+ {icon:ico("coin"),t:"الفكّة",tag:"MROUND و CEILING و FLOOR",
   brief:"الكاشير مش معاه فكّة صغيرة. السعر 7.52. MROUND(رقم, 0.25) بتقرّب لأقرب ربع جنيه، وCEILING لفوق، وFLOOR لتحت.",
   cells:{"A1": "السعر", "B1": 7.52},dates:[],
   qs:[
    {ask:"في G1 قرّب السعر لأقرب ربع جنيه بـ MROUND(B1,0.25).",raw:"MROUND",ans:"=MROUND(B1,0.25)",hint:"=MROUND(B1,0.25)",need:7.5,alt:{"B1": 7.7},altNeed:7.75},
    {ask:"في G1 قرّب السعر لفوق لأقرب نص جنيه بـ CEILING(B1,0.5).",raw:"CEILING",ans:"=CEILING(B1,0.5)",hint:"=CEILING(B1,0.5)",need:8,alt:{"B1": 7.4},altNeed:7.5},
    {ask:"في G1 قرّب السعر لتحت لأقرب نص جنيه بـ FLOOR(B1,0.5).",raw:"FLOOR",ans:"=FLOOR(B1,0.5)",hint:"=FLOOR(B1,0.5)",need:7.5,alt:{"B1": 7.4},altNeed:7}]},
- {icon:"🧾",t:"أرقام التقارير",tag:"ROUND بسالب و TRUNC و ROUNDUP",
+ {icon:ico("receipt"),t:"أرقام التقارير",tag:"ROUND بسالب و TRUNC و ROUNDUP",
   brief:"إيراد الشركة 1234.5678. التقرير للمدير عايزه بالمئات، والتاني عايزه بكسر واحد من غير تقريب، والتالت بالضريبة مقرّبة لفوق لأقرب قرش.",
   cells:{"A1": "الإيراد", "B1": 1234.5678},dates:[],
   qs:[
    {ask:"في G1 قرّب الإيراد لأقرب مئة بـ ROUND(B1,-2).",raw:"ROUND",ans:"=ROUND(B1,-2)",hint:"=ROUND(B1,-2)",need:1200,alt:{"B1": 1260},altNeed:1300},
    {ask:"في G1 اقطع الإيراد عند كسر واحد من غير تقريب بـ TRUNC(B1,1).",raw:"TRUNC",ans:"=TRUNC(B1,1)",hint:"=TRUNC(B1,1)",need:1234.5,alt:{"B1": 10.99},altNeed:10.9},
    {ask:"في G1 الإيراد بعد ضريبة 14% (اضرب في 1.14) ومقرّب لفوق لقرشين بعد الفاصلة بـ ROUNDUP(...,2).",raw:"ROUNDUP",ans:"=ROUNDUP(B1*1.14,2)",hint:"=ROUNDUP(B1*1.14,2)",need:1407.41,alt:{"B1": 100},altNeed:114}]},
- {icon:"🌡️",t:"السالب والموجب",tag:"INT و TRUNC و ROUNDUP",
+ {icon:ico("temp"),t:"السالب والموجب",tag:"INT و TRUNC و ROUNDUP",
   brief:"درجة الحرارة -3.7. INT بتنزل لأصغر رقم صحيح (يعني -4)، وTRUNC بتشيل الكسر بس (يعني -3)، وROUNDUP بتبعد عن الصفر.",
   cells:{"A1": "الدرجة", "B1": -3.7},dates:[],
   qs:[
@@ -4915,7 +4918,7 @@ function mxlRd(){
  setV("mxlRd");mxCat=-1;setT("التقريب");setBack(true);
  var done=(store.rd&&store.rd.done)||{};
  var dn=0;MXL_RD.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🪙 التقريب</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("coin")+' التقريب</h3>'
  +'<div class="sub">5 مواقف تقريب حقيقية: ROUNDUP وCEILING للشحن والعلب، MROUND وFLOOR للفكّة، ROUND بسالب وTRUNC للتقارير، وINT مع الأرقام السالبة.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_RD.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxrdc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -4928,7 +4931,7 @@ function mxlRdCase(ci){
  var done=(store.rd&&store.rd.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🪙 الموقف اتحلّ ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("coin")+' الموقف اتحلّ ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +rdPaper(cs)
   +'<div class="row2"><button class="btn" id="rdBack">رجوع للمواقف</button>'+(ci<MXL_RD.length-1?'<button class="btn g" id="rdNext">الموقف اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -4937,8 +4940,8 @@ function mxlRdCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h2=lifeCSS()+'<div class="card"><span class="chip">🪙 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("coin")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +rdPaper(cs)
  +mxG1Note()
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+(rdIsD(q.need)?'':'')+'</div>'
@@ -4978,14 +4981,14 @@ window.MXL_RD=MXL_RD;
 
 /* ---------- v100: امتحان المية ---------- */
 var FIN_TOPICS=[
- {k:"bl",t:"فاتورة الكهربا",i:"💡",kind:"fn",d:function(){return MXL_BL;},setup:function(cs){return blSetup(cs);},paper:function(cs){return blPaper(cs);},open:function(){mxlBl();}},
- {k:"lg",t:"ترتيب الدوري",i:"🏆",kind:"fn",d:function(){return MXL_LG;},setup:function(cs){return lgSetup(cs);},paper:function(cs){return lgPaper(cs);},open:function(){mxlLg();}},
- {k:"err",t:"مصلّح الأخطاء",i:"🧯",kind:"fn",d:function(){return MXL_ERR;},setup:function(cs){return errSetup(cs);},paper:function(cs){return errPaper(cs);},open:function(){mxlErr();}},
- {k:"dt",t:"حسبة التواريخ",i:"🎂",kind:"cells",d:function(){return MXL_DT;},paper:function(cs){return dtPaper(cs);},open:function(){mxlDt();}},
- {k:"pk",t:"اختار بالرقم",i:"🎛️",kind:"cells",d:function(){return MXL_PK;},paper:function(cs){return pkPaper(cs);},open:function(){mxlPk();}},
- {k:"rd",t:"التقريب",i:"🪙",kind:"cells",d:function(){return MXL_RD;},paper:function(cs){return rdPaper(cs);},open:function(){mxlRd();}},
- {k:"ab",t:"قفل الخانة بـ $",i:"📌",kind:"grid",d:function(){return MXL_AB;},fill:function(cs,q,v){return abFill(cs,q,v);},paper:function(cs){return abPaper(cs);},open:function(){mxlAb();}},
- {k:"rb",t:"الرصيد التراكمي",i:"📈",kind:"grid",d:function(){return MXL_RB;},fill:function(cs,q,v){return rbFill(cs,q,v);},paper:function(cs){return rbPaper(cs);},open:function(){mxlRb();}}
+ {k:"bl",t:"فاتورة الكهربا",i:ico("bulb"),kind:"fn",d:function(){return MXL_BL;},setup:function(cs){return blSetup(cs);},paper:function(cs){return blPaper(cs);},open:function(){mxlBl();}},
+ {k:"lg",t:"ترتيب الدوري",i:ico("trophy"),kind:"fn",d:function(){return MXL_LG;},setup:function(cs){return lgSetup(cs);},paper:function(cs){return lgPaper(cs);},open:function(){mxlLg();}},
+ {k:"err",t:"مصلّح الأخطاء",i:ico("wrench"),kind:"fn",d:function(){return MXL_ERR;},setup:function(cs){return errSetup(cs);},paper:function(cs){return errPaper(cs);},open:function(){mxlErr();}},
+ {k:"dt",t:"حسبة التواريخ",i:ico("cake"),kind:"cells",d:function(){return MXL_DT;},paper:function(cs){return dtPaper(cs);},open:function(){mxlDt();}},
+ {k:"pk",t:"اختار بالرقم",i:ico("gear"),kind:"cells",d:function(){return MXL_PK;},paper:function(cs){return pkPaper(cs);},open:function(){mxlPk();}},
+ {k:"rd",t:"التقريب",i:ico("coin"),kind:"cells",d:function(){return MXL_RD;},paper:function(cs){return rdPaper(cs);},open:function(){mxlRd();}},
+ {k:"ab",t:"قفل الخانة بـ $",i:ico("pin"),kind:"grid",d:function(){return MXL_AB;},fill:function(cs,q,v){return abFill(cs,q,v);},paper:function(cs){return abPaper(cs);},open:function(){mxlAb();}},
+ {k:"rb",t:"الرصيد التراكمي",i:ico("trend"),kind:"grid",d:function(){return MXL_RB;},fill:function(cs,q,v){return rbFill(cs,q,v);},paper:function(cs){return rbPaper(cs);},open:function(){mxlRb();}}
 ];
 function finPick(){
  var out=[];
@@ -5030,15 +5033,15 @@ function finCheck(tp,cs,q,v){
  return true;
 }
 function finGrade(p){
- if(p>=90)return {i:"🏆",t:"أسطورة الإكسل",c:"#b45309"};
- if(p>=75)return {i:"🥇",t:"محترف",c:"#047857"};
- if(p>=60)return {i:"🥈",t:"شاطر وماشي صح",c:"#1d4ed8"};
- return {i:"💪",t:"كمّل تمرين",c:"#6b7280"};
+ if(p>=90)return {i:ico("trophy"),t:"أسطورة الإكسل",c:"#b45309"};
+ if(p>=75)return {i:ico("medal"),t:"محترف",c:"#047857"};
+ if(p>=60)return {i:ico("medal"),t:"شاطر وماشي صح",c:"#1d4ed8"};
+ return {i:ico("thumb"),t:"كمّل تمرين",c:"#6b7280"};
 }
 function mxlFin(){
  setV("mxlFin");mxCat=-1;setT("امتحان المية");setBack(true);
  var f=store.fin||{best:0,runs:0,last:0};
- var h='<div class="card" style="text-align:center"><h3>🏁 امتحان المية</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("flag")+' امتحان المية</h3>'
  +'<div class="sub">امتحان ختامي من '+FIN_TOPICS.length*3+' سؤال مختلط من كل مدخل في الأدوات: '+FIN_TOPICS.map(function(t){return t.i;}).join(" ")+'<br>بيتصحح بمحرك المعادلات. من غير تلميحات ومحاولة واحدة لكل سؤال، وفي الآخر بتعرف أضعف 3 مواضيع عندك وبتاخد شهادة لو جبت 75% أو أكتر.</div>'
  +(f.runs?'<div class="sub" style="margin-top:8px">أحسن نتيجة: <b dir="ltr">'+f.best+'%</b> · آخر مرة: <b dir="ltr">'+f.last+'%</b> · محاولات: '+f.runs+'</div>':'')
  +'<button class="btn" id="finGo" style="margin-top:10px">'+(f.runs?'امتحان تاني':'ابدأ الامتحان')+' ←</button></div>';
@@ -5053,7 +5056,7 @@ function mxlFinRun(){
  window.FIN_CUR={ans:q.ans,t:tp.k};
  var h=lifeCSS()+'<div class="card"><div class="pbar" style="margin-bottom:8px"><div class="pf" style="width:'+Math.round(S2.i/S2.qs.length*100)+'%"></div></div>'
  +'<span class="chip">سؤال '+(S2.i+1)+'/'+S2.qs.length+'</span> <span class="chip">'+tp.i+' '+esc(tp.t)+'</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +tp.paper(cs)
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -5110,37 +5113,37 @@ function mxlFinEnd(){
 
 /* ---------- v101: لقّط الغلطة ---------- */
 var MXL_HUNT=[
- {icon:"🧾",t:"ضريبة المبيعات",tag:"مرجع مش مقفول",
+ {icon:ico("receipt"),t:"ضريبة المبيعات",tag:"مرجع مش مقفول",
   brief:"معدل الضريبة 14% في الخانة E1. الشيت كله اتعمل بنسخ المعادلة لتحت، وفي صف واحد الضريبة مش بتتحسب صح.",
   base:{A1:"قلم",B1:20,A2:"كراسة",B2:35,A3:"شنطة",B3:250,A4:"مسطرة",B4:12,A5:"آلة حاسبة",B5:180,E1:0.14},
   col:"C",f:["=B1*(1+$E$1)","=B2*(1+$E$1)","=B3*(1+E3)","=B4*(1+$E$1)","=B5*(1+$E$1)"],bi:2,ok:"=B3*(1+$E$1)",
   why:"E1 لازم تتقفل بـ $E$1، وإلا لما المعادلة تتنسخ لتحت بتبقى E3 وهي فاضية.",
   alts:[{E1:0.2},{E1:0.05,B3:100}]},
- {icon:"📚",t:"متوسط الدرجات",tag:"مدى ناقص",
+ {icon:ico("books"),t:"متوسط الدرجات",tag:"مدى ناقص",
   brief:"3 امتحانات لكل طالب في B وC وD، والمتوسط في E. طالب واحد متوسطه طالع أعلى من الحقيقة.",
   base:{A1:"سلمى",B1:80,C1:70,D1:90,A2:"عمر",B2:60,C2:75,D2:55,A3:"هدى",B3:95,C3:85,D3:40,A4:"كريم",B4:70,C4:70,D4:100,A5:"نور",B5:50,C5:65,D5:80},
   col:"E",f:["=AVERAGE(B1:D1)","=AVERAGE(B2:D2)","=AVERAGE(B3:C3)","=AVERAGE(B4:D4)","=AVERAGE(B5:D5)"],bi:2,ok:"=AVERAGE(B3:D3)",
   why:"المدى وقف عند C وسابوا امتحان D برّه المتوسط.",
   alts:[{D3:100},{B3:10,C3:20,D3:90}]},
- {icon:"✅",t:"ناجح وراسب",tag:"علامة المقارنة",
+ {icon:ico("checkbadge"),t:"ناجح وراسب",tag:"علامة المقارنة",
   brief:"الطالب بيعدّي لو درجته 50 أو أكتر. شيت النتيجة فيه طالب درجته بالظبط 50 واتحسب عليه راسب.",
   base:{A1:"آدم",B1:73,A2:"ليلى",B2:41,A3:"يوسف",B3:50,A4:"مريم",B4:88,A5:"حسن",B5:49},
   col:"C",f:['=IF(B1>=50,"ناجح","راسب")','=IF(B2>=50,"ناجح","راسب")','=IF(B3>50,"ناجح","راسب")','=IF(B4>=50,"ناجح","راسب")','=IF(B5>=50,"ناجح","راسب")'],bi:2,ok:'=IF(B3>=50,"ناجح","راسب")',
   why:"> بتستبعد الـ 50 نفسها. عشان الـ 50 تنجح لازم >=.",
   alts:[{B3:49},{B3:51},{B3:50}]},
- {icon:"💸",t:"سعر بعد الخصم",tag:"عملية معكوسة",
+ {icon:ico("cash"),t:"سعر بعد الخصم",tag:"عملية معكوسة",
   brief:"الخصم 10% على كل المنتجات. السعر بعد الخصم في C. صف واحد طالع فيه رقم صغير جدا مقارنة بالباقي.",
   base:{A1:"تيشيرت",B1:300,A2:"بنطلون",B2:550,A3:"جاكت",B3:900,A4:"حذاء",B4:700,A5:"شراب",B5:60},
   col:"C",f:["=B1*(1-10%)","=B2*(1-10%)","=B3*(1-10%)","=B4*10%","=B5*(1-10%)"],bi:3,ok:"=B4*(1-10%)",
   why:"B4*10% بتجيب قيمة الخصم نفسها، مش السعر بعد الخصم.",
   alts:[{B4:1000},{B4:50}]},
- {icon:"📊",t:"نسبة كل بند",tag:"مدى بيتحرك",
+ {icon:ico("chart"),t:"نسبة كل بند",tag:"مدى بيتحرك",
   brief:"نسبة كل بند من إجمالي المصاريف في C. مجموع النسب لازم يطلع 100% بس في صف واحد النسبة بايظة.",
   base:{A1:"إيجار",B1:4000,A2:"أكل",B2:2500,A3:"مواصلات",B3:800,A4:"إنترنت",B4:300,A5:"ترفيه",B5:400},
   col:"C",f:["=B1/SUM($B$1:$B$5)","=B2/SUM($B$1:$B$5)","=B3/SUM($B$1:$B$5)","=B4/SUM(B4:B8)","=B5/SUM($B$1:$B$5)"],bi:3,ok:"=B4/SUM($B$1:$B$5)",
   why:"المدى لازم يتقفل $B$1:$B$5 وإلا بينزل مع النسخ ويطلع على خانات فاضية.",
   alts:[{B1:1000},{B2:100,B4:600}]},
- {icon:"📈",t:"الربح",tag:"الطرح بالعكس",
+ {icon:ico("trend"),t:"الربح",tag:"الطرح بالعكس",
   brief:"الإيراد في B والتكلفة في C والربح في D. محل واحد ربحه طالع بالسالب مع إنه كسبان.",
   base:{A1:"فرع المنصورة",B1:9000,C1:6500,A2:"فرع طنطا",B2:7000,C2:4800,A3:"فرع دمياط",B3:8200,C3:5100,A4:"فرع بنها",B4:6400,C4:3900,A5:"فرع الزقازيق",B5:5000,C5:3000},
   col:"D",f:["=B1-C1","=B2-C2","=B3-C3","=B4-C4","=C5-B5"],bi:4,ok:"=B5-C5",
@@ -5186,7 +5189,7 @@ function mxlHunt(){
  setV("mxlHunt");mxCat=-1;setT("لقّط الغلطة");setBack(true);
  var done=(store.hunt&&store.hunt.done)||{};
  var dn=0;MXL_HUNT.forEach(function(cs,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🕵️ لقّط الغلطة</h3><div class="sub">الشيت شكله سليم والأرقام مش بتصرخ، بس معادلة واحدة فيها غلطة منطقية مستخبية. اضغط على الصف المعطوب وبعدين اكتب المعادلة الصح.<br>لقطت '+dn+' من '+MXL_HUNT.length+' غلطة.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("search")+' لقّط الغلطة</h3><div class="sub">الشيت شكله سليم والأرقام مش بتصرخ، بس معادلة واحدة فيها غلطة منطقية مستخبية. اضغط على الصف المعطوب وبعدين اكتب المعادلة الصح.<br>لقطت '+dn+' من '+MXL_HUNT.length+' غلطة.</div></div>';
  MXL_HUNT.forEach(function(cs,i){
   h+='<div class="entry" data-mxhuntc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+(done[i]?' · اتلقطت ✓':' · لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -5197,8 +5200,8 @@ function mxlHuntCase(ci,pick){
  setV("mxlHuntCase");
  var done=(store.hunt&&store.hunt.done)||{};
  var cells=hnCells(cs,null),sh;try{sh=FX.makeSheet(cells);}catch(e){sh=null;}
- var h=lifeCSS()+'<div class="card"><span class="chip">🕵️ '+esc(cs.t)+'</span> <span class="chip">'+(done[ci]?'اتلقطت ✓':'غلطة واحدة')+'</span>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("search")+' '+esc(cs.t)+'</span> <span class="chip">'+(done[ci]?'اتلقطت ✓':'غلطة واحدة')+'</span>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +hnPaper(cs,sh,pick);
  h+='<div class="sub" style="margin:6px 0">المعادلات الخمسة في عمود '+cs.col+' — اضغط على المعطوبة:</div>';
  cs.f.forEach(function(f,i){
@@ -5259,35 +5262,35 @@ window.MXL_HUNT_T={get:hnGet,cells:hnCells,eq:hnEq,show:hnShow};
 
 /* ---------- v102: اتنبأ بالنتيجة ---------- */
 var MXL_PRED=[
- {icon:"🏙️",t:"مبيعات المدن",tag:"SUMIF",
+ {icon:ico("bank"),t:"مبيعات المدن",tag:"SUMIF",
   cells:{A1:"طنطا",B1:120,A2:"المنصورة",B2:200,A3:"طنطا",B3:80,A4:"دمياط",B4:150,A5:"طنطا",B5:40},
   f:'=SUMIF(A1:A5,"طنطا",B1:B5)',
   why:"SUMIF بتجمع من B بس الصفوف اللي في A فيها طنطا: صفوف 1 و3 و5 يعني 120 و80 و40."},
- {icon:"🎓",t:"التقدير",tag:"IF متداخلة",
+ {icon:ico("grad"),t:"التقدير",tag:"IF متداخلة",
   cells:{A1:"درجة سلمى",B1:65},
   f:'=IF(B1>=85,"ممتاز",IF(B1>=65,"جيد","ضعيف"))',
   why:"65 مش أكبر من أو بتساوي 85، فبيروح للـ IF التانية، و65>=65 صح، فالنتيجة جيد. الحد نفسه بيدخل لأن >=."},
- {icon:"🔢",t:"كام رقم فوق الخمسين",tag:"COUNTIF",
+ {icon:ico("numbers"),t:"كام رقم فوق الخمسين",tag:"COUNTIF",
   cells:{A1:"قراءات",B1:50,B2:51,B3:49,B4:75,B5:50.5,B6:20},
   f:'=COUNTIF(B1:B6,">50")',
   why:"المقارنة >50 بتستبعد الـ 50 نفسها. الأرقام اللي أكبر منها: 51 و75 و50.5 يعني 3."},
- {icon:"📐",t:"متوسط مقرّب",tag:"ROUND و AVERAGE",
+ {icon:ico("ruler"),t:"متوسط مقرّب",tag:"ROUND و AVERAGE",
   cells:{A1:"أسعار",B1:10,B2:15,B3:20,B4:12},
   f:"=ROUND(AVERAGE(B1:B4),1)",
   why:"المتوسط 57÷4 = 14.25، وROUND لخانة عشرية واحدة بتقرّب النص لفوق فيطلع 14.3."},
- {icon:"↔️",t:"أكبر فرق",tag:"MAX و MIN",
+ {icon:ico("swap"),t:"أكبر فرق",tag:"MAX و MIN",
   cells:{A1:"درجات حرارة",B1:18,B2:31,B3:-4,B4:22,B5:9},
   f:"=MAX(B1:B5)-MIN(B1:B5)",
   why:"أكبر رقم 31 وأصغر رقم -4. الطرح 31 - (-4) = 35 لأن طرح السالب بيجمع."},
- {icon:"🎫",t:"شرط الدخول",tag:"IF مع AND",
+ {icon:ico("ticket"),t:"شرط الدخول",tag:"IF مع AND",
   cells:{A1:"السن",B1:18,A2:"الجنسية",B2:"مصري",A3:"معاه تذكرة",B3:"لا"},
   f:'=IF(AND(B1>=18,B2="مصري",B3="نعم"),"يدخل","ممنوع")',
   why:"AND بتحتاج الشروط كلها صح. السن والجنسية تمام بس B3 مش «نعم»، فالنتيجة ممنوع."},
- {icon:"➗",t:"باقي القسمة",tag:"MOD و INT",
+ {icon:ico("divide"),t:"باقي القسمة",tag:"MOD و INT",
   cells:{A1:"أيام",B1:45},
   f:"=MOD(B1,7)*10+INT(B1/7)",
   why:"45÷7: الباقي 3 والخارج الصحيح 6. المعادلة = 3×10 + 6 = 36."},
- {icon:"🔤",t:"كود من نص",tag:"LEFT و LEN",
+ {icon:ico("numbers"),t:"كود من نص",tag:"LEFT و LEN",
   cells:{A1:"الاسم",B1:"Cairo2026"},
   f:'=LEFT(B1,3)&"-"&LEN(B1)',
   why:"LEFT بتاخد أول 3 حروف: Cai، وLEN بتعد الحروف كلها: 9. الـ & بتلزق الكل: Cai-9."}
@@ -5313,7 +5316,7 @@ function mxlPred(){
  setV("mxlPred");mxCat=-1;setT("اتنبأ بالنتيجة");setBack(true);
  var done=(store.pred&&store.pred.done)||{};
  var dn=0;MXL_PRED.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔮 اتنبأ بالنتيجة</h3><div class="sub">شيت ومعادلة من غير ما تشوف الناتج. اقرا المعادلة في دماغك واكتب توقعك، وبعدين الإكسل يكشف الحقيقة ونشرح ليه.<br>صح '+dn+' من '+MXL_PRED.length+'.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("star")+' اتنبأ بالنتيجة</h3><div class="sub">شيت ومعادلة من غير ما تشوف الناتج. اقرا المعادلة في دماغك واكتب توقعك، وبعدين الإكسل يكشف الحقيقة ونشرح ليه.<br>صح '+dn+' من '+MXL_PRED.length+'.</div></div>';
  MXL_PRED.forEach(function(c,i){
   h+='<div class="entry" data-mxpredc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+esc(c.tag)+(done[i]?' · توقعت صح ✓':' · لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -5324,7 +5327,7 @@ function mxlPredCase(ci,guess){
  setV("mxlPredCase");
  var real=prGet(cs);
  var done=(store.pred&&store.pred.done)||{};
- var h=lifeCSS()+'<div class="card"><span class="chip">🔮 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span>'+(done[ci]?' <span class="chip">توقعت صح ✓</span>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("star")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span>'+(done[ci]?' <span class="chip">توقعت صح ✓</span>':'')
  +prPaper(cs)
  +'<div class="taskbox"><b>المعادلة في G1:</b><div dir="ltr" style="text-align:left;font-size:15px;font-weight:700">'+fxLtr(cs.f)+'</div></div>';
  if(guess===undefined){
@@ -5333,7 +5336,7 @@ function mxlPredCase(ci,guess){
   +'<div class="row2"><button class="btn g" id="prBack">رجوع</button><button class="btn" id="prOk">اكشف</button></div>';
  }else{
   var right=prEq(guess,real);
-  h+='<div class="feedback '+(right?'ok':'bad')+'">'+(right?'توقعك صح! 🎯':'توقعك كان <bdi dir="ltr">'+esc(guess)+'</bdi> والمحرك طلّع حاجة تانية.')+'<br>الناتج الحقيقي: <b><bdi dir="ltr">'+esc(prShow(real))+'</bdi></b><br>'+esc(cs.why)+'</div>'
+  h+='<div class="feedback '+(right?'ok':'bad')+'">'+(right?'توقعك صح! '+ico("target"):'توقعك كان <bdi dir="ltr">'+esc(guess)+'</bdi> والمحرك طلّع حاجة تانية.')+'<br>الناتج الحقيقي: <b><bdi dir="ltr">'+esc(prShow(real))+'</bdi></b><br>'+esc(cs.why)+'</div>'
   +'<div class="row2">'+(right?'':'<button class="btn g" id="prAgain">جرّب تاني</button>')+(ci<MXL_PRED.length-1?'<button class="btn" id="prNext">اللي بعده ←</button>':'<button class="btn" id="prList">رجوع للقائمة</button>')+'</div>';
  }
  mx$("#app").innerHTML=h+'</div>';
@@ -5357,37 +5360,37 @@ window.MXL_PRED_T={get:prGet,eq:prEq,show:prShow};
 
 /* ---------- v103: رتّب خطوات المعادلة ---------- */
 var MXL_ASM=[
- {icon:"✅",t:"ناجح أو راسب",tag:"IF",
+ {icon:ico("checkbadge"),t:"ناجح أو راسب",tag:"IF",
   ask:"الطالب بيعدّي لو درجته 50 أو أكتر. ركّب معادلة في G1 تكتب «ناجح» أو «راسب».",
   cells:{A1:"الدرجة",B1:62},
   ref:'=IF(B1>=50,"ناجح","راسب")',
   pool:['"راسب"',',','IF(','B1>50',',','B1>=50',')','"ناجح"',',','SUM('],
   alts:[{B1:50},{B1:49},{B1:90}]},
- {icon:"🏙️",t:"مبيعات طنطا",tag:"SUMIF",
+ {icon:ico("bank"),t:"مبيعات طنطا",tag:"SUMIF",
   ask:"اجمع مبيعات طنطا بس في G1.",
   cells:{A1:"طنطا",B1:120,A2:"المنصورة",B2:200,A3:"طنطا",B3:80,A4:"دمياط",B4:150,A5:"طنطا",B5:40},
   ref:'=SUMIF(A1:A5,"طنطا",B1:B5)',
   pool:['B1:B3',',','"طنطا"','A1:A5',')',',','SUMIF(','B1:B5',',','"المنصورة"'],
   alts:[{A2:"طنطا"},{A1:"دمياط",B3:1000}]},
- {icon:"🧾",t:"السعر بالضريبة",tag:"ROUND + مرجع مقفول",
+ {icon:ico("receipt"),t:"السعر بالضريبة",tag:"ROUND + مرجع مقفول",
   ask:"في G1 احسب السعر B1 بعد ضريبة في E1 (السعر × (1 + الضريبة)) ومقرّب لخانتين عشريتين.",
   cells:{A1:"السعر",B1:199.99,E1:0.14},
   ref:'=ROUND(B1*(1+$E$1),2)',
   pool:['(','$E$1',')','E1','*','ROUND(','1','B1','+',',','2',')','-'],
   alts:[{B1:33.333,E1:0.05},{B1:10}]},
- {icon:"📚",t:"عدّى ولا لأ",tag:"IF + AVERAGE",
+ {icon:ico("books"),t:"عدّى ولا لأ",tag:"IF + AVERAGE",
   ask:"لو متوسط درجات B1 لـ B4 بيساوي 60 أو أكتر اكتب «عدّى»، غير كده «كمّل».",
   cells:{A1:"مادة 1",B1:70,A2:"مادة 2",B2:55,A3:"مادة 3",B3:62,A4:"مادة 4",B4:48},
   ref:'=IF(AVERAGE(B1:B4)>=60,"عدّى","كمّل")',
   pool:['"كمّل"','AVERAGE(','>=60',',','B1:B4','IF(',')',',','SUM(','"عدّى"',')'],
   alts:[{B4:90},{B1:30,B2:30},{B1:60,B2:60,B3:60,B4:60}]},
- {icon:"🎫",t:"دخول الحفلة",tag:"IF + AND",
+ {icon:ico("ticket"),t:"دخول الحفلة",tag:"IF + AND",
   ask:"الدخول بيتسمح لو السن في B1 18 أو أكتر والجنسية في B2 «مصري». اكتب «يدخل» أو «ممنوع».",
   cells:{A1:"السن",B1:20,A2:"الجنسية",B2:"مصري"},
   ref:'=IF(AND(B1>=18,B2="مصري"),"يدخل","ممنوع")',
   pool:['"ممنوع"',',','AND(','B1>=18',',','IF(','B2="مصري"',')',',','OR(','"يدخل"',')'],
   alts:[{B1:17},{B2:"أجنبي"},{B1:18,B2:"مصري"}]},
- {icon:"📈",t:"نسبة الفوق الخمسين",tag:"COUNTIF و COUNT",
+ {icon:ico("trend"),t:"نسبة الفوق الخمسين",tag:"COUNTIF و COUNT",
   ask:"في G1 احسب نسبة القراءات الأكبر من 50 من كل القراءات في B1 لـ B6 (عدد الأكبر من 50 ÷ عدد كل القراءات).",
   cells:{A1:"قراءات",B1:50,B2:51,B3:49,B4:75,B5:50.5,B6:20},
   ref:'=COUNTIF(B1:B6,">50")/COUNT(B1:B6)',
@@ -5416,7 +5419,7 @@ function mxlAsm(){
  setV("mxlAsm");mxCat=-1;setT("رتّب خطوات المعادلة");setBack(true);
  var done=(store.asm&&store.asm.done)||{};
  var dn=0;MXL_ASM.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧩 رتّب خطوات المعادلة</h3><div class="sub">قطع المعادلة متخلطة ومعاها قطع زيادة مش محتاجها. اضغط القطع بالترتيب وركّب معادلة تدّي الناتج المطلوب، وأي شكل صح بيتقبل.<br>ركّبت '+dn+' من '+MXL_ASM.length+'.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("puzzle")+' رتّب خطوات المعادلة</h3><div class="sub">قطع المعادلة متخلطة ومعاها قطع زيادة مش محتاجها. اضغط القطع بالترتيب وركّب معادلة تدّي الناتج المطلوب، وأي شكل صح بيتقبل.<br>ركّبت '+dn+' من '+MXL_ASM.length+'.</div></div>';
  MXL_ASM.forEach(function(c,i){
   h+='<div class="entry" data-mxasmc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+esc(c.tag)+(done[i]?' · اتركّبت ✓':' · لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -5428,12 +5431,12 @@ function mxlAsmCase(ci){
  setV("mxlAsmCase");
  var done=(store.asm&&store.asm.done)||{};
  var used=[];
- var h=lifeCSS()+'<div class="card"><span class="chip">🧩 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span>'+(done[ci]?' <span class="chip">اتركّبت ✓</span>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("puzzle")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span>'+(done[ci]?' <span class="chip">اتركّبت ✓</span>':'')
  +asPaper(cs)
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.ask)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.ask)+'</b></div>'
  +mxlHowBox("asm",ci)+'<div class="taskbox" id="asOut" style="min-height:26px;text-align:left;direction:ltr"></div>'
  +'<div id="asPool" style="display:flex;flex-wrap:wrap;gap:6px;direction:ltr;justify-content:center;margin:8px 0"></div>'
- +'<div class="row2"><button class="btn g" id="asUndo">⌫ شيل آخر قطعة</button><button class="btn g" id="asClr">امسح الكل</button></div>'
+ +'<div class="row2"><button class="btn g" id="asUndo">'+ico("backspace")+' شيل آخر قطعة</button><button class="btn g" id="asClr">امسح الكل</button></div>'
  +'<div class="row2"><button class="btn" id="asOk">جرّب المعادلة</button></div>'
  +'<div class="feedback" id="mxfb"></div>'
  +(ci<MXL_ASM.length-1?'<div class="row2"><button class="btn g" id="asNext">اللي بعده ←</button></div>':'')+'</div>';
@@ -5479,32 +5482,32 @@ window.MXL_ASM_T={get:asGet,eq:asEq,show:asShow,bal:asBal};
 /* ---------- v104: قارن معادلتين ---------- */
 function fxLtr(f){return String(f).split(/("[^"]*")/).map(function(p,i){return i%2?'<span dir="rtl" style="unicode-bidi:isolate">'+esc(p)+'</span>':esc(p);}).join("");}
 var MXL_CMP=[
- {icon:"➕",t:"جمع بالدالة ولا بالعلامة",
+ {icon:ico("plus"),t:"جمع بالدالة ولا بالعلامة",
   cells:{A1:"أيام",B1:10,B2:20,B3:30},x:"=SUM(B1:B3)",y:"=B1+B2+B3",
   probes:[{l:"الأرقام زي ما هي",o:{}},{l:"B2 بقت نص «غائب»",o:{B2:"غائب"}},{l:"B2 اتمسحت",o:{B2:""}}],
   why:"SUM بتتجاهل النص والخانات الفاضية، لكن علامة + مع نص بتطلّع #VALUE!."},
- {icon:"🔢",t:"جمع تلات أرقام",
+ {icon:ico("numbers"),t:"جمع تلات أرقام",
   cells:{A1:"أيام",B1:10,B2:20,B3:30},x:"=SUM(B1:B3)",y:"=B1+B2+B3",
   probes:[{l:"الأرقام زي ما هي",o:{}},{l:"أرقام سالبة",o:{B1:-5,B2:-7.5,B3:0}},{l:"أرقام كبيرة وكسور",o:{B1:1000000,B2:0.25,B3:3.5}}],
   only:"numeric",
   why:"طول ما كل الخانات أرقام، الجمع بالدالة والجمع بالعلامة بيدّوا نفس الناتج."},
- {icon:"✅",t:"ناجح بصيغتين",
+ {icon:ico("checkbadge"),t:"ناجح بصيغتين",
   cells:{A1:"الدرجة",B1:62},x:'=IF(B1>=50,"ناجح","راسب")',y:'=IF(B1<50,"راسب","ناجح")',
   probes:[{l:"62",o:{}},{l:"50 بالظبط",o:{B1:50}},{l:"49",o:{B1:49}},{l:"0",o:{B1:0}},{l:"100",o:{B1:100}}],
   why:"الصيغتين عكس بعض بالظبط: >=50 والـ <50 بيقسموا الأرقام لنفس الجهتين من غير ما يسيبوا حد."},
- {icon:"⚖️",t:"أكبر من ولا أكبر من أو يساوي",
+ {icon:ico("scales"),t:"أكبر من ولا أكبر من أو يساوي",
   cells:{A1:"الدرجة",B1:62},x:'=IF(B1>=50,"ناجح","راسب")',y:'=IF(B1>50,"ناجح","راسب")',
   probes:[{l:"62",o:{}},{l:"49",o:{B1:49}},{l:"50 بالظبط",o:{B1:50}},{l:"51",o:{B1:51}}],
   why:"الفرق في الرقم 50 نفسه: >= بتعدّيه و> بترسّبه."},
- {icon:"📚",t:"المتوسط والقسمة",
+ {icon:ico("books"),t:"المتوسط والقسمة",
   cells:{A1:"مادة 1",B1:70,B2:55,B3:60,B4:75},x:"=AVERAGE(B1:B4)",y:"=SUM(B1:B4)/4",
   probes:[{l:"الأرقام زي ما هي",o:{}},{l:"B3 اتمسحت (لسه ما اتحطتش)",o:{B3:""}}],
   why:"AVERAGE بتتجاهل الخانة الفاضية وتقسم على عدد الخانات اللي فيها رقم، أما SUM/4 فبتقسم على 4 دايما."},
- {icon:"🪙",t:"تقريب بصيغتين",
+ {icon:ico("coin"),t:"تقريب بصيغتين",
   cells:{A1:"الرقم",B1:2.4},x:"=ROUND(B1,0)",y:"=INT(B1+0.5)",
   probes:[{l:"2.4",o:{}},{l:"2.5",o:{B1:2.5}},{l:"7",o:{B1:7}},{l:"-2.5",o:{B1:-2.5}},{l:"-2.4",o:{B1:-2.4}}],
   why:"للأرقام الموجبة الصيغتين زي بعض، لكن مع السالب INT بتنزل لتحت وROUND بتبعد عن الصفر، فيفرّقوا عند -2.5."},
- {icon:"🏆",t:"أكبر رقمين",
+ {icon:ico("trophy"),t:"أكبر رقمين",
   cells:{A1:"أ",B1:40,A2:"ب",B2:55},x:"=MAX(B1,B2)",y:"=IF(B1>B2,B1,B2)",
   probes:[{l:"40 و55",o:{}},{l:"متساويين",o:{B1:30,B2:30}},{l:"الأول أكبر",o:{B1:90,B2:-3}},{l:"سالبين",o:{B1:-8,B2:-2}}],
   why:"في كل الحالات الصيغتين بتختار الأكبر. وفي التعادل الاتنين بيرجعوا نفس الرقم."}
@@ -5530,7 +5533,7 @@ function mxlCmp(){
  setV("mxlCmp");mxCat=-1;setT("قارن معادلتين");setBack(true);
  var done=(store.cmp&&store.cmp.done)||{};
  var dn=0;MXL_CMP.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧪 قارن معادلتين</h3><div class="sub">معادلتين شكلهم مختلف. هل بيدّوا نفس الناتج دايما ولا فيه حالة بتفرّق بينهم؟ احكم، وبعدين المحرك يجرّبهم على حالات حقيقية ويورّيك.<br>حكمت صح على '+dn+' من '+MXL_CMP.length+'.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("flask")+' قارن معادلتين</h3><div class="sub">معادلتين شكلهم مختلف. هل بيدّوا نفس الناتج دايما ولا فيه حالة بتفرّق بينهم؟ احكم، وبعدين المحرك يجرّبهم على حالات حقيقية ويورّيك.<br>حكمت صح على '+dn+' من '+MXL_CMP.length+'.</div></div>';
  MXL_CMP.forEach(function(c,i){
   h+='<div class="entry" data-mxcmpc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'حكمت صح ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -5541,7 +5544,7 @@ function mxlCmpCase(ci,choice){
  setV("mxlCmpCase");
  var done=(store.cmp&&store.cmp.done)||{};
  var truth=cpTruth(cs);
- var h=lifeCSS()+'<div class="card"><span class="chip">🧪 '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">حكمت صح ✓</span>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("flask")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">حكمت صح ✓</span>':'')
  +cpPaper(cs)
  +'<div class="taskbox"><b>المعادلة س:</b><div dir="ltr" style="text-align:left;font-weight:700">'+fxLtr(cs.x)+'</div><b>المعادلة ص:</b><div dir="ltr" style="text-align:left;font-weight:700">'+fxLtr(cs.y)+'</div></div>';
  if(choice===undefined){
@@ -5550,7 +5553,7 @@ function mxlCmpCase(ci,choice){
  }else{
   var right=(choice==="same")===truth;
   var rows=cpRows(cs);
-  h+='<div class="feedback '+(right?'ok':'bad')+'">'+(right?'حكمك صح! 🎯':'حكمك مش مظبوط.')+' '+(truth?'الاتنين بيدّوا نفس الناتج في كل الحالات اللي جرّبناها.':'فيه حالة بتفرّق بينهم.')+'<br>'+esc(cs.why)+'</div>'
+  h+='<div class="feedback '+(right?'ok':'bad')+'">'+(right?'حكمك صح! '+ico("target"):'حكمك مش مظبوط.')+' '+(truth?'الاتنين بيدّوا نفس الناتج في كل الحالات اللي جرّبناها.':'فيه حالة بتفرّق بينهم.')+'<br>'+esc(cs.why)+'</div>'
   +'<table class="lifetbl" style="width:100%;margin-top:8px"><tr><th>الحالة</th><th>س</th><th>ص</th><th></th></tr>';
   rows.forEach(function(r){h+='<tr'+(r.same?'':' style="background:#fee2e2"')+'><td>'+esc(r.l)+'</td><td><bdi dir="ltr">'+esc(cpShow(r.a))+'</bdi></td><td><bdi dir="ltr">'+esc(cpShow(r.b))+'</bdi></td><td>'+(r.same?'=':'≠')+'</td></tr>';});
   h+='</table><div class="row2" style="margin-top:8px">'+(right?'':'<button class="btn g" id="cpAgain">جرّب تاني</button>')+(ci<MXL_CMP.length-1?'<button class="btn" id="cpNext">اللي بعده ←</button>':'<button class="btn" id="cpList">رجوع للقائمة</button>')+'</div>';
@@ -5574,32 +5577,32 @@ window.MXL_CMP_T={rows:cpRows,truth:cpTruth,show:cpShow};
 
 /* ---------- v105: أنقذ الشيت ---------- */
 var MXL_RSC=[
- {icon:"➗",t:"متوسط السعر",tag:"#DIV/0!",
+ {icon:ico("divide"),t:"متوسط السعر",tag:"#DIV/0!",
   ask:"في G1 المعادلة بتقسم الإجمالي على العدد. لما العدد يبقى صفر بتطلّع خطأ. خلّيها تكتب «لسه مفيش» في الحالة دي، وتفضل تحسب عادي في الباقي.",
   cells:{A1:"الإجمالي",B1:500,A2:"العدد",B2:4},f0:"=B1/B2",ref:'=IFERROR(B1/B2,"لسه مفيش")',
   sc:[{l:"500 على 4",o:{}},{l:"العدد = 0",o:{B2:0}},{l:"العدد فاضي",o:{B2:""}},{l:"الإجمالي 0 والعدد 5 (صفر حقيقي)",o:{B1:0,B2:5}}],
   why:"IFERROR بتشوف لو الحساب طلّع خطأ وتديك بديل. الصفر الحقيقي لازم يفضل صفر، مش «لسه مفيش»."},
- {icon:"🔎",t:"سعر منتج",tag:"#N/A",
+ {icon:ico("search"),t:"سعر منتج",tag:"#N/A",
   ask:"في G1 المعادلة بتدوّر على سعر المنتج اللي في E1. لو مش موجود بتطلّع #N/A. خلّيها تكتب «مش موجود».",
   cells:{A1:"قلم",B1:5,A2:"كراسة",B2:12,A3:"شنطة",B3:90,E1:"كراسة"},f0:"=INDEX(B1:B3,MATCH(E1,A1:A3,0))",ref:'=IFERROR(INDEX(B1:B3,MATCH(E1,A1:A3,0)),"مش موجود")',
   sc:[{l:"كراسة",o:{}},{l:"قلم",o:{E1:"قلم"}},{l:"ممحاة (مش في القايمة)",o:{E1:"ممحاة"}},{l:"E1 فاضية",o:{E1:""}}],
   why:"#N/A معناها «ملقتش». IFERROR أو IFNA بيحوّلوها لرسالة مفهومة، والسعر الموجود بيفضل زي ما هو."},
- {icon:"🛒",t:"إجمالي الطلب",tag:"#VALUE!",
+ {icon:ico("cart"),t:"إجمالي الطلب",tag:"#VALUE!",
   ask:"في G1 السعر × الكمية. أحيانا حد بيكتب في الكمية كلام بدل رقم فيطلع #VALUE!. خلّي الإجمالي 0 في الحالة دي.",
   cells:{A1:"السعر",B1:20,A2:"الكمية",B2:3},f0:"=B1*B2",ref:"=IFERROR(B1*B2,0)",
   sc:[{l:"20 × 3",o:{}},{l:"الكمية «كذا»",o:{B2:"كذا"}},{l:"الكمية فاضية",o:{B2:""}},{l:"السعر 8.5 والكمية 4",o:{B1:8.5,B2:4}}],
   why:"النص جوه عملية حسابية بيطلّع #VALUE!. هنا الصفر مقبول لأن المطلوب صراحة إجمالي 0."},
- {icon:"📈",t:"نسبة الزيادة",tag:"#DIV/0! مع قيمة أصلية",
+ {icon:ico("trend"),t:"نسبة الزيادة",tag:"#DIV/0! مع قيمة أصلية",
   ask:"في G1 نسبة الزيادة من الرقم القديم (B1) للجديد (B2). لو القديم صفر اكتب «جديد».",
   cells:{A1:"القديم",B1:200,A2:"الجديد",B2:250},f0:"=(B2-B1)/B1",ref:'=IFERROR((B2-B1)/B1,"جديد")',
   sc:[{l:"200 لـ 250",o:{}},{l:"القديم 0 والجديد 50",o:{B1:0,B2:50}},{l:"100 لـ 100 (مفيش تغيير)",o:{B1:100,B2:100}},{l:"القديم 0 والجديد 0",o:{B1:0,B2:0}},{l:"200 لـ 150 (نقص)",o:{B2:150}}],
   why:"الزيادة 0% (100 لـ 100) رقم حقيقي لازم يفضل 0، بس القسمة على قديم صفر هي اللي ليها «جديد»."},
- {icon:"📚",t:"متوسط الدرجات",tag:"#DIV/0! من AVERAGE",
+ {icon:ico("books"),t:"متوسط الدرجات",tag:"#DIV/0! من AVERAGE",
   ask:"في G1 متوسط الدرجات من B1 لـ B4. لو مفيش ولا درجة اتسجلت لسه اكتب «مفيش درجات». الصفر درجة حقيقية.",
   cells:{A1:"درجات",B1:70,B2:0,B3:90,B4:""},f0:"=AVERAGE(B1:B4)",ref:'=IFERROR(AVERAGE(B1:B4),"مفيش درجات")',
   sc:[{l:"70 و0 و90 وواحدة فاضية",o:{}},{l:"كلهم فاضيين",o:{B1:"",B2:"",B3:"",B4:""}},{l:"كلهم أصفار",o:{B1:0,B2:0,B3:0,B4:0}},{l:"درجة واحدة 80",o:{B1:80,B2:"",B3:"",B4:""}}],
   why:"AVERAGE بتتجاهل الخانات الفاضية ومش بتتجاهل الأصفار. الخطأ بيحصل بس لو مفيش ولا رقم."},
- {icon:"🧯",t:"أكتر من نوع خطأ",tag:"#DIV/0! و #VALUE!",
+ {icon:ico("wrench"),t:"أكتر من نوع خطأ",tag:"#DIV/0! و #VALUE!",
   ask:"في G1 قسمة B1 على B2. المقام ساعات يبقى 0 وساعات يبقى كلام. في الحالتين اكتب «؟»، وفي الباقي احسب عادي.",
   cells:{A1:"الكمية",B1:40,A2:"المقام",B2:8},f0:"=B1/B2",ref:'=IFERROR(B1/B2,"؟")',
   sc:[{l:"40 على 8",o:{}},{l:"المقام 0",o:{B2:0}},{l:"المقام «غير معروف»",o:{B2:"غير معروف"}},{l:"-8 على 4",o:{B1:-8,B2:4}},{l:"الكمية 0",o:{B1:0}}],
@@ -5633,7 +5636,7 @@ function mxlRsc(){
  setV("mxlRsc");mxCat=-1;setT("أنقذ الشيت");setBack(true);
  var done=(store.rsc&&store.rsc.done)||{};
  var dn=0;MXL_RSC.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧯 أنقذ الشيت</h3><div class="sub">معادلة بتطلّع خطأ في حالات معينة. عالجها بحيث الحالات الغلط تبان رسالة مفهومة والحالات السليمة (حتى الصفر الحقيقي) تفضل زي ما هي. التغطية الأعمى بصفر بتتكشف.<br>أنقذت '+dn+' من '+MXL_RSC.length+' شيت.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("wrench")+' أنقذ الشيت</h3><div class="sub">معادلة بتطلّع خطأ في حالات معينة. عالجها بحيث الحالات الغلط تبان رسالة مفهومة والحالات السليمة (حتى الصفر الحقيقي) تفضل زي ما هي. التغطية الأعمى بصفر بتتكشف.<br>أنقذت '+dn+' من '+MXL_RSC.length+' شيت.</div></div>';
  MXL_RSC.forEach(function(c,i){
   h+='<div class="entry" data-mxrscc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+rsTag(c.tag)+(done[i]?' · اتنقذ ✓':' · لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -5646,9 +5649,9 @@ function mxlRscCase(ci){
  var done=(store.rsc&&store.rsc.done)||{};
  var cur=rsRows(cs,cs.f0);
  cur.forEach(function(r){r.ok=!(r.g&&typeof r.g==="object"&&r.g.err);});
- var h=lifeCSS()+'<div class="card"><span class="chip">🧯 '+esc(cs.t)+'</span> <span class="chip">'+rsTag(cs.tag)+'</span>'+(done[ci]?' <span class="chip">اتنقذ ✓</span>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("wrench")+' '+esc(cs.t)+'</span> <span class="chip">'+rsTag(cs.tag)+'</span>'+(done[ci]?' <span class="chip">اتنقذ ✓</span>':'')
  +rsPaper(cs)
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.ask)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.ask)+'</b></div>'
  +'<div class="taskbox"><b>المعادلة الحالية في G1:</b><div dir="ltr" style="text-align:left;font-weight:700">'+fxLtr(cs.f0)+'</div></div>'
  +rsTable(cs,cur,false)
  +mxlHowBox("rsc",ci)+'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left;margin-top:8px" placeholder="اكتب المعادلة المعالجة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -5684,32 +5687,32 @@ window.MXL_RSC_T={get:rsGet,rows:rsRows,show:rsShow};
 
 /* ---------- v106: ابني معادلة من حكاية ---------- */
 var MXL_TALE=[
- {icon:"🏷️",t:"خصم على الفاتورة",
+ {icon:ico("tag"),t:"خصم على الفاتورة",
   tale:"محل بيدّي خصم 10% لو الفاتورة أكبر من 1000 جنيه، وغير كده الخصم 5%. الفاتورة في B1. اكتب في G1 الصافي بعد الخصم.",
   cells:{A1:"الفاتورة",B1:500},ref:"=IF(B1>1000,B1*0.9,B1*0.95)",
   sc:[{l:"500",o:{}},{l:"1000 بالظبط",o:{B1:1000}},{l:"1001",o:{B1:1001}},{l:"2000",o:{B1:2000}},{l:"999.99",o:{B1:999.99}},{l:"0",o:{B1:0}}],
   why:"«أكبر من 1000» يعني 1000 نفسها مش داخلة في الخصم الكبير، فالعلامة > مش >=."},
- {icon:"💰",t:"ضريبة على الزيادة",
+ {icon:ico("money"),t:"ضريبة على الزيادة",
   tale:"مفيش ضريبة على أول 5000 جنيه من الدخل، واللي فوق 5000 بس عليه ضريبة 10%. الدخل في B1. اكتب في G1 قيمة الضريبة.",
   cells:{A1:"الدخل",B1:3000},ref:"=MAX(0,B1-5000)*0.1",
   sc:[{l:"3000",o:{}},{l:"5000 بالظبط",o:{B1:5000}},{l:"5001",o:{B1:5001}},{l:"12000",o:{B1:12000}},{l:"0",o:{B1:0}},{l:"100000",o:{B1:100000}}],
   why:"الضريبة على الجزء اللي فوق 5000 بس، مش على الدخل كله. MAX(0, …) بتمنع الضريبة السالبة."},
- {icon:"🧑‍💼",t:"عمولة البائع",
+ {icon:ico("person")+"‍"+ico("briefcase"),t:"عمولة البائع",
   tale:"العمولة 5% من المبيعات. لو المبيعات وصلت 20000 أو أكتر، العمولة بتبقى 8% من كل المبيعات. وفي كل الحالات العمولة مش أقل من 100 جنيه. المبيعات في B1. اكتب في G1 العمولة.",
   cells:{A1:"المبيعات",B1:1000},ref:"=MAX(100,IF(B1>=20000,B1*0.08,B1*0.05))",
   sc:[{l:"1000",o:{}},{l:"2000 (5% = 100)",o:{B1:2000}},{l:"2400",o:{B1:2400}},{l:"19999",o:{B1:19999}},{l:"20000 بالظبط",o:{B1:20000}},{l:"50000",o:{B1:50000}}],
   why:"«وصلت 20000 أو أكتر» يعني >=. وحد أدنى 100 بيتعمل بـ MAX حوالين الحساب كله."},
- {icon:"🎓",t:"تقدير بالدرجات",
+ {icon:ico("grad"),t:"تقدير بالدرجات",
   tale:"الدرجة في B1. من 90 فأكتر التقدير A، من 80 لحد أقل من 90 B، من 70 لحد أقل من 80 C، وغير كده F. اكتب في G1 الحرف.",
   cells:{A1:"الدرجة",B1:95},ref:'=IF(B1>=90,"A",IF(B1>=80,"B",IF(B1>=70,"C","F")))',
   sc:[{l:"95",o:{}},{l:"90 بالظبط",o:{B1:90}},{l:"89",o:{B1:89}},{l:"80 بالظبط",o:{B1:80}},{l:"79",o:{B1:79}},{l:"70 بالظبط",o:{B1:70}},{l:"69",o:{B1:69}},{l:"0",o:{B1:0}}],
   why:"IF متداخلة بتبدأ من الأكبر لتحت، وكل حد بيتكتب بـ >= عشان الرقم نفسه ياخد التقدير الأعلى."},
- {icon:"⏰",t:"أجر الساعات الإضافية",
+ {icon:ico("clock"),t:"أجر الساعات الإضافية",
   tale:"أجر الساعة 20 جنيه في B1، والساعات اللي اشتغلها الموظف في B2. أول 8 ساعات بالأجر العادي، وأي ساعة بعد الـ 8 بتتحسب بواحد ونص. اكتب في G1 الأجر الكلي.",
   cells:{A1:"أجر الساعة",B1:20,A2:"الساعات",B2:5},ref:"=B1*MIN(B2,8)+B1*1.5*MAX(0,B2-8)",
   sc:[{l:"5 ساعات",o:{}},{l:"8 بالظبط",o:{B2:8}},{l:"9 ساعات",o:{B2:9}},{l:"12 ساعة",o:{B2:12}},{l:"0",o:{B2:0}},{l:"10.5 ساعة وأجر 30",o:{B1:30,B2:10.5}}],
   why:"أول 8 بالأجر العادي: MIN(الساعات,8). وبعدها اللي زاد فقط بالمعامل 1.5: MAX(0, الساعات-8)."},
- {icon:"🚚",t:"الشحن المجاني",
+ {icon:ico("truck"),t:"الشحن المجاني",
   tale:"الشحن 30 جنيه، ومجاني لو إجمالي الطلب (B1) 500 أو أكتر، أو لو العميل (B2) مكتوب «VIP». اكتب في G1 المبلغ النهائي شامل الشحن.",
   cells:{A1:"الإجمالي",B1:100,A2:"العميل",B2:"عادي"},ref:'=B1+IF(OR(B1>=500,B2="VIP"),0,30)',
   sc:[{l:"100 عادي",o:{}},{l:"499.99 عادي",o:{B1:499.99}},{l:"500 عادي",o:{B1:500}},{l:"100 VIP",o:{B2:"VIP"}},{l:"0 VIP",o:{B1:0,B2:"VIP"}},{l:"1200 عادي",o:{B1:1200}}],
@@ -5734,7 +5737,7 @@ function mxlTale(){
  setV("mxlTale");mxCat=-1;setT("ابني معادلة من حكاية");setBack(true);
  var done=(store.tale&&store.tale.done)||{};
  var dn=0;MXL_TALE.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏗️ ابني معادلة من حكاية</h3><div class="sub">حكاية بالعامية والمطلوب معادلة من الصفر. مفيش قطع ولا تلميحات، والمحرك بيجرّب المعادلة على حالات بتلمس الحدود (الرقم نفسه، قبله، وبعده).<br>بنيت '+dn+' من '+MXL_TALE.length+' معادلة.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("crane")+' ابني معادلة من حكاية</h3><div class="sub">حكاية بالعامية والمطلوب معادلة من الصفر. مفيش قطع ولا تلميحات، والمحرك بيجرّب المعادلة على حالات بتلمس الحدود (الرقم نفسه، قبله، وبعده).<br>بنيت '+dn+' من '+MXL_TALE.length+' معادلة.</div></div>';
  MXL_TALE.forEach(function(c,i){
   h+='<div class="entry" data-mxtalec="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتبنت ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -5745,9 +5748,9 @@ function mxlTaleCase(ci,fails){
  setV("mxlTaleCase");
  fails=fails||0;
  var done=(store.tale&&store.tale.done)||{};
- var h=lifeCSS()+'<div class="card"><span class="chip">🏗️ '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتبنت ✓</span>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("crane")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتبنت ✓</span>':'')
  +tlPaper(cs)
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📖 '+esc(cs.tale)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("book")+' '+esc(cs.tale)+'</b></div>'
  +mxlHowBox("tale",ci)+'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة من الصفر تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="tlBack">رجوع</button><button class="btn" id="tlOk">جرّب</button></div>'
  +'<div class="feedback" id="mxfb"></div></div>';
@@ -5787,32 +5790,32 @@ window.MXL_TALE_T={get:tlGet,rows:tlRows,show:tlShow};
 
 /* ---------- v107: عدّل ما تبدّلش ---------- */
 var MXL_HCD=[
- {icon:"🧾",t:"ضريبة مكتوبة جوه المعادلة",
+ {icon:ico("receipt"),t:"ضريبة مكتوبة جوه المعادلة",
   ask:"المعادلة في G1 بتحسب السعر بعد ضريبة 14% بس الرقم مكتوب جواها. الضريبة موجودة في E1. اكتب معادلة بتقرا الضريبة من E1 عشان لو E1 اتغيرت الناتج يتغير.",
   cells:{A1:"السعر",B1:200,A2:"الضريبة",E1:0.14},f0:"=B1*1.14",ref:"=B1*(1+E1)",ban:/1\.14|14%|0\.14|\b14\b/,banTxt:"14%",
   sc:[{l:"زي ما هي",o:{}},{l:"E1 بقت 0.05",o:{E1:0.05}},{l:"E1 بقت 0.2 والسعر 50",o:{E1:0.2,B1:50}},{l:"E1 بقت 0",o:{E1:0}}],
   why:"لو الضريبة اتغيرت (وبتتغير) هتضطر تدوّر على كل معادلة وتعدّل الرقم. خانة واحدة E1 وكل المعادلات بتقراها."},
- {icon:"🏷️",t:"خصم مكتوب جوه المعادلة",
+ {icon:ico("tag"),t:"خصم مكتوب جوه المعادلة",
   ask:"G1 بتحسب السعر بعد خصم 10% بس الخصم مكتوب جواها. نسبة الخصم في E1. اكتب معادلة بتعتمد على E1.",
   cells:{A1:"السعر",B1:1000,A2:"الخصم",E1:0.1},f0:"=B1*0.9",ref:"=B1*(1-E1)",ban:/0\.9\b|90%|10%|0\.1\b|\b0\.90\b/,banTxt:"0.9",
   sc:[{l:"زي ما هي",o:{}},{l:"الخصم بقى 0.25",o:{E1:0.25}},{l:"الخصم 0.5 والسعر 80",o:{E1:0.5,B1:80}},{l:"مفيش خصم",o:{E1:0}}],
   why:"الرقم 0.9 مش واضح منين جه، والمعادلة بتفضل تدّي نفس الناتج حتى لو الخصم اتغير في E1."},
- {icon:"💵",t:"سعر الصرف مكتوب",
+ {icon:ico("cash"),t:"سعر الصرف مكتوب",
   ask:"G1 بتحوّل مبلغ بالدولار (B1) لجنيه بسعر 48.5 مكتوب جوه المعادلة. سعر الصرف في E1. اكتب معادلة بتقراه من E1.",
   cells:{A1:"المبلغ بالدولار",B1:50,A2:"سعر الصرف",E1:48.5},f0:"=B1*48.5",ref:"=B1*E1",ban:/48\.5|\b485\b/,banTxt:"48.5",
   sc:[{l:"زي ما هي",o:{}},{l:"السعر بقى 50",o:{E1:50}},{l:"السعر 31 والمبلغ 200",o:{E1:31,B1:200}},{l:"المبلغ 0",o:{B1:0}}],
   why:"سعر الصرف بيتغير كل يوم تقريبا. لازم يبقى في خانة واحدة تتعدّل مرة وكل الحسابات تتحدّث."},
- {icon:"🧑‍💼",t:"عمولة ومكافأة مكتوبين",
+ {icon:ico("person")+"‍"+ico("briefcase"),t:"عمولة ومكافأة مكتوبين",
   ask:"G1 بتحسب نسبة 3% من المبيعات (B1) ومعاها مكافأة ثابتة 250 والاتنين مكتوبين جوه المعادلة. النسبة في E1 والمكافأة في E2. اكتب معادلة تقراهم من الخانات.",
   cells:{A1:"المبيعات",B1:12000,A2:"النسبة",E1:0.03,A3:"المكافأة",E2:250},f0:"=B1*0.03+250",ref:"=B1*E1+E2",ban:/0\.03|3%|\b250\b/,banTxt:"النسبة أو المكافأة",
   sc:[{l:"زي ما هي",o:{}},{l:"النسبة 0.05",o:{E1:0.05}},{l:"المكافأة 400",o:{E2:400}},{l:"الاتنين اتغيروا والمبيعات 1000",o:{E1:0.1,E2:0,B1:1000}}],
   why:"فيه رقمين مخبيين هنا. أي واحد فيهم لو اتغير هيطلع الناتج غلط من غير ما حد ياخد باله."},
- {icon:"🚚",t:"حد الشحن المجاني مكتوب",
+ {icon:ico("truck"),t:"حد الشحن المجاني مكتوب",
   ask:"G1 بتضيف 30 جنيه شحن على الإجمالي (B1) إلا لو الإجمالي 500 أو أكتر. الحد 500 والشحن 30 مكتوبين جوه المعادلة. الحد في E1 والشحن في E2. اكتب معادلة تقراهم.",
   cells:{A1:"الإجمالي",B1:300,A2:"حد الشحن المجاني",E1:500,A3:"قيمة الشحن",E2:30},f0:"=B1+IF(B1>=500,0,30)",ref:"=B1+IF(B1>=E1,0,E2)",ban:/\b500\b|\b30\b/,banTxt:"500 أو 30",
   sc:[{l:"زي ما هي",o:{}},{l:"الحد بقى 200",o:{E1:200}},{l:"الشحن بقى 45",o:{E2:45}},{l:"الإجمالي 400 والحد 400",o:{B1:400,E1:400}}],
   why:"الحد والشحن قرارات تجارية بتتغير. لو متكتبوش في خانات هتتنسي في معادلة وتتغير في واحدة تانية."},
- {icon:"💼",t:"المرتب الصافي السنوي",
+ {icon:ico("briefcase"),t:"المرتب الصافي السنوي",
   ask:"G1 بتحسب المرتب السنوي الصافي: الشهري (B1) × 12 شهر بعد خصم 15%. الاتنين مكتوبين جوه المعادلة. عدد الشهور في E1 والنسبة في E2 (نسبة الخصم). اكتب معادلة تقراهم.",
   cells:{A1:"المرتب الشهري",B1:8000,A2:"عدد الشهور",E1:12,A3:"نسبة الخصم",E2:0.15},f0:"=B1*12*0.85",ref:"=B1*E1*(1-E2)",ban:/\b12\b|0\.85|15%|0\.15/,banTxt:"12 أو 15%",
   sc:[{l:"زي ما هي",o:{}},{l:"13 شهر",o:{E1:13}},{l:"الخصم 0.2",o:{E2:0.2}},{l:"6 شهور والمرتب 5000",o:{E1:6,B1:5000}}],
@@ -5844,7 +5847,7 @@ function mxlHcd(){
  setV("mxlHcd");mxCat=-1;setT("عدّل ما تبدّلش");setBack(true);
  var done=(store.hcd&&store.hcd.done)||{};
  var dn=0;MXL_HCD.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔧 عدّل ما تبدّلش</h3><div class="sub">معادلات شغالة بس الأرقام مكتوبة جواها. حوّلها لمراجع خلايا بحيث لما الخلية تتغير الناتج يتغير. المحرك بيغيّر الخلايا ويتأكد، وبيرفض أي رقم لسه مستخبي.<br>صلّحت '+dn+' من '+MXL_HCD.length+' معادلة.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("wrench")+' عدّل ما تبدّلش</h3><div class="sub">معادلات شغالة بس الأرقام مكتوبة جواها. حوّلها لمراجع خلايا بحيث لما الخلية تتغير الناتج يتغير. المحرك بيغيّر الخلايا ويتأكد، وبيرفض أي رقم لسه مستخبي.<br>صلّحت '+dn+' من '+MXL_HCD.length+' معادلة.</div></div>';
  MXL_HCD.forEach(function(c,i){
   h+='<div class="entry" data-mxhcdc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتصلّحت ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -5856,9 +5859,9 @@ function mxlHcdCase(ci){
  setV("mxlHcdCase");
  var done=(store.hcd&&store.hcd.done)||{};
  var rows0=hdRows(cs,cs.ref);
- var h=lifeCSS()+'<div class="card"><span class="chip">🔧 '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتصلّحت ✓</span>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("wrench")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتصلّحت ✓</span>':'')
  +hdPaper(cs)
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.ask)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.ask)+'</b></div>'
  +'<div class="taskbox"><b>المعادلة الحالية في G1:</b><div dir="ltr" style="text-align:left;font-weight:700">'+fxLtr(cs.f0)+'</div></div>'
  +hdTable(cs,rows0,"old")
  +mxlHowBox("hcd",ci)+'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left;margin-top:8px" placeholder="اكتب المعادلة المصلّحة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -5891,32 +5894,32 @@ window.MXL_HCD_T={get:hdGet,rows:hdRows,show:hdShow,lits:hdLits};
 
 /* ---------- v108: مين اللي بيحسب؟ ---------- */
 var MXL_DEP=[
- {icon:"🧾",t:"الفاتورة",
+ {icon:ico("receipt"),t:"الفاتورة",
   inputs:[["B1","السعر",200],["B2","الكمية",3],["B3","نسبة الضريبة",0.14],["B4","رسوم الشحن",30]],
   fs:[["C1","الإجمالي","=B1*B2"],["C2","الضريبة","=C1*B3"],["C3","بعد الضريبة","=C1+C2"],["C4","المبلغ النهائي","=C3+B4"],["C5","شحن مرتين","=B4*2"]],
   chg:["B3",0.05],
   why:"نسبة الضريبة بتدخل في C2 وC2 داخلة في C3 وC3 في C4، فتتحرك التلاتة بالتتابع. C1 وC5 مالهمش علاقة بـ B3."},
- {icon:"🎓",t:"حد النجاح",
+ {icon:ico("grad"),t:"حد النجاح",
   inputs:[["B1","درجة 1",70],["B2","درجة 2",80],["B3","درجة 3",90],["B4","حد النجاح",60]],
   fs:[["C1","المتوسط","=AVERAGE(B1:B3)"],["C2","النتيجة",'=IF(C1>=B4,"ناجح","راسب")'],["C3","أعلى درجة","=MAX(B1:B3)"],["C4","الفرق","=C3-C1"],["C5","الحد + 10","=B4+10"]],
   chg:["B4",85],
   why:"حد النجاح بيدخل في المقارنة (C2) وفي C5 بس. المتوسط والأعلى والفرق مبيعتمدوش عليه خالص."},
- {icon:"📊",t:"المصاريف",
+ {icon:ico("chart"),t:"المصاريف",
   inputs:[["B1","إيجار",4000],["B2","أكل",2500],["B3","مواصلات",800]],
   fs:[["C1","الإجمالي","=SUM(B1:B3)"],["C2","نسبة الإيجار","=B1/C1"],["C3","نسبة الأكل","=B2/C1"],["C4","نسبة الاتنين","=C2+C3"],["C5","مواصلات سنوي","=B3*12"]],
   chg:["B1",5000],
   why:"الإيجار داخل في الإجمالي، والإجمالي هو مقام كل النسب، فكلهم بيتحركوا. بس مواصلات السنوي بتعتمد على B3 لوحدها."},
- {icon:"⛓️",t:"سلسلة حسابات",
+ {icon:ico("chain"),t:"سلسلة حسابات",
   inputs:[["B1","المدخل الأول",10],["B2","المدخل التاني",7]],
   fs:[["C1","أول خطوة","=B1+5"],["C2","التانية","=C1*2"],["C3","التالتة","=C2-B1"],["C4","فرع تاني","=B2*3"],["C5","الدمج","=C3+C4"]],
   chg:["B1",20],
   why:"B1 بتحرك C1 وC2 وC3 (حتى هي نفسها بتتخصم في C3)، وC5 بيجمع C3 فيتحرك كمان. C4 فرع مستقل بيعتمد على B2."},
- {icon:"🎯",t:"الهدف الشهري",
+ {icon:ico("target"),t:"الهدف الشهري",
   inputs:[["B1","مبيعات 1",100],["B2","مبيعات 2",200],["B3","مبيعات 3",300],["B4","مبيعات 4",400],["B5","الهدف",600]],
   fs:[["C1","أول شهرين","=SUM(B1:B2)"],["C2","تاني شهرين","=SUM(B3:B4)"],["C3","الإجمالي","=C1+C2"],["C4","الحالة",'=IF(C3>=B5,"حقق","لسه")'],["C5","الباقي","=B5-C3"]],
   chg:["B5",1200],
   why:"الهدف مش داخل في أي جمع، فالإجماليات ثابتة. بس بيدخل في الحالة وفي الباقي."},
- {icon:"🪟",t:"حدود المدى",
+ {icon:ico("house"),t:"حدود المدى",
   inputs:[["B1","1",5],["B2","2",10],["B3","3",15],["B4","4",20]],
   fs:[["C1","جمع أول تلاتة","=SUM(B1:B3)"],["C2","جمع الأربعة","=SUM(B1:B4)"],["C3","الفرق","=C2-C1"],["C4","متوسط آخر تلاتة","=AVERAGE(B2:B4)"],["C5","أول ×2","=B1*2"]],
   chg:["B4",50],
@@ -5946,7 +5949,7 @@ function mxlDep(){
  setV("mxlDep");mxCat=-1;setT("مين اللي بيحسب؟");setBack(true);
  var done=(store.dep&&store.dep.done)||{};
  var dn=0;MXL_DEP.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 مين اللي بيحسب؟</h3><div class="sub">شيت فيه معادلات بتعتمد على بعض. هنغيّر خانة مدخلات واحدة، وإنت تتوقع أنهي معادلات قيمتها هتتغير وأنهي لأ. بعدها المحرك يغيّرها فعلا ويورّيك.<br>صح '+dn+' من '+MXL_DEP.length+'.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' مين اللي بيحسب؟</h3><div class="sub">شيت فيه معادلات بتعتمد على بعض. هنغيّر خانة مدخلات واحدة، وإنت تتوقع أنهي معادلات قيمتها هتتغير وأنهي لأ. بعدها المحرك يغيّرها فعلا ويورّيك.<br>صح '+dn+' من '+MXL_DEP.length+'.</div></div>';
  MXL_DEP.forEach(function(c,i){
   h+='<div class="entry" data-mxdepc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'توقعت صح ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -5959,7 +5962,7 @@ function mxlDepCase(ci,sel,reveal){
  var done=(store.dep&&store.dep.done)||{};
  var inp=dpInput(cs,cs.chg[0]);
  var tr=dpTruth(cs);
- var h=lifeCSS()+'<div class="card"><span class="chip">🧮 '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">توقعت صح ✓</span>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("calc")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">توقعت صح ✓</span>':'')
  +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>لو غيّرت <bdi dir="ltr">'+esc(inp[0])+'</bdi> ('+esc(inp[1])+') من <bdi dir="ltr">'+esc(dpShow(inp[2]))+'</bdi> لـ <bdi dir="ltr">'+esc(dpShow(cs.chg[1]))+'</bdi>، أنهي معادلات قيمتها هتتغير؟</b></div>'
  +mxlHowBox("dep",ci)+'<div class="lifepaper"><table class="lifetbl"><tr><th>الخانة</th><th>المدخل</th><th>القيمة</th></tr>';
  cs.inputs.forEach(function(x){h+='<tr'+(x[0]===inp[0]?' style="background:#fef9c3"':'')+'><td><bdi dir="ltr">'+esc(x[0])+'</bdi></td><td>'+esc(x[1])+'</td><td><bdi dir="ltr">'+esc(dpShow(x[2]))+'</bdi></td></tr>';});
@@ -5979,7 +5982,7 @@ function mxlDepCase(ci,sel,reveal){
   h+='<div class="row2" style="margin-top:8px"><button class="btn g" id="dpBack">رجوع</button><button class="btn" id="dpOk">اكشف</button></div>';
  }else{
   var done2=right||done[ci];
-  h+='<div class="feedback '+(right?'ok':'bad')+'" style="margin-top:8px">'+(right?'توقعك صح 100%! 🎯 ':'فيه خانات غلط (الحمرا). ')+esc(cs.why)+'</div>'
+  h+='<div class="feedback '+(right?'ok':'bad')+'" style="margin-top:8px">'+(right?'توقعك صح 100%! '+ico("target")+' ':'فيه خانات غلط (الحمرا). ')+esc(cs.why)+'</div>'
   +'<div class="row2" style="margin-top:8px">'+(right?'':'<button class="btn g" id="dpAgain">جرّب تاني</button>')+(ci<MXL_DEP.length-1?'<button class="btn" id="dpNext">اللي بعده ←</button>':'<button class="btn" id="dpList">رجوع للقايمة</button>')+'</div>';
  }
  mx$("#app").innerHTML=h+'</div>';
@@ -6007,31 +6010,31 @@ window.MXL_DEP_T={truth:dpTruth,show:dpShow};
 
 /* ---------- v109: شيت بيعدّي عليه الزمن ---------- */
 var MXL_CLK=[
- {icon:"📅",t:"حالة الاستحقاق",
+ {icon:ico("calendar"),t:"حالة الاستحقاق",
   ask:"في G1 اكتب حالة القسط اللي تاريخ استحقاقه في B1 بالنسبة لتاريخ النهارده في E1: «متأخر» لو التاريخ فات، «النهارده» لو هو نفسه، و«جاي» لو لسه.",
   due:"2026-12-10",today:"2026-12-05",
   ref:'=IF(B1<E1,"متأخر",IF(B1=E1,"النهارده","جاي"))',
   sc:[["النهارده قبل الاستحقاق بـ 5 أيام","2026-12-05"],["نفس يوم الاستحقاق","2026-12-10"],["بعد الاستحقاق بيوم","2026-12-11"],["بعد بشهر","2027-01-10"],["قبل بسنة","2025-12-10"]],
   why:"المقارنة بين رقمين (التواريخ أرقام تسلسلية): أصغر يعني فات، ويساوي يعني النهارده. والـ = لازم تتعامل مع يوم الاستحقاق نفسه."},
- {icon:"⏱️",t:"باقي كام يوم",
+ {icon:ico("clock"),t:"باقي كام يوم",
   ask:"في G1 اكتب عدد الأيام الباقية لتاريخ الاستحقاق (B1) من تاريخ النهارده (E1). لو التاريخ فات اكتب 0 مش رقم سالب.",
   due:"2026-12-10",today:"2026-12-05",
   ref:"=MAX(0,B1-E1)",
   sc:[["قبل بـ 5 أيام","2026-12-05"],["نفس اليوم","2026-12-10"],["بعد بيوم","2026-12-11"],["قبل بشهر ونص","2026-10-25"],["بعد بسنة","2027-12-10"]],
   why:"طرح تاريخين بيدّي عدد الأيام. وMAX(0, …) بتمنع الرقم السالب لما التاريخ يفوت."},
- {icon:"🔔",t:"تنبيه قبل 3 أيام",
+ {icon:ico("bell"),t:"تنبيه قبل 3 أيام",
   ask:"في G1 اكتب «نبّه» لو الاستحقاق (B1) باقي عليه 3 أيام أو أقل ولسه ما فاتش، وغير كده اكتب «عادي». التاريخ الحالي في E1.",
   due:"2026-12-10",today:"2026-12-01",
   ref:'=IF(AND(B1>=E1,B1-E1<=3),"نبّه","عادي")',
   sc:[["باقي 9 أيام","2026-12-01"],["باقي 4 أيام","2026-12-06"],["باقي 3 أيام بالظبط","2026-12-07"],["نفس اليوم","2026-12-10"],["فات بيوم","2026-12-11"]],
   why:"الشرط الأول (ما فاتش) والتاني (باقي 3 أو أقل) لازم يتحققوا مع بعض بـ AND، عشان اللي فات من سنين مياخدش «نبّه»."},
- {icon:"💸",t:"غرامة التأخير",
+ {icon:ico("cash"),t:"غرامة التأخير",
   ask:"الغرامة 5 جنيه عن كل يوم تأخير عن الاستحقاق (B1) لحد تاريخ النهارده (E1)، بحد أقصى 100 جنيه، ولو مفيش تأخير 0. اكتب في G1 الغرامة.",
   due:"2026-12-10",today:"2026-12-05",
   ref:"=MIN(100,MAX(0,E1-B1)*5)",
   sc:[["لسه قبل الاستحقاق","2026-12-05"],["نفس اليوم","2026-12-10"],["متأخر يوم","2026-12-11"],["متأخر 10 أيام","2026-12-20"],["متأخر 19 يوم","2026-12-29"],["متأخر 30 يوم","2027-01-09"]],
   why:"MAX(0, …) بتلغي الغرامة قبل الاستحقاق، وبعدين الضرب في 5، وMIN(100, …) بتحط السقف."},
- {icon:"🗓️",t:"نفس الشهر ولا لأ",
+ {icon:ico("calendar"),t:"نفس الشهر ولا لأ",
   ask:"في G1 اكتب «نفس الشهر» لو الاستحقاق (B1) في نفس شهر وسنة تاريخ النهارده (E1)، وغير كده «شهر تاني».",
   due:"2026-12-10",today:"2026-12-25",
   ref:'=IF(AND(MONTH(B1)=MONTH(E1),YEAR(B1)=YEAR(E1)),"نفس الشهر","شهر تاني")',
@@ -6053,7 +6056,7 @@ function mxlClk(){
  setV("mxlClk");mxCat=-1;setT("شيت بيعدّي عليه الزمن");setBack(true);
  var done=(store.clk&&store.clk.done)||{};
  var dn=0;MXL_CLK.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⏳ شيت بيعدّي عليه الزمن</h3><div class="sub">تاريخ النهارده هنا خانة E1 بنحرّكها بسلايدر، مش TODAY()، عشان تتأكد إن معادلتك شغالة في أي يوم. اكتب المعادلة والمحرك يجرّبها على أيام بتلمس الحدود.<br>خلّصت '+dn+' من '+MXL_CLK.length+'.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("clock")+' شيت بيعدّي عليه الزمن</h3><div class="sub">تاريخ النهارده هنا خانة E1 بنحرّكها بسلايدر، مش TODAY()، عشان تتأكد إن معادلتك شغالة في أي يوم. اكتب المعادلة والمحرك يجرّبها على أيام بتلمس الحدود.<br>خلّصت '+dn+' من '+MXL_CLK.length+'.</div></div>';
  MXL_CLK.forEach(function(c,i){
   h+='<div class="entry" data-mxclkc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتحلّت ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -6066,13 +6069,13 @@ function mxlClkCase(ci){
  var done=(store.clk&&store.clk.done)||{};
  var base=ckSer(cs.today);
  var today=base,solved=null;
- var h=lifeCSS()+'<div class="card"><span class="chip">⏳ '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتحلّت ✓</span>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("clock")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتحلّت ✓</span>':'')
  +'<div class="lifepaper"><table class="lifetbl"><tr><th class="rn"></th><th>A</th><th>B</th><th>E</th></tr>'
  +'<tr><td class="rn">1</td><td>القسط</td><td><bdi dir="ltr">'+esc(cs.due)+'</bdi></td><td></td></tr>'
  +'<tr><td class="rn">2</td><td>النهارده</td><td></td><td><bdi dir="ltr" id="ckToday"></bdi></td></tr></table></div>'
  +'<div class="sub" style="margin:6px 0">حرّك النهارده (E1): <bdi dir="ltr" id="ckLbl"></bdi></div>'
  +'<input type="range" id="ckSl" min="-45" max="45" value="0" style="width:100%;direction:ltr">'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.ask)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.ask)+'</b></div>'
  +mxlHowBox("clk",ci)+'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
  +'<div class="row2"><button class="btn g" id="ckBack">رجوع</button><button class="btn" id="ckOk">جرّب</button></div>'
  +'<div class="feedback" id="mxfb"></div><div id="ckLive"></div></div>';
@@ -6121,27 +6124,27 @@ window.MXL_CLK_T={get:ckGet,rows:ckRows,show:ckShow};
 
 /* ---------- v110: احمي الخانة ---------- */
 var MXL_PROT=[
- {icon:"🧾",t:"فاتورة المبيعات",
+ {icon:ico("receipt"),t:"فاتورة المبيعات",
   brief:"الموظف بيدخل السعر والكمية بس. نسبة الضريبة قرار المدير ومحدش يلمسها. اقفل كل حاجة إلا اللي الموظف محتاج يكتب فيها، وبعدين فعّل الحماية.",
   cells:[["A1","البند","نص"],["A2","السعر",null],["B2","",50],["A3","الكمية",null],["B3","",4],["A4","الضريبة (قرار المدير)",null],["B4","",0.14],["A5","الإجمالي",null],["B5","","=B2*B3"],["A6","الضريبة بالجنيه",null],["B6","","=B5*B4"],["A7","الصافي",null],["B7","","=B5+B6"]],
   emp:{B2:80,B3:6},key:["B7"],
   why:"الموظف محتاج السعر والكمية بس. الضريبة محمية عشان قرار المدير، والمعادلات محمية عشان محدش يكتب فوقها رقم."},
- {icon:"💼",t:"مرتبات",
+ {icon:ico("briefcase"),t:"مرتبات",
   brief:"الموظف (شؤون العاملين) بيدخل الأساسي والبدلات. نسبة التأمين ثابتة وماحدش يغيّرها. فعّل الحماية بحيث يقدر يكتب في الأساسي والبدلات بس.",
   cells:[["A2","الأساسي",null],["B2","",5000],["A3","البدلات",null],["B3","",800],["A4","نسبة التأمين",null],["B4","",0.11],["A5","الإجمالي",null],["B5","","=B2+B3"],["A6","التأمين",null],["B6","","=B5*B4"],["A7","الصافي",null],["B7","","=B5-B6"]],
   emp:{B2:6000,B3:1000},key:["B7"],
   why:"في الشيت دا عمودين مدخلات فقط. نسبة التأمين والمعادلات لازم تتقفل، وإلا حد يكتب صافي بإيده."},
- {icon:"🕒",t:"ساعات العمل",
+ {icon:ico("clock"),t:"ساعات العمل",
   brief:"الموظف بيسجّل ساعات الأسبوعين. سعر الساعة بيحدده المدير. افتح خانات الساعات بس.",
   cells:[["A2","ساعات الأسبوع 1",null],["B2","",40],["A3","ساعات الأسبوع 2",null],["B3","",38],["A4","سعر الساعة (المدير)",null],["B4","",25],["A5","مجموع الساعات",null],["B5","","=SUM(B2:B3)"],["A6","الأجر",null],["B6","","=B5*B4"]],
   emp:{B2:45,B3:42},key:["B6"],
   why:"الساعات هي اللي بتتغير كل أسبوع. سعر الساعة والمجموع والأجر مفروض يفضلوا محميين."},
- {icon:"🎓",t:"درجات الفصل",
+ {icon:ico("grad"),t:"درجات الفصل",
   brief:"المدرّس بيكتب 3 درجات. حد النجاح بتحدده الإدارة. اسمح بالدرجات بس.",
   cells:[["A2","درجة 1",null],["B2","",70],["A3","درجة 2",null],["B3","",80],["A4","درجة 3",null],["B4","",90],["A5","المتوسط",null],["B5","","=AVERAGE(B2:B4)"],["A6","حد النجاح (الإدارة)",null],["B6","",60],["A7","النتيجة",null],["B7","",'=IF(B5>=B6,"ناجح","راسب")']],
   emp:{B2:50,B3:55,B4:40},key:["B7"],
   why:"حد النجاح لو اتفتح، أي حد يخفضه ويخلّي الكل ينجح. المتوسط والنتيجة معادلات لازم تتقفل."},
- {icon:"📦",t:"جرد المخزن",
+ {icon:ico("box"),t:"جرد المخزن",
   brief:"أمين المخزن بيدخل رصيد أول المدة والوارد والمنصرف. حد الطلب قرار المشتريات. افتح الخانات التلاتة اللي بيدخلها بس.",
   cells:[["A2","رصيد أول",null],["B2","",100],["A3","وارد",null],["B3","",40],["A4","منصرف",null],["B4","",25],["A5","الرصيد الحالي",null],["B5","","=B2+B3-B4"],["A6","حد الطلب (المشتريات)",null],["B6","",30],["A7","التنبيه",null],["B7","",'=IF(B5<=B6,"اطلب","كفاية")']],
   emp:{B2:50,B3:10,B4:35},key:["B5","B7"],
@@ -6194,7 +6197,7 @@ function mxlProt(){
  setV("mxlProt");mxCat=-1;setT("احمي الخانة");setBack(true);
  var done=(store.prot&&store.prot.done)||{};
  var dn=0;MXL_PROT.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔐 احمي الخانة</h3><div class="sub">في الإكسل كل الخانات مقفولة أول ما تفعّل الحماية. إنت اللي بتفتح الخانات اللي الموظف محتاجها بس. بعد التفعيل المحرك يتقمّص موظف بيكتب في كل خانة مفتوحة ويقولك لو حاجة اتكسرت.<br>حميت '+dn+' من '+MXL_PROT.length+' شيت صح.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("lock")+' احمي الخانة</h3><div class="sub">في الإكسل كل الخانات مقفولة أول ما تفعّل الحماية. إنت اللي بتفتح الخانات اللي الموظف محتاجها بس. بعد التفعيل المحرك يتقمّص موظف بيكتب في كل خانة مفتوحة ويقولك لو حاجة اتكسرت.<br>حميت '+dn+' من '+MXL_PROT.length+' شيت صح.</div></div>';
  MXL_PROT.forEach(function(c,i){
   h+='<div class="entry" data-mxprotc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتحمى صح ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -6209,9 +6212,9 @@ function mxlProtCase(ci,open,reveal){
  var sh;try{sh=FX.makeSheet(base);}catch(e){sh=null;}
  var rows=reveal?pcSim(cs,open):null;
  var byId={};if(rows)rows.forEach(function(r){byId[r.id]=r;});
- var h=lifeCSS()+'<div class="card"><span class="chip">🔐 '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتحمى صح ✓</span>':'')
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
- +mxlHowBox("prot",ci)+'<div class="sub" style="margin:6px 0">اضغط على الخانة عشان تفتحها ✏️ أو تقفلها 🔒 (كلهم مقفولين في الأول):</div>';
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("lock")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتحمى صح ✓</span>':'')
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
+ +mxlHowBox("prot",ci)+'<div class="sub" style="margin:6px 0">اضغط على الخانة عشان تفتحها '+ico("pencil")+' أو تقفلها '+ico("lock")+' (كلهم مقفولين في الأول):</div>';
  ed.forEach(function(c){
   var lbl=base["A"+c.id.slice(1)]||"";
   var v=sh?sh.get(c.id):base[c.id];
@@ -6219,14 +6222,14 @@ function mxlProtCase(ci,open,reveal){
   var style="",tail="";
   if(reveal){var r=byId[c.id];var good=(r.t==="ok"||r.t==="safe");style=good?'border:2px solid #16a34a':'border:2px solid #dc2626;background:#fee2e2';tail='<br><span class="lv">'+esc(r.m)+'</span>';}
   else if(on)style='border:2px solid #b45309;background:#fef3c7';
-  h+='<div class="entry" data-mxprotf="'+c.id+'" style="'+style+'"><div class="eicon" style="font-size:14px">'+esc(c.id)+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(lbl)+'</h4><div dir="ltr" style="text-align:left;font-size:13px;overflow-wrap:anywhere">'+(c.isF?fxLtr(c.f)+' → ':'')+esc(pcShow(v))+'</div>'+tail+'</div><div class="st">'+(on?'✏️':'🔒')+'</div></div>';
+  h+='<div class="entry" data-mxprotf="'+c.id+'" style="'+style+'"><div class="eicon" style="font-size:14px">'+esc(c.id)+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(lbl)+'</h4><div dir="ltr" style="text-align:left;font-size:13px;overflow-wrap:anywhere">'+(c.isF?fxLtr(c.f)+' → ':'')+esc(pcShow(v))+'</div>'+tail+'</div><div class="st">'+(on?ico("pencil"):ico("lock"))+'</div></div>';
  });
  var truth=pcTruth(cs);
  var right=truth.length===open.length&&truth.every(function(id){return open.indexOf(id)>=0;});
  if(!reveal){
   h+='<div class="row2" style="margin-top:8px"><button class="btn g" id="ptBack">رجوع</button><button class="btn" id="ptOk">فعّل الحماية</button></div>';
  }else{
-  h+='<div class="feedback '+(right?'ok':'bad')+'" style="margin-top:8px">'+(right?'الحماية مظبوطة! 🛡️ ':'الحماية فيها ثغرة (الحمرا). ')+esc(cs.why)+'</div>'
+  h+='<div class="feedback '+(right?'ok':'bad')+'" style="margin-top:8px">'+(right?'الحماية مظبوطة! '+ico("shield")+' ':'الحماية فيها ثغرة (الحمرا). ')+esc(cs.why)+'</div>'
   +'<div class="row2" style="margin-top:8px">'+(right?'':'<button class="btn g" id="ptAgain">عدّل الحماية</button>')+(ci<MXL_PROT.length-1?'<button class="btn" id="ptNext">اللي بعده ←</button>':'<button class="btn" id="ptList">رجوع للقايمة</button>')+'</div>';
  }
  mx$("#app").innerHTML=h+'</div>';
@@ -6253,27 +6256,27 @@ window.MXL_PROT_T={sim:pcSim,truth:pcTruth,build:pcBuild,show:pcShow,val:pcVal};
 
 /* ---------- v111: ظبطها على كام ---------- */
 var MXL_GS=[
- {icon:"🍕",t:"كشك الفطار",
+ {icon:ico("cake"),t:"كشك الفطار",
   brief:"صاحب الكشك عايز ربح اليوم يبقى 900 جنيه بالظبط. التكلفة وعدد البيع ثابتين. ظبط «سعر الساندوتش» لحد ما الربح يوصل 900. المحرك هيحسب كل محاولة ويقولك زوّد ولا قلّل.",
   cells:[["A2","سعر الساندوتش",null],["B2","",8],["A3","التكلفة للواحد",null],["B3","",6],["A4","عدد البيع",null],["B4","",150],["A5","الإيراد",null],["B5","","=B2*B4"],["A6","إجمالي التكلفة",null],["B6","","=B3*B4"],["A7","الربح",null],["B7","","=B5-B6"]],
   adj:"B2",key:"B7",target:900,start:8,
   why:"الربح بيتبع سعر الساندوتش: كل ما تزوده جنيه، الربح يزيد 150. في الإكسل الحقيقي في أداة اسمها Goal Seek بتعمل ده لوحدها، بس المهم إنك تفهم العلاقة بنفسك."},
- {icon:"💼",t:"صافي المرتب",
+ {icon:ico("briefcase"),t:"صافي المرتب",
   brief:"الموظف اتفق إن صافي مرتبه يبقى 7200 جنيه. الأساسي ثابت 6000 ونسبة التأمين 10%. ظبط «البدلات» لحد ما الصافي يوصل 7200.",
   cells:[["A2","الأساسي",null],["B2","",6000],["A3","البدلات",null],["B3","",500],["A4","نسبة التأمين",null],["B4","",0.1],["A5","الإجمالي",null],["B5","","=B2+B3"],["A6","التأمين",null],["B6","","=B5*B4"],["A7","الصافي",null],["B7","","=B5-B6"]],
   adj:"B3",key:"B7",target:7200,start:500,
   why:"التأمين بيتخصم من الإجمالي، فالصافي = الإجمالي × 90%. عشان كده الزيادة في البدلات مش كلها بتوصل جيب الموظف."},
- {icon:"🚕",t:"مشاوير التوصيل",
+ {icon:ico("car"),t:"مشاوير التوصيل",
   brief:"الكابتن عايز صافي دخل اليوم 1000 جنيه. سعر المشوار 30 ومصاريف البنزين 200 ثابتة. ظبط «عدد المشاوير» لحد ما توصل الهدف.",
   cells:[["A2","عدد المشاوير",null],["B2","",10],["A3","سعر المشوار",null],["B3","",30],["A4","مصاريف البنزين",null],["B4","",200],["A5","الإيراد",null],["B5","","=B2*B3"],["A6","الصافي",null],["B6","","=B5-B4"]],
   adj:"B2",key:"B6",target:1000,start:10,
   why:"البنزين مصروف ثابت: أول حتة من الشغل بتغطيه، وبعدها كل مشوار بيدخّل 30 جنيه صافي."},
- {icon:"🎓",t:"متوسط الطالب",
+ {icon:ico("grad"),t:"متوسط الطالب",
   brief:"طالب جاب 80 و90 في امتحانين، وعايز متوسطه يبقى 85 بالظبط. ظبط «درجة الامتحان الأخير» وشوف محتاج يجيب كام.",
   cells:[["A2","درجة 1",null],["B2","",80],["A3","درجة 2",null],["B3","",90],["A4","درجة الامتحان الأخير",null],["B4","",50],["A5","المتوسط",null],["B5","","=AVERAGE(B2:B4)"]],
   adj:"B4",key:"B5",target:85,start:50,
   why:"المتوسط بيقسّم على 3، فكل درجة زيادة في الامتحان الأخير بترفع المتوسط تلت درجة بس."},
- {icon:"📦",t:"رصيد المخزن",
+ {icon:ico("box"),t:"رصيد المخزن",
   brief:"أمين المخزن عايز الرصيد الحالي يبقى 200 قطعة بالظبط قبل ما يقفل الشهر. رصيد أول المدة والمنصرف ثابتين. ظبط «الوارد» لحد ما الرصيد يوصل 200.",
   cells:[["A2","رصيد أول المدة",null],["B2","",120],["A3","الوارد",null],["B3","",20],["A4","المنصرف",null],["B4","",60],["A5","الرصيد الحالي",null],["B5","","=B2+B3-B4"],["A6","حد الطلب",null],["B6","",100],["A7","الحالة",null],["B7","",'=IF(B5>=B6,"مطمن","اطلب")']],
   adj:"B3",key:"B5",target:200,start:20,
@@ -6308,13 +6311,13 @@ function gsDir(cs,val){
  var need=diff>0?"زوّد":"قلّل";
  if(!inc)need=diff>0?"قلّل":"زوّد";
  var rem=gsShow(Math.abs(diff));
- return (diff>0?"ناقص ":"زيادة ")+rem+" · 📌 "+need+" «"+gsLabel(cs,cs.adj)+"»";
+ return (diff>0?"ناقص ":"زيادة ")+rem+" · "+ico("pin")+" "+need+" «"+gsLabel(cs,cs.adj)+"»";
 }
 function mxlGs(){
  setV("mxlGs");mxCat=-1;setT("ظبطها على كام");setBack(true);
  var done=(store.gs&&store.gs.done)||{};
  var dn=0;MXL_GS.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎯 ظبطها على كام</h3><div class="sub">كل شيت فيه نتيجة مستهدفة، وإنت بتظبط خلية واحدة لحد ما توصلها. المحرك بيحسب كل محاولة ويقولك الفرق وهل تزوّد ولا تقلّل، من غير ما يقولك الإجابة.<br>ظبطت '+dn+' من '+MXL_GS.length+' شيت صح.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("target")+' ظبطها على كام</h3><div class="sub">كل شيت فيه نتيجة مستهدفة، وإنت بتظبط خلية واحدة لحد ما توصلها. المحرك بيحسب كل محاولة ويقولك الفرق وهل تزوّد ولا تقلّل، من غير ما يقولك الإجابة.<br>ظبطت '+dn+' من '+MXL_GS.length+' شيت صح.</div></div>';
  MXL_GS.forEach(function(c,i){
   h+='<div class="entry" data-mxgsc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتظبطت في '+arC(done[i],"محاولة","محاولتين","محاولات")+' ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -6330,8 +6333,8 @@ function mxlGsCase(ci,val,att,msg){
  var sh;try{sh=FX.makeSheet(cells);}catch(e){sh=null;}
  var cur=sh?sh.get(cs.key):null;
  var hit=(typeof cur==="number"&&Math.abs(cur-cs.target)<=0.005);
- var h=lifeCSS()+'<div class="card"><span class="chip">🎯 '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتظبطت ✓</span>':'')
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("target")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتظبطت ✓</span>':'')
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +'<div class="sub" style="margin:6px 0">الهدف: «'+esc(gsLabel(cs,cs.key))+'» = <b>'+gsShow(cs.target)+'</b></div>'+mxlHowBox("gs",ci);
  cs.cells.forEach(function(c){
   if(c[0].charAt(0)!=="B")return;
@@ -6341,7 +6344,7 @@ function mxlGsCase(ci,val,att,msg){
   var style="";
   if(isAdj)style='border:2px solid #b45309;background:#fef3c7';
   else if(isKey)style=hit?'border:2px solid #16a34a;background:#dcfce7':'border:2px solid #0369a1;background:#e0f2fe';
-  h+='<div class="entry" style="'+style+'"><div class="eicon" style="font-size:14px">'+esc(c[0])+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(lbl)+(isAdj?' <span class="lv">(دي اللي بتظبطها)</span>':'')+(isKey?' <span class="lv">(الهدف)</span>':'')+'</h4><div dir="ltr" style="text-align:left;font-size:13px;overflow-wrap:anywhere">'+(typeof c[2]==="string"&&c[2].charAt(0)==="="?fxLtr(c[2])+' → ':'')+esc(gsShow(v))+'</div></div><div class="st">'+(isAdj?'🎚️':(isKey?'🎯':''))+'</div></div>';
+  h+='<div class="entry" style="'+style+'"><div class="eicon" style="font-size:14px">'+esc(c[0])+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(lbl)+(isAdj?' <span class="lv">(دي اللي بتظبطها)</span>':'')+(isKey?' <span class="lv">(الهدف)</span>':'')+'</h4><div dir="ltr" style="text-align:left;font-size:13px;overflow-wrap:anywhere">'+(typeof c[2]==="string"&&c[2].charAt(0)==="="?fxLtr(c[2])+' → ':'')+esc(gsShow(v))+'</div></div><div class="st">'+(isAdj?ico("gear"):(isKey?ico("target"):''))+'</div></div>';
  });
  if(!hit){
   h+='<div class="taskbox" style="margin-top:8px"><b>'+esc(gsLabel(cs,cs.adj))+':</b> <input id="gsInp" dir="ltr" inputmode="decimal" value="'+gsShow(val)+'" style="width:100px;padding:6px;border:2px solid #b45309;border-radius:8px;font-size:16px;text-align:center"> <button class="btn" id="gsTry" style="padding:6px 12px">جرّب</button>'
@@ -6351,7 +6354,7 @@ function mxlGsCase(ci,val,att,msg){
   +'<div class="feedback '+(att?'bad':'')+'" style="margin-top:8px">النتيجة دلوقتي: <b>'+esc(gsShow(cur))+'</b>'+(att?' · '+esc(gsDir(cs,val)):' · ابدأ جرّب')+'<br><span class="lv">المحاولات: '+att+'</span>'+(msg?'<br><span class="lv">'+esc(msg)+'</span>':'')+'</div>'
   +'<div class="row2" style="margin-top:8px"><button class="btn g" id="gsBack">رجوع</button></div>';
  }else{
-  h+='<div class="feedback ok" style="margin-top:8px">🎯 مظبوطة على الملي! «'+esc(gsLabel(cs,cs.key))+'» = '+gsShow(cs.target)+' في '+arC(att,"محاولة","محاولتين","محاولات")+'. '+esc(cs.why)+'</div>'
+  h+='<div class="feedback ok" style="margin-top:8px">'+ico("target")+' مظبوطة على الملي! «'+esc(gsLabel(cs,cs.key))+'» = '+gsShow(cs.target)+' في '+arC(att,"محاولة","محاولتين","محاولات")+'. '+esc(cs.why)+'</div>'
   +'<div class="row2" style="margin-top:8px">'+(ci<MXL_GS.length-1?'<button class="btn" id="gsNext">اللي بعده ←</button>':'<button class="btn" id="gsList">رجوع للقايمة</button>')+'</div>';
  }
  mx$("#app").innerHTML=h+'</div>';
@@ -6385,7 +6388,7 @@ window.MXL_GS_T={build:gsBuild,eval:gsEval,show:gsShow,dir:gsDir,label:gsLabel};
 
 /* ---------- v112: انسخها صح ---------- */
 var MXL_CP=[
- {icon:"🧾",t:"إجمالي الفاتورة",
+ {icon:ico("receipt"),t:"إجمالي الفاتورة",
   brief:"الإجمالي في D2 بيضرب السعر في الكمية. لو سحبت المعادلة من D2 لحد D4، إيه اللي هيظهر في D4؟",
   cols:["A","B","C","D"],rows:[1,2,3,4],
   cells:{A1:"البند",B1:"السعر",C1:"الكمية",D1:"الإجمالي",
@@ -6395,7 +6398,7 @@ var MXL_CP=[
   src:"D2",dst:"D4",fill:[["D3","=B3*C3"]],
   choices:[{f:"=B4*C4",ok:1},{f:"=B2*C2"},{f:"=B3*C3"},{f:"=B2*C4"}],
   why:"المراجع النسبية بتمشي مع السحب: كل صف بينزل، المرجع بينزل معاه. D4 بقت B4*C4، يعني كل سطر بيحسب إجمالي نفسه."},
- {icon:"💰",t:"خصم الموسم",
+ {icon:ico("money"),t:"خصم الموسم",
   brief:"نسبة الخصم (15%) متخزنة في F1 وسيباه فاضل تحت. عمود C بيطبّق الخصم على كل سعر. لو سحبت المعادلة من C2 لحد C5، إيه اللي هيظهر في C5؟",
   cols:["A","B","C"],rows:[1,2,3,4,5],note:"نسبة الخصم في الخلية F1 = 15%",
   cells:{A1:"البند",B1:"السعر",C1:"بعد الخصم",F1:0.15,
@@ -6406,7 +6409,7 @@ var MXL_CP=[
   src:"C2",dst:"C5",fill:[["C3","=B3*(1-$F$1)"],["C4","=B4*(1-$F$1)"]],
   choices:[{f:"=B5*(1-F5)"},{f:"=B5*(1-$F$1)",ok:1},{f:"=B2*(1-$F$1)"},{f:"=B5*$F$1"}],
   why:"$F$1 بتثبّت خلية النسبة مهما نزلت. من غيرها، F1 كانت هتنزل معاك لـ F5 الفاضية والخصم كان هيضيع (هتشوف النتيجة 100 بدل 85)."},
- {icon:"📊",t:"نسبة كل فرع",
+ {icon:ico("chart"),t:"نسبة كل فرع",
   brief:"عايزين نسبة مبيعات كل فرع من الإجمالي. الإجمالي محسوب في B5. لو سحبت المعادلة من C2 لحد C4، إيه اللي هيظهر في C4؟",
   cols:["A","B","C"],rows:[1,2,3,4,5],
   cells:{A1:"الفرع",B1:"المبيعات",C1:"النسبة",
@@ -6417,7 +6420,7 @@ var MXL_CP=[
   src:"C2",dst:"C4",fill:[["C3","=B3/$B$5"]],
   choices:[{f:"=B4/B7"},{f:"=B2/$B$5"},{f:"=B4/$B$5",ok:1},{f:"=B4/$B$4"}],
   why:"البسط يتحرك مع الصف (B2 ← B4) والمقام يفضل ثابت ($B$5) عشان الكل يتقسم على نفس الإجمالي. لو المقام مش مثبّت بينزل ويقسّم على خلية فاضية فيطلع ‎#DIV/0!‎."},
- {icon:"🏦",t:"جدول العمولات",
+ {icon:ico("bank"),t:"جدول العمولات",
   brief:"نسب العمولة في الصف الأول (C1 وD1) والمبيعات في عمود B. عايزين الجدول كله يتملى بسحبة واحدة من C2 لحد D4 (تحت ويمين). إيه اللي هيظهر في D4؟",
   cols:["A","B","C","D"],rows:[1,2,3,4],
   cells:{B1:"المبيعات",
@@ -6427,7 +6430,7 @@ var MXL_CP=[
   src:"C2",dst:"D4",fill:[["C3","=$B3*C$1"],["C4","=$B4*C$1"],["D2","=$B2*D$1"],["D3","=$B3*D$1"]],
   choices:[{f:"=$B$2*$C$1"},{f:"=$B4*D$1",ok:1},{f:"=C4*D3"},{f:"=$B2*D$1"}],
   why:"$B بيثبّت عمود المبيعات ويحرّر الصف، و$1 بيثبّت صف النسب ويحرّر العمود. التثبيت النصفي ده هو اللي بيخلّي سحبة واحدة تملى الجدول كله صح."},
- {icon:"📅",t:"الرصيد التراكمي",
+ {icon:ico("calendar"),t:"الرصيد التراكمي",
   brief:"التراكمي بيجمع مبيعات كل يوم على اللي قبله. C2 فيها أول يوم، وC3 فيها المعادلة. لو سحبت من C3 لحد C5، إيه اللي هيظهر في C5؟",
   cols:["A","B","C"],rows:[1,2,3,4,5],
   cells:{A1:"اليوم",B1:"المبيعات",C1:"التراكمي",
@@ -6460,7 +6463,7 @@ function mxlCp(){
  setV("mxlCp");mxCat=-1;setT("انسخها صح");setBack(true);
  var done=(store.cp&&store.cp.done)||{};
  var dn=0;MXL_CP.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧬 انسخها صح</h3><div class="sub">السحب في الإكسل بيغيّر المعادلة: المرجع النسبي يمشي معاك، والمثبّت بـ $ يفضل مكانه. كل شيت فيه معادلة هتتسحب، وإنت تختار النسخة الصح — والمحرك يوريك قيمة كل اختيار من حساب الإكسل الحقيقي.<br>نسخت '+dn+' من '+MXL_CP.length+' معادلة صح.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("flask")+' انسخها صح</h3><div class="sub">السحب في الإكسل بيغيّر المعادلة: المرجع النسبي يمشي معاك، والمثبّت بـ $ يفضل مكانه. كل شيت فيه معادلة هتتسحب، وإنت تختار النسخة الصح — والمحرك يوريك قيمة كل اختيار من حساب الإكسل الحقيقي.<br>نسخت '+dn+' من '+MXL_CP.length+' معادلة صح.</div></div>';
  MXL_CP.forEach(function(c,i){
   h+='<div class="entry" data-mxcpc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتنسخت صح ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -6473,9 +6476,9 @@ function mxlCpCase(ci,picked){
  var reveal=picked!==undefined;
  var base=cpBase(cs,true);
  var sh;try{sh=FX.makeSheet(base);}catch(e){sh=null;}
- var h=lifeCSS()+'<div class="card"><span class="chip">🧬 '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتنسخت صح ✓</span>':'')
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
- +(cs.note?'<div class="sub" style="margin:4px 0">📌 '+esc(cs.note)+'</div>':'')
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("flask")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتنسخت صح ✓</span>':'')
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
+ +(cs.note?'<div class="sub" style="margin:4px 0">'+ico("pin")+' '+esc(cs.note)+'</div>':'')
  +'<table style="width:100%;border-collapse:collapse;margin:6px 0">';
  cs.rows.forEach(function(r){
   h+='<tr>';
@@ -6503,7 +6506,7 @@ function mxlCpCase(ci,picked){
  if(!reveal){
   h+='<div class="row2" style="margin-top:8px"><button class="btn g" id="cpBack">رجوع</button></div>';
  }else{
-  h+='<div class="feedback '+(right?'ok':'bad')+'" style="margin-top:8px">'+(right?'نسخة مظبوطة! 🧬 ':'مش دي النسخة الصح. ')+esc(cs.why)+'</div>'
+  h+='<div class="feedback '+(right?'ok':'bad')+'" style="margin-top:8px">'+(right?'نسخة مظبوطة! '+ico("flask")+' ':'مش دي النسخة الصح. ')+esc(cs.why)+'</div>'
   +'<div class="row2" style="margin-top:8px">'+(right?'':'<button class="btn g" id="cpAgain">جرّب تاني</button>')+(ci<MXL_CP.length-1?'<button class="btn" id="cpNext">اللي بعده ←</button>':'<button class="btn" id="cpList">رجوع للقايمة</button>')+'</div>';
  }
  mx$("#app").innerHTML=h+'</div>';
@@ -6526,31 +6529,31 @@ window.MXL_CP_T={strip:cpStrip,evalIn:cpEvalIn,show:cpShow,base:cpBase};
 
 /* ---------- v113: سمّي خاناتك ---------- */
 var MXL_NM=[
- {icon:"🧾",t:"فاتورة عميل",
+ {icon:ico("receipt"),t:"فاتورة عميل",
   brief:"المحاسب كتب المعادلة بالأسماء، بس الأسماء وقعت من على الخانات. اربط كل اسم بخانته بحيث «الصافي» يطلع 350.",
   expr:"(السعر-الخصم)*الكمية",disp:"الصافي = (السعر − الخصم) × الكمية",target:350,
   names:[["السعر","B2"],["الكمية","B3"],["الخصم","B4"]],
   cells:[["A2","سعر القطعة",null],["B2","",120],["A3","عدد القطع",null],["B3","",5],["A4","خصم العميل",null],["B4","",50]],
   why:"لما الخانة ليها اسم، المعادلة بتتقرا زي الجملة: «السعر ناقص الخصم في الكمية». محدش هيسأل B4 دي كانت إيه تاني."},
- {icon:"💼",t:"شؤون العاملين",
+ {icon:ico("briefcase"),t:"شؤون العاملين",
   brief:"معادلة الصافي متكتبة بالأسماء. اربط الأسماء التلاتة بخاناتها بحيث «الصافي» يطلع 6140.",
   expr:"الأساسي+البدلات-الأساسي*التأمين",disp:"الصافي = الأساسي + البدلات − (الأساسي × التأمين)",target:6140,
   names:[["الأساسي","B2"],["البدلات","B3"],["التأمين","B4"]],
   cells:[["A2","المرتب الأساسي",null],["B2","",6000],["A3","مجموع البدلات",null],["B3","",800],["A4","نسبة التأمين",null],["B4","",0.11]],
   why:"لاحظ إن «الأساسي» اتستخدم مرتين في نفس المعادلة. بالأسماء ده واضح، بالأرقام كنت هتلخبط بين B2 وB3."},
- {icon:"📦",t:"مخزن الجملة",
+ {icon:ico("box"),t:"مخزن الجملة",
   brief:"أمين المخزن حاسب الرصيد المتوقع آخر الشهر. اربط الأسماء الأربعة بحيث «الرصيد» يطلع 160.",
   expr:"(الوارد-المنصرف)*الأسابيع+الافتتاحي",disp:"الرصيد = الافتتاحي + (الوارد − المنصرف) × الأسابيع",target:160,
   names:[["الافتتاحي","B2"],["الوارد","B3"],["المنصرف","B4"],["الأسابيع","B5"]],
   cells:[["A2","رصيد أول الشهر",null],["B2","",100],["A3","الوارد كل أسبوع",null],["B3","",40],["A4","المنصرف كل أسبوع",null],["B4","",25],["A5","عدد الأسابيع",null],["B5","",4]],
   why:"أربع خانات في معادلة واحدة: بالأسماء المعادلة مفهومة من أول نظرة، وبالأرقام كانت هتبقى طلسم."},
- {icon:"🎓",t:"نتيجة الطالب",
+ {icon:ico("grad"),t:"نتيجة الطالب",
   brief:"المدرّس بيحسب النهائية بأوزان: 60% و30% و10%. اربط الأسماء بحيث «النهائية» تطلع 85.",
   expr:"الامتحان*0.6+الأعمال*0.3+الحضور*0.1",disp:"النهائية = الامتحان × 0.6 + الأعمال × 0.3 + الحضور × 0.1",target:85,
   names:[["الامتحان","B2"],["الأعمال","B3"],["الحضور","B4"]],
   cells:[["A2","درجة الامتحان",null],["B2","",80],["A3","درجة أعمال السنة",null],["B3","",90],["A4","درجة الحضور",null],["B4","",100]],
   why:"الأوزان 60 و30 و10 لازم تتربط بدرجاتها الصح. غلطة واحدة في الربط والنتيجة تتغير — شوف بنفسك لما تجرب ربط غلط."},
- {icon:"🚕",t:"كابتن التوصيل",
+ {icon:ico("car"),t:"كابتن التوصيل",
   brief:"الكابتن عايز يعرف صافي دخله اليومي بعد نسبة التطبيق وبنزين كل مشوار. اربط الأسماء الأربعة بحيث «الصافي» يطلع 405.",
   expr:"المشاوير*(السعر-البنزين)*(1-النسبة)",disp:"الصافي = المشاوير × (السعر − البنزين) × (1 − النسبة)",target:405,
   names:[["المشاوير","B2"],["السعر","B3"],["النسبة","B4"],["البنزين","B5"]],
@@ -6591,7 +6594,7 @@ function mxlNm(){
  setV("mxlNm");mxCat=-1;setT("سمّي خاناتك");setBack(true);
  var done=(store.nm&&store.nm.done)||{};
  var dn=0;MXL_NM.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏷️ سمّي خاناتك</h3><div class="sub">في الإكسل تقدر تدّي اسم لأي خانة (زي «السعر» بدل B2) وتستعمله في المعادلات. هنا الأسماء وقعت من على الخانات: اربط كل اسم بخانته الصح بحيث المعادلة تطلع النتيجة المطلوبة — المحرك هيحسبها بربطك.<br>سمّيت '+dn+' من '+MXL_NM.length+' شيت صح.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("tag")+' سمّي خاناتك</h3><div class="sub">في الإكسل تقدر تدّي اسم لأي خانة (زي «السعر» بدل B2) وتستعمله في المعادلات. هنا الأسماء وقعت من على الخانات: اربط كل اسم بخانته الصح بحيث المعادلة تطلع النتيجة المطلوبة — المحرك هيحسبها بربطك.<br>سمّيت '+dn+' من '+MXL_NM.length+' شيت صح.</div></div>';
  MXL_NM.forEach(function(c,i){
   h+='<div class="entry" data-mxnmc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتسمّى صح ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -6604,15 +6607,15 @@ function mxlNmCase(ci,assign,sel,msg){
  var done=(store.nm&&store.nm.done)||{};
  var reveal=msg==="__win__";
  var cells=nmBuild(cs);
- var h=lifeCSS()+'<div class="card"><span class="chip">🏷️ '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتسمّى صح ✓</span>':'')
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("tag")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتسمّى صح ✓</span>':'')
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +'<div class="taskbox" style="border-color:#a7f3d0;background:#ecfdf5;text-align:center;font-size:15px"><b>'+esc(cs.disp)+'</b><br><span class="lv">النتيجة المطلوبة: <b>'+nmShow(cs.target)+'</b></span></div>'+mxlHowBox("nm",ci);
  if(!reveal){
   h+='<div class="sub" style="margin:6px 0">اضغط على الاسم، وبعدين على الخانة اللي تلزقه عليها:</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">';
   cs.names.forEach(function(p){
    var n=p[0],used=assign[n];
    var st=used?'opacity:.45':(sel===n?'border:2px solid #b45309;background:#fef3c7':'border:2px solid #0369a1;background:#e0f2fe');
-   h+='<button class="btn g" data-mxnmn="'+esc(n)+'" style="'+st+';padding:6px 10px">🏷️ '+esc(n)+(used?' ← '+used:'')+'</button>';
+   h+='<button class="btn g" data-mxnmn="'+esc(n)+'" style="'+st+';padding:6px 10px">'+ico("tag")+' '+esc(n)+(used?' ← '+used:'')+'</button>';
   });
   h+='</div>';
  }
@@ -6622,10 +6625,10 @@ function mxlNmCase(ci,assign,sel,msg){
   var nmOn="";for(var k in assign)if(assign[k]===c[0])nmOn=k;
   var style=nmOn?'border:2px solid #0369a1;background:#e0f2fe':'';
   if(reveal)style='border:2px solid #16a34a;background:#dcfce7';
-  h+='<div class="entry" data-mxnmt="'+c[0]+'" style="'+style+'"><div class="eicon" style="font-size:14px">'+esc(c[0])+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(lbl)+'</h4><div dir="ltr" style="text-align:left;font-size:13px">'+esc(nmShow(c[2]))+'</div></div><div class="st" style="font-size:12px">'+(nmOn?'🏷️ '+esc(nmOn):'؟')+'</div></div>';
+  h+='<div class="entry" data-mxnmt="'+c[0]+'" style="'+style+'"><div class="eicon" style="font-size:14px">'+esc(c[0])+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(lbl)+'</h4><div dir="ltr" style="text-align:left;font-size:13px">'+esc(nmShow(c[2]))+'</div></div><div class="st" style="font-size:12px">'+(nmOn?ico("tag")+' '+esc(nmOn):'؟')+'</div></div>';
  });
  if(reveal){
-  h+='<div class="feedback ok" style="margin-top:8px">🏷️ ربط مظبوط! '+esc(cs.disp)+' = '+nmShow(cs.target)+'. '+esc(cs.why)+'</div>'
+  h+='<div class="feedback ok" style="margin-top:8px">'+ico("tag")+' ربط مظبوط! '+esc(cs.disp)+' = '+nmShow(cs.target)+'. '+esc(cs.why)+'</div>'
   +'<div class="row2" style="margin-top:8px">'+(ci<MXL_NM.length-1?'<button class="btn" id="nmNext">اللي بعده ←</button>':'<button class="btn" id="nmList">رجوع للقايمة</button>')+'</div>';
  }else{
   var allIn=cs.names.every(function(p){return assign[p[0]];});
@@ -6693,7 +6696,7 @@ function dvCheck(rule,v){
  return false;
 }
 var MXL_DV=[
- {icon:"🏪",t:"مبيعات الكشك",
+ {icon:ico("store"),t:"مبيعات الكشك",
   brief:"صاحب الكشك بيسجّل مبيعاته اليومية. عايز يقفل الباب في وش الغلط: منتج من غير المنيو، كمية صفر أو بالسالب، سعر مش معقول. اختار القاعدة الصح لكل عمود.",
   cols:[
    {label:"المنتج",opts:[
@@ -6712,7 +6715,7 @@ var MXL_DV=[
     {rule:dvRuleGt(0)}],
     tests:[["10",1],["3",0],["100",0]]}],
   why:"القايمة المنسدلة بتمنع أي منتج مش على المنيو، والكمية لازم رقم أكبر من صفر (150 طلب جملة عادي)، والسعر ليه حد منطقي."},
- {icon:"🏫",t:"درجات الفصل",
+ {icon:ico("school"),t:"درجات الفصل",
   brief:"المدرّس بيسجّل درجات الطلبة. مفيش درجة أكتر من 100 ومفيش صف رابع في المدرسة دي. ظبط القواعد.",
   cols:[
    {label:"اسم الطالب",opts:[
@@ -6731,7 +6734,7 @@ var MXL_DV=[
     {rule:dvRuleAny()}],
     tests:[["تاني",1],["رابع",0],["",0]]}],
   why:"الدرجة ممكن تبقى صفر (طالب غاب) بس مستحيل 120. و«نص مش فاضي» لاسم الطالب مش للصف، لأن الصف قيم محددة."},
- {icon:"🏥",t:"حجوزات العيادة",
+ {icon:ico("hospital"),t:"حجوزات العيادة",
   brief:"العيادة بتسجّل جلسات المرضى. الجلسات من 1 لـ 20، والدفع كاش أو فيزا أو انستاباي، والخصم لحد 50%.",
   cols:[
    {label:"عدد الجلسات",opts:[
@@ -6750,7 +6753,7 @@ var MXL_DV=[
     {rule:dvRuleBetween(0,50),ok:1}],
     tests:[["0",1],["25",1],["80",0]]}],
   why:"الخصم ممكن يبقى صفر (مفيش خصم) فـ«أكبر من صفر» هترفض إدخال صح. والقايمة الناقصة هترفض انستاباي وهو دفع مقبول."},
- {icon:"🚚",t:"شركة الشحن",
+ {icon:ico("truck"),t:"شركة الشحن",
   brief:"الشحنات ليها وزن منطقي وقطع ومحافظات محددة. ممنوع طرد وزنه 45 كيلو أو قطعة صفر.",
   cols:[
    {label:"وزن الطرد (كجم)",opts:[
@@ -6769,7 +6772,7 @@ var MXL_DV=[
     {rule:dvRuleGt(0),ok:1}],
     tests:[["1",1],["25",1],["0",0]]}],
   why:"الطرد ممكن يبقى فيه 25 قطعة، فقاعدة «من 1 لـ 10» هترفض شحنة صح. والوزن الكسري مقبول بس فوق نص كيلو."},
- {icon:"🍽️",t:"طلبات المطعم",
+ {icon:ico("cake"),t:"طلبات المطعم",
   brief:"الكاشير بيسجّل الطلبات. الصنف من المنيو بس، الكمية لحد 10، وسعر البيع أي رقم موجب (الأسعار بتتغير).",
   cols:[
    {label:"الصنف",opts:[
@@ -6803,7 +6806,7 @@ function mxlDv(){
  setV("mxlDv");mxCat=-1;setT("راجِع اللي بيدخل");setBack(true);
  var done=(store.dv&&store.dv.done)||{};
  var dn=0;MXL_DV.forEach(function(c,i){if(done[i])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚪 راجِع اللي بيدخل</h3><div class="sub">Data Validation بتخليك تقفل الباب في وش الإدخالات الغلط قبل ما تبوّظ الشيت. هنا تختار القاعدة الصح لكل عمود، وبعدين المحرك يرمي عليها إدخالات كويسة ووحشة ويوريك: قبضت الغلط؟ وعدّيت الصح؟<br>راجعت '+dn+' من '+MXL_DV.length+' شيت صح.</div></div>';
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("house")+' راجِع اللي بيدخل</h3><div class="sub">Data Validation بتخليك تقفل الباب في وش الإدخالات الغلط قبل ما تبوّظ الشيت. هنا تختار القاعدة الصح لكل عمود، وبعدين المحرك يرمي عليها إدخالات كويسة ووحشة ويوريك: قبضت الغلط؟ وعدّيت الصح؟<br>راجعت '+dn+' من '+MXL_DV.length+' شيت صح.</div></div>';
  MXL_DV.forEach(function(c,i){
   h+='<div class="entry" data-mxdvc="'+i+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.t)+'</h4><span class="lv">'+(done[i]?'اتراجع صح ✓':'لسه')+'</span></div><div class="st">‹</div></div>';
  });
@@ -6817,8 +6820,8 @@ function mxlDvCase(ci,picks,reveal){
  var results=reveal?dvRun(cs,picks):null;
  var allPicked=cs.cols.every(function(c,k){return picks[k]!==undefined;});
  var win=reveal&&results.every(function(r){return r.ok;});
- var h=lifeCSS()+'<div class="card"><span class="chip">🚪 '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتراجع صح ✓</span>':'')
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'+mxlHowBox("dv",ci);
+ var h=lifeCSS()+'<div class="card"><span class="chip">'+ico("house")+' '+esc(cs.t)+'</span>'+(done[ci]?' <span class="chip">اتراجع صح ✓</span>':'')
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'+mxlHowBox("dv",ci);
  cs.cols.forEach(function(col,k){
   h+='<div class="taskbox" style="margin-top:8px"><b>عمود «'+esc(col.label)+'»</b></div>';
   col.opts.forEach(function(o,j){
@@ -6826,13 +6829,13 @@ function mxlDvCase(ci,picks,reveal){
    if(reveal){
     if(picks[k]===j){style=o.ok?'border:2px solid #16a34a;background:#dcfce7':'border:2px solid #dc2626;background:#fee2e2';}
    }else if(picks[k]===j)style='border:2px solid #b45309;background:#fef3c7';
-   h+='<div class="entry" data-mxdvp="'+k+':'+j+'" style="'+style+'"><div class="eicon" style="font-size:12px">'+(reveal&&picks[k]===j?(o.ok?'✓':'✗'):'⚙️')+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(dvRuleTxt(o.rule))+'</h4>'+tail+'</div></div>';
+   h+='<div class="entry" data-mxdvp="'+k+':'+j+'" style="'+style+'"><div class="eicon" style="font-size:12px">'+(reveal&&picks[k]===j?(o.ok?'✓':'✗'):ico("gear"))+'</div><div style="min-width:0"><h4 style="font-size:13px">'+esc(dvRuleTxt(o.rule))+'</h4>'+tail+'</div></div>';
   });
   if(reveal){
    var res=results[k];
    h+='<div style="margin:2px 0 8px;font-size:13px">';
    res.rows.forEach(function(r){
-    h+='<div style="padding:2px 0"><span dir="ltr">'+(r.v===''?'(فاضي)':esc(r.v))+'</span> ← '+(r.got?'اتقبل ✅':'اترفض 🚫')+' '+(r.pass?'<span style="color:#16a34a">✓</span>':'<span style="color:#dc2626">✗ المفروض '+(r.want?'يتقبل':'يترفض')+'</span>')+'</div>';
+    h+='<div style="padding:2px 0"><span dir="ltr">'+(r.v===''?'(فاضي)':esc(r.v))+'</span> ← '+(r.got?'اتقبل '+ico("checkbadge"):'اترفض '+ico("warn"))+' '+(r.pass?'<span style="color:#16a34a">✓</span>':'<span style="color:#dc2626">✗ المفروض '+(r.want?'يتقبل':'يترفض')+'</span>')+'</div>';
    });
    h+='</div>';
   }
@@ -6840,7 +6843,7 @@ function mxlDvCase(ci,picks,reveal){
  if(!reveal){
   h+='<div class="row2" style="margin-top:8px"><button class="btn g" id="dvBack">رجوع</button>'+(allPicked?'<button class="btn" id="dvGo">شغّل الإدخالات</button>':'')+'</div>';
  }else{
-  h+='<div class="feedback '+(win?'ok':'bad')+'" style="margin-top:8px">'+(win?'كل القواعد مظبوطة! 🚪 الغلط اترفض والصح اتقبل. ':'في إدخال عدّى غلط أو اترفض صح — راجع القواعد الحمرا. ')+esc(cs.why)+'</div>'
+  h+='<div class="feedback '+(win?'ok':'bad')+'" style="margin-top:8px">'+(win?'كل القواعد مظبوطة! '+ico("house")+' الغلط اترفض والصح اتقبل. ':'في إدخال عدّى غلط أو اترفض صح — راجع القواعد الحمرا. ')+esc(cs.why)+'</div>'
   +'<div class="row2" style="margin-top:8px">'+(win?'':'<button class="btn g" id="dvAgain">عدّل القواعد</button>')+(ci<MXL_DV.length-1?'<button class="btn" id="dvNext">اللي بعده ←</button>':'<button class="btn" id="dvList">رجوع للقايمة</button>')+'</div>';
  }
  mx$("#app").innerHTML=h+'</div>';
@@ -6885,7 +6888,7 @@ function errAr(e){var m={"#NAME?":"غالبًا اسم الدالة متكتب �
 function esc(s){return (typeof window.esc==="function")?window.esc(s):escM(s);}
 function escF(s){return (typeof window.escF==="function")?window.escF(s):escM(s);}
 function mmss(u){u=Math.max(0,Math.round(u));return Math.floor(u/60)+":"+("0"+(u%60)).slice(-2);}
-function setT(t){if(typeof head==="function")head(t);else{var e=mx$("#ttl");if(e)e.textContent=t;}}
+function setT(t){t=String(t).replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/\s+/g," ").trim();if(typeof head==="function")head(t);else{var e=mx$("#ttl");if(e)e.textContent=t;}}
 function setV(v){if(typeof view!=="undefined"){try{view=v;}catch(e){}} mxView=v;}
 function setBack(on){var b=mx$("#back");if(b)b.style.display=on?"":"none";}
 var mxView="home",mxCat=0;
@@ -6933,17 +6936,17 @@ function maxlHome(){
  var exD=0,qzD=0;
  MAXL_DATA.forEach(function(c,ci){if(store.ex[ci])exD++;if(store.qz[ci]!=null)qzD++;});
  var h='<div class="card"><h3>الماكسل</h3><div class="sub">مكتبة تمارين إكسل بالعربي: تمرين عملي لكل دالة بتتصحح بمحرك المعادلات الحقيقي — اختار قسم، اختار دالة، وحل. ولو عايز الشرح، ابحث عن أي دالة فوق.</div>'
- +'<button class="btn g" id="mxshare" style="font-size:13px">🔗 انسخ لينك الماكسل لوحده</button></div>';
+ +'<button class="btn g" id="mxshare" style="font-size:13px">'+ico("link")+' انسخ لينك الماكسل لوحده</button></div>';
  h+=mxlDayCard();h+='<div class="mxsearch"><input id="mxq" class="cin" placeholder="ابحث عن دالة… مثال: VLOOKUP أو جمع" autocomplete="off"></div><div id="mxres"></div><div id="mxcats">';
  var fxlH=store.fxl||{};
  var gN=(store.gen&&store.gen.n)||0;
- h+='<div class="entry" data-mxgen="-1"><div class="eicon">🧠</div><div><h4>تمرين على مقاسك</h4><span class="lv">تمرين جديد بيتولّد كل مرة حسب مستواك وغلطاتك — واللي بتغلط فيه بيرجعلك بصيغة جديدة'+(gN?' · حليت '+gN+' لحد دلوقتي':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxgen="-1"><div class="eicon">'+ico("brain")+'</div><div><h4>تمرين على مقاسك</h4><span class="lv">تمرين جديد بيتولّد كل مرة حسب مستواك وغلطاتك — واللي بتغلط فيه بيرجعلك بصيغة جديدة'+(gN?' · حليت '+gN+' لحد دلوقتي':'')+'</span></div><div class="st">‹</div></div>';
  MAXL_DATA.forEach(function(c,ci){
   var all=mxlFxList(ci),done=0;
   all.forEach(function(a){if(fxlH[ci+"|"+a.kind+"|"+a.idx])done++;});
   h+='<div class="entry" data-mxexlib="'+ci+'"><div class="eicon">'+c.icon+'</div><div><h4>'+esc(c.cat)+'</h4><span class="lv">'+c.items.length+' '+plB(c.items.length)+' · '+all.length+' تمرين بالتصحيح الآلي'+(done?' · خلّصت '+done+' منهم':'')+'</span></div><div class="st">‹</div></div>';
  });
- h+='<div class="entry" data-mxtools="1"><div class="eicon">🧰</div><div><h4>أدوات الماكسل</h4><span class="lv">المعمل والقوالب والتحديات والشهادة وغيرها — كل الأدوات الإضافية هنا</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtools="1"><div class="eicon">'+ico("briefcase")+'</div><div><h4>أدوات الماكسل</h4><span class="lv">المعمل والقوالب والتحديات والشهادة وغيرها — كل الأدوات الإضافية هنا</span></div><div class="st">‹</div></div>';
  h+='</div>';
  mx$("#app").innerHTML=h;
  var dy=mx$("#mxday");if(dy)dy.onclick=function(){MAXL.xpcp("chd");};
@@ -6951,7 +6954,7 @@ function maxlHome(){
  q.addEventListener("input",function(){mxSearch(q.value);});
  mx$("#mxshare").onclick=function(){
   var b=this;
-  function done(){b.textContent="اللينك اتنسخ ✓";setTimeout(function(){b.textContent="🔗 انسخ لينك الماكسل لوحده";},1800);}
+  function done(){b.textContent="اللينك اتنسخ ✓";setTimeout(function(){b.innerHTML=ico("link")+" انسخ لينك الماكسل لوحده";},1800);}
   function fb(){var ta=document.createElement("textarea");ta.value=SHARE_URL;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ اللينك:",SHARE_URL);}ta.remove();}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(SHARE_URL).then(done,fb);else fb();
  };
@@ -6985,12 +6988,12 @@ function maxlCat(ci){
  var c=MAXL_DATA[ci];setT(c.cat);setBack(true);
  var exN=(MXL_EX[ci]||[]).length,qzN=(MXL_QZ[ci]||[]).length;
  var h='<div class="card"><h3>'+c.icon+' '+esc(c.cat)+'</h3><div class="sub">'+c.items.length+' '+plB(c.items.length)+' + '+plT(exN)+' وامتحان '+plQ(qzN)+'.</div></div>';
- h+='<div class="entry" data-mxex="'+ci+'"><div class="eicon">✍️</div><div><h4>تمارين القسم '+(store.ex[ci]?"✓":"")+'</h4><span class="lv">'+plT(exN)+' على دوال القسم بتتصحح تلقائي'+(store.ex[ci]?" · خلّصتها":"")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxex="'+ci+'"><div class="eicon">'+ico("pencil")+'</div><div><h4>تمارين القسم '+(store.ex[ci]?"✓":"")+'</h4><span class="lv">'+plT(exN)+' على دوال القسم بتتصحح تلقائي'+(store.ex[ci]?" · خلّصتها":"")+'</span></div><div class="st">‹</div></div>';
  var knC=0;c.items.forEach(function(it){if(store.fc[it.n])knC++;});
- h+='<div class="entry" data-mxfc="'+ci+'"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة</h4><span class="lv">'+c.items.length+' بطاقة: افتكر الدالة قبل ما تقلبها'+(knC?" · عارف "+knC+" منهم":"")+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxbh="'+ci+'"><div class="eicon">🐞</div><div><h4>صيّاد الغلط '+(store.bh&&store.bh[ci]?"✓":"")+'</h4><span class="lv">'+(MXL_BH[ci]||[]).length+' معادلات فيها غلطات مقصودة، لاقيها وصلّحها'+(store.bh&&store.bh[ci]?" · خلّصتها":"")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxfc="'+ci+'"><div class="eicon">'+ico("cards")+'</div><div><h4>بطاقات المراجعة</h4><span class="lv">'+c.items.length+' بطاقة: افتكر الدالة قبل ما تقلبها'+(knC?" · عارف "+knC+" منهم":"")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxbh="'+ci+'"><div class="eicon">'+ico("bug")+'</div><div><h4>صيّاد الغلط '+(store.bh&&store.bh[ci]?"✓":"")+'</h4><span class="lv">'+(MXL_BH[ci]||[]).length+' معادلات فيها غلطات مقصودة، لاقيها وصلّحها'+(store.bh&&store.bh[ci]?" · خلّصتها":"")+'</span></div><div class="st">‹</div></div>';
  var qtl=store.qt[ci]&&store.qt[ci].limit?store.qt[ci].limit:qzN*40;
- h+='<div class="entry" data-mxqz="'+ci+'"><div class="eicon">★</div><div><h4>امتحان القسم</h4><span class="lv">'+plQ(qzN)+' اختيارات · ⏱️ '+Math.ceil(qtl/60)+' دقايق'+(store.qz[ci]!=null?" · أحسن نتيجة: "+store.qz[ci]+"/"+qzN:"")+(store.qt[ci]&&store.qt[ci].n?" · متوسطك: "+(store.qt[ci].sumS/store.qt[ci].n).toFixed(1).replace(/\.0$/,"")+"/"+qzN:"")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxqz="'+ci+'"><div class="eicon">★</div><div><h4>امتحان القسم</h4><span class="lv">'+plQ(qzN)+' اختيارات · '+ico("clock")+' '+Math.ceil(qtl/60)+' دقايق'+(store.qz[ci]!=null?" · أحسن نتيجة: "+store.qz[ci]+"/"+qzN:"")+(store.qt[ci]&&store.qt[ci].n?" · متوسطك: "+(store.qt[ci].sumS/store.qt[ci].n).toFixed(1).replace(/\.0$/,"")+"/"+qzN:"")+'</span></div><div class="st">‹</div></div>';
  c.items.forEach(function(it){h+=mxCard(it);});
  if(OWN)h+='<button class="btn g" id="mxback">كل الأقسام</button>';
  mx$("#app").innerHTML=h;
@@ -7009,7 +7012,7 @@ function gridPrev(setup,mark){
  h+="</tr>";
  for(var r=1;r<=maxR;r++){h+='<tr><th class="rn">'+r+"</th>";
   for(var c2=0;c2<=maxC;c2++){var a="ABCDEFGH"[c2]+r;
-   if(a===mark&&!(a in setup))h+='<td style="background:#fef9c3;font-weight:700;text-align:center">✍️</td>';
+   if(a===mark&&!(a in setup))h+='<td style="background:#fef9c3;font-weight:700;text-align:center">'+ico("pencil")+'</td>';
    else if(a===mark)h+='<td style="background:#fef9c3">'+esc(sh.display(a))+"</td>";
    else h+="<td>"+esc(sh.display(a))+"</td>";}
   h+="</tr>";}
@@ -7021,7 +7024,7 @@ function exRun(ci){
   if(idx>=exs.length){
    store.ex[ci]=1;ssave();
    setV("maxlCat");setT(MAXL_DATA[ci].cat);
-   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(okC===exs.length?"ممتاز! كل التمارين صح 🏆":"خلّصت التمارين 💪")+'</h3><div class="sub">جاوبت '+okC+' من '+exs.length+' في قسم '+esc(MAXL_DATA[ci].cat)+'.</div><button class="btn" id="exQz">امتحان القسم ★</button><button class="btn g" id="exBack">ارجع للقسم</button></div>';
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(okC===exs.length?"ممتاز! كل التمارين صح "+ico("trophy"):"خلّصت التمارين "+ico("thumb"))+'</h3><div class="sub">جاوبت '+okC+' من '+exs.length+' في قسم '+esc(MAXL_DATA[ci].cat)+'.</div><button class="btn" id="exQz">امتحان القسم ★</button><button class="btn g" id="exBack">ارجع للقسم</button></div>';
    mx$("#exQz").onclick=function(){qzRun(ci);};
    mx$("#exBack").onclick=function(){maxlCat(ci);};
    return;
@@ -7029,7 +7032,7 @@ function exRun(ci){
   var x=exs[idx],cell=Object.keys(x.need)[0];
   window.MXL_FX_CUR={x:x,cell:cell};
   var fnT=(x.rawHas&&x.rawHas[cell]||"").toUpperCase();
-  setV("mxlEx");setT("✍️ تمرين"+(fnT?": "+fnT:""));setBack(true);
+  setV("mxlEx");setT(ico("pencil")+" تمرين"+(fnT?": "+fnT:""));setBack(true);
   var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">تمرين '+(idx+1)+'/'+exs.length+'</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(x.ask)+'</div>'
   +fxGrid(x,cell)+mxlHowBox("fxex",0,0)
@@ -7066,9 +7069,9 @@ function ghUnpack(t){try{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%
 function mxlGhostMake(ci,rec,s2,t2,u2){
  var c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("شبح الصاحب");setBack(true);
  var nm=(typeof S!=="undefined"&&S.name)?S.name:"";
- mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>👻 اعمل شبحك</h3><div class="sub">نتيجتك <b>'+s2+"/"+t2+"</b> في <b>"+mmss(u2)+'</b> هتتحول لشبح يجري مع صاحبك سؤال بسؤال في نفس الأسئلة وبنفس ترتيب الاختيارات. اكتب اسمك عشان يظهرله.</div>'
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("ghost")+' اعمل شبحك</h3><div class="sub">نتيجتك <b>'+s2+"/"+t2+"</b> في <b>"+mmss(u2)+'</b> هتتحول لشبح يجري مع صاحبك سؤال بسؤال في نفس الأسئلة وبنفس ترتيب الاختيارات. اكتب اسمك عشان يظهرله.</div>'
  +'<input id="ghName" class="cin" maxlength="20" placeholder="اسمك" value="'+esc(nm)+'">'
- +'<button class="btn" id="ghGo">👻 اعمل لينك الشبح</button><div id="ghOut"></div></div>';
+ +'<button class="btn" id="ghGo">'+ico("ghost")+' اعمل لينك الشبح</button><div id="ghOut"></div></div>';
  mx$("#ghGo").onclick=function(){
   var n=mx$("#ghName").value.trim()||"صاحبك";
   var g={v:1,n:n,s:s2,t:t2,u:u2,r:rec.map(function(x){return{p:x.p.join(""),k:x.k,t:x.t};})};
@@ -7086,13 +7089,13 @@ function mxlGhostMake(ci,rec,s2,t2,u2){
 }
 function mxlGhostIntro(ci,g){
  var c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("شبح الصاحب");setBack(true);
- mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>👻 '+esc(g.n)+' بعتلك شبحه!</h3><div class="sub">خلّص امتحان قسم <b>'+esc(c.cat)+'</b> وجاب <b>'+g.s+" من "+g.t+"</b> في <b>"+mmss(g.u)+'</b>. هتلعب نفس الأسئلة بنفس ترتيب الاختيارات، وشبحه هيجري جنبك سؤال بسؤال. تقدر تكسبه؟</div><button class="btn" id="ghGo">ابدأ التحدي 👻</button><button class="btn g" id="ghNo">راجع البطاقات الأول</button></div>';
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("ghost")+' '+esc(g.n)+' بعتلك شبحه!</h3><div class="sub">خلّص امتحان قسم <b>'+esc(c.cat)+'</b> وجاب <b>'+g.s+" من "+g.t+"</b> في <b>"+mmss(g.u)+'</b>. هتلعب نفس الأسئلة بنفس ترتيب الاختيارات، وشبحه هيجري جنبك سؤال بسؤال. تقدر تكسبه؟</div><button class="btn" id="ghGo">ابدأ التحدي '+ico("ghost")+'</button><button class="btn g" id="ghNo">راجع البطاقات الأول</button></div>';
  mx$("#ghGo").onclick=function(){qzRun(ci,g);};
  mx$("#ghNo").onclick=function(){maxlCat(ci);};
 }
 function mxlChallenge(ci,s,t,u){
  var c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("تحدي الماكسل");setBack(true);
- mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🎯 اتتحديت!</h3><div class="sub">صاحبك خلّص امتحان قسم <b>'+esc(c.cat)+'</b> وجاب <b>'+s+" من "+t+"</b>"+(u!=null?" في <b>"+mmss(u)+"</b>":"")+'. تقدر تكسر نتيجته؟</div><button class="btn" id="chGo">ابدأ التحدي</button><button class="btn g" id="chNo">راجع البطاقات الأول</button></div>';
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("target")+' اتتحديت!</h3><div class="sub">صاحبك خلّص امتحان قسم <b>'+esc(c.cat)+'</b> وجاب <b>'+s+" من "+t+"</b>"+(u!=null?" في <b>"+mmss(u)+"</b>":"")+'. تقدر تكسر نتيجته؟</div><button class="btn" id="chGo">ابدأ التحدي</button><button class="btn g" id="chNo">راجع البطاقات الأول</button></div>';
  mx$("#chGo").onclick=function(){mxCh={s:s,t:t,u:(u!=null?u:null)};qzRun(ci);};
  mx$("#chNo").onclick=function(){maxlCat(ci);};
 }
@@ -7107,7 +7110,7 @@ function fcRun(ci){
  function step(){
   setV("mxlFc");setT("بطاقات المراجعة");setBack(true);
   if(!deck.length){
-   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🏆 خلّصت المراجعة!</h3><div class="sub">انت عارف كل البطاقات ('+cards.length+')'+(ci>=0?" في قسم "+esc(MAXL_DATA[ci].cat):"")+'.</div><button class="btn" id="fcRe">راجع من الأول</button><button class="btn g" id="fcBack">'+(ci>=0?"ارجع للقسم":"ارجع للماكسل")+'</button></div>';
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("trophy")+' خلّصت المراجعة!</h3><div class="sub">انت عارف كل البطاقات ('+cards.length+')'+(ci>=0?" في قسم "+esc(MAXL_DATA[ci].cat):"")+'.</div><button class="btn" id="fcRe">راجع من الأول</button><button class="btn g" id="fcBack">'+(ci>=0?"ارجع للقسم":"ارجع للماكسل")+'</button></div>';
    mx$("#fcRe").onclick=function(){cards.forEach(function(x){delete store.fc[x.fn];});store.sr=(store.sr||[]).filter(function(sm){return sm.k!=="fc";});ssave();fcRun(ci);};
    mx$("#fcBack").onclick=function(){if(ci>=0)maxlCat(ci);else maxlHome();};
    return;
@@ -7120,7 +7123,7 @@ function fcRun(ci){
   else h+='<div class="sub" style="margin-top:8px">افتكر الدالة دي بتعمل إيه… وبعدين اقلب البطاقة</div>';
   h+='</div>';
   if(!flipped)h+='<button class="btn" id="fcFlip">أظهر الشرح</button>';
-  else h+='<div class="row2"><button class="btn g" id="fcNo">لسه 🔄</button><button class="btn" id="fcYes">عارفها ✓</button></div>';
+  else h+='<div class="row2"><button class="btn g" id="fcNo">لسه '+ico("refresh")+'</button><button class="btn" id="fcYes">عارفها ✓</button></div>';
   h+='<div class="sub" style="margin-top:8px">عارف لحد دلوقتي: '+knownC+' من '+cards.length+'</div></div>';
   mx$("#app").innerHTML=h;
   if(!flipped){
@@ -7137,22 +7140,22 @@ function fcRun(ci){
 function mxlRaceIntro(){
  var w=mxWeek(),c=MAXL_DATA[w.cat],rc=store.rc[w.id];
  mxCat=w.cat;setV("maxlCat");setT("سباق الأسبوع");setBack(true);
- mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🏁 سباق الأسبوع '+w.w+'</h3><div class="sub">قسم الأسبوع ده: <b>'+esc(c.cat)+'</b>. امتحان موقوت، نتيجتك ووقتك بيتحسبوا في السباق. شارك اللينك وتحدى صحابك على نفس الامتحان!</div>'
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("flag")+' سباق الأسبوع '+w.w+'</h3><div class="sub">قسم الأسبوع ده: <b>'+esc(c.cat)+'</b>. امتحان موقوت، نتيجتك ووقتك بيتحسبوا في السباق. شارك اللينك وتحدى صحابك على نفس الامتحان!</div>'
  +'<div class="sub">'+(rc?'أحسن نتيجتك هذا الأسبوع: <b>'+rc.s+'/'+rc.t+'</b> في '+mmss(rc.u):'لسه ملعبتش سباق الأسبوع ده')+'</div>'
- +'<button class="btn" id="rcGo">'+(rc?'العب وحسّن نتيجتك':'ابدأ السباق')+'</button><button class="btn g" id="rcSh">🏁 شارك لينك السباق</button></div>';
+ +'<button class="btn" id="rcGo">'+(rc?'العب وحسّن نتيجتك':'ابدأ السباق')+'</button><button class="btn g" id="rcSh">'+ico("flag")+' شارك لينك السباق</button></div>';
  mx$("#rcGo").onclick=function(){mxRace=w.id;qzRun(w.cat);};
  mx$("#rcSh").onclick=function(){copyRaceLink(w,rc,mx$("#rcSh"));};
 }
 function copyRaceLink(w,rc,b){
  var url=SHARE_URL+"#/maxl/"+w.cat+"/r/"+w.id+(rc?"/"+rc.s+"-"+rc.t+"-"+rc.u:"");
- function done(){if(b){b.textContent="لينك السباق اتنسخ ✓";setTimeout(function(){if(b)b.textContent="🏁 شارك لينك السباق";},1800);}}
+ function done(){if(b){b.textContent="لينك السباق اتنسخ ✓";setTimeout(function(){if(b)b.innerHTML=ico("flag")+" شارك لينك السباق";},1800);}}
  function fb(){var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ لينك السباق:",url);}ta.remove();}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fb);else fb();
 }
 function mxlRaceChallenge(ci,wk,s,t,u){
  var w=mxWeek(),c=MAXL_DATA[ci];mxCat=ci;setV("maxlCat");setT("سباق الأسبوع");setBack(true);
  var old_=wk!==w.id;
- mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🏁 اتتحديت في سباق الأسبوع!</h3><div class="sub">'+(old_?'ده لينك سباق أسبوع فات، بس التحدي لسه شغال. ':'')+'صاحبك جاب <b>'+s+' من '+t+'</b> في <b>'+mmss(u)+'</b> في امتحان قسم <b>'+esc(c.cat)+'</b>. تقدر تكسره؟</div><button class="btn" id="chGo">ابدأ التحدي</button><button class="btn g" id="chNo">راجع البطاقات الأول</button></div>';
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("flag")+' اتتحديت في سباق الأسبوع!</h3><div class="sub">'+(old_?'ده لينك سباق أسبوع فات، بس التحدي لسه شغال. ':'')+'صاحبك جاب <b>'+s+' من '+t+'</b> في <b>'+mmss(u)+'</b> في امتحان قسم <b>'+esc(c.cat)+'</b>. تقدر تكسره؟</div><button class="btn" id="chGo">ابدأ التحدي</button><button class="btn g" id="chNo">راجع البطاقات الأول</button></div>';
  mx$("#chGo").onclick=function(){mxCh={s:s,t:t,u:u};mxRace=(wk===w.id)?w.id:null;qzRun(ci);};
  mx$("#chNo").onclick=function(){maxlCat(ci);};
 }
@@ -7184,9 +7187,9 @@ function achShow(o){
  try{url=cv.toDataURL("image/png");}catch(e){return;}
  var back=o.back;
  setV("mxlAch");setT("بطاقة الإنجاز");setBack(true);
- mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🖼️ بطاقتك جاهزة!</h3><img src="'+url+'" alt="بطاقة الإنجاز" style="width:100%;border-radius:14px;margin:8px 0">'
- +'<a class="btn" href="'+url+'" download="maxl-card.png" style="display:block;text-decoration:none">⬇️ نزّل الصورة</a>'
- +'<button class="btn g" id="achShare">📤 شاركها</button><button class="btn g" id="achBack">ارجع</button></div>';
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("image")+' بطاقتك جاهزة!</h3><img src="'+url+'" alt="بطاقة الإنجاز" style="width:100%;border-radius:14px;margin:8px 0">'
+ +'<a class="btn" href="'+url+'" download="maxl-card.png" style="display:block;text-decoration:none">'+ico("download")+' نزّل الصورة</a>'
+ +'<button class="btn g" id="achShare">'+ico("box")+' شاركها</button><button class="btn g" id="achBack">ارجع</button></div>';
  mx$("#achBack").onclick=back;
  mx$("#achShare").onclick=function(){
   var b=this;
@@ -7209,16 +7212,16 @@ function bhRun(ci){
   if(idx>=exs.length){
    store.bh=store.bh||{};store.bh[ci]=1;ssave();
    setV("maxlCat");setT(MAXL_DATA[ci].cat);
-   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(okC===exs.length?"صيّاد محترف! كل الغلطات اتلقت 🐞🏆":"خلّصت صيد الغلطات 💪")+'</h3><div class="sub">لقيت وصلّحت '+okC+' من '+exs.length+' في قسم '+esc(MAXL_DATA[ci].cat)+'.</div><button class="btn" id="bhBack">ارجع للقسم</button></div>';
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(okC===exs.length?"صيّاد محترف! كل الغلطات اتلقت "+ico("bug")+ico("trophy"):"خلّصت صيد الغلطات "+ico("thumb"))+'</h3><div class="sub">لقيت وصلّحت '+okC+' من '+exs.length+' في قسم '+esc(MAXL_DATA[ci].cat)+'.</div><button class="btn" id="bhBack">ارجع للقسم</button></div>';
    mx$("#bhBack").onclick=function(){maxlCat(ci);};
    return;
   }
   var x=exs[idx],cell=Object.keys(x.need)[0];
   window.MXL_FX_CUR={x:x,cell:cell};
   var fnT=(x.rawHas&&x.rawHas[cell]||"").toUpperCase();
-  setV("mxlBh");setT("🐞 صلّح الغلط"+(fnT?": "+fnT:""));setBack(true);
+  setV("mxlBh");setT(ico("bug")+" صلّح الغلط"+(fnT?": "+fnT:""));setBack(true);
   var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">غلطة '+(idx+1)+'/'+exs.length+'</span>'
-  +'<div class="taskbox"><b>🐞 '+esc(x.ask)+'</b></div>'
+  +'<div class="taskbox"><b>'+ico("bug")+' '+esc(x.ask)+'</b></div>'
   +'<div class="taskbox" style="background:#fef2f2;border-color:#fca5a5"><b>المعادلة الغلط:</b> <code dir="ltr" style="font-weight:700">'+esc(x.broken)+'</code></div>'
   +fxGrid(x,cell)+mxlHowBox("fxbh",0,0)
   +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة المصححة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -7257,8 +7260,8 @@ function qzRun(ci,ghost){
   if(mxView!=="mxlQz"||!document.getElementById("mqt")){clearInterval(window._mxqiv);window._mxqiv=null;return;}
   qremain--;
   var t=document.getElementById("mqt");
-  if(qremain>=0){t.textContent="⏱️ "+mmss(qremain);if(qremain<=30)t.style.background="#f8d7da";}
-  else if(!qover){qover=true;t.textContent="⏱️ خلص";var nt=document.getElementById("mqn");if(nt)nt.textContent="عدّى الوقت، اتمنى تتحسن المرة الجاية 💪 كمّل براحتك.";}
+  if(qremain>=0){t.innerHTML=ico("clock")+" "+mmss(qremain);if(qremain<=30)t.style.background="#f8d7da";}
+  else if(!qover){qover=true;t.innerHTML=ico("clock")+" خلص";var nt=document.getElementById("mqn");if(nt)nt.textContent="عدّى الوقت، اتمنى تتحسن المرة الجاية. كمّل براحتك.";}
  },1000);
  function step(){
   if(idx>=qs.length){
@@ -7270,40 +7273,40 @@ function qzRun(ci,ghost){
    if(okC===qs.length)qt.limit=Math.max(qs.length*25,Math.round(qt.limit*0.85));
    ssave();
    var avgS=(qt.sumS/qt.n).toFixed(1).replace(/\.0$/,""),avgT=Math.round(qt.sumT/qt.n);
-   var tLine="<br>⏱️ وقتك: "+mmss(used)+(qover?" (بعد الوقت المحدد)":"")+" · أحسن نتيجة: "+qt.best+"/"+qs.length+" · متوسطك: "+avgS+"/"+qs.length+" · متوسط وقتك: "+mmss(avgT);
+   var tLine="<br>"+ico("clock")+" وقتك: "+mmss(used)+(qover?" (بعد الوقت المحدد)":"")+" · أحسن نتيجة: "+qt.best+"/"+qs.length+" · متوسطك: "+avgS+"/"+qs.length+" · متوسط وقتك: "+mmss(avgT);
    var ghostLine="";
    if(ghost){var ghOk=(okC>ghost.s)||(okC===ghost.s&&used<=ghost.u);
     store.gh=store.gh||{w:0,l:0};if(ghOk)store.gh.w++;else store.gh.l++;ssave();
     var vd2;
-    if(okC>ghost.s)vd2="كسبت الشبح! 🏆";
-    else if(okC<ghost.s)vd2="الشبح كسب الجولة دي 👻";
-    else vd2=used<ghost.u?"نفس النتيجة بس انت أسرع، كسبت الشبح! ⏱️🏆":used>ghost.u?"نفس النتيجة بس الشبح كان أسرع 👻":"تعادلتوا مع الشبح 🤝";
+    if(okC>ghost.s)vd2="كسبت الشبح! "+ico("trophy");
+    else if(okC<ghost.s)vd2="الشبح كسب الجولة دي "+ico("ghost");
+    else vd2=used<ghost.u?"نفس النتيجة بس انت أسرع، كسبت الشبح! "+ico("clock")+ico("trophy"):used>ghost.u?"نفس النتيجة بس الشبح كان أسرع "+ico("ghost"):"تعادلتوا مع الشبح "+ico("handshake");
     var row2="";for(var pi2=0;pi2<qs.length;pi2++){var rk=rec[pi2]&&rec[pi2].k,gk=ghost.r[pi2]&&ghost.r[pi2].k;row2+='<span class="chip">س'+(pi2+1)+": انت "+(rk?"✓":"✗")+" · الشبح "+(gk?"✓":"✗")+"</span> ";}
-    ghostLine="<br>👻 تحدي الشبح — انت: "+okC+"/"+qs.length+" في "+mmss(used)+" · "+esc(ghost.n)+": "+ghost.s+"/"+qs.length+" في "+mmss(ghost.u)+". <b>"+vd2+"</b><br>"+row2+"<br>سجل الأشباح عندك: كسبت "+store.gh.w+" · خسرت "+store.gh.l;
+    ghostLine="<br>"+ico("ghost")+" تحدي الشبح — انت: "+okC+"/"+qs.length+" في "+mmss(used)+" · "+esc(ghost.n)+": "+ghost.s+"/"+qs.length+" في "+mmss(ghost.u)+". <b>"+vd2+"</b><br>"+row2+"<br>سجل الأشباح عندك: كسبت "+store.gh.w+" · خسرت "+store.gh.l;
    }
    var raceLine="",rcBtn="";
    if(mxRace){var rc=store.rc[mxRace],better=!rc||okC>rc.s||(okC===rc.s&&used<rc.u);
     if(better)store.rc[mxRace]={s:okC,t:qs.length,u:used};
     ssave();
-    raceLine="<br>🏁 سباق الأسبوع: "+(better?"<b>رقم قياسي جديد ليك هذا الأسبوع!</b>":"أحسن نتيجتك هذا الأسبوع: "+store.rc[mxRace].s+"/"+qs.length+" في "+mmss(store.rc[mxRace].u));
-    rcBtn='<button class="btn" id="rcShare">🏁 شارك نتيجة السباق</button>';
+    raceLine="<br>"+ico("flag")+" سباق الأسبوع: "+(better?"<b>رقم قياسي جديد ليك هذا الأسبوع!</b>":"أحسن نتيجتك هذا الأسبوع: "+store.rc[mxRace].s+"/"+qs.length+" في "+mmss(store.rc[mxRace].u));
+    rcBtn='<button class="btn" id="rcShare">'+ico("flag")+' شارك نتيجة السباق</button>';
    }
    setV("maxlCat");setT(MAXL_DATA[ci].cat);
    var perfect=okC===qs.length;
    var chLine="";
    if(mxCh){var vd;
-    if(okC>mxCh.s)vd="كسبت التحدي! 🏆";
-    else if(okC<mxCh.s)vd="صاحبك كسب الجولة دي 💪";
-    else if(mxCh.u!=null)vd=used<mxCh.u?"نفس النتيجة بس انت أسرع، كسبت! ⏱️🏆":used>mxCh.u?"نفس النتيجة بس صاحبك كان أسرع 💪":"تعادلتوا في كل حاجة 🤝";
-    else vd="تعادلتوا 🤝";
+    if(okC>mxCh.s)vd="كسبت التحدي! "+ico("trophy");
+    else if(okC<mxCh.s)vd="صاحبك كسب الجولة دي "+ico("thumb");
+    else if(mxCh.u!=null)vd=used<mxCh.u?"نفس النتيجة بس انت أسرع، كسبت! "+ico("clock")+ico("trophy"):used>mxCh.u?"نفس النتيجة بس صاحبك كان أسرع "+ico("thumb"):"تعادلتوا في كل حاجة "+ico("handshake");
+    else vd="تعادلتوا "+ico("handshake");
     chLine="<br>نتيجة التحدي — انت: "+okC+"/"+qs.length+" في "+mmss(used)+" · صاحبك: "+mxCh.s+"/"+mxCh.t+(mxCh.u!=null?" في "+mmss(mxCh.u):"")+". <b>"+vd+"</b>";mxCh=null;}
-   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"علامة كاملة! 🏆":okC>=qs.length-1?"قريب من الكامل! 🎉":"نتيجتك: "+okC+" من "+qs.length)+'</h3><div class="sub">امتحان قسم '+esc(MAXL_DATA[ci].cat)+': أصبت '+okC+" من "+qs.length+" "+plQ(qs.length)+"."+(perfect?"":" راجع البطاقات وجرب تاني.")+chLine+ghostLine+raceLine+tLine+'</div>'+rcBtn+'<button class="btn" id="qzCh">👻 '+(ghost?"ردّ التحدي بشبحك":"تحدّي صاحبك بالشبح")+'</button><button class="btn g" id="qzCard">🖼️ بطاقة الإنجاز</button><button class="btn" id="qzRe">أعد الامتحان</button><button class="btn g" id="qzBack">ارجع للقسم</button></div>';
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"علامة كاملة! "+ico("trophy"):okC>=qs.length-1?"قريب من الكامل! "+ico("party"):"نتيجتك: "+okC+" من "+qs.length)+'</h3><div class="sub">امتحان قسم '+esc(MAXL_DATA[ci].cat)+': أصبت '+okC+" من "+qs.length+" "+plQ(qs.length)+"."+(perfect?"":" راجع البطاقات وجرب تاني.")+chLine+ghostLine+raceLine+tLine+'</div>'+rcBtn+'<button class="btn" id="qzCh">'+ico("ghost")+' '+(ghost?"ردّ التحدي بشبحك":"تحدّي صاحبك بالشبح")+'</button><button class="btn g" id="qzCard">'+ico("image")+' بطاقة الإنجاز</button><button class="btn" id="qzRe">أعد الامتحان</button><button class="btn g" id="qzBack">ارجع للقسم</button></div>';
    mx$("#qzCh").onclick=function(){mxlGhostMake(ci,rec,okC,qs.length,used);};
    if(rcBtn){(function(w){mx$("#rcShare").onclick=function(){copyRaceLink({id:w,cat:ci,w:0},store.rc[w],mx$("#rcShare"));};})(mxRace);mxRace=null;}
    mx$("#qzCard").onclick=function(){achShow({
     title:mxRace?"سباق الأسبوع "+mxWeek().w:"امتحان قسم "+MAXL_DATA[ci].cat,
     score:okC+"/"+qs.length,
-    line1:"في "+mmss(used)+(perfect?" — علامة كاملة! 🏆":""),
+    line1:"في "+mmss(used)+(perfect?" — علامة كاملة! "+ico("trophy"):""),
     line2:new Date().toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",year:"numeric",month:"long",day:"numeric"}),
     name:(typeof S!=="undefined"&&S.name)?S.name:"بطل الماكسل",
     shareUrl:SHARE_URL+"#/maxl/"+ci+(mxRace?"/r/"+mxRace+"/"+okC+"-"+qs.length+"-"+used:"/c/"+okC+"-"+qs.length+"-"+used),
@@ -7319,11 +7322,11 @@ function qzRun(ci,ghost){
   else if(!q.ord){var a2=q.o.map(function(_,i){return i;});for(var k=a2.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),tmp=a2[k];a2[k]=a2[r];a2[r]=tmp;}q.ord=a2;}
   var gChip="";
   if(ghost){var gOk2=0;for(var gi2=0;gi2<idx;gi2++)if(ghost.r[gi2].k)gOk2++;
-   gChip=' <span class="chip" style="background:#6d28d9;color:#fff">👻 الشبح '+gOk2+'/'+idx+'</span>';
-   if(idx>0)gChip+='<div class="sub" style="color:#6d28d9">'+(okC>gOk2?"انت سابق الشبح 😎":okC<gOk2?"الشبح سابقك، الحقه! 😱":"انت والشبح متعادلين ⚖️")+'</div>';
+   gChip=' <span class="chip" style="background:#6d28d9;color:#fff">'+ico("ghost")+' الشبح '+gOk2+'/'+idx+'</span>';
+   if(idx>0)gChip+='<div class="sub" style="color:#6d28d9">'+(okC>gOk2?"انت سابق الشبح ":okC<gOk2?"الشبح سابقك، الحقه! ":"انت والشبح متعادلين "+ico("scales"))+'</div>';
   }
-  var h='<div class="card"><span class="chip">سؤال '+(idx+1)+'/'+qs.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span> <span class="chip" id="mqt">⏱️ '+mmss(Math.max(0,qremain))+'</span>'+gChip
-  +'<div class="sub" id="mqn" style="color:#b45309">'+(qover?"عدّى الوقت، اتمنى تتحسن المرة الجاية 💪 كمّل براحتك.":"")+'</div>'
+  var h='<div class="card"><span class="chip">سؤال '+(idx+1)+'/'+qs.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span> <span class="chip" id="mqt">'+ico("clock")+' '+mmss(Math.max(0,qremain))+'</span>'+gChip
+  +'<div class="sub" id="mqn" style="color:#b45309">'+(qover?"عدّى الوقت، اتمنى تتحسن المرة الجاية "+ico("thumb")+" كمّل براحتك.":"")+'</div>'
   +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(q.q)+'</div>'
   +q.ord.map(function(oi){return '<button class="qopt" dir="auto" data-oi="'+oi+'">'+escF(q.o[oi])+'</button>';}).join("")
   +'<div class="row2"><button class="btn" id="qzOk">تحقّق من الإجابة</button></div><div class="feedback" id="qzfb"></div></div>';
@@ -7335,7 +7338,7 @@ function qzRun(ci,ghost){
    if(sel===q.a){okC++;rec[idx]={p:q.ord.slice(),k:1,t:Math.round((Date.now()-qstart)/1000)};idx++;step();return;}
    mistAdd({k:"qz",ci:ci,qi:idx});
    fb.className="feedback bad";
-   fb.innerHTML="إجابة غلط. الصح: <b>"+escF(q.o[q.a])+"</b>"+(ghost?"<br>👻 الشبح في السؤال ده: "+(ghost.r[idx].k?"أصاب ✓":"غلط ✗"):"")+'<button class="btn" id="qzNext">'+(idx+1>=qs.length?"النتيجة":"السؤال اللي بعده ‹")+"</button>";
+   fb.innerHTML="إجابة غلط. الصح: <b>"+escF(q.o[q.a])+"</b>"+(ghost?"<br>"+ico("ghost")+" الشبح في السؤال ده: "+(ghost.r[idx].k?"أصاب ✓":"غلط ✗"):"")+'<button class="btn" id="qzNext">'+(idx+1>=qs.length?"النتيجة":"السؤال اللي بعده ‹")+"</button>";
    mx$("#qzOk").disabled=true;
    mx$("#qzNext").onclick=function(){rec[idx]={p:q.ord.slice(),k:0,t:Math.round((Date.now()-qstart)/1000)};idx++;step();};
   };
@@ -7428,9 +7431,9 @@ function clinicScan(raw){
 }
 function mxlClinic(){
  setV("mxlClinic");mxCat=-1;setT("عيادة المعادلات");setBack(true);
- mx$("#app").innerHTML='<div class="card"><h3>🩺 عيادة المعادلات</h3><div class="sub">الصق أي معادلة من شغلك، والعيادة تفحصها ضد أشهر الغلطات، تصلّح اللي يتصلّح، وتشرحلك السبب بالبلدي. الفحص كله على جهازك — مفيش حاجة بتتبعت لأي سيرفر.</div>'
+ mx$("#app").innerHTML='<div class="card"><h3>'+ico("hospital")+' عيادة المعادلات</h3><div class="sub">الصق أي معادلة من شغلك، والعيادة تفحصها ضد أشهر الغلطات، تصلّح اللي يتصلّح، وتشرحلك السبب بالبلدي. الفحص كله على جهازك — مفيش حاجة بتتبعت لأي سيرفر.</div>'
  +'<input id="clIn" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="الصق المعادلة هنا، مثال: =VLOOKUP(A2,A:B,2)" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<button class="btn" id="clGo">افحص المعادلة 🩺</button></div><div id="clOut"></div>';
+ +'<button class="btn" id="clGo">افحص المعادلة '+ico("hospital")+'</button></div><div id="clOut"></div>';
  function run(){
   var v=mx$("#clIn").value;
   if(!v||!v.trim()){mx$("#clOut").innerHTML="";return;}
@@ -7438,10 +7441,10 @@ function mxlClinic(){
   if(!r.finds.length)h+='<div class="card"><h3>المعادلة سليمة ظاهريًا ✓</h3><div class="sub">مفيش غلطة من الغلطات الشائعة اللي بنعرفها. لو لسه طالبة نتيجة غلط، راجع المراجع والبيانات نفسها — أو جربها في التمارين.</div></div>';
   else{
    h+='<div class="card"><h3>التشخيص: '+r.finds.length+' ملاحظة</h3>';
-   r.finds.forEach(function(x){h+='<div class="sub" style="text-align:right;margin-top:8px">'+(x.sev==="bad"?"🔴":x.sev==="warn"?"🟡":"🟢")+" "+esc(x.msg)+"</div>";});
+   r.finds.forEach(function(x){h+='<div class="sub" style="text-align:right;margin-top:8px">'+(x.sev==="bad"?ico("square"):x.sev==="warn"?ico("square"):ico("square"))+" "+esc(x.msg)+"</div>";});
    h+='</div>';
   }
-  h+='<div style="text-align:center;margin-top:8px"><button class="btn g" id="clTr" style="font-size:13px">🔄 فكك المعادلة دي في الترجمان</button></div>';
+  h+='<div style="text-align:center;margin-top:8px"><button class="btn g" id="clTr" style="font-size:13px">'+ico("refresh")+' فكك المعادلة دي في الترجمان</button></div>';
   if(r.fixed!==r.orig){
    h+='<div class="card"><h3>المعادلة بعد التعديل</h3><div class="mxsyn" style="direction:ltr"><code id="clFix">'+esc(r.fixed)+'</code><button class="cbtn" id="clCp">نسخ</button></div><div class="sub">راجع التعديل قبل ما تستخدمه — العيادة بتصلّح الغلطات الشائعة، بس انت أعرف ببياناتك.</div></div>';
   }
@@ -7487,12 +7490,12 @@ function ivRun(){
   store.iv=store.iv||{best:0,n:0};store.iv.n++;if(okC>store.iv.best)store.iv.best=okC;ssave();
   setV("mxlIv");setT("محاكي مقابلة الشغل");setBack(true);
   var vd,sub;
-  if(okC>=7){vd="جاهز للمقابلة 🎉";sub="أداء ممتاز — المحاور هيقتنع بيك. حافظ على المستوى وجرّب مقابلة تانية بأسئلة جديدة.";}
-  else if(okC>=5){vd="قريب من الجاهزية 💪";sub="أساسك كويس، بس راجع النقط دي قبل المقابلة الحقيقية:";}
-  else{vd="محتاج تجهيز أكتر 📚";sub="متقلقش، ده هدف المحاكي. ركز في الأقسام دي وارجع جرب:";}
+  if(okC>=7){vd="جاهز للمقابلة "+ico("party");sub="أداء ممتاز — المحاور هيقتنع بيك. حافظ على المستوى وجرّب مقابلة تانية بأسئلة جديدة.";}
+  else if(okC>=5){vd="قريب من الجاهزية "+ico("thumb");sub="أساسك كويس، بس راجع النقط دي قبل المقابلة الحقيقية:";}
+  else{vd="محتاج تجهيز أكتر "+ico("books");sub="متقلقش، ده هدف المحاكي. ركز في الأقسام دي وارجع جرب:";}
   var tpSeen={},weak="";
   wrong.forEach(function(tp){if(tpSeen[tp])return;tpSeen[tp]=1;weak+='<button class="btn g" data-mxcat="'+tp+'" style="margin:4px">راجع قسم '+esc(MAXL_DATA[tp].cat)+'</button>';});
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+vd+'</h3><div class="sub">نتيجتك في المقابلة: <b>'+okC+' من '+run.length+'</b> · أحسن نتيجة ليك: '+store.iv.best+'/'+run.length+' · عدد المقابلات اللي اتدربت فيها: '+store.iv.n+'</div><div class="sub">'+sub+'</div>'+weak+'<button class="btn" id="ivRe">مقابلة جديدة 👔</button><button class="btn g" id="ivHome">ارجع للماكسل</button></div>';
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+vd+'</h3><div class="sub">نتيجتك في المقابلة: <b>'+okC+' من '+run.length+'</b> · أحسن نتيجة ليك: '+store.iv.best+'/'+run.length+' · عدد المقابلات اللي اتدربت فيها: '+store.iv.n+'</div><div class="sub">'+sub+'</div>'+weak+'<button class="btn" id="ivRe">مقابلة جديدة '+ico("briefcase")+'</button><button class="btn g" id="ivHome">ارجع للماكسل</button></div>';
   mx$("#ivRe").onclick=ivRun;
   mx$("#ivHome").onclick=function(){maxlHome();};
  }
@@ -7500,7 +7503,7 @@ function ivRun(){
   if(idx>=run.length){end();return;}
   var q=run[idx];tries=0;
   setV("mxlIv");setT("محاكي مقابلة الشغل");setBack(true);
-  var head='<div class="card"><span class="chip">👔 المقابلة — سؤال '+(idx+1)+'/'+run.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span>'
+  var head='<div class="card"><span class="chip">'+ico("briefcase")+' المقابلة — سؤال '+(idx+1)+'/'+run.length+'</span> <span class="chip" style="background:var(--green);color:#fff">صح: '+okC+'</span>'
    +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(q.q||q.ask)+'</div>';
   if(q.t==="m"){
    var ord=q.o.map(function(_,i){return i;});for(var k=ord.length-1;k>0;k--){var r2=Math.floor(Math.random()*(k+1)),tt=ord[k];ord[k]=ord[r2];ord[r2]=tt;}
@@ -7551,7 +7554,7 @@ function ivRun(){
   }
  }
  setV("mxlIv");setT("محاكي مقابلة الشغل");setBack(true);
- mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>👔 محاكي مقابلة الشغل</h3><div class="sub">انت داخل مقابلة شغل، والمحاور هيسألك 8 أسئلة إكسل من اللي بتتسأل فعلًا: سيناريوهات من الشغل + تمارين عملية قصيرة. بعدها هتاخد تقييم صريح وخطة مراجعة.</div><button class="btn" id="ivGo">ادخل المقابلة</button></div>';
+ mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("briefcase")+' محاكي مقابلة الشغل</h3><div class="sub">انت داخل مقابلة شغل، والمحاور هيسألك 8 أسئلة إكسل من اللي بتتسأل فعلًا: سيناريوهات من الشغل + تمارين عملية قصيرة. بعدها هتاخد تقييم صريح وخطة مراجعة.</div><button class="btn" id="ivGo">ادخل المقابلة</button></div>';
  mx$("#ivGo").onclick=function(){step();};
 }
 /* ===== ترجمان المعادلات ===== */
@@ -7668,15 +7671,15 @@ function trInline(n){
 }
 function trFnHtml(n){
  var lib=trLib()[n.n];
- var h='<div>🔧 <b dir="ltr">'+esc(n.n)+'()</b>'+(lib?' — '+esc(lib.use):' — دالة مش في مكتبتنا، لكن دي مكوناتها:')+'</div>';
+ var h='<div>'+ico("wrench")+' <b dir="ltr">'+esc(n.n)+'()</b>'+(lib?' — '+esc(lib.use):' — دالة مش في مكتبتنا، لكن دي مكوناتها:')+'</div>';
  var roles=TR_ARG[n.n]||[];
  n.args.forEach(function(a,i){
   var role=roles[i];
   if(!role&&(n.n==="SUMIFS"||n.n==="COUNTIFS"||n.n==="AVERAGEIFS")&&i>0)role=i%2?"نطاق الشرط "+Math.ceil(i/2):"الشرط "+Math.ceil(i/2);
   if(!role)role=n.args.length>1?"وسيط "+(i+1):"القيمة";
   var extra="";
-  if((n.n==="VLOOKUP"||n.n==="HLOOKUP")&&i===3&&a.k==="num")extra=a.v==="0"?" — تطابق تام ✓":" — تطابق تقريبي ⚠️ (غالبًا المقصود 0)";
-  if(n.n==="MATCH"&&i===2&&a.k==="num")extra=a.v==="0"?" — تطابق تام ✓":" — تطابق تقريبي ⚠️";
+  if((n.n==="VLOOKUP"||n.n==="HLOOKUP")&&i===3&&a.k==="num")extra=a.v==="0"?" — تطابق تام ✓":" — تطابق تقريبي "+ico("warn")+" (غالبًا المقصود 0)";
+  if(n.n==="MATCH"&&i===2&&a.k==="num")extra=a.v==="0"?" — تطابق تام ✓":" — تطابق تقريبي "+ico("warn");
   h+='<div style="margin:6px 12px 0 0;border-right:3px solid var(--mint);padding-right:8px"><b>'+esc(role)+':</b> '+trHtml(a)+extra+'</div>';
  });
  return h;
@@ -7688,9 +7691,9 @@ function trHtml(n){
 }
 function mxlTr(pre){
  setV("mxlTr");mxCat=-1;setT("ترجمان المعادلات");setBack(true);
- mx$("#app").innerHTML='<div class="card"><h3>🔄 ترجمان المعادلات</h3><div class="sub">الصق أي معادلة إنجليزي، والترجمان يفككها ويشرح كل جزء فيها بالبلدي، وسيط وسيط. بيتكمل مع عيادة المعادلات: العيادة بتصلّح، والترجمان بيفهّم.</div>'
+ mx$("#app").innerHTML='<div class="card"><h3>'+ico("refresh")+' ترجمان المعادلات</h3><div class="sub">الصق أي معادلة إنجليزي، والترجمان يفككها ويشرح كل جزء فيها بالبلدي، وسيط وسيط. بيتكمل مع عيادة المعادلات: العيادة بتصلّح، والترجمان بيفهّم.</div>'
  +'<input id="trIn" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="الصق المعادلة هنا" autocomplete="off" autocapitalize="off" spellcheck="false">'
- +'<button class="btn" id="trGo">ترجم المعادلة 🔄</button></div><div id="trOut"></div>';
+ +'<button class="btn" id="trGo">ترجم المعادلة '+ico("refresh")+'</button></div><div id="trOut"></div>';
  function run(){
   var v=mx$("#trIn").value.trim();
   if(!v){mx$("#trOut").innerHTML="";return;}
@@ -7814,9 +7817,9 @@ function rqAnswer(text){
 function mxlRq(){
  setV("mxlRq");mxCat=-1;setT("المعادلة بالطلب");setBack(true);
  var cnt=store.rq.n||0;
- var h='<div class="card"><h3>✨ المعادلة بالطلب</h3><div class="sub">اكتب اللي عايزه بالبلدي — زي "عايز أجمع مبيعات فرع المعادي بس" — والتطبيق يبنيلك المعادلة جاهزة للنسخ، مع شرح كل جزء فيها. بدّل المراجع بمراجع شيتك الحقيقي وهتشتغل على طول.'+(cnt?" <b>بنيت معانا "+cnt+" معادلة لحد دلوقتي.</b>":"")+'</div>'
+ var h='<div class="card"><h3>'+ico("sparkle")+' المعادلة بالطلب</h3><div class="sub">اكتب اللي عايزه بالبلدي — زي "عايز أجمع مبيعات فرع المعادي بس" — والتطبيق يبنيلك المعادلة جاهزة للنسخ، مع شرح كل جزء فيها. بدّل المراجع بمراجع شيتك الحقيقي وهتشتغل على طول.'+(cnt?" <b>بنيت معانا "+cnt+" معادلة لحد دلوقتي.</b>":"")+'</div>'
  +'<input id="rqIn" class="cin" placeholder="اكتب طلبك هنا بالبلدي..." autocomplete="off">'
- +'<button class="btn" id="rqGo">ابني المعادلة ✨</button>'
+ +'<button class="btn" id="rqGo">ابني المعادلة '+ico("sparkle")+'</button>'
  +'<div class="sub" style="margin-top:10px"><b>أمثلة جاهزة — دوس عليها:</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
  RQ_CHIPS.forEach(function(c,i){h+='<button class="btn g rqchip" data-rqc="'+i+'" style="font-size:12px;padding:6px 10px">'+esc(c)+'</button>';});
  h+='</div></div><div id="rqOut"></div>';
@@ -7826,18 +7829,18 @@ function mxlRq(){
   if(!v){mx$("#rqOut").innerHTML="";return;}
   var a=rqAnswer(v);
   if(!a){
-   mx$("#rqOut").innerHTML='<div class="card"><h3>مش فاهم الطلب ده لسه 🤔</h3><div class="sub">جرب تصيغه بطريقة تانية، أو دوس على مثال من الأمثلة الجاهزة فوق. أنا بفهم طلبات الجمع والعد والبحث والشروط والمتوسطات والتواريخ والنصوص.</div></div>';
+   mx$("#rqOut").innerHTML='<div class="card"><h3>مش فاهم الطلب ده لسه </h3><div class="sub">جرب تصيغه بطريقة تانية، أو دوس على مثال من الأمثلة الجاهزة فوق. أنا بفهم طلبات الجمع والعد والبحث والشروط والمتوسطات والتواريخ والنصوص.</div></div>';
    return;
   }
   store.rq.n++;ssave();
-  var o='<div class="card"><h3>المعادلة بتاعتك جاهزة ✅</h3><div class="mxsyn" style="direction:ltr"><code id="rqFix">'+esc(a.f)+'</code><button class="cbtn" id="rqCp">نسخ</button></div>';
+  var o='<div class="card"><h3>المعادلة بتاعتك جاهزة '+ico("checkbadge")+'</h3><div class="mxsyn" style="direction:ltr"><code id="rqFix">'+esc(a.f)+'</code><button class="cbtn" id="rqCp">نسخ</button></div>';
   if(a.parts.length){
    o+='<div class="sub" style="margin-top:8px"><b>المعادلة مكونة من:</b></div>';
    a.parts.forEach(function(p){o+='<div class="sub" style="text-align:right;margin-top:4px">▸ <b>'+esc(p[0])+':</b> '+esc(p[1])+'</div>';});
   }
-  if(a.tip)o+='<div class="sub" style="margin-top:8px">💡 '+esc(a.tip)+'</div>';
+  if(a.tip)o+='<div class="sub" style="margin-top:8px">'+ico("bulb")+' '+esc(a.tip)+'</div>';
   o+='<div class="sub" style="margin-top:8px"><b>مهم:</b> بدّل المراجع (زي A:A وB2) بأعمدة وخلايا شيتك الحقيقي.</div>'
-  +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="btn g" id="rqTr" style="font-size:13px">🔄 افهمها في الترجمان</button></div></div>';
+  +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="btn g" id="rqTr" style="font-size:13px">'+ico("refresh")+' افهمها في الترجمان</button></div></div>';
   mx$("#rqOut").innerHTML=o;
   var cp=mx$("#rqCp");
   if(cp)cp.onclick=function(){
@@ -7875,17 +7878,17 @@ function mapCatStats(ci){
  return {ci:ci,score:Math.round(score),ex:ex,qzBest:qzBest,qzTot:qzTot,fcK:fcK,fcT:fcT,bh:bh,raced:!!raced};
 }
 function mapLevel(s){
- if(s>=80)return {t:"متقن 💪",c:"#1e8e4d"};
- if(s>=55)return {t:"كويس 👍",c:"#8a9a1e"};
- if(s>=25)return {t:"محتاج شغل 🔨",c:"#c07a12"};
- if(s>0)return {t:"ضعيف 😬",c:"#c0392b"};
- return {t:"لسه مبدأتش 🌱",c:"#8a938c"};
+ if(s>=80)return {t:"متقن "+ico("thumb"),c:"#1e8e4d"};
+ if(s>=55)return {t:"كويس "+ico("thumb"),c:"#8a9a1e"};
+ if(s>=25)return {t:"محتاج شغل "+ico("wrench"),c:"#c07a12"};
+ if(s>0)return {t:"ضعيف ",c:"#c0392b"};
+ return {t:"لسه مبدأتش "+ico("leaf"),c:"#8a938c"};
 }
 function mapNextDrill(st){
- if(!st.ex)return {k:"ex",t:"✍️ ابدأ بتمارين القسم"};
+ if(!st.ex)return {k:"ex",t:ico("pencil")+" ابدأ بتمارين القسم"};
  if(st.qzBest==null||st.qzBest<st.qzTot*0.7)return {k:"qz",t:"★ جرب امتحان القسم"};
- if(st.fcK<st.fcT*0.8)return {k:"fc",t:"🃏 كمّل البطاقات"};
- if(!st.bh)return {k:"bh",t:"🐞 لاعب صيّاد الغلط"};
+ if(st.fcK<st.fcT*0.8)return {k:"fc",t:ico("cards")+" كمّل البطاقات"};
+ if(!st.bh)return {k:"bh",t:ico("bug")+" لاعب صيّاد الغلط"};
  return {k:"qz",t:"★ عيد الامتحان وعلّي نتيجتك"};
 }
 function mxlMap(){
@@ -7895,7 +7898,7 @@ function mxlMap(){
  stats.forEach(function(s){tot+=s.score;if(s.score>=80)mastered++;});
  var overall=Math.round(tot/stats.length);
  var ol=mapLevel(overall);
- var h='<div class="card" style="text-align:center"><h3>🗺️ خريطة إتقانك</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("map")+' خريطة إتقانك</h3>'
  +'<div style="font-size:42px;font-weight:800;color:'+ol.c+';margin:6px 0">'+overall+'%</div>'
  +'<div class="sub" style="color:var(--ink)"><b>مستواك العام: '+ol.t+'</b> · متقن '+mastered+' من '+stats.length+' أقسام</div>'
  +'<div class="pbar" style="margin-top:10px"><div style="width:'+overall+'%"></div></div>'
@@ -7912,10 +7915,10 @@ function mxlMap(){
   h+='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
   +'<h3 style="font-size:16px">'+esc(c.cat)+'</h3><b style="color:'+lv.c+';font-size:14px;white-space:nowrap">'+st.score+'% · '+lv.t+'</b></div>'
   +'<div class="pbar" style="margin-top:6px"><div style="width:'+st.score+'%;background:'+lv.c+'"></div></div>'
-  +'<div class="sub" style="margin-top:6px">'+bits.join(" · ")+(st.raced?" · 🏁 لعبت سباق الأسبوع":"")+'</div>'
+  +'<div class="sub" style="margin-top:6px">'+bits.join(" · ")+(st.raced?" · "+ico("flag")+" لعبت سباق الأسبوع":"")+'</div>'
   +'<button class="btn g mapdrill" data-md="'+st.ci+':'+drill.k+'" style="font-size:13px;margin-top:8px">'+drill.t+'</button></div>';
  });
- h+='<div class="card"><div class="sub"><b>إزاي بيتحسب؟</b> الامتحان 40٪ ومتوسط محاولاته 10٪، التمارين 20٪، البطاقات 20٪، صيّاد الغلط 10٪ — ولعب سباق الأسبوع بيديك دفعة صغيرة. كل ما تتدرب أكتر، الخريطة بتخضرّ أكتر. 💚</div></div>';
+ h+='<div class="card"><div class="sub"><b>إزاي بيتحسب؟</b> الامتحان 40٪ ومتوسط محاولاته 10٪، التمارين 20٪، البطاقات 20٪، صيّاد الغلط 10٪ — ولعب سباق الأسبوع بيديك دفعة صغيرة. كل ما تتدرب أكتر، الخريطة بتخضرّ أكتر. '+ico("heart")+'</div></div>';
  mx$("#app").innerHTML=h;
  var btns=document.querySelectorAll(".mapdrill");
  for(var i=0;i<btns.length;i++)(function(b){
@@ -7928,7 +7931,7 @@ function mxlMap(){
 }
 /* ===== شغل حقيقي (سيناريوهات متعددة الخطوات) ===== */
 var MXL_SC=[
- {id:"payroll",icon:"💼",t:"جهّز كشف مرتبات",d:"انت مسؤول شؤون الموظفين، وعندك شيت فيه أسماء الموظفين ومرتباتهم ونسب مكافآتهم وخصوماتهم. المدير عايز كشف مرتبات كامل: مكافأة كل موظف، صافي المستحق، وملخص إحصائي للمرتبات. ناتج كل خطوة هتستخدمه في اللي بعدها — زي الشغل الحقيقي بالظبط.",
+ {id:"payroll",icon:ico("briefcase"),t:"جهّز كشف مرتبات",d:"انت مسؤول شؤون الموظفين، وعندك شيت فيه أسماء الموظفين ومرتباتهم ونسب مكافآتهم وخصوماتهم. المدير عايز كشف مرتبات كامل: مكافأة كل موظف، صافي المستحق، وملخص إحصائي للمرتبات. ناتج كل خطوة هتستخدمه في اللي بعدها — زي الشغل الحقيقي بالظبط.",
   setup:{A1:"الاسم",B1:"الأساسي",C1:"المكافأة ٪",D1:"الخصومات",A2:"أحمد",B2:8000,C2:10,D2:200,A3:"سارة",B3:6500,C3:15,D3:0,A4:"محمود",B4:7200,C4:5,D4:150,A5:"منى",B5:9000,C5:12,D5:300},
   steps:[
    {cell:"E2",ask:"احسب مكافأة أحمد بالجنيه (الأساسي × نسبة المكافأة)",ref:"=B2*C2/100",want:800,hint:"النسبة المئوية بتتقسم على 100: =B2*C2/100"},
@@ -7939,7 +7942,7 @@ var MXL_SC=[
    {cell:"B10",ask:"إجمالي المرتبات الأساسية لكل الموظفين",ref:"=SUM(B2:B5)",want:30700,hint:"SUM على نطاق الأساسي"},
    {cell:"B11",ask:"نسبة أعلى مرتب من الإجمالي، مقربة لـ 3 خانات عشرية",ref:"=ROUND(B9/B10,3)",want:0.293,hint:"اقسم أعلى مرتب على الإجمالي وجوّه ROUND بـ 3 خانات"}
   ]},
- {id:"invoice",icon:"🧾",t:"اطلع فاتورة عميل",d:"عميل في المحل طلب 3 أصناف، وعندك أسعار الوحدات والكميات. عايز فاتورة فيها إجمالي كل صنف، وإجمالي الفاتورة، وخصم 5% لو الإجمالي عدّى 400 جنيه، والإجمالي النهائي مقرب لأقرب جنيه. كل خطوة مبنية على اللي قبلها.",
+ {id:"invoice",icon:ico("receipt"),t:"اطلع فاتورة عميل",d:"عميل في المحل طلب 3 أصناف، وعندك أسعار الوحدات والكميات. عايز فاتورة فيها إجمالي كل صنف، وإجمالي الفاتورة، وخصم 5% لو الإجمالي عدّى 400 جنيه، والإجمالي النهائي مقرب لأقرب جنيه. كل خطوة مبنية على اللي قبلها.",
   setup:{A1:"الصنف",B1:"سعر الوحدة",C1:"الكمية",A2:"قهوة",B2:85,C2:3,A3:"شاي",B3:40,C3:2,A4:"سكر",B4:30,C4:5},
   steps:[
    {cell:"D2",ask:"إجمالي القهوة (السعر × الكمية)",ref:"=B2*C2",want:255,hint:"ضرب عادي: =B2*C2"},
@@ -7950,7 +7953,7 @@ var MXL_SC=[
    {cell:"D8",ask:"الإجمالي النهائي بعد الخصم",ref:"=D6-D7",want:460.75,hint:"اطرح الخصم من الإجمالي"},
    {cell:"D9",ask:"الإجمالي النهائي مقرب لأقرب جنيه",ref:"=ROUND(D8,0)",want:461,hint:"ROUND بصفر خانات عشرية"}
   ]},
- {id:"sales",icon:"📊",t:"اعمل تقرير مبيعات أسبوعي",d:"مبيعات 5 أيام قدامك، والمشرف عايز تقرير: إجمالي الأسبوع، متوسط اليومية، أفضل يوم، تصنيف كل يوم (قوي لو عدّى 1000)، عدد الأيام القوية، ونسبتها من الأسبوع. تقرير حقيقي بأرقام حقيقية.",
+ {id:"sales",icon:ico("chart"),t:"اعمل تقرير مبيعات أسبوعي",d:"مبيعات 5 أيام قدامك، والمشرف عايز تقرير: إجمالي الأسبوع، متوسط اليومية، أفضل يوم، تصنيف كل يوم (قوي لو عدّى 1000)، عدد الأيام القوية، ونسبتها من الأسبوع. تقرير حقيقي بأرقام حقيقية.",
   setup:{A1:"اليوم",B1:"المبيعات",A2:"السبت",B2:1200,A3:"الأحد",B3:950,A4:"الاتنين",B4:1430,A5:"التلات",B5:870,A6:"الأربع",B6:1600},
   steps:[
    {cell:"B8",ask:"إجمالي مبيعات الأسبوع",ref:"=SUM(B2:B6)",want:6050,hint:"SUM على نطاق المبيعات"},
@@ -7963,10 +7966,10 @@ var MXL_SC=[
 ];
 function mxlScList(){
  setV("mxlScList");mxCat=-1;setT("شغل حقيقي");setBack(true);
- var h='<div class="card"><h3>💼 شغل حقيقي</h3><div class="sub">مش تمارين منعزلة — دي مهام شغل كاملة: شيت ببيانات خام وسلسلة خطوات مترابطة، ناتج كل خطوة بيدخل في اللي بعدها، وكلها بتتصحح بمحرك المعادلات الحقيقي. اختار مهمة وابدأ.</div></div>';
+ var h='<div class="card"><h3>'+ico("briefcase")+' شغل حقيقي</h3><div class="sub">مش تمارين منعزلة — دي مهام شغل كاملة: شيت ببيانات خام وسلسلة خطوات مترابطة، ناتج كل خطوة بيدخل في اللي بعدها، وكلها بتتصحح بمحرك المعادلات الحقيقي. اختار مهمة وابدأ.</div></div>';
  MXL_SC.forEach(function(sc,i){
   var done=(store.sc&&store.sc[sc.id])||0;
-  h+='<div class="entry" data-mxsci="'+i+'"><div class="eicon">'+sc.icon+'</div><div><h4>'+esc(sc.t)+'</h4><span class="lv">'+sc.steps.length+' خطوات مترابطة'+(done?(done>=sc.steps.length?" · خلّصتها كلها 🏆":" · واصلة لحد خطوة "+done+"/"+sc.steps.length):" · لسه مبدأتهاش")+'</span></div><div class="st">‹</div></div>';
+  h+='<div class="entry" data-mxsci="'+i+'"><div class="eicon">'+sc.icon+'</div><div><h4>'+esc(sc.t)+'</h4><span class="lv">'+sc.steps.length+' خطوات مترابطة'+(done?(done>=sc.steps.length?" · خلّصتها كلها "+ico("trophy"):" · واصلة لحد خطوة "+done+"/"+sc.steps.length):" · لسه مبدأتهاش")+'</span></div><div class="st">‹</div></div>';
  });
  mx$("#app").innerHTML=h;
 }
@@ -7996,7 +7999,7 @@ function mxlSc(i){
     res+='<div class="sub" style="text-align:right">▸ <b dir="ltr">'+k+'</b> = <b>'+esc(String(v))+'</b></div>';
    });
    setV("mxlScList");setT("شغل حقيقي");
-   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?"🏆 المهمة خلصت بالكامل!":"💪 خلّصت المهمة")+'</h3><div class="sub">'+esc(sc.t)+' — حليت '+okC+' من '+sc.steps.length+' خطوات صح من أول مرة.</div>'+res+'<button class="btn" id="scNext">مهمة تانية 💼</button><button class="btn g" id="scRe">عيد نفس المهمة</button></div>';
+   mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+(perfect?ico("trophy")+" المهمة خلصت بالكامل!":ico("thumb")+" خلّصت المهمة")+'</h3><div class="sub">'+esc(sc.t)+' — حليت '+okC+' من '+sc.steps.length+' خطوات صح من أول مرة.</div>'+res+'<button class="btn" id="scNext">مهمة تانية '+ico("briefcase")+'</button><button class="btn g" id="scRe">عيد نفس المهمة</button></div>';
    mx$("#scNext").onclick=function(){mxlScList();};
    mx$("#scRe").onclick=function(){mxlSc(i);};
    return;
@@ -8025,7 +8028,7 @@ function mxlSc(i){
    if(typeof st.want==="number")ok=typeof got==="number"&&Math.abs(got-st.want)<1e-6;
    else ok=got!=null&&String(got).trim()===String(st.want).trim();
    if(ok){okC++;solved[st.cell]=v;
-    fb.className="feedback ok";fb.innerHTML="صح ✓ الناتج: <b>"+esc(String(got))+"</b>"+'<button class="btn" id="scNx">'+(idx===sc.steps.length-1?"إنهاء المهمة 🏁":"الخطوة اللي بعدها ‹")+"</button>";
+    fb.className="feedback ok";fb.innerHTML="صح ✓ الناتج: <b>"+esc(String(got))+"</b>"+'<button class="btn" id="scNx">'+(idx===sc.steps.length-1?"إنهاء المهمة "+ico("flag"):"الخطوة اللي بعدها ‹")+"</button>";
     mx$("#scNx").onclick=function(){idx++;step(solved);};}
    else{mistAdd({k:"sc",si:i,ei:idx});fb.className="feedback bad";fb.innerHTML="لأ، الناتج مش مظبوط"+(got!=null&&got!==""&&typeof got!=="object"?" — معادلتك طلعت: <b dir=\"ltr\">"+esc(String(got))+"</b>":"")+".<br>تلميح: "+esc(st.hint);}
   }
@@ -8067,11 +8070,11 @@ function mxlTeach(){
  var knownC=pool.filter(function(p){return p.known;}).length;
  var pick=pool[Math.floor(Math.random()*Math.min(pool.length,knownC>0?knownC:pool.length))];
  var cnt=(store.tch&&store.tch.n)||0,avg=cnt?Math.round(store.tch.sum/cnt):null;
- var h='<div class="card"><h3>🗣️ اشرحها بأسلوبك</h3><div class="sub">أقوى طريقة تتأكد إنك فاهم دالة فعلًا: اشرحها بكلامك انت. اكتب شرحك، والتطبيق هيقيس قد إيه غطّيت النقاط الأساسية، ويقولك إيه اللي فاتك.'+(cnt?" <b>شرحت معانا "+cnt+" مرة" +(avg!=null?" بمتوسط تغطية "+avg+"%":"")+".</b>":"")+'</div>'
+ var h='<div class="card"><h3>'+ico("chat")+' اشرحها بأسلوبك</h3><div class="sub">أقوى طريقة تتأكد إنك فاهم دالة فعلًا: اشرحها بكلامك انت. اكتب شرحك، والتطبيق هيقيس قد إيه غطّيت النقاط الأساسية، ويقولك إيه اللي فاتك.'+(cnt?" <b>شرحت معانا "+cnt+" مرة" +(avg!=null?" بمتوسط تغطية "+avg+"%":"")+".</b>":"")+'</div>'
  +'<div class="taskbox" style="text-align:center"><div class="sub">اشرح بأسلوبك:</div><div style="font-size:24px;font-weight:800;color:var(--green2)" dir="ltr">'+esc(pick.it.n)+'</div><div class="sub" style="margin-top:4px">بتعمل إيه؟ وبتستخدمها إزاي؟ وإيه أهم حاجة تاخد بالك منها؟</div></div>'
  +'<textarea id="tchIn" class="cin" rows="4" placeholder="اكتب شرحك هنا بالبلدي براحتك..." style="resize:vertical"></textarea>'
- +'<button class="btn" id="tchGo">قيّم شرحي 🗣️</button>'
- +'<button class="btn g" id="tchOther" style="font-size:13px">اختارلي دالة تانية 🔀</button></div><div id="tchOut"></div>';
+ +'<button class="btn" id="tchGo">قيّم شرحي '+ico("chat")+'</button>'
+ +'<button class="btn g" id="tchOther" style="font-size:13px">اختارلي دالة تانية '+ico("repeat")+'</button></div><div id="tchOut"></div>';
  mx$("#app").innerHTML=h;
  mx$("#tchOther").onclick=function(){mxlTeach();};
  mx$("#tchGo").onclick=function(){
@@ -8088,13 +8091,13 @@ function mxlTeach(){
   });
   var cov=Math.round(100*hit.length/keys.length);
   store.tch=store.tch||{n:0,sum:0};store.tch.n++;store.tch.sum+=cov;ssave();
-  var vd=cov>=80?"شرح ممتاز! فاهمها فعلًا 🏆":cov>=50?"شرح كويس 👍 بس في نقاط مهمة فاتتك":"شرحك لسه ناقص حاجات أساسية 😬";
+  var vd=cov>=80?"شرح ممتاز! فاهمها فعلًا "+ico("trophy"):cov>=50?"شرح كويس "+ico("thumb")+" بس في نقاط مهمة فاتتك":"شرحك لسه ناقص حاجات أساسية ";
   var col=cov>=80?"#1e8e4d":cov>=50?"#c07a12":"#c0392b";
   var o='<div class="card" style="text-align:center"><div style="font-size:38px;font-weight:800;color:'+col+'">'+cov+'%</div><div class="sub" style="color:var(--ink)"><b>'+vd+'</b></div>';
   if(hit.length)o+='<div class="sub" style="margin-top:8px"><b>غطّيت ✓:</b> '+hit.map(function(k){return '<span class="chip">'+esc(k)+'</span>';}).join(" ")+'</div>';
   if(miss.length)o+='<div class="sub" style="margin-top:6px"><b>فاتك ✗:</b> '+miss.map(function(k){return '<span class="chip">'+esc(k)+'</span>';}).join(" ")+'</div>';
   o+='</div><div class="card"><h3>الشرح الكامل من المكتبة</h3><div class="sub" style="color:var(--ink)">'+esc(pick.it.use)+'</div><div class="sub" style="margin-top:6px"><b>المكونات:</b> '+esc(pick.it.args.split("\n")[0])+'</div>'
-  +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="btn g" id="tchCat" style="font-size:13px">📖 افتح قسم '+esc(MAXL_DATA[pick.ci].cat)+'</button><button class="btn g" id="tchNext" style="font-size:13px">دالة تانية 🔀</button></div></div>';
+  +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="btn g" id="tchCat" style="font-size:13px">'+ico("book")+' افتح قسم '+esc(MAXL_DATA[pick.ci].cat)+'</button><button class="btn g" id="tchNext" style="font-size:13px">دالة تانية '+ico("repeat")+'</button></div></div>';
   out.innerHTML=o;
   mx$("#tchCat").onclick=function(){maxlCat(pick.ci);};
   mx$("#tchNext").onclick=function(){mxlTeach();};
@@ -8152,7 +8155,7 @@ function mxlPlan(){
  setV("mxlPlan");mxCat=-1;setT("خطة الـ30 يوم");setBack(true);
  var pl=store.plan;
  if(!pl){
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>📅 خطة الـ30 يوم</h3><div class="sub">30 يوم، كل يوم مهمة صغيرة واحدة: شرح قسم، تمارينه، بطاقاته، امتحانه — وبعدها شغل حقيقي ومقابلات وتطبيق. بالترتيب ده هتغطي الماكسل كله في شهر، وبأقل من ربع ساعة في اليوم. المهام بتتعلم ✓ لوحدها أول ما تنجزها في الأدوات.</div><div class="sub" style="margin-top:6px">🔥 حافظ على سلسلة الأيام المتتالية، وخد شارة الإنجاز في اليوم 30.</div><button class="btn" id="plStart">ابدأ الخطة من النهارده 🚀</button></div>';
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("calendar")+' خطة الـ30 يوم</h3><div class="sub">30 يوم، كل يوم مهمة صغيرة واحدة: شرح قسم، تمارينه، بطاقاته، امتحانه — وبعدها شغل حقيقي ومقابلات وتطبيق. بالترتيب ده هتغطي الماكسل كله في شهر، وبأقل من ربع ساعة في اليوم. المهام بتتعلم ✓ لوحدها أول ما تنجزها في الأدوات.</div><div class="sub" style="margin-top:6px">'+ico("flame")+' حافظ على سلسلة الأيام المتتالية، وخد شارة الإنجاز في اليوم 30.</div><button class="btn" id="plStart">ابدأ الخطة من النهارده '+ico("trend")+'</button></div>';
   mx$("#plStart").onclick=function(){
    store.plan={days:{},start:planToday(),iv0:(store.iv&&store.iv.n)||0,tch0:(store.tch&&store.tch.n)||0};ssave();mxlPlan();
   };
@@ -8167,17 +8170,17 @@ function mxlPlan(){
  var doneC=Object.keys(pl.days).filter(function(k){return +k<=30;}).length;
  var streak=planStreak();
  if(doneC>=30){
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🏆 مبروووك! خلّصت خطة الـ30 يوم</h3><div class="sub">30 مهمة يومية كاملة — غطيت أقسام الماكسل كلها: شرح وتمارين وبطاقات وامتحانات وشغل حقيقي ومقابلات. دي نقلة حقيقية في مستواك. 🔥 أطول سلسلة حافظت عليها: '+streak+' يوم.</div><button class="btn" id="plMap">شوف خريطة إتقانك 🗺️</button><button class="btn g" id="plRe">ابدأ خطة جديدة من الأول</button></div>';
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("trophy")+' مبروووك! خلّصت خطة الـ30 يوم</h3><div class="sub">30 مهمة يومية كاملة — غطيت أقسام الماكسل كلها: شرح وتمارين وبطاقات وامتحانات وشغل حقيقي ومقابلات. دي نقلة حقيقية في مستواك. '+ico("flame")+' أطول سلسلة حافظت عليها: '+streak+' يوم.</div><button class="btn" id="plMap">شوف خريطة إتقانك '+ico("map")+'</button><button class="btn g" id="plRe">ابدأ خطة جديدة من الأول</button></div>';
   mx$("#plMap").onclick=function(){mxlMap();};
   mx$("#plRe").onclick=function(){if(confirm("هتبدأ خطة جديدة من اليوم الأول — تقدمك في الأدوات نفسها مش هيتمسح. ماشي؟")){store.plan={days:{},start:planToday(),iv0:(store.iv&&store.iv.n)||0,tch0:(store.tch&&store.tch.n)||0};ssave();mxlPlan();}};
   return;
  }
  var d=planDayDef(cur);
- var h='<div class="card" style="text-align:center"><h3>📅 خطة الـ30 يوم</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("calendar")+' خطة الـ30 يوم</h3>'
  +'<div style="font-size:36px;font-weight:800;color:var(--green2)">يوم '+cur+' <span style="font-size:18px;color:#8a938c">من 30</span></div>'
  +'<div class="pbar" style="margin-top:6px"><div style="width:'+Math.round(doneC/30*100)+'%"></div></div>'
- +'<div class="sub" style="margin-top:6px">خلّصت '+doneC+' مهمة'+(streak>0?' · 🔥 سلسلتك: '+streak+(streak===1?' يوم':streak===2?' يومين':' أيام'):' · ابدأ سلسلتك النهارده!')+'</div></div>'
- +'<div class="card"><h3>مهمة النهارده 🎯</h3><div class="taskbox">'+esc(d.t)+'</div><button class="btn" id="plGo">ابدأ المهمة ‹</button><div class="sub" style="margin-top:6px">أول ما تنجزها هتتعلم ✓ لوحدها لما ترجع هنا.</div></div>'
+ +'<div class="sub" style="margin-top:6px">خلّصت '+doneC+' مهمة'+(streak>0?' · '+ico("flame")+' سلسلتك: '+streak+(streak===1?' يوم':streak===2?' يومين':' أيام'):' · ابدأ سلسلتك النهارده!')+'</div></div>'
+ +'<div class="card"><h3>مهمة النهارده '+ico("target")+'</h3><div class="taskbox">'+esc(d.t)+'</div><button class="btn" id="plGo">ابدأ المهمة ‹</button><div class="sub" style="margin-top:6px">أول ما تنجزها هتتعلم ✓ لوحدها لما ترجع هنا.</div></div>'
  +'<div class="card"><h3>أيام الخطة</h3><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px">';
  for(var g=1;g<=30;g++){
   var bg=g===cur?"var(--green)":(pl.days[g]?"#bfe3cd":"#eef3ef"),col=(g===cur)?"#fff":(pl.days[g]?"#107c41":"#8a938c");
@@ -8224,10 +8227,10 @@ function mxlMist(){
  setV("mxlMist");mxCat=-1;setT("دفتر الغلطات");setBack(true);
  store.mist=store.mist||[];
  if(!store.mist.length){
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>📓 دفترك نضيف ✨</h3><div class="sub">مفيش غلطات متسجلة. أي إجابة غلط في الامتحانات أو المقابلات أو التمارين أو الشغل الحقيقي بتتسجل هنا لوحدها عشان ترجع تتمرن عليها بالظبط.</div></div>';
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("notebook")+' دفترك نضيف '+ico("sparkle")+'</h3><div class="sub">مفيش غلطات متسجلة. أي إجابة غلط في الامتحانات أو المقابلات أو التمارين أو الشغل الحقيقي بتتسجل هنا لوحدها عشان ترجع تتمرن عليها بالظبط.</div></div>';
   return;
  }
- var h='<div class="card"><h3>📓 دفتر الغلطات</h3><div class="sub">عندك '+store.mist.length+' غلطة متسجلة. الغلطة مش عيب — اللي يعيدها بس هو اللي بيفهمها. اضغط "عيدها" وردّ صح عشان تمسحها من الدفتر.</div></div>';
+ var h='<div class="card"><h3>'+ico("notebook")+' دفتر الغلطات</h3><div class="sub">عندك '+store.mist.length+' غلطة متسجلة. الغلطة مش عيب — اللي يعيدها بس هو اللي بيفهمها. اضغط "عيدها" وردّ صح عشان تمسحها من الدفتر.</div></div>';
  store.mist.forEach(function(m){
   var it=mistItem(m);
   if(!it)return;
@@ -8249,7 +8252,7 @@ function mistRetry(ts){
  if(!it){mistDel(ts);return mxlMist();}
  setV("mxlMistRetry");mxCat=-1;setT("إعادة الغلطة");setBack(true);
  if(it.kind==="mcq"){
-  mx$("#app").innerHTML='<div class="card"><span class="chip">📓 '+esc(it.src)+'</span>'
+  mx$("#app").innerHTML='<div class="card"><span class="chip">'+ico("notebook")+' '+esc(it.src)+'</span>'
   +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(it.q)+'</div>'
   +it.o.map(function(o2,oi){return '<button class="qopt" dir="auto" data-oi="'+oi+'">'+escF(o2)+'</button>';}).join("")
   +'<button class="btn" id="mrOk">تأكيد الرد</button><div class="feedback" id="mrfb"></div></div>';
@@ -8262,7 +8265,7 @@ function mistRetry(ts){
     mistDel(ts);store.bdg=store.bdg||{u:{},ms:0};store.bdg.ms++;srAdd(m);
     mx$("#mrOk").disabled=true;
     [].forEach.call(document.querySelectorAll(".qopt"),function(x2){x2.disabled=true;});
-    fb.className="feedback ok";fb.innerHTML="صح ✓ اتمسحت من الدفتر!"+'<button class="btn" id="mrBack">ارجع للدفتر 📓</button>';
+    fb.className="feedback ok";fb.innerHTML="صح ✓ اتمسحت من الدفتر!"+'<button class="btn" id="mrBack">ارجع للدفتر '+ico("notebook")+'</button>';
     mx$("#mrBack").onclick=function(){mxlMist();};
    }else{
     fb.className="feedback bad";fb.innerHTML="لسه غلط."+(it.tip?"<br>تلميح: "+esc(it.tip):"")+"<br>فضلت في الدفتر — جرب تاني.";
@@ -8270,7 +8273,7 @@ function mistRetry(ts){
   };
  }else{
   var cell=Object.keys(it.need)[0];
-  mx$("#app").innerHTML='<div class="card"><span class="chip">📓 '+esc(it.src)+'</span>'
+  mx$("#app").innerHTML='<div class="card"><span class="chip">'+ico("notebook")+' '+esc(it.src)+'</span>'
   +'<div class="taskbox" style="margin-top:8px"><b>المطلوب:</b> '+esc(it.ask)+' <span class="chip" dir="ltr">'+cell+'</span></div>'
   +gridPrev(it.setup,cell)
   +'<input id="mrin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -8290,7 +8293,7 @@ function mistRetry(ts){
    if(ok){
     mistDel(ts);store.bdg=store.bdg||{u:{},ms:0};store.bdg.ms++;srAdd(m);
     inp.disabled=true;mx$("#mrOk").disabled=true;
-    fb.className="feedback ok";fb.innerHTML="صح ✓ اتمسحت من الدفتر!"+'<button class="btn" id="mrBack">ارجع للدفتر 📓</button>';
+    fb.className="feedback ok";fb.innerHTML="صح ✓ اتمسحت من الدفتر!"+'<button class="btn" id="mrBack">ارجع للدفتر '+ico("notebook")+'</button>';
     mx$("#mrBack").onclick=function(){mxlMist();};
    }else{
     fb.className="feedback bad";fb.innerHTML="لسه مش مظبوطة. تلميح: "+esc(it.hint||"راجع المعادلة كويس")+"<br>فضلت في الدفتر.";
@@ -8300,7 +8303,7 @@ function mistRetry(ts){
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
  }
 }
-/* ===== 🧠 مراجعة متباعدة ===== */
+/* =====  مراجعة متباعدة ===== */
 var SR_D=[1,3,7,14];
 function srKey(m){return m.k+"|"+(m.ci!=null?m.ci:"")+"|"+(m.qi!=null?m.qi:"")+"|"+(m.i!=null?m.i:"")+"|"+(m.ei!=null?m.ei:"")+"|"+(m.si!=null?m.si:"")+"|"+(m.fn||"");}
 function srAdd(m){
@@ -8344,14 +8347,14 @@ function mxlSr(){
  setV("mxlSr");mxCat=-1;setT("مراجعة متباعدة");setBack(true);
  var st=srStats();
  if(!st.tot){
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🧠 ذاكرتك لسه فاضية</h3><div class="sub">أول ما تصلّح غلطة في دفتر الغلطات أو تقفل بطاقة بـ«عارفها ✓»، هنرجع نسألك عليها على فترات متزايدة (يوم، 3 أيام، أسبوع، أسبوعين) لحد ما تثبت.</div></div>';
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("brain")+' ذاكرتك لسه فاضية</h3><div class="sub">أول ما تصلّح غلطة في دفتر الغلطات أو تقفل بطاقة بـ«عارفها ✓»، هنرجع نسألك عليها على فترات متزايدة (يوم، 3 أيام، أسبوع، أسبوعين) لحد ما تثبت.</div></div>';
   return;
  }
  var now=Date.now();
- var h='<div class="card" style="text-align:center"><h3>🧠 مراجعة متباعدة</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("brain")+' مراجعة متباعدة</h3>'
  +'<div class="sub">ذاكرتك مثبتة: <b dir="ltr">'+st.pct+'%</b> ('+st.done+' من '+st.tot+' ثبتوا)</div>'
  +'<div class="pbar" style="margin:8px 0"><div class="pf" style="width:'+st.pct+'%"></div></div>'
- +(st.due?'<div class="sub" style="color:#b45309;font-weight:700">عندك '+st.due+' مراجعة مستنية النهاردة 👇</div>':'<div class="sub">مفيش مراجعات مستنية'+(st.next?' — الجاية '+srWhen(st.next):'')+' 🎉</div>')
+ +(st.due?'<div class="sub" style="color:#b45309;font-weight:700">عندك '+st.due+' مراجعة مستنية النهاردة '+ico("finger")+'</div>':'<div class="sub">مفيش مراجعات مستنية'+(st.next?' — الجاية '+srWhen(st.next):'')+' '+ico("party")+'</div>')
  +'</div>';
  (store.sr||[]).slice().sort(function(a,b){return (a.done?1:0)-(b.done?1:0)||a.due-b.due;}).forEach(function(m){
   var it=srItem(m);if(!it)return;
@@ -8362,7 +8365,7 @@ function mxlSr(){
   else pv=esc(it.ask.length>90?it.ask.slice(0,90)+"…":it.ask);
   h+='<div class="card">'
   +'<span class="chip">'+esc(it.src)+'</span> '
-  +(m.done?'<span class="chip" style="background:var(--green);color:#fff">ثبتت 🎓</span>':isDue?'<span class="chip" style="background:#b45309;color:#fff">مستنية دلوقتي</span>':'<span class="chip">'+srWhen(m.due)+'</span>')
+  +(m.done?'<span class="chip" style="background:var(--green);color:#fff">ثبتت '+ico("grad")+'</span>':isDue?'<span class="chip" style="background:#b45309;color:#fff">مستنية دلوقتي</span>':'<span class="chip">'+srWhen(m.due)+'</span>')
   +'<div class="sub" style="margin-top:6px">'+pv+'</div>'
   +(isDue?'<button class="btn sre" data-ts="'+m.ts+'">راجعها دلوقتي</button>':'')
   +'</div>';
@@ -8383,24 +8386,24 @@ function srRun(ts){
   if(grad)m.done=true;else m.due=Date.now()+SR_D[m.stg]*864e5;
   ssave();
   fb.className="feedback ok";
-  fb.innerHTML=(grad?"مظبوط ✓ ثبتت في ذاكرتك 🎓":"صح ✓ طلّعت درجة — هنرجعلك عليها "+srWhen(m.due))+'<br><button class="btn" id="srBack">ارجع للمراجعات 🧠</button>';
+  fb.innerHTML=(grad?"مظبوط ✓ ثبتت في ذاكرتك "+ico("grad"):"صح ✓ طلّعت درجة — هنرجعلك عليها "+srWhen(m.due))+'<br><button class="btn" id="srBack">ارجع للمراجعات '+ico("brain")+'</button>';
   mx$("#srBack").onclick=function(){mxlSr();};
  }
  function failMsg(fb,extra){
   m.stg=0;m.due=Date.now()+SR_D[0]*864e5;
   ssave();
   fb.className="feedback bad";
-  fb.innerHTML="غلط 😅 رجعت لأول السلم وهتتسأل عليها بكرا."+(extra?"<br>"+extra:"")+"<br>جرب تاني دلوقتي أو سيبها لبكرا.";
+  fb.innerHTML="غلط  رجعت لأول السلم وهتتسأل عليها بكرا."+(extra?"<br>"+extra:"")+"<br>جرب تاني دلوقتي أو سيبها لبكرا.";
  }
  if(it.kind==="fc"){
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><span class="chip">🧠 بطاقة للمراجعة</span>'
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><span class="chip">'+ico("brain")+' بطاقة للمراجعة</span>'
   +'<div style="margin:14px 0;padding:22px 12px;border:2px dashed var(--accent);border-radius:14px;cursor:pointer" id="srCard">'
   +'<div class="fname" dir="ltr" style="font-size:22px">'+esc(it.fn)+'</div><div class="sub" id="srHint" style="margin-top:8px">افتكر الدالة دي بتعمل إيه… وبعدين اقلب البطاقة</div>'
   +'<div class="sub" id="srAns" style="margin-top:10px;text-align:right;display:none"><b>الاستخدام:</b> '+esc(it.use)+'<br><b>طريقة الكتابة:</b> <span dir="ltr">'+escF(it.syn)+'</span></div>'
   +'</div><div id="srBtns"><button class="btn" id="srFlip">أظهر الشرح</button></div><div class="feedback" id="srfb"></div></div>';
   mx$("#srFlip").onclick=function(){
    mx$("#srHint").style.display="none";mx$("#srAns").style.display="block";
-   mx$("#srBtns").innerHTML='<div class="row2"><button class="btn g" id="srNo">نسيتها 🔄</button><button class="btn" id="srYes">افتكرتها ✓</button></div>';
+   mx$("#srBtns").innerHTML='<div class="row2"><button class="btn g" id="srNo">نسيتها '+ico("refresh")+'</button><button class="btn" id="srYes">افتكرتها ✓</button></div>';
    mx$("#srYes").onclick=function(){passMsg(mx$("#srfb"));};
    mx$("#srNo").onclick=function(){
     delete store.fc[m.fn];
@@ -8408,7 +8411,7 @@ function srRun(ts){
    };
   };
  }else if(it.kind==="mcq"){
-  mx$("#app").innerHTML='<div class="card"><span class="chip">🧠 '+esc(it.src)+'</span>'
+  mx$("#app").innerHTML='<div class="card"><span class="chip">'+ico("brain")+' '+esc(it.src)+'</span>'
   +'<div class="sub" style="font-weight:700;color:var(--ink);margin-top:8px">'+esc(it.q)+'</div>'
   +it.o.map(function(o2,oi){return '<button class="qopt" dir="auto" data-oi="'+oi+'">'+escF(o2)+'</button>';}).join("")
   +'<button class="btn" id="srOk">تأكيد الرد</button><div class="feedback" id="srfb"></div></div>';
@@ -8428,7 +8431,7 @@ function srRun(ts){
   };
  }else{
   var cell=Object.keys(it.need)[0];
-  mx$("#app").innerHTML='<div class="card"><span class="chip">🧠 '+esc(it.src)+'</span>'
+  mx$("#app").innerHTML='<div class="card"><span class="chip">'+ico("brain")+' '+esc(it.src)+'</span>'
   +'<div class="taskbox" style="margin-top:8px"><b>المطلوب:</b> '+esc(it.ask)+' <span class="chip" dir="ltr">'+cell+'</span></div>'
   +gridPrev(it.setup,cell)
   +'<input id="srin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -8457,25 +8460,25 @@ function srRun(ts){
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
  }
 }
-/* ===== 🏅 إنجازاتك وشاراتك ===== */
+/* =====  إنجازاتك وشاراتك ===== */
 var bdgMig=false;
 var MXL_BD=[
- {id:"ex1",i:"✍️",n:"أول خطوة",d:"خلّصت تمارين أول قسم",t:function(){for(var k in store.ex)if(store.ex[k])return true;return false;}},
- {id:"exall",i:"📚",n:"المثابر",d:"خلّصت تمارين كل الأقسام",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(!store.ex[i])return false;return true;}},
- {id:"qz100",i:"💯",n:"علامة كاملة",d:"امتحان قسم بنتيجة كاملة",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(store.qz[i]!=null&&MXL_QZ[i]&&store.qz[i]>=MXL_QZ[i].length)return true;return false;}},
- {id:"qzall",i:"⭐",n:"الممتحِن",d:"جربت امتحان كل الأقسام",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(store.qz[i]==null)return false;return true;}},
- {id:"ghost",i:"👻",n:"قاهر الأشباح",d:"كسبت أول تحدي ضد شبح",t:function(){return (store.gh&&store.gh.w||0)>=1;}},
- {id:"ghost5",i:"⚡",n:"كابوس الأشباح",d:"كسبت 5 تحديات ضد الأشباح",t:function(){return (store.gh&&store.gh.w||0)>=5;}},
- {id:"race",i:"🏁",n:"متسابق",d:"شاركت في سباق الأسبوع",t:function(){for(var k in store.rc)return true;return false;}},
- {id:"streak7",i:"🔥",n:"أسبوع نار",d:"7 أيام ورا بعض في خطة الـ30 يوم",t:function(){return !!(store.plan&&planStreak()>=7);}},
- {id:"plan30",i:"📅",n:"الخطة كاملة",d:"خلّصت خطة الـ30 يوم كلها",t:function(){return !!(store.plan&&Object.keys(store.plan.days).length>=30);}},
- {id:"mist10",i:"📓",n:"منقذ الغلطات",d:"صلّحت 10 غلطات من دفترك",t:function(){return (store.bdg&&store.bdg.ms||0)>=10;}},
- {id:"sr10",i:"🧠",n:"ذاكرة حديد",d:"ثبّت 10 حاجات في المراجعة المتباعدة",t:function(){var n=0;(store.sr||[]).forEach(function(m){if(m.done)n++;});return n>=10;}},
- {id:"iv5",i:"👔",n:"نجم المقابلات",d:"اتدربت على 5 مقابلات",t:function(){return (store.iv&&store.iv.n||0)>=5;}},
- {id:"tch5",i:"🗣️",n:"المعلّم",d:"شرحت بأسلوبك 5 مرات",t:function(){return (store.tch&&store.tch.n||0)>=5;}},
- {id:"fc100",i:"🃏",n:"قاموس الدوال",d:"قفلت 100 بطاقة مراجعة",t:function(){return Object.keys(store.fc).length>=100;}},
- {id:"sc3",i:"💼",n:"محترف الشغل",d:"خلّصت سيناريو شغل حقيقي كامل",t:function(){for(var k in store.sc)if(store.sc[k]>=3)return true;return false;}},
- {id:"cap",i:"🎓",n:"خريج الماكسل",d:"خلّصت مشروع التخرج كامل",t:function(){return !!(store.cap&&store.cap.fin);}}
+ {id:"ex1",i:ico("pencil"),n:"أول خطوة",d:"خلّصت تمارين أول قسم",t:function(){for(var k in store.ex)if(store.ex[k])return true;return false;}},
+ {id:"exall",i:ico("books"),n:"المثابر",d:"خلّصت تمارين كل الأقسام",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(!store.ex[i])return false;return true;}},
+ {id:"qz100",i:ico("star"),n:"علامة كاملة",d:"امتحان قسم بنتيجة كاملة",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(store.qz[i]!=null&&MXL_QZ[i]&&store.qz[i]>=MXL_QZ[i].length)return true;return false;}},
+ {id:"qzall",i:ico("star"),n:"الممتحِن",d:"جربت امتحان كل الأقسام",t:function(){for(var i=0;i<MAXL_DATA.length;i++)if(store.qz[i]==null)return false;return true;}},
+ {id:"ghost",i:ico("ghost"),n:"قاهر الأشباح",d:"كسبت أول تحدي ضد شبح",t:function(){return (store.gh&&store.gh.w||0)>=1;}},
+ {id:"ghost5",i:ico("zap"),n:"كابوس الأشباح",d:"كسبت 5 تحديات ضد الأشباح",t:function(){return (store.gh&&store.gh.w||0)>=5;}},
+ {id:"race",i:ico("flag"),n:"متسابق",d:"شاركت في سباق الأسبوع",t:function(){for(var k in store.rc)return true;return false;}},
+ {id:"streak7",i:ico("flame"),n:"أسبوع نار",d:"7 أيام ورا بعض في خطة الـ30 يوم",t:function(){return !!(store.plan&&planStreak()>=7);}},
+ {id:"plan30",i:ico("calendar"),n:"الخطة كاملة",d:"خلّصت خطة الـ30 يوم كلها",t:function(){return !!(store.plan&&Object.keys(store.plan.days).length>=30);}},
+ {id:"mist10",i:ico("notebook"),n:"منقذ الغلطات",d:"صلّحت 10 غلطات من دفترك",t:function(){return (store.bdg&&store.bdg.ms||0)>=10;}},
+ {id:"sr10",i:ico("brain"),n:"ذاكرة حديد",d:"ثبّت 10 حاجات في المراجعة المتباعدة",t:function(){var n=0;(store.sr||[]).forEach(function(m){if(m.done)n++;});return n>=10;}},
+ {id:"iv5",i:ico("briefcase"),n:"نجم المقابلات",d:"اتدربت على 5 مقابلات",t:function(){return (store.iv&&store.iv.n||0)>=5;}},
+ {id:"tch5",i:ico("chat"),n:"المعلّم",d:"شرحت بأسلوبك 5 مرات",t:function(){return (store.tch&&store.tch.n||0)>=5;}},
+ {id:"fc100",i:ico("cards"),n:"قاموس الدوال",d:"قفلت 100 بطاقة مراجعة",t:function(){return Object.keys(store.fc).length>=100;}},
+ {id:"sc3",i:ico("briefcase"),n:"محترف الشغل",d:"خلّصت سيناريو شغل حقيقي كامل",t:function(){for(var k in store.sc)if(store.sc[k]>=3)return true;return false;}},
+ {id:"cap",i:ico("grad"),n:"خريج الماكسل",d:"خلّصت مشروع التخرج كامل",t:function(){return !!(store.cap&&store.cap.fin);}}
 ];
 function bdgToast(list){
  var t=document.createElement("div");
@@ -8503,12 +8506,12 @@ function mxlBdg(){
  setV("mxlBdg");mxCat=-1;setT("إنجازاتك");setBack(true);
  bdgCheck();ssave();
  var un=Object.keys(store.bdg.u).length;
- var h='<div class="card" style="text-align:center"><h3>🏅 إنجازاتك وشاراتك</h3><div class="sub">فتحت <b>'+un+' من '+MXL_BD.length+'</b> شارة</div><div class="pbar" style="margin:8px 0"><div class="pf" style="width:'+Math.round(un*100/MXL_BD.length)+'%"></div></div></div>';
+ var h='<div class="card" style="text-align:center"><h3>'+ico("medal")+' إنجازاتك وشاراتك</h3><div class="sub">فتحت <b>'+un+' من '+MXL_BD.length+'</b> شارة</div><div class="pbar" style="margin:8px 0"><div class="pf" style="width:'+Math.round(un*100/MXL_BD.length)+'%"></div></div></div>';
  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
  MXL_BD.forEach(function(b){
   var ts=store.bdg.u[b.id];
   h+='<div class="card" style="text-align:center;margin:0;'+(ts?'':'opacity:.55;')+'">'
-  +'<div style="font-size:30px">'+(ts?b.i:'🔒')+'</div>'
+  +'<div style="font-size:30px">'+(ts?b.i:ico("lock"))+'</div>'
   +'<div style="font-weight:700;color:var(--ink);font-size:13px">'+esc(b.n)+'</div>'
   +'<div class="sub" style="font-size:11px">'+esc(b.d)+'</div>'
   +(ts?'<div class="chip" style="margin-top:4px">'+bdgDate(ts)+'</div>':'')
@@ -8517,7 +8520,7 @@ function mxlBdg(){
  h+='</div>';
  mx$("#app").innerHTML=h;
 }
-/* ===== 📜 شهادة الماكسل ===== */
+/* =====  شهادة الماكسل ===== */
 function certStats(){
  var stats=MAXL_DATA.map(function(c,ci){return mapCatStats(ci);});
  var tot=0,mastered=0;
@@ -8529,14 +8532,14 @@ function certStats(){
  return {overall:overall,mastered:mastered,cats:stats.length,badges:badges,streak:streak,ms:(store.bdg&&store.bdg.ms)||0,srDone:srDone};
 }
 function certLevel(st){
- if(st.overall>=80&&st.badges>=10)return {id:"gold",i:"🥇",t:"دهبية",c:"#b45309",bg:"#fffbeb"};
- if(st.overall>=50&&st.badges>=6)return {id:"silver",i:"🥈",t:"فضية",c:"#4b5563",bg:"#f9fafb"};
- if(st.overall>=25||st.badges>=3)return {id:"bronze",i:"🥉",t:"برونزية",c:"#92400e",bg:"#fff7ed"};
+ if(st.overall>=80&&st.badges>=10)return {id:"gold",i:ico("medal"),t:"دهبية",c:"#b45309",bg:"#fffbeb"};
+ if(st.overall>=50&&st.badges>=6)return {id:"silver",i:ico("medal"),t:"فضية",c:"#4b5563",bg:"#f9fafb"};
+ if(st.overall>=25||st.badges>=3)return {id:"bronze",i:ico("medal"),t:"برونزية",c:"#92400e",bg:"#fff7ed"};
  return null;
 }
 function certDate(){var d=new Date();return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();}
 function certText(name,lv,st){
- return "📜 شهادة الماكسل ("+lv.t+")\n"+name+" — إتقان \u2066"+st.overall+"%\u2069 · متقن "+st.mastered+" من "+st.cats+" أقسام · "+st.badges+" شارة · صلّح "+st.ms+" غلطة · سلسلة "+st.streak+" يوم 🔥\n"+certDate();
+ return "📜 شهادة الماكسل ("+lv.t+")\n"+name+" — إتقان \u2066"+st.overall+"%\u2069 · متقن "+st.mastered+" من "+st.cats+" أقسام · "+st.badges+" شارة · صلّح "+st.ms+" غلطة · سلسلة "+st.streak+" يوم \n"+certDate();
 }
 function certDraw(name,lv,st){
  var cv=document.createElement("canvas");cv.width=900;cv.height=1250;
@@ -8580,7 +8583,7 @@ function mxlCert(){
  store.cert=store.cert||{name:""};
  var st=certStats(),lv=certLevel(st),name=store.cert.name||"";
  if(!name){
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>📜 شهادة الماكسل</h3><div class="sub">شهادة إتقان باسمك، بتتولد من نتايجك الحقيقية وتترقى من برونزية لدهبية كل ما تتقدم. اكتب اسمك الأول (زي ما تحب يظهر في الشهادة):</div>'
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("scroll")+' شهادة الماكسل</h3><div class="sub">شهادة إتقان باسمك، بتتولد من نتايجك الحقيقية وتترقى من برونزية لدهبية كل ما تتقدم. اكتب اسمك الأول (زي ما تحب يظهر في الشهادة):</div>'
   +'<input id="certName" class="cin" style="text-align:center;margin-top:8px" placeholder="اسمك الكامل" autocomplete="off">'
   +'<button class="btn" id="certGo">كمّل</button></div>';
   mx$("#certGo").onclick=function(){
@@ -8590,9 +8593,9 @@ function mxlCert(){
   };
   return;
  }
- var h='<div class="card" style="text-align:center"><h3>📜 شهادة الماكسل</h3>';
+ var h='<div class="card" style="text-align:center"><h3>'+ico("scroll")+' شهادة الماكسل</h3>';
  if(!lv){
-  h+='<div class="sub">لسه بدري على أول شهادة. إتقانك دلوقتي <b dir="ltr">'+st.overall+'%</b> ومعاك <b>'+st.badges+'</b> شارة — أول شهادة برونزية محتاجة إتقان 25% أو 3 شارات. قربت! 💪</div>'
+  h+='<div class="sub">لسه بدري على أول شهادة. إتقانك دلوقتي <b dir="ltr">'+st.overall+'%</b> ومعاك <b>'+st.badges+'</b> شارة — أول شهادة برونزية محتاجة إتقان 25% أو 3 شارات. قربت! '+ico("thumb")+'</div>'
   +'<div class="pbar" style="margin:10px 0"><div class="pf" style="width:'+Math.min(100,Math.round(Math.max(st.overall/25,st.badges/3)*100))+'%"></div></div></div>';
  }else{
   h+='<div style="border:3px double '+lv.c+';border-radius:16px;background:'+lv.bg+';padding:18px 12px;margin:10px 0">'
@@ -8601,16 +8604,16 @@ function mxlCert(){
   +'<div style="font-size:13px;color:#374151">تشهد إدارة الماكسل بأن</div>'
   +'<div style="font-size:20px;font-weight:800;color:'+lv.c+';margin:4px 0">'+esc(name)+'</div>'
   +'<div style="font-size:26px;margin:6px 0">'+lv.i+'</div>'
-  +(store.cap&&store.cap.fin?'<div class="chip" style="margin:2px 0">🎓 خريج مشروع التخرج</div>':'')
+  +(store.cap&&store.cap.fin?'<div class="chip" style="margin:2px 0">'+ico("grad")+' خريج مشروع التخرج</div>':'')
   +'<div style="font-weight:800;color:'+lv.c+'">المستوى: '+lv.t+'</div>'
   +'<div class="sub" style="margin-top:8px">إتقان <span dir="ltr">'+st.overall+'%</span> · متقن '+st.mastered+'/'+st.cats+' أقسام · '+st.badges+' شارة · '+st.ms+' غلطة اتصلحت · سلسلة '+st.streak+' يوم</div>'
   +'<div class="sub">'+certDate()+'</div></div>'
-  +'<button class="btn" id="certDl">⬇️ نزلها صورة</button>'
-  +'<button class="btn g" id="certCp">📋 انسخ ملخصها</button>';
+  +'<button class="btn" id="certDl">'+ico("download")+' نزلها صورة</button>'
+  +'<button class="btn g" id="certCp">'+ico("clipboard")+' انسخ ملخصها</button>';
   if(lv.id!=="gold")h+='<div class="sub" style="margin-top:8px">'+(lv.id==="bronze"?"الفضية محتاجة إتقان 50% و6 شارات":"الدهبية محتاجة إتقان 80% و10 شارات")+' — انت عندك <span dir=\"ltr\">'+st.overall+'%</span> و'+st.badges+' شارات.</div>';
   h+='</div>';
  }
- h+='<button class="btn g" id="certEd">✏️ غير الاسم</button>';
+ h+='<button class="btn g" id="certEd">'+ico("pencil")+' غير الاسم</button>';
  mx$("#app").innerHTML=h;
  mx$("#certEd").onclick=function(){store.cert.name="";ssave();mxlCert();};
  if(lv){
@@ -8621,13 +8624,13 @@ function mxlCert(){
   };
   mx$("#certCp").onclick=function(){
    var t=certText(name,lv,st);
-   function done(){mx$("#certCp").textContent="اتنسخ ✓";setTimeout(function(){var b=mx$("#certCp");if(b)b.textContent="📋 انسخ ملخصها";},1800);}
+   function done(){mx$("#certCp").textContent="اتنسخ ✓";setTimeout(function(){var b=mx$("#certCp");if(b)b.innerHTML=ico("clipboard")+" انسخ ملخصها";},1800);}
    function fb(){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity=0;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){prompt("انسخ ملخص شهادتك:",t);}ta.remove();}
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
   };
  }
 }
-/* ===== 🎓 مشروع التخرج ===== */
+/* =====  مشروع التخرج ===== */
 var MXL_CAP={t:"ميزانيتك الشهرية",d:"شيت حقيقي من 10 خطوات: هتبني ميزانية شهر كاملة — دخل ومصاريف وادخار وتحليل — وكل خطوة بتبني على اللي قبلها، زي الشغل بظبط.",
 setup:{A1:"البند",B1:"المبلغ",A2:"المرتب",B2:12000,A3:"شغل إضافي",B3:2500,A5:"إيجار",B5:3500,A6:"أكل",B6:2800,A7:"مواصلات",B7:900,A8:"فواتير",B8:1100,A9:"ترفيه",B9:800},
 steps:[
@@ -8661,21 +8664,21 @@ function mxlCap(){
  store.cap=store.cap||{done:{},fin:0};
  var st=certStats();
  if(st.overall<50){
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🎓 مشروع التخرج</h3><div class="sub">'+esc(MXL_CAP.d)+'</div>'
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("grad")+' مشروع التخرج</h3><div class="sub">'+esc(MXL_CAP.d)+'</div>'
   +'<div class="sub" style="margin-top:8px">المشروع بيتفتح لما إتقانك يوصل <b>50%</b> — انت دلوقتي <b dir="ltr">'+st.overall+'%</b>. كمّل تدريب وارجع!</div>'
   +'<div class="pbar" style="margin:10px 0"><div class="pf" style="width:'+Math.min(100,Math.round(st.overall/50*100))+'%"></div></div></div>';
   return;
  }
  if(store.cap.fin){
-  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>🎓 مبروك يا خريج!</h3><div class="sub">خلّصت مشروع التخرج «'+esc(MXL_CAP.t)+'» كامل — بنيت شيت ميزانية حقيقي من 10 خطوات مترابطة. دي شهادة عملية على إنك جاهز للشغل الحقيقي، وشارتك الجديدة «خريج الماكسل» في حيطة إنجازاتك.</div>'
-  +'<button class="btn" id="capBdg">شوف شاراتك 🏅</button><button class="btn g" id="capRe">أعد المشروع من الأول</button></div>';
+  mx$("#app").innerHTML='<div class="card" style="text-align:center"><h3>'+ico("grad")+' مبروك يا خريج!</h3><div class="sub">خلّصت مشروع التخرج «'+esc(MXL_CAP.t)+'» كامل — بنيت شيت ميزانية حقيقي من 10 خطوات مترابطة. دي شهادة عملية على إنك جاهز للشغل الحقيقي، وشارتك الجديدة «خريج الماكسل» في حيطة إنجازاتك.</div>'
+  +'<button class="btn" id="capBdg">شوف شاراتك '+ico("medal")+'</button><button class="btn g" id="capRe">أعد المشروع من الأول</button></div>';
   mx$("#capBdg").onclick=function(){mxlBdg();};
   mx$("#capRe").onclick=function(){if(confirm("هتعيد المشروع من الأول — تقدمك في باقي الأدوات مش هيتأثر. ماشي؟")){store.cap={done:{},fin:0};ssave();mxlCap();}};
   return;
  }
  var i=0;while(i<MXL_CAP.steps.length&&store.cap.done[i])i++;
  var s=MXL_CAP.steps[i],n=MXL_CAP.steps.length;
- mx$("#app").innerHTML='<div class="card"><span class="chip">🎓 '+esc(MXL_CAP.t)+'</span> <span class="chip">خطوة '+(i+1)+'/'+n+'</span>'
+ mx$("#app").innerHTML='<div class="card"><span class="chip">'+ico("grad")+' '+esc(MXL_CAP.t)+'</span> <span class="chip">خطوة '+(i+1)+'/'+n+'</span>'
  +'<div class="pbar" style="margin:8px 0"><div class="pf" style="width:'+Math.round(i*100/n)+'%"></div></div>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(s.ask)+' <span class="chip" dir="ltr">'+s.cell+'</span></div>'
  +gridPrev(capPrevRaw(i),s.cell)
@@ -8704,14 +8707,14 @@ function mxlCap(){
  mx$("#capOk").onclick=submit;
  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
 }
-/* ===== 🧪 معمل الدوال ===== */
+/* =====  معمل الدوال ===== */
 function labCell(ref){var m=/^([A-Z]+)(\d+)$/.exec(ref);return m?{c:m[1],r:+m[2]}:null;}
 function labColNum(c){var n=0;for(var i=0;i<c.length;i++)n=n*26+(c.charCodeAt(i)-64);return n;}
 function labColName(n){var s="";while(n>0){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;}
 function mxlLabList(){
  setV("mxlLabList");mxCat=-1;setT("معمل الدوال");setBack(true);
- var h='<div class="card" style="text-align:center"><h3>🧪 معمل الدوال</h3><div class="sub">ملعب حر: غيّر الأرقام أو المعادلات وشوف النتيجة بتتغير قدامك لحظيا — مفيش تصحيح ولا درجات. اختار تجربة جاهزة من تمارين أي قسم، أو افتح جدول فاضي والعب براحتك.</div></div>';
- h+='<div class="entry" id="labFree"><div class="eicon">🆓</div><div><h4>جدول حر</h4><span class="lv">جدول فاضي A1:D8 — اكتب اللي يجي في دماغك</span></div><div class="st">‹</div></div>';
+ var h='<div class="card" style="text-align:center"><h3>'+ico("flask")+' معمل الدوال</h3><div class="sub">ملعب حر: غيّر الأرقام أو المعادلات وشوف النتيجة بتتغير قدامك لحظيا — مفيش تصحيح ولا درجات. اختار تجربة جاهزة من تمارين أي قسم، أو افتح جدول فاضي والعب براحتك.</div></div>';
+ h+='<div class="entry" id="labFree"><div class="eicon">'+ico("tag")+'</div><div><h4>جدول حر</h4><span class="lv">جدول فاضي A1:D8 — اكتب اللي يجي في دماغك</span></div><div class="st">‹</div></div>';
  MAXL_DATA.forEach(function(c,ci){
   var n=(MXL_EX[ci]||[]).length;
   if(!n)return;
@@ -8724,9 +8727,9 @@ function mxlLabList(){
 function mxlLabCat(ci){
  setV("mxlLabCat");mxCat=-1;setT("معمل: "+MAXL_DATA[ci].cat);setBack(true);
  var c=MAXL_DATA[ci];
- var h='<div class="card" style="text-align:center"><h3>🧪 '+esc(c.cat)+'</h3><div class="sub">دي نفس تمارين القسم بس مفتوحة للعب: بدّل الأرقام وشوف إيه اللي بيحصل للنتيجة.</div></div>';
+ var h='<div class="card" style="text-align:center"><h3>'+ico("flask")+' '+esc(c.cat)+'</h3><div class="sub">دي نفس تمارين القسم بس مفتوحة للعب: بدّل الأرقام وشوف إيه اللي بيحصل للنتيجة.</div></div>';
  (MXL_EX[ci]||[]).forEach(function(x,ei){
-  h+='<div class="entry" data-labex="'+ei+'"><div class="eicon">🧪</div><div><h4>تجربة '+(ei+1)+'</h4><span class="lv">'+esc(x.ask.length>60?x.ask.slice(0,60)+"…":x.ask)+'</span></div><div class="st">‹</div></div>';
+  h+='<div class="entry" data-labex="'+ei+'"><div class="eicon">'+ico("flask")+'</div><div><h4>تجربة '+(ei+1)+'</h4><span class="lv">'+esc(x.ask.length>60?x.ask.slice(0,60)+"…":x.ask)+'</span></div><div class="st">‹</div></div>';
  });
  mx$("#app").innerHTML=h;
  [].forEach.call(document.querySelectorAll("[data-labex]"),function(b){b.onclick=function(){
@@ -8741,7 +8744,7 @@ function labRun(title,setup,backFn){
  var raw={};Object.keys(setup).forEach(function(k){raw[k]=setup[k];});
  var maxC=4,maxR=8;
  Object.keys(raw).forEach(function(k){var p=labCell(k);if(p){var cn=labColNum(p.c);if(cn>maxC)maxC=Math.min(cn,8);if(p.r>maxR)maxR=Math.min(p.r,12);}});
- var h='<div class="card"><span class="chip">🧪 '+esc(title)+'</span>'
+ var h='<div class="card"><span class="chip">'+ico("flask")+' '+esc(title)+'</span>'
  +'<div class="sub" style="margin:6px 0">كل خلية قابلة للتعديل — أي خلية تبدأ بـ = بتتحسب فورا ونتيجتها تحت.</div>'
  +'<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px" dir="ltr"><tr><th style="width:26px"></th>';
  for(var ci=1;ci<=maxC;ci++)h+='<th style="border:1px solid #d1d5db;background:#f3f4f6;padding:2px">'+labColName(ci)+'</th>';
@@ -8756,7 +8759,7 @@ function labRun(title,setup,backFn){
   h+='</tr>';
  }
  h+='</table></div><div id="labRes" style="margin-top:8px"></div>'
- +'<div class="row2"><button class="btn g" id="labReset">🔄 إعادة ضبط</button></div></div>';
+ +'<div class="row2"><button class="btn g" id="labReset">'+ico("refresh")+' إعادة ضبط</button></div></div>';
  mx$("#app").innerHTML=h;
  function recompute(){
   var sh=null;try{sh=FX.makeSheet(raw);}catch(e){}
@@ -8769,7 +8772,7 @@ function labRun(title,setup,backFn){
     out+='<span class="chip" dir="ltr" style="margin:2px">'+k+' ← '+esc(String(err||v))+'</span>';
    }
   });
-  mx$("#labRes").innerHTML=out?'<div class="sub" style="margin-bottom:4px">النتايج الحية:</div>'+out:'<div class="sub">اكتب معادلة في أي خلية (تبدأ بـ =) وهتشوف نتيجتها هنا لحظيا ✨</div>';
+  mx$("#labRes").innerHTML=out?'<div class="sub" style="margin-bottom:4px">النتايج الحية:</div>'+out:'<div class="sub">اكتب معادلة في أي خلية (تبدأ بـ =) وهتشوف نتيجتها هنا لحظيا '+ico("sparkle")+'</div>';
  }
  [].forEach.call(document.querySelectorAll(".labcell"),function(inp){
   inp.addEventListener("input",function(){
@@ -8781,24 +8784,24 @@ function labRun(title,setup,backFn){
  mx$("#labReset").onclick=function(){labRun(title,setup);};
  recompute();
 }
-/* ===== 🗂️ قوالب شغل جاهزة ===== */
+/* =====  قوالب شغل جاهزة ===== */
 var MXL_TPL=[
- {i:"🎓",t:"مصاريف الجامعة",d:"ميزانية طالب: إجمالي الصرف، المتبقي من الميزانية، نسبة الصرف، وحالة الأمان — غيّر الميزانية أو أي بند وشوف الحالة بتتقلب.",
+ {i:ico("grad"),t:"مصاريف الجامعة",d:"ميزانية طالب: إجمالي الصرف، المتبقي من الميزانية، نسبة الصرف، وحالة الأمان — غيّر الميزانية أو أي بند وشوف الحالة بتتقلب.",
   setup:{A1:"البند",B1:"المبلغ",A2:"كتب",B2:800,A3:"مواصلات",B3:600,A4:"أكل",B4:1500,A5:"خروج",B5:700,A7:"الميزانية",B7:5000,
   A8:"الإجمالي",B8:"=SUM(B2:B5)",A9:"المتبقي",B9:"=B7-B8",A10:"نسبة الصرف %",B10:"=ROUND(B8/B7*100,0)",A11:"الحالة",B11:'=IF(B8>B7,"خلاص تجاوزت!","في الأمان")'}},
- {i:"💼",t:"عرض سعر لعميل",d:"عرض سعر احترافي: إجمالي كل صنف (سعر × كمية)، خصم بأي نسبة، ضريبة 14%، وإجمالي نهائي — عدّل الأسعار والخصم على مزاج العميل.",
+ {i:ico("briefcase"),t:"عرض سعر لعميل",d:"عرض سعر احترافي: إجمالي كل صنف (سعر × كمية)، خصم بأي نسبة، ضريبة 14%، وإجمالي نهائي — عدّل الأسعار والخصم على مزاج العميل.",
   setup:{A1:"الصنف",B1:"السعر",C1:"الكمية",D1:"الإجمالي",A2:"تصميم لوجو",B2:3000,C2:1,D2:"=B2*C2",A3:"إدارة سوشيال (شهر)",B3:4500,C3:3,D3:"=B3*C3",A4:"تصوير منتجات",B4:2000,C4:2,D4:"=B4*C4",
   A6:"الإجمالي",D6:"=SUM(D2:D4)",A7:"خصم %",B7:10,D7:"=ROUND(D6*B7/100,0)",A8:"بعد الخصم",D8:"=D6-D7",A9:"ضريبة 14%",D9:"=ROUND(D8*0.14,0)",A10:"الإجمالي النهائي",D10:"=D8+D9"}},
- {i:"📅",t:"متابعة مصاريف الأسبوع",d:"متتبع صرف يومي: إجمالي الأسبوع، متوسط اليوم، أعلى يوم، وتوقع مصاريف الشهر كله — سجّل صرفك الحقيقي مكان الأرقام.",
+ {i:ico("calendar"),t:"متابعة مصاريف الأسبوع",d:"متتبع صرف يومي: إجمالي الأسبوع، متوسط اليوم، أعلى يوم، وتوقع مصاريف الشهر كله — سجّل صرفك الحقيقي مكان الأرقام.",
   setup:{A1:"اليوم",B1:"صرفت",A2:"السبت",B2:120,A3:"الحد",B3:85,A4:"التلات",B4:200,A5:"الأربع",B5:95,A6:"الخميس",B6:300,A7:"الجمعة",B7:60,
   A9:"الإجمالي",B9:"=SUM(B2:B7)",A10:"متوسط اليوم",B10:"=ROUND(AVERAGE(B2:B7),0)",A11:"أعلى يوم",B11:"=MAX(B2:B7)",A12:"توقع الشهر (30 يوم)",B12:"=B10*30",A13:"الحالة",B13:'=IF(B12>6000,"راجع مصاريفك","ماشي كويس")'}},
- {i:"💳",t:"حاسبة الأقساط",d:"حاسبة قروض حقيقية بـ PMT: القسط الشهري، إجمالي السداد، وإجمالي الفايدة — غيّر المبلغ أو الفايدة أو المدة وقارن العروض.",
+ {i:ico("card"),t:"حاسبة الأقساط",d:"حاسبة قروض حقيقية بـ PMT: القسط الشهري، إجمالي السداد، وإجمالي الفايدة — غيّر المبلغ أو الفايدة أو المدة وقارن العروض.",
   setup:{A1:"مبلغ القرض",B1:50000,A2:"الفايدة السنوية %",B2:18,A3:"عدد الشهور",B3:24,
   A4:"القسط الشهري",B4:"=ROUND(PMT(B2/12/100,B3,-B1),0)",A5:"إجمالي السداد",B5:"=B4*B3",A6:"إجمالي الفايدة",B6:"=B5-B1"}}
 ];
 function mxlTpl(){
  setV("mxlTpl");mxCat=-1;setT("قوالب شغل جاهزة");setBack(true);
- var h='<div class="card" style="text-align:center"><h3>🗂️ قوالب شغل جاهزة</h3><div class="sub">شيتات حقيقية معمولة بالمعادلات، بتتفتح في المعمل: استخدمها زي ما هي، عدّل أرقامها على حالتك، واتعلم من معادلاتها — كل خلية معادلة بتتحسب لحظيا وتقدر تنسخها لشغلك.</div></div>';
+ var h='<div class="card" style="text-align:center"><h3>'+ico("folder")+' قوالب شغل جاهزة</h3><div class="sub">شيتات حقيقية معمولة بالمعادلات، بتتفتح في المعمل: استخدمها زي ما هي، عدّل أرقامها على حالتك، واتعلم من معادلاتها — كل خلية معادلة بتتحسب لحظيا وتقدر تنسخها لشغلك.</div></div>';
  MXL_TPL.forEach(function(t,ti){
   h+='<div class="entry" data-tpl="'+ti+'"><div class="eicon">'+t.i+'</div><div><h4>'+esc(t.t)+'</h4><span class="lv">'+esc(t.d)+'</span></div><div class="st">‹</div></div>';
  });
@@ -8806,10 +8809,10 @@ function mxlTpl(){
  [].forEach.call(document.querySelectorAll("[data-tpl]"),function(b){b.onclick=function(){
   var t=MXL_TPL[+b.dataset.tpl];
   var raw={};Object.keys(t.setup).forEach(function(k){raw[k]=t.setup[k];});
-  labRun("🗂️ "+t.t,raw,mxlTpl);
+  labRun(ico("folder")+" "+t.t,raw,mxlTpl);
  };});
 }
-/* ===== ⏱️ تحدي الـ60 ثانية ===== */
+/* =====  تحدي الـ60 ثانية ===== */
 var MXL_QK={
  mk:function(){ // يسأل سؤال عشوائي ويرجع {q, ch:[..], ok:index}
   var t=Math.floor(Math.random()*3),q,ch,ok;
@@ -8851,14 +8854,14 @@ function mxlQkHome(){
  var k=store.qk||{best:0,streak:0,lastDay:"",plays:0};
  var today=mxlQkDay();
  var playedToday=k.lastDay===today;
- var h='<div class="card" style="text-align:center"><h3>⏱️ تحدي الـ60 ثانية</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("clock")+' تحدي الـ60 ثانية</h3>'
  +'<div class="sub">5 أسئلة سريعة ومتنوعة — إيه الناتج؟ صح ولا غلط؟ أنهي دالة؟ — عندك 60 ثانية بس. كل يوم تحدي جديد ورقم قياسي بتكسره.</div>'
  +'<div style="display:flex;gap:8px;margin:10px 0;justify-content:center">'
- +'<span class="chip">🏆 رقمك القياسي: <span dir="ltr">'+k.best+'/5</span></span>'
- +'<span class="chip">🔥 سلسلة أيام: <span dir="ltr">'+k.streak+'</span></span>'
- +'<span class="chip">🎮 مرات اللعب: <span dir="ltr">'+k.plays+'</span></span></div>'
- +(playedToday?'<div class="sub">لعبت النهارده ✅ — ممكن تلعب تاني تكسر رقمك، بس السلسلة بتتحسب مرة في اليوم.</div>':'<div class="sub">ملعبتش النهارده — يلا نحافظ على السلسلة! 🔥</div>')
- +'<button id="qkGo" class="cta" style="width:100%;margin-top:8px">'+(playedToday?'العب تاني ⏱️':'ابدأ التحدي ⏱️')+'</button></div>';
+ +'<span class="chip">'+ico("trophy")+' رقمك القياسي: <span dir="ltr">'+k.best+'/5</span></span>'
+ +'<span class="chip">'+ico("flame")+' سلسلة أيام: <span dir="ltr">'+k.streak+'</span></span>'
+ +'<span class="chip">'+ico("game")+' مرات اللعب: <span dir="ltr">'+k.plays+'</span></span></div>'
+ +(playedToday?'<div class="sub">لعبت النهارده '+ico("checkbadge")+' — ممكن تلعب تاني تكسر رقمك، بس السلسلة بتتحسب مرة في اليوم.</div>':'<div class="sub">ملعبتش النهارده — يلا نحافظ على السلسلة! '+ico("flame")+'</div>')
+ +'<button id="qkGo" class="cta" style="width:100%;margin-top:8px">'+(playedToday?'العب تاني '+ico("clock"):'ابدأ التحدي '+ico("clock"))+'</button></div>';
  mx$("#app").innerHTML=h;
  mx$("#qkGo").onclick=function(){mxlQkPlay();};
 }
@@ -8879,8 +8882,8 @@ function mxlQkDraw(){
  var st=MXL_QK.st,cur=st.qs[st.i];
  var h='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
  +'<span class="chip">سؤال <span dir="ltr">'+(st.i+1)+'/5</span></span>'
- +'<span class="chip" id="qkChip" style="font-weight:700">⏱️ <span dir="ltr" id="qkTime">'+st.left+'</span></span>'
- +'<span class="chip">✅ <span dir="ltr">'+st.score+'</span></span></div>'
+ +'<span class="chip" id="qkChip" style="font-weight:700">'+ico("clock")+' <span dir="ltr" id="qkTime">'+st.left+'</span></span>'
+ +'<span class="chip">'+ico("checkbadge")+' <span dir="ltr">'+st.score+'</span></span></div>'
  +'<div class="prog"><span style="width:'+Math.round(st.left/60*100)+'%"></span></div>'
  +'<h3 style="margin:10px 0">'+esc(cur.q)+'</h3>';
  cur.ch.forEach(function(c,ci){
@@ -8912,18 +8915,18 @@ function mxlQkEnd(){
  k.plays++;
  var newBest=st.score>k.best;if(newBest)k.best=st.score;
  store.qk=k;ssave();
- var msg=st.score===5?"مية مية! 🏆":st.score>=3?"كويس جدا! 👏":"المحاولة أهم من النتيجة 💪";
+ var msg=st.score===5?"مية مية! "+ico("trophy"):st.score>=3?"كويس جدا! ":"المحاولة أهم من النتيجة "+ico("thumb");
  var h='<div class="card" style="text-align:center"><h3>'+msg+'</h3>'
  +'<div style="font-size:40px;font-weight:800;margin:8px 0" dir="ltr">'+st.score+'/5</div>'
- +(newBest?'<div class="sub">🏆 رقم قياسي جديد!</div>':'<div class="sub">رقمك القياسي: <span dir="ltr">'+k.best+'/5</span></div>')
- +'<div class="sub">🔥 سلسلة الأيام: <span dir="ltr">'+k.streak+'</span> يوم</div>'
- +'<button id="qkAgain" class="cta" style="width:100%;margin-top:8px">العب تاني ⏱️</button>'
+ +(newBest?'<div class="sub">'+ico("trophy")+' رقم قياسي جديد!</div>':'<div class="sub">رقمك القياسي: <span dir="ltr">'+k.best+'/5</span></div>')
+ +'<div class="sub">'+ico("flame")+' سلسلة الأيام: <span dir="ltr">'+k.streak+'</span> يوم</div>'
+ +'<button id="qkAgain" class="cta" style="width:100%;margin-top:8px">العب تاني '+ico("clock")+'</button>'
  +'<button id="qkHome" class="lnk" style="width:100%;margin-top:6px">رجوع للتحدي</button></div>';
  mx$("#app").innerHTML=h;
  mx$("#qkAgain").onclick=function(){mxlQkPlay();};
  mx$("#qkHome").onclick=function(){mxlQkHome();};
 }
-/* ===== 📊 تقرير الأسبوع ===== */
+/* =====  تقرير الأسبوع ===== */
 function mxlWkDayKey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function mxlWkLog(){
  var k=mxlWkDayKey(new Date());
@@ -8941,8 +8944,8 @@ function mxlWk(){
  var evT=0,evL=0;thisW.forEach(function(k){evT+=ev(k);});lastW.forEach(function(k){evL+=ev(k);});
  var activeDays=0;thisW.forEach(function(k){if(ev(k)>0)activeDays++;});
  var trend;
- if(evL===0)trend=evT>0?'<span style="color:#15803d;font-weight:700">بداية جديدة 🚀</span>':'لسه مفيش نشاط — عدّاد الأسبوع بدأ مع النسخة دي، العب شوية وتعالى شوف تقريرك';
- else{var pc=Math.round((evT-evL)/evL*100);trend=pc>=0?'<span style="color:#15803d;font-weight:700" dir="ltr">↑ +'+pc+'%</span> عن الأسبوع اللي فات':'<span style="color:#b91c1c;font-weight:700" dir="ltr">↓ '+pc+'%</span> عن الأسبوع اللي فات — نرجع أقوى 💪';}
+ if(evL===0)trend=evT>0?'<span style="color:#15803d;font-weight:700">بداية جديدة '+ico("trend")+'</span>':'لسه مفيش نشاط — عدّاد الأسبوع بدأ مع النسخة دي، العب شوية وتعالى شوف تقريرك';
+ else{var pc=Math.round((evT-evL)/evL*100);trend=pc>=0?'<span style="color:#15803d;font-weight:700" dir="ltr">↑ +'+pc+'%</span> عن الأسبوع اللي فات':'<span style="color:#b91c1c;font-weight:700" dir="ltr">↓ '+pc+'%</span> عن الأسبوع اللي فات — نرجع أقوى '+ico("thumb");}
  // أيام الأسبوع (من 6 أيام لفاتو لحد النهارده)
  var dnames=["حد","اتنين","تلات","أربع","خميس","جمعة","سبت"];
  var dots='';
@@ -8962,28 +8965,28 @@ function mxlWk(){
   if(!worst||pc2<worst.pc)worst={n:MAXL_DATA[i].cat,pc:pc2};
  }
  var k=store.qk||{best:0,streak:0,plays:0};
- var h='<div class="card" style="text-align:center"><h3>📊 تقرير الأسبوع</h3><div class="sub">حصيلتك في آخر 7 أيام</div></div>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("chart")+' تقرير الأسبوع</h3><div class="sub">حصيلتك في آخر 7 أيام</div></div>'
  +'<div class="card" style="text-align:center"><h4>النشاط اليومي</h4><div style="margin:8px 0;direction:ltr">'+dots+'</div>'
  +'<div class="sub">نشط <b dir="ltr">'+activeDays+'</b> من 7 أيام · <b dir="ltr">'+evT+'</b> حركة تعلم الأسبوع ده</div>'
  +'<div class="sub">'+trend+'</div></div>'
- +'<div class="card" style="text-align:center"><h4>🏅 شارات الأسبوع</h4>'
+ +'<div class="card" style="text-align:center"><h4>'+ico("medal")+' شارات الأسبوع</h4>'
  +(fresh.length?fresh.map(function(b){return '<div class="sub">'+b.i+' <b>'+esc(b.n)+'</b> — '+esc(b.d)+'</div>';}).join(""):'<div class="sub">مفيش شارات جديدة الأسبوع ده — الشارة الجاية مستنياك</div>')+'</div>'
- +'<div class="card" style="text-align:center"><h4>⏱️ تحدي الـ60 ثانية</h4><div class="sub">رقمك القياسي <b dir="ltr">'+k.best+'/5</b> · سلسلة <b dir="ltr">'+k.streak+'</b> يوم 🔥 · لعبت <b dir="ltr">'+k.plays+'</b> مرة</div></div>'
- +'<div class="card" style="text-align:center"><h4>🎯 أقوى وأضعف موضوع</h4>'
- +(best?'<div class="sub">أقوى قسم: <b>'+esc(best.n)+'</b> (<span dir="ltr">'+best.pc+'%</span>) 💪</div><div class="sub">أضعف قسم: <b>'+esc(worst.n)+'</b> (<span dir="ltr">'+worst.pc+'%</span>)</div>':'<div class="sub">لسه مفيش امتحانات متسجلة — جرّب امتحان أول قسم عشان يظهر تحليلك هنا</div>')+'</div>'
- +'<div class="card" style="text-align:center;background:#f0fdf4;border:1px solid #86efac"><h4>💡 نصيحة الأسبوع الجاي</h4><div class="sub" style="color:#14532d">'
- +(worst&&worst.pc<100?'ركّز على قسم <b>'+esc(worst.n)+'</b> — 15 دقيقة تمارين يوميا وامتحان في آخر الأسبوع، وهتلاقيه بقى أقوى أقسامك.':best?'كل أقسامك مية مية 🏆 — جرّب تشرح اللي اتعلمته لحد، أو ادخل مشروع التخرج تطبّق على شغل حقيقي.':'ابدأ بقسم واحد بس الأسبوع ده: تمريناته الأول، وبعدها امتحانه. خطوة صغيرة كل يوم أحسن من خطة كبيرة متتنفذش.')+'</div></div>';
+ +'<div class="card" style="text-align:center"><h4>'+ico("clock")+' تحدي الـ60 ثانية</h4><div class="sub">رقمك القياسي <b dir="ltr">'+k.best+'/5</b> · سلسلة <b dir="ltr">'+k.streak+'</b> يوم '+ico("flame")+' · لعبت <b dir="ltr">'+k.plays+'</b> مرة</div></div>'
+ +'<div class="card" style="text-align:center"><h4>'+ico("target")+' أقوى وأضعف موضوع</h4>'
+ +(best?'<div class="sub">أقوى قسم: <b>'+esc(best.n)+'</b> (<span dir="ltr">'+best.pc+'%</span>) '+ico("thumb")+'</div><div class="sub">أضعف قسم: <b>'+esc(worst.n)+'</b> (<span dir="ltr">'+worst.pc+'%</span>)</div>':'<div class="sub">لسه مفيش امتحانات متسجلة — جرّب امتحان أول قسم عشان يظهر تحليلك هنا</div>')+'</div>'
+ +'<div class="card" style="text-align:center;background:#f0fdf4;border:1px solid #86efac"><h4>'+ico("bulb")+' نصيحة الأسبوع الجاي</h4><div class="sub" style="color:#14532d">'
+ +(worst&&worst.pc<100?'ركّز على قسم <b>'+esc(worst.n)+'</b> — 15 دقيقة تمارين يوميا وامتحان في آخر الأسبوع، وهتلاقيه بقى أقوى أقسامك.':best?'كل أقسامك مية مية '+ico("trophy")+' — جرّب تشرح اللي اتعلمته لحد، أو ادخل مشروع التخرج تطبّق على شغل حقيقي.':'ابدأ بقسم واحد بس الأسبوع ده: تمريناته الأول، وبعدها امتحانه. خطوة صغيرة كل يوم أحسن من خطة كبيرة متتنفذش.')+'</div></div>';
  mx$("#app").innerHTML=h;
 }
-/* ===== 🧩 بازل الخلايا ===== */
+/* =====  بازل الخلايا ===== */
 var MXL_PZ=[
- {i:"🧾",t:"فاتورة الكافيه",d:"3 معادلات ضاعوا من الفاتورة: إجمالي كل صنف والإجمالي الكلي. رجّعهم أماكنهم.",
+ {i:ico("receipt"),t:"فاتورة الكافيه",d:"3 معادلات ضاعوا من الفاتورة: إجمالي كل صنف والإجمالي الكلي. رجّعهم أماكنهم.",
   raw:{A1:"الصنف",B1:"السعر",C1:"الكمية",D1:"الإجمالي",A2:"قهوة",B2:40,C2:2,A3:"شاي",B3:25,C3:3,A4:"الإجمالي الكلي"},
   targets:{D2:"=B2*C2",D3:"=B3*C3",D4:"=SUM(D2:D3)"}},
- {i:"💰",t:"شيت المرتب",d:"الخصم والصافي اختفوا. مكان كل معادلة بيفرق — جرّب وشوف الأرقام بتتظبط إمتى.",
+ {i:ico("money"),t:"شيت المرتب",d:"الخصم والصافي اختفوا. مكان كل معادلة بيفرق — جرّب وشوف الأرقام بتتظبط إمتى.",
   raw:{A1:"المرتب",B1:8000,A2:"نسبة الخصم %",B2:5,A3:"قيمة الخصم",A4:"بعد الخصم",A5:"الحافز",B5:500,A6:"الصافي"},
   targets:{B3:"=ROUND(B1*B2/100,0)",B4:"=B1-B3",B6:"=B4+B5"}},
- {i:"🎓",t:"درجات الفصل",d:"المتوسط وأعلى وأقل درجة محتاجين معادلاتهم. خلي بالك: في معادلات شبه بعض!",
+ {i:ico("grad"),t:"درجات الفصل",d:"المتوسط وأعلى وأقل درجة محتاجين معادلاتهم. خلي بالك: في معادلات شبه بعض!",
   raw:{A1:"الطالب",B1:"الدرجة",A2:"أحمد",B2:70,A3:"منى",B3:85,A4:"كريم",B4:90,A5:"المتوسط",A6:"أعلى درجة",A7:"أقل درجة"},
   targets:{B5:"=ROUND(AVERAGE(B2:B4),0)",B6:"=MAX(B2:B4)",B7:"=MIN(B2:B4)"}}
 ];
@@ -8992,7 +8995,7 @@ function mxlPzList(){
  MXL_PZ_ST=null;
  setV("mxlPz");mxCat=-1;setT("بازل الخلايا");setBack(true);
  var done=store.pz&&store.pz.done||{};
- var h='<div class="card" style="text-align:center"><h3>🧩 بازل الخلايا</h3><div class="sub">شيتات معادلاتها اتشالت واتخلطت: اختار معادلة من اللي تحت، وبعدين دوس على الخلية الفاضية عشان تحطها. المحرك بيحسب لحظيا — الخلية بتخضرّ لما معادلتها تطلع النتيجة الصح. لو غلطت دوس على الخلية تاني تشيلها.</div></div>';
+ var h='<div class="card" style="text-align:center"><h3>'+ico("puzzle")+' بازل الخلايا</h3><div class="sub">شيتات معادلاتها اتشالت واتخلطت: اختار معادلة من اللي تحت، وبعدين دوس على الخلية الفاضية عشان تحطها. المحرك بيحسب لحظيا — الخلية بتخضرّ لما معادلتها تطلع النتيجة الصح. لو غلطت دوس على الخلية تاني تشيلها.</div></div>';
  MXL_PZ.forEach(function(p,pi){
   h+='<div class="entry" data-pz="'+pi+'"><div class="eicon">'+p.i+'</div><div><h4>'+esc(p.t)+(done[pi]?' <span style="color:#16a34a">✓</span>':'')+'</h4><span class="lv">'+esc(p.d)+'</span></div><div class="st">‹</div></div>';
  });
@@ -9031,7 +9034,7 @@ function mxlPzDraw(){
  }
  var maxC=4,maxR=8;
  Object.keys(p.raw).concat(Object.keys(p.targets)).forEach(function(k){var m=/^([A-H])(\d+)$/.exec(k);if(m){var cn=m[1].charCodeAt(0)-64;if(cn>maxC)maxC=Math.min(cn,8);if(+m[2]>maxR)maxR=Math.min(+m[2],12);}});
- var h='<div class="card"><span class="chip">'+p.i+' '+esc(p.t)+'</span> <span class="chip" style="font-weight:700">✅ <span dir="ltr">'+calc.ok+'/'+calc.total+'</span></span>'
+ var h='<div class="card"><span class="chip">'+p.i+' '+esc(p.t)+'</span> <span class="chip" style="font-weight:700">'+ico("checkbadge")+' <span dir="ltr">'+calc.ok+'/'+calc.total+'</span></span>'
  +'<div style="overflow-x:auto;margin-top:6px"><table style="border-collapse:collapse;width:100%;font-size:13px" dir="ltr"><tr><th style="width:26px"></th>';
  for(var ci=1;ci<=maxC;ci++)h+='<th style="border:1px solid #d1d5db;background:#f3f4f6;padding:2px">'+String.fromCharCode(64+ci)+'</th>';
  h+='</tr>';
@@ -9055,8 +9058,8 @@ function mxlPzDraw(){
  }
  h+='</table></div>';
  if(st.won){
-  h+='<div class="sub" style="text-align:center;margin-top:8px;font-weight:700;color:#15803d">🎉 برافو! الشيت رجع يحسب صح — كل المعادلات في مكانها.</div>'
-  +'<button id="pzBack2" class="cta" style="width:100%;margin-top:6px">بازل تاني 🧩</button>';
+  h+='<div class="sub" style="text-align:center;margin-top:8px;font-weight:700;color:#15803d">'+ico("party")+' برافو! الشيت رجع يحسب صح — كل المعادلات في مكانها.</div>'
+  +'<button id="pzBack2" class="cta" style="width:100%;margin-top:6px">بازل تاني '+ico("puzzle")+'</button>';
  }else{
   h+='<div class="sub" style="margin-top:6px">المعادلات المتاحة — دوس على واحدة تختارها:</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">';
   st.pool.forEach(function(f,fi){
@@ -9077,7 +9080,7 @@ function mxlPzDraw(){
  };});
  var b2=document.getElementById("pzBack2");if(b2)b2.onclick=function(){mxlPzList();};
 }
-/* ===== 📈 ستوديو الرسوم ===== */
+/* =====  ستوديو الرسوم ===== */
 var MXL_CH_D=[
  {t:"مصاريف الأسبوع",labels:["السبت","الحد","التلات","الأربع","الخميس","الجمعة"],vals:[120,85,200,95,300,60]},
  {t:"مصاريف الجامعة",labels:["كتب","مواصلات","أكل","خروج"],vals:[800,600,1500,700]},
@@ -9086,19 +9089,19 @@ var MXL_CH_D=[
 var MXL_CH={src:0,type:"bar",custom:"السبت: 120\nالحد: 85\nالتلات: 200\nالأربع: 95\nالخميس: 300"};
 function mxlChStudio(){
  setV("mxlCh");mxCat=-1;setT("ستوديو الرسوم");setBack(true);
- var h='<div class="card" style="text-align:center"><h3>📈 ستوديو الرسوم</h3><div class="sub">حوّل أرقامك لرسم بياني نضيف: اختار بيانات جاهزة أو اكتب أرقامك (كل سطر "الاسم: الرقم")، اختار أعمدة أو خط، واحفظها صورة.</div></div>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("trend")+' ستوديو الرسوم</h3><div class="sub">حوّل أرقامك لرسم بياني نضيف: اختار بيانات جاهزة أو اكتب أرقامك (كل سطر "الاسم: الرقم")، اختار أعمدة أو خط، واحفظها صورة.</div></div>'
  +'<div class="card"><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">'
  +MXL_CH_D.map(function(d,i){return '<button class="chip" data-chs="'+i+'" style="cursor:pointer;'+(MXL_CH.src===i?'background:#16a34a;color:#fff;border-color:#16a34a':'')+'">'+esc(d.t)+'</button>';}).join("")
- +'<button class="chip" data-chs="99" style="cursor:pointer;'+(MXL_CH.src===99?'background:#16a34a;color:#fff;border-color:#16a34a':'')+'">✍️ أرقامي</button>'
+ +'<button class="chip" data-chs="99" style="cursor:pointer;'+(MXL_CH.src===99?'background:#16a34a;color:#fff;border-color:#16a34a':'')+'">'+ico("pencil")+' أرقامي</button>'
  +'</div>'
  +(MXL_CH.src===99?'<textarea id="chCustom" rows="4" style="width:100%;margin-top:8px;font-size:16px;padding:6px;border:1px solid #d1d5db;border-radius:8px" dir="rtl">'+esc(MXL_CH.custom)+'</textarea>':'')
  +'<div style="display:flex;gap:6px;justify-content:center;margin-top:8px">'
- +'<button class="chip" data-cht="bar" style="cursor:pointer;'+(MXL_CH.type==="bar"?'background:#1d4ed8;color:#fff;border-color:#1d4ed8':'')+'">📊 أعمدة</button>'
- +'<button class="chip" data-cht="line" style="cursor:pointer;'+(MXL_CH.type==="line"?'background:#1d4ed8;color:#fff;border-color:#1d4ed8':'')+'">📈 خط</button>'
+ +'<button class="chip" data-cht="bar" style="cursor:pointer;'+(MXL_CH.type==="bar"?'background:#1d4ed8;color:#fff;border-color:#1d4ed8':'')+'">'+ico("chart")+' أعمدة</button>'
+ +'<button class="chip" data-cht="line" style="cursor:pointer;'+(MXL_CH.type==="line"?'background:#1d4ed8;color:#fff;border-color:#1d4ed8':'')+'">'+ico("trend")+' خط</button>'
  +'</div></div>'
  +'<div class="card" style="text-align:center"><canvas id="chCanvas" style="width:100%;max-width:340px;border:1px solid #e5e7eb;border-radius:8px"></canvas>'
  +'<div id="chErr" class="sub" style="color:#b91c1c"></div>'
- +'<a id="chDl" class="cta" style="display:block;width:100%;margin-top:8px;text-decoration:none;text-align:center;box-sizing:border-box" download="رسم-الماكسل.png">⬇️ حفظ الرسم كصورة</a></div>';
+ +'<a id="chDl" class="cta" style="display:block;width:100%;margin-top:8px;text-decoration:none;text-align:center;box-sizing:border-box" download="رسم-الماكسل.png">'+ico("download")+' حفظ الرسم كصورة</a></div>';
  mx$("#app").innerHTML=h;
  [].forEach.call(document.querySelectorAll("[data-chs]"),function(b){b.onclick=function(){MXL_CH.src=+b.dataset.chs;mxlChStudio();};});
  [].forEach.call(document.querySelectorAll("[data-cht]"),function(b){b.onclick=function(){MXL_CH.type=b.dataset.cht;mxlChStudio();};});
@@ -9165,18 +9168,18 @@ function mxlChDraw(){
  }
  if(dl){dl.style.display="block";dl.href=cv.toDataURL("image/png");}
 }
-/* ===== 🎯 هدف التوفير ===== */
+/* =====  هدف التوفير ===== */
 function mxlSvDay(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function mxlSv(){
  setV("mxlSv");mxCat=-1;setT("هدف التوفير");setBack(true);
  var sv=store.sv;
  if(!sv||!sv.target){
-  var h='<div class="card" style="text-align:center"><h3>🎯 هدف التوفير</h3>'
+  var h='<div class="card" style="text-align:center"><h3>'+ico("target")+' هدف التوفير</h3>'
   +'<div class="sub">حدّد حاجة نفسك فيها ومبلغها، وسجّل كل مرة توفّر فيها — هنقولك فاضل قد إيه وهتوصل إمتى بالمعدل ده.</div>'
   +'<input id="svName" placeholder="اسم الهدف — مثال: موبايل جديد" style="width:100%;margin-top:8px;padding:8px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box">'
   +'<input id="svTarget" inputmode="numeric" placeholder="المبلغ المطلوب — مثال: 15000" style="width:100%;margin-top:6px;padding:8px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box" dir="ltr">'
   +'<div id="svErr" class="sub" style="color:#b91c1c"></div>'
-  +'<button id="svGo" class="cta" style="width:100%;margin-top:8px">ابدأ الهدف 🎯</button></div>';
+  +'<button id="svGo" class="cta" style="width:100%;margin-top:8px">ابدأ الهدف '+ico("target")+'</button></div>';
   mx$("#app").innerHTML=h;
   mx$("#svGo").onclick=function(){
    var nm=mx$("#svName").value.trim(),tg=parseFloat(mx$("#svTarget").value.replace(/,/g,""));
@@ -9203,21 +9206,21 @@ function mxlSv(){
    proj='بمعدل ادخارك الحالي (<span dir="ltr">'+Math.round(avg)+'</span> في اليوم) هتوصل لهدفك حوالي <b>'+est.getDate()+' '+months[est.getMonth()]+' '+est.getFullYear()+'</b> — يعني بعد <span dir="ltr">'+left+'</span> يوم تقريبا.';
   }
  }
- var h='<div class="card" style="text-align:center"><span class="chip">🎯 '+esc(sv.name)+'</span>'
+ var h='<div class="card" style="text-align:center"><span class="chip">'+ico("target")+' '+esc(sv.name)+'</span>'
  +'<div style="font-size:34px;font-weight:800;margin:6px 0" dir="ltr">'+tot+' / '+sv.target+'</div>'
  +'<div class="prog" style="height:14px"><span style="width:'+pc+'%"></span></div>'
  +'<div class="sub" style="margin-top:4px">إنجاز <b dir="ltr">'+pc+'%</b> · فاضل <b dir="ltr">'+rem+'</b></div></div>';
  if(done){
-  h+='<div class="card" style="text-align:center;background:#f0fdf4;border:1px solid #86efac"><h3>🎉 مبروووك! وصلت لهدفك</h3><div class="sub">'+esc(sv.name)+' بقت حقيقة — ادخارك نفع. تقدر تبدأ هدف جديد تحت.</div></div>';
+  h+='<div class="card" style="text-align:center;background:#f0fdf4;border:1px solid #86efac"><h3>'+ico("party")+' مبروووك! وصلت لهدفك</h3><div class="sub">'+esc(sv.name)+' بقت حقيقة — ادخارك نفع. تقدر تبدأ هدف جديد تحت.</div></div>';
  }else{
-  h+='<div class="card"><h4 style="text-align:center">💰 وفّرت كام النهارده؟</h4>'
+  h+='<div class="card"><h4 style="text-align:center">'+ico("money")+' وفّرت كام النهارده؟</h4>'
   +'<div style="display:flex;gap:6px;margin-top:6px"><input id="svAmt" inputmode="numeric" placeholder="المبلغ" style="flex:1;padding:8px;font-size:16px;border:1px solid #d1d5db;border-radius:8px" dir="ltr">'
   +'<button id="svAdd" class="cta" style="padding:8px 16px">سجّل</button></div>'
   +'<div id="svErr2" class="sub" style="color:#b91c1c"></div></div>';
-  if(proj)h+='<div class="card" style="text-align:center"><h4>🔮 التوقع</h4><div class="sub">'+proj+'</div></div>';
+  if(proj)h+='<div class="card" style="text-align:center"><h4>'+ico("star")+' التوقع</h4><div class="sub">'+proj+'</div></div>';
  }
  if(sv.entries.length){
-  h+='<div class="card"><h4 style="text-align:center">📜 آخر التسجيلات</h4>';
+  h+='<div class="card"><h4 style="text-align:center">'+ico("scroll")+' آخر التسجيلات</h4>';
   sv.entries.slice(-5).reverse().forEach(function(e,i2){
    var idx=sv.entries.length-1-i2;
    h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f3f4f6"><span class="sub">'+esc(e.d)+'</span><span style="font-weight:700" dir="ltr">+'+e.amt+'</span><button data-svdel="'+idx+'" class="lnk" style="color:#b91c1c;font-size:12px">مسح</button></div>';
@@ -9237,7 +9240,7 @@ function mxlSv(){
   if(confirm("هتمسح الهدف الحالي وكل تسجيلاته وتبدأ من الصفر — متأكد؟")){store.sv=null;ssave();mxlSv();}
  };
 }
-/* ===== 📚 مكتبة التمارين (لكل دالة) ===== */
+/* =====  مكتبة التمارين (لكل دالة) ===== */
 function mxlFxList(ci){
  var out=[];
  (MXL_EX[ci]||[]).forEach(function(x,idx){
@@ -9257,7 +9260,7 @@ function mxlExLibCat(ci){
  all.forEach(function(a){(byFn[a.fn]=byFn[a.fn]||[]).push(a);});
  var h='<div class="card"><h3>'+c.icon+' '+esc(c.cat)+'</h3><div class="sub">اختار دالة وحل تمرينها — التصحيح بمحرك المعادلات الحقيقي.</div>'
  +'<div style="display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap">'
- +'<button class="chip" data-mxcat="'+ci+'" style="cursor:pointer">📖 شرح دوال القسم</button>'
+ +'<button class="chip" data-mxcat="'+ci+'" style="cursor:pointer">'+ico("book")+' شرح دوال القسم</button>'
  +'<button class="chip" data-mxqz="'+ci+'" style="cursor:pointer">★ امتحان القسم</button></div></div>';
  var shown=0;
  c.items.forEach(function(it){
@@ -9265,7 +9268,7 @@ function mxlExLibCat(ci){
   h+='<div class="mxcard"><div class="mxt"><span class="fn">'+esc(it.n)+'</span>'+(it.sub?'<span class="ar">'+esc(it.sub)+'</span>':'')+'</div><div style="margin-top:4px">';
   list.forEach(function(a){
    var done=fxl[ci+"|"+a.kind+"|"+a.idx];
-   h+='<button class="chip" style="cursor:pointer;margin:2px" data-mxfx="1" data-ci="'+ci+'" data-kind="'+a.kind+'" data-idx="'+a.idx+'">'+(a.kind==="ex"?"✍️ تمرين":"🐞 صلّح الغلط")+(done?' <span style="color:#15803d;font-weight:700">✓</span>':'')+'</button>';
+   h+='<button class="chip" style="cursor:pointer;margin:2px" data-mxfx="1" data-ci="'+ci+'" data-kind="'+a.kind+'" data-idx="'+a.idx+'">'+(a.kind==="ex"?ico("pencil")+" تمرين":ico("bug")+" صلّح الغلط")+(done?' <span style="color:#15803d;font-weight:700">✓</span>':'')+'</button>';
   });
   h+='</div></div>';
  });
@@ -9274,15 +9277,15 @@ function mxlExLibCat(ci){
   h+='<div class="card" style="text-align:center"><h4>تمارين عامة على القسم</h4><div style="margin-top:4px">';
   unm.forEach(function(a){
    var done=fxl[ci+"|"+a.kind+"|"+a.idx];
-   h+='<button class="chip" style="cursor:pointer;margin:2px" data-mxfx="1" data-ci="'+ci+'" data-kind="'+a.kind+'" data-idx="'+a.idx+'">'+(a.kind==="ex"?"✍️ تمرين":"🐞 صلّح الغلط")+(done?' <span style="color:#15803d;font-weight:700">✓</span>':'')+'</button>';
+   h+='<button class="chip" style="cursor:pointer;margin:2px" data-mxfx="1" data-ci="'+ci+'" data-kind="'+a.kind+'" data-idx="'+a.idx+'">'+(a.kind==="ex"?ico("pencil")+" تمرين":ico("bug")+" صلّح الغلط")+(done?' <span style="color:#15803d;font-weight:700">✓</span>':'')+'</button>';
   });
   h+='</div></div>';
  }
  if(MXL_GEN[ci]&&MXL_GEN[ci].length){
   var gl=genLevel(ci),gst=genStats(ci);
-  h+='<div class="card" style="text-align:center"><h4>🧠 تمرين على مقاسك في القسم ده</h4><div class="sub">مستواك الحالي: '+LVLN[gl]+(gst.ok?' · حليت '+gst.ok+' '+plT(gst.ok)+' متولّد':'')+(gst.tr?' · غلطت '+arC(gst.tr,"مرة","مرتين","مرات")+' وبنركّز عليها':'')+'</div><button class="btn" data-mxgen="'+ci+'" style="margin-top:6px">ولّدلي تمرين جديد 🧠</button></div>';
+  h+='<div class="card" style="text-align:center"><h4>'+ico("brain")+' تمرين على مقاسك في القسم ده</h4><div class="sub">مستواك الحالي: '+LVLN[gl]+(gst.ok?' · حليت '+gst.ok+' '+plT(gst.ok)+' متولّد':'')+(gst.tr?' · غلطت '+arC(gst.tr,"مرة","مرتين","مرات")+' وبنركّز عليها':'')+'</div><button class="btn" data-mxgen="'+ci+'" style="margin-top:6px">ولّدلي تمرين جديد '+ico("brain")+'</button></div>';
  }
-  h+='<div class="card" style="text-align:center"><div class="sub">'+shown+' '+plB(shown)+' لها تمارين في القسم ده — وباقي الدوال شرحها في "📖 شرح دوال القسم".</div></div>';
+  h+='<div class="card" style="text-align:center"><div class="sub">'+shown+' '+plB(shown)+' لها تمارين في القسم ده — وباقي الدوال شرحها في ""+ico("book")+" شرح دوال القسم".</div></div>';
  mx$("#app").innerHTML=h;
 }
 function mxlFxRun(ci,kind,idx){
@@ -9291,8 +9294,8 @@ function mxlFxRun(ci,kind,idx){
  var cell=Object.keys(x.need)[0];
  window.MXL_FX_CUR={x:x,cell:cell};
  var fnT=(x.rawHas&&x.rawHas[cell]||"").toUpperCase();
- setV("mxlFxEx");setT((kind==="ex"?"✍️ تمرين":"🐞 صلّح الغلط")+(fnT?": "+fnT:""));setBack(true);
- var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">'+(kind==="ex"?"✍️ تمرين":"🐞 صلّح الغلط")+'</span>'
+ setV("mxlFxEx");setT((kind==="ex"?ico("pencil")+" تمرين":ico("bug")+" صلّح الغلط")+(fnT?": "+fnT:""));setBack(true);
+ var h='<div class="card"><span class="chip">'+esc(MAXL_DATA[ci].cat)+'</span> <span class="chip">'+(kind==="ex"?ico("pencil")+" تمرين":ico("bug")+" صلّح الغلط")+'</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(x.ask)+'</div>'
  +(kind==="bh"?'<div class="taskbox" style="background:#fef2f2;border-color:#fca5a5"><b>المعادلة الغلط:</b> <code dir="ltr" style="font-weight:700">'+esc(x.broken)+'</code></div>':'')
  +fxGrid(x,cell)+mxlHowBox(kind==="ex"?"fxex":"fxbh",0,0)
@@ -9326,7 +9329,7 @@ function mxlFxRun(ci,kind,idx){
  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
  mx$("#mxSkip").onclick=function(){mxlExLibCat(ci);};
 }
-/* ===== 🧰 أدوات الماكسل (منقولة من الصفحة الرئيسية) ===== */
+/* =====  أدوات الماكسل (منقولة من الصفحة الرئيسية) ===== */
 /* ---------- v115: شرح مبسط + حل خطوة خطوة لكل تمرين في المكتبة ---------- */
 function hwV(v){
  if(v==null)return "فاضي";
@@ -9764,7 +9767,7 @@ function mxlHowSteps(key,ci,qi){
  if(t==="nm"){
   S.push("<b>المعادلة بالأسماء:</b> "+esc(cs.disp));
   S.push("<b>بص على قيمة كل خانة:</b> الاسم لازم يوصف القيمة اللي جواها — مثلاً خانة فيها 120 جنيه سعر تاخد اسم «السعر» مش «الكمية».");
-  S.push("<b>الربط الصح:</b><br>"+cs.names.map(function(p){return "🏷️ "+esc(p[0])+" ← <bdi dir=\"ltr\">"+esc(p[1])+"</bdi>";}).join("<br>"));
+  S.push("<b>الربط الصح:</b><br>"+cs.names.map(function(p){return ico("tag")+" "+esc(p[0])+" ← <bdi dir=\"ltr\">"+esc(p[1])+"</bdi>";}).join("<br>"));
   S.push("<b>النتيجة المطلوبة:</b> <bdi dir=\"ltr\"><b>"+esc(nmShow(cs.target))+"</b></bdi><br><span class=\"lv\">"+esc(cs.why)+"</span>");
   return S;
  }
@@ -9783,15 +9786,15 @@ function mxlHowSteps(key,ci,qi){
 }
 function mxlHowBox(key,ci,qi){
  var line=mxlHowLine(key,ci,qi);
- return '<div class="taskbox" style="border-color:#a7f3d0;background:#ecfdf5"><b>💡 شرح مبسط:</b> '+line
- +'<div style="margin-top:6px"><button class="btn g" data-mxhow="'+esc(key)+'" data-mxhowci="'+(ci||0)+'" data-mxhowqi="'+(qi||0)+'">🎬 مش فاهم؟ شوف الحل خطوة خطوة</button></div></div>';
+ return '<div class="taskbox" style="border-color:#a7f3d0;background:#ecfdf5"><b>'+ico("bulb")+' شرح مبسط:</b> '+line
+ +'<div style="margin-top:6px"><button class="btn g" data-mxhow="'+esc(key)+'" data-mxhowci="'+(ci||0)+'" data-mxhowqi="'+(qi||0)+'">'+ico("video")+' مش فاهم؟ شوف الحل خطوة خطوة</button></div></div>';
 }
 function mxlHowClose(){var ov=document.getElementById("mxlHowOv");if(ov)ov.parentNode.removeChild(ov);window.MXL_HOW_ST=null;}
 function mxlHowDraw(){
  var st=window.MXL_HOW_ST,c=document.getElementById("mxlHowCard");
  if(!st||!c)return;
  var last=st.i>=st.steps.length-1;
- c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>🎬 الحل خطوة خطوة</b><span class="lv">خطوة '+(st.i+1)+'/'+st.steps.length+'</span></div>'
+ c.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>'+ico("video")+' الحل خطوة خطوة</b><span class="lv">خطوة '+(st.i+1)+'/'+st.steps.length+'</span></div>'
  +'<div class="taskbox" style="'+(last?'border-color:#a7f3d0;background:#ecfdf5':'')+'">'+st.steps[st.i]+'</div>'
  +'<div class="row2" style="margin-top:8px">'
  +(st.i>0?'<button class="btn g" data-mxhowprev="1">→ السابق</button>':'<span></span>')
@@ -9822,35 +9825,35 @@ window.MXL_HOW_T={reg:function(k){var R=MXL_HOW[k];return R?{arr:R.a(),t:R.t}:nu
 
 /* ---------- v115: التاريخ رقم — إكسل بيخزّن التاريخ كرقم تسلسلي ---------- */
 var MXL_DNUM=[
- {icon:"📅",t:"الرقم اللي ورا التاريخ",tag:"التسلسل",
+ {icon:ico("calendar"),t:"الرقم اللي ورا التاريخ",tag:"التسلسل",
   brief:"فتحت شيت ولقيت 39508 مكتوب مكان التاريخ؟ متخضش: إكسل بيخزّن كل تاريخ كرقم — عدد الأيام من أول سنة 1900. التاريخ اللي في B1 هو 1 مارس 2008.",
   cells:{"A1":"التاريخ","B1":"=DATE(2008,3,1)"},dates:["B1"],
   qs:[
    {ask:"في G1 اطلّع الرقم المتسلسل اللي ورا التاريخ اللي في B1. (اكتب الخانة + صفر عشان يطلع الرقم الخام).",raw:"B1",ans:"=B1+0",hint:"=B1+0",need:39508,alt:{"B1":"=DATE(2026,12,2)"},altNeed:46358},
    {ask:"السند ده بيستحق بعد 30 يوم. في G1 احسب رقم يوم الاستحقاق (التاريخ + 30).",raw:"B1",ans:"=B1+30",hint:"=B1+30",need:39538,alt:{"B1":"=DATE(2026,12,2)"},altNeed:46388},
    {ask:"في G1 احسب كام يوم بين 1 مارس و20 مارس 2008 (اطرح التاريخين).",raw:"DATE",ans:"=DATE(2008,3,20)-B1",hint:"=DATE(2008,3,20)-B1",need:19,alt:{"B1":"=DATE(2008,3,5)"},altNeed:15}]},
- {icon:"⏰",t:"فاضل كام يوم على الميعاد",tag:"طرح التواريخ",
+ {icon:ico("clock"),t:"فاضل كام يوم على الميعاد",tag:"طرح التواريخ",
   brief:"النهارده 2 ديسمبر 2026 والميعاد 20 ديسمبر. لما تطرح تاريخين بيطلع عدد الأيام بينهم — ولو الميعاد فات بيطلع بالسالب.",
   cells:{"A1":"النهارده","B1":"=DATE(2026,12,2)","A2":"الميعاد","B2":"=DATE(2026,12,20)"},dates:["B1","B2"],
   qs:[
    {ask:"في G1 احسب فاضل كام يوم على الميعاد (الميعاد − النهارده).",raw:"B2",ans:"=B2-B1",hint:"=B2-B1",need:18,alt:{"B2":"=DATE(2026,12,31)"},altNeed:29},
    {ask:"في G1 اكتب معادلة ترد «لسه» لو الميعاد لسه جاي و«عدّى» لو فات. (قارن التاريخين بـ IF).",raw:"IF",ans:'=IF(B2>B1,"لسه","عدّى")',hint:'=IF(B2>B1,"لسه","عدّى")',need:"لسه",alt:{"B2":"=DATE(2026,11,1)"},altNeed:"عدّى"},
    {ask:"العميل قال هيدفع بعد 45 يوم من النهارده. في G1 احسب رقم يوم الدفع (النهارده + 45).",raw:"B1",ans:"=B1+45",hint:"=B1+45",need:46403,alt:{"B1":"=DATE(2026,1,1)"},altNeed:46068}]},
- {icon:"🔓",t:"فكّ الرقم",tag:"DAY و MONTH و TEXT",
+ {icon:ico("lock"),t:"فكّ الرقم",tag:"DAY و MONTH و TEXT",
   brief:"عندك الرقم المتسلسل 39508 في B1 وعايز تعرف هو يوم كام في أنهي شهر من أنهي سنة. DAY وMONTH وYEAR بتفكّ الرقم، وTEXT بتحوّله لتاريخ مقروء.",
   cells:{"A1":"الرقم المتسلسل","B1":39508},dates:[],
   qs:[
    {ask:"في G1 اطلّع الرقم ده يوم كام في الشهر بـ DAY(B1).",raw:"DAY",ans:"=DAY(B1)",hint:"=DAY(B1)",need:1,alt:{"B1":46200},altNeed:27},
    {ask:"في G1 اطلّع رقم الشهر بـ MONTH(B1).",raw:"MONTH",ans:"=MONTH(B1)",hint:"=MONTH(B1)",need:3,alt:{"B1":46200},altNeed:6},
    {ask:"في G1 حوّل الرقم لتاريخ مقروء بـ TEXT(B1,\"DD/MM/YYYY\").",raw:"TEXT",ans:'=TEXT(B1,"DD/MM/YYYY")',hint:'=TEXT(B1,"DD/MM/YYYY")',need:"01/03/2008",alt:{"B1":46200},altNeed:"27/06/2026"}]},
- {icon:"🎂",t:"حسبة السن",tag:"DATEDIF",
+ {icon:ico("cake"),t:"حسبة السن",tag:"DATEDIF",
   brief:"صاحبك اتولد 11 مايو 2000. عمره كام يوم؟ وكام سنة كاملة؟ طرح التاريخين وDATEDIF هيجاوبوا — لأن التاريخ رقم، كل الحسبات دي عادية.",
   cells:{"A1":"تاريخ الميلاد","B1":"=DATE(2000,5,11)","A2":"النهارده","B2":"=DATE(2026,12,2)"},dates:["B1","B2"],
   qs:[
    {ask:"في G1 احسب عاش كام يوم لحد النهارده (اطرح تاريخ الميلاد من النهارده).",raw:"B2",ans:"=B2-B1",hint:"=B2-B1",need:9701,alt:{"B2":"=DATE(2000,5,12)"},altNeed:1},
    {ask:"في G1 احسب سنه بالسنين الكاملة بـ DATEDIF(B1,B2,\"Y\").",raw:"DATEDIF",ans:'=DATEDIF(B1,B2,"Y")',hint:'=DATEDIF(B1,B2,"Y")',need:26,alt:{"B2":"=DATE(2030,5,10)"},altNeed:29},
    {ask:"في G1 اطلّع سنة الميلاد بس من التاريخ بـ YEAR(B1).",raw:"YEAR",ans:"=YEAR(B1)",hint:"=YEAR(B1)",need:2000,alt:{"B1":"=DATE(1999,12,31)"},altNeed:1999}]},
- {icon:"🗓️",t:"آخر يوم في الشهر",tag:"EOMONTH",
+ {icon:ico("calendar"),t:"آخر يوم في الشهر",tag:"EOMONTH",
   brief:"الحسبة المحاسبية الأشهر: الشهر بيتقفل امتى؟ EOMONTH(تاريخ, 0) بترجع آخر يوم في الشهر ده — وفبراير مش هتلخبطك تاني.",
   cells:{"A1":"أول يوم في الشهر","B1":"=DATE(2026,2,1)"},dates:["B1"],
   qs:[
@@ -9885,7 +9888,7 @@ function mxlDnum(){
  setV("mxlDnum");mxCat=-1;setT("التاريخ رقم");setBack(true);
  var done=(store.dnum&&store.dnum.done)||{};
  var dn=0;MXL_DNUM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📅 التاريخ رقم</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calendar")+' التاريخ رقم</h3>'
  +'<div class="sub">إكسل بيخزّن كل تاريخ كرقم تسلسلي (عدد الأيام من أول 1900) — لما تفهم ده، الجمع والطرح والمقارنة على التواريخ يبقوا أسهل حاجة في الشيت.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_DNUM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxdnumc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -9898,7 +9901,7 @@ function mxlDnumCase(ci){
  var done=(store.dnum&&store.dnum.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📅 الرقم اتفكّ ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calendar")+' الرقم اتفكّ ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +dnPaper(cs)
   +'<div class="row2"><button class="btn" id="dnBack">رجوع للحالات</button>'+(ci<MXL_DNUM.length-1?'<button class="btn g" id="dnNext">الحالة اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -9907,9 +9910,9 @@ function mxlDnumCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h2=lifeCSS()+'<div class="card"><span class="chip">📅 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("calendar")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +dnPaper(cs)
  +mxG1Note()
  +mxlHowBox("dnum",ci,qi)
@@ -9949,7 +9952,7 @@ window.MXL_DNUM=MXL_DNUM;
 
 /* ---------- v116: رتّب وفلتر — الترتيب والفلترة من غير ما تكتب معادلة ---------- */
 var MXL_FLT=[
- {icon:"🏆",t:"مين كسبان؟",tag:"ترتيب بالأرقام",
+ {icon:ico("trophy"),t:"مين كسبان؟",tag:"ترتيب بالأرقام",
   brief:"الترتيب (Sort) بيحرّك الصفوف كلها مع بعض حسب عمود واحد — مفيش رقم بيتغيّر ولا بيتمسح، بس مكان كل صف بيتغيّر. جاوب من الجدول من غير معادلات.",
   hdr:["الموظف","المبيعات"],
   rows:[["أحمد",1200],["سارة",2450],["منى",1800],["خالد",900],["دينا",2100]],
@@ -9957,7 +9960,7 @@ var MXL_FLT=[
    {ask:"لو رتّبنا الجدول تنازليًا بالمبيعات (الأكبر فوق)، اكتب اسم اللي هيبقى في أول صف.",raw:"MAX",fx:"=INDEX(A1:A5,MATCH(MAX(B1:B5),B1:B5,0))",walk:"أكبر رقم في عمود المبيعات 2450 — وده في صف سارة، فصفّها كله هيروح فوق.",ans:"سارة"},
    {ask:"ولو رتّبنا تصاعديًا (الأصغر فوق)، مين هيبقى في أول صف؟",raw:"MIN",fx:"=INDEX(A1:A5,MATCH(MIN(B1:B5),B1:B5,0))",walk:"أصغر مبيعات 900 — وده صف خالد.",ans:"خالد"},
    {ask:"بعد الترتيب التنازلي، مبيعات صاحب المركز التالت كام؟",raw:"LARGE",fx:"=LARGE(B1:B5,3)",walk:"بالترتيب التنازلي: 2450 (سارة)، 2100 (دينا)، 1800 (منى) — التالت 1800.",ans:1800,unit:"جنيه"}]},
- {icon:"🏪",t:"فلتر الفرع",tag:"فلترة بنص",
+ {icon:ico("store"),t:"فلتر الفرع",tag:"فلترة بنص",
   brief:"الفلتر مش بيمسح حاجة — بيخبّي الصفوف اللي مش مطابقة بس. وأي حسبة هتعملها على المفلتر (عد، جمع، نسخ) بتشتغل على الظاهر بس.",
   hdr:["الصنف","الفرع","المبيعات"],
   rows:[["قهوة","المعادي",1500],["شاي","مدينة نصر",800],["عصير","المعادي",2300],["كيك","مصر الجديدة",950],["ساندوتش","المعادي",1100],["بيبسي","مدينة نصر",1700]],
@@ -9965,7 +9968,7 @@ var MXL_FLT=[
    {ask:"فلترنا عمود الفرع على «المعادي». كام صف هيفضل ظاهر؟",raw:"COUNTIF",fx:'=COUNTIF(B1:B6,"المعادي")',walk:"عدّ صفوف «المعادي»: قهوة، عصير، ساندوتش = 3.",ans:3,unit:"صفوف"},
    {ask:"ولسه الفلتر على «المعادي» شغال: إجمالي مبيعات الصفوف الظاهرة بس كام؟",raw:"SUMIF",fx:'=SUMIF(B1:B6,"المعادي",C1:C6)',walk:"اجمع مبيعات المعادي بس: 1500 + 2300 + 1100 = 4900.",ans:4900,unit:"جنيه"},
    {ask:"لو بدّلنا الفلتر لـ «مدينة نصر»، كام صف هيفضل ظاهر؟",raw:"COUNTIF",fx:'=COUNTIF(B1:B6,"مدينة نصر")',walk:"صفوف «مدينة نصر»: شاي وبيبسي = 2.",ans:2,unit:"صفوف"}]},
- {icon:"📦",t:"الأقدم والأحدث",tag:"ترتيب بالتاريخ",
+ {icon:ico("box"),t:"الأقدم والأحدث",tag:"ترتيب بالتاريخ",
   brief:"بما إن التاريخ رقم تسلسلي، الترتيب بالتاريخ هو ترتيب بالأرقام: الأقدم هو الأصغر رقمًا. (القيم اللي بين القوسين هي الرقم المتسلسل اللي إكسل شايفه فعلًا.)",
   hdr:["الطلب","التاريخ"],
   dateCols:["B"],
@@ -9974,7 +9977,7 @@ var MXL_FLT=[
    {ask:"رتّبنا بالتاريخ من الأقدم للأحدث. اكتب اسم الطلب اللي هيطلع في أول صف.",raw:"MIN",fx:"=INDEX(A1:A4,MATCH(MIN(B1:B4),B1:B4,0))",walk:"الأقدم هو أصغر رقم متسلسل: 22 يناير 2026 — وده طلب ب.",ans:"طلب ب",accept:["ب","الطلب ب"]},
    {ask:"ولو رتّبنا من الأحدث للأقدم، أنهي طلب هيبقى الأول؟",raw:"MAX",fx:"=INDEX(A1:A4,MATCH(MAX(B1:B4),B1:B4,0))",walk:"الأحدث هو أكبر رقم: 2 يونيو 2026 — وده طلب ج.",ans:"طلب ج",accept:["ج","الطلب ج"]},
    {ask:"فلترنا الطلبات اللي تاريخها بعد 1 مارس 2026. كام طلب هيفضل ظاهر؟",raw:"COUNTIF",fx:'=COUNTIF(B1:B4,">"&DATE(2026,3,1))',walk:"بعد 1 مارس: 14 مارس ✓، 22 يناير ✗، 2 يونيو ✓، 9 أبريل ✓ = 3.",ans:3,unit:"طلبات"}]},
- {icon:"🧑‍💼",t:"فلتر بشرطين",tag:"فلترة مركّبة",
+ {icon:ico("person")+"‍"+ico("briefcase"),t:"فلتر بشرطين",tag:"فلترة مركّبة",
   brief:"تقدر تحط فلتر على أكتر من عمود في نفس الوقت — الصف ميظهرش غير لو حقّق الشروط كلها مع بعض.",
   hdr:["الاسم","القسم","الحالة","المرتب"],
   rows:[["سامي","مبيعات","نشط",9000],["ليلى","حسابات","نشط",8500],["عمر","مبيعات","موقوف",7000],["هبة","مبيعات","نشط",7500],["طارق","حسابات","موقوف",6000]],
@@ -9982,7 +9985,7 @@ var MXL_FLT=[
    {ask:"فلترنا على قسم «مبيعات» وحالة «نشط» مع بعض. كام موظف هيفضل ظاهر؟",raw:"COUNTIFS",fx:'=COUNTIFS(B1:B5,"مبيعات",C1:C5,"نشط")',walk:"«مبيعات» و«نشط» مع بعض: سامي وهبة بس = 2 (عمر مبيعات بس موقوف، فبيتحجب).",ans:2,unit:"موظفين"},
    {ask:"لنفس الفلتر: مجموع مرتبات الظاهرين كام؟",raw:"SUMIFS",fx:'=SUMIFS(D1:D5,B1:B5,"مبيعات",C1:C5,"نشط")',walk:"مرتبات سامي وهبة: 9000 + 7500 = 16500.",ans:16500,unit:"جنيه"},
    {ask:"شلنا شرط الحالة وخلينا «مبيعات» بس. أكبر مرتب في الظاهر كام؟",raw:"MAXIFS",fx:'=MAXIFS(D1:D5,B1:B5,"مبيعات")',walk:"المبيعات كلهم ظاهرين: سامي 9000، عمر 7000، هبة 7500 — أكبرهم 9000.",ans:9000,unit:"جنيه"}]},
- {icon:"🏷️",t:"فلترة بالأرقام",tag:"أكبر من وأصغر من",
+ {icon:ico("tag"),t:"فلترة بالأرقام",tag:"أكبر من وأصغر من",
   brief:"الفلتر مش بس قيمة بالظبط — تقدر تحط شرط رقمي: أكبر من، أصغر من، أو بين رقمين.",
   hdr:["المنتج","السعر","المخزون"],
   rows:[["قلم",15,300],["كراسة",45,120],["شنطة",250,40],["حاسبة",180,25],["مسطرة",10,500],["طابعة",1400,8]],
@@ -10055,7 +10058,7 @@ function mxlFlt(){
  setV("mxlFlt");mxCat=-1;setT("رتّب وفلتر");setBack(true);
  var done=(store.flt&&store.flt.done)||{};
  var dn=0;MXL_FLT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗃️ رتّب وفلتر</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("folder")+' رتّب وفلتر</h3>'
  +'<div class="sub">الترتيب والفلترة أهم حركتين على أي جدول — والاتنين من غير معادلة واحدة. هنا بتتمرن تشوف النتيجة في دماغك قبل ما تدوس الزرار في إكسل.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_FLT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxfltc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -10068,7 +10071,7 @@ function mxlFltCase(ci){
  var done=(store.flt&&store.flt.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗃️ الجدول اترتّب ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("folder")+' الجدول اترتّب ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +fltPaper(cs)
   +'<div class="row2"><button class="btn" id="flBack">رجوع للحالات</button>'+(ci<MXL_FLT.length-1?'<button class="btn g" id="flNext">الحالة اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -10077,9 +10080,9 @@ function mxlFltCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h2=lifeCSS()+'<div class="card"><span class="chip">🗃️ '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("folder")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +fltPaper(cs)
  +mxlHowBox("flt",ci,qi)
  +'<input id="mxin" class="cin" placeholder="اكتب الإجابة هنا — اسم أو رقم، من غير معادلة" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -10106,7 +10109,7 @@ window.MXL_FLT=MXL_FLT;
 
 /* ---------- v117: شيت مصغّر + خطوات حل لتمارين المكتبة لكل دالة (mxlFxRun / exRun / bhRun) ---------- */
 function fxGrid(x,cell){
- var g=gridPrev(x.setup,cell);if(g)return g+'<div class="gh">معادلتك هتتكتب في الخلية '+esc(cell)+' (المعلّمة ✍️ فوق).</div>';
+ var g=gridPrev(x.setup,cell);if(g)return g+'<div class="gh">معادلتك هتتكتب في الخلية '+esc(cell)+' (المعلّمة '+ico("pencil")+' فوق).</div>';
  var m=/^([A-H])(\d+)$/.exec(cell||"C1");
  var cc=m?"ABCDEFGH".indexOf(m[1]):2, rr=m?+m[2]:1;
  var cols=Math.min(7,Math.max(2,cc)), rows=Math.min(6,Math.max(2,rr));
@@ -10117,11 +10120,11 @@ function fxGrid(x,cell){
   h+='<tr><th class="rn">'+r+"</th>";
   for(var c2=0;c2<=cols;c2++){
    var a="ABCDEFGH"[c2]+r;
-   h+=a===cell?'<td style="background:#fef9c3;font-weight:700;text-align:center">✍️</td>':"<td></td>";
+   h+=a===cell?'<td style="background:#fef9c3;font-weight:700;text-align:center">'+ico("pencil")+'</td>':"<td></td>";
   }
   h+="</tr>";
  }
- return h+"</table></div>"+'<div class="gh">معادلتك هتتكتب في الخلية '+esc(cell)+' (المعلّمة ✍️ فوق).</div>';
+ return h+"</table></div>"+'<div class="gh">معادلتك هتتكتب في الخلية '+esc(cell)+' (المعلّمة '+ico("pencil")+' فوق).</div>';
 }
 function hwFxSteps(cur){
  var x=cur&&cur.x,cell=cur&&cur.cell;
@@ -10158,7 +10161,7 @@ function hwBhSteps(cur){
 
 /* ---------- v117: اختار الدالة — أنهي دالة للمهمة؟ (من غير كتابة معادلات) ---------- */
 var MXL_CHF=[
- {icon:"🧺",t:"مهام المحل",tag:"جمع وعد بشرط",
+ {icon:ico("cart"),t:"مهام المحل",tag:"جمع وعد بشرط",
   brief:"قبل ما تكتب أي معادلة اسأل نفسك سؤالين: أنا عايز أجمع ولا أعدّ ولا ألاقي أكبر/أصغر قيمة؟ وعلى كل الجدول ولا على جزء منه بس؟ — إجابتك هي اللي بتحدد الدالة.",
   hdr:["الصنف","الفرع","المبيعات"],
   rows:[["قهوة","المعادي",1500],["شاي","مدينة نصر",800],["عصير","المعادي",2300],["كيك","مصر الجديدة",950],["ساندوتش","المعادي",1100],["بيبسي","مدينة نصر",2400]],
@@ -10181,7 +10184,7 @@ var MXL_CHF=[
      {f:"SUMIF",fx:'=SUMIF(B1:B6,"المعادي",C1:C6)',note:"دي بتجمع، مش بتلاقي الأكبر."},
      {f:"MINIFS",fx:'=MINIFS(C1:C6,B1:B6,"المعادي")',note:"دي بترجع الأصغر مش الأكبر — هتجيب 1100."},
      {f:"MAXIFS",fx:'=MAXIFS(C1:C6,B1:B6,"المعادي")'}]}]},
- {icon:"🔍",t:"دوّر وجيب",tag:"البحث في الجدول",
+ {icon:ico("search"),t:"دوّر وجيب",tag:"البحث في الجدول",
   brief:"البحث فيه 3 دوال بيتلخبطوا في بعض: VLOOKUP بترجع القيمة اللي جنب اللي بتدوّر عليه، MATCH بترجع رقم صفّه، وINDEX بترجع قيمة من موضع انت بتحدده.",
   hdr:["الكود","الصنف","السعر"],
   rows:[["A101","قلم",15],["A102","كراسة",45],["A103","شنطة",250],["A104","حاسبة",180],["A105","مسطرة",10],["A106","طابعة",1400]],
@@ -10204,7 +10207,7 @@ var MXL_CHF=[
      {f:"MATCH",fx:"=MATCH(10,C1:C6,0)",note:"بترجع موضع القيمة مش القيمة نفسها."},
      {f:"MAX",fx:"=MAX(C1:C6)",note:"بترجع أكبر سعر في الجدول كله (1400)."},
      {f:"INDEX",fx:"=INDEX(C1:C6,5)"}]}]},
- {icon:"⚖️",t:"احكم وقرر",tag:"IF وعيلتها",
+ {icon:ico("scales"),t:"احكم وقرر",tag:"IF وعيلتها",
   brief:"فيه فرق بين دالة بتحكم على شرط (IF)، ودالة بتسأل «فيه خطأ؟» (ISERROR)، ودالة بتحط بديل جاهز للخطأ (IFERROR) — كل واحدة ليها دور مختلف.",
   hdr:["الاسم","المبيعات","معادلة جاهزة"],
   rows:[["سامي",9000,"=1/0"],["ليلى",4500,7],["عمر",6200,"=B3+0"],["هبة",3800,"نص ثابت"]],
@@ -10227,7 +10230,7 @@ var MXL_CHF=[
      {f:"IFERROR",fx:'=IFERROR(C1,"راجع")'},
      {f:"IFNA",fx:'=IFNA(C1,"راجع")',note:"بتمسك خطأ #N/A بس — والخطأ هنا #DIV/0! فبيعدّي منها زي ما هو."},
      {f:"IF",fx:'=IF(C1>1,"تم","راجع")',note:"الخطأ بيكسر الشرط نفسه قبل ما توصل للحكم."}]}]},
- {icon:"✂️",t:"نصوص مبوظة",tag:"دوال النصوص",
+ {icon:ico("scissors"),t:"نصوص مبوظة",tag:"دوال النصوص",
   brief:"النصوص ليها عيلة دوال لوحدها: اللي بتقص من الأول (LEFT) ومن الآخر (RIGHT) ومن النص (MID)، واللي بتعد الحروف (LEN)، واللي بتنضّف المسافات (TRIM).",
   hdr:["العميل","الكود"],
   rows:[["احمد  علي","EG-1042"],["سارة محمود","EG-2207"],["منى  السيد","EG-3180"],["خالد عمر","EG-4091"]],
@@ -10250,7 +10253,7 @@ var MXL_CHF=[
      {f:"SUBSTITUTE",fx:'=SUBSTITUTE(A1," ","")',note:"هتشيل كل المسافات — حتى اللي بين الاسمين، والاسم هيلزق في بعضه."},
      {f:"TRIM",fx:"=TRIM(A1)"},
      {f:"UPPER",fx:"=UPPER(A1)",note:"بتظبط حالة الحروف الإنجليزي بس — مش بتلمس المسافات."}]}]},
- {icon:"📆",t:"تواريخ وتقريب",tag:"دوال التاريخ والتقريب",
+ {icon:ico("calendar"),t:"تواريخ وتقريب",tag:"دوال التاريخ والتقريب",
   brief:"التاريخ رقم تسلسلي — ففكّ أجزائه محتاج دوال (YEAR/MONTH/DAY/EOMONTH). والتقريب ليه قواعد: ROUND بتقرّب لأقرب رقم، وINT وROUNDDOWN لتحت دايما مهما كان الكسر.",
   hdr:["الموظف","تاريخ التعيين","المرتب"],
   dateCols:["B"],
@@ -10331,7 +10334,7 @@ function mxlChf(){
  setV("mxlChf");mxCat=-1;setT("اختار الدالة");setBack(true);
  var done=(store.chf&&store.chf.done)||{};
  var dn=0;MXL_CHF.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧭 اختار الدالة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("compass")+' اختار الدالة</h3>'
  +'<div class="sub">أصعب سؤال في إكسل مش «إزاي أكتب المعادلة» — هو «أنهي دالة أصلًا؟». هنا المطلوب قدامك و4 دوال مرشحة، وانت تختار الصح وتعرف ليه الباقي غلط.<br>خلّصت '+dn+' من 15 سؤال.</div></div>';
  MXL_CHF.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxchfc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 أسئلة'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -10344,7 +10347,7 @@ function mxlChfCase(ci){
  var done=(store.chf&&store.chf.done)||{};
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧭 اخترت صح ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("compass")+' اخترت صح ✓</h3><div class="sub">خلّصت أسئلة "'+esc(cs.t)+'" — 3/3.</div>'
   +chfPaper(cs)
   +'<div class="row2"><button class="btn" id="chBack">رجوع للحالات</button>'+(ci<MXL_CHF.length-1?'<button class="btn g" id="chNext">الحالة اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -10353,9 +10356,9 @@ function mxlChfCase(ci){
   return;
  }
  var q=cs.qs[qi];
- var h2=lifeCSS()+'<div class="card"><span class="chip">🧭 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("compass")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">سؤال '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +chfPaper(cs)
  +mxlHowBox("chf",ci,qi)
  +'<div id="chOpts" style="display:flex;flex-direction:column;gap:8px;margin:10px 0">'
@@ -10389,7 +10392,7 @@ window.MXL_CHF=MXL_CHF;
 
 /* ---------- v118: الفاتورة الكاملة — ابنِ فاتورة خانة خانة، كل خانة بتبني على اللي قبلها ---------- */
 var MXL_INV=[
- {icon:"🧾",t:"فاتورة أول يوم",tag:"الأساسيات",
+ {icon:ico("receipt"),t:"فاتورة أول يوم",tag:"الأساسيات",
   brief:"أول فاتورة تبنيها بنفسك: كل صنف ليه سعر وكمية، والإجمالي بيتجمع خانة خانة. ابدأ من أول خانة وكمّل — كل خانة بتاعتمد على اللي قبلها.",
   hdr:["الصنف","السعر","الكمية","الإجمالي"],
   items:[["قلم",15,10],["كراسة",45,6]],
@@ -10398,7 +10401,7 @@ var MXL_INV=[
    {cell:"D1",ask:"في D1 احسب إجمالي القلم (السعر × الكمية).",raw:"B1",ans:"=B1*C1",hint:"=B1*C1",need:150,unit:"جنيه",alt:{"B1":20},altNeed:200},
    {cell:"D2",ask:"في D2 احسب إجمالي الكراسة بنفس الطريقة.",raw:"B2",ans:"=B2*C2",hint:"=B2*C2",need:270,unit:"جنيه",alt:{"C2":8},altNeed:360},
    {cell:"D3",ask:"في D3 احسب إجمالي الفاتورة كلها (اجمع إجماليات الأصناف بـ SUM).",raw:"SUM",ans:"=SUM(D1:D2)",hint:"=SUM(D1:D2)",need:420,unit:"جنيه",alt:{"B1":20},altNeed:470}]},
- {icon:"🏷️",t:"خصم الزبون الكبير",tag:"خصم بشرط",
+ {icon:ico("tag"),t:"خصم الزبون الكبير",tag:"خصم بشرط",
   brief:"الزبون الكبير ليه خصم 10% — بس لو فاتورته عدّت 500 جنيه. لو أقل، مفيش خصم. إجماليات الأصناف جاهزة، المطلوب منك الثلاث خانات اللي تحت.",
   hdr:["الصنف","السعر","الكمية","الإجمالي"],
   items:[["زيت",120,2],["رز",95,2],["سكر",60,2]],
@@ -10408,7 +10411,7 @@ var MXL_INV=[
    {cell:"D4",ask:"في D4 احسب إجمالي الفاتورة (اجمع إجماليات الأصناف D1:D3).",raw:"SUM",ans:"=SUM(D1:D3)",hint:"=SUM(D1:D3)",need:550,unit:"جنيه",alt:{"B1":80},altNeed:470},
    {cell:"D5",ask:"في D5 احسب الخصم: 10% من الإجمالي لو عدّى 500، وصفر لو أقل (IF).",raw:"IF",ans:"=IF(D4>500,D4*0.1,0)",hint:"=IF(D4>500,D4*0.1,0)",need:55,unit:"جنيه",alt:{"B1":80},altNeed:0},
    {cell:"D6",ask:"في D6 احسب الصافي اللي الزبون هيدفعه (الإجمالي − الخصم).",raw:"D4",ans:"=D4-D5",hint:"=D4-D5",need:495,unit:"جنيه",alt:{"B1":80},altNeed:470}]},
- {icon:"🖨️",t:"فاتورة بالضريبة",tag:"ضريبة 14%",
+ {icon:ico("notebook"),t:"فاتورة بالضريبة",tag:"ضريبة 14%",
   brief:"المكتبة بتبيع بضريبة 14% بتتحط على الإجمالي. احسب الإجمالي، بعدين الضريبة، بعدين الصافي شاملها — بالترتيب اللي بتحسبه أي محاسب.",
   hdr:["الصنف","السعر","الكمية","الإجمالي"],
   items:[["طابعة",1400,1],["حبر",350,2]],
@@ -10418,7 +10421,7 @@ var MXL_INV=[
    {cell:"D3",ask:"في D3 احسب إجمالي الفاتورة قبل الضريبة.",raw:"SUM",ans:"=SUM(D1:D2)",hint:"=SUM(D1:D2)",need:2100,unit:"جنيه",alt:{"B2":300},altNeed:2000},
    {cell:"D4",ask:"في D4 احسب قيمة الضريبة (14% من الإجمالي).",raw:"D3",ans:"=D3*0.14",hint:"=D3*0.14",need:294,unit:"جنيه",alt:{"B2":300},altNeed:280},
    {cell:"D5",ask:"في D5 احسب الصافي شامل الضريبة (الإجمالي + الضريبة).",raw:"D3",ans:"=D3+D4",hint:"=D3+D4",need:2394,unit:"جنيه",alt:{"B2":300},altNeed:2280}]},
- {icon:"🏬",t:"خصم وضريبة مع بعض",tag:"الترتيب مهم",
+ {icon:ico("store"),t:"خصم وضريبة مع بعض",tag:"الترتيب مهم",
   brief:"فاتورة إلكترونيات كبيرة: خصم 15% لو الإجمالي عدّى 20000، وبعد الخصم بتتحسب ضريبة 14% على الباقي — الترتيب مهم: خصم الأول، ضريبة بعدين.",
   hdr:["الصنف","السعر","الكمية","الإجمالي"],
   items:[["لابتوب",18500,1],["شنطة",850,2],["ماوس",240,3]],
@@ -10428,7 +10431,7 @@ var MXL_INV=[
    {cell:"D4",ask:"في D4 احسب إجمالي الفاتورة.",raw:"SUM",ans:"=SUM(D1:D3)",hint:"=SUM(D1:D3)",need:20920,unit:"جنيه",alt:{"B1":17000},altNeed:19420},
    {cell:"D5",ask:"في D5 احسب الخصم: 15% من الإجمالي لو عدّى 20000، وصفر لو أقل.",raw:"IF",ans:"=IF(D4>20000,D4*0.15,0)",hint:"=IF(D4>20000,D4*0.15,0)",need:3138,unit:"جنيه",alt:{"B1":17000},altNeed:0},
    {cell:"D6",ask:"في D6 احسب الصافي: شيل الخصم من الإجمالي الأول، وبعدين زوّد ضريبة 14% على الباقي (×1.14).",raw:"D4",ans:"=(D4-D5)*1.14",hint:"=(D4-D5)*1.14",need:20271.48,unit:"جنيه",alt:{"B1":17000},altNeed:22138.8}]},
- {icon:"🧁",t:"فاتورة المخبز الكاملة",tag:"المشروع الكامل",
+ {icon:ico("cake"),t:"فاتورة المخبز الكاملة",tag:"المشروع الكامل",
   brief:"آخر فاتورة: من أول إجمالي صنف لحد الصافي بعد الخصم — كمّل السلسلة كلها بنفسك وشوف الفاتورة بتكمل قدامك.",
   hdr:["الصنف","السعر","الكمية","الإجمالي"],
   items:[["كيك",95,2],["كرواسون",25,6],["عصير",30,4]],
@@ -10453,7 +10456,7 @@ function invSheet(cs,upTo){
 function invShow(v){return typeof v==="number"?String(Math.round(v*100)/100):hwV(v);}
 function invPaper(cs,done){
  var sh=null;try{sh=FX.makeSheet(invSheet(cs,cs.qs.length));}catch(e){}
- var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">🧾 '+esc(cs.t)+'</div><table class="lifetbl"><tr><th class="rn"></th>'
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+ico("receipt")+' '+esc(cs.t)+'</div><table class="lifetbl"><tr><th class="rn"></th>'
  +cs.hdr.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr>';
  cs.items.forEach(function(it,i){
   var dref="D"+(i+1);
@@ -10490,7 +10493,7 @@ function mxlInv(){
  setV("mxlInv");mxCat=-1;setT("الفاتورة الكاملة");setBack(true);
  var done=(store.inv&&store.inv.done)||{};
  var dn=0;MXL_INV.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧾 الفاتورة الكاملة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("receipt")+' الفاتورة الكاملة</h3>'
  +'<div class="sub">مشروع صغير متسلسل: ابنِ فاتورة حقيقية خانة خانة — الإجمالي، الخصم، الضريبة، الصافي — وكل خانة بتبني على اللي قبلها زي الشغل الحقيقي بالظبط.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_INV.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxinvc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -10504,7 +10507,7 @@ function mxlInvCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧾 الفاتورة كملت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الخانات اتملت واتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("receipt")+' الفاتورة كملت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الخانات اتملت واتحسبت صح.</div>'
   +invPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="ivBack">رجوع للفواتير</button>'+(ci<MXL_INV.length-1?'<button class="btn g" id="ivNext">الفاتورة اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -10514,9 +10517,9 @@ function mxlInvCase(ci){
  }
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
- var h2=lifeCSS()+'<div class="card"><span class="chip">🧾 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("receipt")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +invPaper(cs,dd)
  +mxlHowBox("inv",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -10555,7 +10558,7 @@ window.MXL_INV=MXL_INV;
 
 /* ---------- v119: الهدف والفعلي — تحليل أداء: نسبة تحقيق وفرق وحالة وعمولة وترتيب ---------- */
 var MXL_TGT=[
- {icon:"📈",t:"نسبة التحقيق",tag:"فعلي ÷ هدف",
+ {icon:ico("trend"),t:"نسبة التحقيق",tag:"فعلي ÷ هدف",
   brief:"كل بائع ليه هدف (اللي المفروض يبيعه) وفعلي (اللي باعه فعلًا). نسبة التحقيق = الفعلي ÷ الهدف: 1 يعني حقق هدفه بالظبط، أقل من 1 يعني لسه ناقصه، وأكتر يعني عدّاه.",
   hdr:["البائع","الهدف","الفعلي","نسبة التحقيق"],cols:["A","B","C","D"],
   cells:{"A1":"أحمد","B1":10000,"C1":8500,"A2":"سارة","B2":12000,"C2":15000},
@@ -10563,7 +10566,7 @@ var MXL_TGT=[
    {cell:"D1",ask:"في D1 احسب نسبة تحقيق أحمد (الفعلي ÷ الهدف).",raw:"C1",ans:"=C1/B1",hint:"=C1/B1",need:0.85,alt:{"C1":9500},altNeed:0.95},
    {cell:"D2",ask:"في D2 احسب نسبة تحقيق سارة بنفس الطريقة.",raw:"C2",ans:"=C2/B2",hint:"=C2/B2",need:1.25,alt:{"B2":15000},altNeed:1},
    {cell:"D3",ask:"في D3 احسب متوسط نسبة تحقيق الفريق كله.",raw:"AVERAGE",ans:"=AVERAGE(D1:D2)",hint:"=AVERAGE(D1:D2)",need:1.05,alt:{"C1":9500},altNeed:1.1}]},
- {icon:"➕",t:"الفرق بالجنيه",tag:"فعلي − هدف",
+ {icon:ico("plus"),t:"الفرق بالجنيه",tag:"فعلي − هدف",
   brief:"طريقة تانية للتحليل: الفرق بالجنيه = الفعلي − الهدف. لو طلع موجب يبقى فوق الهدف، ولو سالب يبقى تحته — والسالب هنا معلومة مهمة مش غلط.",
   hdr:["المنتج","الهدف","الفعلي","الفرق"],cols:["A","B","C","D"],
   cells:{"A1":"شاشات","B1":8000,"C1":7500,"A2":"لابتوبات","B2":20000,"C2":21200,"A3":"طابعات","B3":5000,"C3":5300,"D3":"=C3-B3"},
@@ -10571,7 +10574,7 @@ var MXL_TGT=[
    {cell:"D1",ask:"في D1 احسب فرق الشاشات (الفعلي − الهدف). متخفش لو طلع بالسالب.",raw:"C1",ans:"=C1-B1",hint:"=C1-B1",need:-500,unit:"جنيه",alt:{"C1":8200},altNeed:200},
    {cell:"D2",ask:"في D2 احسب فرق اللابتوبات.",raw:"C2",ans:"=C2-B2",hint:"=C2-B2",need:1200,unit:"جنيه",alt:{"B2":20500},altNeed:700},
    {cell:"D4",ask:"في D4 احسب إجمالي الفرق لكل المنتجات مع بعض (SUM — بيجمع السالب والموجب).",raw:"SUM",ans:"=SUM(D1:D3)",hint:"=SUM(D1:D3)",need:1000,unit:"جنيه",alt:{"C1":8200},altNeed:1700}]},
- {icon:"🚦",t:"حالة كل بائع",tag:"IF متداخلة",
+ {icon:ico("warn"),t:"حالة كل بائع",tag:"IF متداخلة",
   brief:"المدير عايز إشارة مرور لكل بائع: حقق الهدف (100% أو أكتر)، قريب (من 80% لأقل من 100%)، بعيد (أقل من 80%). دي IF جوّه IF — كل شرط بيتراجع لو اللي قبله متحققش.",
   hdr:["البائع","الهدف","الفعلي","النسبة","الحالة"],cols:["A","B","C","D","E"],
   cells:{"A1":"أحمد","B1":10000,"C1":8500,"D1":"=C1/B1","A2":"سارة","B2":12000,"C2":15000,"D2":"=C2/B2","E2":"=IF(D2>=1,\"حقق الهدف\",IF(D2>=0.8,\"قريب\",\"بعيد\"))","A3":"خالد","B3":9000,"C3":5400,"D3":"=C3/B3"},
@@ -10579,7 +10582,7 @@ var MXL_TGT=[
    {cell:"E1",ask:"في E1 اكتب حالة أحمد: لو النسبة 1 أو أكتر «حقق الهدف»، لو من 0.8 لأقل من 1 «قريب»، غير كده «بعيد» (IF جوّه IF).",raw:"IF",ans:'=IF(D1>=1,"حقق الهدف",IF(D1>=0.8,"قريب","بعيد"))',hint:'=IF(D1>=1,"حقق الهدف",IF(D1>=0.8,"قريب","بعيد"))',need:"قريب",alt:{"C1":11000},altNeed:"حقق الهدف"},
    {cell:"E3",ask:"في E3 اكتب حالة خالد بنفس المعادلة (بدّل الخانة بس).",raw:"IF",ans:'=IF(D3>=1,"حقق الهدف",IF(D3>=0.8,"قريب","بعيد"))',hint:'=IF(D3>=1,"حقق الهدف",IF(D3>=0.8,"قريب","بعيد"))',need:"بعيد",alt:{"C3":9500},altNeed:"حقق الهدف"},
    {cell:"E4",ask:"في E4 عدّ كام بائع حقق هدفه فعلًا (COUNTIF على عمود الحالة).",raw:"COUNTIF",ans:'=COUNTIF(E1:E3,"حقق الهدف")',hint:'=COUNTIF(E1:E3,"حقق الهدف")',need:1,unit:"بائع",alt:{"C1":11000},altNeed:2}]},
- {icon:"💰",t:"العمولة على التحقيق",tag:"عمولة بشرط",
+ {icon:ico("money"),t:"العمولة على التحقيق",tag:"عمولة بشرط",
   brief:"قاعدة الشركة: البائع اللي حقق هدفه أو عدّاه ياخد عمولة 5% من مبيعاته الفعلية — واللي محققش، عمولته صفر. IF بتحكم، والضرب بيحسب.",
   hdr:["البائع","الهدف","الفعلي","العمولة"],cols:["A","B","C","D"],
   cells:{"A1":"أحمد","B1":10000,"C1":12500,"A2":"منى","B2":8000,"C2":7900,"A3":"عمر","B3":15000,"C3":18000,"D3":"=IF(C3>=B3,C3*0.05,0)"},
@@ -10587,7 +10590,7 @@ var MXL_TGT=[
    {cell:"D1",ask:"في D1 احسب عمولة أحمد: 5% من الفعلي لو الفعلي وصل الهدف أو عدّاه، وصفر لو أقل.",raw:"IF",ans:"=IF(C1>=B1,C1*0.05,0)",hint:"=IF(C1>=B1,C1*0.05,0)",need:625,unit:"جنيه",alt:{"C1":9000},altNeed:0},
    {cell:"D2",ask:"في D2 احسب عمولة منى بنفس القاعدة.",raw:"IF",ans:"=IF(C2>=B2,C2*0.05,0)",hint:"=IF(C2>=B2,C2*0.05,0)",need:0,unit:"جنيه",alt:{"C2":8500},altNeed:425},
    {cell:"D4",ask:"في D4 احسب إجمالي العمولات اللي الشركة هتدفعها (SUM على عمود العمولة).",raw:"SUM",ans:"=SUM(D1:D3)",hint:"=SUM(D1:D3)",need:1525,unit:"جنيه",alt:{"C1":9000},altNeed:900}]},
- {icon:"🏆",t:"ترتيب الفريق",tag:"MAX و INDEX/MATCH",
+ {icon:ico("trophy"),t:"ترتيب الفريق",tag:"MAX و INDEX/MATCH",
   brief:"آخر تحليل: مين نجم الفريق؟ هتلاقي أكبر نسبة تحقيق بـ MAX، وتجيب اسم صاحبها بـ INDEX/MATCH، وتحسب متوسط الفريق — نفس اللي بيتعمل في أي تقرير أداء.",
   hdr:["البائع","الهدف","الفعلي","النسبة","النتيجة"],cols:["A","B","C","D","E"],
   cells:{"A1":"أحمد","B1":10000,"C1":11000,"D1":"=C1/B1","A2":"سارة","B2":12000,"C2":11400,"D2":"=C2/B2","A3":"خالد","B3":9000,"C3":11700,"D3":"=C3/B3"},
@@ -10614,7 +10617,7 @@ function tgtPaper(cs,done){
  var sh=null;try{sh=FX.makeSheet(tgtSheet(cs,cs.qs.length));}catch(e){}
  var n=0;while(cs.cells["A"+(n+1)]!==undefined)n++;
  var asked={};cs.qs.forEach(function(q,qi){asked[q.cell]=qi;});
- var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">🎯 '+esc(cs.t)+'</div><table class="lifetbl"><tr><th class="rn"></th>'
+ var h='<div class="lifepaper" style="transform:rotate(.3deg)"><div class="lifehead" style="font-size:13px">'+ico("target")+' '+esc(cs.t)+'</div><table class="lifetbl"><tr><th class="rn"></th>'
  +cs.cols.map(function(c,i){return '<th>'+c+' · '+esc(cs.hdr[i])+'</th>';}).join('')+'</tr>';
  for(var r=1;r<=n;r++){
   h+='<tr><td class="rn">'+r+'</td>'+cs.cols.map(function(c){
@@ -10663,7 +10666,7 @@ function mxlTgt(){
  setV("mxlTgt");mxCat=-1;setT("الهدف والفعلي");setBack(true);
  var done=(store.tgt&&store.tgt.done)||{};
  var dn=0;MXL_TGT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎯 الهدف والفعلي</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("target")+' الهدف والفعلي</h3>'
  +'<div class="sub">تحليل أداء زي تقارير الشغل الحقيقية: نسبة التحقيق، الفرق بالجنيه، حالة كل بائع (حقق/قريب/بعيد)، العمولات، وترتيب الفريق.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_TGT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxtgtc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -10677,7 +10680,7 @@ function mxlTgtCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎯 التحليل خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الخانات اتملت واتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("target")+' التحليل خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الخانات اتملت واتحسبت صح.</div>'
   +tgtPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="tgBack">رجوع للتحليلات</button>'+(ci<MXL_TGT.length-1?'<button class="btn g" id="tgNext">التحليل اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -10687,9 +10690,9 @@ function mxlTgtCase(ci){
  }
  var q=cs.qs[qi];
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
- var h2=lifeCSS()+'<div class="card"><span class="chip">🎯 '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
+ var h2=lifeCSS()+'<div class="card"><span class="chip">'+ico("target")+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +tgtPaper(cs,dd)
  +mxlHowBox("tgt",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -10726,7 +10729,7 @@ window.MXL_TGT=MXL_TGT;
 
 /* ===== v120: النسبة من الإجمالي (share of total + $ anchoring) ===== */
 var MXL_SHR=[
-{icon:"🛒",t:"مصاريف الشهر",tag:"كل بند نسبته كام",
+{icon:ico("cart"),t:"مصاريف الشهر",tag:"كل بند نسبته كام",
  brief:"ماما بتسأل: المصاريف راحت فين؟ كل بند نسبته كام من إجمالي مصاريف الشهر. الإجمالي متخزن في B6 — ثبّته بعلامة الدولار $B$6 عشان القسمة تفضل عليه مهما اتنسخت المعادلة.",
  hdr:["البند","المبلغ","النسبة"],cols:["A","B","C"],
  cells:{"A1":"إيجار","B1":3000,"C1":"=B1/$B$6","A2":"أكل","B2":2500,"C2":"=B2/$B$6","A3":"مواصلات","B3":800,"C3":"=B3/$B$6","A4":"فواتير","B4":1200,"A5":"ترفيه","B5":500,"C5":"=B5/$B$6","A6":"الإجمالي","B6":"=SUM(B1:B5)"},
@@ -10735,7 +10738,7 @@ var MXL_SHR=[
   {cell:"C7",ask:"في C7: أكبر نسبة في عمود النسب C — مين أكبر بند بياكل من الميزانية؟",raw:"MAX",ans:"=MAX(C1:C5)",hint:"=MAX(C1:C5)",need:0.375,alt:{B2:6000},altNeed:0.521739},
   {cell:"C8",ask:"في C8: عدد البنود اللي نسبتها 30% أو أكتر من إجمالي المصاريف (يعني 0.3 فأكثر).",raw:"COUNTIF",ans:"=COUNTIF(C1:C5,\">=0.3\")",hint:"=COUNTIF(C1:C5,\">=0.3\")",need:2,alt:{B4:4000},altNeed:1}
  ]},
-{icon:"📱",t:"مبيعات الفروع",tag:"نصيب كل فرع",
+{icon:ico("phone"),t:"مبيعات الفروع",tag:"نصيب كل فرع",
  brief:"مدير سلسلة موبايلات عايز يعرف نصيب كل فرع من مبيعات الشهر. الإجمالي في B5 — ثبّته بـ $B$5.",
  hdr:["الفرع","المبيعات","النسبة"],cols:["A","B","C"],
  cells:{"A1":"القاهرة","B1":50000,"C1":"=B1/$B$5","A2":"الجيزة","B2":30000,"C2":"=B2/$B$5","A3":"الإسكندرية","B3":25000,"A4":"المنصورة","B4":15000,"C4":"=B4/$B$5","A5":"الإجمالي","B5":"=SUM(B1:B4)"},
@@ -10744,7 +10747,7 @@ var MXL_SHR=[
   {cell:"C6",ask:"في C6: تاني أكبر نسبة — الوصيف (LARGE بترتّب من الكبير، والرقم 2 يعني تاني واحدة).",raw:"LARGE",ans:"=LARGE(C1:C4,2)",hint:"=LARGE(C1:C4,2)",need:0.25,alt:{B3:60000},altNeed:0.322581},
   {cell:"C7",ask:"في C7: كام فرع نصيبه 30% أو أكتر من المبيعات؟",raw:"COUNTIF",ans:"=COUNTIF(C1:C4,\">=0.3\")",hint:"=COUNTIF(C1:C4,\">=0.3\")",need:1,alt:{B3:60000},altNeed:2}
  ]},
-{icon:"🍕",t:"أكل العزومة",tag:"نسبة الحلو",
+{icon:ico("cake"),t:"أكل العزومة",tag:"نسبة الحلو",
  brief:"عزومة كبيرة وانت مسؤول عن الحسبة: كل صنف نسبته كام من ميزانية الأكل؟ والأهم: الحلو واخد كام؟ الإجمالي في B6.",
  hdr:["الصنف","الميزانية","النسبة"],cols:["A","B","C"],
  cells:{"A1":"فراخ","B1":1200,"C1":"=B1/$B$6","A2":"لحمة","B2":2000,"C2":"=B2/$B$6","A3":"رز","B3":400,"C3":"=B3/$B$6","A4":"سلطة","B4":300,"C4":"=B4/$B$6","A5":"حلو","B5":600,"A6":"الإجمالي","B6":"=SUM(B1:B5)"},
@@ -10753,7 +10756,7 @@ var MXL_SHR=[
   {cell:"C7",ask:"في C7: الباقي من الميزانية من غير الحلو — النسب الكاملة 1، فاللي فاضل = 1 ناقص نسبة الحلو اللي في C5.",raw:"C5",ans:"=1-C5",hint:"=1-C5",need:0.866667,alt:{B5:2000},altNeed:0.661017},
   {cell:"C8",ask:"في C8: لو نسبة الحلو 0.15 (يعني 15%) أو أكتر اكتب «حلو كتير»، غير كده «حلو معقول».",raw:"IF",ans:"=IF(C5>=0.15,\"حلو كتير\",\"حلو معقول\")",hint:"=IF(C5>=0.15,\"حلو كتير\",\"حلو معقول\")",need:"حلو معقول",alt:{B5:2000},altNeed:"حلو كتير"}
  ]},
-{icon:"🎓",t:"درجات الفصل",tag:"نسبة المتفوقين",
+{icon:ico("grad"),t:"درجات الفصل",tag:"نسبة المتفوقين",
  brief:"مدرّس عايز يشوف نسبة كل تقدير في الفصل، وأهم رقم عنده: نسبة المتفوقين (ممتاز + جيد جدا) من كل الطلبة. الإجمالي في B5.",
  hdr:["التقدير","عدد الطلبة","النسبة"],cols:["A","B","C"],
  cells:{"A1":"ممتاز","B1":12,"C1":"=B1/$B$5","A2":"جيد جدا","B2":18,"A3":"جيد","B3":14,"C3":"=B3/$B$5","A4":"مقبول","B4":6,"C4":"=B4/$B$5","A5":"الإجمالي","B5":"=SUM(B1:B4)"},
@@ -10762,7 +10765,7 @@ var MXL_SHR=[
   {cell:"C6",ask:"في C6: نسبة المتفوقين مع بعض — اجمع نسبة ممتاز (C1) ونسبة جيد جدا (C2).",raw:"C1",ans:"=C1+C2",hint:"=C1+C2",need:0.6,alt:{B2:8},altNeed:0.5},
   {cell:"C7",ask:"في C7: لو المتفوقين نص الفصل أو أكتر (0.5) اكتب «أغلب الفصل متفوق»، غير كده «محتاجين دعم».",raw:"IF",ans:"=IF(C6>=0.5,\"أغلب الفصل متفوق\",\"محتاجين دعم\")",hint:"=IF(C6>=0.5,\"أغلب الفصل متفوق\",\"محتاجين دعم\")",need:"أغلب الفصل متفوق",alt:{B2:5},altNeed:"محتاجين دعم"}
  ]},
-{icon:"🚗",t:"ميزانية الرحلة",tag:"مين أكبر ومين أصغر",
+{icon:ico("car"),t:"ميزانية الرحلة",tag:"مين أكبر ومين أصغر",
  brief:"رحلة مع صحابك والميزانية متقسمة على 5 بنود. عايزين نسبة كل بند ونشوف فين الفلوس رايحة. الإجمالي في B6.",
  hdr:["البند","المبلغ","النسبة"],cols:["A","B","C"],
  cells:{"A1":"سفر","B1":1500,"C1":"=B1/$B$6","A2":"فندق","B2":2400,"C2":"=B2/$B$6","A3":"أكل","B3":900,"C3":"=B3/$B$6","A4":"تذاكر","B4":600,"A5":"شوبينج","B5":600,"C5":"=B5/$B$6","A6":"الإجمالي","B6":"=SUM(B1:B5)"},
@@ -10828,7 +10831,7 @@ function mxlShr(){
  setV("mxlShr");mxCat=-1;setT("النسبة من الإجمالي");setBack(true);
  var done=(store.shr&&store.shr.done)||{};
  var dn=0;MXL_SHR.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📊 النسبة من الإجمالي</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("chart")+' النسبة من الإجمالي</h3>'
  +'<div class="sub">كل بند نسبته كام في المية من التوتال؟ هنا هتتعلّم سرّ من أسرار إكسل: تثبيت الخانة بعلامة الدولار $ عشان المعادلة متضربش لما تتنسخ.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_SHR.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxshrc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -10842,7 +10845,7 @@ function mxlShrCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📊 التحليل خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل النسب اتحسبت صح والإجمالي كان مثبّت بالدولار.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("chart")+' التحليل خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل النسب اتحسبت صح والإجمالي كان مثبّت بالدولار.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="shBack">رجوع للتحليلات</button>'+(ci<MXL_SHR.length-1?'<button class="btn g" id="shNext">التحليل اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -10854,7 +10857,7 @@ function mxlShrCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("shr",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -10893,7 +10896,7 @@ MXL_HOW_GLOSS["$B$6"]="علامة الدولار $ بتثبّت خانة الإ�
 
 /* ===== v121: مين كاسر الجمع؟ (data hygiene: find what breaks the SUM) ===== */
 var MXL_BRK=[
-{icon:"🕳️",t:"الخانة الفاضية",tag:"المجموع طالع أقل",
+{icon:ico("empty"),t:"الخانة الفاضية",tag:"المجموع طالع أقل",
  brief:"مجموع مصاريف الشهر في B7 طالع 6750، بس ماما متأكدة إن في بند ناقص. بصّ على عمود المبالغ — في خانة فاضية وسط الأرقام. المواصلات الحقيقية كانت 350 (متسجلة في دفتر ماما).",
  hdr:["البند","المبلغ"],cols:["A","B"],
  cells:{"A1":"إيجار","B1":3000,"A2":"أكل","B2":2500,"A3":"كهربا","B3":450,"A4":"مواصلات","A5":"نت","B5":300,"A6":"ترفيه","B6":500,"A7":"المجموع","B7":"=SUM(B1:B6)"},
@@ -10902,7 +10905,7 @@ var MXL_BRK=[
   {cell:"C9",ask:"في C9: اثبت إن خانة المواصلات B4 هي الفاضية — اعد الخانات الفاضية في النطاق B4:B4 (نطاق من خانة واحدة).",raw:"B4",ans:"=COUNTBLANK(B4:B4)",hint:"=COUNTBLANK(B4:B4)",need:1,alt:{B4:350},altNeed:0},
   {cell:"C10",ask:"في C10: المجموع الصح بعد ما تضيف المواصلات 350 على مجموع النطاق.",raw:"SUM",ans:"=SUM(B1:B6)+350",hint:"=SUM(B1:B6)+350",need:7100,alt:{B1:3500},altNeed:7600}
  ]},
-{icon:"✍️",t:"الرقم متكتوب كلام",tag:"إكسل بيتجاهل الكلام",
+{icon:ico("pencil"),t:"الرقم متكتوب كلام",tag:"إكسل بيتجاهل الكلام",
  brief:"مجموع مبيعات الأسبوع في B6 طالع 5400، بس صاحب المحل فاكر الأسبوع أحسن من كده. حد كتب «1400 جنيه» بالكلمة في خانة يوم التلات — والجمع بيتجاهل أي خانة فيها كلام. القيمة الصحيحة 1400.",
  hdr:["اليوم","المبيعات"],cols:["A","B"],
  cells:{"A1":"السبت","B1":1200,"A2":"الحد","B2":1500,"A3":"التلات","B3":"1400 جنيه","A4":"الأربع","B4":1100,"A5":"الخميس","B5":1600,"A6":"المجموع","B6":"=SUM(B1:B5)"},
@@ -10911,7 +10914,7 @@ var MXL_BRK=[
   {cell:"C9",ask:"في C9: اثبت إن B3 هي الكاسرة — اعد الأرقام في B3 بس، لو طلعت 0 يبقى متخزنة كلام.",raw:"B3",ans:"=COUNT(B3)",hint:"=COUNT(B3)",need:0,alt:{B3:1400},altNeed:1},
   {cell:"C10",ask:"في C10: المجموع الصح — مجموع النطاق زائد قيمة يوم التلات 1400.",raw:"SUM",ans:"=SUM(B1:B5)+1400",hint:"=SUM(B1:B5)+1400",need:6800,alt:{B1:1300},altNeed:6900}
  ]},
-{icon:"👯",t:"الصف المكرر",tag:"نفس البند مرتين",
+{icon:ico("users"),t:"الصف المكرر",tag:"نفس البند مرتين",
  brief:"فاتورة مستلزمات المدرسة في B7 طالع مجموعها 1800، بس ماما شريت أقلام مرة واحدة بس! بصّ على عمود الأصناف — «أقلام» مكتوبة مرتين والتانية دي غلطة.",
  hdr:["الصنف","السعر"],cols:["A","B"],
  cells:{"A1":"أقلام","B1":150,"A2":"كراسات","B2":400,"A3":"أقلام","B3":150,"A4":"ألوان","B4":250,"A5":"شنطة","B5":800,"A6":"مسطرة","B6":50,"A7":"المجموع","B7":"=SUM(B1:B6)"},
@@ -10920,7 +10923,7 @@ var MXL_BRK=[
   {cell:"C9",ask:"في C9: اقرا سعر النسخة المكررة الغلط — الخانة B3.",raw:"B3",ans:"=B3",hint:"=B3",need:150,alt:{B3:200},altNeed:200},
   {cell:"C10",ask:"في C10: المجموع الصح — مجموع النطاق ناقص قيمة الصف المكرر B3.",raw:"SUM",ans:"=SUM(B1:B6)-B3",hint:"=SUM(B1:B6)-B3",need:1650,alt:{B1:100},altNeed:1600}
  ]},
-{icon:"📉",t:"الصف برّه النطاق",tag:"المجموع واقف بدري",
+{icon:ico("trend"),t:"الصف برّه النطاق",tag:"المجموع واقف بدري",
  brief:"تقرير مبيعات 6 شهور، والمجموع في B7 طالع 8500 — أقل من نص الشهور مجمعة! حد عمل المجموع على نطاق واقف عند أبريل، فمايو ويونيو برّه الحسبة خالص.",
  hdr:["الشهر","المبيعات"],cols:["A","B"],
  cells:{"A1":"يناير","B1":2000,"A2":"فبراير","B2":2200,"A3":"مارس","B3":1800,"A4":"أبريل","B4":2500,"A5":"مايو","B5":1900,"A6":"يونيو","B6":2100,"A7":"المجموع","B7":"=SUM(B1:B4)"},
@@ -10929,7 +10932,7 @@ var MXL_BRK=[
   {cell:"C9",ask:"في C9: كام جنيه ضايع من الحسبة؟ اطرح المجموع الغلط B7 من مجموع الشهور الستة كلها.",raw:"SUM",ans:"=SUM(B1:B6)-B7",hint:"=SUM(B1:B6)-B7",need:4000,alt:{B5:3000},altNeed:5100},
   {cell:"C10",ask:"في C10: المجموع الصح على النطاق الكامل B1:B6.",raw:"SUM",ans:"=SUM(B1:B6)",hint:"=SUM(B1:B6)",need:12500,alt:{B5:3000},altNeed:13600}
  ]},
-{icon:"🔀",t:"العمود المنسي",tag:"نص الفلوس مش متجمع",
+{icon:ico("repeat"),t:"العمود المنسي",tag:"نص الفلوس مش متجمع",
  brief:"كشك بيحاسب آخر اليوم: المبيعات النقدي في عمود B والفودافون كاش في عمود C. المجموع في B6 طالع 980 — ناسي عمود الفودافون خالص!",
  hdr:["الصنف","نقدي","فودافون"],cols:["A","B","C"],
  cells:{"A1":"شيبسي","B1":200,"C1":150,"A2":"شوكولاتة","B2":350,"C2":200,"A3":"مياه","B3":100,"C3":90,"A4":"عصير","B4":180,"C4":120,"A5":"بسكويت","B5":150,"C5":140,"A6":"المجموع","B6":"=SUM(B1:B5)"},
@@ -10968,7 +10971,7 @@ function mxlBrk(){
  setV("mxlBrk");mxCat=-1;setT("مين كاسر الجمع؟");setBack(true);
  var done=(store.brk&&store.brk.done)||{};
  var dn=0;MXL_BRK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧩 مين كاسر الجمع؟</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("puzzle")+' مين كاسر الجمع؟</h3>'
  +'<div class="sub">مجاميع غلط وشيتات مكسورة — دور على الغلطة قبل ما تثق في أي رقم: خانة فاضية، رقم متكتوب كلام، صف مكرر، نطاق ناقص، وعمود منسي.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_BRK.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxbrkc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -10982,7 +10985,7 @@ function mxlBrkCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧩 الشيت اتصلح ✓</h3><div class="sub">"'+esc(cs.t)+'" — لقيت الغلطة وحسبت المجموع الصح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("puzzle")+' الشيت اتصلح ✓</h3><div class="sub">"'+esc(cs.t)+'" — لقيت الغلطة وحسبت المجموع الصح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="bkBack">رجوع للشيتات</button>'+(ci<MXL_BRK.length-1?'<button class="btn g" id="bkNext">الشيت اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -10994,7 +10997,7 @@ function mxlBrkCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("brk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -11034,7 +11037,7 @@ MXL_HOW_GLOSS["COUNT"]="بتعد الخانات اللي فيها أرقام ب�
 
 /* ===== v122: بدّل وشوف (what-if: change one input, watch the result move) ===== */
 var MXL_WIF=[
-{icon:"🍋",t:"كشك العصير",tag:"لو بعت أكتر",
+{icon:ico("cake"),t:"كشك العصير",tag:"لو بعت أكتر",
  brief:"كشك عصير قصب: سعر الكوب 10 وتكلفته 4 وانت بتبيع 50 كوب في اليوم. عمود «الجديد» بيقول: لو بعت 60 كوب بدل 50. احسب الربح في الحالتين والفرق بينهم.",
  hdr:["البند","الحالي","الجديد","الحسبة"],cols:["A","B","C","D"],
  cells:{"A1":"سعر الكوب","B1":10,"C1":10,"A2":"عدد الأكواب","B2":50,"C2":60,"A3":"تكلفة الكوب","B3":4,"C3":4,"A4":"الربح الحالي","A5":"الربح الجديد","A6":"الفرق"},
@@ -11043,7 +11046,7 @@ var MXL_WIF=[
   {cell:"D5",ask:"في D5: نفس المعادلة بس من عمود «الجديد» C — لو بعت 60 كوب.",raw:"C1",ans:"=(C1-C3)*C2",hint:"=(C1-C3)*C2",need:360,alt:{C2:70},altNeed:420},
   {cell:"D6",ask:"في D6: الفرق بين الجديد والحالي (D5 − D4) — كام جنيه زيادة في اليوم؟",raw:"D5",ans:"=D5-D4",hint:"=D5-D4",need:60,alt:{C2:70},altNeed:120}
  ]},
-{icon:"🚕",t:"كابتن الأجرة",tag:"لو المشوار غلي",
+{icon:ico("car"),t:"كابتن الأجرة",tag:"لو المشوار غلي",
  brief:"كابتن تطبيق مشاوير: 12 مشوار في اليوم بمتوسط 40 جنيه، والتطبيق بياخد 0.25 (ربع) من كل مشوار. السيناريو الجديد: المتوسط بقى 45 بعد الزيادة. احسب صافي اليوم في الحالتين.",
  hdr:["البند","الحالي","الجديد","الحسبة"],cols:["A","B","C","D"],
  cells:{"A1":"عدد المشاوير","B1":12,"C1":12,"A2":"متوسط المشوار","B2":40,"C2":45,"A3":"نسبة التطبيق","B3":0.25,"C3":0.25,"A4":"صافي الحالي","A5":"صافي الجديد","A6":"الفرق"},
@@ -11052,7 +11055,7 @@ var MXL_WIF=[
   {cell:"D5",ask:"في D5: نفس المعادلة من عمود «الجديد» C — المتوسط الجديد 45.",raw:"C1",ans:"=C1*C2*(1-C3)",hint:"=C1*C2*(1-C3)",need:405,alt:{C2:50},altNeed:450},
   {cell:"D6",ask:"في D6: الفرق (D5 − D4) — الزيادة كسبت كام في اليوم؟",raw:"D5",ans:"=D5-D4",hint:"=D5-D4",need:45,alt:{C2:50},altNeed:90}
  ]},
-{icon:"📦",t:"بيع أونلاين",tag:"لو اضطريت تقلل السعر",
+{icon:ico("box"),t:"بيع أونلاين",tag:"لو اضطريت تقلل السعر",
  brief:"بتبيع إكسسوارات أونلاين: القطعة بـ150 وتكلفتها مع الشحن 105 وبتبيع 20 قطعة في الشهر. منافس جديد ظهر وانت ناوي تقلل السعر لـ140. احسب الربح قبل وبعد — ومتخافش لو الفرق طلع سالب، ده معناه خسارة في الربح مش في المعادلة.",
  hdr:["البند","الحالي","الجديد","الحسبة"],cols:["A","B","C","D"],
  cells:{"A1":"سعر القطعة","B1":150,"C1":140,"A2":"التكلفة مع الشحن","B2":105,"C2":105,"A3":"عدد القطع","B3":20,"C3":20,"A4":"ربح الحالي","A5":"ربح الجديد","A6":"الفرق"},
@@ -11061,7 +11064,7 @@ var MXL_WIF=[
   {cell:"D5",ask:"في D5: نفس المعادلة من عمود «الجديد» C — السعر 140.",raw:"C1",ans:"=(C1-C2)*C3",hint:"=(C1-C2)*C3",need:700,alt:{C1:130},altNeed:500},
   {cell:"D6",ask:"في D6: الفرق (D5 − D4) — هيقل كام من ربحك في الشهر؟",raw:"D5",ans:"=D5-D4",hint:"=D5-D4",need:-200,alt:{C1:130},altNeed:-400}
  ]},
-{icon:"🏋️",t:"اشتراكات الجيم",tag:"لو مشتركين مشيوا",
+{icon:ico("weights"),t:"اشتراكات الجيم",tag:"لو مشتركين مشيوا",
  brief:"جيم عنده 80 مشترك بـ200 جنيه في الشهر، ومصاريفه الثابتة 5000. السيناريو الجديد: 10 مشتركين مشيوا — بقوا 70. احسب صافي الشهر في الحالتين.",
  hdr:["البند","الحالي","الجديد","الحسبة"],cols:["A","B","C","D"],
  cells:{"A1":"عدد المشتركين","B1":80,"C1":70,"A2":"الاشتراك الشهري","B2":200,"C2":200,"A3":"مصاريف ثابتة","B3":5000,"C3":5000,"A4":"صافي الحالي","A5":"صافي الجديد","A6":"الفرق"},
@@ -11070,7 +11073,7 @@ var MXL_WIF=[
   {cell:"D5",ask:"في D5: نفس المعادلة من عمود «الجديد» C — 70 مشترك.",raw:"C1",ans:"=C1*C2-C3",hint:"=C1*C2-C3",need:9000,alt:{C1:75},altNeed:10000},
   {cell:"D6",ask:"في D6: الفرق (D5 − D4) — العشر مشتركين كانوا بيدخّلوا كام صافي؟",raw:"D5",ans:"=D5-D4",hint:"=D5-D4",need:-2000,alt:{C1:75},altNeed:-1000}
  ]},
-{icon:"🍔",t:"مطعم البرجر",tag:"لو الخامة غليت",
+{icon:ico("cake"),t:"مطعم البرجر",tag:"لو الخامة غليت",
  brief:"مطعم برجر: الوجبة بـ60 وتكلفتها 35 وبتبيع 100 وجبة في اليوم، وإيجار وتنظيف اليوم 800. السيناريو الجديد: اللحمة غليت فتكلفة الوجبة بقت 40. احسب ربح اليوم في الحالتين.",
  hdr:["البند","الحالي","الجديد","الحسبة"],cols:["A","B","C","D"],
  cells:{"A1":"سعر الوجبة","B1":60,"C1":60,"A2":"تكلفة الوجبة","B2":35,"C2":40,"A3":"عدد الوجبات","B3":100,"C3":100,"A4":"مصاريف اليوم","B4":800,"C4":800,"A5":"ربح الحالي","A6":"ربح الجديد","A7":"الفرق"},
@@ -11107,7 +11110,7 @@ function mxlWif(){
  setV("mxlWif");mxCat=-1;setT("بدّل وشوف");setBack(true);
  var done=(store.wif&&store.wif.done)||{};
  var dn=0;MXL_WIF.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔄 بدّل وشوف</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("refresh")+' بدّل وشوف</h3>'
  +'<div class="sub">تحليل What-If زي الشغل الحقيقي: غيّر رقم واحد وشوف النتيجة بتتحرك إزاي. كل حالة فيها عمود «الحالي» وعمود «الجديد» — احسب الاتنين والفرق بينهم.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_WIF.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxwifc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -11121,7 +11124,7 @@ function mxlWifCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔄 السيناريو اتحسب ✓</h3><div class="sub">"'+esc(cs.t)+'" — حسبت الحالي والجديد والفرق بينهم.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("refresh")+' السيناريو اتحسب ✓</h3><div class="sub">"'+esc(cs.t)+'" — حسبت الحالي والجديد والفرق بينهم.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="wfBack">رجوع للسيناريوهات</button>'+(ci<MXL_WIF.length-1?'<button class="btn g" id="wfNext">السيناريو اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -11133,7 +11136,7 @@ function mxlWifCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("wif",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -11170,7 +11173,7 @@ window.MXL_WIF=MXL_WIF;
 
 /* ===== v123: الوقت بكسور اليوم (time is a fraction of a day) ===== */
 var MXL_TIM=[
-{icon:"☕",t:"يوم شغل عادي",tag:"المدة كسر ولا ساعات؟",
+{icon:ico("cake"),t:"يوم شغل عادي",tag:"المدة كسر ولا ساعات؟",
  brief:"يوم شغل من 9 الصبح لـ5 ونص العصر. إكسل بيخزن الوقت كسر من اليوم (12 الضهر = 0.5) — شوف المدة طالعة إزاي قبل ما تحوّلها لساعات. الاستراحة ساعة بتتخصم من اليوم.",
  hdr:["البند","الوقت"],cols:["A","B"],
  cells:{"A1":"الحضور","B1":"=TIME(9,0,0)","A2":"الانصراف","B2":"=TIME(17,30,0)","A3":"المدة بكسور اليوم","A4":"المدة بالساعات","A5":"بعد خصم الاستراحة"},
@@ -11179,7 +11182,7 @@ var MXL_TIM=[
   {cell:"B4",ask:"في B4: حوّل المدة لساعات — الكسر في 24 (اقراها من B3).",raw:"B3",ans:"=B3*24",hint:"=B3*24",need:8.5,alt:{B2:"=TIME(18,0,0)"},altNeed:9},
   {cell:"B5",ask:"في B5: صافي ساعات الشغل بعد خصم ساعة الاستراحة.",raw:"B4",ans:"=B4-1",hint:"=B4-1",need:7.5,alt:{B2:"=TIME(18,0,0)"},altNeed:8}
  ]},
-{icon:"📅",t:"ساعات الأسبوع",tag:"مجموع ومتوسط وأطول يوم",
+{icon:ico("calendar"),t:"ساعات الأسبوع",tag:"مجموع ومتوسط وأطول يوم",
  brief:"أسبوع شغل كامل: الحضور والانصراف متسجلين ومدة كل يوم محسوبة في عمود D بكسور اليوم. المطلوب إجمالي الأسبوع بالساعات وأطول يوم والمتوسط.",
  hdr:["اليوم","الحضور","الانصراف","المدة"],cols:["A","B","C","D"],
  cells:{"A1":"السبت","B1":"=TIME(9,0,0)","C1":"=TIME(17,0,0)","D1":"=C1-B1","A2":"الحد","B2":"=TIME(9,0,0)","C2":"=TIME(16,30,0)","D2":"=C2-B2","A3":"التلات","B3":"=TIME(9,0,0)","C3":"=TIME(18,0,0)","D3":"=C3-B3","A4":"الأربع","B4":"=TIME(9,0,0)","C4":"=TIME(17,0,0)","D4":"=C4-B4","A5":"الخميس","B5":"=TIME(9,0,0)","C5":"=TIME(15,30,0)","D5":"=C5-B5","A6":"المجموع بالساعات","A7":"أطول يوم","A8":"المتوسط"},
@@ -11188,7 +11191,7 @@ var MXL_TIM=[
   {cell:"D7",ask:"في D7: أطول يوم شغل في الأسبوع بالساعات.",raw:"MAX",ans:"=MAX(D1:D5)*24",hint:"=MAX(D1:D5)*24",need:9,alt:{C3:"=TIME(19,0,0)"},altNeed:10},
   {cell:"D8",ask:"في D8: متوسط ساعات اليوم في الأسبوع ده.",raw:"AVERAGE",ans:"=AVERAGE(D1:D5)*24",hint:"=AVERAGE(D1:D5)*24",need:7.8,alt:{C3:"=TIME(19,0,0)"},altNeed:8}
  ]},
-{icon:"🌙",t:"الشيفت الليلي",tag:"الانصراف بكرة الصبح",
+{icon:ico("moon"),t:"الشيفت الليلي",tag:"الانصراف بكرة الصبح",
  brief:"شيفت ليلي: الحضور 10 بالليل والانصراف 6 الصبح. الطرح العادي هنا بيطلع رقم سالب — لأن الانصراف «بكرة» في يوم تاني. الحل: MOD بتلّف السالب حوالين اليوم. ساعة الليل بـ30 جنيه.",
  hdr:["البند","الوقت"],cols:["A","B"],
  cells:{"A1":"الحضور","B1":"=TIME(22,0,0)","A2":"الانصراف","B2":"=TIME(6,0,0)","A3":"المدة الغلط","A4":"المدة الصح بالساعات","A5":"أجر الليل"},
@@ -11197,7 +11200,7 @@ var MXL_TIM=[
   {cell:"B4",ask:"في B4: المدة الصح — MOD(الطرح, 1) بترجع الكسر الموجب مهما كان السالب، وبعدين في 24 للساعات.",raw:"MOD",ans:"=MOD(B2-B1,1)*24",hint:"=MOD(B2-B1,1)*24",need:8,alt:{B2:"=TIME(7,0,0)"},altNeed:9},
   {cell:"B5",ask:"في B5: أجر الشيفت — ساعات الليل في 30 جنيه.",raw:"B4",ans:"=B4*30",hint:"=B4*30",need:240,alt:{B2:"=TIME(7,0,0)"},altNeed:270}
  ]},
-{icon:"⏱️",t:"الأوفر تايم",tag:"اللي فوق 8 ساعات",
+{icon:ico("clock"),t:"الأوفر تايم",tag:"اللي فوق 8 ساعات",
  brief:"3 أيام شغل ومدة كل يوم بالساعات في عمود D. اليوم الرسمي 8 ساعات — أي حاجة فوقهم أوفر تايم بـ40 جنيه في الساعة. احسب إضافي كل يوم ومجموعه وفلوسه.",
  hdr:["اليوم","الحضور","الانصراف","الساعات"],cols:["A","B","C","D"],
  cells:{"A1":"السبت","B1":"=TIME(9,0,0)","C1":"=TIME(16,30,0)","D1":"=(C1-B1)*24","A2":"الحد","B2":"=TIME(9,0,0)","C2":"=TIME(18,0,0)","D2":"=(C2-B2)*24","A3":"التلات","B3":"=TIME(9,0,0)","C3":"=TIME(17,30,0)","D3":"=(C3-B3)*24","A4":"إضافي يوم الحد","A5":"مجموع الإضافي","A6":"فلوس الإضافي"},
@@ -11206,7 +11209,7 @@ var MXL_TIM=[
   {cell:"D5",ask:"في D5: مجموع إضافي التلات أيام — نفس فكرة MAX لكل يوم واجمعهم.",raw:"MAX",ans:"=MAX(D1-8,0)+MAX(D2-8,0)+MAX(D3-8,0)",hint:"=MAX(D1-8,0)+MAX(D2-8,0)+MAX(D3-8,0)",need:1.5,alt:{C2:"=TIME(19,0,0)"},altNeed:2.5},
   {cell:"D6",ask:"في D6: فلوس الأوفر تايم — مجموع الساعات الإضافية في 40 جنيه.",raw:"D5",ans:"=D5*40",hint:"=D5*40",need:60,alt:{C2:"=TIME(19,0,0)"},altNeed:100}
  ]},
-{icon:"🥗",t:"خصم الغداء",tag:"اليوم من غير الاستراحة",
+{icon:ico("cake"),t:"خصم الغداء",tag:"اليوم من غير الاستراحة",
  brief:"يوم فيه استراحة غداء: حضور 9، خروج للغداء 1 الضهر، رجوع 2، انصراف 6. ساعات الشغل الحقيقية = فترة الصبح + فترة بعد الغداء — الاستراحة مش مدفوعة.",
  hdr:["البند","الوقت"],cols:["A","B"],
  cells:{"A1":"الحضور","B1":"=TIME(9,0,0)","A2":"خروج للغداء","B2":"=TIME(13,0,0)","A3":"رجوع من الغداء","B3":"=TIME(14,0,0)","A4":"الانصراف","B4":"=TIME(18,0,0)","A5":"شغل الصبح","A6":"شغل بعد الغداء","A7":"اليوم كله"},
@@ -11243,7 +11246,7 @@ function mxlTim(){
  setV("mxlTim");mxCat=-1;setT("الوقت بكسور اليوم");setBack(true);
  var done=(store.tim&&store.tim.done)||{};
  var dn=0;MXL_TIM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🕐 الوقت بكسور اليوم</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("clock")+' الوقت بكسور اليوم</h3>'
  +'<div class="sub">الساعات في إكسل أرقام: 12 الضهر = 0.5 و6 الصبح = 0.25. هنا هتحسب مدد الشغل والشيفت الليلي والأوفر تايم — وكل حاجة بـ TIME والضرب في 24.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_TIM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxtimc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -11257,7 +11260,7 @@ function mxlTimCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🕐 الوقت اتحسب ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل المدد والساعات طلعت مظبوطة.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("clock")+' الوقت اتحسب ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل المدد والساعات طلعت مظبوطة.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="tmBack">رجوع للشيفتات</button>'+(ci<MXL_TIM.length-1?'<button class="btn g" id="tmNext">اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -11269,7 +11272,7 @@ function mxlTimCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("tim",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -11308,7 +11311,7 @@ MXL_HOW_GLOSS["MOD"]="بترجع الباقي بعد القسمة — MOD(مدة
 
 /* ===== v124: الفوائد والأقساط (simple interest & installments) ===== */
 var MXL_LON=[
-{icon:"🏍️",t:"قرض الموتوسيكل",tag:"أول قسط في حياتك",
+{icon:ico("bike"),t:"قرض الموتوسيكل",tag:"أول قسط في حياتك",
  brief:"عايز تشتري موتوسيكل بـ30000 جنيه قرض من البنك: فايدة بسيطة 0.2 (يعني 20%) في السنة لمدة سنة. احسب الفايدة وإجمالي اللي هتدفعه والقسط الشهري قبل ما توقّع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مبلغ القرض","B1":30000,"A2":"الفايدة السنوية","B2":0.2,"A3":"المدة بالسنين","B3":1,"A4":"الفايدة كلها","A5":"إجمالي السداد","A6":"القسط الشهري"},
@@ -11317,7 +11320,7 @@ var MXL_LON=[
   {cell:"B5",ask:"في B5: إجمالي اللي هترجعه للبنك — أصل المبلغ زائد الفايدة اللي في B4.",raw:"B4",ans:"=B1+B4",hint:"=B1+B4",need:36000,alt:{B1:35000},altNeed:42000},
   {cell:"B6",ask:"في B6: القسط الشهري — إجمالي السداد على 12 شهر.",raw:"B5",ans:"=B5/12",hint:"=B5/12",need:3000,alt:{B3:2},altNeed:3500}
  ]},
-{icon:"📱",t:"موبايل بالتقسيط",tag:"الكاش أرخص بكام؟",
+{icon:ico("phone"),t:"موبايل بالتقسيط",tag:"الكاش أرخص بكام؟",
  brief:"موبايل سعره 18000 كاش. محل بيقسّط على 12 شهر بفايدة 15% على السنة. احسب الفايدة والقسط، والأهم: التقسيط بيكلّفك كام زيادة عن الكاش.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر الكاش","B1":18000,"A2":"الفايدة السنوية","B2":0.15,"A3":"عدد الشهور","B3":12,"A4":"الفايدة","A5":"القسط الشهري","A6":"الزيادة عن الكاش"},
@@ -11326,7 +11329,7 @@ var MXL_LON=[
   {cell:"B5",ask:"في B5: القسط الشهري — (السعر + الفايدة) على عدد الشهور.",raw:"B3",ans:"=(B1+B4)/B3",hint:"=(B1+B4)/B3",need:1725,alt:{B1:20000},altNeed:1916.667},
   {cell:"B6",ask:"في B6: الزيادة عن الكاش — كل اللي هتدفعه (القسط × الشهور) ناقص سعر الكاش.",raw:"B5",ans:"=B5*B3-B1",hint:"=B5*B3-B1",need:2700,alt:{B1:20000},altNeed:3000}
  ]},
-{icon:"🚗",t:"قرض العربية",tag:"3 سنين قسط",
+{icon:ico("car"),t:"قرض العربية",tag:"3 سنين قسط",
  brief:"عربية بـ250000 قرض على 3 سنين بفايدة 12% في السنة. الأرقام كبيرة — المعادلة هي هي، والقسط الشهري على 36 شهر (السنين × 12).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مبلغ القرض","B1":250000,"A2":"الفايدة السنوية","B2":0.12,"A3":"المدة بالسنين","B3":3,"A4":"الفايدة كلها","A5":"إجمالي السداد","A6":"القسط الشهري"},
@@ -11335,7 +11338,7 @@ var MXL_LON=[
   {cell:"B5",ask:"في B5: إجمالي السداد — المبلغ زائد الفايدة.",raw:"B4",ans:"=B1+B4",hint:"=B1+B4",need:340000,alt:{B3:4},altNeed:370000},
   {cell:"B6",ask:"في B6: القسط الشهري — إجمالي السداد على عدد الشهور (السنين × 12). هيطلع فيه كسور، ده طبيعي.",raw:"B3",ans:"=B5/(B3*12)",hint:"=B5/(B3*12)",need:9444.444,alt:{B3:4},altNeed:7708.333}
  ]},
-{icon:"🏦",t:"بنكين بيتنافسوا",tag:"مين أرخص في الآخر؟",
+{icon:ico("bank"),t:"بنكين بيتنافسوا",tag:"مين أرخص في الآخر؟",
  brief:"محتاج 50000 جنيه. بنك أ: فايدة 18% لمدة سنتين. بنك ب: فايدة 22% لمدة سنة واحدة. النسبة الأعلى مش دايما الأغلى — المدة بتلعب. احسب فايدة كل بنك والفرق.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مبلغ القرض","B1":50000,"A2":"فايدة بنك أ","B2":0.18,"A3":"مدة بنك أ بالسنين","B3":2,"A4":"فايدة بنك ب","B4":0.22,"A5":"مدة بنك ب بالسنين","B5":1,"A6":"فايدة أ كلها","A7":"فايدة ب كلها","A8":"الفرق"},
@@ -11344,7 +11347,7 @@ var MXL_LON=[
   {cell:"B7",ask:"في B7: فايدة بنك ب كلها: المبلغ × نسبة ب × مدة ب.",raw:"B4",ans:"=B1*B4*B5",hint:"=B1*B4*B5",need:11000,alt:{B5:2},altNeed:22000},
   {cell:"B8",ask:"في B8: الفرق بين الفايدتين (أ ناقص ب) — لو طلع موجب يبقى ب أرخص، لو سالب يبقى أ أرخص.",raw:"B6",ans:"=B6-B7",hint:"=B6-B7",need:7000,alt:{B5:2},altNeed:-4000}
  ]},
-{icon:"❄️",t:"تكييف بالمقدم",tag:"المقدم الكبير بيوفّر",
+{icon:ico("snow"),t:"تكييف بالمقدم",tag:"المقدم الكبير بيوفّر",
  brief:"تكييف بـ24000، وهتدفع مقدم 6000 والباقي تقسيط سنة بفايدة 10% على الباقي بس. احسب الباقي والفايدة وإجمالي اللي هيتدفع في الآخر — وجرب في دماغك: لو المقدم زاد، الفايدة تقل.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر التكييف","B1":24000,"A2":"المقدم","B2":6000,"A3":"الفايدة السنوية","B3":0.1,"A4":"الباقي بعد المقدم","A5":"الفايدة على الباقي","A6":"إجمالي المدفوع"},
@@ -11381,7 +11384,7 @@ function mxlLon(){
  setV("mxlLon");mxCat=-1;setT("الفوائد والأقساط");setBack(true);
  var done=(store.lon&&store.lon.done)||{};
  var dn=0;MXL_LON.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💳 الفوائد والأقساط</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("card")+' الفوائد والأقساط</h3>'
  +'<div class="sub">قبل ما توقّع على أي قسط: الفايدة البسيطة = المبلغ × النسبة × المدة. احسب الفايدة وإجمالي السداد والقسط الشهري — وقارن بنكين ببعض.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_LON.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxlonc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -11395,7 +11398,7 @@ function mxlLonCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💳 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — الفايدة والأقساط كلها اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("card")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — الفايدة والأقساط كلها اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="lnBack">رجوع للقروض</button>'+(ci<MXL_LON.length-1?'<button class="btn g" id="lnNext">اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -11407,7 +11410,7 @@ function mxlLonCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("lon",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -11444,7 +11447,7 @@ window.MXL_LON=MXL_LON;
 
 /* ===== v125: ميزانية العزومة بالكميات (party budget: price × quantity) ===== */
 var MXL_EZM=[
-{icon:"🍗",t:"فراخ يوم الجمعة",tag:"أول عزومة",
+{icon:ico("cake"),t:"فراخ يوم الجمعة",tag:"أول عزومة",
  brief:"عازم صحابك يوم الجمعة: 3 كيلو فراخ بـ130 جنيه الكيلو، وكيلوين أرز بـ35 الكيلو. احسب تكلفة كل صنف والإجمالي قبل ما تنزل تشتري.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر كيلو الفراخ","B1":130,"A2":"كيلوهات الفراخ","B2":3,"A3":"سعر كيلو الأرز","B3":35,"A4":"كيلوهات الأرز","B4":2,"A5":"تكلفة الفراخ","A6":"تكلفة الأرز","A7":"إجمالي العزومة"},
@@ -11453,7 +11456,7 @@ var MXL_EZM=[
   {cell:"B6",ask:"في B6: تكلفة الأرز — نفس الفكرة، سعر × كمية.",raw:"B3",ans:"=B3*B4",hint:"=B3*B4",need:70,alt:{B4:3},altNeed:105},
   {cell:"B7",ask:"في B7: إجمالي العزومة — تكلفة الفراخ زائد تكلفة الأرز.",raw:"B5",ans:"=B5+B6",hint:"=B5+B6",need:460,alt:{B2:4},altNeed:590}
  ]},
-{icon:"🥤",t:"عصير وكنافة",tag:"حاجة سقعة وحاجة سكرة",
+{icon:ico("cake"),t:"عصير وكنافة",tag:"حاجة سقعة وحاجة سكرة",
  brief:"العزومة محتاجة عصير وحلو: 4 لتر عصير بـ25 اللتر، وكيلو كنافة بـ150. احسب تكلفة كل صنف والإجمالي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر لتر العصير","B1":25,"A2":"عدد اللترات","B2":4,"A3":"سعر كيلو الكنافة","B3":150,"A4":"كيلوهات الكنافة","B4":1,"A5":"تكلفة العصير","A6":"تكلفة الكنافة","A7":"الإجمالي"},
@@ -11462,7 +11465,7 @@ var MXL_EZM=[
   {cell:"B6",ask:"في B6: تكلفة الكنافة: سعر الكيلو × الكيلوهات.",raw:"B3",ans:"=B3*B4",hint:"=B3*B4",need:150,alt:{B4:2},altNeed:300},
   {cell:"B7",ask:"في B7: إجمالي العصير والكنافة مع بعض.",raw:"B5",ans:"=B5+B6",hint:"=B5+B6",need:250,alt:{B2:6},altNeed:300}
  ]},
-{icon:"🎂",t:"عيد ميلاد صاحبك",tag:"5 صحاب هيتقسموا",
+{icon:ico("cake"),t:"عيد ميلاد صاحبك",tag:"5 صحاب هيتقسموا",
  brief:"انتوا 5 صحاب هتعملوا عيد ميلاد: 20 بالونة بـ5 جنيه الواحدة، وتورتة بـ350. احسب تكلفة البالونات والإجمالي، ونصيب كل واحد لو هتتقسموا بالتساوي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر البالونة","B1":5,"A2":"عدد البالونات","B2":20,"A3":"سعر التورتة","B3":350,"A4":"عدد الصحاب","B4":5,"A5":"تكلفة البالونات","A6":"إجمالي الحفلة","A7":"نصيب الواحد"},
@@ -11471,7 +11474,7 @@ var MXL_EZM=[
   {cell:"B6",ask:"في B6: إجمالي الحفلة — البالونات زائد التورتة.",raw:"B3",ans:"=B5+B3",hint:"=B5+B3",need:450,alt:{B2:30},altNeed:500},
   {cell:"B7",ask:"في B7: نصيب الواحد — الإجمالي على عدد الصحاب.",raw:"B4",ans:"=B6/B4",hint:"=B6/B4",need:90,alt:{B4:6},altNeed:75}
  ]},
-{icon:"🥩",t:"كفتة العيلة",tag:"كيلوين ونص لحمة",
+{icon:ico("cake"),t:"كفتة العيلة",tag:"كيلوين ونص لحمة",
  brief:"عزومة العيلة الكبيرة: 2.5 كيلو لحمة بـ320 الكيلو، و3 كيلو طماطم بـ15 للصلصة. الأرقام فيها كسور عادي — المعادلة هي هي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر كيلو اللحمة","B1":320,"A2":"كيلوهات اللحمة","B2":2.5,"A3":"سعر كيلو الطماطم","B3":15,"A4":"كيلوهات الطماطم","B4":3,"A5":"تكلفة اللحمة","A6":"تكلفة الطماطم","A7":"إجمالي العزومة"},
@@ -11480,7 +11483,7 @@ var MXL_EZM=[
   {cell:"B6",ask:"في B6: تكلفة الطماطم.",raw:"B3",ans:"=B3*B4",hint:"=B3*B4",need:45,alt:{B4:4},altNeed:60},
   {cell:"B7",ask:"في B7: إجمالي العزومة كله.",raw:"B5",ans:"=B5+B6",hint:"=B5+B6",need:845,alt:{B2:3},altNeed:1005}
  ]},
-{icon:"🧾",t:"ضيوف زيادة في السكة",tag:"التليفون بيرن قبل العزومة",
+{icon:ico("receipt"),t:"ضيوف زيادة في السكة",tag:"التليفون بيرن قبل العزومة",
  brief:"عازم 6 ضيوف وكل ضيف بياكل نص كيلو فراخ (0.5)، وسعر الكيلو 130. احسب كام كيلو هتشتري والتكلفة ونصيب الضيف — وجرب في دماغك: لو الضيوف بقوا 8، الكمية والإجمالي هيزيدوا لوحدهم لأن المعادلة مربوطة بالخانات.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الضيوف","B1":6,"A2":"سعر كيلو الفراخ","B2":130,"A3":"نصيب الضيف بالكيلو","B3":0.5,"A4":"كيلوهات الفراخ المطلوبة","A5":"تكلفة الفراخ كلها","A6":"نصيب الضيف في الفلوس"},
@@ -11517,7 +11520,7 @@ function mxlEzm(){
  setV("mxlEzm");mxCat=-1;setT("ميزانية العزومة");setBack(true);
  var done=(store.ezm&&store.ezm.done)||{};
  var dn=0;MXL_EZM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🛒 ميزانية العزومة بالكميات</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cart")+' ميزانية العزومة بالكميات</h3>'
  +'<div class="sub">أي عزومة ناجحة بتبدأ بحسبة: تكلفة كل صنف = السعر × الكمية، والإجمالي بيتجمّع لوحده. احسب ميزانية 5 عزايم — وخليك جاهز لو الضيوف زادوا.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_EZM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxezmc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -11531,7 +11534,7 @@ function mxlEzmCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🛒 العزومة جاهزة ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الأصناف والإجمالي اتحسبوا صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cart")+' العزومة جاهزة ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الأصناف والإجمالي اتحسبوا صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="ezBack">رجوع للعزايم</button>'+(ci<MXL_EZM.length-1?'<button class="btn g" id="ezNext">اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -11543,7 +11546,7 @@ function mxlEzmCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("ezm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -11580,7 +11583,7 @@ window.MXL_EZM=MXL_EZM;
 
 /* ===== v126: الزيادة السنوية المركبة (compound annual growth) ===== */
 var MXL_GRW=[
-{icon:"💼",t:"مرتبك بيزيد كل سنة",tag:"زيادة 10% سنوية",
+{icon:ico("briefcase"),t:"مرتبك بيزيد كل سنة",tag:"زيادة 10% سنوية",
  brief:"مرتبك 5000 جنيه وكل سنة ليك زيادة 10% على مرتب السنة اللي فاتت (مش على أول مرتب). احسب مرتبك بعد سنة وسنتين و3 سنين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المرتب الحالي","B1":5000,"A2":"نسبة الزيادة","B2":0.1,"A3":"مرتب السنة الجاية","A4":"مرتب بعد سنتين","A5":"مرتب بعد 3 سنين"},
@@ -11589,7 +11592,7 @@ var MXL_GRW=[
   {cell:"B4",ask:"في B4: مرتب بعد سنتين — مرتب السنة الجاية (B3) × (1 + النسبة) كمان مرة.",raw:"B3",ans:"=B3*(1+B2)",hint:"=B3*(1+B2)",need:6050,alt:{B2:0.15},altNeed:6612.5},
   {cell:"B5",ask:"في B5: مرتب بعد 3 سنين — نفس الضربة على اللي قبلها.",raw:"B4",ans:"=B4*(1+B2)",hint:"=B4*(1+B2)",need:6655,alt:{B2:0.15},altNeed:7604.375}
  ]},
-{icon:"🏦",t:"حساب التوفير",tag:"الفايدة بتجيب فايدة",
+{icon:ico("bank"),t:"حساب التوفير",tag:"الفايدة بتجيب فايدة",
  brief:"حاطط 10000 في حساب توفير بفايدة 12% مركبة في السنة — يعني فايدة السنة الجاية بتتحسب على الفلوس زائد فايدتها. احسب الرصيد بعد سنة وسنتين و3 سنين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المبلغ الحالي","B1":10000,"A2":"الفايدة السنوية","B2":0.12,"A3":"الرصيد بعد سنة","A4":"الرصيد بعد سنتين","A5":"الرصيد بعد 3 سنين"},
@@ -11598,7 +11601,7 @@ var MXL_GRW=[
   {cell:"B4",ask:"في B4: الرصيد بعد سنتين — رصيد السنة اللي فاتت × (1 + الفايدة).",raw:"B3",ans:"=B3*(1+B2)",hint:"=B3*(1+B2)",need:12544,alt:{B2:0.15},altNeed:13225},
   {cell:"B5",ask:"في B5: الرصيد بعد 3 سنين.",raw:"B4",ans:"=B4*(1+B2)",hint:"=B4*(1+B2)",need:14049.28,alt:{B2:0.15},altNeed:15208.75}
  ]},
-{icon:"📱",t:"متابعين تيك توك",tag:"القناة بتكبر 25% كل شهر",
+{icon:ico("phone"),t:"متابعين تيك توك",tag:"القناة بتكبر 25% كل شهر",
  brief:"قناتك فيها 2000 متابع وبتكبر 25% كل شهر — كل شهر بيزيد على العدد الجديد مش على الـ2000 بس. احسب المتابعين بعد شهر وشهرين و3 شهور.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المتابعين دلوقتي","B1":2000,"A2":"نسبة النمو","B2":0.25,"A3":"بعد شهر","A4":"بعد شهرين","A5":"بعد 3 شهور"},
@@ -11607,7 +11610,7 @@ var MXL_GRW=[
   {cell:"B4",ask:"في B4: بعد شهرين — عدد الشهر اللي فات × (1 + النسبة).",raw:"B3",ans:"=B3*(1+B2)",hint:"=B3*(1+B2)",need:3125,alt:{B2:0.5},altNeed:4500},
   {cell:"B5",ask:"في B5: بعد 3 شهور.",raw:"B4",ans:"=B4*(1+B2)",hint:"=B4*(1+B2)",need:3906.25,alt:{B2:0.5},altNeed:6750}
  ]},
-{icon:"🚗",t:"عربية بتنزل سعرها",tag:"النقص برضه مركب",
+{icon:ico("car"),t:"عربية بتنزل سعرها",tag:"النقص برضه مركب",
  brief:"عربية بـ300000 بتفقد 15% من قيمتها كل سنة — والخصم بيتخصم من السعر الجديد كل مرة. احسب سعرها بعد سنة وسنتين و3 سنين. (هنا بنطرح النسبة: 1 ناقص 0.15).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر العربية","B1":300000,"A2":"نسبة النقص","B2":0.15,"A3":"السعر بعد سنة","A4":"السعر بعد سنتين","A5":"السعر بعد 3 سنين"},
@@ -11616,7 +11619,7 @@ var MXL_GRW=[
   {cell:"B4",ask:"في B4: بعد سنتين — سعر السنة اللي فاتت × (1 − النسبة).",raw:"B3",ans:"=B3*(1-B2)",hint:"=B3*(1-B2)",need:216750,alt:{B2:0.2},altNeed:192000},
   {cell:"B5",ask:"في B5: بعد 3 سنين.",raw:"B4",ans:"=B4*(1-B2)",hint:"=B4*(1-B2)",need:184237.5,alt:{B2:0.2},altNeed:153600}
  ]},
-{icon:"⚖️",t:"بسيطة ولا مركبة؟",tag:"الفرق بيبان في الآخر",
+{icon:ico("scales"),t:"بسيطة ولا مركبة؟",tag:"الفرق بيبان في الآخر",
  brief:"10000 جنيه بنسبة 10% لمدة 3 سنين. البسيطة: كل سنة بتضيف 10% من الأصل بس. المركبة: كل سنة بتضيف 10% على اللي فات كله. احسب الاتنين وشوف الفرق.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المبلغ","B1":10000,"A2":"النسبة السنوية","B2":0.1,"A3":"البسيطة بعد 3 سنين","A4":"المركبة بعد سنتين","A5":"المركبة بعد 3 سنين"},
@@ -11653,7 +11656,7 @@ function mxlGrw(){
  setV("mxlGrw");mxCat=-1;setT("الزيادة المركبة");setBack(true);
  var done=(store.grw&&store.grw.done)||{};
  var dn=0;MXL_GRW.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 الزيادة السنوية المركبة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("trend")+' الزيادة السنوية المركبة</h3>'
  +'<div class="sub">الزيادة المركبة يعني السنة الجديدة بتتبني على السنة اللي فاتت مش على الأصل: كل مرة × (1 + النسبة). 5 حكايات — مرتب وتوفير ومتابعين وعربية بتنزل سعرها، وفي الآخر مقارنة البسيطة بالمركبة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_GRW.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxgrwc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -11667,7 +11670,7 @@ function mxlGrwCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📈 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل السنين اتحسبت سنة ورا سنة صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("trend")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل السنين اتحسبت سنة ورا سنة صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="grBack">رجوع للحكايات</button>'+(ci<MXL_GRW.length-1?'<button class="btn g" id="grNext">اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -11679,7 +11682,7 @@ function mxlGrwCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("grw",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -11716,7 +11719,7 @@ window.MXL_GRW=MXL_GRW;
 
 /* ===== v127: الدولار بكام النهاردة (currency conversion, fixed example rates) ===== */
 var MXL_CUR=[
-{icon:"💵",t:"هتسافر ومحتاج دولار",tag:"رسوم الصرافة على كام؟",
+{icon:ico("cash"),t:"هتسافر ومحتاج دولار",tag:"رسوم الصرافة على كام؟",
  brief:"محتاج 500 دولار للسفر، وسعر الدولار 48 جنيه (رقم مثال ثابت للتعليم مش سعر النهاردة)، والصرافة بتاخد رسوم 2% على التحويل. احسب التكلفة والرسوم والإجمالي اللي هيتدفع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر الدولار بالجنيه","B1":48,"A2":"الدولارات المطلوبة","B2":500,"A3":"نسبة رسوم الصرافة","B3":0.02,"A4":"التكلفة بالجنيه","A5":"رسوم الصرافة","A6":"الإجمالي اللي هتدفعه"},
@@ -11725,7 +11728,7 @@ var MXL_CUR=[
   {cell:"B5",ask:"في B5: رسوم الصرافة — التكلفة × نسبة الرسوم.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:480,alt:{B3:0.03},altNeed:720},
   {cell:"B6",ask:"في B6: الإجمالي اللي هتدفعه — التكلفة زائد الرسوم.",raw:"B5",ans:"=B4+B5",hint:"=B4+B5",need:24480,alt:{B2:600},altNeed:29376}
  ]},
-{icon:"📲",t:"فلوسك تساوي كام دولار",tag:"الجنيه لدولار بالقسمة",
+{icon:ico("phone"),t:"فلوسك تساوي كام دولار",tag:"الجنيه لدولار بالقسمة",
  brief:"معاك 24000 جنيه وعايز تحوّلهم دولار لصاحبك بره. سعر الصرف 48 (مثال ثابت) والصرافة بتخصم 1% من الدولارات. احسب كام دولار والرسوم واللي هيوصل فعلا.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المبلغ بالجنيه","B1":24000,"A2":"سعر الصرف","B2":48,"A3":"نسبة خصم الصرافة","B3":0.01,"A4":"القيمة بالدولار","A5":"الرسوم بالدولار","A6":"اللي هيوصل فعلا"},
@@ -11734,7 +11737,7 @@ var MXL_CUR=[
   {cell:"B5",ask:"في B5: الرسوم بالدولار — الدولارات × نسبة الخصم.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:5,alt:{B3:0.02},altNeed:10},
   {cell:"B6",ask:"في B6: اللي هيوصل فعلا — الدولارات ناقص الرسوم.",raw:"B5",ans:"=B4-B5",hint:"=B4-B5",need:495,alt:{B2:50},altNeed:475.2}
  ]},
-{icon:"🛒",t:"هتشتري من بره",tag:"الشحن بيتحسب دولار",
+{icon:ico("cart"),t:"هتشتري من بره",tag:"الشحن بيتحسب دولار",
  brief:"لاقيت منتج بـ45 دولار وشحنه 10 دولار، وسعر الصرف 48.5 (مثال ثابت). احسب الإجمالي بالدولار وبعدين بالجنيه، ولو هتقسّمها مع صاحبك نصيب كل واحد كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر المنتج بالدولار","B1":45,"A2":"الشحن بالدولار","B2":10,"A3":"سعر الصرف","B3":48.5,"A4":"الإجمالي بالدولار","A5":"الإجمالي بالجنيه","A6":"نصيب كل واحد لو اتنين"},
@@ -11743,7 +11746,7 @@ var MXL_CUR=[
   {cell:"B5",ask:"في B5: الإجمالي بالجنيه — الدولارات × سعر الصرف.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:2667.5,alt:{B2:15},altNeed:2910},
   {cell:"B6",ask:"في B6: نصيب كل واحد لو هتقسّموها نصين — الإجمالي بالجنيه على 2.",raw:"B5",ans:"=B5/2",hint:"=B5/2",need:1333.75,alt:{B2:15},altNeed:1455}
  ]},
-{icon:"🏦",t:"صرافين بيتنافسوا",tag:"السعر الأعلى مش دايما أحسن",
+{icon:ico("bank"),t:"صرافين بيتنافسوا",tag:"السعر الأعلى مش دايما أحسن",
  brief:"معاك 1000 دولار عايز تبدلهم جنيه. صرافة أ: سعر 48 ورسوم 1%. صرافة ب: سعر 47.5 ورسوم 3% (أرقام مثال ثابتة). احسب اللي هتاخده من كل واحدة والفرق — الرسوم بتقلب الموازين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الدولارات اللي معاك","B1":1000,"A2":"سعر صرافة أ","B2":48,"A3":"رسوم أ","B3":0.01,"A4":"سعر صرافة ب","B4":47.5,"A5":"رسوم ب","B5":0.03,"A6":"هتاخد من أ","A7":"هتاخد من ب","A8":"الفرق لصالح أ"},
@@ -11752,7 +11755,7 @@ var MXL_CUR=[
   {cell:"B7",ask:"في B7: اللي هتاخده من ب — نفس الفكرة بسعر ب ورسوم ب.",raw:"B4",ans:"=B1*B4*(1-B5)",hint:"=B1*B4*(1-B5)",need:46075,alt:{B4:48.2},altNeed:46754},
   {cell:"B8",ask:"في B8: الفرق لصالح أ — اللي هتاخده من أ ناقص اللي من ب.",raw:"B6",ans:"=B6-B7",hint:"=B6-B7",need:1445,alt:{B4:48.2},altNeed:766}
  ]},
-{icon:"✈️",t:"ميزانية السفر بالدولار",tag:"لو ضفت ليلة؟",
+{icon:ico("plane"),t:"ميزانية السفر بالدولار",tag:"لو ضفت ليلة؟",
  brief:"رحلة 4 ليالي: الليلة بـ80 دولار، ومصاريف كل يوم 30 دولار، وطوارئ 100 دولار. سعر الصرف 48 (مثال ثابت). احسب الإجمالي بالدولار وبالجنيه — والإجمالي لو ضفت ليلة كمان.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر الليلة بالدولار","B1":80,"A2":"عدد الليالي","B2":4,"A3":"مصاريف اليوم بالدولار","B3":30,"A4":"طوارئ بالدولار","B4":100,"A5":"سعر الصرف","B5":48,"A6":"الإجمالي بالدولار","A7":"الإجمالي بالجنيه","A8":"بالجنيه لو ضفت ليلة"},
@@ -11789,7 +11792,7 @@ function mxlCur(){
  setV("mxlCur");mxCat=-1;setT("الدولار بكام");setBack(true);
  var done=(store.cur&&store.cur.done)||{};
  var dn=0;MXL_CUR.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💱 الدولار بكام النهاردة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cash")+' الدولار بكام النهاردة</h3>'
  +'<div class="sub">تحويل العملات ذهاب وعودة: دولار لجنيه بالضرب في سعر الصرف وجنيه لدولار بالقسمة — ورسوم الصرافة بتفرق في الآخر. كل الأرقام هنا أمثلة ثابتة للتعليم مش أسعار النهاردة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_CUR.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxcurc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -11803,7 +11806,7 @@ function mxlCurCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💱 التحويل خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التحويلات والرسوم اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cash")+' التحويل خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التحويلات والرسوم اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="cuBack">رجوع للتحويلات</button>'+(ci<MXL_CUR.length-1?'<button class="btn g" id="cuNext">اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -11815,7 +11818,7 @@ function mxlCurCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("cur",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -11852,7 +11855,7 @@ window.MXL_CUR=MXL_CUR;
 
 /* ===== v128: مخزون المحل (shop stock: opening + in − sold, reorder point) ===== */
 var MXL_STK=[
-{icon:"🥤",t:"تلاجة المشروبات",tag:"تحت الحد ولا فوق؟",
+{icon:ico("cake"),t:"تلاجة المشروبات",tag:"تحت الحد ولا فوق؟",
  brief:"تلاجة المحل فيها 50 علبة أول اليوم، وصل وارد 24، واتباع 61. حد إعادة الطلب 15 علبة. احسب المخزون الحالي والفرق عن الحد — لو الفرق سالب يبقى لازم تطلب.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مخزون أول اليوم","B1":50,"A2":"الوارد النهاردة","B2":24,"A3":"المباع النهاردة","B3":61,"A4":"حد إعادة الطلب","B4":15,"A5":"المخزون الحالي","A6":"الفرق عن حد الطلب","A7":"لو اتباع كمان 10"},
@@ -11861,7 +11864,7 @@ var MXL_STK=[
   {cell:"B6",ask:"في B6: الفرق عن حد الطلب — الحالي ناقص الحد. سالب يعني تحت الحد.",raw:"B5",ans:"=B5-B4",hint:"=B5-B4",need:-2,alt:{B3:50},altNeed:9},
   {cell:"B7",ask:"في B7: لو اتباع كمان 10 علبة، المخزون هيبقى كام.",raw:"B5",ans:"=B5-10",hint:"=B5-10",need:3,alt:{B3:50},altNeed:14}
  ]},
-{icon:"🍞",t:"فرن البلدي",tag:"الدقيق يكفي كام يوم؟",
+{icon:ico("cake"),t:"فرن البلدي",tag:"الدقيق يكفي كام يوم؟",
  brief:"الفرن بدأ الأسبوع بـ8 شكاير دقيق، اشترى 12، واستهلك 15. حد إعادة الطلب 4 شكاير، والفرن بيستهلك 3 شكاير في اليوم. احسب الحالي والفرق عن الحد ويكفي كام يوم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"شكاير أول الأسبوع","B1":8,"A2":"اللي اتشرى","B2":12,"A3":"الاستهلاك","B3":15,"A4":"حد إعادة الطلب","B4":4,"A5":"المخزون الحالي","A6":"الفرق عن الحد","A7":"يكفي كام يوم"},
@@ -11870,7 +11873,7 @@ var MXL_STK=[
   {cell:"B6",ask:"في B6: الفرق عن حد الطلب — الحالي ناقص الحد.",raw:"B5",ans:"=B5-B4",hint:"=B5-B4",need:1,alt:{B3:18},altNeed:-2},
   {cell:"B7",ask:"في B7: المخزون يكفي كام يوم باستهلاك 3 شكاير في اليوم — الحالي على 3. هيطلع كسر، ده طبيعي.",raw:"B5",ans:"=B5/3",hint:"=B5/3",need:1.667,alt:{B3:18},altNeed:0.667}
  ]},
-{icon:"📱",t:"محل الموبايلات",tag:"المخزون ده بكام؟",
+{icon:ico("phone"),t:"محل الموبايلات",tag:"المخزون ده بكام؟",
  brief:"محل الموبايلات بدأ الشهر بـ25 جراب، وصله وارد 40، وباع 52. سعر الجراب 45 جنيه. احسب المخزون الحالي وقيمته بالجنيه — وقيمته لو باع 5 كمان.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"افتتاحي الشهر","B1":25,"A2":"الوارد","B2":40,"A3":"المباع","B3":52,"A4":"سعر الجراب","B4":45,"A5":"المخزون الحالي","A6":"قيمة المخزون بالجنيه","A7":"قيمته لو اتباع 5 كمان"},
@@ -11879,7 +11882,7 @@ var MXL_STK=[
   {cell:"B6",ask:"في B6: قيمة المخزون بالجنيه — العدد الحالي × سعر الجراب.",raw:"B5",ans:"=B5*B4",hint:"=B5*B4",need:585,alt:{B3:60},altNeed:225},
   {cell:"B7",ask:"في B7: لو اتباع 5 كمان، قيمة المخزون هتبقى كام — (الحالي − 5) × السعر.",raw:"B5",ans:"=(B5-5)*B4",hint:"=(B5-5)*B4",need:360,alt:{B3:60},altNeed:0}
  ]},
-{icon:"🐔",t:"علف الفراخ",tag:"الوارد اتأخر",
+{icon:ico("bug"),t:"علف الفراخ",tag:"الوارد اتأخر",
  brief:"مزرعة فراخ بدأت الشهر بـ6 شكاير علف، وصل وارد 10، والفراخ كلت 11. الاستهلاك 2.5 شكارة في الأسبوع. احسب الحالي، يكفي كام أسبوع، ولو الوارد اتأخر أسبوعين هتحتاج تشتري كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"شكاير أول الشهر","B1":6,"A2":"الوارد","B2":10,"A3":"استهلاك الشهر","B3":11,"A4":"الاستهلاك الأسبوعي","B4":2.5,"A5":"المخزون الحالي","A6":"يكفي كام أسبوع","A7":"هتحتاج لأسبوعين"},
@@ -11888,7 +11891,7 @@ var MXL_STK=[
   {cell:"B6",ask:"في B6: يكفي كام أسبوع — الحالي على الاستهلاك الأسبوعي.",raw:"B4",ans:"=B5/B4",hint:"=B5/B4",need:2,alt:{B3:13},altNeed:1.2},
   {cell:"B7",ask:"في B7: لو الوارد اتأخر أسبوعين، هتحتاج تشتري كام شكارة — استهلاك أسبوعين ناقص الحالي. لو طلع صفر يبقى بالظبط.",raw:"B4",ans:"=B4*2-B5",hint:"=B4*2-B5",need:0,alt:{B3:13},altNeed:2}
  ]},
-{icon:"🧾",t:"جرد آخر الشهر",tag:"طلبية الأسبوع الجاي",
+{icon:ico("receipt"),t:"جرد آخر الشهر",tag:"طلبية الأسبوع الجاي",
  brief:"جرد المحل: الزيت 12 والسكر 8 والأرز 20 قطعة، والمستهدف لكل صنف 20 قطعة. احسب طلبية كل صنف (المستهدف ناقص الموجود) وإجمالي الطلبية — الأرز على الحد بالظبط، طلبيته صفر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مخزون الزيت","B1":12,"A2":"مخزون السكر","B2":8,"A3":"مخزون الأرز","B3":20,"A4":"طلبية الزيت","A5":"طلبية السكر","A6":"إجمالي الطلبية"},
@@ -11925,7 +11928,7 @@ function mxlStk(){
  setV("mxlStk");mxCat=-1;setT("مخزون المحل");setBack(true);
  var done=(store.stk&&store.stk.done)||{};
  var dn=0;MXL_STK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 مخزون المحل</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' مخزون المحل</h3>'
  +'<div class="sub">قاعدة المخزون: الحالي = الافتتاحي + الوارد − المباع. ولما ينزل عن حد إعادة الطلب يبقى لازم تطلب قبل ما الرف يفضى. 5 محلات — احسب وخلّيك قبل النواقص.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_STK.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxstkc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -11939,7 +11942,7 @@ function mxlStkCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الجرد خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — المخزون والطلبيات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الجرد خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — المخزون والطلبيات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="stBack">رجوع للمحلات</button>'+(ci<MXL_STK.length-1?'<button class="btn g" id="stNext">اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -11951,7 +11954,7 @@ function mxlStkCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("stk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -11988,7 +11991,7 @@ window.MXL_STK=MXL_STK;
 
 /* ===== v129: عداد التاكسي (taxi meter math, fixed example fares) ===== */
 var MXL_TXM=[
-{icon:"🚕",t:"مشوار الصبح",tag:"العداد بيحسب إزاي",
+{icon:ico("car"),t:"مشوار الصبح",tag:"العداد بيحسب إزاي",
  brief:"ركبت تاكسي الصبح: فتحة العداد 10 جنيه والكيلو بـ5، والمشوار 8 كيلو (أرقام مثال ثابتة). احسب حساب الكيلومترات وإجمالي العداد — ولو سيبت بقشيش 10% يبقى كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"فتحة العداد","B1":10,"A2":"سعر الكيلو","B2":5,"A3":"المشوار بالكيلو","B3":8,"A4":"حساب الكيلومترات","A5":"الحساب على العداد","A6":"بقشيش 10%"},
@@ -11997,7 +12000,7 @@ var MXL_TXM=[
   {cell:"B5",ask:"في B5: الحساب على العداد — فتحة العداد زائد حساب الكيلومترات.",raw:"B1",ans:"=B1+B4",hint:"=B1+B4",need:50,alt:{B3:12},altNeed:70},
   {cell:"B6",ask:"في B6: البقشيش لو هتسيب 10% من الحساب.",raw:"B5",ans:"=B5*0.1",hint:"=B5*0.1",need:5,alt:{B3:12},altNeed:7}
  ]},
-{icon:"🌙",t:"مشوار نص الليل",tag:"زيادة 25%",
+{icon:ico("moon"),t:"مشوار نص الليل",tag:"زيادة 25%",
  brief:"نفس العداد بس بعد نص الليل فيه زيادة 25% على الحساب. فتحة 12 والكيلو بـ6 والمشوار 15 كيلو (مثال ثابت). احسب الحساب قبل الزيادة والزيادة والنهائي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"فتحة العداد","B1":12,"A2":"سعر الكيلو","B2":6,"A3":"المشوار بالكيلو","B3":15,"A4":"نسبة زيادة الليل","B4":0.25,"A5":"الحساب قبل الزيادة","A6":"زيادة الليل","A7":"الحساب النهائي"},
@@ -12006,7 +12009,7 @@ var MXL_TXM=[
   {cell:"B6",ask:"في B6: زيادة الليل — الحساب × النسبة.",raw:"B5",ans:"=B5*B4",hint:"=B5*B4",need:25.5,alt:{B3:10},altNeed:18},
   {cell:"B7",ask:"في B7: الحساب النهائي — الحساب زائد الزيادة.",raw:"B6",ans:"=B5+B6",hint:"=B5+B6",need:127.5,alt:{B3:10},altNeed:90}
  ]},
-{icon:"👥",t:"مشوار مقسوم",tag:"نصيب الواحد كام",
+{icon:ico("users"),t:"مشوار مقسوم",tag:"نصيب الواحد كام",
  brief:"3 صحاب ركبوا مع بعض: فتحة 10 والكيلو بـ5.5 والمشوار 12 كيلو (مثال ثابت). احسب إجمالي المشوار ونصيب الواحد — ونصيب الواحد لو كانوا 4.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"فتحة العداد","B1":10,"A2":"سعر الكيلو","B2":5.5,"A3":"المشوار بالكيلو","B3":12,"A4":"عدد الركاب","B4":3,"A5":"إجمالي المشوار","A6":"نصيب الواحد","A7":"نصيب الواحد لو بقوا 4"},
@@ -12015,7 +12018,7 @@ var MXL_TXM=[
   {cell:"B6",ask:"في B6: نصيب الواحد — الإجمالي على عدد الركاب. هيطلع كسر، ده طبيعي.",raw:"B5",ans:"=B5/B4",hint:"=B5/B4",need:25.333,alt:{B4:4},altNeed:19},
   {cell:"B7",ask:"في B7: نصيب الواحد لو كانوا 4 — الإجمالي على (الركاب + 1).",raw:"B5",ans:"=B5/(B4+1)",hint:"=B5/(B4+1)",need:19,alt:{B3:16},altNeed:24.5}
  ]},
-{icon:"⚖️",t:"عداد ولا أجرة ثابتة؟",tag:"مين أرخص في الآخر؟",
+{icon:ico("scales"),t:"عداد ولا أجرة ثابتة؟",tag:"مين أرخص في الآخر؟",
  brief:"مشوار 20 كيلو. التاكسي بالعداد: فتحة 10 والكيلو بـ5. وفي عرض أجرة ثابتة للمشوار ده بـ130 (أرقام مثال). احسب العداد والفرق — ولو المشوار طوّل 5 كيلو، مين يرخص ومين يغلى.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"فتحة العداد","B1":10,"A2":"سعر الكيلو","B2":5,"A3":"المشوار بالكيلو","B3":20,"A4":"عرض الأجرة الثابتة","B4":130,"A5":"حساب العداد","A6":"الفرق (عداد − ثابتة)","A7":"العداد لو زاد 5 كيلو"},
@@ -12024,7 +12027,7 @@ var MXL_TXM=[
   {cell:"B6",ask:"في B6: الفرق — حساب العداد ناقص الأجرة الثابتة. سالب يعني العداد أرخص.",raw:"B5",ans:"=B5-B4",hint:"=B5-B4",need:-20,alt:{B3:25},altNeed:5},
   {cell:"B7",ask:"في B7: لو المشوار زاد 5 كيلو، العداد هيبقى كام — الحساب + 5 × سعر الكيلو.",raw:"B5",ans:"=B5+B2*5",hint:"=B5+B2*5",need:135,alt:{B3:25},altNeed:160}
  ]},
-{icon:"🧳",t:"مشوار المطار",tag:"التسعيرة على جزأين",
+{icon:ico("briefcase"),t:"مشوار المطار",tag:"التسعيرة على جزأين",
  brief:"مشوار طويل 30 كيلو بتسعيرة على جزأين: فتحة 15، أول 10 كيلو بـ6 للكيلو، واللي بعدهم بـ4 (مثال ثابت). احسب الجزء الأول والجزء التاني والإجمالي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"فتحة العداد","B1":15,"A2":"سعر أول 10 كيلو","B2":6,"A3":"سعر الكيلو بعد الـ10","B3":4,"A4":"المشوار بالكيلو","B4":30,"A5":"حساب أول 10 كيلو","A6":"حساب باقي المشوار","A7":"إجمالي المشوار"},
@@ -12061,7 +12064,7 @@ function mxlTxm(){
  setV("mxlTxm");mxCat=-1;setT("عداد التاكسي");setBack(true);
  var done=(store.txm&&store.txm.done)||{};
  var dn=0;MXL_TXM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚕 عداد التاكسي</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("car")+' عداد التاكسي</h3>'
  +'<div class="sub">العداد بيحسب إزاي؟ فتحة العداد + الكيلومترات × سعر الكيلو — وزيادة الليل والمشاوير المقسومة والتسعيرة على جزأين. 5 مشاوير بأرقام مثال ثابتة للتعليم مش تسعيرة حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_TXM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxtxmc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -12075,7 +12078,7 @@ function mxlTxmCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚕 المشوار خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل المشاوير اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("car")+' المشوار خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل المشاوير اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="txBack">رجوع للمشاوير</button>'+(ci<MXL_TXM.length-1?'<button class="btn g" id="txNext">اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -12087,7 +12090,7 @@ function mxlTxmCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("txm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -12124,7 +12127,7 @@ window.MXL_TXM=MXL_TXM;
 
 /* ===== v130: بنزينة الرحلة (fuel consumption math, fixed example prices) ===== */
 var MXL_BNZ=[
-{icon:"🛣️",t:"رحلة إسكندرية",tag:"العربية بتاكل قد إيه",
+{icon:ico("map"),t:"رحلة إسكندرية",tag:"العربية بتاكل قد إيه",
  brief:"رحلة القاهرة-إسكندرية 220 كيلو. عربيتك بتاكل 7 لتر لكل 100 كيلو، وسعر اللتر 15 جنيه (أرقام مثال ثابتة). احسب لترات الرحلة وتكلفتها — ولو رايح جاي هتدفع كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاستهلاك (لتر لكل 100 كيلو)","B1":7,"A2":"مسافة الرحلة بالكيلو","B2":220,"A3":"سعر اللتر","B3":15,"A4":"لترات الرحلة","A5":"تكلفة الرحلة","A6":"تكلفة رايح جاي"},
@@ -12133,7 +12136,7 @@ var MXL_BNZ=[
   {cell:"B5",ask:"في B5: تكلفة الرحلة — لترات الرحلة × سعر اللتر.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:231,alt:{B2:300},altNeed:315},
   {cell:"B6",ask:"في B6: تكلفة رايح جاي — تكلفة الرحلة × 2.",raw:"B5",ans:"=B5*2",hint:"=B5*2",need:462,alt:{B2:300},altNeed:630}
  ]},
-{icon:"🏖️",t:"رحلة الغردقة",tag:"المشوار الطويل بياكل أكتر",
+{icon:ico("sun"),t:"رحلة الغردقة",tag:"المشوار الطويل بياكل أكتر",
  brief:"رحلة الغردقة 460 كيلو. عربية بتاكل 8 لتر لكل 100 كيلو وسعر اللتر 15 (مثال ثابت). احسب اللترات والتكلفة ورايح جاي — وشوف الفرق لو عربية أوفر بتاكل 6 بس.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاستهلاك (لتر لكل 100 كيلو)","B1":8,"A2":"مسافة الرحلة بالكيلو","B2":460,"A3":"سعر اللتر","B3":15,"A4":"لترات الرحلة","A5":"تكلفة الرحلة","A6":"تكلفة رايح جاي"},
@@ -12142,7 +12145,7 @@ var MXL_BNZ=[
   {cell:"B5",ask:"في B5: تكلفة الرحلة — اللترات × سعر اللتر.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:552,alt:{B1:6},altNeed:414},
   {cell:"B6",ask:"في B6: تكلفة رايح جاي — تكلفة الرحلة × 2.",raw:"B5",ans:"=B5*2",hint:"=B5*2",need:1104,alt:{B1:6},altNeed:828}
  ]},
-{icon:"🏢",t:"مشوار الشغل اليومي",tag:"البنزينة في الشهر كام",
+{icon:ico("bank"),t:"مشوار الشغل اليومي",tag:"البنزينة في الشهر كام",
  brief:"بتروح الشغل كل يوم 30 كيلو رايح جاي. عربيتك بتاكل 9 لتر لكل 100 كيلو وسعر اللتر 15 (مثال ثابت). احسب لترات اليوم وتكلفته وتكلفة شهر فيه 22 يوم شغل.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المسافة اليومية بالكيلو","B1":30,"A2":"الاستهلاك (لتر لكل 100 كيلو)","B2":9,"A3":"سعر اللتر","B3":15,"A4":"لترات اليوم","A5":"تكلفة اليوم","A6":"تكلفة الشهر (22 يوم)"},
@@ -12151,7 +12154,7 @@ var MXL_BNZ=[
   {cell:"B5",ask:"في B5: تكلفة اليوم — لترات اليوم × سعر اللتر.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:40.5,alt:{B2:7},altNeed:31.5},
   {cell:"B6",ask:"في B6: تكلفة الشهر — تكلفة اليوم × 22 يوم شغل.",raw:"B5",ans:"=B5*22",hint:"=B5*22",need:891,alt:{B2:7},altNeed:693}
  ]},
-{icon:"⚖️",t:"عربيتين مين أوفر؟",tag:"فرق الاستهلاك بالجنيه",
+{icon:ico("scales"),t:"عربيتين مين أوفر؟",tag:"فرق الاستهلاك بالجنيه",
  brief:"حيران بين عربيتين: الأولى بتاكل 6 لتر لكل 100 كيلو والتانية 10. رحلتك الشهرية 300 كيلو وسعر اللتر 15 (أرقام مثال). احسب لترات كل واحدة وفرق التكلفة بينهم في الرحلة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"استهلاك العربية الأولى","B1":6,"A2":"استهلاك العربية التانية","B2":10,"A3":"مسافة الرحلة بالكيلو","B3":300,"A4":"سعر اللتر","B4":15,"A5":"لترات الأولى","A6":"لترات التانية","A7":"فرق التكلفة بالجنيه"},
@@ -12160,7 +12163,7 @@ var MXL_BNZ=[
   {cell:"B6",ask:"في B6: لترات التانية — استهلاكها × المسافة ÷ 100.",raw:"B2",ans:"=B2*B3/100",hint:"=B2*B3/100",need:30,alt:{B3:500},altNeed:50},
   {cell:"B7",ask:"في B7: فرق التكلفة — (لترات التانية − لترات الأولى) × سعر اللتر. قد إيه بتوفر مع العربية الأوفر.",raw:"B6",ans:"=(B6-B5)*B4",hint:"=(B6-B5)*B4",need:180,alt:{B3:500},altNeed:300}
  ]},
-{icon:"⛽",t:"الباقي في التانكي",tag:"هتوصل ولا هتقف في السكة",
+{icon:ico("fuel"),t:"الباقي في التانكي",tag:"هتوصل ولا هتقف في السكة",
  brief:"مليت التانكي (45 لتر) وقطعت 180 كيلو. عربيتك بتاكل 7.5 لتر لكل 100 كيلو (مثال ثابت). احسب اللي استهلكته والباقي في التانكي — والباقي ده يمشيك كمان قد إيه كيلو.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعة التانكي باللتر","B1":45,"A2":"الاستهلاك (لتر لكل 100 كيلو)","B2":7.5,"A3":"اللي قطعته بالكيلو","B3":180,"A4":"اللترات المستهلكة","A5":"الباقي في التانكي","A6":"الباقي يمشي كمان بالكيلو"},
@@ -12197,7 +12200,7 @@ function mxlBnz(){
  setV("mxlBnz");mxCat=-1;setT("بنزينة الرحلة");setBack(true);
  var done=(store.bnz&&store.bnz.done)||{};
  var dn=0;MXL_BNZ.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⛽ بنزينة الرحلة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("fuel")+' بنزينة الرحلة</h3>'
  +'<div class="sub">العربية بتاكل قد إيه؟ الاستهلاك لكل 100 كيلو × المسافة — وتكلفة الرحلة ورايح جاي والمقارنة بين عربيتين والباقي في التانكي. 5 رحلات بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_BNZ.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxbnzc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -12211,7 +12214,7 @@ function mxlBnzCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⛽ الرحلة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الرحلات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("fuel")+' الرحلة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الرحلات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="bzBack">رجوع للرحلات</button>'+(ci<MXL_BNZ.length-1?'<button class="btn g" id="bzNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -12223,7 +12226,7 @@ function mxlBnzCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("bnz",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -12260,7 +12263,7 @@ window.MXL_BNZ=MXL_BNZ;
 
 /* ===== v131: الشغل باليومية (daily-wage math, fixed example numbers) ===== */
 var MXL_DYW=[
-{icon:"👷",t:"يومية الطاقم",tag:"عمال × أيام × أجر اليوم",
+{icon:ico("person"),t:"يومية الطاقم",tag:"عمال × أيام × أجر اليوم",
  brief:"طاقم 5 عمال بيشتغل 6 أيام، وأجر العامل 80 جنيه في اليوم (أرقام مثال ثابتة). احسب يومية الطاقم في اليوم وإجمالي الأسبوع — ونصيب العامل الواحد في الأسبوع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد العمال","B1":5,"A2":"عدد الأيام","B2":6,"A3":"أجر العامل في اليوم","B3":80,"A4":"يومية الطاقم في اليوم","A5":"إجمالي الأسبوع للطاقم","A6":"نصيب العامل الواحد في الأسبوع"},
@@ -12269,7 +12272,7 @@ var MXL_DYW=[
   {cell:"B5",ask:"في B5: إجمالي الأسبوع للطاقم — يومية اليوم × عدد الأيام.",raw:"B4",ans:"=B4*B2",hint:"=B4*B2",need:2400,alt:{B1:7},altNeed:3360},
   {cell:"B6",ask:"في B6: نصيب العامل الواحد في الأسبوع — أجر اليوم × عدد الأيام.",raw:"B3",ans:"=B3*B2",hint:"=B3*B2",need:480,alt:{B2:4},altNeed:320}
  ]},
-{icon:"🧱",t:"يوم غياب",tag:"الخصم بينزل من الإجمالي",
+{icon:ico("box"),t:"يوم غياب",tag:"الخصم بينزل من الإجمالي",
  brief:"6 عمال بيشتغلوا 10 أيام بـ100 جنيه في اليوم، وواحد فيهم غاب يوم (مثال ثابت). احسب الإجمالي من غير غياب وخصم يوم الغياب والصافي اللي هيتدفع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد العمال","B1":6,"A2":"عدد الأيام","B2":10,"A3":"أجر العامل في اليوم","B3":100,"A4":"أيام غياب العامل","B4":1,"A5":"الإجمالي من غير غياب","A6":"خصم الغياب","A7":"الصافي بعد الخصم"},
@@ -12278,7 +12281,7 @@ var MXL_DYW=[
   {cell:"B6",ask:"في B6: خصم الغياب — أجر اليوم × أيام الغياب.",raw:"B3",ans:"=B3*B4",hint:"=B3*B4",need:100,alt:{B4:2},altNeed:200},
   {cell:"B7",ask:"في B7: الصافي بعد الخصم — الإجمالي ناقص الخصم.",raw:"B5",ans:"=B5-B6",hint:"=B5-B6",need:5900,alt:{B4:2},altNeed:5800}
  ]},
-{icon:"⚖️",t:"صنايعي ومساعد",tag:"مقارنة أجرين مختلفين",
+{icon:ico("scales"),t:"صنايعي ومساعد",tag:"مقارنة أجرين مختلفين",
  brief:"صنايعي بـ120 جنيه في اليوم ومساعده بـ60، وشغالين مع بعض 8 أيام (أرقام مثال). احسب يومية الاتنين مع بعض وإجماليهم في الفترة — والفرق بينهم يوصل كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"أجر الصنايعي في اليوم","B1":120,"A2":"أجر المساعد في اليوم","B2":60,"A3":"عدد الأيام","B3":8,"A4":"يومية الاتنين مع بعض","A5":"إجمالي الاتنين في الفترة","A6":"الفرق بينهم في الفترة"},
@@ -12287,7 +12290,7 @@ var MXL_DYW=[
   {cell:"B5",ask:"في B5: إجمالي الاتنين في الفترة — يومية الاتنين × عدد الأيام.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:1440,alt:{B3:10},altNeed:1800},
   {cell:"B6",ask:"في B6: الفرق بينهم في الفترة — (أجر الصنايعي − أجر المساعد) × عدد الأيام.",raw:"B2",ans:"=(B1-B2)*B3",hint:"=(B1-B2)*B3",need:480,alt:{B3:10},altNeed:600}
  ]},
-{icon:"🧾",t:"أسبوع بأوفرتايم",tag:"أساسي + إضافي",
+{icon:ico("receipt"),t:"أسبوع بأوفرتايم",tag:"أساسي + إضافي",
  brief:"4 عمال اشتغلوا 5 أيام بـ90 جنيه في اليوم، وكل عامل ليه أوفرتايم 120 جنيه عن الأسبوع (مثال ثابت). احسب الأساسي والأوفرتايم والإجمالي اللي هيتدفع للطاقم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد العمال","B1":4,"A2":"عدد الأيام","B2":5,"A3":"أجر العامل في اليوم","B3":90,"A4":"أوفرتايم العامل الواحد","B4":120,"A5":"أساسي الطاقم","A6":"أوفرتايم الطاقم كله","A7":"الإجمالي مع الأوفرتايم"},
@@ -12296,7 +12299,7 @@ var MXL_DYW=[
   {cell:"B6",ask:"في B6: أوفرتايم الطاقم كله — عدد العمال × أوفرتايم الواحد.",raw:"B1",ans:"=B1*B4",hint:"=B1*B4",need:480,alt:{B4:150},altNeed:600},
   {cell:"B7",ask:"في B7: الإجمالي مع الأوفرتايم — الأساسي زائد الأوفرتايم.",raw:"B5",ans:"=B5+B6",hint:"=B5+B6",need:2280,alt:{B4:150},altNeed:2400}
  ]},
-{icon:"🏗️",t:"يومية ولا مقطوعية؟",tag:"مين أرخص في الآخر",
+{icon:ico("crane"),t:"يومية ولا مقطوعية؟",tag:"مين أرخص في الآخر",
  brief:"مقاول عرض شغلانة بمقطوعية 5000 جنيه. باليومية: 3 عمال × 8 أيام × 150 جنيه (أرقام مثال). احسب حساب اليومية والفرق — ولو الشغل طوّل 4 أيام زيادة، اليومية هتوصل كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد العمال","B1":3,"A2":"عدد الأيام","B2":8,"A3":"أجر العامل في اليوم","B3":150,"A4":"عرض المقطوعية","B4":5000,"A5":"حساب اليومية","A6":"الفرق (يومية − مقطوعية)","A7":"اليومية لو زاد 4 أيام"},
@@ -12333,7 +12336,7 @@ function mxlDyw(){
  setV("mxlDyw");mxCat=-1;setT("الشغل باليومية");setBack(true);
  var done=(store.dyw&&store.dyw.done)||{};
  var dn=0;MXL_DYW.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏗️ الشغل باليومية</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("crane")+' الشغل باليومية</h3>'
  +'<div class="sub">حساب العمالة إزاي؟ عدد العمال × الأيام × أجر اليوم — وخصم الغياب والأوفرتايم والمقارنة مع المقطوعية. 5 شغلانات بأرقام مثال ثابتة للتعليم مش أجور حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_DYW.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxdywc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -12347,7 +12350,7 @@ function mxlDywCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏗️ الشغلانة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الحسابات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("crane")+' الشغلانة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الحسابات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="dyBack">رجوع للشغلانات</button>'+(ci<MXL_DYW.length-1?'<button class="btn g" id="dyNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -12359,7 +12362,7 @@ function mxlDywCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("dyw",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -12396,7 +12399,7 @@ window.MXL_DYW=MXL_DYW;
 
 /* ===== v132: متوسط التقييمات (ratings average math, fixed example numbers) ===== */
 var MXL_RTG=[
-{icon:"⭐",t:"تقييم مطعم",tag:"المتوسط والتقريب",
+{icon:ico("star"),t:"تقييم مطعم",tag:"المتوسط والتقريب",
  brief:"مطعم خد 4 تقييمات: 4 و5 و4 و4 نجوم (أرقام مثال ثابتة). احسب متوسط التقييم وقربه لرقم عشري واحد — ويعني كام في المية من 5 نجوم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"التقييم الأول","B1":4,"A2":"التقييم التاني","B2":5,"A3":"التقييم التالت","B3":4,"A4":"التقييم الرابع","B4":4,"A5":"متوسط التقييم","A6":"المتوسط مقرب لرقم عشري","A7":"المتوسط في المية"},
@@ -12405,7 +12408,7 @@ var MXL_RTG=[
   {cell:"B6",ask:"في B6: المتوسط مقرب لرقم عشري واحد — ROUND على المتوسط.",raw:"ROUND",ans:"=ROUND(B5,1)",hint:"=ROUND(B5,1)",need:4.3,alt:{B2:4},altNeed:4},
   {cell:"B7",ask:"في B7: المتوسط في المية — المتوسط ÷ 5 × 100.",raw:"B5",ans:"=B5/5*100",hint:"=B5/5*100",need:85,alt:{B2:4},altNeed:80}
  ]},
-{icon:"🛒",t:"تقييم جديد نزل",tag:"تقييم واحد بيأثر قد إيه",
+{icon:ico("cart"),t:"تقييم جديد نزل",tag:"تقييم واحد بيأثر قد إيه",
  brief:"منتج متوسطه 4.5 نجمة من 6 تقييمات، ونزل عليه تقييم جديد 2 نجمة (مثال ثابت). احسب مجموع النجوم الحالي والمجموع بعد التقييم الجديد — والمتوسط الجديد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المتوسط الحالي","B1":4.5,"A2":"عدد التقييمات الحالي","B2":6,"A3":"التقييم الجديد","B3":2,"A4":"مجموع النجوم الحالي","A5":"المجموع بعد التقييم الجديد","A6":"المتوسط الجديد"},
@@ -12414,7 +12417,7 @@ var MXL_RTG=[
   {cell:"B5",ask:"في B5: المجموع بعد التقييم الجديد — المجموع الحالي + التقييم الجديد.",raw:"B4",ans:"=B4+B3",hint:"=B4+B3",need:29,alt:{B3:5},altNeed:32},
   {cell:"B6",ask:"في B6: المتوسط الجديد — المجموع الجديد ÷ (العدد الحالي + 1).",raw:"B5",ans:"=B5/(B2+1)",hint:"=B5/(B2+1)",need:4.143,alt:{B3:5},altNeed:4.571}
  ]},
-{icon:"🏨",t:"فندق على موقعين",tag:"المتوسط الموزون",
+{icon:ico("house"),t:"فندق على موقعين",tag:"المتوسط الموزون",
  brief:"فندق متوسطه 4.2 من 50 تقييم على موقع، و4.6 من 10 تقييمات على موقع تاني (أرقام مثال). المتوسط العام مش (4.2+4.6)÷2! احسب مجموع النجوم الكلي والعدد الكلي والمتوسط الصح.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"متوسط الموقع الأول","B1":4.2,"A2":"عدد تقييماته","B2":50,"A3":"متوسط الموقع التاني","B3":4.6,"A4":"عدد تقييماته","B4":10,"A5":"مجموع النجوم الكلي","A6":"عدد التقييمات الكلي","A7":"المتوسط العام الصح"},
@@ -12423,7 +12426,7 @@ var MXL_RTG=[
   {cell:"B6",ask:"في B6: عدد التقييمات الكلي — عدد الأول + عدد التاني.",raw:"B2",ans:"=B2+B4",hint:"=B2+B4",need:60,alt:{B4:100},altNeed:150},
   {cell:"B7",ask:"في B7: المتوسط العام الصح — المجموع الكلي ÷ العدد الكلي. لاحظ إنه أقرب للموقع اللي عليه تقييمات أكتر.",raw:"B5",ans:"=B5/B6",hint:"=B5/B6",need:4.267,alt:{B4:100},altNeed:4.467}
  ]},
-{icon:"🎬",t:"عايز يوصل 4 نجوم",tag:"المطلوب من التقييم الجاي",
+{icon:ico("video"),t:"عايز يوصل 4 نجوم",tag:"المطلوب من التقييم الجاي",
  brief:"فيلم متوسطه 3.8 من 5 تقييمات، وصاحبه عايز يوصل بيه لـ4 نجوم بعد تقييم جديد واحد (مثال ثابت). احسب المجموع الحالي والمجموع المطلوب — والتقييم اللي محتاجه. هتفاجئك النتيجة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المتوسط الحالي","B1":3.8,"A2":"عدد التقييمات الحالي","B2":5,"A3":"المتوسط المستهدف","B3":4,"A4":"مجموع النجوم الحالي","A5":"المجموع المطلوب بعد تقييم جديد","A6":"التقييم المطلوب في الجديد"},
@@ -12432,7 +12435,7 @@ var MXL_RTG=[
   {cell:"B5",ask:"في B5: المجموع المطلوب بعد تقييم جديد — المستهدف × (العدد + 1).",raw:"B3",ans:"=B3*(B2+1)",hint:"=B3*(B2+1)",need:24,alt:{B3:4.5},altNeed:27},
   {cell:"B6",ask:"في B6: التقييم المطلوب في الجديد — المطلوب − الحالي. لو طلع أكتر من 5 يبقى الهدف مستحيل بتقييم واحد.",raw:"B5",ans:"=B5-B4",hint:"=B5-B4",need:5,alt:{B3:4.5},altNeed:8}
  ]},
-{icon:"📊",t:"تقييمات القناة",tag:"المجموع والمتوسط",
+{icon:ico("chart"),t:"تقييمات القناة",tag:"المجموع والمتوسط",
  brief:"4 فيديوهات على قناة تقييمهم 4.5 و3.5 و5 و4 نجوم (أرقام مثال). احسب مجموع النجوم والمتوسط — والمتوسط مقرب لرقم عشري واحد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"تقييم الفيديو الأول","B1":4.5,"A2":"تقييم الفيديو التاني","B2":3.5,"A3":"تقييم الفيديو التالت","B3":5,"A4":"تقييم الفيديو الرابع","B4":4,"A5":"مجموع النجوم","A6":"متوسط التقييم","A7":"المتوسط مقرب لرقم عشري"},
@@ -12469,7 +12472,7 @@ function mxlRtg(){
  setV("mxlRtg");mxCat=-1;setT("متوسط التقييمات");setBack(true);
  var done=(store.rtg&&store.rtg.done)||{};
  var dn=0;MXL_RTG.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⭐ متوسط التقييمات</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("star")+' متوسط التقييمات</h3>'
  +'<div class="sub">النجوم بتتحسب إزاي؟ المتوسط = المجموع ÷ العدد — وتأثير التقييم الجديد والمتوسط الموزون بين موقعين والهدف المستحيل. 5 حالات بأرقام مثال ثابتة للتعليم مش تقييمات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_RTG.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxrtgc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -12483,7 +12486,7 @@ function mxlRtgCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⭐ التقييمات خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل المتوسطات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("star")+' التقييمات خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل المتوسطات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="rtBack">رجوع للحالات</button>'+(ci<MXL_RTG.length-1?'<button class="btn g" id="rtNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -12495,7 +12498,7 @@ function mxlRtgCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("rtg",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -12532,7 +12535,7 @@ window.MXL_RTG=MXL_RTG;
 
 /* ===== v133: فاتورة الكشك (kiosk receipt math, fixed example numbers) ===== */
 var MXL_KSH=[
-{icon:"🥤",t:"فاتورة المشروبات",tag:"كمية × سعر",
+{icon:ico("cake"),t:"فاتورة المشروبات",tag:"كمية × سعر",
  brief:"زبون طلب 2 شاي بـ5 جنيه للواحد و3 عصير بـ10 للواحد (أرقام مثال ثابتة). احسب حساب الشاي وحساب العصير — وإجمالي الفاتورة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الشاي","B1":2,"A2":"سعر الشاي","B2":5,"A3":"عدد العصير","B3":3,"A4":"سعر العصير","B4":10,"A5":"حساب الشاي","A6":"حساب العصير","A7":"إجمالي الفاتورة"},
@@ -12541,7 +12544,7 @@ var MXL_KSH=[
   {cell:"B6",ask:"في B6: حساب العصير — العدد × السعر.",raw:"B3",ans:"=B3*B4",hint:"=B3*B4",need:30,alt:{B4:12},altNeed:36},
   {cell:"B7",ask:"في B7: إجمالي الفاتورة — حساب الشاي زائد حساب العصير.",raw:"B5",ans:"=B5+B6",hint:"=B5+B6",need:40,alt:{B4:12},altNeed:46}
  ]},
-{icon:"🍞",t:"فاتورة الفطار",tag:"صنفين على فاتورة واحدة",
+{icon:ico("cake"),t:"فاتورة الفطار",tag:"صنفين على فاتورة واحدة",
  brief:"طلب فطار: 2 طبق بـ15 جنيه للطبق و3 عصير بـ7 للواحد (مثال ثابت). احسب حساب الأكل وحساب المشروبات — والإجمالي كله.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الأطباق","B1":2,"A2":"سعر الطبق","B2":15,"A3":"عدد العصير","B3":3,"A4":"سعر العصير","B4":7,"A5":"حساب الأكل","A6":"حساب المشروبات","A7":"الإجمالي كله"},
@@ -12550,7 +12553,7 @@ var MXL_KSH=[
   {cell:"B6",ask:"في B6: حساب المشروبات — العدد × السعر.",raw:"B3",ans:"=B3*B4",hint:"=B3*B4",need:21,alt:{B3:4},altNeed:28},
   {cell:"B7",ask:"في B7: الإجمالي كله — حساب الأكل زائد حساب المشروبات.",raw:"B5",ans:"=B5+B6",hint:"=B5+B6",need:51,alt:{B3:4},altNeed:58}
  ]},
-{icon:"💵",t:"الباقي من الورقة",tag:"الزبون دفع بكام",
+{icon:ico("cash"),t:"الباقي من الورقة",tag:"الزبون دفع بكام",
  brief:"زبون اشترى 4 علب بـ13 جنيه للعلبة ودفع ورقة 100 (أرقام مثال). احسب إجمالي الحساب والباقي اللي هيرجعه — ويبقى معاه كام لو زاد علبة تانية.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر العلبة","B1":13,"A2":"عدد العلب","B2":4,"A3":"الورقة اللي دفعها","B3":100,"A4":"إجمالي الحساب","A5":"الباقي من الورقة","A6":"الباقي لو زاد علبة"},
@@ -12559,7 +12562,7 @@ var MXL_KSH=[
   {cell:"B5",ask:"في B5: الباقي من الورقة — الورقة اللي دفعها ناقص الحساب.",raw:"B3",ans:"=B3-B4",hint:"=B3-B4",need:48,alt:{B3:200},altNeed:148},
   {cell:"B6",ask:"في B6: الباقي لو زاد علبة تانية — الباقي ناقص سعر العلبة.",raw:"B5",ans:"=B5-B1",hint:"=B5-B1",need:35,alt:{B2:6},altNeed:9}
  ]},
-{icon:"📦",t:"توريد بالجملة",tag:"الربح من البيع بالتجزئة",
+{icon:ico("box"),t:"توريد بالجملة",tag:"الربح من البيع بالتجزئة",
  brief:"الكشك اشترى 5 كراتين بالجملة، الكرتونة بـ70 جنيه وفيها 12 علبة، وهيبيع العلبة بـ7 جنيه (أرقام مثال). احسب إجمالي العلب ومبيعات البيع بالتجزئة — والربح بعد ما تخصم تكلفة الجملة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الكراتين","B1":5,"A2":"العلب في الكرتونة","B2":12,"A3":"سعر بيع العلبة","B3":7,"A4":"سعر الكرتونة بالجملة","B4":70,"A5":"إجمالي العلب","A6":"مبيعات التجزئة","A7":"الربح"},
@@ -12568,7 +12571,7 @@ var MXL_KSH=[
   {cell:"B6",ask:"في B6: مبيعات التجزئة — إجمالي العلب × سعر بيع العلبة.",raw:"B5",ans:"=B5*B3",hint:"=B5*B3",need:420,alt:{B1:6},altNeed:504},
   {cell:"B7",ask:"في B7: الربح — مبيعات التجزئة ناقص (عدد الكراتين × سعر الجملة).",raw:"B6",ans:"=B6-B1*B4",hint:"=B6-B1*B4",need:70,alt:{B3:8},altNeed:130}
  ]},
-{icon:"🧾",t:"الخصم على الفاتورة",tag:"المدفوع يكفي ولا لأ",
+{icon:ico("receipt"),t:"الخصم على الفاتورة",tag:"المدفوع يكفي ولا لأ",
  brief:"زبون فاتورته 240 جنيه والكشك عامل خصم 10%، والزبون معاه 200 جنيه (مثال ثابت). احسب قيمة الخصم والإجمالي بعده — وشوف الـ200 تكفي ولا لأ.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الفاتورة قبل الخصم","B1":240,"A2":"نسبة الخصم","B2":0.1,"A3":"اللي مع الزبون","B3":200,"A4":"قيمة الخصم","A5":"الإجمالي بعد الخصم","A6":"الباقي من المدفوع"},
@@ -12605,7 +12608,7 @@ function mxlKsh(){
  setV("mxlKsh");mxCat=-1;setT("فاتورة الكشك");setBack(true);
  var done=(store.ksh&&store.ksh.done)||{};
  var dn=0;MXL_KSH.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧾 فاتورة الكشك</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("receipt")+' فاتورة الكشك</h3>'
  +'<div class="sub">الفاتورة بتتحسب إزاي؟ كل صنف = العدد × السعر، والإجمالي = مجموع الأصناف — والباقي من الورقة والربح من الجملة والخصم. 5 فواتير بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_KSH.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxkshc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -12619,7 +12622,7 @@ function mxlKshCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧾 الفاتورة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الفواتير اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("receipt")+' الفاتورة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الفواتير اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="ksBack">رجوع للفواتير</button>'+(ci<MXL_KSH.length-1?'<button class="btn g" id="ksNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -12631,7 +12634,7 @@ function mxlKshCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("ksh",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -12668,7 +12671,7 @@ window.MXL_KSH=MXL_KSH;
 
 /* ===== v134: تحدي الخطوات (step-goal math, fixed example numbers) ===== */
 var MXL_STW=[
-{icon:"🚶",t:"تحدي النهاردة",tag:"النسبة من الهدف",
+{icon:ico("walk"),t:"تحدي النهاردة",tag:"النسبة من الهدف",
  brief:"هدفك 10 آلاف خطوة في اليوم ومشيت لحد دلوقتي 6500 خطوة، وبتتخطى 100 خطوة في الدقيقة (أرقام مثال ثابتة). احسب نسبتك من الهدف والخطوات الفاضلة — والفاضل بالدقايق.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"هدف اليوم بالخطوات","B1":10000,"A2":"خطواتك لحد دلوقتي","B2":6500,"A3":"معدل الخطى (خطوة في الدقيقة)","B3":100,"A4":"النسبة من الهدف %","A5":"الخطوات الفاضلة","A6":"الفاضل بالدقايق"},
@@ -12677,7 +12680,7 @@ var MXL_STW=[
   {cell:"B5",ask:"في B5: الخطوات الفاضلة — الهدف ناقص خطواتك.",raw:"B1",ans:"=B1-B2",hint:"=B1-B2",need:3500,alt:{B2:7200},altNeed:2800},
   {cell:"B6",ask:"في B6: الفاضل بالدقايق — الخطوات الفاضلة ÷ معدل الخطى.",raw:"B5",ans:"=B5/B3",hint:"=B5/B3",need:35,alt:{B3:125},altNeed:28}
  ]},
-{icon:"📅",t:"متوسط الأسبوع",tag:"المتوسط والهدف",
+{icon:ico("calendar"),t:"متوسط الأسبوع",tag:"المتوسط والهدف",
  brief:"خطواتك آخر 4 أيام: 8000 و12000 و6000 و10000 (مثال ثابت). احسب مجموع الأسبوع والمتوسط اليومي — والفرق بين المتوسط وهدف الـ10 آلاف.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"خطوات اليوم الأول","B1":8000,"A2":"خطوات اليوم التاني","B2":12000,"A3":"خطوات اليوم التالت","B3":6000,"A4":"خطوات اليوم الرابع","B4":10000,"A5":"مجموع الأسبوع","A6":"المتوسط اليومي","A7":"الفرق عن هدف الـ10 آلاف"},
@@ -12686,7 +12689,7 @@ var MXL_STW=[
   {cell:"B6",ask:"في B6: المتوسط اليومي بدالة AVERAGE على نفس الخانات.",raw:"AVERAGE",ans:"=AVERAGE(B1:B4)",hint:"=AVERAGE(B1:B4)",need:9000,alt:{B2:11000},altNeed:8750},
   {cell:"B7",ask:"في B7: الفرق عن الهدف — المتوسط ناقص 10000. سالب يعني متوسطك تحت الهدف.",raw:"B6",ans:"=B6-10000",hint:"=B6-10000",need:-1000,alt:{B1:13000},altNeed:250}
  ]},
-{icon:"🏃",t:"أسبوع التحدي",tag:"المطلوب يوميًا في الباقي",
+{icon:ico("run"),t:"أسبوع التحدي",tag:"المطلوب يوميًا في الباقي",
  brief:"تحدي الأسبوع: 70 ألف خطوة في 7 أيام. خلّصت 4 أيام بمجموع 36 ألف خطوة (مثال ثابت). احسب الفاضل من الهدف والأيام الباقية — وكام خطوة مطلوبة كل يوم في اللي باقي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الهدف الأسبوعي","B1":70000,"A2":"الأيام اللي خلصت","B2":4,"A3":"خطوات الأيام اللي فاتت","B3":36000,"A4":"الفاضل من الهدف","A5":"الأيام الباقية","A6":"المطلوب يوميًا في الباقي"},
@@ -12695,7 +12698,7 @@ var MXL_STW=[
   {cell:"B5",ask:"في B5: الأيام الباقية — 7 ناقص الأيام اللي خلصت.",raw:"B2",ans:"=7-B2",hint:"=7-B2",need:3,alt:{B2:5},altNeed:2},
   {cell:"B6",ask:"في B6: المطلوب يوميًا في الباقي — الفاضل ÷ الأيام الباقية. هيطلع كسر، ده طبيعي.",raw:"B4",ans:"=B4/B5",hint:"=B4/B5",need:11333.333,alt:{B3:40000},altNeed:10000}
  ]},
-{icon:"⚖️",t:"مين عدى الهدف؟",tag:"مقارنة نسبتين",
+{icon:ico("scales"),t:"مين عدى الهدف؟",tag:"مقارنة نسبتين",
  brief:"أحمد مشى 9800 خطوة وهدفه 10000، وسارة مشيت 12300 وهدفها 12000 (أرقام مثال). مين نسبته أعلى من هدفه؟ احسب نسبة كل واحد — والفرق بينهم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"خطوات أحمد","B1":9800,"A2":"هدف أحمد","B2":10000,"A3":"خطوات سارة","B3":12300,"A4":"هدف سارة","B4":12000,"A5":"نسبة أحمد %","A6":"نسبة سارة %","A7":"الفرق بين النسبتين"},
@@ -12704,7 +12707,7 @@ var MXL_STW=[
   {cell:"B6",ask:"في B6: نسبة سارة — خطواتها ÷ هدفها × 100.",raw:"B3",ans:"=B3/B4*100",hint:"=B3/B4*100",need:102.5,alt:{B3:13200},altNeed:110},
   {cell:"B7",ask:"في B7: الفرق بين النسبتين — نسبة سارة ناقص نسبة أحمد. سالب يعني أحمد أعلى.",raw:"B6",ans:"=B6-B5",hint:"=B6-B5",need:4.5,alt:{B1:10500},altNeed:-2.5}
  ]},
-{icon:"🪜",t:"السعرات والمسافة",tag:"الخطوات بتحرق قد إيه",
+{icon:ico("numbers"),t:"السعرات والمسافة",tag:"الخطوات بتحرق قد إيه",
  brief:"مشيت النهاردة 8500 خطوة. كل 1000 خطوة بتحرق 40 سعرة تقريبًا، وطول خطوتك 0.75 متر (أرقام مثال). احسب السعرات المحروقة والمسافة بالمتر — وبعدين بالكيلو.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"خطوات النهاردة","B1":8500,"A2":"سعرات لكل 1000 خطوة","B2":40,"A3":"طول الخطوة بالمتر","B3":0.75,"A4":"السعرات المحروقة","A5":"المسافة بالمتر","A6":"المسافة بالكيلو"},
@@ -12741,7 +12744,7 @@ function mxlStw(){
  setV("mxlStw");mxCat=-1;setT("تحدي الخطوات");setBack(true);
  var done=(store.stw&&store.stw.done)||{};
  var dn=0;MXL_STW.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏃 تحدي الخطوات</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("run")+' تحدي الخطوات</h3>'
  +'<div class="sub">هدفك العشر تلاف خطوة بقى قد إيه؟ النسبة من الهدف والخطوات الفاضلة ومتوسط الأسبوع والمطلوب يوميًا — وحتى السعرات والمسافة. 5 تحديات بأرقام مثال ثابتة للتعليم مش بيانات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_STW.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxstwc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -12755,7 +12758,7 @@ function mxlStwCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏃 التحدي خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الخطوات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("run")+' التحدي خلص ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الخطوات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="swBack">رجوع للتحديات</button>'+(ci<MXL_STW.length-1?'<button class="btn g" id="swNext">اللي بعده ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -12767,7 +12770,7 @@ function mxlStwCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("stw",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -12804,7 +12807,7 @@ window.MXL_STW=MXL_STW;
 
 /* ===== v135: فاتورة الكهربا بالشرائح (tiered electricity bill math, fixed example numbers) ===== */
 var MXL_KHR=[
-{icon:"💡",t:"بيت تحت الشريحة",tag:"كله على السعر الرخيص",
+{icon:ico("bulb"),t:"بيت تحت الشريحة",tag:"كله على السعر الرخيص",
  brief:"بيت استهلك 80 كيلووات في الشهر. الشريحة الأولى لحد 100 كيلووات والكيلووات فيها بـ0.5 جنيه (أرقام مثال ثابتة). احسب الفاتورة — وقد إيه فاضل لحد ما يعدي الشريحة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"استهلاك الشهر بالكيلووات","B1":80,"A2":"حد الشريحة الأولى","B2":100,"A3":"سعر الكيلووات في الشريحة الأولى","B3":0.5,"A4":"فاتورة الشهر","A5":"الفاضل لحد الشريحة","A6":"تكلفة الشريحة الأولى كاملة"},
@@ -12813,7 +12816,7 @@ var MXL_KHR=[
   {cell:"B5",ask:"في B5: الفاضل لحد الشريحة — حد الشريحة ناقص الاستهلاك.",raw:"B2",ans:"=B2-B1",hint:"=B2-B1",need:20,alt:{B1:90},altNeed:10},
   {cell:"B6",ask:"في B6: تكلفة الشريحة الأولى كاملة — حد الشريحة × سعرها.",raw:"B2",ans:"=B2*B3",hint:"=B2*B3",need:50,alt:{B3:0.75},altNeed:75}
  ]},
-{icon:"🏠",t:"عدى الشريحة",tag:"الزيادة بتتسعّر أغلى",
+{icon:ico("house"),t:"عدى الشريحة",tag:"الزيادة بتتسعّر أغلى",
  brief:"بيت استهلك 140 كيلووات. أول 100 بـ0.5 جنيه للكيلووات، واللي فوقهم بـ1 جنيه (مثال ثابت). احسب حساب الشريحة الأولى وكيلووات الزيادة — وإجمالي الفاتورة على الجزأين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"استهلاك الشهر بالكيلووات","B1":140,"A2":"حد الشريحة الأولى","B2":100,"A3":"سعر الشريحة الأولى","B3":0.5,"A4":"سعر الشريحة التانية","B4":1,"A5":"حساب الشريحة الأولى","A6":"كيلووات الشريحة التانية","A7":"إجمالي الفاتورة"},
@@ -12822,7 +12825,7 @@ var MXL_KHR=[
   {cell:"B6",ask:"في B6: كيلووات الشريحة التانية — الاستهلاك كله ناقص حد الشريحة.",raw:"B1",ans:"=B1-B2",hint:"=B1-B2",need:40,alt:{B1:160},altNeed:60},
   {cell:"B7",ask:"في B7: إجمالي الفاتورة — حساب الشريحة الأولى + كيلووات الزيادة × سعر الشريحة التانية.",raw:"B5",ans:"=B5+B6*B4",hint:"=B5+B6*B4",need:90,alt:{B1:160},altNeed:110}
  ]},
-{icon:"⚖️",t:"شقتين على الحد",tag:"10 كيلووات فرقهم كام",
+{icon:ico("scales"),t:"شقتين على الحد",tag:"10 كيلووات فرقهم كام",
  brief:"شقتين: الأولى استهلكت 95 كيلووات والتانية 105. الحد 100: الأولى كيلوواتها بـ0.5 والتانية بتدفع الزيادة بـ1 (أرقام مثال). احسب فاتورة كل واحدة — والفرق بينهم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"استهلاك الشقة الأولى","B1":95,"A2":"استهلاك الشقة التانية","B2":105,"A3":"حد الشريحة الأولى","B3":100,"A4":"سعر الشريحة الأولى","B4":0.5,"A5":"سعر الشريحة التانية","B5":1,"A6":"فاتورة الشقة الأولى","A7":"فاتورة الشقة التانية","A8":"الفرق بين الفاتورتين"},
@@ -12831,7 +12834,7 @@ var MXL_KHR=[
   {cell:"B7",ask:"في B7: فاتورة التانية — حد الشريحة × سعرها + (استهلاكها − الحد) × سعر الشريحة التانية.",raw:"B3",ans:"=B3*B4+(B2-B3)*B5",hint:"=B3*B4+(B2-B3)*B5",need:55,alt:{B2:115},altNeed:65},
   {cell:"B8",ask:"في B8: الفرق بين الفاتورتين — التانية ناقص الأولى. 10 كيلووات بس فرقهم.",raw:"B7",ans:"=B7-B6",hint:"=B7-B6",need:7.5,alt:{B1:90},altNeed:10}
  ]},
-{icon:"🌡️",t:"تكييف الصيف",tag:"الجهاز الواحد بيكلف قد إيه",
+{icon:ico("temp"),t:"تكييف الصيف",tag:"الجهاز الواحد بيكلف قد إيه",
  brief:"التكييف بيسحب 1.5 كيلووات في الساعة، شغال 6 ساعات يوميًا طول 30 يوم، وسعر الكيلووات 1 جنيه (مثال ثابت). احسب استهلاك اليوم واستهلاك الشهر — وتكلفة الشهر بالجنيه.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"استهلاك التكييف في الساعة","B1":1.5,"A2":"ساعات التشغيل في اليوم","B2":6,"A3":"أيام الشهر","B3":30,"A4":"سعر الكيلووات","B4":1,"A5":"استهلاك اليوم","A6":"استهلاك الشهر","A7":"تكلفة الشهر"},
@@ -12840,7 +12843,7 @@ var MXL_KHR=[
   {cell:"B6",ask:"في B6: استهلاك الشهر — استهلاك اليوم × عدد الأيام.",raw:"B5",ans:"=B5*B3",hint:"=B5*B3",need:270,alt:{B2:8},altNeed:360},
   {cell:"B7",ask:"في B7: تكلفة الشهر — استهلاك الشهر × سعر الكيلووات.",raw:"B6",ans:"=B6*B4",hint:"=B6*B4",need:270,alt:{B4:1.5},altNeed:405}
  ]},
-{icon:"🔌",t:"وفّر وارجع للشريحة",tag:"الترشيد بينزل بالفاتورة",
+{icon:ico("plug"),t:"وفّر وارجع للشريحة",tag:"الترشيد بينزل بالفاتورة",
  brief:"بيت استهلاكه 120 كيلووات يعني 20 كيلووات منه بالسعر الغالي. لو وفّر 30% هيرجع كله للشريحة الرخيصة بـ0.5 (أرقام مثال). احسب الكيلووات الموَّفرة والاستهلاك الجديد — والفاتورة الجديدة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاستهلاك الحالي","B1":120,"A2":"نسبة التوفير","B2":0.3,"A3":"سعر الشريحة الأولى","B3":0.5,"A4":"حد الشريحة الأولى","B4":100,"A5":"الكيلووات الموَّفرة","A6":"الاستهلاك بعد التوفير","A7":"الفاتورة الجديدة"},
@@ -12877,7 +12880,7 @@ function mxlKhr(){
  setV("mxlKhr");mxCat=-1;setT("فاتورة الكهربا بالشرائح");setBack(true);
  var done=(store.khr&&store.khr.done)||{};
  var dn=0;MXL_KHR.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💡 فاتورة الكهربا بالشرائح</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bulb")+' فاتورة الكهربا بالشرائح</h3>'
  +'<div class="sub">الشرائح يعني إيه؟ اللي تحت الحد بسعر رخيص واللي فوقه بسعر أغلى — و10 كيلووات زيادة ممكن تفرق كتير. 5 حالات بأرقام مثال ثابتة للتعليم مش تسعيرة حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_KHR.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxkhrc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -12891,7 +12894,7 @@ function mxlKhrCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💡 الفاتورة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الفواتير اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bulb")+' الفاتورة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الفواتير اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="khBack">رجوع للحالات</button>'+(ci<MXL_KHR.length-1?'<button class="btn g" id="khNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -12903,7 +12906,7 @@ function mxlKhrCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("khr",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -12940,7 +12943,7 @@ window.MXL_KHR=MXL_KHR;
 
 /* ===== v136: درجات الفصل (class grades math, fixed example numbers) ===== */
 var MXL_DRG=[
-{icon:"📚",t:"مجموع المواد",tag:"المجموع والمتوسط",
+{icon:ico("books"),t:"مجموع المواد",tag:"المجموع والمتوسط",
  brief:"طالب جاب في 4 مواد: 80 و90 و70 و85 (أرقام مثال ثابتة). احسب المجموع والمتوسط — والفرق بين المتوسط وتقدير الامتياز (85).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المادة الأولى","B1":80,"A2":"المادة التانية","B2":90,"A3":"المادة التالته","B3":70,"A4":"المادة الرابعة","B4":85,"A5":"المجموع","A6":"المتوسط","A7":"الفرق عن الامتياز (85)"},
@@ -12949,7 +12952,7 @@ var MXL_DRG=[
   {cell:"B6",ask:"في B6: المتوسط بدالة AVERAGE على نفس الخانات.",raw:"AVERAGE",ans:"=AVERAGE(B1:B4)",hint:"=AVERAGE(B1:B4)",need:81.25,alt:{B2:95},altNeed:82.5},
   {cell:"B7",ask:"في B7: الفرق عن الامتياز — المتوسط ناقص 85. سالب يعني لسه تحت الامتياز.",raw:"B6",ans:"=B6-85",hint:"=B6-85",need:-3.75,alt:{B2:100},altNeed:-1.25}
  ]},
-{icon:"🎯",t:"المطلوب في المادة الأخيرة",tag:"عايز توصل لمتوسط كام",
+{icon:ico("target"),t:"المطلوب في المادة الأخيرة",tag:"عايز توصل لمتوسط كام",
  brief:"طالب خلّص 3 مواد: 70 و80 و75، وعايز متوسط 75 على الـ4 مواد (مثال ثابت). احسب مجموع اللي خلص والمجموع المستهدف — والدرجة المطلوبة في المادة الأخيرة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المادة الأولى","B1":70,"A2":"المادة التانية","B2":80,"A3":"المادة التالته","B3":75,"A4":"المتوسط المستهدف","B4":75,"A5":"مجموع اللي خلص","A6":"المجموع المستهدف على 4 مواد","A7":"المطلوب في المادة الأخيرة"},
@@ -12958,7 +12961,7 @@ var MXL_DRG=[
   {cell:"B6",ask:"في B6: المجموع المستهدف — المتوسط المستهدف × 4 مواد.",raw:"B4",ans:"=B4*4",hint:"=B4*4",need:300,alt:{B4:80},altNeed:320},
   {cell:"B7",ask:"في B7: المطلوب في الأخيرة — المستهدف ناقص اللي خلص. لو طلع فوق 100 يبقى الهدف مستحيل.",raw:"B6",ans:"=B6-B5",hint:"=B6-B5",need:75,alt:{B4:80},altNeed:95}
  ]},
-{icon:"✅",t:"على حد النجاح",tag:"فوق الخمسين ولا تحتها",
+{icon:ico("checkbadge"),t:"على حد النجاح",tag:"فوق الخمسين ولا تحتها",
  brief:"طالب جاب 45 و60 و55 و30 في 4 مواد، والنجاح من متوسط 50 (مثال ثابت). احسب المتوسط والفرق عن حد النجاح — وكام درجة ناقصاه في المجموع عشان يعدي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المادة الأولى","B1":45,"A2":"المادة التانية","B2":60,"A3":"المادة التالته","B3":55,"A4":"المادة الرابعة","B4":30,"A5":"المتوسط","A6":"الفرق عن حد النجاح (50)","A7":"الدرجات الناقصة في المجموع"},
@@ -12967,7 +12970,7 @@ var MXL_DRG=[
   {cell:"B6",ask:"في B6: الفرق عن حد النجاح — المتوسط ناقص 50. سالب يعني راسب.",raw:"B5",ans:"=B5-50",hint:"=B5-50",need:-2.5,alt:{B4:40},altNeed:0},
   {cell:"B7",ask:"في B7: الدرجات الناقصة في المجموع — (50 − المتوسط) × 4 مواد. دي اللي لازم تتعوض.",raw:"B5",ans:"=(50-B5)*4",hint:"=(50-B5)*4",need:10,alt:{B4:40},altNeed:0}
  ]},
-{icon:"📊",t:"أعمال السنة والامتحان",tag:"كل جزء بوزنه",
+{icon:ico("chart"),t:"أعمال السنة والامتحان",tag:"كل جزء بوزنه",
  brief:"التقدير النهائي: أعمال السنة وزنها 40% والامتحان 60%. طالب جاب 85 في الأعمال و60 في الامتحان (أرقام مثال). احسب مساهمة كل جزء — والتقدير النهائي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"درجة أعمال السنة","B1":85,"A2":"درجة الامتحان","B2":60,"A3":"وزن أعمال السنة","B3":0.4,"A4":"وزن الامتحان","B4":0.6,"A5":"مساهمة الأعمال","A6":"مساهمة الامتحان","A7":"التقدير النهائي"},
@@ -12976,7 +12979,7 @@ var MXL_DRG=[
   {cell:"B6",ask:"في B6: مساهمة الامتحان — درجة الامتحان × وزنه.",raw:"B2",ans:"=B2*B4",hint:"=B2*B4",need:36,alt:{B2:70},altNeed:42},
   {cell:"B7",ask:"في B7: التقدير النهائي — مساهمة الأعمال زائد مساهمة الامتحان.",raw:"B5",ans:"=B5+B6",hint:"=B5+B6",need:70,alt:{B2:70},altNeed:76}
  ]},
-{icon:"🚪",t:"حد الغياب",tag:"الغياب يمنع الامتحان",
+{icon:ico("house"),t:"حد الغياب",tag:"الغياب يمنع الامتحان",
  brief:"السنة فيها 60 يوم دراسة، وطالب غاب 8 أيام. القاعدة: الغياب فوق 15% بيمنع دخول الامتحان (مثال ثابت). احسب نسبة الغياب والفرق عن الحد — وكام يوم غياب فاضل قبل ما يتمنع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"أيام الدراسة","B1":60,"A2":"أيام الغياب","B2":8,"A3":"حد الغياب المسموح","B3":0.15,"A4":"نسبة الغياب","A5":"الفرق عن الحد","A6":"أيام الغياب الفاضلة"},
@@ -13013,7 +13016,7 @@ function mxlDrg(){
  setV("mxlDrg");mxCat=-1;setT("درجات الفصل");setBack(true);
  var done=(store.drg&&store.drg.done)||{};
  var dn=0;MXL_DRG.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎓 درجات الفصل</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("grad")+' درجات الفصل</h3>'
  +'<div class="sub">المجموع والمتوسط بيتحسبوا إزاي؟ والمطلوب في المادة الأخيرة عشان توصل للهدف — وحد النجاح وأوزان أعمال السنة وحد الغياب. 5 حالات بأرقام مثال ثابتة للتعليم مش درجات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_DRG.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxdrgc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -13027,7 +13030,7 @@ function mxlDrgCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎓 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الدرجات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("grad")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الدرجات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="dgBack">رجوع للحالات</button>'+(ci<MXL_DRG.length-1?'<button class="btn g" id="dgNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -13039,7 +13042,7 @@ function mxlDrgCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("drg",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -13076,7 +13079,7 @@ window.MXL_DRG=MXL_DRG;
 
 /* ===== v137: باقة النت (data bundle math, fixed example numbers) ===== */
 var MXL_BQT=[
-{icon:"📊",t:"استهلاك الأسبوع",tag:"المجموع والمتوسط اليومي",
+{icon:ico("chart"),t:"استهلاك الأسبوع",tag:"المجموع والمتوسط اليومي",
  brief:"سجلت استهلاكك اليومي أسبوع كامل بالجيجا: 1.2 و0.8 و1.5 و2 و0.9 و1.1 و1.5 (أرقام مثال ثابتة). احسب مجموع الأسبوع والمتوسط اليومي — وأكبر يوم استهلاك.",
  hdr:["اليوم","الجيجا"],cols:["A","B"],
  cells:{"A1":"الأحد","B1":1.2,"A2":"الاتنين","B2":0.8,"A3":"التلات","B3":1.5,"A4":"الأربع","B4":2,"A5":"الخميس","B5":0.9,"A6":"الجمعة","B6":1.1,"A7":"السبت","B7":1.5,"A8":"مجموع الأسبوع","A9":"المتوسط اليومي","A10":"أكبر يوم استهلاك"},
@@ -13085,7 +13088,7 @@ var MXL_BQT=[
   {cell:"B9",ask:"في B9: المتوسط اليومي بدالة AVERAGE على نفس الخانات.",raw:"AVERAGE",ans:"=AVERAGE(B1:B7)",hint:"=AVERAGE(B1:B7)",need:1.2857,alt:{B4:2.5},altNeed:1.3571},
   {cell:"B10",ask:"في B10: أكبر يوم استهلاك بدالة MAX على نفس الخانات.",raw:"MAX",ans:"=MAX(B1:B7)",hint:"=MAX(B1:B7)",need:2,alt:{B4:2.5},altNeed:2.5}
  ]},
-{icon:"📦",t:"الفاضل من الباقة",tag:"الباقة بتكفي قد إيه",
+{icon:ico("box"),t:"الفاضل من الباقة",tag:"الباقة بتكفي قد إيه",
  brief:"باقتك 40 جيجا في الشهر، واستهلكت لحد دلوقتي 26.5 جيجا (أرقام مثال ثابتة). احسب نسبة الاستهلاك من الباقة والفاضل — وميزانية الجيجا اليومية لو فاضل 10 أيام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"حجم الباقة (جيجا)","B1":40,"A2":"المستهلك لحد دلوقتي","B2":26.5,"A3":"نسبة الاستهلاك","A4":"الفاضل من الباقة","A5":"الأيام الباقية","B5":10,"A6":"ميزانية الجيجا اليومية"},
@@ -13094,7 +13097,7 @@ var MXL_BQT=[
   {cell:"B4",ask:"في B4: الفاضل من الباقة — حجم الباقة ناقص المستهلك.",raw:"B1",ans:"=B1-B2",hint:"=B1-B2",need:13.5,alt:{B2:30},altNeed:10},
   {cell:"B6",ask:"في B6: ميزانية الجيجا اليومية — الفاضل ÷ الأيام الباقية.",raw:"B4",ans:"=B4/B5",hint:"=B4/B5",need:1.35,alt:{B5:5},altNeed:2.7}
  ]},
-{icon:"📅",t:"تكفي لآخر الشهر؟",tag:"الميزانية اليومية",
+{icon:ico("calendar"),t:"تكفي لآخر الشهر؟",tag:"الميزانية اليومية",
  brief:"فاضلك 12 جيجا وفاضل 8 أيام على نهاية الشهر، ومتوسط استهلاكك اليومي 1.4 جيجا (أرقام مثال ثابتة). احسب ميزانيتك اليومية والمتوقع استهلاكه لو فضلت على متوسطك — والفرق (موجب يعني مرتاح).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الفاضل من الباقة","B1":12,"A2":"الأيام الباقية","B2":8,"A3":"متوسط الاستهلاك اليومي","B3":1.4,"A4":"الميزانية اليومية","A5":"المتوقع استهلاكه","A6":"الفرق (موجب = مرتاح)"},
@@ -13103,7 +13106,7 @@ var MXL_BQT=[
   {cell:"B5",ask:"في B5: المتوقع استهلاكه — متوسط الاستهلاك اليومي × الأيام الباقية.",raw:"B3",ans:"=B3*B2",hint:"=B3*B2",need:11.2,alt:{B3:1.8},altNeed:14.4},
   {cell:"B6",ask:"في B6: الفرق — الفاضل ناقص المتوقع استهلاكه. سالب يعني الباقة مش هتكفي.",raw:"B1",ans:"=B1-B5",hint:"=B1-B5",need:0.8,alt:{B3:1.8},altNeed:-2.4}
  ]},
-{icon:"🔄",t:"الرصيد المرحّل",tag:"اللي فات بيترحّل",
+{icon:ico("refresh"),t:"الرصيد المرحّل",tag:"اللي فات بيترحّل",
  brief:"باقتك 20 جيجا والفاضل من الشهر اللي فات بيترحّل: كان فاضل 5.5 جيجا، واستهلكت الشهر ده 9 جيجا لحد دلوقتي (أرقام مثال ثابتة). احسب المتاح الإجمالي والفاضل — ونسبة الاستهلاك من المتاح.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"باقة الشهر","B1":20,"A2":"المرحّل من الشهر اللي فات","B2":5.5,"A3":"المتاح الإجمالي","A4":"المستهلك لحد دلوقتي","B4":9,"A5":"الفاضل","A6":"نسبة الاستهلاك من المتاح"},
@@ -13112,7 +13115,7 @@ var MXL_BQT=[
   {cell:"B5",ask:"في B5: الفاضل — المتاح الإجمالي ناقص المستهلك.",raw:"B3",ans:"=B3-B4",hint:"=B3-B4",need:16.5,alt:{B4:12},altNeed:13.5},
   {cell:"B6",ask:"في B6: نسبة الاستهلاك من المتاح — المستهلك ÷ المتاح الإجمالي.",raw:"B4",ans:"=B4/B3",hint:"=B4/B3",need:0.3529,alt:{B4:12},altNeed:0.4706}
  ]},
-{icon:"💳",t:"الباقة خلصت بدري",tag:"تجديد قبل المعاد",
+{icon:ico("card"),t:"الباقة خلصت بدري",tag:"تجديد قبل المعاد",
  brief:"الباقة خلصت قبل نهاية الشهر بـ6 أيام. عايز تكمل على متوسط استهلاكك 1.3 جيجا في اليوم، والجيجا الإضافية بـ3 جنيه (أرقام مثال ثابتة). احسب الجيجات المطلوبة والتكلفة — والمطلوب لو خفضت استهلاكك للنص.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الأيام الباقية","B1":6,"A2":"متوسط الاستهلاك اليومي","B2":1.3,"A3":"سعر الجيجا الإضافية","B3":3,"A4":"الجيجات المطلوبة","A5":"التكلفة الإجمالية","A6":"المطلوب لو خفضت للنص"},
@@ -13149,7 +13152,7 @@ function mxlBqt(){
  setV("mxlBqt");mxCat=-1;setT("باقة النت");setBack(true);
  var done=(store.bqt&&store.bqt.done)||{};
  var dn=0;MXL_BQT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📱 باقة النت</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("phone")+' باقة النت</h3>'
  +'<div class="sub">الجيجات بتتساب إزاي؟ المستهلك والفاضل والميزانية اليومية — والرصيد المرحّل والتجديد قبل المعاد. 5 حالات بأرقام مثال ثابتة للتعليم مش باقات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_BQT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxbqtc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -13163,7 +13166,7 @@ function mxlBqtCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📱 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الجيجات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("phone")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الجيجات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="bqBack">رجوع للحالات</button>'+(ci<MXL_BQT.length-1?'<button class="btn g" id="bqNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -13175,7 +13178,7 @@ function mxlBqtCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("bqt",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -13212,7 +13215,7 @@ window.MXL_BQT=MXL_BQT;
 
 /* ===== v138: الحصالة (savings math, fixed example numbers) ===== */
 var MXL_HSL=[
-{icon:"🐷",t:"حصالة الأسبوع",tag:"المجموع والمتوسط",
+{icon:ico("money"),t:"حصالة الأسبوع",tag:"المجموع والمتوسط",
  brief:"سجلت اللي حطيته في الحصالة كل يوم لمدة أسبوع بالجنيه: 5 و10 و7 و3 و12 و8 و5 (أرقام مثال ثابتة). احسب مجموع الأسبوع والمتوسط اليومي — وأكبر يوم توفير.",
  hdr:["اليوم","الجنيه"],cols:["A","B"],
  cells:{"A1":"الأحد","B1":5,"A2":"الاتنين","B2":10,"A3":"التلات","B3":7,"A4":"الأربع","B4":3,"A5":"الخميس","B5":12,"A6":"الجمعة","B6":8,"A7":"السبت","B7":5,"A8":"مجموع الأسبوع","A9":"المتوسط اليومي","A10":"أكبر يوم توفير"},
@@ -13221,7 +13224,7 @@ var MXL_HSL=[
   {cell:"B9",ask:"في B9: المتوسط اليومي بدالة AVERAGE على نفس الخانات.",raw:"AVERAGE",ans:"=AVERAGE(B1:B7)",hint:"=AVERAGE(B1:B7)",need:7.1429,alt:{B4:8},altNeed:7.8571},
   {cell:"B10",ask:"في B10: أكبر يوم توفير بدالة MAX على نفس الخانات.",raw:"MAX",ans:"=MAX(B1:B7)",hint:"=MAX(B1:B7)",need:12,alt:{B4:15},altNeed:15}
  ]},
-{icon:"🎯",t:"هدف الحصالة",tag:"كام أسبوع للهدف",
+{icon:ico("target"),t:"هدف الحصالة",tag:"كام أسبوع للهدف",
  brief:"نفسك تشتري حاجة بـ600 جنيه، معاك 150 متجمعين، وبتدّخر 25 جنيه كل أسبوع (أرقام مثال ثابتة). احسب المتبقي للهدف وعدد الأسابيع — والمطلوب توفيره أسبوعيًا لو عايز تخلّص في 15 أسبوع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الهدف","B1":600,"A2":"المتجمع لحد دلوقتي","B2":150,"A3":"التوفير الأسبوعي","B3":25,"A4":"المتبقي للهدف","A5":"عدد الأسابيع","A6":"عدد الأسابيع اللي نفسك فيها","B6":15,"A7":"المطلوب توفيره أسبوعيًا"},
@@ -13230,7 +13233,7 @@ var MXL_HSL=[
   {cell:"B5",ask:"في B5: عدد الأسابيع — المتبقي ÷ التوفير الأسبوعي.",raw:"B4",ans:"=B4/B3",hint:"=B4/B3",need:18,alt:{B3:30},altNeed:15},
   {cell:"B7",ask:"في B7: المطلوب توفيره أسبوعيًا — المتبقي ÷ عدد الأسابيع اللي نفسك فيها.",raw:"B4",ans:"=B4/B6",hint:"=B4/B6",need:30,alt:{B6:10},altNeed:45}
  ]},
-{icon:"📅",t:"معاد التجميع",tag:"هتوصل إمتى",
+{icon:ico("calendar"),t:"معاد التجميع",tag:"هتوصل إمتى",
  brief:"هدفك 500 جنيه، معاك 220 متجمعين، وبتدّخر 40 جنيه في الأسبوع (أرقام مثال ثابتة). احسب المتبقي والأسابيع الباقية — والأسابيع لو ضاعفت توفيرك الأسبوعي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الهدف","B1":500,"A2":"المتجمع لحد دلوقتي","B2":220,"A3":"التوفير الأسبوعي","B3":40,"A4":"المتبقي للهدف","A5":"الأسابيع الباقية","A6":"الأسابيع لو ضاعفت التوفير"},
@@ -13239,7 +13242,7 @@ var MXL_HSL=[
   {cell:"B5",ask:"في B5: الأسابيع الباقية — المتبقي ÷ التوفير الأسبوعي.",raw:"B4",ans:"=B4/B3",hint:"=B4/B3",need:7,alt:{B3:35},altNeed:8},
   {cell:"B6",ask:"في B6: الأسابيع لو ضاعفت التوفير — المتبقي ÷ (التوفير الأسبوعي × 2).",raw:"B4",ans:"=B4/(B3*2)",hint:"=B4/(B3*2)",need:3.5,alt:{B3:35},altNeed:4}
  ]},
-{icon:"🧾",t:"مصاريف بتقلل الحصالة",tag:"الصافي هو اللي بيتدخر",
+{icon:ico("receipt"),t:"مصاريف بتقلل الحصالة",tag:"الصافي هو اللي بيتدخر",
  brief:"دخلك الأسبوعي 300 جنيه ومصاريفك الثابتة 210، وجات مصاريف طارئة 30 (أرقام مثال ثابتة). احسب صافي التوفير والصافي بعد الطوارئ — ونسبة التوفير من الدخل.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الدخل الأسبوعي","B1":300,"A2":"المصاريف الثابتة","B2":210,"A3":"مصاريف طارئة","B3":30,"A4":"صافي التوفير","A5":"الصافي بعد الطوارئ","A6":"نسبة التوفير من الدخل"},
@@ -13248,7 +13251,7 @@ var MXL_HSL=[
   {cell:"B5",ask:"في B5: الصافي بعد الطوارئ — صافي التوفير ناقص المصاريف الطارئة.",raw:"B4",ans:"=B4-B3",hint:"=B4-B3",need:60,alt:{B3:50},altNeed:40},
   {cell:"B6",ask:"في B6: نسبة التوفير من الدخل — صافي التوفير ÷ الدخل الأسبوعي.",raw:"B4",ans:"=B4/B1",hint:"=B4/B1",need:0.3,alt:{B2:230},altNeed:0.2333}
  ]},
-{icon:"🎁",t:"هدفين ورا بعض",tag:"هدف بعد هدف",
+{icon:ico("gift"),t:"هدفين ورا بعض",tag:"هدف بعد هدف",
  brief:"عايز تشتري هديتين: واحدة بـ350 جنيه والتانية بـ150، معاك 100 متجمعين وبتدّخر 50 أسبوعيًا (أرقام مثال ثابتة). احسب إجمالي الهدفين والمتبقي — وعدد الأسابيع اللي هتوصل بيها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الهدف الأول","B1":350,"A2":"الهدف التاني","B2":150,"A3":"المتجمع لحد دلوقتي","B3":100,"A4":"التوفير الأسبوعي","B4":50,"A5":"إجمالي الهدفين","A6":"المتبقي","A7":"عدد الأسابيع"},
@@ -13285,7 +13288,7 @@ function mxlHsl(){
  setV("mxlHsl");mxCat=-1;setT("الحصالة");setBack(true);
  var done=(store.hsl&&store.hsl.done)||{};
  var dn=0;MXL_HSL.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🐷 الحصالة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("money")+' الحصالة</h3>'
  +'<div class="sub">الادخار بيتحسب إزاي؟ المتجمع والمتبقي وعدد الأسابيع للهدف — وتوفير أسرع لو زودت المبلغ الأسبوعي. 5 حالات بأرقام مثال ثابتة للتعليم مش أرقام حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_HSL.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxhslc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -13299,7 +13302,7 @@ function mxlHslCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🐷 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التوفير اتحسب صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("money")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التوفير اتحسب صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="hsBack">رجوع للحالات</button>'+(ci<MXL_HSL.length-1?'<button class="btn g" id="hsNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -13311,7 +13314,7 @@ function mxlHslCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("hsl",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -13348,7 +13351,7 @@ window.MXL_HSL=MXL_HSL;
 
 /* ===== v139: مقادير الوصفة (recipe scaling math, fixed example numbers) ===== */
 var MXL_WSF=[
-{icon:"🍰",t:"الوصفة الأساسية",tag:"الضرب في المعامل",
+{icon:ico("cake"),t:"الوصفة الأساسية",tag:"الضرب في المعامل",
  brief:"وصفة كيك مكتوبة لـ4 أشخاص: دقيق 200 جرام وبيضتين. عايز تعملها لـ10 أشخاص (أرقام مثال ثابتة). احسب المعامل — والدقيق والبيض الجداد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الأشخاص في الوصفة","B1":4,"A2":"العدد المطلوب","B2":10,"A3":"الدقيق للوصفة (جرام)","B3":200,"A4":"البيض للوصفة","B4":2,"A5":"المعامل","A6":"الدقيق الجديد","A7":"البيض الجديد"},
@@ -13357,7 +13360,7 @@ var MXL_WSF=[
   {cell:"B6",ask:"في B6: الدقيق الجديد — الدقيق للوصفة × المعامل.",raw:"B3",ans:"=B3*B5",hint:"=B3*B5",need:500,alt:{B2:8},altNeed:400},
   {cell:"B7",ask:"في B7: البيض الجديد — البيض للوصفة × المعامل.",raw:"B4",ans:"=B4*B5",hint:"=B4*B5",need:5,alt:{B2:6},altNeed:3}
  ]},
-{icon:"🥣",t:"نص الوصفة",tag:"الوصفة بتتصغّر برضه",
+{icon:ico("cake"),t:"نص الوصفة",tag:"الوصفة بتتصغّر برضه",
  brief:"وصفة مكتوبة لـ8 أشخاص: أرز 600 جرام وزيت 40 مل. عايز تعملها لـ3 أشخاص بس (أرقام مثال ثابتة). احسب المعامل — والأرز والزيت الجداد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الأشخاص في الوصفة","B1":8,"A2":"العدد المطلوب","B2":3,"A3":"الأرز للوصفة (جرام)","B3":600,"A4":"الزيت للوصفة (مل)","B4":40,"A5":"المعامل","A6":"الأرز الجديد","A7":"الزيت الجديد"},
@@ -13366,7 +13369,7 @@ var MXL_WSF=[
   {cell:"B6",ask:"في B6: الأرز الجديد — الأرز للوصفة × المعامل.",raw:"B3",ans:"=B3*B5",hint:"=B3*B5",need:225,alt:{B2:4},altNeed:300},
   {cell:"B7",ask:"في B7: الزيت الجديد — الزيت للوصفة × المعامل.",raw:"B4",ans:"=B4*B5",hint:"=B4*B5",need:15,alt:{B2:6},altNeed:30}
  ]},
-{icon:"⚖️",t:"من جرام لكيلو",tag:"تحويل الوحدات",
+{icon:ico("scales"),t:"من جرام لكيلو",tag:"تحويل الوحدات",
  brief:"اشتريت مكونات بالجرام: دقيق 1500 جرام وسكر 750 جرام، وعايز تعرفهم بالكيلو (أرقام مثال ثابتة، الكيلو = 1000 جرام). احسب الدقيق والسكر بالكيلو — والإجمالي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الدقيق (جرام)","B1":1500,"A2":"السكر (جرام)","B2":750,"A3":"الجرام في الكيلو","B3":1000,"A4":"الدقيق بالكيلو","A5":"السكر بالكيلو","A6":"الإجمالي بالكيلو"},
@@ -13375,7 +13378,7 @@ var MXL_WSF=[
   {cell:"B5",ask:"في B5: السكر بالكيلو — السكر بالجرام ÷ الجرام في الكيلو.",raw:"B2",ans:"=B2/B3",hint:"=B2/B3",need:0.75,alt:{B2:500},altNeed:0.5},
   {cell:"B6",ask:"في B6: الإجمالي بالكيلو — الدقيق بالكيلو زائد السكر بالكيلو.",raw:"B4",ans:"=B4+B5",hint:"=B4+B5",need:2.25,alt:{B1:2000},altNeed:2.75}
  ]},
-{icon:"💰",t:"تكلفة الوصفة",tag:"القطعة بتكلف كام",
+{icon:ico("money"),t:"تكلفة الوصفة",tag:"القطعة بتكلف كام",
  brief:"مكونات وصفة كلفت: دقيق 10 وسكر 14 وبيض 20 وزبدة 16 جنيه، والوصفة طلعت 6 قطع (أرقام مثال ثابتة). احسب التكلفة الإجمالية وتكلفة القطعة — ومكسب القطعة لو بعتها بـ15 جنيه.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الدقيق","B1":10,"A2":"السكر","B2":14,"A3":"البيض","B3":20,"A4":"الزبدة","B4":16,"A5":"عدد القطع","B5":6,"A6":"التكلفة الإجمالية","A7":"تكلفة القطعة","A8":"سعر بيع القطعة","B8":15,"A9":"مكسب القطعة"},
@@ -13384,7 +13387,7 @@ var MXL_WSF=[
   {cell:"B7",ask:"في B7: تكلفة القطعة — التكلفة الإجمالية ÷ عدد القطع.",raw:"B6",ans:"=B6/B5",hint:"=B6/B5",need:10,alt:{B5:8},altNeed:7.5},
   {cell:"B9",ask:"في B9: مكسب القطعة — سعر البيع ناقص تكلفة القطعة.",raw:"B8",ans:"=B8-B7",hint:"=B8-B7",need:5,alt:{B8:18},altNeed:8}
  ]},
-{icon:"⏲️",t:"وقت التسوية",tag:"الوقت بيزيد مع الحجم",
+{icon:ico("clock"),t:"وقت التسوية",tag:"الوقت بيزيد مع الحجم",
  brief:"كيكة بنص كيلو دقيق بتتسوى في 40 دقيقة، وكل ربع كيلو زيادة بيضيف 10 دقايق. عايز تعمل كيكة بكيلو دقيق (أرقام مثال ثابتة). احسب الزيادة في الوزن وعدد الأرباع — والوقت الكلي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"وزن الدقيق الأساسي (كيلو)","B1":0.5,"A2":"وقت التسوية الأساسي (دقيقة)","B2":40,"A3":"دقايق لكل ربع كيلو زيادة","B3":10,"A4":"الربع كيلو (كيلو)","B4":0.25,"A5":"وزن الدقيق الجديد (كيلو)","B5":1,"A6":"الزيادة في الوزن","A7":"عدد الأرباع الزيادة","A8":"الوقت الكلي"},
@@ -13421,7 +13424,7 @@ function mxlWsf(){
  setV("mxlWsf");mxCat=-1;setT("مقادير الوصفة");setBack(true);
  var done=(store.wsf&&store.wsf.done)||{};
  var dn=0;MXL_WSF.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🍰 مقادير الوصفة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cake")+' مقادير الوصفة</h3>'
  +'<div class="sub">الوصفة بتتكبر وتتصغّر إزاي؟ المعامل والكميات الجديدة — والتحويل من جرام لكيلو وتكلفة القطعة ووقت التسوية. 5 حالات بأرقام مثال ثابتة للتعليم مش وصفات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_WSF.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxwsfc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -13435,7 +13438,7 @@ function mxlWsfCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🍰 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل المقادير اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cake")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل المقادير اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="wsBack">رجوع للحالات</button>'+(ci<MXL_WSF.length-1?'<button class="btn g" id="wsNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -13447,7 +13450,7 @@ function mxlWsfCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("wsf",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -13484,7 +13487,7 @@ window.MXL_WSF=MXL_WSF;
 
 /* ===== v140: عروض السوبرماركت (offer math, fixed example numbers) ===== */
 var MXL_ORD=[
-{icon:"🏷️",t:"عرض الـ3 قطع",tag:"سعر القطعة الواحدة",
+{icon:ico("tag"),t:"عرض الـ3 قطع",tag:"سعر القطعة الواحدة",
  brief:"عرض: 3 قطع بـ45 جنيه، وسعر القطعة الأصلي 18 جنيه (أرقام مثال ثابتة). احسب سعر القطعة في العرض والتوفير في القطعة — والتوفير في العرض كله.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد القطع في العرض","B1":3,"A2":"سعر العرض","B2":45,"A3":"سعر القطعة الأصلي","B3":18,"A4":"سعر القطعة في العرض","A5":"التوفير في القطعة","A6":"التوفير في العرض كله"},
@@ -13493,7 +13496,7 @@ var MXL_ORD=[
   {cell:"B5",ask:"في B5: التوفير في القطعة — السعر الأصلي ناقص سعر القطعة في العرض. سالب يعني العرض أغلى!",raw:"B3",ans:"=B3-B4",hint:"=B3-B4",need:3,alt:{B2:60},altNeed:-2},
   {cell:"B6",ask:"في B6: التوفير في العرض كله — التوفير في القطعة × عدد القطع.",raw:"B5",ans:"=B5*B1",hint:"=B5*B1",need:9,alt:{B2:60},altNeed:-6}
  ]},
-{icon:"🧃",t:"كام قطعة بمبلغ",tag:"الفلوس بتكفي قد إيه",
+{icon:ico("cake"),t:"كام قطعة بمبلغ",tag:"الفلوس بتكفي قد إيه",
  brief:"معاك 100 جنيه، والقطعة بـ15 جنيه، واشتريت 6 قطع (أرقام مثال ثابتة). احسب تكلفة القطع والفاضل من المبلغ — والفاضل ناقص سعر قطعة كمان (سالب يعني مش هتكفي).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المبلغ اللي معاك","B1":100,"A2":"سعر القطعة","B2":15,"A3":"عدد القطع اللي اشتريتها","B3":6,"A4":"تكلفة القطع","A5":"الفاضل من المبلغ","A6":"الفاضل ناقص سعر قطعة كمان"},
@@ -13502,7 +13505,7 @@ var MXL_ORD=[
   {cell:"B5",ask:"في B5: الفاضل من المبلغ — المبلغ اللي معاك ناقص تكلفة القطع. سالب يعني صرفت أكتر من اللي معاك!",raw:"B1",ans:"=B1-B4",hint:"=B1-B4",need:10,alt:{B3:7},altNeed:-5},
   {cell:"B6",ask:"في B6: الفاضل ناقص سعر قطعة كمان — موجب يعني تقدر تشتري قطعة زيادة.",raw:"B5",ans:"=B5-B2",hint:"=B5-B2",need:-5,alt:{B3:5},altNeed:10}
  ]},
-{icon:"⚖️",t:"أنسب عرض",tag:"قارن قبل ما تشتري",
+{icon:ico("scales"),t:"أنسب عرض",tag:"قارن قبل ما تشتري",
  brief:"نفس المنتج بعرضين: الأول 4 قطع بـ60 جنيه، والتاني 6 قطع بـ84 جنيه (أرقام مثال ثابتة). احسب سعر القطعة في كل عرض — والفرق بينهم (موجب يعني التاني أرخص).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قطع العرض الأول","B1":4,"A2":"سعر العرض الأول","B2":60,"A3":"قطع العرض التاني","B3":6,"A4":"سعر العرض التاني","B4":84,"A5":"سعر القطعة في الأول","A6":"سعر القطعة في التاني","A7":"الفرق (موجب = التاني أرخص)"},
@@ -13511,7 +13514,7 @@ var MXL_ORD=[
   {cell:"B6",ask:"في B6: سعر القطعة في العرض التاني — سعر العرض التاني ÷ قطعه.",raw:"B4",ans:"=B4/B3",hint:"=B4/B3",need:14,alt:{B4:96},altNeed:16},
   {cell:"B7",ask:"في B7: الفرق — سعر القطعة في الأول ناقص سعر القطعة في التاني.",raw:"B5",ans:"=B5-B6",hint:"=B5-B6",need:1,alt:{B4:72},altNeed:3}
  ]},
-{icon:"🛒",t:"عربية الأسبوع",tag:"جمع المشتريات",
+{icon:ico("cart"),t:"عربية الأسبوع",tag:"جمع المشتريات",
  brief:"مشتريات الأسبوع: لبن 12 وعيش 8 وجبنة 25 وبيض 30 وزيت 40 جنيه، ومعاك كوبون خصم 20 ودفعت بـ200 (أرقام مثال ثابتة). احسب الإجمالي وبعد الخصم — والباقي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"لبن","B1":12,"A2":"عيش","B2":8,"A3":"جبنة","B3":25,"A4":"بيض","B4":30,"A5":"زيت","B5":40,"A6":"الإجمالي","A7":"قيمة الكوبون","B7":20,"A8":"بعد الخصم","A9":"المدفوع","B9":200,"A10":"الباقي"},
@@ -13520,7 +13523,7 @@ var MXL_ORD=[
   {cell:"B8",ask:"في B8: بعد الخصم — الإجمالي ناقص قيمة الكوبون.",raw:"B6",ans:"=B6-B7",hint:"=B6-B7",need:95,alt:{B7:30},altNeed:85},
   {cell:"B10",ask:"في B10: الباقي — المدفوع ناقص المبلغ بعد الخصم.",raw:"B9",ans:"=B9-B8",hint:"=B9-B8",need:105,alt:{B9:150},altNeed:55}
  ]},
-{icon:"📦",t:"الكرتونة أوفر",tag:"الجملة ولا القطعة",
+{icon:ico("box"),t:"الكرتونة أوفر",tag:"الجملة ولا القطعة",
  brief:"القطعة بـ8 جنيه، والكرتونة فيها 12 قطعة بـ84 جنيه (أرقام مثال ثابتة). احسب سعر القطعة في الكرتونة والتوفير في القطعة — والتوفير لو اشتريت الكرتونة كاملة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر القطعة","B1":8,"A2":"عدد القطع في الكرتونة","B2":12,"A3":"سعر الكرتونة","B3":84,"A4":"سعر القطعة في الكرتونة","A5":"التوفير في القطعة","A6":"التوفير في الكرتونة كاملة"},
@@ -13557,7 +13560,7 @@ function mxlOrd(){
  setV("mxlOrd");mxCat=-1;setT("عروض السوبرماركت");setBack(true);
  var done=(store.ord&&store.ord.done)||{};
  var dn=0;MXL_ORD.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🛒 عروض السوبرماركت</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cart")+' عروض السوبرماركت</h3>'
  +'<div class="sub">العرض بيوفّر فعلًا ولا لأ؟ سعر القطعة في العرض والتوفير الحقيقي — ومقارنة العروض وحساب الفكة. 5 حالات بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_ORD.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxordc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -13571,7 +13574,7 @@ function mxlOrdCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🛒 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل العروض اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cart")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل العروض اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="orBack">رجوع للحالات</button>'+(ci<MXL_ORD.length-1?'<button class="btn g" id="orNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -13583,7 +13586,7 @@ function mxlOrdCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("ord",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -13620,7 +13623,7 @@ window.MXL_ORD=MXL_ORD;
 
 /* ===== v141: اشتراك الجيم (subscription math, fixed example numbers) ===== */
 var MXL_GYM=[
-{icon:"🏋️",t:"تكلفة الحصة",tag:"كل ما تروح أكتر بتقل",
+{icon:ico("weights"),t:"تكلفة الحصة",tag:"كل ما تروح أكتر بتقل",
  brief:"الاشتراك الشهري 400 جنيه، ورحت الشهر ده 8 مرات (أرقام مثال ثابتة). احسب تكلفة الحصة — وتكلفتها لو رحت 16 مرة، والفرق بينهم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاشتراك الشهري","B1":400,"A2":"عدد الحصص","B2":8,"A3":"تكلفة الحصة","A4":"حصص لو التزمت أكتر","B4":16,"A5":"تكلفة الحصة ساعتها","A6":"الفرق"},
@@ -13629,7 +13632,7 @@ var MXL_GYM=[
   {cell:"B5",ask:"في B5: تكلفة الحصة لو التزمت أكتر — الاشتراك ÷ الحصص الجديدة.",raw:"B1",ans:"=B1/B4",hint:"=B1/B4",need:25,alt:{B4:20},altNeed:20},
   {cell:"B6",ask:"في B6: الفرق — تكلفة الحصة الأولى ناقص تكلفتها لو التزمت أكتر.",raw:"B3",ans:"=B3-B5",hint:"=B3-B5",need:25,alt:{B2:10},altNeed:15}
  ]},
-{icon:"🎯",t:"حصص التعادل",tag:"الاشتراك يستاهل من كام حصة",
+{icon:ico("target"),t:"حصص التعادل",tag:"الاشتراك يستاهل من كام حصة",
  brief:"الاشتراك الشهري 300 جنيه، والحصة بدون اشتراك بـ25 جنيه، وانت ناوي تروح 8 حصص بس (أرقام مثال ثابتة). احسب حصص التعادل وتكلفة حصصك بدون اشتراك — والفرق (موجب يعني الاشتراك أغلى).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاشتراك الشهري","B1":300,"A2":"سعر الحصة بدون اشتراك","B2":25,"A3":"حصص التعادل","A4":"الحصص اللي هتروحها","B4":8,"A5":"تكلفتها بدون اشتراك","A6":"الفرق (موجب = الاشتراك أغلى)"},
@@ -13638,7 +13641,7 @@ var MXL_GYM=[
   {cell:"B5",ask:"في B5: تكلفة حصصك بدون اشتراك — الحصص اللي هتروحها × سعر الحصة.",raw:"B4",ans:"=B4*B2",hint:"=B4*B2",need:200,alt:{B4:14},altNeed:350},
   {cell:"B6",ask:"في B6: الفرق — الاشتراك الشهري ناقص التكلفة بدون اشتراك. سالب يعني الاشتراك أوفر!",raw:"B1",ans:"=B1-B5",hint:"=B1-B5",need:100,alt:{B4:14},altNeed:-50}
  ]},
-{icon:"👥",t:"اشتراك العيلة",tag:"كل واحد بكام",
+{icon:ico("users"),t:"اشتراك العيلة",tag:"كل واحد بكام",
  brief:"الاشتراك العائلي 900 جنيه لـ3 أفراد، والاشتراك الفردي 350 جنيه للفرد (أرقام مثال ثابتة). احسب تكلفة الفرد في العائلي والتوفير للفرد — وتوفير العيلة كلها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاشتراك العائلي","B1":900,"A2":"عدد الأفراد","B2":3,"A3":"الاشتراك الفردي","B3":350,"A4":"تكلفة الفرد في العائلي","A5":"التوفير للفرد","A6":"توفير العيلة كلها"},
@@ -13647,7 +13650,7 @@ var MXL_GYM=[
   {cell:"B5",ask:"في B5: التوفير للفرد — الاشتراك الفردي ناقص تكلفة الفرد في العائلي.",raw:"B3",ans:"=B3-B4",hint:"=B3-B4",need:50,alt:{B2:4},altNeed:125},
   {cell:"B6",ask:"في B6: توفير العيلة كلها — التوفير للفرد × عدد الأفراد.",raw:"B5",ans:"=B5*B2",hint:"=B5*B2",need:150,alt:{B2:4},altNeed:500}
  ]},
-{icon:"📅",t:"الشهري ولا السنوي",tag:"السنة أوفر ولا لأ",
+{icon:ico("calendar"),t:"الشهري ولا السنوي",tag:"السنة أوفر ولا لأ",
  brief:"الاشتراك الشهري 350 جنيه، والسنوي 3600 جنيه (أرقام مثال ثابتة، السنة 12 شهر). احسب السنوي محسوب بالشهر والتوفير الشهري — والتوفير في السنة كلها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاشتراك الشهري","B1":350,"A2":"الاشتراك السنوي","B2":3600,"A3":"الشهور في السنة","B3":12,"A4":"السنوي محسوب بالشهر","A5":"التوفير الشهري","A6":"التوفير في السنة"},
@@ -13656,7 +13659,7 @@ var MXL_GYM=[
   {cell:"B5",ask:"في B5: التوفير الشهري — الاشتراك الشهري ناقص السنوي محسوب بالشهر. صفر يعني مفيش توفير!",raw:"B1",ans:"=B1-B4",hint:"=B1-B4",need:50,alt:{B2:4200},altNeed:0},
   {cell:"B6",ask:"في B6: التوفير في السنة — التوفير الشهري × الشهور في السنة.",raw:"B5",ans:"=B5*B3",hint:"=B5*B3",need:600,alt:{B2:3360},altNeed:840}
  ]},
-{icon:"🧊",t:"تجميد الاشتراك",tag:"الأيام المحسوبة",
+{icon:ico("box"),t:"تجميد الاشتراك",tag:"الأيام المحسوبة",
  brief:"الشهر 30 يوم والاشتراك 450 جنيه، وعملت تجميد 10 أيام (أرقام مثال ثابتة). احسب تكلفة اليوم وقيمة أيام التجميد — والمستفاد من الاشتراك.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاشتراك الشهري","B1":450,"A2":"أيام الشهر","B2":30,"A3":"أيام التجميد","B3":10,"A4":"تكلفة اليوم","A5":"قيمة أيام التجميد","A6":"المستفاد من الاشتراك"},
@@ -13693,7 +13696,7 @@ function mxlGym(){
  setV("mxlGym");mxCat=-1;setT("اشتراك الجيم");setBack(true);
  var done=(store.gym&&store.gym.done)||{};
  var dn=0;MXL_GYM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏋️ اشتراك الجيم</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("weights")+' اشتراك الجيم</h3>'
  +'<div class="sub">الاشتراك يستاهل ولا لأ؟ تكلفة الحصة كل ما تروح أكتر بتقل — وحصص التعادل والعائلي والسنوي والتجميد. 5 حالات بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_GYM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxgymc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -13707,7 +13710,7 @@ function mxlGymCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏋️ الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الاشتراكات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("weights")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الاشتراكات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="gyBack">رجوع للحالات</button>'+(ci<MXL_GYM.length-1?'<button class="btn g" id="gyNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -13719,7 +13722,7 @@ function mxlGymCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("gym",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -13756,7 +13759,7 @@ window.MXL_GYM=MXL_GYM;
 
 /* ===== v142: خلّص الكتاب (reading pace math, fixed example numbers) ===== */
 var MXL_KTB=[
-{icon:"📚",t:"كام يوم في الكتاب",tag:"الصفحات ÷ المعدل",
+{icon:ico("books"),t:"كام يوم في الكتاب",tag:"الصفحات ÷ المعدل",
  brief:"كتاب فيه 240 صفحة، وبتقرا 15 صفحة في اليوم (أرقام مثال ثابتة). احسب عدد الأيام — والصفحات المقروءة في أسبوع، والفاضل بعد الأسبوع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الصفحات","B1":240,"A2":"صفحات اليوم","B2":15,"A3":"عدد الأيام","A4":"أيام الأسبوع","B4":7,"A5":"الصفحات المقروءة في أسبوع","A6":"الفاضل بعد أسبوع"},
@@ -13765,7 +13768,7 @@ var MXL_KTB=[
   {cell:"B5",ask:"في B5: الصفحات المقروءة في أسبوع — صفحات اليوم × أيام الأسبوع.",raw:"B2",ans:"=B2*B4",hint:"=B2*B4",need:105,alt:{B2:20},altNeed:140},
   {cell:"B6",ask:"في B6: الفاضل بعد أسبوع — عدد الصفحات ناقص المقروء في أسبوع.",raw:"B1",ans:"=B1-B5",hint:"=B1-B5",need:135,alt:{B2:20},altNeed:100}
  ]},
-{icon:"⏰",t:"عايز تخلصه بسرعة",tag:"المطلوب في اليوم",
+{icon:ico("clock"),t:"عايز تخلصه بسرعة",tag:"المطلوب في اليوم",
  brief:"كتاب 300 صفحة، عايز تخلصه في 10 أيام، ومعدلك الحالي 20 صفحة في اليوم (أرقام مثال ثابتة). احسب المطلوب يوميًا والزيادة عن معدلك — والأيام لو ضاعفت معدلك.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الصفحات","B1":300,"A2":"الأيام المستهدفة","B2":10,"A3":"المطلوب يوميًا","A4":"معدلك الحالي","B4":20,"A5":"الزيادة المطلوبة","A6":"الأيام لو ضاعفت معدلك"},
@@ -13774,7 +13777,7 @@ var MXL_KTB=[
   {cell:"B5",ask:"في B5: الزيادة المطلوبة — المطلوب يوميًا ناقص معدلك الحالي.",raw:"B3",ans:"=B3-B4",hint:"=B3-B4",need:10,alt:{B4:25},altNeed:5},
   {cell:"B6",ask:"في B6: الأيام لو ضاعفت معدلك — عدد الصفحات ÷ (معدلك الحالي × 2).",raw:"B1",ans:"=B1/(B4*2)",hint:"=B1/(B4*2)",need:7.5,alt:{B4:25},altNeed:6}
  ]},
-{icon:"📖",t:"كتابين مع بعض",tag:"الصفحات الكلية",
+{icon:ico("book"),t:"كتابين مع بعض",tag:"الصفحات الكلية",
  brief:"عايز تقرا كتابين: الأول 180 صفحة والتاني 220 صفحة، ومعدلك 25 صفحة في اليوم (أرقام مثال ثابتة). احسب الإجمالي وعدد الأيام — والفاضل بعد 10 أيام قراءة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"صفحات الكتاب الأول","B1":180,"A2":"صفحات الكتاب التاني","B2":220,"A3":"الإجمالي","A4":"صفحات اليوم","B4":25,"A5":"عدد الأيام","A6":"أيام القراءة اللي عدت","B6":10,"A7":"الفاضل بعدها"},
@@ -13783,7 +13786,7 @@ var MXL_KTB=[
   {cell:"B5",ask:"في B5: عدد الأيام — الإجمالي ÷ صفحات اليوم.",raw:"B3",ans:"=B3/B4",hint:"=B3/B4",need:16,alt:{B4:40},altNeed:10},
   {cell:"B7",ask:"في B7: الفاضل بعد 10 أيام — الإجمالي ناقص (صفحات اليوم × أيام القراءة اللي عدت).",raw:"B3",ans:"=B3-B4*B6",hint:"=B3-B4*B6",need:150,alt:{B6:12},altNeed:100}
  ]},
-{icon:"🔖",t:"اللحاق بالجدول",tag:"متأخر قد إيه",
+{icon:ico("bookmark"),t:"اللحاق بالجدول",tag:"متأخر قد إيه",
  brief:"كتاب 300 صفحة، قريت منه 110 صفحة لحد دلوقتي، وفاضلك 5 أيام على المعاد اللي حددته (أرقام مثال ثابتة). احسب الصفحات الباقية والمطلوب يوميًا — والزيادة عن معدلك القديم (20 صفحة).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد صفحات الكتاب","B1":300,"A2":"المقروء لحد دلوقتي","B2":110,"A3":"الأيام الباقية","B3":5,"A4":"الصفحات الباقية","A5":"المطلوب يوميًا","A6":"معدلك القديم","B6":20,"A7":"الزيادة عن معدلك"},
@@ -13792,7 +13795,7 @@ var MXL_KTB=[
   {cell:"B5",ask:"في B5: المطلوب يوميًا — الصفحات الباقية ÷ الأيام الباقية.",raw:"B4",ans:"=B4/B3",hint:"=B4/B3",need:38,alt:{B3:10},altNeed:19},
   {cell:"B7",ask:"في B7: الزيادة عن معدلك — المطلوب يوميًا ناقص معدلك القديم. صفر أو سالب يعني معدلك القديم يكفي!",raw:"B5",ans:"=B5-B6",hint:"=B5-B6",need:18,alt:{B3:10},altNeed:-1}
  ]},
-{icon:"🎧",t:"الكتاب الصوتي",tag:"الدقايق والساعات",
+{icon:ico("music"),t:"الكتاب الصوتي",tag:"الدقايق والساعات",
  brief:"كتاب صوتي مدته 720 دقيقة، وبتسمع 45 دقيقة في اليوم (أرقام مثال ثابتة، الساعة 60 دقيقة). احسب عدد الأيام ومدة الكتاب بالساعات — والمدة لو سمعت بسرعة 1.5.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مدة الكتاب (دقيقة)","B1":720,"A2":"دقايق السماع اليومية","B2":45,"A3":"عدد الأيام","A4":"الدقايق في الساعة","B4":60,"A5":"مدة الكتاب بالساعات","A6":"سرعة التشغيل","B6":1.5,"A7":"المدة بالسرعة الجديدة"},
@@ -13829,7 +13832,7 @@ function mxlKtb(){
  setV("mxlKtb");mxCat=-1;setT("خلّص الكتاب");setBack(true);
  var done=(store.ktb&&store.ktb.done)||{};
  var dn=0;MXL_KTB.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📚 خلّص الكتاب</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("books")+' خلّص الكتاب</h3>'
  +'<div class="sub">الكتاب هيخلص إمتى؟ الصفحات والأيام والمعدل اليومي — واللحاق بالجدول والكتاب الصوتي. 5 حالات بأرقام مثال ثابتة للتعليم مش كتب حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_KTB.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxktbc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -13843,7 +13846,7 @@ function mxlKtbCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📚 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الصفحات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("books")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الصفحات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="kbBack">رجوع للحالات</button>'+(ci<MXL_KTB.length-1?'<button class="btn g" id="kbNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -13855,7 +13858,7 @@ function mxlKtbCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("ktb",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -13892,7 +13895,7 @@ window.MXL_KTB=MXL_KTB;
 
 /* ===== v143: الخصم على الخصم (sequential discount math, fixed example numbers) ===== */
 var MXL_KSM=[
-{icon:"🏷️",t:"خصمين ورا بعض",tag:"مش بيتجمعوا",
+{icon:ico("tag"),t:"خصمين ورا بعض",tag:"مش بيتجمعوا",
  brief:"بلوزة بـ400 جنيه، عليها خصم 25% وبعده خصم إضافي 10% (أرقام مثال ثابتة). احسب السعر بعد أول خصم وبعد تاني خصم — والخصم الحقيقي الإجمالي (مش 35%!).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"السعر الأصلي","B1":400,"A2":"الخصم الأول","B2":0.25,"A3":"الخصم التاني","B3":0.1,"A4":"بعد الخصم الأول","A5":"بعد الخصم التاني","A6":"الخصم الحقيقي الإجمالي"},
@@ -13901,7 +13904,7 @@ var MXL_KSM=[
   {cell:"B5",ask:"في B5: السعر بعد الخصم التاني — بعد الخصم الأول × (1 − الخصم التاني). الخصم التاني من المخفض مش الأصلي!",raw:"B4",ans:"=B4*(1-B3)",hint:"=B4*(1-B3)",need:270,alt:{B3:0.2},altNeed:240},
   {cell:"B6",ask:"في B6: الخصم الحقيقي الإجمالي — (السعر الأصلي − بعد الخصم التاني) ÷ السعر الأصلي.",raw:"B1",ans:"=(B1-B5)/B1",hint:"=(B1-B5)/B1",need:0.325,alt:{B3:0.2},altNeed:0.4}
  ]},
-{icon:"⚖️",t:"خصم واحد ولا اتنين",tag:"قارن الخصمين",
+{icon:ico("scales"),t:"خصم واحد ولا اتنين",tag:"قارن الخصمين",
  brief:"نفس الهدية بـ500 جنيه بعرضين: خصم 30% مرة واحدة، أو خصم 20% وبعده 10% (أرقام مثال ثابتة). احسب سعر كل عرض — والفرق بينهم (موجب يعني الأول أوفر).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"السعر الأصلي","B1":500,"A2":"خصم العرض الأول","B2":0.3,"A3":"العرض التاني: أول خصم","B3":0.2,"A4":"العرض التاني: تاني خصم","B4":0.1,"A5":"سعر العرض الأول","A6":"سعر العرض التاني","A7":"الفرق (موجب = الأول أوفر)"},
@@ -13910,7 +13913,7 @@ var MXL_KSM=[
   {cell:"B6",ask:"في B6: سعر العرض التاني — السعر الأصلي × (1 − أول خصم) × (1 − تاني خصم).",raw:"B1",ans:"=B1*(1-B3)*(1-B4)",hint:"=B1*(1-B3)*(1-B4)",need:360,alt:{B4:0.2},altNeed:320},
   {cell:"B7",ask:"في B7: الفرق — سعر العرض التاني ناقص سعر العرض الأول. سالب يعني التاني أوفر!",raw:"B6",ans:"=B6-B5",hint:"=B6-B5",need:10,alt:{B4:0.2},altNeed:-30}
  ]},
-{icon:"💰",t:"وفرت كام فعلًا",tag:"التوفير الحقيقي",
+{icon:ico("money"),t:"وفرت كام فعلًا",tag:"التوفير الحقيقي",
  brief:"شنطة بـ800 جنيه، عليها خصم 40% وكوبون إضافي 5% على السعر المخفض (أرقام مثال ثابتة). احسب السعر بعد الخصم الأساسي وبعد الكوبون — والتوفير الكلي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"السعر الأصلي","B1":800,"A2":"الخصم الأساسي","B2":0.4,"A3":"الكوبون الإضافي","B3":0.05,"A4":"بعد الخصم الأساسي","A5":"بعد الكوبون","A6":"التوفير الكلي"},
@@ -13919,7 +13922,7 @@ var MXL_KSM=[
   {cell:"B5",ask:"في B5: السعر بعد الكوبون — بعد الخصم الأساسي × (1 − الكوبون الإضافي).",raw:"B4",ans:"=B4*(1-B3)",hint:"=B4*(1-B3)",need:456,alt:{B3:0.1},altNeed:432},
   {cell:"B6",ask:"في B6: التوفير الكلي — السعر الأصلي ناقص السعر بعد الكوبون.",raw:"B1",ans:"=B1-B5",hint:"=B1-B5",need:344,alt:{B3:0.1},altNeed:368}
  ]},
-{icon:"🔙",t:"السعر قبل الخصم",tag:"اعكس الحسبة",
+{icon:ico("back"),t:"السعر قبل الخصم",tag:"اعكس الحسبة",
  brief:"دفعت 270 جنيه بعد خصم 25% (أرقام مثال ثابتة). احسب السعر الأصلي وقيمة الخصم — وكنت هتدفع كام لو الخصم كان 10% بس.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المدفوع بعد الخصم","B1":270,"A2":"نسبة الخصم","B2":0.25,"A3":"السعر الأصلي","A4":"قيمة الخصم","A5":"خصم تاني مفترض","B5":0.1,"A6":"كنت هتدفع كام"},
@@ -13928,7 +13931,7 @@ var MXL_KSM=[
   {cell:"B4",ask:"في B4: قيمة الخصم — السعر الأصلي ناقص المدفوع بعد الخصم.",raw:"B3",ans:"=B3-B1",hint:"=B3-B1",need:90,alt:{B1:180},altNeed:60},
   {cell:"B6",ask:"في B6: كنت هتدفع كام — السعر الأصلي × (1 − الخصم التاني المفترض).",raw:"B3",ans:"=B3*(1-B5)",hint:"=B3*(1-B5)",need:324,alt:{B5:0.2},altNeed:288}
  ]},
-{icon:"🛍️",t:"يوم التخفيضات",tag:"خصم على كل حاجة",
+{icon:ico("cart"),t:"يوم التخفيضات",tag:"خصم على كل حاجة",
  brief:"اشتريت 3 قطع: 200 و150 و250 جنيه، والمحل عامل خصم 15% على الإجمالي وبعده خصم 10% إضافي (أرقام مثال ثابتة). احسب الإجمالي وبعد أول خصم — والسعر النهائي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"القطعة الأولى","B1":200,"A2":"القطعة التانية","B2":150,"A3":"القطعة التالته","B3":250,"A4":"الإجمالي","A5":"الخصم الأول","B5":0.15,"A6":"بعد الخصم الأول","A7":"الخصم التاني","B7":0.1,"A8":"السعر النهائي"},
@@ -13965,7 +13968,7 @@ function mxlKsm(){
  setV("mxlKsm");mxCat=-1;setT("الخصم على الخصم");setBack(true);
  var done=(store.ksm&&store.ksm.done)||{};
  var dn=0;MXL_KSM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الخصم على الخصم</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الخصم على الخصم</h3>'
  +'<div class="sub">الخصومات المتتالية بتتحسب إزاي؟ الخصم التاني بيتاخد من السعر المخفض مش الأصلي — والخصم الحقيقي وعكس الحسبة. 5 حالات بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_KSM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxksmc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -13979,7 +13982,7 @@ function mxlKsmCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الخصومات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل الخصومات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="kmBack">رجوع للحالات</button>'+(ci<MXL_KSM.length-1?'<button class="btn g" id="kmNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -13991,7 +13994,7 @@ function mxlKsmCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("ksm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -14028,7 +14031,7 @@ window.MXL_KSM=MXL_KSM;
 
 /* ===== v144: تذاكر الرحلة (family trip tickets math, fixed example numbers) ===== */
 var MXL_TZK=[
-{icon:"🎫",t:"العيلة رايحة الإسكندرية",tag:"نص تذكرة للصغار",
+{icon:ico("ticket"),t:"العيلة رايحة الإسكندرية",tag:"نص تذكرة للصغار",
  brief:"عيلة مسافرة: تذكرة الكبير بـ120 جنيه، 4 كبار و2 صغار والصغير بنص السعر (أرقام مثال ثابتة). احسب تذكرة الصغير وإجمالي تذاكر الصغار — وإجمالي التذاكر كلها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر تذكرة الكبير","B1":120,"A2":"عدد الكبار","B2":4,"A3":"عدد الصغار","B3":2,"A4":"تذكرة الصغير (نص السعر)","A5":"إجمالي تذاكر الصغار","A6":"إجمالي التذاكر كلها"},
@@ -14037,7 +14040,7 @@ var MXL_TZK=[
   {cell:"B5",ask:"في B5: إجمالي تذاكر الصغار — تذكرة الصغير × عدد الصغار.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:120,alt:{B1:160},altNeed:160},
   {cell:"B6",ask:"في B6: إجمالي التذاكر كلها — (تذكرة الكبير × عدد الكبار) + إجمالي تذاكر الصغار.",raw:"B5",ans:"=B1*B2+B5",hint:"=B1*B2+B5",need:600,alt:{B1:160},altNeed:800}
  ]},
-{icon:"🪙",t:"هيرجعلنا كام؟",tag:"الفكة والقسمة",
+{icon:ico("coin"),t:"هيرجعلنا كام؟",tag:"الفكة والقسمة",
  brief:"التذاكر بـ600 جنيه وإنت دافع 1000 (أرقام مثال ثابتة). احسب الفكة، والباقي بعد ما جبتوا سناكس بـ100 جنيه — ونصيب كل فرد لو قسّمتوا الباقي على 4 أفراد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"إجمالي التذاكر","B1":600,"A2":"المبلغ المدفوع","B2":1000,"A3":"الفكة","A4":"السناكس","B4":100,"A5":"الباقي بعد السناكس","A6":"عدد الأفراد","B6":4,"A7":"نصيب الفرد من الباقي"},
@@ -14046,7 +14049,7 @@ var MXL_TZK=[
   {cell:"B5",ask:"في B5: الباقي بعد السناكس — الفكة ناقص سعر السناكس.",raw:"B3",ans:"=B3-B4",hint:"=B3-B4",need:300,alt:{B2:800},altNeed:100},
   {cell:"B7",ask:"في B7: نصيب الفرد من الباقي — الباقي بعد السناكس ÷ عدد الأفراد.",raw:"B5",ans:"=B5/B6",hint:"=B5/B6",need:75,alt:{B2:800},altNeed:25}
  ]},
-{icon:"👶",t:"الصغار بنص تذكرة",tag:"الكبار والصغار",
+{icon:ico("person"),t:"الصغار بنص تذكرة",tag:"الكبار والصغار",
  brief:"قاعدة الرحلة: الطفل تحت 6 سنين ببلاش، ومن 6 لـ12 بنص التذكرة (أرقام مثال ثابتة). عيلة فيها 2 كبار و2 صغار فوق الـ6 سنين والتذكرة الكاملة بـ120. احسب تذاكر الكبار وتذاكر الصغار — والإجمالي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"التذكرة الكاملة","B1":120,"A2":"عدد الصغار","B2":2,"A3":"عدد الكبار","B3":2,"A4":"تذاكر الكبار","A5":"تذاكر الصغار","A6":"الإجمالي"},
@@ -14055,7 +14058,7 @@ var MXL_TZK=[
   {cell:"B5",ask:"في B5: تذاكر الصغار — عدد الصغار × (التذكرة الكاملة ÷ 2).",raw:"B2",ans:"=B2*(B1/2)",hint:"=B2*(B1/2)",need:120,alt:{B1:100},altNeed:100},
   {cell:"B6",ask:"في B6: الإجمالي — تذاكر الكبار + تذاكر الصغار.",raw:"B4",ans:"=B4+B5",hint:"=B4+B5",need:360,alt:{B1:100},altNeed:300}
  ]},
-{icon:"🚍",t:"الأوتوبيس ولا العربية؟",tag:"قارن ووفّر",
+{icon:ico("bus"),t:"الأوتوبيس ولا العربية؟",tag:"قارن ووفّر",
  brief:"6 أفراد مسافرين: تذكرة الأوتوبيس للفرد بـ90 جنيه، والعربية هتكلف 700 بنزينة وطرق (أرقام مثال ثابتة). احسب إجمالي الأوتوبيس وأرخص وسيلة — وهنوفر كام لو اخترنا الأرخص.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"تذكرة الأوتوبيس للفرد","B1":90,"A2":"عدد الأفراد","B2":6,"A3":"إجمالي الأوتوبيس","A4":"بنزينة وطرق العربية","B4":700,"A5":"أرخص وسيلة","A6":"هنوفر كام بالأرخص"},
@@ -14064,7 +14067,7 @@ var MXL_TZK=[
   {cell:"B5",ask:"في B5: أرخص وسيلة بدالة MIN على إجمالي الأوتوبيس وتكلفة العربية.",raw:"MIN",ans:"=MIN(B3,B4)",hint:"=MIN(B3,B4)",need:540,alt:{B2:10},altNeed:700},
   {cell:"B6",ask:"في B6: الوفر — تكلفة العربية ناقص إجمالي الأوتوبيس. سالب يعني العربية هي الأوفر!",raw:"B4",ans:"=B4-B3",hint:"=B4-B3",need:160,alt:{B2:10},altNeed:-200}
  ]},
-{icon:"📅",t:"ميزانية يوم الرحلة",tag:"يكفي ولا لأ",
+{icon:ico("calendar"),t:"ميزانية يوم الرحلة",tag:"يكفي ولا لأ",
  brief:"مصاريف يوم الرحلة: مواصلات 150 وتذاكر دخول 240 وأكل 180 وتذكار 60، والميزانية 700 جنيه (أرقام مثال ثابتة). احسب الإجمالي والباقي من الميزانية — والإجمالي لو ضفنا أيس كريم بـ45.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مواصلات","B1":150,"A2":"تذاكر الدخول","B2":240,"A3":"أكل","B3":180,"A4":"تذكار","B4":60,"A5":"إجمالي اليوم","A6":"الميزانية","B6":700,"A7":"الباقي من الميزانية","A8":"الإجمالي بعد أيس كريم بـ45"},
@@ -14101,7 +14104,7 @@ function mxlTzk(){
  setV("mxlTzk");mxCat=-1;setT("تذاكر الرحلة");setBack(true);
  var done=(store.tzk&&store.tzk.done)||{};
  var dn=0;MXL_TZK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚌 تذاكر الرحلة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bus")+' تذاكر الرحلة</h3>'
  +'<div class="sub">العيلة مسافرة والتذاكر محتاجة حساب: الصغير بنص السعر، والفكة، وقسمة المصاريف، والميزانية تكفي ولا لأ. 5 حالات بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_TZK.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxtzkc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -14115,7 +14118,7 @@ function mxlTzkCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التذاكر اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التذاكر اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="tzkBack">رجوع للحالات</button>'+(ci<MXL_TZK.length-1?'<button class="btn g" id="tzkNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -14127,7 +14130,7 @@ function mxlTzkCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("tzk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -14164,7 +14167,7 @@ window.MXL_TZK=MXL_TZK;
 
 /* ===== v145: الترمومتر (Celsius <-> Fahrenheit conversion, fixed example numbers) ===== */
 var MXL_TRM=[
-{icon:"☀️",t:"يوم حر في الصيف",tag:"من سيليزيوس لفهرنهايت",
+{icon:ico("sun"),t:"يوم حر في الصيف",tag:"من سيليزيوس لفهرنهايت",
  brief:"الحرارة النهاردة 35 درجة سيليزيوس (أرقام مثال ثابتة). حوّلها لفهرنهايت — واحسب لسه قد إيه توصل لغليان المية بالمقياسين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الحرارة بالسيليزيوس","B1":35,"A2":"الحرارة بالفهرنهايت","A3":"غليان المية بالسيليزيوس","B3":100,"A4":"لسه قد إيه للغليان (سيليزيوس)","A5":"لسه قد إيه للغليان (فهرنهايت)"},
@@ -14173,7 +14176,7 @@ var MXL_TRM=[
   {cell:"B4",ask:"في B4: لسه قد إيه للغليان بالسيليزيوس — غليان المية ناقص الحرارة بالسيليزيوس.",raw:"B3",ans:"=B3-B1",hint:"=B3-B1",need:65,alt:{B1:40},altNeed:60},
   {cell:"B5",ask:"في B5: لسه قد إيه للغليان بالفهرنهايت — 212 ناقص الحرارة بالفهرنهايت.",raw:"B2",ans:"=212-B2",hint:"=212-B2",need:117,alt:{B1:40},altNeed:108}
  ]},
-{icon:"❄️",t:"يوم التلج",tag:"تحت الصفر",
+{icon:ico("snow"),t:"يوم التلج",tag:"تحت الصفر",
  brief:"برّه الدنيا تلج والحرارة −2 سيليزيوس (أرقام مثال ثابتة). حوّلها لفهرنهايت — واحسب أبرد من التجمد بكام درجة بالمقياسين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الحرارة بالسيليزيوس","B1":-2,"A2":"الحرارة بالفهرنهايت","A3":"التجمد بالسيليزيوس","B3":0,"A4":"أبرد من التجمد بـ (سيليزيوس)","A5":"تحت 32 فهرنهايت بـ"},
@@ -14182,7 +14185,7 @@ var MXL_TRM=[
   {cell:"B4",ask:"في B4: أبرد من التجمد بكام سيليزيوس — التجمد ناقص الحرارة.",raw:"B3",ans:"=B3-B1",hint:"=B3-B1",need:2,alt:{B1:-5},altNeed:5},
   {cell:"B5",ask:"في B5: تحت 32 فهرنهايت بكام — 32 ناقص الحرارة بالفهرنهايت.",raw:"B2",ans:"=32-B2",hint:"=32-B2",need:3.6,alt:{B1:-5},altNeed:9}
  ]},
-{icon:"🔄",t:"من فهرنهايت لسيليزيوس",tag:"اعكس التحويل",
+{icon:ico("refresh"),t:"من فهرنهايت لسيليزيوس",tag:"اعكس التحويل",
  brief:"أخوك في برّه قالك الحرارة عنده 86 فهرنهايت وإمبارح كانت أبرد بـ18 فهرنهايت (أرقام مثال ثابتة). حوّل النهاردة لسيليزيوس — واحسب إمبارح بالمقياسين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"النهاردة بالفهرنهايت","B1":86,"A2":"النهاردة بالسيليزيوس","A3":"إمبارح أبرد بـ (فهرنهايت)","B3":18,"A4":"إمبارح بالفهرنهايت","A5":"إمبارح بالسيليزيوس"},
@@ -14191,7 +14194,7 @@ var MXL_TRM=[
   {cell:"B4",ask:"في B4: إمبارح بالفهرنهايت — فهرنهايت النهاردة ناقص الفرق.",raw:"B1",ans:"=B1-B3",hint:"=B1-B3",need:68,alt:{B1:95},altNeed:77},
   {cell:"B5",ask:"في B5: إمبارح بالسيليزيوس — (إمبارح بالفهرنهايت − 32) × 5 ÷ 9.",raw:"B4",ans:"=(B4-32)*5/9",hint:"=(B4-32)*5/9",need:20,alt:{B1:95},altNeed:25}
  ]},
-{icon:"🥶",t:"لما المقياسين بيتساووا",tag:"سر الـ−40",
+{icon:ico("snow"),t:"لما المقياسين بيتساووا",tag:"سر الـ−40",
  brief:"معلومة غريبة: في درجة واحدة بس المقياسين بيطلعوا فيها نفس الرقم! جرّب −40 سيليزيوس (أرقام مثال ثابتة) — حوّلها لفهرنهايت وشوف الفرق، وبعدين سخنها 10 درجات وحوّل تاني.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"جرّب بالسيليزيوس","B1":-40,"A2":"بالفهرنهايت","A3":"الفرق بين المقياسين","A4":"بعد ما سخنّاها 10 درجات","B4":-30,"A5":"بعد التسخين بالفهرنهايت"},
@@ -14200,7 +14203,7 @@ var MXL_TRM=[
   {cell:"B3",ask:"في B3: الفرق بين المقياسين — فهرنهايت ناقص سيليزيوس. صفر يعني نفس الرقم!",raw:"B2",ans:"=B2-B1",hint:"=B2-B1",need:0,alt:{B1:-20},altNeed:16},
   {cell:"B5",ask:"في B5: بعد التسخين بالفهرنهايت — بعد التسخين بالسيليزيوس × 9 ÷ 5 + 32.",raw:"B4",ans:"=B4*9/5+32",hint:"=B4*9/5+32",need:-22,alt:{B4:-10},altNeed:14}
  ]},
-{icon:"🍰",t:"الفرن بالفهرنهايت",tag:"وصفة أجنبية",
+{icon:ico("cake"),t:"الفرن بالفهرنهايت",tag:"وصفة أجنبية",
  brief:"وصفة كيك أجنبية بتقول سخّن الفرن على 356 فهرنهايت، والكيكة نفسها عايزة فرن أهدى بـ20 سيليزيوس (أرقام مثال ثابتة). حوّل الوصفة لسيليزيوس — واحسب درجة الكيكة بالمقياسين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الوصفة بالفهرنهايت","B1":356,"A2":"الوصفة بالسيليزيوس","A3":"الكيكة أهدى بـ (سيليزيوس)","B3":20,"A4":"درجة الكيكة بالسيليزيوس","A5":"درجة الكيكة بالفهرنهايت"},
@@ -14237,7 +14240,7 @@ function mxlTrm(){
  setV("mxlTrm");mxCat=-1;setT("الترمومتر");setBack(true);
  var done=(store.trm&&store.trm.done)||{};
  var dn=0;MXL_TRM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🌡️ الترمومتر</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("temp")+' الترمومتر</h3>'
  +'<div class="sub">الحرارة بمقياسين: سيليزيوس عندنا وفهرنهايت في الوصفات والأخبار الأجنبية. اتعلم التحويل في الاتجاهين — وسر الدرجة اللي بيتساوى عندها المقياسين. 5 حالات بأرقام مثال ثابتة للتعليم مش قراءات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_TRM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxtrmc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -14251,7 +14254,7 @@ function mxlTrmCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التحويلات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل التحويلات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="trmBack">رجوع للحالات</button>'+(ci<MXL_TRM.length-1?'<button class="btn g" id="trmNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -14263,7 +14266,7 @@ function mxlTrmCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("trm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -14300,7 +14303,7 @@ window.MXL_TRM=MXL_TRM;
 
 /* ===== v146: عداد البنزين (fuel gauge math, fixed example numbers) ===== */
 var MXL_TNK=[
-{icon:"⛽",t:"التانك قبل الرحلة",tag:"املى ولا مشي",
+{icon:ico("fuel"),t:"التانك قبل الرحلة",tag:"املى ولا مشي",
  brief:"تانك العربية سعته 45 لتر وفيه دلوقتي 12 لتر، وسعر اللتر 15 جنيه (أرقام مثال ثابتة). احسب اللي ناقص للمليان وملء التانك هيكلف كام — والعداد بيشاور على كام في المية.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعة التانك (لتر)","B1":45,"A2":"اللي فيه دلوقتي (لتر)","B2":12,"A3":"اللي ناقص للمليان","A4":"سعر اللتر","B4":15,"A5":"ملء التانك هيكلف","A6":"العداد كام في المية"},
@@ -14309,7 +14312,7 @@ var MXL_TNK=[
   {cell:"B5",ask:"في B5: ملء التانك هيكلف — اللي ناقص × سعر اللتر.",raw:"B3",ans:"=B3*B4",hint:"=B3*B4",need:495,alt:{B2:18},altNeed:405},
   {cell:"B6",ask:"في B6: العداد كام في المية — اللي فيه دلوقتي ÷ سعة التانك.",raw:"B2",ans:"=B2/B1",hint:"=B2/B1",need:0.2667,alt:{B2:18},altNeed:0.4}
  ]},
-{icon:"🛣️",t:"هنمشي كام كيلو؟",tag:"الباقي يكفي ولا لأ",
+{icon:ico("map"),t:"هنمشي كام كيلو؟",tag:"الباقي يكفي ولا لأ",
  brief:"في التانك 12 لتر والعربية بتمشي 14 كيلو باللتر، والرحلة رايح جاي 140 كيلو (أرقام مثال ثابتة). احسب الكيلومترات المتاحة والفاضل بعد الرحلة — واللترات اللي هتفضل.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"اللي في التانك (لتر)","B1":12,"A2":"العربية بتمشي (كيلو/لتر)","B2":14,"A3":"الكيلومترات المتاحة","A4":"الرحلة رايح جاي (كيلو)","B4":140,"A5":"الفاضل بعد الرحلة (كيلو)","A6":"اللترات اللي هتفضل"},
@@ -14318,7 +14321,7 @@ var MXL_TNK=[
   {cell:"B5",ask:"في B5: الفاضل بعد الرحلة — الكيلومترات المتاحة ناقص الرحلة. سالب يعني مش هتكفي!",raw:"B3",ans:"=B3-B4",hint:"=B3-B4",need:28,alt:{B1:16},altNeed:84},
   {cell:"B6",ask:"في B6: اللترات اللي هتفضل — اللي في التانك ناقص (الرحلة ÷ الكيلومترات باللتر).",raw:"B1",ans:"=B1-B4/B2",hint:"=B1-B4/B2",need:2,alt:{B1:16},altNeed:6}
  ]},
-{icon:"🚨",t:"لمبة الاحتياطي",tag:"اللمبة هتنور إمتى",
+{icon:ico("warn"),t:"لمبة الاحتياطي",tag:"اللمبة هتنور إمتى",
  brief:"لمبة البنزين بتنور لما يفضل 8 لتر أو أقل. التانك فيه 10 لتر ومشوار الشغل بياخد نص لتر في اليوم (أرقام مثال ثابتة). احسب قد إيه فوق اللمبة وكام يوم قبل ما تنور — ولو مليت 20 لتر هتبعد عنها قد إيه.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"اللي في التانك (لتر)","B1":10,"A2":"حد الاحتياطي (لتر)","B2":8,"A3":"فوق اللمبة بـ (لتر)","A4":"استهلاك اليوم (لتر)","B4":0.5,"A5":"كام يوم قبل اللمبة","A6":"بعد ملء 20 لتر هتبعد بـ"},
@@ -14327,7 +14330,7 @@ var MXL_TNK=[
   {cell:"B5",ask:"في B5: كام يوم قبل اللمبة — اللترات فوق اللمبة ÷ استهلاك اليوم.",raw:"B3",ans:"=B3/B4",hint:"=B3/B4",need:4,alt:{B1:6},altNeed:-4},
   {cell:"B6",ask:"في B6: بعد ملء 20 لتر هتبعد عن اللمبة بكام — اللي في التانك + 20 − حد الاحتياطي.",raw:"B1",ans:"=B1+20-B2",hint:"=B1+20-B2",need:22,alt:{B1:6},altNeed:18}
  ]},
-{icon:"💸",t:"ميزانية البنزين في الشهر",tag:"تكفي ولا لأ",
+{icon:ico("cash"),t:"ميزانية البنزين في الشهر",tag:"تكفي ولا لأ",
  brief:"مشاويرك في الشهر 600 كيلو والعربية بتمشي 12 كيلو باللتر وسعر اللتر 15 جنيه (أرقام مثال ثابتة). احسب لترات الشهر وتكلفتها — والميزانية الـ800 هتكفي ولا لأ.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مشاوير الشهر (كيلو)","B1":600,"A2":"العربية بتمشي (كيلو/لتر)","B2":12,"A3":"لترات الشهر","A4":"سعر اللتر","B4":15,"A5":"تكلفة الشهر","A6":"الميزانية المتاحة","B6":800,"A7":"فضّل من الميزانية"},
@@ -14336,7 +14339,7 @@ var MXL_TNK=[
   {cell:"B5",ask:"في B5: تكلفة الشهر — لترات الشهر × سعر اللتر.",raw:"B3",ans:"=B3*B4",hint:"=B3*B4",need:750,alt:{B1:720},altNeed:900},
   {cell:"B7",ask:"في B7: فضّل من الميزانية — الميزانية المتاحة ناقص تكلفة الشهر. سالب يعني مش هتكفي!",raw:"B6",ans:"=B6-B5",hint:"=B6-B5",need:50,alt:{B1:720},altNeed:-100}
  ]},
-{icon:"📊",t:"مين أوفر في البنزين؟",tag:"قارن عربيتين",
+{icon:ico("chart"),t:"مين أوفر في البنزين؟",tag:"قارن عربيتين",
  brief:"عربية أحمد بتمشي 10 كيلو باللتر وعربية سارة بتمشي 16 كيلو باللتر، والاتنين مسافرين نفس المشوار 320 كيلو (أرقام مثال ثابتة). احسب لترات كل واحد — ومين وفّر وقد إيه.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عربية أحمد (كيلو/لتر)","B1":10,"A2":"عربية سارة (كيلو/لتر)","B2":16,"A3":"المشوار (كيلو)","B3":320,"A4":"لترات أحمد","A5":"لترات سارة","A6":"الوفر باللترات"},
@@ -14373,7 +14376,7 @@ function mxlTnk(){
  setV("mxlTnk");mxCat=-1;setT("عداد البنزين");setBack(true);
  var done=(store.tnk&&store.tnk.done)||{};
  var dn=0;MXL_TNK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⛽ عداد البنزين</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("fuel")+' عداد البنزين</h3>'
  +'<div class="sub">التانك فيه كام؟ يمشي كام كيلو؟ اللمبة هتنور إمتى؟ وميزانية الشهر تكفي ولا لأ — كلها معادلات بسيطة. 5 حالات بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_TNK.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxtnkc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -14387,7 +14390,7 @@ function mxlTnkCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات البنزين اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات البنزين اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="tnkBack">رجوع للحالات</button>'+(ci<MXL_TNK.length-1?'<button class="btn g" id="tnkNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -14399,7 +14402,7 @@ function mxlTnkCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("tnk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -14436,7 +14439,7 @@ window.MXL_TNK=MXL_TNK;
 
 /* ===== v147: قسمة الحساب (splitting the bill, fixed example numbers) ===== */
 var MXL_QSM=[
-{icon:"🍽️",t:"القسمة بالتساوي",tag:"كل واحد نصيبه",
+{icon:ico("cake"),t:"القسمة بالتساوي",tag:"كل واحد نصيبه",
  brief:"6 أصحاب اتعشوا والحساب 480 جنيه (أرقام مثال ثابتة). احسب نصيب الواحد — ولو واحد مش معاه فلوس النهاردة، الخمسة الباقيين هيدفعوا كام والزيادة قد إيه.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الحساب","B1":480,"A2":"عدد الأصحاب","B2":6,"A3":"نصيب الواحد","A4":"واحد مش هيدفع النهاردة","B4":1,"A5":"الباقيين هيدفعوا","A6":"الزيادة عن النصيب الأصلي"},
@@ -14445,7 +14448,7 @@ var MXL_QSM=[
   {cell:"B5",ask:"في B5: لو واحد مش هيدفع — الحساب ÷ (عدد الأصحاب − 1). القوس الأول!",raw:"B1",ans:"=B1/(B2-1)",hint:"=B1/(B2-1)",need:96,alt:{B1:540},altNeed:108},
   {cell:"B6",ask:"في B6: الزيادة عن النصيب الأصلي — الباقيين هيدفعوا ناقص نصيب الواحد.",raw:"B5",ans:"=B5-B3",hint:"=B5-B3",need:16,alt:{B1:540},altNeed:18}
  ]},
-{icon:"🥤",t:"مش هيدفع المشروبات",tag:"قسمة على حسب الاستهلاك",
+{icon:ico("cake"),t:"مش هيدفع المشروبات",tag:"قسمة على حسب الاستهلاك",
  brief:"الأكل بـ360 والمشروبات بـ72، و6 أصحاب واحد فيهم ما شربش (أرقام مثال ثابتة). الأكل بيتقسم على الكل والمشروبات على اللي شربوا بس — احسب نصيب كل واحد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الأكل","B1":360,"A2":"المشروبات","B2":72,"A3":"عدد الأصحاب","B3":6,"A4":"نصيب الأكل للواحد","A5":"نصيب المشروبات للي شرب","A6":"اللي ما شربش يدفع","B6":"=B4","A7":"اللي شرب يدفع"},
@@ -14454,7 +14457,7 @@ var MXL_QSM=[
   {cell:"B5",ask:"في B5: نصيب المشروبات للي شرب — المشروبات ÷ (عدد الأصحاب − 1).",raw:"B2",ans:"=B2/(B3-1)",hint:"=B2/(B3-1)",need:14.4,alt:{B3:5},altNeed:18},
   {cell:"B7",ask:"في B7: اللي شرب يدفع — نصيب الأكل + نصيب المشروبات.",raw:"B4",ans:"=B4+B5",hint:"=B4+B5",need:74.4,alt:{B3:5},altNeed:90}
  ]},
-{icon:"💰",t:"البقشيش",tag:"نسبة على الحساب",
+{icon:ico("money"),t:"البقشيش",tag:"نسبة على الحساب",
  brief:"الحساب 480 جنيه والاتفاق على بقشيش 10% (أرقام مثال ثابتة). احسب البقشيش والإجمالي — ونصيب كل واحد من 6 أصحاب بعد البقشيش.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الحساب","B1":480,"A2":"نسبة البقشيش","B2":0.1,"A3":"البقشيش","A4":"الإجمالي مع البقشيش","A5":"عدد الأصحاب","B5":6,"A6":"نصيب الواحد"},
@@ -14463,7 +14466,7 @@ var MXL_QSM=[
   {cell:"B4",ask:"في B4: الإجمالي مع البقشيش — الحساب + البقشيش.",raw:"B1",ans:"=B1+B3",hint:"=B1+B3",need:528,alt:{B2:0.12},altNeed:537.6},
   {cell:"B6",ask:"في B6: نصيب الواحد — الإجمالي مع البقشيش ÷ عدد الأصحاب.",raw:"B4",ans:"=B4/B5",hint:"=B4/B5",need:88,alt:{B2:0.12},altNeed:89.6}
  ]},
-{icon:"🎂",t:"عيد ميلاد صاحبك",tag:"العازم مش يدفع",
+{icon:ico("cake"),t:"عيد ميلاد صاحبك",tag:"العازم مش يدفع",
  brief:"عزومة عيد ميلاد: الحساب 525 والحاضرين 7، والاتفاق إن صاحب العيد مش يدفع (أرقام مثال ثابتة). احسب اللي هيدفعوا ونصيب كل واحد — وبعد ما تضيف بقشيش 10% النصيب هيبقى كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الحساب","B1":525,"A2":"عدد الحاضرين","B2":7,"A3":"اللي هيدفعوا","A4":"نصيب الدافع قبل البقشيش","A5":"البقشيش 10%","B5":52.5,"A6":"نصيب الدافع بعد البقشيش"},
@@ -14472,7 +14475,7 @@ var MXL_QSM=[
   {cell:"B4",ask:"في B4: نصيب الدافع قبل البقشيش — الحساب ÷ اللي هيدفعوا.",raw:"B1",ans:"=B1/B3",hint:"=B1/B3",need:87.5,alt:{B2:8},altNeed:75},
   {cell:"B6",ask:"في B6: نصيب الدافع بعد البقشيش — (الحساب + البقشيش) ÷ اللي هيدفعوا. القوس الأول!",raw:"B5",ans:"=(B1+B5)/B3",hint:"=(B1+B5)/B3",need:96.25,alt:{B2:8},altNeed:82.5}
  ]},
-{icon:"🧾",t:"الحساب الكبير",tag:"اجمع واقسم",
+{icon:ico("receipt"),t:"الحساب الكبير",tag:"اجمع واقسم",
  brief:"فاتورة عشا كبيرة: أصناف بـ180 و140 و95 و65 جنيه، وبقشيش 12%، و6 أصحاب (أرقام مثال ثابتة). احسب الإجمالي والبقشيش — ونصيب كل واحد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الصنف الأول","B1":180,"A2":"الصنف التاني","B2":140,"A3":"الصنف التالت","B3":95,"A4":"الصنف الرابع","B4":65,"A5":"إجمالي الفاتورة","A6":"البقشيش 12%","A7":"الإجمالي مع البقشيش","B7":"=B5+B6","A8":"نصيب الواحد من 6"},
@@ -14509,7 +14512,7 @@ function mxlQsm(){
  setV("mxlQsm");mxCat=-1;setT("قسمة الحساب");setBack(true);
  var done=(store.qsm&&store.qsm.done)||{};
  var dn=0;MXL_QSM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧾 قسمة الحساب</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("receipt")+' قسمة الحساب</h3>'
  +'<div class="sub">العزومة خلصت والحساب جاي: قسمة بالتساوي، وقسمة على حسب الاستهلاك، والبقشيش، وصاحب العيد المعفى. 5 حالات بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_QSM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxqsmc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -14523,7 +14526,7 @@ function mxlQsmCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل القسمات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل القسمات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="qsmBack">رجوع للحالات</button>'+(ci<MXL_QSM.length-1?'<button class="btn g" id="qsmNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -14535,7 +14538,7 @@ function mxlQsmCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("qsm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -14572,7 +14575,7 @@ window.MXL_QSM=MXL_QSM;
 
 /* ===== v148: الشحنة (shipping math, fixed example numbers) ===== */
 var MXL_SHN=[
-{icon:"📦",t:"الطرد الأول",tag:"الوزن × السعر",
+{icon:ico("box"),t:"الطرد الأول",tag:"الوزن × السعر",
  brief:"طرد وزنه 4 كيلو وسعر الشحن 25 جنيه للكيلو، ورسوم التغليف 15، وعمولة الدفع عند الاستلام 10 (أرقام مثال ثابتة). احسب تكلفة الشحن والإجمالي — والإجمالي مع العمولة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"وزن الطرد (كيلو)","B1":4,"A2":"سعر الكيلو","B2":25,"A3":"تكلفة الشحن","A4":"رسوم التغليف","B4":15,"A5":"الإجمالي","A6":"عمولة الدفع عند الاستلام","B6":10,"A7":"الإجمالي مع العمولة"},
@@ -14581,7 +14584,7 @@ var MXL_SHN=[
   {cell:"B5",ask:"في B5: الإجمالي — تكلفة الشحن + رسوم التغليف.",raw:"B3",ans:"=B3+B4",hint:"=B3+B4",need:115,alt:{B1:6},altNeed:165},
   {cell:"B7",ask:"في B7: الإجمالي مع العمولة — الإجمالي + عمولة الدفع عند الاستلام.",raw:"B5",ans:"=B5+B6",hint:"=B5+B6",need:125,alt:{B1:6},altNeed:175}
  ]},
-{icon:"✈️",t:"عادي ولا سريع؟",tag:"الشحن السريع",
+{icon:ico("plane"),t:"عادي ولا سريع؟",tag:"الشحن السريع",
  brief:"الشحن العادي للطرد بـ115 جنيه، والسريع بيزيد 60% (أرقام مثال ثابتة). احسب سعر السريع والفرق — ولو عندك 3 طرود عايزة توصل بسرعة هتدفع كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الشحن العادي","B1":115,"A2":"زيادة السريع","B2":0.6,"A3":"سعر السريع","A4":"الفرق بينهم","A5":"عدد الطرود السريعة","B5":3,"A6":"تكلفة الطرود السريعة"},
@@ -14590,7 +14593,7 @@ var MXL_SHN=[
   {cell:"B4",ask:"في B4: الفرق بينهم — سعر السريع ناقص الشحن العادي.",raw:"B3",ans:"=B3-B1",hint:"=B3-B1",need:69,alt:{B1:150},altNeed:90},
   {cell:"B6",ask:"في B6: تكلفة الطرود السريعة — سعر السريع × عدد الطرود.",raw:"B3",ans:"=B3*B5",hint:"=B3*B5",need:552,alt:{B1:150},altNeed:720}
  ]},
-{icon:"⚖️",t:"عدّيت الحد",tag:"سعرين للكيلو",
+{icon:ico("scales"),t:"عدّيت الحد",tag:"سعرين للكيلو",
  brief:"قاعدة شركة الشحن: أول 5 كيلو بـ25 للكيلو، وأي كيلو فوقهم بـ40. طردك وزنه 8 كيلو (أرقام مثال ثابتة). احسب الكيلوهات بكل سعر — والتكلفة الكلية.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"وزن الطرد (كيلو)","B1":8,"A2":"الحد (كيلو)","B2":5,"A3":"سعر الكيلو العادي","B3":25,"A4":"سعر الكيلو الزيادة","B4":40,"A5":"كيلوهات بالسعر العادي","A6":"كيلوهات الزيادة","A7":"التكلفة الكلية"},
@@ -14599,7 +14602,7 @@ var MXL_SHN=[
   {cell:"B6",ask:"في B6: كيلوهات الزيادة — وزن الطرد ناقص الكيلوهات بالسعر العادي. صفر يعني معدّيتش الحد!",raw:"B1",ans:"=B1-B5",hint:"=B1-B5",need:3,alt:{B1:4},altNeed:0},
   {cell:"B7",ask:"في B7: التكلفة الكلية — (العادي × سعره) + (الزيادة × سعرها).",raw:"B5",ans:"=B5*B3+B6*B4",hint:"=B5*B3+B6*B4",need:245,alt:{B1:4},altNeed:100}
  ]},
-{icon:"🏢",t:"شحنة البضاعة",tag:"خصم الشحنة الكبيرة",
+{icon:ico("bank"),t:"شحنة البضاعة",tag:"خصم الشحنة الكبيرة",
  brief:"محل بيشحن 4 طرود أوزانها 3 و5 و2 و6 كيلو، وسعر الكيلو 20، وفوق الـ10 كيلو فيه خصم 10% على الشحن (أرقام مثال ثابتة). احسب إجمالي الوزن والتكلفة — والنهائي بعد الخصم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الطرد الأول","B1":3,"A2":"الطرد التاني","B2":5,"A3":"الطرد التالت","B3":2,"A4":"الطرد الرابع","B4":6,"A5":"إجمالي الوزن","A6":"سعر الكيلو","B6":20,"A7":"تكلفة الشحن","A8":"خصم الشحنة الكبيرة","B8":0.1,"A9":"النهائي بعد الخصم"},
@@ -14608,7 +14611,7 @@ var MXL_SHN=[
   {cell:"B7",ask:"في B7: تكلفة الشحن — إجمالي الوزن × سعر الكيلو.",raw:"B5",ans:"=B5*B6",hint:"=B5*B6",need:320,alt:{B4:10},altNeed:400},
   {cell:"B9",ask:"في B9: النهائي بعد الخصم — تكلفة الشحن × (1 − الخصم).",raw:"B7",ans:"=B7*(1-B8)",hint:"=B7*(1-B8)",need:288,alt:{B4:10},altNeed:360}
  ]},
-{icon:"🌍",t:"الشحنة الدولية",tag:"مع الجمارك",
+{icon:ico("globe"),t:"الشحنة الدولية",tag:"مع الجمارك",
  brief:"طرد دولي وزنه 2.5 كيلو وسعر الكيلو 120، وقيمة البضاعة 900، والجمارك 14% على (قيمة البضاعة + الشحن) (أرقام مثال ثابتة). احسب الشحن والجمارك — والإجمالي كله.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الوزن (كيلو)","B1":2.5,"A2":"سعر الكيلو الدولي","B2":120,"A3":"تكلفة الشحن","A4":"قيمة البضاعة","B4":900,"A5":"نسبة الجمارك","B5":0.14,"A6":"الجمارك","A7":"الإجمالي كله"},
@@ -14645,7 +14648,7 @@ function mxlShn(){
  setV("mxlShn");mxCat=-1;setT("الشحنة");setBack(true);
  var done=(store.shn&&store.shn.done)||{};
  var dn=0;MXL_SHN.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📦 الشحنة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("box")+' الشحنة</h3>'
  +'<div class="sub">هتشحن طرد؟ الشحن = الوزن × سعر الكيلو، بس فيه تغليف وعمولات وسريع وعادي وحدّ للسعر وجمارك — احسبها كلها قبل ما تدفع. 5 حالات بأرقام مثال ثابتة للتعليم مش أسعار حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_SHN.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxshnc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -14659,7 +14662,7 @@ function mxlShnCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الشحن اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الشحن اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="shnBack">رجوع للحالات</button>'+(ci<MXL_SHN.length-1?'<button class="btn g" id="shnNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -14671,7 +14674,7 @@ function mxlShnCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("shn",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -14708,7 +14711,7 @@ window.MXL_SHN=MXL_SHN;
 
 /* ===== v149: المصروف اليومي (daily allowance math, fixed example numbers) ===== */
 var MXL_YWM=[
-{icon:"🪙",t:"مصروف الأسبوع",tag:"وزّعه على الأيام",
+{icon:ico("coin"),t:"مصروف الأسبوع",tag:"وزّعه على الأيام",
  brief:"مصروفك الأسبوعي 350 جنيه، وصرفت 40 يوم السبت و60 يوم الحد (أرقام مثال ثابتة). احسب مصروف اليوم العادي والباقي — والباقي ÷ الأيام الباقية.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مصروف الأسبوع","B1":350,"A2":"أيام الأسبوع","B2":7,"A3":"مصروف اليوم العادي","A4":"صرفت يوم السبت","B4":40,"A5":"صرفت يوم الحد","B5":60,"A6":"الباقي من المصروف","A7":"الباقي ÷ الأيام الباقية"},
@@ -14717,7 +14720,7 @@ var MXL_YWM=[
   {cell:"B6",ask:"في B6: الباقي من المصروف — مصروف الأسبوع ناقص اللي صرفته يوم السبت والحد.",raw:"B1",ans:"=B1-B4-B5",hint:"=B1-B4-B5",need:250,alt:{B1:420},altNeed:320},
   {cell:"B7",ask:"في B7: الباقي ÷ الأيام الباقية — الباقي ÷ (أيام الأسبوع − 2). القوس الأول!",raw:"B6",ans:"=B6/(B2-2)",hint:"=B6/(B2-2)",need:50,alt:{B1:420},altNeed:64}
  ]},
-{icon:"💸",t:"وفّرت النهاردة",tag:"التوفير يروح لبكرة",
+{icon:ico("cash"),t:"وفّرت النهاردة",tag:"التوفير يروح لبكرة",
  brief:"مصروفك اليومي 50 جنيه وصرفت 35 بس (أرقام مثال ثابتة). احسب اللي وفّرته — ولو التوفير بيتنقل لبكرة هيبقى مصروفك كام، ولو وفّرت كده 6 أيام هتجمع كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مصروف اليوم","B1":50,"A2":"صرفت النهاردة","B2":35,"A3":"وفّرت النهاردة","A4":"مصروف بكرة","A5":"لو وفّرت كده 6 أيام"},
@@ -14726,7 +14729,7 @@ var MXL_YWM=[
   {cell:"B4",ask:"في B4: مصروف بكرة — مصروف اليوم + اللي وفّرته.",raw:"B1",ans:"=B1+B3",hint:"=B1+B3",need:65,alt:{B2:20},altNeed:80},
   {cell:"B5",ask:"في B5: لو وفّرت كده 6 أيام — اللي وفّرته × 6.",raw:"B3",ans:"=B3*6",hint:"=B3*6",need:90,alt:{B2:20},altNeed:180}
  ]},
-{icon:"📊",t:"متوسط الصرف",tag:"AVERAGE على الأسبوع",
+{icon:ico("chart"),t:"متوسط الصرف",tag:"AVERAGE على الأسبوع",
  brief:"صرفك في 5 أيام: 45 و60 و30 و55 و50 جنيه، ومصروفك الأسبوعي المسموح 350 (أرقام مثال ثابتة). احسب متوسط الصرف اليومي ومجموع الأسبوع — وتحت الميزانية بكام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"صرف يوم 1","B1":45,"A2":"صرف يوم 2","B2":60,"A3":"صرف يوم 3","B3":30,"A4":"صرف يوم 4","B4":55,"A5":"صرف يوم 5","B5":50,"A6":"متوسط الصرف اليومي","A7":"المصروف المسموح","B7":350,"A8":"مجموع الأسبوع","A9":"تحت الميزانية بـ"},
@@ -14735,7 +14738,7 @@ var MXL_YWM=[
   {cell:"B8",ask:"في B8: مجموع الأسبوع بدالة SUM على نفس الخانات.",raw:"SUM",ans:"=SUM(B1:B5)",hint:"=SUM(B1:B5)",need:240,alt:{B3:70},altNeed:280},
   {cell:"B9",ask:"في B9: تحت الميزانية بكام — المصروف المسموح ناقص مجموع الأسبوع.",raw:"B7",ans:"=B7-B8",hint:"=B7-B8",need:110,alt:{B3:70},altNeed:70}
  ]},
-{icon:"🎯",t:"تحدي التوفير",tag:"حد يومي جديد",
+{icon:ico("target"),t:"تحدي التوفير",tag:"حد يومي جديد",
  brief:"عايز توفّر 200 جنيه من مصروفك الأسبوعي الـ550، وصرفت 60 في أول يومين (أرقام مثال ثابتة). احسب اللي ينفع تصرفه والحد اليومي الجديد — والفاضل للخمسة أيام الباقية.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"هدف التوفير","B1":200,"A2":"أيام الأسبوع","B2":7,"A3":"مصروف الأسبوع","B3":550,"A4":"صرفت أول يومين","B4":60,"A5":"اللي ينفع تصرفه","A6":"الحد اليومي الجديد","A7":"الفاضل للخمسة أيام الباقية"},
@@ -14744,7 +14747,7 @@ var MXL_YWM=[
   {cell:"B6",ask:"في B6: الحد اليومي الجديد — اللي ينفع تصرفه ÷ أيام الأسبوع.",raw:"B5",ans:"=B5/B2",hint:"=B5/B2",need:50,alt:{B1:130},altNeed:60},
   {cell:"B7",ask:"في B7: الفاضل للخمسة أيام الباقية — اللي ينفع تصرفه ناقص اللي صرفته أول يومين.",raw:"B5",ans:"=B5-B4",hint:"=B5-B4",need:290,alt:{B1:130},altNeed:360}
  ]},
-{icon:"🗓️",t:"آخر الأسبوع",tag:"عدّيت الحد",
+{icon:ico("calendar"),t:"آخر الأسبوع",tag:"عدّيت الحد",
  brief:"فضل من مصروفك 120 جنيه و3 أيام، والنهاردة صرفت 55 (أرقام مثال ثابتة). احسب الحد اليومي وعدّيته بكام — وحد بكرة عشان ترجع تظبطها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الباقي من المصروف","B1":120,"A2":"الأيام الباقية","B2":3,"A3":"الحد اليومي","A4":"صرفت النهاردة","B4":55,"A5":"عدّيت الحد بـ","A6":"حد بكرة عشان تظبطها"},
@@ -14781,7 +14784,7 @@ function mxlYwm(){
  setV("mxlYwm");mxCat=-1;setT("المصروف اليومي");setBack(true);
  var done=(store.ywm&&store.ywm.done)||{};
  var dn=0;MXL_YWM.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🪙 المصروف اليومي</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("coin")+' المصروف اليومي</h3>'
  +'<div class="sub">المصروف بينزل أول الأسبوع وبيتبخر قبل آخره؟ وزّعه على الأيام، وراقب اللي صرفته، واللي وفّرته يروح لبكرة — ولو عدّيت الحد ظبطها تاني يوم. 5 حالات بأرقام مثال ثابتة للتعليم مش مبالغ حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_YWM.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxywmc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -14795,7 +14798,7 @@ function mxlYwmCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات المصروف اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات المصروف اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="ywmBack">رجوع للحالات</button>'+(ci<MXL_YWM.length-1?'<button class="btn g" id="ywmNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -14807,7 +14810,7 @@ function mxlYwmCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("ywm",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -14844,7 +14847,7 @@ window.MXL_YWM=MXL_YWM;
 
 /* ===== v150: نمرة النجاح (grade totals and percentages, fixed example numbers) ===== */
 var MXL_NJH=[
-{icon:"📚",t:"مجموع المواد",tag:"SUM و AVERAGE",
+{icon:ico("books"),t:"مجموع المواد",tag:"SUM و AVERAGE",
  brief:"درجاتك في 5 مواد: 82 و91 و76 و88 و95 من 100 لكل مادة (أرقام مثال ثابتة). احسب المجموع والنسبة المئوية — والمتوسط.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مادة 1","B1":82,"A2":"مادة 2","B2":91,"A3":"مادة 3","B3":76,"A4":"مادة 4","B4":88,"A5":"مادة 5","B5":95,"A6":"المجموع","A7":"المجموع الكلي","B7":500,"A8":"النسبة المئوية","A9":"المتوسط"},
@@ -14853,7 +14856,7 @@ var MXL_NJH=[
   {cell:"B8",ask:"في B8: النسبة المئوية — المجموع ÷ المجموع الكلي.",raw:"B6",ans:"=B6/B7",hint:"=B6/B7",need:0.864,alt:{B5:75},altNeed:0.824},
   {cell:"B9",ask:"في B9: المتوسط بدالة AVERAGE على نفس الخانات.",raw:"AVERAGE",ans:"=AVERAGE(B1:B5)",hint:"=AVERAGE(B1:B5)",need:86.4,alt:{B5:75},altNeed:82.4}
  ]},
-{icon:"🏆",t:"الناقص للامتياز",tag:"قربت قد إيه",
+{icon:ico("trophy"),t:"الناقص للامتياز",tag:"قربت قد إيه",
  brief:"مجموعك 432 من 500، والامتياز بيبدأ من 85% والتميز أعلى منه بـ10% (أرقام مثال ثابتة). احسب درجات الامتياز والفرق عنها — وناقصك كام درجة للتميز.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مجموعك","B1":432,"A2":"المجموع الكلي","B2":500,"A3":"نسبة الامتياز","B3":0.85,"A4":"درجات الامتياز","A5":"الفرق عن الامتياز","A6":"التميز أعلى بـ","B6":0.1,"A7":"درجات التميز","A8":"ناقصك للتميز"},
@@ -14862,7 +14865,7 @@ var MXL_NJH=[
   {cell:"B5",ask:"في B5: الفرق عن الامتياز — مجموعك ناقص درجات الامتياز. موجب يعني خدت الامتياز!",raw:"B1",ans:"=B1-B4",hint:"=B1-B4",need:7,alt:{B3:0.8},altNeed:32},
   {cell:"B8",ask:"في B8: ناقصك للتميز — (المجموع الكلي × (الامتياز + الزيادة)) ناقص مجموعك. القوس مهم!",raw:"B2",ans:"=B2*(B3+B6)-B1",hint:"=B2*(B3+B6)-B1",need:43,alt:{B3:0.8},altNeed:18}
  ]},
-{icon:"📉",t:"مادة نازلة",tag:"أثرها على المتوسط",
+{icon:ico("trend"),t:"مادة نازلة",tag:"أثرها على المتوسط",
  brief:"درجاتك في 4 مواد: 90 و85 و88 و92، بس المادة الخامسة نازلة بـ40 (أرقام مثال ثابتة). احسب متوسطك من غيرها وبيها — والفرق اللي خسّرته بسببها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مادة 1","B1":90,"A2":"مادة 2","B2":85,"A3":"مادة 3","B3":88,"A4":"مادة 4","B4":92,"A5":"المادة النازلة","B5":40,"A6":"المتوسط من غيرها","A7":"المتوسط بيها","A8":"الفرق اللي خسّرته"},
@@ -14871,7 +14874,7 @@ var MXL_NJH=[
   {cell:"B7",ask:"في B7: المتوسط بيها — AVERAGE على الخانات B1 لحد B5.",raw:"AVERAGE",ans:"=AVERAGE(B1:B5)",hint:"=AVERAGE(B1:B5)",need:79,alt:{B1:80},altNeed:77},
   {cell:"B8",ask:"في B8: الفرق اللي خسّرته — المتوسط من غيرها ناقص المتوسط بيها.",raw:"B6",ans:"=B6-B7",hint:"=B6-B7",need:9.75,alt:{B1:80},altNeed:9.25}
  ]},
-{icon:"🎯",t:"الامتحان الأخير",tag:"مطلوب كام درجة",
+{icon:ico("target"),t:"الامتحان الأخير",tag:"مطلوب كام درجة",
  brief:"عايز متوسط 85 في 5 مواد، وجبت 80 و90 و85 و88 في أول 4 مواد (أرقام مثال ثابتة). احسب المجموع المطلوب ومجموعك لحد دلوقتي — والمطلوب في المادة الأخيرة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المتوسط المطلوب","B1":85,"A2":"عدد المواد","B2":5,"A3":"المجموع المطلوب","A4":"مادة 1","B4":80,"A5":"مادة 2","B5":90,"A6":"مادة 3","B6":85,"A7":"مادة 4","B7":88,"A8":"مجموعك لحد دلوقتي","A9":"المطلوب في الأخير"},
@@ -14880,7 +14883,7 @@ var MXL_NJH=[
   {cell:"B8",ask:"في B8: مجموعك لحد دلوقتي بدالة SUM على الخانات B4 لحد B7.",raw:"SUM",ans:"=SUM(B4:B7)",hint:"=SUM(B4:B7)",need:343,alt:{B1:90,B7:78},altNeed:333},
   {cell:"B9",ask:"في B9: المطلوب في الأخير — المجموع المطلوب ناقص مجموعك لحد دلوقتي. لو سالب يعني ضمنتها!",raw:"B3",ans:"=B3-B8",hint:"=B3-B8",need:82,alt:{B1:90,B7:78},altNeed:117}
  ]},
-{icon:"🥇",t:"الأول على الفصل",tag:"MAX والفرق",
+{icon:ico("medal"),t:"الأول على الفصل",tag:"MAX والفرق",
  brief:"مجموعك 432، وسارة 425، وعمر 441 (أرقام مثال ثابتة). احسب أعلى مجموع والفرق بينك وبين الأول — ولو ليك مادة إضافية وجبت فيها 45 هيبقى مجموعك كام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مجموعك","B1":432,"A2":"مجموع سارة","B2":425,"A3":"مجموع عمر","B3":441,"A4":"أعلى مجموع","A5":"الفرق عن الأول","A6":"درجة المادة الإضافية","B6":45,"A7":"مجموعك الجديد"},
@@ -14917,7 +14920,7 @@ function mxlNjh(){
  setV("mxlNjh");mxCat=-1;setT("نمرة النجاح");setBack(true);
  var done=(store.njh&&store.njh.done)||{};
  var dn=0;MXL_NJH.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎓 نمرة النجاح</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("grad")+' نمرة النجاح</h3>'
  +'<div class="sub">المجموع والمتوسط والنسبة المئوية: جمعت كام، ناقصك كام للامتياز، المادة النازلة كلّفتك قد إيه، ومطلوب كام درجة في الامتحان الأخير. 5 حالات بأرقام مثال ثابتة للتعليم مش درجات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_NJH.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxnjhc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -14931,7 +14934,7 @@ function mxlNjhCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الدرجات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الدرجات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="njhBack">رجوع للحالات</button>'+(ci<MXL_NJH.length-1?'<button class="btn g" id="njhNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -14943,7 +14946,7 @@ function mxlNjhCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("njh",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -14980,7 +14983,7 @@ window.MXL_NJH=MXL_NJH;
 
 /* ===== v151: عداد المسافة (distance, speed and time, fixed example numbers) ===== */
 var MXL_MSF=[
-{icon:"🚗",t:"المشوار الطويل",tag:"الباقي ونص الطريق",
+{icon:ico("car"),t:"المشوار الطويل",tag:"الباقي ونص الطريق",
  brief:"رحلة 360 كيلو ومشيت 150 لحد دلوقتي (أرقام مثال ثابتة). احسب الباقي من الطريق ونص المسافة — وفرقك عن النص: سالب يعني لسه، موجب يعني عدّيته.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المسافة الكلية (كم)","B1":360,"A2":"اللي مشيته (كم)","B2":150,"A3":"الباقي (كم)","A4":"نص المسافة (كم)","A5":"فرقك عن النص (كم)"},
@@ -14989,7 +14992,7 @@ var MXL_MSF=[
   {cell:"B4",ask:"في B4: نص المسافة — المسافة الكلية ÷ 2.",raw:"B1",ans:"=B1/2",hint:"=B1/2",need:180,alt:{B1:400},altNeed:200},
   {cell:"B5",ask:"في B5: فرقك عن النص — اللي مشيته ناقص نص المسافة. سالب يعني لسه للنص، موجب يعني عدّيته!",raw:"B2",ans:"=B2-B4",hint:"=B2-B4",need:-30,alt:{B2:200},altNeed:20}
  ]},
-{icon:"⏱️",t:"متوسط السرعة",tag:"المسافة ÷ الزمن",
+{icon:ico("clock"),t:"متوسط السرعة",tag:"المسافة ÷ الزمن",
  brief:"قطعت 240 كيلو في 3 ساعات (أرقام مثال ثابتة). احسب متوسط سرعتك — وقول هتقطع قد إيه في نص ساعة وفي 4 ساعات بنفس السرعة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المسافة اللي اتقطعت (كم)","B1":240,"A2":"الزمن (ساعات)","B2":3,"A3":"متوسط السرعة (كم/س)","A4":"المسافة في نص ساعة (كم)","A5":"المسافة في 4 ساعات (كم)"},
@@ -14998,7 +15001,7 @@ var MXL_MSF=[
   {cell:"B4",ask:"في B4: هتقطع قد إيه في نص ساعة — السرعة ÷ 2.",raw:"B3",ans:"=B3/2",hint:"=B3/2",need:40,alt:{B2:4},altNeed:30},
   {cell:"B5",ask:"في B5: هتقطع قد إيه في 4 ساعات — السرعة × 4.",raw:"B3",ans:"=B3*4",hint:"=B3*4",need:320,alt:{B2:4},altNeed:240}
  ]},
-{icon:"🏁",t:"هتوصل إمتى",tag:"الزمن = المسافة ÷ السرعة",
+{icon:ico("flag"),t:"هتوصل إمتى",tag:"الزمن = المسافة ÷ السرعة",
  brief:"فاضل 180 كيلو وماشي بسرعة 90 كم/س، والزمن اللي فات ساعة ونص (أرقام مثال ثابتة). احسب الزمن الباقي والزمن الكلي للرحلة — واللي مشيته لحد دلوقتي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الباقي من الطريق (كم)","B1":180,"A2":"سرعتك (كم/س)","B2":90,"A3":"الزمن الباقي (ساعات)","A4":"الزمن اللي فات (ساعات)","B4":1.5,"A5":"الزمن الكلي للرحلة (ساعات)","A6":"اللي مشيته لحد دلوقتي (كم)"},
@@ -15007,7 +15010,7 @@ var MXL_MSF=[
   {cell:"B5",ask:"في B5: الزمن الكلي للرحلة — الزمن الباقي + الزمن اللي فات.",raw:"B3",ans:"=B3+B4",hint:"=B3+B4",need:3.5,alt:{B2:60},altNeed:4.5},
   {cell:"B6",ask:"في B6: اللي مشيته لحد دلوقتي — سرعتك × الزمن اللي فات.",raw:"B2",ans:"=B2*B4",hint:"=B2*B4",need:135,alt:{B2:60},altNeed:90}
  ]},
-{icon:"🚦",t:"زحمة في النص",tag:"متوسط الرحلة الحقيقي",
+{icon:ico("warn"),t:"زحمة في النص",tag:"متوسط الرحلة الحقيقي",
  brief:"مشوار 200 كيلو: النص الأولاني بسرعة 100، والنص التاني زحمة بسرعة 50 (أرقام مثال ثابتة). احسب زمن كل نص ومتوسط سرعة الرحلة كلها — ومتوسط السرعتين (75) مش هو الصح!",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المسافة الكلية (كم)","B1":200,"A2":"سرعة النص الأولاني (كم/س)","B2":100,"A3":"سرعة النص التاني (كم/س)","B3":50,"A4":"زمن النص الأولاني (ساعات)","A5":"زمن النص التاني (ساعات)","A6":"متوسط سرعة الرحلة (كم/س)"},
@@ -15016,7 +15019,7 @@ var MXL_MSF=[
   {cell:"B5",ask:"في B5: زمن النص التاني: نص المسافة ÷ سرعته.",raw:"B1",ans:"=B1/2/B3",hint:"=B1/2/B3",need:2,alt:{B2:50,B3:25},altNeed:4},
   {cell:"B6",ask:"في B6: متوسط سرعة الرحلة كلها = المسافة الكلية ÷ (زمن النص الأولاني + زمن النص التاني). مش متوسط السرعتين!",raw:"B1",ans:"=B1/(B4+B5)",hint:"=B1/(B4+B5)",need:66.6667,alt:{B2:50,B3:25},altNeed:33.3333}
  ]},
-{icon:"🗺️",t:"مقارنة طريقين",tag:"مين يوصّلك الأول",
+{icon:ico("map"),t:"مقارنة طريقين",tag:"مين يوصّلك الأول",
  brief:"الطريق الصحراوي 320 كيلو بسرعة 80، والزراعي 280 كيلو بسرعة 40 (أرقام مثال ثابتة). الأقصر مش دايمًا الأسرع — احسب زمن كل طريق والفرق بينهم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مسافة الصحراوي (كم)","B1":320,"A2":"سرعة الصحراوي (كم/س)","B2":80,"A3":"مسافة الزراعي (كم)","B3":280,"A4":"سرعة الزراعي (كم/س)","B4":40,"A5":"زمن الصحراوي (ساعات)","A6":"زمن الزراعي (ساعات)","A7":"الفرق بين الطريقين (ساعات)"},
@@ -15053,7 +15056,7 @@ function mxlMsf(){
  setV("mxlMsf");mxCat=-1;setT("عداد المسافة");setBack(true);
  var done=(store.msf&&store.msf.done)||{};
  var dn=0;MXL_MSF.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚗 عداد المسافة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("car")+' عداد المسافة</h3>'
  +'<div class="sub">المسافة والسرعة والزمن: الباقي من الطريق، متوسط السرعة، هتوصل إمتى، الزحمة بتكلفك قد إيه، ومقارنة طريقين. 5 حالات بأرقام مثال ثابتة للتعليم مش رحلة حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_MSF.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxmsfc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -15067,7 +15070,7 @@ function mxlMsfCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الطريق اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الطريق اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="msfBack">رجوع للحالات</button>'+(ci<MXL_MSF.length-1?'<button class="btn g" id="msfNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -15079,7 +15082,7 @@ function mxlMsfCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("msf",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -15116,7 +15119,7 @@ window.MXL_MSF=MXL_MSF;
 
 /* ===== v152: عربة التسوق (cart lines, totals and coupons, fixed example numbers) ===== */
 var MXL_SWQ=[
-{icon:"🛒",t:"ثلاث أصناف",tag:"السعر × الكمية",
+{icon:ico("cart"),t:"ثلاث أصناف",tag:"السعر × الكمية",
  brief:"عربة فيها 3 أصناف: رز كيلو بـ40 وخدت 2، سكر كيلو بـ30 وخدت 3، وزيت زجاجة بـ95 وخدت 1 (أرقام مثال ثابتة). إجمالي الزيت جاهز — احسب إجمالي الرز والسكر وإجمالي العربة كلها.",
  hdr:["الصنف","السعر","الكمية","الإجمالي"],cols:["A","B","C","D"],
  cells:{"A1":"الصنف","B1":"السعر","C1":"الكمية","D1":"الإجمالي","A2":"رز","B2":40,"C2":2,"A3":"سكر","B3":30,"C3":3,"A4":"زيت","B4":95,"C4":1,"D4":"=B4*C4","A5":"إجمالي العربة"},
@@ -15125,7 +15128,7 @@ var MXL_SWQ=[
   {cell:"D3",ask:"في D3: إجمالي السكر: السعر × الكمية.",raw:"B3",ans:"=B3*C3",hint:"=B3*C3",need:90,alt:{C3:5},altNeed:150},
   {cell:"D5",ask:"في D5: إجمالي العربة كلها بدالة SUM على الخانات D2 لحد D4.",raw:"SUM",ans:"=SUM(D2:D4)",hint:"=SUM(D2:D4)",need:265,alt:{C2:4},altNeed:345}
  ]},
-{icon:"📦",t:"عربة الأسبوع",tag:"5 أصناف ومجموع",
+{icon:ico("box"),t:"عربة الأسبوع",tag:"5 أصناف ومجموع",
  brief:"عربة أسبوع فيها 5 أصناف، وإجمالي 3 منهم جاهز (أرقام مثال ثابتة). كمّل إجمالي الصنفين الفاضلين واحسب إجمالي العربة كلها بدالة SUM.",
  hdr:["الصنف","السعر","الكمية","الإجمالي"],cols:["A","B","C","D"],
  cells:{"A1":"الصنف","B1":"السعر","C1":"الكمية","D1":"الإجمالي","A2":"خبز","B2":20,"C2":2,"D2":"=B2*C2","A3":"لبن","B3":35,"C3":1,"A4":"جبنة","B4":50,"C4":2,"D4":"=B4*C4","A5":"بيض","B5":15,"C5":4,"A6":"شاي","B6":45,"C6":1,"D6":"=B6*C6","A7":"إجمالي العربة"},
@@ -15134,7 +15137,7 @@ var MXL_SWQ=[
   {cell:"D5",ask:"في D5: إجمالي البيض: السعر × الكمية.",raw:"B5",ans:"=B5*C5",hint:"=B5*C5",need:60,alt:{C5:2},altNeed:30},
   {cell:"D7",ask:"في D7: إجمالي العربة كلها بدالة SUM على الخانات D2 لحد D6.",raw:"SUM",ans:"=SUM(D2:D6)",hint:"=SUM(D2:D6)",need:280,alt:{C3:2},altNeed:315}
  ]},
-{icon:"💰",t:"خصم فوق الحد",tag:"الإجمالي × النسبة",
+{icon:ico("money"),t:"خصم فوق الحد",tag:"الإجمالي × النسبة",
  brief:"إجمالي عربتك 550، والمتجر بيدي خصم 10% لما تعدّي 500 (أرقام مثال ثابتة). احسب قيمة الخصم واللي هتدفعه — وبكام عدّيت الحد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"إجمالي العربة","B1":550,"A2":"حد الخصم","B2":500,"A3":"نسبة الخصم","B3":0.1,"A4":"قيمة الخصم","A5":"اللي هتدفعه","A6":"عدّيت الحد بكام"},
@@ -15143,7 +15146,7 @@ var MXL_SWQ=[
   {cell:"B5",ask:"في B5: اللي هتدفعه — الإجمالي ناقص الخصم.",raw:"B1",ans:"=B1-B4",hint:"=B1-B4",need:495,alt:{B1:600},altNeed:540},
   {cell:"B6",ask:"في B6: عدّيت الحد بكام — الإجمالي ناقص حد الخصم.",raw:"B1",ans:"=B1-B2",hint:"=B1-B2",need:50,alt:{B1:600},altNeed:100}
  ]},
-{icon:"🧀",t:"سعر الكيلو",tag:"من الجرام للكيلو",
+{icon:ico("cake"),t:"سعر الكيلو",tag:"من الجرام للكيلو",
  brief:"قطعة جبنة 400 جرام بـ96 جنيه (أرقام مثال ثابتة). احسب سعر الكيلو — وسعر نص كيلو وربع كيلو على نفس السعر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر القطعة","B1":96,"A2":"وزنها بالجرام","B2":400,"A3":"سعر الكيلو","A4":"سعر نص كيلو","A5":"سعر ربع كيلو"},
@@ -15152,7 +15155,7 @@ var MXL_SWQ=[
   {cell:"B4",ask:"في B4: سعر نص كيلو — سعر الكيلو ÷ 2.",raw:"B3",ans:"=B3/2",hint:"=B3/2",need:120,alt:{B1:120},altNeed:150},
   {cell:"B5",ask:"في B5: سعر ربع كيلو — سعر الكيلو ÷ 4.",raw:"B3",ans:"=B3/4",hint:"=B3/4",need:60,alt:{B1:120},altNeed:75}
  ]},
-{icon:"🎁",t:"قسيمة الخصم",tag:"القسيمة ليها سقف",
+{icon:ico("gift"),t:"قسيمة الخصم",tag:"القسيمة ليها سقف",
  brief:"معاك قسيمة خصم 75 جنيه (أرقام مثال ثابتة). عربتك الأولى بـ480، وبعدها عربة تانية بـ60 بس. احسب هتدفع كام في الأولى — والقسيمة هتغطي قد إيه من التانية وإيه اللي هيفضل منها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قيمة العربة الأولى","B1":480,"A2":"قيمة القسيمة","B2":75,"A3":"قيمة العربة التانية","B3":60,"A4":"هتدفع في الأولى","A5":"القسيمة بتغطي من التانية","A6":"الباقي من القسيمة بعد التانية"},
@@ -15189,7 +15192,7 @@ function mxlSwq(){
  setV("mxlSwq");mxCat=-1;setT("عربة التسوق");setBack(true);
  var done=(store.swq&&store.swq.done)||{};
  var dn=0;MXL_SWQ.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🛒 عربة التسوق</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cart")+' عربة التسوق</h3>'
  +'<div class="sub">حسابات العربة: إجمالي كل صنف، مجموع العربة بدالة SUM، الخصم فوق الحد، سعر الكيلو من الجرام، والقسيمة بسقفها. 5 حالات بأرقام مثال ثابتة للتعليم مش مشتريات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_SWQ.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxswqc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -15203,7 +15206,7 @@ function mxlSwqCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات العربة اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات العربة اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="swqBack">رجوع للحالات</button>'+(ci<MXL_SWQ.length-1?'<button class="btn g" id="swqNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -15215,7 +15218,7 @@ function mxlSwqCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("swq",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -15252,7 +15255,7 @@ window.MXL_SWQ=MXL_SWQ;
 
 /* ===== v153: الساعات والدقايق (hours and minutes conversion, fixed example numbers) ===== */
 var MXL_DQQ=[
-{icon:"⏱️",t:"الساعة فيها كام دقيقة",tag:"× 60",
+{icon:ico("clock"),t:"الساعة فيها كام دقيقة",tag:"× 60",
  brief:"الساعة فيها 60 دقيقة (أرقام مثال ثابتة). حوّل 2 ساعة وساعة ونص وربع ساعة لدقايق — بنفس المعادلة كل مرة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"ساعات","B1":2,"A2":"دقايقها","A3":"ساعة ونص","B3":1.5,"A4":"دقايقها","A5":"ربع ساعة","B5":0.25,"A6":"دقايقها"},
@@ -15261,7 +15264,7 @@ var MXL_DQQ=[
   {cell:"B4",ask:"في B4: دقايق الساعة ونص: الساعات × 60.",raw:"B3",ans:"=B3*60",hint:"=B3*60",need:90,alt:{B3:2.5},altNeed:150},
   {cell:"B6",ask:"في B6: دقايق ربع الساعة: الساعات × 60.",raw:"B5",ans:"=B5*60",hint:"=B5*60",need:15,alt:{B5:0.5},altNeed:30}
  ]},
-{icon:"🎬",t:"الفيلم بالدقايق",tag:"ساعات + دقايق",
+{icon:ico("video"),t:"الفيلم بالدقايق",tag:"ساعات + دقايق",
  brief:"فيلم ساعة و45 دقيقة، وفيلم تاني 130 دقيقة (أرقام مثال ثابتة). حوّل الأولاني كله لدقايق — واحسب الفرق بين الفيلمين ومجموعهم لو هتتفرج عليهم ورا بعض.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"ساعات الفيلم الأول","B1":1,"A2":"الدقايق الإضافية","B2":45,"A3":"الفيلم الأول كله بالدقايق","A4":"الفيلم التاني بالدقايق","B4":130,"A5":"الفرق بين الفيلمين","A6":"الفيلمين ورا بعض بالدقايق"},
@@ -15270,7 +15273,7 @@ var MXL_DQQ=[
   {cell:"B5",ask:"في B5: الفرق بين الفيلمين — الفيلم التاني ناقص الأول.",raw:"B4",ans:"=B4-B3",hint:"=B4-B3",need:25,alt:{B2:30},altNeed:40},
   {cell:"B6",ask:"في B6: الفيلمين ورا بعض — الأول + التاني.",raw:"B3",ans:"=B3+B4",hint:"=B3+B4",need:235,alt:{B2:30},altNeed:220}
  ]},
-{icon:"🕐",t:"الفرق بين وقتين",tag:"النهاية − البداية",
+{icon:ico("clock"),t:"الفرق بين وقتين",tag:"النهاية − البداية",
  brief:"دخلت شغلك 9:00 الصبح وخرجت 5:30 المغرب (يعني 17.5) وفي النص ساعة راحة (أرقام مثال ثابتة). احسب الفرق بالساعات وبالدقايق — والشغل الفعلي بعد شيل الراحة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"ساعة البداية","B1":9,"A2":"ساعة النهاية","B2":17.5,"A3":"الفرق بالساعات","A4":"الفرق بالدقايق","A5":"ساعة الراحة بالدقايق","B5":60,"A6":"الشغل الفعلي بالدقايق"},
@@ -15279,7 +15282,7 @@ var MXL_DQQ=[
   {cell:"B4",ask:"في B4: الفرق بالدقايق — الفرق بالساعات × 60.",raw:"B3",ans:"=B3*60",hint:"=B3*60",need:510,alt:{B2:18},altNeed:540},
   {cell:"B6",ask:"في B6: الشغل الفعلي بالدقايق — الفرق بالدقايق ناقص ساعة الراحة.",raw:"B4",ans:"=B4-B5",hint:"=B4-B5",need:450,alt:{B2:18},altNeed:480}
  ]},
-{icon:"📺",t:"مسلسلك الأسبوعي",tag:"الدقايق ÷ 60",
+{icon:ico("video"),t:"مسلسلك الأسبوعي",tag:"الدقايق ÷ 60",
  brief:"حلقة المسلسل 45 دقيقة ونزلت 6 حلقات، وفراغك في اليوم 5 ساعات (أرقام مثال ثابتة). احسب الحلقات كام دقيقة وكام ساعة — وهيفضل من فراغك قد إيه لو خلّصتهم كلهم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"طول الحلقة بالدقايق","B1":45,"A2":"عدد الحلقات","B2":6,"A3":"الحلقات كله بالدقايق","A4":"الحلقات كله بالساعات","A5":"ساعات فراغك في اليوم","B5":5,"A6":"الباقي من فراغك بالدقايق"},
@@ -15288,7 +15291,7 @@ var MXL_DQQ=[
   {cell:"B4",ask:"في B4: الحلقات كله بالساعات — الدقايق ÷ 60.",raw:"B3",ans:"=B3/60",hint:"=B3/60",need:4.5,alt:{B2:8},altNeed:6},
   {cell:"B6",ask:"في B6: الباقي من فراغك بالدقايق — ساعات فراغك × 60 ناقص دقايق الحلقات. سالب يعني مش هيلحق!",raw:"B5",ans:"=B5*60-B3",hint:"=B5*60-B3",need:30,alt:{B2:8},altNeed:-60}
  ]},
-{icon:"⏰",t:"المنبهات",tag:"24 − الصحيان",
+{icon:ico("clock"),t:"المنبهات",tag:"24 − الصحيان",
  brief:"قمت 6:30 الصبح (6.5) ونمت 11 بالليل (23) (أرقام مثال ثابتة). احسب ساعات صحيانك وساعات نومك — وصحيانك كام دقيقة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"ساعة القيام","B1":6.5,"A2":"ساعة النوم","B2":23,"A3":"ساعات الصحيان","A4":"ساعات النوم","A5":"ساعات الصحيان بالدقايق"},
@@ -15325,7 +15328,7 @@ function mxlDqq(){
  setV("mxlDqq");mxCat=-1;setT("الساعات والدقايق");setBack(true);
  var done=(store.dqq&&store.dqq.done)||{};
  var dn=0;MXL_DQQ.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⏱️ الساعات والدقايق</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("clock")+' الساعات والدقايق</h3>'
  +'<div class="sub">التحويل بين الساعات والدقايق: الساعة × 60، الدقايق ÷ 60، الفرق بين وقتين، وطول الفيلم والمسلسل وساعات يومك. 5 حالات بأرقام مثال ثابتة للتعليم مش مواعيد حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_DQQ.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxdqqc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -15339,7 +15342,7 @@ function mxlDqqCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الوقت اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الوقت اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="dqqBack">رجوع للحالات</button>'+(ci<MXL_DQQ.length-1?'<button class="btn g" id="dqqNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -15351,7 +15354,7 @@ function mxlDqqCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("dqq",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -15388,7 +15391,7 @@ window.MXL_DQQ=MXL_DQQ;
 
 /* ===== v154: سعرات التمرين (workout calories, fixed example numbers) ===== */
 var MXL_SRR=[
-{icon:"🚶",t:"المشي",tag:"الدقايق × سعرات الدقيقة",
+{icon:ico("walk"),t:"المشي",tag:"الدقايق × سعرات الدقيقة",
  brief:"مشيت 30 دقيقة والدقيقة بتحرق 5 سعرات (أرقام مثال ثابتة). احسب حرقت كام — ولو مشيت ساعة كاملة هتحرق كام، والفرق بينهم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"دقايق المشي","B1":30,"A2":"سعرات الدقيقة","B2":5,"A3":"حرقت كام","A4":"لو مشيت ساعة","A5":"الفرق"},
@@ -15397,7 +15400,7 @@ var MXL_SRR=[
   {cell:"B4",ask:"في B4: لو مشيت ساعة كاملة — 60 دقيقة × سعرات الدقيقة.",raw:"B2",ans:"=60*B2",hint:"=60*B2",need:300,alt:{B2:6},altNeed:360},
   {cell:"B5",ask:"في B5: الفرق — حرق الساعة ناقص اللي حرقته.",raw:"B4",ans:"=B4-B3",hint:"=B4-B3",need:150,alt:{B1:45},altNeed:75}
  ]},
-{icon:"🏃",t:"الجري vs المشي",tag:"مين بيحرق أكتر",
+{icon:ico("run"),t:"الجري vs المشي",tag:"مين بيحرق أكتر",
  brief:"20 دقيقة تمرين: الجري بيحرق 12 سعرة في الدقيقة والمشي 5 (أرقام مثال ثابتة). احسب حرق كل واحدة — والفرق بينهم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"دقايق التمرين","B1":20,"A2":"سعرات دقيقة الجري","B2":12,"A3":"سعرات دقيقة المشي","B3":5,"A4":"الجري بيحرق","A5":"المشي بيحرق","A6":"الفرق"},
@@ -15406,7 +15409,7 @@ var MXL_SRR=[
   {cell:"B5",ask:"في B5: حرق المشي: الدقايق × سعرات دقيقة المشي.",raw:"B1",ans:"=B1*B3",hint:"=B1*B3",need:100,alt:{B1:30},altNeed:150},
   {cell:"B6",ask:"في B6: الفرق — حرق الجري ناقص حرق المشي.",raw:"B4",ans:"=B4-B5",hint:"=B4-B5",need:140,alt:{B1:30},altNeed:210}
  ]},
-{icon:"📅",t:"أسبوع التمرين",tag:"الإجمالي والهدف",
+{icon:ico("calendar"),t:"أسبوع التمرين",tag:"الإجمالي والهدف",
  brief:"الحصة بتحرق 250 سعرة وبتتمرن 4 حصص في الأسبوع، وهدفك الأسبوعي 1500 سعرة (أرقام مثال ثابتة). احسب إجمالي أسبوعك — والفرق عن الهدف، والهدف اليومي لو وزّعته على 5 أيام.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعرات الحصة","B1":250,"A2":"عدد الحصص في الأسبوع","B2":4,"A3":"إجمالي الأسبوع","A4":"الهدف الأسبوعي","B4":1500,"A5":"الفرق عن الهدف","A6":"الهدف اليومي (على 5 أيام)"},
@@ -15415,7 +15418,7 @@ var MXL_SRR=[
   {cell:"B5",ask:"في B5: الفرق عن الهدف — الهدف ناقص إجماليك. صفر يعني وصلته، وسالب يعني عدّيته!",raw:"B4",ans:"=B4-B3",hint:"=B4-B3",need:500,alt:{B2:6},altNeed:0},
   {cell:"B6",ask:"في B6: الهدف اليومي — الهدف الأسبوعي ÷ 5 أيام.",raw:"B4",ans:"=B4/5",hint:"=B4/5",need:300,alt:{B4:2000},altNeed:400}
  ]},
-{icon:"🏊",t:"ثلاث رياضات",tag:"SUM و AVERAGE و MAX",
+{icon:ico("swim"),t:"ثلاث رياضات",tag:"SUM و AVERAGE و MAX",
  brief:"حرقت النهاردة: مشي 150 وجري 240 وعوم 320 سعرة (أرقام مثال ثابتة). احسب الإجمالي والمتوسط — وأعلى رياضة حرقًا.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مشي","B1":150,"A2":"جري","B2":240,"A3":"عوم","B3":320,"A4":"الإجمالي","A5":"المتوسط","A6":"أعلى رياضة"},
@@ -15424,7 +15427,7 @@ var MXL_SRR=[
   {cell:"B5",ask:"في B5: المتوسط بدالة AVERAGE على نفس الخانات.",raw:"AVERAGE",ans:"=AVERAGE(B1:B3)",hint:"=AVERAGE(B1:B3)",need:236.6667,alt:{B3:280,B1:200},altNeed:240},
   {cell:"B6",ask:"في B6: أعلى رياضة حرقًا بدالة MAX.",raw:"MAX",ans:"=MAX(B1:B3)",hint:"=MAX(B1:B3)",need:320,alt:{B3:280,B1:200},altNeed:280}
  ]},
-{icon:"🎯",t:"هدف الحرق",tag:"الباقي ونسبة الإنجاز",
+{icon:ico("target"),t:"هدف الحرق",tag:"الباقي ونسبة الإنجاز",
  brief:"هدفك تحرق 2000 سعرة الأسبوع ده وحرقت 1650 (أرقام مثال ثابتة). احسب الباقي ونسبة إنجازك — والزيادة لو مشيت 40 دقيقة زيادة بمعدل 5 سعرات للدقيقة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"هدف الحرق","B1":2000,"A2":"اللي حرقته","B2":1650,"A3":"الباقي","A4":"نسبة الإنجاز","A5":"سعرات الدقيقة في المشي","B5":5,"A6":"زيادة 40 دقيقة مشي"},
@@ -15461,7 +15464,7 @@ function mxlSrr(){
  setV("mxlSrr");mxCat=-1;setT("سعرات التمرين");setBack(true);
  var done=(store.srr&&store.srr.done)||{};
  var dn=0;MXL_SRR.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏋️ سعرات التمرين</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("weights")+' سعرات التمرين</h3>'
  +'<div class="sub">حسابات الحرق: الدقايق × سعرات الدقيقة، الجري ضد المشي، إجمالي الأسبوع وهدف الحرق — ونسبة إنجازك. 5 حالات بأرقام مثال ثابتة للتعليم مش قياسات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_SRR.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxsrrc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -15475,7 +15478,7 @@ function mxlSrrCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الحرق اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الحرق اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="srrBack">رجوع للحالات</button>'+(ci<MXL_SRR.length-1?'<button class="btn g" id="srrNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -15487,7 +15490,7 @@ function mxlSrrCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("srr",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -15524,7 +15527,7 @@ window.MXL_SRR=MXL_SRR;
 
 /* ===== v155: المتر والسنتيمتر (meters and centimeters, fixed example numbers) ===== */
 var MXL_MTR=[
-{icon:"📏",t:"التحويل",tag:"× 100 و ÷ 100",
+{icon:ico("ruler"),t:"التحويل",tag:"× 100 و ÷ 100",
  brief:"المتر = 100 سنتيمتر (أرقام مثال ثابتة). حوّل 3 أمتار ومتر ونص لسنتيمتر — وحوّل 450 سنتيمتر لمتر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"أمتار","B1":3,"A2":"بالسنتيمتر","A3":"سنتيمترات","B3":450,"A4":"بالمتر","A5":"متر ونص","B5":1.5,"A6":"بالسنتيمتر"},
@@ -15533,7 +15536,7 @@ var MXL_MTR=[
   {cell:"B4",ask:"في B4: الـ450 سنتيمتر بالمتر: السنتيمترات ÷ 100.",raw:"B3",ans:"=B3/100",hint:"=B3/100",need:4.5,alt:{B3:520},altNeed:5.2},
   {cell:"B6",ask:"في B6: المتر ونص بالسنتيمتر: الأمتار × 100.",raw:"B5",ans:"=B5*100",hint:"=B5*100",need:150,alt:{B5:2.5},altNeed:250}
  ]},
-{icon:"🧵",t:"قماش",tag:"الباقي بالمتر والسنتيمتر",
+{icon:ico("wrench"),t:"قماش",tag:"الباقي بالمتر والسنتيمتر",
  brief:"معاك رول قماش 8 أمتار وقصّيت منه 2.5 متر (أرقام مثال ثابتة). احسب الباقي بالمتر وبالسنتيمتر — واللي قصّيته بالسنتيمتر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"طول القماش بالمتر","B1":8,"A2":"اللي قصّيته بالمتر","B2":2.5,"A3":"الباقي بالمتر","A4":"الباقي بالسنتيمتر","A5":"اللي قصّيته بالسنتيمتر"},
@@ -15542,7 +15545,7 @@ var MXL_MTR=[
   {cell:"B4",ask:"في B4: الباقي بالسنتيمتر — الباقي بالمتر × 100.",raw:"B3",ans:"=B3*100",hint:"=B3*100",need:550,alt:{B2:3},altNeed:500},
   {cell:"B5",ask:"في B5: اللي قصّيته بالسنتيمتر — الأمتار × 100.",raw:"B2",ans:"=B2*100",hint:"=B2*100",need:250,alt:{B2:3},altNeed:300}
  ]},
-{icon:"🏠",t:"محيط الأوضة",tag:"(الطول + العرض) × 2",
+{icon:ico("house"),t:"محيط الأوضة",tag:"(الطول + العرض) × 2",
  brief:"أوضة طولها 4 أمتار وعرضها 3 أمتار (أرقام مثال ثابتة). احسب محيطها بالمتر وبالسنتيمتر — وطول سور بيلف حواليها مرتين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الطول بالمتر","B1":4,"A2":"العرض بالمتر","B2":3,"A3":"المحيط بالمتر","A4":"المحيط بالسنتيمتر","A5":"سور مرتين بالمتر"},
@@ -15551,7 +15554,7 @@ var MXL_MTR=[
   {cell:"B4",ask:"في B4: المحيط بالسنتيمتر — المحيط بالمتر × 100.",raw:"B3",ans:"=B3*100",hint:"=B3*100",need:1400,alt:{B2:3.5},altNeed:1500},
   {cell:"B5",ask:"في B5: سور بيلف مرتين — المحيط × 2.",raw:"B3",ans:"=B3*2",hint:"=B3*2",need:28,alt:{B2:3.5},altNeed:30}
  ]},
-{icon:"🪜",t:"السلم",tag:"الارتفاع ÷ الدرجات",
+{icon:ico("numbers"),t:"السلم",tag:"الارتفاع ÷ الدرجات",
  brief:"ارتفاع الدور 300 سنتيمتر والسلم فيه 15 درجة (أرقام مثال ثابتة). احسب ارتفاع الدرجة الواحدة — وارتفاع الدور بالمتر، وارتفاع دورين بالسنتيمتر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"ارتفاع الدور بالسنتيمتر","B1":300,"A2":"عدد الدرجات","B2":15,"A3":"ارتفاع الدرجة بالسنتيمتر","A4":"ارتفاع الدور بالمتر","A5":"دورين بالسنتيمتر"},
@@ -15560,7 +15563,7 @@ var MXL_MTR=[
   {cell:"B4",ask:"في B4: ارتفاع الدور بالمتر — السنتيمترات ÷ 100.",raw:"B1",ans:"=B1/100",hint:"=B1/100",need:3,alt:{B1:330},altNeed:3.3},
   {cell:"B5",ask:"في B5: دورين بالسنتيمتر — ارتفاع الدور × 2.",raw:"B1",ans:"=B1*2",hint:"=B1*2",need:600,alt:{B1:330},altNeed:660}
  ]},
-{icon:"🤸",t:"طول القفزات",tag:"MAX − MIN",
+{icon:ico("run"),t:"طول القفزات",tag:"MAX − MIN",
  brief:"قفزت 3 قفزات: 180 و195 و210 سنتيمتر (أرقام مثال ثابتة). احسب أطول قفزة والفرق بين أطول وأقصر قفزة — وأطول قفزة بالمتر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"أول قفزة (سم)","B1":180,"A2":"تاني قفزة (سم)","B2":195,"A3":"تالت قفزة (سم)","B3":210,"A4":"أطول قفزة (سم)","A5":"الفرق بين أطول وأقصر","A6":"أطول قفزة بالمتر"},
@@ -15597,7 +15600,7 @@ function mxlMtr(){
  setV("mxlMtr");mxCat=-1;setT("المتر والسنتيمتر");setBack(true);
  var done=(store.mtr&&store.mtr.done)||{};
  var dn=0;MXL_MTR.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>📏 المتر والسنتيمتر</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("ruler")+' المتر والسنتيمتر</h3>'
  +'<div class="sub">التحويل بين المتر والسنتيمتر: × 100 و ÷ 100، القماش والباقي منه، محيط الأوضة، ارتفاع درجة السلم — وأطول قفزة. 5 حالات بأرقام مثال ثابتة للتعليم مش قياسات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_MTR.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxmtrc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -15611,7 +15614,7 @@ function mxlMtrCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الأطوال اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الأطوال اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="mtrBack">رجوع للحالات</button>'+(ci<MXL_MTR.length-1?'<button class="btn g" id="mtrNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -15623,7 +15626,7 @@ function mxlMtrCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("mtr",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -15660,7 +15663,7 @@ window.MXL_MTR=MXL_MTR;
 
 /* ===== v157: الفكة (change-making with ROUNDDOWN and MOD, fixed example numbers) ===== */
 var MXL_FKH=[
-{icon:"💵",t:"الفكة من المية",tag:"طرح و ROUNDDOWN و MOD",
+{icon:ico("cash"),t:"الفكة من المية",tag:"طرح و ROUNDDOWN و MOD",
  brief:"اشتريت حاجات بـ63 جنيه ودفعت بـ100 (أرقام مثال ثابتة). احسب الفكة — وكم ورقة 20 تطلع منها، والباقي بعد الورق.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"دفعت","B1":100,"A2":"الحساب","B2":63,"A3":"الفكة","A4":"ورق الـ20 اللي يطلع","A5":"الباقي بعد ورق الـ20"},
@@ -15669,7 +15672,7 @@ var MXL_FKH=[
   {cell:"B4",ask:"في B4: كم ورقة 20 تطلع من الفكة — بدالة ROUNDDOWN على (الفكة ÷ 20) من غير كسور.",raw:"ROUNDDOWN",ans:"=ROUNDDOWN(B3/20,0)",hint:"=ROUNDDOWN(B3/20,0)",need:1,alt:{B2:58},altNeed:2},
   {cell:"B5",ask:"في B5: الباقي بعد ورق الـ20 — بدالة MOD على (الفكة , 20): باقي القسمة.",raw:"MOD",ans:"=MOD(B3,20)",hint:"=MOD(B3,20)",need:17,alt:{B2:58},altNeed:2}
  ]},
-{icon:"🧾",t:"فكة الخمسينات",tag:"فكّها ورقة ورقة",
+{icon:ico("receipt"),t:"فكة الخمسينات",tag:"فكّها ورقة ورقة",
  brief:"الكاشير هيرجعلك 85 جنيه (أرقام مثال ثابتة). فكّها: ورق الـ50 أولًا، وبعدين ورق الـ10 من الباقي — والباقي الأخير.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الفكة","B1":85,"A2":"ورق الـ50","A3":"الباقي بعد الـ50","A4":"ورق الـ10 من الباقي","A5":"الباقي الأخير"},
@@ -15678,7 +15681,7 @@ var MXL_FKH=[
   {cell:"B3",ask:"في B3: الباقي بعد الـ50 — بدالة MOD على (الفكة , 50).",raw:"MOD",ans:"=MOD(B1,50)",hint:"=MOD(B1,50)",need:35,alt:{B1:110},altNeed:10},
   {cell:"B4",ask:"في B4: ورق الـ10 من الباقي — ROUNDDOWN على (الباقي ÷ 10).",raw:"ROUNDDOWN",ans:"=ROUNDDOWN(B3/10,0)",hint:"=ROUNDDOWN(B3/10,0)",need:3,alt:{B1:110},altNeed:1}
  ]},
-{icon:"🪙",t:"الكاشير السريع",tag:"عشرينات وخمسات",
+{icon:ico("coin"),t:"الكاشير السريع",tag:"عشرينات وخمسات",
  brief:"فكة عميل 47 جنيه (أرقام مثال ثابتة). الكاشير السريع بيدي أكبر ورق الأول: ورق الـ20، وبعدين ورق الـ5 من الباقي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الفكة","B1":47,"A2":"ورق الـ20","A3":"الباقي بعد الـ20","A4":"ورق الـ5 من الباقي"},
@@ -15687,7 +15690,7 @@ var MXL_FKH=[
   {cell:"B3",ask:"في B3: الباقي بعد الـ20 — بدالة MOD على (الفكة , 20).",raw:"MOD",ans:"=MOD(B1,20)",hint:"=MOD(B1,20)",need:7,alt:{B1:63},altNeed:3},
   {cell:"B4",ask:"في B4: ورق الـ5 من الباقي — ROUNDDOWN على (الباقي ÷ 5).",raw:"ROUNDDOWN",ans:"=ROUNDDOWN(B3/5,0)",hint:"=ROUNDDOWN(B3/5,0)",need:1,alt:{B1:63},altNeed:0}
  ]},
-{icon:"🍬",t:"الفكة بالقرش",tag:"INT والكسر",
+{icon:ico("cake"),t:"الفكة بالقرش",tag:"INT والكسر",
  brief:"الفكة 12.5 جنيه يعني 12 جنيه ونص (أرقام مثال ثابتة). احسب الجنيهات الصحيحة بدالة INT — والقروش، وكم نص جنيه يطلع من القروش.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الفكة بالجنيه","B1":12.5,"A2":"الجنيهات","A3":"القروش","A4":"نص الجنيه اللي يطلع"},
@@ -15696,7 +15699,7 @@ var MXL_FKH=[
   {cell:"B3",ask:"في B3: القروش — (الفكة ناقص الجنيهات) × 100، ولفّها بـROUND من غير كسور.",raw:"ROUND",ans:"=ROUND((B1-B2)*100,0)",hint:"=ROUND((B1-B2)*100,0)",need:50,alt:{B1:17.25},altNeed:25},
   {cell:"B4",ask:"في B4: كم نص جنيه (50 قرش) يطلع من القروش — ROUNDDOWN على (القروش ÷ 50).",raw:"ROUNDDOWN",ans:"=ROUNDDOWN(B3/50,0)",hint:"=ROUNDDOWN(B3/50,0)",need:1,alt:{B1:17.25},altNeed:0}
  ]},
-{icon:"🎰",t:"عداد الفكة",tag:"SUM و MAX و MIN",
+{icon:ico("game"),t:"عداد الفكة",tag:"SUM و MAX و MIN",
  brief:"فكة 3 عملاء في الوردية: 37 و52 و29 جنيه (أرقام مثال ثابتة). احسب فكة الوردية كلها — وأكبر وأصغر فكة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"فكة العميل الأول","B1":37,"A2":"فكة العميل التاني","B2":52,"A3":"فكة العميل التالت","B3":29,"A4":"فكة الوردية كلها","A5":"أكبر فكة","A6":"أصغر فكة"},
@@ -15734,7 +15737,7 @@ function mxlFkh(){
  setV("mxlFkh");mxCat=-1;setT("الفكة");setBack(true);
  var done=(store.fkh&&store.fkh.done)||{};
  var dn=0;MXL_FKH.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>💵 الفكة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cash")+' الفكة</h3>'
  +'<div class="sub">حساب الفكة: الفكة من المية، فكّها ورقة ورقة بـROUNDDOWN وMOD، الكاشير السريع، الفكة بالقرش بـINT — وعداد فكة الوردية. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_FKH.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxfkhc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -15748,7 +15751,7 @@ function mxlFkhCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الفكة اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الفكة اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="fkhBack">رجوع للحالات</button>'+(ci<MXL_FKH.length-1?'<button class="btn g" id="fkhNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -15760,7 +15763,7 @@ function mxlFkhCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
   +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
-+'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
++'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("fkh",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -15797,7 +15800,7 @@ window.MXL_FKH=MXL_FKH;
 
 /* ===== v158: عداد الوزن (weight arithmetic with ABS/AVERAGE/ROUND/ROUNDUP/MAX/MIN/SUM, fixed example numbers, neutral — no health advice) ===== */
 var MXL_WZN=[
-{icon:"📊",t:"الفرق عن الهدف",tag:"طرح و ABS و ROUND",
+{icon:ico("chart"),t:"الفرق عن الهدف",tag:"طرح و ABS و ROUND",
  brief:"القراءة الحالية 82 والرقم المطلوب 75 (أرقام مثال ثابتة). احسب الفرق — بالإشارة وبدونها — ونسبة الفرق من المطلوب.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"القراءة الحالية","B1":82,"A2":"الرقم المطلوب","B2":75,"A3":"الفرق","A4":"الفرق بدون سالب","A5":"نسبة الفرق من المطلوب %"},
@@ -15806,7 +15809,7 @@ var MXL_WZN=[
   {cell:"B4",ask:"في B4: الفرق بدون إشارة — بدالة ABS على الفرق (ABS بتشيل السالب لو الرقم طلع بالسالب).",raw:"ABS",ans:"=ABS(B3)",hint:"=ABS(B3)",need:7,alt:{B1:79},altNeed:4},
   {cell:"B5",ask:"في B5: نسبة الفرق من المطلوب — (الفرق ÷ المطلوب) × 100 ولفّها بـROUND لخانة عشرية واحدة.",raw:"ROUND",ans:"=ROUND(B3/B2*100,1)",hint:"=ROUND(B3/B2*100,1)",need:9.3,alt:{B1:79},altNeed:5.3}
  ]},
-{icon:"📈",t:"متوسط القراءات",tag:"AVERAGE و ROUND",
+{icon:ico("trend"),t:"متوسط القراءات",tag:"AVERAGE و ROUND",
  brief:"4 قراءات على 4 أسابيع: 82.4 و81.9 و81.3 و80.9 (أرقام مثال ثابتة). احسب المتوسط — مقرّب لخانة عشرية — والفرق بين أول وآخر قراءة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قراءة أسبوع 1","B1":82.4,"A2":"قراءة أسبوع 2","B2":81.9,"A3":"قراءة أسبوع 3","B3":81.3,"A4":"قراءة أسبوع 4","B4":80.9,"A5":"المتوسط","A6":"المتوسط مقرّب","A7":"الفرق بين أول وآخر قراءة"},
@@ -15815,7 +15818,7 @@ var MXL_WZN=[
   {cell:"B6",ask:"في B6: المتوسط مقرّب لخانة عشرية واحدة — لفّ المتوسط بـROUND.",raw:"ROUND",ans:"=ROUND(B5,1)",hint:"=ROUND(B5,1)",need:81.6,alt:{B4:80.5},altNeed:81.5},
   {cell:"B7",ask:"في B7: الفرق بين أول وآخر قراءة بدون إشارة — بدالة ABS على (أول قراءة ناقص آخر قراءة).",raw:"ABS",ans:"=ABS(B1-B4)",hint:"=ABS(B1-B4)",need:1.5,alt:{B4:80.5},altNeed:1.9}
  ]},
-{icon:"🎯",t:"الإسقاط للأسبوع الجاي",tag:"ROUNDUP و ABS",
+{icon:ico("target"),t:"الإسقاط للأسبوع الجاي",tag:"ROUNDUP و ABS",
  brief:"القراءة الحالية 80.8 والمعدل −0.6 في الأسبوع (أرقام مثال ثابتة). احسب التغير المتوقع في أسبوعين — والقراءة المتوقعة — وعدد الأسابيع للوصول لـ77 لو المعدل فضل ثابت.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"القراءة الحالية","B1":80.8,"A2":"معدل الأسبوع","B2":-0.6,"A3":"التغير في أسبوعين","A4":"القراءة المتوقعة بعد أسبوعين","A5":"أسابيع الوصول لـ77"},
@@ -15824,7 +15827,7 @@ var MXL_WZN=[
   {cell:"B4",ask:"في B4: القراءة المتوقعة بعد أسبوعين — (الحالية + التغير) ولفّها بـROUND لخانة عشرية.",raw:"ROUND",ans:"=ROUND(B1+B3,1)",hint:"=ROUND(B1+B3,1)",need:79.6,alt:{B2:-0.4},altNeed:80},
   {cell:"B5",ask:"في B5: عدد الأسابيع للوصول لـ77 — (الحالية − 77) ÷ ABS(المعدل)، وكمّلها لفوق بـROUNDUP عشان الأسبوع الجزئي يتساب كامل.",raw:"ROUNDUP",ans:"=ROUNDUP((B1-77)/ABS(B2),0)",hint:"=ROUNDUP((B1-77)/ABS(B2),0)",need:7,alt:{B2:-0.4},altNeed:10}
  ]},
-{icon:"📏",t:"أكبر وأصغر قراءة",tag:"MAX و MIN",
+{icon:ico("ruler"),t:"أكبر وأصغر قراءة",tag:"MAX و MIN",
  brief:"6 قراءات في الأسبوع: 82.1 و81.7 و82.3 و81.9 و81.5 و81.8 (أرقام مثال ثابتة). احسب أكبر قراءة — وأصغر قراءة — والمدى بينهم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قراءة 1","B1":82.1,"A2":"قراءة 2","B2":81.7,"A3":"قراءة 3","B3":82.3,"A4":"قراءة 4","B4":81.9,"A5":"قراءة 5","B5":81.5,"A6":"قراءة 6","B6":81.8,"A7":"أكبر قراءة","A8":"أصغر قراءة","A9":"المدى"},
@@ -15833,7 +15836,7 @@ var MXL_WZN=[
   {cell:"B8",ask:"في B8: أصغر قراءة بدالة MIN على نفس المدى.",raw:"MIN",ans:"=MIN(B1:B6)",hint:"=MIN(B1:B6)",need:81.5,alt:{B3:81.9,B5:81.9},altNeed:81.7},
   {cell:"B9",ask:"في B9: المدى — أكبر قراءة ناقص أصغر قراءة.",raw:"B7",ans:"=B7-B8",hint:"=B7-B8",need:0.8,alt:{B3:81.9,B5:81.9},altNeed:0.4}
  ]},
-{icon:"📉",t:"تغيرات الأسبوع",tag:"SUM و AVERAGE و MIN",
+{icon:ico("trend"),t:"تغيرات الأسبوع",tag:"SUM و AVERAGE و MIN",
  brief:"تغيرات 4 أسابيع: −0.5 و−0.7 و−0.6 و−0.4 (أرقام مثال ثابتة). احسب إجمالي التغير — ومتوسط التغير — وأكبر نزول في أسبوع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"تغير أسبوع 1","B1":-0.5,"A2":"تغير أسبوع 2","B2":-0.7,"A3":"تغير أسبوع 3","B3":-0.6,"A4":"تغير أسبوع 4","B4":-0.4,"A5":"إجمالي التغير","A6":"متوسط التغير","A7":"أكبر نزول في أسبوع"},
@@ -15870,7 +15873,7 @@ function mxlWzn(){
  setV("mxlWzn");mxCat=-1;setT("عداد الوزن");setBack(true);
  var done=(store.wzn&&store.wzn.done)||{};
  var dn=0;MXL_WZN.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>⚖️ عداد الوزن</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("scales")+' عداد الوزن</h3>'
  +'<div class="sub">متابعة أرقام الوزن كحسابات بس: الفرق عن المطلوب بـABS، متوسط القراءات بـAVERAGE، الإسقاط بـROUNDUP، أكبر وأصغر قراءة بـMAX وMIN — أرقام وحسبة بس من غير أي نصايح. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_WZN.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxwznc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -15884,7 +15887,7 @@ function mxlWznCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الوزن اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الوزن اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="wznBack">رجوع للحالات</button>'+(ci<MXL_WZN.length-1?'<button class="btn g" id="wznNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -15896,7 +15899,7 @@ function mxlWznCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("wzn",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -15933,7 +15936,7 @@ window.MXL_WZN=MXL_WZN;
 
 /* ===== v159: الباركينج (parking arithmetic with ROUNDUP/MIN/SUM/MAX/MIN/ROUNDDOWN/MOD/ROUND, fixed example numbers) ===== */
 var MXL_PRK=[
-{icon:"🅿️",t:"حساب الوقفة",tag:"ROUNDUP و MOD",
+{icon:ico("pin"),t:"حساب الوقفة",tag:"ROUNDUP و MOD",
  brief:"وقفت 95 دقيقة وسعر الساعة 10 (أرقام مثال ثابتة). الجزء من الساعة بيتحسب ساعة كاملة — احسب ساعات الدفع والتكلفة والباقي من الساعة الأخيرة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المدة بالدقايق","B1":95,"A2":"سعر الساعة","B2":10,"A3":"ساعات الدفع","A4":"التكلفة","A5":"الباقي من الساعة الأخيرة (دقايق)"},
@@ -15942,7 +15945,7 @@ var MXL_PRK=[
   {cell:"B4",ask:"في B4: التكلفة — ساعات الدفع × سعر الساعة.",raw:"B3",ans:"=B3*B2",hint:"=B3*B2",need:20,alt:{B1:130},altNeed:30},
   {cell:"B5",ask:"في B5: الباقي من الساعة الأخيرة بالدقايق — بدالة MOD على (الدقايق , 60).",raw:"MOD",ans:"=MOD(B1,60)",hint:"=MOD(B1,60)",need:35,alt:{B1:130},altNeed:10}
  ]},
-{icon:"🚗",t:"سقف اليوم",tag:"MIN و ROUND",
+{icon:ico("car"),t:"سقف اليوم",tag:"MIN و ROUND",
  brief:"وقفت يوم كامل والتكلفة المحسوبة 85 — بس الباركينج ليه سقف يومي 60 (أرقام مثال ثابتة). احسب اللي هتدفعه فعلًا — واللي اتوفّر — ونسبة التوفير.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"التكلفة المحسوبة","B1":85,"A2":"السقف اليومي","B2":60,"A3":"اللي هتدفعه فعلًا","A4":"اللي اتوفّر","A5":"نسبة التوفير %"},
@@ -15951,7 +15954,7 @@ var MXL_PRK=[
   {cell:"B4",ask:"في B4: اللي اتوفّر — التكلفة المحسوبة ناقص اللي دفعته.",raw:"B1",ans:"=B1-B3",hint:"=B1-B3",need:25,alt:{B1:48},altNeed:0},
   {cell:"B5",ask:"في B5: نسبة التوفير — (اللي اتوفّر ÷ التكلفة) × 100 ولفّها بـROUND من غير كسور.",raw:"ROUND",ans:"=ROUND(B4/B1*100,0)",hint:"=ROUND(B4/B1*100,0)",need:29,alt:{B1:48},altNeed:0}
  ]},
-{icon:"🧾",t:"عداد الباركينج",tag:"SUM و MAX و MIN",
+{icon:ico("receipt"),t:"عداد الباركينج",tag:"SUM و MAX و MIN",
  brief:"3 وقفات في اليوم: 20 و35 و15 (أرقام مثال ثابتة). احسب إجمالي اليوم — وأغلى وقفة — وأرخص وقفة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الوقفة الأولى","B1":20,"A2":"الوقفة التانية","B2":35,"A3":"الوقفة التالتة","B3":15,"A4":"إجمالي اليوم","A5":"أغلى وقفة","A6":"أرخص وقفة"},
@@ -15960,7 +15963,7 @@ var MXL_PRK=[
   {cell:"B5",ask:"في B5: أغلى وقفة بدالة MAX.",raw:"MAX",ans:"=MAX(B1:B3)",hint:"=MAX(B1:B3)",need:35,alt:{B2:28,B3:12},altNeed:28},
   {cell:"B6",ask:"في B6: أرخص وقفة بدالة MIN.",raw:"MIN",ans:"=MIN(B1:B3)",hint:"=MIN(B1:B3)",need:15,alt:{B2:28,B3:12},altNeed:12}
  ]},
-{icon:"⏱️",t:"الوقفة الطويلة",tag:"ROUNDDOWN و MOD و ROUNDUP",
+{icon:ico("clock"),t:"الوقفة الطويلة",tag:"ROUNDDOWN و MOD و ROUNDUP",
  brief:"وقفت 200 دقيقة (أرقام مثال ثابتة). حوّلها لساعات ودقايق — واحسب ساعات الدفع (الجزء من الساعة بساعة).",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المدة بالدقايق","B1":200,"A2":"الساعات الكاملة","A3":"الدقايق الباقية","A4":"ساعات الدفع"},
@@ -15969,7 +15972,7 @@ var MXL_PRK=[
   {cell:"B3",ask:"في B3: الدقايق الباقية بعد الساعات الكاملة — بدالة MOD على (الدقايق , 60).",raw:"MOD",ans:"=MOD(B1,60)",hint:"=MOD(B1,60)",need:20,alt:{B1:150},altNeed:30},
   {cell:"B4",ask:"في B4: ساعات الدفع — (الدقايق ÷ 60) مكمّلة لفوق بـROUNDUP: الجزء من الساعة بساعة.",raw:"ROUNDUP",ans:"=ROUNDUP(B1/60,0)",hint:"=ROUNDUP(B1/60,0)",need:4,alt:{B1:150},altNeed:3}
  ]},
-{icon:"💳",t:"الاشتراك الأسبوعي",tag:"ضرب و ROUND",
+{icon:ico("card"),t:"الاشتراك الأسبوعي",tag:"ضرب و ROUND",
  brief:"الاشتراك الأسبوعي 300 واليوم الواحد عادي 50 (أرقام مثال ثابتة). احسب تكلفة 7 أيام عادية — والفرق مع الاشتراك — وتكلفة اليوم بالاشتراك.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاشتراك الأسبوعي","B1":300,"A2":"اليوم العادي","B2":50,"A3":"تكلفة 7 أيام عادية","A4":"الفرق مع الاشتراك","A5":"تكلفة اليوم بالاشتراك"},
@@ -16007,7 +16010,7 @@ function mxlPrk(){
  setV("mxlPrk");mxCat=-1;setT("الباركينج");setBack(true);
  var done=(store.prk&&store.prk.done)||{};
  var dn=0;MXL_PRK.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🅿️ الباركينج</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("pin")+' الباركينج</h3>'
  +'<div class="sub">حساب الانتظار: ساعات الدفع بـROUNDUP (الجزء من الساعة بساعة)، سقف اليوم بـMIN، عداد الوقفات بـSUM وMAX — والاشتراك الأسبوعي. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_PRK.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxprkc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -16021,7 +16024,7 @@ function mxlPrkCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الباركينج اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الباركينج اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="prkBack">رجوع للحالات</button>'+(ci<MXL_PRK.length-1?'<button class="btn g" id="prkNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -16033,7 +16036,7 @@ function mxlPrkCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("prk",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -16070,7 +16073,7 @@ window.MXL_PRK=MXL_PRK;
 
 /* ===== v160: أكل القطة (cat-food arithmetic with ROUND/ROUNDDOWN/MOD/MIN/SUM, fixed example numbers) ===== */
 var MXL_QTA=[
-{icon:"🐈",t:"اليوم بيكلّف كام",tag:"قسمة و ROUND و ROUNDDOWN",
+{icon:ico("bug"),t:"اليوم بيكلّف كام",tag:"قسمة و ROUND و ROUNDDOWN",
  brief:"شنطة أكل 2000 جرام بـ85 والقطة بتاكل 45 جرام في اليوم (أرقام مثال ثابتة). احسب تكلفة الجرام — وتكلفة اليوم — والشنطة تكفي كام يوم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"وزن الشنطة (جرام)","B1":2000,"A2":"سعر الشنطة","B2":85,"A3":"أكل اليوم (جرام)","B3":45,"A4":"تكلفة الجرام","A5":"تكلفة اليوم","A6":"الشنطة تكفي (يوم)"},
@@ -16079,7 +16082,7 @@ var MXL_QTA=[
   {cell:"B5",ask:"في B5: تكلفة اليوم — تكلفة الجرام × جرامات اليوم، ولفّها بـROUND لخانتين.",raw:"ROUND",ans:"=ROUND(B4*B3,2)",hint:"=ROUND(B4*B3,2)",need:1.91,alt:{B2:75},altNeed:1.69},
   {cell:"B6",ask:"في B6: الشنطة تكفي كام يوم كامل — (الوزن ÷ أكل اليوم) ورمّي الكسر بـROUNDDOWN.",raw:"ROUNDDOWN",ans:"=ROUNDDOWN(B1/B3,0)",hint:"=ROUNDDOWN(B1/B3,0)",need:44,alt:{B3:55},altNeed:36}
  ]},
-{icon:"📅",t:"الشنطة تكفي قد إيه",tag:"ROUNDDOWN و MOD",
+{icon:ico("calendar"),t:"الشنطة تكفي قد إيه",tag:"ROUNDDOWN و MOD",
  brief:"شنطة 1500 جرام والأكل اليومي 40 جرام (أرقام مثال ثابتة). احسب الأيام الكاملة — والباقي بالجرام — والباقي ده نسبته كام من اليوم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"وزن الشنطة (جرام)","B1":1500,"A2":"الأكل اليومي (جرام)","B2":40,"A3":"أيام كاملة","A4":"الباقي (جرام)","A5":"الباقي نسبته من اليوم %"},
@@ -16088,7 +16091,7 @@ var MXL_QTA=[
   {cell:"B4",ask:"في B4: الباقي بالجرام بعد الأيام الكاملة — بدالة MOD على (الوزن , اليومي).",raw:"MOD",ans:"=MOD(B1,B2)",hint:"=MOD(B1,B2)",need:20,alt:{B1:1600},altNeed:0},
   {cell:"B5",ask:"في B5: الباقي ده نسبته كام من اليوم — (الباقي ÷ اليومي) × 100 ولفّها بـROUND من غير كسور.",raw:"ROUND",ans:"=ROUND(B4/B2*100,0)",hint:"=ROUND(B4/B2*100,0)",need:50,alt:{B1:1600},altNeed:0}
  ]},
-{icon:"📦",t:"أرخص شنطة",tag:"ROUND و MIN",
+{icon:ico("box"),t:"أرخص شنطة",tag:"ROUND و MIN",
  brief:"شنطة صغيرة 400 جرام بـ20 وشنطة كبيرة 2000 جرام بـ85 (أرقام مثال ثابتة). احسب سعر الكيلو في كل واحدة — وأرخص كيلو.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"وزن الصغيرة (جرام)","B1":400,"A2":"سعر الصغيرة","B2":22,"A3":"وزن الكبيرة (جرام)","B3":2000,"A4":"سعر الكبيرة","B4":85,"A5":"كيلو الصغيرة بكام","A6":"كيلو الكبيرة بكام","A7":"أرخص كيلو"},
@@ -16097,7 +16100,7 @@ var MXL_QTA=[
   {cell:"B6",ask:"في B6: سعر الكيلو من الكبيرة — نفس الفكرة بس لخانة عشرية واحدة.",raw:"ROUND",ans:"=ROUND(B4/B3*1000,1)",hint:"=ROUND(B4/B3*1000,1)",need:42.5,alt:{B2:20,B4:90},altNeed:45},
   {cell:"B7",ask:"في B7: أرخص كيلو — أصغر قيمة بين الاتنين بدالة MIN.",raw:"MIN",ans:"=MIN(B5,B6)",hint:"=MIN(B5,B6)",need:42.5,alt:{B2:20,B4:90},altNeed:45}
  ]},
-{icon:"🗓️",t:"مصروف الشهر",tag:"ضرب و ROUND",
+{icon:ico("calendar"),t:"مصروف الشهر",tag:"ضرب و ROUND",
  brief:"تكلفة اليوم 1.91 والشهر 30 يوم (أرقام مثال ثابتة). احسب تكلفة الشهر — والأسبوع — ونص الشهر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"تكلفة اليوم","B1":1.91,"A2":"أيام الشهر","B2":30,"A3":"تكلفة الشهر","A4":"تكلفة الأسبوع","A5":"تكلفة نص الشهر"},
@@ -16106,7 +16109,7 @@ var MXL_QTA=[
   {cell:"B4",ask:"في B4: تكلفة الأسبوع — تكلفة اليوم × 7 ولفّها بـROUND لخانتين.",raw:"ROUND",ans:"=ROUND(B1*7,2)",hint:"=ROUND(B1*7,2)",need:13.37,alt:{B1:2.05},altNeed:14.35},
   {cell:"B5",ask:"في B5: تكلفة نص الشهر — تكلفة الشهر ÷ 2 ولفّها بـROUND لخانتين.",raw:"ROUND",ans:"=ROUND(B3/2,2)",hint:"=ROUND(B3/2,2)",need:28.65,alt:{B1:2.05},altNeed:30.75}
  ]},
-{icon:"🐟",t:"يوم التونة",tag:"ضرب و SUM و ROUND",
+{icon:ico("bug"),t:"يوم التونة",tag:"ضرب و SUM و ROUND",
  brief:"القطة بتاكل 45 جرام في اليوم، ويوم الجمعة بيتلها تونة زيادة 30 جرام (أرقام مثال ثابتة). احسب أكل الأسبوع العادي — والأسبوع مع يوم التونة — ونسبة الزيادة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الأكل اليومي (جرام)","B1":45,"A2":"زيادة التونة (جرام)","B2":30,"A3":"أكل الأسبوع العادي","A4":"الأسبوع مع يوم التونة","A5":"نسبة الزيادة %"},
@@ -16144,7 +16147,7 @@ function mxlQta(){
  setV("mxlQta");mxCat=-1;setT("أكل القطة");setBack(true);
  var done=(store.qta&&store.qta.done)||{};
  var dn=0;MXL_QTA.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🐈 أكل القطة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bug")+' أكل القطة</h3>'
  +'<div class="sub">حسابات أكل القطة: تكلفة اليوم بـROUND، الشنطة تكفي كام يوم بـROUNDDOWN، الباقي بـMOD، أرخص شنطة بـMIN — ومصروف الشهر. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_QTA.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxqtac="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -16158,7 +16161,7 @@ function mxlQtaCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الأكل اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الأكل اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="qtaBack">رجوع للحالات</button>'+(ci<MXL_QTA.length-1?'<button class="btn g" id="qtaNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -16170,7 +16173,7 @@ function mxlQtaCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("qta",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -16207,7 +16210,7 @@ window.MXL_QTA=MXL_QTA;
 
 /* ===== v161: الخصم الذكي (first IF mode: numeric and STRING answers with nested IF and AND, fixed example numbers) ===== */
 var MXL_DKH=[
-{icon:"🏷️",t:"خصم الـ10%",tag:"أول IF",
+{icon:ico("tag"),t:"خصم الـ10%",tag:"أول IF",
  brief:"الإجمالي 250 (أرقام مثال ثابتة). القاعدة: لو الإجمالي 200 أو أكتر، خصم 10% — غير كده مفيش خصم. احسب الخصم واللي هتدفعه — واكتب رسالة بتقول فيه خصم ولا لأ.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الإجمالي","B1":250,"A2":"حد الخصم","B2":200,"A3":"الخصم","A4":"اللي هتدفعه","A5":"الرسالة"},
@@ -16216,7 +16219,7 @@ var MXL_DKH=[
   {cell:"B4",ask:"في B4: اللي هتدفعه — الإجمالي ناقص الخصم.",raw:"B1",ans:"=B1-B3",hint:"=B1-B3",need:225,alt:{B1:150},altNeed:150},
   {cell:"B5",ask:"في B5: رسالة بدالة IF بترجع كلمة: لو الخصم أكبر من صفر «فيه خصم» — غير كده «مفيش خصم» (الكلام بيتحط بين علامتين تنصيص).",raw:"IF",ans:"=IF(B3>0,\"فيه خصم\",\"مفيش خصم\")",hint:"=IF(B3>0,\"فيه خصم\",\"مفيش خصم\")",need:"فيه خصم",alt:{B1:150},altNeed:"مفيش خصم"}
  ]},
-{icon:"🚚",t:"الشحن المجاني",tag:"IF على طريقتين",
+{icon:ico("truck"),t:"الشحن المجاني",tag:"IF على طريقتين",
  brief:"الطلب 340 والشحن 25 — بس لو الطلب 300 أو أكتر الشحن مجاني (أرقام مثال ثابتة). احسب الشحن والإجمالي معاه — ورسالة الشحن.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قيمة الطلب","B1":340,"A2":"سعر الشحن","B2":25,"A3":"حد الشحن المجاني","B3":300,"A4":"الشحن المطلوب","A5":"الإجمالي مع الشحن","A6":"رسالة الشحن"},
@@ -16225,7 +16228,7 @@ var MXL_DKH=[
   {cell:"B5",ask:"في B5: الإجمالي مع الشحن — قيمة الطلب + الشحن المطلوب.",raw:"B1",ans:"=B1+B4",hint:"=B1+B4",need:340,alt:{B1:220},altNeed:245},
   {cell:"B6",ask:"في B6: رسالة بدالة IF بترجع كلمة: لو الشحن المطلوب = صفر «الشحن مجاني» — غير كده «الشحن مدفوع».",raw:"IF",ans:"=IF(B4=0,\"الشحن مجاني\",\"الشحن مدفوع\")",hint:"=IF(B4=0,\"الشحن مجاني\",\"الشحن مدفوع\")",need:"الشحن مجاني",alt:{B1:220},altNeed:"الشحن مدفوع"}
  ]},
-{icon:"⭐",t:"تقييم المحل",tag:"IF جوه IF",
+{icon:ico("star"),t:"تقييم المحل",tag:"IF جوه IF",
  brief:"متوسط التقييم 4.3 (أرقام مثال ثابتة). القاعدة: 4.5 أو أكتر «ممتاز» — 3.5 أو أكتر «جيد» — أقل من كده «عادي». IF جوه IF: لو الشرط الأول مش متحقق، جرّب التاني.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"متوسط التقييم","B1":4.3,"A2":"التقييم","A3":"بعد زيادة 0.5","A4":"الفرق عن الخمس نجوم"},
@@ -16234,7 +16237,7 @@ var MXL_DKH=[
   {cell:"B3",ask:"في B3: نفس المعادلة بس على (المتوسط + 0.5) — التقييم لو المحل كسب نص نجمة زيادة.",raw:"IF",ans:"=IF(B1+0.5>=4.5,\"ممتاز\",IF(B1+0.5>=3.5,\"جيد\",\"عادي\"))",hint:"=IF(B1+0.5>=4.5,\"ممتاز\",IF(B1+0.5>=3.5,\"جيد\",\"عادي\"))",need:"ممتاز",alt:{B1:3.2},altNeed:"جيد"},
   {cell:"B4",ask:"في B4: الفرق عن الخمس نجوم — 5 ناقص المتوسط، ولفّه بـROUND لخانة عشرية.",raw:"ROUND",ans:"=ROUND(5-B1,1)",hint:"=ROUND(5-B1,1)",need:0.7,alt:{B1:3.2},altNeed:1.8}
  ]},
-{icon:"🎁",t:"هدية الطلب",tag:"IF مع AND",
+{icon:ico("gift"),t:"هدية الطلب",tag:"IF مع AND",
  brief:"الطلب 500 وعدد الأصناف 4 (أرقام مثال ثابتة). القاعدة: لو الطلب 400 أو أكتر والأصناف 3 أو أكتر — هدية مجانية وخصم هدية 20. AND بتشيك الشرطين مع بعض.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قيمة الطلب","B1":500,"A2":"عدد الأصناف","B2":4,"A3":"الرسالة","A4":"خصم الهدية","A5":"الصافي"},
@@ -16243,7 +16246,7 @@ var MXL_DKH=[
   {cell:"B4",ask:"في B4: خصم الهدية — نفس الشرط: لو متحقق 20، غير كده صفر.",raw:"AND",ans:"=IF(AND(B1>=400,B2>=3),20,0)",hint:"=IF(AND(B1>=400,B2>=3),20,0)",need:20,alt:{B2:2},altNeed:0},
   {cell:"B5",ask:"في B5: الصافي — قيمة الطلب ناقص خصم الهدية.",raw:"B1",ans:"=B1-B4",hint:"=B1-B4",need:480,alt:{B2:2},altNeed:500}
  ]},
-{icon:"💰",t:"الكاش باك",tag:"IF متداخلة بأرقام",
+{icon:ico("money"),t:"الكاش باك",tag:"IF متداخلة بأرقام",
  brief:"مشتريات 750 (أرقام مثال ثابتة). الكاش باك: 500 أو أكتر يرجّع 5% — 200 أو أكتر يرجّع 2% — أقل من كده صفر. احسب النسبة والمبلغ والصافي.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"المشتريات","B1":750,"A2":"نسبة الكاش باك %","A3":"مبلغ الكاش باك","A4":"الصافي"},
@@ -16281,7 +16284,7 @@ function mxlDkh(){
  setV("mxlDkh");mxCat=-1;setT("الخصم الذكي");setBack(true);
  var done=(store.dkh&&store.dkh.done)||{};
  var dn=0;MXL_DKH.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🏷️ الخصم الذكي</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("tag")+' الخصم الذكي</h3>'
  +'<div class="sub">أول حسبة بـIF: خصم فوق حد معين، شحن مجاني، تقييم بـIF جوه IF، هدية بشرطين بـAND — والكاش باك. وفيه خانات بترجع كلمة مش رقم! 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_DKH.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxdkhc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -16295,7 +16298,7 @@ function mxlDkhCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الخصم اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الخصم اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="dkhBack">رجوع للحالات</button>'+(ci<MXL_DKH.length-1?'<button class="btn g" id="dkhNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -16307,7 +16310,7 @@ function mxlDkhCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("dkh",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -16344,7 +16347,7 @@ window.MXL_DKH=MXL_DKH;
 
 /* ===== v162: يوم الغسيل (ROUNDDOWN/ROUNDUP/MIN/SUM/ROUND على الغسيل, fixed example numbers, no brands) ===== */
 var MXL_GSL=[
-{icon:"🧴",t:"كيس المسحوق",tag:"ROUNDDOWN",
+{icon:ico("flask"),t:"كيس المسحوق",tag:"ROUNDDOWN",
  brief:"كيس المسحوق 3200 جرام والغسلة بتاخد 120 جرام (أرقام مثال ثابتة). احسب الغسلات الكاملة اللي الكيس يكفيها، والجرامات اللي هتفضل، وقد إيه أسبوع هيكفي لو بتغسل 4 غسلات في الأسبوع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"حجم الكيس (جرام)","B1":3200,"A2":"جرامات الغسلة","B2":120,"A3":"الغسلات الكاملة","A4":"المتبقي (جرام)","A5":"يكفي كام أسبوع"},
@@ -16353,7 +16356,7 @@ var MXL_GSL=[
   {cell:"B4",ask:"في B4: المسحوق المتبقي بالجرام — حجم الكيس ناقص (الغسلات الكاملة × جرامات الغسلة).",raw:"B1",ans:"=B1-B3*B2",hint:"=B1-B3*B2",need:80,alt:{B1:1500},altNeed:60},
   {cell:"B5",ask:"في B5: الكيس يكفي كام أسبوع كامل لو بتغسل 4 غسلات في الأسبوع — الغسلات الكاملة ÷ 4 بـROUNDDOWN.",raw:"ROUNDDOWN",ans:"=ROUNDDOWN(B3/4,0)",hint:"=ROUNDDOWN(B3/4,0)",need:6,alt:{B1:1500},altNeed:3}
  ]},
-{icon:"👕",t:"أحمال الأسبوع",tag:"ROUNDUP",
+{icon:ico("tag"),t:"أحمال الأسبوع",tag:"ROUNDUP",
  brief:"هدوم الأسبوع 14 كيلو والغسالة سعتها 6 كيلو (أرقام مثال ثابتة). جزء الحملة بحملة كاملة — فهنا بنلفّ لفوق بـROUNDUP مش لتحت.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"هدوم الأسبوع (كيلو)","B1":14,"A2":"سعة الغسالة (كيلو)","B2":6,"A3":"أقل عدد أحمال","A4":"أحمال أسبوعين","A5":"متوسط الكيلو في الحمل"},
@@ -16362,7 +16365,7 @@ var MXL_GSL=[
   {cell:"B4",ask:"في B4: أحمال أسبوعين — أقل عدد أحمال × 2.",raw:"B3",ans:"=B3*2",hint:"=B3*2",need:6,alt:{B1:20},altNeed:8},
   {cell:"B5",ask:"في B5: متوسط الكيلو في الحمل الواحد لو وزّعنا الهدوم على الأحمال بالتساوي — الهدوم ÷ عدد الأحمال، ولفّه بـROUND لخانة عشرية.",raw:"ROUND(",ans:"=ROUND(B1/B3,1)",hint:"=ROUND(B1/B3,1)",need:4.7,alt:{B1:20},altNeed:5}
  ]},
-{icon:"💸",t:"أرخص مسحوق",tag:"MIN",
+{icon:ico("cash"),t:"أرخص مسحوق",tag:"MIN",
  brief:"عرضين في السوبرماركت (أرقام مثال ثابتة): كيس 3 كيلو بـ90، وكيس 5 كيلو بـ140. مين فيهم أرخص في سعر الكيلو؟ احسب سعر الكيلو للاتنين واختار الأصغر بـMIN.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر الكيس الأول","B1":90,"A2":"كيلوهات الأول","B2":3,"A3":"سعر الكيس التاني","B3":140,"A4":"كيلوهات التاني","B4":5,"A5":"سعر كيلو الأول","A6":"سعر كيلو التاني","A7":"أرخص سعر كيلو"},
@@ -16371,7 +16374,7 @@ var MXL_GSL=[
   {cell:"B6",ask:"في B6: سعر كيلو الكيس التاني — بنفس الطريقة.",raw:"ROUND(",ans:"=ROUND(B3/B4,0)",hint:"=ROUND(B3/B4,0)",need:28,alt:{B1:100,B3:120},altNeed:24},
   {cell:"B7",ask:"في B7: أرخص سعر كيلو من الاتنين بـMIN.",raw:"MIN",ans:"=MIN(B5,B6)",hint:"=MIN(B5,B6)",need:28,alt:{B1:100,B3:120},altNeed:24}
  ]},
-{icon:"⚡",t:"فاتورة الغسالة",tag:"حساب الكهربا",
+{icon:ico("zap"),t:"فاتورة الغسالة",tag:"حساب الكهربا",
  brief:"الغسالة 1200 وات والغسلة ساعة ونص، وسعر الكيلووات ساعة 1.5 (أرقام مثال ثابتة). الكيلووات = الوات ÷ 1000 × الساعات. احسب استهلاك الغسلة وتكلفتها وتكلفة 8 غسلات في الشهر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قدرة الغسالة (وات)","B1":1200,"A2":"مدة الغسلة (ساعة)","B2":1.5,"A3":"سعر الكيلووات ساعة","B3":1.5,"A4":"استهلاك الغسلة (كيلووات)","A5":"تكلفة الغسلة","A6":"تكلفة 8 غسلات"},
@@ -16380,7 +16383,7 @@ var MXL_GSL=[
   {cell:"B5",ask:"في B5: تكلفة الغسلة الواحدة — الاستهلاك × سعر الكيلووات ساعة، ولفّه بـROUND لخانتين.",raw:"ROUND(",ans:"=ROUND(B4*B3,2)",hint:"=ROUND(B4*B3,2)",need:2.7,alt:{B2:1},altNeed:1.8},
   {cell:"B6",ask:"في B6: تكلفة 8 غسلات في الشهر — تكلفة الغسلة × 8.",raw:"B5",ans:"=B5*8",hint:"=B5*8",need:21.6,alt:{B2:1},altNeed:14.4}
  ]},
-{icon:"🧦",t:"سلة الغسيل",tag:"SUM",
+{icon:ico("tag"),t:"سلة الغسيل",tag:"SUM",
  brief:"السلة مليانة (أرقام مثال ثابتة): 6 قمصان و4 بناطيل و10 جوارب فرد. احسب إجمالي القطع، وأزواج الجوارب، وأقل عدد أحمال لو الغسالة بتشيل 8 قطع.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قمصان","B1":6,"A2":"بناطيل","B2":4,"A3":"جوارب (فرد)","B3":10,"A4":"إجمالي القطع","A5":"أزواج الجوارب","A6":"أقل عدد أحمال"},
@@ -16418,7 +16421,7 @@ function mxlGsl(){
  setV("mxlGsl");mxCat=-1;setT("يوم الغسيل");setBack(true);
  var done=(store.gsl&&store.gsl.done)||{};
  var dn=0;MXL_GSL.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧺 يوم الغسيل</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cart")+' يوم الغسيل</h3>'
  +'<div class="sub">حسبة الغسيل كلها: كيس المسحوق يكفي قد إيه بـROUNDDOWN، أقل عدد أحمال بـROUNDUP، أرخص عرض بـMIN، وفاتورة كهربا الغسالة. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_GSL.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxgslc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -16432,7 +16435,7 @@ function mxlGslCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الغسيل اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الغسيل اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="gslBack">رجوع للحالات</button>'+(ci<MXL_GSL.length-1?'<button class="btn g" id="gslNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -16444,7 +16447,7 @@ function mxlGslCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("gsl",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -16481,7 +16484,7 @@ window.MXL_GSL=MXL_GSL;
 
 /* ===== v163: تقسيم التورتة (ROUNDDOWN + MOD + ROUNDUP على القسمة والباقي, fixed example numbers) ===== */
 var MXL_TRT=[
-{icon:"🍰",t:"القطعة لكل واحد",tag:"MOD",
+{icon:ico("cake"),t:"القطعة لكل واحد",tag:"MOD",
  brief:"التورتة 12 قطعة و5 ضيوف (أرقام مثال ثابتة). القسمة بالتساوي بـROUNDDOWN — والباقي اللي مش بيتقسم بـMOD: دي الدالة اللي بترجّع باقي القسمة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"قطع التورتة","B1":12,"A2":"عدد الضيوف","B2":5,"A3":"كل واحد ياخد","A4":"القطع الباقية","A5":"لو ضيف زيادة"},
@@ -16490,7 +16493,7 @@ var MXL_TRT=[
   {cell:"B4",ask:"في B4: القطع الباقية بعد التقسيم — باقي قسمة القطع على الضيوف بـMOD.",raw:"MOD",ans:"=MOD(B1,B2)",hint:"=MOD(B1,B2)",need:2,alt:{B2:7},altNeed:5},
   {cell:"B5",ask:"في B5: نصيب كل واحد لو جي ضيف زيادة — القطع ÷ (الضيوف + 1) بـROUNDDOWN.",raw:"ROUNDDOWN",ans:"=ROUNDDOWN(B1/(B2+1),0)",hint:"=ROUNDDOWN(B1/(B2+1),0)",need:2,alt:{B2:7},altNeed:1}
  ]},
-{icon:"💵",t:"سعر القطعة",tag:"قسمة الأسعار",
+{icon:ico("cash"),t:"سعر القطعة",tag:"قسمة الأسعار",
  brief:"التورتة بـ240 ومتقسومة 12 قطعة (أرقام مثال ثابتة). احسب سعر القطعة، واللي يدفعه اللي ياخد 3 قطع، والتوفير لو لقيت قطعة بـ18 في محل تاني.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر التورتة","B1":240,"A2":"عدد القطع","B2":12,"A3":"سعر القطعة","A4":"تمن 3 قطع","A5":"التوفير في القطعة"},
@@ -16499,7 +16502,7 @@ var MXL_TRT=[
   {cell:"B4",ask:"في B4: اللي ياخد 3 قطع يدفع كام — سعر القطعة × 3.",raw:"B3",ans:"=B3*3",hint:"=B3*3",need:60,alt:{B1:300},altNeed:75},
   {cell:"B5",ask:"في B5: التوفير في القطعة لو محل تاني بيبيعها بـ18 — سعر القطعة ناقص 18.",raw:"B3",ans:"=B3-18",hint:"=B3-18",need:2,alt:{B1:300},altNeed:7}
  ]},
-{icon:"🎉",t:"حفلة العيد",tag:"تقسيم كبير",
+{icon:ico("party"),t:"حفلة العيد",tag:"تقسيم كبير",
  brief:"حفلة فيها 3 تورتات، كل تورتة 12 قطعة، و20 طفل (أرقام مثال ثابتة). احسب إجمالي القطع، ونصيب كل طفل، واللي هيفضل.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد التورتات","B1":3,"A2":"قطع التورتة","B2":12,"A3":"عدد الأطفال","B3":20,"A4":"إجمالي القطع","A5":"نصيب كل طفل","A6":"القطع الباقية"},
@@ -16508,7 +16511,7 @@ var MXL_TRT=[
   {cell:"B5",ask:"في B5: نصيب كل طفل — إجمالي القطع ÷ عدد الأطفال بـROUNDDOWN.",raw:"ROUNDDOWN",ans:"=ROUNDDOWN(B4/B3,0)",hint:"=ROUNDDOWN(B4/B3,0)",need:1,alt:{B1:2,B3:8},altNeed:3},
   {cell:"B6",ask:"في B6: القطع الباقية بعد ما كل طفل ياخد نصيبه — باقي القسمة بـMOD.",raw:"MOD",ans:"=MOD(B4,B3)",hint:"=MOD(B4,B3)",need:16,alt:{B1:2,B3:8},altNeed:0}
  ]},
-{icon:"🥧",t:"التورتة بالكيلو",tag:"تحويل جرامات",
+{icon:ico("cake"),t:"التورتة بالكيلو",tag:"تحويل جرامات",
  brief:"تورتة وزنها 2.4 كيلو، والقطعة الواحدة 200 جرام (أرقام مثال ثابتة). افتكر: الكيلو 1000 جرام. احسب عدد القطع، وثمن البيع لو القطعة بـ18، والربح لو التورتة كلفت 150.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"وزن التورتة (كيلو)","B1":2.4,"A2":"وزن القطعة (جرام)","B2":200,"A3":"عدد القطع","A4":"ثمن البيع","A5":"الربح"},
@@ -16517,7 +16520,7 @@ var MXL_TRT=[
   {cell:"B4",ask:"في B4: ثمن البيع لو القطعة بـ18 — عدد القطع × 18.",raw:"B3",ans:"=B3*18",hint:"=B3*18",need:216,alt:{B2:300},altNeed:144},
   {cell:"B5",ask:"في B5: الربح لو التورتة كلفت 150 — ثمن البيع ناقص التكلفة.",raw:"B4",ans:"=B4-150",hint:"=B4-150",need:66,alt:{B2:300},altNeed:-6}
  ]},
-{icon:"📦",t:"علب التغليف",tag:"ROUNDUP مع MOD",
+{icon:ico("box"),t:"علب التغليف",tag:"ROUNDUP مع MOD",
  brief:"عندك 30 قطعة وكل علبة بتشيل 4 قطع (أرقام مثال ثابتة). احسب عدد العلب اللي محتاجها — وجزء العلبة بعلبة كاملة — والقطع اللي في آخر علبة، والأماكن الفاضلة فيها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد القطع","B1":30,"A2":"سعة العلبة","B2":4,"A3":"عدد العلب","A4":"قطع آخر علبة","A5":"أماكن فاضلة"},
@@ -16555,7 +16558,7 @@ function mxlTrt(){
  setV("mxlTrt");mxCat=-1;setT("تقسيم التورتة");setBack(true);
  var done=(store.trt&&store.trt.done)||{};
  var dn=0;MXL_TRT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎂 تقسيم التورتة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("cake")+' تقسيم التورتة</h3>'
  +'<div class="sub">حسبة القسمة بالتساوي: نصيب كل واحد بـROUNDDOWN، والباقي بـMOD — وعلب التغليف بـROUNDUP. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_TRT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxtrtc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -16569,7 +16572,7 @@ function mxlTrtCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات التقسيم اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات التقسيم اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="trtBack">رجوع للحالات</button>'+(ci<MXL_TRT.length-1?'<button class="btn g" id="trtNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -16581,7 +16584,7 @@ function mxlTrtCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("trt",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -16618,7 +16621,7 @@ window.MXL_TRT=MXL_TRT;
 
 /* ===== v164: مواصلات الأسبوع (ضرب وقسمة + IF بترجّع كلمات — أول مزج رقم ونص, fixed example numbers) ===== */
 var MXL_MWS=[
-{icon:"🎫",t:"التذكرة ولا الاشتراك",tag:"IF بكلمات",
+{icon:ico("ticket"),t:"التذكرة ولا الاشتراك",tag:"IF بكلمات",
  brief:"التذكرة بـ12 وبتعمل 10 مشاوير في الأسبوع، والاشتراك الشهري بـ400 (أرقام مثال ثابتة). احسب تكلفة الأسبوع والشهر — وبعدين خَلّي المعادلة تقرّرلك بكلمة: الاشتراك أرخص ولا ادفع بالتذكرة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر التذكرة","B1":12,"A2":"مشاوير الأسبوع","B2":10,"A3":"الاشتراك الشهري","B3":400,"A4":"تكلفة الأسبوع","A5":"تكلفة 4 أسابيع","A6":"القرار"},
@@ -16627,7 +16630,7 @@ var MXL_MWS=[
   {cell:"B5",ask:"في B5: تكلفة 4 أسابيع — تكلفة الأسبوع × 4.",raw:"B4",ans:"=B4*4",hint:"=B4*4",need:480,alt:{B1:8},altNeed:320},
   {cell:"B6",ask:"في B6: القرار بدالة IF بترجّع كلمة — لو تكلفة الـ4 أسابيع ≥ الاشتراك الشهري «الاشتراك أرخص» — غير كده «ادفع بالتذكرة».",raw:"IF",ans:"=IF(B5>=B3,\"الاشتراك أرخص\",\"ادفع بالتذكرة\")",hint:"=IF(B5>=B3,\"الاشتراك أرخص\",\"ادفع بالتذكرة\")",need:"الاشتراك أرخص",alt:{B1:8},altNeed:"ادفع بالتذكرة"}
  ]},
-{icon:"🚏",t:"مشاوير الميزانية",tag:"ROUNDDOWN + IF",
+{icon:ico("bus"),t:"مشاوير الميزانية",tag:"ROUNDDOWN + IF",
  brief:"ميزانية المواصلات في الأسبوع 100 جنيه والتذكرة بـ12 (أرقام مثال ثابتة). كام مشوار تقدر تعمل؟ ويفضل كام؟ والميزانية كافية ولا محتاج تزوّد؟",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"ميزانية الأسبوع","B1":100,"A2":"سعر التذكرة","B2":12,"A3":"مشاوير ممكنة","A4":"الفاضل","A5":"الحكم"},
@@ -16636,7 +16639,7 @@ var MXL_MWS=[
   {cell:"B4",ask:"في B4: الفاضل من الميزانية بعد المشاوير — باقي القسمة بـMOD.",raw:"MOD",ans:"=MOD(B1,B2)",hint:"=MOD(B1,B2)",need:4,alt:{B1:130},altNeed:10},
   {cell:"B5",ask:"في B5: الحكم بدالة IF بترجّع كلمة — لو المشاوير الممكنة ≥ 10 «الميزانية كافية» — غير كده «محتاج تزوّد».",raw:"IF",ans:"=IF(B3>=10,\"الميزانية كافية\",\"محتاج تزوّد\")",hint:"=IF(B3>=10,\"الميزانية كافية\",\"محتاج تزوّد\")",need:"محتاج تزوّد",alt:{B1:130},altNeed:"الميزانية كافية"}
  ]},
-{icon:"🗓️",t:"شهر الشغل",tag:"ضرب متسلسل",
+{icon:ico("calendar"),t:"شهر الشغل",tag:"ضرب متسلسل",
  brief:"الشهر فيه 22 يوم شغل، وكل يوم مشوارين رايح جاي، والتذكرة بـ12 (أرقام مثال ثابتة). احسب مشاوير الشهر وتكلفته ومتوسط اليوم الواحد.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"أيام الشغل","B1":22,"A2":"مشاوير اليوم","B2":2,"A3":"سعر التذكرة","B3":12,"A4":"مشاوير الشهر","A5":"تكلفة الشهر","A6":"متوسط اليوم"},
@@ -16645,7 +16648,7 @@ var MXL_MWS=[
   {cell:"B5",ask:"في B5: تكلفة الشهر — مشاوير الشهر × سعر التذكرة.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:528,alt:{B1:20,B3:10},altNeed:400},
   {cell:"B6",ask:"في B6: متوسط تكلفة اليوم الواحد — تكلفة الشهر ÷ أيام الشغل، ولفّه بـROUND لخانتين.",raw:"ROUND(",ans:"=ROUND(B5/B1,2)",hint:"=ROUND(B5/B1,2)",need:24,alt:{B1:20,B3:10},altNeed:20}
  ]},
-{icon:"🛵",t:"رحلة الجروب",tag:"ROUNDUP + MOD",
+{icon:ico("bike"),t:"رحلة الجروب",tag:"ROUNDUP + MOD",
  brief:"الجروب 50 واحد عايزين يروحوا رحلة، والعربية بتشيل 14 راكب، وتذكرة الرحلة للواحد 15 (أرقام مثال ثابتة). كام عربية محتاجين؟ ومين هيركب في آخر عربية؟ وإجمالي التكلفة؟",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الركاب","B1":50,"A2":"سعة العربية","B2":14,"A3":"سعر التذكرة","B3":15,"A4":"عدد العربيات","A5":"ركاب آخر عربية","A6":"إجمالي التكلفة"},
@@ -16654,7 +16657,7 @@ var MXL_MWS=[
   {cell:"B5",ask:"في B5: ركاب العربية الأخيرة — باقي القسمة بـMOD.",raw:"MOD",ans:"=MOD(B1,B2)",hint:"=MOD(B1,B2)",need:8,alt:{B1:41},altNeed:13},
   {cell:"B6",ask:"في B6: إجمالي تكلفة الرحلة — عدد الركاب × سعر التذكرة.",raw:"B1",ans:"=B1*B3",hint:"=B1*B3",need:750,alt:{B1:41},altNeed:615}
  ]},
-{icon:"💳",t:"كارت الخصم",tag:"نسبة + حساب",
+{icon:ico("card"),t:"كارت الخصم",tag:"نسبة + حساب",
  brief:"كارت الطالب بيخصم 25% من التذكرة اللي بـ12، وبتعمل 40 مشوار في الشهر (أرقام مثال ثابتة). احسب التذكرة بعد الخصم، والتوفير في المشوار، وتوفير الشهر كله.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"سعر التذكرة","B1":12,"A2":"مشاوير الشهر","B2":40,"A3":"التذكرة بعد الخصم","A4":"التوفير في المشوار","A5":"توفير الشهر"},
@@ -16692,7 +16695,7 @@ function mxlMws(){
  setV("mxlMws");mxCat=-1;setT("مواصلات الأسبوع");setBack(true);
  var done=(store.mws&&store.mws.done)||{};
  var dn=0;MXL_MWS.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚌 مواصلات الأسبوع</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bus")+' مواصلات الأسبوع</h3>'
  +'<div class="sub">حسبة المواصلات: التذكرة ولا الاشتراك أرخص؟ ميزانية الأسبوع تكفي كام مشوار؟ والجروب محتاج كام عربية؟ وفيه خانات بترجّع كلمات مش أرقام بـIF. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_MWS.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxmwsc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -16706,7 +16709,7 @@ function mxlMwsCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات المواصلات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات المواصلات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="mwsBack">رجوع للحالات</button>'+(ci<MXL_MWS.length-1?'<button class="btn g" id="mwsNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -16718,7 +16721,7 @@ function mxlMwsCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("mws",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -16755,7 +16758,7 @@ window.MXL_MWS=MXL_MWS;
 
 /* ===== v165: بناء الحيطة (ضرب وROUNDUP وSUM + IF على الميزانية, fixed example numbers) ===== */
 var MXL_HYT=[
-{icon:"🧱",t:"طوب الحيطة",tag:"ضرب + احتياطي",
+{icon:ico("box"),t:"طوب الحيطة",tag:"ضرب + احتياطي",
  brief:"المتر في الحيطة بياخد 240 طوبة، والحيطة 5.5 متر، والطوبة بـ2.5 (أرقام مثال ثابتة). احسب عدد الطوب وتكلفته — والصنايعية بيحسبوا 5% زيادة احتياطي للكسر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"طول الحيطة (متر)","B1":5.5,"A2":"طوب المتر","B2":240,"A3":"سعر الطوبة","B3":2.5,"A4":"عدد الطوب","A5":"تكلفة الطوب","A6":"احتياطي 5%"},
@@ -16764,7 +16767,7 @@ var MXL_HYT=[
   {cell:"B5",ask:"في B5: تكلفة الطوب — عدد الطوب × سعر الطوبة.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:3300,alt:{B1:4},altNeed:2400},
   {cell:"B6",ask:"في B6: طوب الاحتياطي — 5% من عدد الطوب، ولفّه بـROUND.",raw:"ROUND(",ans:"=ROUND(B4*5%,0)",hint:"=ROUND(B4*5%,0)",need:66,alt:{B1:4},altNeed:48}
  ]},
-{icon:"🛢️",t:"شكاير الأسمنت",tag:"ROUNDUP",
+{icon:ico("fuel"),t:"شكاير الأسمنت",tag:"ROUNDUP",
  brief:"كل 1000 طوبة محتاجة شيكارة أسمنت، والشيكارة بـ180 (أرقام مثال ثابتة). الحيطة فيها 5300 طوبة. جزء الشيكارة بشيكارة كاملة — لفّ لفوق بـROUNDUP.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الطوب","B1":5300,"A2":"طوب لكل شيكارة","B2":1000,"A3":"سعر الشيكارة","B3":180,"A4":"عدد الشكاير","A5":"تكلفة الأسمنت","A6":"طوب زيادة بتشيله الشكاير"},
@@ -16773,7 +16776,7 @@ var MXL_HYT=[
   {cell:"B5",ask:"في B5: تكلفة الأسمنت — عدد الشكاير × سعر الشيكارة.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:1080,alt:{B1:4100},altNeed:900},
   {cell:"B6",ask:"في B6: الطوب الزيادة اللي الشكاير بتشيله — عدد الشكاير × طوب الشيكارة ناقص الطوب الفعلي.",raw:"B4",ans:"=B4*B2-B1",hint:"=B4*B2-B1",need:700,alt:{B1:4100},altNeed:900}
  ]},
-{icon:"👷",t:"أجرة الصنايعي",tag:"أيام الشغل",
+{icon:ico("person"),t:"أجرة الصنايعي",tag:"أيام الشغل",
  brief:"الصنايعي بيبني 800 طوبة في اليوم وأجرته 600 في اليوم، والحيطة 5200 طوبة (أرقام مثال ثابتة). اليوم الجزئي بيوم كامل. احسب الأيام والأجرة وتكلفة الطوبة الواحدة شغل.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"طوب الحيطة","B1":5200,"A2":"طوب اليوم","B2":800,"A3":"أجرة اليوم","B3":600,"A4":"أيام الشغل","A5":"أجرة الصنايعي","A6":"شغل الطوبة الواحدة"},
@@ -16782,7 +16785,7 @@ var MXL_HYT=[
   {cell:"B5",ask:"في B5: أجرة الصنايعي — أيام الشغل × أجرة اليوم.",raw:"B4",ans:"=B4*B3",hint:"=B4*B3",need:4200,alt:{B1:4200,B3:500},altNeed:3000},
   {cell:"B6",ask:"في B6: شغل الطوبة الواحدة — الأجرة ÷ طوب الحيطة، ولفّه بـROUND لخانتين.",raw:"ROUND(",ans:"=ROUND(B5/B1,2)",hint:"=ROUND(B5/B1,2)",need:0.81,alt:{B1:4200,B3:500},altNeed:0.71}
  ]},
-{icon:"🏠",t:"حيطتين الحوش",tag:"SUM",
+{icon:ico("house"),t:"حيطتين الحوش",tag:"SUM",
  brief:"حوش فيه حيطة قدام 8 متر وحيطة ورا 6 متر، والمتر بياخد 240 طوبة (أرقام مثال ثابتة). احسب طوب كل حيطة لوحدها وبعدين الإجمالي بـSUM.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"حيطة قدام (متر)","B1":8,"A2":"حيطة ورا (متر)","B2":6,"A3":"طوب المتر","B3":240,"A4":"طوب القدام","A5":"طوب الورا","A6":"الإجمالي"},
@@ -16791,7 +16794,7 @@ var MXL_HYT=[
   {cell:"B5",ask:"في B5: طوب حيطة ورا — أمتارها × طوب المتر.",raw:"B2",ans:"=B2*B3",hint:"=B2*B3",need:1440,alt:{B1:10,B2:5},altNeed:1200},
   {cell:"B6",ask:"في B6: إجمالي الطوب للحيطتين بـSUM.",raw:"SUM",ans:"=SUM(B4:B5)",hint:"=SUM(B4:B5)",need:3360,alt:{B1:10,B2:5},altNeed:3600}
  ]},
-{icon:"💰",t:"ميزانية البنيان",tag:"IF على الميزانية",
+{icon:ico("money"),t:"ميزانية البنيان",tag:"IF على الميزانية",
  brief:"البنيان كله: طوب بـ8400 وأسمنت بـ1260 وصنايعي بـ4200، والميزانية 15000 (أرقام مثال ثابتة). احسب الإجمالي والمتبقي — وخَلّي المعادلة تحكم بكلمة: الميزانية كافية ولا لأ.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"تكلفة الطوب","B1":8400,"A2":"تكلفة الأسمنت","B2":1260,"A3":"أجرة الصنايعي","B3":4200,"A4":"إجمالي البنيان","A5":"المتبقي من 15000","A6":"الحكم"},
@@ -16829,7 +16832,7 @@ function mxlHyt(){
  setV("mxlHyt");mxCat=-1;setT("بناء الحيطة");setBack(true);
  var done=(store.hyt&&store.hyt.done)||{};
  var dn=0;MXL_HYT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧱 بناء الحيطة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("box")+' بناء الحيطة</h3>'
  +'<div class="sub">حسبة البنيان: الطوب بالضرب، شكاير الأسمنت وأيام الشغل بـROUNDUP، الإجمالي بـSUM — والميزانية كافية ولا لأ بـIF. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_HYT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxhytc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -16843,7 +16846,7 @@ function mxlHytCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات البنيان اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات البنيان اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="hytBack">رجوع للحالات</button>'+(ci<MXL_HYT.length-1?'<button class="btn g" id="hytNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -16855,7 +16858,7 @@ function mxlHytCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("hyt",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -16892,7 +16895,7 @@ window.MXL_HYT=MXL_HYT;
 
 /* ===== v166: رحلة الصيد (SUM + MAX + MIN + AVERAGE على صيد النهارده, fixed example numbers) ===== */
 var MXL_SYD=[
-{icon:"🐟",t:"صيد النهارده",tag:"SUM وMAX وAVERAGE",
+{icon:ico("bug"),t:"صيد النهارده",tag:"SUM وMAX وAVERAGE",
  brief:"صيدت 4 سمكات: 1.2 و0.8 و2.5 و1.5 كيلو (أرقام مثال ثابتة). احسب الوزن الكلي بـSUM، وأثقل سمكة بـMAX، ومتوسط الوزن بـAVERAGE.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"السمكة الأولى","B1":1.2,"A2":"السمكة التانية","B2":0.8,"A3":"السمكة التالتة","B3":2.5,"A4":"السمكة الرابعة","B4":1.5,"A5":"الوزن الكلي","A6":"أثقل سمكة","A7":"متوسط الوزن"},
@@ -16901,7 +16904,7 @@ var MXL_SYD=[
   {cell:"B6",ask:"في B6: أثقل سمكة — أكبر رقم في الأربعة بـMAX.",raw:"MAX",ans:"=MAX(B1:B4)",hint:"=MAX(B1:B4)",need:2.5,alt:{B3:1.5},altNeed:1.5},
   {cell:"B7",ask:"في B7: متوسط وزن السمكة — الوزن الكلي ÷ عددهم بـAVERAGE، ولفّه بـROUND لخانتين.",raw:"AVERAGE",ans:"=ROUND(AVERAGE(B1:B4),2)",hint:"=ROUND(AVERAGE(B1:B4),2)",need:1.5,alt:{B3:1.5},altNeed:1.25}
  ]},
-{icon:"⚖️",t:"أخف واحدة",tag:"MIN والفرق",
+{icon:ico("scales"),t:"أخف واحدة",tag:"MIN والفرق",
  brief:"صيد تاني: 2.1 و1.7 و3.0 و0.9 كيلو (أرقام مثال ثابتة). احسب أخف سمكة بـMIN، والفرق بين أثقل وأخف واحدة — وحكم بكلمة: الصيد متنوع ولا متقارب.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"السمكة الأولى","B1":2.1,"A2":"السمكة التانية","B2":1.7,"A3":"السمكة التالتة","B3":3,"A4":"السمكة الرابعة","B4":0.9,"A5":"أخف سمكة","A6":"الفرق بين أثقل وأخف","A7":"الحكم"},
@@ -16910,7 +16913,7 @@ var MXL_SYD=[
   {cell:"B6",ask:"في B6: الفرق بين أثقل وأخف سمكة — MAX ناقص MIN.",raw:"MAX",ans:"=MAX(B1:B4)-MIN(B1:B4)",hint:"=MAX(B1:B4)-MIN(B1:B4)",need:2.1,alt:{B3:2,B4:1},altNeed:1.1},
   {cell:"B7",ask:"في B7: الحكم بدالة IF بترجّع كلمة — لو الفرق > 2 «صيد متنوع» — غير كده «صيد متقارب».",raw:"IF",ans:"=IF(B6>2,\"صيد متنوع\",\"صيد متقارب\")",hint:"=IF(B6>2,\"صيد متنوع\",\"صيد متقارب\")",need:"صيد متنوع",alt:{B3:2,B4:1},altNeed:"صيد متقارب"}
  ]},
-{icon:"💰",t:"بيع الصيد",tag:"عمولة السوق",
+{icon:ico("money"),t:"بيع الصيد",tag:"عمولة السوق",
  brief:"الوزن الكلي 6 كيلو والكيلو بـ85، وسوق السمك بياخد عمولة 10% (أرقام مثال ثابتة). احسب ثمن البيع والعمولة والصافي اللي في إيدك.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الوزن الكلي (كيلو)","B1":6,"A2":"سعر الكيلو","B2":85,"A3":"ثمن البيع","A4":"عمولة السوق","A5":"الصافي"},
@@ -16919,7 +16922,7 @@ var MXL_SYD=[
   {cell:"B4",ask:"في B4: عمولة السوق — 10% من ثمن البيع، ولفّها بـROUND لخانتين.",raw:"ROUND(",ans:"=ROUND(B3*10%,2)",hint:"=ROUND(B3*10%,2)",need:51,alt:{B1:4},altNeed:34},
   {cell:"B5",ask:"في B5: الصافي اللي في إيدك — ثمن البيع ناقص العمولة.",raw:"B3",ans:"=B3-B4",hint:"=B3-B4",need:459,alt:{B1:4},altNeed:306}
  ]},
-{icon:"🪱",t:"مصاريف الرحلة",tag:"SUM + IF",
+{icon:ico("bug"),t:"مصاريف الرحلة",tag:"SUM + IF",
  brief:"مصاريف الرحلة: طُعم 60 وبنزين 120 وتلج 30، وثمن البيع 400 (أرقام مثال ثابتة). احسب المصاريف والربح — وحكم بكلمة: الرحلة مكسب ولا على قدها.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الطُعم","B1":60,"A2":"البنزين","B2":120,"A3":"التلج","B3":30,"A4":"ثمن البيع","B4":400,"A5":"إجمالي المصاريف","A6":"الربح","A7":"الحكم"},
@@ -16928,7 +16931,7 @@ var MXL_SYD=[
   {cell:"B6",ask:"في B6: الربح — ثمن البيع ناقص إجمالي المصاريف.",raw:"B4",ans:"=B4-B5",hint:"=B4-B5",need:190,alt:{B4:500,B1:80},altNeed:270},
   {cell:"B7",ask:"في B7: الحكم بدالة IF بترجّع كلمة — لو الربح ≥ 200 «الرحلة مكسب» — غير كده «الرحلة على قدها».",raw:"IF",ans:"=IF(B6>=200,\"الرحلة مكسب\",\"الرحلة على قدها\")",hint:"=IF(B6>=200,\"الرحلة مكسب\",\"الرحلة على قدها\")",need:"الرحلة على قدها",alt:{B4:500,B1:80},altNeed:"الرحلة مكسب"}
  ]},
-{icon:"🛶",t:"القارب يشيل",tag:"حمولة آمنة",
+{icon:ico("swim"),t:"القارب يشيل",tag:"حمولة آمنة",
  brief:"القارب سعته 300 كيلو، والصيادين 4 بوزن 75 كيلو للواحد، والصيد النهارده 80 كيلو (أرقام مثال ثابتة). احسب الحمولة الكلية — والقارب آمن ولا لأ.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدد الصيادين","B1":4,"A2":"وزن الصياد","B2":75,"A3":"وزن الصيد","B3":80,"A4":"سعة القارب","B4":300,"A5":"وزن الصيادين","A6":"الحمولة الكلية","A7":"الحكم"},
@@ -16966,7 +16969,7 @@ function mxlSyd(){
  setV("mxlSyd");mxCat=-1;setT("رحلة الصيد");setBack(true);
  var done=(store.syd&&store.syd.done)||{};
  var dn=0;MXL_SYD.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🎣 رحلة الصيد</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("bug")+' رحلة الصيد</h3>'
  +'<div class="sub">حسبة الصيد: الوزن الكلي بـSUM، أثقل سمكة بـMAX، أخف واحدة بـMIN، والمتوسط بـAVERAGE — والرحلة مكسب ولا لأ بـIF. 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_SYD.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxsydc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -16980,7 +16983,7 @@ function mxlSydCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الرحلة اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات الرحلة اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="sydBack">رجوع للحالات</button>'+(ci<MXL_SYD.length-1?'<button class="btn g" id="sydNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -16992,7 +16995,7 @@ function mxlSydCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("syd",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -17029,7 +17032,7 @@ window.MXL_SYD=MXL_SYD;
 
 /* ===== v167: لستة الأسعار (VLOOKUP + COUNTIF + IFERROR على لستة ثابتة, fixed example numbers) ===== */
 var MXL_LST=[
-{icon:"🛒",t:"سعر الصنف",tag:"أول VLOOKUP",
+{icon:ico("cart"),t:"سعر الصنف",tag:"أول VLOOKUP",
  brief:"لستة أسعار ثابتة (أرقام مثال): عدس 30 — أرز 35 — سكر 40 — زيت 75 — مكرونة 20. VLOOKUP بتدور على اسم الصنف في أول عمود وترجّع سعره من العمود التاني — من غير ما تدور بعينك.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدس","B1":30,"A2":"أرز","B2":35,"A3":"سكر","B3":40,"A4":"زيت","B4":75,"A5":"مكرونة","B5":20,"A6":"الصنف المطلوب","B6":"زيت","A7":"سعره","A8":"أصناف فوق 30","A9":"سعر الشاي"},
@@ -17038,7 +17041,7 @@ var MXL_LST=[
   {cell:"B8",ask:"في B8: عدد الأصناف اللي سعرها فوق 30 بـCOUNTIF — النطاق B1:B5 والشرط \">30\" بين علامتين تنصيص.",raw:"COUNTIF",ans:"=COUNTIF(B1:B5,\">30\")",hint:"=COUNTIF(B1:B5,\">30\")",need:3,alt:{B5:45},altNeed:4},
   {cell:"B9",ask:"في B9: سعر «الشاي» — بس الشاي مش في اللستة، فلفّ الـVLOOKUP بـIFERROR ترجّع «مش موجود في اللستة» بدل الخطأ.",raw:"IFERROR",ans:"=IFERROR(VLOOKUP(\"شاي\",A1:B5,2,0),\"مش موجود في اللستة\")",hint:"=IFERROR(VLOOKUP(\"شاي\",A1:B5,2,0),\"مش موجود في اللستة\")",need:"مش موجود في اللستة",alt:{A2:"شاي"},altNeed:35}
  ]},
-{icon:"🧾",t:"فاتورة من اللستة",tag:"VLOOKUP × كمية",
+{icon:ico("receipt"),t:"فاتورة من اللستة",tag:"VLOOKUP × كمية",
  brief:"نفس اللستة (عدس 30 — أرز 35 — سكر 40 — زيت 75 — مكرونة 20، أرقام مثال ثابتة). الفاتورة: 3 من الصنف المطلوب «أرز». هات سعر الواحدة باللستة واضرب في الكمية.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدس","B1":30,"A2":"أرز","B2":35,"A3":"سكر","B3":40,"A4":"زيت","B4":75,"A5":"مكرونة","B5":20,"A6":"الصنف المطلوب","B6":"أرز","A7":"الكمية","B7":3,"A8":"سعر الواحدة","A9":"الإجمالي","A10":"الإجمالي بأمان"},
@@ -17047,7 +17050,7 @@ var MXL_LST=[
   {cell:"B9",ask:"في B9: الإجمالي — سعر الواحدة × الكمية.",raw:"B8",ans:"=B8*B7",hint:"=B8*B7",need:105,alt:{B6:"مكرونة"},altNeed:60},
   {cell:"B10",ask:"في B10: نفس الإجمالي بس بأمان — لو الصنف مش في اللستة، IFERROR ترجّع «الصنف مش موجود» بدل ما الفاتورة تبوظ بخطأ.",raw:"IFERROR",ans:"=IFERROR(VLOOKUP(B6,A1:B5,2,0)*B7,\"الصنف مش موجود\")",hint:"=IFERROR(VLOOKUP(B6,A1:B5,2,0)*B7,\"الصنف مش موجود\")",need:105,alt:{B6:"مكرونة"},altNeed:60}
  ]},
-{icon:"🛍️",t:"صنفين مع بعض",tag:"VLOOKUP مرتين",
+{icon:ico("cart"),t:"صنفين مع بعض",tag:"VLOOKUP مرتين",
  brief:"نفس اللستة (أرقام مثال ثابتة). المطلوب صنفين: «سكر» و«عدس». VLOOKUP بتتكتب مرتين في نفس المعادلة — واحدة لكل صنف.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدس","B1":30,"A2":"أرز","B2":35,"A3":"سكر","B3":40,"A4":"زيت","B4":75,"A5":"مكرونة","B5":20,"A6":"الصنف الأول","B6":"سكر","A7":"الصنف التاني","B7":"عدس","A8":"إجمالي الاتنين","A9":"الأغلى فيهم","A10":"الحكم"},
@@ -17056,7 +17059,7 @@ var MXL_LST=[
   {cell:"B9",ask:"في B9: الأغلى في الصنفين — MAX على الـVLOOKUP بتاعهم.",raw:"MAX",ans:"=MAX(VLOOKUP(B6,A1:B5,2,0),VLOOKUP(B7,A1:B5,2,0))",hint:"=MAX(VLOOKUP(B6,A1:B5,2,0),VLOOKUP(B7,A1:B5,2,0))",need:40,alt:{B6:"زيت"},altNeed:75},
   {cell:"B10",ask:"في B10: الحكم بدالة IF بترجّع كلمة — لو إجمالي الاتنين ≥ 100 «الإجمالي غالي» — غير كده «الإجمالي مناسب».",raw:"IF",ans:"=IF(B8>=100,\"الإجمالي غالي\",\"الإجمالي مناسب\")",hint:"=IF(B8>=100,\"الإجمالي غالي\",\"الإجمالي مناسب\")",need:"الإجمالي مناسب",alt:{B6:"زيت"},altNeed:"الإجمالي غالي"}
  ]},
-{icon:"🔢",t:"إحصائيات اللستة",tag:"MAX وMIN وAVERAGE",
+{icon:ico("numbers"),t:"إحصائيات اللستة",tag:"MAX وMIN وAVERAGE",
  brief:"نفس اللستة (أرقام مثال ثابتة). عايزين صورة سريعة عن الأسعار كلها: أغلى صنف وأرخص صنف والمتوسط — كلهم بيطلعوا من نطاق الأسعار B1:B5.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدس","B1":30,"A2":"أرز","B2":35,"A3":"سكر","B3":40,"A4":"زيت","B4":75,"A5":"مكرونة","B5":20,"A6":"أغلى سعر","A7":"أرخص سعر","A8":"متوسط الأسعار"},
@@ -17065,7 +17068,7 @@ var MXL_LST=[
   {cell:"B7",ask:"في B7: أرخص سعر في اللستة بـMIN.",raw:"MIN",ans:"=MIN(B1:B5)",hint:"=MIN(B1:B5)",need:20,alt:{B4:150,B5:10},altNeed:10},
   {cell:"B8",ask:"في B8: متوسط الأسعار بـAVERAGE، ولفّه بـROUND لخانتين.",raw:"AVERAGE",ans:"=ROUND(AVERAGE(B1:B5),2)",hint:"=ROUND(AVERAGE(B1:B5),2)",need:40,alt:{B4:150,B5:10},altNeed:53}
  ]},
-{icon:"✅",t:"موجود ولا لأ",tag:"COUNTIF + IF",
+{icon:ico("checkbadge"),t:"موجود ولا لأ",tag:"COUNTIF + IF",
  brief:"نفس اللستة (أرقام مثال ثابتة). الصنف المطلوب «سكر». قبل ما تدور على السعر، اسأل الأول: الصنف موجود أصلًا؟ COUNTIF بتعدّه في أول عمود.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"عدس","B1":30,"A2":"أرز","B2":35,"A3":"سكر","B3":40,"A4":"زيت","B4":75,"A5":"مكرونة","B5":20,"A6":"الصنف المطلوب","B6":"سكر","A7":"موجود؟","A8":"سعره لو موجود","A9":"أصناف فوق 30"},
@@ -17103,7 +17106,7 @@ function mxlLst(){
  setV("mxlLst");mxCat=-1;setT("لستة الأسعار");setBack(true);
  var done=(store.lst&&store.lst.done)||{};
  var dn=0;MXL_LST.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔎 لستة الأسعار</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("search")+' لستة الأسعار</h3>'
  +'<div class="sub">أول حسبة بتدور لوحدها: VLOOKUP بتجيب سعر الصنف من اللستة، COUNTIF بتعدّ بشرط، وIFERROR بتستر الخطأ وترجّع «مش موجود». 5 حالات بأرقام مثال ثابتة للتعليم مش حسابات حقيقية.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_LST.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxlstc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -17117,7 +17120,7 @@ function mxlLstCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات اللستة اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل حسابات اللستة اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="lstBack">رجوع للحالات</button>'+(ci<MXL_LST.length-1?'<button class="btn g" id="lstNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -17129,7 +17132,7 @@ function mxlLstCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("lst",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -17166,7 +17169,7 @@ window.MXL_LST=MXL_LST;
 
 /* ===== v168: أسماء الزباين (دوال النصوص: LEN/LEFT/RIGHT/MID/TRIM/CONCAT/TEXTJOIN, made-up names, fixed values) ===== */
 var MXL_ZBN=[
-{icon:"✂️",t:"كود الزبون",tag:"LEFT + CONCAT",
+{icon:ico("scissors"),t:"كود الزبون",tag:"LEFT + CONCAT",
  brief:"الزبون اسمه «حمادة» ورقمه 17 (أسماء متخيّلة للتعليم). CONCAT بتلزق نصوص وخانات مع بعض — والكود هيكون أول حرفين من الاسم + شرطة + الرقم.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"اسم الزبون","B1":"حمادة","A2":"رقمه","B2":17,"A3":"أول حرفين","A4":"كود الزبون","A5":"حروف الاسم"},
@@ -17175,7 +17178,7 @@ var MXL_ZBN=[
   {cell:"B4",ask:"في B4: كود الزبون بـCONCAT — أول حرفين + شرطة «-» + رقمه.",raw:"CONCAT",ans:"=CONCAT(LEFT(B1,2),\"-\",B2)",hint:"=CONCAT(LEFT(B1,2),\"-\",B2)",need:"حم-17",alt:{B1:"توت",B2:9},altNeed:"تو-9"},
   {cell:"B5",ask:"في B5: عدد حروف الاسم بـLEN.",raw:"LEN",ans:"=LEN(B1)",hint:"=LEN(B1)",need:5,alt:{B1:"توت",B2:9},altNeed:3}
  ]},
-{icon:"🧹",t:"نضّف الاسم",tag:"TRIM",
+{icon:ico("wrench"),t:"نضّف الاسم",tag:"TRIM",
  brief:"الاسم اتسجّل بمسافات زيادة قبله وبعده: «  سوسن  » (أسماء متخيّلة). TRIM بتشيل المسافات الزيادة — وبعدين نضيف اسم العيلة «على».",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاسم بمسافات","B1":"  سوسن  ","A2":"اسم العيلة","B2":"على","A3":"الاسم نضيف","A4":"حروفه بعد النضافة","A5":"الاسم الكامل"},
@@ -17184,7 +17187,7 @@ var MXL_ZBN=[
   {cell:"B4",ask:"في B4: عدد حروف الاسم بعد النضافة — LEN على TRIM.",raw:"LEN",ans:"=LEN(TRIM(B1))",hint:"=LEN(TRIM(B1))",need:4,alt:{B1:"  توت  ",B2:"ميمو"},altNeed:3},
   {cell:"B5",ask:"في B5: الاسم الكامل — الاسم النضيف واسم العيلة وبينهم مسافة واحدة بـTEXTJOIN (الفاصل، تجاهل الفاضي = 1، الخلايا).",raw:"TEXTJOIN",ans:"=TEXTJOIN(\" \",1,TRIM(B1),B2)",hint:"=TEXTJOIN(\" \",1,TRIM(B1),B2)",need:"سوسن على",alt:{B1:"  توت  ",B2:"ميمو"},altNeed:"توت ميمو"}
  ]},
-{icon:"📇",t:"الاسم المختصر",tag:"LEFT + RIGHT",
+{icon:ico("notebook"),t:"الاسم المختصر",tag:"LEFT + RIGHT",
  brief:"الزبونة «عنان» وعيلتها «شوشو» (أسماء متخيّلة). المختصر الرسمي: أول حرف من كل اسم وبعده نقطة — زي «ع.ش.».",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاسم الأول","B1":"عنان","A2":"اسم العيلة","B2":"شوشو","A3":"أول حرف","A4":"آخر حرف","A5":"المختصر الكامل"},
@@ -17193,7 +17196,7 @@ var MXL_ZBN=[
   {cell:"B4",ask:"في B4: آخر حرف من الاسم الأول بـRIGHT.",raw:"RIGHT",ans:"=RIGHT(B1,1)",hint:"=RIGHT(B1,1)",need:"ن",alt:{B1:"ميمو",B2:"توتو"},altNeed:"و"},
   {cell:"B5",ask:"في B5: المختصر الكامل بـCONCAT — أول حرف من الاسم + نقطة + أول حرف من العيلة + نقطة.",raw:"CONCAT",ans:"=CONCAT(LEFT(B1,1),\".\",LEFT(B2,1),\".\")",hint:"=CONCAT(LEFT(B1,1),\".\",LEFT(B2,1),\".\")",need:"ع.ش.",alt:{B1:"ميمو",B2:"توتو"},altNeed:"م.ت."}
  ]},
-{icon:"🔤",t:"اسم المستخدم",tag:"LEN على الكود",
+{icon:ico("numbers"),t:"اسم المستخدم",tag:"LEN على الكود",
  brief:"الزبون «دودو» وسنة التسجيل 2026 (أسماء متخيّلة). اسم المستخدم: أول 3 حروف + السنة — من غير مسافات.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"الاسم","B1":"دودو","A2":"سنة التسجيل","B2":2026,"A3":"أول 3 حروف","A4":"اسم المستخدم","A5":"طول اسم المستخدم"},
@@ -17202,7 +17205,7 @@ var MXL_ZBN=[
   {cell:"B4",ask:"في B4: اسم المستخدم — أول 3 حروف ملزوقين بالسنة بـCONCAT.",raw:"CONCAT",ans:"=CONCAT(LEFT(B1,3),B2)",hint:"=CONCAT(LEFT(B1,3),B2)",need:"دود2026",alt:{B1:"بوبو",B2:99},altNeed:"بوب99"},
   {cell:"B5",ask:"في B5: طول اسم المستخدم — LEN على نفس معادلة الـCONCAT.",raw:"LEN",ans:"=LEN(CONCAT(LEFT(B1,3),B2))",hint:"=LEN(CONCAT(LEFT(B1,3),B2))",need:7,alt:{B1:"بوبو",B2:99},altNeed:5}
  ]},
-{icon:"✉️",t:"رسالة الترحيب",tag:"CONCAT + IF",
+{icon:ico("mail"),t:"رسالة الترحيب",tag:"CONCAT + IF",
  brief:"الزبون «زيزو» (أسماء متخيّلة). اعمله رسالة ترحيب بـCONCAT — واحسب طولها — واحكم على الاسم بكلمة: طويل ولا قصير.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"اسم الزبون","B1":"زيزو","A2":"الترحيب","A3":"طول الترحيب","A4":"الحكم على الاسم"},
@@ -17240,7 +17243,7 @@ function mxlZbn(){
  setV("mxlZbn");mxCat=-1;setT("أسماء الزباين");setBack(true);
  var done=(store.zbn&&store.zbn.done)||{};
  var dn=0;MXL_ZBN.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>✂️ أسماء الزباين</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("scissors")+' أسماء الزباين</h3>'
  +'<div class="sub">أول حسبة على الكلام مش الأرقام: LEN تعدّ الحروف، LEFT وRIGHT تقصّ، TRIM تنضّف المسافات، وCONCAT وTEXTJOIN يلزّقوا. كل الأسماء متخيّلة للتعليم — 5 حالات بقيم مثال ثابتة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_ZBN.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxzbnc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -17254,7 +17257,7 @@ function mxlZbnCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات النصوص اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات النصوص اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="zbnBack">رجوع للحالات</button>'+(ci<MXL_ZBN.length-1?'<button class="btn g" id="zbnNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -17266,7 +17269,7 @@ function mxlZbnCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("zbn",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -17303,7 +17306,7 @@ window.MXL_ZBN=MXL_ZBN;
 
 /* ===== v169: إيصالات الشهر (SUMIF / COUNTIF / COUNTA على عمود تصنيفات، قيم مثال ثابتة) ===== */
 var MXL_EYS=[
-{icon:"🍔",t:"مجموع الأكل",tag:"SUMIF + COUNTIF",
+{icon:ico("cake"),t:"مجموع الأكل",tag:"SUMIF + COUNTIF",
  brief:"إيصالات الأسبوع متفرّقة: أكل ومواصلات وفواتير في عمود تصنيف واحد. SUMIF بتجمع مبالغ تصنيف واحد بس — وCOUNTIF بتعدّه.",
  hdr:["التصنيف","المبلغ"],cols:["A","B"],
  cells:{"A1":"أكل","B1":45,"A2":"مواصلات","B2":20,"A3":"أكل","B3":30,"A4":"فواتير","B4":60,"A5":"أكل","B5":25,"A6":"مواصلات","B6":15,"A7":"مجموع الأكل","A8":"عدد إيصالات الأكل","A9":"مجموع المواصلات"},
@@ -17312,7 +17315,7 @@ var MXL_EYS=[
   {cell:"B8",ask:"في B8: عدد إيصالات الأكل بـCOUNTIF — نطاق التصنيفات ونفس الشرط «أكل».",raw:"COUNTIF",ans:"=COUNTIF(A1:A6,\"أكل\")",hint:"=COUNTIF(A1:A6,\"أكل\")",need:3,alt:{A3:"مواصلات"},altNeed:2},
   {cell:"B9",ask:"في B9: مجموع المواصلات بـSUMIF — نفس الشكل بس الشرط «مواصلات».",raw:"SUMIF",ans:"=SUMIF(A1:A6,\"مواصلات\",B1:B6)",hint:"=SUMIF(A1:A6,\"مواصلات\",B1:B6)",need:35,alt:{B6:25},altNeed:45}
  ]},
-{icon:"💸",t:"الإيصالات الكبيرة",tag:"COUNTIF بشرط رقم",
+{icon:ico("cash"),t:"الإيصالات الكبيرة",tag:"COUNTIF بشرط رقم",
  brief:"عايز تعرف الإيصالات الكبيرة: الشرط الرقمي بيتكتب بين علامتين تنصيص زي «>50» — وSUMIF من غير نطاق تالت بتجمع من نفس النطاق.",
  hdr:["الإيصال","المبلغ"],cols:["A","B"],
  cells:{"A1":"إيصال 1","B1":45,"A2":"إيصال 2","B2":80,"A3":"إيصال 3","B3":20,"A4":"إيصال 4","B4":60,"A5":"إيصال 5","B5":25,"A6":"إيصال 6","B6":15,"A7":"عدد اللي فوق 50","A8":"مجموع اللي فوق 50","A9":"عدد اللي تحت 30"},
@@ -17321,7 +17324,7 @@ var MXL_EYS=[
   {cell:"B8",ask:"في B8: مجموع الإيصالات الكبيرة دي بـSUMIF بنفس الشرط «>50» — هنا النطاق هو نطاق الجمع، فمش محتاج نطاق تالت.",raw:"SUMIF",ans:"=SUMIF(B1:B6,\">50\")",hint:"=SUMIF(B1:B6,\">50\")",need:140,alt:{B4:100},altNeed:180},
   {cell:"B9",ask:"في B9: عدد الإيصالات اللي تحت 30 جنيه بـCOUNTIF — الشرط «<30».",raw:"COUNTIF",ans:"=COUNTIF(B1:B6,\"<30\")",hint:"=COUNTIF(B1:B6,\"<30\")",need:3,alt:{B5:35},altNeed:2}
  ]},
-{icon:"📊",t:"أغلى تصنيف",tag:"SUMIF + IF",
+{icon:ico("chart"),t:"أغلى تصنيف",tag:"SUMIF + IF",
  brief:"أكل ولا تسلية؟ SUMIF لكل تصنيف، وبعدين IF بتقارنهم وترجّع اسم الأغلى — دالة جوّا دالة.",
  hdr:["التصنيف","المبلغ"],cols:["A","B"],
  cells:{"A1":"أكل","B1":40,"A2":"تسلية","B2":55,"A3":"أكل","B3":35,"A4":"تسلية","B4":20,"A5":"أكل","B5":45,"A6":"تسلية","B6":30,"A7":"مجموع الأكل","A8":"مجموع التسلية","A9":"الأغلى"},
@@ -17330,7 +17333,7 @@ var MXL_EYS=[
   {cell:"B8",ask:"في B8: مجموع التسلية بـSUMIF بنفس النطاقين والشرط «تسلية».",raw:"SUMIF",ans:"=SUMIF(A1:A6,\"تسلية\",B1:B6)",hint:"=SUMIF(A1:A6,\"تسلية\",B1:B6)",need:105,alt:{B4:30},altNeed:115},
   {cell:"B9",ask:"في B9: مين صرف أكتر؟ IF بتقارن SUMIF بتاع الأكل بـSUMIF بتاع التسلية وترجّع اسم الأكبر — كل اسم بين علامتين تنصيص.",raw:"IF",ans:"=IF(SUMIF(A1:A6,\"أكل\",B1:B6)>SUMIF(A1:A6,\"تسلية\",B1:B6),\"أكل\",\"تسلية\")",hint:"=IF(SUMIF(A1:A6,\"أكل\",B1:B6)>SUMIF(A1:A6,\"تسلية\",B1:B6),\"أكل\",\"تسلية\")",need:"أكل",alt:{B2:90},altNeed:"تسلية"}
  ]},
-{icon:"🧮",t:"صورة الشهر",tag:"COUNTIF «>0»",
+{icon:ico("calc"),t:"صورة الشهر",tag:"COUNTIF «>0»",
  brief:"صورة سريعة على الشهر: كام إيصال، مجموعهم كام، وكام واحد فوق 25 جنيه — كله بـCOUNTIF وSUMIF بشرط رقمي.",
  hdr:["الإيصال","المبلغ"],cols:["A","B"],
  cells:{"A1":"إيصال 1","B1":45,"A2":"إيصال 2","B2":20,"A3":"إيصال 3","B3":30,"A4":"إيصال 4","B4":60,"A5":"إيصال 5","B5":25,"A6":"إيصال 6","B6":15,"A7":"عدد الإيصالات","A8":"مجموع الشهر","A9":"اللي فوق 25"},
@@ -17339,7 +17342,7 @@ var MXL_EYS=[
   {cell:"B8",ask:"في B8: مجموع الشهر كله بـSUMIF بنفس الشرط «>0» على نفس النطاق.",raw:"SUMIF",ans:"=SUMIF(B1:B6,\">0\")",hint:"=SUMIF(B1:B6,\">0\")",need:195,alt:{B4:70},altNeed:205},
   {cell:"B9",ask:"في B9: عدد الإيصالات اللي فوق 25 جنيه بـCOUNTIF — الشرط «>25» (اللي بـ25 بالظبط مش بيتحسب).",raw:"COUNTIF",ans:"=COUNTIF(B1:B6,\">25\")",hint:"=COUNTIF(B1:B6,\">25\")",need:3,alt:{B5:30},altNeed:4}
  ]},
-{icon:"📝",t:"لسه ما سجّلتش",tag:"COUNTA",
+{icon:ico("pencil"),t:"لسه ما سجّلتش",tag:"COUNTA",
  brief:"في خانات لسه فاضية — مبلغين متسجّلوش. COUNTA بتعدّ الخلايا المليانة بس، وSUMIF بتتجاهل الفاضي.",
  hdr:["التصنيف","المبلغ"],cols:["A","B"],
  cells:{"A1":"أكل","B1":45,"A2":"مواصلات","B2":20,"A3":"أكل","A4":"فواتير","B4":60,"A5":"أكل","A6":"مواصلات","B6":15,"A7":"عدد المسجّل","A8":"مجموع الأكل المسجّل","A9":"مجموع كل المدفوع"},
@@ -17377,7 +17380,7 @@ function mxlEys(){
  setV("mxlEys");mxCat=-1;setT("إيصالات الشهر");setBack(true);
  var done=(store.eys&&store.eys.done)||{};
  var dn=0;MXL_EYS.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧾 إيصالات الشهر</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("receipt")+' إيصالات الشهر</h3>'
  +'<div class="sub">إيصالات البيت متفرّقة في ورقة واحدة: SUMIF بتجمع تصنيف واحد بس، COUNTIF بتعدّ بشرط (نص أو رقم)، وCOUNTA بتعدّ اللي اتسجّل فعلًا. 5 حالات بقيم مثال ثابتة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_EYS.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxeysc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -17391,7 +17394,7 @@ function mxlEysCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات الإيصالات اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات الإيصالات اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="eysBack">رجوع للحالات</button>'+(ci<MXL_EYS.length-1?'<button class="btn g" id="eysNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -17403,7 +17406,7 @@ function mxlEysCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("eys",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -17440,7 +17443,7 @@ window.MXL_EYS=MXL_EYS;
 
 /* ===== v170: مكتبة الكتب (INDEX / MATCH / IFNA، عناوين متخيّلة، قيم مثال ثابتة) ===== */
 var MXL_MDB=[
-{icon:"📍",t:"في أنهي صف",tag:"MATCH",
+{icon:ico("pin"),t:"في أنهي صف",tag:"MATCH",
  brief:"مكتبة فيها 6 كتب، كل كتاب ليه رف وسعر (عناوين متخيّلة). MATCH بتقولك الكتاب في أنهي صف في القايمة — بترجّع رقم مش قيمة.",
  hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
  cells:{"A1":"أسرار البحر","B1":3,"C1":60,"A2":"رحلة للقمر","B2":1,"C2":75,"A3":"حكايات جدو","B3":4,"C3":45,"A4":"الطبخ السريع","B4":2,"C4":50,"A5":"تعلم الرسم","B5":5,"C5":55,"A6":"مغامرات سليم","B6":6,"C6":70,"A7":"صف «حكايات جدو»","A8":"صف الرّف 5","A9":"سعر الكتاب التاني"},
@@ -17449,7 +17452,7 @@ var MXL_MDB=[
   {cell:"C8",ask:"في C8: الرّف رقم 5 في أنهي صف؟ MATCH على عمود الرفوف — ورقم الرّف رقم عادي من غير تنصيص.",raw:"MATCH",ans:"=MATCH(5,B1:B6,0)",hint:"=MATCH(5,B1:B6,0)",need:5,alt:{B2:5,B5:1},altNeed:2},
   {cell:"C9",ask:"في C9: INDEX بتعمل العكس — تجيب القيمة من رقم الصف. هات سعر الكتاب اللي في الصف التاني من عمود الأسعار.",raw:"INDEX",ans:"=INDEX(C1:C6,2)",hint:"=INDEX(C1:C6,2)",need:75,alt:{C2:95},altNeed:95}
  ]},
-{icon:"💰",t:"السعر بالاسم",tag:"INDEX + MATCH",
+{icon:ico("money"),t:"السعر بالاسم",tag:"INDEX + MATCH",
  brief:"MATCH بتجيب رقم الصف، وINDEX بتطلّع القيمة منه — الاتنين مع بعض بيدوّروا في أي عمود، مش زي VLOOKUP اللي لازم العمود الأول.",
  hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
  cells:{"A1":"مغامرات فوزي","B1":2,"C1":40,"A2":"وردة الصحراء","B2":5,"C2":85,"A3":"نجوم الليل","B3":1,"C3":55,"A4":"أسرار المطبخ","B4":6,"C4":60,"A5":"رحلة النيل","B5":3,"C5":35,"A6":"قصص عمر","B6":4,"C6":75,"A7":"صف «نجوم الليل»","A8":"سعر الصف التالت","A9":"سعر «نجوم الليل»"},
@@ -17458,7 +17461,7 @@ var MXL_MDB=[
   {cell:"C8",ask:"في C8: سعر الكتاب اللي في الصف التالت بـINDEX على عمود الأسعار.",raw:"INDEX",ans:"=INDEX(C1:C6,3)",hint:"=INDEX(C1:C6,3)",need:55,alt:{C3:65},altNeed:65},
   {cell:"C9",ask:"في C9: الخطوة الكاملة — سعر «نجوم الليل» بـINDEX حوالين MATCH من غير ما تعرف رقم الصف بنفسك.",raw:"INDEX",ans:"=INDEX(C1:C6,MATCH(\"نجوم الليل\",A1:A6,0))",hint:"=INDEX(C1:C6,MATCH(\"نجوم الليل\",A1:A6,0))",need:55,alt:{C3:65},altNeed:65}
  ]},
-{icon:"🗄️",t:"الرّف بالاسم",tag:"أي عمود",
+{icon:ico("folder"),t:"الرّف بالاسم",tag:"أي عمود",
  brief:"أقوى حاجة في INDEX + MATCH: بتجيب من أي عمود — حتى اللي على شمال عمود البحث. هات رف الكتاب بالاسم، وبعدين سعره.",
  hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
  cells:{"A1":"حديقة الحيوان","B1":4,"C1":65,"A2":"كنوز الفراعنة","B2":2,"C2":90,"A3":"سباق السيارات","B3":6,"C3":50,"A4":"طيور مصر","B4":1,"C4":45,"A5":"ألعاب ذكاء","B5":5,"C5":70,"A6":"بحر الكلام","B6":3,"C6":55,"A7":"صف «طيور مصر»","A8":"رف «طيور مصر»","A9":"سعر «طيور مصر»"},
@@ -17467,7 +17470,7 @@ var MXL_MDB=[
   {cell:"C8",ask:"في C8: رف «طيور مصر» — INDEX على عمود الرفوف (B) وMATCH على عمود العناوين (A). عمودين مختلفين وعادي جدًا.",raw:"INDEX",ans:"=INDEX(B1:B6,MATCH(\"طيور مصر\",A1:A6,0))",hint:"=INDEX(B1:B6,MATCH(\"طيور مصر\",A1:A6,0))",need:1,alt:{B4:7},altNeed:7},
   {cell:"C9",ask:"في C9: سعر «طيور مصر» — نفس الـMATCH بس INDEX على عمود الأسعار.",raw:"INDEX",ans:"=INDEX(C1:C6,MATCH(\"طيور مصر\",A1:A6,0))",hint:"=INDEX(C1:C6,MATCH(\"طيور مصر\",A1:A6,0))",need:45,alt:{C4:85},altNeed:85}
  ]},
-{icon:"🏆",t:"أغلى كتاب",tag:"MATCH + MAX",
+{icon:ico("trophy"),t:"أغلى كتاب",tag:"MATCH + MAX",
  brief:"عايز اسم أغلى كتاب مش سعره بس: MAX تجيب أعلى سعر، MATCH تلاقي صفه، وINDEX تطلّع اسمه من عمود العناوين.",
  hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
  cells:{"A1":"قلعة الرمل","B1":1,"C1":55,"A2":"بيت الشجر","B2":3,"C2":80,"A3":"مدينة الذهب","B3":5,"C3":45,"A4":"جزيرة الكنز","B4":2,"C4":95,"A5":"غابة النمور","B5":6,"C5":60,"A6":"وادي الذئاب","B6":4,"C6":70,"A7":"أعلى سعر","A8":"صف الأغلى","A9":"اسم الأغلى"},
@@ -17476,7 +17479,7 @@ var MXL_MDB=[
   {cell:"C8",ask:"في C8: في أنهي صف السعر ده؟ MATCH على عمود الأسعار والقيمة اللي بتدور عليها هي MAX نفسها.",raw:"MATCH",ans:"=MATCH(MAX(C1:C6),C1:C6,0)",hint:"=MATCH(MAX(C1:C6),C1:C6,0)",need:4,alt:{C4:70},altNeed:2},
   {cell:"C9",ask:"في C9: اسم أغلى كتاب — INDEX على عمود العناوين برقم الصف اللي MATCH هتجيبه من MAX.",raw:"INDEX",ans:"=INDEX(A1:A6,MATCH(MAX(C1:C6),C1:C6,0))",hint:"=INDEX(A1:A6,MATCH(MAX(C1:C6),C1:C6,0))",need:"جزيرة الكنز",alt:{C4:70},altNeed:"بيت الشجر"}
  ]},
-{icon:"❓",t:"كتاب مش موجود",tag:"IFNA",
+{icon:ico("search"),t:"كتاب مش موجود",tag:"IFNA",
  brief:"لو دوّرت على كتاب مش في المكتبة، MATCH بترجّع خطأ #N/A. IFNA بتلحق الخطأ ده وتحط مكانه كلمة مرتّبة.",
  hdr:["الكتاب","الرّف","السعر"],cols:["A","B","C"],
  cells:{"A1":"حرف عربي","B1":2,"C1":50,"A2":"أرقام ومرح","B2":4,"C2":65,"A3":"علوم بسيطة","B3":1,"C3":40,"A4":"فن وإبداع","B4":5,"C4":75,"A5":"رياضة ولعب","B5":3,"C5":55,"A6":"موسيقى حلوة","B6":6,"C6":60,"A7":"سعر «سيرة حياة»","A8":"سعر «فن وإبداع»","A9":"رف «علوم بسيطة»"},
@@ -17514,7 +17517,7 @@ function mxlMdb(){
  setV("mxlMdb");mxCat=-1;setT("مكتبة الكتب");setBack(true);
  var done=(store.mdb&&store.mdb.done)||{};
  var dn=0;MXL_MDB.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🗄️ مكتبة الكتب</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("folder")+' مكتبة الكتب</h3>'
  +'<div class="sub">MATCH بتجيب رقم الصف وINDEX بتطلّع القيمة — مع بعض بيدوّروا في أي عمود مش بس الأول. ولما الكتاب مش موجود، IFNA بتحط كلمة مرتّبة مكان الخطأ. كل العناوين متخيّلة — 5 حالات بقيم مثال ثابتة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_MDB.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxmdbc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -17528,7 +17531,7 @@ function mxlMdbCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات المكتبة اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات المكتبة اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="mdbBack">رجوع للحالات</button>'+(ci<MXL_MDB.length-1?'<button class="btn g" id="mdbNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -17540,7 +17543,7 @@ function mxlMdbCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("mdb",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -17577,7 +17580,7 @@ window.MXL_MDB=MXL_MDB;
 
 /* ===== v171: بلاط الأوضة (SQRT / POWER / INT / ABS / MOD، قيم مثال ثابتة) ===== */
 var MXL_BLT=[
-{icon:"🟦",t:"كام بلاطة",tag:"POWER + INT",
+{icon:ico("square"),t:"كام بلاطة",tag:"POWER + INT",
  brief:"أوضة 450 سم × 300 سم وبلاطة مربعة ضلعها 50 سم (قيم مثال). POWER بتحسب مساحة البلاطة، وINT بتقصّ الكسر من الناتج.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"طول الأوضة (سم)","B1":450,"A2":"عرض الأوضة (سم)","B2":300,"A3":"ضلع البلاطة (سم)","B3":50,"A4":"مساحة الأوضة","A5":"مساحة البلاطة","A6":"عدد البلاط"},
@@ -17586,7 +17589,7 @@ var MXL_BLT=[
   {cell:"B5",ask:"في B5: مساحة البلاطة بـPOWER — الضلع أس 2.",raw:"POWER",ans:"=POWER(B3,2)",hint:"=POWER(B3,2)",need:2500,alt:{B3:40},altNeed:1600},
   {cell:"B6",ask:"في B6: عدد البلاط — مساحة الأوضة على مساحة البلاطة، وحوالين القسمة INT تقصّ أي كسر (مفيش نص بلاطة).",raw:"INT",ans:"=INT(B1*B2/POWER(B3,2))",hint:"=INT(B1*B2/POWER(B3,2))",need:54,alt:{B1:470},altNeed:56}
  ]},
-{icon:"📐",t:"ضلع الأوضة المربعة",tag:"SQRT",
+{icon:ico("ruler"),t:"ضلع الأوضة المربعة",tag:"SQRT",
  brief:"أوضة مربعة مساحتها 36 متر مربع. SQRT بتعمل عكس التربيع — بتجيب الضلع من المساحة.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مساحة الأوضة (م²)","B1":36,"A2":"ضلع أوضة تانية (م)","B2":8,"A3":"ضلع الأوضة المربعة","A4":"مساحة الأوضة التانية","A5":"محيط الأوضة المربعة"},
@@ -17595,7 +17598,7 @@ var MXL_BLT=[
   {cell:"B4",ask:"في B4: مساحة الأوضة التانية بـPOWER — الضلع 8 أس 2.",raw:"POWER",ans:"=POWER(B2,2)",hint:"=POWER(B2,2)",need:64,alt:{B2:9},altNeed:81},
   {cell:"B5",ask:"في B5: محيط الأوضة المربعة — 4 في الضلع، والضلع بـSQRT من المساحة.",raw:"SQRT",ans:"=4*SQRT(B1)",hint:"=4*SQRT(B1)",need:24,alt:{B1:49},altNeed:28}
  ]},
-{icon:"✂️",t:"الفرق بين أوضتين",tag:"ABS",
+{icon:ico("scissors"),t:"الفرق بين أوضتين",tag:"ABS",
  brief:"صالة 18 متر وأوضة 12 متر. ABS بترجّع الفرق موجب على طول — من غير ما يهمك مين الأكبر.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"مساحة الصالة (م²)","B1":18,"A2":"مساحة الأوضة (م²)","B2":12,"A3":"الفرق بينهم","A4":"الفرق بالعكس","A5":"فرق البلاط (بلاطة 50 سم)"},
@@ -17604,7 +17607,7 @@ var MXL_BLT=[
   {cell:"B4",ask:"في B4: نفس الفرق بس بالعكس — الأوضة ناقص الصالة. ABS هتخليه موجب برضه.",raw:"ABS",ans:"=ABS(B2-B1)",hint:"=ABS(B2-B1)",need:6,alt:{B2:14},altNeed:4},
   {cell:"B5",ask:"في B5: الفرق ده يعادل كام بلاطة 50 سم × 50 سم؟ ABS على الفرق، مقسوم على POWER(0.5,2) — نص متر أس 2.",raw:"ABS",ans:"=ABS(B1-B2)/POWER(0.5,2)",hint:"=ABS(B1-B2)/POWER(0.5,2)",need:24,alt:{B1:20},altNeed:32}
  ]},
-{icon:"📦",t:"علب البلاط",tag:"INT + MOD",
+{icon:ico("box"),t:"علب البلاط",tag:"INT + MOD",
  brief:"محتاج 54 بلاطة والعلبة فيها 8. INT بتقولك كام علبة كاملة، وMOD بتقولك باقي القسمة — البلاط الفضفاض.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"البلاط المطلوب","B1":54,"A2":"العلبة فيها","B2":8,"A3":"علب كاملة","A4":"بلاط فضفاض","A5":"بلاط العلب الكاملة"},
@@ -17613,7 +17616,7 @@ var MXL_BLT=[
   {cell:"B4",ask:"في B4: البلاط الفضفاض اللي فاضل بـMOD — باقي قسمة المطلوب على اللي في العلبة.",raw:"MOD",ans:"=MOD(B1,B2)",hint:"=MOD(B1,B2)",need:6,alt:{B1:69},altNeed:5},
   {cell:"B5",ask:"في B5: العلب الكاملة فيها كام بلاطة إجمالي؟ INT على القسمة، في اللي في العلبة.",raw:"INT",ans:"=INT(B1/B2)*B2",hint:"=INT(B1/B2)*B2",need:48,alt:{B1:70},altNeed:64}
  ]},
-{icon:"📏",t:"قطر الأوضة",tag:"SQRT + POWER",
+{icon:ico("ruler"),t:"قطر الأوضة",tag:"SQRT + POWER",
  brief:"أوضة 3 متر × 4 متر. قطرها بقاعدة فيثاغورس: جذر مجموع مربعي الضلعين — SQRT حوالين POWERين.",
  hdr:["البند","القيمة"],cols:["A","B"],
  cells:{"A1":"طول الأوضة (م)","B1":3,"A2":"عرض الأوضة (م)","B2":4,"A3":"مربع القطر","A4":"القطر","A5":"فرق الضلعين"},
@@ -17651,7 +17654,7 @@ function mxlBlt(){
  setV("mxlBlt");mxCat=-1;setT("بلاط الأوضة");setBack(true);
  var done=(store.blt&&store.blt.done)||{};
  var dn=0;MXL_BLT.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🟦 بلاط الأوضة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("square")+' بلاط الأوضة</h3>'
  +'<div class="sub">حسابات التشطيب الحقيقية: POWER تحسب المساحة من الضلع، SQRT ترجّع الضلع من المساحة، INT تقصّ الكسر، ABS تشيل السالب، وMOD تجيب باقي القسمة. 5 حالات بقيم مثال ثابتة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_BLT.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxbltc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -17665,7 +17668,7 @@ function mxlBltCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات البلاط اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل خانات البلاط اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="bltBack">رجوع للحالات</button>'+(ci<MXL_BLT.length-1?'<button class="btn g" id="bltNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -17677,7 +17680,7 @@ function mxlBltCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("blt",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -17714,7 +17717,7 @@ window.MXL_BLT=MXL_BLT;
 
 /* ===== v172: اشتراطات الرحلة (IF + AND / OR / NOT، أسماء متخيّلة، قيم مثال ثابتة) ===== */
 var MXL_RHL=[
-{icon:"✅",t:"شرطين لازم يتحققوا",tag:"IF + AND",
+{icon:ico("checkbadge"),t:"شرطين لازم يتحققوا",tag:"IF + AND",
  brief:"رحلة مدرسية ليها 3 شروط: السن 12 أو أكتر، الاشتراك مدفوع، وموافقة ولي الأمر (أسماء متخيّلة). AND معناها لازم كل الشروط تكون صح في نفس الوقت.",
  hdr:["الطالب","السن","دفع","موافقة"],cols:["A","B","C","D"],
  cells:{"A1":"زيزو","B1":13,"C1":"نعم","D1":"نعم","A2":"بوبو","B2":11,"C2":"نعم","D2":"لا","A3":"توت","B3":14,"C3":"لا","D3":"نعم","A4":"لوز","B4":12,"C4":"نعم","D4":"نعم","A5":"ميمو","B5":10,"C5":"لا","D5":"لا","A6":"حكم زيزو","A7":"حكم توت","A8":"حكم لوز"},
@@ -17723,7 +17726,7 @@ var MXL_RHL=[
   {cell:"D7",ask:"في D7: حكم توت بنفس المعادلة بس على صف توت (صف 3) — هو مدفعش الاشتراك.",raw:"AND",ans:"=IF(AND(B3>=12,C3=\"نعم\",D3=\"نعم\"),\"مسموح\",\"مش مسموح\")",hint:"=IF(AND(B3>=12,C3=\"نعم\",D3=\"نعم\"),\"مسموح\",\"مش مسموح\")",need:"مش مسموح",alt:{C3:"نعم"},altNeed:"مسموح"},
   {cell:"D8",ask:"في D8: حكم لوز — سنه 12 بالظبط، والشرط >= 12 فهو على الحد المقبول.",raw:"AND",ans:"=IF(AND(B4>=12,C4=\"نعم\",D4=\"نعم\"),\"مسموح\",\"مش مسموح\")",hint:"=IF(AND(B4>=12,C4=\"نعم\",D4=\"نعم\"),\"مسموح\",\"مش مسموح\")",need:"مسموح",alt:{D4:"لا"},altNeed:"مش مسموح"}
  ]},
-{icon:"🎒",t:"واحد يكفي",tag:"IF + OR",
+{icon:ico("bag"),t:"واحد يكفي",tag:"IF + OR",
  brief:"الرحلة الكبيرة قاعدتها أرحم: يلحقها اللي سنه 14 أو أكتر، أو اللي معاه موافقة خاصة — أي واحدة منهم تكفي. OR معناها شرط واحد صح يكفي.",
  hdr:["الطالب","السن","دفع","موافقة"],cols:["A","B","C","D"],
  cells:{"A1":"زيزو","B1":13,"C1":"نعم","D1":"نعم","A2":"بوبو","B2":11,"C2":"نعم","D2":"لا","A3":"توت","B3":14,"C3":"لا","D3":"نعم","A4":"لوز","B4":15,"C4":"لا","D4":"لا","A5":"ميمو","B5":10,"C5":"لا","D5":"نعم","A6":"زيزو يلحق؟","A7":"بوبو يلحق؟","A8":"توت يلحق؟"},
@@ -17732,7 +17735,7 @@ var MXL_RHL=[
   {cell:"D7",ask:"في D7: هل بوبو يلحق؟ سنه 11 ومفيش موافقة — الاتنين مش محققين.",raw:"OR",ans:"=IF(OR(B2>=14,D2=\"نعم\"),\"يلحق\",\"مش هيلحق\")",hint:"=IF(OR(B2>=14,D2=\"نعم\"),\"يلحق\",\"مش هيلحق\")",need:"مش هيلحق",alt:{B2:14},altNeed:"يلحق"},
   {cell:"D8",ask:"في D8: هل توت يلحق؟ سنه 14 بالظبط — الشرط >= 14 فيتحقق من غير ما نبص على الموافقة.",raw:"OR",ans:"=IF(OR(B3>=14,D3=\"نعم\"),\"يلحق\",\"مش هيلحق\")",hint:"=IF(OR(B3>=14,D3=\"نعم\"),\"يلحق\",\"مش هيلحق\")",need:"يلحق",alt:{B3:13,D3:"لا"},altNeed:"مش هيلحق"}
  ]},
-{icon:"🚫",t:"لسه مدفعش",tag:"NOT",
+{icon:ico("warn"),t:"لسه مدفعش",tag:"NOT",
  brief:"NOT بتقلب الشرط: بدل ما تسأل «دفع؟» بتسأل «مدفعش؟». مفيدة لما الحكم مبني على حاجة مش موجودة.",
  hdr:["الطالب","السن","دفع","موافقة"],cols:["A","B","C","D"],
  cells:{"A1":"زيزو","B1":13,"C1":"نعم","D1":"نعم","A2":"بوبو","B2":11,"C2":"نعم","D2":"لا","A3":"توت","B3":14,"C3":"لا","D3":"نعم","A4":"لوز","B4":12,"C4":"نعم","D4":"نعم","A5":"ميمو","B5":10,"C5":"لا","D5":"لا","A6":"حساب زيزو","A7":"حساب توت","A8":"ملف ميمو"},
@@ -17741,7 +17744,7 @@ var MXL_RHL=[
   {cell:"D7",ask:"في D7: حالة حساب توت — هو لسه مدفعش، NOT هتلحق ده.",raw:"NOT",ans:"=IF(NOT(C3=\"نعم\"),\"افتكره\",\"تمام\")",hint:"=IF(NOT(C3=\"نعم\"),\"افتكره\",\"تمام\")",need:"افتكره",alt:{C3:"نعم"},altNeed:"تمام"},
   {cell:"D8",ask:"في D8: ملف ميمو كامل ولا ناقص؟ لو مدفعش ولا عنده موافقة (NOT على الاتنين مع AND) يبقى «ملفه ناقص» — غير كده «ملفه كامل».",raw:"NOT",ans:"=IF(AND(NOT(C5=\"نعم\"),NOT(D5=\"نعم\")),\"ملفه ناقص\",\"ملفه كامل\")",hint:"=IF(AND(NOT(C5=\"نعم\"),NOT(D5=\"نعم\")),\"ملفه ناقص\",\"ملفه كامل\")",need:"ملفه ناقص",alt:{D5:"نعم"},altNeed:"ملفه كامل"}
  ]},
-{icon:"🎠",t:"ملاهي الصغيرين",tag:"OR على الحد",
+{icon:ico("game"),t:"ملاهي الصغيرين",tag:"OR على الحد",
  brief:"ملاهي الصغيرين: يدخل اللي سنه 10 أو أقل، أو اللي معاه مرافق. الحد هنا <= — واللي عنده 10 بالظبط بيدخل.",
  hdr:["الطالب","السن","دفع","مرافق"],cols:["A","B","C","D"],
  cells:{"A1":"زيزو","B1":13,"C1":"نعم","D1":"لا","A2":"بوبو","B2":11,"C2":"نعم","D2":"لا","A3":"توت","B3":9,"C3":"لا","D3":"نعم","A4":"لوز","B4":12,"C4":"نعم","D4":"نعم","A5":"ميمو","B5":10,"C5":"لا","D5":"لا","A6":"بوبو يدخل؟","A7":"ميمو يدخل؟","A8":"لوز يدخل؟"},
@@ -17750,7 +17753,7 @@ var MXL_RHL=[
   {cell:"D7",ask:"في D7: هل ميمو يدخل؟ عنده 10 بالظبط والشرط <= 10 — فهو على الحد الداخل.",raw:"OR",ans:"=IF(OR(B5<=10,D5=\"نعم\"),\"يدخل\",\"كبير عليه\")",hint:"=IF(OR(B5<=10,D5=\"نعم\"),\"يدخل\",\"كبير عليه\")",need:"يدخل",alt:{B5:11},altNeed:"كبير عليه"},
   {cell:"D8",ask:"في D8: هل لوز يدخل؟ سنه فوق الحد بس معاه مرافق — OR بتكفيه.",raw:"OR",ans:"=IF(OR(B4<=10,D4=\"نعم\"),\"يدخل\",\"كبير عليه\")",hint:"=IF(OR(B4<=10,D4=\"نعم\"),\"يدخل\",\"كبير عليه\")",need:"يدخل",alt:{D4:"لا"},altNeed:"كبير عليه"}
  ]},
-{icon:"🧢",t:"القاعدة الكاملة",tag:"AND حوالين OR",
+{icon:ico("tag"),t:"القاعدة الكاملة",tag:"AND حوالين OR",
  brief:"القاعدة النهائية: (سن 12+ أو دفع اشتراك) ولازم موافقة — أقواس جوّا أقواس: AND حوالين OR.",
  hdr:["الطالب","السن","دفع","موافقة"],cols:["A","B","C","D"],
  cells:{"A1":"زيزو","B1":13,"C1":"نعم","D1":"نعم","A2":"بوبو","B2":11,"C2":"نعم","D2":"لا","A3":"توت","B3":14,"C3":"لا","D3":"نعم","A4":"لوز","B4":12,"C4":"نعم","D4":"نعم","A5":"ميمو","B5":10,"C5":"لا","D5":"لا","A6":"حكم زيزو","A7":"حكم توت","A8":"حكم بوبو"},
@@ -17788,7 +17791,7 @@ function mxlRhl(){
  setV("mxlRhl");mxCat=-1;setT("اشتراطات الرحلة");setBack(true);
  var done=(store.rhl&&store.rhl.done)||{};
  var dn=0;MXL_RHL.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🚦 اشتراطات الرحلة</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("warn")+' اشتراطات الرحلة</h3>'
  +'<div class="sub">أحكام منطقية على قايمة طلبة: AND لازم كلها صح، OR واحدة تكفي، وNOT بتقلب الشرط — كلهم جوّا IF بترجّع كلمة. أسماء متخيّلة — 5 حالات بقيم مثال ثابتة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_RHL.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxrhlc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -17802,7 +17805,7 @@ function mxlRhlCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل أحكام الرحلة اتحسبت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل أحكام الرحلة اتحسبت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="rhlBack">رجوع للحالات</button>'+(ci<MXL_RHL.length-1?'<button class="btn g" id="rhlNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -17814,7 +17817,7 @@ function mxlRhlCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("rhl",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -17851,7 +17854,7 @@ window.MXL_RHL=MXL_RHL;
 
 /* ===== v173: إكسيل الكمبيوتر — قسم جديد في المكتبة، أول صفحة: مرجع اختصارات الكيبورد منقول من بوستر المستخدم (من غير اختراع ولا حذف) ===== */
 var MXL_XPC_PAGES=[
- {id:"kts",icon:"⌨️",t:"اختصارات الكيبورد",d:"76 اختصار لـ Alt وShift وCtrl منقولة من البوستر — مع بحث سريع بالمفتاح أو بالكلمة"}
+ {id:"kts",icon:ico("keyboard"),t:"اختصارات الكيبورد",d:"76 اختصار لـ Alt وShift وCtrl منقولة من البوستر — مع بحث سريع بالمفتاح أو بالكلمة"}
 ];
 var MXL_KTS=[
  {k:"Alt + Shift + S",d:"حفظ بصيغة مختلفة",s:"alt"},
@@ -17952,19 +17955,19 @@ function xpcCSS(){return '<style>.xpcK{display:inline-block;background:#1e293b;c
  +'</style>';}
 function mxlXpc(){
  setV("mxlXpc");mxCat=-1;setT("إكسيل الكمبيوتر");setBack(true);
- var h='<div class="card" style="text-align:center"><h3>💻 إكسيل الكمبيوتر</h3><div class="sub">قسم حاجات إكسيل على الكمبيوتر: اختصارات الكيبورد وحيل الشغل — والصفحات بتزيد واحدة واحدة.</div></div>';
+ var h='<div class="card" style="text-align:center"><h3>'+ico("notebook")+' إكسيل الكمبيوتر</h3><div class="sub">قسم حاجات إكسيل على الكمبيوتر: اختصارات الكيبورد وحيل الشغل — والصفحات بتزيد واحدة واحدة.</div></div>';
  var mstN=xpcMastTotal(),mstT=xpcChdPool("all").length,mstP=Math.round(mstN*100/mstT);
- h+='<div class="entry" data-mxxpcp="chp" style="display:block"><div class="eicon">🏅</div><div style="flex:1"><h4>إتقانك: '+mstN+' من '+mstT+' ('+mstP+'%)</h4><div style="height:8px;background:#e2e8f0;border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+mstP+'%;background:linear-gradient(90deg,#0f766e,#10b981);border-radius:6px"></div></div></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxxpcp="chp" style="display:block"><div class="eicon">'+ico("medal")+'</div><div style="flex:1"><h4>إتقانك: '+mstN+' من '+mstT+' ('+mstP+'%)</h4><div style="height:8px;background:#e2e8f0;border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+mstP+'%;background:linear-gradient(90deg,#0f766e,#10b981);border-radius:6px"></div></div></div><div class="st">‹</div></div>';
  MXL_XPC_PAGES.forEach(function(p){
   if(p.id==="mst"&&!xpcMstCount())return;
   if(p.id==="chp")return;
   h+='<div class="entry" data-mxxpcp="'+p.id+'"><div class="eicon">'+p.icon+'</div><div><h4>'+esc(p.t)+'</h4><span class="lv">'+esc(p.d)+'</span></div><div class="st">‹</div></div>';
  });
- h+='<div class="card" style="opacity:.55;text-align:center"><div class="sub" style="margin:0">✨ صفحات تانية في القسم ده — قريبًا</div></div>';
+ h+='<div class="card" style="opacity:.55;text-align:center"><div class="sub" style="margin:0">'+ico("sparkle")+' صفحات تانية في القسم ده — قريبًا</div></div>';
  mx$("#app").innerHTML=h;
 }
 // v176 «تحدي الاختصارات» — quiz page inside قسم إكسيل الكمبيوتر
-MXL_XPC_PAGES.push({id:"chd",icon:"🎯",t:"تحدي الاختصارات",d:"جاوب على 10 أسئلة: شوف الوصف واختار الاختصار الصح من 4 — نقاط وسلسلة صح وأفضل نتيجة بتتحفظ"});
+MXL_XPC_PAGES.push({id:"chd",icon:ico("target"),t:"تحدي الاختصارات",d:"جاوب على 10 أسئلة: شوف الوصف واختار الاختصار الصح من 4 — نقاط وسلسلة صح وأفضل نتيجة بتتحفظ"});
 
 function xpcChdPool(f){
  return MXL_KTS.filter(function(r){
@@ -18002,7 +18005,7 @@ function mxlXpcChd(){
  +'.xpcChdOk{border-color:var(--green)!important;background:var(--mint)!important}'
  +'.xpcChdNo{border-color:#dc2626!important;background:#fef2f2!important}'
  +'</style>'
- +'<div class="card"><h3 style="text-align:center">🎯 تحدي الاختصارات</h3>'
+ +'<div class="card"><h3 style="text-align:center">'+ico("target")+' تحدي الاختصارات</h3>'
  +'<div style="text-align:center;margin:6px 0">';
  secs.forEach(function(s2){
   var cnt=xpcChdPool(s2.id).length;
@@ -18010,16 +18013,16 @@ function mxlXpcChd(){
  });
  h+='</div>'
  +'<div class="taskbox"><b>المطلوب:</b> كل سؤال بيوريك وصف اختصار من المرجع — اختار تشكيلة المفاتيح الصح من 4 اختيارات. 10 أسئلة في الجولة.</div>'
- +'<div class="card" style="background:var(--mint);margin-top:10px"><b>📋 إزاي تكسب:</b> إجابة صح = نقطة وبتزوّد السلسلة 🔥 — غلطة واحدة بتصفرّها. أفضل سلسلة ونتيجة بتتحفظ على جهازك.</div>';
+ +'<div class="card" style="background:var(--mint);margin-top:10px"><b>'+ico("clipboard")+' إزاي تكسب:</b> إجابة صح = نقطة وبتزوّد السلسلة '+ico("flame")+' — غلطة واحدة بتصفرّها. أفضل سلسلة ونتيجة بتتحفظ على جهازك.</div>';
  if(st.qi>=10){
-  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">🏆</div>'
+  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">'+ico("trophy")+'</div>'
   +'<div class="xpcChdQ">نتيجتك: '+st.score+' من 10</div>'
-  +'<div class="sub" style="text-align:center">أفضل سلسلة صح: '+st.best+' 🔥 · الجولات: '+st.rounds+' · مجموع إجاباتك الصح: '+st.right+' من '+st.total+'</div>'
-  +'<button class="btn" id="xpcChdAgain" style="margin-top:10px">🔄 جولة جديدة</button>'
-  +'<button class="btn g" id="xpcChdDuel" style="margin-top:8px">🤜🤛 تحدي صاحبك بالجولة دي</button><div id="xpcChdDuelOut"></div></div>';
+  +'<div class="sub" style="text-align:center">أفضل سلسلة صح: '+st.best+' '+ico("flame")+' · الجولات: '+st.rounds+' · مجموع إجاباتك الصح: '+st.right+' من '+st.total+'</div>'
+  +'<button class="btn" id="xpcChdAgain" style="margin-top:10px">'+ico("refresh")+' جولة جديدة</button>'
+  +'<button class="btn g" id="xpcChdDuel" style="margin-top:8px"> تحدي صاحبك بالجولة دي</button><div id="xpcChdDuelOut"></div></div>';
  }else{
   var q=xpcChdQ(pool,st.pos+st.qi);
-  h+='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>سؤال '+(st.qi+1)+' من 10</span><span>النقاط: '+st.score+' · السلسلة: '+st.streak+' 🔥</span></div>'
+  h+='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>سؤال '+(st.qi+1)+' من 10</span><span>النقاط: '+st.score+' · السلسلة: '+st.streak+' '+ico("flame")+'</span></div>'
   +'<div class="sub" style="margin-top:8px">إيه الاختصار اللي بيعمل:</div>'
   +'<div class="xpcChdQ">'+esc(q.row.d)+'</div>';
   q.opts.forEach(function(o,oi){
@@ -18031,9 +18034,9 @@ function mxlXpcChd(){
    h+='<button class="'+cls+'" data-xpcchdo="'+oi+'"'+(st.ans!==null?" disabled":"")+'>'+esc(o)+'</button>';
   });
   if(st.ans!==null){
-   if(st.ans===q.correct)h+='<div class="feedback ok">صح! 🎉 '+esc(q.row.k)+' — '+esc(q.row.d)+'</div>';
+   if(st.ans===q.correct)h+='<div class="feedback ok">صح! '+ico("party")+' '+esc(q.row.k)+' — '+esc(q.row.d)+'</div>';
    else h+='<div class="feedback bad">غلط — الصح: <b dir="ltr">'+esc(q.row.k)+'</b> ('+esc(q.row.d)+')</div>';
-   h+='<button class="btn" id="xpcChdNext" style="margin-top:10px">'+(st.qi>=9?"النتيجة 🏁":"التالي ⬅")+'</button>';
+   h+='<button class="btn" id="xpcChdNext" style="margin-top:10px">'+(st.qi>=9?"النتيجة "+ico("flag"):"التالي "+ico("arrowL"))+'</button>';
   }
   h+='</div>';
  }
@@ -18088,15 +18091,15 @@ function mxlDayCard(){
  var doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
  var r=pool[doy%pool.length];
  return '<div class="card" style="background:linear-gradient(135deg,#f0fdf4,#ecfeff);text-align:center">'
- +'<div class="lv" style="font-weight:800;color:#0f766e">⌨️ اختصار اليوم</div>'
+ +'<div class="lv" style="font-weight:800;color:#0f766e">'+ico("keyboard")+' اختصار اليوم</div>'
  +'<div style="margin:8px 0"><span dir="ltr" style="display:inline-block;background:#1e293b;color:#fff;border-radius:8px;padding:4px 14px;font-weight:700;font-size:16px">'+esc(r.k)+'</span></div>'
  +'<div class="sub" style="margin:0 0 8px">'+esc(r.d)+'</div>'
- +'<button class="btn g" id="mxday" style="font-size:13px">🎯 جرّب نفسك</button>'
+ +'<button class="btn g" id="mxday" style="font-size:13px">'+ico("target")+' جرّب نفسك</button>'
  +'<div class="lv" style="margin-top:6px;color:#64748b">كل يوم اختصار جديد من المرجع</div></div>';
 }
 
 // v178 «كشكول الغلطات» — personal mistake notebook + «راجِع غلطاتي» review page
-MXL_XPC_PAGES.push({id:"mst",icon:"📓",t:"راجِع غلطاتي",d:"الاختصارات اللي غلطت فيها في التحدي — الاختصار يخرج من الكشكول بعد إجابتين صح ورا بعض"});
+MXL_XPC_PAGES.push({id:"mst",icon:ico("notebook"),t:"راجِع غلطاتي",d:"الاختصارات اللي غلطت فيها في التحدي — الاختصار يخرج من الكشكول بعد إجابتين صح ورا بعض"});
 
 function xpcMstCount(){
  return (store.chd&&store.chd.mist)?Object.keys(store.chd.mist).length:0;
@@ -18125,18 +18128,18 @@ function mxlXpcMst(){
  +'.xpcChdOk{border-color:var(--green)!important;background:var(--mint)!important}'
  +'.xpcChdNo{border-color:#dc2626!important;background:#fef2f2!important}'
  +'</style>'
- +'<div class="card"><h3 style="text-align:center">📓 راجِع غلطاتي</h3>'
+ +'<div class="card"><h3 style="text-align:center">'+ico("notebook")+' راجِع غلطاتي</h3>'
  +'<div class="taskbox"><b>المطلوب:</b> دي الاختصارات اللي غلطت فيها في تحدي الاختصارات — جاوب عليها صح مرتين ورا بعض وهتخرج من الكشكول للأبد.</div>'
- +'<div class="card" style="background:var(--mint);margin-top:10px"><b>📋 القاعدة:</b> إجابة صح بتقرّبك خطوة ✅ — غلطة بترجع العدّاد صفر. فاضل في الكشكول: <b>'+arC(keys.length,"اختصار","اختصارين","اختصارات")+'</b>.</div>';
+ +'<div class="card" style="background:var(--mint);margin-top:10px"><b>'+ico("clipboard")+' القاعدة:</b> إجابة صح بتقرّبك خطوة '+ico("checkbadge")+' — غلطة بترجع العدّاد صفر. فاضل في الكشكول: <b>'+arC(keys.length,"اختصار","اختصارين","اختصارات")+'</b>.</div>';
  if(!keys.length&&!st.mr.grad){
-  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">💪</div>'
+  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">'+ico("thumb")+'</div>'
   +'<div class="xpcChdQ">الكشكول فاضي — كله متقن!</div>'
   +'<div class="sub" style="text-align:center">العِب تحدي الاختصارات وأي غلطة هتتسجل هنا لوحدها عشان ترجع لها.</div></div>';
  }else if(st.mr.grad){
-  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">🎓</div>'
+  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">'+ico("grad")+'</div>'
   +'<div class="xpcChdQ">صح مرتين ورا بعض — اتقنته!</div>'
   +'<div class="sub" style="text-align:center"><b dir="ltr">'+esc(st.mr.grad)+'</b> خرج من الكشكول للأبد. فاضل '+arC(keys.length,"اختصار","اختصارين","اختصارات")+'.</div>'
-  +'<button class="btn" id="xpcMstNext" style="margin-top:10px">'+(keys.length?'التالي ⬅':'النهائي 💪')+'</button></div>';
+  +'<button class="btn" id="xpcMstNext" style="margin-top:10px">'+(keys.length?'التالي '+ico("arrowL"):'النهائي '+ico("thumb"))+'</button></div>';
  }else{
   if(st.mr.i>=keys.length)st.mr.i=0;
   var item=st.mist[keys[st.mr.i]];
@@ -18153,9 +18156,9 @@ function mxlXpcMst(){
    h+='<button class="'+cls+'" data-xpcmsto="'+oi+'"'+(st.mr.ans!==null?" disabled":"")+'>'+esc(o)+'</button>';
   });
   if(st.mr.ans!==null){
-   if(st.mr.ans===q.correct)h+='<div class="feedback ok">صح! ✅ فاضل إجابة صح واحدة ويخرج من الكشكول.</div>';
+   if(st.mr.ans===q.correct)h+='<div class="feedback ok">صح! '+ico("checkbadge")+' فاضل إجابة صح واحدة ويخرج من الكشكول.</div>';
    else h+='<div class="feedback bad">غلط — الصح: <b dir="ltr">'+esc(item.k)+'</b> ('+esc(item.d)+') — العدّاد رجع صفر.</div>';
-   h+='<button class="btn" id="xpcMstNext" style="margin-top:10px">التالي ⬅</button>';
+   h+='<button class="btn" id="xpcMstNext" style="margin-top:10px">التالي '+ico("arrowL")+'</button>';
   }
   h+='</div>';
  }
@@ -18195,7 +18198,7 @@ function mxlXpcMst(){
 }
 
 // v179 «دوسها بنفسك» — play the shortcut on the drawn keyboard, keys in the right order
-MXL_XPC_PAGES.push({id:"prs",icon:"👆",t:"دوسها بنفسك",d:"الصفحة بتقولك الاختصار بيعمل إيه — وانت تدوس المفاتيح على الكيبورد المرسوم بالترتيب الصح"});
+MXL_XPC_PAGES.push({id:"prs",icon:ico("finger"),t:"دوسها بنفسك",d:"الصفحة بتقولك الاختصار بيعمل إيه — وانت تدوس المفاتيح على الكيبورد المرسوم بالترتيب الصح"});
 
 function xpcPrsPool(){
  var keys={};
@@ -18222,14 +18225,14 @@ function mxlXpcPrs(){
  +'.xpcSlot{display:inline-block;min-width:34px;text-align:center;border:2px dashed #94a3b8;border-radius:8px;padding:4px 8px;margin:2px;font-weight:700;font-size:14px;color:#94a3b8;direction:ltr}'
  +'.xpcSlotOn{border-style:solid;border-color:var(--green);color:var(--green2);background:var(--mint)}'
  +'</style>'
- +'<div class="card"><h3 style="text-align:center">👆 دوسها بنفسك</h3>'
+ +'<div class="card"><h3 style="text-align:center">'+ico("finger")+' دوسها بنفسك</h3>'
  +'<div class="taskbox"><b>المطلوب:</b> السؤال بيوصف اختصار — دوس المفاتيح على الكيبورد تحت بالترتيب الصح، زي ما بتدوس على كيبورد حقيقي. 10 اختصارات في الجولة.</div>'
- +'<div class="card" style="background:var(--mint);margin-top:10px"><b>📋 القاعدة:</b> دوسة صح بتملي خانة ✅ — دوسة غلط بتفرّغ الخانات، بس بنوريك المفتاح الصح باللون البرتقالي قبل ما تعيد. الاختصارات اللي محتاجة ماوس مش موجودة هنا.</div>';
+ +'<div class="card" style="background:var(--mint);margin-top:10px"><b>'+ico("clipboard")+' القاعدة:</b> دوسة صح بتملي خانة '+ico("checkbadge")+' — دوسة غلط بتفرّغ الخانات، بس بنوريك المفتاح الصح باللون البرتقالي قبل ما تعيد. الاختصارات اللي محتاجة ماوس مش موجودة هنا.</div>';
  if(st.qi>=10){
-  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">🏆</div>'
+  h+='<div class="card" style="text-align:center;margin-top:10px"><div style="font-size:44px">'+ico("trophy")+'</div>'
   +'<div class="xpcChdQ" style="font-size:18px;font-weight:800;text-align:center;margin:8px 0">خلصت الجولة: '+st.score+' من 10</div>'
   +'<div class="sub" style="text-align:center">مظبوط من أول مرة: '+st.perfect+' · مجموع الدوسات الغلط: '+st.miss+' · الجولات: '+st.rounds+'</div>'
-  +'<button class="btn" id="xpcPrsAgain" style="margin-top:10px">🔄 جولة جديدة</button></div>';
+  +'<button class="btn" id="xpcPrsAgain" style="margin-top:10px">'+ico("refresh")+' جولة جديدة</button></div>';
  }else{
   var row=pool[(st.pos+st.qi)%pool.length];
   var seq=row.k.split(" + ");
@@ -18241,7 +18244,7 @@ function mxlXpcPrs(){
    h+='<span class="xpcSlot'+(si<prsRt.prog?" xpcSlotOn":"")+'">'+(si<prsRt.prog?esc(seq[si]):"؟")+'</span>';
   }
   h+='</div>';
-  if(prsRt.fb==="ok")h+='<div class="feedback ok">مظبوط! 🎉 دست '+esc(row.k)+' صح بالترتيب.</div><button class="btn" id="xpcPrsNext" style="margin-top:10px">'+(st.qi>=9?"النتيجة 🏁":"التالي ⬅")+'</button>';
+  if(prsRt.fb==="ok")h+='<div class="feedback ok">مظبوط! '+ico("party")+' دست '+esc(row.k)+' صح بالترتيب.</div><button class="btn" id="xpcPrsNext" style="margin-top:10px">'+(st.qi>=9?"النتيجة "+ico("flag"):"التالي "+ico("arrowL"))+'</button>';
   else if(prsRt.fb==="no")h+='<div class="feedback bad">لأ — المفتاح الصح دلوقتي هو <b dir="ltr">'+esc(seq[0])+'</b>. الخانات اتفرّغت، عيد من الأول (المفتاح الصح مضوّي برتقاني تحت).</div>';
   h+='<div class="xpcKbd">';
   XPC_KBD.forEach(function(r2){
@@ -18291,8 +18294,8 @@ function mxlXpcPrs(){
 }
 
 // v180 «شارة بطل الاختصارات» — mastery tracker + shareable certificate picture
-MXL_XPC_PAGES.push({id:"chp",icon:"🏅",t:"شارة بطل الاختصارات",d:"عدّاد إتقانك للـ 72 اختصار — شارات عند 25% و50% و75% وشهادة بطل بصورة تقدر تشاركها عند المية"});
-MXL_XPC_PAGES.push({id:"fng",icon:"🖐",t:"خريطة الأصابع",d:"الـ 71 اختصار متقسمين على أصابعك بالطباعة باللمس — شوف اختصارات كل صباع وتدرّب عليها لوحدها"});
+MXL_XPC_PAGES.push({id:"chp",icon:ico("medal"),t:"شارة بطل الاختصارات",d:"عدّاد إتقانك للـ 72 اختصار — شارات عند 25% و50% و75% وشهادة بطل بصورة تقدر تشاركها عند المية"});
+MXL_XPC_PAGES.push({id:"fng",icon:ico("hand"),t:"خريطة الأصابع",d:"الـ 71 اختصار متقسمين على أصابعك بالطباعة باللمس — شوف اختصارات كل صباع وتدرّب عليها لوحدها"});
 
 function xpcMastBump(k,d){
  store.chd=store.chd||{f:"all",pos:0,qi:0,ans:null,score:0,streak:0,best:0,rounds:0,total:0,right:0};
@@ -18310,26 +18313,26 @@ function mxlXpcChp(){
  var tot=xpcChdPool("all").length;
  var n=xpcMastTotal();
  var pct=Math.round(n*100/tot);
- var lv=[{p:25,t:"البرونزية 🥉"},{p:50,t:"الفضية 🥈"},{p:75,t:"الذهبية 🥇"},{p:100,t:"بطل الاختصارات 🏆"}];
+ var lv=[{p:25,t:"البرونزية "+ico("medal")},{p:50,t:"الفضية "+ico("medal")},{p:75,t:"الذهبية "+ico("medal")},{p:100,t:"بطل الاختصارات "+ico("trophy")}];
  var h=xpcCSS()+'<style>.xpcBar{height:14px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:8px 0}'
  +'.xpcBarIn{height:100%;background:linear-gradient(90deg,#0f766e,#10b981);border-radius:10px}'
  +'.xpcBdg{display:inline-block;border:2px solid #cbd5e1;border-radius:12px;padding:8px 6px;margin:3px;width:calc(50% - 8px);box-sizing:border-box;text-align:center;font-size:13px;font-weight:700;color:#94a3b8}'
  +'.xpcBdgOn{border-color:var(--green);color:var(--green2);background:var(--mint)}'
  +'</style>'
- +'<div class="card"><h3 style="text-align:center">🏅 شارة بطل الاختصارات</h3>'
+ +'<div class="card"><h3 style="text-align:center">'+ico("medal")+' شارة بطل الاختصارات</h3>'
  +'<div class="taskbox"><b>المطلوب:</b> اتقن كل الـ '+tot+' اختصار: كل إجابة صح في «تحدي الاختصارات» أو «راجِع غلطاتي» أو تنفيذ صح في «دوسها بنفسك» بتحسب — والغلطة بتنقص. الاختصار بيتقن بعد صحتين.</div>'
  +'<div class="card" style="margin-top:10px;text-align:center"><b>أتقنت '+n+' من '+tot+' ('+pct+'%)</b>'
  +'<div class="xpcBar"><div class="xpcBarIn" style="width:'+pct+'%"></div></div>';
  lv.forEach(function(b){
-  h+='<div class="xpcBdg'+(pct>=b.p?" xpcBdgOn":"")+'">'+(pct>=b.p?"✅":"🔒")+' '+b.t+'<br><span style="font-size:11px">'+b.p+'%</span></div>';
+  h+='<div class="xpcBdg'+(pct>=b.p?" xpcBdgOn":"")+'">'+(pct>=b.p?ico("checkbadge"):ico("lock"))+' '+b.t+'<br><span style="font-size:11px">'+b.p+'%</span></div>';
  });
  h+='</div>';
  if(pct>=100){
-  h+='<div class="card" style="margin-top:10px;text-align:center"><b>🎓 شهادتك جاهزة!</b>'
+  h+='<div class="card" style="margin-top:10px;text-align:center"><b>'+ico("grad")+' شهادتك جاهزة!</b>'
   +'<canvas id="xpcCertCv" width="1080" height="760" style="width:100%;border-radius:12px;margin-top:8px"></canvas>'
-  +'<button class="btn g" id="xpcCertDl" style="margin-top:10px">📥 حمّل الشهادة (صورة)</button></div>';
+  +'<button class="btn g" id="xpcCertDl" style="margin-top:10px">'+ico("box")+' حمّل الشهادة (صورة)</button></div>';
  }else{
-  h+='<div class="card" style="margin-top:10px;text-align:center;opacity:.65"><div style="font-size:36px">🎓</div>'
+  h+='<div class="card" style="margin-top:10px;text-align:center;opacity:.65"><div style="font-size:36px">'+ico("grad")+'</div>'
   +'<div class="sub">شهادة «بطل الاختصارات» مقفولة — فاضل '+arC(tot-n,"اختصار","اختصارين","اختصارات")+' على الشهادة.</div></div>';
  }
  h+='</div>';
@@ -18373,23 +18376,23 @@ function mxlXpcDuel(idxs,opp,sec){
  +'.xpcChdNo{border-color:#dc2626!important;background:#fef2f2!important}'
  +'</style>';
  if(xpcDl.i<0){
-  h+='<div class="card" style="text-align:center"><h3>🤜🤛 صاحبك متحداك!</h3>'
+  h+='<div class="card" style="text-align:center"><h3> صاحبك متحداك!</h3>'
   +'<div class="sub">جاب <b>'+opp+' من 10</b> في تحدي الاختصارات — العب نفس الأسئلة العشرة بالظبط وشوف هتعدّيه ولا لأ.</div>'
   +'<div class="sub" style="margin-top:6px">من غير تسجيل ولا سيرفر — الأسئلة والنتيجة جوّه اللينك نفسه.</div>'
-  +'<button class="btn" id="xpcDlGo" style="margin-top:12px">ابدأ التحدي 🎮</button></div>';
+  +'<button class="btn" id="xpcDlGo" style="margin-top:12px">ابدأ التحدي '+ico("game")+'</button></div>';
   mx$("#app").innerHTML=h;
   mx$("#xpcDlGo").addEventListener("click",function(){xpcDl={i:0,sc:0,ans:null};mxlXpcDuel(idxs,opp,sec);});
   return;
  }
  if(xpcDl.i>=10){
   var vd,ico;
-  if(xpcDl.sc>opp){vd="كسبت صاحبك! 🏆";ico="🏆";}
-  else if(xpcDl.sc<opp){vd="صاحبك كسب الجولة دي 💪";ico="😅";}
-  else{vd="تعادلتوا 🤝";ico="🤝";}
+  if(xpcDl.sc>opp){vd="كسبت صاحبك! "+ico("trophy");ico=ico("trophy");}
+  else if(xpcDl.sc<opp){vd="صاحبك كسب الجولة دي "+ico("thumb");ico="";}
+  else{vd="تعادلتوا "+ico("handshake");ico=ico("handshake");}
   h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+ico+'</div>'
   +'<div class="xpcChdQ">'+vd+'</div>'
   +'<div class="sub" style="text-align:center;margin-top:6px">انت <b>'+xpcDl.sc+' من 10</b> · صاحبك <b>'+opp+' من 10</b></div>'
-  +'<button class="btn" id="xpcDlNew" style="margin-top:12px">🎯 العب جولة جديدة وتحدّاه تاني</button>'
+  +'<button class="btn" id="xpcDlNew" style="margin-top:12px">'+ico("target")+' العب جولة جديدة وتحدّاه تاني</button>'
   +'<button class="btn g" id="xpcDlBack" style="margin-top:8px">ارجع لقسم الاختصارات</button></div>';
   mx$("#app").innerHTML=h;
   mx$("#xpcDlNew").addEventListener("click",function(){location.hash="";MAXL.xpcp("chd");});
@@ -18397,7 +18400,7 @@ function mxlXpcDuel(idxs,opp,sec){
   return;
  }
  var q=xpcChdQ(pool,idxs[xpcDl.i]);
- h+='<div class="card"><h3 style="text-align:center">🤜🤛 تحدي صاحبك</h3>'
+ h+='<div class="card"><h3 style="text-align:center"> تحدي صاحبك</h3>'
  +'<div class="card" style="margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>سؤال '+(xpcDl.i+1)+' من 10</span><span>انت: '+xpcDl.sc+' · صاحبك: '+opp+'</span></div>'
  +'<div class="sub" style="margin-top:8px">إيه الاختصار اللي بيعمل:</div>'
  +'<div class="xpcChdQ">'+esc(q.row.d)+'</div>';
@@ -18410,9 +18413,9 @@ function mxlXpcDuel(idxs,opp,sec){
   h+='<button class="'+cls+'" data-xpcdlo="'+oi+'"'+(xpcDl.ans!==null?" disabled":"")+'>'+esc(o)+'</button>';
  });
  if(xpcDl.ans!==null){
-  if(xpcDl.ans===q.correct)h+='<div class="feedback ok">صح! 🎉</div>';
+  if(xpcDl.ans===q.correct)h+='<div class="feedback ok">صح! '+ico("party")+'</div>';
   else h+='<div class="feedback bad">غلط — الصح: <b dir="ltr">'+esc(q.row.k)+'</b></div>';
-  h+='<button class="btn" id="xpcDlNext" style="margin-top:10px">'+(xpcDl.i>=9?"النتيجة 🏁":"التالي ⬅")+'</button>';
+  h+='<button class="btn" id="xpcDlNext" style="margin-top:10px">'+(xpcDl.i>=9?"النتيجة "+ico("flag"):"التالي "+ico("arrowL"))+'</button>';
  }
  h+='</div></div>';
  mx$("#app").innerHTML=h;
@@ -18464,7 +18467,7 @@ function xpcKtsRows(q){
 }
 function mxlXpcKts(){
  setV("mxlXpcKts");mxCat=-1;setT("اختصارات الكيبورد");setBack(true);
- var h=xpcCSS()+'<div class="card"><h3 style="text-align:center">⌨️ اختصارات الكيبورد</h3>'
+ var h=xpcCSS()+'<div class="card"><h3 style="text-align:center">'+ico("keyboard")+' اختصارات الكيبورد</h3>'
  +'<div class="sub" style="text-align:center">كل اختصارات البوستر في مكان واحد — دور بالمفتاح (زي alt tab) أو بكلمة من الوصف (زي «لصق»).</div>'
  +'<input id="xpcQ" class="xpcQ" placeholder="دور على اختصار…" autocomplete="off">'
  +'<div id="xpcRows">'+xpcKtsRows("")+'</div></div>';
@@ -18478,7 +18481,7 @@ window.MXL_XPC_PAGES=MXL_XPC_PAGES;window.MXL_KTS=MXL_KTS;
 
 /* ===== v174: أكواد المخزن (MID مع LEN و& وIF، أصناف متخيّلة، أكواد مثال ثابتة) ===== */
 var MXL_MKH=[
-{icon:"🏷️",t:"فصّل الكود",tag:"MID أساسية",
+{icon:ico("tag"),t:"فصّل الكود",tag:"MID أساسية",
  brief:"المخزن بيكوّد كل صنف بكود ثابت الشكل: أول حرفين البلد، وشرطة، وكود الرف (3 خانات)، وشرطة، ورقم الصنف (3 أرقام) — زي EG-A12-450. MID بتقطع من الكود الجزء اللي انت عايزه: MID(الكود، من أنهي خانة، كام خانة) — وأول خانة رقمها 1.",
  hdr:["الصنف","الكود"],cols:["A","B"],
  cells:{"A1":"مسامير","B1":"EG-A12-450","A2":"مفكات","B2":"EG-B07-120","A3":"كشاف","B3":"EG-C03-264","A4":"سلم","B4":"EG-A12-875","A5":"خرطوم","B5":"EG-D20-050","A6":"قسم كود مسامير","A7":"رف المفكات","A8":"رقم الكشاف"},
@@ -18487,7 +18490,7 @@ var MXL_MKH=[
   {cell:"C7",ask:"في C7: كود رف المفكات — 3 خانات تبدأ من الخانة 4 في B2.",raw:"MID",ans:"=MID(B2,4,3)",hint:"=MID(B2,4,3)",need:"B07",alt:{B2:"EG-C15-120"},altNeed:"C15"},
   {cell:"C8",ask:"في C8: رقم الكشاف — آخر 3 أرقام من B3، يعني من الخانة 8.",raw:"MID",ans:"=MID(B3,8,3)",hint:"=MID(B3,8,3)",need:"264",alt:{B3:"EG-C03-875"},altNeed:"875"}
  ]},
-{icon:"📏",t:"بطول متغير",tag:"MID + LEN",
+{icon:ico("ruler"),t:"بطول متغير",tag:"MID + LEN",
  brief:"فيه أكواد مش ثابتة الطول، فمينفعش تكتب عدد خانات ثابت. الحل: LEN بترجّع طول الكود كله، وتطرح منه الجزء الثابت — MID تفضل شغالة مهما الكود طال أو قصر.",
  hdr:["الصنف","الكود"],cols:["A","B"],
  cells:{"A1":"مسامير","B1":"WH-12-4507","A2":"مفكات","B2":"S-1234-EG","A3":"كشاف","B3":"BOX-8842","A4":"سلم","B4":"WH-99-88","A5":"خرطوم","B5":"S-55-EG","A6":"كود مسامير من غير البادئة","A7":"أرقام المفكات","A8":"آخر خانتين من كود الكشاف"},
@@ -18496,7 +18499,7 @@ var MXL_MKH=[
   {cell:"C7",ask:"في C7: الأرقام اللي في نص كود المفكات — ابدأ من الخانة 3، والطول = LEN ناقص 5 (بادئة حرفين ولاحقة 3 خانات).",raw:"MID",ans:"=MID(B2,3,LEN(B2)-5)",hint:"=MID(B2,3,LEN(B2)-5)",need:"1234",alt:{B2:"S-98765-EG"},altNeed:"98765"},
   {cell:"C8",ask:"في C8: آخر خانتين من كود الكشاف مهما كان طوله — تبدأ من LEN ناقص 1 وتاخد خانتين.",raw:"MID",ans:"=MID(B3,LEN(B3)-1,2)",hint:"=MID(B3,LEN(B3)-1,2)",need:"42",alt:{B3:"BOX-915"},altNeed:"15"}
  ]},
-{icon:"🧩",t:"كود جديد",tag:"MID مع &",
+{icon:ico("puzzle"),t:"كود جديد",tag:"MID مع &",
  brief:"ساعات بتحتاج كود مختصر جديد متلزّق من أجزاء الكود القديم: علامة & بتلزّق النصوص في بعض، وMID بتجيب كل جزء — والشرطة أو الشرطة المائلة بتتكتب متقفلة بتنصيص.",
  hdr:["الصنف","الكود"],cols:["A","B"],
  cells:{"A1":"مسامير","B1":"EG-A12-450","A2":"مفكات","B2":"EG-C05-780","A3":"كشاف","B3":"SHELF-9","A4":"سلم","B4":"EG-A12-875","A5":"خرطوم","B5":"EG-D20-050","A6":"مختصر مسامير","A7":"رف/رقم المفكات","A8":"ختم الكشاف"},
@@ -18505,7 +18508,7 @@ var MXL_MKH=[
   {cell:"C7",ask:"في C7: رف/رقم المفكات — كود الرف وعلامة / ورقم الصنف من B2.",raw:"MID",ans:"=MID(B2,4,3)&\"/\"&MID(B2,8,3)",hint:"=MID(B2,4,3)&\"/\"&MID(B2,8,3)",need:"C05/780",alt:{B2:"EG-D40-123"},altNeed:"D40/123"},
   {cell:"C8",ask:"في C8: ختم الكشاف — الحرف الرابع من B3 متلزّق بآخر خانة (الخانة 7).",raw:"MID",ans:"=MID(B3,4,1)&MID(B3,7,1)",hint:"=MID(B3,4,1)&MID(B3,7,1)",need:"L9",alt:{B3:"SHELF-4"},altNeed:"L4"}
  ]},
-{icon:"🗃️",t:"فرز بالكود",tag:"IF + MID",
+{icon:ico("folder"),t:"فرز بالكود",tag:"IF + MID",
  brief:"الفرز بيبقى على حرف واحد من الكود: MID بتطلّع الحرف، وIF بتحكم عليه. افتكر إن MID بترجّع نص، فالمقارنة بتتعمل على نص متقفل بعلامتين تنصيص.",
  hdr:["الصنف","الكود"],cols:["A","B"],
  cells:{"A1":"مسامير","B1":"EG-A12-450","A2":"مفكات","B2":"EG-C05-780","A3":"كشاف","B3":"EG-A12-460","A4":"سلم","B4":"EG-B22-100","A5":"خرطوم","B5":"IM-D20-050","A6":"قسم مسامير","A7":"مصدر المفكات","A8":"حالة رقم الكشاف"},
@@ -18514,7 +18517,7 @@ var MXL_MKH=[
   {cell:"C7",ask:"في C7: مصدر المفكات — لو أول حرفين من B2 «EG» يبقى «محلي»، غير كده «مستورد».",raw:"MID",ans:"=IF(MID(B2,1,2)=\"EG\",\"محلي\",\"مستورد\")",hint:"=IF(MID(B2,1,2)=\"EG\",\"محلي\",\"مستورد\")",need:"محلي",alt:{B2:"IM-C05-780"},altNeed:"مستورد"},
   {cell:"C8",ask:"في C8: حالة رقم الكشاف — لو آخر خانة في B3 (الخانة 10) تساوي «0» يبقى «آخره صفر»، غير كده «آخره مش صفر».",raw:"MID",ans:"=IF(MID(B3,10,1)=\"0\",\"آخره صفر\",\"آخره مش صفر\")",hint:"=IF(MID(B3,10,1)=\"0\",\"آخره صفر\",\"آخره مش صفر\")",need:"آخره صفر",alt:{B3:"EG-A12-467"},altNeed:"آخره مش صفر"}
  ]},
-{icon:"🔢",t:"الكود رقم",tag:"MID × 1",
+{icon:ico("numbers"),t:"الكود رقم",tag:"MID × 1",
  brief:"MID بترجّع الأرقام كنص، ومينفعش تعمل عليها حسابات وهي نص. أسهل تحويل: تضرب في 1 — النص الرقمي يبقى رقم تقدر تجمع وتضرب وتقارن.",
  hdr:["الصنف","الكود"],cols:["A","B"],
  cells:{"A1":"مسامير","B1":"EG-A12-450","A2":"مفكات","B2":"EG-C05-780","A3":"كشاف","B3":"EG-A12-460","A4":"سلم","B4":"EG-B22-100","A5":"خرطوم","B5":"IM-D20-050","A6":"ضعف رقم مسامير","A7":"مجموع رقم مسامير ومفكات","A8":"حكم مخزون الكشاف"},
@@ -18552,7 +18555,7 @@ function mxlMkh(){
  setV("mxlMkh");mxCat=-1;setT("أكواد المخزن");setBack(true);
  var done=(store.mkh&&store.mkh.done)||{};
  var dn=0;MXL_MKH.forEach(function(cs,i){for(var q=0;q<3;q++)if(done[i+"|"+q])dn++;});
- var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🔢 أكواد المخزن</h3>'
+ var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("numbers")+' أكواد المخزن</h3>'
  +'<div class="sub">كل صنف في المخزن ليه كود، وMID بتقطع منه أي جزء: البادئة، الرف، الرقم — ومع LEN و& وIF بتبني أكواد وتفرز وتحسب. أصناف متخيّلة — 5 حالات بأكواد مثال ثابتة.<br>خلّصت '+dn+' من 15 خانة.</div></div>';
  MXL_MKH.forEach(function(cs,i){var cd=0;for(var q=0;q<3;q++)if(done[i+"|"+q])cd++;
   h+='<div class="entry" data-mxmkhc="'+i+'"><div class="eicon">'+cs.icon+'</div><div><h4>'+esc(cs.t)+'</h4><span class="lv">'+esc(cs.tag)+' · 3 خانات'+(cd?' · خلّصت '+cd+'/3':'')+'</span></div><div class="st">‹</div></div>';
@@ -18566,7 +18569,7 @@ function mxlMkhCase(ci){
  var qi=0;while(qi<3&&done[ci+"|"+qi])qi++;
  if(qi>=3){
   var dd={0:1,1:1,2:1};
-  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>🧮 الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل أجزاء الأكواد اتقطعت صح.</div>'
+  var h=lifeCSS()+'<div class="card" style="text-align:center"><h3>'+ico("calc")+' الحسبة خلصت ✓</h3><div class="sub">"'+esc(cs.t)+'" — كل أجزاء الأكواد اتقطعت صح.</div>'
   +shrPaper(cs,dd)
   +'<div class="row2"><button class="btn" id="mkhBack">رجوع للحالات</button>'+(ci<MXL_MKH.length-1?'<button class="btn g" id="mkhNext">اللي بعدها ←</button>':"")+'</div></div>';
   mx$("#app").innerHTML=h;
@@ -18578,7 +18581,7 @@ function mxlMkhCase(ci){
  var dd={};for(var d2=0;d2<qi;d2++)dd[d2]=1;
  var h2=lifeCSS()+'<div class="card"><span class="chip">'+cs.icon+' '+esc(cs.t)+'</span> <span class="chip">'+esc(cs.tag)+'</span> <span class="chip">خانة '+(qi+1)+'/3</span>'
  +'<div class="taskbox"><b>المطلوب:</b> '+esc(q.ask)+'</div>'
- +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>📋 '+esc(cs.brief)+'</b></div>'
+ +'<div class="taskbox" style="border-color:#fde68a;background:#fffbeb"><b>'+ico("clipboard")+' '+esc(cs.brief)+'</b></div>'
  +shrPaper(cs,dd)
  +mxlHowBox("mkh",ci,qi)
  +'<input id="mxin" class="cin xwrite" dir="ltr" style="text-align:left" placeholder="اكتب المعادلة هنا وتبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false">'
@@ -18614,10 +18617,10 @@ function mxlMkhCase(ci){
 window.MXL_MKH=MXL_MKH;
 
 /* ===== v175: كيبورد الكمبيوتر — صفحة تانية في قسم إكسيل الكمبيوتر: كيبورد مرسوم، الضغط على مفتاح يفلتر مرجع الاختصارات ===== */
-MXL_XPC_PAGES.push({id:"kbd",icon:"🖮",t:"كيبورد الكمبيوتر",d:"كيبورد مرسوم زي الحقيقي — دوس على أي مفتاح يورّيك الاختصارات اللي بتستخدمه"});
+MXL_XPC_PAGES.push({id:"kbd",icon:ico("numbers"),t:"كيبورد الكمبيوتر",d:"كيبورد مرسوم زي الحقيقي — دوس على أي مفتاح يورّيك الاختصارات اللي بتستخدمه"});
 var XPC_KBD=[
  [{l:"Esc",t:["Esc"]},{l:"F1",t:["F1"]},{l:"F2",t:["F2"]},{l:"F3",t:["F3"]},{l:"F4",t:["F4"]},{l:"F5",t:["F5"]},{l:"F6",t:["F6"]},{l:"F7",t:["F7"]},{l:"F8",t:["F8"]},{l:"F9",t:["F9"]},{l:"F10",t:["F10"]},{l:"F11",t:["F11"]},{l:"F12",t:["F12"]},{l:"Prt",t:["PrtSc","Print Screen"]}],
- [{l:"`",t:["`"]},{l:"1",t:["1"]},{l:"2",t:["2"]},{l:"3",t:["3"]},{l:"4",t:["4"]},{l:"5",t:["5"]},{l:"6",t:["6"]},{l:"7",t:["7"]},{l:"8",t:["8"]},{l:"9",t:["9"]},{l:"0",t:["0"]},{l:"-",t:["-"]},{l:"=",t:["="]},{l:"⌫",t:["Backspace"],w:1.8}],
+ [{l:"`",t:["`"]},{l:"1",t:["1"]},{l:"2",t:["2"]},{l:"3",t:["3"]},{l:"4",t:["4"]},{l:"5",t:["5"]},{l:"6",t:["6"]},{l:"7",t:["7"]},{l:"8",t:["8"]},{l:"9",t:["9"]},{l:"0",t:["0"]},{l:"-",t:["-"]},{l:"=",t:["="]},{l:ico("backspace"),t:["Backspace"],w:1.8}],
  [{l:"Tab",t:["Tab"],w:1.6},{l:"Q",t:["Q"]},{l:"W",t:["W"]},{l:"E",t:["E"]},{l:"R",t:["R"]},{l:"T",t:["T"]},{l:"Y",t:["Y"]},{l:"U",t:["U"]},{l:"I",t:["I"]},{l:"O",t:["O"]},{l:"P",t:["P"]},{l:"[",t:["["]},{l:"]",t:["]"]},{l:"\\",t:["\\"],w:1.4}],
  [{l:"Caps",t:["Caps"],w:1.9},{l:"A",t:["A"]},{l:"S",t:["S"]},{l:"D",t:["D"]},{l:"F",t:["F"]},{l:"G",t:["G"]},{l:"H",t:["H"]},{l:"J",t:["J"]},{l:"K",t:["K"]},{l:"L",t:["L"]},{l:";",t:[";"]},{l:"'",t:["'"]},{l:"Enter",t:["Enter"],w:2.1}],
  [{l:"Shift",t:["Shift"],w:2.4},{l:"Z",t:["Z"]},{l:"X",t:["X"]},{l:"C",t:["C"]},{l:"V",t:["V"]},{l:"B",t:["B"]},{l:"N",t:["N"]},{l:"M",t:["M"]},{l:",",t:[","]},{l:".",t:["."]},{l:"/",t:["/"]},{l:"Shift",t:["Shift"],w:2.6}],
@@ -18641,7 +18644,7 @@ function mxlXpcKbd(){
  +'.xpcKeyOff{opacity:.35}'
  +'.xpcKeyOn{background:#1e293b;color:#fff;border-color:#1e293b}'
  +'</style>'
- +'<div class="card"><h3 style="text-align:center">🖮 كيبورد الكمبيوتر</h3>'
+ +'<div class="card"><h3 style="text-align:center">'+ico("numbers")+' كيبورد الكمبيوتر</h3>'
  +'<div class="sub" style="text-align:center">دوس على أي مفتاح مضيء يورّيك الاختصارات اللي بتستخدمه — ودوس عليه تاني يلغي. المفاتيح الباهتة مالهاش اختصار في المرجع.</div>'
  +'<div class="xpcKbd">';
  XPC_KBD.forEach(function(row){
@@ -18652,7 +18655,7 @@ function mxlXpcKbd(){
   });
   h+='</div>';
  });
- h+='</div><div id="xpcKbdRes" style="direction:rtl"><div class="sub" style="text-align:center;padding:14px">اختار مفتاح من الكيبورد فوق 👆</div></div></div>';
+ h+='</div><div id="xpcKbdRes" style="direction:rtl"><div class="sub" style="text-align:center;padding:14px">اختار مفتاح من الكيبورد فوق '+ico("finger")+'</div></div></div>';
  mx$("#app").innerHTML=h;xpcKeyFit();
  var active=null;
  mx$("#app").querySelectorAll("[data-xpck]").forEach(function(el){
@@ -18661,7 +18664,7 @@ function mxlXpcKbd(){
    if(active===el.dataset.xpck){
     active=null;
     mx$("#app").querySelectorAll(".xpcKeyOn").forEach(function(x){x.classList.remove("xpcKeyOn");});
-    mx$("#xpcKbdRes").innerHTML='<div class="sub" style="text-align:center;padding:14px">اختار مفتاح من الكيبورد فوق 👆</div>';
+    mx$("#xpcKbdRes").innerHTML='<div class="sub" style="text-align:center;padding:14px">اختار مفتاح من الكيبورد فوق '+ico("finger")+'</div>';
     return;
    }
    active=el.dataset.xpck;
@@ -18683,230 +18686,230 @@ function mxlXpcKbd(){
 
 function mxlTools(){
  setV("mxlTools");mxCat=-1;setT("أدوات الماكسل");setBack(true);
- var h='<div class="card" style="text-align:center"><h3>🧰 أدوات الماكسل</h3><div class="sub">كل الأدوات الإضافية في مكان واحد.</div></div>';
+ var h='<div class="card" style="text-align:center"><h3>'+ico("briefcase")+' أدوات الماكسل</h3><div class="sub">كل الأدوات الإضافية في مكان واحد.</div></div>';
  var wk=mxWeek(),rcW=store.rc[wk.id];
- h+='<div class="entry" id="mxrace"><div class="eicon">🏁</div><div><h4>سباق الأسبوع '+wk.w+'</h4><span class="lv">امتحان موقوت على قسم '+esc(MAXL_DATA[wk.cat].cat)+(rcW?' · أحسن نتيجتك: '+rcW.s+'/'+rcW.t+' في '+mmss(rcW.u):' · لسه ملعبتش')+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxduel="1"><div class="eicon">🤝</div><div><h4>تحدي صاحبك</h4><span class="lv">ولّد 5 تمارين بلينك واحد: صاحبك يحل نفس التمارين، ولينك نتيجته يرجعلك مين كسب</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxlife="1"><div class="eicon">📸</div><div><h4>شيت من الحياة</h4><span class="lv">ورق حقيقي — فاتورة، كشف مرتبات، دفتر حضور: اقراه واكتب المعادلة اللي تحسب المطلوب</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxstory="1"><div class="eicon">📖</div><div><h4>أسبوع في المحل</h4><span class="lv">قصة في 7 أيام: ساعد عمّك في محل البقالة — كل يوم ورقة جديدة بأرقام مكملة بعضها</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" id="mxrace"><div class="eicon">'+ico("flag")+'</div><div><h4>سباق الأسبوع '+wk.w+'</h4><span class="lv">امتحان موقوت على قسم '+esc(MAXL_DATA[wk.cat].cat)+(rcW?' · أحسن نتيجتك: '+rcW.s+'/'+rcW.t+' في '+mmss(rcW.u):' · لسه ملعبتش')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxduel="1"><div class="eicon">'+ico("handshake")+'</div><div><h4>تحدي صاحبك</h4><span class="lv">ولّد 5 تمارين بلينك واحد: صاحبك يحل نفس التمارين، ولينك نتيجته يرجعلك مين كسب</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxlife="1"><div class="eicon">'+ico("camera")+'</div><div><h4>شيت من الحياة</h4><span class="lv">ورق حقيقي — فاتورة، كشف مرتبات، دفتر حضور: اقراه واكتب المعادلة اللي تحسب المطلوب</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxstory="1"><div class="eicon">'+ico("book")+'</div><div><h4>أسبوع في المحل</h4><span class="lv">قصة في 7 أيام: ساعد عمّك في محل البقالة — كل يوم ورقة جديدة بأرقام مكملة بعضها</span></div><div class="st">‹</div></div>';
  var audN=0;var audDone=(store.audit&&store.audit.done)||{};for(var audI=0;audI<MXL_AUD.length;audI++){for(var audQ=0;audQ<3;audQ++)if(audDone[audI+"|"+audQ])audN++;}
- h+='<div class="entry" data-mxaudit="1"><div class="eicon">🕵️</div><div><h4>المدقق</h4><span class="lv">5 قضايا تدقيق: ورقتين المفروض متطابقين بس فيهم اختلافات مدسوسة — طلّعها بالمعادلات ('+audN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxaudit="1"><div class="eicon">'+ico("search")+'</div><div><h4>المدقق</h4><span class="lv">5 قضايا تدقيق: ورقتين المفروض متطابقين بس فيهم اختلافات مدسوسة — طلّعها بالمعادلات ('+audN+'/15)</span></div><div class="st">‹</div></div>';
  var bnkN=0;var bnkDone=(store.bank&&store.bank.done)||{};for(var bnkI=0;bnkI<MXL_BANK.length;bnkI++){for(var bnkQ=0;bnkQ<3;bnkQ++)if(bnkDone[bnkI+"|"+bnkQ])bnkN++;}
- h+='<div class="entry" data-mxbank="1"><div class="eicon">🏦</div><div><h4>موظف البنك</h4><span class="lv">5 ورديات في قسم الائتمان: اكتب قرار كل طلب قرض بمعادلة — AND وOR وCOUNTIF وSUMIF ('+bnkN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxbank="1"><div class="eicon">'+ico("bank")+'</div><div><h4>موظف البنك</h4><span class="lv">5 ورديات في قسم الائتمان: اكتب قرار كل طلب قرض بمعادلة — AND وOR وCOUNTIF وSUMIF ('+bnkN+'/15)</span></div><div class="st">‹</div></div>';
  var repN=0;var repDone=(store.rep&&store.rep.done)||{};for(var repI=0;repI<MXL_REP.length;repI++){for(var repQ=0;repQ<3;repQ++)if(repDone[repI+"|"+repQ])repN++;}
- h+='<div class="entry" data-mxrep="1"><div class="eicon">📈</div><div><h4>اعمل تقرير المدير</h4><span class="lv">5 تقارير فاضية سطر سطر: كل معادلة صح بتملى سطر — SUMIF وCOUNTIF وAVERAGEIF وIF ('+repN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxrep="1"><div class="eicon">'+ico("trend")+'</div><div><h4>اعمل تقرير المدير</h4><span class="lv">5 تقارير فاضية سطر سطر: كل معادلة صح بتملى سطر — SUMIF وCOUNTIF وAVERAGEIF وIF ('+repN+'/15)</span></div><div class="st">‹</div></div>';
  var lookN=0;var lookDone=(store.look&&store.look.done)||{};for(var lookI=0;lookI<MXL_LOOK.length;lookI++){for(var lookQ=0;lookQ<3;lookQ++)if(lookDone[lookI+"|"+lookQ])lookN++;}
- h+='<div class="entry" data-mxlook="1"><div class="eicon">🔎</div><div><h4>شباك الاستعلامات</h4><span class="lv">5 شبابيك والعملاء بيسألوا بالكود: VLOOKUP يجيب أي معلومة، وIFERROR يرد بأدب على الكود المش موجود ('+lookN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxlook="1"><div class="eicon">'+ico("search")+'</div><div><h4>شباك الاستعلامات</h4><span class="lv">5 شبابيك والعملاء بيسألوا بالكود: VLOOKUP يجيب أي معلومة، وIFERROR يرد بأدب على الكود المش موجود ('+lookN+'/15)</span></div><div class="st">‹</div></div>';
  var qstN=0;var qstDone=(store.qst&&store.qst.done)||{};for(var qstI=0;qstI<MXL_QST.length;qstI++){for(var qstQ=0;qstQ<3;qstQ++)if(qstDone[qstI+"|"+qstQ])qstN++;}
- h+='<div class="entry" data-mxqst="1"><div class="eicon">💰</div><div><h4>قسط عربيتك</h4><span class="lv">5 مشتريات حقيقية: احسب القسط الشهري بـ PMT واكشف الفايدة كلفتك كام فوق سعر الكاش ('+qstN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxqst="1"><div class="eicon">'+ico("money")+'</div><div><h4>قسط عربيتك</h4><span class="lv">5 مشتريات حقيقية: احسب القسط الشهري بـ PMT واكشف الفايدة كلفتك كام فوق سعر الكاش ('+qstN+'/15)</span></div><div class="st">‹</div></div>';
  var shftN=0;var shftDone=(store.shft&&store.shft.done)||{};for(var shftI=0;shftI<MXL_SHFT.length;shftI++){for(var shftQ=0;shftQ<3;shftQ++)if(shftDone[shftI+"|"+shftQ])shftN++;}
- h+='<div class="entry" data-mxshft="1"><div class="eicon">📅</div><div><h4>مدير الشفتات</h4><span class="lv">5 ورديات جدولة: فاضل كام يوم على المرتب؟ عمر الموظف؟ الصلاحية خلصت؟ — DATE وDATEDIF وWEEKDAY ('+shftN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxshft="1"><div class="eicon">'+ico("calendar")+'</div><div><h4>مدير الشفتات</h4><span class="lv">5 ورديات جدولة: فاضل كام يوم على المرتب؟ عمر الموظف؟ الصلاحية خلصت؟ — DATE وDATEDIF وWEEKDAY ('+shftN+'/15)</span></div><div class="st">‹</div></div>';
  var txtN=0;var txtDone=(store.txt&&store.txt.done)||{};for(var txtI=0;txtI<MXL_TXT.length;txtI++){for(var txtQ=0;txtQ<3;txtQ++)if(txtDone[txtI+"|"+txtQ])txtN++;}
- h+='<div class="entry" data-mxtxt="1"><div class="eicon">✂️</div><div><h4>منضّف الداتا</h4><span class="lv">5 ملفات واصلة من ناس بتكتب بإيدها: TRIM وMID وFIND وSUBSTITUTE وLEN ('+txtN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtxt="1"><div class="eicon">'+ico("scissors")+'</div><div><h4>منضّف الداتا</h4><span class="lv">5 ملفات واصلة من ناس بتكتب بإيدها: TRIM وMID وFIND وSUBSTITUTE وLEN ('+txtN+'/15)</span></div><div class="st">‹</div></div>';
  var statN=0;var statDone=(store.stat&&store.stat.done)||{};for(var statI=0;statI<MXL_STAT.length;statI++){for(var statQ=0;statQ<3;statQ++)if(statDone[statI+"|"+statQ])statN++;}
- h+='<div class="entry" data-mxstat="1"><div class="eicon">📊</div><div><h4>محلل الدرجات</h4><span class="lv">5 فصول في الكنترول: المتوسط والوسيط والانحراف المعياري والترتيب ونسب النجاح ('+statN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxstat="1"><div class="eicon">'+ico("chart")+'</div><div><h4>محلل الدرجات</h4><span class="lv">5 فصول في الكنترول: المتوسط والوسيط والانحراف المعياري والترتيب ونسب النجاح ('+statN+'/15)</span></div><div class="st">‹</div></div>';
  var clsN=0;var clsDone=(store.cls&&store.cls.done)||{};for(var clsI=0;clsI<MXL_CLS.length;clsI++){for(var clsQ=0;clsQ<3;clsQ++)if(clsDone[clsI+"|"+clsQ])clsN++;}
- h+='<div class="entry" data-mxcls="1"><div class="eicon">🚦</div><div><h4>مصنّف النتائج</h4><span class="lv">5 ملفات قرارات: IF المتداخلة وAND وOR — القرار بيطلع لوحده ('+clsN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxcls="1"><div class="eicon">'+ico("warn")+'</div><div><h4>مصنّف النتائج</h4><span class="lv">5 ملفات قرارات: IF المتداخلة وAND وOR — القرار بيطلع لوحده ('+clsN+'/15)</span></div><div class="st">‹</div></div>';
  var vteN=0;var vteDone=(store.vte&&store.vte.done)||{};for(var vteI=0;vteI<MXL_VTE.length;vteI++){for(var vteQ=0;vteQ<3;vteQ++)if(vteDone[vteI+"|"+vteQ])vteN++;}
- h+='<div class="entry" data-mxvte="1"><div class="eicon">🗳️</div><div><h4>رئيس اللجنة</h4><span class="lv">5 لجان فرز: MAX وMIN وLARGE وكومبو INDEX+MATCH ('+vteN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxvte="1"><div class="eicon">'+ico("box")+'</div><div><h4>رئيس اللجنة</h4><span class="lv">5 لجان فرز: MAX وMIN وLARGE وكومبو INDEX+MATCH ('+vteN+'/15)</span></div><div class="st">‹</div></div>';
  var pctN=0;var pctDone=(store.pct&&store.pct.done)||{};for(var pctI=0;pctI<MXL_PCT.length;pctI++){for(var pctQ=0;pctQ<3;pctQ++)if(pctDone[pctI+"|"+pctQ])pctN++;}
- h+='<div class="entry" data-mxpct="1"><div class="eicon">🏷️</div><div><h4>عروض المول</h4><span class="lv">5 مواقف نسب مئوية: خصومات وضريبة وعمولات وزيادة مرتب ('+pctN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxpct="1"><div class="eicon">'+ico("tag")+'</div><div><h4>عروض المول</h4><span class="lv">5 مواقف نسب مئوية: خصومات وضريبة وعمولات وزيادة مرتب ('+pctN+'/15)</span></div><div class="st">‹</div></div>';
  var attN=0;var attDone=(store.att&&store.att.done)||{};for(var attI=0;attI<MXL_ATT.length;attI++){for(var attQ=0;attQ<3;attQ++)if(attDone[attI+"|"+attQ])attN++;}
- h+='<div class="entry" data-mxatt="1"><div class="eicon">⏰</div><div><h4>حضور وانصراف</h4><span class="lv">5 شيفتات: ساعات الشغل والأوفرتايم وخصم التأخير وشيفت الليل ('+attN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxatt="1"><div class="eicon">'+ico("clock")+'</div><div><h4>حضور وانصراف</h4><span class="lv">5 شيفتات: ساعات الشغل والأوفرتايم وخصم التأخير وشيفت الليل ('+attN+'/15)</span></div><div class="st">‹</div></div>';
  var dptN=0;var dptDone=(store.dpt&&store.dpt.done)||{};for(var dptI=0;dptI<MXL_DPT.length;dptI++){for(var dptQ=0;dptQ<3;dptQ++)if(dptDone[dptI+"|"+dptQ])dptN++;}
- h+='<div class="entry" data-mxdpt="1"><div class="eicon">🗂️</div><div><h4>ملخص الأقسام</h4><span class="lv">5 تقارير تجميع: SUMIFS وAVERAGEIFS وCOUNTIFS وMAXIFS ('+dptN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdpt="1"><div class="eicon">'+ico("folder")+'</div><div><h4>ملخص الأقسام</h4><span class="lv">5 تقارير تجميع: SUMIFS وAVERAGEIFS وCOUNTIFS وMAXIFS ('+dptN+'/15)</span></div><div class="st">‹</div></div>';
  var errN=0;var errDone=(store.err&&store.err.done)||{};for(var errI=0;errI<MXL_ERR.length;errI++){for(var errQ=0;errQ<3;errQ++)if(errDone[errI+"|"+errQ])errN++;}
- h+='<div class="entry" data-mxerr="1"><div class="eicon">🧯</div><div><h4>مصلّح الأخطاء</h4><span class="lv">5 أعطال: #DIV/0! و#N/A و#VALUE! مع IFERROR وIFNA وISERROR ('+errN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxerr="1"><div class="eicon">'+ico("wrench")+'</div><div><h4>مصلّح الأخطاء</h4><span class="lv">5 أعطال: #DIV/0! و#N/A و#VALUE! مع IFERROR وIFNA وISERROR ('+errN+'/15)</span></div><div class="st">‹</div></div>';
  var evN=0;var evDone=(store.ev&&store.ev.done)||{};for(var evI=0;evI<MXL_EV.length;evI++){for(var evQ=0;evQ<3;evQ++)if(evDone[evI+"|"+evQ])evN++;}
- h+='<div class="entry" data-mxev="1"><div class="eicon">🔁</div><div><h4>دوّر المعادلة</h4><span class="lv">5 معادلات طويلة تفكّها من جوه لبرة زي Evaluate Formula ('+evN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxev="1"><div class="eicon">'+ico("repeat")+'</div><div><h4>دوّر المعادلة</h4><span class="lv">5 معادلات طويلة تفكّها من جوه لبرة زي Evaluate Formula ('+evN+'/15)</span></div><div class="st">‹</div></div>';
  var blN=0;var blDone=(store.bl&&store.bl.done)||{};for(var blI=0;blI<MXL_BL.length;blI++){for(var blQ=0;blQ<3;blQ++)if(blDone[blI+"|"+blQ])blN++;}
- h+='<div class="entry" data-mxbl="1"><div class="eicon">💡</div><div><h4>فاتورة الكهربا</h4><span class="lv">5 فواتير بشرايح: IF وMIN وMAX ('+blN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxbl="1"><div class="eicon">'+ico("bulb")+'</div><div><h4>فاتورة الكهربا</h4><span class="lv">5 فواتير بشرايح: IF وMIN وMAX ('+blN+'/15)</span></div><div class="st">‹</div></div>';
  var lgN=0;var lgDone=(store.lg&&store.lg.done)||{};for(var lgI=0;lgI<MXL_LG.length;lgI++){for(var lgQ=0;lgQ<3;lgQ++)if(lgDone[lgI+"|"+lgQ])lgN++;}
- h+='<div class="entry" data-mxlg="1"><div class="eicon">🏆</div><div><h4>ترتيب الدوري</h4><span class="lv">5 جداول: RANK وفك التعادل وINDEX/MATCH/LARGE ('+lgN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxlg="1"><div class="eicon">'+ico("trophy")+'</div><div><h4>ترتيب الدوري</h4><span class="lv">5 جداول: RANK وفك التعادل وINDEX/MATCH/LARGE ('+lgN+'/15)</span></div><div class="st">‹</div></div>';
  var abN=0;var abDone=(store.ab&&store.ab.done)||{};for(var abI=0;abI<MXL_AB.length;abI++){for(var abQ=0;abQ<3;abQ++)if(abDone[abI+"|"+abQ])abN++;}
- h+='<div class="entry" data-mxab="1"><div class="eicon">📌</div><div><h4>قفل الخانة بـ $</h4><span class="lv">5 جداول: $E$1 و$A2 وB$1 والسحب على كذا خانة ('+abN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxab="1"><div class="eicon">'+ico("pin")+'</div><div><h4>قفل الخانة بـ $</h4><span class="lv">5 جداول: $E$1 و$A2 وB$1 والسحب على كذا خانة ('+abN+'/15)</span></div><div class="st">‹</div></div>';
  var dtN=0;var dtDone=(store.dt&&store.dt.done)||{};for(var dtI=0;dtI<MXL_DT.length;dtI++){for(var dtQ=0;dtQ<3;dtQ++)if(dtDone[dtI+"|"+dtQ])dtN++;}
- h+='<div class="entry" data-mxdt="1"><div class="eicon">🎂</div><div><h4>حسبة التواريخ</h4><span class="lv">5 مواقف: DATEDIF وEDATE وEOMONTH وNETWORKDAYS ('+dtN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdt="1"><div class="eicon">'+ico("cake")+'</div><div><h4>حسبة التواريخ</h4><span class="lv">5 مواقف: DATEDIF وEDATE وEOMONTH وNETWORKDAYS ('+dtN+'/15)</span></div><div class="st">‹</div></div>';
  var rbN=0;var rbDone=(store.rb&&store.rb.done)||{};for(var rbI=0;rbI<MXL_RB.length;rbI++){for(var rbQ=0;rbQ<3;rbQ++)if(rbDone[rbI+"|"+rbQ])rbN++;}
- h+='<div class="entry" data-mxrb="1"><div class="eicon">📈</div><div><h4>الرصيد التراكمي</h4><span class="lv">5 كشوف: SUM($B$2:B2) وMAX وSUMIF والمتوسط المتحرك ('+rbN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxrb="1"><div class="eicon">'+ico("trend")+'</div><div><h4>الرصيد التراكمي</h4><span class="lv">5 كشوف: SUM($B$2:B2) وMAX وSUMIF والمتوسط المتحرك ('+rbN+'/15)</span></div><div class="st">‹</div></div>';
  var pkN=0;var pkDone=(store.pk&&store.pk.done)||{};for(var pkI=0;pkI<MXL_PK.length;pkI++){for(var pkQ=0;pkQ<3;pkQ++)if(pkDone[pkI+"|"+pkQ])pkN++;}
- h+='<div class="entry" data-mxpk="1"><div class="eicon">🎛️</div><div><h4>اختار بالرقم</h4><span class="lv">5 مواقف: CHOOSE وSWITCH وIFS ('+pkN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxpk="1"><div class="eicon">'+ico("gear")+'</div><div><h4>اختار بالرقم</h4><span class="lv">5 مواقف: CHOOSE وSWITCH وIFS ('+pkN+'/15)</span></div><div class="st">‹</div></div>';
  var rdN=0;var rdDone=(store.rd&&store.rd.done)||{};for(var rdI=0;rdI<MXL_RD.length;rdI++){for(var rdQ=0;rdQ<3;rdQ++)if(rdDone[rdI+"|"+rdQ])rdN++;}
- h+='<div class="entry" data-mxrd="1"><div class="eicon">🪙</div><div><h4>التقريب</h4><span class="lv">5 مواقف: ROUNDUP وCEILING وMROUND وROUND وINT ('+rdN+'/15)</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxrd="1"><div class="eicon">'+ico("coin")+'</div><div><h4>التقريب</h4><span class="lv">5 مواقف: ROUNDUP وCEILING وMROUND وROUND وINT ('+rdN+'/15)</span></div><div class="st">‹</div></div>';
  var finB=(store.fin&&store.fin.best)||0;
- h+='<div class="entry" data-mxfin="1"><div class="eicon">🏁</div><div><h4>امتحان المية</h4><span class="lv">امتحان ختامي مختلط من كل الأدوات'+(finB?' · أحسن نتيجة '+finB+'%':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxfin="1"><div class="eicon">'+ico("flag")+'</div><div><h4>امتحان المية</h4><span class="lv">امتحان ختامي مختلط من كل الأدوات'+(finB?' · أحسن نتيجة '+finB+'%':'')+'</span></div><div class="st">‹</div></div>';
  var hnD=0;if(store.hunt&&store.hunt.done)for(var hk in store.hunt.done)hnD++;
- h+='<div class="entry" data-mxhunt="1"><div class="eicon">🕵️</div><div><h4>لقّط الغلطة</h4><span class="lv">غلطة منطقية مستخبية في الشيت'+(hnD?' · لقطت '+hnD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxhunt="1"><div class="eicon">'+ico("search")+'</div><div><h4>لقّط الغلطة</h4><span class="lv">غلطة منطقية مستخبية في الشيت'+(hnD?' · لقطت '+hnD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  var prD=0;if(store.pred&&store.pred.done)for(var pk2 in store.pred.done)prD++;
- h+='<div class="entry" data-mxpred="1"><div class="eicon">🔮</div><div><h4>اتنبأ بالنتيجة</h4><span class="lv">توقّع ناتج المعادلة قبل ما تشوفه'+(prD?' · لقطت '+prD+'/8':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxpred="1"><div class="eicon">'+ico("star")+'</div><div><h4>اتنبأ بالنتيجة</h4><span class="lv">توقّع ناتج المعادلة قبل ما تشوفه'+(prD?' · لقطت '+prD+'/8':'')+'</span></div><div class="st">‹</div></div>';
  var asD=0;if(store.asm&&store.asm.done)for(var ak2 in store.asm.done)asD++;
- h+='<div class="entry" data-mxasm="1"><div class="eicon">🧩</div><div><h4>رتّب خطوات المعادلة</h4><span class="lv">ركّب المعادلة من قطع متخلطة'+(asD?' · لقطت '+asD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxasm="1"><div class="eicon">'+ico("puzzle")+'</div><div><h4>رتّب خطوات المعادلة</h4><span class="lv">ركّب المعادلة من قطع متخلطة'+(asD?' · لقطت '+asD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  var cmD=0;if(store.cmp&&store.cmp.done)for(var ck2 in store.cmp.done)cmD++;
- h+='<div class="entry" data-mxcmp="1"><div class="eicon">🧪</div><div><h4>قارن معادلتين</h4><span class="lv">هل بيدّوا نفس الناتج؟'+(cmD?' · لقطت '+cmD+'/7':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxcmp="1"><div class="eicon">'+ico("flask")+'</div><div><h4>قارن معادلتين</h4><span class="lv">هل بيدّوا نفس الناتج؟'+(cmD?' · لقطت '+cmD+'/7':'')+'</span></div><div class="st">‹</div></div>';
  var rsD=0;if(store.rsc&&store.rsc.done)for(var rk2 in store.rsc.done)rsD++;
- h+='<div class="entry" data-mxrsc="1"><div class="eicon">🧯</div><div><h4>أنقذ الشيت</h4><span class="lv">عالج الأخطاء من غير ما تخبّي الأرقام'+(rsD?' · لقطت '+rsD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxrsc="1"><div class="eicon">'+ico("wrench")+'</div><div><h4>أنقذ الشيت</h4><span class="lv">عالج الأخطاء من غير ما تخبّي الأرقام'+(rsD?' · لقطت '+rsD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  var tlD=0;if(store.tale&&store.tale.done)for(var tk2 in store.tale.done)tlD++;
- h+='<div class="entry" data-mxtale="1"><div class="eicon">🏗️</div><div><h4>ابني معادلة من حكاية</h4><span class="lv">حكاية بالعامية والمطلوب معادلة من الصفر'+(tlD?' · لقطت '+tlD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtale="1"><div class="eicon">'+ico("crane")+'</div><div><h4>ابني معادلة من حكاية</h4><span class="lv">حكاية بالعامية والمطلوب معادلة من الصفر'+(tlD?' · لقطت '+tlD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  var hdD=0;if(store.hcd&&store.hcd.done)for(var hk2 in store.hcd.done)hdD++;
- h+='<div class="entry" data-mxhcd="1"><div class="eicon">🔧</div><div><h4>عدّل ما تبدّلش</h4><span class="lv">حوّل الأرقام المكتوبة لمراجع خلايا'+(hdD?' · لقطت '+hdD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxhcd="1"><div class="eicon">'+ico("wrench")+'</div><div><h4>عدّل ما تبدّلش</h4><span class="lv">حوّل الأرقام المكتوبة لمراجع خلايا'+(hdD?' · لقطت '+hdD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  var dpD=0;if(store.dep&&store.dep.done)for(var dk2 in store.dep.done)dpD++;
- h+='<div class="entry" data-mxdep="1"><div class="eicon">🧮</div><div><h4>مين اللي بيحسب؟</h4><span class="lv">توقّع أنهي معادلات هتتغير'+(dpD?' · لقطت '+dpD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdep="1"><div class="eicon">'+ico("calc")+'</div><div><h4>مين اللي بيحسب؟</h4><span class="lv">توقّع أنهي معادلات هتتغير'+(dpD?' · لقطت '+dpD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  var ckD=0;if(store.clk&&store.clk.done)for(var ck2 in store.clk.done)ckD++;
- h+='<div class="entry" data-mxclk="1"><div class="eicon">⏳</div><div><h4>شيت بيعدّي عليه الزمن</h4><span class="lv">معادلات بتتفاعل مع تاريخ متحرك'+(ckD?' · لقطت '+ckD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxclk="1"><div class="eicon">'+ico("clock")+'</div><div><h4>شيت بيعدّي عليه الزمن</h4><span class="lv">معادلات بتتفاعل مع تاريخ متحرك'+(ckD?' · لقطت '+ckD+'/6':'')+'</span></div><div class="st">‹</div></div>';
  var dvD=0;if(store.dv&&store.dv.done)for(var dv2 in store.dv.done)dvD++;
- h+='<div class="entry" data-mxdv="1"><div class="eicon">🚪</div><div><h4>راجِع اللي بيدخل</h4><span class="lv">ظبط قواعد الإدخال لكل عمود'+(dvD?' · راجعت '+dvD+'/5':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdv="1"><div class="eicon">'+ico("house")+'</div><div><h4>راجِع اللي بيدخل</h4><span class="lv">ظبط قواعد الإدخال لكل عمود'+(dvD?' · راجعت '+dvD+'/5':'')+'</span></div><div class="st">‹</div></div>';
  var dnD=0;if(store.dnum&&store.dnum.done)for(var dn2 in store.dnum.done)dnD++;
- h+='<div class="entry" data-mxdnum="1"><div class="eicon">📅</div><div><h4>التاريخ رقم</h4><span class="lv">إكسل بيخزّن التاريخ كرقم — افهمها وكل حسبات التواريخ تفتحلك'+(dnD?' · خلّصت '+dnD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdnum="1"><div class="eicon">'+ico("calendar")+'</div><div><h4>التاريخ رقم</h4><span class="lv">إكسل بيخزّن التاريخ كرقم — افهمها وكل حسبات التواريخ تفتحلك'+(dnD?' · خلّصت '+dnD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var flD=0;if(store.flt&&store.flt.done)for(var fl2 in store.flt.done)flD++;
- h+='<div class="entry" data-mxflt="1"><div class="eicon">🗃️</div><div><h4>رتّب وفلتر</h4><span class="lv">الترتيب والفلترة من غير معادلة — شوف النتيجة في دماغك'+(flD?' · خلّصت '+flD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxflt="1"><div class="eicon">'+ico("folder")+'</div><div><h4>رتّب وفلتر</h4><span class="lv">الترتيب والفلترة من غير معادلة — شوف النتيجة في دماغك'+(flD?' · خلّصت '+flD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var chD=0;if(store.chf&&store.chf.done)for(var ch2 in store.chf.done)chD++;
- h+='<div class="entry" data-mxchf="1"><div class="eicon">🧭</div><div><h4>اختار الدالة</h4><span class="lv">المطلوب قدامك و4 دوال مرشحة — اختار الصح واعرف ليه الباقي غلط'+(chD?' · خلّصت '+chD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxchf="1"><div class="eicon">'+ico("compass")+'</div><div><h4>اختار الدالة</h4><span class="lv">المطلوب قدامك و4 دوال مرشحة — اختار الصح واعرف ليه الباقي غلط'+(chD?' · خلّصت '+chD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var ivD=0;if(store.inv&&store.inv.done)for(var iv2 in store.inv.done)ivD++;
- h+='<div class="entry" data-mxinv="1"><div class="eicon">🧾</div><div><h4>الفاتورة الكاملة</h4><span class="lv">ابنِ فاتورة خانة خانة: إجمالي وخصم وضريبة وصافي'+(ivD?' · خلّصت '+ivD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxinv="1"><div class="eicon">'+ico("receipt")+'</div><div><h4>الفاتورة الكاملة</h4><span class="lv">ابنِ فاتورة خانة خانة: إجمالي وخصم وضريبة وصافي'+(ivD?' · خلّصت '+ivD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var tgD=0;if(store.tgt&&store.tgt.done)for(var tg2 in store.tgt.done)tgD++;
- h+='<div class="entry" data-mxtgt="1"><div class="eicon">🎯</div><div><h4>الهدف والفعلي</h4><span class="lv">تحليل أداء: نسبة تحقيق وفرق وحالة وعمولة وترتيب'+(tgD?' · خلّصت '+tgD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtgt="1"><div class="eicon">'+ico("target")+'</div><div><h4>الهدف والفعلي</h4><span class="lv">تحليل أداء: نسبة تحقيق وفرق وحالة وعمولة وترتيب'+(tgD?' · خلّصت '+tgD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var shD=0;if(store.shr&&store.shr.done)for(var sh2 in store.shr.done)shD++;
- h+='<div class="entry" data-mxshr="1"><div class="eicon">📊</div><div><h4>النسبة من الإجمالي</h4><span class="lv">نسبة كل بند من التوتال + تثبيت الخانة بالدولار $'+(shD?' · خلّصت '+shD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxshr="1"><div class="eicon">'+ico("chart")+'</div><div><h4>النسبة من الإجمالي</h4><span class="lv">نسبة كل بند من التوتال + تثبيت الخانة بالدولار $'+(shD?' · خلّصت '+shD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var bkD=0;if(store.brk&&store.brk.done)for(var bk2 in store.brk.done)bkD++;
- h+='<div class="entry" data-mxbrk="1"><div class="eicon">🧩</div><div><h4>مين كاسر الجمع؟</h4><span class="lv">دور على الغلطة: خانة فاضية، صف مكرر، نطاق ناقص'+(bkD?' · خلّصت '+bkD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxbrk="1"><div class="eicon">'+ico("puzzle")+'</div><div><h4>مين كاسر الجمع؟</h4><span class="lv">دور على الغلطة: خانة فاضية، صف مكرر، نطاق ناقص'+(bkD?' · خلّصت '+bkD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var wfD=0;if(store.wif&&store.wif.done)for(var wf2 in store.wif.done)wfD++;
- h+='<div class="entry" data-mxwif="1"><div class="eicon">🔄</div><div><h4>بدّل وشوف</h4><span class="lv">تحليل What-If: بدّل رقم وشوف النتيجة بتتحرك'+(wfD?' · خلّصت '+wfD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxwif="1"><div class="eicon">'+ico("refresh")+'</div><div><h4>بدّل وشوف</h4><span class="lv">تحليل What-If: بدّل رقم وشوف النتيجة بتتحرك'+(wfD?' · خلّصت '+wfD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var tmD=0;if(store.tim&&store.tim.done)for(var tm2 in store.tim.done)tmD++;
- h+='<div class="entry" data-mxtim="1"><div class="eicon">🕐</div><div><h4>الوقت بكسور اليوم</h4><span class="lv">مدد الشغل والشيفت الليلي والأوفر تايم بـ TIME'+(tmD?' · خلّصت '+tmD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtim="1"><div class="eicon">'+ico("clock")+'</div><div><h4>الوقت بكسور اليوم</h4><span class="lv">مدد الشغل والشيفت الليلي والأوفر تايم بـ TIME'+(tmD?' · خلّصت '+tmD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var lnD=0;if(store.lon&&store.lon.done)for(var ln2 in store.lon.done)lnD++;
- h+='<div class="entry" data-mxlon="1"><div class="eicon">💳</div><div><h4>الفوائد والأقساط</h4><span class="lv">الفايدة البسيطة والقسط الشهري ومقارنة بنكين'+(lnD?' · خلّصت '+lnD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxlon="1"><div class="eicon">'+ico("card")+'</div><div><h4>الفوائد والأقساط</h4><span class="lv">الفايدة البسيطة والقسط الشهري ومقارنة بنكين'+(lnD?' · خلّصت '+lnD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var ezD=0;if(store.ezm&&store.ezm.done)for(var ez2 in store.ezm.done)ezD++;
- h+='<div class="entry" data-mxezm="1"><div class="eicon">🛒</div><div><h4>ميزانية العزومة بالكميات</h4><span class="lv">سعر × كمية لكل صنف والإجمالي بيتحدث لوحده'+(ezD?' · خلّصت '+ezD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxezm="1"><div class="eicon">'+ico("cart")+'</div><div><h4>ميزانية العزومة بالكميات</h4><span class="lv">سعر × كمية لكل صنف والإجمالي بيتحدث لوحده'+(ezD?' · خلّصت '+ezD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var grD=0;if(store.grw&&store.grw.done)for(var gr2 in store.grw.done)grD++;
- h+='<div class="entry" data-mxgrw="1"><div class="eicon">📈</div><div><h4>الزيادة السنوية المركبة</h4><span class="lv">كل سنة × (1 + النسبة) على اللي فاتها — بسيطة ولا مركبة؟'+(grD?' · خلّصت '+grD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxgrw="1"><div class="eicon">'+ico("trend")+'</div><div><h4>الزيادة السنوية المركبة</h4><span class="lv">كل سنة × (1 + النسبة) على اللي فاتها — بسيطة ولا مركبة؟'+(grD?' · خلّصت '+grD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var cuD=0;if(store.cur&&store.cur.done)for(var cu2 in store.cur.done)cuD++;
- h+='<div class="entry" data-mxcur="1"><div class="eicon">💱</div><div><h4>الدولار بكام النهاردة</h4><span class="lv">تحويل ذهاب وعودة ورسوم الصرافة — بأرقام مثال ثابتة'+(cuD?' · خلّصت '+cuD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxcur="1"><div class="eicon">'+ico("cash")+'</div><div><h4>الدولار بكام النهاردة</h4><span class="lv">تحويل ذهاب وعودة ورسوم الصرافة — بأرقام مثال ثابتة'+(cuD?' · خلّصت '+cuD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var stD=0;if(store.stk&&store.stk.done)for(var st2 in store.stk.done)stD++;
- h+='<div class="entry" data-mxstk="1"><div class="eicon">🧮</div><div><h4>مخزون المحل</h4><span class="lv">افتتاحي + وارد − مباع وحد إعادة الطلب'+(stD?' · خلّصت '+stD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxstk="1"><div class="eicon">'+ico("calc")+'</div><div><h4>مخزون المحل</h4><span class="lv">افتتاحي + وارد − مباع وحد إعادة الطلب'+(stD?' · خلّصت '+stD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var txD=0;if(store.txm&&store.txm.done)for(var tx2 in store.txm.done)txD++;
- h+='<div class="entry" data-mxtxm="1"><div class="eicon">🚕</div><div><h4>عداد التاكسي</h4><span class="lv">الفتحة + الكيلو × السعر وزيادة الليل — بأرقام مثال'+(txD?' · خلّصت '+txD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtxm="1"><div class="eicon">'+ico("car")+'</div><div><h4>عداد التاكسي</h4><span class="lv">الفتحة + الكيلو × السعر وزيادة الليل — بأرقام مثال'+(txD?' · خلّصت '+txD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var bzD=0;if(store.bnz&&store.bnz.done)for(var bz2 in store.bnz.done)bzD++;
- h+='<div class="entry" data-mxbnz="1"><div class="eicon">⛽</div><div><h4>بنزينة الرحلة</h4><span class="lv">الاستهلاك × المسافة ÷ 100 وتكلفة الرحلة — بأرقام مثال'+(bzD?' · خلّصت '+bzD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxbnz="1"><div class="eicon">'+ico("fuel")+'</div><div><h4>بنزينة الرحلة</h4><span class="lv">الاستهلاك × المسافة ÷ 100 وتكلفة الرحلة — بأرقام مثال'+(bzD?' · خلّصت '+bzD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var dyD=0;if(store.dyw&&store.dyw.done)for(var dy2 in store.dyw.done)dyD++;
- h+='<div class="entry" data-mxdyw="1"><div class="eicon">🏗️</div><div><h4>الشغل باليومية</h4><span class="lv">العمال × الأيام × أجر اليوم وخصم الغياب — بأرقام مثال'+(dyD?' · خلّصت '+dyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdyw="1"><div class="eicon">'+ico("crane")+'</div><div><h4>الشغل باليومية</h4><span class="lv">العمال × الأيام × أجر اليوم وخصم الغياب — بأرقام مثال'+(dyD?' · خلّصت '+dyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var rtD=0;if(store.rtg&&store.rtg.done)for(var rt2 in store.rtg.done)rtD++;
- h+='<div class="entry" data-mxrtg="1"><div class="eicon">⭐</div><div><h4>متوسط التقييمات</h4><span class="lv">المجموع ÷ العدد والمتوسط الموزون — بأرقام مثال'+(rtD?' · خلّصت '+rtD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxrtg="1"><div class="eicon">'+ico("star")+'</div><div><h4>متوسط التقييمات</h4><span class="lv">المجموع ÷ العدد والمتوسط الموزون — بأرقام مثال'+(rtD?' · خلّصت '+rtD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var ksD=0;if(store.ksh&&store.ksh.done)for(var ks2 in store.ksh.done)ksD++;
- h+='<div class="entry" data-mxksh="1"><div class="eicon">🧾</div><div><h4>فاتورة الكشك</h4><span class="lv">العدد × السعر والباقي من الورقة — بأرقام مثال'+(ksD?' · خلّصت '+ksD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxksh="1"><div class="eicon">'+ico("receipt")+'</div><div><h4>فاتورة الكشك</h4><span class="lv">العدد × السعر والباقي من الورقة — بأرقام مثال'+(ksD?' · خلّصت '+ksD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var swD=0;if(store.stw&&store.stw.done)for(var sw2 in store.stw.done)swD++;
- h+='<div class="entry" data-mxstw="1"><div class="eicon">🏃</div><div><h4>تحدي الخطوات</h4><span class="lv">النسبة من الهدف والفاضل يوميًا — بأرقام مثال'+(swD?' · خلّصت '+swD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxstw="1"><div class="eicon">'+ico("run")+'</div><div><h4>تحدي الخطوات</h4><span class="lv">النسبة من الهدف والفاضل يوميًا — بأرقام مثال'+(swD?' · خلّصت '+swD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var khD=0;if(store.khr&&store.khr.done)for(var kh2 in store.khr.done)khD++;
- h+='<div class="entry" data-mxkhr="1"><div class="eicon">💡</div><div><h4>فاتورة الكهربا بالشرائح</h4><span class="lv">الشرائح: كل جزء بسعره — بأرقام مثال'+(khD?' · خلّصت '+khD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxkhr="1"><div class="eicon">'+ico("bulb")+'</div><div><h4>فاتورة الكهربا بالشرائح</h4><span class="lv">الشرائح: كل جزء بسعره — بأرقام مثال'+(khD?' · خلّصت '+khD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var dgD=0;if(store.drg&&store.drg.done)for(var dg2 in store.drg.done)dgD++;
- h+='<div class="entry" data-mxdrg="1"><div class="eicon">🎓</div><div><h4>درجات الفصل</h4><span class="lv">المجموع والمتوسط والمطلوب في الأخيرة — بأرقام مثال'+(dgD?' · خلّصت '+dgD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdrg="1"><div class="eicon">'+ico("grad")+'</div><div><h4>درجات الفصل</h4><span class="lv">المجموع والمتوسط والمطلوب في الأخيرة — بأرقام مثال'+(dgD?' · خلّصت '+dgD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var bqD=0;if(store.bqt&&store.bqt.done)for(var bq2 in store.bqt.done)bqD++;
- h+='<div class="entry" data-mxbqt="1"><div class="eicon">📱</div><div><h4>باقة النت</h4><span class="lv">الجيجات: المستهلك والفاضل والميزانية اليومية — بأرقام مثال'+(bqD?' · خلّصت '+bqD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxbqt="1"><div class="eicon">'+ico("phone")+'</div><div><h4>باقة النت</h4><span class="lv">الجيجات: المستهلك والفاضل والميزانية اليومية — بأرقام مثال'+(bqD?' · خلّصت '+bqD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var hsD=0;if(store.hsl&&store.hsl.done)for(var hs2 in store.hsl.done)hsD++;
- h+='<div class="entry" data-mxhsl="1"><div class="eicon">🐷</div><div><h4>الحصالة</h4><span class="lv">الادخار: المتبقي وعدد الأسابيع للهدف — بأرقام مثال'+(hsD?' · خلّصت '+hsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxhsl="1"><div class="eicon">'+ico("money")+'</div><div><h4>الحصالة</h4><span class="lv">الادخار: المتبقي وعدد الأسابيع للهدف — بأرقام مثال'+(hsD?' · خلّصت '+hsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var wsD=0;if(store.wsf&&store.wsf.done)for(var ws2 in store.wsf.done)wsD++;
- h+='<div class="entry" data-mxwsf="1"><div class="eicon">🍰</div><div><h4>مقادير الوصفة</h4><span class="lv">المعامل والكميات الجديدة — بأرقام مثال'+(wsD?' · خلّصت '+wsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxwsf="1"><div class="eicon">'+ico("cake")+'</div><div><h4>مقادير الوصفة</h4><span class="lv">المعامل والكميات الجديدة — بأرقام مثال'+(wsD?' · خلّصت '+wsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var orD=0;if(store.ord&&store.ord.done)for(var or2 in store.ord.done)orD++;
- h+='<div class="entry" data-mxord="1"><div class="eicon">🛒</div><div><h4>عروض السوبرماركت</h4><span class="lv">سعر القطعة في العرض والتوفير الحقيقي — بأرقام مثال'+(orD?' · خلّصت '+orD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxord="1"><div class="eicon">'+ico("cart")+'</div><div><h4>عروض السوبرماركت</h4><span class="lv">سعر القطعة في العرض والتوفير الحقيقي — بأرقام مثال'+(orD?' · خلّصت '+orD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var gyD=0;if(store.gym&&store.gym.done)for(var gy2 in store.gym.done)gyD++;
- h+='<div class="entry" data-mxgym="1"><div class="eicon">🏋️</div><div><h4>اشتراك الجيم</h4><span class="lv">تكلفة الحصة وحصص التعادل — بأرقام مثال'+(gyD?' · خلّصت '+gyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxgym="1"><div class="eicon">'+ico("weights")+'</div><div><h4>اشتراك الجيم</h4><span class="lv">تكلفة الحصة وحصص التعادل — بأرقام مثال'+(gyD?' · خلّصت '+gyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var kbD=0;if(store.ktb&&store.ktb.done)for(var kb2 in store.ktb.done)kbD++;
- h+='<div class="entry" data-mxktb="1"><div class="eicon">📚</div><div><h4>خلّص الكتاب</h4><span class="lv">الصفحات والأيام والمعدل اليومي — بأرقام مثال'+(kbD?' · خلّصت '+kbD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxktb="1"><div class="eicon">'+ico("books")+'</div><div><h4>خلّص الكتاب</h4><span class="lv">الصفحات والأيام والمعدل اليومي — بأرقام مثال'+(kbD?' · خلّصت '+kbD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var kmD=0;if(store.ksm&&store.ksm.done)for(var km2 in store.ksm.done)kmD++;
- h+='<div class="entry" data-mxksm="1"><div class="eicon">🧮</div><div><h4>الخصم على الخصم</h4><span class="lv">الخصم التاني من المخفض مش الأصلي — بأرقام مثال'+(kmD?' · خلّصت '+kmD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxksm="1"><div class="eicon">'+ico("calc")+'</div><div><h4>الخصم على الخصم</h4><span class="lv">الخصم التاني من المخفض مش الأصلي — بأرقام مثال'+(kmD?' · خلّصت '+kmD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var tzD=0;if(store.tzk&&store.tzk.done)for(var tz2 in store.tzk.done)tzD++;
- h+='<div class="entry" data-mxtzk="1"><div class="eicon">🚌</div><div><h4>تذاكر الرحلة</h4><span class="lv">الصغير بنص التذكرة والفكة والقسمة — بأرقام مثال'+(tzD?' · خلّصت '+tzD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtzk="1"><div class="eicon">'+ico("bus")+'</div><div><h4>تذاكر الرحلة</h4><span class="lv">الصغير بنص التذكرة والفكة والقسمة — بأرقام مثال'+(tzD?' · خلّصت '+tzD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var trD=0;if(store.trm&&store.trm.done)for(var tr2 in store.trm.done)trD++;
- h+='<div class="entry" data-mxtrm="1"><div class="eicon">🌡️</div><div><h4>الترمومتر</h4><span class="lv">سيليزيوس وفهرنهايت في الاتجاهين — بأرقام مثال'+(trD?' · خلّصت '+trD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtrm="1"><div class="eicon">'+ico("temp")+'</div><div><h4>الترمومتر</h4><span class="lv">سيليزيوس وفهرنهايت في الاتجاهين — بأرقام مثال'+(trD?' · خلّصت '+trD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var tnD=0;if(store.tnk&&store.tnk.done)for(var tn2 in store.tnk.done)tnD++;
- h+='<div class="entry" data-mxtnk="1"><div class="eicon">⛽</div><div><h4>عداد البنزين</h4><span class="lv">اللترات والكيلومترات والميزانية — بأرقام مثال'+(tnD?' · خلّصت '+tnD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtnk="1"><div class="eicon">'+ico("fuel")+'</div><div><h4>عداد البنزين</h4><span class="lv">اللترات والكيلومترات والميزانية — بأرقام مثال'+(tnD?' · خلّصت '+tnD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var qsD=0;if(store.qsm&&store.qsm.done)for(var qs2 in store.qsm.done)qsD++;
- h+='<div class="entry" data-mxqsm="1"><div class="eicon">🧾</div><div><h4>قسمة الحساب</h4><span class="lv">بالتساوي ولا على حسب الاستهلاك — بأرقام مثال'+(qsD?' · خلّصت '+qsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxqsm="1"><div class="eicon">'+ico("receipt")+'</div><div><h4>قسمة الحساب</h4><span class="lv">بالتساوي ولا على حسب الاستهلاك — بأرقام مثال'+(qsD?' · خلّصت '+qsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var shD=0;if(store.shn&&store.shn.done)for(var sh2 in store.shn.done)shD++;
- h+='<div class="entry" data-mxshn="1"><div class="eicon">📦</div><div><h4>الشحنة</h4><span class="lv">الوزن × سعر الكيلو والرسوم — بأرقام مثال'+(shD?' · خلّصت '+shD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxshn="1"><div class="eicon">'+ico("box")+'</div><div><h4>الشحنة</h4><span class="lv">الوزن × سعر الكيلو والرسوم — بأرقام مثال'+(shD?' · خلّصت '+shD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var ywD=0;if(store.ywm&&store.ywm.done)for(var yw2 in store.ywm.done)ywD++;
- h+='<div class="entry" data-mxywm="1"><div class="eicon">🪙</div><div><h4>المصروف اليومي</h4><span class="lv">وزّع مصروف الأسبوع على الأيام — بأرقام مثال'+(ywD?' · خلّصت '+ywD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxywm="1"><div class="eicon">'+ico("coin")+'</div><div><h4>المصروف اليومي</h4><span class="lv">وزّع مصروف الأسبوع على الأيام — بأرقام مثال'+(ywD?' · خلّصت '+ywD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var njD=0;if(store.njh&&store.njh.done)for(var nj2 in store.njh.done)njD++;
- h+='<div class="entry" data-mxnjh="1"><div class="eicon">🎓</div><div><h4>نمرة النجاح</h4><span class="lv">المجموع والمتوسط والنسبة — بأرقام مثال'+(njD?' · خلّصت '+njD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxnjh="1"><div class="eicon">'+ico("grad")+'</div><div><h4>نمرة النجاح</h4><span class="lv">المجموع والمتوسط والنسبة — بأرقام مثال'+(njD?' · خلّصت '+njD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var msD=0;if(store.msf&&store.msf.done)for(var ms2 in store.msf.done)msD++;
- h+='<div class="entry" data-mxmsf="1"><div class="eicon">🚗</div><div><h4>عداد المسافة</h4><span class="lv">المسافة والسرعة والزمن — بأرقام مثال'+(msD?' · خلّصت '+msD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxmsf="1"><div class="eicon">'+ico("car")+'</div><div><h4>عداد المسافة</h4><span class="lv">المسافة والسرعة والزمن — بأرقام مثال'+(msD?' · خلّصت '+msD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var sqD=0;if(store.swq&&store.swq.done)for(var sq2 in store.swq.done)sqD++;
- h+='<div class="entry" data-mxswq="1"><div class="eicon">🛒</div><div><h4>عربة التسوق</h4><span class="lv">إجمالي الصنف والعربة والخصم — بأرقام مثال'+(sqD?' · خلّصت '+sqD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxswq="1"><div class="eicon">'+ico("cart")+'</div><div><h4>عربة التسوق</h4><span class="lv">إجمالي الصنف والعربة والخصم — بأرقام مثال'+(sqD?' · خلّصت '+sqD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var dqD=0;if(store.dqq&&store.dqq.done)for(var dq2 in store.dqq.done)dqD++;
- h+='<div class="entry" data-mxdqq="1"><div class="eicon">⏱️</div><div><h4>الساعات والدقايق</h4><span class="lv">التحويل بين الساعات والدقايق — بأرقام مثال'+(dqD?' · خلّصت '+dqD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdqq="1"><div class="eicon">'+ico("clock")+'</div><div><h4>الساعات والدقايق</h4><span class="lv">التحويل بين الساعات والدقايق — بأرقام مثال'+(dqD?' · خلّصت '+dqD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var srD=0;if(store.srr&&store.srr.done)for(var sr2 in store.srr.done)srD++;
- h+='<div class="entry" data-mxsrr="1"><div class="eicon">🏋️</div><div><h4>سعرات التمرين</h4><span class="lv">الحرق = الدقايق × سعرات الدقيقة — بأرقام مثال'+(srD?' · خلّصت '+srD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxsrr="1"><div class="eicon">'+ico("weights")+'</div><div><h4>سعرات التمرين</h4><span class="lv">الحرق = الدقايق × سعرات الدقيقة — بأرقام مثال'+(srD?' · خلّصت '+srD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var mtD=0;if(store.mtr&&store.mtr.done)for(var mt2 in store.mtr.done)mtD++;
- h+='<div class="entry" data-mxmtr="1"><div class="eicon">📏</div><div><h4>المتر والسنتيمتر</h4><span class="lv">المتر = 100 سنتيمتر — بأرقام مثال'+(mtD?' · خلّصت '+mtD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxmtr="1"><div class="eicon">'+ico("ruler")+'</div><div><h4>المتر والسنتيمتر</h4><span class="lv">المتر = 100 سنتيمتر — بأرقام مثال'+(mtD?' · خلّصت '+mtD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var fkD=0;if(store.fkh&&store.fkh.done)for(var fk2 in store.fkh.done)fkD++;
- h+='<div class="entry" data-mxfkh="1"><div class="eicon">💵</div><div><h4>الفكة</h4><span class="lv">الفكة = المدفوع − الحساب والورق بـROUNDDOWN — بأرقام مثال'+(fkD?' · خلّصت '+fkD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxfkh="1"><div class="eicon">'+ico("cash")+'</div><div><h4>الفكة</h4><span class="lv">الفكة = المدفوع − الحساب والورق بـROUNDDOWN — بأرقام مثال'+(fkD?' · خلّصت '+fkD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var wzD=0;if(store.wzn&&store.wzn.done)for(var wz2 in store.wzn.done)wzD++;
- h+='<div class="entry" data-mxwzn="1"><div class="eicon">⚖️</div><div><h4>عداد الوزن</h4><span class="lv">الفرق والمتوسط والمدى — بأرقام مثال'+(wzD?' · خلّصت '+wzD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxwzn="1"><div class="eicon">'+ico("scales")+'</div><div><h4>عداد الوزن</h4><span class="lv">الفرق والمتوسط والمدى — بأرقام مثال'+(wzD?' · خلّصت '+wzD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var prD=0;if(store.prk&&store.prk.done)for(var pr2 in store.prk.done)prD++;
- h+='<div class="entry" data-mxprk="1"><div class="eicon">🅿️</div><div><h4>الباركينج</h4><span class="lv">الجزء من الساعة بساعة والسقف بـMIN — بأرقام مثال'+(prD?' · خلّصت '+prD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxprk="1"><div class="eicon">'+ico("pin")+'</div><div><h4>الباركينج</h4><span class="lv">الجزء من الساعة بساعة والسقف بـMIN — بأرقام مثال'+(prD?' · خلّصت '+prD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var qtD=0;if(store.qta&&store.qta.done)for(var qt2 in store.qta.done)qtD++;
- h+='<div class="entry" data-mxqta="1"><div class="eicon">🐈</div><div><h4>أكل القطة</h4><span class="lv">تكلفة اليوم والشنطة تكفي قد إيه — بأرقام مثال'+(qtD?' · خلّصت '+qtD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxqta="1"><div class="eicon">'+ico("bug")+'</div><div><h4>أكل القطة</h4><span class="lv">تكلفة اليوم والشنطة تكفي قد إيه — بأرقام مثال'+(qtD?' · خلّصت '+qtD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var dkD=0;if(store.dkh&&store.dkh.done)for(var dk2 in store.dkh.done)dkD++;
- h+='<div class="entry" data-mxdkh="1"><div class="eicon">🏷️</div><div><h4>الخصم الذكي</h4><span class="lv">خصم وشحن وتقييم وكاش باك بـIF — وفيه إجابات كلمات مش أرقام — بأرقام مثال'+(dkD?' · خلّصت '+dkD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxdkh="1"><div class="eicon">'+ico("tag")+'</div><div><h4>الخصم الذكي</h4><span class="lv">خصم وشحن وتقييم وكاش باك بـIF — وفيه إجابات كلمات مش أرقام — بأرقام مثال'+(dkD?' · خلّصت '+dkD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var gsD=0;if(store.gsl&&store.gsl.done)for(var gs2 in store.gsl.done)gsD++;
- h+='<div class="entry" data-mxgsl="1"><div class="eicon">🧺</div><div><h4>يوم الغسيل</h4><span class="lv">المسحوق يكفي بـROUNDDOWN والأحمال بـROUNDUP وأرخص عرض بـMIN — بأرقام مثال'+(gsD?' · خلّصت '+gsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxgsl="1"><div class="eicon">'+ico("cart")+'</div><div><h4>يوم الغسيل</h4><span class="lv">المسحوق يكفي بـROUNDDOWN والأحمال بـROUNDUP وأرخص عرض بـMIN — بأرقام مثال'+(gsD?' · خلّصت '+gsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var trD=0;if(store.trt&&store.trt.done)for(var tr2 in store.trt.done)trD++;
- h+='<div class="entry" data-mxtrt="1"><div class="eicon">🎂</div><div><h4>تقسيم التورتة</h4><span class="lv">نصيب كل واحد بـROUNDDOWN والباقي بـMOD وعلب التغليف — بأرقام مثال'+(trD?' · خلّصت '+trD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtrt="1"><div class="eicon">'+ico("cake")+'</div><div><h4>تقسيم التورتة</h4><span class="lv">نصيب كل واحد بـROUNDDOWN والباقي بـMOD وعلب التغليف — بأرقام مثال'+(trD?' · خلّصت '+trD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var mwD=0;if(store.mws&&store.mws.done)for(var mw2 in store.mws.done)mwD++;
- h+='<div class="entry" data-mxmws="1"><div class="eicon">🚌</div><div><h4>مواصلات الأسبوع</h4><span class="lv">التذكرة ولا الاشتراك؟ أرقام وكلمات بـIF في حسبة واحدة — بأرقام مثال'+(mwD?' · خلّصت '+mwD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxmws="1"><div class="eicon">'+ico("bus")+'</div><div><h4>مواصلات الأسبوع</h4><span class="lv">التذكرة ولا الاشتراك؟ أرقام وكلمات بـIF في حسبة واحدة — بأرقام مثال'+(mwD?' · خلّصت '+mwD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var hyD=0;if(store.hyt&&store.hyt.done)for(var hy2 in store.hyt.done)hyD++;
- h+='<div class="entry" data-mxhyt="1"><div class="eicon">🧱</div><div><h4>بناء الحيطة</h4><span class="lv">الطوب والأسمنت والصنايعي — والميزانية كافية ولا لأ — بأرقام مثال'+(hyD?' · خلّصت '+hyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxhyt="1"><div class="eicon">'+ico("box")+'</div><div><h4>بناء الحيطة</h4><span class="lv">الطوب والأسمنت والصنايعي — والميزانية كافية ولا لأ — بأرقام مثال'+(hyD?' · خلّصت '+hyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var syD=0;if(store.syd&&store.syd.done)for(var sy2 in store.syd.done)syD++;
- h+='<div class="entry" data-mxsyd="1"><div class="eicon">🎣</div><div><h4>رحلة الصيد</h4><span class="lv">الوزن الكلي بـSUM وأثقل سمكة بـMAX والمتوسط بـAVERAGE — بأرقام مثال'+(syD?' · خلّصت '+syD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxsyd="1"><div class="eicon">'+ico("bug")+'</div><div><h4>رحلة الصيد</h4><span class="lv">الوزن الكلي بـSUM وأثقل سمكة بـMAX والمتوسط بـAVERAGE — بأرقام مثال'+(syD?' · خلّصت '+syD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var lsD=0;if(store.lst&&store.lst.done)for(var ls2 in store.lst.done)lsD++;
- h+='<div class="entry" data-mxlst="1"><div class="eicon">🔎</div><div><h4>لستة الأسعار</h4><span class="lv">VLOOKUP تدور على السعر وCOUNTIF تعدّ بشرط وIFERROR تستر الخطأ — بأرقام مثال'+(lsD?' · خلّصت '+lsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxlst="1"><div class="eicon">'+ico("search")+'</div><div><h4>لستة الأسعار</h4><span class="lv">VLOOKUP تدور على السعر وCOUNTIF تعدّ بشرط وIFERROR تستر الخطأ — بأرقام مثال'+(lsD?' · خلّصت '+lsD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var zbD=0;if(store.zbn&&store.zbn.done)for(var zb2 in store.zbn.done)zbD++;
- h+='<div class="entry" data-mxzbn="1"><div class="eicon">✂️</div><div><h4>أسماء الزباين</h4><span class="lv">LEN وLEFT وTRIM وCONCAT على الأسماء — حسبة على الكلام مش الأرقام'+(zbD?' · خلّصت '+zbD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxzbn="1"><div class="eicon">'+ico("scissors")+'</div><div><h4>أسماء الزباين</h4><span class="lv">LEN وLEFT وTRIM وCONCAT على الأسماء — حسبة على الكلام مش الأرقام'+(zbD?' · خلّصت '+zbD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var eyD=0;if(store.eys&&store.eys.done)for(var ey2 in store.eys.done)eyD++;
- h+='<div class="entry" data-mxeys="1"><div class="eicon">🧾</div><div><h4>إيصالات الشهر</h4><span class="lv">SUMIF تجمع تصنيف واحد وCOUNTIF تعدّ بشرط وCOUNTA تعدّ المليان بس'+(eyD?' · خلّصت '+eyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxeys="1"><div class="eicon">'+ico("receipt")+'</div><div><h4>إيصالات الشهر</h4><span class="lv">SUMIF تجمع تصنيف واحد وCOUNTIF تعدّ بشرط وCOUNTA تعدّ المليان بس'+(eyD?' · خلّصت '+eyD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var mdD=0;if(store.mdb&&store.mdb.done)for(var md2 in store.mdb.done)mdD++;
- h+='<div class="entry" data-mxmdb="1"><div class="eicon">🗄️</div><div><h4>مكتبة الكتب</h4><span class="lv">MATCH تجيب رقم الصف وINDEX تطلّع القيمة — أقوى من VLOOKUP'+(mdD?' · خلّصت '+mdD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxmdb="1"><div class="eicon">'+ico("folder")+'</div><div><h4>مكتبة الكتب</h4><span class="lv">MATCH تجيب رقم الصف وINDEX تطلّع القيمة — أقوى من VLOOKUP'+(mdD?' · خلّصت '+mdD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var blD=0;if(store.blt&&store.blt.done)for(var bl2 in store.blt.done)blD++;
- h+='<div class="entry" data-mxblt="1"><div class="eicon">🟦</div><div><h4>بلاط الأوضة</h4><span class="lv">SQRT وPOWER وINT وABS — حسابات تشطيب حقيقية'+(blD?' · خلّصت '+blD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxblt="1"><div class="eicon">'+ico("square")+'</div><div><h4>بلاط الأوضة</h4><span class="lv">SQRT وPOWER وINT وABS — حسابات تشطيب حقيقية'+(blD?' · خلّصت '+blD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var rhD=0;if(store.rhl&&store.rhl.done)for(var rh2 in store.rhl.done)rhD++;
- h+='<div class="entry" data-mxrhl="1"><div class="eicon">🚦</div><div><h4>اشتراطات الرحلة</h4><span class="lv">AND لازم كلها صح وOR واحدة تكفي وNOT بتقلب — جوّا IF'+(rhD?' · خلّصت '+rhD+'/15':'')+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxxpc="1"><div class="eicon">💻</div><div><h4>إكسيل الكمبيوتر</h4><span class="lv">قسم إكسيل على الكمبيوتر — أول صفحة: مرجع اختصارات الكيبورد Alt وShift وCtrl مع بحث</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxrhl="1"><div class="eicon">'+ico("warn")+'</div><div><h4>اشتراطات الرحلة</h4><span class="lv">AND لازم كلها صح وOR واحدة تكفي وNOT بتقلب — جوّا IF'+(rhD?' · خلّصت '+rhD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxxpc="1"><div class="eicon">'+ico("notebook")+'</div><div><h4>إكسيل الكمبيوتر</h4><span class="lv">قسم إكسيل على الكمبيوتر — أول صفحة: مرجع اختصارات الكيبورد Alt وShift وCtrl مع بحث</span></div><div class="st">‹</div></div>';
  var mkD=0;if(store.mkh&&store.mkh.done)for(var mk2 in store.mkh.done)mkD++;
- h+='<div class="entry" data-mxmkh="1"><div class="eicon">🔢</div><div><h4>أكواد المخزن</h4><span class="lv">MID بتقطع أي جزء من الكود — مع LEN و& وIF، بأكواد مثال ثابتة'+(mkD?' · خلّصت '+mkD+'/15':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxmkh="1"><div class="eicon">'+ico("numbers")+'</div><div><h4>أكواد المخزن</h4><span class="lv">MID بتقطع أي جزء من الكود — مع LEN و& وIF، بأكواد مثال ثابتة'+(mkD?' · خلّصت '+mkD+'/15':'')+'</span></div><div class="st">‹</div></div>';
  var nmD=0;if(store.nm&&store.nm.done)for(var nm2 in store.nm.done)nmD++;
- h+='<div class="entry" data-mxnm="1"><div class="eicon">🏷️</div><div><h4>سمّي خاناتك</h4><span class="lv">اربط الأسماء بالخانات بحيث المعادلة تطلع صح'+(nmD?' · سمّيت '+nmD+'/5':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxnm="1"><div class="eicon">'+ico("tag")+'</div><div><h4>سمّي خاناتك</h4><span class="lv">اربط الأسماء بالخانات بحيث المعادلة تطلع صح'+(nmD?' · سمّيت '+nmD+'/5':'')+'</span></div><div class="st">‹</div></div>';
  var cpD=0;if(store.cp&&store.cp.done)for(var cp2 in store.cp.done)cpD++;
- h+='<div class="entry" data-mxcp="1"><div class="eicon">🧬</div><div><h4>انسخها صح</h4><span class="lv">اختار شكل المعادلة بعد السحب'+(cpD?' · نسخت '+cpD+'/5':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxcp="1"><div class="eicon">'+ico("flask")+'</div><div><h4>انسخها صح</h4><span class="lv">اختار شكل المعادلة بعد السحب'+(cpD?' · نسخت '+cpD+'/5':'')+'</span></div><div class="st">‹</div></div>';
  var gsD=0;if(store.gs&&store.gs.done)for(var gs2 in store.gs.done)gsD++;
- h+='<div class="entry" data-mxgs="1"><div class="eicon">🎯</div><div><h4>ظبطها على كام</h4><span class="lv">ظبط خلية واحدة لحد ما توصل الهدف'+(gsD?' · ظبطت '+gsD+'/5':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxgs="1"><div class="eicon">'+ico("target")+'</div><div><h4>ظبطها على كام</h4><span class="lv">ظبط خلية واحدة لحد ما توصل الهدف'+(gsD?' · ظبطت '+gsD+'/5':'')+'</span></div><div class="st">‹</div></div>';
  var ptD=0;if(store.prot&&store.prot.done)for(var pt2 in store.prot.done)ptD++;
- h+='<div class="entry" data-mxprot="1"><div class="eicon">🔐</div><div><h4>احمي الخانة</h4><span class="lv">اقفل المعادلات وافتح المدخلات بس'+(ptD?' · لقطت '+ptD+'/6':'')+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxclinic="1"><div class="eicon">🩺</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxiv="1"><div class="eicon">👔</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxtr="1"><div class="eicon">🔄</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxrq="1"><div class="eicon">✨</div><div><h4>المعادلة بالطلب</h4><span class="lv">اكتب اللي عايزه بالبلدي، والتطبيق يبني المعادلة جاهزة للنسخ</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxmap="1"><div class="eicon">🗺️</div><div><h4>خريطة إتقانك</h4><span class="lv">مستواك في كل قسم من كل أدوات التدريب، والخطوة الجاية ليك</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxsc="1"><div class="eicon">💼</div><div><h4>شغل حقيقي</h4><span class="lv">مهام شغل كاملة متعددة الخطوات بتتصحح بالمحرك: مرتبات، فواتير، تقارير</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxplan="1"><div class="eicon">📅</div><div><h4>خطة الـ30 يوم</h4><span class="lv">مهمة صغيرة كل يوم تغطي الماكسل كله في شهر، بسلسلة أيام وشارة إنجاز</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxprot="1"><div class="eicon">'+ico("lock")+'</div><div><h4>احمي الخانة</h4><span class="lv">اقفل المعادلات وافتح المدخلات بس'+(ptD?' · لقطت '+ptD+'/6':'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxclinic="1"><div class="eicon">'+ico("hospital")+'</div><div><h4>عيادة المعادلات</h4><span class="lv">الصق أي معادلة من شغلك: نكشف أشهر الغلطات ونصلّحها ونشرح السبب</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxiv="1"><div class="eicon">'+ico("briefcase")+'</div><div><h4>محاكي مقابلة الشغل</h4><span class="lv">8 أسئلة إكسل من مقابلات حقيقية: سيناريوهات وعملي، بتقييم وخطة مراجعة</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtr="1"><div class="eicon">'+ico("refresh")+'</div><div><h4>ترجمان المعادلات</h4><span class="lv">الصق معادلة إنجليزي يفككها ويشرحها لك بالبلدي، وسيط وسيط</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxrq="1"><div class="eicon">'+ico("sparkle")+'</div><div><h4>المعادلة بالطلب</h4><span class="lv">اكتب اللي عايزه بالبلدي، والتطبيق يبني المعادلة جاهزة للنسخ</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxmap="1"><div class="eicon">'+ico("map")+'</div><div><h4>خريطة إتقانك</h4><span class="lv">مستواك في كل قسم من كل أدوات التدريب، والخطوة الجاية ليك</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxsc="1"><div class="eicon">'+ico("briefcase")+'</div><div><h4>شغل حقيقي</h4><span class="lv">مهام شغل كاملة متعددة الخطوات بتتصحح بالمحرك: مرتبات، فواتير، تقارير</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxplan="1"><div class="eicon">'+ico("calendar")+'</div><div><h4>خطة الـ30 يوم</h4><span class="lv">مهمة صغيرة كل يوم تغطي الماكسل كله في شهر، بسلسلة أيام وشارة إنجاز</span></div><div class="st">‹</div></div>';
  var mistC=(store.mist||[]).length;
- h+='<div class="entry" data-mxmist="1"><div class="eicon">📓</div><div><h4>دفتر الغلطات</h4><span class="lv">'+(mistC?mistC+" غلطة مستنياك تعيدها وتفهمها":"كل غلطاتك متسجلة هنا عشان تعيدها وتتقنها")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxmist="1"><div class="eicon">'+ico("notebook")+'</div><div><h4>دفتر الغلطات</h4><span class="lv">'+(mistC?mistC+" غلطة مستنياك تعيدها وتفهمها":"كل غلطاتك متسجلة هنا عشان تعيدها وتتقنها")+'</span></div><div class="st">‹</div></div>';
  var srs=srStats();
- h+='<div class="entry" data-mxsr="1"><div class="eicon">🧠</div><div><h4>مراجعة متباعدة</h4><span class="lv">'+(srs.due?"عندك "+srs.due+" مراجعة مستنية النهاردة":srs.tot?"ذاكرتك مثبتة "+"<span dir=\"ltr\">"+srs.pct+"%</span>"+(srs.next?" — الجاية "+srWhen(srs.next):""):"راجع اللي اتعلمته على فترات عشان يثبت في ذاكرتك")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxsr="1"><div class="eicon">'+ico("brain")+'</div><div><h4>مراجعة متباعدة</h4><span class="lv">'+(srs.due?"عندك "+srs.due+" مراجعة مستنية النهاردة":srs.tot?"ذاكرتك مثبتة "+"<span dir=\"ltr\">"+srs.pct+"%</span>"+(srs.next?" — الجاية "+srWhen(srs.next):""):"راجع اللي اتعلمته على فترات عشان يثبت في ذاكرتك")+'</span></div><div class="st">‹</div></div>';
  var bdgUn=(store.bdg&&store.bdg.u)?Object.keys(store.bdg.u).length:0;
- h+='<div class="entry" data-mxbdg="1"><div class="eicon">🏅</div><div><h4>إنجازاتك وشاراتك</h4><span class="lv">'+(bdgUn?"فتحت "+bdgUn+" من "+MXL_BD.length+" شارة":"شارات بتتفتح لوحدها كل ما تتقدم — شوف قريب من أنهي")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxbdg="1"><div class="eicon">'+ico("medal")+'</div><div><h4>إنجازاتك وشاراتك</h4><span class="lv">'+(bdgUn?"فتحت "+bdgUn+" من "+MXL_BD.length+" شارة":"شارات بتتفتح لوحدها كل ما تتقدم — شوف قريب من أنهي")+'</span></div><div class="st">‹</div></div>';
  var cSt=certStats(),cLv=certLevel(cSt);
- h+='<div class="entry" data-mxcert="1"><div class="eicon">📜</div><div><h4>شهادة الماكسل</h4><span class="lv">'+(cLv?"شهادتك "+cLv.t+" "+cLv.i+" جاهزة — نزلها وشاركها":"شهادة إتقان باسمك بتترقى مع تقدمك — برونزية لحد دهبية")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxcert="1"><div class="eicon">'+ico("scroll")+'</div><div><h4>شهادة الماكسل</h4><span class="lv">'+(cLv?"شهادتك "+cLv.t+" "+cLv.i+" جاهزة — نزلها وشاركها":"شهادة إتقان باسمك بتترقى مع تقدمك — برونزية لحد دهبية")+'</span></div><div class="st">‹</div></div>';
  var capN=(store.cap&&store.cap.done)?capDone():0,capFin=!!(store.cap&&store.cap.fin);
- h+='<div class="entry" data-mxcap="1"><div class="eicon">🎓</div><div><h4>مشروع التخرج</h4><span class="lv">'+(capFin?"خلّصته — انت خريج الماكسل 🎓":cSt.overall>=50?(capN?"خطوة "+(capN+1)+" من 10 — كمّل مشروعك":"مفتوح ليك: 10 خطوات مترابطة على ميزانية حقيقية"):"بيتفتح عند إتقان 50% (انت "+cSt.overall+"%)")+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxlab="1"><div class="eicon">🧪</div><div><h4>معمل الدوال</h4><span class="lv">ملعب حر: غيّر الأرقام والمعادلات وشوف النتايج لحظيا</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxtpl="1"><div class="eicon">🗂️</div><div><h4>قوالب شغل جاهزة</h4><span class="lv">'+MXL_TPL.length+' شيتات حقيقية بالمعادلات — استخدمها وعدّلها على حالتك</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxqk="1"><div class="eicon">⏱️</div><div><h4>تحدي الـ60 ثانية</h4><span class="lv">5 أسئلة في 60 ثانية — رقم قياسي وسلسلة أيام</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxwk="1"><div class="eicon">📊</div><div><h4>تقرير الأسبوع</h4><span class="lv">حصيلتك في آخر 7 أيام + نصيحة للأسبوع الجاي</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxpz="1"><div class="eicon">🧩</div><div><h4>بازل الخلايا</h4><span class="lv">'+MXL_PZ.length+' شيتات معادلاتها اتخلطت — رجّع كل معادلة مكانها</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxpk="1"><div class="eicon">📈</div><div><h4>ستوديو الرسوم</h4><span class="lv">حوّل أرقامك لرسم بياني واحفظه صورة</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxsv="1"><div class="eicon">🎯</div><div><h4>هدف التوفير</h4><span class="lv">حدّد هدفك وسجّل ادخارك — وهنقولك هتوصل إمتى</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-mxteach="1"><div class="eicon">🗣️</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxcap="1"><div class="eicon">'+ico("grad")+'</div><div><h4>مشروع التخرج</h4><span class="lv">'+(capFin?"خلّصته — انت خريج الماكسل "+ico("grad"):cSt.overall>=50?(capN?"خطوة "+(capN+1)+" من 10 — كمّل مشروعك":"مفتوح ليك: 10 خطوات مترابطة على ميزانية حقيقية"):"بيتفتح عند إتقان 50% (انت "+cSt.overall+"%)")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxlab="1"><div class="eicon">'+ico("flask")+'</div><div><h4>معمل الدوال</h4><span class="lv">ملعب حر: غيّر الأرقام والمعادلات وشوف النتايج لحظيا</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxtpl="1"><div class="eicon">'+ico("folder")+'</div><div><h4>قوالب شغل جاهزة</h4><span class="lv">'+MXL_TPL.length+' شيتات حقيقية بالمعادلات — استخدمها وعدّلها على حالتك</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxqk="1"><div class="eicon">'+ico("clock")+'</div><div><h4>تحدي الـ60 ثانية</h4><span class="lv">5 أسئلة في 60 ثانية — رقم قياسي وسلسلة أيام</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxwk="1"><div class="eicon">'+ico("chart")+'</div><div><h4>تقرير الأسبوع</h4><span class="lv">حصيلتك في آخر 7 أيام + نصيحة للأسبوع الجاي</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxpz="1"><div class="eicon">'+ico("puzzle")+'</div><div><h4>بازل الخلايا</h4><span class="lv">'+MXL_PZ.length+' شيتات معادلاتها اتخلطت — رجّع كل معادلة مكانها</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxpk="1"><div class="eicon">'+ico("trend")+'</div><div><h4>ستوديو الرسوم</h4><span class="lv">حوّل أرقامك لرسم بياني واحفظه صورة</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxsv="1"><div class="eicon">'+ico("target")+'</div><div><h4>هدف التوفير</h4><span class="lv">حدّد هدفك وسجّل ادخارك — وهنقولك هتوصل إمتى</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxteach="1"><div class="eicon">'+ico("chat")+'</div><div><h4>اشرحها بأسلوبك</h4><span class="lv">اشرح الدالة بكلامك، والتطبيق يقيس فهمك للنقاط الأساسية</span></div><div class="st">‹</div></div>';
  var knA=0;MAXL_DATA.forEach(function(c2){c2.items.forEach(function(it){if(store.fc[it.n])knA++;});});
- h+='<div class="entry" data-mxfc="-1"><div class="eicon">🃏</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-mxfc="-1"><div class="eicon">'+ico("cards")+'</div><div><h4>بطاقات المراجعة — كل الدوال</h4><span class="lv">145 بطاقة فلاش كاردز على المكتبة كلها'+(knA?" · عارف "+knA+" منهم":"")+'</span></div><div class="st">‹</div></div>';
  mx$("#app").innerHTML=h;
  var rcE=mx$("#mxrace");if(rcE)rcE.onclick=mxlRaceIntro;
  mxBindCopy();
@@ -19310,21 +19313,21 @@ function mxlXpcFng(){
  if(fngSt.mode==="map"){
   var mx=0,mxi=null,tot=0;
   FNG_FINGERS.forEach(function(f){var n=fngRows(f).length;tot+=n;if(n>mx){mx=n;mxi=f;}});
-  h+='<div class="card"><h3 style="text-align:center">🖐 خريطة الأصابع</h3>'
+  h+='<div class="card"><h3 style="text-align:center">'+ico("hand")+' خريطة الأصابع</h3>'
   +'<div class="sub" style="text-align:center">الـ '+tot+' اختصار متقسمين على أصابعك على حسب الطباعة باللمس — المفتاح الأخير في الاختصار هو اللي بيحدد الصباع، وCtrl وShift وAlt بتتداس بإيدك التانية.</div>'
   +'<div class="sub" style="text-align:center;margin-top:4px">أنشط صباع عندك: <b>'+mxi.t+'</b> — مسؤول عن '+arC(mx,"اختصار","اختصارين","اختصارات")+'!</div></div>';
-  h+='<div class="fngHand"><div class="fngCol"><div class="sub" style="text-align:center;font-weight:800">✋ اليد الشمال</div>';
+  h+='<div class="fngHand"><div class="fngCol"><div class="sub" style="text-align:center;font-weight:800">'+ico("hand")+' اليد الشمال</div>';
   FNG_FINGERS.slice(0,4).forEach(function(f){
-   h+='<button class="fngF" data-fngf="'+f.id+'"><span style="font-size:20px">☝️</span><span style="flex:1"><b>'+f.t+'</b><br><small>'+arC(fngRows(f).length,"اختصار","اختصارين","اختصارات")+'</small></span></button>';
+   h+='<button class="fngF" data-fngf="'+f.id+'"><span style="font-size:20px">'+ico("finger")+'</span><span style="flex:1"><b>'+f.t+'</b><br><small>'+arC(fngRows(f).length,"اختصار","اختصارين","اختصارات")+'</small></span></button>';
   });
-  h+='</div><div class="fngCol"><div class="sub" style="text-align:center;font-weight:800">اليد اليمين 🤚</div>';
+  h+='</div><div class="fngCol"><div class="sub" style="text-align:center;font-weight:800">اليد اليمين '+ico("hand")+'</div>';
   FNG_FINGERS.slice(5).forEach(function(f){
-   h+='<button class="fngF" data-fngf="'+f.id+'"><span style="font-size:20px">☝️</span><span style="flex:1"><b>'+f.t+'</b><br><small>'+arC(fngRows(f).length,"اختصار","اختصارين","اختصارات")+'</small></span></button>';
+   h+='<button class="fngF" data-fngf="'+f.id+'"><span style="font-size:20px">'+ico("finger")+'</span><span style="flex:1"><b>'+f.t+'</b><br><small>'+arC(fngRows(f).length,"اختصار","اختصارين","اختصارات")+'</small></span></button>';
   });
   h+='</div></div>';
   var th=fngById("th");
-  h+='<button class="fngF" data-fngf="th" style="margin-top:8px;justify-content:center"><span style="font-size:20px">👍</span><span><b>'+th.t+'</b> — <small>'+arC(fngRows(th).length,"اختصار","اختصارين","اختصارات")+'</small></span></button>';
-  h+='<div class="sub" style="text-align:center;margin-top:8px;color:#64748b">دوس على أي صباع تشوف الاختصارات بتاعته وتتدرب عليها 👇</div>';
+  h+='<button class="fngF" data-fngf="th" style="margin-top:8px;justify-content:center"><span style="font-size:20px">'+ico("thumb")+'</span><span><b>'+th.t+'</b> — <small>'+arC(fngRows(th).length,"اختصار","اختصارين","اختصارات")+'</small></span></button>';
+  h+='<div class="sub" style="text-align:center;margin-top:8px;color:#64748b">دوس على أي صباع تشوف الاختصارات بتاعته وتتدرب عليها '+ico("finger")+'</div>';
   mx$("#app").innerHTML=h;
   mx$("#app").querySelectorAll("[data-fngf]").forEach(function(el){
    el.addEventListener("click",function(){fngSt={f:el.getAttribute("data-fngf"),mode:"d",i:0,sc:0,ans:null};mxlXpcFng();});
@@ -19334,13 +19337,13 @@ function mxlXpcFng(){
  var f=fngById(fngSt.f);
  var rows=fngRows(f);
  if(fngSt.mode==="d"){
-  h+='<div class="card"><h3 style="text-align:center">☝️ '+f.t+'</h3>'
+  h+='<div class="card"><h3 style="text-align:center">'+ico("finger")+' '+f.t+'</h3>'
   +'<div class="sub" style="text-align:center">الصباع ده مسؤول عن '+arC(rows.length,"اختصار","اختصارين","اختصارات")+' من اللي عندك:</div>';
   rows.forEach(function(r){
    h+='<div class="xpcRow"><span class="fngK">'+esc(r.k)+'</span><span class="xpcD">'+esc(r.d)+'</span></div>';
   });
-  if(rows.length>=2)h+='<button class="btn" id="fngGo" style="margin-top:10px">تدريب سريع ('+arC(Math.min(5,rows.length),"سؤال","سؤالين","أسئلة")+') 🎮</button>';
-  else h+='<div class="sub" style="text-align:center;margin-top:8px;color:#64748b">اختصار واحد بس — احفظه وخلاص 😄</div>';
+  if(rows.length>=2)h+='<button class="btn" id="fngGo" style="margin-top:10px">تدريب سريع ('+arC(Math.min(5,rows.length),"سؤال","سؤالين","أسئلة")+') '+ico("game")+'</button>';
+  else h+='<div class="sub" style="text-align:center;margin-top:8px;color:#64748b">اختصار واحد بس — احفظه وخلاص </div>';
   h+='<button class="btn g" id="fngBack" style="margin-top:8px">ارجع للخريطة</button></div>';
   mx$("#app").innerHTML=h;
   var gb=mx$("#fngGo");
@@ -19349,10 +19352,10 @@ function mxlXpcFng(){
   return;
  }
  if(fngSt.mode==="done"){
-  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+(fngSt.sc===fngSt.i?"🏆":"💪")+'</div>'
+  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+(fngSt.sc===fngSt.i?ico("trophy"):ico("thumb"))+'</div>'
   +'<div class="fngQ">جبت '+fngSt.sc+' من '+fngSt.i+'</div>'
   +'<div class="sub" style="text-align:center;margin-top:6px">'+(fngSt.sc===fngSt.i?f.t+' بقى جاهز! جرّب صباع تاني.':'راجع لستة '+f.t+' وارجع تاني.')+'</div>'
-  +'<button class="btn" id="fngAgain" style="margin-top:12px">تدريب تاني 🔁</button>'
+  +'<button class="btn" id="fngAgain" style="margin-top:12px">تدريب تاني '+ico("repeat")+'</button>'
   +'<button class="btn g" id="fngMap" style="margin-top:8px">ارجع للخريطة</button></div>';
   mx$("#app").innerHTML=h;
   mx$("#fngAgain").addEventListener("click",function(){fngSt.mode="q";fngSt.i=0;fngSt.sc=0;fngSt.ans=null;mxlXpcFng();});
@@ -19367,7 +19370,7 @@ function mxlXpcFng(){
  for(var d=1;d<rows.length&&opts.length<Math.min(4,rows.length);d++){var kk=rows[(fngSt.i+d)%rows.length].k;if(opts.indexOf(kk)===-1)opts.push(kk);}
  var cpos=fngSt.i%opts.length;
  var cur=opts[0];opts[0]=opts[cpos];opts[cpos]=cur;
- h+='<div class="card"><h3 style="text-align:center">☝️ تدريب '+f.t+'</h3>'
+ h+='<div class="card"><h3 style="text-align:center">'+ico("finger")+' تدريب '+f.t+'</h3>'
  +'<div class="card" style="margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;font-weight:700"><span>سؤال '+(fngSt.i+1)+' من '+len+'</span><span>النقاط: '+fngSt.sc+'</span></div>'
  +'<div class="sub" style="margin-top:8px">إيه الاختصار اللي بيعمل:</div>'
  +'<div class="fngQ">'+esc(row.d)+'</div>';
@@ -19380,9 +19383,9 @@ function mxlXpcFng(){
   h+='<button class="'+cls+'" data-fngo="'+oi+'"'+(fngSt.ans!==null?" disabled":"")+' style="direction:ltr;font-weight:700">'+esc(o)+'</button>';
  });
  if(fngSt.ans!==null){
-  if(opts[fngSt.ans]===row.k)h+='<div class="feedback ok">صح! '+f.t+' شغال 🎉</div>';
+  if(opts[fngSt.ans]===row.k)h+='<div class="feedback ok">صح! '+f.t+' شغال '+ico("party")+'</div>';
   else h+='<div class="feedback bad">غلط — الصح: <b dir="ltr">'+esc(row.k)+'</b></div>';
-  h+='<button class="btn" id="fngNext" style="margin-top:10px">'+(fngSt.i>=len-1?"النتيجة 🏁":"التالي ⬅")+'</button>';
+  h+='<button class="btn" id="fngNext" style="margin-top:10px">'+(fngSt.i>=len-1?"النتيجة "+ico("flag"):"التالي "+ico("arrowL"))+'</button>';
  }
  h+='</div></div>';
  mx$("#app").innerHTML=h;
@@ -19400,7 +19403,7 @@ function mxlXpcFng(){
 }
 
 // v183 «الاختصار النجاة» — 5-second real-situation reaction drill on the drawn keyboard
-MXL_XPC_PAGES.push({id:"res",icon:"🚨",t:"الاختصار النجاة",d:"موقف حقيقي بيحصل — وعندك 5 ثواني بس تدوس الاختصار الصح على الكيبورد قبل ما الموقف يقع"});
+MXL_XPC_PAGES.push({id:"res",icon:ico("warn"),t:"الاختصار النجاة",d:"موقف حقيقي بيحصل — وعندك 5 ثواني بس تدوس الاختصار الصح على الكيبورد قبل ما الموقف يقع"});
 var RES_SC=[
  {k:"Ctrl + Z",s:"راحت منك! مسحت عمود كامل فيه أرقام الشهر كله بالغلط — ارجع خطوة ورا بسرعة!"},
  {k:"Ctrl + S",s:"النور بيقطع كتير النهاردة وانت شغال بقالك ساعتين من غير حفظ — احفظ الشغل حالًا!"},
@@ -19433,20 +19436,20 @@ function mxlXpcRes(){
  +'.resQ{font-size:17px;font-weight:800;text-align:center;line-height:1.9;margin:8px 0 2px}'
  +'</style>';
  if(resRt.phase==="intro"){
-  h+='<div class="card" style="text-align:center"><h3>🚨 الاختصار النجاة</h3>'
+  h+='<div class="card" style="text-align:center"><h3>'+ico("warn")+' الاختصار النجاة</h3>'
   +'<div class="sub">10 مواقف حقيقية بتتحط فيها — وكل موقف ليه اختصار واحد بينقذك. عندك <b>5 ثواني بس</b> تدوس المفاتيح الصح على الكيبورد بالترتيب قبل ما الموقف يقع.</div>'
   +'<div class="sub" style="margin-top:6px">دوسة غلط أو وقت خلص = الموقع وقع، وهنوريك الصح ثانية وبعدين نكمل على طول. مفيش وقفة!</div>'
-  +'<button class="btn" id="resGo" style="margin-top:12px">يلا بينا 🎮</button></div>';
+  +'<button class="btn" id="resGo" style="margin-top:12px">يلا بينا '+ico("game")+'</button></div>';
   mx$("#app").innerHTML=h;
   mx$("#resGo").addEventListener("click",function(){resRt={phase:"q",pos:resRt.pos,qi:0,sc:0,prog:0,dl:null,tid:null,tid2:null};mxlXpcRes();});
   return;
  }
  if(resRt.qi>=10){
-  var v=resRt.sc>=9?"منقذ محترف! مفيش موقف ياخدك 🏆":(resRt.sc>=6?"رد فعلك كويس — لسه شوية تدريب 💪":"المواقف غلبتك المرة دي — جرّب تاني وخد بالك من الإضاءة البرتقالية 😅");
-  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+(resRt.sc>=9?"🏆":(resRt.sc>=6?"💪":"😅"))+'</div>'
+  var v=resRt.sc>=9?"منقذ محترف! مفيش موقف ياخدك "+ico("trophy"):(resRt.sc>=6?"رد فعلك كويس — لسه شوية تدريب "+ico("thumb"):"المواقف غلبتك المرة دي — جرّب تاني وخد بالك من الإضاءة البرتقالية ");
+  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+(resRt.sc>=9?ico("trophy"):(resRt.sc>=6?ico("thumb"):""))+'</div>'
   +'<div class="resQ">نجوت من '+arC(resRt.sc,"موقف","موقفين","مواقف")+' من 10</div>'
   +'<div class="sub" style="text-align:center;margin-top:6px">'+v+'</div>'
-  +'<button class="btn" id="resAgain" style="margin-top:12px">🔄 جولة جديدة (مواقف بترتيب مختلف)</button>'
+  +'<button class="btn" id="resAgain" style="margin-top:12px">'+ico("refresh")+' جولة جديدة (مواقف بترتيب مختلف)</button>'
   +'<button class="btn g" id="resBack" style="margin-top:8px">ارجع للقسم</button></div>';
   mx$("#app").innerHTML=h;
   mx$("#resAgain").addEventListener("click",function(){resRt={phase:"q",pos:resRt.pos+3,qi:0,sc:0,prog:0,dl:null,tid:null,tid2:null};mxlXpcRes();});
@@ -19463,7 +19466,7 @@ function mxlXpcRes(){
   h+='<span class="xpcSlot'+(si<resRt.prog?" xpcSlotOn":"")+'">'+(si<resRt.prog?esc(seq[si]):"؟")+'</span>';
  }
  h+='</div>';
- if(resRt.phase==="ok")h+='<div class="feedback ok">نجوت! 🎉 '+esc(sc.k)+' في وقتها.</div>';
+ if(resRt.phase==="ok")h+='<div class="feedback ok">نجوت! '+ico("party")+' '+esc(sc.k)+' في وقتها.</div>';
  else if(resRt.phase==="no")h+='<div class="feedback bad">الموقف وقع! الصح كان: <b dir="ltr">'+esc(sc.k)+'</b> — المفاتيح الصح مضوّية برتقاني تحت، خد بالك منها للموقف الجاي.</div>';
  h+='<div class="xpcKbd">';
  XPC_KBD.forEach(function(r2){
@@ -19508,7 +19511,7 @@ function mxlXpcRes(){
 }
 
 // v184 «الكومبو الأسبوعي» — 3 shortcuts a week, drilled back-to-back as one movement; 3 perfect runs in a row bank it
-MXL_XPC_PAGES.push({id:"cmb",icon:"🧩",t:"الكومبو الأسبوعي",d:"3 اختصارات جديدة كل أسبوع تتدرب عليهم ورا بعض كحركة واحدة — ظبط الكومبو 3 مرات ورا بعض ويتحسب في مجموعتك"});
+MXL_XPC_PAGES.push({id:"cmb",icon:ico("puzzle"),t:"الكومبو الأسبوعي",d:"3 اختصارات جديدة كل أسبوع تتدرب عليهم ورا بعض كحركة واحدة — ظبط الكومبو 3 مرات ورا بعض ويتحسب في مجموعتك"});
 function cmbWeek(){return Math.floor(Date.now()/604800000);}
 function cmbCombo(){
  var pool=xpcPrsPool();
@@ -19535,24 +19538,24 @@ function mxlXpcCmb(){
  +'.cmbStepOn{background:var(--mint);color:var(--green2)}'
  +'</style>';
  if(cmbRt.phase==="home"){
-  h+='<div class="card" style="text-align:center"><h3>🧩 كومبو الأسبوع ده</h3>'
+  h+='<div class="card" style="text-align:center"><h3>'+ico("puzzle")+' كومبو الأسبوع ده</h3>'
   +'<div class="sub">3 اختصارات بتتدرب عليهم ورا بعض كأنهم حركة واحدة. ظبط الكومبو كامل <b>3 مرات ورا بعض</b> من غير ولا دوسة غلط ويتحسب في مجموعتك — وبيتجدد بـ 3 جداد كل أسبوع.</div></div>'
   +'<div class="card">';
   combo.forEach(function(r,ci){
    h+='<div class="xpcRow"><span class="fngK" style="display:inline-block;background:#1e293b;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px;white-space:nowrap;direction:ltr">'+(ci+1)+'. '+esc(r.k)+'</span><span class="xpcD">'+esc(r.d)+'</span></div>';
   });
-  h+='</div><div class="card" style="text-align:center"><div class="sub">مظبوط ورا بعض: <b>'+st.streak+' من 3</b> · 🏅 مجموع الكومبوهات: <b>'+st.total+'</b></div>'
-  +'<button class="btn" id="cmbGo" style="margin-top:10px">ابدأ التدريب 🎮</button></div>';
+  h+='</div><div class="card" style="text-align:center"><div class="sub">مظبوط ورا بعض: <b>'+st.streak+' من 3</b> · '+ico("medal")+' مجموع الكومبوهات: <b>'+st.total+'</b></div>'
+  +'<button class="btn" id="cmbGo" style="margin-top:10px">ابدأ التدريب '+ico("game")+'</button></div>';
   mx$("#app").innerHTML=h;
   mx$("#cmbGo").addEventListener("click",function(){cmbRt={phase:"q",ci:0,prog:0,miss:false,flash:null};mxlXpcCmb();});
   return;
  }
  if(cmbRt.phase==="done"){
   var perf=!cmbRt.miss;
-  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+(perf?(st.streak===0?"🏅":"🎯"):"😅")+'</div>'
-  +'<div class="cmbQ">'+(perf?(st.streak===0?"الكومبو دخل مجموعتك! 🏅":"كومبو مظبوط من غير ولا غلطة!"):"كملت الكومبو بس في دوسة غلطت — السلسلة رجعت صفر")+'</div>'
-  +'<div class="sub" style="text-align:center;margin-top:6px">مظبوط ورا بعض: <b>'+st.streak+' من 3</b> · 🏅 مجموع الكومبوهات: <b>'+st.total+'</b></div>'
-  +'<button class="btn" id="cmbAgain" style="margin-top:12px">🔁 تاني</button>'
+  h+='<div class="card" style="text-align:center"><div style="font-size:44px">'+(perf?(st.streak===0?ico("medal"):ico("target")):"")+'</div>'
+  +'<div class="cmbQ">'+(perf?(st.streak===0?"الكومبو دخل مجموعتك! "+ico("medal"):"كومبو مظبوط من غير ولا غلطة!"):"كملت الكومبو بس في دوسة غلطت — السلسلة رجعت صفر")+'</div>'
+  +'<div class="sub" style="text-align:center;margin-top:6px">مظبوط ورا بعض: <b>'+st.streak+' من 3</b> · '+ico("medal")+' مجموع الكومبوهات: <b>'+st.total+'</b></div>'
+  +'<button class="btn" id="cmbAgain" style="margin-top:12px">'+ico("repeat")+' تاني</button>'
   +'<button class="btn g" id="cmbBack" style="margin-top:8px">ارجع للقسم</button></div>';
   mx$("#app").innerHTML=h;
   mx$("#cmbAgain").addEventListener("click",function(){cmbRt={phase:"q",ci:0,prog:0,miss:false,flash:null};mxlXpcCmb();});
