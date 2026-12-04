@@ -106,13 +106,20 @@ function strength(c){var rec=(c.records&&c.records[0]&&c.records[0].summary)||""
 function samp(c){var rec=(c&&c.records&&c.records[0]&&c.records[0].summary)||"",m=rec.match(/^(\d+)-(\d+)-(\d+)/),n=m?(+m[1]+ +m[2]+ +m[3]):0,f=(c&&c.form)?String(c.form).length:0;return Math.max(n,f);}
 function probs(sh,sa){var dr=(sh-sa)*260+70;var pe=1/(1+Math.pow(10,-dr/400));var pd=0.27-0.08*Math.min(1,Math.abs(dr)/400);return {h:(1-pd)*pe,d:pd,a:(1-pd)*(1-pe)};}
 function oddsOf(p){function o(x){return Math.max(1.03,Math.round(100/(x*1.07))/100);}return {h:o(p.h),d:o(p.d),a:o(p.a)};}
-function pickMeta(m,pk){var g=markets(m);for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++)if(g[i].i[j][0]===pk)return {o:g[i].i[j][2],p:g[i].i[j][3]};return {o:1,p:null};}
+function mdlOf(m){if(!m||!m.mlh)return null;var c={},k;for(k in m)c[k]=m[k];c.lh=m.mlh;c.la=m.mla;if(m.mdp)c.p=m.mdp;return c;}
+function pMap(m){var mm=mdlOf(m)||m,g=markets(mm),o={};for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++)o[g[i].i[j][0]]=g[i].i[j][3];return o;}
+function pickMeta(m,pk){var g=markets(m),o=1,p=null,mdl=!!mdlOf(m);
+  for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++)if(g[i].i[j][0]===pk){o=g[i].i[j][2];p=g[i].i[j][3];}
+  if(mdl){var q=pMap(m);if(q[pk]!=null)p=q[pk];}
+  return {o:o,p:p,mdl:mdl};}
 function anLine(m){var a=(m&&m.nh)||0,b=(m&&m.na)||0,n=Math.min(a,b),mx=Math.max(a,b),lv=m&&m.state==="in",pre=lv?"لحظية حسب النتيجة والوقت · ":"";
   if(n>=5)return {ok:1,t:pre+"عينة "+adg(n)+" ماتش لكل فريق"};
   if(mx>0)return {ok:0,t:pre+"عينة صغيرة ("+adg(n>0?n:mx)+" ماتش)، النسبة تقريبية"};
   return {ok:0,t:pre+"مفيش نتايج قديمة كفاية، النسبة تقديرية"};}
-function pctHtml(p,sz){if(p==null||!(p>=0))return "";var c=p<0.35?"#e0a35a":p>=0.6?"#6fe0a0":"var(--ink3)";
-  return '<span style="display:block;font-size:'+(sz||11)+'px;font-weight:800;color:'+c+';line-height:1.25">'+adg(Math.round(p*100))+'٪</span>'+(p<0.35?'<span style="display:block;font-size:9px;font-weight:600;color:#e0a35a;line-height:1.2">فرصة ضعيفة</span>':'');}
+function pctHtml(p,o,sz){if(p==null||!(p>=0))return "";var c=p<0.35?"#e0a35a":p>=0.6?"#6fe0a0":"var(--ink3)";
+  var im=(o&&o>0)?1/o:null,mk="";
+  if(im!=null){var d=Math.abs(p-im);mk=(d>0.25)?'<span style="display:block;font-size:8.5px;color:#e0a35a;line-height:1.2">تقدير غير معاير</span>':(d<0.06)?'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">مطابق للسوق</span>':'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">السوق '+adg(Math.round(im*100))+'٪</span>';}
+  return '<span style="display:block;font-size:'+(sz||11)+'px;font-weight:800;color:'+c+';line-height:1.25">'+adg(Math.round(p*100))+'٪</span>'+mk+(p<0.35?'<span style="display:block;font-size:9px;font-weight:600;color:#e0a35a;line-height:1.2">فرصة ضعيفة</span>':'');}
 function pmf(l,n){var a=[Math.exp(-l)];for(var i=1;i<=n;i++)a.push(a[i-1]*l/i);return a;}
 function mtx(lh,la,N){var ph=pmf(lh,N),pa=pmf(la,N),M=[];for(var i=0;i<=N;i++){M.push([]);for(var j=0;j<=N;j++)M[i].push(ph[i]*pa[j]);}return M;}
 function sumP(M,f){var t=0;for(var i=0;i<M.length;i++)for(var j=0;j<M[i].length;j++)if(f(i,j))t+=M[i][j];return t;}
@@ -501,7 +508,7 @@ function viewToday(){
     h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(m.state==="pre"?(lockChip(m.t)?' · '+lockChip(m.t):(cdText(m.t)?' · <span class="cd">'+cdText(m.t)+'</span>':"")):"")+'</span><span>'+tag+susRing(m)+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button>'+remBtn(m)+'</span></div>'+gfFlash(m)+'<div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
     if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:12px;color:#f6c54d">\u25cf مباشر '+(m.min!=null?m.min+"\u2032":"")+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
     h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div>'+(fin?'':leg+'<div class="odds">');
-    if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){var o1=pickMeta(m,p[0]);h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+o1.o.toFixed(2)+'"><small>'+p[1]+'</small><b>'+o1.o.toFixed(2)+'</b>'+pctHtml(o1.p,10)+'</button>';});
+    if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){var o1=pickMeta(m,p[0]);h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+o1.o.toFixed(2)+'"><small>'+p[1]+'</small><b>'+o1.o.toFixed(2)+'</b>'+pctHtml(o1.p,o1.o,10)+'</button>';});
     if(!fin)h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
     if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:12px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
     h+=(fin?'':'</div>')+crowdBlock(m)+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ‹':'كل الأسواق ‹')+'</button></div>';
@@ -563,7 +570,7 @@ function todayCard(){var now=Date.now(),td=cDay(now),idx={};LGS.forEach(function
      +(mp?'<span class="note" style="margin:0;color:#38d98a;white-space:nowrap">\u2713 توقعت</span>':'<button class="btn gold" data-tpick="'+esc(m.id)+'|'+pk+'" style="flex:none;height:44px;padding:0 12px;font-size:13px">'+esc(pickText(m,pk).replace(/^[^:]*: /,""))+'</button>')+'</div>';});
   return h+(dn===l.length?'<div class="note" style="margin:6px 0 0">خلصت توقعات النهاردة. '+(function(){var tm=cDay(now+864e5),c=LIST.filter(function(m){return m.state==="pre"&&cDay(m.t)===tm;}).length;return c?'بكرة فيه '+(c===1?'ماتش':c===2?'ماتشين':c+(c<=10?' ماتشات':' ماتش'))+'، ارجع تشوفهم.':'ارجع بكرة لماتشات جديدة.';})()+'</div>':'<div class="note" style="margin:6px 0 0">دوس على الزرار يفتحلك القسيمة وإنت اللي بتأكد.</div>')+'</div>';}
 function podCard(){var m=podOf();if(!m)return"";var o=canBet(m,Date.now());
-  return '<div class="match pod"><div class="mt"><span>أصعب ماتش في التوقع</span><span>'+hhmm(m.t)+'</span></div><div style="font-weight:800;margin:4px 0"><bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi></div><div class="note" style="margin:0 0 8px">الأودز متقاربة، يعني مفيش فايز واضح. توقعك إيه؟</div><div class="odds">'+[["h","1"],["d","تعادل"],["a","2"]].map(function(p){var o2=pickMeta(m,p[0]);return '<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(o?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+o2.o.toFixed(2)+'</b>'+pctHtml(o2.p,10)+'</button>';}).join("")+'</div></div>';}
+  return '<div class="match pod"><div class="mt"><span>أصعب ماتش في التوقع</span><span>'+hhmm(m.t)+'</span></div><div style="font-weight:800;margin:4px 0"><bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi></div><div class="note" style="margin:0 0 8px">الأودز متقاربة، يعني مفيش فايز واضح. توقعك إيه؟</div><div class="odds">'+[["h","1"],["d","تعادل"],["a","2"]].map(function(p){var o2=pickMeta(m,p[0]);return '<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(o?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+o2.o.toFixed(2)+'</b>'+pctHtml(o2.p,o2.o,10)+'</button>';}).join("")+'</div></div>';}
 var GP={};
 function loadGP(c){var ids=[];LIST.forEach(function(m){if(m.done&&m.state==="post"&&ids.length<60)ids.push(m.id);});if(!ids.length){GP[c]={rows:[]};return;}
   api("/crowd",{ids:ids,code:c,done:true}).then(function(j){var mp=j.map||{},rows=[];LIST.forEach(function(m){var e=mp[m.id];if(!e||!m.done)return;var top=Math.max(e.h,e.d,e.a),ks=["h","d","a"].filter(function(k){return e[k]===top;});if(ks.length!==1)return;var res=m.hg>m.ag?"h":m.hg===m.ag?"d":"a";rows.push({m:m,pick:ks[0],ok:ks[0]===res,n:e.n});});rows.sort(function(a,b){return b.m.t-a.m.t;});GP[c]={rows:rows};render();}).catch(function(){GP[c]={rows:[]};render();});}
@@ -690,8 +697,9 @@ function detailSheet(id){
       b.sel.filter(function(q){return q.m===id;}).forEach(function(q){h+='<div class="sel-item"><div>'+esc(lbText(q))+'<small>أودز '+(+q.odd||b.odds).toFixed(2)+'</small></div>'+tg+'</div>';});});
     h+='</div>';}
   if(m.done)h+='<div class="mkt" id="dstats"></div>';
+  var PM=pMap(m);
   if(!m.done)markets(m).forEach(function(g){h+='<div class="mkt"><div class="mkh">'+esc(g.t)+'</div><div class="odds" style="grid-template-columns:repeat('+g.c+',1fr)">';
-    g.i.forEach(function(x){h+='<button class="od'+(inSlip(id,x[0])?" sel":"")+'" '+(open?"":"disabled")+' data-dpick="'+id+'|'+x[0]+'"><small style="font-size:12px">'+esc(x[1])+'</small><b>'+x[2].toFixed(2)+'</b>'+pctHtml(x[3],11)+'</button>';});h+='</div></div>';});
+    g.i.forEach(function(x){h+='<button class="od'+(inSlip(id,x[0])?" sel":"")+'" '+(open?"":"disabled")+' data-dpick="'+id+'|'+x[0]+'"><small style="font-size:12px">'+esc(x[1])+'</small><b>'+x[2].toFixed(2)+'</b>'+pctHtml(PM[x[0]]!=null?PM[x[0]]:x[3],x[2],11)+'</button>';});h+='</div></div>';});
   if(slip.length)h+='<button class="slipbtn" data-dslip style="position:sticky;bottom:0">قسيمة التوقعات ('+slip.length+') · أودز '+slipOdds().toFixed(2)+'</button>';
   closeSheet();var sh=openSheet(h);sh.querySelector(".sheet").scrollTop=y;statsPanel(m,id);
 }
