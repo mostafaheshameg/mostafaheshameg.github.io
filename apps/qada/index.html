@@ -136,7 +136,7 @@ function ramCard(T){var d=toRam();if(d===null||d<=0)return "";var t='<div class=
  return t+'</div>';}
 function render(){
  var T=totals(),h='<div class="wrap"><header class="top"><h1>قضاء الصيام</h1></header>';
- h+='<div class="card three"><div><div class="tots">لسه عليك</div><div class="big">'+ai(T.left)+'</div></div><div><div class="tots">صمت قضاء</div><div class="big">'+ai(T.q)+'</div></div><div><div class="tots">صمت تطوع</div><div class="big">'+ai(T.v)+'</div></div></div>';
+ h+='<div class="card three"><div><div class="tots">لسه عليك</div><div class="big">'+(T.left?ai(T.left):"—")+'</div></div><div><div class="tots">صمت قضاء</div><div class="big">'+(T.q?ai(T.q):"—")+'</div></div><div><div class="tots">صمت تطوع</div><div class="big">'+(T.v?ai(T.v):"—")+'</div></div></div>';
  h+=ramCard(T);
  var lg=st.log.filter(function(e){return e.d===today();})[0];
  var tgt=st.yr.slice().sort(function(a,b){return a.id<b.id?-1:1;}).filter(function(y){return y.n-done(y.id)>0;})[0];
