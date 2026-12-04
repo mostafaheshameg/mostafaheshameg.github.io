@@ -537,5 +537,23 @@ button{font-family:inherit}
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=18" defer></script>
 <script src="../mh-ads.js" defer></script>
+
+<style id="pn-howto-link-css">
+#pnHowto{margin:14px auto 4px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;min-height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+#pnHowto:active{background:rgba(255,255,255,.12)}
+</style>
+<script id="pn-howto-link">
+(function(){
+  function go(){
+    var f=document.querySelector('footer');
+    if(!f||document.getElementById('pnHowto'))return;
+    var b=document.createElement('button');
+    b.id='pnHowto';b.type='button';b.innerHTML='<span aria-hidden="true">؟</span> طريقة اللعب';
+    b.addEventListener('click',function(){var h=document.getElementById('helpBtn');if(h)h.click();});
+    f.parentNode.insertBefore(b,f);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "daragat-v14";
-const RUNTIME = "daragat-rt-v3";
+const VERSION = "daragat-v15";
+const RUNTIME = "daragat-rt-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/Baloo_Bhaijaan_2-ar.woff2"];
 
 self.addEventListener("install", (e) => {

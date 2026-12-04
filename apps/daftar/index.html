@@ -238,6 +238,7 @@ li.tx{
 .footnote{text-align:center;font-size:12px;color:var(--ink3);padding:26px 0 90px}
 .site-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:11px;color:var(--ink3);margin-top:10px}
 .site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit;text-decoration:underline}
+footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 .mhx-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}
 .tag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;background:var(--accent-soft);color:var(--accent)}
 .tag.upd{background:#fff3d6;color:#8a5a00}
@@ -259,7 +260,6 @@ li.tx{
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 <meta property="og:title" content="دفتر الحساب"><meta property="og:description" content="دفتر بسيط يسجّل فلوسك عند الناس وفلوس الناس عندك، ويحسب الرصيد لوحده."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/daftar/"><style>.seo-intro{max-width:520px;margin:0 auto;padding:24px 18px;font-family:inherit;line-height:1.8}.seo-intro h1{font-size:22px;margin:0 0 8px}.seo-intro li{margin:4px 0}</style><style>footer.site-foot{margin-bottom:96px}.footnote{padding-bottom:170px}</style><style>.chipsrow{scrollbar-width:none}.chipsrow::-webkit-scrollbar{display:none}@media (max-width:340px){.chip .v{font-size:14px;white-space:nowrap}.balance .big{font-size:28px}}
-footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 
@@ -278,13 +278,13 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 
 <script src="https://mostafaheshameg.github.io/auth.js"></script>
-<script src="/mh-admin.js"></script>
+<script src="/mh-admin.js?v=2" defer></script>
 <script>
 window.MHX_CFG={noEn:1};
 window.MHX_DICT={"دفتر الحساب":"Account Ledger","الإعدادات":"Settings","الحساب":"Account","الشكل":"Theme","ليك عند الناس":"Owed to you","عليك للناس":"You owe","الناس":"People","الحركات":"Transactions","حساب جديد":"New account","نسخة احتياطية":"Backup","استرجاع نسخة":"Restore","مسح كل البيانات":"Erase all data","الكل":"All","متأخر":"Overdue","جديد":"New","التذكيرات":"Reminders"};
 </script>
 <script src="/mh-extras.js?v=13" defer></script>
-<script src="/mh-notify.js?v=3" defer></script>
+<script src="/mh-notify.js?v=4" defer></script>
 <script>
 (function(){
 "use strict";

@@ -114,13 +114,92 @@ function applyCloud(o){if(o&&typeof o==="object"){if(+o.goal>0&&+o.goal<=40)st.g
 window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save();}catch(e){}}});
 load();render();
 window.addEventListener("load",function(){if(window.MHAuth){try{MHAuth.init({appId:"mayya",getData:function(){return st;},applyData:applyCloud});if(window.MHAdmin){MHAdmin.init({appId:"mayya"});}}catch(e){}}});
+window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
 })();
 </script>
 <script src="/auth.js"></script>
-<script src="/mh-admin.js"></script>
-<script src="/mh-notify.js?v=3" defer></script>
+<script src="/mh-admin.js?v=2" defer></script>
+<script src="/mh-notify.js?v=4" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
 <script src="/mh-digits.js?v=18" defer></script>
+
+<style id="my-pro-css">
+#myGoalQuick{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;max-width:360px}
+#myGoalQuick span{font-size:.86rem;opacity:.75}
+#myGoalQuick button{width:46px;height:46px;border-radius:14px;border:1px solid rgba(0,0,0,.12);background:transparent;color:inherit;font-size:1.2rem;font-weight:800;font-family:inherit;cursor:pointer}
+#myGoalQuick button:active{background:rgba(0,0,0,.07)}
+#myNtf{margin:14px 0 0;padding:14px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08))}
+#myNtf h2{margin:0 0 4px;font-size:.95rem}
+#myNtf p{margin:0 0 10px;font-size:.78rem;opacity:.65;line-height:1.7}
+#myNtf .nrow{display:flex;gap:8px}
+#myNtf button{flex:1 1 0;min-height:46px;border-radius:13px;border:none;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer;background:var(--accent,#0369a1);color:#fff}
+#myNtf button.ghost{background:transparent;color:inherit;border:1px solid rgba(0,0,0,.14)}
+#myToast{position:fixed;inset-inline:16px;bottom:22px;z-index:9999;background:#111;color:#fff;padding:12px 16px;border-radius:14px;font-size:.85rem;text-align:center}
+</style>
+<script id="my-pro-js">
+(function(){
+  var testAt=0;
+  function toast(m){var d=document.createElement('div');d.id='myToast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}},2400)}
+  function M(){return window.__MY||null}
+  function provider(){
+    var m=M();if(!m)return[];
+    var out=[],now=Date.now(),t=m.key(new Date()),c=m.cnt(t),left=Math.max(0,m.st.goal-c);
+    if(left>0){
+      for(var h=9;h<=21;h+=2){
+        var d=new Date();d.setHours(h,0,0,0);
+        if(d.getTime()>now+60000)out.push({id:'w'+m.key(d)+'-'+h,at:d.getTime(),title:'ميّه 💧',body:'لسه فاضل '+m.ai(left)+' كوباية النهارده — اشرب كوباية دلوقتي'});
+      }
+    }
+    if(testAt>now)out.push({id:'mytest'+testAt,at:testAt,title:'التذكير شغال ✓',body:'ده تذكير تجريبي من تطبيق ميّه'});
+    return out;
+  }
+  function register(){if(window.MHN&&MHN.provider){try{MHN.provider(provider)}catch(e){}}}
+  function on(){return !!(window.MHN&&MHN.enabled&&MHN.enabled())}
+  function supported(){return !!(window.MHN&&MHN.supported&&MHN.supported())}
+  function quick(){
+    var m=M();var cta=document.querySelector('.cta');
+    if(!m||!cta||document.getElementById('myGoalQuick'))return;
+    var d=document.createElement('div');d.id='myGoalQuick';
+    d.innerHTML='<button type="button" data-g="-1" aria-label="قلل الهدف">−</button><span>هدفك <b>'+m.ai(m.st.goal)+'</b> كوباية</span><button type="button" data-g="1" aria-label="زود الهدف">+</button>';
+    cta.parentNode.insertBefore(d,cta.nextSibling);
+    d.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      var mm=M();if(!mm)return;
+      var g=mm.st.goal+(+b.dataset.g);
+      if(g<1||g>40){toast('الهدف من ١ لـ٤٠ كوباية');return}
+      mm.st.goal=g;mm.save();mm.render();toast('الهدف بقى '+mm.ai(g)+' كوباية');
+    });
+  }
+  function card(){
+    var wrap=document.querySelector('.wrap');
+    if(!wrap||document.getElementById('myNtf'))return;
+    var box=document.createElement('div');box.id='myNtf';
+    var en=on();
+    box.innerHTML='<h2>تذكير الشرب</h2><p>'+(supported()?'هنفكّرك كل ساعتين من ٩ الصبح لـ٩ بالليل لو لسه مكمّلتش هدفك. بيشتغل من الموبايل من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب تفتح التطبيق من الموبايل.' )+'</p>'+
+      '<div class="nrow"><button type="button" id="myNtfTgl">'+(en?'اقفل التذكير':'شغّل التذكير')+'</button>'+
+      '<button type="button" class="ghost" id="myNtfTest">اختبر التذكير</button></div>';
+    var det=wrap.querySelector('details'); if(det)wrap.insertBefore(box,det); else wrap.appendChild(box);
+    box.querySelector('#myNtfTgl').addEventListener('click',function(){
+      if(!window.MHN){toast('الإشعارات مش متاحة هنا');return}
+      MHN.toggle(function(state){
+        if(state){register();toast('التذكير شغّلناه — هتلاقي إشعار كل ساعتين')}
+        else toast('التذكير اتقفل');
+        var c=document.getElementById('myNtf');if(c)c.querySelector('#myNtfTgl').textContent=on()?'اقفل التذكير':'شغّل التذكير';
+      });
+    });
+    box.querySelector('#myNtfTest').addEventListener('click',function(){
+      if(!window.MHN){toast('الإشعارات مش متاحة هنا');return}
+      if(!on()){toast('شغّل التذكير الأول');return}
+      testAt=Date.now()+5000;register();toast('هيوصل إشعار تجريبي خلال ٥ ثواني');
+    });
+  }
+  function paint(){quick();card()}
+  function boot(){register();paint();var t=null,mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(paint,250)});mo.observe(document.body,{childList:true,subtree:true})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)register()});
+})();
+</script>
+
 </body>
 </html>
