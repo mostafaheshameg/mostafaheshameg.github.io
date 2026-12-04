@@ -53,8 +53,10 @@
     };
     fix();
     document.addEventListener('DOMContentLoaded', fix);
-    setTimeout(fix, 1500);
-    setTimeout(fix, 4000);
+    setTimeout(fix, 1200);
+    setTimeout(fix, 3000);
+    /* Apps that re-render their footer after the first paint: keep the year Latin. */
+    var ticks = 0, iv = setInterval(function () { fix(); if (++ticks > 12) clearInterval(iv); }, 700);
   } catch (x) {}
 
   var reDigit = /[٠-٩۰-۹٫٬]/;
