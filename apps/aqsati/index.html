@@ -7,7 +7,7 @@
 <meta name="description" content="احسب قسطك الشهري وتابع اللي دفعته واللي فاضل، من غير نت.">
 <meta name="theme-color" content="#1d4ed8">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -75,16 +75,18 @@ label.f input{width:100%;height:var(--tap);border:1px solid var(--line);border-r
 .months li.paid{background:var(--pos-soft);border-color:transparent}
 .months li .tick{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent}
 .months li.paid .tick{background:var(--pos);border-color:var(--pos);color:#fff}
+.months li.part{background:var(--accent-soft);border-color:transparent}
+.months li.part .tick{background:var(--accent);border-color:var(--accent);color:#fff}
+.months li .m small{display:block;font-size:11.5px;color:var(--ink3);font-weight:700;margin-top:2px}
 .months li .m{flex:1}
 .hint{font-size:12.5px;color:var(--ink3);margin-top:10px}
 .footnote{font-size:12px;color:var(--ink3);text-align:center;margin:22px 0 0}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
-footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
 .toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:.96;pointer-events:auto}.toast button{pointer-events:auto;min-height:44px;min-width:44px;background:none;border:0;color:#e9a62b;font-size:13px;font-weight:800;margin-inline-start:12px;cursor:pointer;font-family:inherit}
 
-.tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin-inline-start:6px;vertical-align:middle;background:var(--accent);color:#fff}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin-inline-start:6px;vertical-align:middle;background:var(--accent);color:#fff}
 .tag.upd{background:var(--pos);padding:3px 10px;margin-inline-end:8px;margin-inline-start:0;line-height:1.5}
 .tag:not(.upd):not(.late):not(.soon){display:none}h3 .tag.tag.tag{display:inline-block}
 .tag.late{background:var(--neg)}
@@ -101,6 +103,7 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 .cmph{font-weight:800;margin:10px 0 2px;color:var(--accent)}.cmpc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.8}.cmpc.win{border-color:#0f7a4a;background:rgba(15,122,74,.08)}.cmpv{margin-top:8px;font-weight:800;font-size:16px;text-align:center;color:#0f7a4a}.cmpv small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
 </style>
 <meta property="og:title" content="أقساطي"><meta property="og:description" content="احسب قسطك الشهري وتابع اللي دفعته واللي فاضل، من غير نت."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/aqsati/"><style>.seo-intro{max-width:520px;margin:0 auto;padding:24px 18px;font-family:inherit;line-height:1.8}.seo-intro h1{font-size:22px;margin:0 0 8px}.seo-intro li{margin:4px 0}</style><style>footer.site-foot{margin-bottom:96px}</style><style>.mhx-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}
+footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 
 .empty{margin-bottom:calc(env(safe-area-inset-bottom) + 88px)}
 
@@ -110,7 +113,7 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 .fab-hide .fab{opacity:0;pointer-events:none}
 </style></head>
 <body>
-<div id="view"><div class="seo-intro"><h1>أقساطي</h1><p>أقساطي تطبيق مجاني بالعربي لمتابعة أقساط الموبايل والأجهزة والسيارة وغيرها. سجّل كل قسط وشوف المدفوع والمتبقي وميعاد القسط الجاي.</p><ul><li>احسب القسط الشهري من السعر والمقدم وعدد الشهور.</li><li>علّم كل شهر دفعته وتابع المتبقي.</li><li>تنبيه قبل ميعاد القسط الجاي.</li><li>شاركه أو صدّره لإكسل.</li><li>شغال أوفلاين وبياناتك على جهازك.</li></ul><p>© 2026 Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
+<div id="view"><div class="seo-intro"><h1>أقساطي</h1><p>أقساطي تطبيق مجاني بالعربي لمتابعة أقساط الموبايل والأجهزة والسيارة وغيرها. سجّل كل قسط وشوف المدفوع والمتبقي وميعاد القسط الجاي.</p><ul><li>احسب القسط الشهري من السعر والمقدم وعدد الشهور.</li><li>علّم كل شهر دفعته وتابع المتبقي.</li><li>تنبيه قبل ميعاد القسط الجاي.</li><li>شاركه أو صدّره لإكسل.</li><li>شغال أوفلاين وبياناتك على جهازك.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
 <script src="/auth.js"></script>
 <script src="/mh-admin.js?v=2" defer></script>
 <script>window.MHX_CFG={noEn:1};window.MHX_DICT={"أقساطي":"My Installments","الإعدادات":"Settings","قسط جديد":"New installment","القسط الجاي":"Next installment","القسط الشهري الكلي":"Total monthly payment","إجمالي المتبقي":"Total remaining","عدد الأقساط":"Installments","الأقساط":"Installments","لسه مفيش أقساط":"No installments yet","ضيف أول قسط":"Add first installment","حفظ القسط":"Save","اسم الحاجة":"Item name","السعر الكلي":"Total price","المقدم":"Down payment","عدد الشهور":"Months","يبدأ من شهر":"Starts in","الجهة (اختياري)":"Vendor (optional)","ملاحظة (اختياري)":"Note (optional)","يوم الاستحقاق من الشهر":"Due day of month","تعديل":"Edit","مشاركة":"Share","امسح القسط":"Delete","التنبيهات":"Notifications","فعّل":"Enable","الحساب":"Account","الشكل":"Theme","تلقائي":"Auto","فاتح":"Light","غامق":"Dark","متأخر":"Late","قريب":"Soon","جديد":"New","تم تحديثه لـ":"Updated:","تمام":"OK","الجديد في أقساطي":"What's new","دخلك الشهري (اختياري)":"Monthly income (optional)","نسخة احتياطية":"Backup","تنزيل":"Download","استرجاع":"Restore","مسح":"Wipe","النهارده":"Today","بكرة":"Tomorrow","ج.م":"EGP","خلص":"Done","الأقرب موعد":"Soonest","بالاسم":"By name","الأكبر متبقي":"Largest remaining","ابحث عن قسط":"Search"};</script>
@@ -131,14 +134,22 @@ var nf=new Intl.NumberFormat("ar-EG");
 function money(n){ return nf.format(Math.round(Math.abs(n)))+" ج.م"; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-function load(){ try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&Array.isArray(o.plans)) store=o; } }catch(e){} }
+function load(){ try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&Array.isArray(o.plans)){
+  /* القديم كان true/false لكل شهر. بقى مبلغ: true = القسط كامل، false = صفر. */
+  o.plans.forEach(function(p){ if(Array.isArray(p.paid)){ p.paid=p.paid.map(function(v){ if(v===true) return Math.round(planMonthly(p)*100)/100; if(v===false||v==null) return 0; return Math.max(0,+v||0); }); } });
+  store=o; } } }catch(e){} }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } }
 function planMonthly(p){ var fin=Math.max(0,(+p.total||0)-(+p.down||0)); var fee=+p.feePct||0; var m=Math.max(1,+p.months||1); return fin*(1+fee/100)/m; }
-function paidCount(p){ return (p.paid||[]).filter(Boolean).length; }
+function paidAmt(p,i){ var v=(p.paid||[])[i]; var m=planMonthly(p); if(v===true) return m; if(v===false||v==null) return 0; return Math.max(0,Math.min(m,+v||0)); }
+function isFull(p,i){ return paidAmt(p,i)>=planMonthly(p)-0.5; }
+function paidSum(p){ var s=0,t=Math.max(1,+p.months||1); for(var i=0;i<t;i++) s+=paidAmt(p,i); return s; }
+function planTotal(p){ return planMonthly(p)*Math.max(1,+p.months||1); }
+function leftAmt(p){ return Math.max(0,planTotal(p)-paidSum(p)); }
+function paidCount(p){ var k=0,t=Math.max(1,+p.months||1); for(var i=0;i<t;i++) if(isFull(p,i)) k++; return k; }
 function leftCount(p){ return Math.max(0,(+p.months||0)-paidCount(p)); }
 function totals(){
   var monthly=0, left=0;
-  store.plans.forEach(function(p){ var m=planMonthly(p), l=leftCount(p); monthly+=l>0?m:0; left+=m*l; });
+  store.plans.forEach(function(p){ var m=planMonthly(p), l=leftCount(p); monthly+=l>0?m:0; left+=leftAmt(p); });
   return {monthly:monthly,left:left};
 }
 var VER="2.0";
@@ -148,7 +159,7 @@ function dueDate(p,i){
   var y=b.getFullYear(), m=b.getMonth()+i, dim=new Date(y,m+1,0).getDate();
   return new Date(y,m,Math.min(Math.max(1,+p.dueDay||1),dim));
 }
-function nextIdx(p){ var n=Math.max(1,+p.months||1); for(var i=0;i<n;i++){ if(!(p.paid&&p.paid[i])) return i; } return -1; }
+function nextIdx(p){ var n=Math.max(1,+p.months||1); for(var i=0;i<n;i++){ if(!isFull(p,i)) return i; } return -1; }
 function daysTo(d){ return Math.round((startOfDay(d)-startOfDay(new Date()))/86400000); }
 function nextInfo(p){ var i=nextIdx(p); if(i<0) return null; var d=dueDate(p,i); return {i:i,date:d,days:daysTo(d)}; }
 function dz(n){n=Math.abs(n);return n===1?"يوم":n===2?"يومين":(n>=3&&n<=10)?n+" أيام":n+" يوم";}
@@ -210,14 +221,14 @@ function renderHome(){
     var na=nextInfo(a), nb=nextInfo(b); return (na?na.days:9e6)-(nb?nb.days:9e6);
   });
   var list = arr.length ? '<ul class="plans">'+arr.map(function(p){
-    var m=planMonthly(p), pc=paidCount(p), total=Math.max(1,+p.months||1), pct=Math.min(100,Math.round(pc/total*100));
+    var m=planMonthly(p), pc=paidCount(p), total=Math.max(1,+p.months||1), pct=Math.min(100,Math.round(paidSum(p)/Math.max(1,planTotal(p))*100));
     var finished=pc>=total, n=nextInfo(p), tag="", pay="";
     if(n&&n.days<0) tag='<span class="tag late">متأخر</span>'; else if(n&&n.days<=3) tag='<span class="tag soon">قريب</span>';
     if(n) pay='<button class="paynow" data-pay="'+p.id+'">✓ دفعت قسط '+esc(monthLabel(p.start,n.i))+'</button>';
     return '<li class="plan" data-open="'+p.id+'" role="button" tabindex="0">'
       + '<div class="ptop"><div class="pname">'+esc(p.name)+tag+'</div><div class="pamt'+(finished?' done':'')+'">'+(finished?"خلص":money(m)+" / شهر")+'</div></div>'
       + (p.vendor?'<div class="psub">'+esc(p.vendor)+'</div>':'')
-      + '<div class="psub">'+pc+' من '+total+' شهر · فاضل '+money(m*Math.max(0,total-pc))+(n?' · الجاي '+dayLabel(n.date)+' ('+rel(n.days)+')':'')+'</div>'
+      + '<div class="psub">'+pc+' من '+total+' شهر · فاضل '+money(leftAmt(p))+(n?' · الجاي '+dayLabel(n.date)+' ('+rel(n.days)+')':'')+'</div>'
       + '<div class="bar"><i style="width:'+pct+'%"></i></div>'+pay
       + '</li>';
   }).join("")+'</ul>' : (store.plans.length?'<div class="empty"><p>مفيش نتيجة للبحث.</p></div>':"");
@@ -239,7 +250,7 @@ function renderHome(){
       + '<div class="sectionhead"><h2>الأقساط</h2>'+(store.plans.length?'<span class="count">'+store.plans.length+' حاجة</span>':'')+'</div>'
       + tools + list + empty
       + '<div class="footnote">كل حاجة بتتحسب على موبايلك، والتطبيق شغال من غير نت.'
-        + '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
+        + '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
     + '</main>'
     + '<button class="fab" data-newplan>'+I.plus+'قسط جديد</button>';
   var qb=document.getElementById("qBox"), sb=document.getElementById("sortBox");
@@ -326,33 +337,60 @@ function receiptLog(p){
   sheetEl.querySelectorAll("[data-rr]").forEach(function(b){b.addEventListener("click",function(){var r=L[+b.dataset.rr];payPng(p,r.i,sendPng,r);});});
   sheetEl.querySelector("#rlBack").addEventListener("click",function(){renderPlan(p.id);});
 }
-function shareReceiptImg(p){var last=-1;(p.paid||[]).forEach(function(v,k){if(v)last=k;});if(last<0){toast("لسه مفيش قسط مدفوع");return;}
+function shareReceiptImg(p){var last=-1;for(var q=0;q<Math.max(1,+p.months||1);q++){if(paidAmt(p,q)>0)last=q;}if(last<0){toast("لسه مفيش قسط مدفوع");return;}
   var rec={ts:Date.now(),i:last,pc:paidCount(p)};p.receipts=p.receipts||[];p.receipts.push(rec);if(p.receipts.length>60)p.receipts.shift();save();
   payPng(p,last,function(b){if(!b){toast("مقدرتش أعمل الإيصال");return;}var f=null;try{f=new File([b],"receipt.png",{type:"image/png"});}catch(e){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
     var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="receipt.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الإيصال نزل كصورة");});}
+function paySheet(p,mi){
+  var m=planMonthly(p), t=Math.max(1,+p.months||1);
+  mi=(mi==null||mi<0||mi>=t)?0:mi;
+  var opts="";
+  for(var i=0;i<t;i++){ opts+='<option value="'+i+'"'+(i===mi?" selected":"")+'>'+esc(monthLabel(p.start,i))+' · فاضل '+money(Math.max(0,m-paidAmt(p,i)))+'</option>'; }
+  openSheet('<h3>دفعة جزئية</h3>'
+    + '<label class="f"><span>الشهر</span><select id="psM" style="width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit">'+opts+'</select></label>'
+    + '<label class="f"><span>المبلغ اللي دفعته</span><input id="psA" type="text" inputmode="decimal" placeholder="0"></label>'
+    + '<div style="display:flex;gap:8px"><button class="btn ghost" id="psH" style="flex:1">نص القسط</button><button class="btn ghost" id="psF" style="flex:1">القسط كامل</button></div>'
+    + '<button class="btn" id="psOk" style="width:100%;margin-top:8px">حفظ</button>'
+    + '<div class="hint">المبلغ بيتسجل على الشهر اللي تختاره، والباقي بيفضل مستحق. القسط الشهري '+money(m)+'.</div>');
+  var sel=sheetEl.querySelector("#psM"), inp=sheetEl.querySelector("#psA");
+  var rest=function(){ var i=+sel.value; return Math.max(0,m-paidAmt(p,i)); };
+  sheetEl.querySelector("#psH").addEventListener("click",function(){ inp.value=String(Math.round(rest()/2)); });
+  sheetEl.querySelector("#psF").addEventListener("click",function(){ inp.value=String(Math.round(rest())); });
+  sel.addEventListener("change",function(){ inp.value=""; });
+  sheetEl.querySelector("#psOk").addEventListener("click",function(){
+    var i=+sel.value, v=cNum(inp);
+    if(!(v>0)){ toast("اكتب المبلغ اللي دفعته"); return; }
+    p.paid=p.paid||[];
+    p.paid[i]=Math.min(m,paidAmt(p,i)+v);
+    save(); buzz(); closeSheet(); renderHome(); renderPlan(p.id);
+    toast(isFull(p,i)?"الشهر ده اتسدد كامل ✓":"اتسجلت دفعة "+money(v));
+  });
+}
 function renderPlan(id){
   var p=null; store.plans.forEach(function(x){ if(x.id===id) p=x; });
   if(!p) return renderHome();
   var m=planMonthly(p), total=Math.max(1,+p.months||1), pc=paidCount(p);
   var rows="";
   for(var i=0;i<total;i++){
-    var on=!!(p.paid&&p.paid[i]);
-    rows+='<li class="'+(on?"paid":"")+'" data-month="'+i+'"><span class="tick">✓</span><span class="m">'+esc(monthLabel(p.start,i))+'</span><span>'+money(m)+'</span></li>';
+    var a=paidAmt(p,i), on=isFull(p,i), part=a>0&&!on;
+    rows+='<li class="'+(on?"paid":"")+(part?" part":"")+'" data-month="'+i+'"><span class="tick">'+(part?"◐":"✓")+'</span><span class="m">'+esc(monthLabel(p.start,i))+(part?'<small>دفعت '+money(a)+' · فاضل '+money(Math.max(0,m-a))+'</small>':'')+'</span><span>'+money(m)+'</span></li>';
   }
   openSheet('<h3>'+esc(p.name)+'</h3>'
-    + '<div class="preview">القسط الشهري <b>'+money(m)+'</b><br>مدفوع '+pc+' من '+total+' · فاضل '+money(m*Math.max(0,total-pc))+'<div style="height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px"><i style="display:block;height:100%;width:'+Math.round(pc/total*100)+'%;background:var(--accent)"></i></div>'+(pc>=total?'خلّصت القسط كله':'آخر قسط: '+esc(monthLabel(p.start,total-1)))+'</div>'
+    + '<div class="preview">القسط الشهري <b>'+money(m)+'</b><br>مدفوع '+pc+' من '+total+' · دفعت '+money(paidSum(p))+' من '+money(planTotal(p))+' · فاضل '+money(leftAmt(p))+'<div style="height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px"><i style="display:block;height:100%;width:'+Math.round(pc/total*100)+'%;background:var(--accent)"></i></div>'+(pc>=total?'خلّصت القسط كله':'آخر قسط: '+esc(monthLabel(p.start,total-1)))+'</div>'
     + (p.vendor||p.note?'<div class="hint" style="margin:0 0 10px">'+(p.vendor?esc(p.vendor):"")+(p.vendor&&p.note?" · ":"")+(p.note?esc(p.note):"")+'</div>':'')
     + '<div class="hint" style="margin:0 0 10px">يوم الاستحقاق كل شهر: '+(+p.dueDay||1)+'</div>'
     + (function(){var left=total-pc,fee=+p.feePct||0;if(left<1||!(fee>0))return "";var rem=m*left,feePart=rem*fee/(100+fee);
         return '<div class="preview" style="margin-bottom:10px">لو سدّدت الباقي كله دلوقتي: <b>'+money(rem)+'</b><br>منهم مصاريف <b>'+money(feePart)+'</b> ممكن توفّرها لو الجهة شالتها. اسألهم قبل ما تدفع.</div>';})()
+    + '<button class="btn ghost" id="partPay" style="width:100%;margin:0 0 8px">دفعة جزئية (أي مبلغ) <span class="tag">جديد</span></button>'
     + '<ul class="months">'+rows+'</ul>'
     + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" id="editPlan" style="flex:1">تعديل <span class="tag">جديد</span></button><button class="btn ghost" id="shPlan" style="flex:1">مشاركة</button></div>'
     + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" id="rcptPlan" style="flex:1">إيصال آخر قسط (صورة)</button>'+((p.receipts&&p.receipts.length)?'<button class="btn ghost" id="rcptLog" style="flex:1">سجل الإيصالات ('+p.receipts.length+')</button>':'')+'</div>'
     + (pc<total?'<button class="btn ghost" id="allPaid" style="width:100%;margin-top:6px">علّم كل الأقساط مدفوعة</button>':'')
     + '<button class="btn ghost" id="delPlan" style="width:100%;margin-top:6px;color:var(--neg)">امسح القسط</button>'
-    + '<div class="hint">دوس على أي شهر علّم عليه إنك دفعته.</div>');
+    + '<div class="hint">دوس على أي شهر علّم عليه إنك دفعته كامل. لو دفعت جزء، استخدم «دفعة جزئية».</div>');
   sheetEl.querySelector("#editPlan").addEventListener("click",function(){ newPlanSheet(p); });
+  var pp=sheetEl.querySelector("#partPay"); if(pp) pp.addEventListener("click",function(){ paySheet(p,nextIdx(p)); });
   sheetEl.querySelector("#rcptPlan").addEventListener("click",function(){ shareReceiptImg(p); setTimeout(function(){renderPlan(id);},300); });
   var rl=sheetEl.querySelector("#rcptLog"); if(rl) rl.addEventListener("click",function(){ receiptLog(p); });
   sheetEl.querySelector("#shPlan").addEventListener("click",function(){
@@ -363,13 +401,13 @@ function renderPlan(id){
   sheetEl.querySelector(".months").addEventListener("click",function(e){
     var li=e.target.closest("[data-month]"); if(!li) return;
     var i=+li.dataset.month;
-    p.paid=p.paid||[]; p.paid[i]=!p.paid[i];
+    p.paid=p.paid||[]; p.paid[i]=isFull(p,i)?0:planMonthly(p);
     save(); buzz(); renderPlan(id); renderHome();
   });
   var ap=sheetEl.querySelector("#allPaid");
   if(ap)ap.addEventListener("click",function(){
     if(ap.dataset.armed!=="1"){ap.dataset.armed="1";ap.textContent="متأكد؟ دوس تاني";setTimeout(function(){ap.dataset.armed="";ap.textContent="علّم كل الأقساط مدفوعة";},2500);return;}
-    var snapAll=JSON.stringify(store);p.paid=p.paid||[];for(var k=0;k<total;k++)p.paid[k]=true;save();buzz();renderPlan(id);renderHome();toast("القسط اتسدد بالكامل","تراجع",function(){store=JSON.parse(snapAll);save();renderHome();renderPlan(id);});
+    var snapAll=JSON.stringify(store);p.paid=p.paid||[];for(var k=0;k<total;k++)p.paid[k]=planMonthly(p);save();buzz();renderPlan(id);renderHome();toast("القسط اتسدد بالكامل","تراجع",function(){store=JSON.parse(snapAll);save();renderHome();renderPlan(id);});
   });
   sheetEl.querySelector("#delPlan").addEventListener("click",function(){
     var b=this;
@@ -457,7 +495,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="impBtn" style="height:42px;padding:0 14px">استرجاع</button><input id="impFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">التطبيق شغال أوفلاين، وبياناتك متخزنة على جهازك بس. الإصدار '+VER+' · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
+    + '<div class="hint">التطبيق شغال أوفلاين، وبياناتك متخزنة على جهازك بس. الإصدار '+VER+' · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
 
   sheetEl.querySelector("#acctBtn").addEventListener("click",function(){ closeSheet(); if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
   var _adb=sheetEl.querySelector("#admb");if(_adb)_adb.addEventListener("click",function(){ closeSheet(); if(window.MHAdmin) MHAdmin.open(); });
@@ -556,7 +594,7 @@ function whatsNew(){
 document.addEventListener("click",function(e){
   var pb=e.target.closest("[data-pay]");
   if(pb){ e.stopPropagation(); var pl=null; store.plans.forEach(function(x){ if(x.id===pb.dataset.pay) pl=x; });
-    if(pl){ var i=nextIdx(pl); if(i>=0){ pl.paid=pl.paid||[]; pl.paid[i]=true; save(); buzz(); renderHome(); toast("تمام، القسط اتسجل"); } } return; }
+    if(pl){ var i=nextIdx(pl); if(i>=0){ pl.paid=pl.paid||[]; pl.paid[i]=planMonthly(pl); save(); buzz(); renderHome(); toast("تمام، القسط اتسجل"); } } return; }
   if(e.target.closest("[data-whatsnew]")){ whatsNew(); return; }
 },true);
 
