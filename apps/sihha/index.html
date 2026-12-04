@@ -53,7 +53,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .empty b{display:block;color:var(--ink2);font-size:13.5px;font-weight:600;margin-bottom:4px}
 .sub{font-size:12px;font-weight:600;color:var(--ink2);margin:0 0 8px}
 .dw{position:relative}.dw #dt{width:100%;cursor:pointer;font-size:14px;font-weight:600;min-height:50px}.dw #dtp{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-footer.site{position:static;margin-top:22px;background:transparent;color:var(--ink3);border-top:1px solid var(--line);font-size:11px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 12px;padding:14px 8px;text-align:center;line-height:1.8}
+footer.site{position:static;margin-top:22px;background:transparent;color:var(--ink3);border-top:1px solid var(--line);font-size:11px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:14px 8px;text-align:center;line-height:1.8}
 footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:var(--ink2);text-decoration:none}
 </style>
@@ -70,12 +70,14 @@ footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:va
   </div>
   <div id="rowP">
     <div class="two">
-      <div><div class="lbl">الضغط العالي (الانقباضي)</div><input id="sys" type="text" inputmode="numeric" min="50" max="260" placeholder="١٢٠"></div>
-      <div><div class="lbl">الضغط الواطي (الانبساطي)</div><input id="dia" type="text" inputmode="numeric" min="30" max="160" placeholder="٨٠"></div>
+      <div><div class="lbl">الضغط العالي (الانقباضي)</div><input id="sys" type="text" inputmode="numeric" min="50" max="260"></div>
+      <div><div class="lbl">الضغط الواطي (الانبساطي)</div><input id="dia" type="text" inputmode="numeric" min="30" max="160"></div>
     </div>
+    <div class="hintx" style="margin-top:6px;font-size:11.5px;color:var(--ink3)">مثال: ضغط ١٢٠/٨٠ الصبح</div>
   </div>
   <div id="rowS" style="display:none">
-    <div class="lbl">قراءة السكر (مجم/دل)</div><input id="sg" type="text" inputmode="numeric" min="30" max="600" placeholder="١٠٠">
+    <div class="lbl">قراءة السكر (مجم/دل)</div><input id="sg" type="text" inputmode="numeric" min="30" max="600">
+    <div class="hintx" style="margin-top:6px;font-size:11.5px;color:var(--ink3)">مثال: سكر ١٠٠ مجم فاطر</div>
     <div class="lbl">القراءة دي إيه؟</div>
     <select id="ctx">
       <option value="f">فاطر (صايم)</option>
