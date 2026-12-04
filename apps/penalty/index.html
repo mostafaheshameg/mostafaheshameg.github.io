@@ -238,7 +238,7 @@
     w.innerHTML=SVG[name]||''; return w;
   }
   function toAr(s){ return String(s).replace(/[0-9]/g,function(d){ return ARD[+d]; }); }
-  var ARSKIP='input,textarea,select,script,style,.code,[data-noar],[dir="ltr"]';
+  var ARSKIP='input,textarea,select,script,style,.code,[data-noar],[dir="ltr"],.site-foot';
   function arFix(root){
     try{
       if(!root) return;
