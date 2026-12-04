@@ -7,7 +7,7 @@
 <meta name="description" content="دفتر بسيط يسجّل فلوسك عند الناس وفلوس الناس عندك، ويحسب الرصيد لوحده.">
 <meta name="theme-color" content="#0f766e">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -238,9 +238,8 @@ li.tx{
 .footnote{text-align:center;font-size:12px;color:var(--ink3);padding:26px 0 90px}
 .site-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:11px;color:var(--ink3);margin-top:10px}
 .site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit;text-decoration:underline}
-footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 .mhx-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}
-.tag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;background:var(--accent-soft);color:var(--accent)}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;background:var(--accent-soft);color:var(--accent)}
 .tag.upd{background:#fff3d6;color:#8a5a00}
 :root[data-theme="dark"] .tag.upd{background:#3a2d0c;color:#f2c14e}
 .chase{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:13px;color:var(--ink2)}.chase button{min-height:44px}.chase b{color:var(--ink)}.chase span{flex:1;min-width:0}.chase button{flex:none;height:34px;padding:0 12px;border-radius:99px;border:0;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px}
@@ -252,14 +251,23 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 .stats h4{margin:0 0 8px;font-size:14px;font-weight:800}
 .stats .srow{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0;color:var(--ink2)}
 .stats .srow b{color:var(--ink)}
+.archcard .archrow{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-top:1px solid rgba(0,0,0,.07)}
+.archcard .archrow:first-of-type{border-top:0;padding-top:2px}
+.archcard .ar1,.archcard .ar2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.archcard .ar1{justify-content:flex-start;gap:10px}
+.archcard .ar1 b{font-size:14px;font-weight:800;color:var(--ink)}
+.archcard .ar1 span{font-size:11.5px;color:var(--ink3)}
+.archcard .ar2 .num{font-size:13.5px;color:var(--ink)}
+.archcard .archrow .btn{min-height:44px;padding:0 14px;font-size:13px}
 .alertbar{background:var(--neg-soft);color:var(--neg);border-radius:16px;padding:11px 14px;margin:0 0 12px;font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;cursor:pointer}
-.lateb{display:inline-block;font-size:10.5px;font-weight:800;background:var(--neg-soft);color:var(--neg);padding:1px 7px;border-radius:99px;margin-inline-start:6px}
+.lateb{display:inline-block;font-size:11.5px;font-weight:800;background:var(--neg-soft);color:var(--neg);padding:1px 7px;border-radius:99px;margin-inline-start:6px}
 .toast .undo{margin-inline-start:12px;color:#7ee0d2;font-weight:800;pointer-events:auto;cursor:pointer;text-decoration:underline}
 .toast.on{pointer-events:auto}
 .tx .body{cursor:pointer}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 <meta property="og:title" content="دفتر الحساب"><meta property="og:description" content="دفتر بسيط يسجّل فلوسك عند الناس وفلوس الناس عندك، ويحسب الرصيد لوحده."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/daftar/"><style>.seo-intro{max-width:520px;margin:0 auto;padding:24px 18px;font-family:inherit;line-height:1.8}.seo-intro h1{font-size:22px;margin:0 0 8px}.seo-intro li{margin:4px 0}</style><style>footer.site-foot{margin-bottom:96px}.footnote{padding-bottom:170px}</style><style>.chipsrow{scrollbar-width:none}.chipsrow::-webkit-scrollbar{display:none}@media (max-width:340px){.chip .v{font-size:14px;white-space:nowrap}.balance .big{font-size:28px}}
+footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 
@@ -271,7 +279,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 .fab-hide .fab{opacity:0;pointer-events:none}
 </style></head>
 <body>
-<div id="view"><div class="seo-intro"><h1>دفتر الحساب</h1><p>دفتر الحساب تطبيق مجاني بالعربي لتسجيل الديون بينك وبين الأصحاب والعملاء والجيران. سجّل كل مبلغ ليك عند حد أو عليك لحد، والتطبيق يحسب الرصيد الصافي لكل شخص وللدفتر كله.</p><ul><li>أضف شخص وسجّل حركة: إقراض، اقتراض، أو سداد.</li><li>شوف الرصيد الصافي لكل شخص ولكل الدفتر في لحظة.</li><li>ابعت تذكير مهذّب بالواتساب لمن عليه فلوس.</li><li>صدّر الدفتر لملف إكسل أو نسخة احتياطية.</li><li>شغال بدون إنترنت، وبياناتك محفوظة على جهازك.</li></ul><p>© 2026 Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
+<div id="view"><div class="seo-intro"><h1>دفتر الحساب</h1><p>دفتر الحساب تطبيق مجاني بالعربي لتسجيل الديون بينك وبين الأصحاب والعملاء والجيران. سجّل كل مبلغ ليك عند حد أو عليك لحد، والتطبيق يحسب الرصيد الصافي لكل شخص وللدفتر كله.</p><ul><li>أضف شخص وسجّل حركة: إقراض، اقتراض، أو سداد.</li><li>شوف الرصيد الصافي لكل شخص ولكل الدفتر في لحظة.</li><li>ابعت تذكير مهذّب بالواتساب لمن عليه فلوس.</li><li>صدّر الدفتر لملف إكسل أو نسخة احتياطية.</li><li>شغال بدون إنترنت، وبياناتك محفوظة على جهازك.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <div class="toast" id="toast"></div>
@@ -397,6 +405,44 @@ function monthStats(){
   var wa=0,wb=0,wn=0,lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()-6);var li=lim.getFullYear()+"-"+("0"+(lim.getMonth()+1)).slice(-2)+"-"+("0"+lim.getDate()).slice(-2);
   store.tx.forEach(function(t){ if(!t.wo&&(t.date||"")>=li){ wn++; if(t.type==="due") wa+=t.amount; else wb+=t.amount; } });
   return {a:a,b:b,top:top,tb:tb,wa:wa,wb:wb,wn:wn};
+}
+
+/* ---------- \u0623\u0631\u0634\u064a\u0641 \u0627\u0644\u0634\u0647\u0648\u0631 ---------- */
+var AR_MONTHS = ['\u064a\u0646\u0627\u064a\u0631','\u0641\u0628\u0631\u0627\u064a\u0631','\u0645\u0627\u0631\u0633','\u0623\u0628\u0631\u064a\u0644','\u0645\u0627\u064a\u0648','\u064a\u0648\u0646\u064a\u0648','\u064a\u0648\u0644\u064a\u0648','\u0623\u063a\u0633\u0637\u0633','\u0633\u0628\u062a\u0645\u0628\u0631','\u0623\u0643\u062a\u0648\u0628\u0631','\u0646\u0648\u0641\u0645\u0628\u0631','\u062f\u064a\u0633\u0645\u0628\u0631'];
+function arYear(y) { try { return new Intl.NumberFormat('ar-EG', { useGrouping: false }).format(Number(y)); } catch (e) { return String(y); } }
+function archLabel(ym) {
+  var parts = String(ym || '').split('-');
+  var idx = (Number(parts[1]) || 1) - 1;
+  if (idx < 0 || idx > 11) idx = 0;
+  return AR_MONTHS[idx] + ' ' + arYear(parts[0]);
+}
+function archList() { return Array.isArray(store.arch) ? store.arch : []; }
+function archClose() {
+  var ym = todayISO().slice(0, 7);
+  if (archList().some(function (x) { return x.ym === ym; })) { toast('\u0627\u0644\u0634\u0647\u0631 \u062f\u0647 \u0645\u062a\u0642\u0641\u0644 \u0641\u064a \u0627\u0644\u0623\u0631\u0634\u064a\u0641 \u0628\u0627\u0644\u0641\u0639\u0644'); return; }
+  var ms = monthStats();
+  var n = store.tx.filter(function (t) { return (t.date || '').slice(0, 7) === ym; }).length;
+  if (!n) { toast('\u0645\u0641\u064a\u0634 \u062d\u0631\u0643\u0627\u062a \u0627\u0644\u0634\u0647\u0631 \u062f\u0647 \u0639\u0634\u0627\u0646 \u062a\u062a\u0642\u0641\u0644'); return; }
+  store.arch = archList();
+  store.arch.unshift({ ym: ym, a: ms.a, b: ms.b, n: n, at: Date.now() });
+  store.arch = store.arch.slice(0, 24);
+  save(); renderHome(); toast('\u0627\u0644\u0634\u0647\u0631 \u0627\u062a\u0642\u0641\u0644 \u0641\u064a \u0627\u0644\u0623\u0631\u0634\u064a\u0641');
+}
+function archDel(ym) {
+  store.arch = archList().filter(function (x) { return x.ym !== ym; });
+  save(); renderHome(); toast('\u0627\u062a\u0634\u0627\u0644 \u0645\u0646 \u0627\u0644\u0623\u0631\u0634\u064a\u0641');
+}
+function arNum(n) { try { return new Intl.NumberFormat('ar-EG', { useGrouping: false }).format(Number(n) || 0); } catch (e) { return String(n); } }
+function archHtml() {
+  var A = archList();
+  if (!A.length) return '';
+  return '<div class="stats archcard"><h4>\u0623\u0631\u0634\u064a\u0641 \u0627\u0644\u0634\u0647\u0648\u0631</h4>' + A.map(function (x) {
+    return '<div class="archrow">'
+      + '<div class="ar1"><b>' + archLabel(x.ym) + '</b><span>' + arNum(x.n) + ' \u062d\u0631\u0643\u0629</span></div>'
+      + '<div class="ar2"><span class="num">+' + money(x.a) + ' \u00b7 \u2212' + money(x.b) + '</span>'
+      + '<button class="btn ghost" data-archdel="' + x.ym + '" aria-label="\u0645\u0633\u062d \u0634\u0647\u0631 ' + archLabel(x.ym) + ' \u0645\u0646 \u0627\u0644\u0623\u0631\u0634\u064a\u0641">\u0645\u0633\u062d</button></div>'
+      + '</div>';
+  }).join('') + '</div>';
 }
 /* ---------- تقرير الشهر ---------- */
 function mkLabel(mk){
@@ -600,7 +646,7 @@ document.addEventListener("click",function(e){
   e.stopPropagation();e.preventDefault();var id=el.getAttribute("data-proof");
   pGet(id,function(u){
     if(!u){toast("الصورة مش موجودة");return;}
-    openSheet('<h3 id="sheetTitle">صورة الإيصال</h3><div style="text-align:center;margin:0 0 12px"><img src="'+u+'" alt="" style="max-width:100%;max-height:50vh;border-radius:12px"></div><div class="rowbtns"><button class="btn danger wide" id="pdelb">مسح الصورة</button></div>');
+    openSheet('<h3 id="sheetTitle">صورة الإيصال</h3><div style="text-align:center;margin:0 0 12px"><img src="'+u+'" alt="صورة المرفق" loading="lazy" onerror="this.remove()" style="max-width:100%;max-height:50vh;border-radius:12px"></div><div class="rowbtns"><button class="btn danger wide" id="pdelb">مسح الصورة</button></div>');
     document.getElementById("pdelb").addEventListener("click",function(){pDel(id);closeSheet();renderPerson(store.tx.filter(function(t){return t.id===id;}).map(function(t){return t.personId;})[0]||"");});
   });
 },true);
@@ -924,15 +970,17 @@ function renderHome(){
           + (ms.wn?'<div class="srow"><span>آخر 7 أيام ('+ms.wn+(ms.wn===1?' حركة':ms.wn===2?' حركتين':ms.wn<=10?' حركات':' حركة')+')</span><b class="num">+'+money(ms.wa)+' · −'+money(ms.wb)+'</b></div>':'')
           + (ms.top?'<div class="srow"><span>أكتر واحد عليه فلوس</span><b>'+esc(ms.top.name)+' · '+money(ms.tb)+'</b></div>':'')
           + (store.people.length>1?'<button class="btn ghost wide" data-ledgerimg="1" style="margin-top:10px;height:44px">شارك الحساب كله كصورة</button>':'')
+          + '<button class="btn ghost wide" data-arch="1" style="margin-top:8px;height:44px">أقفل الشهر ده في الأرشيف</button>'
           + '</div>'; })() : '')
       + (store.tx.length ? '<div class="actions" style="margin:0 0 10px"><button class="btn ghost wide" data-report style="height:44px">تقرير الشهر</button></div>' : '')
       + (store.people.length>1 ? '<div class="chipsrow">'
           + [["all","الكل"],["pos","ليك عندهم"],["neg","عليك ليهم"],["late","متأخرين"]].map(function(c){ return '<button data-filt="'+c[0]+'" class="'+(filt===c[0]?"on":"")+'">'+c[1]+'</button>'; }).join("")
           + '</div>' : '')
       + (store.people.length>3 ? '<div class="searchrow"><div class="searchbox">'+I.search+'<input id="q" type="search" placeholder="دوّر على حد" value="'+esc(searchQ)+'" autocomplete="off"></div></div>' : '')
+      + archHtml()
       + '<div class="sectionhead"><h2>الناس</h2><span class="count">'+store.people.length+' شخص</span></div>'
       + listHtml + emptyHtml
-      + '<div class="footnote">البيانات محفوظة على موبايلك، ولو سجّلت دخولك بتتزامن مع حسابك بين أجهزتك. اعمل نسخة احتياطية من الإعدادات.<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
+      + '<div class="footnote">البيانات محفوظة على موبايلك، ولو سجّلت دخولك بتتزامن مع حسابك بين أجهزتك. اعمل نسخة احتياطية من الإعدادات.<footer class="site-foot"><span>© <span class="yr">٢٠٢٦</span> مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
     + '</main>'
     + '<button class="fab" data-newperson>'+I.plus+'حساب جديد</button>';
 
@@ -1125,7 +1173,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="importBtn" style="height:42px;padding:0 14px">'+I.up+'استرجاع</button></div>'
     + '<div class="settingsrow"><div><div class="st">مسح كل البيانات</div><div class="sd">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">الدفتر شغال أوفلاين ومحتاجش نت. البيانات متخزنة في المتصفح بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.3 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
+    + '<div class="hint">الدفتر شغال أوفلاين ومحتاجش نت. البيانات متخزنة في المتصفح بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.3 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
 
   document.getElementById("ownBtn").addEventListener("click",function(){var v=prompt("اسمك على الإيصال",ownerName());if(v===null)return;try{localStorage.setItem("daftar.owner",v.trim().slice(0,24));}catch(e){}settingsSheet();});
   document.getElementById("newsBtn").addEventListener("click",newsSheet);
@@ -1340,6 +1388,8 @@ document.addEventListener("click",function(e){
   if((el=e.target.closest("[data-editperson]"))){ editPersonSheet(el.dataset.editperson); return; }
   if((el=e.target.closest("[data-remind]"))){ var pb=balanceOf(el.dataset.remind); if(pb>0) remindSheet(el.dataset.remind); else remind(el.dataset.remind); return; }
   if((el=e.target.closest("[data-filt]"))){ filt=el.dataset.filt; renderHome(); return; }
+  if((el=e.target.closest("[data-arch]"))){ archClose(); return; }
+  if((el=e.target.closest("[data-archdel]"))){ archDel(el.dataset.archdel); return; }
   if((el=e.target.closest("[data-edittx]"))){ editTxSheet(el.dataset.edittx); return; }
   if((el=e.target.closest("[data-part]"))){ partSheet(el.dataset.part); return; }
   if((el=e.target.closest("[data-settle]"))){
