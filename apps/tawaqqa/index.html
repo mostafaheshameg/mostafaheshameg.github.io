@@ -443,6 +443,7 @@ function viewToday(){
   h+=srBanner();
   if(loaded&&pn)h+='<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer">عندك <b style="color:var(--gold)">'+pn+'</b> توقع مستني نتيجة ‹</button>';
   if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
+  if(loaded&&LIST.length&&!netErr&&!LIST.some(function(m){return canBet(m,now)}))h+='<div class="note" style="margin-top:0">مفيش ماتشات مفتوحة للتوقع دلوقتي. الماتشات الجديدة بتنزل هنا أول بأول.</div>';
   if(LIST.length)h+=chipsRow();
   if(LIST.length&&!TQ&&!(lgF==="all"&&todayCard()))h+=todayLine();
   var fcd="";if(LIST.length&&lgF==="all"&&!TQ)fcd=favCard();h+=(fcd.indexOf("data-fl=\"1\"")>=0)?fcd+liveBets():liveBets()+fcd;if(LIST.length&&lgF==="all"&&!TQ)h+=todayCard()+podCard();
