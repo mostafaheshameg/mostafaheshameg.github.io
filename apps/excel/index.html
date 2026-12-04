@@ -755,7 +755,7 @@ function drawGrid(){
 }
 function fillBar(){$("#faddr").textContent=sel;$("#fin").value=sheet.raw(sel);}
 function commitBar(silent){
- var v=$("#fin").value.trim();
+ var v=arEntry($("#fin").value.trim());
  if(givens[sel]){$("#fin").value=sheet.raw(sel);}
  else if(v!==sheet.raw(sel)){raw[sel]=v;sheet=FX.makeSheet(raw);drawGrid();}
  if(!silent)$("#fin").focus();
@@ -825,7 +825,7 @@ function examView(lv){
  [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){var qi=+b.dataset.qi;ans[qi]=+b.dataset.oi;[].forEach.call(document.querySelectorAll('.qopt[data-qi="'+qi+'"]'),function(x){x.classList.toggle("on",x===b);});};});
  Object.keys(xsheets).forEach(function(qi){drawXGrid(xsheets,+qi);fillX(xsheets,+qi);});
  [].forEach.call(document.querySelectorAll("[data-xapply]"),function(b){b.onclick=function(){commitX(xsheets,+b.dataset.xapply);drawXGrid(xsheets,+b.dataset.xapply);fillX(xsheets,+b.dataset.xapply);};});
- [].forEach.call(document.querySelectorAll(".xwrite"),function(inp){inp.addEventListener("input",function(){ans[+inp.dataset.qi]=inp.value;});});
+ [].forEach.call(document.querySelectorAll(".xwrite"),function(inp){inp.addEventListener("input",function(){ans[+inp.dataset.qi]=arNums(inp.value);});});
  $("#bgrade").onclick=function(){
   var wrong=[];
   Qs.forEach(function(q,qi){
@@ -2166,7 +2166,7 @@ if(view==="home")window.home();
 v45Hash();
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=1" defer></script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=2" defer></script>
 <script src="../mh-ads.js" defer></script>
 <script>
 /* ---------- تحدي الصيغة اليومي ---------- */
@@ -2182,7 +2182,7 @@ function chGrid(rec){var sq="";for(var i=1;i<=3;i++){if(rec.r==="w"){sq+=i<rec.n
 function chShareText(num,rec,st){
  var g=chGrid(rec);
  var line2=rec.r==="w"?g+" "+rec.n+"/3 ⏱️ "+chFmtT(rec.t):g+" X/3 ⏱️ "+chFmtT(rec.t);
- return "تحدي الصيغة اليومي #"+num+"\n"+line2+"\n🔥 "+st.streak+" "+chDays(st.streak);
+ var _sh="تحدي الصيغة اليومي #"+num+"\n"+line2+"\n🔥 "+st.streak+" "+chDays(st.streak);return _sh.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});
 }
 function chCopy2(txt,fb){
  try{
@@ -2270,6 +2270,71 @@ function chHome(){
   var el=document.getElementById("chtimer");if(el)el.textContent="⏱️ "+chFmtT(rem);
  },1000);
 }
+</script>
+<script>
+/* ---------- Arabic-Indic digits display layer ---------- */
+var _ARD="٠١٢٣٤٥٦٧٨٩";
+function _ardTok(tok){return /[A-Za-z=]/.test(tok)?tok:tok.replace(/[0-9]/g,function(d){return _ARD[+d];});}
+function _ardFixNode(n){
+ if(n.nodeType!==3)return;
+ var v=n.nodeValue;
+ if(!/[0-9]/.test(v))return;
+ var el=n.parentNode;
+ while(el&&el!==document.documentElement){
+  var tg=el.tagName;
+  if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SCRIPT"||tg==="STYLE"||tg==="TABLE"||tg==="SELECT")return;
+  if(el.dir==="ltr")return;
+  var cl=el.classList;
+  if(cl&&(cl.contains("lt")||cl.contains("kbd")||cl.contains("addr")||cl.contains("cin")||cl.contains("xwrite")))return;
+  el=el.parentNode;
+ }
+ var nv=v.split(/(\s+)/).map(_ardTok).join("");
+ if(nv!==v)n.nodeValue=nv;
+}
+function _ardScan(root){
+ if(!root)return;
+ if(root.nodeType===3){_ardFixNode(root);return;}
+ if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
+ try{
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),t;
+  while((t=w.nextNode()))_ardFixNode(t);
+ }catch(e){}
+}
+try{
+ var _ardObs=new MutationObserver(function(muts){
+  muts.forEach(function(m){
+   if(m.type==="characterData"){_ardFixNode(m.target);return;}
+   [].forEach.call(m.addedNodes,function(n){_ardScan(n);});
+  });
+ });
+ _ardObs.observe(document.body,{subtree:true,childList:true,characterData:true});
+ _ardScan(document.body);
+}catch(e){}
+
+/* ---------- typed Arabic-Indic digits -> Latin before parsing ---------- */
+function arDigits(s){return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
+function arNums(s){return arDigits(s).replace(/٫/g,".").replace(/٬/g,"").replace(/٪/g,"%").replace(/،/g,",");}
+function arEntry(v){
+ var s=String(v);
+ if(/^\s*=/.test(s))return arNums(s);
+ var c=arNums(s);
+ return /^[-+]?[\d.,\s]*\d[\d.,\s]*%?$/.test(c.trim())?c:s;
+}
+try{
+ document.addEventListener("input",function(e){
+  var el=e.target;
+  if(!el||(el.tagName!=="INPUT"&&el.tagName!=="TEXTAREA"))return;
+  var id=el.id||"",cl=el.className||"";
+  var code=/(^|\s)(cin|xwrite|rwrite)(\s|$)/.test(cl)||id==="fin"||id==="msPaste";
+  if(!code&&(id==="cname"||id==="msFile"))return;
+  var nv=code?(id==="fin"?arEntry(el.value):arNums(el.value)):arDigits(el.value);
+  if(nv!==el.value){
+   var p=el.selectionStart;
+   el.value=nv;
+   try{if(p!=null)el.setSelectionRange(p,p);}catch(_){}
+  }
+ },true);
+}catch(e){}
 </script>
 </body>
 </html>

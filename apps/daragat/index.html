@@ -74,7 +74,7 @@ function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
-function ar(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/٫/g,".").replace(/٬/g,"");}
+function ar(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776;}).replace(/٫/g,".").replace(/٬/g,"");}
 function num(v){var n=parseFloat(ar(v).replace(/,/g,"."));return isFinite(n)&&n>=0?n:NaN;}
 function r1(n){return Math.round(n*10)/10;}
 function c1(n){return Math.ceil(Math.round(n*1e6)/1e5)/10;}
@@ -152,6 +152,6 @@ load();render();
 <script src="/mh-notify.js?v=3" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=1" defer></script>
+<script src="/mh-digits.js?v=2" defer></script>
 </body>
 </html>

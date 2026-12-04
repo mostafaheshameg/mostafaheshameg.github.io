@@ -9,7 +9,7 @@
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
-<meta property="og:title" content="سعر الكيلو"><meta property="og:description" content="سعر الكيلو وميعاد الصيانة بالكيلومتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="سعر الكيلو"><meta property="og:description" content="قارن بين عبوتين أو تلاتة واعرف الأرخص بالكيلو أو باللتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#12171d;--ink2:#56616c;--ink3:#8a949e;--line:#e1e6ee;--accent:#1d4ed8;--accent-soft:#e3ebfd;--pos:#0b7a52;--pos-soft:#e2f4ec;--neg:#c0392b;--neg-soft:#fdecea;--r:18px;--tap:44px}
 @media (prefers-color-scheme:dark){:root{--bg:#0c1118;--card:#141b24;--ink:#eef2f7;--ink2:#a2afbd;--ink3:#78879a;--line:#232e3b;--accent:#7fa6ff;--accent-soft:#14213f;--pos:#3ddc9a;--pos-soft:#0f2b22;--neg:#ff8a7a;--neg-soft:#3a1c18}}
@@ -117,9 +117,9 @@ function banner(){var A=all();if(A.n<2)return '<div class="bn off">اكتب سع
 function render(){
  var f=st.f,h='<div class="wrap"><header class="top"><h1>سعر الكيلو</h1></header><div class="seg">';
  ["w","v","c"].forEach(function(x){h+='<button class="chip'+(x===f?" on":"")+'" data-fam="'+x+'">'+FAM[x].n+'</button>';});
- h+='</div><div id="bn">'+banner()+'</div>'+card(0)+card(1)+card(2)+famCard();
+ h+='</div><div id="bn">'+banner()+'</div>'+card(0)+card(1)+card(2)+famCard()+saveCard();
  h+='<div class="row"><button class="btn ghost" id="clr">فضّي</button></div>';
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>';
+ h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function refresh(){var A=all();for(var i=0;i<3;i++){var c=document.getElementById("c"+i),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9;c.classList.toggle("win",win);document.getElementById("r"+i).innerHTML=res(i);}document.getElementById("bn").innerHTML=banner();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();}
@@ -130,11 +130,27 @@ document.addEventListener("click",function(e){var x;
  if(e.target.closest("#clr")){var cb=e.target.closest("#clr");if(cb.dataset.a!=="1"){cb.dataset.a="1";cb.textContent="متأكد؟ اضغط تاني";setTimeout(function(){cb.dataset.a="";cb.textContent="فضّي";},2500);return;}var snap=JSON.stringify(st);st.k=[blank(st.f),blank(st.f),blank(st.f)];save();render();toast("اتفضّت","تراجع",function(){st=JSON.parse(snap);save();render();});}
 });
 function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
+var nm="";
+function lab(i){return ["أ","ب","ج"][i];}
+function winIdx(A){var w=-1;A.U.forEach(function(u,i){if(w<0&&u!==null&&u-A.best<A.best*1e-9)w=i;});return w;}
+function winText(){var A=all();if(A.n<2)return "";return "العبوة "+lab(winIdx(A))+" · "+fmt(A.best,true)+" ج.م "+FAM[st.f].per;}
+function summary(){var A=all();if(A.n<2)return "";var t="مقارنة الأسعار"+(nm.trim()?" - "+nm.trim():"")+"\n";A.U.forEach(function(u,i){if(u!==null)t+="العبوة "+lab(i)+": "+fmt(u,true)+" ج.م "+FAM[st.f].per+"\n";});t+="الأرخص: "+winText()+"\nمن تطبيق سعر الكيلو: https://mostafaheshameg.github.io/apps/sarkilo/";return t;}
+function dstr(t){var d=new Date(t);return ai(d.getDate())+"/"+ai(d.getMonth()+1);}
+function saveCard(){var H=st.h||[],h='<div class="card" id="sv"><h2>احفظ وابعت <small>من غير نت</small></h2><label style="display:block;font-size:13px;color:var(--ink2);margin:0 0 4px" for="svn">اسم الحاجة</label><input id="svn" placeholder="مثلاً: زيت أو رز" value="'+esc(nm)+'" maxlength="40"><div class="row"><button class="btn" id="svsave" type="button">احفظ المقارنة</button><button class="btn ghost" id="svwa" type="button">ابعت واتساب</button></div>';
+ if(H.length){h+='<div class="hint" style="margin-bottom:2px">مقارناتك المحفوظة</div>';H.forEach(function(x,i){h+='<div style="display:flex;align-items:center;gap:6px"><button class="sv" type="button" data-hr="'+i+'" style="flex:1;min-height:var(--tap)"><span class="t"><b>'+esc(x.n)+'</b><span>'+esc(x.w)+' · '+dstr(x.t)+'</span></span></button><button class="chip" type="button" data-hd="'+i+'" aria-label="مسح" style="min-width:var(--tap);min-height:var(--tap);justify-content:center">×</button></div>';});}
+ return h+'</div>';}
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="svn")nm=e.target.value;});
+document.addEventListener("click",function(e){var x;
+ if(e.target.closest("#svsave")){if(all().n<2){toast("اكتب سعر وحجم عبوتين الأول");return;}st.h=st.h||[];st.h.unshift({n:(nm.trim()||"مقارنة"),f:st.f,k:JSON.parse(JSON.stringify(st.k)),w:winText(),t:Date.now()});st.h=st.h.slice(0,10);nm="";save();render();toast("اتحفظت");return;}
+ if(e.target.closest("#svwa")){var sm=summary();if(!sm){toast("اكتب سعر وحجم عبوتين الأول");return;}window.open("https://wa.me/?text="+encodeURIComponent(sm),"_blank");return;}
+ if((x=e.target.closest("[data-hr]"))){var h=(st.h||[])[+x.getAttribute("data-hr")];if(!h)return;st.f=h.f;st.k=JSON.parse(JSON.stringify(h.k));save();render();window.scrollTo(0,0);return;}
+ if((x=e.target.closest("[data-hd]"))){var i=+x.getAttribute("data-hd"),rm=st.h.splice(i,1)[0];save();render();toast("اتمسحت","تراجع",function(){st.h.splice(i,0,rm);save();render();});}
+});
 load();render();
 })();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=1" defer></script>
+<script src="/mh-digits.js?v=2" defer></script>
 </body>
 </html>

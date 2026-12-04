@@ -206,6 +206,9 @@ function favCard(){
   l.slice(0,3).forEach(function(m){var st1=m.state==="in"?'<span class="fdot"></span><b style="color:#f6c54d">'+m.hg+' - '+m.ag+(m.min!=null?' ('+m.min+'\u2032)':'')+'</b>'+(GW[m.id]?' <span class="aw" data-aw="'+esc(m.id)+'" style="color:#f6c54d;font-size:11px">\u26bd جول جديد</span>':''):(lockChip(m.t)||'<span style="opacity:.8">'+hhmm(m.t)+'</span>');
     h+='<div data-detail="'+m.id+'" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px;cursor:pointer"><span style="font-weight:700">'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'</span><span style="white-space:nowrap;font-size:12px">'+st1+' \u2039</span></div>';});
   var seen={},lines="";l.slice(0,3).forEach(function(m){[m.h,m.a].forEach(function(t){if(FAV.indexOf(t.n)<0||seen[t.n])return;seen[t.n]=1;var fs=favStat(t.n);if(fs)lines+='<div style="font-size:11.5px;opacity:.8;margin-top:4px">\u2605 '+esc(tName(t))+': صح '+fs.w+' من '+fs.n+' في توقعاتك</div>';});});
+  var favs=FAV.slice(0,6);
+  if(favs.length){h+='<div style="font-size:12px;font-weight:800;margin:8px 0 0">فكرني قبل كل ماتش ليهم</div>';
+  favs.forEach(function(n){var on=!!CRM[n];h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px"><span style="font-weight:700">\u2605 '+esc(tName({n:n}))+'</span><button class="fc'+(on?" on":"")+'" data-crm="'+esc(n)+'" style="height:30px;font-size:12px;flex:none">'+(on?"شغال":"مقفول")+'</button></div>';});}
   return h+lines+'</div>';
 }
 function betOk(b,ov){var ok=true,any=false;(b.sel||[]).forEach(function(q){var m=(ov&&ov[q.m])||KM[q.m];if(!m||m.state==="pre")return;any=true;var r={hg:m.hg,ag:m.ag,res:m.hg>m.ag?"h":m.hg<m.ag?"a":"d",h1:m.h1!=null?m.h1:null,a1:m.a1!=null?m.a1:null},h=null;try{h=hit(q.pick,r,m);}catch(e){h=null;}if(h===false)ok=false;});return any&&ok;}
@@ -314,13 +317,19 @@ function tmmTop(){var a=Object.keys(TMM).filter(function(c){return +TMM[c]>=2;})
 try{FAV=JSON.parse(localStorage.getItem("tawaqqa.fav")||"[]")||[];}catch(e){}
 var REM={};try{REM=JSON.parse(localStorage.getItem("tawaqqa.rem")||"{}")||{};}catch(e){REM={};}
 function saveRem(){try{localStorage.setItem("tawaqqa.rem",JSON.stringify(REM));}catch(e){}}
+var CRM={};try{CRM=JSON.parse(localStorage.getItem("tawaqqa.crm")||"{}")||{};}catch(e){CRM={};}
+var REMOFF={};
+function saveCrm(){try{localStorage.setItem("tawaqqa.crm",JSON.stringify(CRM));}catch(e){}}
+function clubRem(m){return !!(m&&((m.h&&CRM[m.h.n])||(m.a&&CRM[m.a.n])));}
+function remOn(m){return !!REM[m.id]||clubRem(m);}
 function hasBetOn(id){return (st.bets||[]).some(function(b){return (b.sel||[]).some(function(q){return q.m===id;});});}
-function remBtn(m){if(m.state!=="pre"||m.t-Date.now()<=30e3||hasBetOn(m.id))return"";var on=!!REM[m.id];return ' <button class="star'+(on?" on":"")+'" data-rem="'+esc(m.id)+'" aria-label="تذكير">'+(on?"\u23F0":"\uD83D\uDD14")+'</button>';}
+function remBtn(m){if(m.state!=="pre"||m.t-Date.now()<=30e3||hasBetOn(m.id))return"";var on=remOn(m);return ' <button class="star'+(on?" on":"")+'" data-rem="'+esc(m.id)+'" aria-label="تذكير">'+(on?"\u23F0":"\uD83D\uDD14")+'</button>';}
 function remTick(){var now=Date.now(),ch=false,hit=null;Object.keys(REM).forEach(function(id){var t=REM[id];if(now>t+60e3){delete REM[id];ch=true;return;}if(hasBetOn(id)){delete REM[id];ch=true;return;}if(t-now<=15*6e4&&!hit)hit=id;});
+  if(!hit){LIST.forEach(function(m){if(hit||!clubRem(m)||REMOFF[m.id]||hasBetOn(m.id)||m.state!=="pre")return;var dt=m.t-Date.now();if(dt>0&&dt<=15*6e4)hit=m.id;});}
   if(ch)saveRem();var el=document.getElementById("remBn");if(!hit){if(el)el.remove();return;}
   var m=KM[hit];if(!m)return;var mins=Math.max(1,Math.round((m.t-now)/6e4));var tx='\u23F0 '+esc(tName(m.h))+' ضد '+esc(tName(m.a))+' بيتقفل كمان '+mins+' د \u2039';
   if(!el){el=document.createElement("div");el.id="remBn";el.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:9999;background:#1d3a2c;color:#f6c54d;border:1px solid #f6c54d;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px;cursor:pointer;text-align:center";document.body.appendChild(el);
-    el.addEventListener("click",function(e){var id=el.dataset.id;if(e.target.getAttribute("data-x")){delete REM[id];saveRem();el.remove();return;}el.remove();if(id&&KM[id])detailSheet(id);});}
+    el.addEventListener("click",function(e){var id=el.dataset.id;if(e.target.getAttribute("data-x")){delete REM[id];REMOFF[id]=1;saveRem();el.remove();return;}el.remove();if(id&&KM[id])detailSheet(id);});}
   el.dataset.id=hit;el.innerHTML='<span data-x="1" style="float:left;padding:0 6px;opacity:.8">\u2715</span>'+tx;}
 setInterval(remTick,20000);setTimeout(remTick,1500);
 function saveFav(){try{localStorage.setItem("tawaqqa.fav",JSON.stringify(FAV));}catch(e){}}
@@ -846,7 +855,7 @@ document.addEventListener("click",function(e){
   var dp=t.closest("[data-dpick]");if(dp){var q=dp.dataset.dpick.split("|"),i2=-1;slip.forEach(function(s2,k){if(s2.m===q[0])i2=k;});if(i2>=0&&slip[i2].pick===q[1])slip.splice(i2,1);else if(i2>=0)slip[i2].pick=q[1];else slip.push({m:q[0],pick:q[1]});render();detailSheet(q[0]);return;}
   if(t.closest("[data-dslip]")){closeSheet();slipSheet();return;}
   var aw=t.closest("[data-aw]");if(aw){delete GW[aw.dataset.aw];aw.remove();return;}
-  var rb=t.closest("[data-rem]");if(rb){var rid=rb.dataset.rem,mm=KM[rid];if(REM[rid])delete REM[rid];else if(mm){REM[rid]=mm.t;}saveRem();buzz();toast(REM[rid]?"هنفكرك قبل القفل بـ 15 دقيقة":"اتلغى التذكير");render();return;}
+  var rb=t.closest("[data-rem]");if(rb){var rid=rb.dataset.rem,mm=KM[rid];if(clubRem(mm)){toast("التذكير على الفريق ده شغال من مفضلتي");return;}if(REM[rid])delete REM[rid];else if(mm){REM[rid]=mm.t;}saveRem();buzz();toast(REM[rid]?"هنفكرك قبل القفل بـ 15 دقيقة":"اتلغى التذكير");render();return;}if(t.closest("[data-crm]")){var cn=t.closest("[data-crm]").dataset.crm;if(CRM[cn])delete CRM[cn];else CRM[cn]=1;saveCrm();buzz();toast(CRM[cn]?"هنفكرك قبل كل ماتش للفريق ده":"اتقفل تذكير الفريق");render();return;}
   var fv=t.closest("[data-fav]");if(fv){var tn=fv.dataset.fav.split("|"),on=FAV.indexOf(tn[0])>=0||FAV.indexOf(tn[1])>=0;if(on)FAV=FAV.filter(function(x){return x!==tn[0]&&x!==tn[1];});else FAV.push(tn[0],tn[1]);saveFav();buzz();toast(on?"اتشالت من المفضلة":"اتضافت للمفضلة");if(window.MHN&&MHN.enabled())MHN.check();render();return;}
   var ff=t.closest("[data-flt]");if(ff){flt=ff.dataset.flt;render();return;}
   if(t.closest("[data-lgretry]")){FR.ready=false;FR.loading=false;render();return;}
@@ -940,6 +949,6 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventLis
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=1" defer></script>
+<script src="/mh-digits.js?v=2" defer></script>
 </body>
 </html>

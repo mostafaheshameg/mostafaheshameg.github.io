@@ -305,6 +305,16 @@ function todayISO(){
   var d=new Date(), m=("0"+(d.getMonth()+1)).slice(-2), day=("0"+d.getDate()).slice(-2);
   return d.getFullYear()+"-"+m+"-"+day;
 }
+/* يقبل الأرقام العربي ٠-٩ والفارسي ۰-۹ والفاصلة العربي ٫ في كل حقول المبالغ */
+function numv(v){
+  var s=String(v==null?"":v)
+    .replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660);})
+    .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x06F0);})
+    .replace(/\u066B/g,".")
+    .replace(/[,\u060C\u066C\u00A0\u202F]/g,"")
+    .replace(/[^0-9.]/g,"");
+  return s===""?NaN:parseFloat(s);
+}
 function fmtDate(iso){
   try{
     var d=new Date(iso+"T00:00:00");
@@ -411,7 +421,7 @@ function recSheet(pid){
   openSheet(h);
   var sh=document.getElementById("sheet");
   document.getElementById("rsave").addEventListener("click",function(){
-    var v=parseFloat(String(document.getElementById("ramt").value).replace(/[^\d.]/g,""));
+    var v=numv(document.getElementById("ramt").value);
     if(!isFinite(v)||v<=0){toast("اكتب مبلغ صح");return;}
     var day=+document.getElementById("rday").value,now=new Date(),from=ymOf(now);
     if(day<now.getDate()){from=ymOf(new Date(now.getFullYear(),now.getMonth()+1,1));}
@@ -531,7 +541,7 @@ document.addEventListener("click",function(e){
 function partSheet(id){
   var p=personById(id),b=balanceOf(id); if(!p||b===0) return;
   var ab=Math.abs(b);
-  function num(v){v=(v||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,"");return parseFloat(v)||0;}
+  function num(v){var n=numv(v);return isNaN(n)?0:n;}
   var qs=[Math.round(ab/4),Math.round(ab/2),Math.round(ab*3/4)].filter(function(v,i,a){return v>0&&v<ab&&a.indexOf(v)===i;});
   openSheet('<h3 id="sheetTitle">'+(b>0?'دفعة من ':'دفعة لـ ')+esc(p.name)+'</h3>'
     + '<div class="hint" style="margin:0 0 10px">المتبقي دلوقتي '+money(b)+'</div>'
@@ -600,7 +610,7 @@ function promRow(id){
 }
 function promSheet(id){
   var p=personById(id);if(!p)return;
-  function put(d){var m=pmMap(),old=m[id];if(old&&old.date>=todayISO())plDrop(id,old.at);var at=Date.now(),av=parseFloat((document.getElementById("pmamt").value||"").replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,""))||0;m[id]={date:d,at:at,amt:av};pmSave(m);plAdd(id,d,at,av);closeSheet();renderPerson(id);toast("اتسجل الوعد");}
+  function put(d){var m=pmMap(),old=m[id];if(old&&old.date>=todayISO())plDrop(id,old.at);var at=Date.now(),av=numv(document.getElementById("pmamt").value)||0;m[id]={date:d,at:at,amt:av};pmSave(m);plAdd(id,d,at,av);closeSheet();renderPerson(id);toast("اتسجل الوعد");}
   openSheet('<h3 id="sheetTitle">وعد '+esc(p.name)+' بالسداد</h3><div class="hint" style="margin:0 0 10px">هتظهر علامة لو الميعاد عدّى ومفيش دفع.</div>'
     + '<div class="field"><label for="pmamt">المبلغ المتفق عليه (اختياري)</label><input id="pmamt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>'
     + '<div class="quick" id="pmq"><button data-pd="1">بكرة</button><button data-pd="3">بعد 3 أيام</button><button data-pd="7">بعد أسبوع</button><button data-pd="14">بعد أسبوعين</button></div>'
@@ -950,7 +960,7 @@ function editPersonSheet(id){
     var name=document.getElementById("pn").value.trim();
     if(!name){ toast("اكتب الاسم"); return; }
     (function(){var d=document.getElementById("pcd");if(d)setCD(p.id,d.value);})();
-    (function(){var c=document.getElementById("pcap");if(c){var v=parseFloat((c.value||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,""));setCap(p.id,v>0?v:0);}})();
+    (function(){var c=document.getElementById("pcap");if(c){var v=numv(c.value);setCap(p.id,v>0?v:0);}})();
     p.name=name; p.phone=document.getElementById("pp").value.replace(/[^\d+]/g,"");
     save(); closeSheet(); buzz(); renderPerson(p.id);
   });
@@ -985,7 +995,7 @@ function addTxSheet(personId,type){
   (function(){
     var w=document.getElementById("lendwarn"),sg=document.getElementById("seg"),cur=type;
     var bal=balanceOf(personId),msg="",cap=capOf(personId),ae=document.getElementById("amt");
-    function over(){ var v=ae?parseFloat((ae.value||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632;}).replace(/[^0-9.]/g,"")):0; return cap>0&&cur==="due"&&(Math.max(bal,0)+(v||0))>cap; }
+    function over(){ var v=ae?(numv(ae.value)||0):0; return cap>0&&cur==="due"&&(Math.max(bal,0)+(v||0))>cap; }
     if(bal>0){ if(lateOf(personId)) msg="عنده "+money(bal)+" متأخرة، متأكد؟"; else if(quietN(personId)>=2) msg="اتّذكّر قبل كده ومسدّدش، متأكد؟"; }
     function show(){ if(!w) return; var m=over()?"هيعدّي السقف اللي حطيته ("+money(cap)+")":msg; w.textContent=m; w.style.display=(m&&cur==="due")?"block":"none"; }
     if(ae) ae.addEventListener("input",show);
@@ -996,7 +1006,7 @@ function addTxSheet(personId,type){
   setTimeout(function(){ amt && amt.focus(); },260);
   document.getElementById("quick").addEventListener("click",function(e){
     var b=e.target.closest("button[data-q]"); if(!b) return;
-    var cur=parseFloat(String(amt.value).replace(/[^\d.]/g,""))||0;
+    var cur=numv(amt.value)||0;
     amt.value=String(cur+parseFloat(b.dataset.q)); amt.focus();
   });
   document.getElementById("seg").addEventListener("click",function(e){
@@ -1005,7 +1015,7 @@ function addTxSheet(personId,type){
     this.querySelectorAll("button").forEach(function(x){ x.className = x.dataset.t===type ? "on "+type : ""; });
   });
   document.getElementById("saveTx").addEventListener("click",function(){
-    var v=parseFloat(String(amt.value).replace(/[^\d.]/g,""));
+    var v=numv(amt.value);
     if(!isFinite(v) || v<=0){ amt.focus(); toast("اكتب مبلغ صح"); return; }
     var prevB=balanceOf(p.id);
     store.tx.push({id:uid(),personId:p.id,type:type,amount:Math.round(v*100)/100,
@@ -1179,7 +1189,7 @@ function editTxSheet(tid){
     + '<div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="rcptBtn">إيصال واتساب (صورة)</button></div>');
   document.getElementById("rcptBtn").addEventListener("click",function(){rcptGo(t);});
   document.getElementById("saveEdit").addEventListener("click",function(){
-    var v=parseFloat(String(document.getElementById("eamt").value).replace(/[^\d.]/g,""));
+    var v=numv(document.getElementById("eamt").value);
     if(!isFinite(v)||v<=0){ toast("اكتب مبلغ صح"); return; }
     t.amount=Math.round(v*100)/100; t.note=document.getElementById("enote").value.trim();
     t.date=document.getElementById("edt").value||t.date; t.due=document.getElementById("edue").value||"";
@@ -1520,6 +1530,6 @@ if(get()){document.addEventListener("DOMContentLoaded",unlock);if(document.ready
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=1" defer></script>
+<script src="/mh-digits.js?v=2" defer></script>
 </body>
 </html>
