@@ -143,10 +143,10 @@
   </header>
 
   <div class="scorebar">
-    <div class="stat"><div class="num" id="score">0</div><div class="lbl">أهداف</div></div>
-    <div class="stat"><div class="num" id="streak">0</div><div class="lbl">سلسلة</div></div>
-    <div class="stat"><div class="num" id="best">0</div><div class="lbl">الأفضل</div></div>
-    <div class="stat"><div class="num" id="level">1</div><div class="lbl">المستوى</div></div>
+    <div class="stat"><div class="num" id="score">٠</div><div class="lbl">أهداف</div></div>
+    <div class="stat"><div class="num" id="streak">٠</div><div class="lbl">سلسلة</div></div>
+    <div class="stat"><div class="num" id="best">٠</div><div class="lbl">الأفضل</div></div>
+    <div class="stat"><div class="num" id="level">١</div><div class="lbl">المستوى</div></div>
   </div>
 
   <div class="pitch" id="pitch">
@@ -165,7 +165,7 @@
 
   <p class="desc">لعبة ضربات جزاء مصرية خفيفة: اسحب الكورة ناحية المرمى عشان تشوّت، والحارس بيقرأ لعبك ويزيد صعوبة كل مستوى. سجّل أطول سلسلة أهداف، وأعلى نتيجة بتتحفظ على موبايلك. بتشتغل أوفلاين من غير نت.</p>
 
-  <footer><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> · <a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 10px;margin:-13px -10px">الشروط والخصوصية</a></footer>
+  <footer><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> · <a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 10px;margin:-13px -10px">الشروط والخصوصية</a> · <span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 </div>
 
 <div class="modal" id="howto">
@@ -175,7 +175,7 @@
       <li>اسحب من الكورة ناحية الجون: اتجاه السحب بيحدد ناحية الشوطة، وطول السحب بيحدد قوتها.</li>
       <li>شوطة ضعيفة أوي = الحارس هيمسكها بسهولة. قوية أوي = هتطلع فوق العارضة.</li>
       <li>الحارس بيقرأ لعبك ويزيد ذكاءه كل مستوى، فنوّع شوطاتك.</li>
-      <li>3 كور ضايعة والجيم يخلص. أعلى نتيجة بتتحفظ عندك.</li>
+      <li>٣ كور ضايعة والجيم يخلص. أعلى نتيجة بتتحفظ عندك.</li>
     </ul>
     <button id="closeHowto" style="min-height:44px">يلا نلعب 🔥</button>
   </div>
@@ -195,8 +195,28 @@
 
   var LS_BEST='pen_best', LS_SOUND='pen_sound', LS_SEEN='pen_seen';
   var score=0, streak=0, misses=0, busy=false, soundOn=true;
+
+  /* أرقام عربية-هندية في كل الشاشات: النصوص الثابتة والمتغيرة والرسايل */
+  var ARD='٠١٢٣٤٥٦٧٨٩';
+  function toAr(s){ return String(s).replace(/[0-9]/g,function(d){ return ARD[+d]; }); }
+  var ARSKIP='input,textarea,select,script,style,.code,[data-noar],[dir="ltr"]';
+  function arFix(root){
+    try{
+      if(!root) return;
+      var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n,list=[];
+      while(n=w.nextNode()){
+        if(n.nodeValue&&/[0-9]/.test(n.nodeValue)){
+          var p=n.parentNode;
+          if(p&&p.closest&&p.closest(ARSKIP)) continue;
+          list.push(n);
+        }
+      }
+      for(var i=0;i<list.length;i++) list[i].nodeValue=toAr(list[i].nodeValue);
+    }catch(e){}
+  }
+
   try{
-    elBest.textContent=localStorage.getItem(LS_BEST)||'0';
+    elBest.textContent=toAr(localStorage.getItem(LS_BEST)||'0');
     soundOn=localStorage.getItem(LS_SOUND)!=='off';
   }catch(e){}
   soundBtn.textContent=soundOn?'🔊':'🔇';
@@ -252,16 +272,16 @@
   function level(){ return 1+Math.floor(score/5); }
 
   function say(text,color){
-    msg.textContent=text; msg.style.color=color||'#fff';
+    msg.textContent=toAr(text); msg.style.color=color||'#fff';
     msg.classList.add('show');
     setTimeout(function(){ msg.classList.remove('show'); },900);
   }
 
   function updateStats(){
-    elScore.textContent=score; elStreak.textContent=streak; elLevel.textContent=level();
+    elScore.textContent=toAr(score); elStreak.textContent=toAr(streak); elLevel.textContent=toAr(level());
     var best=0; try{ best=parseInt(localStorage.getItem(LS_BEST)||'0',10)||0; }catch(e){}
     if(score>best){ best=score; try{ localStorage.setItem(LS_BEST,String(best)); }catch(e){} elBest.classList.add('flash'); setTimeout(function(){elBest.classList.remove('flash');},500); }
-    elBest.textContent=best;
+    elBest.textContent=toAr(best);
     var spans=elMisses.children;
     for(var i=0;i<spans.length;i++){ spans[i].className=i<misses?'used':''; }
   }
@@ -370,6 +390,27 @@
   }
 
   updateStats();
+
+  /* شبكة أمان: أي رقم لاتيني يظهر بعد كده (رسالة، عدّاد، أي حاجة) بيتحول */
+  try{
+    var mo=new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){
+        var m=ms[i];
+        if(m.type==='characterData'){
+          var t=m.target;
+          if(t&&t.parentNode&&t.parentNode.closest&&!t.parentNode.closest(ARSKIP)&&/[0-9]/.test(t.nodeValue||'')) t.nodeValue=toAr(t.nodeValue);
+        } else {
+          for(var j=0;j<m.addedNodes.length;j++){
+            var nd=m.addedNodes[j];
+            if(nd.nodeType===1) arFix(nd);
+            else if(nd.nodeType===3&&nd.parentNode) arFix(nd.parentNode);
+          }
+        }
+      }
+    });
+    mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+    arFix(document.body);
+  }catch(e){}
 
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){
