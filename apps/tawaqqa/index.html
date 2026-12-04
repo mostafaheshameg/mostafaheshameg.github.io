@@ -1051,9 +1051,18 @@ function statusSheet(){
     h2+=rw("توقعات مقفولة بالختم",adg(Math.round(j.seal_rows||0)));
     h2+=rw("عينة المعايرة",adg(Math.round(j.cal_rows||0)));
     if(!good&&j.ta_err)h2+='<div class="note">السبب: '+esc(String(j.ta_err))+'</div>';
-    h2+='<button class="btn" data-strefresh style="width:100%;margin-top:8px">حدّث</button><div class="note">دي حالة التطبيق نفسه، مش حالة حسابك.</div>';
-    b.innerHTML=h2;stBind();
+    var _btn='<button class="btn" data-strefresh style="width:100%;margin-top:8px">حدّث</button><div class="note">دي حالة التطبيق نفسه، مش حالة حسابك.</div>';
+    b.innerHTML=h2+mkBlock()+_btn;stBind();mkLoad();
   }).catch(function(){var b=box();if(b){b.innerHTML='<div class="note" style="color:#e0a35a;margin-top:0">مفيش اتصال. جرّب تاني.</div><button class="btn" data-strefresh style="width:100%;margin-top:8px">جرّب تاني</button>';stBind();}});
+  function mkBlock(){return '<div id="stm"><div class="row" style="margin:6px 0"><span>أسعار السوق</span><b style="color:var(--ink3)">...</b></div></div>';}
+  function mkLoad(){fetch(WK+"/market",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json();}).then(function(j){
+    var el=s.querySelector("#stm");if(!el)return;
+    var n=function(v){return (v==null||v==="")?"—":adg(Math.round(+v));};
+    var rows='<div class="row" style="margin:6px 0"><span>TipsAudit</span><b>'+n(j&&j.ta)+'</b></div>';
+    rows+='<div class="row" style="margin:6px 0"><span>DraftKings</span><b>'+n(j&&j.dk)+'</b></div>';
+    rows+='<div class="row" style="margin:6px 0"><span>بعد الدمج</span><b>'+(j&&j.mk!=null?n(j.mk):n((j&&j.list||[]).length))+'</b></div>';
+    el.innerHTML=rows;
+  }).catch(function(){var el=s.querySelector("#stm");if(el)el.innerHTML='<div class="note" style="margin:6px 0">أسعار السوق مش متاحة دلوقتي.</div>';});}
   function stBind(){var r=s.querySelector("[data-strefresh]");if(r)r.addEventListener("click",function(){closeSheet();statusSheet();});}
 }
 document.addEventListener("toggle",function(e){if(e.target&&e.target.id==="adv")admOpen=e.target.open;},true);
