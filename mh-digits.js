@@ -54,6 +54,22 @@
          lone Arabic zero, which reads as a stray dot at card size. */
       try {
         if (/\/apps\/(aqsati|mouna|daftar|gamaeya)\//.test(location.pathname)) {
+          /* Small counters next to section titles: «٠ شخص» reads as a bullet, so zero
+             becomes «— شخص». Same rule, same apps. */
+          try {
+            var all = document.querySelectorAll('span,div,small,b,em');
+            for (var q = 0; q < all.length; q++) {
+              var e2 = all[q];
+              if (e2.children.length) continue;
+              var t2 = (e2.textContent || '').trim();
+              if (!t2 || t2.length > 18) continue;
+              var m2 = t2.match(/^([0٠]+)(\s+\S{1,12})$/);
+              if (m2 && e2.getAttribute('data-mhz') !== '1') {
+                e2.textContent = '—' + m2[2];
+                e2.setAttribute('data-mhz', '1');
+              }
+            }
+          } catch (x) {}
           var zs = document.querySelectorAll('.v,.big,.stat b,.chip .v,.card .v');
           for (var z = 0; z < zs.length; z++) {
             var el = zs[z], tx = (el.textContent || '').trim();
