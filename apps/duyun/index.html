@@ -81,6 +81,18 @@ function nm(id){var p=st.people.filter(function(x){return x.id===id;})[0];return
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function dt(s){var p=s.split("-");return ai(parseInt(p[2],10))+"/"+ai(parseInt(p[1],10))+"/"+ai(p[0]);}
 function uid(){return "x"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
+function shareSummary(){
+ var up=0,down=0;
+ st.people.forEach(function(p){var b=bal(p.id);if(b>0)up+=b;else if(b<0)down-=b;});
+ var L=["دفتر الديون","ليك عند الناس: "+fmt(up)+" ج.م","عليك للناس: "+fmt(down)+" ج.م"];
+ var net=rnd(up-down);
+ L.push(net===0?"الحساب متساوي.":"الصافي: "+(net>0?"ليك ":"عليك ")+fmt(Math.abs(net))+" ج.م");
+ var P=st.people.filter(function(p){return bal(p.id)!==0;});
+ if(P.length){L.push("");P.forEach(function(p){var b=bal(p.id);L.push("· "+p.n+": "+(b>0?"ليك عنده ":"عليك له ")+fmt(Math.abs(b))+" ج.م");});}
+ var tx=L.join("\n");
+ if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
+ window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+}
 function render(){
  var h='<div class="wrap"><header class="top"><h1>دفتر الديون</h1></header>';
  if(!st.people.length){h+='<div class="card"><h2>ابدأ بأول اسم</h2><p class="in">اكتب اسم اللي بينك وبينه فلوس، وسجّل كل مرة سلّفته أو استلفت منه. الرصيد بيتحسب لوحده.</p><button class="btn full" data-addp="1">+ شخص</button></div>';}
@@ -90,7 +102,7 @@ function render(){
   var L=st.people.slice().sort(function(a,b){var x=bal(a.id),y=bal(b.id);if((x===0)!==(y===0))return x===0?1:-1;return Math.abs(y)-Math.abs(x);});
   h+='<div class="card">';
   L.forEach(function(p){var b=bal(p.id);h+='<button class="pp'+(b===0?" z":"")+'" data-p="'+p.id+'"><span class="t"><b>'+esc(p.n)+'</b></span><span class="a">'+(b===0?'<span style="color:var(--ink3)">خلصنا ✓</span>':'<span class="'+(b>0?"pos":"neg")+'">'+fmt(Math.abs(b))+' ج.م</span><small>'+(b>0?"ليك عنده":"عليك له")+' · '+since(p.id)+'</small>')+'</span></button>';});
-  h+='<div class="row"><button class="btn ghost" data-addp="1">+ شخص</button></div></div>';
+  h+='<div class="row"><button class="btn ghost" data-addp="1">+ شخص</button>'+(st.people.length?'<button class="btn ghost" data-share="1">ابعت الملخص</button>':'')+'</div></div>';
  }
  h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
@@ -131,6 +143,7 @@ function addE(id,sg){
   var snap=JSON.stringify(st);st.en.push({id:uid(),p:id,a:sg*a,d:today(),n:document.getElementById("en").value.trim()});save();render();openP(id);undo("اتسجل",snap);};
 }
 document.addEventListener("click",function(e){var t=e.target,x;
+ if(t.closest("[data-share]")){shareSummary();return;}
  if(t.closest("[data-addp]")){addP();return;}
  if((x=t.closest("[data-p]"))){openP(x.getAttribute("data-p"));return;}
  if((x=t.closest("[data-en]"))){var pid=currentP();if(pid)addE(pid,parseInt(x.getAttribute("data-en"),10));return;}
