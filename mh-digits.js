@@ -50,6 +50,26 @@
           }
         }
       } catch (x) {}
+      /* Finance apps: a stat card whose value is exactly zero shows «—» instead of a
+         lone Arabic zero, which reads as a stray dot at card size. */
+      try {
+        if (/\/apps\/(aqsati|mouna|daftar|gamaeya)\//.test(location.pathname)) {
+          var zs = document.querySelectorAll('.v,.stat b,.chip .v,.card .v');
+          for (var z = 0; z < zs.length; z++) {
+            var el = zs[z], tx = (el.textContent || '').trim();
+            if (!tx || el.getAttribute('data-mhz') === '1') continue;
+            var digits = tx.replace(/[^0-9٠-٩]/g, '');
+            if (!digits) continue;
+            if (/^[0٠]+$/.test(digits)) {
+              el.textContent = '—';
+              el.setAttribute('data-mhz', '1');
+            } else if (el.getAttribute('data-mhz') === '1') {
+              el.removeAttribute('data-mhz');
+            }
+          }
+        }
+      } catch (x) {}
+
       var fs = document.querySelectorAll('.site-foot,footer');
       for (var i = 0; i < fs.length; i++) {
         var f = fs[i];
