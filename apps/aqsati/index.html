@@ -80,7 +80,7 @@ label.f input{width:100%;height:var(--tap);border:1px solid var(--line);border-r
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
-.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:.96}
+.toast div{background:#111827;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:.96;pointer-events:auto}.toast button{pointer-events:auto;min-height:44px;min-width:44px;background:none;border:0;color:#e9a62b;font-size:13px;font-weight:800;margin-inline-start:12px;cursor:pointer;font-family:inherit}
 
 .tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin-inline-start:6px;vertical-align:middle;background:var(--accent);color:#fff}
 .tag.upd{background:var(--pos);padding:3px 10px;margin-inline-end:8px;margin-inline-start:0;line-height:1.5}
@@ -160,11 +160,12 @@ function applyTheme(t){
 function getTheme(){ try{ return localStorage.getItem(THEMEKEY)||"auto"; }catch(e){ return "auto"; } }
 function setTheme(t){ try{ localStorage.setItem(THEMEKEY,t); }catch(e){} applyTheme(t); }
 var toastTimer;
-function toast(msg){
+function toast(msg,act,fn){
   var old=document.querySelector(".toast"); if(old) old.remove();
-  var d=document.createElement("div"); d.className="toast"; d.innerHTML="<div>"+esc(msg)+"</div>";
+  var d=document.createElement("div"); d.className="toast"; d.innerHTML="<div>"+esc(msg)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";
   document.body.appendChild(d);
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ d.remove(); },2400);
+  if(act){ d.querySelector("button").addEventListener("click",function(){ d.remove(); if(fn)fn(); }); }
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ d.remove(); },act?5200:2400);
 }
 var sheetEl=null;
 function openSheet(html){
@@ -357,11 +358,11 @@ function renderPlan(id){
   var ap=sheetEl.querySelector("#allPaid");
   if(ap)ap.addEventListener("click",function(){
     if(ap.dataset.armed!=="1"){ap.dataset.armed="1";ap.textContent="متأكد؟ دوس تاني";setTimeout(function(){ap.dataset.armed="";ap.textContent="علّم كل الأقساط مدفوعة";},2500);return;}
-    p.paid=p.paid||[];for(var k=0;k<total;k++)p.paid[k]=true;save();buzz();renderPlan(id);renderHome();toast("القسط اتسدد بالكامل");
+    var snapAll=JSON.stringify(store);p.paid=p.paid||[];for(var k=0;k<total;k++)p.paid[k]=true;save();buzz();renderPlan(id);renderHome();toast("القسط اتسدد بالكامل","تراجع",function(){store=JSON.parse(snapAll);save();renderHome();renderPlan(id);});
   });
   sheetEl.querySelector("#delPlan").addEventListener("click",function(){
     var b=this;
-    if(b.dataset.armed==="1"){ store.plans=store.plans.filter(function(x){ return x.id!==id; }); save(); closeSheet(); renderHome(); toast("القسط اتمسح"); return; }
+    if(b.dataset.armed==="1"){ var snapDel=JSON.stringify(store); store.plans=store.plans.filter(function(x){ return x.id!==id; }); save(); closeSheet(); renderHome(); toast("القسط اتمسح","تراجع",function(){store=JSON.parse(snapDel);save();renderHome();}); return; }
     b.dataset.armed="1"; b.textContent="متأكد؟ دوس تاني للمسح"; 
   });
 }

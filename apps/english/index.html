@@ -164,6 +164,8 @@ nav.nav button.on{color:var(--accent)}
 <script src="/mh-admin.js"></script>
 <script src="/mh-notify.js?v=3"></script>
 <script src="data.js"></script>
+<script src="data-x1.js"></script>
+<script src="data-x2.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -208,34 +210,55 @@ function fmtDate(s){try{return new Intl.DateTimeFormat("ar-EG",{day:"numeric",mo
 function ar(n){try{return new Intl.NumberFormat("ar-EG").format(n)}catch(e){return String(n)}}
 
 /* ---------- content ---------- */
-var ITEMS=[],UNITS=[];
+var ITEMS=[],UNITS=[],PTRMAP=[],LEVELS=[],TOTAL=0;
 (function(){
-  var D=window.ENG_DATA||[];
-  D.forEach(function(u,ui){
-    var un={i:ui,t:u.t,e:u.e,tip:u.tip||"",from:ITEMS.length,n:0};
+  var B=window.ENG_DATA||[],X=window.ENG_EXTRA||[];
+  var DEF=[["A1","مبتدئ"],["A2","أساسي"],["B1","متوسط"],["B2","فوق المتوسط"],["C1","متقدّم"],["C2","إتقان"]];
+  var cum=0,base=[];
+  B.forEach(function(u){var lv=cum<300?"A1":"A2";cum+=u.items.length;base.push({lv:lv,t:u.t,e:u.e||"📘",tip:u.tip||"",items:u.items})});
+  var bpos=[],p0=0;base.forEach(function(u){bpos.push(p0);p0+=u.items.length});
+  var seen={};
+  base.forEach(function(u){u.items.forEach(function(r){seen[String(r.split("|")[0]).trim().toLowerCase()]=1})});
+  var order=[];
+  DEF.forEach(function(d){
+    base.forEach(function(u,bi){if(u.lv===d[0])order.push({lv:u.lv,t:u.t,e:u.e,tip:u.tip,items:u.items,bi:bi})});
+    X.forEach(function(u){if(u.lv===d[0])order.push({lv:u.lv,t:u.t,e:u.e||"📘",tip:u.tip||"",items:u.items})});
+  });
+  order.forEach(function(u,ui){
+    var un={i:ui,lv:u.lv,t:u.t,e:u.e,tip:u.tip,from:ITEMS.length,n:0};
     u.items.forEach(function(r){
-      var p=r.split("|");
-      ITEMS.push({id:ITEMS.length,u:ui,en:p[0],ar:p[1],pr:p[2],ex:p[3],exa:p[4],single:/^[A-Za-z' ]+$/.test(p[0])&&p[0].split(" ").length<=2});
+      var p=r.split("|"),en=String(p[0]).trim(),k=en.toLowerCase();
+      if(u.bi==null&&seen[k])return;
+      seen[k]=1;
+      if(u.bi!=null)PTRMAP[bpos[u.bi]+un.n]=ITEMS.length;
+      ITEMS.push({id:ITEMS.length,u:ui,en:en,ar:p[1]||"",pr:p[2]||"",ex:p[3]||"",exa:p[4]||"",single:/^[A-Za-z' ]+$/.test(en)&&en.split(" ").length<=2});
       un.n++;
     });
     UNITS.push(un);
   });
+  TOTAL=ITEMS.length;
+  LEVELS=DEF.map(function(d){
+    var us=UNITS.filter(function(u){return u.lv===d[0]}),last=us[us.length-1];
+    return {id:d[0],n:d[1],from:us.length?us[0].from:TOTAL,to:last?last.from+last.n:TOTAL,u0:us.length?us[0].i:UNITS.length,u1:last?last.i+1:UNITS.length,soon:us.length?0:1};
+  });
 })();
-var TOTAL=ITEMS.length;
-var LEVELS=[
- {id:"A1",n:"مبتدئ",from:0,to:300,u0:0,u1:30},
- {id:"A2",n:"أساسي",from:300,to:TOTAL,u0:30,u1:50},
- {id:"B1",n:"متوسط",from:TOTAL,to:TOTAL,u0:50,u1:50,soon:1},
- {id:"B2",n:"فوق المتوسط",from:TOTAL,to:TOTAL,u0:50,u1:50,soon:1},
- {id:"C1",n:"متقدّم",from:TOTAL,to:TOTAL,u0:50,u1:50,soon:1},
- {id:"C2",n:"إتقان",from:TOTAL,to:TOTAL,u0:50,u1:50,soon:1}
-];
 
 /* ---------- state ---------- */
 var S=null;
-function fresh(){return {v:1,updated:0,plan:null,ptr:0,box:{},xp:0,streak:{last:"",n:0,best:0},days:{},badges:{},tests:{},wrong:{},fav:{},custom:[],stat:{c:0,t:0,listen:0,speed:0},st:{sound:false,speed:0.9,remind:false},done:{},cur:0,lvDone:{}}}
+function fresh(){return {v:1,updated:0,plan:null,ptr:0,box:{},xp:0,streak:{last:"",n:0,best:0},days:{},badges:{},tests:{},wrong:{},fav:{},custom:[],stat:{c:0,t:0,listen:0,speed:0},st:{sound:false,speed:0.9,remind:false},done:{},cur:0,lvDone:{},pm:2}}
 function load(){S=fresh();try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){for(var k in s)S[k]=s[k]}}catch(e){}}
-function migrate(){if((S.cur||0)===0&&S.ptr>300&&!S.lvDone.A1){S.lvDone.A1={d:today(),pct:100,placed:1};S.cur=1}}
+function migrate(){
+  if(S.pm!==2){
+    var map=function(k){var v=PTRMAP[k];return v==null?(+k>=PTRMAP.length?TOTAL:+k):v};
+    S.ptr=(S.ptr>=PTRMAP.length)?TOTAL:map(S.ptr);
+    var nb={},nw={},nf={};
+    Object.keys(S.box||{}).forEach(function(k){var v=map(k);if(v!=null)nb[v]=S.box[k]});
+    Object.keys(S.wrong||{}).forEach(function(k){var v=map(k);if(v!=null)nw[v]=S.wrong[k]});
+    Object.keys(S.fav||{}).forEach(function(k){var v=map(k);if(v!=null)nf[v]=1});
+    S.box=nb;S.wrong=nw;S.fav=nf;S.pm=2;
+  }
+  if((S.cur||0)===0&&S.ptr>LEVELS[0].to&&!S.lvDone.A1){S.lvDone.A1={d:today(),pct:100,placed:1};S.cur=1}
+}
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.MHAuth){try{MHAuth.save()}catch(e){}}}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2400)}
 function today(){return ymd()}
@@ -302,6 +325,7 @@ var BADGES=[
  ["w200","📙","٢٠٠ كلمة",function(){return S.ptr>=200}],
  ["w300","📕","٣٠٠ كلمة",function(){return S.ptr>=300}],
  ["w500","🎓","خلصت المنهج كله",function(){return S.ptr>=TOTAL}],
+ ["lvlA1","🎖️","خلصت مستوى A1",function(){return !!S.lvDone.A1}],
  ["s3","🔥","٣ أيام ورا بعض",function(){return S.streak.best>=3}],
  ["s7","⚡","أسبوع كامل",function(){return S.streak.best>=7}],
  ["s30","🏆","٣٠ يوم",function(){return S.streak.best>=30}],
@@ -824,7 +848,7 @@ function completeLevel(){
   return h;
 }
 function startPlacement(){
-  var a1=pick(ITEMS.slice(0,300),12),a2=pick(ITEMS.slice(300,TOTAL),12);
+  var a1=pick(ITEMS.slice(LEVELS[0].from,LEVELS[0].to),12),a2=pick(ITEMS.slice(LEVELS[1].from,LEVELS[1].to),12);
   var qs=a1.concat(a2).map(function(it){return makeQ(it,Math.random()<.5?"mc_en_ar":"mc_ar_en")});
   startSession("place",qs,{a1:a1.map(function(i){return i.id}),a2:a2.map(function(i){return i.id})});
 }
@@ -832,7 +856,7 @@ function applyPlacement(opts,first){
   function pc(ids){var r=0;ids.forEach(function(i){if(first[i])r++});return r/ids.length}
   var p1=pc(opts.a1),p2=pc(opts.a2),msg;
   if(p1>=.85&&p2>=.8){S.ptr=TOTAL;S.cur=1;S.lvDone.A1={d:today(),pct:Math.round(p1*100),placed:1};S.lvDone.A2={d:today(),pct:Math.round(p2*100),placed:1};S.plan=null;msg="مستواك أعلى من A2. B1 وما بعده لسه بنكتبهم، وكل محتوى A1 وA2 متاح للمراجعة."}
-  else if(p1>=.85){S.ptr=300;S.cur=1;S.lvDone.A1={d:today(),pct:Math.round(p1*100),placed:1};S.plan=null;msg="ابدأ من مستوى A2. مستوى A1 اتحسب مكتمل بنتيجتك ("+Math.round(p1*100)+"٪)."}
+  else if(p1>=.85){S.ptr=LEVELS[1].from;S.cur=1;S.lvDone.A1={d:today(),pct:Math.round(p1*100),placed:1};S.plan=null;msg="ابدأ من مستوى A2. مستوى A1 اتحسب مكتمل بنتيجتك ("+Math.round(p1*100)+"٪)."}
   else if(p1>=.6){S.cur=0;S.ptr=0;S.plan=null;setupLevel=1;msg="ابدأ من A1 بس هنتخطى أول ٥ وحدات. نتيجتك "+Math.round(p1*100)+"٪."}
   else{S.cur=0;S.ptr=0;S.plan=null;setupLevel=0;msg="ابدأ من A1 من الصفر. نتيجتك "+Math.round(p1*100)+"٪."}
   return msg;

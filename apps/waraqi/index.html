@@ -52,7 +52,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 .chip.exp{background:var(--neg-soft);color:var(--neg)}
 .rowbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mbtn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:9px;font-family:inherit;font-size:12px;font-weight:700;padding:5px 12px;cursor:pointer}
-.mbtn.del{color:var(--neg)}
+.mbtn.del{color:var(--neg)} .bkrow{display:flex;gap:8px;margin:14px 0 4px} .bkrow .mbtn{flex:1;min-height:44px}
 .empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--r);padding:34px 16px;text-align:center;color:var(--ink2);font-size:14px;margin-top:8px}
 .empty b{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}
 .fab{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);max-width:calc(520px - 32px);width:calc(100% - 32px);background:var(--accent);color:#fff;border:none;border-radius:16px;padding:14px;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(15,118,110,.35);z-index:5}
@@ -110,6 +110,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
   <div class="tabs" id="tabs"></div>
   <button class="emopen" id="emBtn">🆘 ورقة الطوارئ</button>
   <div id="list"></div>
+  <div class="bkrow"><button class="mbtn" id="bkSave" type="button">نسخة احتياطية</button><button class="mbtn" id="bkLoad" type="button">استرجاع نسخة</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
   <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 </div>
 <button class="fab" id="addBtn">＋ ضيف وثيقة</button>
@@ -205,6 +206,34 @@ function renderList(){
       '<span class="chip '+c.cls+'">'+c.txt+'</span></div>';
   }).join("");
 }
+function bkISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function backupNow(){
+ var data={app:"waraqi",v:1,at:new Date().toISOString(),docs:store.docs};
+ var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="waraqi-"+bkISO()+".json";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+ toast("النسخة نزلت");
+}
+function restoreFrom(file){
+ var r=new FileReader();
+ r.onload=function(){
+  var o=null;
+  try{o=JSON.parse(String(r.result));}catch(e){}
+  if(!o||!Array.isArray(o.docs)){toast("الملف مش صالح");return;}
+  var ok=o.docs.filter(function(d){return d&&d.expiry;});
+  if(!ok.length){toast("مفيش وثائق في الملف");return;}
+  if(!confirm("هيستبدل "+ai(store.docs.length)+" وثيقة بـ "+ai(ok.length)+" من النسخة. تكمّل؟"))return;
+  store.docs=ok.map(function(d){
+    return {id:d.id||("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+      type:d.type||"other",name:d.name||"",expiry:d.expiry,note:d.note||""};
+  });
+  save();render();toast("رجعت النسخة");
+ };
+ r.readAsText(file);
+}
 function render(){ renderStats(); renderTabs(); renderList(); emSync(); }
 
 /* ----- sheet ----- */
@@ -277,7 +306,10 @@ $("#list").addEventListener("click",function(e){
     }
   }
 });
-$("#acctBtn").addEventListener("click",function(){ if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
+$("#bkSave").addEventListener("click",function(){ backupNow(); });
+ $("#bkLoad").addEventListener("click",function(){ $("#bkFile").click(); });
+ $("#bkFile").addEventListener("change",function(e){ var f=e.target.files&&e.target.files[0]; if(f) restoreFrom(f); e.target.value=""; });
+ $("#acctBtn").addEventListener("click",function(){ if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
 
 /* ----- expiry reminders (mh-notify) ----- */
 function renderBell(){ var b=$("#ntfBtn"); if(b) b.textContent=(window.MHN&&MHN.enabled())?"🔔":"🔕"; }
