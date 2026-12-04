@@ -69,7 +69,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
 .site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
-<style>body .mha-float{top:8px;left:8px;background:rgba(255,255,255,.82);border:1px solid rgba(27,94,32,.24);color:#1b5e20;box-shadow:none;font-size:12px;max-width:118px;font-weight:700;opacity:1}</style></head>
+<style>body .mha-float{top:8px;left:8px;background:rgba(255,255,255,.82);border:1px solid rgba(27,94,32,.24);color:#1b5e20;box-shadow:none;font-size:12px;max-width:none;padding:0 10px;line-height:1.7;font-weight:700;opacity:1}</style></head>
 <body>
 <div id="app"></div>
 <script>
@@ -289,5 +289,69 @@ window.addEventListener("load",function(){if(window.MHAuth){try{MHAuth.init({app
 })();
 </script>
 
+
+<style id="zk-rem-css">
+#zkRem{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0 0}
+#zkRem h2{margin:0 0 6px;font-size:15px}
+#zkRem p{margin:0 0 10px;font-size:13px;color:var(--ink2);line-height:1.8}
+#zkRem .row{display:flex;gap:8px;flex-wrap:wrap}
+#zkRem button{flex:1 1 0;min-width:0;min-height:46px;border-radius:13px;border:1px solid var(--line);background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+#zkRem button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+body .mha-float span{line-height:1.7;padding:2px 0;overflow:visible}
+#zkRem .hint{margin:8px 0 0;font-size:12.5px;color:var(--ink3)}
+</style>
+<script id="zk-rem-js">
+(function(){
+  var A=function(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[+c];});};
+  function st(){try{return JSON.parse(localStorage.getItem('zakat.v1')||'{}')}catch(e){return {}}}
+  function startDate(){
+    var v=String(st().start||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[^0-9]+/g,' ').trim();
+    var p=v.split(' '); if(p.length!==3) return null;
+    var d=+p[0],m=+p[1],y=+p[2]; if(y<100)y+=2000;
+    if(!(y>1900&&m>=1&&m<=12&&d>=1&&d<=31)) return null;
+    var dt=new Date(y,m-1,d); return isNaN(dt)?null:dt;
+  }
+  function dueAt(){
+    var s=startDate(); if(!s) return null;
+    var d=new Date(s.getTime()+354*864e5); d.setHours(9,0,0,0); return d;
+  }
+  function on(){return !!(window.MHN&&MHN.enabled&&MHN.enabled())}
+  function provider(){
+    var d=dueAt(); if(!d) return [];
+    var out=[],now=Date.now();
+    var early=new Date(d.getTime()-7*864e5); early.setHours(9,0,0,0);
+    if(d.getTime()>now) out.push({id:'zk-due',at:d.getTime(),title:'زكاتك بقت واجبة',body:'عدّى حول كامل على مالك — راجع زكاة السنة في تطبيق زكاة'});
+    if(early.getTime()>now) out.push({id:'zk-soon',at:early.getTime(),title:'فاضل أسبوع على الحول',body:'جهّز حساب زكاتك قبل ما الحول يتم'});
+    return out;
+  }
+  function paint(){
+    var wrap=document.querySelector('.wrap'); if(!wrap||document.getElementById('zkRem')) return;
+    var d=dueAt();
+    var el=document.createElement('div'); el.id='zkRem';
+    var txt;
+    if(!d) txt='حدّد تاريخ بداية الحول في خطوة الحول، والتطبيق ينبّهك لما الحول يتم.';
+    else{
+      var left=Math.round((d-new Date())/864e5);
+      txt=left>0?('الحول بيتم يوم '+A(d.getDate())+'/'+A(d.getMonth()+1)+'/'+A(d.getFullYear())+' — باقي '+A(left)+' يوم.'):(left===0?'الحول بيتم النهارده.':'عدّى الحول بـ '+A(-left)+' يوم — راجع زكاتك.');
+    }
+    el.innerHTML='<h2>تذكير بالحول</h2><p>'+txt+'</p>'+
+      '<div class="row"><button type="button" id="zkTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
+      '<div class="hint">التنبيه بيوصلك قبل الحول بأسبوع ويوم الحول، على الموبايل من غير نت.</div>';
+    var ft=wrap.querySelector('footer'); if(ft)wrap.insertBefore(el,ft); else wrap.appendChild(el);
+    var b=el.querySelector('#zkTgl');
+    b.addEventListener('click',function(){
+      if(!window.MHN){el.querySelector('.hint').textContent='الإشعارات مش متاحة في المتصفح ده.';return}
+      MHN.toggle(function(state){
+        b.textContent=state?'اقفل التذكير':'شغّل التذكير';
+        if(state&&window.MHN&&MHN.provider){try{MHN.provider(provider)}catch(e){}}
+      });
+    });
+    if(window.MHN&&MHN.provider){try{MHN.provider(provider)}catch(e){}}
+  }
+  function boot(){ if(!document.querySelector('.wrap')){setTimeout(boot,400);return} paint();
+    var t=null,mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(paint,600)});mo.observe(document.body,{childList:true,subtree:true}); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
 </body>
 </html>
