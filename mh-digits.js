@@ -57,6 +57,14 @@
         var fixed = false;
         try { fixed = getComputedStyle(f).position === 'fixed'; } catch (x) {}
         f.className += fixed ? ' mh-foot-bar' : ' mh-foot-stack';
+        /* Inline too: some apps rewrite the footer's class on every render. */
+        try {
+          f.style.display = 'flex';
+          f.style.flexWrap = 'wrap';
+          f.style.justifyContent = 'center';
+          if (fixed) { f.style.flexDirection = 'row'; f.style.columnGap = '12px'; }
+          else { f.style.flexDirection = 'column'; f.style.alignItems = 'center'; f.style.rowGap = '2px'; }
+        } catch (x) {}
       }
     };
     fix();
