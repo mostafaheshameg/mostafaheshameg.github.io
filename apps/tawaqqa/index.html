@@ -1058,9 +1058,16 @@ function statusSheet(){
   function mkLoad(){fetch(WK+"/market",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json();}).then(function(j){
     var el=s.querySelector("#stm");if(!el)return;
     var n=function(v){return (v==null||v==="")?"—":adg(Math.round(+v));};
-    var rows='<div class="row" style="margin:6px 0"><span>TipsAudit</span><b>'+n(j&&j.ta)+'</b></div>';
-    rows+='<div class="row" style="margin:6px 0"><span>DraftKings</span><b>'+n(j&&j.dk)+'</b></div>';
-    rows+='<div class="row" style="margin:6px 0"><span>بعد الدمج</span><b>'+(j&&j.mk!=null?n(j.mk):n((j&&j.list||[]).length))+'</b></div>';
+    var ta=(j&&j.ta!=null)?+j.ta:null,dk=(j&&j.dk!=null)?+j.dk:null,mk=(j&&j.mk!=null)?+j.mk:null;
+    if(mk==null)mk=(j&&j.list||[]).length;
+    var rows='<div class="row" style="margin:6px 0"><span>TipsAudit</span><b>'+n(ta)+'</b></div>';
+    rows+='<div class="row" style="margin:6px 0"><span>DraftKings</span><b>'+n(dk)+'</b></div>';
+    rows+='<div class="row" style="margin:6px 0"><span>بعد الدمج</span><b>'+n(mk)+'</b></div>';
+    if(ta!=null&&dk!=null&&mk!=null){
+      var gap=ta+dk-mk;
+      if(gap>dk+10)rows+='<div class="note" style="color:#e0a35a;margin:6px 0">في فرق كبير في المطابقة: متوقع تكرار لحد '+adg(dk)+'، ظاهر '+adg(gap)+'.</div>';
+      else rows+='<div class="note" style="margin:6px 0">التكرار المدمج: '+adg(gap)+' من '+adg(dk)+' سعر DraftKings.</div>';
+    }
     el.innerHTML=rows;
   }).catch(function(){var el=s.querySelector("#stm");if(el)el.innerHTML='<div class="note" style="margin:6px 0">أسعار السوق مش متاحة دلوقتي.</div>';});}
   function stBind(){var r=s.querySelector("[data-strefresh]");if(r)r.addEventListener("click",function(){closeSheet();statusSheet();});}
