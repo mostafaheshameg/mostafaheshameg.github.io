@@ -79,6 +79,22 @@ function fmt(n){n=Math.round(n*100)/100;return ai(n.toLocaleString("en-US",{maxi
 function uid(){return "x"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function dt(s){var p=s.split("-");return ai(parseInt(p[2],10))+" "+MN[parseInt(p[1],10)-1]+" "+ai(p[0]);}
+function allTotals(){
+ var sum=0,n=0,lo=null,hi=null;
+ st.en.forEach(function(e){
+   sum+=e.a;n++;
+   if(e.k!=null){ if(lo===null||e.k<lo)lo=e.k; if(hi===null||e.k>hi)hi=e.k; }
+ });
+ var km=(lo!==null&&hi!==null)?hi-lo:0;
+ return {sum:Math.round(sum*100)/100,n:n,km:km,per:km>=100?Math.round(sum/km*100)/100:null};
+}
+function cntW(n){
+ if(n===1)return "مصروف واحد";
+ if(n===2)return "مصروفين";
+ var s=fmt(n);
+ if(n>=3&&n<=10)return s+" مصاريف";
+ return s+" مصروف";
+}
 function curKm(){var m=0;st.en.forEach(function(e){if(e.k!=null&&e.k>m)m=e.k;});return m;}
 function sorted(){return st.en.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});}
 function per100(){var F=st.en.filter(function(e){return e.t==="f"&&e.k!=null;}).sort(function(a,b){return a.k-b.k;});if(F.length<2)return null;var l=F[F.length-1],p=F[F.length-2],d=l.k-p.k;if(d<=0)return null;return {v:l.a/d*100,d:d};}
@@ -102,6 +118,9 @@ function render(){
  if(p)h+='<div class="tots">البنزين: '+fmt(p.v)+' ج.م لكل ١٠٠ كم · آخر تفويلتين ('+fmt(p.d)+' كم)، على أساس إنك بتفوّل الخزان كل مرة</div>';
  else h+='<div class="tots">'+(st.en.length?"سجّل عداد تفويلتين ورا بعض عشان تعرف التكلفة لكل ١٠٠ كم":"سجّل أول مصروف")+'</div>';
  if(ck)h+='<div class="tots">العداد: '+fmt(ck)+' كم</div>';
+ var T=allTotals();
+ if(T.n)h+='<div class="tots">إجمالي اللي صرفته: '+fmt(T.sum)+' ج.م على '+cntW(T.n)+'</div>';
+ if(T.per)h+='<div class="tots">كل كيلومتر بيكلفك '+fmt(T.per)+' ج.م <span style="color:var(--ink3)">(محسوبة على '+fmt(T.km)+' كم من أول قراءة عداد لآخرها)</span></div>';
  h+='<div class="row"><button class="btn full" data-add="1">+ مصروف</button></div></div>';
  h+='<div class="card"><div class="sub"><h2>الصيانة بالكيلو</h2><button class="chip" data-addsv="1">+ خدمة</button></div>';
  if(!st.sv.length)h+='<p class="in" style="margin:0">ضيف حاجة زي «زيت المحرك كل ٥٬٠٠٠ كم» وهيقولك باقي كام.</p>';

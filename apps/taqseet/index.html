@@ -120,6 +120,7 @@ function cmpHtml(){
 function field(i,k,l,ph){return '<div><label>'+l+'</label><input data-o="'+i+'" data-f="'+k+'" inputmode="decimal" placeholder="'+ph+'" value="'+esc(st.o[i][k])+'"></div>';}
 function optHtml(i){
  var o=st.o[i],h='<div class="card opt"><h2>'+(i?"الخيار ب":"الخيار أ")+'</h2><input data-o="'+i+'" data-f="n" maxlength="20" placeholder="اسم (مثلا: المحل)" value="'+esc(o.n)+'">';
+ if(i&&(String(st.o[0].c).trim()!==""||String(st.o[0].k).trim()!==""))h+='<button class="chip" data-copya="1" style="margin-top:8px;width:100%;justify-content:center;min-height:44px">هات سعر الكاش والشهور من أ</button>';
  h+='<div class="seg"><button class="chip'+(o.m==="i"?" on":"")+'" data-m="'+i+':i">عارف القسط</button><button class="chip'+(o.m==="r"?" on":"")+'" data-m="'+i+':r">عارف النسبة</button></div>';
  h+='<div class="grid2">'+field(i,"c","سعر الكاش","٠")+field(i,"d","المقدم","٠");
  if(o.m==="i")h+=field(i,"i","القسط الشهري","٠")+field(i,"k","عدد الشهور","١٢");
@@ -145,6 +146,13 @@ function shareCmp(){
  if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
  window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
 }
+function toast(t,act,fn){
+ var e=document.createElement("div");e.className="toast";
+ e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";
+ document.body.appendChild(e);
+ if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});
+ setTimeout(function(){e.remove();},act?4500:1900);
+}
 function render(){
  var h='<div class="wrap"><header class="top"><h1>حاسبة التقسيط</h1></header>'+optHtml(0)+optHtml(1)+'<div class="card" id="cmp" style="'+(cmpHtml()?"":"display:none")+'">'+cmpHtml()+'</div>'+'<div class="row" id="cmpShare" style="'+(cmpHtml()?"":"display:none")+'"><button class="btn ghost full" id="shCmp">ابعت المقارنة</button></div>';
  h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
@@ -153,6 +161,7 @@ function render(){
 document.addEventListener("input",function(e){var t=e.target,i=t.getAttribute&&t.getAttribute("data-o");if(i===null||i===undefined)return;i=+i;st.o[i][t.getAttribute("data-f")]=t.value;save();
  document.getElementById("r"+i).innerHTML=resHtml(st.o[i]);var c=document.getElementById("cmp"),h=cmpHtml();c.innerHTML=h;c.style.display=h?"":"none";var cs=document.getElementById("cmpShare");if(cs)cs.style.display=h?"":"none";});
 document.addEventListener("click",function(e){var x;
+ if(e.target.closest("[data-copya]")){var sn=JSON.stringify(st);st.o[1].c=st.o[0].c;st.o[1].k=st.o[0].k;save();render();toast("اتنسخ من الخيار أ","تراجع",function(){st=JSON.parse(sn);save();render();});return;}
  if(e.target.closest("#shCmp")){shareCmp();return;}
  if((x=e.target.closest("[data-m]"))){var p=x.getAttribute("data-m").split(":");st.o[+p[0]].m=p[1];save();render();return;}
  if((x=e.target.closest("[data-t]"))){var q=x.getAttribute("data-t").split(":");st.o[+q[0]].t=q[1];save();render();return;}

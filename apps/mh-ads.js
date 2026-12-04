@@ -21,7 +21,7 @@
     var f = document.createElement('iframe');
     f.width = w; f.height = h;
     f.setAttribute('scrolling', 'no');
-    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin');
     f.style.cssText = 'border:0;display:block;max-width:100%;margin:0 auto';
     // Ad code runs on its own origin (mh-ads-frame.github.io), never on the app origin.
     f.src = 'https://mh-ads-frame.github.io/ad.html';
