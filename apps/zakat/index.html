@@ -59,8 +59,19 @@ function calc(){
  var nisab=gp*85,ok=gp>0&&net>=nisab&&net>0;
  return {gp:gp,gval:gval,assets:assets,net:net,nisab:nisab,ok:ok,z:ok?net*0.025:0};
 }
-function hawl(){var d=t2d(st.start);if(!d)return "";var due=new Date(d.getTime()+354*864e5),now=new Date();now.setHours(0,0,0,0);var left=Math.round((due-now)/864e5);
- return "حولان الحول تقريبًا: "+dstr(due)+(left>0?" (باقي "+ai(left)+" يوم)":left===0?" (النهارده)":" (عدّى من "+ai(-left)+" يوم)");}
+var HF=null;try{HF=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});if(!/islamic-umalqura/.test(HF.resolvedOptions().calendar))HF=null;}catch(e){HF=null;}
+function hij(d){var o={};HF.formatToParts(d).forEach(function(p){if(p.type==="year"||p.type==="month"||p.type==="day")o[p.type]=parseInt(p.value,10);});return o;}
+var HM=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+function dueDate(d){
+ if(HF){try{var s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12),h=hij(s),best=null,bd=0;
+  if(h.year&&h.month&&h.day){for(var i=330;i<=380;i++){var c=new Date(s.getTime()+i*864e5),x=hij(c);if(x.year===h.year+1&&x.month===h.month&&x.day<=h.day&&x.day>bd){bd=x.day;best=c;}}
+  if(best)return {d:new Date(best.getFullYear(),best.getMonth(),best.getDate()),h:true,hs:h};}}catch(e){}}
+ return {d:new Date(d.getTime()+354*864e5),h:false};
+}
+function hawl(){var d=t2d(st.start);if(!d)return "";var r=dueDate(d),due=r.d,now=new Date();now.setHours(0,0,0,0);var left=Math.round((due-now)/864e5);
+ var t="حولان الحول تقريبًا: "+dstr(due)+(left>0?" (باقي "+ai(left)+" يوم)":left===0?" (النهارده)":" (عدّى من "+ai(-left)+" يوم)");
+ t+=r.h?'<br>الحساب على تقويم أم القرى (نفس اليوم والشهر الهجري بعد سنة). رؤية الهلال ممكن تفرّق يوم، اسأل شيخك لو محتاج دقة.':'<br>المتصفح مش بيدعم التقويم الهجري، فالحساب بعدّ ٣٥٤ يوم (تقريب). اسأل شيخك لو محتاج دقة.';
+ return t;}
 function inp(id,lab,ph,mode){return '<label for="'+id+'">'+lab+'</label><input id="'+id+'" data-k="'+id+'" inputmode="'+(mode||"decimal")+'" dir="ltr" style="text-align:right" placeholder="'+(ph||"اكتب الرقم")+'" value="'+(st[id]?ai(st[id]):"")+'" autocomplete="off">';}
 function out(){
  var c=calc(),h='<div class="card res"><div class="tots">زكاتك المستحقة</div><div class="big">'+money(c.z)+'</div>';
@@ -78,7 +89,7 @@ function render(){
  h+='<div id="out">'+out()+'</div>';
  h+='<div class="card"><h2>الذهب</h2><div class="g2"><div>'+inp("gold","سعر جرام عيار ٢٤ (ج.م)")+'</div><div><label for="kar">عيار ذهبك</label><select id="kar" data-k="kar"><option value="24">٢٤</option><option value="21">٢١</option><option value="18">١٨</option></select></div></div>'+inp("g","وزن الذهب اللي معاك (جرام)")+'<div class="hint">اسعار الذهب بتتغير، اكتب سعر النهارده من أي مصدر تثق فيه.</div></div>';
  h+='<div class="card"><h2>الفلوس</h2>'+inp("cash","نقدي وحسابات بنك (ج.م)")+inp("trade","بضاعة تجارة (ج.م)")+inp("owed","ديون ليك على الناس مضمونة (ج.م)")+inp("debt","ديون عليك حالّة (ج.م)")+'</div>';
- h+='<div class="card"><h2>الحول</h2>'+inp("start","تاريخ ما مالك بلغ النصاب","يوم/شهر/سنة","numeric")+'<div class="hint">الحساب بعدّ ٣٥٤ يوم ميلادي من التاريخ ده (سنة هجرية تقريبية)، مش بالتقويم الهجري الفعلي. اتأكد من تاريخ الحول الهجري عندك.</div></div>';
+ h+='<div class="card"><h2>الحول</h2>'+inp("start","تاريخ ما مالك بلغ النصاب","يوم/شهر/سنة","numeric")+'<div class="hint">هنزوّد سنة هجرية على نفس اليوم والشهر الهجري (تقويم أم القرى) ونفكرك بالميعاد.</div></div>';
  h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" id="share">ابعت النتيجة</button><button class="btn ghost" id="clr">امسح الكل</button></div></div>';
  h+='<footer class="site-foot"><span>© <span dir="ltr" data-noar="1">2026</span> مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
