@@ -61,7 +61,7 @@ function stats(){var d=new Date(),tot=0,ok=0,best=0,run=0,ks=Object.keys(st.log)
 function render(){
  var t=key(new Date()),c=cnt(t),pct=Math.min(100,Math.round(c/st.goal*100));
  var h='<div class="wrap"><header class="top"><h1>ميّه</h1></header>';
- h+='<div class="card hero"><div class="tots">النهارده</div><div class="cups">'+(c?ai(c):"—")+'</div>';
+ h+='<div class="card hero"><div class="tots">النهارده</div>'+(c?'<div class="cups">'+ai(c)+'</div>':'');
  if(c)h+='<div class="of">من '+ai(st.goal)+' كوباية، '+litre(c)+' لتر</div>';
  else h+='<div class="of" style="margin-bottom:2px;color:var(--ink);font-weight:700">لسه ما شربتش النهارده</div><div class="of">الهدف '+ai(st.goal)+' كوبايات</div>';
  h+='<div class="bar"><i style="width:'+pct+'%"></i></div>';
