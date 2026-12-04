@@ -71,7 +71,7 @@ li.card{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .stats{display:flex;gap:8px;margin-top:10px}.stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:12px;color:var(--ink2)}.stats b{display:block;font-size:15px;color:var(--ink)}
 .due{font-size:12px;font-weight:700;color:var(--ink2)}.due.late{color:var(--neg)}.due.soon{color:#b7791f}
 .note{background:var(--accent-soft);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--ink2);margin:0 0 10px;white-space:pre-wrap}
-.mem .nm{cursor:pointer}.mem .ph{font-size:11.5px;color:var(--ink3)}
+.mem .nm{cursor:pointer}.mem .ph{font-size:11.5px;color:var(--ink3);margin-inline-start:5px;unicode-bidi:isolate}
 .hist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.hist div{border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;color:var(--ink2)}.hist .y{background:var(--pos-soft);border-color:var(--pos);color:var(--pos);font-weight:700}
 .toast.act div{pointer-events:auto}.toast button{background:none;border:0;color:var(--gold);font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .toast.act{pointer-events:auto}
@@ -91,6 +91,7 @@ var KEY="gamaeya.v1",THEMEKEY="gamaeya.theme";
 var store={v:1,circles:[]};
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 var nf=new Intl.NumberFormat("en-US");
+function pl(n,a,b,c,d){n=Math.abs(+n||0);if(n===1)return a;if(n===2)return b;if(n>=3&&n<=10)return c;return d;}
 function money(n){return nf.format(Math.round(n)).replace(/,/g,"٬")+" ج.م";}
 function ic(p,sz){var z=sz||20;return '<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';}
 var IC={spark:"M12 3l2.2 5.3L20 10.5l-5.8 2.2L12 18l-2.2-5.3L4 10.5l5.8-2.2z",gear:"M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M19.1 14.6a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H2.4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V2.4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",pen:"M4 20l4.2-1L19 8.2l-3.2-3.2L5 15.8zM14.6 6.6l3.2 3.2"};
@@ -153,7 +154,7 @@ function renderHome(){
   if(!store.circles.length){
     h+='<div class="empty emptyg" style="margin-top:20px"><svg class="eico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="14" r="4"/><circle cx="49" cy="38" r="4"/><circle cx="15" cy="38" r="4"/><path d="M32 30v8M28 34h8"/></svg><h3>الجمعية هنا بتتابع لوحدها</h3><p>كل شهر الأعضاء بيدفعوا، وواحد منهم بيقبض. التطبيق بيفكرك مين دفع ومين لسه ودوره إمتى.</p><ol class="esteps"><li>سمّي الجمعية وحدد المبلغ الشهري</li><li>ضيف الأعضاء ورتّب الأدوار</li><li>علّم مين دفع كل شهر</li></ol><div class="eex">مثال: 10 أعضاء × 500 ج.م = 5,000 ج.م يقبضها واحد كل شهر</div><button class="btn" data-new>ابدأ أول جمعية</button></div>';
   }else{
-    h+='<div class="summary"><div class="lbl">لسه مدفعوش الشهر ده</div><div class="big">'+due+' دفعة</div><div class="lbl">'+cs.length+' جمعية شغالة</div>'+(function(){var mm=monthMoney();return '<div class="stats"><div>اتجمع الشهر ده'+pillN()+'<b>'+money(mm.got)+'</b></div><div>المطلوب<b>'+money(mm.all)+'</b></div></div>';})()+'</div>';
+    h+='<div class="summary"><div class="lbl">لسه مدفعوش الشهر ده</div><div class="big">'+due+' '+pl(due,'دفعة','دفعتين','دفعات','دفعة')+'</div><div class="lbl">'+cs.length+' '+pl(cs.length,'جمعية','جمعيتين','جمعيات','جمعية')+' شغالة</div>'+(function(){var mm=monthMoney();return '<div class="stats"><div>اتجمع الشهر ده'+pillN()+'<b>'+money(mm.got)+'</b></div><div>المطلوب<b>'+money(mm.all)+'</b></div></div>';})()+'</div>';
     if(store.circles.length>=4)h+='<input class="srch" id="srch" type="search" placeholder="دوّر على جمعية أو عضو" aria-label="بحث">';
     h+=todayHtml(cs);
     h+='<div class="sectionhead"><h2>جمعياتي</h2><span class="count">'+cs.length+'</span></div><ul class="list">';
@@ -193,7 +194,8 @@ function turnRemind(c){
   var ci=curIdx(c), k=ci+1;
   if(k>=n(c)){ toast("مفيش دور جاي، الجمعية خلصت"); return; }
   var m=c.members[k], o=ymAdd(c.start,k), lbl=MN[o.m]+" "+o.y;
-  var txt="أهلاً "+m.name+"، فاضل شهر على دورك في "+c.name+". في "+lbl+" انت اللي بتقبض "+money(pot(c))+". كل واحد بيدفع "+money(c.amount)+(c.due?" قبل يوم "+c.due:"")+".";
+  var txt="أهلاً "+m.name+"، فاضل شهر على دورك في "+c.name+". في "+lbl+" انت اللي بتقبض "+money(pot(c))+". كل واحد بيدفع "+money(c.amount)+(c.due?" قبل يوم "+dLbl(c.due):"")+".";
+  txt=aiD(txt);
   openSheet('<h3>تذكير الدور الجاي</h3>'
     + '<p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">'+esc(m.name)+' · '+lbl+' · يقبض '+money(pot(c))+'</p>'
     + '<div class="hint" style="white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:10px;margin-bottom:12px;line-height:1.7">'+esc(txt)+'</div>'
@@ -240,7 +242,7 @@ function renderCircle(id,sel){
   h+='<div class="ordh">ترتيب القبض</div><ul class="list">';
   c.members.forEach(function(m,k){
     var p=m.paid&&m.paid[sel];
-    h+='<li class="mem'+(k===ci?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr"> '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===ci?"دوره الشهر ده":k===sel?"بيقبض الشهر ده":(k<ci?"قبض في "+MN[ymAdd(c.start,k).m]:"هيقبض في "+MN[ymAdd(c.start,k).m]+" · "+mLeft(k-ci)))+'</span>'+(n(c)>1?'<button class="swp" data-swap="'+k+'">⇄ بدّل الدور</button>':'')+'</span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
+    h+='<li class="mem'+(k===ci?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr">· '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(k===ci?"دوره الشهر ده":k===sel?"بيقبض الشهر ده":(k<ci?"قبض في "+MN[ymAdd(c.start,k).m]:"هيقبض في "+MN[ymAdd(c.start,k).m]+" · "+mLeft(k-ci)))+'</span>'+(n(c)>1?'<button class="swp" data-swap="'+k+'">⇄ بدّل الدور</button>':'')+'</span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
   });
   h+='</ul><div class="row"><button class="btn ghost" data-share>ابعت الكشف'+pillU()+'</button><button class="btn ghost" data-allpaid>الكل دفع</button></div><div class="row"><button class="btn ghost" data-img>صورة الكشف للمشاركة</button><button class="btn ghost" data-ordimg>صورة ترتيب الدور</button></div><div class="row"><button class="btn ghost" data-remind>ذكّر اللي لسه'+pillN()+'</button><button class="btn ghost" data-csv>Excel'+pillN()+'</button></div>'+foot()+'</div>';
   root.innerHTML=h;
@@ -253,6 +255,7 @@ var tt;function toast(t,act,fn){var e=document.createElement("div");e.className=
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
 
 function aiD(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});}
+function dLbl(iso){var p=String(iso||"").split("-");if(p.length!==3||!MN[+p[1]-1])return String(iso||"");return aiD(String(+p[2]))+" "+MN[+p[1]-1]+" "+aiD(p[0]);}
 function enD(v){return String(v).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632;});}
 function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 function seededOrder(list,seed){var a=list.slice().sort(function(x,y){return x<y?-1:x>y?1:0;}),r=rng(seed);for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -317,14 +320,15 @@ function histSheet(c,k){
   var curUnpaid=!(m.paid&&m.paid[view.sel]),bef=0;for(var j=0;j<k;j++){if(m.paid&&m.paid[j])bef++;}
   var befLine=k>0?'<div class="psub">دفع لحد دوره '+money(bef*c.amount)+' · وبيقبض '+money(pot(c))+'</div>':'';
   var s2=openSheet('<h3>'+esc(m.name)+pillN()+'</h3><div class="psub">دفع '+cnt+' من '+n(c)+' شهر · '+money(cnt*c.amount)+' · باقي '+money((n(c)-cnt)*c.amount)+'</div><div class="psub">بيقبض في '+mLabel(c,k)+'</div>'+befLine+'<div class="hist">'+h+'</div>'
-   +(curUnpaid?'<a class="btn" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(m.phone,"أهلاً "+m.name+"، تذكير بقسط "+c.name+" عن "+mLabel(c,view.sel)+": "+money(c.amount)+(c.due?" قبل يوم "+c.due:"")+".")+'">ذكّره على واتساب</a>':'<div class="hint">دافع عن الشهر المحدد ✓</div>')
+   +(curUnpaid?'<a class="btn" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="'+waLink(m.phone,"أهلاً "+m.name+"، تذكير بقسط "+c.name+" عن "+mLabel(c,view.sel)+": "+money(c.amount)+(c.due?" قبل يوم "+dLbl(c.due):"")+".")+'">ذكّره على واتساب</a>':'<div class="hint">دافع عن الشهر المحدد ✓</div>')
    +(m.phone?'':'<div class="hint">ضيف رقمه من زر التعديل عشان الرسالة توصله مباشرة.</div>'));
 }
 function remindSheet(c,sel){
   var miss=c.members.filter(function(m){return !(m.paid&&m.paid[sel]);});
   if(!miss.length){toast("الكل دفع الشهر ده");return;}
   var h='<h3>اللي لسه مدفعوش ('+miss.length+')</h3>';
-  miss.forEach(function(m){var tx="أهلاً "+m.name+"، تذكير بقسط "+c.name+" عن "+mLabel(c,sel)+": "+money(c.amount)+(c.due?" قبل يوم "+c.due:"")+".";
+  miss.forEach(function(m){var tx="أهلاً "+m.name+"، تذكير بقسط "+c.name+" عن "+mLabel(c,sel)+": "+money(c.amount)+(c.due?" قبل يوم "+dLbl(c.due):"")+".";
+    tx=aiD(tx);
     h+='<div class="mem" style="margin-bottom:8px"><span class="nm">'+esc(m.name)+'<span class="tag">'+(m.phone?esc(m.phone):"من غير رقم، هتختار الشخص من واتساب")+'</span></span><a class="tog" style="display:grid;place-items:center;text-decoration:none;width:76px;margin-inline-start:6px" target="_blank" rel="noopener" href="'+waLink(m.phone,tx)+'">واتساب</a><button class="tog" data-rp="'+c.members.indexOf(m)+'" style="margin-inline-start:6px;width:64px">دفع ✓</button></div>';});
   var sh=openSheet(h);
   sh.querySelectorAll("[data-rp]").forEach(function(b){b.addEventListener("click",function(){var m=c.members[+b.dataset.rp];m.paid=m.paid||[];m.paid[sel]=true;save();buzz();closeSheet();if(view&&view.name==="circle")renderCircle(c.id,sel);remindSheet(c,sel);});});
@@ -411,13 +415,13 @@ function shareOrderImg(c){orderPng(c,function(b){if(!b){toast("مقدرتش أع
   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gamaeya-order.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");});}
 function statement(c,sel){
-  var L=[c.name+" - "+mLabel(c,sel),"القابض: "+c.members[sel].name+" ("+money(pot(c))+")"+(c.rcv&&c.rcv[sel]?" - استلم يوم "+rcvLbl(c.rcv[sel]):""),"المطلوب من كل واحد: "+money(c.amount)+(c.due?" قبل يوم "+c.due:""),""];
-  c.members.forEach(function(m){L.push((m.paid&&m.paid[sel]?"✅ ":"⬜ ")+m.name);});
+  var L=[c.name+" - "+mLabel(c,sel),"القابض: "+c.members[sel].name+" ("+money(pot(c))+")"+(c.rcv&&c.rcv[sel]?" - استلم يوم "+rcvLbl(c.rcv[sel]):""),"المطلوب من كل واحد: "+money(c.amount)+(c.due?" قبل يوم "+dLbl(c.due):""),""];
+  c.members.forEach(function(m){L.push((m.paid&&m.paid[sel]?"✓ ":"□ ")+m.name);});
   var pc=paidIn(c,sel);L.push("");L.push("اتجمع "+money(pc*c.amount)+" من "+money(pot(c)));
   var miss=c.members.filter(function(m){return !(m.paid&&m.paid[sel]);}).map(function(m){return m.name;});
   if(miss.length)L.push("لسه: "+miss.join("، "));
   if(sel+1<n(c))L.push("القابض الشهر الجاي ("+MN[ymAdd(c.start,sel+1).m]+"): "+c.members[sel+1].name);
-  return L.join("\n");
+  return aiD(L.join("\n"));
 }
 
 document.addEventListener("click",function(e){

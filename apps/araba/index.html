@@ -78,7 +78,17 @@ function num(v){var n=parseFloat(ar(v).replace(/,/g,"."));return isFinite(n)&&n>
 function fmt(n){n=Math.round(n*100)/100;return ai(n.toLocaleString("en-US",{maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
 function uid(){return "x"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
-function dt(s){var p=s.split("-");return ai(parseInt(p[2],10))+" "+MN[parseInt(p[1],10)-1]+" "+ai(p[0]);}
+function d2t(iso){ if(!iso) return ""; var p=String(iso).split("-"); if(p.length!==3) return ""; return ai(p[2])+"/"+ai(p[1])+"/"+ai(p[0]); }
+function t2d(t){
+  var v=String(t||"").replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776);}).replace(/[^0-9]+/g," ").trim();
+  var p=v.split(" "); if(p.length!==3) return "";
+  var d=+p[0],m=+p[1],y=+p[2]; if(y<100) y+=2000;
+  if(!(y>=1900&&y<=2200&&m>=1&&m<=12&&d>=1&&d<=31)) return "";
+  var dt=new Date(y,m-1,d); if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d) return "";
+  return y+"-"+("0"+m).slice(-2)+"-"+("0"+d).slice(-2);
+}
+function dt(s){
+var p=s.split("-");return ai(parseInt(p[2],10))+" "+MN[parseInt(p[1],10)-1]+" "+ai(p[0]);}
 function allTotals(){
  var sum=0,n=0,lo=null,hi=null;
  st.en.forEach(function(e){
@@ -138,12 +148,12 @@ function undo(msg,snap){toast(msg,"تراجع",function(){st=JSON.parse(snap);sa
 function entry(e){
  var t=e?e.t:"f";
  var ch="";Object.keys(TY).forEach(function(k){ch+='<button type="button" class="chip'+(k===t?" on":"")+'" data-ty="'+k+'">'+TY[k]+'</button>';});
- sheet('<h3>'+(e?"تعديل المصروف":"مصروف جديد")+'</h3><div class="chips2" id="tys">'+ch+'</div><label>المبلغ (ج.م)</label><input id="ea" inputmode="decimal" placeholder="٠" value="'+(e?ai(e.a):"")+'"><label>العداد بالكيلو (اختياري)</label><input id="ek" inputmode="numeric" placeholder="'+(curKm()?fmt(curKm()):"٠")+'" value="'+(e&&e.k!=null?ai(e.k):"")+'"><label>ملاحظة (اختياري)</label><input id="en" maxlength="40" value="'+esc(e?e.n:"")+'"><label>التاريخ</label><div class="dw"><div class="dv" id="edv">'+dt(e?e.d:today())+'</div><input id="ed" type="date" value="'+(e?e.d:today())+'" aria-label="التاريخ"></div><div class="row"><button class="btn" id="es">حفظ</button>'+(e?'<button class="btn danger" id="ex">مسح</button>':'<button class="btn ghost" id="ec">لأ</button>')+'</div>');
+ sheet('<h3>'+(e?"تعديل المصروف":"مصروف جديد")+'</h3><div class="chips2" id="tys">'+ch+'</div><label>المبلغ (ج.م)</label><input id="ea" inputmode="decimal" placeholder="٠" value="'+(e?ai(e.a):"")+'"><label>العداد بالكيلو (اختياري)</label><input id="ek" inputmode="numeric" placeholder="'+(curKm()?fmt(curKm()):"٠")+'" value="'+(e&&e.k!=null?ai(e.k):"")+'"><label>ملاحظة (اختياري)</label><input id="en" maxlength="40" value="'+esc(e?e.n:"")+'"><label>التاريخ</label><div class="dw"><div class="dv" id="edv">'+dt(e?e.d:today())+'</div><input id="ed" type="text" inputmode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" value="'+d2t(e?e.d:today())+'" aria-label="التاريخ"></div><div class="row"><button class="btn" id="es">حفظ</button>'+(e?'<button class="btn danger" id="ex">مسح</button>':'<button class="btn ghost" id="ec">لأ</button>')+'</div>');
  var cur=t;
  document.getElementById("tys").onclick=function(ev){var b=ev.target.closest("[data-ty]");if(!b)return;cur=b.getAttribute("data-ty");[].forEach.call(document.querySelectorAll("#tys .chip"),function(c){c.classList.toggle("on",c===b);});};
- document.getElementById("ed").onchange=function(){var v=this.value;if(v)document.getElementById("edv").textContent=dt(v);};
+ document.getElementById("ed").oninput=function(){var q=t2d(this.value);if(q)document.getElementById("edv").textContent=dt(q);};
  var c=document.getElementById("ec");if(c)c.onclick=close;
- document.getElementById("es").onclick=function(){var a=num(document.getElementById("ea").value),kv=document.getElementById("ek").value.trim(),k=kv?Math.round(num(kv)):null,d=document.getElementById("ed").value;
+ document.getElementById("es").onclick=function(){var a=num(document.getElementById("ea").value),kv=document.getElementById("ek").value.trim(),k=kv?Math.round(num(kv)):null,d=t2d(document.getElementById("ed").value)||today();
   if(isNaN(a)||a<=0){toast("المبلغ مش واضح");return;}if(kv&&isNaN(k)){toast("العداد مش واضح");return;}if(!d)d=today();
   var snap=JSON.stringify(st),o={t:cur,a:a,k:k,n:document.getElementById("en").value.trim(),d:d};
   if(e){e.t=o.t;e.a=o.a;e.k=o.k;e.n=o.n;e.d=o.d;}else{o.id=uid();o.i=Date.now();st.en.push(o);}save();close();render();undo("اتسجل",snap);};
