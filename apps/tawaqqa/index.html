@@ -304,7 +304,7 @@ function settle(){
   return ch;
 }
 var slip=[],tab="today",app=document.getElementById("app");
-var TQ="",FAV=[],lgF="all",flt="all",bflt="all",WNV=3;
+var TQ="",FAV=[],lgF="all",myLg=0,flt="all",bflt="all",WNV=3;
 var LGM={};try{LGM=JSON.parse(localStorage.getItem("tawaqqa.lgm")||"{}")||{};}catch(e){LGM={};}
 function lgmHit(c){if(!c||c==="all")return;LGM[c]=(+LGM[c]||0)+1;try{var k=Object.keys(LGM);if(k.length>6){k.sort(function(x,y){return LGM[x]-LGM[y];});delete LGM[k[0]];}localStorage.setItem("tawaqqa.lgm",JSON.stringify(LGM));}catch(e){}}
 function lgmTop(){var a=Object.keys(LGM).filter(function(c){return +LGM[c]>=2;});a.sort(function(x,y){return LGM[y]-LGM[x];});return a;}
@@ -343,13 +343,17 @@ function chipsRow(){
   var lgs={};LIST.forEach(function(m){lgs[m.lg]=1;});
   var h='<input id="tq" type="search" class="stake" style="height:44px;font-size:15px;margin:0 0 8px;text-align:right" placeholder="ابحث عن فريق" aria-label="ابحث عن فريق" value="'+esc(TQ)+'" autocomplete="off"><div class="chips2">';
   [["all","الكل"],["today","النهاردة"],["fav","\u2605 مفضلتي"],["live","مباشر"],["open","مفتوحة للتوقع"]].forEach(function(c){h+='<button class="fc'+(flt===c[0]?" on":"")+'" data-flt="'+c[0]+'">'+c[1]+(c[0]==="fav"?'<span class="nw">جديد</span>':"")+'</button>';});
-  h+='</div><div class="chips2"><button class="fc'+(lgF==="all"?" on":"")+'" data-lgf="all">كل الدوريات</button>';
+  var _tp=lgmTop();
+  h+='</div><div class="chips2"><button class="fc'+(lgF==="all"&&!myLg?" on":"")+'" data-lgf="all">كل الدوريات</button>';
+  if(_tp.length)h+='<button class="fc'+(myLg?" on":"")+'" data-mylg="1">دورياتك</button>';
   Object.keys(lgs).forEach(function(c){h+='<button class="fc'+(lgF===c?" on":"")+'" data-lgf="'+esc(c)+'">'+esc(lgName(c)||c)+'</button>';});
   h+='</div>';
+  if(_tp.length&&!TQ)h+='<div class="note" style="margin:2px 0 6px;font-size:12px;padding:6px 8px">بنقدم دورياتك اللي بتفتحها</div>';
   if(lgF!=="all"&&lgF!=="egypt"){h+='<button class="more" data-std style="margin:0 0 6px">'+(stdOpen?"إخفاء الترتيب":"عرض ترتيب "+esc(lgName(lgF)||"البطولة"))+'</button>';if(stdOpen){loadStd(lgF);h+=stdView(lgF);}}
   return h;
 }
 function passF(m){var now=Date.now();
+  if(myLg&&lgmTop().indexOf(m.lg)<0)return false;
   if(TQ&&(m.h.n+' '+m.a.n+' '+tName(m.h)+' '+tName(m.a)).toLowerCase().indexOf(TQ.toLowerCase())<0)return false;
   if(lgF!=="all"&&m.lg!==lgF)return false;
   if(flt==="fav")return isFav(m);
@@ -855,7 +859,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-lgnew]")){var s1=openSheet('<h3>اعمل شلة</h3><input class="stake" id="lg_n" maxlength="24" placeholder="اسم الشلة" style="text-align:right"><button class="slipbtn" id="lg_go" style="margin-top:10px">إنشاء</button>');s1.querySelector("#lg_go").addEventListener("click",function(){var b=s1.querySelector("#lg_go");b.disabled=true;api("/league/create",{name:s1.querySelector("#lg_n").value}).then(function(j){closeSheet();toast("اتعملت الشلة. ابعت الكود لصحابك");FR.open=j.code;loadBoard(j.code);loadFr();lgShare(j.code,j.name);}).catch(function(e){b.disabled=false;lgErr(e);});});return;}
   if(t.closest("[data-lgcode]")){var s2=openSheet('<h3>ادخل بكود</h3><input class="stake" id="lg_c" maxlength="8" dir="ltr" placeholder="الكود" style="text-align:center;text-transform:uppercase"><button class="slipbtn" id="lg_go2" style="margin-top:10px">دخول</button>');s2.querySelector("#lg_go2").addEventListener("click",function(){var v=s2.querySelector("#lg_c").value;joinLeague(v,closeSheet);});return;}
   if(t.closest("[data-recap]")){buzz();var u2=inviteLink(),tx2=recapText();recapCard(function(bl){var f=null;try{f=bl&&new File([bl],"tawaqqa-week.png",{type:"image/png"});}catch(e){}if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:tx2+" "+u2}).catch(function(){});}else if(navigator.share){navigator.share({title:"توقّع",text:tx2,url:u2}).catch(function(){});}else{try{navigator.clipboard.writeText(tx2+" "+u2);toast("اتنسخ الملخص");}catch(e){toast(tx2);}}});return;}
-  var lf=t.closest("[data-lgf]");if(lf){lgF=lf.dataset.lgf;lgmHit(lgF);render();return;}if(t.closest("[data-std]")){stdOpen=!stdOpen;render();return;}
+  var lf=t.closest("[data-lgf]");if(lf){lgF=lf.dataset.lgf;myLg=0;lgmHit(lgF);render();return;}if(t.closest("[data-mylg]")){myLg=myLg?0:1;lgF="all";render();return;}if(t.closest("[data-std]")){stdOpen=!stdOpen;render();return;}
   var bf=t.closest("[data-bflt]");if(bf){bflt=bf.dataset.bflt;render();return;}
   if(t.closest("[data-onbq]")){var now0=Date.now(),qm=null;LIST.forEach(function(x){if(!qm&&x.state==="pre"&&canBet(x,now0))qm=x;});if(!qm){toast("مفيش ماتش مفتوح دلوقتي، جرّب بعد شوية");return;}
     var qp="h",qv=-1;if(qm.p)["h","d","a"].forEach(function(k){if(qm.p[k]>qv){qv=qm.p[k];qp=k;}});

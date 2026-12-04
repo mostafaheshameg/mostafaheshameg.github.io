@@ -786,7 +786,8 @@ function renderHome(){
       + advisorCard()
       + cookNotice()
       + '<div class="sectionhead"><h2>المونة</h2><span class="count">'+store.items.length+' صنف</span></div>'
-      + list + empty + exHtml + lowHtml + offersHtml
+      + (store.items.length>6 ? '<div style="margin:0 0 8px"><input id="pq" type="search" placeholder="دوّر على صنف" autocomplete="off" aria-label="دوّر على صنف" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)"></div>' : '')
+      + list + '<div id="pqEmpty" class="hint" style="display:none">مفيش صنف بالاسم ده.</div>' + empty + exHtml + lowHtml + offersHtml
       + '<div class="footnote">كل حاجة محفوظة على موبايلك، والتطبيق شغال من غير نت.'
         + '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>'
     + '</main>'
@@ -1167,6 +1168,32 @@ function applyCloud(obj){
   renderHome();
 }
 window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } });
+
+/* بحث في المونة */
+var pq="";
+function filterPantry(v){
+  var q=String(v||"").trim();
+  var lis=document.querySelectorAll('#view ul.items li[data-item]');
+  var shown=0;
+  Array.prototype.forEach.call(lis,function(li){
+    var id=li.getAttribute("data-item"), it=null;
+    store.items.forEach(function(x){ if(x.id===id) it=x; });
+    var ok=!q||(it&&normalize(it.name).indexOf(normalize(q))>=0);
+    li.style.display=ok?"":"none";
+    if(ok)shown++;
+  });
+  var e=document.getElementById("pqEmpty");
+  if(e)e.style.display=(q&&!shown)?"":"none";
+}
+document.addEventListener("input",function(e){
+  if(e.target&&e.target.id==="pq"){ pq=e.target.value; filterPantry(pq); }
+});
+var __renderHome=renderHome;
+renderHome=function(){
+  __renderHome.apply(null,arguments);
+  var q=document.getElementById("pq");
+  if(q){ q.value=pq; filterPantry(pq); }
+};
 
 /* ---------- boot ---------- */
 load(); applyTheme(getTheme()); route();
