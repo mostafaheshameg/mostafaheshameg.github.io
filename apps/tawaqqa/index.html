@@ -453,10 +453,11 @@ function viewToday(){
     var dk=new Date(m.t).toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
     if(dk!==lastDay){h+='<div class="sectionhead" style="margin:12px 2px 6px;font-weight:800">'+esc(dk)+'</div>';lastDay=dk;}
     var open=canBet(m,now),fin=m.done;var lv=m.state==="in",sl=susLeft(m);
+    var leg=shown===1&&loaded&&!(st.bets&&st.bets.length)?'<div class="note" style="margin:0 0 6px;font-size:12px;padding:6px 8px">١ = صاحب الأرض · تعادل · ٢ = الضيف</div>':"";
     var tag=fin?"انتهت":open?(m.state==="in"?(susLeft(m)?"التوقع موقوف":"توقع لحظي"):"مفتوحة للتوقع"):"شغالة دلوقتي أو قريبة";
     h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(m.state==="pre"?(lockChip(m.t)?' · '+lockChip(m.t):(cdText(m.t)?' · <span class="cd">'+cdText(m.t)+'</span>':"")):"")+'</span><span>'+tag+susRing(m)+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button>'+remBtn(m)+'</span></div>'+gfFlash(m)+'<div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
     if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:12px;color:#f6c54d">\u25cf مباشر '+(m.min!=null?m.min+"\u2032":"")+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
-    h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div>'+(fin?'':'<div class="odds">');
+    h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div>'+(fin?'':leg+'<div class="odds">');
     if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl&&!(lv&&oddFor(m,p[0])<1.12)?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oddFor(m,p[0]).toFixed(2)+'"><small>'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
     if(!fin)h+='</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
     if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(open&&!sl&&!(lv&&oddFor(m,p[0])<1.12)?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small style="font-size:12px">'+p[1]+'</small><b>'+oddFor(m,p[0]).toFixed(2)+'</b></button>';});
