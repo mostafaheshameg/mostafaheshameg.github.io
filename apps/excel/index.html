@@ -79,6 +79,41 @@ footer.site-foot a{color:#9fd4b4;text-decoration:none;display:inline-block;paddi
 </style>
 </head>
 <body>
+<script>
+/* v203: icons + digit helpers */
+(function(){var css=".eicon svg{width:22px;height:22px;display:block}svg.ic{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sq{display:inline-block;width:18px;height:18px;border-radius:4px;margin:0 3px;vertical-align:-3px;border:1px solid rgba(0,0,0,.12)}.sq.b{background:#222}.sq.g{background:#3fa34d}.sq.w{background:#eee}";var s=document.createElement("style");s.textContent=css;document.head.appendChild(s);})();
+var ICO={
+ flame:'<path d="M12 3s5 4 5 9a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 1-2 1-4 1-7z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h11v16H6a2 2 0 0 0-2 2z"/><path d="M4 5v14"/>',
+ books:'<path d="M5 4h4v16H5z"/><path d="M11 4h4v16h-4z"/><path d="M16 5l3 1-2 14-3-1z"/>',
+ tools:'<path d="M14 4l6 6-3 1-4-4z"/><path d="M11 9L4 16l3 3 7-7"/>',
+ grad:'<path d="M3 9l9-4 9 4-9 4z"/><path d="M7 12v4c0 1 2 2 5 2s5-1 5-2v-4"/>',
+ briefcase:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2"/>',
+ chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+ trend:'<path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/>',
+ trophy:'<path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 3"/><path d="M16 6h3a3 3 0 0 1-3 3"/><path d="M12 12v5"/><path d="M8 21h8"/>',
+ party:'<path d="M4 20l6-14 8 8z"/><path d="M15 4l1 2"/><path d="M19 8l-2 1"/>',
+ folder:'<path d="M3 7h6l2 2h10v10H3z"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+ bell:'<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ thumb:'<path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/><path d="M7 20h9a2 2 0 0 0 2-1.6l1-5A2 2 0 0 0 17 11h-4l1-4a2 2 0 0 0-2-2l-4 6z"/>',
+ grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>'
+};
+function ico(n){var p=ICO[n]||"";return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';}
+function sqHtml(s){return String(s).replace(/⬛/g,'<i class="sq b"></i>').replace(/🟩/g,'<i class="sq g"></i>').replace(/⬜/g,'<i class="sq w"></i>');}
+function arShow(s){return String(s).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
+function arDigits(s){return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
+function arNums(s){return arDigits(s).replace(/٫/g,".").replace(/٬/g,"").replace(/٪/g,"%").replace(/،/g,",");}
+function arEntry(v){
+ var s=String(v);
+ if(/^\s*=/.test(s))return arNums(s);
+ var c=arNums(s);
+ return /^[-+]?[\d.,\s]*\d[\d.,\s]*%?$/.test(c.trim())?c:s;
+}
+</script>
 <header class="top">
 <button class="back" id="back" style="display:none">→</button>
 <img src="icon.svg" alt="إكسلها">
@@ -645,14 +680,15 @@ function home(){
  var next=-1;for(var ni=0;ni<core.length;ni++){if(!S.done[LESSONS[core[ni]].id]){next=core[ni];break;}}
  if(done>0&&next>=0){h+='<div class="card resume" data-l="'+next+'" style="cursor:pointer;border-color:var(--accent);background:var(--accent-soft,#eef2ff)"><h3 style="margin:0 0 2px">كمّل من حيث وقفت</h3><div class="sub">'+esc(LESSONS[next].title)+' ‹</div></div>';}
  h+='<div class="card"><h3>تقدمك</h3><div class="sub">أنجزت '+done+' من '+coreN+' '+plD(coreN)+' (الكورس الأساسي والمشاريع)</div><div class="pbar"><div style="width:'+Math.round(done*100/coreN)+'%"></div></div><div class="sub" style="margin-top:8px">الامتحانات: '+exPass+' من '+exTotal+' بعلامة كاملة (مستقلة عن الدروس)</div><button class="btn" id="rstProg" style="margin-top:8px;font-size:12px;background:transparent;color:var(--muted,#667);border:1px solid var(--line,#ccd)">إعادة ضبط التقدم</button></div>';
- h+='<div class="entry" data-sec="ch"><div class="eicon">🎯</div><div><h4>تحدي الصيغة اليومي</h4><span class="lv">لغز معادلة جديد كل يوم · دقيقتين و3 محاولات'+(chst?' · 🔥 سلسلتك '+chst:'')+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-sec="course"><div class="eicon">📗</div><div><h4>الكورس الأساسي</h4><span class="lv">4 مستويات من الصفر للاحتراف · '+dn(mainIdx)+'/'+mainIdx.length+' '+plD(mainIdx.length)+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-sec="ch"><div class="eicon">'+ico("target")+'</div><div><h4>تحدي الصيغة اليومي</h4><span class="lv">لغز معادلة جديد كل يوم · دقيقتين و3 محاولات'+(chst?' · '+ico("flame")+' سلسلتك '+chst:'')+'</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-sec="course"><div class="eicon">'+ico("book")+'</div><div><h4>الكورس الأساسي</h4><span class="lv">4 مستويات من الصفر للاحتراف · '+dn(mainIdx)+'/'+mainIdx.length+' '+plD(mainIdx.length)+'</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="func"><div class="eicon fni">∑</div><div><h4>دليل شرح دوال الإكسيل</h4><span class="lv">مجلد لكل فئة، وفيه درس لكل دالة بشرح بسيط وتدريب مكثف · '+dn(fnIdx)+'/'+fnIdx.length+' '+plD(fnIdx.length)+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-sec="lib"><div class="eicon">📚</div><div><h4>مكتبة الدوال</h4><span class="lv">كل دوال إكسل بفئاتها الأصلية مع وصف عربي وحالة كل دالة</span></div><div class="st">‹</div></div>';
- h+='<div class="entry" data-sec="proj"><div class="eicon">🛠️</div><div><h4>المشاريع</h4><span class="lv">طبّق اللي اتعلمته على مشاريع حقيقية · '+dn(projIdx)+'/'+projIdx.length+' مشاريع</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-sec="lib"><div class="eicon">'+ico("books")+'</div><div><h4>مكتبة الدوال</h4><span class="lv">كل دوال إكسل بفئاتها الأصلية مع وصف عربي وحالة كل دالة</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-sec="proj"><div class="eicon">'+ico("tools")+'</div><div><h4>المشاريع</h4><span class="lv">طبّق اللي اتعلمته على مشاريع حقيقية · '+dn(projIdx)+'/'+projIdx.length+' مشاريع</span></div><div class="st">‹</div></div>';
+ h+='<div class="entry" data-sec="tpl"><div class="eicon">'+ico("grid")+'</div><div><h4>قوالب جاهزة</h4><span class="lv">٤ قوالب محاسبية بمعادلاتها: ميزانية الشهر، مصاريف، ديون، أقساط</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-sec="exams"><div class="eicon">★</div><div><h4>الامتحانات</h4><span class="lv">امتحان لكل مستوى: اختيارات وكتابة معادلات وحل عملي · النجاح 100%</span></div><div class="st">‹</div></div>';
  h+='<div class="entry" data-rev="1"><div class="eicon">↻</div><div><h4>راجع غلطاتك'+(rc?' ('+rc+')':'')+'</h4><span class="lv">'+(rc?'أسئلة غلطت فيها قبل كده، جاوبها صح وهتتشال':'مفيش غلطات متسجلة — ممتاز')+'</span></div><div class="st">‹</div></div>';
- h+='<div class="entry'+(ck?"":" lock")+'" '+(ck?'data-cert="1"':'')+'><div class="eicon">🎓</div><div><h4>شهادة إتمام الدورة</h4><span class="lv">'+(ck?'مبروك! اعمل شهادتك باسمك':'خلّص كل الدروس والامتحانات الأول')+'</span></div><div class="st">'+(ck?"‹":"🔒")+'</div></div>';
+ h+='<div class="entry'+(ck?"":" lock")+'" '+(ck?'data-cert="1"':'')+'><div class="eicon">'+ico("grad")+'</div><div><h4>شهادة إتمام الدورة</h4><span class="lv">'+(ck?'مبروك! اعمل شهادتك باسمك':'خلّص كل الدروس والامتحانات الأول')+'</span></div><div class="st">'+(ck?"‹":""+ico("lock")+"")+'</div></div>';
  if(!(window.MHAuth&&MHAuth.user()))h+='<div class="card"><h3>ليه تسجّل دخولك؟</h3><div class="sub">تقدّمك بيتحفظ على حسابك في جوجل ويكمّل معاك على أي موبايل. من غير حساب التقدم بيتسجّل على الجهاز ده بس.</div></div>';
  $("#app").innerHTML=h;
 }
@@ -672,7 +708,7 @@ function examBlock(lv){
  var idx=[];LESSONS.forEach(function(L,i){if(L.lv===lv)idx.push(i);});
  var dn=idx.filter(function(i){return S.done[LESSONS[i].id];}).length;
  var sc=S.exam[lv],pass=sc===100,open=dn===idx.length||pass;
- return '<div class="lesson exam'+(pass?" done":"")+(open?"":" lock")+'" '+(open?'data-x="'+lv+'"':'')+'><div class="num">★</div><div><h4>امتحان '+(FLVS.indexOf(lv)>=0?'قسم ':'مستوى ')+lv+'</h4><span class="lv">'+(open?(sc!=null?'أعلى نتيجة: '+sc+'%':EXAMS[lv].length+' سؤال · النجاح 100%'):'خلّص باقي دروس '+(FLVS.indexOf(lv)>=0?'القسم':'المستوى')+' ('+(idx.length-dn)+' '+plD(idx.length-dn)+') عشان يفتح')+'</span></div><div class="st">'+(pass?"✓":(open?"‹":"🔒"))+'</div></div>';
+ return '<div class="lesson exam'+(pass?" done":"")+(open?"":" lock")+'" '+(open?'data-x="'+lv+'"':'')+'><div class="num">★</div><div><h4>امتحان '+(FLVS.indexOf(lv)>=0?'قسم ':'مستوى ')+lv+'</h4><span class="lv">'+(open?(sc!=null?'أعلى نتيجة: '+sc+'%':EXAMS[lv].length+' سؤال · النجاح 100%'):'خلّص باقي دروس '+(FLVS.indexOf(lv)>=0?'القسم':'المستوى')+' ('+(idx.length-dn)+' '+plD(idx.length-dn)+') عشان يفتح')+'</span></div><div class="st">'+(pass?"✓":(open?"‹":""+ico("lock")+""))+'</div></div>';
 }
 function courseHome(){
  ret=courseHome;view="course";head("الكورس الأساسي");$("#back").style.display="";
@@ -699,12 +735,12 @@ function funcHome(){
  ret=funcHome;view="func";head("دليل شرح دوال الإكسيل");$("#back").style.display="";
  var tot=0,dn=0;FLVS.forEach(function(lv){var c=fcount(lv);tot+=c.n;dn+=c.d;});
  var h='<div class="card"><h3>دليل شرح دوال الإكسيل ∑</h3><div class="sub">اختار الفئة (مجلد) وافتحها هتلاقي دوالها ودروسها. كل درس فيه شرح بسيط وتمارين مكثفة بتتصحح تلقائي. '+dn+'/'+tot+' '+plD(tot)+'.</div></div>';
- FLVS.forEach(function(lv){var c=fcount(lv);if(!c.n)return;h+=folderRow('data-fcat="'+lv+'"','📁',lv,c.d+'/'+c.n+' '+plD(c.n)+''+(EXAMS[lv]?' · وامتحان القسم':''),'‹');});
+ FLVS.forEach(function(lv){var c=fcount(lv);if(!c.n)return;h+=folderRow('data-fcat="'+lv+'"',''+ico("folder")+'',lv,c.d+'/'+c.n+' '+plD(c.n)+''+(EXAMS[lv]?' · وامتحان القسم':''),'‹');});
  $("#app").innerHTML=h;
 }
 function funcCat(lv){
  ret=function(){funcCat(lv);};view="funcCat";head(lv);$("#back").style.display="";
- var h='<div class="card"><h3>📁 '+lv+'</h3><div class="sub">دروس الفئة بالترتيب، وفي الآخر امتحان القسم.</div></div>'+lvBlock(lv)+(EXAMS[lv]?examBlock(lv):"");
+ var h='<div class="card"><h3>'+ico("folder")+' '+lv+'</h3><div class="sub">دروس الفئة بالترتيب، وفي الآخر امتحان القسم.</div></div>'+lvBlock(lv)+(EXAMS[lv]?examBlock(lv):"");
  $("#app").innerHTML=h;
 }
 function openLesson(i){
@@ -743,8 +779,9 @@ function drawGrid(){
  for(var r=1;r<=ROWS;r++){
   h+='<tr><th class="rn">'+r+"</th>";
   for(var c2=0;c2<COLS;c2++){
-   var a=FX.COLS[c2]+r,v=sheet.display(a),isF=sheet.raw(a).charAt(0)==="=";
-   h+='<td data-a="'+a+'" class="'+(a===sel?"sel ":"")+(isF?"fx ":"")+(/^-?\d+(\.\d+)?$/.test(String(v))?"n ":"")+(givens[a]?"given":"")+'">'+esc(v)+"</td>";
+   var a=FX.COLS[c2]+r,v=sheet.display(a),isF=sheet.raw(a).charAt(0)==="=",isN=/^-?\d+(\.\d+)?$/.test(String(v));
+   if(isN)v=arShow(String(v));
+   h+='<td data-a="'+a+'" class="'+(a===sel?"sel ":"")+(isF?"fx ":"")+(isN?"n ":"")+(givens[a]?"given":"")+'">'+esc(v)+"</td>";
   }
   h+="</tr>";
  }
@@ -755,7 +792,7 @@ function drawGrid(){
 }
 function fillBar(){$("#faddr").textContent=sel;$("#fin").value=sheet.raw(sel);}
 function commitBar(silent){
- var v=arEntry($("#fin").value.trim());
+ var v=$("#fin").value.trim();
  if(givens[sel]){$("#fin").value=sheet.raw(sel);}
  else if(v!==sheet.raw(sel)){raw[sel]=v;sheet=FX.makeSheet(raw);drawGrid();}
  if(!silent)$("#fin").focus();
@@ -779,7 +816,7 @@ function checkTask(){
   fb.className="feedback bad";
   var errCells=[];
   if(!t.quiz){Object.keys(t.need||{}).forEach(function(a){if(miss.indexOf(a)>=0){var g=sheet.get(a);if(g&&typeof g==="object"&&g.err)errCells.push('<b dir="ltr">'+escF(a)+'</b> فيها <b dir="ltr">'+escF(g.err)+'</b>: '+escF(errAr(g.err)));}});}
-  fb.innerHTML=(t.quiz?"إجابة غلط. الإجابة الصحيحة: <b>"+escF(t.quiz.opts[t.quiz.a])+"</b>. ":"لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>")+"تلميح: "+escF(t.hint||"")+(errCells.length?"<br>⚠️ "+errCells.join("<br>⚠️ "):"");
+  fb.innerHTML=(t.quiz?"إجابة غلط. الإجابة الصحيحة: <b>"+escF(t.quiz.opts[t.quiz.a])+"</b>. ":"لأ، لسه مش مظبوطة في "+miss.join("، ")+".<br>")+"تلميح: "+escF(t.hint||"")+(errCells.length?"<br>"+ico("warn")+" "+errCells.join("<br>"+ico("warn")+" "):"");
  }else{
   fb.className="feedback ok";
   var last=curT===curL.tasks.length-1;
@@ -799,7 +836,7 @@ function examView(lv){
  var xt=S.exT[lv]=S.exT[lv]||{best:0,n:0,sumS:0,sumT:0,limit:Qs.length*40};
  var xremain=xt.limit,xover=false,xstart=Date.now();
  function xm(u){u=Math.max(0,Math.round(u));return Math.floor(u/60)+":"+("0"+(u%60)).slice(-2);}
- var h='<div class="card"><h3>امتحان '+(FLVS.indexOf(lv)>=0?'قسم ':'مستوى ')+lv+' <span class="chip" id="xtimer">⏱️ '+xm(xremain)+'</span></h3><div class="sub">اختيارات + كتابة معادلات + حل عملي على الجدول. النجاح بـ100% بس، وتقدر تعيد الامتحان. ⏱️ الوقت المتاح: '+Math.ceil(xt.limit/60)+' دقايق — لو عدّى مش هنوقفك، بس هنسجّل وقتك.</div><div class="sub" id="xnote" style="color:#b45309"></div></div>';
+ var h='<div class="card"><h3>امتحان '+(FLVS.indexOf(lv)>=0?'قسم ':'مستوى ')+lv+' <span class="chip" id="xtimer">'+ico("clock")+' '+xm(xremain)+'</span></h3><div class="sub">اختيارات + كتابة معادلات + حل عملي على الجدول. النجاح بـ100% بس، وتقدر تعيد الامتحان. '+ico("clock")+' الوقت المتاح: '+Math.ceil(xt.limit/60)+' دقايق — لو عدّى مش هنوقفك، بس هنسجّل وقتك.</div><div class="sub" id="xnote" style="color:#b45309"></div></div>';
  Qs.forEach(function(q,qi){
   h+='<div class="card"><div class="sub" style="font-weight:700;color:var(--ink)">'+(qi+1)+'. '+escF(q.q)+'</div>';
   if(q.t==="mcq"){h+=q.o.map(function(o,oi){return '<button class="qopt" dir="auto" data-qi="'+qi+'" data-oi="'+oi+'">'+escF(o)+'</button>';}).join("");}
@@ -819,13 +856,13 @@ function examView(lv){
   if(view!=="exam"||!document.getElementById("xtimer")){clearInterval(window._xtiv);window._xtiv=null;return;}
   xremain--;
   var t2=document.getElementById("xtimer");
-  if(xremain>=0){t2.textContent="⏱️ "+xm(xremain);if(xremain<=30)t2.style.background="#f8d7da";}
-  else if(!xover){xover=true;t2.textContent="⏱️ خلص";var nt=document.getElementById("xnote");if(nt)nt.textContent="عدّى الوقت، اتمنى تتحسن المرة الجاية 💪 كمّل براحتك.";}
+  if(xremain>=0){t2.innerHTML=ico("clock")+" "+xm(xremain);if(xremain<=30)t2.style.background="#f8d7da";}
+  else if(!xover){xover=true;t2.innerHTML=ico("clock")+" خلص";var nt=document.getElementById("xnote");if(nt)nt.textContent="عدّى الوقت، اتمنى تتحسن المرة الجاية. كمّل براحتك.";}
  },1000);
  [].forEach.call(document.querySelectorAll(".qopt"),function(b){b.onclick=function(){var qi=+b.dataset.qi;ans[qi]=+b.dataset.oi;[].forEach.call(document.querySelectorAll('.qopt[data-qi="'+qi+'"]'),function(x){x.classList.toggle("on",x===b);});};});
  Object.keys(xsheets).forEach(function(qi){drawXGrid(xsheets,+qi);fillX(xsheets,+qi);});
  [].forEach.call(document.querySelectorAll("[data-xapply]"),function(b){b.onclick=function(){commitX(xsheets,+b.dataset.xapply);drawXGrid(xsheets,+b.dataset.xapply);fillX(xsheets,+b.dataset.xapply);};});
- [].forEach.call(document.querySelectorAll(".xwrite"),function(inp){inp.addEventListener("input",function(){ans[+inp.dataset.qi]=arNums(inp.value);});});
+ [].forEach.call(document.querySelectorAll(".xwrite"),function(inp){inp.addEventListener("input",function(){ans[+inp.dataset.qi]=inp.value;});});
  $("#bgrade").onclick=function(){
   var wrong=[];
   Qs.forEach(function(q,qi){
@@ -866,7 +903,7 @@ function examView(lv){
   xt.n++;xt.sumS+=pct;xt.sumT+=used;if(pct>xt.best)xt.best=pct;
   if(pct===100)xt.limit=Math.max(Qs.length*25,Math.round(xt.limit*0.85));
   save();
-  var xstats="<br>⏱️ وقتك: "+xm(used)+(xover?" (بعد الوقت المحدد)":"")+" · أحسن نتيجة: "+xt.best+"% · متوسطك: "+Math.round(xt.sumS/xt.n)+"% في "+xt.n+(xt.n>=3?" محاولات":" محاولة")+" · متوسط وقتك: "+xm(Math.round(xt.sumT/xt.n));
+  var xstats="<br>"+ico("clock")+" وقتك: "+xm(used)+(xover?" (بعد الوقت المحدد)":"")+" · أحسن نتيجة: "+xt.best+"% · متوسطك: "+Math.round(xt.sumS/xt.n)+"% في "+xt.n+(xt.n>=3?" محاولات":" محاولة")+" · متوسط وقتك: "+xm(Math.round(xt.sumT/xt.n));
   fb.className="feedback "+(wrong.length===0?"ok":"bad");
   fb.innerHTML=(wrong.length===0?"مبروك! نجحت ✓ ":"لسه، النجاح بـ100% بس. ")+"نتيجتك "+pct+"% ("+(Qs.length-wrong.length)+" من "+Qs.length+")"+(wrong.length?"<br>راجع الأسئلة المعلَّمة ✗ فوق وجاوبها صح وجرب تاني.":"")+xstats+'<button class="btn" id="xback">الرجوع للدروس</button>';
   $("#xback").onclick=home;
@@ -881,8 +918,9 @@ function drawXGrid(xsheets,qi){
  for(var r=1;r<=ROWS;r++){
   h+='<tr><th class="rn">'+r+"</th>";
   for(var c2=0;c2<COLS;c2++){
-   var a=FX.COLS[c2]+r,v=sheet.display(a),isF=sheet.raw(a).charAt(0)==="=";
-   h+='<td data-xcell="'+qi+":"+a+'" class="'+(a===st.sel?"sel ":"")+(isF?"fx ":"")+(/^-?\d+(\.\d+)?$/.test(String(v))?"n ":"")+(st.givens[a]?"given":"")+'">'+esc(v)+"</td>";
+   var a=FX.COLS[c2]+r,v=sheet.display(a),isF=sheet.raw(a).charAt(0)==="=",isN=/^-?\d+(\.\d+)?$/.test(String(v));
+   if(isN)v=arShow(String(v));
+   h+='<td data-xcell="'+qi+":"+a+'" class="'+(a===st.sel?"sel ":"")+(isF?"fx ":"")+(isN?"n ":"")+(st.givens[a]?"given":"")+'">'+esc(v)+"</td>";
   }
   h+="</tr>";
  }
@@ -1511,7 +1549,7 @@ window.home=function(){
   var lib=document.querySelector('[data-sec="lib"]');
   if(lib&&!document.querySelector('[data-mx="1"]')&&have()){
    var div=document.createElement("div");
-   div.innerHTML='<div class="entry" data-mx="1"><div class="eicon">📗</div><div><h4>الماكسل</h4><span class="lv">مكتبة دوال إكسل بالعربي: شرح ومكونات وطريقة كتابة + تمارين وامتحان لكل قسم · 145 بطاقة</span></div><div class="st">‹</div></div>';
+   div.innerHTML='<div class="entry" data-mx="1"><div class="eicon">'+ico("book")+'</div><div><h4>الماكسل</h4><span class="lv">مكتبة دوال إكسل بالعربي: شرح ومكونات وطريقة كتابة + تمارين وامتحان لكل قسم · 145 بطاقة</span></div><div class="st">‹</div></div>';
    lib.parentNode.insertBefore(div.firstChild,lib.nextSibling);
   }
  }catch(e){}
@@ -1565,11 +1603,11 @@ function chToday(){return S.chal[dKey()]||null;}
 function chalView(){
  ret=null;view="chal";head("تحدي الدقيقتين");$("#back").style.display="";
  var td=chToday();
- var h='<div class="card" style="text-align:center"><h3>⏱️ تحدي الدقيقتين</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+ico("clock")+' تحدي الدقيقتين</h3>'
  +'<div class="sub">عندك <b>دقيقتين</b> تحل فيهم أكبر عدد من أسئلة المعادلات. اكتب المعادلة الصح قبل ما الوقت يخلص. الأسئلة بتتجدد كل يوم.</div>'
- +'<div class="sub" style="margin-top:6px">🔥 سلسلتك: <b>'+(S.streak.n||0)+'</b> '+stW(S.streak.n)+(td&&td.best?' · أفضل نتيجة النهارده: <b>'+td.best+'</b> ✓':'')+'</div>'
+ +'<div class="sub" style="margin-top:6px">'+ico("flame")+' سلسلتك: <b>'+(S.streak.n||0)+'</b> '+stW(S.streak.n)+(td&&td.best?' · أفضل نتيجة النهارده: <b>'+td.best+'</b> ✓':'')+'</div>'
  +'<button class="btn" id="chGo">'+(td&&td.plays?'العب تاني':'ابدأ التحدي')+'</button>'
- +(window.MHN&&MHN.supported()&&!MHN.enabled()?'<button class="btn g" id="chRem" style="font-size:13px">فعّل التذكير اليومي 🔔</button>':'')
+ +(window.MHN&&MHN.supported()&&!MHN.enabled()?'<button class="btn g" id="chRem" style="font-size:13px">فعّل التذكير اليومي '+ico("bell")+'</button>':'')
  +'</div><button class="btn g" id="chHome">الرئيسية</button>';
  $("#app").innerHTML=h;
  $("#chHome").onclick=home;
@@ -1642,9 +1680,9 @@ function chalEnd(){
  var counted=chScore>=3;
  if(counted)markStreak();
  save();
- var h='<div class="card" style="text-align:center"><h3>'+(chScore>=8?'مستوى محترف! 🏆':chScore>=5?'برافو عليك! 🎉':chScore>=3?'كويس! 💪':'خلص الوقت! ⏱️')+'</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+(chScore>=8?'مستوى محترف! '+ico("trophy")+'':chScore>=5?'برافو عليك! '+ico("party")+'':chScore>=3?'كويس! '+ico("thumb")+'':'خلص الوقت! '+ico("clock")+'')+'</h3>'
  +'<div class="sub">جاوبت <b>'+chScore+'</b> معادلة صح في دقيقتين'+(chWrong?' ('+chWrong+' محاولة غلط)':'')+'.</div>'
- +'<div class="sub" style="margin-top:6px">'+(counted?'✓ اليوم اتسجل في سلسلتك: 🔥 '+S.streak.n+' '+stW(S.streak.n):'محتاج 3 إجابات صح عشان اليوم يتحسب في السلسلة.')+'</div>'
+ +'<div class="sub" style="margin-top:6px">'+(counted?'✓ اليوم اتسجل في سلسلتك: '+ico("flame")+' '+S.streak.n+' '+stW(S.streak.n):'محتاج 3 إجابات صح عشان اليوم يتحسب في السلسلة.')+'</div>'
  +'<div class="sub" style="margin-top:6px">أفضل نتيجة النهارده: <b>'+rec.best+'</b></div>'
  +'<button class="btn" id="chAgain">العب تاني</button>'
  +'<button class="btn g" id="chHome2">الرئيسية</button></div>';
@@ -1798,7 +1836,7 @@ function msGridHtml(){
 }
 function msView(){
  ret=null;view="mysheet";head("اتدرب على شيتك");$("#back").style.display="";
- var h='<div class="card"><h3>📈 اتدرب على شيتك</h3>'
+ var h='<div class="card"><h3>'+ico("trend")+' اتدرب على شيتك</h3>'
  +'<div class="sub">الصق بيانات من إكسل أو جوجل شيتس (حدّد الخلايا وانسخها) أو ارفع ملف CSV / Excel، والتطبيق هيولّدلك تمارين معادلات على بياناتك الحقيقية ويصححها.<br><b>خصوصيتك:</b> بياناتك بتتحلل على جهازك بس، مفيش حاجة بتتبعت لأي سيرفر.</div></div>'
  +'<div class="card"><textarea id="msPaste" class="cin" rows="5" placeholder="الصق الخلايا المنسوخة هنا..." style="font:16px/1.8 Tahoma;resize:vertical"></textarea>'
  +'<div class="row2"><label class="btn g" style="text-align:center;margin-top:10px" for="msFile">ارفع ملف (CSV أو Excel)</label><input id="msFile" type="file" accept=".csv,.tsv,.txt,.xlsx" style="display:none">'
@@ -1883,7 +1921,7 @@ function msDone(){
  S.ms.runs=(S.ms.runs||0)+1;
  if(msScore>(S.ms.best||0))S.ms.best=msScore;
  save();
- var h='<div class="card" style="text-align:center"><h3>'+(msScore===msEx.length?'ممتاز! كل الإجابات صح 🏆':'خلصت التمارين 💪')+'</h3>'
+ var h='<div class="card" style="text-align:center"><h3>'+(msScore===msEx.length?'ممتاز! كل الإجابات صح '+ico("trophy")+'':'خلصت التمارين '+ico("thumb")+'')+'</h3>'
  +'<div class="sub">جاوبت <b>'+msScore+'</b> من '+msEx.length+' على شيتك.</div>'
  +'<button class="btn" id="msAgain">تمارين تانية على نفس الشيت</button>'
  +'<button class="btn g" id="msNew">شيت جديد</button>'
@@ -1901,7 +1939,7 @@ if(window.MHN&&MHN.provider){
   for(var d=0;d<7;d++){
    var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,19,0,0);
    if(dt.getTime()<=Date.now())continue;
-   out.push({id:"chal-"+dKey(dt),at:dt.getTime(),title:"تحدي الدقيقتين مستنيك ⏱️",body:"دقيقتين معادلات تحافظ على سلسلتك 🔥 ("+(S.streak.n||0)+" يوم)"});
+   out.push({id:"chal-"+dKey(dt),at:dt.getTime(),title:"تحدي الدقيقتين مستنيك "+ico("clock")+"",body:"دقيقتين معادلات تحافظ على سلسلتك "+ico("flame")+" ("+(S.streak.n||0)+" يوم)"});
   }
   return out;
  });
@@ -1930,14 +1968,14 @@ window.home=function(){
    var td=chToday();
    var card=document.createElement("div");
    card.className="card";card.id="chalCard";card.style.cssText="cursor:pointer;border-color:var(--accent)";
-   card.innerHTML='<h3 style="margin:0 0 2px">⏱️ تحدي الدقيقتين <span class="chip" style="background:#fff3d6;color:#8a5a00">🔥 '+(S.streak.n||0)+' '+stW(S.streak.n)+'</span></h3><div class="sub">'+(td&&td.best?'أفضل نتيجة النهارده: '+td.best+' ✓ تعالى كسّرها':'دقيقتين معادلات كل يوم تحافظ على سلسلتك')+'</div>';
+   card.innerHTML='<h3 style="margin:0 0 2px">'+ico("clock")+' تحدي الدقيقتين <span class="chip" style="background:#fff3d6;color:#8a5a00">'+ico("flame")+' '+(S.streak.n||0)+' '+stW(S.streak.n)+'</span></h3><div class="sub">'+(td&&td.best?'أفضل نتيجة النهارده: '+td.best+' ✓ تعالى كسّرها':'دقيقتين معادلات كل يوم تحافظ على سلسلتك')+'</div>';
    card.onclick=function(){chalView();};
    hero.insertAdjacentElement("afterend",card);
   }
   var mx=app.querySelector('[data-mx="1"]');
   if(mx&&!app.querySelector('[data-ms="1"]')){
    var div=document.createElement("div");
-   div.innerHTML='<div class="entry" data-ms="1"><div class="eicon">📈</div><div><h4>اتدرب على شيتك</h4><span class="lv">الصق بياناتك أو ارفع ملف، والتطبيق هيولّدلك تمارين عليها ويصححها · خصوصية كاملة</span></div><div class="st">‹</div></div>';
+   div.innerHTML='<div class="entry" data-ms="1"><div class="eicon">'+ico("trend")+'</div><div><h4>اتدرب على شيتك</h4><span class="lv">الصق بياناتك أو ارفع ملف، والتطبيق هيولّدلك تمارين عليها ويصححها · خصوصية كاملة</span></div><div class="st">‹</div></div>';
    mx.parentNode.insertBefore(div.firstChild,mx.nextSibling);
   }
  }catch(e){}
@@ -2007,7 +2045,7 @@ var JOBS=[
   need:{C1:1026},ans:"=A1*0.9*1.14",hint:"=A1*0.9*1.14",
   ok:"1026 بالمللي. الفاتورة اتبعتت للعميل وهو مبسوط.",pay:3000}
 ];
-var JOB_FINAL="مبروك يا بطل! من النهارده انت كبير المحاسبين في شركة النور للتجارة. مرتبك وصل 8000 جنيه. فخور بيك! 👏";
+var JOB_FINAL="مبروك يا بطل! من النهارده انت كبير المحاسبين في شركة النور للتجارة. مرتبك وصل 8000 جنيه. فخور بيك! ";
 function jobTitle(){var s=S.job.step;return s>=8?"كبير المحاسبين":s>=6?"موظف رسمي":"موظف تحت التجربة";}
 function jobGridHtml(setup){
  var sh=FX.makeSheet(setup),cells=Object.keys(setup).filter(function(a){return /^[A-H]\d+$/.test(a);});
@@ -2026,11 +2064,11 @@ var jobAnim=false;
 function jobView(animate){
  ret=null;view="job";head("محاكي الشغل");$("#back").style.display="";
  var doneAll=S.job.step>=JOBS.length;
- var h='<div class="card"><h3>💼 محاكي الشغل</h3><div class="sub">انت الموظف الجديد في شركة النور للتجارة. نفّذ مهمات الأسطى مدحت على الجدول واطلع السلم الوظيفي.</div>'
+ var h='<div class="card"><h3>'+ico("briefcase")+' محاكي الشغل</h3><div class="sub">انت الموظف الجديد في شركة النور للتجارة. نفّذ مهمات الأسطى مدحت على الجدول واطلع السلم الوظيفي.</div>'
  +'<div class="sub" style="margin-top:4px">المنصب: <b>'+jobTitle()+'</b> · المرتب: <b>'+S.job.salary+'</b> جنيه · المهمات: <b>'+Math.min(S.job.step,JOBS.length)+'/'+JOBS.length+'</b></div></div>';
  h+='<div class="jchat" id="jchat"></div>';
  if(!doneAll)h+='<div id="jtask"></div>';
- else h+='<div class="card" style="text-align:center"><h3>🎉 '+JOB_FINAL+'</h3><div class="sub">لو عايز تلعب القصة من الأول بشيت جديد:</div><button class="btn g" id="jreset">ابدأ من الأول</button></div>';
+ else h+='<div class="card" style="text-align:center"><h3>'+ico("party")+' '+JOB_FINAL+'</h3><div class="sub">لو عايز تلعب القصة من الأول بشيت جديد:</div><button class="btn g" id="jreset">ابدأ من الأول</button></div>';
  h+='<button class="btn g" id="jhome">الرئيسية</button>';
  $("#app").innerHTML=h;
  $("#jhome").onclick=home;
@@ -2100,8 +2138,8 @@ function statsView(){
  var totD=Object.keys(S.done).length;
  var wrongC=Object.keys(S.wrong).length;
  var chPlays=0,chBest=0;Object.keys(S.chal||{}).forEach(function(k){chPlays+=S.chal[k].plays||0;chBest=Math.max(chBest,S.chal[k].best||0);});
- var h='<div class="card"><h3>📊 إحصائياتي</h3><div class="sub">كل أرقامك في مكان واحد.</div></div>';
- h+='<div class="card"><h3>النشاط اليومي</h3><div class="sub">🔥 السلسلة المتتالية: <b>'+(S.streak.n||0)+'</b> '+stW45(S.streak.n)+'<br>⏱️ لعبت التحدي: <b>'+chPlays+'</b> مرة'+(chBest?' · أعلى نتيجة: <b>'+chBest+'</b>':'')+'<br>📈 اتدرب على شيتك: <b>'+(S.ms.runs||0)+'</b> مرة'+(S.ms.best?' · أفضل نتيجة: '+S.ms.best+'/'+6:'')+'</div></div>';
+ var h='<div class="card"><h3>'+ico("chart")+' إحصائياتي</h3><div class="sub">كل أرقامك في مكان واحد.</div></div>';
+ h+='<div class="card"><h3>النشاط اليومي</h3><div class="sub">'+ico("flame")+' السلسلة المتتالية: <b>'+(S.streak.n||0)+'</b> '+stW45(S.streak.n)+'<br>'+ico("clock")+' لعبت التحدي: <b>'+chPlays+'</b> مرة'+(chBest?' · أعلى نتيجة: <b>'+chBest+'</b>':'')+'<br>'+ico("trend")+' اتدرب على شيتك: <b>'+(S.ms.runs||0)+'</b> مرة'+(S.ms.best?' · أفضل نتيجة: '+S.ms.best+'/'+6:'')+'</div></div>';
  h+='<div class="card"><h3>الدروس</h3><div class="sub">خلّصت <b>'+totD+'</b> من '+LESSONS.length+' درس · عندك <b>'+wrongC+'</b> غلطة مستنية مراجعة</div>';
  LVS.concat(FLVS).forEach(function(lv){var c=fcount(lv);if(!c.n)return;var p=Math.round(c.d*100/c.n);
   h+='<div class="sub" style="margin-top:6px">'+esc(lv)+': '+c.d+'/'+c.n+'</div><div class="pbar"><div style="width:'+p+'%"></div></div>';});
@@ -2109,7 +2147,7 @@ function statsView(){
  h+='<div class="card"><h3>الامتحانات</h3>';
  function sm2(u){u=Math.max(0,Math.round(u));return Math.floor(u/60)+":"+("0"+(u%60)).slice(-2);}
  Object.keys(EXAMS).forEach(function(k){var sc=S.exam[k],t=S.exT&&S.exT[k];
-  h+='<div class="sub">'+esc(k)+': '+(sc==null?'لسه مجربتش':sc+'%'+(sc===100?' 🏆':''));
+  h+='<div class="sub">'+esc(k)+': '+(sc==null?'لسه مجربتش':sc+'%'+(sc===100?' '+ico("trophy")+'':''));
   if(t&&t.n)h+='<br><span style="font-size:12px;color:var(--ink);opacity:.75">أحسن نتيجة: '+t.best+'% · متوسطك: '+Math.round(t.sumS/t.n)+'% في '+t.n+(t.n>=3?' محاولات':' محاولة')+' · متوسط وقتك: '+sm2(t.sumT/t.n)+' · الوقت المتاح حاليًا: '+Math.ceil(t.limit/60)+' دقايق</span>';
   h+='</div>';});
  h+='</div>';
@@ -2147,13 +2185,13 @@ window.home=function(){
   if(ms&&!app.querySelector('[data-job="1"]')){
    var d1=document.createElement("div");
    var jn=Math.min(S.job.step,JOBS.length);
-   d1.innerHTML='<div class="entry" data-job="1"><div class="eicon">💼</div><div><h4>محاكي الشغل</h4><span class="lv">'+(jn>=JOBS.length?'خلّصت القصة كلها 🏆':'قصة تفاعلية: انت موظف حسابات جديد · مهمة '+(jn+1)+'/'+JOBS.length)+'</span></div><div class="st">‹</div></div>';
+   d1.innerHTML='<div class="entry" data-job="1"><div class="eicon">'+ico("briefcase")+'</div><div><h4>محاكي الشغل</h4><span class="lv">'+(jn>=JOBS.length?'خلّصت القصة كلها '+ico("trophy")+'':'قصة تفاعلية: انت موظف حسابات جديد · مهمة '+(jn+1)+'/'+JOBS.length)+'</span></div><div class="st">‹</div></div>';
    ms.parentNode.insertBefore(d1.firstChild,ms.nextSibling);
   }
   var ex=app.querySelector('[data-sec="exams"]');
   if(ex&&!app.querySelector('[data-stats="1"]')){
    var d2=document.createElement("div");
-   d2.innerHTML='<div class="entry" data-stats="1"><div class="eicon">📊</div><div><h4>إحصائياتي</h4><span class="lv">تقدمك في الدروس والامتحانات والتحدي والشغل في مكان واحد</span></div><div class="st">‹</div></div>';
+   d2.innerHTML='<div class="entry" data-stats="1"><div class="eicon">'+ico("chart")+'</div><div><h4>إحصائياتي</h4><span class="lv">تقدمك في الدروس والامتحانات والتحدي والشغل في مكان واحد</span></div><div class="st">‹</div></div>';
    ex.parentNode.insertBefore(d2.firstChild,ex.nextSibling);
   }
  }catch(e){}
@@ -2202,13 +2240,13 @@ function chShare(num,rec,st){
 }
 function chResultCard(pz,st,num,rec){
  var won=rec.r==="w";
- var h='<div class="card"><h3>🎯 تحدي الصيغة اليومي <span class="chip">#'+num+'</span></h3>'
+ var h='<div class="card"><h3>'+ico("target")+' تحدي الصيغة اليومي <span class="chip">#'+num+'</span></h3>'
  +'<div class="sub">لغز جديد كل يوم · دقيقتين · 3 محاولات</div></div>';
- h+='<div class="card">'+(won?'<h3>ممتاز! حليت تحدي النهارده 🎉</h3>':'<h3>خلصت محاولات النهارده 😅</h3>')
- +'<div dir="ltr" style="text-align:center;font-size:28px;letter-spacing:6px;margin:6px 0">'+chGrid(rec)+'</div>'
+ h+='<div class="card">'+(won?'<h3>ممتاز! حليت تحدي النهارده '+ico("party")+'</h3>':'<h3>خلصت محاولات النهارده </h3>')
+ +'<div dir="ltr" style="text-align:center;font-size:28px;letter-spacing:6px;margin:6px 0">'+sqHtml(chGrid(rec))+'</div>'
  +'<div class="sub" style="text-align:center">'+(won?"حليته في المحاولة "+rec.n+" من 3 · وقتك "+chFmtT(rec.t):"المعادلة الصح كانت: <b dir=\"ltr\">"+esc(pz.ans.C1)+"</b>")+'</div>'
- +'<div class="sub" style="text-align:center;margin-top:4px">🔥 سلسلتك: '+st.streak+" "+chDays(st.streak)+' · أحسن سلسلة: '+st.best+'</div>'
- +'<div class="sub" style="text-align:center">ارجع بكرة لتحدي جديد 💪</div>'
+ +'<div class="sub" style="text-align:center;margin-top:4px">'+ico("flame")+' سلسلتك: '+st.streak+" "+chDays(st.streak)+' · أحسن سلسلة: '+st.best+'</div>'
+ +'<div class="sub" style="text-align:center">ارجع بكرة لتحدي جديد '+ico("thumb")+'</div>'
  +'<div class="row2"><button class="btn g" id="chshare">شارك نتيجتك</button><button class="btn" id="chhome">الرئيسية</button></div>'
  +'<div class="feedback" id="fb"></div></div>';
  $("#app").innerHTML=h;
@@ -2237,7 +2275,7 @@ function chCheck(pz,st,day,num){
  if(r.indexOf(pz.rawHas[cell].toUpperCase())<0)ok=false;
  c.n++;
  var sq="";for(var i=1;i<=3;i++)sq+=i<c.n?"⬛":i===c.n?(ok?"🟩":"⬛"):"⬜";
- var tries=document.getElementById("chtries");if(tries)tries.textContent=sq;
+ var tries=document.getElementById("chtries");if(tries)tries.innerHTML=sqHtml(sq);
  if(ok){c.over=true;chStop();chWin(pz,st,day,num,c.n,Math.round((Date.now()-c.t0)/1000));return;}
  if(c.n>=3){c.over=true;chStop();chLose(pz,st,day,num,Math.round((Date.now()-c.t0)/1000));return;}
  var left=3-c.n,fb=document.getElementById("fb");
@@ -2248,13 +2286,13 @@ function chHome(){
  chStop();view="ch";ret=null;head("تحدي الصيغة اليومي");$("#back").style.display="";
  var st=chSt(),day=chToday(),idx=chIdx(),pz=CHP[idx],num=chDayNum(),rec=st.hist[day];
  if(rec){chResultCard(pz,st,num,rec);return;}
- var h='<div class="card"><h3>🎯 تحدي الصيغة اليومي <span class="chip">#'+num+'</span> <span class="chip" id="chtimer">⏱️ 2:00</span></h3>'
- +'<div class="sub">لغز معادلة واحد جديد كل يوم: دقيقتين و3 محاولات. سلسلتك: 🔥 '+st.streak+' · أحسن سلسلة: '+st.best+'</div></div>';
+ var h='<div class="card"><h3>'+ico("target")+' تحدي الصيغة اليومي <span class="chip">#'+num+'</span> <span class="chip" id="chtimer">'+ico("clock")+' 2:00</span></h3>'
+ +'<div class="sub">لغز معادلة واحد جديد كل يوم: دقيقتين و3 محاولات. سلسلتك: '+ico("flame")+' '+st.streak+' · أحسن سلسلة: '+st.best+'</div></div>';
  h+='<div class="taskbox"><b>اللغز:</b> '+pz.ask+'</div>';
  h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">C1</div><input id="fin" dir="ltr" style="text-align:left" placeholder="اكتب معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
  h+='<div class="gridwrap"><table class="grid" id="grid"></table></div><div class="gh">↔ الجدول بيمتد لحد العمود H، اسحبه يمين وشمال.</div>';
  h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="bcheck">جرّب الإجابة</button></div>';
- h+='<div class="sub" id="chtries" dir="ltr" style="text-align:center;font-size:20px;letter-spacing:4px;margin-top:6px">⬜⬜⬜</div>';
+ h+='<div class="sub" id="chtries" dir="ltr" style="text-align:center;font-size:20px;letter-spacing:4px;margin-top:6px">'+sqHtml("⬜⬜⬜")+'</div>';
  h+='<div class="feedback" id="fb"></div></div>';
  $("#app").innerHTML=h;
  window._ch={n:0,t0:Date.now(),over:false};
@@ -2267,12 +2305,12 @@ function chHome(){
   var c=window._ch;if(!c||c.over){chStop();return;}
   var rem=120-Math.floor((Date.now()-c.t0)/1000);
   if(rem<=0){c.over=true;chStop();chLose(pz,st,day,num,120);return;}
-  var el=document.getElementById("chtimer");if(el)el.textContent="⏱️ "+chFmtT(rem);
+  var el=document.getElementById("chtimer");if(el)el.innerHTML=ico("clock")+" "+chFmtT(rem);
  },1000);
 }
 </script>
 <script>
-/* ---------- Arabic-Indic digits display layer ---------- */
+/* v203: arabic-indic display + numeric entry */
 var _ARD="٠١٢٣٤٥٦٧٨٩";
 function _ardTok(tok){return /[A-Za-z=]/.test(tok)?tok:tok.replace(/[0-9]/g,function(d){return _ARD[+d];});}
 function _ardFixNode(n){
@@ -2295,10 +2333,7 @@ function _ardScan(root){
  if(!root)return;
  if(root.nodeType===3){_ardFixNode(root);return;}
  if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
- try{
-  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),t;
-  while((t=w.nextNode()))_ardFixNode(t);
- }catch(e){}
+ try{var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),t;while((t=w.nextNode()))_ardFixNode(t);}catch(e){}
 }
 try{
  var _ardObs=new MutationObserver(function(muts){
@@ -2310,16 +2345,6 @@ try{
  _ardObs.observe(document.body,{subtree:true,childList:true,characterData:true});
  _ardScan(document.body);
 }catch(e){}
-
-/* ---------- typed Arabic-Indic digits -> Latin before parsing ---------- */
-function arDigits(s){return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
-function arNums(s){return arDigits(s).replace(/٫/g,".").replace(/٬/g,"").replace(/٪/g,"%").replace(/،/g,",");}
-function arEntry(v){
- var s=String(v);
- if(/^\s*=/.test(s))return arNums(s);
- var c=arNums(s);
- return /^[-+]?[\d.,\s]*\d[\d.,\s]*%?$/.test(c.trim())?c:s;
-}
 try{
  document.addEventListener("input",function(e){
   var el=e.target;
@@ -2335,6 +2360,84 @@ try{
   }
  },true);
 }catch(e){}
+
+/* ---------- ready-made templates ---------- */
+var TPL=[
+ {id:"budget",name:"ميزانية الشهر",ico:"chart",
+  desc:"كل بند بمصروفه المتوقع والفعلي، والفرق والإجمالي بيتحسبوا لوحدهم.",
+  raw:{A1:"البند",B1:"المتوقع",C1:"الفعلي",D1:"الفرق",
+   A2:"إيجار",B2:"4000",C2:"4000",D2:"=C2-B2",
+   A3:"أكل وشرب",B3:"2500",C3:"2700",D3:"=C3-B3",
+   A4:"مواصلات",B4:"800",C4:"750",D4:"=C4-B4",
+   A5:"فواتير",B5:"600",C5:"650",D5:"=C5-B5",
+   A6:"ترفيه",B6:"500",C6:"300",D6:"=C6-B6",
+   A7:"الإجمالي",B7:"=SUM(B2:B6)",C7:"=SUM(C2:C6)",D7:"=C7-B7"}},
+ {id:"expenses",name:"متابعة المصاريف",ico:"trend",
+  desc:"سجّل كل مصروف بيومه ونوعه، والإجمالي بيتجمع تلقائي.",
+  raw:{A1:"التاريخ",B1:"البند",C1:"المبلغ",D1:"النوع",
+   A2:"1",B2:"سوبر ماركت",C2:"450",D2:"أكل",
+   A3:"2",B3:"بنزين",C3:"300",D3:"مواصلات",
+   A4:"3",B4:"فاتورة كهربا",C4:"220",D4:"فواتير",
+   A5:"4",B5:"قهوة",C5:"60",D5:"ترفيه",
+   A6:"5",B6:"دوا",C6:"130",D6:"صحة",
+   A7:"الإجمالي",C7:"=SUM(C2:C6)"}},
+ {id:"debts",name:"دفتر ديون",ico:"books",
+  desc:"مين عليه كام، دفع كام، وفاضل كام — المتبقي والإجمالي بيتحسبوا لوحدهم.",
+  raw:{A1:"الاسم",B1:"المبلغ",C1:"المدفوع",D1:"المتبقي",
+   A2:"أحمد",B2:"2000",C2:"500",D2:"=B2-C2",
+   A3:"منى",B3:"1500",C3:"1500",D3:"=B3-C3",
+   A4:"خالد",B4:"800",C4:"0",D4:"=B4-C4",
+   A5:"سارة",B5:"1200",C5:"400",D5:"=B5-C5",
+   A7:"الإجمالي",B7:"=SUM(B2:B5)",C7:"=SUM(C2:C5)",D7:"=SUM(D2:D5)"}},
+ {id:"instal",name:"حساب الأقساط",ico:"briefcase",
+  desc:"اكتب المبلغ والفايدة والمدة، والقسط الشهري بيتحسب فورًا.",
+  raw:{A1:"المبلغ",B1:"12000",
+   A2:"الفايدة %",B2:"12",
+   A3:"عدد الشهور",B3:"12",
+   A4:"القسط الشهري",B4:"=ROUND((B1+B1*B2/100)/B3,2)",
+   A6:"الشهر",B6:"القسط",C6:"المتبقي",
+   A7:"1",B7:"=$B$4",C7:"=B1-B7"}}
+];
+function tplHome(){
+ view="tpl";head("قوالب جاهزة");$("#back").style.display="";
+ var h='<div class="card"><h3>'+ico("grid")+' قوالب جاهزة</h3><div class="sub">اختار قالب وهيتفتح على الجدول بمعادلاته جاهزة — عدّل الأرقام بس.</div></div>';
+ TPL.forEach(function(tp){
+  h+='<div class="entry" data-tpl="'+tp.id+'"><div class="eicon">'+ico(tp.ico)+'</div><div><h4>'+esc(tp.name)+'</h4><span class="lv">'+esc(tp.desc)+'</span></div><div class="st">‹</div></div>';
+ });
+ $("#app").innerHTML=h;
+}
+function tplOpen(id){
+ var tp=null;TPL.forEach(function(x){if(x.id===id)tp=x;});
+ if(!tp)return tplHome();
+ view="tplSheet";head(tp.name);$("#back").style.display="";
+ raw={};givens={};
+ Object.keys(tp.raw).forEach(function(k){raw[k]=tp.raw[k];});
+ sheet=FX.makeSheet(raw);sel="A1";
+ var h='<div class="card"><h3>'+ico(tp.ico)+' '+esc(tp.name)+'</h3><div class="sub">'+esc(tp.desc)+'</div></div>';
+ h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">A1</div><input id="fin" dir="ltr" style="text-align:left" placeholder="اكتب قيمة أو معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
+ h+='<div class="gridwrap"><table class="grid" id="grid"></table></div><div class="gh">↔ الجدول بيمتد لحد العمود H، اسحبه يمين وشمال عشان تشوف الباقي.</div>';
+ h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="tplreset">ابدأ من جديد</button></div><div class="feedback" id="fb"></div></div>';
+ $("#app").innerHTML=h;drawGrid();fillBar();
+ $("#bapply").onclick=commitBar;
+ $("#fin").addEventListener("keydown",function(e){if(e.key==="Enter")commitBar();});
+ $("#tplreset").onclick=function(){tplOpen(id);};
+}
+try{
+ document.addEventListener("click",function(e){
+  if(!e.target.closest)return;
+  var a=e.target.closest('[data-sec="tpl"]');
+  if(a){e.preventDefault();e.stopPropagation();tplHome();return;}
+  var b=e.target.closest("[data-tpl]");
+  if(b){e.preventDefault();e.stopPropagation();tplOpen(b.getAttribute("data-tpl"));return;}
+ },true);
+ var _v203Back=$("#back").onclick;
+ $("#back").onclick=function(){
+  if(view==="tpl"){home();return;}
+  if(view==="tplSheet"){tplHome();return;}
+  if(_v203Back)_v203Back();
+ };
+}catch(e){}
 </script>
+
 </body>
 </html>
