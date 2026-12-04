@@ -615,15 +615,16 @@ function mk(opts,val,ph){var s=document.createElement("select");s.setAttribute("
   var o=document.createElement("option");o.value="";o.textContent=ph;s.appendChild(o);
   opts.forEach(function(x){var e=document.createElement("option");e.value=x[0];e.textContent=x[1];if(String(x[0])===String(val))e.selected=true;s.appendChild(e);});return s;}
 function p2(n){return (n<10?"0":"")+n;}
+function arNum(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
 function conv(inp){
   if(inp.dataset.mhp)return;inp.dataset.mhp="1";
   var isD=inp.type==="date",v=inp.value||"",pp=v.split("-"),now=new Date().getFullYear();
   var y0=+pp[0]||0,ys=[];for(var y=now-5;y<=now+10;y++)ys.push(y);if(y0&&ys.indexOf(y0)<0){ys.push(y0);ys.sort();}
   var w=document.createElement("div");w.style.cssText="display:flex;gap:6px;direction:rtl";
   var dd=null;
-  if(isD){var da=[];for(var d=1;d<=31;d++)da.push([d,d]);dd=mk(da,+pp[2]||"","يوم");w.appendChild(dd);}
+  if(isD){var da=[];for(var d=1;d<=31;d++)da.push([d,arNum(d)]);dd=mk(da,+pp[2]||"","يوم");w.appendChild(dd);}
   var mm=mk(MN.map(function(n,i){return [i+1,n];}),+pp[1]||"","شهر");w.appendChild(mm);
-  var yy=mk(ys.map(function(y){return [y,y];}),y0||"","سنة");w.appendChild(yy);
+  var yy=mk(ys.map(function(y){return [y,arNum(y)];}),y0||"","سنة");w.appendChild(yy);
   function sync(){
     var m=mm.value,y=yy.value,val="";
     if(isD){var d=dd.value;if(m&&y&&d){var max=new Date(+y,+m,0).getDate();if(+d>max)d=max,dd.value=String(max);val=y+"-"+p2(+m)+"-"+p2(+d);}}
