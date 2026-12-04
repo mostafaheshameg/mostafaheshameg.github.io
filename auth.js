@@ -242,8 +242,11 @@
     if (document.getElementById('mha-css')) return;
     var st = document.createElement('style'); st.id = 'mha-css';
     st.textContent = [
-      '.mha-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1px solid rgba(128,128,128,.35);border-radius:999px;background:#fff;color:#1f2a2e;font:600 14px/1 system-ui,Tahoma,Arial,sans-serif;cursor:pointer}',
-      '.mha-float{position:fixed;top:6px;left:6px;z-index:9998;box-shadow:0 2px 10px rgba(0,0,0,.15);max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 13px;font-size:12.5px;min-height:44px;height:44px;display:inline-flex;align-items:center;opacity:.94}',
+      '.mha-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid rgba(128,128,128,.35);border-radius:999px;background:#fff;color:#1f2a2e;font:600 14px/1 system-ui,Tahoma,Arial,sans-serif;cursor:pointer}',
+      '.mha-float{position:fixed;top:8px;left:8px;z-index:9998;max-width:152px;overflow:hidden;padding:0 12px;font-size:12.5px;font-weight:700;min-height:44px;height:44px;display:inline-flex;align-items:center;gap:5px;opacity:1;background:var(--mha-acc,#fff);color:var(--mha-acc-ink,#1f2a2e);border:1px solid var(--mha-acc-line,rgba(0,0,0,.12));box-shadow:0 1px 2px rgba(0,0,0,.10),0 4px 12px rgba(0,0,0,.06)}',
+      '.mha-float:active{transform:scale(.97)}',
+      '.mha-float svg{flex:0 0 auto;opacity:.8}',
+      '.mha-float span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
       '.mha-back{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}',
       '.mha-sheet{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#fff;color:#1f2a2e;border-radius:20px 20px 0 0;padding:20px 18px 26px;direction:rtl;font:16px/1.7 system-ui,Tahoma,Arial,sans-serif}',
       '.mha-sheet h2{margin:0 0 4px;font-size:20px}',
@@ -266,9 +269,12 @@
   }
   function paintBtn() {
     if (!btn) return;
-    btn.textContent = user ? (isPhoneUser() ? phoneText() : (user.displayName || user.email || 'حسابي').split(' ')[0]) : 'تسجيل الدخول';
+    var lbl = user ? (isPhoneUser() ? phoneText() : (user.displayName || user.email || 'حسابي').split(' ')[0]) : 'تسجيل الدخول';
     btn.setAttribute('dir', isPhoneUser() ? 'ltr' : 'rtl');
     btn.setAttribute('aria-label', user ? 'حسابي' : 'تسجيل الدخول');
+    if (opts.container) { btn.textContent = lbl; return; }
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"></circle><path d="M4.6 20c0-4 3.3-6.3 7.4-6.3S19.4 16 19.4 20"></path></svg><span></span>';
+    btn.querySelector('span').textContent = lbl;
   }
   function close() { if (sheet) { sheet.remove(); sheet = null; } }
   function open() {

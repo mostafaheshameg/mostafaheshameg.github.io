@@ -44,6 +44,9 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .en .v b{font-size:17px;font-weight:600;letter-spacing:-.2px}
 .en .v small{display:block;color:var(--ink3);font-size:11.5px;margin-top:2px}
 .chip{font-size:11px;font-weight:600;border-radius:8px;padding:4px 9px;white-space:nowrap}
+.repbtns{display:flex;gap:8px;margin-top:12px}
+.repbtns .btn{margin:0;flex:1 1 0;min-width:0;width:auto;min-height:48px;font-size:14.5px;padding:10px}
+.repbtns .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .chip.ok{background:var(--pos-soft);color:var(--pos)}
 .chip.warn{background:var(--warn-soft);color:var(--warn)}
 .chip.bad{background:var(--neg-soft);color:var(--neg)}
@@ -95,6 +98,15 @@ footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:va
 <div class="card" id="avgCard" style="display:none">
   <div class="sub">متوسط آخر ٧ أيام</div>
   <div id="avgs"></div>
+</div>
+
+<div class="card" id="repCard" style="display:none">
+  <div class="sub">تقرير آخر ٣٠ يوم</div>
+  <div id="rep"></div>
+  <div class="repbtns">
+    <button class="btn" id="repCopy" type="button">انسخ التقرير</button>
+    <button class="btn ghost" id="repShare" type="button">شارك</button>
+  </div>
 </div>
 
 <div class="card">
@@ -159,6 +171,36 @@ function shareText(){
  if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
  window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
 }
+function repData(days){
+  var w=Date.now()-days*864e5;
+  var en=st.en.filter(function(e){return new Date(e.d).getTime()>=w;});
+  var pw=en.filter(function(e){return e.t==="p";}), sw=en.filter(function(e){return e.t==="s";});
+  var dd={}; en.forEach(function(e){var t=new Date(e.d);if(!isNaN(t))dd[dayKey(t)]=1;});
+  function av(a,f){return a.length?Math.round(a.reduce(function(x,e){return x+f(e);},0)/a.length):null;}
+  var high=en.filter(function(e){return (e.t==="p"?clsP(e.s,e.b):clsS(e.v,e.x)).c==="warn";}).length;
+  var maxS=pw.length?Math.max.apply(null,pw.map(function(e){return +e.s||0;})):null;
+  var maxD=pw.length?Math.max.apply(null,pw.map(function(e){return +e.b||0;})):null;
+  return {n:en.length,dayCount:Object.keys(dd).length,pw:pw.length,sw:sw.length,
+    ms:av(pw,function(e){return +e.s||0;}),md:av(pw,function(e){return +e.b||0;}),
+    mf:av(sw.filter(function(e){return e.x==="f";}),function(e){return +e.v||0;}),
+    mm:av(sw.filter(function(e){return e.x!=="f";}),function(e){return +e.v||0;}),
+    high:high,maxS:maxS,maxD:maxD};
+}
+function repText(){
+  var r=repData(30), L=["تقرير قراءات — آخر ٣٠ يوم"];
+  if(!r.n) return "";
+  L.push("عدد القراءات: "+ai(r.n)+" في "+dayWord(r.dayCount));
+  if(r.pw) L.push("الضغط: متوسط "+ai(r.ms+"/"+r.md)+" · أعلى "+ai(r.maxS+"/"+r.maxD)+" ("+rdW(r.pw)+")");
+  if(r.mf!=null) L.push("السكر فاطر: متوسط "+ai(r.mf)+" مجم");
+  if(r.mm!=null) L.push("السكر بعد الأكل: متوسط "+ai(r.mm)+" مجم");
+  if(r.high) L.push("قراءات أعلى من المعتاد: "+ai(r.high)+" من "+ai(r.n));
+  else L.push("كل القراءات ضمن المعتاد");
+  var last=st.en.slice().sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,5);
+  if(last.length){L.push("","آخر القراءات:");last.forEach(function(e){
+    L.push("· "+fmtDt(e.d)+" — "+(e.t==="p"?"ضغط "+ai(e.s+"/"+e.b):"سكر "+ai(e.v)+" مجم ("+ctxName(e.x)+")"));});}
+  L.push("","سجل شخصي، مش نصيحة طبية.");
+  return L.join("\n");
+}
 function render(){
   var list=document.getElementById("list");
   var en=st.en.slice().sort(function(a,b){return a.d<b.d?1:-1;});
@@ -190,6 +232,21 @@ function render(){
         : '<div class="avg"><span>'+(sk.n?('لسه مسجّلتش النهارده · سلسلتك '+dayWord(sk.n)):'لسه مسجّلتش النهارده')+'</span><span class="chip warn">ناقص</span></div>';
       if(sk.best>sk.n) line+='<div class="avg"><span>أطول سلسلة</span><b>'+dayWord(sk.best)+'</b></div>';
       sl.innerHTML=line;
+    }
+  }
+  var rc=document.getElementById("repCard"),rp=document.getElementById("rep");
+  if(rc&&rp){
+    var R=repData(30);
+    if(!R.n){rc.style.display="none";rp.innerHTML="";}
+    else{
+      rc.style.display="";
+      var g="";
+      g+='<div class="avg"><span>قراءات مسجّلة</span><b>'+ai(R.n)+' في '+dayWord(R.dayCount)+'</b></div>';
+      if(R.pw)g+='<div class="avg"><span>الضغط متوسط</span><b>'+ai(R.ms+"/"+R.md)+'</b></div>';
+      if(R.mf!=null)g+='<div class="avg"><span>السكر فاطر</span><b>'+ai(R.mf)+' مجم</b></div>';
+      if(R.mm!=null)g+='<div class="avg"><span>السكر بعد الأكل</span><b>'+ai(R.mm)+' مجم</b></div>';
+      g+='<div class="avg" style="border-bottom:0"><span>قراءات أعلى من المعتاد</span>'+(R.high?'<span class="chip warn">'+ai(R.high)+' من '+ai(R.n)+'</span>':'<span class="chip ok">كلها معتادة</span>')+'</div>';
+      rp.innerHTML=g;
     }
   }
 
@@ -234,6 +291,18 @@ function setMode(m){
   document.getElementById("rowS").style.display=m==="s"?"":"none";
 }
 document.getElementById("shRead").addEventListener("click",function(){shareText();});
+document.getElementById("repShare").addEventListener("click",function(){
+  var tx=repText(); if(!tx)return;
+  if(navigator.share){navigator.share({text:tx}).catch(function(){});return;}
+  window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+});
+document.getElementById("repCopy").addEventListener("click",function(){
+  var b=this,tx=repText(); if(!tx)return;
+  function done(){b.textContent="اتنسخ ✓";setTimeout(function(){b.textContent="انسخ التقرير";},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(done,function(){fb();});}
+  else fb();
+  function fb(){var t=document.createElement("textarea");t.value=tx;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");done();}catch(e){}t.remove();}
+});
 document.getElementById("tP").addEventListener("click",function(){setMode("p");});
 document.getElementById("tS").addEventListener("click",function(){setMode("s");});
 document.getElementById("add").addEventListener("click",function(){
@@ -282,7 +351,7 @@ if(window.MHAuth){
 }
 })();
 </script>
-<script src="/auth.js"></script>
+<script src="/auth.js?v=2"></script>
 <script src="/mh-admin.js?v=2" defer></script>
 <script src="/mh-notify.js?v=4" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
@@ -422,8 +491,8 @@ if(window.MHAuth){
 
 
 <style id="mh-tw-css">
-.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto}
-.mhTw select{min-height:44px;flex:0 0 auto;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
+.mhTw{display:flex;align-items:center;gap:5px;min-height:44px;flex:1 1 auto;flex-wrap:wrap;min-width:0}
+.mhTw select{min-height:44px;flex:1 1 62px;min-width:0;padding:0 4px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-size:.95rem;font-weight:800}
 .mhTw-c{font-weight:800;opacity:.65}
 .mhTw-p{min-height:44px;min-width:46px;border-radius:11px;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.14);color:inherit;font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
 </style>

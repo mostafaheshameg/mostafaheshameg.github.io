@@ -1,5 +1,5 @@
 /* Numoo shell - offline first. Bump VERSION on every deploy. */
-const VERSION = "numoo-v12";
+const VERSION = "numoo-v13";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f))).then(() => c.add('../mh-ads.js').catch(() => {}))).catch(() => {}).then(() => self.skipWaiting()));
