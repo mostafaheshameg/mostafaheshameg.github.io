@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- © 2026 مصطفى هشام. جميع الحقوق محفوظة. -->
+<!-- © ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -60,7 +60,8 @@ nav{position:fixed;inset-inline:0;bottom:0;z-index:20;display:flex;justify-conte
 nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:52px;justify-content:center;text-decoration:none;color:var(--ink3);font-size:11px;font-weight:700;border-radius:12px}
 nav a svg{width:23px;height:23px}
 nav a.on{color:var(--accent);background:var(--accent-soft)}
-.site-foot{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line);text-align:center}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
+.site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
 </head>
 <body>
@@ -96,8 +97,9 @@ if(location.search.includes('seed')&&!S.orders.length){const n=Date.now();S.orde
 function route(){return (location.hash||'#home').slice(1).split('/')}
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function latest(){return S.orders.slice().sort((a,b)=>b.id-a.id).find(o=>o.status<3)||S.orders.slice().sort((a,b)=>b.id-a.id)[0]}
-const foot='<footer class="site-foot"><span>© <span dir="ltr" data-noar="1">2026</span> مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';
-function card(o,btn){return '<div class="card"><div class="row"><b>'+ti(o.type)+' '+tn(o.type)+' · <bdi dir="ltr">#'+ar(o.id)+'</bdi></b><span class="tag s'+o.status+'">'+ST[o.status]+'</span></div><div class="muted" style="margin-top:8px">من: '+esc(o.from)+'<br>إلى: '+esc(o.to)+(o.note?'<br>ملاحظة: '+esc(o.note):'')+'</div><div class="row" style="margin-top:10px"><span class="muted">'+tm(o.t)+'</span><b>'+ar(o.price)+' ج</b></div>'+(btn||'')+'</div>'}
+const foot='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';
+function repeatOrder(o){if(!o)return;type=o.type;draft={from:o.from||'',to:o.to||'',note:o.note||''};location.hash='#home';render();toast('الطلب اتحمّل — راجع واطلب');}
+function card(o,btn,rep){return '<div class="card"><div class="row"><b>'+ti(o.type)+' '+tn(o.type)+' · <bdi dir="ltr">#'+ar(o.id)+'</bdi></b><span class="tag s'+o.status+'">'+ST[o.status]+'</span></div><div class="muted" style="margin-top:8px">من: '+esc(o.from)+'<br>إلى: '+esc(o.to)+(o.note?'<br>ملاحظة: '+esc(o.note):'')+'</div><div class="row" style="margin-top:10px"><span class="muted">'+tm(o.t)+'</span><b>'+ar(o.price)+' ج</b></div>'+(btn||'')+(rep?'<button class="btn sm ghost" data-rep="'+o.id+'" style="margin-top:10px;width:100%;min-height:44px">كرر الطلب</button>':'')+'</div>'}
 function render(){
  const r=route()[0]||'home';
  document.getElementById('appname').textContent=S.name;
@@ -110,6 +112,7 @@ function render(){
   '<label>من فين؟</label><input id="f" placeholder="عنوان الاستلام" value="'+esc(draft.from)+'">'+
   '<label>لفين؟</label><input id="t" placeholder="عنوان التسليم" value="'+esc(draft.to)+'">'+
   '<label>ملاحظات</label><textarea id="n" placeholder="أي تفاصيل للسواق (اختياري)">'+esc(draft.note)+'</textarea>'+
+  (S.orders.length?'<button class="btn sm" id="lasto" style="width:100%;min-height:44px;margin-top:10px;background:var(--accent-soft);color:var(--ink)">زي آخر طلب: '+esc(S.orders[S.orders.length-1].from.slice(0,18))+' ← '+esc(S.orders[S.orders.length-1].to.slice(0,18))+'</button>':'')+
   '<div class="price"><span>السعر التقديري</span><b id="p">'+ar(fee(type))+' ج</b></div>'+
   '<button class="btn" id="go">اطلب</button></div>'+foot;
  }else if(r==='track'){
@@ -119,11 +122,11 @@ function render(){
    const msg=o.status===1?'طلبك اتسجل وبنجهز سواق':o.status===2?'السواق في الطريق ليك':'وصل طلبك، بالهنا!';
    h='<div class="card"><div class="muted" style="text-align:center">رقم الطلب</div><div class="big"><bdi dir="ltr">#'+ar(o.id)+'</bdi></div>'+
    '<div class="steps">'+[1,2,3].map(i=>'<div class="step '+(o.status>=i?'on':'')+(o.status===i?' cur':'')+'"><i>'+(o.status>i||o.status===3?'✓':ar(i))+'</i>'+ST[i]+'</div>').join('')+'</div>'+
-   '<p style="text-align:center;font-weight:700;margin:14px 0 4px">'+msg+'</p></div>'+card(o)+foot;
+   '<p style="text-align:center;font-weight:700;margin:14px 0 4px">'+msg+'</p></div>'+card(o,'',true)+foot;
   }
  }else if(r==='history'){
   const l=S.orders.slice().sort((a,b)=>b.id-a.id);
-  h=(l.length?l.map(o=>card(o)).join(''):'<div class="empty"><span>'+ic('list',46)+'</span>مفيش طلبات لسه</div>')+foot;
+  h=(l.length?l.map(o=>card(o,'',true)).join(''):'<div class="empty"><span>'+ic('list',46)+'</span>مفيش طلبات لسه</div>')+foot;
  }else if(r==='driver'){
   const nw=S.orders.filter(o=>o.status===1),mine=S.orders.filter(o=>o.status===2),dn=S.orders.filter(o=>o.status===3&&isToday(o.t3||o.t));
   const sum=dn.reduce((a,o)=>a+Number(o.price),0);
@@ -142,6 +145,8 @@ function render(){
  v.innerHTML=h;bind(r);
 }
 function bind(r){
+  const rb=document.getElementById('lasto');if(rb)rb.onclick=()=>repeatOrder(S.orders[S.orders.length-1]);
+  document.querySelectorAll('[data-rep]').forEach(b=>{b.onclick=()=>{const o=S.orders.find(x=>x.id===Number(b.getAttribute('data-rep')));repeatOrder(o);};});
  const q=s=>document.querySelector(s);
  if(r==='home'){
   const keep=()=>{draft={from:q('#f').value,to:q('#t').value,note:q('#n').value}};
