@@ -20,16 +20,26 @@
       '.site-foot.mh-foot-bar>a{padding:10px 8px;margin:0}';
     (document.head || document.documentElement).appendChild(st);
     var fix = function () {
-      /* The rights line in Arabic. The year stays Latin, everything else is Arabic. */
+      /* The rights line: Arabic words, the year stays Latin even in apps that Arabize
+         digits while rendering. Touches footer text only, never script strings. */
       try {
-        var re = /©\s*(\d{4})\s*Mostafa\s*Hesham[,،]?\s*all\s*rights\s*reserved\.?/i;
-        var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
-        while ((n = w.nextNode())) {
-          var v = n.nodeValue;
-          if (!v || v.indexOf('Mostafa') < 0 || !re.test(v)) continue;
-          n.nodeValue = v.replace(re, '© $1 مصطفى هشام. جميع الحقوق محفوظة.');
-          var el = n.parentNode;
-          if (el && el.getAttribute && el.getAttribute('dir') === 'ltr') el.setAttribute('dir', 'auto');
+        var reEn = /©\s*(\d{4})\s*Mostafa\s*Hesham[,،]?\s*all\s*rights\s*reserved\.?/i;
+        var reArYr = /©\s*([٠-٩]{4})/;
+        var fs0 = document.querySelectorAll('.site-foot,footer.site,footer.site');
+        for (var k = 0; k < fs0.length; k++) {
+          var tw = document.createTreeWalker(fs0[k], NodeFilter.SHOW_TEXT, null, false), tn;
+          while ((tn = tw.nextNode())) {
+            var tv = tn.nodeValue;
+            if (!tv) continue;
+            if (reEn.test(tv)) {
+              tn.nodeValue = tv.replace(reEn, '© $1 مصطفى هشام. جميع الحقوق محفوظة.');
+              if (tn.parentNode && tn.parentNode.getAttribute && tn.parentNode.getAttribute('dir') === 'ltr') tn.parentNode.setAttribute('dir', 'auto');
+            } else if (reArYr.test(tv)) {
+              tn.nodeValue = tv.replace(reArYr, function (m, y) {
+                return '© ' + y.replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); });
+              });
+            }
+          }
         }
       } catch (x) {}
       var fs = document.querySelectorAll('.site-foot,footer.site,footer.site');

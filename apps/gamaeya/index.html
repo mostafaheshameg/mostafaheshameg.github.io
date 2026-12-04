@@ -7,7 +7,7 @@
 <meta name="description" content="نظّم جمعيتك: مين دفع، مين قبض، والدور على مين، من غير نت.">
 <meta name="theme-color" content="#0e7490">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -177,7 +177,7 @@ function renderHome(){
   var sq=root.querySelector("#srch");
   if(sq)sq.addEventListener("input",function(){var q=sq.value.trim().toLowerCase();root.querySelectorAll("li.card[data-q]").forEach(function(li){li.style.display=(!q||li.getAttribute("data-q").indexOf(q)>-1)?"":"none";});});
 }
-function foot(){return '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
+function foot(){return '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
 
 function mLeft(d){return d===1?"باقي شهر":d===2?"باقي شهرين":d<=10?"باقي "+d+" شهور":"باقي "+d+" شهر";}
 function turnLine(c){
@@ -562,6 +562,6 @@ trim();
   },true);
 })();
 </script>
-<script src="/mh-digits.js?v=4" defer></script>
+<script src="/mh-digits.js?v=5" defer></script>
 </body>
 </html>

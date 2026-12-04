@@ -7,7 +7,7 @@
 <meta name="description" content="احسب قسطك الشهري وتابع اللي دفعته واللي فاضل، من غير نت.">
 <meta name="theme-color" content="#1d4ed8">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -230,7 +230,7 @@ function renderHome(){
       + '<div class="sectionhead"><h2>الأقساط</h2><span class="count">'+store.plans.length+' حاجة</span></div>'
       + tools + list + empty
       + '<div class="footnote">كل حاجة بتتحسب على موبايلك، والتطبيق شغال من غير نت.'
-        + '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
+        + '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
     + '</main>'
     + '<button class="fab" data-newplan>'+I.plus+'قسط جديد</button>';
   var qb=document.getElementById("qBox"), sb=document.getElementById("sortBox");
@@ -448,7 +448,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="impBtn" style="height:42px;padding:0 14px">استرجاع</button><input id="impFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">التطبيق شغال أوفلاين، وبياناتك متخزنة على جهازك بس. الإصدار '+VER+' · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>');
+    + '<div class="hint">التطبيق شغال أوفلاين، وبياناتك متخزنة على جهازك بس. الإصدار '+VER+' · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
 
   sheetEl.querySelector("#acctBtn").addEventListener("click",function(){ closeSheet(); if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
   var _adb=sheetEl.querySelector("#admb");if(_adb)_adb.addEventListener("click",function(){ closeSheet(); if(window.MHAdmin) MHAdmin.open(); });
@@ -675,6 +675,6 @@ trim();
   },true);
 })();
 </script>
-<script src="/mh-digits.js?v=4" defer></script>
+<script src="/mh-digits.js?v=5" defer></script>
 </body>
 </html>

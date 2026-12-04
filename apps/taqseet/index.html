@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <meta property="og:title" content="حاسبة التقسيط"><meta property="og:description" content="حاسبة التقسيط وميعاد الصيانة بالكيلومتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
@@ -159,7 +159,7 @@ function toast(t,act,fn){
 }
 function render(){
  var h='<div class="wrap"><header class="top"><h1>حاسبة التقسيط</h1></header>'+optHtml(0)+optHtml(1)+'<div class="card" id="cmp" style="'+(cmpHtml()?"":"display:none")+'">'+cmpHtml()+'</div>'+'<div class="row" id="cmpShare" style="'+(cmpHtml()?"":"display:none")+'"><button class="btn ghost full" id="shCmp">ابعت المقارنة</button></div>';
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 document.addEventListener("input",function(e){var t=e.target,i=t.getAttribute&&t.getAttribute("data-o");if(i===null||i===undefined)return;i=+i;st.o[i][t.getAttribute("data-f")]=t.value;save();
@@ -178,7 +178,7 @@ load();render();
 <script src="/mh-notify.js?v=3" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=4" defer></script>
+<script src="/mh-digits.js?v=5" defer></script>
 <script>
 /* الأرقام في الحقول تتعرض عربي، والتخزين والحساب بيفضلوا إنجليزي */
 (function(){

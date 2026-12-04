@@ -10,7 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <meta property="og:title" content="قضاء الصيام"><meta property="og:description" content="قضاء الصيام وميعاد الصيانة بالكيلومتر."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <style>
@@ -151,7 +151,7 @@ function render(){
  h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button><button class="btn ghost" data-past="1">يوم فات</button></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-shareprog="1" style="width:100%">ابعت تقدمك</button></div></div>';
  if(st.log.length){var L=st.log.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});h+='<div class="card"><h2>السجل</h2>';
   L.forEach(function(e){var y=st.yr.filter(function(z){return z.id===e.y;})[0];h+='<button class="sv" data-log="'+e.id+'"><span class="t"><b>'+dt(e.d)+'</b><small>'+(e.k==="q"?"قضاء"+(y?" · "+esc(y.l):""):"تطوع")+'</small></span></button>';});h+='</div>';}
- h+='<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}
@@ -198,6 +198,6 @@ load();render();
 <script src="/mh-notify.js?v=3" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=4" defer></script>
+<script src="/mh-digits.js?v=5" defer></script>
 </body>
 </html>

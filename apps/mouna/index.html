@@ -7,7 +7,7 @@
 <meta name="description" content="سجّل مونة البيت بالصوت أو الصورة، اعرف الناقص، وتابع مصروف الشهر.">
 <meta name="theme-color" content="#b45309">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -692,7 +692,7 @@ function renderPlanPage(){
       + (pl.included.length?'<div class="row2" style="margin:0 0 12px"><button class="btn" data-planshare style="flex:1;height:46px">مشاركة القائمة</button><button class="btn ghost" data-plancopy style="flex:1;height:46px">نسخ القائمة</button></div>':'')
       + listHtml + deferHtml + soonHtml() + daysHtml
       + '<div class="hint">دي خطة بقواعد ثابتة على أسعارك اللي سجلتها وعلى العروض اللي حفظتها، والكميات محسوبة على عدد أفراد البيت ('+hh()+' أفراد) — حسابات من أسعارك وعدد الأفراد. لو غيّرت السعر أو حفظت عرض أرخص، الخطة بتتغير معاها.</div>'
-      + '<div class="footnote">© 2026 Mostafa Hesham, all rights reserved · <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.</div>'
+      + '<div class="footnote">© 2026 مصطفى هشام. جميع الحقوق محفوظة. · <a href="/terms.html" style="color:inherit">الشروط والخصوصية</a> · قد يعرض التطبيق إعلانات من طرف ثالث.</div>'
     + '</main>';
 }
 
@@ -802,7 +802,7 @@ function renderHome(){
       + (store.items.length>6 ? '<div style="margin:0 0 8px"><input id="pq" type="search" placeholder="دوّر على صنف" autocomplete="off" aria-label="دوّر على صنف" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)"></div>' : '')
       + list + '<div id="pqEmpty" class="hint" style="display:none">مفيش صنف بالاسم ده.</div>' + empty + exHtml + lowHtml + offersHtml
       + '<div class="footnote">كل حاجة محفوظة على موبايلك، والتطبيق شغال من غير نت.'
-        + '<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>'
+        + '<footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a></footer></div>'
     + '</main>'
     + '<button class="fab" data-add>'+I.plus+'ضيف صنف</button>';
 }
@@ -1092,7 +1092,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="impBtn" style="height:42px;padding:0 14px">استرجاع</button><input id="impFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">الصوت بيشتغل في كروم ومحتاج نت. الصور بتتصغّر وبتتحفظ على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>');
+    + '<div class="hint">الصوت بيشتغل في كروم ومحتاج نت. الصور بتتصغّر وبتتحفظ على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
 
   sheetEl.querySelector("#setBudget").addEventListener("change",function(){ store.budget=numv(this.value); save(); });
   sheetEl.querySelectorAll("[data-bp]").forEach(function(b){ b.addEventListener("click",function(){ store.budgetPeriod=b.dataset.bp; save(); settingsSheet(); }); });
@@ -1248,6 +1248,6 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=4" defer></script>
+<script src="/mh-digits.js?v=5" defer></script>
 </body>
 </html>
