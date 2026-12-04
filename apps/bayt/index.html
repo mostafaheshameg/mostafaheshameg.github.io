@@ -189,6 +189,10 @@ load();render();
 #btNtf h2{margin:0 0 4px;font-size:.95rem}
 #btNtf p{margin:0 0 10px;font-size:.78rem;opacity:.66;line-height:1.7}
 #btNtf .row2{display:flex;gap:8px;align-items:center}
+#btNtf #btTgl.wfull{width:100%;min-height:46px;white-space:nowrap;font-size:14.5px}
+#btNtf .mhTw select{font-size:1rem;font-family:ui-sans-serif,system-ui,"Segoe UI",Tahoma,Arial,sans-serif;letter-spacing:1px}
+#btNtf #btTxt{font-weight:700;color:var(--ink2)}
+#btNtf .mhTw-c{margin:0 2px;font-size:1rem}
 #btNtf input[type=time]{flex:0 0 118px;min-height:46px;border:1px solid var(--line,rgba(0,0,0,.14));border-radius:13px;padding:0 10px;font-family:inherit;font-size:15px;font-weight:700;background:transparent;color:inherit}
 #btNtf button{flex:1 1 0;min-height:46px;border-radius:13px;border:none;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer;background:var(--accent,#333);color:#fff}
 #btNtf button.ghost{background:transparent;color:inherit;border:1px solid var(--line,rgba(0,0,0,.14))}
@@ -198,6 +202,10 @@ load();render();
 (function(){
   var TK='bayt.ntf.time', testAt=0;
   function getT(){try{return localStorage.getItem(TK)||'20:00'}catch(e){return '20:00'}}
+  function A(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[+c];});}
+  function btLabel(){var v=getT().split(':'),h=parseInt(v[0],10),m=parseInt(v[1],10);if(isNaN(h))h=20;if(isNaN(m))m=0;
+   var ap=h>=12?'مساءً':'صباحاً',h12=h%12;if(h12===0)h12=12;
+   return 'هيفكّرك كل يوم الساعة '+A(h12)+':'+(m<10?'٠':'')+A(m)+' '+ap;}
   function setT(v){try{localStorage.setItem(TK,v)}catch(e){}}
   function toast(m){var d=document.createElement('div');d.id='btToast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}},2400)}
   function on(){return !!(window.MHN&&MHN.enabled&&MHN.enabled())}
@@ -217,8 +225,9 @@ load();render();
     if(!wrap||document.getElementById('btNtf'))return;
     var b=document.createElement('div');b.id='btNtf';
     b.innerHTML='<h2>تذكير البيت</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب من الموبايل.')+'</p>'+
-      '<div class="row2"><input type="hidden" id="btT" value="'+getT()+'"><div class="mhTw" data-i="btT"></div>'+
-      '<button type="button" id="btTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
+      '<div class="row2"><input type="hidden" id="btT" value="'+getT()+'"><div class="mhTw" data-i="btT"></div></div>'+
+      '<div class="hint" id="btTxt" style="margin-top:6px">'+btLabel()+'</div>'+
+      '<div class="row2" style="margin-top:8px"><button type="button" id="btTgl" class="wfull">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="btTest">اختبر التذكير</button></div>';
     var ft=wrap.querySelector('footer'); if(ft)wrap.insertBefore(b,ft); else wrap.appendChild(b);
     b.querySelector('#btT').addEventListener('change',function(e){setT(e.target.value||'20:00');register();toast('الميعاد بقى '+getT())});
