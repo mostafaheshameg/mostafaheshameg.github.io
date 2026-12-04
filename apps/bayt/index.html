@@ -230,7 +230,15 @@ load();render();
       '<div class="row2" style="margin-top:8px"><button type="button" id="btTgl" class="wfull">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="btTest">اختبر التذكير</button></div>';
     var ft=wrap.querySelector('footer'); if(ft)wrap.insertBefore(b,ft); else wrap.appendChild(b);
-    b.querySelector('#btT').addEventListener('change',function(e){setT(e.target.value||'20:00');register();toast('الميعاد بقى '+getT())});
+    function btSync(){
+      var w=b.querySelector('.mhTw'),sh=w&&w.querySelector('.mhTw-h'),sm=w&&w.querySelector('.mhTw-m'),pb=w&&w.querySelector('.mhTw-p');
+      var t=getT().split(':'),H=parseInt(t[0],10),M=parseInt(t[1],10);if(isNaN(H))H=20;if(isNaN(M))M=0;
+      var h12=H%12;if(h12===0)h12=12;
+      if(sh&&sm&&pb){sh.value=String(h12);sm.value=String(M);pb.textContent=H>=12?'\u0645':'\u0635';}
+      var tx=b.querySelector('#btTxt');if(tx)tx.textContent=btLabel();
+    }
+    setTimeout(btSync,0);setTimeout(btSync,400);setTimeout(btSync,1200);
+    b.querySelector('#btT').addEventListener('change',function(e){setT(e.target.value||'20:00');var tx=b.querySelector('#btTxt');if(tx)tx.textContent=btLabel();register();toast('الميعاد بقى '+getT())});
     b.querySelector('#btTgl').addEventListener('click',function(){
       if(!window.MHN){toast('الإشعارات مش متاحة هنا');return}
       MHN.toggle(function(state){

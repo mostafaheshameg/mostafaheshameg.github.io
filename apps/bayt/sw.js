@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "bayt-v21";
-const RUNTIME = "bayt-rt-v11";
+const VERSION = "bayt-v22";
+const RUNTIME = "bayt-rt-v12";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/El_Messiri-ar.woff2"];
 
 self.addEventListener("install", (e) => {
