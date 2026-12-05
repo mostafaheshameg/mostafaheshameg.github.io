@@ -84,9 +84,11 @@
      one that used this app, ask once what to do with the data already on the device. Nothing is
      ever deleted automatically: "keep" leaves everything and syncs it to this account, "start
      fresh" asks the app to start empty for this account. */
+  var ASK_DIFFERENT_ACCOUNT = false;   /* v12: first sign-in takes the account's cloud copy; the sheet stays as a disabled path */
   function differentAccount() {
     try {
       var last = lsGet(lastKey());
+      if (!ASK_DIFFERENT_ACCOUNT) { lsSet(lastKey(), user.uid); lsSet(lastNameKey(), userLabel(user)); return false; }
       if (!last || last === user.uid) { lsSet(lastKey(), user.uid); lsSet(lastNameKey(), userLabel(user)); return false; }
       if (lsGet(askKey(user.uid))) { lsSet(lastKey(), user.uid); lsSet(lastNameKey(), userLabel(user)); return false; }
       pendingChoice = true;
@@ -176,8 +178,21 @@
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
   function lwKey() { return 'mhauth.lw.' + (opts && opts.appId); }
-  function localTs() { try { return +localStorage.getItem(lwKey()) || 0; } catch (e) { return 0; } }
-  function stamp() { try { localStorage.setItem(lwKey(), String(Date.now())); } catch (e) {} }
+  /* v12: the stamp remembers who wrote the local data. A stamp written while signed out ("anon"),
+     or by another account, does not count as "local is newer" - so the first sign-in on a new
+     device pulls the account's copy instead of overwriting it. */
+  function localTs() {
+    try {
+      var v = String(localStorage.getItem(lwKey()) || ''), p = v.split('|');
+      if (p.length < 2) return 0;
+      if (p[0] === 'anon') return 0;
+      if (user && p[0] !== user.uid) return 0;
+      return +p[1] || 0;
+    } catch (e) { return 0; }
+  }
+  /* v12: a signed-out edit still belongs to the last account that used this device, so it keeps
+     its stamp instead of becoming "anon" (otherwise the next sign-in would drop those edits). */
+  function stamp() { try { localStorage.setItem(lwKey(), (user ? user.uid : (lsGet(lastKey()) || 'anon')) + '|' + Date.now()); } catch (e) {} }
 
   function pull() {
     var id = opts.appId;
@@ -190,6 +205,7 @@
         if ((mine.updatedAt || 0) > localTs()) {
           applying = true;
           try { opts.applyData(mine.data); } finally { applying = false; }
+          stamp(); /* v12: the device now holds this account's copy */
         } else {
           push();
         }
@@ -202,7 +218,26 @@
         }
         push();
       }
-    }).catch(function () { /* offline or rules: local data keeps working */ });
+    }).catch(function () { softWarn(); /* offline or rules: local data keeps working, say so once */ });
+  }
+
+  var pushTries = 0;
+  /* v12: a save that fails twice (offline, rules, doc too big) used to vanish. One short line,
+     once per session, tells the user their data is safe on the device. */
+  function softWarn() {
+    try {
+      if (sessionStorage.getItem('mhauth.warn') === '1') return;
+      sessionStorage.setItem('mhauth.warn', '1');
+    } catch (e) {}
+    try {
+      var d = document.createElement('div');
+      d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;inset-inline:12px;bottom:12px;z-index:2147483000;background:#1f2a2e;color:#fff;font:13px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:10px 14px;border-radius:12px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.22);opacity:0;transition:opacity .25s';
+      d.textContent = 'النت مش مساعد دلوقتي، بياناتك محفوظة على جهازك وهتتزامن لما يرجع';
+      document.body.appendChild(d);
+      requestAnimationFrame(function () { d.style.opacity = '1'; });
+      setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { try { d.remove(); } catch (e) {} }, 300); }, 6000);
+    } catch (e) {}
   }
 
   function push() {
@@ -213,7 +248,14 @@
     if (data == null) return;
     var patch = { apps: {} };
     patch.apps[opts.appId] = { data: data, updatedAt: Date.now() };
-    docRef().set(patch, { merge: true }).catch(function () { /* next change retries */ });
+    docRef().set(patch, { merge: true }).then(function () {
+      pushTries = 0;
+      stamp(); /* v12: uploaded under this account, so later local writes compare correctly */
+    }, function () {
+      if (pushTries < 1) { pushTries++; setTimeout(push, 2500); return; }   /* one retry */
+      pushTries = 0;
+      softWarn();   /* once per session, a quiet line: no modal, no technical words */
+    });
   }
 
   function save() {
