@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "duyun-v24";
-const RUNTIME = "duyun-rt-v14";
+const VERSION = "duyun-v25";
+const RUNTIME = "duyun-rt-v15";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1"];
 
 self.addEventListener("install", (e) => {
