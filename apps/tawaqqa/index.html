@@ -1296,12 +1296,64 @@ function tqRepair(){
   try{indexedDB.deleteDatabase("firebaseLocalStorageDb");}catch(e){}
   setTimeout(function(){location.reload();},500);
 }
+function fbReady(){try{var f=window.firebase;return !!(f&&f.auth&&f.apps&&f.apps.length);}catch(e){return false;}}
+var fbWait=null;
+function fbUp(ms){
+  if(fbReady())return Promise.resolve(true);
+  if(fbWait)return fbWait;
+  fbWait=new Promise(function(res){
+    var n=0,t=setInterval(function(){
+      n+=100;
+      if(fbReady()){clearInterval(t);fbWait=null;res(true);}
+      else if(n>=ms){clearInterval(t);fbWait=null;try{console.error("[tq] login: firebase sdk not ready after",ms,"ms");}catch(e){}res(false);}
+    },100);
+  });
+  return fbWait;
+}
+var LMAP={"auth/wrong-password":"كلمة المرور غلط","auth/invalid-credential":"البريد أو كلمة المرور غلط","auth/invalid-login-credentials":"البريد أو كلمة المرور غلط","auth/user-not-found":"مفيش حساب بالبريد ده","auth/invalid-email":"اكتب بريد صحيح","auth/missing-password":"اكتب كلمة المرور","auth/too-many-requests":"محاولات كتير، استنى شوية وجرّب","auth/network-request-failed":"النت وقع. اتأكد من الاتصال وجرّب تاني","auth/user-disabled":"الحساب ده موقوف","auth/operation-not-allowed":"الدخول بالبريد مش مفعّل"};
+function tqLogin(){
+  var em=document.querySelector(".mha-sheet input[type=email]"),pw=document.querySelector(".mha-sheet input[type=password]");
+  var email=em?(em.value||"").trim():"",pass=pw?(pw.value||""):"";
+  if(!email||!pass){mhMsg(email?"اكتب كلمة المرور":"اكتب بريدك وكلمة المرور",false);return;}
+  mhMsg("بندخّلك…",true);
+  var t0=Date.now();
+  fbUp(8000).then(function(ok){
+    if(!ok){mhMsg("مش قادرين نوصّل لسيرفر الدخول. اتأكد من النت وجرّب تاني.",false);return;}
+    var a;
+    try{a=window.firebase.auth();}catch(e){try{console.error("[tq] login: firebase.auth failed",e);}catch(x){}mhMsg("مش قادرين نبدأ الدخول. جرّب تاني.",false);return;}
+    var p;
+    try{p=a.signInWithEmailAndPassword(email,pass);}catch(e){try{console.error("[tq] login: signIn threw",e);}catch(x){}mhMsg("حصلت مشكلة في الدخول. جرّب تاني.",false);return;}
+    Promise.race([p,new Promise(function(r){setTimeout(function(){r("__TIMEOUT__");},12000);})]).then(function(cred){
+      if(cred==="__TIMEOUT__"){try{console.error("[tq] login: signInWithEmailAndPassword did not settle in 12s, waited",Math.round(Date.now()-t0),"ms");}catch(e){}mhMsg("الدخول واقف عند المتصفح. دوس «صلّح الدخول وأعد التحميل».",false);return;}
+      var u=(cred&&cred.user)||a.currentUser;
+      if(!u){try{console.error("[tq] login: no user after signIn");}catch(e){}mhMsg("حصلت مشكلة في الدخول. جرّب تاني.",false);return;}
+      try{console.error("[tq] login ok in",Math.round(Date.now()-t0),"ms");}catch(e){}
+      try{setAuth(u);}catch(e){try{console.error("[tq] setAuth failed",e);}catch(x){}}
+      try{var bk=document.querySelector(".mha-back");if(bk)bk.remove();}catch(e){}
+    }).catch(function(e){
+      try{console.error("[tq] login failed",(e&&e.code)||e);}catch(x){}
+      mhMsg(LMAP[e&&e.code]||"مش قادرين ندخّلك دلوقتي. جرّب تاني.",false);
+    });
+  });
+}
 document.addEventListener("click",function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest(".mha-sheet .mha-b"):null;
   if(!b)return;
   var tx=(b.textContent||"").trim();
-  if(tx==="دخول"||tx.indexOf("إنشاء حساب")>-1||tx.indexOf("المتابعة بحساب جوجل")>-1)loginWatch();
+  if(tx==="دخول"){
+    var em=document.querySelector(".mha-sheet input[type=email]");
+    if(!em||!em.offsetParent)return;
+    ev.preventDefault();ev.stopPropagation();tqLogin();return;
+  }
+  if(tx.indexOf("إنشاء حساب")>-1||tx.indexOf("المتابعة بحساب جوجل")>-1)loginWatch();
 },true);
+setTimeout(function(){
+  try{
+    if(!fbReady())return;
+    var a=window.firebase.auth();
+    Promise.race([a.setPersistence("local").then(function(){},function(e){try{console.error("[tq] setPersistence err",(e&&e.code)||e);}catch(x){}}),new Promise(function(r){setTimeout(function(){r("__STUCK__");},2500);})]).then(function(v){if(v==="__STUCK__"){try{console.error("[tq] setPersistence stuck at boot; login path does not wait on it");}catch(e){}}});
+  }catch(e){try{console.error("[tq] boot persistence failed",e);}catch(x){}}
+},2500);
 if(window.MHAuth){try{var sl=document.createElement("div");sl.style.display="none";document.body.appendChild(sl);MHAuth.init({appId:"tawaqqa",getData:function(){return {v:3};},applyData:function(){},container:sl});if(MHAuth.onChange)MHAuth.onChange(function(u){setAuth(u||(MHAuth.user&&MHAuth.user()));});}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 })();
