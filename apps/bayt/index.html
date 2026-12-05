@@ -143,6 +143,7 @@ function render(){
   var Y=Math.floor(m/12),yy=yr(Y);
   if(yy.t>0){h+='<div class="card"><h2>اتدفع في '+ai(Y)+'<small class="yt">'+fmt(yy.t)+' ج.م</small></h2>';yy.rows.forEach(function(r){h+='<div class="res"><div class="line"><span>'+MN[r[0]]+'</span><b>'+fmt(r[1])+'</b></div></div>';});h+='</div>';}
  }
+ h+='<div class="card"><h2>نسخة احتياطية</h2><p class="in" style="margin:0 0 8px">احفظ فواتيرك ومدفوعاتك على جهازك، أو رجّعها على موبايل تاني.</p><div class="row" style="margin:0"><button class="btn ghost" data-backup="1">احفظ نسخة</button><button class="btn ghost" data-restore="1">رجّع نسخة</button></div></div>';
  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
@@ -171,8 +172,49 @@ document.addEventListener("click",function(e){var t=e.target,x;
   var snap=JSON.stringify(st);setP(b,mm,!was);render();toast(was?"اتلغى الدفع":"اتدفعت ✓","تراجع",function(){st=JSON.parse(snap);save();render();});return;}
  if((x=t.closest("[data-edit]"))){var b2=st.bills.filter(function(z){return z.id===x.getAttribute("data-edit");})[0];if(b2)form(b2);return;}
  if(t.closest("[data-share]")){var tx=shareTxt();if(navigator.share){navigator.share({text:tx}).catch(function(){});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(function(){toast("اتنسخ");},function(){toast("مقدرتش أنسخ");});}else toast("مقدرتش أنسخ");return;}
+ if(t.closest("[data-backup]")){doBackup();return;}
+ if(t.closest("[data-restore]")){doRestore();return;}
  if(t.closest("[data-add]")){form(null);return;}
 });
+function backupName(){var d=new Date();return "bayt-backup-"+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".json";}
+function doBackup(){
+ if(!st.bills.length){toast("مفيش فواتير تتحفظ");return;}
+ var payload={app:"bayt",v:1,saved:new Date().toISOString(),data:{bills:st.bills,paid:st.paid,act:st.act,notes:st.notes}};
+ var txt=JSON.stringify(payload,null,1);
+ try{
+  var blob=new Blob([txt],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=backupName();document.body.appendChild(a);a.click();
+  setTimeout(function(){a.remove();URL.revokeObjectURL(url);},1500);
+  toast("اتحفظت نسخة على جهازك");
+ }catch(e){
+  sheet('<h3>انسخ النسخة</h3><p class="in">متصفحك مش بيسمح بالتنزيل — انسخ النص ده واحفظه في مكان آمن.</p><textarea id="bk" rows="8" style="width:100%;font:12px monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="row"><button class="btn ghost" id="bkc">قفل</button></div>');
+  var ta=document.getElementById("bk");ta.value=txt;ta.focus();ta.select();
+  document.getElementById("bkc").onclick=close;
+ }
+}
+function doRestore(){
+ var inp=document.createElement("input");inp.type="file";inp.accept=".json,application/json";inp.id="rsf";inp.style.display="none";
+ document.body.appendChild(inp);
+ inp.addEventListener("change",function(){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+   var o;try{o=JSON.parse(String(r.result));}catch(e){toast("الملف مش مقروء");return;}
+   var d=o&&o.data?o.data:o;
+   if(!d||!Array.isArray(d.bills)){toast("ده مش ملف نسخة بتاع مصاريف البيت");return;}
+   var nb=d.bills.length,np=0;try{for(var k in (d.paid||{})){np+=(d.paid[k]||[]).length;}}catch(e){}
+   sheet('<h3>رجّع النسخة؟</h3><p class="in">الملف فيه '+ai(nb)+' فاتورة و'+ai(np)+' دفعة مسجّلة. اللي عندك دلوقتي ('+ai(st.bills.length)+' فاتورة) هيتشال ويتحل محلّه.</p><div class="row"><button class="btn" id="rsy">رجّع</button><button class="btn ghost" id="rsn">لأ</button></div>');
+   document.getElementById("rsn").onclick=close;
+   document.getElementById("rsy").onclick=function(){
+    st={bills:d.bills,paid:(d.paid&&typeof d.paid==="object")?d.paid:{},act:(d.act&&typeof d.act==="object")?d.act:{},notes:(d.notes&&typeof d.notes==="object")?d.notes:{}};save();close();render();toast("رجعت النسخة");
+   };
+  };
+  r.readAsText(f);
+  setTimeout(function(){try{inp.remove();}catch(e){}},60000);
+ });
+ inp.click();
+}
 function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
 load();render();
 })();
