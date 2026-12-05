@@ -53,6 +53,7 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 .searchbox{margin-top:8px;display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:12px 14px;border-radius:14px;min-height:46px}
 .searchbox::placeholder{color:var(--ink2)}
 .nores{display:none;color:var(--ink2);font-size:14px;text-align:center;padding:24px 8px}
+.today .tdsub{font-size:12.5px;line-height:1.7;color:var(--ink2);margin:0 0 10px}
 .recent{margin:0 0 12px}
 .recent .rch{font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:8px;letter-spacing:.3px}
 .recent .rcapps{display:flex;gap:8px;flex-wrap:wrap}
@@ -83,6 +84,7 @@ a.app-link .tag{grid-area:tag;justify-self:start;align-self:center}
   <h1><img src="hub-icon.svg" alt="" width="40" height="40" style="vertical-align:-8px;margin-left:8px">التطبيقات</h1>
   <p class="lead">تطبيقات عربية بسيطة، خفيفة، وبتشتغل على أي موبايل.</p>
 <div class="today" id="today" hidden></div>
+<div class="today" id="daily" hidden></div>
 <div class="filters" id="filters">
   <div class="chips" role="tablist" aria-label="تصنيفات التطبيقات">
     <button class="chip on" data-cat="all" role="tab">الكل</button>
@@ -777,6 +779,63 @@ apply();
     if(ks.length>12){ks.sort(function(x,y){return (+o[x].t||0)-(+o[y].t||0);});while(ks.length>12)delete o[ks.shift()];}
     save(o);
   },{passive:true});
+  var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
+  var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
+  draw();
+})();
+</script>
+<script>
+(function(){
+  var box=document.getElementById('daily'); if(!box) return;
+  var D=[
+    ['aqsati','أقساطي','احسب قسطك الشهري واعرف فاضل كام'],
+    ['sihha','ضغط وسكر','سجّل قراءاتك وشوف متوسط الأسبوع'],
+    ['adhan','أذان','مواقيت الصلاة والمؤذن بدون نت'],
+    ['tawaqqa','توقّع','توقّع نتايج الماتشات مجانًا'],
+    ['english','إنجليزي بسهولة','كلمات ونطق وقاموس كل يوم'],
+    ['waraqi','أوراقي','اعرف ورقة إيه بتخلص قريب'],
+    ['duyun','دفتر الديون','اعرف مين ليك عنده ومين عليك له'],
+    ['mayya','ميّه','عدّ كوبايات الميّة كل يوم'],
+    ['zakat','زكاتي','احسب زكاة مالك وذهبك'],
+    ['domino','دومينو','دومينو أونلاين مع أصحابك'],
+    ['excel','إكسلها','اتعلم إكسل بالعربي خطوة بخطوة'],
+    ['wasselha','وصّلها','تابع طلبات التوصيل بتاعتك'],
+    ['taqseet','حاسبة التقسيط','شوف الزيادة الحقيقية قبل ما تقسط'],
+    ['khatma','ختمة العيلة','وزّع أجزاء القرآن على العيلة'],
+    ['match','ماتش كورة','ماتش ٥ ضد ٥ على الموبايل'],
+    ['daragat','حاسبة الدرجات','اجمع درجاتك واعرف نسبتك'],
+    ['azima','حاسبة العزيمة','كمية الرز واللحمة على عدد الضيوف'],
+    ['bayt','مصاريف البيت','فاتورة البيت كل شهر في مكان واحد'],
+    ['qada','قضاء الصيام','عدّاد أيام الصيام اللي عليك'],
+    ['ludo','لودو القوافل','لودو مع أصحابك على الموبايل'],
+    ['numoo','نمو','كابشن وهاشتاجات وخطة ٣٠ يوم'],
+    ['qisma','قسمة الحساب','اقسم حساب الخروجة على الشلة'],
+    ['../quran','تطبيق القرآن','اقرأ القرآن واسمعله بدون نت'],
+    ['penalty','ضربات الجزاء','اضرب الجزاء واغلب الحارس'],
+    ['daftar','دفتر الحساب','سجّل فلوسك عند الناس'],
+    ['araba','مصاريف العربية','بنزين وصيانة وتكلفة كل ١٠٠ كم'],
+    ['fatteh','فتّح عينك','لعبة ذاكرة سريعة'],
+    ['gamaeya','جمعيتي','جمعيتك: مين دفع ومين قبض'],
+    ['mouna','مونة البيت','مونة البيت بالصوت والصورة'],
+    ['sarkilo','سعر الكيلو','أنهي عبوة أرخص بالكيلو'],
+    ['../studio','نرد — ستوديو ألعاب','كل الألعاب في مكان واحد']
+  ];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function filtering(){var q=document.getElementById('q');if(q&&q.value.trim())return true;var on=document.querySelector('.chip.on');return !!(on&&on.getAttribute('data-cat')!=='all');}
+  function dayIndex(){
+    var d=new Date();
+    var days=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/86400000);
+    return ((days%D.length)+D.length)%D.length;
+  }
+  function draw(){
+    if(filtering()){box.hidden=true;return;}
+    var it=D[dayIndex()];
+    box.innerHTML='<div class="tdbox"><div class="tdh">تطبيق النهارده</div>'
+      +'<div class="tdline">'+esc(it[1])+'</div>'
+      +'<div class="tdsub">'+esc(it[2])+'</div>'
+      +'<div class="tdapps"><a class="tda tdm" href="'+esc(it[0])+'/">افتحه</a></div></div>';
+    box.hidden=false;
+  }
   var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
   var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
   draw();
