@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ماتش كورة | لعبة كورة قدم مصرية</title>
-<meta name="description" content="لعبة كورة قدم مصرية على الموبايل: ماتش ٥ ضد ٥، جويستيك للحركة وأزرار تمريرة وشوطة، اختار نجمك، خصوم وحارس شاطر بيزيد صعوبته، وقت ونتيجة واحتفال بالجون. شغالة أوفلاين من غير نت.">
+<meta name="description" content="لعبة كورة قدم مصرية على الموبايل: ماتش ٥ ضد ٥، عصاية للحركة وأزرار تمريرة وشوطة، اختار نجمك، خصوم وحارس شاطر بيزيد صعوبته، وقت ونتيجة واحتفال بالجون. شغالة من غير نت من غير نت.">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="ماتش كورة | لعبة كورة قدم مصرية">
-<meta property="og:description" content="العب ماتش كورة ٥ ضد ٥: حرك نجمك بالجويستيك، مرر وشوّت، واجيب جوان على الخصم. لعبة خفيفة شغالة أوفلاين.">
+<meta property="og:description" content="العب ماتش كورة ٥ ضد ٥: حرك نجمك بالعصاية، مرر وشوّت، واجيب جوان على الخصم. لعبة خفيفة شغالة من غير نت.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/match/">
 <meta property="og:locale" content="ar_EG">
@@ -120,6 +120,8 @@
   #btnAppeal.show{display:block;}
   @keyframes appealPulse{from{transform:translate(-50%,-50%) scale(1);}to{transform:translate(-50%,-50%) scale(1.12);}}
   #tacBadge{position:absolute;top:6px;right:6px;z-index:5;font-size:.75rem;font-weight:800;background:rgba(0,0,0,.5);color:#fff;padding:3px 9px;border-radius:9px;pointer-events:none;display:none;}
+  #hintBar{position:absolute;top:92px;left:10px;right:10px;z-index:7;background:rgba(11,107,58,.94);color:#fff;border-radius:12px;padding:8px 12px;font-size:.8rem;line-height:1.7;text-align:center;font-weight:800;display:none;box-shadow:0 2px 10px rgba(0,0,0,.35);}
+  #hintBar.show{display:block;}
   #goalFlash{
     position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:8;
     font-size:2.2rem; font-weight:900; text-shadow:0 3px 8px rgba(0,0,0,.6); pointer-events:none;
@@ -140,6 +142,12 @@
   .icon-btn .ic{width:1.3em;height:1.3em;vertical-align:-.3em}
   .big-btn .ic,.gbtn .ic{width:1.15em;height:1.15em;vertical-align:-.2em}
   .ti .ic{width:1.8rem;height:1.8rem;vertical-align:middle}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
   #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
   .gbtn.sm .ic{width:1.1em;height:1.1em}
   #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
@@ -223,6 +231,7 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
       </div>
     </div>
     <div id="goalFlash"></div>
+    <div id="hintBar"></div>
     <div id="commentator"></div>
     <div id="tacBadge"></div>
     <button id="btnAppeal">اعتراض! <svg class="ic"><use href="#i-alert"/></svg></button>
@@ -231,7 +240,9 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
     <div class="overlay open" id="startOv">
       <div class="panel">
         <h2>ماتش كورة <svg class="ic"><use href="#i-ball"/></svg></h2>
+        <p id="oneLiner" style="margin:0 0 10px;text-align:center;font-size:.86rem;line-height:1.8;color:#1b5e20;font-weight:800;">دقيقة واحدة: حرّك لاعبك بالعصاية واضغط شوطة عشان تسجّل.</p>
         <button class="big-btn" id="quickStartBtn" style="background:#1b5e20;font-size:1.1rem;">ابدأ الماتش <svg class="ic"><use href="#i-ball"/></svg></button>
+        <button id="howBtn" style="display:block;margin:8px auto 0;background:none;border:0;color:#00695c;font-family:inherit;font-size:.85rem;font-weight:800;text-decoration:underline;padding:6px;">طريقة اللعب في ٤ سطور</button>
         <div id="s7bCard" style="display:none;background:#fff3e0;border:1px solid #ef6c00;border-radius:12px;padding:8px;margin:8px 0 0;">
           <b style="color:#e65100;"><svg class="ic"><use href="#i-swords"/></svg> تحدي الصاحب</b>
           <p id="s7bText" style="margin:4px 0;font-size:.8rem;line-height:1.6;color:#333;"></p>
@@ -264,7 +275,7 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
           <button class="big-btn" id="chBtn" style="background:#f6c445;color:#333;">العب التحدي <svg class="ic"><use href="#i-bolt"/></svg></button>
         </div>
         <ul>
-          <li>حرك نجمك بالجويستيك (الدايرة الشمال).</li>
+          <li>حرك نجمك بالعصاية (الدايرة الشمال).</li>
           <li><b>تمريرة</b>: باص لأقرب زميل في ناحية حركتك.</li>
           <li><b>شوطة</b>: تصويبة على الجون لما تكون قريب.</li>
           <li>قطع الكورة من الخصم بإنك تقرب منه.</li>
@@ -284,6 +295,20 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
         </div>
         <p style="text-align:center;font-size:.75rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. كل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي سيرفر.</p>
         <div id="mh-home-ad" style="margin:10px 0 0;min-height:64px;overflow:hidden"></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="howOv">
+      <div class="panel">
+        <h2>طريقة اللعب <svg class="ic"><use href="#i-help"/></svg></h2>
+        <div style="text-align:right;font-size:.9rem;line-height:1.9;color:#1f2d24;">
+          <p style="margin:6px 0;">١. العصاية اللي على الشمال بتحرّك لاعبك.</p>
+          <p style="margin:6px 0;">٢. تمريرة بتعدّي الكورة لزميلك، وبينية بتبعتها بعيد قدامك.</p>
+          <p style="margin:6px 0;">٣. لما تقرب من مرمى الخصم اضغط شوطة تسجّل.</p>
+          <p style="margin:6px 0;">٤. جري بيخلّيك أسرع، ومهارة بتعدّيك من الخصم.</p>
+          <p style="margin:10px 0 0;font-weight:800;color:#1b5e20;">الماتش دقيقة واحدة.. اللي يجيب جوان أكتر يكسب.</p>
+        </div>
+        <button class="big-btn" id="howCloseBtn">تمام <svg class="ic"><use href="#i-check"/></svg></button>
       </div>
     </div>
 
@@ -458,7 +483,7 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
     </div>
   </div>
 
-  <p class="desc">لعبة كورة قدم مصرية: ماتش ٥ ضد ٥ بجويستيك وأزرار تمريرة وشوطة، اختار نجمك المفضل، العب ضد خصم وحارس شاطر بيزيد صعوبته معاك. أعلى نتيجة بتتحفظ على موبايلك، وبتشتغل أوفلاين من غير نت.</p>
+  <p class="desc">لعبة كورة قدم مصرية: ماتش ٥ ضد ٥ بعصاية وأزرار تمريرة وشوطة، اختار نجمك المفضل، العب ضد خصم وحارس شاطر بيزيد صعوبته معاك. أعلى نتيجة بتتحفظ على موبايلك، وبتشتغل من غير نت من غير نت.</p>
   <footer><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="color:inherit;display:inline-block;padding:15px 10px;margin:-15px -10px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>
 </div>
 
@@ -2570,7 +2595,7 @@ function drawShotCard(c,W,H,d){
   c.fillText('الدقيقة '+arNum(d.t)+(d.who?(' · جون '+d.who):''),W/2,S(702));
   c.fillStyle='#8b9c92'; c.font=Math.round(S(22))+'px Tahoma,Arial,sans-serif';
   c.fillStyle='#8b9c92'; c.font=Math.round(S(21))+'px Tahoma,Arial,sans-serif';
-  c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,S(856));
+  c.fillText('لعبة كورة قدم مصرية - بتشتغل من غير نت',W/2,S(856));
   c.fillStyle='#a7b6ad'; c.font=Math.round(S(19))+'px Tahoma,Arial,sans-serif';
   var dp=c.direction; c.direction='ltr'; c.fillText('© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.',W/2,S(890)); c.direction=dp||'inherit';
 }
@@ -2671,7 +2696,7 @@ function drawSheet(){
   });
   c.strokeStyle='#e3eae5'; c.beginPath(); c.moveTo(112,y-22); c.lineTo(W-112,y-22); c.stroke();
   c.textAlign='center'; c.fillStyle='#8b9c92'; c.font='24px Tahoma,Arial,sans-serif';
-  c.fillText('لعبة كورة قدم مصرية - بتشتغل أوفلاين',W/2,H-96);
+  c.fillText('لعبة كورة قدم مصرية - بتشتغل من غير نت',W/2,H-96);
   c.fillStyle='#a7b6ad'; c.font='20px Tahoma,Arial,sans-serif';
   var dprev=c.direction; c.direction='ltr'; c.fillText('© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.',W/2,H-62); c.direction=dprev||'inherit';
 }
@@ -4023,6 +4048,26 @@ endMatch=function(){
   var r=_endMatchOrig.apply(this,arguments);
   trimTails(endTitle); trimTails(endText); trimTails(document.getElementById('endBest'));
   try{ renderShotGallery(); }catch(e){}
+  return r;
+};
+document.getElementById('howBtn').addEventListener('click',function(){ ac(); document.getElementById('howOv').classList.add('open'); });
+document.getElementById('howCloseBtn').addEventListener('click',function(){ ac(); document.getElementById('howOv').classList.remove('open'); });
+function showHint(txt,ms){
+  var e=document.getElementById('hintBar'); if(!e) return;
+  e.textContent=txt; e.classList.add('show');
+  clearTimeout(showHint._t);
+  showHint._t=setTimeout(function(){ e.classList.remove('show'); },ms||6000);
+  e.onclick=function(){ e.classList.remove('show'); };
+}
+var _newMatchOrig=newMatch;
+newMatch=function(){
+  var r=_newMatchOrig.apply(this,arguments);
+  try{
+    if(!localStorage.getItem('match_hint_seen')){
+      localStorage.setItem('match_hint_seen','1');
+      setTimeout(function(){ if(st&&!st.over) showHint('حرّك لاعبك بالعصاية.. واضغط شوطة عشان تسجّل',6500); },900);
+    }
+  }catch(e){}
   return r;
 };
 document.getElementById('shotShareBtn').addEventListener('click',function(){ ac(); cvShare('shotCanvas','match-goal.png','لقطة الجون - ماتش كورة'); });
