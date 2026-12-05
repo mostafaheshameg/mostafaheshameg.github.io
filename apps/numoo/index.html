@@ -227,9 +227,62 @@ function vMore(){
   if(m==="price"){return back+priceHtml();}
   if(m==="set"){return back+'<div class="card"><h2>الإعدادات</h2><label>مجالك الأساسي</label>'+nicheChips(S.niche,"ns")+'<label for="sn">اسمك أو اسم المحل</label><input id="sn" value="'+esc(S.name)+'"><label for="sc">المدينة</label><input id="sc" value="'+esc(S.city)+'"><button class="btn block" id="saveSet" style="margin-top:12px">حفظ</button></div>'+
     '<div class="card"><h2>حسابي</h2><p class="muted">سجّل دخول علشان بياناتك تتحفظ وتفتحها من أي موبايل.</p><button class="btn block" id="acct2">دخول / حسابي</button></div>'+
-    '<div class="card"><h2>عن التطبيق</h2><p class="muted">نمو بيشتغل على موبايلك من غير نت، ومبيطلبش باسورد أي حساب سوشيال، ومبيشتريش ولا بيزوّد متابعين بشكل مصطنع.</p></div>';}
+    '<div class="card"><h2>عن التطبيق</h2><p class="muted">نمو بيشتغل على موبايلك من غير نت، ومبيطلبش باسورد أي حساب سوشيال، ومبيشتريش ولا بيزوّد متابعين بشكل مصطنع.</p></div>'+bkpCard();}
   return '<div class="card"><h2>أكتر</h2><div class="days"><button class="btn ghost block" data-m="time">'+ic("⏰")+' أحسن وقت للنشر</button><button class="btn ghost block" data-m="price">صورة السعر للرعاية</button><button class="btn ghost block" data-m="check">'+ic("✅")+' قايمة تظبيط البروفايل</button><button class="btn ghost block" data-m="set">'+ic("⚙️")+' الإعدادات والحساب</button></div></div>';
 }
+function bkpDate(){var d=new Date(),z=function(x){return ("0"+x).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function bkpCard(){return '<div class="card"><h2>نسخة احتياطية</h2><p class="muted" style="margin:0 0 10px">احفظ إعداداتك وخطتك في ملف، وارجعها في أي وقت أو على موبايل تاني.</p><div class="row"><button class="btn ghost grow" id="bkpSave" type="button">احفظ نسخة</button><button class="btn ghost grow" id="bkpRestore" type="button">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>';}
+function bkpSave(){var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="numoo-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);if(!document.getElementById("bkpScrim"))toast("النسخة نزلت");}
+function bkpRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+k+'</span><b>'+v+'</b></div>';}
+function bkpCheck(o){
+  if(!o||typeof o!=="object"||Array.isArray(o))return {ok:false,msg:"الملف ده مش نسخة من نمو"};
+  if(!("niche" in o)&&!("name" in o)&&!("city" in o)&&!("streak" in o))return {ok:false,msg:"الملف ده مش نسخة من نمو"};
+  var bad=false;
+  ["niche","name","city","planStart"].forEach(function(k){if(o[k]!==undefined&&typeof o[k]!=="string")bad=true;});
+  if(o.streak!==undefined&&(typeof o.streak!=="object"||o.streak===null||Array.isArray(o.streak)))bad=true;
+  if(o.done!==undefined&&!Array.isArray(o.done))bad=true;
+  if(bad)return {ok:false,msg:"في بيانات ناقصة أو مش مظبوطة في الملف"};
+  var sk=o.streak||{};
+  var rows=bkpRow("المجال",esc((NICHES[o.niche]||NICHES.food).n));
+  rows+=bkpRow("الاسم",esc(o.name||"—"));
+  rows+=bkpRow("المدينة",esc(o.city||"—"));
+  rows+=bkpRow("أيام متتالية",n(+sk.count||0));
+  rows+=bkpRow("أيام خلصت في الخطة",n(Array.isArray(o.done)?o.done.length:0));
+  return {ok:true,rows:rows};
+}
+function bkpToast(t,act,fn){var e=document.createElement("div");e.className="toast";e.style.pointerEvents="none";e.innerHTML='<span style="pointer-events:none">'+esc(t)+'</span><button type="button" style="pointer-events:auto;background:none;border:0;color:#7c3aed;font:inherit;font-weight:700;margin-inline-start:10px;padding:6px 4px;cursor:pointer">'+esc(act)+'</button>';document.body.appendChild(e);e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},4500);}
+function bkpClose(){var d=document.getElementById("bkpScrim");if(d)d.remove();}
+function bkpApply(o){
+  var snap=JSON.stringify(S);
+  for(var k in S)if(o[k]!==undefined)S[k]=o[k];
+  save();render();bkpClose();
+  bkpToast("النسخة رجعت","تراجع",function(){var b=JSON.parse(snap);for(var k2 in S)if(k2 in b)S[k2]=b[k2];save();render();});
+}
+function bkpAsk(o){
+  var c=bkpCheck(o);if(!c.ok){toast(c.msg);return;}
+  window.__bkpO=o;
+  document.querySelectorAll(".toast").forEach(function(e){e.remove();});
+  var d=document.createElement("div");d.id="bkpScrim";
+  d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:90;padding:12px";
+  d.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;width:100%;max-width:420px"><h3 style="margin:0 0 8px;font-size:17px">استرجاع نسخة</h3><div style="margin:6px 0">'+c.rows+'</div><p class="muted" style="margin:10px 0 0">اللي في التطبيق هيتستبدل باللي في الملف، وتقدر ترجعه بالتراجع بعدين.</p><div class="row" style="margin-top:12px"><button class="btn grow" id="bkpOk" type="button">استبدل</button><button class="btn ghost grow" id="bkpNo" type="button">إلغاء</button></div></div>';
+  d.addEventListener("click",function(e){if(e.target===d)bkpClose();});
+  document.body.appendChild(d);
+}
+function bkpRestore(file){
+  var rd=new FileReader();
+  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}bkpAsk(o);};
+  rd.onerror=function(){toast("مش قادر أقرا الملف");};
+  rd.readAsText(file);
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest("#bkpSave")){bkpSave();return;}
+  if(e.target.closest("#bkpRestore")){var f=document.getElementById("bkpFile");if(f)f.click();return;}
+  if(e.target.closest("#bkpOk")){if(window.__bkpO)bkpApply(window.__bkpO);return;}
+  if(e.target.closest("#bkpNo")){bkpClose();return;}
+});
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="bkpFile"){var f=e.target.files&&e.target.files[0];if(f)bkpRestore(f);e.target.value="";}
+});
 function render(){$("#view").innerHTML=tab==="home"?vHome():tab==="cap"?vCap():tab==="tags"?vTags():tab==="plan"?vPlan():vMore();drawTabs();}
 function go(t){tab=t;if(t==="more")tmp.more="menu";render();window.scrollTo(0,0);}
 
