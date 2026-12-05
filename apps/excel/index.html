@@ -76,6 +76,9 @@ footer.site-foot a{color:#9fd4b4;text-decoration:none;display:inline-flex;align-
 .lesson .num.fni{background:var(--mint);color:var(--green2);font-weight:800;font-size:18px}.lvh{display:flex;justify-content:space-between;margin:18px 4px 0;font-weight:800;color:var(--green2);font-size:14px}.lesson.exam{border-style:dashed}.lesson.lock{opacity:.55;cursor:default}.qopt{display:block;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-top:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;min-height:44px;box-sizing:border-box}.qopt.on{border-color:var(--green);background:var(--mint)}.cin{display:block;width:100%;margin-top:10px;padding:11px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:16px}.chip{display:inline-block;background:var(--mint);color:var(--green2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
 .kbd{unicode-bidi:isolate;display:inline;max-width:100%;overflow-wrap:anywhere;background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:12px Consolas,monospace}
 .points,.taskbox,.feedback,.xplain,.card li{overflow-wrap:anywhere}
+
+@media (max-width:380px){header.top{gap:8px;padding-left:10px;padding-right:10px}.auth-btn{font-size:11px;padding:8px 6px}header.top img{width:28px;height:28px}}
+@media (max-width:340px){header.top h1{font-size:14.5px;-webkit-line-clamp:3}}
 </style>
 <style id="excel-tap">#rstProg{min-height:44px}</style><style id="dgfix">.sub{font-size:14px}</style><style id="fs13">#chalCard .chip{font-size:13px!important}</style></head>
 <body>
@@ -1023,7 +1026,7 @@ function terms(){
  view="terms";head("الشروط والخصوصية");$("#back").style.display="";
  $("#app").innerHTML='<div class="card"><h3>الشروط والخصوصية</h3><div class="sub">'
  +'إكسلها تطبيق مجاني لتعليم إكسل بالعربي.<br><br>'
- +'<b>البيانات:</b> تقدّمك في الدروس بيتخزن على جهازك. لو سجّلت دخول بحساب جوجل بيتخزن نسخة من تقدّمك على حسابك (Firebase) عشان تكمّل من أي جهاز. مفيش إعلانات ولا بيع لأي بيانات.<br><br>'
+ +'<b>البيانات:</b> تقدّمك في الدروس بيتخزن على جهازك. لو سجّلت دخول بحساب جوجل بيتخزن نسخة من تقدّمك على حسابك عشان تكمّل من أي جهاز. مفيش إعلانات ولا بيع لأي بيانات.<br><br>'
  +'<b>الاستخدام:</b> التطبيق مجاني للاستخدام الشخصي. ممنوع نسخ التصميم أو الكود بدون إذن كتابي من المؤلف. التطبيق متاح «كما هو» بدون ضمانات.<br><br>'
  +'<b>حذف البيانات:</b> امسح بيانات التطبيق من إعدادات الموبايل، ولو عندك حساب سجّل دخول وامسح التقدم من جهازك وهيتمزامن.<br><br>'
  +'<span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div></div>'
