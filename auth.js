@@ -492,11 +492,11 @@
         if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
         var r = n.getBoundingClientRect();
         if (r.width < 24 || r.height < 24 || r.height > 140) continue;
-        if (r.top > vh / 2) need = Math.max(need, vh - r.top);
+        if (r.top > vh / 2) need = Math.max(need, r.height);
       }
       if (need) {
         var cur = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
-        if (cur < need + 24) document.body.style.paddingBottom = (need + 24) + 'px';
+        if (cur < need + 12) document.body.style.paddingBottom = (need + 12) + 'px';
       }
     } catch (e) {}
   }
