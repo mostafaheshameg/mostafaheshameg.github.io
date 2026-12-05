@@ -46,7 +46,17 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 .mha-float{transition:transform .18s ease,opacity .18s ease}
 .mha-float.mha-hide{opacity:0;transform:translateY(-170%);pointer-events:none}
 </style>
-</head>
+<style id="hubfix">@media (max-width:480px){
+.app{flex-wrap:wrap}
+a.app-link{flex:1 1 100%;display:grid;grid-template-columns:auto minmax(0,auto) 1fr;grid-template-areas:"ico name tag" "ico desc desc";column-gap:12px;row-gap:2px;align-items:center}
+a.app-link .ico{grid-area:ico}
+a.app-link .meta{display:contents}
+a.app-link .name{grid-area:name;min-width:0}
+a.app-link .desc{grid-area:desc;min-width:0;margin-top:0}
+a.app-link .tag{grid-area:tag;justify-self:start;align-self:center}
+.dlbtn{width:100%;flex-direction:row;justify-content:center;gap:8px;min-height:48px;padding:10px 12px}
+.dlbtn small{margin-inline-start:2px}
+}</style></head>
 <body>
 <div class="wrap">
   <h1><img src="hub-icon.svg" alt="" width="40" height="40" style="vertical-align:-8px;margin-left:8px">التطبيقات</h1>
