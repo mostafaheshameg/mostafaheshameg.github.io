@@ -170,7 +170,7 @@ function sealVerify(mid){
   var out=document.querySelector('[data-v="'+mid+'"]');
   function set(t,c){if(out){out.textContent=t;out.style.color=c;}}
   set("بنتأكد…","var(--ink3)");
-  if(!(window.crypto&&window.crypto.subtle)){set("المتصفح مش بيدعم التحقق","#e0a35a");return;}
+  if(!(window.crypto&&window.crypto.subtle)){set("التحقق مش شغال هنا","#e0a35a");return;}
   var data=String(r.prev||"")+"|"+String(r.body||"");
   crypto.subtle.digest("SHA-256",new TextEncoder().encode(data)).then(function(buf){
     var hex=Array.prototype.map.call(new Uint8Array(buf),function(x){return x.toString(16).padStart(2,"0");}).join("");
@@ -1096,7 +1096,7 @@ function viewPlane(){
    +'<div class="chips"><button class="chip" data-plchip="1">1</button><button class="chip" data-plchip="5">5</button><button class="chip" data-plchip="10">10</button><button class="chip" data-plchip="half">النص</button><button class="chip" data-plchip="all">الكل</button></div>'
    +'<input class="stake" id="plauto" type="text" inputmode="decimal" value="'+esc(PLN.auto)+'" placeholder="اسحب تلقائي عند (اختياري) مثلا 2.00" style="margin-top:6px">'
    +'<button class="slipbtn" id="plgo" data-plgo style="width:100%;margin-top:8px">راهن بنقاطك</button>'
-   +'<div class="note">نقاط للتسلية بس. مفيش فلوس حقيقية ومفيش سحب فلوس. الجولة واحدة لكل اللاعبين والنتيجة بيحددها السيرفر قبل ما تبدأ.</div></div>'
+   +'<div class="note">نقاط للتسلية بس. مفيش فلوس حقيقية ومفيش سحب فلوس. الجولة واحدة لكل اللاعبين والنتيجة بتتحدد قبل ما تبدأ.</div></div>'
    +'<div class="match"><div class="mt"><b>اللاعبين في الجولة</b><span id="plcnt"></span></div><div id="plbets"></div><div class="note" style="margin:4px 0">الإطار الدهبي = لاعب من شلتك.</div><div id="plfair" class="note" dir="ltr" style="word-break:break-all;text-align:left"></div></div>';}
 document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="plstk")PLN.stake=t.value;else if(t&&t.id==="plauto")PLN.auto=t.value;});
 function plStart(){if(PLN.on)return;PLN.on=true;PLN.part=[];plPoll();PLN.raf=requestAnimationFrame(plFrame);}
@@ -1175,7 +1175,7 @@ function tqNtfHint(){
   if(!(st.bets||[]).some(function(b){return b.status==="pending";}))return "";
   var pm="";try{pm=MHN.perm?MHN.perm():"";}catch(e){}
   var wr='<div class="note" style="margin-top:0;display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap">';
-  if(pm==="denied")return wr+'<span>التنبيهات مقفولة من إعدادات المتصفح</span><button class="btn" data-ntfhelp style="flex:none;height:32px;padding:0 12px;font-size:13px">إزاي أفعّلها</button></div>';
+  if(pm==="denied")return wr+'<span>التنبيهات مقفولة، فعّلها من إعدادات الموبايل</span><button class="btn" data-ntfhelp style="flex:none;height:32px;padding:0 12px;font-size:13px">إزاي أفعّلها</button></div>';
   return wr+'<span>التنبيهات مقفولة</span><button class="btn" data-ntf style="flex:none;height:32px;padding:0 12px;font-size:13px">فعّلها</button></div>';
 }
 function tqRateLines(bs){
@@ -1190,7 +1190,7 @@ function tqRateLines(bs){
 }
 function legMark(s,b,kk){if(b.status!=="won"&&b.status!=="lost")return"";var h=null;if(kk&&kk.hg!=null&&kk.ag!=null){try{h=hit(s.pick,{hg:kk.hg,ag:kk.ag,res:kk.hg>kk.ag?"h":kk.hg<kk.ag?"a":"d",h1:kk.h1!=null?kk.h1:null,a1:kk.a1!=null?kk.a1:null},kk);}catch(e){h=null;}}if(h===null&&(b.sel||[]).length===1)h=(b.status==="won");return h===true?' <span class="legmk ok" style="color:var(--win);font-weight:800">✔</span>':h===false?' <span class="legmk no" style="color:var(--lose);font-weight:800">✘</span>':"";}
 function viewBets(){
-  if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
+  if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"النت بطيء أو الخدمة مش متاحة دلوقتي، جرّب بعد شوية":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
   var ivh=viewInvite();srMark();loadAppStats();
   if(!st.bets.length)return ivh+'<div class="match" style="text-align:center"><b>لسه ماعملتش توقعات</b><div class="note">اختار أودز من المباريات وابعت القسيمة.</div><button class="btn gold" data-tab="today" style="margin-top:8px">روح المباريات</button></div>';
   var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+adg((bs.net>0?"+":"")+fp(bs.net))+'</b><span>صافي النقاط</span></div><div><b>'+((bs.w+bs.l)?bs.best:"—")+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+tqRateLines(bs)+tqNtfHint()+(accBadge()?'<div class="note" style="margin-top:0">مستواك: <b style="color:'+accBadge()[1]+'">'+accBadge()[0]+'</b></div>':'')+boldView()+(agStat().t>=1?'<div class="note" style="margin-top:0">ضد التيار: لعبت عكس الجمهور <b>'+agStat().t+'</b> مرة وكسبت <b style="color:var(--gold)">'+agStat().w+'</b></div>':'')+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+foolView()+dayView()+(weekRecap().n>=1?'<button class="btn" data-recap style="width:100%;height:44px;margin:0 0 8px">شارك ملخص أسبوعك</button>':'')+(st.bets.length===1&&st.bets[0].status==="pending"?'<div class="note" style="color:var(--gold)">أول توقع ليك اتسجل. استنى الماتش يخلص والنتيجة هتظهر هنا لوحدها.</div>':'')+'<div class="chips2">';
@@ -1453,7 +1453,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-share]")){var u0=inviteLink(),tx="تعالى جرّب توقّع، لعبة توقعات كورة بنقاط لعب مجانية:";if(navigator.share){navigator.share({title:"توقّع",text:tx,url:u0}).catch(function(){});}else{try{navigator.clipboard.writeText(tx+" "+u0);toast("اتنسخ الرابط");}catch(e){toast(u0);}}return;}
   if(t.closest("[data-copyinv]")){try{navigator.clipboard.writeText(inviteLink());toast("اتنسخ الرابط");}catch(e){toast(inviteLink());}return;}
   if(t.closest("[data-saveset]")){api("/admin/settings",{ref_reward:+document.getElementById("st_r").value,welcome:+document.getElementById("st_w").value,daily_cap:+document.getElementById("st_c").value}).then(function(){toast("اتحفظت الإعدادات");loadAdmin();}).catch(function(){toast("قيم غير صالحة (0 لـ 1000، والحد اليومي 1 لـ 100)");});return;}
-  if(t.closest("[data-glogin]")){var gn=rnd();try{localStorage.setItem("tawaqqa.gn",gn);}catch(e){}try{window.AndroidApp.googleLogin(gn);toast("بنفتح Chrome لتسجيل الدخول...");}catch(e){toast("تعذر فتح المتصفح");}return;}
+  if(t.closest("[data-glogin]")){var gn=rnd();try{localStorage.setItem("tawaqqa.gn",gn);}catch(e){}try{window.AndroidApp.googleLogin(gn);toast("هيفتح Chrome لتسجيل الدخول...");}catch(e){toast("مش قادرين نفتح صفحة الدخول");}return;}
   if(t.closest("[data-retry]")){srvErr=false;sync();render();return;}
   var bn=t.closest("[data-ban]");if(bn){var q3=bn.dataset.ban.split("|");api("/admin/ban",{uid:q3[0],banned:q3[1]==="1",note:"admin"}).then(function(){toast(q3[1]==="1"?"تم الحظر":"تم رفع الحظر");loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
   if(t.closest("[data-fxadd]")){var fh=document.getElementById("fx_h").value,fa=document.getElementById("fx_a").value,ft=Date.parse(document.getElementById("fx_t").value);if(!fh.trim()||!fa.trim()||!ft){toast("اكتب الفريقين والموعد");return;}api("/admin/fixture",{h:fh,a:fa,t:ft}).then(function(){toast("اتضافت المباراة");loadAdmin();refresh();}).catch(function(){toast("فشل التنفيذ");});return;}
@@ -1554,13 +1554,13 @@ function tqLogin(){
   mhMsg("بندخّلك…",true);
   var t0=Date.now();
   fbUp(8000).then(function(ok){
-    if(!ok){mhMsg("مش قادرين نوصّل لسيرفر الدخول. اتأكد من النت وجرّب تاني.",false);return;}
+    if(!ok){mhMsg("مش قادرين نوصّل للنت. اتأكد إنك متصل وجرّب تاني.",false);return;}
     var a;
     try{a=window.firebase.auth();}catch(e){try{console.error("[tq] login: firebase.auth failed",e);}catch(x){}mhMsg("مش قادرين نبدأ الدخول. جرّب تاني.",false);return;}
     var p;
     try{p=a.signInWithEmailAndPassword(email,pass);}catch(e){try{console.error("[tq] login: signIn threw",e);}catch(x){}mhMsg("حصلت مشكلة في الدخول. جرّب تاني.",false);return;}
     Promise.race([p,new Promise(function(r){setTimeout(function(){r("__TIMEOUT__");},12000);})]).then(function(cred){
-      if(cred==="__TIMEOUT__"){try{console.error("[tq] login: signInWithEmailAndPassword did not settle in 12s, waited",Math.round(Date.now()-t0),"ms");}catch(e){}mhMsg("الدخول واقف عند المتصفح. دوس «صلّح الدخول وأعد التحميل».",false);return;}
+      if(cred==="__TIMEOUT__"){try{console.error("[tq] login: signInWithEmailAndPassword did not settle in 12s, waited",Math.round(Date.now()-t0),"ms");}catch(e){}mhMsg("الدخول واقف. دوس «صلّح الدخول وأعد التحميل».",false);return;}
       var u=(cred&&cred.user)||a.currentUser;
       if(!u){try{console.error("[tq] login: no user after signIn");}catch(e){}mhMsg("حصلت مشكلة في الدخول. جرّب تاني.",false);return;}
       try{console.error("[tq] login ok in",Math.round(Date.now()-t0),"ms");}catch(e){}
