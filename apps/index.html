@@ -685,14 +685,16 @@ apply();
     line=(A&&B)?('أقرب ماتش: '+B+' ضد '+A):('أقرب ماتش: الدوري '+esc(LEA[m.lg]||''));
     var h='<div class="tdbox"><div class="tdh">النهارده</div>';
     h+='<div class="tdline">'+line+' · <span style="white-space:nowrap">'+ar(tm(new Date(m.t)))+'</span></div>';
-    h+='<div class="tdapps"><a class="tda tdm" href="tawaqqa/">توقّع النتيجة</a>';
+    /* v3: الرابط بيفتح الماتش نفسه جوه توقّع. مش بنبعت league= لأن التطبيق بيقراها كود شلة أصحاب */
+    var href='tawaqqa/'+(m.id?('?m='+encodeURIComponent(m.id)):'');
+    h+='<div class="tdapps"><a class="tda tdm" href="'+href+'">توقّع النتيجة</a>';
     picks().forEach(function(k){if(NAMES[k])h+='<a class="tda" href="'+k+'/">'+NAMES[k]+'</a>';});
     h+='</div></div>';
     box.innerHTML=h;box.hidden=false;
   }
   function go(){
     var stop=false,ac=window.AbortController?new AbortController():null;
-    var t=setTimeout(function(){stop=true;if(ac)try{ac.abort();}catch(e){}},2600);
+    var t=setTimeout(function(){stop=true;if(ac)try{ac.abort();}catch(e){}},4000);
     var now=new Date(),p=function(n){return String(n).padStart(2,'0')},ds=now.getFullYear()+p(now.getMonth()+1)+p(now.getDate());
     var LGS=['eng.1','esp.1','ita.1','ger.1'];
     Promise.all(LGS.map(function(lg){
@@ -703,7 +705,7 @@ apply();
           var H=null,A=null;(c.competitors||[]).forEach(function(x){if(x.homeAway==='home')H=x;else A=x;});
           var st=e.status&&e.status.type&&e.status.type.state;
           if(!H||!A||st!=='pre') return null;
-          return {a:A.team.shortDisplayName||A.team.displayName,b:H.team.shortDisplayName||H.team.displayName,t:Date.parse(e.date),lg:lg};
+          return {id:String(e.id||''),a:A.team.shortDisplayName||A.team.displayName,b:H.team.shortDisplayName||H.team.displayName,t:Date.parse(e.date),lg:lg};
         }).filter(Boolean);
       }).catch(function(){return [];});
     })).then(function(rs){
