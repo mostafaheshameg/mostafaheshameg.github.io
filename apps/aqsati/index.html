@@ -113,7 +113,7 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 .fab-hide .fab{opacity:0;pointer-events:none}
 </style><style id="fs13">.months li .m small,.tag{font-size:13px!important}</style><style id="phfix">input::placeholder,textarea::placeholder{font-weight:600!important;opacity:.9!important}</style></head>
 <body>
-<div id="view"><div class="seo-intro"><h1>أقساطي</h1><p>أقساطي تطبيق مجاني بالعربي لمتابعة أقساط الموبايل والأجهزة والسيارة وغيرها. سجّل كل قسط وشوف المدفوع والمتبقي وميعاد القسط الجاي.</p><ul><li>احسب القسط الشهري من السعر والمقدم وعدد الشهور.</li><li>علّم كل شهر دفعته وتابع المتبقي.</li><li>تنبيه قبل ميعاد القسط الجاي.</li><li>شاركه أو صدّره لإكسل.</li><li>شغال أوفلاين وبياناتك على جهازك.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
+<div id="view"><div class="seo-intro"><h1>أقساطي</h1><p>أقساطي تطبيق مجاني بالعربي لمتابعة أقساط الموبايل والأجهزة والسيارة وغيرها. سجّل كل قسط وشوف المدفوع والمتبقي وميعاد القسط الجاي.</p><ul><li>احسب القسط الشهري من السعر والمقدم وعدد الشهور.</li><li>علّم كل شهر دفعته وتابع المتبقي.</li><li>تنبيه قبل ميعاد القسط الجاي.</li><li>شاركه أو صدّره لإكسل.</li><li>شغال من غير نت وبياناتك على جهازك.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
 <script src="/auth.js?v=11"></script>
 <script src="/mh-admin.js?v=2" defer></script>
 <script>window.MHX_CFG={noEn:1};window.MHX_DICT={"أقساطي":"My Installments","الإعدادات":"Settings","قسط جديد":"New installment","القسط الجاي":"Next installment","القسط الشهري الكلي":"Total monthly payment","إجمالي المتبقي":"Total remaining","عدد الأقساط":"Installments","الأقساط":"Installments","لسه مفيش أقساط":"No installments yet","ضيف أول قسط":"Add first installment","حفظ القسط":"Save","اسم الحاجة":"Item name","السعر الكلي":"Total price","المقدم":"Down payment","عدد الشهور":"Months","يبدأ من شهر":"Starts in","الجهة (اختياري)":"Vendor (optional)","ملاحظة (اختياري)":"Note (optional)","يوم الاستحقاق من الشهر":"Due day of month","تعديل":"Edit","مشاركة":"Share","امسح القسط":"Delete","التنبيهات":"Notifications","فعّل":"Enable","الحساب":"Account","الشكل":"Theme","تلقائي":"Auto","فاتح":"Light","غامق":"Dark","متأخر":"Late","قريب":"Soon","جديد":"New","تم تحديثه لـ":"Updated:","تمام":"OK","الجديد في أقساطي":"What's new","دخلك الشهري (اختياري)":"Monthly income (optional)","نسخة احتياطية":"Backup","تنزيل":"Download","استرجاع":"Restore","مسح":"Wipe","النهارده":"Today","بكرة":"Tomorrow","ج.م":"EGP","خلص":"Done","الأقرب موعد":"Soonest","بالاسم":"By name","الأكبر متبقي":"Largest remaining","ابحث عن قسط":"Search"};</script>
@@ -297,11 +297,11 @@ function cmpHtml(){
   var o=cmpRead(),r=[cmpCalc(o[0]),cmpCalc(o[1])],v=cmpVerdict(r,o);
   var h=['أ','ب'].map(function(nm,i){var x=r[i];
     if(!x)return '<div class="cmpc"><b>عرض '+nm+'</b><div>اكتب السعر والقسط والشهور</div></div>';
-    return '<div class="cmpc'+(v&&v.w===i?' win':'')+'"><b>عرض '+nm+'</b><div>هتدفع كله <b>'+cMoney(x.total)+'</b></div><div>زيادة عن الكاش <b>'+cMoney(x.extra)+'</b> ('+cN(x.extraPct)+'٪)</div><div>الفايدة الحقيقية <b>'+cN(x.rate)+'٪ في الشهر</b> · ≈ '+cN(x.yr)+'٪ في السنة</div></div>';}).join("");
-  return h+(v?'<div class="cmpv">'+v.t+(v.cashDiff?' <small>(السعر الكاش مختلف بين العرضين، المقارنة على إجمالي اللي هتدفعه)</small>':'')+'</div>':'');
+    return '<div class="cmpc'+(v&&v.w===i?' win':'')+'"><b>عرض '+nm+'</b><div>هتدفع كله <b>'+cMoney(x.total)+'</b></div><div>زيادة عن النقدي <b>'+cMoney(x.extra)+'</b> ('+cN(x.extraPct)+'٪)</div><div>الفايدة الحقيقية <b>'+cN(x.rate)+'٪ في الشهر</b> · ≈ '+cN(x.yr)+'٪ في السنة</div></div>';}).join("");
+  return h+(v?'<div class="cmpv">'+v.t+(v.cashDiff?' <small>(السعر النقدي مختلف بين العرضين، المقارنة على إجمالي اللي هتدفعه)</small>':'')+'</div>':'');
 }
 function cmpSheet(){
-  function fl(k,nm){return '<div class="row2"><label class="f"><span>سعر الكاش</span><input id="c'+k+'1" type="text" inputmode="decimal" placeholder="مثلا ٥٠٠"></label><label class="f"><span>المقدم</span><input id="c'+k+'2" type="text" inputmode="decimal" placeholder="مثلا ١٠٠"></label></div><div class="row2"><label class="f"><span>القسط الشهري</span><input id="c'+k+'3" type="text" inputmode="decimal" placeholder="مثلا ٢٥٠"></label><label class="f"><span>عدد الشهور</span><input id="c'+k+'4" type="text" inputmode="numeric" placeholder="مثلا ١٢"></label></div>';}
+  function fl(k,nm){return '<div class="row2"><label class="f"><span>السعر النقدي</span><input id="c'+k+'1" type="text" inputmode="decimal" placeholder="مثلا ٥٠٠"></label><label class="f"><span>المقدم</span><input id="c'+k+'2" type="text" inputmode="decimal" placeholder="مثلا ١٠٠"></label></div><div class="row2"><label class="f"><span>القسط الشهري</span><input id="c'+k+'3" type="text" inputmode="decimal" placeholder="مثلا ٢٥٠"></label><label class="f"><span>عدد الشهور</span><input id="c'+k+'4" type="text" inputmode="numeric" placeholder="مثلا ١٢"></label></div>';}
   openSheet('<h3>قارن عرضين</h3><div class="hint" style="margin:0 0 8px">اكتب تفاصيل كل عرض، والتطبيق يقولك مين الأرخص بجد.</div>'
     +'<div class="cmph">عرض أ</div>'+fl("a")+'<div class="cmph">عرض ب</div>'+fl("b")
     +'<div id="cmpRes"></div><div class="row"><button class="btn wide" id="cmpShare" style="width:100%;margin-top:10px">ابعت المقارنة كصورة</button></div>');
@@ -318,12 +318,12 @@ function cmpPng(o,r,cb){
   function row(y,k,a,b,win){x.textAlign="right";x.fillStyle="#6b7780";x.font="26px "+F;x.fillText(k,W-40,y);x.textAlign="center";x.font="bold 30px "+F;x.fillStyle=win===0?"#0f7a4a":"#12191d";x.fillText(a,270,y);x.fillStyle=win===1?"#0f7a4a":"#12191d";x.fillText(b,120,y);x.strokeStyle="#e5eaed";x.lineWidth=2;x.beginPath();x.moveTo(40,y+26);x.lineTo(W-40,y+26);x.stroke();}
   x.textAlign="center";x.font="bold 30px "+F;x.fillStyle=ac;x.fillText("عرض أ",270,210);x.fillText("عرض ب",120,210);
   var y=270,w=v?v.w:-1;
-  row(y,"سعر الكاش",cMoney(o[0].cash),cMoney(o[1].cash));y+=80;
+  row(y,"السعر النقدي",cMoney(o[0].cash),cMoney(o[1].cash));y+=80;
   row(y,"المقدم",cMoney(o[0].down),cMoney(o[1].down));y+=80;
   row(y,"القسط الشهري",cMoney(o[0].m),cMoney(o[1].m));y+=80;
   row(y,"عدد الشهور",cN(o[0].n),cN(o[1].n));y+=80;
   row(y,"هتدفع كله",cMoney(r[0].total),cMoney(r[1].total),w);y+=80;
-  row(y,"زيادة عن الكاش",cMoney(r[0].extra),cMoney(r[1].extra),w);y+=80;
+  row(y,"زيادة عن النقدي",cMoney(r[0].extra),cMoney(r[1].extra),w);y+=80;
   row(y,"الفايدة في الشهر",cN(r[0].rate)+"٪",cN(r[1].rate)+"٪",r[0].rate<r[1].rate?0:r[0].rate>r[1].rate?1:-1);y+=80;
   row(y,"الفايدة في السنة",cN(r[0].yr)+"٪",cN(r[1].yr)+"٪",r[0].rate<r[1].rate?0:r[0].rate>r[1].rate?1:-1);y+=90;
   x.textAlign="center";x.fillStyle="#0f7a4a";x.font="bold 38px "+F;x.fillText(v?v.t:"",W/2,y+30);
@@ -491,7 +491,7 @@ function bkpCheck(o){
 function bkpRestore(file){
   var r=new FileReader();
   r.onload=function(){
-    var o;try{o=JSON.parse(r.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(r.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
     document.querySelectorAll(".toast").forEach(function(e){e.remove();});
@@ -524,7 +524,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="shAll" style="height:42px;padding:0 12px">مشاركة</button><button class="btn ghost" id="csvBtn" style="height:42px;padding:0 12px">Excel</button></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">التطبيق شغال أوفلاين، وبياناتك متخزنة على جهازك بس. الإصدار '+VER+' · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
+    + '<div class="hint">التطبيق شغال من غير نت، وبياناتك محفوظة على جهازك بس. الإصدار '+VER+' · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
 
   sheetEl.querySelector("#acctBtn").addEventListener("click",function(){ closeSheet(); if(window.MHAuth) MHAuth.open(); else toast("الحساب مش متاح دلوقتي"); });
   var _adb=sheetEl.querySelector("#admb");if(_adb)_adb.addEventListener("click",function(){ closeSheet(); if(window.MHAdmin) MHAdmin.open(); });
@@ -623,7 +623,7 @@ function applyCloud(obj){
   try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){}
   renderHome();
 }
-window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } toast("رجعت الشبكة — بنزامن بياناتك"); });
+window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } toast("رجعت الشبكة — بنحدّث بياناتك"); });
 
 /* ---------- boot ---------- */
 load(); applyTheme(getTheme()); renderHome();

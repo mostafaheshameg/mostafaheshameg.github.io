@@ -210,7 +210,7 @@ function bkpApply(o){
 function bkpRestore(file){
   var rd=new FileReader();
   rd.onload=function(){
-    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
     window.__bkpO=o;
@@ -271,7 +271,7 @@ load();render();
     var wrap=document.querySelector('.wrap');
     if(!wrap||document.getElementById('arNtf'))return;
     var b=document.createElement('div');b.id='arNtf';
-    b.innerHTML='<h2>تذكير الصيانة</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب من الموبايل.')+'</p>'+
+    b.innerHTML='<h2>تذكير الصيانة</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
       '<div class="row2"><input type="hidden" id="arT" value="'+getT()+'"><div class="mhTw" data-i="arT"></div>'+
       '<button type="button" id="arTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="arTest">اختبر التذكير</button></div>';

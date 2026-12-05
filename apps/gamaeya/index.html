@@ -90,7 +90,7 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 .fab-hide .fab{opacity:0;pointer-events:none}
 </style><style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}</style><style id="dgfix">.eex{font-size:14px}</style><style id="gam-chip">.turn .chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink2);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}</style><style id="fs13">.mem .tag,.pill,.mem .ph{font-size:13px!important}</style></head>
 <body>
-<div id="view"><div class="seo-intro"><h1>جمعيتي</h1><p>جمعيتي تطبيق مجاني بالعربي لتنظيم الجمعيات الشهرية بين الأهل والزملاء. ضيف الأعضاء، حدد ترتيب القبض، وتابع مين دفع كل شهر ومين لسه.</p><ul><li>أنشئ جمعية بمبلغ شهري وعدد أعضاء وتاريخ بداية.</li><li>علّم من دفع كل شهر وشوف المتبقي على كل عضو.</li><li>ابعت تذكير واتساب لمن لم يدفع.</li><li>ابدأ دورة جديدة بنفس الأعضاء بضغطة.</li><li>شغال أوفلاين مع نسخة احتياطية وتصدير إكسل.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
+<div id="view"><div class="seo-intro"><h1>جمعيتي</h1><p>جمعيتي تطبيق مجاني بالعربي لتنظيم الجمعيات الشهرية بين الأهل والزملاء. ضيف الأعضاء، حدد ترتيب القبض، وتابع مين دفع كل شهر ومين لسه.</p><ul><li>أنشئ جمعية بمبلغ شهري وعدد أعضاء وتاريخ بداية.</li><li>علّم من دفع كل شهر وشوف المتبقي على كل عضو.</li><li>ابعت تذكير واتساب لمن لم يدفع.</li><li>ابدأ دورة جديدة بنفس الأعضاء بضغطة.</li><li>شغال من غير نت مع نسخة احتياطية وتصدير إكسل.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
 <script src="/auth.js?v=11"></script>
 <script src="/mh-admin.js?v=2" defer></script>
 <script src="/mh-notify.js?v=4" defer></script>
@@ -304,7 +304,7 @@ function newSheet(c){
    +'<label>الأعضاء بالترتيب (اسم في كل سطر). الأول بيقبض أول شهر. تقدر تكتب رقم الموبايل بعد الاسم للتذكير على واتساب. '+pillN()+'</label><textarea id="fM" placeholder="أحمد 01012345678\nمنى\nمحمود">'+esc(names)+'</textarea>'
    +'<label>كام واحد بيقبض في الشهر؟ '+pillN()+'</label><select id="fPer" style="width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit">'+[1,2,3].map(function(v){return '<option value="'+v+'"'+((edit?cper(c):1)===v?' selected':'')+'>'+['١ — واحد كل شهر (المعتاد)','٢ — اتنين كل شهر','٣ — تلاتة كل شهر'][v-1]+'</option>';}).join("")+'</select>'
    +(edit?'<label>أنا مين في الجمعية؟</label><select id="fMe" style="width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit"><option value="">مش محدد</option>'+c.members.map(function(m){return '<option value="'+esc(m.name)+'"'+(c.me===m.name?' selected':'')+'>'+esc(m.name)+'</option>';}).join("")+'</select>':'')
-   +'<label>ملاحظات '+pillN()+'</label><input id="fNote" placeholder="مثلاً: الدفع كاش أول الشهر" value="'+(edit?esc(c.note||""):"")+'">'
+   +'<label>ملاحظات '+pillN()+'</label><input id="fNote" placeholder="مثلاً: الدفع أول الشهر" value="'+(edit?esc(c.note||""):"")+'">'
    +(edit?'':'<label>رقم القرعة (اختياري). نفس الرقم ونفس الأسماء بيدّوا نفس الترتيب عند أي حد</label><input id="fSd" inputmode="numeric" maxlength="6" placeholder="هيتحدد لوحده">')
    +'<div class="row">'+(edit?'':'<button class="btn ghost" id="fR">قرعة</button>')+'<button class="btn" id="fOk">'+(edit?"حفظ":"إنشاء")+'</button></div>'
    +(edit?'<div class="row"><button class="btn ghost" id="fNew">ابدأ دورة جديدة بنفس الأعضاء'+pillN()+'</button></div><div class="row"><button class="btn ghost" id="fSwap">بديل عضو (واحد خرج ودخل مكانه) <span class="pill">جديد</span></button></div><div class="row"><button class="btn danger" id="fDel">مسح الجمعية</button></div><div class="hint">لو غيّرت عدد الأعضاء، المدفوعات الجديدة بتبدأ من الصفر.</div>':'<div class="hint">القرعة بتخلط ترتيب الأسماء اللي كتبتها.</div>'));
@@ -400,7 +400,7 @@ function settings(){
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">ملف فيه كل الجمعيات</div></div><button class="btn ghost" id="exp" style="height:42px;padding:0 14px">تنزيل</button></div>'
    +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">استرجاع نسخة</div></div><button class="btn ghost" id="imp" style="height:42px;padding:0 14px">استرجاع</button><input id="impf" type="file" accept="application/json,.json" style="display:none"></div>'
    +'<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div><button class="btn danger" id="wipe" style="height:42px;padding:0 14px">مسح</button></div>'
-   +'<div class="hint">شغال أوفلاين وبياناتك على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a></div>');
+   +'<div class="hint">شغال من غير نت وبياناتك على جهازك. الإصدار 2.0 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a></div>');
   var adb=s.querySelector("#admb");if(adb)adb.addEventListener("click",function(){closeSheet();if(window.MHAdmin)MHAdmin.open();});
   s.querySelector("#wnb").addEventListener("click",function(){closeSheet();whatsNew();});
   s.querySelector("#ntfBtn").addEventListener("click",function(){if(!window.MHN)return toast("التنبيهات مش متاحة");if(MHN.enabled()){MHN.off();toast("التنبيهات اتقفلت");settings();return;}ntfProv();MHN.ask(function(ok){if(ok&&MHN.sync)MHN.sync(true);settings();});});
@@ -499,7 +499,7 @@ document.addEventListener("click",function(e){
 });
 
 function applyCloud(obj){if(!obj||!Array.isArray(obj.circles))return;store={v:1,circles:obj.circles};try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}if(view.name==="circle"&&find(view.id))renderCircle(view.id,view.sel);else renderHome();}
-window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save();}catch(e){}}toast("رجعت الشبكة، بنزامن بياناتك");});
+window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save();}catch(e){}}toast("رجعت الشبكة، بنحدّث بياناتك");});
 
 load();setTheme(getTheme());renderHome();
 try{if(localStorage.getItem("gamaeya.wn")!==UPD_VER&&store.circles.length)setTimeout(whatsNew,700);else if(localStorage.getItem("gamaeya.wn")!==UPD_VER)isNew();}catch(e){}

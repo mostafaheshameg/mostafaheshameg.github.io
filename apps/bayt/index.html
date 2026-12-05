@@ -188,7 +188,7 @@ function doBackup(){
   setTimeout(function(){a.remove();URL.revokeObjectURL(url);},1500);
   toast("اتحفظت نسخة على جهازك");
  }catch(e){
-  sheet('<h3>انسخ النسخة</h3><p class="in">متصفحك مش بيسمح بالتنزيل — انسخ النص ده واحفظه في مكان آمن.</p><textarea id="bk" rows="8" style="width:100%;font:12px monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="row"><button class="btn ghost" id="bkc">قفل</button></div>');
+  sheet('<h3>انسخ النسخة</h3><p class="in">مش قادر أنزّل الملف — انسخ النص ده واحفظه في مكان آمن.</p><textarea id="bk" rows="8" style="width:100%;font:12px monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="row"><button class="btn ghost" id="bkc">قفل</button></div>');
   var ta=document.getElementById("bk");ta.value=txt;ta.focus();ta.select();
   document.getElementById("bkc").onclick=close;
  }
@@ -266,7 +266,7 @@ load();render();
     var wrap=document.querySelector('.wrap');
     if(!wrap||document.getElementById('btNtf'))return;
     var b=document.createElement('div');b.id='btNtf';
-    b.innerHTML='<h2>تذكير البيت</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب من الموبايل.')+'</p>'+
+    b.innerHTML='<h2>تذكير البيت</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
       '<div class="row2"><input type="hidden" id="btT" value="'+getT()+'"><div class="mhTw" data-i="btT"></div></div>'+
       '<div class="hint" id="btTxt" style="margin-top:6px">'+btLabel()+'</div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" id="btTgl" class="wfull">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+

@@ -101,7 +101,7 @@ function dueDate(d){
 }
 function hawl(){var d=t2d(st.start);if(!d)return "";var r=dueDate(d),due=r.d,now=new Date();now.setHours(0,0,0,0);var left=Math.round((due-now)/864e5);
  var t="حولان الحول تقريبًا: "+dstr(due)+(left>0?" (باقي "+ai(left)+" يوم)":left===0?" (النهارده)":" (عدّى من "+ai(-left)+" يوم)");
- t+=r.h?'<br>الحساب على تقويم أم القرى (نفس اليوم والشهر الهجري بعد سنة). رؤية الهلال ممكن تفرّق يوم، اسأل شيخك لو محتاج دقة.':'<br>المتصفح مش بيدعم التقويم الهجري، فالحساب بعدّ ٣٥٤ يوم (تقريب). اسأل شيخك لو محتاج دقة.';
+ t+=r.h?'<br>الحساب على تقويم أم القرى (نفس اليوم والشهر الهجري بعد سنة). رؤية الهلال ممكن تفرّق يوم، اسأل شيخك لو محتاج دقة.':'<br>التقويم الهجري مش متاح هنا، فالحساب بعدّ ٣٥٤ يوم (تقريب). اسأل شيخك لو محتاج دقة.';
  return t;}
 var MARK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11a8 8 0 0 1 16 0v9"/><path d="M9.5 20v-5.5a2.5 2.5 0 0 1 5 0V20"/></svg>';
 function inp(id,lab,ph,mode){return '<label class="fld" for="'+id+'"><span class="fl">'+lab+'</span><input id="'+id+'" data-k="'+id+'" inputmode="'+(mode||"decimal")+'" dir="ltr" placeholder="'+(ph||"0")+'" value="'+(st[id]?ai(st[id]):"")+'" autocomplete="off"></label>';}
@@ -187,7 +187,7 @@ function bkpAsk(o){
 }
 function bkpRestore(file){
   var rd=new FileReader();
-  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}bkpAsk(o);};
+  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}bkpAsk(o);};
   rd.onerror=function(){toast("مش قادر أقرا الملف");};
   rd.readAsText(file);
 }
@@ -405,7 +405,7 @@ body .mha-float span{line-height:1.7;padding:2px 0;overflow:visible}
     var ft=wrap.querySelector('footer'); if(ft)wrap.insertBefore(el,ft); else wrap.appendChild(el);
     var b=el.querySelector('#zkTgl');
     b.addEventListener('click',function(){
-      if(!window.MHN){el.querySelector('.hint').textContent='الإشعارات مش متاحة في المتصفح ده.';return}
+      if(!window.MHN){el.querySelector('.hint').textContent='الإشعارات مش متاحة هنا.';return}
       MHN.toggle(function(state){
         b.textContent=state?'اقفل التذكير':'شغّل التذكير';
         if(state&&window.MHN&&MHN.provider){try{MHN.provider(provider)}catch(e){}}

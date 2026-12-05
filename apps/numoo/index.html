@@ -270,7 +270,7 @@ function bkpAsk(o){
 }
 function bkpRestore(file){
   var rd=new FileReader();
-  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}bkpAsk(o);};
+  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}bkpAsk(o);};
   rd.onerror=function(){toast("مش قادر أقرا الملف");};
   rd.readAsText(file);
 }

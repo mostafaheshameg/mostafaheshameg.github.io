@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "gamaeya-v65";
-const RUNTIME = "gamaeya-rt-v34";
+const VERSION = "gamaeya-v66";
+const RUNTIME = "gamaeya-rt-v35";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "/auth.js?v=4"];
 
 self.addEventListener("install", (e) => {

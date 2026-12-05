@@ -311,7 +311,7 @@ function load(){
 }
 function save(){
   try{ localStorage.setItem(KEY,JSON.stringify(store)); }
-  catch(e){ toast("مش قادر أحفظ، مساحة المتصفح مليانة"); }
+  catch(e){ toast("مش قادر أحفظ، مساحة الموبايل مليانة"); }
   if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} }
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -547,7 +547,7 @@ function recSheet(pid){
   });});
 }
 function stmtPick(id){
-  openSheet('<h3 id="sheetTitle">كشف الحساب كصورة</h3><div class="rowbtns"><button class="btn ghost wide" data-sm="30">آخر 30 يوم</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-sm="12">آخر 12 حركة</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-sm="all">كل الحركات (لحد 40)</button></div><div class="hint">الصورة بتتعمل على موبايلك وبتتشارك من غير ما تترفع على أي سيرفر.</div>');
+  openSheet('<h3 id="sheetTitle">كشف الحساب كصورة</h3><div class="rowbtns"><button class="btn ghost wide" data-sm="30">آخر 30 يوم</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-sm="12">آخر 12 حركة</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" data-sm="all">كل الحركات (لحد 40)</button></div><div class="hint">الصورة بتتعمل على موبايلك وبتتشارك من غير ما تطلع من عندك.</div>');
   document.getElementById("sheet").onclick=function(e){var b=e.target.closest("[data-sm]");if(!b)return;closeSheet();stmtImg(id,b.dataset.sm);};
 }
 function ledgerImg(){
@@ -1173,7 +1173,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="importBtn" style="height:42px;padding:0 14px">'+I.up+'استرجاع</button></div>'
     + '<div class="settingsrow"><div><div class="st">مسح كل البيانات</div><div class="sd">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">الدفتر شغال أوفلاين ومحتاجش نت. البيانات متخزنة في المتصفح بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.3 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
+    + '<div class="hint">الدفتر شغال من غير نت. البيانات محفوظة على موبايلك بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.3 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
 
   document.getElementById("ownBtn").addEventListener("click",function(){var v=prompt("اسمك على الإيصال",ownerName());if(v===null)return;try{localStorage.setItem("daftar.owner",v.trim().slice(0,24));}catch(e){}settingsSheet();});
   document.getElementById("newsBtn").addEventListener("click",newsSheet);
@@ -1439,7 +1439,7 @@ function applyCloud(obj){
   store={v:1, people:obj.people, tx:Array.isArray(obj.tx)?obj.tx:[], rec:Array.isArray(obj.rec)?obj.rec:[]};
   try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){}
   route();
-  if(!syncedOnce){ syncedOnce=true; toast("بياناتك اتزامنت من حسابك"); }
+  if(!syncedOnce){ syncedOnce=true; toast("بياناتك اتحدّثت من حسابك"); }
 }
 function acctState(){
   var u=(window.MHAuth && MHAuth.user) ? MHAuth.user() : null;
@@ -1461,7 +1461,7 @@ function netUI(){
 window.addEventListener("online",function(){
   netUI();
   if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} }
-  toast("رجعت الشبكة — بنزامن بياناتك");
+  toast("رجعت الشبكة — بنحدّث بياناتك");
 });
 window.addEventListener("offline",function(){
   netUI();

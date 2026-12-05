@@ -188,7 +188,7 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
     if(!wrap||document.getElementById('myNtf'))return;
     var box=document.createElement('div');box.id='myNtf';
     var en=on();
-    box.innerHTML='<h2>تذكير الشرب</h2><p>'+(supported()?'هنفكّرك كل ساعتين من ٩ الصبح لـ٩ بالليل لو لسه مكمّلتش هدفك. بيشتغل من الموبايل من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب تفتح التطبيق من الموبايل.' )+'</p>'+
+    box.innerHTML='<h2>تذكير الشرب</h2><p>'+(supported()?'هنفكّرك كل ساعتين من ٩ الصبح لـ٩ بالليل لو لسه مكمّلتش هدفك. بيشتغل من الموبايل من غير نت.':'الإشعارات مش شغالة هنا — جرّب تفتح التطبيق من الموبايل.' )+'</p>'+
       '<div class="nrow"><button type="button" id="myNtfTgl">'+(en?'اقفل التذكير':'شغّل التذكير')+'</button>'+
       '<button type="button" class="ghost" id="myNtfTest">اختبر التذكير</button></div>';
     var det=wrap.querySelector('details'); if(det)wrap.insertBefore(box,det); else wrap.appendChild(box);

@@ -172,7 +172,7 @@ function doBackup(){
   setTimeout(function(){a.remove();URL.revokeObjectURL(url);},1500);
   toast("اتحفظت نسخة على جهازك");
  }catch(e){
-  sheet('<h3>انسخ النسخة</h3><p class="in">متصفحك مش بيسمح بالتنزيل — انسخ النص ده واحفظه في مكان آمن.</p><textarea id="bk" rows="8" style="width:100%;font:12px monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="row"><button class="btn ghost" id="bkc">قفل</button></div>');
+  sheet('<h3>انسخ النسخة</h3><p class="in">مش قادر أنزّل الملف — انسخ النص ده واحفظه في مكان آمن.</p><textarea id="bk" rows="8" style="width:100%;font:12px monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="row"><button class="btn ghost" id="bkc">قفل</button></div>');
   var ta=document.getElementById("bk");ta.value=txt;ta.focus();ta.select();
   document.getElementById("bkc").onclick=close;
  }
