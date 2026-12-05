@@ -90,7 +90,7 @@ a.app-link .tag{grid-area:tag;justify-self:start;align-self:center}
   <input class="searchbox" id="q" type="search" inputmode="search" placeholder="دوّر على تطبيق…" aria-label="بحث في التطبيقات">
 </div>
 <div id="list"></div>
-<div class="nores" id="nores">مفيش تطبيق بالاسم ده. جرّب كلمة تانية.</div>
+<div class="nores" id="nores">مفيش تطبيق بالاسم ده. جرّب كلمة تانية أو اختار تصنيف من فوق.</div>
 
 
     <div class="app">
@@ -586,6 +586,40 @@ adhan:'deen',zakat:'deen',qada:'deen',khatma:'deen','../quran':'deen',
 match:'games',ludo:'games',penalty:'games',domino:'games',fatteh:'games',tawaqqa:'games','../studio':'games',
 english:'learn',excel:'learn',daragat:'learn',numoo:'learn',
 waraqi:'tools',wasselha:'tools',azima:'tools'};
+var SYN={
+aqsati:'قرض قروض تقسيط اقساط تمويل بنك سلفة استلاف شهرية',
+taqseet:'تقسيط قرض اقساط فايدة زيادة كاش',
+duyun:'مديونية ديون قرض قروض سلفة استلاف فلوس',
+daftar:'فلوس حساب ميزانية دخل صرف مصاريف',
+bayt:'مصاريف فاتورة فواتير ايجار كهربا نت غاز',
+araba:'عربية بنزين صيانة سيارة مواصلات',
+qisma:'حساب خروجة شلة قسمة',
+gamaeya:'جمعية جمعيات ادخار فلوس دور',
+mouna:'مونة اكل بقالة مصروف مطبخ',
+sarkilo:'كيلو سعر وزن ارخص عبوة لتر',
+sihha:'صحة دوا دواء دكتور ضغط سكر تحليل روشتة',
+mayya:'مياه كوباية شرب',
+adhan:'صلاة اذان مواقيت مؤذن فجر',
+zakat:'زكاة صدقة ذهب حول',
+qada:'صيام صوم رمضان قضاء',
+khatma:'قرآن قران ختمة تلاوة جزء',
+'../quran':'قرآن قران مصحف تلاوة قراءة',
+waraqi:'بطاقة جواز رخصة ورقة مستندات انتهاء',
+azima:'عزومة عزيمة ضيوف كمية رز لحمة',
+wasselha:'توصيل طلب دليفري اوردر',
+numoo:'انستقرام كابشن هاشتاج متابعين سوشيال',
+english:'انجليزي انجلش كلمات نطق قاموس',
+excel:'اكسل دوال جداول',
+daragat:'درجات نسبة امتحان مجموع',
+match:'كورة ماتش',
+ludo:'لودو',
+penalty:'جزاء كورة',
+domino:'دومينو اونلاين',
+fatteh:'ذاكرة كروت',
+tawaqqa:'توقعات كورة ماتش نقاط',
+'../studio':'العاب ستوديو',
+backup:'نسخة احتياطية باك اب حفظ نقل بيانات'
+};
 var RANK=['aqsati','duyun','taqseet','bayt','tawaqqa','sarkilo','gamaeya','qisma','daftar','araba','mouna','wasselha','sihha','mayya','adhan','zakat','qada','khatma','../quran','waraqi','azima','match','ludo','penalty','domino','fatteh','english','excel','daragat','numoo','../studio'];
 var list=document.getElementById('list');
 var cards=[].slice.call(document.querySelectorAll('.app'));
@@ -594,12 +628,24 @@ function rankOf(c){var i=RANK.indexOf(hrefOf(c));return i<0?999:i;}
 cards.sort(function(a,b){return rankOf(a)-rankOf(b);});
 cards.forEach(function(c){list.appendChild(c);});
 function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();}
-cards.forEach(function(c){c.setAttribute('data-txt',norm(c.textContent));});
+cards.forEach(function(c){var k=hrefOf(c)||'backup';c.setAttribute('data-txt',norm(c.textContent));c.setAttribute('data-syn',norm(SYN[k]||''));});
 var cat='all',q=document.getElementById('q');
+function synHit(c,v){
+  var raw=c.getAttribute('data-syn')||''; if(!raw||!v) return false;
+  if(v.indexOf(' ')>=0) return raw.indexOf(v)>=0;
+  var t=raw.split(' '),i,tk;
+  for(i=0;i<t.length;i++){
+    tk=t[i]; if(!tk) continue;
+    if(tk===v) return true;
+    if(v.length>=4&&tk.indexOf(v)===0) return true;
+    if(tk.length>=4&&v.indexOf(tk)===0) return true;
+  }
+  return false;
+}
 function apply(){
   var v=norm(q.value),shown=0;
   cards.forEach(function(c){
-    var on=((cat==='all')||(CAT[hrefOf(c)]===cat))&&(!v||c.getAttribute('data-txt').indexOf(v)>=0);
+    var on=((cat==='all')||(CAT[hrefOf(c)]===cat))&&(!v||c.getAttribute('data-txt').indexOf(v)>=0||synHit(c,v));
     c.style.display=on?'':'none';if(on)shown++;
   });
   document.getElementById('nores').style.display=shown?'none':'block';
