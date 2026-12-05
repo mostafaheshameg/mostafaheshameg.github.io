@@ -59,7 +59,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'KH',system-ui,"
 label{display:block;font-size:11.5px;color:var(--ink2);margin:10px 0 5px;font-weight:700}
 input,select{width:100%;min-height:50px;border:1px solid var(--line);border-radius:13px;padding:0 12px;font-family:inherit;font-size:16px;font-weight:700;background:var(--bg);color:var(--ink);outline:none}
 input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1}
+.row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1;min-width:0;white-space:nowrap;padding:0 8px;font-size:13.5px}
 .btn{min-height:50px;border-radius:13px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;padding:0 14px}
 .btn:active{transform:scale(.99)}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -325,7 +325,11 @@ load();render();
 #khNtf{margin:14px 0 0;padding:14px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08))}
 #khNtf h2{margin:0 0 4px;font-size:13.5px;font-weight:700}
 #khNtf p{margin:0 0 10px;font-size:11.5px;color:var(--ink2);line-height:1.8}
-#khNtf .row2{display:flex;gap:8px;align-items:center}
+#khNtf .row2{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+#khNtf .row2 .mhTw{flex:1 1 auto;min-width:0;flex-wrap:nowrap;gap:4px}
+#khNtf .row2 .mhTw select{flex:1 1 44px;padding:0 2px;font-size:14px}
+#khNtf .row2 .mhTw .mhTw-p{flex:0 0 36px;min-width:36px;font-size:13px}
+#khNtf .row2 #khTgl{flex:0 0 auto;padding:0 10px;white-space:nowrap;font-size:12px}
 #khNtf input[type=time]{flex:0 0 120px;min-height:46px;border:1px solid var(--line);border-radius:13px;padding:0 10px;font-family:inherit;font-size:15px;font-weight:700;background:var(--bg);color:var(--ink)}
 #khNtf button{flex:1 1 0;min-height:46px;border-radius:13px;border:none;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;background:var(--copper,#7a4a24);color:#fff}
 #khNtf button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -353,7 +357,7 @@ load();render();
     var wrap=document.querySelector('.wrap')||document.getElementById('app');
     if(!wrap||document.getElementById('khNtf'))return;
     var b=document.createElement('div');b.id='khNtf';
-    b.innerHTML='<h2>تذكير الورد</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'المتصفح ده مش بيدعم الإشعارات — جرّب من الموبايل.')+'</p>'+
+    b.innerHTML='<h2>تذكير الورد</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
       '<div class="row2"><input type="hidden" id="khT" value="'+getT()+'"><div class="mhTw" data-i="khT"></div>'+
       '<button type="button" id="khTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="khTest">اختبر التذكير</button></div>';
