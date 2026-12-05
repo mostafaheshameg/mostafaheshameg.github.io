@@ -625,8 +625,8 @@ function guestView(){
   else if(!GV.list.length)h+='<div class="note">مفيش ماتشات قريبة دلوقتي. سجّل دخولك وهتلاقي مباريات الأسبوع كلها.</div>';
   else GV.list.forEach(function(m){
     h+='<button class="match" data-login style="width:100%;text-align:right;font:inherit;color:var(--ink);cursor:pointer;display:block">'
-      +'<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:800;font-size:14px">'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'</span><span class="tag" style="flex:none">'+hhmm(m.t)+'</span></div>'
-      +'<div class="note" style="margin:6px 0 0">'+esc(lgName(m.lg)||"ماتش")+' · '+gDay(m.t)+' '+gTime(m.t)+' · دوس تتوقع</div></button>';
+      +'<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:800;font-size:14px">'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'</span><span class="tag" style="flex:none;font-size:14px;font-weight:800;padding:5px 11px;letter-spacing:.5px">'+gTime(m.t)+'</span></div>'
+      +'<div class="note" style="margin:6px 0 0">'+esc(lgName(m.lg)||"ماتش")+' · '+gDay(m.t)+' · دوس تتوقع</div></button>';
   });
   h+='<button class="slipbtn" data-login style="max-width:340px;margin:14px auto 0">سجّل دخولك وابدأ تتوقع</button>';
   h+='<div class="note" style="text-align:center;margin:10px 0 0;line-height:1.9">التسجيل مجاني وبيفتح تلقائي أول ما تدوس «توقع» على أي ماتش. حسابك بيحفظ توقعاتك ورصيدك.</div>';
