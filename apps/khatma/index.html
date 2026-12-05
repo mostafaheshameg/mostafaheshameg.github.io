@@ -165,7 +165,7 @@ function render(){
   st.juz.forEach(function(j,i){h+='<button class="tile'+(j.d?' d':j.w?' c':'')+'" data-j="'+i+'"><b>'+(i+1)+'</b><span>'+(j.w?esc(j.w):'فاضي')+'</span></button>';});
   h+='</div><div class="row"><button class="btn" data-img>صورة للمشاركة</button><button class="btn ghost" data-txt>ابعت كنص</button></div>'+(k.c||k.d?'<div class="row"><button class="btn ghost" data-dist>وزّع الباقي على ناس</button></div>':'');
   if(st.rounds)h+='<div class="fin">ختمات خلصت قبل كده: '+st.rounds+'</div>';
-  h+=foot()+'</div>';
+  h+=bkpCard()+foot()+'</div>';
   document.getElementById("app").innerHTML=h;fa(document.getElementById("app"));
 }
 var sheet=null;
@@ -258,8 +258,48 @@ function png(cb){
 function shareImg(){png(function(b){if(!b){toast("مقدرتش أعمل الصورة");return;}var f=null;try{f=new File([b],"khatma.png",{type:"image/png"});}catch(e){}
   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="khatma.png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("الصورة نزلت");});}
+
+function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function bkpCard(){return '<div class="card"><h2>نسخة احتياطية</h2><p class="hint" style="margin:0 0 10px">احفظ الختمة في ملف، وارجعها في أي وقت أو على موبايل تاني.</p><div class="row"><button class="btn ghost" id="bkpSave" type="button">احفظ نسخة</button><button class="btn ghost" id="bkpRestore" type="button">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>';}
+function bkpSave(){var blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="khatma-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);if(!sheet)toast("النسخة نزلت");}
+function bkpRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(k)+'</span><b>'+v+'</b></div>';}
+function bkpCheck(o){
+  if(!o||typeof o!=="object"||!Array.isArray(o.juz)||o.juz.length!==30)return {ok:false,msg:"الملف ده مش نسخة من ختمة العيلة"};
+  var bad=o.juz.some(function(j){return !j||typeof j!=="object";});
+  if(bad)return {ok:false,msg:"في بيانات ناقصة أو مش مظبوطة في الملف"};
+  var d=0,c=0,nm={},nn=0;
+  o.juz.forEach(function(j){if(j.d)d++;else if(j.w)c++;if(j.w&&!nm[j.w]){nm[j.w]=1;nn++;}});
+  var rows=bkpRow("اسم الختمة",esc(o.name||"ختمة العيلة"));
+  rows+=bkpRow("أجزاء خلصت",ai(d)+" من "+ai(30));
+  rows+=bkpRow("أجزاء محجوزة",ai(c));
+  if(nn)rows+=bkpRow("عدد الأسماء",ai(nn));
+  return {ok:true,rows:rows};
+}
+function bkpApply(o){
+  var snapAll=JSON.stringify(st);
+  st={juz:o.juz,name:String(o.name||"").slice(0,30),ded:String(o.ded||"").slice(0,40),me:String(o.me||""),fin:+o.fin||0,rounds:+o.rounds||0,log:Array.isArray(o.log)?o.log:[]};
+  save();closeSheet();render();
+  toast("النسخة رجعت","تراجع",function(){st=JSON.parse(snapAll);save();render();});
+}
+function bkpRestore(file){
+  var rd=new FileReader();
+  rd.onload=function(){
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}
+    var c=bkpCheck(o);
+    if(!c.ok){toast(c.msg);return;}
+    window.__bkpO=o;
+    document.querySelectorAll(".toast").forEach(function(e){e.remove();});
+    openSheet('<h3>استرجاع نسخة</h3><div style="margin:10px 0 6px">'+c.rows+'</div><p class="hint" style="margin:10px 0 0">الختمة اللي في التطبيق هتتستبدل باللي في الملف، وتقدر ترجعها بالتراجع بعدين.</p><div class="row"><button class="btn" id="bkpOk" type="button">استبدل</button><button class="btn ghost" id="bkpNo" type="button">إلغاء</button></div>');
+  };
+  rd.onerror=function(){toast("مش قادر أقرا الملف");};
+  rd.readAsText(file);
+}
 document.addEventListener("click",function(e){var t=e.target,el;
   if((el=t.closest("[data-me]"))){meSheet();return;}
+  if(t.closest("#bkpSave")){bkpSave();return;}
+  if(t.closest("#bkpRestore")){var bf=document.getElementById("bkpFile");if(bf)bf.click();return;}
+  if(t.closest("#bkpOk")){if(window.__bkpO)bkpApply(window.__bkpO);return;}
+  if(t.closest("#bkpNo")){closeSheet();return;}
   if((el=t.closest("[data-j]"))){jsheet(+el.getAttribute("data-j"));return;}
   if(t.closest("[data-img]")){shareImg();return;}
   if(t.closest("[data-dua]")){window.open("https://wa.me/?text="+encodeURIComponent(DUA),"_blank","noopener");return;}
@@ -267,6 +307,9 @@ document.addEventListener("click",function(e){var t=e.target,el;
   if(t.closest("[data-dist]")){distSheet();return;}
   if(t.closest("[data-ps]")){sharePerson(t.closest("[data-ps]").getAttribute("data-ps"));return;}
   if(t.closest("[data-opt]")){optSheet();return;}
+});
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="bkpFile"){var f=e.target.files&&e.target.files[0];if(f)bkpRestore(f);e.target.value="";}
 });
 load();render();
 })();

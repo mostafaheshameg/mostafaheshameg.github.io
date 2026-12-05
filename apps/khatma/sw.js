@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "khatma-v27";
-const RUNTIME = "khatma-rt-v17";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/Noto_Kufi_Arabic-ar.woff2"];
+const VERSION = "khatma-v28";
+const RUNTIME = "khatma-rt-v18";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/Noto_Kufi_Arabic-ar.woff2", "/auth.js?v=4"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f)))).catch(() => {}).then(() => self.skipWaiting()));
