@@ -74,8 +74,65 @@
     user = u || null;
     paintBtn();
     listeners.forEach(function (fn) { try { fn(user); } catch (e) {} });
-    if (user && opts) pull();
+    if (!user || !opts) return;
+    if (differentAccount()) return;   /* v7: ask first; pull() runs after the answer */
+    pull();
   }
+
+  /* ---------- v7: another account's data is on this device ----------
+     Shared phones are normal here. When someone signs in with a different account than the last
+     one that used this app, ask once what to do with the data already on the device. Nothing is
+     ever deleted automatically: "keep" leaves everything and syncs it to this account, "start
+     fresh" asks the app to start empty for this account. */
+  function differentAccount() {
+    try {
+      var last = lsGet(lastKey());
+      if (!last || last === user.uid) { lsSet(lastKey(), user.uid); return false; }
+      if (lsGet(askKey(user.uid))) { lsSet(lastKey(), user.uid); return false; }
+      pendingChoice = true;
+      askSheet();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function askSheet() {
+    css();
+    var back = el('div', { 'class': 'mha-back' });
+    var box = el('div', { 'class': 'mha-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'بيانات على الجهاز' });
+    back.appendChild(box);
+    box.appendChild(el('h2', { text: 'فيه بيانات على الجهاز' }));
+    box.appendChild(el('p', { text: 'الجهاز ده كان مستخدم بحساب تاني، وفيه بيانات محفوظة عليه. تحب تعمل إيه؟' }));
+    box.appendChild(el('p', { text: 'مفيش حاجة هتتمسح لوحدها — انت اللي بتختار.' }));
+    var keep = el('button', { type: 'button', 'class': 'mha-b', text: 'احتفظ بالبيانات هنا' });
+    var fresh = el('button', { type: 'button', 'class': 'mha-b alt', text: 'ابدأ نضيف (بياناتي أنا بس)' });
+    function settle(fn) {
+      lsSet(askKey(user.uid), '1');
+      lsSet(lastKey(), user.uid);
+      pendingChoice = false;
+      if (back.parentNode) back.parentNode.removeChild(back);
+      fn();
+    }
+    keep.onclick = function () {
+      settle(function () { try { push(); } catch (e) {} pull(); });
+    };
+    fresh.onclick = function () {
+      settle(function () {
+        /* no pull() here: nothing from this device is uploaded for the new account until the
+           app itself saves something */
+        applying = true;
+        try { opts.applyData({}); } catch (e) {} finally { applying = false; }
+      });
+    };
+    box.appendChild(keep);
+    box.appendChild(fresh);
+    document.body.appendChild(back);
+  }
+
+  var pendingChoice = false;   /* v7: while the "another account's data" question is open, no push */
+  function lastKey() { return 'mhauth.last.' + (opts && opts.appId); }
+  function askKey(uid) { return 'mhauth.ask.' + (opts && opts.appId) + '.' + uid; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
   function lwKey() { return 'mhauth.lw.' + (opts && opts.appId); }
   function localTs() { try { return +localStorage.getItem(lwKey()) || 0; } catch (e) { return 0; } }
@@ -108,7 +165,7 @@
   }
 
   function push() {
-    if (!user || !db || !opts || applying) return;
+    if (!user || !db || !opts || applying || pendingChoice) return;
     var data;
     try { data = opts.getData(); } catch (e) { return; }
     try { data = JSON.parse(JSON.stringify(data)); } catch (e) {} // strip undefined; Firestore rejects it
