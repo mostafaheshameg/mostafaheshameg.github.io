@@ -967,9 +967,25 @@ function srSettled(){return (st.bets||[]).filter(function(b){return b.status==="
 function srMark(){if(!loaded)return;try{localStorage.setItem("tawaqqa.sr",JSON.stringify(srSettled().map(bId).slice(-300)));}catch(e){}}
 function srBanner(){if(!loaded)return"";var sn=srSeen();if(sn===null){srMark();return"";}var f=srSettled().filter(function(b){return sn.indexOf(bId(b))<0;});if(!f.length)return"";var w=f.filter(function(b){return b.status==="won";}).length,l=f.filter(function(b){return b.status==="lost";}).length;
   return '<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer;border-color:var(--gold)">اتحسم <b style="color:var(--gold)">'+f.length+'</b> من توقعاتك'+((w||l)?': '+(w?'كسبت <b style="color:var(--win)">'+w+'</b>':'')+(w&&l?' و':'')+(l?'خسرت <b>'+l+'</b>':''):'')+' \u2039</button>';}
+function tqLastSettled(){
+  var t=0;
+  (st.bets||[]).forEach(function(b){
+    if(b.status!=="won"&&b.status!=="lost")return;
+    var m=(b.sel&&b.sel[0]&&+b.sel[0].t)||+b.t||0;
+    if(m>t)t=m;
+  });
+  if(!t)return "";
+  var d0=new Date();d0.setHours(0,0,0,0);
+  var d1=new Date(t);d1.setHours(0,0,0,0);
+  var dd=Math.round((d0.getTime()-d1.getTime())/864e5);
+  if(dd<0)dd=0;
+  var txt=dd===0?"النهاردة":dd===1?"امبارح":dd===2?"من يومين":dd<=10?("من "+adg(dd)+" أيام"):("من "+adg(dd)+" يوم");
+  return '<div class="note" style="margin-top:0">آخر مسوّى: '+txt+'</div>';
+}
 function tqRateLines(bs){
   var done=bs.w+bs.l,pend=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
   var h='<div class="note" style="margin-top:0">صح <b style="color:var(--win)">'+adg(bs.w)+'</b> من <b>'+adg(done)+'</b> مسوّى'+(pend?' · فاضل '+adg(pend)+' لسه':'')+'</div>';
+  h+=tqLastSettled();
   if(TQST.at){
     h+=TQST.n>=30?'<div class="note" style="margin-top:0">التطبيق: <b>'+adg(Math.round(100*TQST.hits/TQST.n))+'٪</b> على '+adg(TQST.n)+' توقع فردي</div>':'<div class="note" style="margin-top:0">التطبيق: لسه بنجمع نتايج كفاية</div>';
   }
