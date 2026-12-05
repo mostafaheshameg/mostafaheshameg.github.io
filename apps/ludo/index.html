@@ -1077,10 +1077,10 @@ async function api(p,b){
 }
 function authed(cb){
   if(MOCK){cb('mock');return}
-  if(!window.MHAuth){onerr('تسجيل الدخول مش متاح دلوقتي، جرّب تحدّث الصفحة');return}
+  if(!window.MHAuth){onerr('الدخول مش متاح دلوقتي، جرّب تحدّث الصفحة');return}
   const u=MHAuth.user();
-  if(!u){MHAuth.open();onerr('سجّل دخول الأول وبعدها اضغط تاني');return}
-  u.getIdToken().then(cb).catch(()=>onerr('مشكلة في تسجيل الدخول'));
+  if(!u){MHAuth.open();onerr('ادخل الأول وبعدها اضغط تاني');return}
+  u.getIdToken().then(cb).catch(()=>onerr('حصلت مشكلة في الدخول'));
 }
 function onerr(t){$('#onerr').textContent=t||''}
 const T={
