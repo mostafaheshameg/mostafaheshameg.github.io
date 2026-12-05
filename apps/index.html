@@ -57,6 +57,8 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 .recent .rch{font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:8px;letter-spacing:.3px}
 .recent .rcapps{display:flex;gap:8px;flex-wrap:wrap}
 .recent a.rc{display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;padding:9px 12px;border-radius:999px;min-height:40px}
+.recent .rcshare{background:none;border:0;color:var(--accent);font:700 12.5px system-ui,Tahoma,Arial,sans-serif;padding:8px 0 2px;min-height:36px;cursor:pointer}
+.recent .rcout{margin:6px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink2);word-break:break-word}
 .today{margin:0 0 12px}
 .today .tdbox{background:var(--accent-soft);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .today .tdh{font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:8px;letter-spacing:.3px}
@@ -734,6 +736,22 @@ apply();
   function keyOf(a){return (a.getAttribute('href')||'').replace(/^\.\//,'').replace(/\/+$/,'');}
   function nameOf(a){var c=a.closest('.app'),n=c&&c.querySelector('.name');return n?n.textContent.trim():'';}
   function filtering(){var q=document.getElementById('q');if(q&&q.value.trim())return true;var on=document.querySelector('.chip.on');return !!(on&&on.getAttribute('data-cat')!=='all');}
+  var HUBURL='https://mostafaheshameg.github.io/apps/';
+  function shareTop(top,btn){
+    var names=top.map(function(x){return x.name;}).join('، ');
+    var txt='جربت دول وعجبوني: '+names+' — كلهم من هنا: '+HUBURL;
+    function done(){ if(!btn)return; var old=btn.textContent; btn.textContent='اتنسخ النص ✓'; setTimeout(function(){btn.textContent=old;},2500); }
+    function show(){
+      var out=box.querySelector('.rcout');
+      if(!out){ out=document.createElement('p'); out.className='rcout'; box.appendChild(out); }
+      out.textContent=txt;
+    }
+    if(navigator.share){ try{ navigator.share({title:'تطبيقاتي',text:txt,url:HUBURL}).catch(function(){}); return; }catch(e){} }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,show); return; }
+    }catch(e){}
+    show();
+  }
   function draw(){
     if(filtering()){box.hidden=true;return;}
     var o=load(),arr=[],k,total=0;
@@ -741,9 +759,13 @@ apply();
     arr.sort(function(a,b){return b.n-a.n||b.t-a.t;});
     /* يظهر بس لو فيه تطبيق اتفتح مرتين على الأقل — عشان العنوان يبقى صادق */
     if(arr.length<2||total<3||arr[0].n<2){box.hidden=true;box.innerHTML='';return;}
+    var top=arr.slice(0,3);
     var h='<div class="rch">بتستخدمهم كتير</div><div class="rcapps">';
-    arr.slice(0,3).forEach(function(x){h+='<a class="rc" href="'+esc(x.k)+'/">'+esc(x.name)+'</a>';});
-    box.innerHTML=h+'</div>';box.hidden=false;
+    top.forEach(function(x){h+='<a class="rc" href="'+esc(x.k)+'/">'+esc(x.name)+'</a>';});
+    h+='</div><button class="rcshare" type="button">شارك تطبيقاتك</button>';
+    box.innerHTML=h;box.hidden=false;
+    var sb=box.querySelector('.rcshare');
+    if(sb) sb.onclick=function(){ shareTop(top, sb); };
   }
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('.app a[href]'):null;
