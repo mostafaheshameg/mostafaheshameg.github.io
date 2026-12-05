@@ -245,6 +245,8 @@
       '.mha-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px!important;padding:0 14px;border:1px solid rgba(128,128,128,.35);border-radius:999px;background:#fff;color:#1f2a2e;font:600 14px/1 system-ui,Tahoma,Arial,sans-serif;cursor:pointer}',
       '.mha-float{position:fixed;top:8px;left:8px;z-index:9998;max-width:152px;overflow:hidden;padding:0 12px;font-size:12.5px;font-weight:700;min-height:44px!important;height:44px!important;display:inline-flex;align-items:center;gap:5px;opacity:1;background:var(--mha-acc,#fff);color:var(--mha-acc-ink,#1f2a2e);border:1px solid var(--mha-acc-line,rgba(0,0,0,.12));box-shadow:0 1px 2px rgba(0,0,0,.10),0 4px 12px rgba(0,0,0,.06)}',
       '.mha-float:active{transform:scale(.97)}',
+      '.mha-float{transition:transform .18s ease,opacity .18s ease}',
+      '.mha-float.mha-hide{opacity:0;transform:translateY(-170%);pointer-events:none}',
       '.mha-float svg{flex:0 0 auto;opacity:.8}',
       '.mha-float span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
       '.mha-back{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}',
@@ -461,6 +463,42 @@
     btn.addEventListener('click', open);
     (opts.container || document.body).appendChild(btn);
     paintBtn();
+    floatGuard();
+  }
+
+  /* floating button: slide away while scrolling, and keep the page bottom clear */
+  function floatGuard() {
+    var hid = false, last = 0;
+    function show(v) { if (!btn) return; if (v) btn.classList.add('mha-hide'); else btn.classList.remove('mha-hide'); hid = v; }
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (y < 44) { if (hid) show(false); }
+      else if (y > last + 4) { if (!hid) show(true); }
+      else if (y < last - 4) { if (hid) show(false); }
+      last = y;
+    }, { passive: true });
+    [700, 2000].forEach(function (t) { setTimeout(bottomGuard, t); });
+  }
+
+  /* keep the page end clear of bottom-docked floating buttons */
+  function bottomGuard() {
+    try {
+      var need = 0, vh = window.innerHeight, all = document.body.getElementsByTagName('*');
+      for (var i = 0; i < all.length; i++) {
+        var n = all[i];
+        if (n === btn || n.id === 'mha-css' || n.classList.contains('mha-back')) continue;
+        if (/toast|sheet|scrim|modal|back|mha-/i.test(n.className || '')) continue;
+        var cs = getComputedStyle(n);
+        if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+        var r = n.getBoundingClientRect();
+        if (r.width < 24 || r.height < 24 || r.height > 140) continue;
+        if (r.top > vh / 2) need = Math.max(need, vh - r.top);
+      }
+      if (need) {
+        var cur = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+        if (cur < need + 24) document.body.style.paddingBottom = (need + 24) + 'px';
+      }
+    } catch (e) {}
   }
 
   window.MHAuth = {
