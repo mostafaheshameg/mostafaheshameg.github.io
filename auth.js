@@ -280,7 +280,9 @@
   }
   function close() { if (sheet) { sheet.remove(); sheet = null; } }
   function open() {
-    css(); close();
+    css();
+    if (sheet) return;   /* v5: keep the open sheet as-is instead of resetting it */
+    close();
     var msg = el('p', { 'class': 'mha-msg', role: 'status' });
     var back = el('div', { 'class': 'mha-back' });
     var box = el('div', { 'class': 'mha-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'الحساب' });
@@ -289,6 +291,16 @@
     document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
     function show(t, ok) { msg.textContent = t || ''; msg.className = 'mha-msg' + (ok ? ' ok' : ''); }
     function finish(r) { if (r.ok && !r.text) { close(); } else show(r.text, r.ok); }
+    function done(head, text, mail) {   /* v5: clear success screen instead of leaving the login form up */
+      while (box.firstChild) box.removeChild(box.firstChild);
+      box.appendChild(el('h2', { text: head }));
+      var p = el('p', { text: text });
+      box.appendChild(p);
+      if (mail) box.appendChild(el('p', { text: mail, dir: 'ltr', style: 'font-weight:700;color:#0f766e;word-break:break-all' }));
+      var okb = el('button', { type: 'button', 'class': 'mha-b', text: 'تمام' });
+      okb.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); close(); };
+      box.appendChild(okb);
+    }
 
     if (user) {
       box.appendChild(el('h2', { text: 'حسابي' }));
@@ -346,7 +358,11 @@
         show('');
         var e = em.value.trim(), p = pw.value;
         if (!e) { show(MSG['auth/invalid-email']); return; }
-        (mode === 'in' ? emailIn(e, p) : emailUp(e, p)).then(finish);
+        var up = (mode === 'up');
+        (up ? emailUp(e, p) : emailIn(e, p)).then(function (r) {
+          if (r && r.ok && up) done('اتعمل حسابك', r.text || 'اتعمل حسابك.', e);
+          else finish(r);
+        });
       };
       sw.onclick = function () {
         mode = mode === 'in' ? 'up' : 'in';
