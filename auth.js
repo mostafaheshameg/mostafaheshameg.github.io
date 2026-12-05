@@ -87,10 +87,13 @@
   function differentAccount() {
     try {
       var last = lsGet(lastKey());
-      if (!last || last === user.uid) { lsSet(lastKey(), user.uid); return false; }
-      if (lsGet(askKey(user.uid))) { lsSet(lastKey(), user.uid); return false; }
+      if (!last || last === user.uid) { lsSet(lastKey(), user.uid); lsSet(lastNameKey(), userLabel(user)); return false; }
+      if (lsGet(askKey(user.uid))) { lsSet(lastKey(), user.uid); lsSet(lastNameKey(), userLabel(user)); return false; }
       pendingChoice = true;
-      askSheet();
+      var prev = lsGet(lastNameKey()) || '';
+      /* v11: if the sign-in sheet is on screen (success / "check your email"), let it be read first */
+      if (sheet) { askPending = { label: prev, uid: user.uid }; return true; }
+      askSheet(prev, user.uid);
       return true;
     } catch (e) { return false; }
   }
@@ -120,21 +123,28 @@
     return drop.length;
   }
 
-  function askSheet() {
+  function askSheet(prevLabel, uid) {
     css();
     var back = el('div', { 'class': 'mha-back' });
     var box = el('div', { 'class': 'mha-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'بيانات على الجهاز' });
     back.appendChild(box);
     box.appendChild(el('h2', { text: 'فيه بيانات على الجهاز' }));
-    box.appendChild(el('p', { text: 'الجهاز ده كان مستخدم بحساب تاني، وفيه بيانات محفوظة عليه. تحب تعمل إيه؟' }));
+    box.appendChild(el('p', { text: prevLabel
+      ? ('البيانات اللي على الجهاز دي اتحفظت هنا من حساب ' + prevLabel + '. تحب تعمل إيه؟')
+      : 'الجهاز ده كان مستخدم بحساب تاني، وفيه بيانات محفوظة عليه. تحب تعمل إيه؟' }));
     box.appendChild(el('p', { text: 'مفيش حاجة هتتمسح لوحدها — انت اللي بتختار.' }));
     var keep = el('button', { type: 'button', 'class': 'mha-b', text: 'احتفظ بالبيانات هنا' });
     var fresh = el('button', { type: 'button', 'class': 'mha-b alt', text: 'ابدأ نضيف (بياناتي أنا بس)' });
+    /* v11: the uid is the one captured when the question opened, never the global `user`,
+       which is null until the session settles. */
+    var askUid = uid || (user && user.uid) || null;
     function settle(fn) {
-      lsSet(askKey(user.uid), '1');
-      lsSet(lastKey(), user.uid);
       pendingChoice = false;
       if (back.parentNode) back.parentNode.removeChild(back);
+      if (!askUid) { flash('الجلسة لسه ما استقرّتش. اقفل النافذة وجرّب تدخل تاني.'); return; }
+      lsSet(askKey(askUid), '1');
+      lsSet(lastKey(), askUid);
+      lsSet(lastNameKey(), userLabel(user) || prevLabel || '');
       fn();
     }
     keep.onclick = function () {
@@ -158,7 +168,9 @@
   }
 
   var pendingChoice = false;   /* v7: while the "another account's data" question is open, no push */
+  var askPending = null;       /* v11: the question was due while the sign-in sheet was open */
   function lastKey() { return 'mhauth.last.' + (opts && opts.appId); }
+  function lastNameKey() { return 'mhauth.lastname.' + (opts && opts.appId); }
   function askKey(uid) { return 'mhauth.ask.' + (opts && opts.appId) + '.' + uid; }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -320,6 +332,23 @@
     });
   }
   function isPhoneUser() { return !!(user && /@phone\.mh$/.test(user.email || '')); }
+  /* v11: a human label for whichever account is signed in, safe when the session is still null */
+  function userLabel(u) {
+    try {
+      if (!u) return '';
+      if (/@phone\.mh$/.test(u.email || '')) return '+' + u.email.replace('@phone.mh', '');
+      return u.email || u.displayName || '';
+    } catch (e) { return ''; }
+  }
+  /* v11: say something went wrong instead of leaving the sheet hanging */
+  function flash(text) {
+    try {
+      css();
+      var n = el('div', { 'class': 'mha-flash', role: 'alert', text: text });
+      document.body.appendChild(n);
+      setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 5000);
+    } catch (e) {}
+  }
   function hasGoogle() { return !!(user && (user.providerData || []).some(function (p) { return p.providerId === 'google.com'; })); }
   function phoneText() { return user && user.email ? '+' + user.email.replace('@phone.mh', '') : ''; }
 
@@ -346,6 +375,7 @@
       '.mha-msg{min-height:22px;margin:0 0 8px;font-size:14px;color:#b42318}.mha-msg.ok{color:#0f766e}',
       '.mha-note{margin:6px 0 0;font-size:12.5px;line-height:1.6;color:#6b7a7f}',
       '.mha-sep{display:flex;align-items:center;gap:10px;margin:6px 0 12px;color:#8a979b;font-size:13px}.mha-sep:before,.mha-sep:after{content:"";flex:1;height:1px;background:#d9dfe0}',
+      '.mha-flash{position:fixed;left:12px;right:12px;bottom:16px;z-index:10001;margin:0 auto;max-width:420px;background:#b42318;color:#fff;border-radius:12px;padding:12px 14px;font:600 14px/1.6 system-ui,Tahoma,Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);text-align:center}',
       '@media (prefers-color-scheme:dark){.mha-btn,.mha-sheet{background:#1b2326;color:#eef2f2}.mha-sheet input{background:#222c2f;color:#eef2f2;border-color:#3a484c}.mha-b.alt{background:#1b2326;color:#eef2f2;border-color:#3a484c}.mha-sheet p{color:#a5b3b7}}'
     ].join('');
     document.head.appendChild(st);
@@ -377,7 +407,10 @@
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"></circle><path d="M4.6 20c0-4 3.3-6.3 7.4-6.3S19.4 16 19.4 20"></path></svg><span></span>';
     btn.querySelector('span').textContent = lbl;
   }
-  function close() { if (sheet) { sheet.remove(); sheet = null; } }
+  function close() {
+    if (sheet) { sheet.remove(); sheet = null; }
+    if (askPending) { var a = askPending; askPending = null; setTimeout(function () { askSheet(a.label, a.uid); }, 150); }
+  }
   function open() {
     css();
     if (sheet) return;   /* v5: keep the open sheet as-is instead of resetting it */
