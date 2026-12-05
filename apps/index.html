@@ -428,7 +428,78 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 <script>
 try{ MHAuth.init({ appId:"hub", getData:function(){ return {}; }, applyData:function(){} }); }catch(e){}
 </script>
-  <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>
+  <div class="app" style="display:block;margin-top:14px">
+    <div class="name" style="margin-bottom:4px">بياناتي</div>
+    <div class="desc" style="margin-bottom:10px">احفظ بيانات كل التطبيقات في ملف واحد على جهازك، وارجعها على أي موبايل جديد.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="mhbkSave" style="flex:1;min-width:140px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer">احفظ بياناتي كلها</button>
+      <button id="mhbkLoad" style="flex:1;min-width:140px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer">رجّع بياناتي</button>
+    </div>
+    <div id="mhbkNote" style="font-size:12.5px;color:var(--ink2);margin-top:8px;min-height:16px"></div>
+  </div>
+  <footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a></footer>
 </div>
+
+<script>
+(function(){
+  var NOTE=document.getElementById('mhbkNote');
+  function ar(n){return String(n).replace(/[0-9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-48+1632)});}
+  function note(m){ if(NOTE) NOTE.textContent=m; }
+  function skip(k){ return /token|auth|session|password|firebase|^_/i.test(k) || k==='mh_ann_seen'; }
+  function collect(){
+    var o={},n=0;
+    try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!k||skip(k))continue; var v=localStorage.getItem(k); if(v==null)continue; o[k]=v; n++; } }catch(e){}
+    return {o:o,n:n};
+  }
+  function fname(){ var d=new Date(); return 'mh-data-'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json'; }
+  function save(){
+    var c=collect();
+    if(!c.n){ note('مفيش بيانات محفوظة في المتصفح ده لسه.'); return; }
+    var payload={app:'mh-hub',v:1,saved:new Date().toISOString(),apps:c.n,data:c.o};
+    var txt=JSON.stringify(payload);
+    try{
+      var b=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
+      a.href=u;a.download=fname();document.body.appendChild(a);a.click();
+      setTimeout(function(){a.remove();URL.revokeObjectURL(u);},1500);
+      note('اتحفظت نسخة فيها '+ar(c.n)+' تطبيق.');
+    }catch(e){ note('المتصفح مش بيسمح بالتنزيل.'); }
+  }
+  function sheet(msg,ok){
+    var s=document.createElement('div');
+    s.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9999';
+    s.innerHTML='<div style="background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font:inherit"><div style="font-weight:800;margin-bottom:6px">رجّع بياناتي؟</div><div style="font-size:13px;color:var(--ink2);line-height:1.7">'+msg+'</div><div style="display:flex;gap:8px;margin-top:14px"><button id="mhbkYes" style="flex:1;min-height:44px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700">رجّع</button><button id="mhbkNo" style="flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700">لأ</button></div></div>';
+    s.addEventListener('click',function(e){ if(e.target===s) s.remove(); });
+    document.body.appendChild(s);
+    s.querySelector('#mhbkNo').onclick=function(){ s.remove(); };
+    s.querySelector('#mhbkYes').onclick=function(){ s.remove(); ok(); };
+  }
+  function load(){
+    var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.id='mhbkFile';inp.style.display='none';
+    document.body.appendChild(inp);
+    inp.addEventListener('change',function(){
+      var f=inp.files&&inp.files[0]; if(!f) return;
+      var r=new FileReader();
+      r.onload=function(){
+        var o; try{ o=JSON.parse(String(r.result)); }catch(e){ note('الملف مش مقروء.'); return; }
+        var d=o&&o.data?o.data:null;
+        if(!d||typeof d!=='object'){ note('ده مش ملف نسخة بتاع التطبيقات.'); return; }
+        var keys=Object.keys(d).filter(function(k){ return !skip(k); });
+        if(!keys.length){ note('الملف فاضي.'); return; }
+        sheet('الملف فيه '+ar(keys.length)+' تطبيق. بياناتك الحالية هتتحل محلّها. بعد الرجوع، اقفل أي تطبيق مفتوح وافتحه تاني عشان يقرا بياناته.', function(){
+          var okc=0;
+          keys.forEach(function(k){ try{ localStorage.setItem(k, d[k]); okc++; }catch(e){} });
+          note('رجعت بيانات '+ar(okc)+' تطبيق. اقفل التطبيقات المفتوحة وافتحها تاني.');
+        });
+      };
+      r.readAsText(f);
+      setTimeout(function(){ try{ inp.remove(); }catch(e){} },60000);
+    });
+    inp.click();
+  }
+  var S=document.getElementById('mhbkSave'), L=document.getElementById('mhbkLoad');
+  if(S) S.addEventListener('click',save);
+  if(L) L.addEventListener('click',load);
+})();
+</script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b3d2e">
 <meta name="robots" content="noindex,nofollow">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <title>تحليل الماتش (تجريبي)</title>
 <script>
@@ -177,7 +177,7 @@ footer{margin-top:auto;text-align:center;font-size:12px;color:#7fb39d;padding:16
   <div id="shareOut" style="margin-top:6px"></div>
 </div>
 </main>
-<footer><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><br><a href="/terms.html" style="color:inherit">الشروط والخصوصية</a><br>قد يعرض التطبيق إعلانات من طرف ثالث.</footer>
+<footer><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><br><a href="/terms.html" style="color:inherit">الشروط والخصوصية</a><br>قد يعرض التطبيق إعلانات من طرف ثالث.</footer>
 <video id="vid" muted playsinline preload="auto"></video>
 <script>
 const $=id=>document.getElementById(id);
@@ -846,7 +846,7 @@ function sharePlayer(s){
   if(s.lostPct>0.1){g.fillStyle='#e8c872';g.font='14px system-ui,sans-serif';g.fillText('اللاعب كان مش ظاهر '+ar(Math.round(s.lostPct*100))+'٪ من الوقت، فالأرقام أقل من الحقيقي.',W2-24,y+10);y+=34}
   g.fillStyle='#7fb39d';g.font='13px system-ui,sans-serif';
   g.fillText('أرقام تقريبية من تتبع الفيديو على الجهاز.',W2-24,H2-52);
-  g.direction='ltr';g.fillText('© 2026 مصطفى هشام. جميع الحقوق محفوظة.',W2-24,H2-30);g.direction='rtl';
+  g.direction='ltr';g.fillText('© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.',W2-24,H2-30);g.direction='rtl';
   const done=async blob=>{
     const f=new File([blob],'player-card.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
@@ -888,7 +888,7 @@ $('shareImg').onclick=async()=>{
   });
   g.fillStyle='#7fb39d';g.font='13px system-ui,sans-serif';
   g.textAlign='right';g.fillText('أرقام تقريبية من تتبع الفيديو على الجهاز',c.width-24,H-48);
-  g.direction='ltr';g.fillText('© 2026 Mostafa Hesham',c.width-24,H-26);g.direction='rtl';
+  g.direction='ltr';g.fillText('© ٢٠٢٦ Mostafa Hesham',c.width-24,H-26);g.direction='rtl';
   const done=async blob=>{
     const f=new File([blob],'match-summary.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
