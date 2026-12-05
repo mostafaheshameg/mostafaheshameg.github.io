@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "qada-v32";
-const RUNTIME = "qada-rt-v14";
+const VERSION = "qada-v33";
+const RUNTIME = "qada-rt-v15";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/Almarai-ar.woff2", "../fonts/Almarai-700-ar.woff2", "../fonts/Amiri-ar.woff2", "../fonts/Amiri-700-ar.woff2"];
 
 self.addEventListener("install", (e) => {

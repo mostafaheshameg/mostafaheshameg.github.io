@@ -193,7 +193,7 @@ function render(){
  h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button><button class="btn ghost" data-past="1">يوم فات</button></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-shareprog="1" style="width:100%">ابعت تقدمك</button></div></div>';
  if(st.log.length){var L=st.log.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});h+='<div class="card"><h2>السجل</h2>';
   L.forEach(function(e){var y=st.yr.filter(function(z){return z.id===e.y;})[0];h+='<button class="sv" data-log="'+e.id+'"><span class="t"><b>'+dt(e.d)+'</b><small>'+(e.k==="q"?"قضاء"+(y?" · "+esc(y.l):""):"تطوع")+'</small></span></button>';});h+='</div>';}
- h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+=bkpCard()+'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}
@@ -233,6 +233,48 @@ document.addEventListener("click",function(ev){var t=ev.target,x;
 });
 function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
 window.__t={done:done,totals:totals};
+function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function bkpCard(){return '<div class="card"><h2>نسخة احتياطية</h2><p class="hint" style="margin:0 0 4px">احفظ أيامك وخططك في ملف، وارجعها في أي وقت.</p><div class="row"><button class="btn ghost" id="bkpSave" style="white-space:nowrap;padding:0 10px;font-size:14px">احفظ نسخة</button><button class="btn ghost" id="bkpRestore" style="white-space:nowrap;padding:0 10px;font-size:14px">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>';}
+function bkpSave(){var blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="qada-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);if(!document.querySelector(".sheet"))toast("النسخة نزلت");}
+function bkpRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(k)+'</span><b>'+v+'</b></div>';}
+function bkpCheck(o){
+  if(!o||typeof o!=="object"||!Array.isArray(o.yr)||!Array.isArray(o.log))return {ok:false,msg:"الملف ده مش نسخة من قضاء الصيام"};
+  var badY=o.yr.some(function(y){return !y||!isFinite(+y.n);});
+  var badL=o.log.some(function(e){return !e||typeof e.d==="undefined";});
+  if(badY||badL)return {ok:false,msg:"في بيانات ناقصة أو مش مظبوطة في الملف"};
+  var t0=st;st={yr:o.yr,log:o.log,plan:Array.isArray(o.plan)?o.plan:[]};var T;try{T=totals();}catch(e){T=null;}st=t0;
+  var rows=bkpRow("السنين المسجلة",ai(o.yr.length));
+  if(T)rows+=bkpRow("باقي عليك",daysWord(T.left).trim())+bkpRow("أيام صيام مسجلة",ai(T.q))+bkpRow("أيام فطر مسجلة",ai(T.v));
+  return {ok:true,rows:rows};
+}
+function bkpApply(o){
+  var snap=JSON.stringify(st);
+  st=o;if(!Array.isArray(st.plan))st.plan=[];
+  save();close();render();
+  toast("النسخة رجعت","تراجع",function(){st=JSON.parse(snap);save();render();});
+}
+function bkpRestore(file){
+  var rd=new FileReader();
+  rd.onload=function(){
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}
+    var c=bkpCheck(o);
+    if(!c.ok){toast(c.msg);return;}
+    window.__bkpO=o;
+    document.querySelectorAll(".toast").forEach(function(e){e.remove();});
+    sheet('<h3>استرجاع نسخة</h3><div style="margin:10px 0 6px">'+c.rows+'</div><p class="hint" style="margin:10px 0 0">البيانات اللي في التطبيق هتتستبدل باللي في الملف، وتقدر ترجعها بالتراجع بعدين.</p><div class="row"><button class="btn" id="bkpOk">استبدل</button><button class="btn ghost" id="bkpNo">إلغاء</button></div>');
+  };
+  rd.onerror=function(){toast("مش قادر أقرا الملف");};
+  rd.readAsText(file);
+}
+document.addEventListener("click",function(e){
+ if(e.target.closest("#bkpSave")){bkpSave();return;}
+ if(e.target.closest("#bkpRestore")){var bf=document.getElementById("bkpFile");if(bf)bf.click();return;}
+ if(e.target.closest("#bkpOk")){if(window.__bkpO)bkpApply(window.__bkpO);return;}
+ if(e.target.closest("#bkpNo")){close();return;}
+});
+document.addEventListener("change",function(e){
+ if(e.target&&e.target.id==="bkpFile"){var f=e.target.files&&e.target.files[0];if(f)bkpRestore(f);e.target.value="";}
+});
 load();render();
 })();
 </script>
