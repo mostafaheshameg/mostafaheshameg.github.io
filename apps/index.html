@@ -53,6 +53,13 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 .searchbox{margin-top:8px;display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:12px 14px;border-radius:14px;min-height:46px}
 .searchbox::placeholder{color:var(--ink2)}
 .nores{display:none;color:var(--ink2);font-size:14px;text-align:center;padding:24px 8px}
+.today{margin:0 0 12px}
+.today .tdbox{background:var(--accent-soft);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.today .tdh{font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:8px;letter-spacing:.3px}
+.today .tdline{font-size:14.5px;font-weight:800;color:var(--ink);margin:0 0 10px;line-height:1.6}
+.today .tdapps{display:flex;gap:8px;flex-wrap:wrap}
+.today a.tda{display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;padding:9px 12px;border-radius:999px;min-height:40px}
+.today a.tdm{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 <style id="hubfix">@media (max-width:480px){
 .app{flex-wrap:wrap}
@@ -69,6 +76,7 @@ a.app-link .tag{grid-area:tag;justify-self:start;align-self:center}
 <div class="wrap">
   <h1><img src="hub-icon.svg" alt="" width="40" height="40" style="vertical-align:-8px;margin-left:8px">التطبيقات</h1>
   <p class="lead">تطبيقات عربية بسيطة، خفيفة، وبتشتغل على أي موبايل.</p>
+<div class="today" id="today" hidden></div>
 <div class="filters" id="filters">
   <div class="chips" role="tablist" aria-label="تصنيفات التطبيقات">
     <button class="chip on" data-cat="all" role="tab">الكل</button>
@@ -604,6 +612,61 @@ document.getElementById('filters').addEventListener('click',function(e){
 });
 q.addEventListener('input',apply);
 apply();
+})();
+</script>
+<script>
+(function(){
+  var box=document.getElementById('today'); if(!box) return;
+  var CLUBS={"inter milan": "إنتر", "inter": "إنتر", "ac milan": "ميلان", "milan": "ميلان", "juventus": "يوفنتوس", "napoli": "نابولي", "roma": "روما", "lazio": "لاتسيو", "atalanta": "أتالانتا", "fiorentina": "فيورنتينا", "bologna": "بولونيا", "torino": "تورينو", "genoa": "جنوى", "lecce": "ليتشي", "frosinone": "فروزينوني", "como": "كومو", "cagliari": "كالياري", "udinese": "أودينيزي", "sassuolo": "ساسولو", "parma": "بارما", "pisa": "بيزا", "cremonese": "كريمونيزي", "verona": "فيرونا", "empoli": "إمبولي", "real madrid": "ريال مدريد", "barcelona": "برشلونة", "atletico madrid": "أتلتيكو", "athletic club": "أتلتيك بلباو", "real sociedad": "ريال سوسيداد", "villarreal": "فياريال", "real betis": "بيتيس", "sevilla": "إشبيلية", "valencia": "فالنسيا", "celta vigo": "سيلتا فيجو", "osasuna": "أوساسونا", "rayo vallecano": "رايو فايكانو", "getafe": "خيتافي", "mallorca": "مايوركا", "girona": "جيرونا", "espanyol": "إسبانيول", "alaves": "ألافيس", "levante": "ليفانتي", "elche": "إلتشي", "oviedo": "أوفييدو", "man city": "مانشستر سيتي", "manchester city": "مانشستر سيتي", "man united": "مانشستر يونايتد", "manchester united": "مانشستر يونايتد", "liverpool": "ليفربول", "arsenal": "أرسنال", "chelsea": "تشيلسي", "tottenham": "توتنهام", "newcastle": "نيوكاسل", "aston villa": "أستون فيلا", "brighton": "برايتون", "west ham": "وست هام", "everton": "إيفرتون", "fulham": "فولهام", "crystal palace": "كريستال بالاس", "brentford": "برينتفورد", "wolves": "وولفرهامبتون", "bournemouth": "بورنموث", "nottingham forest": "نوتنجهام", "leeds united": "ليدز", "sunderland": "سندرلاند", "burnley": "بيرنلي", "hull city": "هال سيتي", "ipswich town": "إبسويتش", "coventry city": "كوفنتري", "leicester": "ليستر", "bayern munich": "بايرن ميونخ", "dortmund": "دورتموند", "borussia dortmund": "دورتموند", "leipzig": "لايبزيج", "leverkusen": "ليفركوزن", "stuttgart": "شتوتجارت", "eintracht frankfurt": "أينتراخت فرانكفورت", "frankfurt": "فرانكفورت", "werder bremen": "فيردر بريمن", "freiburg": "فرايبورج", "hoffenheim": "هوفنهايم", "mainz": "ماينز", "augsburg": "أوجسبورج", "wolfsburg": "فولفسبورج", "union berlin": "يونيون برلين", "gladbach": "جلادباخ", "schalke": "شالكه", "s04": "شالكه", "elversberg": "إلفرسبيرج", "hamburg": "هامبورج", "koln": "كولون", "st pauli": "سانت باولي"}, LEA={"eng.1": "الإنجليزي", "esp.1": "الإسباني", "ita.1": "الإيطالي", "ger.1": "الألماني"};
+  var NAMES={aqsati:'أقساطي',gamaeya:'جمعيتي',duyun:'دفتر الديون',zakat:'زكاتي',khatma:'ختمة العيلة',qada:'قضاء الصيام',adhan:'أذان',sarkilo:'سعر الكيلو',bayt:'مصاريف البيت'};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function ar(s){return String(s).replace(/[0-9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-48+1632);});}
+  function tm(d){var h=d.getHours(),m=d.getMinutes(),x=h<12?'ص':'م',h12=h%12||12;return h12+':'+(m<10?'0'+m:m)+' '+x;}
+  function club(n){var k=String(n||'').toLowerCase().trim();return CLUBS[k]||'';}
+  function picks(){
+    var now=new Date(),out=[],hm=0;
+    try{hm=+new Intl.DateTimeFormat('en-u-ca-islamic-nu-latn',{month:'numeric'}).format(now);}catch(e){hm=0;}
+    if(hm===9) out=['zakat','khatma','qada'];
+    else if(now.getDate()<=10) out=['aqsati','gamaeya','duyun'];
+    else if(now.getDay()===5) out=['adhan','khatma','qada'];
+    else out=['aqsati','sarkilo','bayt'];
+    return out.slice(0,2);
+  }
+  function show(m){
+    var A=club(m.a),B=club(m.b),line;
+    line=(A&&B)?('أقرب ماتش: '+A+' ضد '+B):('أقرب ماتش: الدوري '+esc(LEA[m.lg]||''));
+    var h='<div class="tdbox"><div class="tdh">النهارده</div>';
+    h+='<div class="tdline">'+line+' · <span style="white-space:nowrap">'+ar(tm(new Date(m.t)))+'</span></div>';
+    h+='<div class="tdapps"><a class="tda tdm" href="tawaqqa/">توقّع النتيجة</a>';
+    picks().forEach(function(k){if(NAMES[k])h+='<a class="tda" href="'+k+'/">'+NAMES[k]+'</a>';});
+    h+='</div></div>';
+    box.innerHTML=h;box.hidden=false;
+  }
+  function go(){
+    var stop=false,ac=window.AbortController?new AbortController():null;
+    var t=setTimeout(function(){stop=true;if(ac)try{ac.abort();}catch(e){}},2600);
+    var now=new Date(),p=function(n){return String(n).padStart(2,'0')},ds=now.getFullYear()+p(now.getMonth()+1)+p(now.getDate());
+    var LGS=['eng.1','esp.1','ita.1','ger.1'];
+    Promise.all(LGS.map(function(lg){
+      var u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg+'/scoreboard?dates='+ds;
+      return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){return r.json();}).then(function(j){
+        return (j.events||[]).map(function(e){
+          var c=e.competitions&&e.competitions[0]; if(!c) return null;
+          var H=null,A=null;(c.competitors||[]).forEach(function(x){if(x.homeAway==='home')H=x;else A=x;});
+          var st=e.status&&e.status.type&&e.status.type.state;
+          if(!H||!A||st!=='pre') return null;
+          return {a:A.team.shortDisplayName||A.team.displayName,b:H.team.shortDisplayName||H.team.displayName,t:Date.parse(e.date),lg:lg};
+        }).filter(Boolean);
+      }).catch(function(){return [];});
+    })).then(function(rs){
+      clearTimeout(t); if(stop) return;
+      var all=[]; rs.forEach(function(l){all=all.concat(l||[]);});
+      all=all.filter(function(x){return x.t>Date.now()-6e5;}).sort(function(x,y){return x.t-y.t;});
+      if(!all.length){box.hidden=true;return;}
+      show(all[0]);
+    }).catch(function(){box.hidden=true;});
+  }
+  if(document.readyState==='complete') go(); else window.addEventListener('load',go,{once:true});
 })();
 </script>
 </body>
