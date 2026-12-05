@@ -575,7 +575,7 @@ function quoteSlip(cb){
   if(!slip.length){cb&&cb(null);return;}
   var req={sel:slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:oddFor(mm,q.pick)};})};
   var base={};slip.forEach(function(q){var k=q.m+"|"+q.pick;if(QO[k]==null){var mb=mById(q.m);if(mb){var d0=dispOdd(mb,q.pick);if(d0>1)base[k]=d0;}}});
-  api("/quote",req).then(function(j){var ch=[],fill=0;(j.list||[]).forEach(function(x){var k=x.m+"|"+x.pick,had=(QO[k]!=null),old=had?QO[k]:base[k];if(old==null)fill=1;else if(Math.abs(old-x.odd)>1e-9)ch.push({m:x.m,pick:x.pick,from:old,to:x.odd,src:had?null:"card"});QO[k]=x.odd;
+  api("/quote",req).then(function(j){var ch=[],fill=0;(j.list||[]).forEach(function(x){var k=x.m+"|"+x.pick,had=(QO[k]!=null),old=had?QO[k]:base[k];if(!had)fill=1;if(old!=null&&Math.abs(old-x.odd)>1e-9)ch.push({m:x.m,pick:x.pick,from:old,to:x.odd,src:had?null:"card"});QO[k]=x.odd;
       if((x.pick==="h"||x.pick==="d"||x.pick==="a")&&x.odd>1){var mm=mById(x.m);if(mm){mm.mkt=mm.mkt||{};mm.mkt[x.pick]=Math.round(x.odd*MKM*100)/100;}}});cb&&cb(ch,fill);}).catch(function(e){cb&&cb(null,0,e||null);});
 }
 var QCH=null,QFAIL=0,QBIGOK=0,QERR=null;
@@ -1048,6 +1048,8 @@ function slipSheet(){
     closeSheet();tab="bets";render();toast("اتسجل توقعك");
     api("/bet",req).then(function(j){
       applyMe(j);
+      var nb=(st.bets||[])[0];
+      if(nb&&nb.odds!=null&&Math.abs((+nb.odds||0)-tot)>0.005)toast("اتسجل بأودز "+fp(nb.odds)+" بدل "+fp(tot));
       if(agNew.length){try{localStorage.setItem("tawaqqa.ag",JSON.stringify(agSet().concat(agNew).slice(-300)));}catch(e){}}
       render();
     }).catch(function(e){
@@ -1058,7 +1060,8 @@ function slipSheet(){
         api("/sync").then(function(j){applyMe(j);if((st.bets||[]).length>nb0){slip=[];render();toast("اتسجل توقعك");}else{toast("التوقع ماتسجلش، جرّب تاني");}}).catch(function(){toast("مفيش اتصال. اتأكد من «توقعاتي» قبل ما تبعت تاني");});
         return;
       }
-      toast(e&&e.err==="odds_changed"?"الأودز اتغيرت، راجع القسيمة وابعت تاني":(e&&e.err==="settled"?"السوق ده اتحسم، اختار غيره":ERRS[e&&e.err]||"تعذر تسجيل التوقع، جرّب تاني"));
+      if(e&&e.err==="odds_changed"){QCH=null;QFAIL=0;QBIGOK=0;toast("الأودز اتغيرت قبل ما يتسجل، راجع القسيمة");if(slip.length)slipSheet();else render();sync();return;}
+      toast(e&&e.err==="settled"?"السوق ده اتحسم، اختار غيره":(ERRS[e&&e.err]||"تعذر تسجيل التوقع، جرّب تاني"));
       if(e&&(e.err==="odds_changed"||e.err==="suspended"||e.err==="settled"))refresh();
       sync();
     });
