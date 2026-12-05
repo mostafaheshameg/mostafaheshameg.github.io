@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ماتش كورة | لعبة كورة قدم مصرية</title>
-<meta name="description" content="لعبة كورة قدم مصرية على الموبايل: ماتش ٥ ضد ٥، عصاية للحركة وأزرار تمريرة وشوطة، اختار نجمك، خصوم وحارس شاطر بيزيد صعوبته، وقت ونتيجة واحتفال بالجون. شغالة من غير نت من غير نت.">
+<meta name="description" content="لعبة كورة قدم مصرية على الموبايل: ماتش ٥ ضد ٥، عصاية للحركة وأزرار تمريرة وشوطة، اختار نجمك، خصوم وحارس شاطر بيزيد صعوبته، وقت ونتيجة واحتفال بالجون. شغالة من غير نت.">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="ماتش كورة | لعبة كورة قدم مصرية">
 <meta property="og:description" content="العب ماتش كورة ٥ ضد ٥: حرك نجمك بالعصاية، مرر وشوّت، واجيب جوان على الخصم. لعبة خفيفة شغالة من غير نت.">
@@ -312,7 +312,13 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
           <b><svg class="ic"><use href="#i-shop"/></svg> كشك الحارة - نقطك: <span id="crCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
           <div id="shopRows"></div>
         </div>
-        <p style="text-align:center;font-size:.75rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. كل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي سيرفر.</p>
+        <p style="text-align:center;font-size:.75rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. كل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي مكان.</p>
+        <p class="desc">لعبة كورة قدم مصرية: ماتش ٥ ضد ٥ بعصاية وأزرار تمريرة وشوطة، اختار نجمك المفضل، العب ضد خصم وحارس شاطر بيزيد صعوبته معاك. أعلى نتيجة بتتحفظ على موبايلك، وبتشتغل من غير نت.</p>
+        <footer class="panel-foot">
+          <span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span>
+          <a href="/terms.html">الشروط والخصوصية</a>
+          <span>قد يعرض التطبيق إعلانات من طرف ثالث.</span>
+        </footer>
         <div id="mh-home-ad" style="margin:10px 0 0;min-height:64px;overflow:hidden"></div>
       </div>
     </div>
@@ -502,8 +508,15 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
     </div>
   </div>
 
-  <p class="desc">لعبة كورة قدم مصرية: ماتش ٥ ضد ٥ بعصاية وأزرار تمريرة وشوطة، اختار نجمك المفضل، العب ضد خصم وحارس شاطر بيزيد صعوبته معاك. أعلى نتيجة بتتحفظ على موبايلك، وبتشتغل من غير نت من غير نت.</p>
-  <footer><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="color:inherit;display:inline-block;padding:15px 10px;margin:-15px -10px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></footer>
+  <style id="mt-foot">
+    footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 12px 20px;line-height:1.6;text-align:center;}
+    footer>span,footer>a{display:block;margin:0!important;padding:5px 8px!important;font-size:.75rem;line-height:1.6;white-space:normal;}
+    footer>a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor;}
+    #startOv .desc{margin:10px 0 0;padding:0 8px;font-size:.7rem;line-height:1.6;opacity:.9;text-align:center;}
+    .panel-foot{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px 0 0;padding:8px 0 2px;border-top:1px solid rgba(0,0,0,.09);line-height:1.5;text-align:center;}
+    .panel-foot>span,.panel-foot>a{display:block;margin:0!important;padding:3px 10px!important;font-size:.68rem;line-height:1.55;white-space:normal;}
+    .panel-foot>a{display:flex;align-items:center;justify-content:center;min-height:34px;padding:6px 12px!important;color:#00695c;text-decoration:underline;text-underline-offset:3px;}
+  </style>
 </div>
 
 <script>
@@ -3760,7 +3773,7 @@ function micToggle(){
     flash('المايك شغال: اكفخ أو صفّر وزميلك هيتحرك ');
     comment('المايك شغال.. نادِ زمايلك زي الحارة الحقيقية');
   }).catch(function(){
-    flash('المايك مقفول.. اسمح بيه من المتصفح لو حبيت ');
+    flash('المايك مقفول.. اسمح بيه وجرّب تاني ');
   });
 }
 function micStop(){
