@@ -34,15 +34,15 @@
     'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة.',
     'auth/wrong-password': 'البريد أو كلمة المرور غير صحيحة.',
     'auth/user-not-found': 'مفيش حساب بالبريد ده.',
-    'auth/too-many-requests': 'محاولات كتير. استنى شوية وحاول تاني.',
+    'auth/too-many-requests': 'محاولات كتير. استنى شوية وجرّب تاني.',
     'auth/network-request-failed': 'مفيش اتصال بالإنترنت.',
     'auth/popup-closed-by-user': 'اتقفلت نافذة جوجل قبل ما تكمل.',
-    'auth/popup-blocked': 'المتصفح منع نافذة جوجل. اسمح بالنوافذ وحاول تاني.',
+    'auth/popup-blocked': 'الموبايل منع نافذة جوجل. جرّب تاني واسمح للنوافذ.',
     'auth/operation-not-allowed': 'الطريقة دي لسه مش متفعّلة.',
-    'auth/web-storage-unsupported': 'المتصفح ده مانع التخزين. جرّب متصفح تاني أو سجّل بالبريد.',
-    'auth/unauthorized-domain': 'الدومين ده مش مسموح له بتسجيل الدخول.'
+    'auth/web-storage-unsupported': 'التخزين مقفول على الجهاز ده. جرّب تفتح الصفحة من تطبيق تاني أو سجّل بالبريد.',
+    'auth/unauthorized-domain': 'تسجيل الدخول مش متاح على اللينك ده. افتح التطبيق من لينكه الرسمي.'
   };
-  function errText(e) { return (e && MSG[e.code]) || 'حصلت مشكلة. حاول تاني.'; }
+  function errText(e) { return (e && MSG[e.code]) || 'حصلت مشكلة. جرّب تاني.'; }
 
   function load() {
     if (auth) return Promise.resolve(true);
@@ -141,7 +141,7 @@
     function settle(fn) {
       pendingChoice = false;
       if (back.parentNode) back.parentNode.removeChild(back);
-      if (!askUid) { flash('الجلسة لسه ما استقرّتش. اقفل النافذة وجرّب تدخل تاني.'); return; }
+      if (!askUid) { flash('الدخول لسه بيتظبط. استنى ثانية واقفل الصفحة وجرّب تدخل تاني.'); return; }
       lsSet(askKey(askUid), '1');
       lsSet(lastKey(), askUid);
       lsSet(lastNameKey(), userLabel(user) || prevLabel || '');
@@ -163,7 +163,7 @@
     };
     box.appendChild(keep);
     box.appendChild(fresh);
-    box.appendChild(el('p', { 'class': 'mha-note', text: 'لو اخترت «ابدأ نضيف»، البيانات اللي على الجهاز هتتشال. اللي على السحابة مش بيتأثر.' }));
+    box.appendChild(el('p', { 'class': 'mha-note', text: 'لو اخترت «ابدأ نضيف»، البيانات اللي على الجهاز هتتشال. اللي على حسابك مش هيتأثر.' }));
     document.body.appendChild(back);
   }
 
@@ -279,11 +279,11 @@
     var m = {
       net: 'مفيش اتصال بالإنترنت.', phone: 'رقم الموبايل مش صحيح. اكتبه زي 01012345678.',
       pin: 'الرقم السري لازم يكون ٦ أرقام على الأقل (أرقام بس).', exists: 'الرقم ده مسجّل قبل كده. سجّل دخولك.',
-      nouser: 'مفيش حساب بالرقم ده. اعمل حساب جديد.', nf: 'حصلت مشكلة. حاول تاني.', json: 'حصلت مشكلة. حاول تاني.'
+      nouser: 'مفيش حساب بالرقم ده. اعمل حساب جديد.', nf: 'حصلت مشكلة. جرّب تاني.', json: 'حصلت مشكلة. جرّب تاني.'
     };
     if (j && j.err === 'bad') return 'الرقم أو الرقم السري غلط' + (j.left != null ? ' (باقي ' + j.left + ' محاولات).' : '.');
-    if (j && j.err === 'locked') return 'محاولات كتير. استنى ' + (j.mins || 15) + ' دقيقة وحاول تاني.';
-    return (j && m[j.err]) || 'حصلت مشكلة. حاول تاني.';
+    if (j && j.err === 'locked') return 'محاولات كتير. استنى ' + (j.mins || 15) + ' دقيقة وجرّب تاني.';
+    return (j && m[j.err]) || 'حصلت مشكلة. جرّب تاني.';
   }
   function fbWith(j) {
     return ensure().then(function (ok) {
@@ -500,9 +500,9 @@
       g.onclick = function () { show(''); google().then(finish); };
       box.appendChild(g);
       if (inApp()) {
-        var note = el('p', { text: 'أنت فاتح الصفحة جوه تطبيق (واتساب أو غيره). جوجل ممكن ما تشتغلش هنا. افتح الرابط في متصفح الموبايل (Chrome أو Safari)، أو سجّل بالبريد تحت.' });
+        var note = el('p', { text: 'أنت فاتح الصفحة جوه تطبيق (زي واتساب). جوجل مش هيشتغل هنا. افتح الرابط في Chrome أو Safari، أو سجّل بالبريد تحت.' });
         var cp = el('button', { type: 'button', 'class': 'mha-link', text: 'نسخ رابط الصفحة' });
-        cp.onclick = function () { var u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { show('اتنسخ الرابط. الصقه في المتصفح.', true); }, function () { show(u, true); }); };
+        cp.onclick = function () { var u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { show('اتنسخ الرابط. الصقه في Chrome أو Safari.', true); }, function () { show(u, true); }); };
         box.appendChild(note); box.appendChild(cp);
       }
       box.appendChild(el('div', { 'class': 'mha-sep', text: 'أو' }));
