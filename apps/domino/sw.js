@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "domino-v227";
+const VERSION = "domino-v228";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/auth.js", "/mh-extras.js?v=12", "/mh-notify.js?v=3", "/mh-admin.js"];
-const RUNTIME = "domino-rt-v181";
+const RUNTIME = "domino-rt-v182";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f))).then(() => c.add("../mh-ads.js").catch(() => {}))).catch(() => {}).then(() => self.skipWaiting()));
