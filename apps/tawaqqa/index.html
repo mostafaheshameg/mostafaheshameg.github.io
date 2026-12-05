@@ -1312,7 +1312,8 @@ function fbUp(ms){
 }
 var LMAP={"auth/wrong-password":"كلمة المرور غلط","auth/invalid-credential":"البريد أو كلمة المرور غلط","auth/invalid-login-credentials":"البريد أو كلمة المرور غلط","auth/user-not-found":"مفيش حساب بالبريد ده","auth/invalid-email":"اكتب بريد صحيح","auth/missing-password":"اكتب كلمة المرور","auth/too-many-requests":"محاولات كتير، استنى شوية وجرّب","auth/network-request-failed":"النت وقع. اتأكد من الاتصال وجرّب تاني","auth/user-disabled":"الحساب ده موقوف","auth/operation-not-allowed":"الدخول بالبريد مش مفعّل"};
 function tqLogin(){
-  var em=document.querySelector(".mha-sheet input[type=email]"),pw=document.querySelector(".mha-sheet input[type=password]");
+  var em=document.querySelector(".mha-sheet input[type=email]");
+  var pw=em&&em.parentNode?em.parentNode.querySelector("input[type=password]"):null;
   var email=em?(em.value||"").trim():"",pass=pw?(pw.value||""):"";
   if(!email||!pass){mhMsg(email?"اكتب كلمة المرور":"اكتب بريدك وكلمة المرور",false);return;}
   mhMsg("بندخّلك…",true);
@@ -1342,7 +1343,7 @@ document.addEventListener("click",function(ev){
   var tx=(b.textContent||"").trim();
   if(tx==="دخول"){
     var em=document.querySelector(".mha-sheet input[type=email]");
-    if(!em||!em.offsetParent)return;
+    if(!em||!em.getClientRects().length)return;
     ev.preventDefault();ev.stopPropagation();tqLogin();return;
   }
   if(tx.indexOf("إنشاء حساب")>-1||tx.indexOf("المتابعة بحساب جوجل")>-1)loginWatch();
