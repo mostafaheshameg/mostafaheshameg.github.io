@@ -139,7 +139,7 @@ function render(){
  st.it.forEach(function(e){h+='<button class="mk" data-it="'+e.id+'"><span class="t">'+esc(e.n||"درجة")+'</span><span class="a"><b>'+fmt(e.g)+'</b> من '+fmt(e.o)+'</span></button>';});
  h+='<div class="row"><button class="btn ghost" data-add="1">+ درجة</button>'+(st.it.length?'<button class="btn ghost" data-sh="1">ابعت درجاتك</button>':'')+'</div></div>';
  h+='<div class="card"><h2>عايز أجيب كام في آخر امتحان</h2><div class="three2"><div><label>الهدف ٪</label><input id="tp" inputmode="decimal" aria-label="الهدف بالنسبة المئوية" value="'+esc(st.t.p)+'"></div><div><label>اللي فاضل ٪</label><input id="tw" inputmode="decimal" aria-label="نسبة اللي فاضل" value="'+esc(st.t.w)+'"></div><div><label>الامتحان من</label><input id="to" inputmode="decimal" aria-label="الامتحان من كام" value="'+esc(st.t.o)+'"></div></div><div class="hint" style="margin-top:8px">مثال: هدف ٨٥٪، فاصل ٤٠٪، الامتحان من ١٠٠</div><div id="rs">'+result()+'</div><div class="hint">اللي فاضل = نسبة الامتحان الجاي (أو الباقي كله) من الدرجة النهائية. الدرجات اللي فوق بتتحسب على الباقي.</div>'+simBlock()+'</div>';
- h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+=bkpCard()+'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}
@@ -161,6 +161,46 @@ document.addEventListener("click",function(ev){var t=ev.target,x;
 });
 document.addEventListener("input",function(ev){var i=ev.target;if(i.id==="tp"||i.id==="tw"||i.id==="to"){st.t={p:document.getElementById("tp").value,w:document.getElementById("tw").value,o:document.getElementById("to").value};save();document.getElementById("rs").innerHTML=result();}});
 function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
+function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function bkpCard(){return '<div class="card"><h2>نسخة احتياطية</h2><p class="in" style="margin:0 0 4px">احفظ درجاتك وهدفك في ملف، وارجعهم في أي وقت.</p><div class="row"><button class="btn ghost" id="bkpSave" style="white-space:nowrap;padding:0 10px;font-size:14px">احفظ نسخة</button><button class="btn ghost" id="bkpRestore" style="white-space:nowrap;padding:0 10px;font-size:14px">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>';}
+function bkpSave(){var blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="daragat-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("النسخة نزلت");}
+function bkpRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(k)+'</span><b>'+v+'</b></div>';}
+function bkpCheck(o){
+  if(!o||typeof o!=="object"||!Array.isArray(o.it))return {ok:false,msg:"الملف ده مش نسخة من حاسبة الدرجات"};
+  var bad=o.it.some(function(e){return !e||!isFinite(+e.g)||!isFinite(+e.o);});
+  if(bad)return {ok:false,msg:"في درجة ناقصة أو مش مظبوطة في الملف"};
+  var t0=st;st={it:o.it,t:o.t||{p:"",w:"",o:""},sim:o.sim};var S;try{S=sums();}catch(e){S=null;}st=t0;
+  var rows=bkpRow("عدد الدرجات",ai(o.it.length));
+  if(S&&S.o>0)rows+=bkpRow("مجموعك",fmt(S.g)+" من "+fmt(S.o))+bkpRow("نسبتك",fmt(S.p)+"٪");
+  return {ok:true,rows:rows};
+}
+function bkpApply(o){
+  var snap=JSON.stringify(st);
+  st=o;if(!st.t)st.t={p:"",w:"",o:""};if(typeof st.sim!=="number")st.sim=80;
+  save();close();render();
+  toast("النسخة رجعت","تراجع",function(){st=JSON.parse(snap);save();render();});
+}
+function bkpRestore(file){
+  var rd=new FileReader();
+  rd.onload=function(){
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}
+    var c=bkpCheck(o);
+    if(!c.ok){toast(c.msg);return;}
+    window.__bkpO=o;
+    sheet('<h3>استرجاع نسخة</h3><div style="margin:10px 0 6px">'+c.rows+'</div><p class="in" style="margin:10px 0 0">الدرجات والهدف اللي في التطبيق هيتستبدلوا باللي في الملف، وتقدر ترجعهم بالتراجع بعدين.</p><div class="row"><button class="btn" id="bkpOk">استبدل</button><button class="btn ghost" id="bkpNo">إلغاء</button></div>');
+  };
+  rd.onerror=function(){toast("مش قادر أقرا الملف");};
+  rd.readAsText(file);
+}
+document.addEventListener("click",function(e){
+ if(e.target.closest("#bkpSave")){bkpSave();return;}
+ if(e.target.closest("#bkpRestore")){var bf=document.getElementById("bkpFile");if(bf)bf.click();return;}
+ if(e.target.closest("#bkpOk")){if(window.__bkpO)bkpApply(window.__bkpO);return;}
+ if(e.target.closest("#bkpNo")){close();return;}
+});
+document.addEventListener("change",function(e){
+ if(e.target&&e.target.id==="bkpFile"){var f=e.target.files&&e.target.files[0];if(f)bkpRestore(f);e.target.value="";}
+});
 load();render();
 })();
 </script>
