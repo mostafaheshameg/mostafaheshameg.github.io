@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "taqseet-v29";
-const RUNTIME = "taqseet-rt-v18";
+const VERSION = "taqseet-v30";
+const RUNTIME = "taqseet-rt-v19";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/cairo-arabic.woff2"];
 
 self.addEventListener("install", (e) => {

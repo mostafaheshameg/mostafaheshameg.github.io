@@ -476,7 +476,7 @@ function newPlanSheet(ed){
 
 function bkpAi(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
 function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
-function bkpSave(){var blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="aqsati-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("النسخة نزلت");}
+function bkpSave(){var blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="aqsati-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);if(!document.querySelector(".sheet"))toast("النسخة نزلت");}
 function bkpApply(o){window.__bkpPrev=JSON.stringify(store);store=Object.assign({v:1},o,{plans:o.plans});save();}
 function bkpCheck(o){
   if(!o||typeof o!=="object"||!Array.isArray(o.plans))return {ok:false,msg:"الملف ده مش نسخة من أقساطي"};
@@ -494,6 +494,7 @@ function bkpRestore(file){
     var o;try{o=JSON.parse(r.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
+    document.querySelectorAll(".toast").forEach(function(e){e.remove();});
     openSheet('<h3>استرجاع نسخة</h3><div style="margin:10px 0 6px">'+c.rows+'</div><p style="font-size:12.5px;color:var(--ink2);margin:10px 0 0">النسخة الحالية هتتستبدل باللي في الملف، وتقدر ترجعها بالتراجع بعدين.</p><div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="bkpOk" style="flex:1;min-height:48px">استبدل</button><button class="btn ghost" id="bkpNo" style="flex:1;min-height:48px">إلغاء</button></div>');
     sheetEl.querySelector("#bkpOk").addEventListener("click",function(){bkpApply(o);closeSheet();renderHome();toast("النسخة رجعت","تراجع",function(){store=JSON.parse(window.__bkpPrev);save();renderHome();});});
     sheetEl.querySelector("#bkpNo").addEventListener("click",closeSheet);

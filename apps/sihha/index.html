@@ -59,7 +59,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 footer.site{position:static;margin-top:22px;background:transparent;color:var(--ink3);border-top:1px solid var(--line);font-size:11px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 12px;padding:14px 8px;text-align:center;line-height:1.8}
 footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:var(--ink2);text-decoration:none}
 </style>
-<style id="fs13">header.top p.note,.site-foot,.site-foot span,.site-foot a,.mh-foot-stack,.mh-foot-stack span,.mh-foot-stack a{font-size:13px!important}</style></head>
+<style id="fs13">header.top p.note,.site-foot,.site-foot span,.site-foot a,.mh-foot-stack,.mh-foot-stack span,.mh-foot-stack a{font-size:13px!important}</style><style id="bkpcss">.bkpscrim{position:fixed;inset:0;background:rgba(10,16,20,.5);display:flex;align-items:flex-end;justify-content:center;z-index:60}.bkpsheet{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto}.bkpsheet h3{margin:0 0 8px;font-size:17px}.bkptoast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#101a20;color:#fff;padding:12px 16px;border-radius:14px;font-size:13.5px;z-index:70;display:flex;gap:10px;align-items:center;max-width:92vw}.bkptoast button{border:0;background:transparent;color:#8fb0ff;font:inherit;font-weight:700;cursor:pointer}</style></head>
 <body>
 <div class="wrap">
 <header class="top"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2-5 3.5 11 2.5-6H21"/></svg></span><div><h1>ضغط وسكر</h1><p>سجّل قراءاتك وشوف متوسط الأسبوع</p></div></div>
@@ -116,6 +116,7 @@ footer.site a{display:inline-block;padding:16px 12px;margin:-16px -12px;color:va
 </div>
 </div>
 
+<div class="card"><h2 style="margin:0 0 4px;font-size:16px">نسخة احتياطية</h2><p style="margin:0 0 10px;font-size:13px;color:var(--ink2)">احفظ قراءاتك في ملف، وارجعها في أي وقت.</p><div style="display:flex;gap:10px"><button class="btn ghost" id="bkpSave" style="width:auto;flex:1;margin:0;min-height:48px;white-space:nowrap;font-size:14px;padding:10px">احفظ نسخة</button><button class="btn ghost" id="bkpRestore" style="width:auto;flex:1;margin:0;min-height:48px;white-space:nowrap;font-size:14px;padding:10px">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>
 <footer class="site"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 
 <script>
@@ -349,6 +350,55 @@ if(window.MHAuth){
     if(window.MHAdmin){try{MHAdmin.init({appId:"sihha"});}catch(e){}}
   }catch(e){}
 }
+
+/* ---- نسخة احتياطية ---- */
+function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function bkpToast(msg,act,fn){if(document.querySelector(".bkpscrim"))return;var e=document.createElement("div");e.className="bkptoast";e.innerHTML="<div>"+esc(msg)+"</div>"+(act?'<button type="button">'+esc(act)+'</button>':"");document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
+function bkpOpen(html){bkpClose();document.querySelectorAll(".bkptoast").forEach(function(e){e.remove();});var bg=document.createElement("div");bg.className="bkpscrim";bg.innerHTML='<div class="bkpsheet" role="dialog" aria-modal="true">'+html+'</div>';bg.addEventListener("click",function(e){if(e.target===bg)bkpClose();});document.body.appendChild(bg);}
+function bkpClose(){var e=document.querySelector(".bkpscrim");if(e)e.remove();}
+function bkpRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(k)+'</span><b>'+v+'</b></div>';}
+function bkpSave(){var blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sihha-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);bkpToast("النسخة نزلت");}
+function bkpCheck(o){
+  if(!o||typeof o!=="object"||!Array.isArray(o.en))return {ok:false,msg:"الملف ده مش نسخة من ضغط وسكر"};
+  var bad=o.en.some(function(e){
+    if(!e||(e.t!=="p"&&e.t!=="s"))return true;
+    if(e.t==="p")return !isFinite(+e.s)||!isFinite(+e.b);
+    return !isFinite(+e.v);
+  });
+  if(bad)return {ok:false,msg:"في قراءة ناقصة أو مش مظبوطة في الملف"};
+  var np=o.en.filter(function(e){return e.t==="p";}).length, ns=o.en.filter(function(e){return e.t==="s";}).length;
+  var rows=bkpRow("عدد القراءات",ai(o.en.length))+bkpRow("قراءات الضغط",ai(np))+bkpRow("قراءات السكر",ai(ns));
+  var last=o.en.slice().sort(function(a,b){return a.d<b.d?1:-1;})[0];
+  if(last&&last.d)rows+=bkpRow("آخر قراءة",fmtDt(last.d));
+  return {ok:true,rows:rows};
+}
+function bkpApply(o){
+  var prev=JSON.stringify(st);
+  st={en:o.en};save();render();bkpClose();
+  bkpToast("النسخة رجعت","تراجع",function(){st=JSON.parse(prev);save();render();});
+}
+function bkpRestore(file){
+  var rd=new FileReader();
+  rd.onload=function(){
+    var o;try{o=JSON.parse(rd.result);}catch(e){bkpToast("الملف مش JSON — مش قادر أقراه");return;}
+    var c=bkpCheck(o);
+    if(!c.ok){bkpToast(c.msg);return;}
+    window.__bkpO=o;
+    bkpOpen('<h3>استرجاع نسخة</h3><div style="margin:10px 0 6px">'+c.rows+'</div><p style="margin:10px 0 0;font-size:13px;color:var(--ink2)">القراءات اللي في التطبيق هتتستبدل باللي في الملف، وتقدر ترجعها بالتراجع بعدين.</p><div style="display:flex;gap:10px;margin-top:14px"><button class="btn" id="bkpOk" style="margin:0;flex:1;min-height:48px">استبدل</button><button class="btn ghost" id="bkpNo" style="margin:0;flex:1;min-height:48px">إلغاء</button></div>');
+  };
+  rd.onerror=function(){bkpToast("مش قادر أقرا الملف");};
+  rd.readAsText(file);
+}
+document.addEventListener("click",function(e){
+ if(e.target.closest("#bkpSave")){bkpSave();return;}
+ if(e.target.closest("#bkpRestore")){var bf=document.getElementById("bkpFile");if(bf)bf.click();return;}
+ if(e.target.closest("#bkpOk")){if(window.__bkpO)bkpApply(window.__bkpO);return;}
+ if(e.target.closest("#bkpNo")){bkpClose();return;}
+});
+document.addEventListener("change",function(e){
+ if(e.target&&e.target.id==="bkpFile"){var f=e.target.files&&e.target.files[0];if(f)bkpRestore(f);e.target.value="";}
+});
+
 })();
 </script>
 <script src="/auth.js?v=3"></script>
