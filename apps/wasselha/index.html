@@ -71,7 +71,7 @@ nav a.on{color:var(--accent);background:var(--accent-soft)}
 <script>
 (function(){
 const K='wasselha.v1';
-const D={name:'وصّلها',price:25,area:'المحلة الكبرى',next:1001,orders:[]};
+const D={name:'وصّلها',price:25,area:'',next:1001,orders:[]};
 let S;
 try{S=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=Object.assign({},D)}
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
@@ -103,7 +103,7 @@ function card(o,btn,rep){return '<div class="card"><div class="row"><b>'+ti(o.ty
 function render(){
  const r=route()[0]||'home';
  document.getElementById('appname').textContent=S.name;
- document.getElementById('area').innerHTML=ic('pin',16)+' '+esc(S.area);
+ document.getElementById('area').innerHTML=S.area?ic('pin',16)+' '+esc(S.area):'';
  document.title=S.name;
  document.getElementById('nav').innerHTML=NAV.map(n=>'<a href="#'+n[0]+'" class="'+(n[0]===r?'on':'')+'"><span>'+ic(n[1],24)+'</span>'+n[2]+'</a>').join('');
  const v=document.getElementById('v');let h='';
@@ -137,7 +137,7 @@ function render(){
  }else{
   h='<div class="card"><h2>الإعدادات</h2><label>اسم المشروع</label><input id="sn" value="'+esc(S.name)+'">'+
   '<label>سعر التوصيل (جنيه)</label><input id="sp" inputmode="numeric" value="'+ar(S.price)+'">'+
-  '<label>منطقة العمل</label><input id="sa" value="'+esc(S.area)+'">'+
+  '<label>منطقة العمل</label><input id="sa" value="'+esc(S.area)+'" placeholder="المنطقة">'+
   '<div class="muted" style="margin-top:8px">الطرد بيزيد '+ar(10)+' جنيه على سعر التوصيل.</div>'+
   '<button class="btn" id="sv">حفظ</button></div>'+
   '<div class="card"><button class="btn gray" id="rs" style="margin:0">مسح كل الطلبات</button></div>'+foot;
@@ -160,7 +160,7 @@ function bind(r){
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const o=S.orders.find(x=>x.id==b.dataset.d);o.status=3;o.t3=Date.now();save();toast('تم التوصيل #'+ar(o.id));render()});
  if(r==='settings'){
   q('#sv').onclick=()=>{const p=parseFloat(en(q('#sp').value));if(!(p>0)){toast('اكتب سعر صحيح');return}
-   S.name=q('#sn').value.trim()||'وصّلها';S.price=p;S.area=q('#sa').value.trim()||D.area;save();toast('اتحفظ');render()};
+   S.name=q('#sn').value.trim()||'وصّلها';S.price=p;S.area=q('#sa').value.trim();save();toast('اتحفظ');render()};
   q('#rs').onclick=()=>{if(confirm('تمسح كل الطلبات؟')){S.orders=[];S.next=1001;save();render()}};
  }
 }
