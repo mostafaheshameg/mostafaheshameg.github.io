@@ -402,6 +402,7 @@
     if (!btn) return;
     var lbl = user ? (isPhoneUser() ? phoneText() : (user.displayName || user.email || 'حسابي').split(' ')[0]) : 'تسجيل الدخول';
     btn.setAttribute('dir', isPhoneUser() ? 'ltr' : 'rtl');
+    if (/@/.test(lbl)) btn.setAttribute('data-noar', ''); else btn.removeAttribute('data-noar');
     btn.setAttribute('aria-label', user ? 'حسابي' : 'تسجيل الدخول');
     if (opts.container) { btn.textContent = lbl; return; }
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"></circle><path d="M4.6 20c0-4 3.3-6.3 7.4-6.3S19.4 16 19.4 20"></path></svg><span></span>';
@@ -427,7 +428,7 @@
       while (box.firstChild) box.removeChild(box.firstChild);
       box.appendChild(el('h2', { text: 'أكد بريدك' }));
       box.appendChild(el('p', { text: 'افتح لينك التأكيد اللي بعتناه على بريدك، وبعدها تقدر تستخدم حسابك على أي جهاز.' }));
-      box.appendChild(el('p', { text: mail, dir: 'ltr', style: 'font-weight:700;color:#0f766e;word-break:break-all' }));
+      box.appendChild(el('p', { 'data-noar': '', text: mail, dir: 'ltr', style: 'font-weight:700;color:#0f766e;word-break:break-all' }));
       var vmsg = el('p', { 'class': 'mha-msg', role: 'status' });
       var re = el('button', { type: 'button', 'class': 'mha-b alt', text: 'ابعت لينك التأكيد تاني' });
       re.onclick = function (ev) {
@@ -456,7 +457,7 @@
       box.appendChild(el('h2', { text: head }));
       var p = el('p', { text: text });
       box.appendChild(p);
-      if (mail) box.appendChild(el('p', { text: mail, dir: 'ltr', style: 'font-weight:700;color:#0f766e;word-break:break-all' }));
+      if (mail) box.appendChild(el('p', { 'data-noar': '', text: mail, dir: 'ltr', style: 'font-weight:700;color:#0f766e;word-break:break-all' }));
       var okb = el('button', { type: 'button', 'class': 'mha-b', text: 'تمام' });
       okb.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); close(); };
       box.appendChild(okb);
@@ -464,7 +465,12 @@
 
     if (user) {
       box.appendChild(el('h2', { text: 'حسابي' }));
-      box.appendChild(el('p', { text: (user.displayName ? user.displayName + ' · ' : '') + (isPhoneUser() ? phoneText() : (user.email || '')) + '. بياناتك محفوظة ومتزامنة بين أجهزتك.' }));
+      var accId = isPhoneUser() ? phoneText() : (user.email || '');
+      var accP = el('p', {});
+      if (user.displayName) accP.appendChild(document.createTextNode(user.displayName + ' · '));
+      if (accId) accP.appendChild(el('span', { 'data-noar': '', dir: 'ltr', text: accId }));
+      accP.appendChild(document.createTextNode('. بياناتك محفوظة ومتزامنة بين أجهزتك.'));
+      box.appendChild(accP);
       box.appendChild(msg);
       if (!hasGoogle()) {
         if (isPhoneUser()) box.appendChild(el('p', { text: 'مفيش استرجاع تلقائي لحساب الموبايل. اربط جوجل كنسخة احتياطية عشان لو نسيت الرقم السري وضاع كود الاسترداد.' }));
@@ -558,7 +564,7 @@
     box.innerHTML = '';
     box.appendChild(el('h2', { text: 'كود الاسترداد بتاعك' }));
     box.appendChild(el('p', { text: 'ده الكود الوحيد اللي يرجّع حسابك لو نسيت الرقم السري. بيظهر مرة واحدة بس. اكتبه أو صوّر الشاشة واحفظه في مكان آمن.' }));
-    box.appendChild(el('div', { dir: 'ltr', style: 'font:800 32px/1.4 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;background:#f1f5f5;color:#1f2a2e;border-radius:12px;padding:12px;margin:0 0 10px', text: code.replace(/(\d{4})(\d{4})/, '$1 $2') }));
+    box.appendChild(el('div', { 'data-noar': '', dir: 'ltr', style: 'font:800 32px/1.4 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;background:#f1f5f5;color:#1f2a2e;border-radius:12px;padding:12px;margin:0 0 10px', text: code.replace(/(\d{4})(\d{4})/, '$1 $2') }));
     var m = el('p', { 'class': 'mha-msg', role: 'status' }); 
     var cp = el('button', { type: 'button', 'class': 'mha-b alt', text: 'نسخ الكود' });
     cp.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { m.textContent = 'اتنسخ الكود.'; m.className = 'mha-msg ok'; }, function () { m.textContent = 'انسخه بإيدك من الشاشة.'; m.className = 'mha-msg'; }); };
