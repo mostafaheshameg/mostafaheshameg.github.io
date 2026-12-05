@@ -1180,6 +1180,7 @@ function tqRateLines(bs){
   }
   return h;
 }
+function legMark(s,b,kk){if(b.status!=="won"&&b.status!=="lost")return"";var h=null;if(kk&&kk.hg!=null&&kk.ag!=null){try{h=hit(s.pick,{hg:kk.hg,ag:kk.ag,res:kk.hg>kk.ag?"h":kk.hg<kk.ag?"a":"d",h1:kk.h1!=null?kk.h1:null,a1:kk.a1!=null?kk.a1:null},kk);}catch(e){h=null;}}if(h===null&&(b.sel||[]).length===1)h=(b.status==="won");return h===true?' <span class="legmk ok" style="color:var(--win);font-weight:800">✔</span>':h===false?' <span class="legmk no" style="color:var(--lose);font-weight:800">✘</span>':"";}
 function viewBets(){
   if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
   var ivh=viewInvite();srMark();loadAppStats();
@@ -1194,7 +1195,7 @@ function viewBets(){
     var tg=b.status==="won"?'<span class="tag win">كسبت +'+fp(b.pay)+'</span>':b.status==="lost"?'<span class="tag lose">خسرت</span>':b.status==="void"?'<span class="tag">اتلغت واترجعت النقاط</span>':'<span class="tag">لسه</span>';
     h+='<div class="match"><div class="mt"><span>'+(bDate(b.t)?bDate(b.t)+" · ":"")+(b.sel.length>1?"متعدد "+b.sel.length:"فردي")+' · أودز '+b.odds.toFixed(2)+'</span>'+tg+'</div>';
     b.sel.forEach(function(s){var m=s;var kk=KM[s.m]||{};var sc=(kk.hg!=null&&(kk.done||kk.state==="in"))?' · <b style="color:var(--ink)">'+kk.hg+' - '+kk.ag+'</b>':'';
-    h+='<div class="sel-item"><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+sc+(b.status==="pending"&&s.t?' · '+(KM[s.m]&&KM[s.m].state!=="pre"?'<span style="color:var(--gold)">مقفول</span> · ':'')+whenTxt(s.t):'')+(b.sel.length===1&&agSet().indexOf(s.m+'|'+s.pick)>=0?' · <span style="color:var(--gold)">ضد التيار</span>':'')+'</small></div></div>';});
+    h+='<div class="sel-item"><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+legMark(s,b,kk)+sc+(b.status==="pending"&&s.t?' · '+(KM[s.m]&&KM[s.m].state!=="pre"?'<span style="color:var(--gold)">مقفول</span> · ':'')+whenTxt(s.t):'')+(b.sel.length===1&&agSet().indexOf(s.m+'|'+s.pick)>=0?' · <span style="color:var(--gold)">ضد التيار</span>':'')+'</small></div></div>';});
     var nl=b.status==="won"?'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · كسبت <b style="color:var(--win)">+'+fp(b.pay)+'</b>':
       b.status==="lost"?'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · خسرت':
       b.status==="void"?'اترجعت لك <bdi>'+fp(b.stake)+'</bdi> نقطة':
