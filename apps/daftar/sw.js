@@ -1,7 +1,7 @@
 /* دفتر الحساب - offline first */
-const VERSION = "daftar-v88";
+const VERSION = "daftar-v89";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1"];
-const RUNTIME = "daftar-rt-v35";
+const RUNTIME = "daftar-rt-v36";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
