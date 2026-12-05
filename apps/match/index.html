@@ -174,6 +174,22 @@
   .gbtn.sm .ic{width:1.1em;height:1.1em}
   #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
   .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
+  #btnMic .ic{width:1.5em;height:1.5em;vertical-align:-.35em}
+  .gbtn.sm .ic{width:1.1em;height:1.1em}
   .j-sub .ic,.desc .ic{width:1em;height:1em}
   .pdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin:0 .1em;vertical-align:.05em}
 </style>
@@ -200,7 +216,8 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
     </div>
   </header>
 
-  <div class="scoreboard">
+  <div class="scoreboard" id="sb">
+    <span id="sbLabel" style="display:none;font-size:.72rem;font-weight:800;opacity:.9;">آخر ماتش:</span>
     <span class="team" id="homeName"></span>
     <span class="score"><span id="myScore">٠</span> - <span id="opScore">٠</span></span>
     <span class="clock" id="clock">٠٢:٠٠</span>
@@ -240,18 +257,20 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
     <div class="overlay open" id="startOv">
       <div class="panel">
         <h2>ماتش كورة <svg class="ic"><use href="#i-ball"/></svg></h2>
+        <p id="lastLine" style="display:none;margin:0 0 8px;text-align:center;font-size:.78rem;color:#5b7a68;font-weight:700;"></p>
         <p id="oneLiner" style="margin:0 0 10px;text-align:center;font-size:.86rem;line-height:1.8;color:#1b5e20;font-weight:800;">دقيقة واحدة: حرّك لاعبك بالعصاية واضغط شوطة عشان تسجّل.</p>
         <button class="big-btn" id="quickStartBtn" style="background:#1b5e20;font-size:1.1rem;">ابدأ الماتش <svg class="ic"><use href="#i-ball"/></svg></button>
-        <button id="howBtn" style="display:block;margin:8px auto 0;background:none;border:0;color:#00695c;font-family:inherit;font-size:.85rem;font-weight:800;text-decoration:underline;padding:6px;">طريقة اللعب في ٤ سطور</button>
+        <button id="howBtn" style="display:block;margin:10px auto 0;background:#fff;border:2px solid #00695c;color:#00695c;font-family:inherit;font-size:.9rem;font-weight:800;border-radius:12px;padding:10px 18px;">إزاي تلعب؟ ٤ سطور</button>
         <div id="s7bCard" style="display:none;background:#fff3e0;border:1px solid #ef6c00;border-radius:12px;padding:8px;margin:8px 0 0;">
           <b style="color:#e65100;"><svg class="ic"><use href="#i-swords"/></svg> تحدي الصاحب</b>
           <p id="s7bText" style="margin:4px 0;font-size:.8rem;line-height:1.6;color:#333;"></p>
           <button class="big-btn" id="s7bPlayBtn" style="background:#ef6c00;">العب التحدي <svg class="ic"><use href="#i-swords"/></svg></button>
         </div>
-        <p style="text-align:center;margin:8px 0 0;font-size:.8rem;opacity:.85;">أو ظبط نجمك وملعبك الأول:</p>
+        <p style="text-align:center;margin:10px 0 0;font-size:.8rem;opacity:.85;">ولو عايز، اختار نجمك وملعبك الأول (اختياري)</p>
         <p style="text-align:center;margin:4px 0 0;">اختار نجمك:</p>
         <div class="stars" id="stars"></div>
         <p style="text-align:center;margin:8px 0 2px;font-size:.8rem;">اختار الملعب:</p>
+        <p style="text-align:center;margin:0 0 4px;font-size:.72rem;opacity:.7;">كل ملعب بيلعب غير التاني</p>
         <div id="pitches" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:4px;"></div>
         <button class="big-btn" id="startBtn">ماتش عادي </button>
         <button class="big-btn" id="streetBtn" style="background:#546e7a;">كورة الشوارع <svg class="ic"><use href="#i-wall"/></svg></button>
@@ -658,7 +677,7 @@ soundBtn.addEventListener('click',function(){
   try{ localStorage.setItem(LS_SOUND,soundOn?'on':'off'); }catch(e){}
   if(soundOn) sKick();
 });
-helpBtn.addEventListener('click',function(){ startOv.classList.add('open'); });
+helpBtn.addEventListener('click',function(){ startOv.classList.add('open'); try{ _sbMode=null; sbSync(); }catch(e){} });
 
 /* ---------- بيانات اللعبة (قابلة للتبديل) ---------- */
 //__DATA_START__
@@ -1373,6 +1392,7 @@ function formation(team){
 }
 function newMatch(pitch){
   matchShots=[];
+  try{ _sbMode=null; sbSync(); }catch(e){}
   awayNow=GAME_DATA.awayPool[Math.floor(Math.random()*GAME_DATA.awayPool.length)];
   document.getElementById('awayName').textContent=awayNow;
   document.getElementById('homeName').textContent=GAME_DATA.home;
@@ -3190,7 +3210,8 @@ function endMatch(){
 
 /* ---------- HUD ---------- */
 function updateHud(){
-  myScoreEl.textContent=st.my; opScoreEl.textContent=st.op;
+  try{ sbSync(); }catch(e){}
+  if(_sbMode==='idle'){ try{ sbIdle(); }catch(e){} } else { myScoreEl.textContent=st.my; opScoreEl.textContent=st.op; }
   var tb=document.getElementById('tacBadge');
   if(tb){ var on=st.tactic&&st.tactic!=='balance'&&!st.over; tb.style.display=on?'block':'none'; if(on) tb.innerHTML=icn(TACTICS[st.tactic].ic)+' '+TACTICS[st.tactic].name; }
   var hw=document.getElementById('hypeWrap');
@@ -4043,11 +4064,51 @@ function trimTails(el){
   var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false), n;
   while((n=w.nextNode())) n.nodeValue=n.nodeValue.replace(/^\s+/,'').replace(/\s+$/,'');
 }
+function sbIdle(){
+  try{
+    var sb=document.getElementById('sb'); if(!sb) return;
+    var lm=null; try{ lm=JSON.parse(localStorage.getItem('match_last')||'null'); }catch(e){ lm=null; }
+    var lbl=document.getElementById('sbLabel'), clk=document.getElementById('clock');
+    if(lm&&lm.h){
+      sb.style.display='none'; if(lbl){ lbl.style.display=''; lbl.textContent='آخر ماتش:'; }
+      document.getElementById('homeName').textContent=lm.h;
+      document.getElementById('awayName').textContent=lm.a||'';
+      document.getElementById('myScore').textContent=arNum(lm.my);
+      document.getElementById('opScore').textContent=arNum(lm.op);
+      if(clk) clk.style.display='none';
+      var ll=document.getElementById('lastLine');
+      if(ll){ ll.style.display='block'; ll.textContent='آخر ماتش: '+lm.h+' '+arNum(lm.my)+' - '+arNum(lm.op)+' '+(lm.a||''); }
+    } else {
+      sb.style.display='none';
+    }
+  }catch(e){}
+}
+function sbLive(){
+  try{
+    var sb=document.getElementById('sb'); if(!sb) return;
+    sb.style.display='';
+    var lbl=document.getElementById('sbLabel'); if(lbl) lbl.style.display='none';
+    var clk=document.getElementById('clock'); if(clk) clk.style.display='';
+    var ll=document.getElementById('lastLine'); if(ll) ll.style.display='none';
+  }catch(e){}
+}
+var _sbMode=null;
+function sbSync(){
+  var ov=document.getElementById('startOv');
+  var open=!!(ov&&ov.classList.contains('open'));
+  var mode=open?'idle':'live';
+  if(mode===_sbMode) return;
+  _sbMode=mode;
+  if(mode==='idle') sbIdle(); else sbLive();
+}
+sbSync();
 var _endMatchOrig=endMatch;
 endMatch=function(){
   var r=_endMatchOrig.apply(this,arguments);
   trimTails(endTitle); trimTails(endText); trimTails(document.getElementById('endBest'));
   try{ renderShotGallery(); }catch(e){}
+  try{ if(st&&typeof st.my==='number'&&st.t<(st.t0||MATCH_LEN)) localStorage.setItem('match_last',JSON.stringify({h:GAME_DATA.home,a:(awayNow||''),my:st.my,op:st.op})); }catch(e){}
+  setTimeout(function(){ try{ _sbMode=null; sbSync(); }catch(e){} },80);
   return r;
 };
 document.getElementById('howBtn').addEventListener('click',function(){ ac(); document.getElementById('howOv').classList.add('open'); });
@@ -4090,6 +4151,7 @@ document.getElementById('s7bCopyBtn').addEventListener('click',function(){
 });
 document.getElementById('s7bCloseBtn').addEventListener('click',function(){ ac(); document.getElementById('s7bOv').classList.remove('open'); });
 document.getElementById('homeBtn').addEventListener('click',function(){
+  try{ _sbMode=null; setTimeout(function(){ try{ sbSync(); }catch(e){} },0); }catch(e){}
   ac(); sWhistle();
   endOv.classList.remove('open');
   document.getElementById('journalOv').classList.remove('open');

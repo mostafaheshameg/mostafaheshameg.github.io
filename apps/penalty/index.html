@@ -166,7 +166,7 @@ header h1{font-size:1.15rem;font-weight:700;letter-spacing:-.2px}
 .btn,.again,.cta{border-radius:14px}
 button{font-family:inherit}
 </style>
-<style id="dgfix">.tour-line{font-size:13.5px}</style><style id="pch">@media (max-width:360px){header{gap:6px;padding-left:10px;padding-right:10px}header>div{gap:6px!important}.icon-btn{width:40px;height:40px}}</style></head>
+<style id="dgfix">.tour-line{font-size:13.5px}</style><style id="pn-dim">.scorebar.dim .stat{opacity:.45}</style><style id="pch">@media (max-width:360px){header{gap:6px;padding-left:10px;padding-right:10px}header>div{gap:6px!important}.icon-btn{width:40px;height:40px}}</style></head>
 <body>
 <div class="wrap">
   <header>
@@ -184,6 +184,8 @@ button{font-family:inherit}
     <div class="stat"><div class="num" id="best">٠</div><div class="lbl">الأفضل</div></div>
     <div class="stat"><div class="num" id="level">١</div><div class="lbl">المستوى</div></div>
   </div>
+
+  <p id="statCap" style="display:none;margin:6px 12px 0;text-align:center;font-size:.78rem;color:rgba(255,255,255,.85);font-weight:600;">أرقامك هتظهر هنا بعد أول بطولة</p>
 
   <div class="seqrow" id="seq" aria-label="نتايج الركلات"></div>
 
@@ -203,6 +205,7 @@ button{font-family:inherit}
 
   <div class="tour">
     <button class="tour-btn" id="tourStart"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4.4a5 5 0 0 1-10 0V4z"/><path d="M7 5.6H4.2v1.5a3 3 0 0 0 3 3M17 5.6h2.8v1.5a3 3 0 0 1-3 3"/><path d="M12 13.4V17M8.7 21h6.6M9.3 21c0-2.1 1.2-4 2.7-4s2.7 1.9 2.7 4"/></svg></span> ابدأ بطولة الركلات</button>
+    <div style="text-align:center;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.85);margin:4px 0 0;">بطولة من ٥ ركلات</div>
     <div class="tour-line" id="tourLine"></div>
   </div>
 
@@ -215,11 +218,9 @@ button{font-family:inherit}
   <div class="card">
     <h2>طريقة اللعب <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9H10L8.7 9.8 12 7.4z"/><path d="M12 3v4.4M3.7 9.4l5 .5M20.3 9.4l-5 .5M7.4 20.3l2.6-6.6M16.6 20.3l-2.6-6.6"/></svg></h2>
     <ul>
-      <li>اسحب من الكورة ناحية الجون: اتجاه السحب بيحدد ناحية الشوطة، وطول السحب بيحدد قوتها.</li>
-      <li>شوطة ضعيفة أوي = الحارس هيمسكها بسهولة. قوية أوي = هتطلع فوق العارضة.</li>
-      <li>الحارس مش بيشوف تسديدتك — بيقرا آخر ٨ شوطات بتوعك. غيّر الناحية كل ركلة وخلّيه يغلط.</li>
-      <li>قوة الحارس معلنة تحت النتيجة: نسبة قراءته لاتجاهك ونسبة تصديه لو خمّن صح.</li>
-      <li>٣ كور ضايعة والجيم يخلص. أعلى نتيجة بتتحفظ عندك.</li>
+      <li>اسحب من الكورة ناحية الجون وشوّت.</li>
+      <li>طول السحب بيحدد القوة.</li>
+      <li>غيّر زاويتك.. الحارس بيتوقّع.</li>
     </ul>
     <button id="closeHowto" style="min-height:44px">يلا نلعب</button>
   </div>
@@ -361,7 +362,14 @@ button{font-family:inherit}
     setTimeout(function(){ msg.classList.remove('show'); },900);
   }
 
+  function statsHint(){
+    var bar=document.querySelector('.scorebar'), cap=document.getElementById('statCap');
+    var none=(!tourOn && score===0 && streak===0 && (typeof tourBest!=='number'||tourBest===0));
+    if(bar) bar.classList.toggle('dim',!!none);
+    if(cap) cap.style.display=none?'block':'none';
+  }
   function updateStats(){
+    statsHint();
     if(tourOn){
       elScore.textContent=toAr(score); elStreak.textContent=toAr(streak);
       elLevel.textContent=toAr(tourRound); elBest.textContent=toAr(tourBest);
@@ -519,7 +527,7 @@ button{font-family:inherit}
       elTourLine.appendChild(iconEl('trophy'));
       elTourLine.appendChild(document.createTextNode(toAr('أفضل بطولة: '+tourBest+' من 5')));
     } else {
-      elTourLine.appendChild(document.createTextNode('لسه مفيش بطولة — ٥ ركلات والحارس بيصعّب'));
+      elTourLine.appendChild(document.createTextNode('لسه مفيش بطولة. ابدأ أول بطولة وهتلاقي نتيجتك هنا.'));
     }
   }
   function startTour(){
