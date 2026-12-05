@@ -138,7 +138,7 @@ body,button,input,select,textarea{font-family:'DM',system-ui,"Segoe UI",Tahoma,A
 <div id="hold" style="display:none"></div>
 <!-- ad slot: reserved for future ad network code (hidden until enabled) -->
 <div id="adSlot" hidden></div>
-<script src="/auth.js?v=8"></script>
+<script src="/auth.js?v=9"></script>
 <script src="/mh-admin.js?v=2" defer></script>
 <script>
 window.MHX_DICT={"دومينو":"Domino","العب ضد الكمبيوتر":"Play vs computer","غرفة أصدقاء":"Friends room","المهمات":"Missions","المتجر":"Store","القواعد":"Rules","رجوع":"Back","👑 الأدمن":"👑 Admin","ابدأ":"Start","اسحب":"Draw","تمام":"OK","جولة جديدة":"Next round"};
@@ -1254,7 +1254,7 @@ function iconFix(root){try{if(!root)return;var w=document.createTreeWalker(root,
 tabBeat();setInterval(tabBeat,5000);applyStyle();if(window.MHAuth)MHAuth.onChange(function(){if((view==="room"&&!G)||view==="home")route();});
 var q=/[?&]room=([A-Za-z0-9]{5})/.exec(location.search);view=q?"room":"home";route();
 if(!q){try{if(!S.seen){S.seen=1;save();}}catch(e){}}
-if(window.MHAuth){try{MHAuth.init({appId:"domino",getData:function(){return S;},applyData:function(d){if(d&&typeof d.coins==="number"){migC();var dsp=typeof d.spent==="number"?d.spent:0,dea=typeof d.earned==="number"?d.earned:d.coins+dsp;if(d._adminAt&&d._adminAt>(S._adminAt||0)){S.coins=d.coins;S.spent=dsp;S.earned=S.coins+S.spent;S._adminAt=d._adminAt;}else{S.spent=Math.max(S.spent,dsp);S.earned=Math.max(S.earned,dea);S.coins=Math.max(0,S.earned-S.spent);if(d._adminAt)S._adminAt=d._adminAt;}if(d.h2h){S.h2h=S.h2h||{};Object.keys(d.h2h).forEach(function(k){var a=S.h2h[k]||{w:0,l:0},b=d.h2h[k]||{};S.h2h[k]={w:Math.max(a.w,b.w||0),l:Math.max(a.l,b.l||0)};});}S.played=Math.max(S.played||0,d.played||0);S.won=Math.max(S.won||0,d.won||0);S.best=Math.min(Math.max(S.best||0,d.best||0),S.won||0);S.owned=Array.from(new Set((S.owned||[]).concat(d.owned||[])));save();}},container:$("#hold")});}catch(e){}}
+if(window.MHAuth){try{MHAuth.init({appId:"domino",dataKeys:["dmtab","dmchat_"],getData:function(){return S;},applyData:function(d){if(d&&typeof d.coins==="number"){migC();var dsp=typeof d.spent==="number"?d.spent:0,dea=typeof d.earned==="number"?d.earned:d.coins+dsp;if(d._adminAt&&d._adminAt>(S._adminAt||0)){S.coins=d.coins;S.spent=dsp;S.earned=S.coins+S.spent;S._adminAt=d._adminAt;}else{S.spent=Math.max(S.spent,dsp);S.earned=Math.max(S.earned,dea);S.coins=Math.max(0,S.earned-S.spent);if(d._adminAt)S._adminAt=d._adminAt;}if(d.h2h){S.h2h=S.h2h||{};Object.keys(d.h2h).forEach(function(k){var a=S.h2h[k]||{w:0,l:0},b=d.h2h[k]||{};S.h2h[k]={w:Math.max(a.w,b.w||0),l:Math.max(a.l,b.l||0)};});}S.played=Math.max(S.played||0,d.played||0);S.won=Math.max(S.won||0,d.won||0);S.best=Math.min(Math.max(S.best||0,d.best||0),S.won||0);S.owned=Array.from(new Set((S.owned||[]).concat(d.owned||[])));save();}},container:$("#hold")});}catch(e){}}
 if(window.MHAdmin){try{MHAdmin.init({appId:"domino"});}catch(e){}}
 function ntfProv(){if(!window.MHN||!MHN.provider)return;MHN.provider(function(){var d=new Date(),add=(5-d.getDay()+7)%7,t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+add,18,0,0);if(t.getTime()<Date.now())t.setDate(t.getDate()+7);return [{id:"fri-"+t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate(),at:t.getTime(),title:"سهرة دومينو",body:"الجمعة! افتح غرفة والعب مع أصحابك."}];});}
 window.addEventListener("load",function(){try{if(window.MHX&&window.MHX_DICT)MHX.addDict(window.MHX_DICT);}catch(e){}try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();}catch(e){}});

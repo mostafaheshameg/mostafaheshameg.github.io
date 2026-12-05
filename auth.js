@@ -107,7 +107,13 @@
       for (i = 0; i < localStorage.length; i++) {
         k = localStorage.key(i);
         if (!k || keep.test(k)) continue;
-        if ((pre && pre.test(k)) || extra.indexOf(k) >= 0) drop.push(k);
+        var hit = false, x;
+        for (x = 0; x < extra.length; x++) {
+          var e = String(extra[x] || '');
+          if (!e) continue;
+          if (k === e || k.indexOf(e) === 0) { hit = true; break; }
+        }
+        if (hit || (pre && pre.test(k))) drop.push(k);
       }
       for (i = 0; i < drop.length; i++) localStorage.removeItem(drop[i]);
     } catch (e) {}
@@ -147,6 +153,7 @@
     };
     box.appendChild(keep);
     box.appendChild(fresh);
+    box.appendChild(el('p', { 'class': 'mha-note', text: 'لو اخترت «ابدأ نضيف»، البيانات اللي على الجهاز هتتشال. اللي على السحابة مش بيتأثر.' }));
     document.body.appendChild(back);
   }
 
@@ -337,6 +344,7 @@
       '.mha-b.alt{background:#fff;color:#1f2a2e;border:1px solid #c9d0d2}',
       '.mha-link{display:block;background:none;border:0;color:#0f766e;font:600 14px system-ui,Tahoma,Arial,sans-serif;cursor:pointer;padding:6px 0;min-height:36px}',
       '.mha-msg{min-height:22px;margin:0 0 8px;font-size:14px;color:#b42318}.mha-msg.ok{color:#0f766e}',
+      '.mha-note{margin:6px 0 0;font-size:12.5px;line-height:1.6;color:#6b7a7f}',
       '.mha-sep{display:flex;align-items:center;gap:10px;margin:6px 0 12px;color:#8a979b;font-size:13px}.mha-sep:before,.mha-sep:after{content:"";flex:1;height:1px;background:#d9dfe0}',
       '@media (prefers-color-scheme:dark){.mha-btn,.mha-sheet{background:#1b2326;color:#eef2f2}.mha-sheet input{background:#222c2f;color:#eef2f2;border-color:#3a484c}.mha-b.alt{background:#1b2326;color:#eef2f2;border-color:#3a484c}.mha-sheet p{color:#a5b3b7}}'
     ].join('');
