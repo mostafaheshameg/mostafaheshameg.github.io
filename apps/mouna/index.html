@@ -119,7 +119,7 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 </head>
 <body>
 <div id="view"><main class="wrap"><h1>مونة البيت</h1><p>سجّل مونة البيت بالصوت أو الصورة، اعرف الناقص قبل ما يخلص، وتابع مصروف الشهر في مكان واحد.</p><noscript><p>التطبيق محتاج تفعيل JavaScript.</p></noscript></main></div>
-<script src="/auth.js?v=2"></script>
+<script src="/auth.js"></script>
 <script src="/mh-admin.js?v=2" defer></script>
 <script>
 window.MHX_CFG={};
@@ -1255,7 +1255,7 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=20" defer></script>
+<script src="/mh-digits.js?v=19" defer></script>
 <script>(function(){var f=null,ft=null,r=document.documentElement,applied=0;
 function t(){f=(f&&document.contains(f))?f:document.querySelector('.fab');ft=document.querySelector('footer');
 if(!f||!ft){document.body.classList.remove('fab-hide');r.style.setProperty('--fab-lift','0px');applied=0;return;}
@@ -1263,6 +1263,7 @@ var empty=!!document.querySelector('.empty');
 var a=f.getBoundingClientRect(),b=ft.getBoundingClientRect();
 var nat=a.bottom+applied;
 var collide=(nat>b.top-10)&&(b.top<innerHeight+1);
+if(empty){document.body.classList.add('fab-hide');if(applied){applied=0;r.style.setProperty('--fab-lift','0px');}return;}
 if(empty&&collide){document.body.classList.add('fab-hide');if(applied){applied=0;r.style.setProperty('--fab-lift','0px');}return;}
 document.body.classList.remove('fab-hide');
 var over=0;/* no lift: the footer keeps 96px clear of the fixed button instead */
