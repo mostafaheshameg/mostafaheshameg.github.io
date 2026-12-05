@@ -226,7 +226,7 @@ window.ENG_EXTRA=(window.ENG_EXTRA||[]).concat([
 "Can you hear me?|سامعني؟|كان يو هير مي|Can you hear me now?|سامعني دلوقتي؟",
 "hold on|استنى لحظة|هولد أون|Hold on a minute, please.|استنى لحظة لو سمحت.",
 "call back|يعاود الاتصال|كول باك|I will call you back.|هعاود أتصل بيك.",
-"wrong number|رقم غلط|رونج نمبر|Sorry, wrong number.|آسف، الرقم غلط.",
+"Can you text me instead?|ممكن تبعتلي رسالة بدل كده؟||Sure, no problem.|أكيد، ولا يهمك.",
 "speak to|يتكلم مع|سبيك تو|Can I speak to Ahmed?|ممكن أكلّم أحمد؟",
 "leave a message|يسيب رسالة|ليف أ ميسِج|Can I leave a message?|ممكن أسيب رسالة؟",
 "the line is busy|الخط مشغول|ذا لاين إز بيزي|The line is busy.|الخط مشغول.",

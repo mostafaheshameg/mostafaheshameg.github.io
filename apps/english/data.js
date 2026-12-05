@@ -98,7 +98,7 @@ window.ENG_DATA=[
 "onion|بصل|أَنيَن|Onion makes me cry.|البصل بيعيطني.",
 "cucumber|خيار|كيوكَمبر|Cucumber is fresh.|الخيار طازة.",
 "lemon|ليمون|لِمُن|Add lemon to the tea.|حط ليمون على الشاي.",
-"fruit|فاكهة|فروت|Fruit is healthy.|الفاكهة مفيدة.|"]},
+"fruit|فاكهة|فروت|Fruit is healthy.|الفاكهة مفيدة."]},
 {t:"البيت",e:"🏠",tip:"",items:[
 "house|بيت|هاوس|We have a big house.|عندنا بيت كبير.",
 "room|أوضة|روم|My room is small.|أوضتي صغيرة.",
@@ -321,7 +321,7 @@ window.ENG_DATA=[
 "I don't feel well|مش حاسس إني كويس|آي دُونت فيل ويل|I don't feel well today.|مش حاسس إني كويس النهارده."]},
 {t:"جمل مفيدة كل يوم",e:"💬",tip:"لو مفهمتش حاجة، متسكتش. قول: Sorry, can you repeat that? أو Please speak slowly. دي أقوى جمل لمتعلم الإنجليزي.",items:[
 "Excuse me|لو سمحت (للفت الانتباه)|إكسكيوز مي|Excuse me, where is the bank?|لو سمحت، البنك فين؟",
-"I don't understand|مش فاهم|آي دُونت أندرستاند|Sorry, I don't understand.|آسف، مش فاهم.",
+"I am learning English|أنا بتعلم إنجليزي|آي آم لرنينج إنجليش|I am learning English every day.|أنا بتعلم إنجليزي كل يوم.",
 "Can you repeat that?|ممكن تعيد؟|كان يو ريبيت ذات|Can you repeat that, please?|ممكن تعيد لو سمحت؟",
 "Speak slowly, please|اتكلم ببطء لو سمحت|سبيك سلولي بليز|Speak slowly, please.|اتكلم ببطء لو سمحت.",
 "What does this mean?|ده معناه إيه؟|وات داز ذِس مين|What does this word mean?|الكلمة دي معناها إيه؟",
@@ -444,8 +444,8 @@ window.ENG_DATA.push(
 "half past|ونص|هاف باست|It is half past two.|الساعة اتنين ونص.",
 "a quarter to|إلا ربع|أ كواتر تو|It is a quarter to five.|الساعة خمسة إلا ربع."]},
 {t:"محادثة: التعارف",e:"🤝",tip:"",items:[
-"What is your name?|اسمك إيه؟||My name is Omar.|اسمي عمر.",
-"Where are you from?|إنت منين؟||I am from Egypt.|أنا من مصر.",
+"Is this your first time here?|دي أول مرة ليك هنا؟||Yes, it is.|أيوه، أول مرة.",
+"Where do you live?|ساكن فين؟||I live near the market.|ساكن جنب السوق.",
 "How old are you?|عندك كام سنة؟||I am twenty years old.|عمري عشرين سنة.",
 "What do you do?|بتشتغل إيه؟||I am an engineer.|أنا مهندس.",
 "Do you live here?|إنت ساكن هنا؟||Yes, I live in Cairo.|أيوه، أنا ساكن في القاهرة.",
@@ -475,7 +475,7 @@ window.ENG_DATA.push(
 "I will send you a message.|هابعتلك رسالة.||Okay, thank you.|تمام، شكراً.",
 "What is your number?|رقمك كام؟||My number is on the card.|رقمي على الكارت.",
 "Wrong number.|رقم غلط.||Sorry, wrong number.|آسف، رقم غلط.",
-"Thanks for calling.|شكراً إنك اتصلت.||Goodbye, have a nice day.|مع السلامة، يوم سعيد.|"]},
+"Thanks for calling.|شكراً إنك اتصلت.||Goodbye, have a nice day.|مع السلامة، يوم سعيد."]},
 {t:"محادثة: عند الدكتور",e:"👨‍⚕️",tip:"",items:[
 "What is the problem?|المشكلة إيه؟||I have a pain in my stomach.|عندي ألم في بطني.",
 "How long have you had it?|بقالك قد إيه كده؟||Since yesterday.|من امبارح.",
@@ -497,7 +497,7 @@ window.ENG_DATA.push(
 "I agree with you.|أنا موافقك.||That is a good idea.|دي فكرة كويسة.",
 "I have a question.|عندي سؤال.||Please ask.|اتفضل اسأل.",
 "Thank you for your help.|شكراً على مساعدتك.||You are welcome.|العفو.",
-"See you tomorrow.|أشوفك بكرة.||Have a good evening.|مساء الخير عليك.|"]},
+"See you tomorrow.|أشوفك بكرة.||Have a good evening.|مساء الخير عليك."]},
 {t:"محادثة: الطريق والتاكسي",e:"🚕",tip:"",items:[
 "Excuse me, where is the station?|لو سمحت، المحطة فين؟||Go straight, then turn left.|امشي على طول وبعدين لف شمال.",
 "Turn right at the corner.|لف يمين عند الناصية.||It is next to the bank.|هي جنب البنك.",
@@ -508,7 +508,7 @@ window.ENG_DATA.push(
 "I am lost.|أنا تايه.||Can you show me the map?|ممكن تورّيني الخريطة؟",
 "Is it far from here?|هي بعيدة من هنا؟||No, you can walk.|لا، تقدر تمشي.",
 "Where can I find a taxi?|ألاقي تاكسي فين؟||There is one over there.|فيه واحد هناك.",
-"Please drive slowly.|سوق براحة لو سمحت.||I am not in a hurry.|أنا مش مستعجل.|"]},
+"Please drive slowly.|سوق براحة لو سمحت.||I am not in a hurry.|أنا مش مستعجل."]},
 {t:"قصة قصيرة: يوم أحمد",e:"📖",tip:"",items:[
 "Ahmed wakes up at seven.|أحمد بيصحى الساعة سبعة.||He drinks tea.|بيشرب شاي.",
 "He eats breakfast with his family.|بياكل الفطار مع عيلته.||They eat bread and eggs.|بياكلوا عيش وبيض.",
@@ -519,7 +519,7 @@ window.ENG_DATA.push(
 "In the evening he studies English.|بالليل بيذاكر إنجليزي.||He learns ten new words.|بيتعلم عشر كلمات جديدة.",
 "He calls his mother.|بيكلّم أمه.||She is happy to hear him.|هي مبسوطة تسمعه.",
 "At eleven he goes to bed.|الساعة احداشر بينام.||He is tired.|هو تعبان.",
-"Ahmed has a good day.|أحمد عنده يوم حلو.||He loves his life.|بيحب حياته.|"]},
+"Ahmed has a good day.|أحمد عنده يوم حلو.||He loves his life.|بيحب حياته."]},
 {t:"قصة قصيرة: في السوق",e:"🧺",tip:"",items:[
 "Sara goes to the market.|سارة بتروح السوق.||The market is big.|السوق كبير.",
 "She wants fruit and vegetables.|عايزة فاكهة وخضار.||She has a list.|معاها ليستة.",
@@ -530,7 +530,7 @@ window.ENG_DATA.push(
 "Her bag is heavy.|شنطتها تقيلة.||A boy helps her.|ولد بيساعدها.",
 "She thanks him.|بتشكره.||He says no problem.|بيقول ولا يهمك.",
 "Then she goes home.|وبعدين بتروح البيت.||She cooks lunch.|بتطبخ الغدا.",
-"Her family loves the food.|عيلتها بتحب الأكل.||It is delicious.|لذيذ.|"]},
+"Her family loves the food.|عيلتها بتحب الأكل.||It is delicious.|لذيذ."]},
 {t:"قصة قصيرة: الرحلة",e:"🧭",tip:"",items:[
 "We are going to Alexandria.|إحنا رايحين إسكندرية.||We will go by train.|هنروح بالقطر.",
 "The train leaves at eight.|القطر بيمشي الساعة تمانية.||We arrive early.|بنوصل بدري.",
@@ -541,7 +541,7 @@ window.ENG_DATA.push(
 "We eat fish at a restaurant.|بناكل سمك في مطعم.||The waiter is kind.|الجرسون محترم.",
 "In the evening we walk on the beach.|بالليل بنتمشى على الشاطئ.||The wind is cool.|الهوا لطيف.",
 "We take many photos.|بناخد صور كتير.||Everyone is happy.|الكل مبسوط.",
-"It is a great trip.|دي رحلة جميلة.||We want to come again.|عايزين نيجي تاني.|"]},
+"It is a great trip.|دي رحلة جميلة.||We want to come again.|عايزين نيجي تاني."]},
 {t:"قواعد في جمل",e:"🧠",tip:"going to للمستقبل القريب المخطط: I am going to study = هذاكر. have to = لازم: I have to work. don't have to = مش لازم. Let's = يلا نـ: Let's go!",items:[
 "I am going to study tonight.|هذاكر الليلة.||She is going to travel.|هي هتسافر.",
 "I have to work tomorrow.|لازم أشتغل بكرة.||You don't have to come.|مش لازم تيجي.",
@@ -552,5 +552,5 @@ window.ENG_DATA.push(
 "My house is bigger than yours.|بيتي أكبر من بيتك.||This car is faster.|العربية دي أسرع.",
 "I can't come today.|مقدرش أجي النهارده.||I am very busy.|أنا مشغول جداً.",
 "There are many books here.|فيه كتب كتير هنا.||There is one on the table.|فيه واحد على الترابيزة.",
-"I was at home yesterday.|كنت في البيت امبارح.||They were at school.|هم كانوا في المدرسة.|"]}
+"I was at home yesterday.|كنت في البيت امبارح.||They were at school.|هم كانوا في المدرسة."]}
 );

@@ -122,7 +122,7 @@ nav.nav button.on{color:var(--accent)}
 .ov-foot{padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);max-width:520px;width:100%;margin:0 auto}
 .q-title{font-size:13px;color:var(--ink2);font-weight:700;margin:6px 0}
 .q-main{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 14px;text-align:center;margin-bottom:12px}
-.q-main .big{font-size:30px;font-weight:800;line-height:1.3;word-break:break-word}
+.q-main .big{font-size:30px;font-weight:800;line-height:1.3;word-break:normal;overflow-wrap:break-word;hyphens:none}
 .q-main .big.ar{font-size:26px}
 .q-main .sub{font-size:13px;color:var(--ink2);margin-top:4px}
 .opts{display:grid;gap:9px}
@@ -163,8 +163,8 @@ nav.nav button.on{color:var(--accent)}
 /* ---------- English / Arabic separation (voice + layout) ---------- */
 .word{display:block;padding:12px 14px}
 .word .t{width:100%}
-.wtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.w-en{direction:ltr;text-align:left;font-weight:800;font-size:19px;line-height:1.35;color:var(--ink);word-break:break-word;flex:1;min-width:0}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.w-en{direction:ltr;text-align:left;font-weight:800;font-size:19px;line-height:1.35;color:var(--ink);word-break:normal;overflow-wrap:break-word;hyphens:none;flex:1 1 130px;min-width:130px}
 .wrt{display:flex;align-items:center;gap:6px;flex:none}
 .vbtns{display:flex;gap:6px;flex:none}
 .vbtns.big .spk{width:56px;height:56px;font-size:24px}
@@ -175,12 +175,15 @@ nav.nav button.on{color:var(--accent)}
 .ex-en{direction:ltr;text-align:left;font-size:13.5px;color:var(--ink2);margin-top:6px}
 .ex-ar{font-size:13px;color:var(--ink3);margin-top:2px}
 .ex-en.bigex{font-size:18px;font-weight:700;color:var(--ink);margin-top:4px}
-.lcard-en{direction:ltr;font-size:38px;font-weight:800;line-height:1.2;word-break:break-word;text-align:center}
+.lcard-en{direction:ltr;font-size:clamp(22px,7.4vw,38px);font-weight:800;line-height:1.2;word-break:normal;overflow-wrap:break-word;hyphens:none;text-align:center}
 .lcard-ar{font-size:24px;font-weight:700;text-align:center;color:var(--ink)}
 .lcard-sep{height:1px;background:var(--line);margin:14px 0}
 .tipc.neg{border-color:var(--neg);background:var(--neg-soft);color:var(--neg)}
 .star{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink3);font-size:17px;cursor:pointer;display:grid;place-items:center;flex:none}
 .star.on{color:var(--gold);border-color:var(--gold)}
+.wtag{flex:none;display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;vertical-align:middle;margin-inline-start:6px;font-weight:600}
+.wtag.rev{background:#EEF2FF;color:#3B4CA8;border:1px solid #C7D2FE}
+.wtag.new{background:#E9F9EF;color:#17683B;border:1px solid #A7E3BF}
 </style>
 <script src="/auth.js?v=4"></script>
 <script src="/mh-admin.js?v=2"></script>
@@ -264,12 +267,73 @@ var ITEMS=[],UNITS=[],PTRMAP=[],LEVELS=[],TOTAL=0;
     return {id:d[0],n:d[1],from:us.length?us[0].from:TOTAL,to:last?last.from+last.n:TOTAL,u0:us.length?us[0].i:UNITS.length,u1:last?last.i+1:UNITS.length,soon:us.length?0:1};
   });
 })();
+/* ---------- word identity: one key per English word/phrase ---------- */
+function keyOf(x){return String(x==null?"":x).toLowerCase().replace(/\s+/g," ").replace(/[.!?،,]+$/,"").trim()}
+var FIRST={};
+ITEMS.forEach(function(it){var k=keyOf(it.en);if(FIRST[k]==null)FIRST[k]=it.id});
+function isKnown(it){return !!(S&&S.wl&&it&&S.wl[keyOf(it.en)])}
+function isFirstOf(it){return FIRST[keyOf(it.en)]===it.id}
+function isNew(it){return !isKnown(it)&&isFirstOf(it)}
+function markKnown(id){var it=ITEMS[id];if(it&&S&&S.wl)S.wl[keyOf(it.en)]=1}
+function knownCount(){var n=0;for(var k in (S&&S.wl||{})){if(FIRST[k]!=null)n++}return n}
+function levelTotal(L){var seen={},n=0;for(var i=L.from;i<L.to;i++){var k=keyOf(ITEMS[i].en);if(!seen[k]){seen[k]=1;n++}}return n}
+function levelKnown(L){var seen={},n=0;for(var i=L.from;i<L.to;i++){var k=keyOf(ITEMS[i].en);if(!seen[k]){seen[k]=1;if(S.wl&&S.wl[k])n++}}return n}
+function unitStats(u){
+  var seen={},n=0,newN=0,revN=0,known=0;
+  for(var i=u.from;i<u.from+u.n;i++){
+    var it=ITEMS[i],k=keyOf(it.en);
+    if(seen[k])continue;
+    seen[k]=1;n++;
+    if(S.wl&&S.wl[k]){known++;revN++}
+    else if(FIRST[k]===it.id)newN++;
+    else revN++;
+  }
+  return {n:n,newN:newN,revN:revN,known:known};
+}
+function srsOf(it){var k=keyOf(it.en);return (S&&S.srs&&S.srs[k])||null}
+function srsUpd(it,ok){
+  if(!it||!isKnown(it))return;
+  if(!S.srs)S.srs={};
+  var k=keyOf(it.en),b=S.srs[k]||{b:0,w:0};
+  if(ok){b.b=Math.min(6,(b.b||0)+1);b.due=addDays(today(),Math.max(1,intervals(b.b)));b.w=Math.max(0,(b.w||0)-1)}
+  else{b.b=1;b.due=today();b.w=(b.w||0)+1}
+  S.srs[k]=b;
+}
+function reviewDue(){
+  var t=today(),out=learnedItems().filter(function(it){var r=srsOf(it);return !r||!r.due||r.due<=t});
+  out.sort(function(a,b){
+    var ra=srsOf(a)||{w:0,due:"0000"},rb=srsOf(b)||{w:0,due:"0000"};
+    if((rb.w||0)!==(ra.w||0))return (rb.w||0)-(ra.w||0);
+    return String(ra.due)<String(rb.due)?-1:1;
+  });
+  return out;
+}
+function srsStats(){
+  var t=today(),L=learnedItems(),due=0,soon=0,weak=0,never=0;
+  L.forEach(function(it){var r=srsOf(it);
+    if(!r||!r.due||r.due<=t){due++;if(!r)never++}
+    else if(r.due<=addDays(t,2))soon++;
+    if(r&&r.w>0)weak++;
+  });
+  return {total:L.length,due:due,soon:soon,weak:weak,never:never};
+}
+function unitDone(u){var st=unitStats(u);return st.n>0&&st.known>=st.n}
+function unitLocked(u){
+  var st0=S.startU||0;
+  if(u.i<=st0)return false;
+  for(var j=st0;j<u.i;j++){
+    var prev=null;UNITS.forEach(function(x){if(x.i===j)prev=x});
+    if(prev&&!unitDone(prev))return true;
+  }
+  return false;
+}
 
 /* ---------- state ---------- */
 var S=null;
-function fresh(){return {v:1,updated:0,plan:null,ptr:0,box:{},xp:0,streak:{last:"",n:0,best:0},days:{},badges:{},tests:{},wrong:{},fav:{},custom:[],stat:{c:0,t:0,listen:0,speed:0},st:{sound:false,speed:0.9,remind:false},done:{},cur:0,lvDone:{},pm:2}}
+function fresh(){return {v:1,updated:0,plan:null,ptr:0,box:{},xp:0,streak:{last:"",n:0,best:0},days:{},badges:{},tests:{},wrong:{},fav:{},custom:[],stat:{c:0,t:0,listen:0,speed:0},st:{sound:false,speed:0.9,remind:false},done:{},cur:0,lvDone:{},pm:2,wl:{},pm2:0,srs:{},startU:0,gap:0}}
 function load(){S=fresh();try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){for(var k in s)S[k]=s[k]}}catch(e){}}
 function migrate(){
+  var changed=0;
   if(S.pm!==2){
     var map=function(k){var v=PTRMAP[k];return v==null?(+k>=PTRMAP.length?TOTAL:+k):v};
     S.ptr=(S.ptr>=PTRMAP.length)?TOTAL:map(S.ptr);
@@ -279,7 +343,16 @@ function migrate(){
     Object.keys(S.fav||{}).forEach(function(k){var v=map(k);if(v!=null)nf[v]=1});
     S.box=nb;S.wrong=nw;S.fav=nf;S.pm=2;
   }
-  if((S.cur||0)===0&&S.ptr>LEVELS[0].to&&!S.lvDone.A1){S.lvDone.A1={d:today(),pct:100,placed:1};S.cur=1}
+  if(S.pm2!==1){
+    S.wl=S.wl||{};
+    var lim=Math.min(S.ptr||0,TOTAL);
+    for(var i=0;i<lim;i++)markKnown(i);
+    S.pm2=1;changed=1;
+  }
+  if((S.cur||0)===0&&S.ptr>LEVELS[0].to&&!S.lvDone.A1){S.lvDone.A1={d:today(),pct:100,placed:1};S.cur=1;changed=1}
+  if(!S.gap&&S.ptr>0&&S.lvDone&&S.lvDone.A1&&S.lvDone.A1.placed){S.gap=S.ptr;changed=1}
+  if(S.startU==null){S.startU=0;changed=1}
+  if(changed)save();
 }
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.MHAuth){try{MHAuth.save()}catch(e){}}}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2400)}
@@ -352,9 +425,15 @@ function noVoiceNote(){
   if(hasEn())return "";
   return '<div class="tipc neg"><b>الصوت الإنجليزي مش متاح على الجهاز ده</b><br>ثبّت صوت إنجليزي من إعدادات الجهاز (Settings ← Accessibility ← Text-to-speech) وشغّل التطبيق تاني. لحد ساعتها زراير السماع بالإنجليزي مقفولة، ومش هنقرا الإنجليزي بصوت عربي.</div>';
 }
+function wordTag(it){
+  if(!it||it.c)return "";
+  if(isKnown(it))return '<span class="wtag rev">مراجعة</span>';
+  if(isFirstOf(it))return '<span class="wtag new">جديدة</span>';
+  return '<span class="wtag rev">مراجعة</span>';
+}
 function wordRow(it,extra){
   return '<div class="word"><div class="t">'+
-    '<div class="wtop"><div class="w-en">'+esc(it.en)+'</div><div class="wrt">'+enBtns(it.en)+(extra||'')+'</div></div>'+
+    '<div class="wtop"><div class="w-en">'+esc(it.en)+'</div>'+wordTag(it)+'<div class="wrt">'+enBtns(it.en)+(extra||'')+'</div></div>'+
     (it.pr?'<div class="pr">'+esc(it.pr)+'</div>':'')+
     '<div class="war"><span class="w-ar">'+esc(it.ar)+'</span>'+arBtn(it.ar)+'</div>'+
     (it.ex&&String(it.ex).trim()!==String(it.en).trim()?'<div class="ex"><div class="ex-en">'+esc(it.ex)+'</div><div class="ex-ar">'+esc(it.exa)+'</div></div>':'')+
@@ -387,7 +466,7 @@ function wantToday(){
   var w=target(dayIdx())-S.ptr;
   return Math.max(0,Math.min(w,END()-S.ptr));
 }
-function dueItems(){var t=today(),out=[];for(var i=0;i<S.ptr;i++){var b=S.box[i];if(b&&b.due<=t)out.push(i)}return out}
+function dueItems(){return reviewDue().map(function(it){return it.id})}
 function intervals(b){return [0,1,2,4,8,16,32][Math.min(6,Math.max(0,b))]}
 
 /* ---------- xp, streak, badges ---------- */
@@ -397,11 +476,12 @@ function levelName(l){return TITLES[Math.min(TITLES.length-1,l-1)]}
 function lvBounds(l){return [60*(l-1)*(l-1),60*l*l]}
 var BADGES=[
  ["first","🌱","أول درس",function(){return S.ptr>0}],
- ["w50","📗","٥٠ كلمة",function(){return S.ptr>=50}],
- ["w100","📘","١٠٠ كلمة",function(){return S.ptr>=100}],
- ["w200","📙","٢٠٠ كلمة",function(){return S.ptr>=200}],
- ["w300","📕","٣٠٠ كلمة",function(){return S.ptr>=300}],
- ["w500","🎓","خلصت المنهج كله",function(){return S.ptr>=TOTAL}],
+ ["w50","📗","٥٠ كلمة",function(){return knownCount()>=50}],
+ ["w100","📘","١٠٠ كلمة",function(){return knownCount()>=100}],
+ ["w200","📙","٢٠٠ كلمة",function(){return knownCount()>=200}],
+ ["w300","📕","٣٠٠ كلمة",function(){return knownCount()>=300}],
+ ["w500","🎓","٥٠٠ كلمة",function(){return knownCount()>=500}],
+ ["wall","🏆","كل الكلمات",function(){return knownCount()>=levelTotal(LEVELS[0])+levelTotal(LEVELS[1])}],
  ["lvlA1","🎖️","خلصت مستوى A1",function(){return !!S.lvDone.A1}],
  ["s3","🔥","٣ أيام ورا بعض",function(){return S.streak.best>=3}],
  ["s7","⚡","أسبوع كامل",function(){return S.streak.best>=7}],
@@ -444,6 +524,7 @@ function render(){
   if(tab==="home")v.innerHTML=homeHtml();
   else if(tab==="plan")v.innerHTML=planHtml();
   else if(tab==="drill")v.innerHTML=drillHtml();
+  else if(tab==="review")v.innerHTML=reviewHtml();
   else if(tab==="dict")v.innerHTML=dictHtml();
   else v.innerHTML=meHtml();
   if(tab==="dict")bindDict();
@@ -494,7 +575,7 @@ function ringTasks(){
 function homeHtml(){
   var p=S.plan,t=today(),dn=S.done[t]||{},di=dayIdx(),want=wantToday(),due=dueItems().length;
   var finished=S.ptr>=END(),over=di>p.days;
-  var lvLo=(p.base&&p.base>LV().from&&p.base<LV().to)?p.base:LV().from,lvN=END()-lvLo,lvD=Math.max(0,S.ptr-lvLo);
+  var lvN=levelTotal(LV()),lvD=levelKnown(LV());
   var pct=Math.round(lvD/lvN*100);
   var ahead=S.ptr-target(Math.min(di,p.days));
   var h="";
@@ -513,11 +594,14 @@ function homeHtml(){
   h+='</div>';
   if(!finished&&over)h+='<div class="tipc"><b>عدّت مدة الخطة.</b> لسه باقي '+ar(END()-S.ptr)+' كلمة. غيّر المدة من تبويب الخطة.</div>';
   else if(!finished&&want>Math.max(15,perDay(p.days,p.base)*2.5))h+='<div class="tipc"><b>متأخر شوية.</b> مفيش مشكلة، اخلص الأجزاء واحد واحد، أو غيّر المدة من تبويب الخطة.</div>';
+  if((S.gap||0)>0&&S.ptr>0)h+='<div class="tipc"><b>بدأت من هنا وفاتك '+ar(S.gap)+' كلمة قبل كده.</b><br>ينفع تكمل من هنا، أو تبدأ من الأول وتاخد كل حاجة بالترتيب.<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="bGapStart">ابدأ من الأول</button><button class="btn sec sm" id="bGapReview">راجع اللي فاتك</button></div></div>';
   h+='<div class="card"><h2>مهام النهارده</h2><div class="tasks">';
   h+=taskBtn("tLesson","📚","درس الكلمات",dn.lesson?"خلصته ✓":(want>0?ar(want)+" كلمة":"مفيش جديد"),dn.lesson);
   h+=taskBtn("tReview","🔁","مراجعة",due?ar(due)+" كلمة مستحقة":"مفيش مستحق",dn.review||(!due&&S.ptr>0&&false),due===0);
   h+=taskBtn("tMix","🎯","اختبار اليوم",dn.mix?"خلصته ✓":"١٠ أسئلة متنوعة",dn.mix,S.ptr<4);
   h+='</div></div>';
+  var rst=srsStats();
+  if(rst.total>0)h+='<div class="card"><h2>قسم المراجعة</h2><div class="muted">'+ar(rst.total)+' كلمة متعلمة · '+ar(rst.due)+' مستحقة النهارده · '+ar(rst.weak)+' محتاجة تركيز</div><button class="btn sec" id="bReviewAll" style="margin-top:10px">افتح قسم المراجعة</button></div>';
   var w=wordOfDay();
   if(w)h+='<div class="card"><h2>كلمة اليوم</h2>'+wordRow(w)+'</div>';
   var tipU=latestTip();
@@ -525,13 +609,44 @@ function homeHtml(){
   h+='<div class="card"><h2>الأبجدية بالنطق</h2><div class="muted" style="margin-bottom:8px">اضغط على حرف تسمع اسمه وكلمة عليه.</div><button class="btn sec sm" id="bAlpha">افتح الحروف</button></div>';
   return h;
 }
+function reviewHtml(){
+  var st=srsStats(),due=reviewDue(),wk=learnedItems().filter(function(it){var r=srsOf(it);return r&&r.w>0});
+  var h='<div class="hero"><h2>قسم المراجعة</h2><p>مراجعة اللي اتعلمته بس. مفيش كلمة جديدة هنا.</p></div>';
+  h+='<div class="card"><div style="display:flex;gap:8px;text-align:center">'
+    +'<div style="flex:1"><b style="font-size:20px">'+ar(st.total)+'</b><div class="muted" style="font-size:12px">كلمة متعلمة</div></div>'
+    +'<div style="flex:1"><b style="font-size:20px">'+ar(st.due)+'</b><div class="muted" style="font-size:12px">مستحقة دلوقتي</div></div>'
+    +'<div style="flex:1"><b style="font-size:20px">'+ar(st.weak)+'</b><div class="muted" style="font-size:12px">محتاجة تركيز</div></div></div>';
+  if(due.length)h+='<button class="btn" id="bRevStart" style="margin-top:12px">ابدأ مراجعة ('+ar(Math.min(15,due.length))+' كلمة)</button>';
+  else h+='<div class="muted" style="margin-top:12px">مفيش حاجة مستحقة دلوقتي. اللي جاي قريب: '+ar(st.soon)+' كلمة.</div>';
+  if(st.never)h+='<p class="muted" style="font-size:12px;margin-top:8px">فيه '+ar(st.never)+' كلمة متعلمة لسه ما اتراجعتش، حسبناها مستحقة النهارده.</p>';
+  h+='</div>';
+  if(wk.length){h+='<div class="card"><h2>كلمات غلطت فيها</h2><div class="muted" style="margin-bottom:6px">دي بترجع أسرع من غيرها.</div>';wk.slice(0,8).forEach(function(it){h+=wordRow(it)});h+='</div>'}
+  if(due.length){h+='<div class="card"><h2>مستحق من اللي اتعلمته</h2>';due.slice(0,8).forEach(function(it){h+=wordRow(it)});h+='</div>'}
+  if(!st.total)h+='<div class="card"><div class="muted">لسه مفيش كلمات متعلمة. ابدأ درس النهارده وبعدها هتلاقي هنا كل حاجة محتاجة مراجعة.</div></div>';
+  return h;
+}
+function startReview(){
+  var due=reviewDue();
+  if(!due.length){toast("مفيش مراجعة مستحقة دلوقتي");return}
+  var qs=shuffle(due).slice(0,15).map(function(it){return makeQ(it)});
+  startSession("review",qs);
+}
+function startGapReview(){
+  var gap=ITEMS.filter(function(it){return it.id<S.ptr&&!isKnown(it)});
+  if(!gap.length)gap=ITEMS.filter(function(it){return it.id<S.ptr&&isKnown(it)&&!srsOf(it)});
+  if(!gap.length)gap=ITEMS.filter(function(it){return it.id<S.ptr});
+  if(!gap.length){toast("مفيش حاجة فاتتك");return}
+  var qs=pick(gap,Math.min(10,gap.length)).map(function(it){return makeQ(it,"mc_en_ar")});
+  startSession("gaprev",qs);
+}
 function taskBtn(id,ic,t,s,done,dis){
   return '<button class="task'+(done?" done":"")+'" id="'+id+'"'+(dis?' disabled style="opacity:.5"':'')+'><span class="ic">'+ic+'</span><span><b>'+t+'</b><span class="s">'+s+'</span></span><span class="tk">'+(done?"✅":"◀")+'</span></button>';
 }
 function wordOfDay(){
   if(!TOTAL)return null;
-  var pool=S.ptr>0?S.ptr:Math.min(TOTAL,10);
-  return ITEMS[dayNum(today())%pool];
+  var pool=ITEMS.slice(0,Math.min(S.ptr,TOTAL)).filter(function(it){return isKnown(it)});
+  if(!pool.length)pool=ITEMS.slice(0,Math.min(TOTAL,10));
+  return pool[dayNum(today())%pool.length];
 }
 function latestTip(){
   var ui=-1;for(var i=0;i<UNITS.length;i++){if(UNITS[i].from<S.ptr&&UNITS[i].tip)ui=i}
@@ -542,7 +657,7 @@ function latestTip(){
 function planHtml(){
   var p=S.plan,di=dayIdx(),h="";
   h+='<div class="card"><h2>خطتك</h2><div class="muted">'+ar(p.days)+' يوم · بدأت '+fmtDate(p.start)+' · تخلص '+fmtDate(addDays(p.start,p.days-1))+'</div>';
-  h+='<div class="stats3" style="margin-bottom:8px"><div class="stat"><b>'+ar(Math.max(0,S.ptr-((p.base&&p.base>LV().from&&p.base<LV().to)?p.base:LV().from)))+'</b><span>اتعلمت</span></div><div class="stat"><b>'+ar(END()-S.ptr)+'</b><span>فاضل</span></div><div class="stat"><b>'+ar(Math.max(0,p.days-di+1))+'</b><span>يوم متبقي</span></div></div>';
+  h+='<div class="stats3" style="margin-bottom:8px"><div class="stat"><b>'+ar(Math.max(0,S.ptr-LV().from))+'</b><span>اتعلمت</span></div><div class="stat"><b>'+ar(END()-S.ptr)+'</b><span>فاضل</span></div><div class="stat"><b>'+ar(Math.max(0,p.days-di+1))+'</b><span>يوم متبقي</span></div></div>';
   h+='<button class="btn sec sm" id="bChange">غيّر مدة الخطة</button></div>';
   h+='<div class="card"><h2>آخر ١٠ أيام</h2><div class="week">';
   var mx=1;for(var k=9;k>=0;k--){var x=(S.days[addDays(today(),-k)]||{}).xp||0;if(x>mx)mx=x}
@@ -550,14 +665,14 @@ function planHtml(){
   h+='</div></div>';
   h+='<div class="card"><h2>مسار المستويات</h2>';
   LEVELS.forEach(function(L,i){
-    var cur=i===(S.cur||0),done=!!S.lvDone[L.id],lock=i>(S.cur||0),lo=(cur&&p.base&&p.base>L.from&&p.base<L.to)?p.base:L.from,n=L.to-lo,d=Math.max(0,Math.min(n,S.ptr-lo));
+    var cur=i===(S.cur||0),done=!!S.lvDone[L.id],lock=i>(S.cur||0),n=levelTotal(L),d=levelKnown(L);
     h+='<div class="sw"><span><b>'+L.id+'</b> · '+L.n+'<br><span class="muted">'+(L.soon?'قريباً، لسه بنكتبه':(done?'مكتمل ✅ '+ar(S.lvDone[L.id].pct)+'٪':(lock?'مقفول 🔒 يتفتح بعد امتحان المستوى اللي قبله':ar(d)+' من '+ar(n)+' عنصر')))+'</span></span><span class="muted">'+(cur&&!L.soon?'◀ الحالي':'')+'</span></div>';
   });
   h+='</div>';
   h+='<h2 style="font-size:16px;margin:16px 2px 8px">وحدات '+LV().id+'</h2>';
   UNITS.filter(function(u){return u.i>=LV().u0&&u.i<LV().u1}).forEach(function(u){
-    var learned=Math.max(0,Math.min(u.n,S.ptr-u.from)),full=learned>=u.n,ed=unitEndDay(u.i),sc=S.tests[u.i];
-    h+='<div class="unit"><div class="em">'+u.e+'</div><div class="t"><b>'+ar(u.i+1)+'. '+esc(u.t)+'</b><span>'+ar(learned)+'/'+ar(u.n)+(ed?" · لحد يوم "+ar(ed):" · متعدّية")+(sc!=null?" · أعلى نتيجة "+ar(sc)+"٪"+(sc>=70?" ✅":""):"")+'</span><div class="bar mini"><i style="width:'+Math.round(learned/u.n*100)+'%"></i></div></div><button class="utest" data-ut="'+u.i+'"'+(full?"":" disabled")+'>اختبار</button></div>';
+    var st=unitStats(u),ed=unitEndDay(u.i),sc=S.tests[u.i],lk=unitLocked(u);
+    h+='<div class="unit"><div class="em">'+u.e+'</div><div class="t"><b>'+ar(u.i+1)+'. '+esc(u.t)+'</b><span>'+ar(st.n)+' كلمة · '+ar(st.newN)+' جديدة · '+ar(st.revN)+' مراجعة'+(ed?" · لحد يوم "+ar(ed):" · متعدّية")+(sc!=null?" · أعلى نتيجة "+ar(sc)+"٪"+(sc>=70?" ✅":""):"")+'</span>'+(lk?'<div class="muted" style="font-size:12px;margin-top:4px">🔒 يتفتح بعد ما تخلص الوحدة اللي قبلها</div>':'<div class="bar mini"><i style="width:'+Math.round(st.known/Math.max(1,st.n)*100)+'%"></i></div>')+'</div><button class="utest" data-ut="'+u.i+'"'+((st.n&&!lk)?"":" disabled")+'>'+(lk?"مقفولة":"اختبار")+'</button></div>';
   });
   return h;
 }
@@ -565,7 +680,7 @@ function planHtml(){
 /* drill hub */
 function drillHtml(){
   var L=S.ptr,w=Object.keys(S.wrong).filter(function(k){return S.wrong[k]>0&&+k<S.ptr}).length;
-  function dr(id,e,t,s,dis){if(dis){var RS={review:"مفيش كلمات مستحقة دلوقتي",mix:"بيفتح بعد ما تتعلم ٤ كلمات",listen:"بيفتح بعد ٤ كلمات (ومحتاج صوت الجهاز)",spell:"بيفتح بعد ما تتعلم ٤ كلمات",order:"بيفتح بعد ما تتعلم ٦ كلمات",match:"بيفتح بعد ما تتعلم ٥ كلمات",speed:"بيفتح بعد ما تتعلم ٦ كلمات",weak:"لسه مفيش كلمات صعبة"};if(RS[id])s=RS[id];}return '<button class="dr" data-dr="'+id+'"'+(dis?" disabled":"")+'><span class="e">'+e+'</span><b>'+t+'</b><span>'+s+'</span></button>'}
+  function dr(id,e,t,s,dis){if(dis){var RS={review:"مفيش كلمات مستحقة دلوقتي",mix:"بيفتح بعد ما تتعلم ٤ كلمات",listen:"بيفتح بعد ٤ كلمات (ومحتاج صوت الجهاز)",spell:"بيفتح بعد ما تتعلم ٤ كلمات",order:"بيفتح بعد ما تتعلم ٦ كلمات",build:"بيفتح بعد ما تتعلم ٦ كلمات",match:"بيفتح بعد ما تتعلم ٥ كلمات",speed:"بيفتح بعد ما تتعلم ٦ كلمات",weak:"لسه مفيش كلمات صعبة"};if(RS[id])s=RS[id];}return '<button class="dr" data-dr="'+id+'"'+(dis?" disabled":"")+'><span class="e">'+e+'</span><b>'+t+'</b><span>'+s+'</span></button>'}
   var h='<div class="card"><h2>تدرّب واختبر نفسك</h2><div class="muted">كل ما تتدرب أكتر الكلمة بتثبت. كل إجابة صح بتديك نقاط.</div></div><div class="drill">';
   h+=dr("review","🔁","مراجعة مستحقة",ar(dueItems().length)+" كلمة",dueItems().length===0);
   h+=dr("mix","🎯","اختبار متنوع","١٠ أسئلة من اللي اتعلمته",L<4);
@@ -575,6 +690,7 @@ function drillHtml(){
   h+=dr("match","🔗","وصّل الكلمات","إنجليزي بعربي",L<5);
   h+=dr("speed","⏱️","جولة سرعة","٦٠ ثانية، كام إجابة؟",L<6);
   h+=dr("weak","💪","كلماتي الصعبة",ar(w)+" كلمة غلطت فيها",w===0);
+  h+=dr("build","🧱","كوّن جملة","جمل من كلماتك المتعلمة",knownCount()<6);
   h+=dr("final","👑","امتحان مستوى "+LV().id,"٣٠ سؤال من المستوى",S.ptr-LV().from<50);
   h+='</div>';
   if(L<50)h+='<div class="hint" style="margin-top:10px">الامتحان النهائي بيفتح لما تتعلم ٥٠ كلمة.</div>';
@@ -596,8 +712,8 @@ function dictRows(){
   var all=ITEMS.map(function(x){return {id:x.id,en:x.en,ar:x.ar,pr:x.pr,ex:x.ex,exa:x.exa,u:x.u,c:0}});
   S.custom.forEach(function(c,i){all.push({id:"c"+i,en:c.en,ar:c.ar,pr:"",ex:"",exa:"",u:-1,c:1,ci:i})});
   all.forEach(function(x){
-    if(dictFilter==="learned"&&!(x.id<S.ptr&&!x.c))return;
-    if(dictFilter==="new"&&!(x.id>=S.ptr&&!x.c))return;
+    if(dictFilter==="learned"&&!(isKnown(x)&&!x.c))return;
+    if(dictFilter==="new"&&!(isNew(x)&&!x.c))return;
     if(dictFilter==="fav"&&!S.fav[x.id])return;
     if(dictFilter==="custom"&&!x.c)return;
     if(dictFilter.charAt(0)==="u"&&dictFilter.length>1&&x.u!==+dictFilter.slice(1))return;
@@ -744,7 +860,7 @@ function nextQ(){
   showQ(sess.qs[sess.i]);
 }
 function speedBatch(){
-  var pool=ITEMS.slice(0,Math.max(S.ptr,6));
+  var pool=ITEMS.slice(0,S.ptr);
   return shuffle(pool).slice(0,20).map(function(it){return makeQ(it,Math.random()<.5?"mc_en_ar":"mc_ar_en")});
 }
 function itemHead(it){return '<span class="en">'+esc(it.en)+'</span>'}
@@ -849,6 +965,7 @@ function record(it,ok,retry){
       if(!ok)sess.wrongList[it.id]=1;
     }
   }
+  if(!retry&&sess.mode!=="place")srsUpd(it,ok);
 }
 function answered(q,ok){
   var it=q.it;
@@ -905,6 +1022,7 @@ function finishSession(){
     var base=sess.opts.start,n=sess.opts.n;
     for(var i=base;i<base+n;i++){var ok=sess.first[i]!==false;S.box[i]={b:1,due:ok?addDays(tm,1):tm};if(!ok)S.wrong[i]=(S.wrong[i]||0)+1}
     S.ptr=Math.max(S.ptr,base+n);
+    for(var mi=base;mi<Math.min(base+n,TOTAL);mi++)markKnown(mi);
     xp+=30;extra.push("إنهاء الدرس +٣٠");dn.lesson=true;
   }else if(m!=="speed"){
     ids.forEach(function(i){
@@ -975,6 +1093,11 @@ function applyPlacement(opts,first){
   else if(p1>=.85){S.ptr=LEVELS[1].from;S.cur=1;S.lvDone.A1={d:today(),pct:Math.round(p1*100),placed:1};S.plan=null;msg="ابدأ من مستوى A2. مستوى A1 اتحسب مكتمل بنتيجتك ("+Math.round(p1*100)+"٪)."}
   else if(p1>=.6){S.cur=0;S.ptr=0;S.plan=null;setupLevel=1;msg="ابدأ من A1 بس هنتخطى أول ٥ وحدات. نتيجتك "+Math.round(p1*100)+"٪."}
   else{S.cur=0;S.ptr=0;S.plan=null;setupLevel=0;msg="ابدأ من A1 من الصفر. نتيجتك "+Math.round(p1*100)+"٪."}
+  S.wl=S.wl||{};
+  (opts.a1||[]).concat(opts.a2||[]).forEach(function(i){if(first&&first[i])markKnown(i)});
+  S.gap=Math.min(S.ptr,TOTAL);S.startU=0;
+  UNITS.forEach(function(x){if(x.from<S.ptr)S.startU=Math.max(S.startU,x.i+1)});
+  S.startU=Math.min(S.startU,UNITS.length-1);
   return msg;
 }
 function popup(inner){
@@ -997,7 +1120,7 @@ function cardStep(ls){
   $("#ovBar").style.width=Math.round(ls.k/ls.batch.length*50)+"%";
   $("#ovCnt").textContent=ar(ls.k+1)+"/"+ar(ls.batch.length);
   var u=UNITS[it.u];
-  body.innerHTML='<div class="q-title">'+u.e+' '+esc(u.t)+' · كلمة جديدة</div><div class="q-main" style="padding:20px 14px"><div class="lcard-en">'+esc(it.en)+'</div><div class="sub" style="font-size:15px;margin-top:6px">'+esc(it.pr)+'</div><div class="row" style="margin:10px 0 4px;justify-content:center">'+enBtns(it.en,'big')+'</div><div class="lcard-sep"></div><div class="lcard-ar">'+esc(it.ar)+'</div><div class="row" style="margin-top:8px;justify-content:center">'+arBtn(it.ar)+'</div></div><div class="card" style="margin-top:0"><div class="muted">مثال</div><div class="ex-en bigex">'+esc(it.ex)+'</div><div class="ex-ar">'+esc(it.exa)+'</div>'+enBtns(it.ex)+'</div>'+noVoiceNote()+(ls.k===0&&u.tip&&u.from===it.id?'<div class="tipc"><b>قاعدة الوحدة</b><br>'+esc(u.tip)+'</div>':'');
+  body.innerHTML='<div class="q-title">'+u.e+' '+esc(u.t)+' · '+(isNew(it)?"كلمة جديدة":'<span class="wtag rev">مراجعة</span>')+'</div><div class="q-main" style="padding:20px 14px"><div class="lcard-en">'+esc(it.en)+'</div><div class="sub" style="font-size:15px;margin-top:6px">'+esc(it.pr)+'</div><div class="row" style="margin:10px 0 4px;justify-content:center">'+enBtns(it.en,'big')+'</div><div class="lcard-sep"></div><div class="lcard-ar">'+esc(it.ar)+'</div><div class="row" style="margin-top:8px;justify-content:center">'+arBtn(it.ar)+'</div></div><div class="card" style="margin-top:0"><div class="muted">مثال</div><div class="ex-en bigex">'+esc(it.ex)+'</div><div class="ex-ar">'+esc(it.exa)+'</div>'+enBtns(it.ex)+'</div>'+noVoiceNote()+(ls.k===0&&u.tip&&u.from===it.id?'<div class="tipc"><b>قاعدة الوحدة</b><br>'+esc(u.tip)+'</div>':'');
   foot.innerHTML='<button class="btn" id="cNext">'+(ls.k===ls.batch.length-1?"ابدأ التمرين":"التالي")+'</button>';
   $("#cNext").onclick=function(){if(ls.k<ls.batch.length-1){ls.k++;cardStep(ls)}else lessonQuiz(ls)};
   setTimeout(function(){if($("#ov").classList.contains("open")&&sess&&sess.mode==="lessoncards")speak(it.en)},200);
@@ -1017,7 +1140,7 @@ function lessonQuiz(ls){
 }
 
 /* ---------- drills ---------- */
-function learnedItems(){return ITEMS.slice(0,S.ptr)}
+function learnedItems(){var seen={},out=[];for(var i=0;i<ITEMS.length;i++){var it=ITEMS[i],k=keyOf(it.en);if(seen[k])continue;seen[k]=1;if(isKnown(it))out.push(it)}return out}
 function runDrill(id,arg){
   var L=learnedItems(),qs=[];
   if(id==="review"){
@@ -1039,9 +1162,18 @@ function runDrill(id,arg){
   }else if(id==="weak"){
     var wk=Object.keys(S.wrong).filter(function(k){return S.wrong[k]>0&&+k<S.ptr}).map(Number);
     qs=pick(wk,12).map(function(i){return makeQ(ITEMS[i])});startSession("weak",qs);
+  }else if(id==="build"){
+    var kn=ITEMS.filter(function(it){return isKnown(it)}),kw={};
+    kn.forEach(function(it){tokens(it).forEach(function(w){kw[w.replace(/[^a-z']/g,"")]=1});String(it.en).toLowerCase().split(/[^a-z']+/).forEach(function(w){if(w)kw[w]=1})});
+    var cand=kn.filter(function(it){return canType(it,"order")});
+    var strict=cand.filter(function(it){return tokens(it).every(function(w){var c=w.replace(/[^a-z']/g,"");return !c||kw[c]})});
+    var bp=strict.length>=4?strict:cand;
+    if(!bp.length){toast("لسه محتاج تتعلم كلمات أكتر");return}
+    qs=pick(bp,Math.min(6,bp.length)).map(function(it){return makeQ(it,"order")});startSession("build",qs);
   }else if(id==="final"){
     var LL=ITEMS.slice(LV().from,S.ptr);qs=pick(LL,Math.min(30,LL.length)).map(function(it){return makeQ(it)});startSession("final",qs);
   }else if(id==="unit"){
+    if(unitLocked(UNITS[arg])){toast("الوحدة دي مقفولة، خلص اللي قبلها الأول");return}
     var un=UNITS[arg],its=ITEMS.slice(un.from,un.from+un.n);
     qs=its.map(function(it){return makeQ(it)});startSession("unit",qs,{unit:arg});
   }
@@ -1091,6 +1223,10 @@ $("#view").addEventListener("click",function(e){
   if(id==="bBackup")backupNow();
   else if(id==="bRestore")restoreOpen();
   else if(id==="bLesson")startLesson();
+  else if(id==="bReviewAll"){tab="review";window.scrollTo(0,0);render()}
+  else if(id==="bRevStart")startReview();
+  else if(id==="bGapReview")startGapReview();
+  else if(id==="bGapStart"){if(confirm("نبدأ من الأول؟ اللي اتعلمته هيفضل معاك، هنعيد بس الترتيب.")){S.startU=0;S.ptr=0;S.gap=0;S.cur=0;save();tab="home";render();toast("بنبدأ من الأول")}}
   else if(id==="bExam")runDrill("final");
   else if(id==="tLesson"){if(wantToday()>0||S.ptr<END())startLesson()}
   else if(id==="tReview")runDrill("review");
