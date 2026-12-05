@@ -573,10 +573,24 @@ function qmarket(s){var m=mById(s.m);return !!(m&&m.mkt&&m.state!=="in");}
 function qsafe(s){return qready(s)||qmarket(s);}
 function quoteSlip(cb){
   if(!slip.length){cb&&cb(null);return;}
-  var req={sel:slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:oddFor(mm,q.pick)};})};
+  var sel=slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:oddFor(mm,q.pick)};});
+  var req={sel:sel};
   var base={};slip.forEach(function(q){var k=q.m+"|"+q.pick;if(QO[k]==null){var mb=mById(q.m);if(mb){var d0=dispOdd(mb,q.pick);if(d0>1)base[k]=d0;}}});
-  api("/quote",req).then(function(j){var ch=[],fill=0;(j.list||[]).forEach(function(x){var k=x.m+"|"+x.pick,had=(QO[k]!=null),old=had?QO[k]:base[k];if(!had)fill=1;if(old!=null&&Math.abs(old-x.odd)>1e-9)ch.push({m:x.m,pick:x.pick,from:old,to:x.odd,src:had?null:"card"});QO[k]=x.odd;
-      if((x.pick==="h"||x.pick==="d"||x.pick==="a")&&x.odd>1){var mm=mById(x.m);if(mm){mm.mkt=mm.mkt||{};mm.mkt[x.pick]=Math.round(x.odd*MKM*100)/100;}}});cb&&cb(ch,fill);}).catch(function(e){cb&&cb(null,0,e||null);});
+  api("/quote",req).then(function(j){
+    var list=(j&&j.list)||[],ch=[],fill=0,miss=0;
+    if(!list.length){try{console.error("[tq] quote empty",JSON.stringify(req).slice(0,240),JSON.stringify(j).slice(0,160));}catch(e){}cb&&cb(null,0,{err:"empty"});return;}
+    sel.forEach(function(src,ix){
+      var x=list[ix]||null;
+      if(!x||!(x.odd>1)){miss++;return;}
+      var k=src.m+"|"+src.pick,had=(QO[k]!=null),old=had?QO[k]:base[k];
+      if(!had)fill=1;
+      if(old!=null&&Math.abs(old-x.odd)>1e-9)ch.push({m:src.m,pick:src.pick,from:old,to:x.odd,src:had?null:"card"});
+      QO[k]=x.odd;
+      if((src.pick==="h"||src.pick==="d"||src.pick==="a")&&x.odd>1){var mm=mById(src.m);if(mm){mm.mkt=mm.mkt||{};mm.mkt[src.pick]=Math.round(x.odd*MKM*100)/100;}}
+    });
+    if(miss){try{console.error("[tq] quote missing legs",miss,"of",sel.length,JSON.stringify(list).slice(0,240));}catch(e){}}
+    cb&&cb(ch,fill);
+  }).catch(function(e){try{console.error("[tq] quote failed",(e&&e.err)||e);}catch(x){}cb&&cb(null,0,e||null);});
 }
 var QCH=null,QFAIL=0,QBIGOK=0,QERR=null;
 function slipOdds(){var o=slip.reduce(function(a,s){return a*qodd(s);},1);return slip.length>1?Math.min(o,MAXO):o;}
@@ -646,7 +660,7 @@ function api(path,body){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();if(!u)re
 function applyMe(j){hydrated=false;try{localStorage.setItem("tawaqqa.ui",JSON.stringify({p:!!j.plane,a:!!j.admin}));}catch(e){}st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=+j.bal||0;st.bets=j.bets||[];st.admin=!!j.admin;st.qa=!!j.qa;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;st.sk=j.streak||null;st.pf=j.pf||0;st.plane=!!j.plane;srvErr=false;loaded=true;try{var cu=MHAuth.user();localStorage.setItem("tawaqqa.me",JSON.stringify({k:cu&&(cu.email||cu.uid)||"",bal:st.bal,bets:st.bets.slice(0,40)}));}catch(e){}if(j.bonus>0)setTimeout(function(){toast("كسبت "+fp(j.bonus)+" نقطة: سلسلة دخول في شلة المراكب");},600);}
 var syncing=false;
 function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;if(!loaded){try{hydrate(MHAuth.user());}catch(x){}}setTimeout(sync,4000);}}).then(function(){syncing=false;if(tab==="games"&&GM==="plane"){var hb=document.querySelector(".top .bal");if(hb)hb.textContent=fp(st.bal)+" نقطة";}else render();});}
-var ERRS={noauth:"الحساب لسه بيحمّل، جرّب تاني بعد لحظة",banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 0.10 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
+var ERRS={timeout:"مش قادرين نجيب السعر دلوقتي",noauth:"الحساب لسه بيحمّل، جرّب تاني بعد لحظة",banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 0.10 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
 var admFx=[],admAw=[];
 function loadAdmin(){admUsers=null;
   api("/admin/users").then(function(j){if(!admUsers){admUsers=j;admUsers.settings=null;render();}}).catch(function(){if(!admUsers){admUsers={count:0,users:[],err:1};render();}});
@@ -1009,7 +1023,7 @@ function slipSheet(){
   var _allCard=!!(QCH&&QCH.length&&QCH.every(function(c){return c.src==="card";}));
   if(QCH&&QCH.length)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold);line-height:1.9">'+(_allCard?"السعر اتحدّث من السوق قبل ما تأكد: ":"الأودز اتغيرت قبل ما تأكد: ")+QCH.map(function(c){return '<bdi>'+esc(pickLabel({m:c.m,pick:c.pick}))+'</bdi> '+c.from.toFixed(2)+' ← '+c.to.toFixed(2);}).join(' · ')+'<br>'+(big?'التغيير كبير، اختار بنفسك:':'راجع الأرقام وبعدين أكّد.')+'</div>';
   if(big&&!QBIGOK)h+='<div class="row" style="gap:8px;margin:6px 0"><button class="btn gold" data-qbig style="flex:1">أكّد بالسعر الجديد</button><button class="btn danger" data-qdrop style="flex:1">شيل الاختيار</button></div>';
-  if(QFAIL)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold)">'+(ERRS[(QERR&&QERR.err)||QERR]||"الأودز مش جاهزة دلوقتي، جرّب تاني.")+'</div>'+((QERR&&QERR.m)?'<button class="btn danger" data-qdropm="'+esc(QERR.m)+'" style="width:100%;margin:0 0 6px">شيل الماتش ده من القسيمة</button>':'')+'<button class="btn gold" data-qretry style="width:100%;margin:6px 0">إعادة المحاولة</button>';
+  if(QFAIL)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold)">'+(ERRS[(QERR&&QERR.err)||QERR]||"الأودز مش جاهزة دلوقتي، جرّب تاني.")+'</div>'+((QERR&&QERR.m)?'<button class="btn danger" data-qdropm="'+esc(QERR.m)+'" style="width:100%;margin:0 0 6px">شيل الماتش ده من القسيمة</button>':'')+'<button class="btn gold" data-qretry style="width:100%;margin:6px 0">حاول تاني</button><button class="btn" data-qclose style="width:100%;margin:0 0 6px">اقفل القسيمة</button>';
   var _hl=slip.some(function(q){var mm=mById(q.m);return mm&&mm.state==="in";});
   if(_hl)h+='<div class="note" style="color:var(--ink)">توقع حي: النقاط بتتحسب على سعر اللحظة، وأقصى أودز للتوقع الحي 5.00. السعر بيفضل يتغير لحد صافرة النهاية.</div>';
   h+='<div class="note">'+(multi?"قسيمة متعددة: لازم كل التوقعات تتحقق. الأودز "+(ready?o.toFixed(2):"…")+(slipRaw()>MAXO?" (وصلت للحد الأقصى "+MAXO+")":""):"قسيمة فردية")+'</div>';
@@ -1019,14 +1033,21 @@ function slipSheet(){
   var s=openSheet(h);
   function upd(){var v=rd2(+s.querySelector("#stk").value||0);stakeV=v;o=slipOdds();s.querySelector("#win").textContent=(ready?fp(v*o)+" نقطة":"…");var w1=s.querySelector("#win1");if(w1)w1.textContent=fp(v*o);}
   upd();
-  if(!QFAIL)quoteSlip(function(ch,fill,e){if(!slip.length)return;try{stakeV=rd2(+s.querySelector("#stk").value||stakeV);}catch(e){}
+  var _att=0;
+  function _qcb(ch,fill,e){if(!slip.length)return;try{stakeV=rd2(+s.querySelector("#stk").value||stakeV);}catch(x){}
     if(ch===null){closeSheet();QFAIL=1;QERR=e||null;slipSheet();return;}
     if(!ch.length&&!fill)return;
-    closeSheet();QCH=(ch&&ch.length)?ch:null;slipSheet();});
+    closeSheet();QCH=(ch&&ch.length)?ch:null;slipSheet();}
+  function _tryQuote(){if(QFAIL||!document.body.contains(s))return;_att++;quoteSlip(_qcb);}
+  function _pend(){return slip.some(function(x){return !(qready(x)||qmarket(x));});}
+  _tryQuote();
+  setTimeout(function(){if(QFAIL||!document.body.contains(s))return;if(_pend()&&_att<2)_tryQuote();},4000);
+  setTimeout(function(){if(QFAIL||!document.body.contains(s))return;if(_pend()){try{console.error("[tq] sheet stuck",JSON.stringify(slip),Object.keys(QO).length);}catch(e){}closeSheet();QFAIL=1;QERR={err:"timeout"};slipSheet();}},9000);
   s.querySelector("#stk").addEventListener("input",upd);s.querySelector("#stk").addEventListener("focus",function(){var i=this;setTimeout(function(){try{i.select();}catch(e){}},0);});
   s.querySelectorAll("[data-st]").forEach(function(b){b.addEventListener("click",function(){var v=b.dataset.st==="max"?Math.floor(st.bal*100)/100:+b.dataset.st;s.querySelector("#stk").value=v;upd();});});
   s.querySelectorAll("[data-rm]").forEach(function(b){b.addEventListener("click",function(){slip.splice(+b.dataset.rm,1);closeSheet();render();if(slip.length)slipSheet();});});
   var _rb=s.querySelector("[data-qretry]");if(_rb)_rb.addEventListener("click",function(){QFAIL=0;closeSheet();slipSheet();});
+  var _cb2=s.querySelector("[data-qclose]");if(_cb2)_cb2.addEventListener("click",function(){closeSheet();render();});
   s.querySelectorAll("[data-qdropm]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.qdropm;slip=slip.filter(function(x){return x.m!==id;});closeSheet();if(slip.length)slipSheet();else render();});});
   s.querySelectorAll("[data-qbig]").forEach(function(b){b.addEventListener("click",function(){var keep=QCH;closeSheet();QCH=keep;QBIGOK=1;slipSheet();});});
   s.querySelectorAll("[data-qdrop]").forEach(function(b){b.addEventListener("click",function(){var drop=QCH||[];slip=slip.filter(function(x){return !drop.some(function(c){return c.m===x.m&&c.pick===x.pick;});});closeSheet();if(slip.length)slipSheet();else render();});});
@@ -1053,6 +1074,7 @@ function slipSheet(){
       if(agNew.length){try{localStorage.setItem("tawaqqa.ag",JSON.stringify(agSet().concat(agNew).slice(-300)));}catch(e){}}
       render();
     }).catch(function(e){
+      try{console.error("[tq] bet failed",(e&&e.err)||e);}catch(x){}
       st.bal=prevBal;st.bets=(st.bets||[]).filter(function(b){return b.id!==tmp;});
       slip=back;render();
       if(e&&e.err===undefined&&e!=="noauth"){
