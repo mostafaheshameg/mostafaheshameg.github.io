@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- © 2026 مصطفى هشام. جميع الحقوق محفوظة. -->
+<!-- © ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -8,7 +8,7 @@
 <meta name="description" content="سجّل تواريخ انتهاء البطاقة والجواز والرخص وكل ورقة مهمة، واعرف فاضل قد إيه عليها، من غير نت.">
 <meta name="theme-color" content="#0f766e">
 <meta name="author" content="Mostafa Hesham">
-<meta name="copyright" content="© 2026 مصطفى هشام. جميع الحقوق محفوظة.">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -75,7 +75,7 @@ header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:700;z-index:20;display:none;max-width:90%}
 .toast.show{display:block}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
-footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
+.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 .emopen{width:100%;min-height:var(--tap);margin:0 0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .emscrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
 .embox{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
@@ -94,6 +94,7 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 .embtns button.go{background:var(--accent);border-color:var(--accent);color:#fff}
 .rchips{display:flex;gap:6px;flex-wrap:wrap}
 
+footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
 
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 </style>
@@ -131,7 +132,7 @@ body{font-family:'WR',Georgia,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16.5p
 .sheet{border-radius:24px 24px 0 0}
 .toast div{border-radius:99px}
 </style>
-</head>
+<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}</style></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -146,7 +147,7 @@ body{font-family:'WR',Georgia,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16.5p
   <button class="emopen" id="emBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg> ورقة الطوارئ</button>
   <div id="list"></div>
   <div class="bkrow"><button class="mbtn" id="bkSave" type="button">نسخة احتياطية</button><button class="mbtn" id="bkLoad" type="button">استرجاع نسخة</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
-  <footer class="site-foot"><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
+  <footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 </div>
 <button class="fab" id="addBtn">＋ ضيف وثيقة</button>
 <div class="sheetbg" id="sheetBg"></div>

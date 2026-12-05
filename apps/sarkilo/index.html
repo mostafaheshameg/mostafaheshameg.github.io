@@ -67,7 +67,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 .site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
 .site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
-</head>
+<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style></head>
 <body>
 <div id="app"></div>
 <script>
@@ -156,5 +156,26 @@ load();render();
 <script src="/mh-digits.js?v=20" defer></script>
 <script src="/mh-notify.js?v=4" defer></script>
 <script src="/mh-admin.js?v=2" defer></script>
+
+<script id="ft-ar-js">
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function conv(t){return t.replace(/[0-9]/g,function(d){return AR[+d]});}
+  function walk(n){
+    var i,c;
+    for(i=0;i<n.childNodes.length;i++){
+      c=n.childNodes[i];
+      if(c.nodeType===3){ if(/[0-9]/.test(c.nodeValue)) c.nodeValue=conv(c.nodeValue); }
+      else if(c.nodeType===1 && !/^(SCRIPT|STYLE|INPUT|TEXTAREA|SELECT)$/.test(c.tagName)) walk(c);
+    }
+  }
+  function fix(){
+    var els=document.querySelectorAll('footer,.site-foot,.foot');
+    for(var i=0;i<els.length;i++) walk(els[i]);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+  setInterval(fix,1500);
+})();
+</script>
 </body>
 </html>
