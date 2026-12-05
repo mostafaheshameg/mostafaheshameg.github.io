@@ -148,6 +148,12 @@ function onFlip(e){
     updTop();
   }
 }
+function shareScore(lv,tot){
+ var u=location.origin+location.pathname;
+ var tx="لعبت «فتّح عينك» ووصلت المرحلة "+ar(lv)+" بـ "+ar(tot)+" نقطة. جرب تغلبني:\n"+u;
+ if(navigator.share){navigator.share({text:tx}).catch(function(){});}
+ else{window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");}
+}
 function finish(why){
   if(G.over)return;G.over=why;clearInterval(timer);
   setTimeout(function(){
@@ -161,18 +167,22 @@ function finish(why){
       var h='<div class="panel"><h2>برافو! المرحلة '+ar(lv)+' خلصت</h2><div class="stars">';
       for(var i=1;i<=3;i++)h+='<svg class="'+(i<=st?'on':'')+'"><use href="#star"/></svg>';
       h+='</div><div class="big">'+ar(pts)+'</div><p>نقطة المرحلة</p><p>'+ar(G.moves)+' حركة، وفاضل '+fmt(G.left)+'</p><p>مجموعك '+ar(G.total)+'</p></div>'
-       +'<div class="row"><button class="btn" id="nx">المرحلة '+ar(lv+1)+'</button></div>'+foot;
+       +'<div class="row"><button class="btn" id="nx">المرحلة '+ar(lv+1)+'</button></div>'
+       +'<div class="row"><button class="btn g" id="shr">شارك نتيجتك</button></div>'+foot;
       app.innerHTML=h;var t=G.total;
       document.getElementById('nx').onclick=function(){start(lv+1,t)};
+      document.getElementById('shr').onclick=function(){shareScore(lv,t)};
     }else{
       var tot=G.total,lv2=G.lv,nb=tot>S.best;
       if(nb){S.best=tot;S.bestLv=lv2-(tot?0:0)}
       S.games++;save();
       var h2='<div class="panel"><h2>'+(why==='time'?'الوقت خلص':'الحركات خلصت')+'</h2><p>وقفت عند المرحلة '+ar(lv2)+'</p><div class="big">'+ar(tot)+'</div><p>'+(nb&&tot>0?'رقم قياسي جديد':'أفضل نتيجة: '+ar(S.best))+'</p></div>'
-       +'<div class="row"><button class="btn" id="rp">العب تاني</button><button class="btn g" id="hm">الرئيسية</button></div>'+foot;
+       +'<div class="row"><button class="btn" id="rp">العب تاني</button><button class="btn g" id="hm">الرئيسية</button></div>'
+       +'<div class="row"><button class="btn g" id="shr">شارك نتيجتك</button></div>'+foot;
       app.innerHTML=h2;
       document.getElementById('rp').onclick=function(){start(1,0)};
       document.getElementById('hm').onclick=home;
+      document.getElementById('shr').onclick=function(){shareScore(lv2,tot)};
     }
   },why==='win'?450:200);
 }
