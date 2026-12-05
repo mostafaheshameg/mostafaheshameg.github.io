@@ -95,6 +95,25 @@
     } catch (e) { return false; }
   }
 
+  /* keys an app keeps its own data under: <appId>.something by convention, plus anything the app
+     names in opts.dataKeys for the odd ones (a game storing under its own name, say) */
+  function clearAppStorage() {
+    var id = (opts && opts.appId) || '';
+    var extra = (opts && opts.dataKeys) || [];
+    var keep = /^(mhauth|mhx|mhn)\./;
+    var pre = id ? new RegExp('^' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.', 'i') : null;
+    var drop = [], i, k;
+    try {
+      for (i = 0; i < localStorage.length; i++) {
+        k = localStorage.key(i);
+        if (!k || keep.test(k)) continue;
+        if ((pre && pre.test(k)) || extra.indexOf(k) >= 0) drop.push(k);
+      }
+      for (i = 0; i < drop.length; i++) localStorage.removeItem(drop[i]);
+    } catch (e) {}
+    return drop.length;
+  }
+
   function askSheet() {
     css();
     var back = el('div', { 'class': 'mha-back' });
@@ -117,10 +136,13 @@
     };
     fresh.onclick = function () {
       settle(function () {
-        /* no pull() here: nothing from this device is uploaded for the new account until the
-           app itself saves something */
+        /* v8: most apps ignore applyData({}) (they guard on their own shape), so the reliable way
+           to really start empty is to drop this app's own local keys and reload. Nothing is
+           uploaded for the new account: the cloud copy under the other account is untouched. */
         applying = true;
         try { opts.applyData({}); } catch (e) {} finally { applying = false; }
+        var n = clearAppStorage();
+        if (n) { try { location.reload(); return; } catch (e) {} }
       });
     };
     box.appendChild(keep);
