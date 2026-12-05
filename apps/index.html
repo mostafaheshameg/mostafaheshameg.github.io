@@ -42,6 +42,9 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 .foot{color:var(--ink2);font-size:12px;text-align:center;margin-top:26px}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .site-foot a{color:inherit;text-decoration:underline}
+/* login float: slide away while scrolling so it never sits on card text */
+.mha-float{transition:transform .18s ease,opacity .18s ease}
+.mha-float.mha-hide{opacity:0;transform:translateY(-170%);pointer-events:none}
 </style>
 </head>
 <body>
@@ -427,6 +430,24 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 <script src="/auth.js?v=3"></script>
 <script>
 try{ MHAuth.init({ appId:"hub", getData:function(){ return {}; }, applyData:function(){} }); }catch(e){}
+</script>
+<script>
+(function(){
+  var hid=false,last=0;
+  function show(v){
+    var b=document.querySelector('.mha-float');
+    if(!b){ hid=false; return; }
+    if(v) b.classList.add('mha-hide'); else b.classList.remove('mha-hide');
+    hid=v;
+  }
+  window.addEventListener('scroll',function(){
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    if(y<44){ if(hid) show(false); }
+    else if(y>last+4){ if(!hid) show(true); }
+    else if(y<last-4){ if(hid) show(false); }
+    last=y;
+  },{passive:true});
+})();
 </script>
   <div class="app" style="display:block;margin-top:14px">
     <div class="name" style="margin-bottom:4px">بياناتي</div>
