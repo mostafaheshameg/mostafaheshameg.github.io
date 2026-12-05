@@ -1005,7 +1005,10 @@ function tqLastSettled(){
 function tqNtfHint(){
   if(!window.MHN||MHN.enabled())return "";
   if(!(st.bets||[]).some(function(b){return b.status==="pending";}))return "";
-  return '<div class="note" style="margin-top:0;display:flex;align-items:center;justify-content:flex-start;gap:10px"><span>التنبيهات مقفولة</span><button class="btn" data-ntf style="flex:none;height:32px;padding:0 12px;font-size:13px">فعّلها</button></div>';
+  var pm="";try{pm=MHN.perm?MHN.perm():"";}catch(e){}
+  var wr='<div class="note" style="margin-top:0;display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap">';
+  if(pm==="denied")return wr+'<span>التنبيهات مقفولة من إعدادات المتصفح</span><button class="btn" data-ntfhelp style="flex:none;height:32px;padding:0 12px;font-size:13px">إزاي أفعّلها</button></div>';
+  return wr+'<span>التنبيهات مقفولة</span><button class="btn" data-ntf style="flex:none;height:32px;padding:0 12px;font-size:13px">فعّلها</button></div>';
 }
 function tqRateLines(bs){
   var done=bs.w+bs.l,pend=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
@@ -1270,6 +1273,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-refresh]")){buzz();toast("بنحدّث...");refresh();return;}
   if(t.closest("[data-wn]")){whatsNew();return;}
   if(t.closest("[data-prefs]")){closeSheet();if(window.MHX)MHX.open();else toast("التفضيلات محتاجة إنترنت أول مرة");return;}
+  if(t.closest("[data-ntfhelp]")){closeSheet();openSheet('<h3>إزاي تسمح بالتنبيهات</h3><div class="note" style="margin-top:0">١) دوس على علامة القفل جنب عنوان الموقع فوق.</div><div class="note" style="margin-top:0">٢) من قايمة الإشعارات اختار «اسمح»، وبعدها ارجع للصفحة.</div><div class="note" style="margin-top:0">لو التطبيق مثبّت على الموبايل، الصلاحية بتتظبط من إعدادات التطبيق.</div><button class="btn gold" data-close style="width:100%;margin-top:12px">تمام</button>');return;}
   if(t.closest("[data-ntf]")){if(!window.MHN){toast("التنبيهات مش متاحة دلوقتي");return;}closeSheet();ntfProv();if(MHN.enabled()){MHN.off();toast("التنبيهات اتقفلت");}else MHN.ask(function(ok){if(ok){toast("هننبهك قبل مباريات فرقك المفضلة، ولما توقعك يتسوّى");if(tab==="bets"&&authState==="in")render();}});return;}
   var sb=t.closest("[data-sharebet]");if(sb){var b0=st.bets[+sb.dataset.i];if(b0){buzz();shareText("توقعي في لعبة توقّع (نقاط مجانية):\n"+b0.sel.map(function(q){return tName(q.h)+" ضد "+tName(q.a)+" : "+pickLabel(q);}).join("\n")+"\nأودز "+b0.odds.toFixed(2)+"\nجرّب بنفسك: "+location.origin+location.pathname);}return;}
   var awb=t.closest("[data-awres]");if(awb){var aid=awb.dataset.awres,ah=document.querySelector('[data-awh="'+aid+'"]'),aa=document.querySelector('[data-awa="'+aid+'"]');if(!ah||!aa||ah.value===""||aa.value===""){toast("اكتب النتيجة");return;}if(!confirm("تسجيل النتيجة "+ah.value+" - "+aa.value+"؟ التوقعات هتتحسب عليها."))return;awb.disabled=true;api("/admin/result",{mid:aid,hg:+ah.value,ag:+aa.value}).then(function(j){toast("اتسجلت. اتحسب "+(j.settled||0)+" لاعب"+(j.left?" والباقي في الطريق":""));loadAdmin();refresh();sync();}).catch(function(){awb.disabled=false;toast("فشل التنفيذ");});return;}
