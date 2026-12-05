@@ -356,6 +356,18 @@
     (kids || []).forEach(function (c) { n.appendChild(c); });
     return n;
   }
+  /* v10: a pane that is not showing must be out of the tab order and the accessibility tree,
+     not just hidden with CSS — otherwise Tab / screen readers land on a dead submit button. */
+  function setPane(box, on) {
+    if (!box) return;
+    if (on) { box.removeAttribute('hidden'); box.removeAttribute('aria-hidden'); box.style.display = ''; }
+    else { box.setAttribute('hidden', ''); box.setAttribute('aria-hidden', 'true'); box.style.display = 'none'; }
+    var f = box.querySelectorAll('input,button,select,textarea,a[href]');
+    for (var i = 0; i < f.length; i++) {
+      if (on) { f[i].removeAttribute('disabled'); f[i].removeAttribute('tabindex'); }
+      else { f[i].setAttribute('disabled', ''); f[i].setAttribute('tabindex', '-1'); }
+    }
+  }
   function paintBtn() {
     if (!btn) return;
     var lbl = user ? (isPhoneUser() ? phoneText() : (user.displayName || user.email || 'حسابي').split(' ')[0]) : 'تسجيل الدخول';
@@ -459,10 +471,11 @@
       var tEm = el('button', { type: 'button', 'class': 'mha-b alt', text: 'البريد الإلكتروني', style: 'margin:0' });
       var tPh = el('button', { type: 'button', 'class': 'mha-b alt', text: 'رقم الموبايل', style: 'margin:0' });
       tabs.appendChild(tEm); tabs.appendChild(tPh); box.appendChild(tabs);
-      var emBox = el('div'), phBox = el('div', { style: 'display:none' });
+      var emBox = el('div'), phBox = el('div', { style: 'display:none', hidden: '', 'aria-hidden': 'true' });
       phoneForm(phBox, show, finish, close, box);
-      tPh.onclick = function () { phBox.style.display = ''; emBox.style.display = 'none'; tPh.className = 'mha-b'; tEm.className = 'mha-b alt'; show(''); };
-      tEm.onclick = function () { phBox.style.display = 'none'; emBox.style.display = ''; tEm.className = 'mha-b'; tPh.className = 'mha-b alt'; show(''); };
+      setPane(phBox, false);
+      tPh.onclick = function () { setPane(phBox, true); setPane(emBox, false); tPh.className = 'mha-b'; tEm.className = 'mha-b alt'; show(''); };
+      tEm.onclick = function () { setPane(phBox, false); setPane(emBox, true); tEm.className = 'mha-b'; tPh.className = 'mha-b alt'; show(''); };
       box.appendChild(phBox); box.appendChild(emBox);
       var em = el('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'البريد الإلكتروني', 'aria-label': 'البريد الإلكتروني', dir: 'ltr' });
       var pw = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'كلمة المرور', 'aria-label': 'كلمة المرور', dir: 'ltr' });
