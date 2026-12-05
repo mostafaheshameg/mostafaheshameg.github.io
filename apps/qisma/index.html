@@ -275,11 +275,48 @@ function render(){
     else h+='<div class="pay">الحساب متساوي، محدش يدفع لحد.</div>';
     h+='<div class="row"><button class="btn" data-pic>صورة للمشاركة</button><button class="btn ghost" data-share>ابعت كنص</button></div><button class="btn ghost full" data-save style="margin-top:8px">احفظ القسمة دي</button></div>';
   } else if(n>=2){h+='<div class="card"><p class="in" style="margin:0">ضيف أول مصروف عشان الحساب يظهر هنا.</p></div>';}
-  h+=histHtml()+foot()+'</div>';
+  h+=histHtml()+bkpCard()+foot()+'</div>';
   var keep=document.getElementById("pn"),v=keep?keep.value:"";
   document.getElementById("app").innerHTML=h;
   var ex=document.getElementById("ex");if(ex){var ap=function(){var v=numv(ex.value);if(!(v>=0))v=0;if(v>100)v=100;st.extra=Math.round(v*100)/100;st.svc=st.extra;st.tax=0;save();render();};ex.addEventListener("change",ap);ex.addEventListener("keydown",function(e){if(e.key==="Enter"){ex.blur();}});}
   var pn=document.getElementById("pn");if(pn){pn.value=v;pn.addEventListener("keydown",function(e){if(e.key==="Enter")addP();});}
+}
+function bkpAi(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
+function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function bkpCard(){return '<div class="card"><h2>نسخة احتياطية</h2><p class="in" style="margin:0 0 4px">احفظ الشلة والمصاريف في ملف، وارجعهم في أي وقت.</p><div class="row"><button class="btn ghost" id="bkpSave">احفظ نسخة</button><button class="btn ghost" id="bkpRestore">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>';}
+function bkpSave(){var blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="qisma-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("النسخة نزلت");}
+function bkpRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+esc(k)+'</span><b>'+v+'</b></div>';}
+function bkpCheck(o){
+  if(!o||typeof o!=="object"||!Array.isArray(o.people)||!Array.isArray(o.items))return {ok:false,msg:"الملف ده مش نسخة من قسمة"};
+  var bad=o.items.some(function(x){return !x||typeof x!=="object"||typeof x.a==="undefined";});
+  if(bad)return {ok:false,msg:"في مصروف ناقص أو مش مظبوط في الملف"};
+  var t={v:1,people:o.people,items:o.items,extra:0,svc:o.svc,tax:o.tax,sd:o.sd||{},last:o.last||[],hist:o.hist||[],cur:("cur" in o)?o.cur:null};
+  t.svc=+t.svc||0;t.tax=+t.tax||0;t.extra=Math.round(((1+t.svc/100)*(1+t.tax/100)-1)*10000)/100;
+  var r=calcOf(t),rows="";
+  rows+=bkpRow("عدد الأشخاص",bkpAi(o.people.length));
+  rows+=bkpRow("عدد المصاريف",bkpAi(o.items.length));
+  if(r&&o.items.length)rows+=bkpRow("إجمالي الحساب",money(r.tot/100));
+  return {ok:true,rows:rows};
+}
+function bkpApply(o){
+  var prev=snap();
+  st=o;if(!st.sd)st.sd={};if(!st.last)st.last=[];if(!st.hist)st.hist=[];if(!("cur" in st))st.cur=null;
+  if(typeof st.svc!=="number"){st.svc=+st.extra||0;st.tax=0;}
+  st.svc=+st.svc||0;st.tax=+st.tax||0;st.extra=Math.round(((1+st.svc/100)*(1+st.tax/100)-1)*10000)/100;
+  save();render();closeSheet();
+  toast("النسخة رجعت","تراجع",function(){restore(prev);});
+}
+function bkpRestore(file){
+  var rd=new FileReader();
+  rd.onload=function(){
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}
+    var c=bkpCheck(o);
+    if(!c.ok){toast(c.msg);return;}
+    window.__bkpO=o;
+    openSheet('<h3>استرجاع نسخة</h3><div style="margin:10px 0 6px">'+c.rows+'</div><p class="in" style="margin:10px 0 0">الشلة والمصاريف اللي في التطبيق هيتستبدلوا باللي في الملف.</p><div class="row"><button class="btn" id="bkpOk">استبدل</button><button class="btn ghost" id="bkpNo">إلغاء</button></div>');
+  };
+  rd.onerror=function(){toast("مش قادر أقرا الملف");};
+  rd.readAsText(file);
 }
 var sheet=null;
 function openSheet(h){closeSheet();sheet=document.createElement("div");sheet.className="scrim";sheet.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+h+'</div>';sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});document.body.appendChild(sheet);return sheet;}
@@ -384,6 +421,15 @@ document.addEventListener("click",function(e){var t=e.target,el;
     s2.querySelector("#y2").onclick=function(){var p=snap(),l=st.people.slice();st={v:1,people:[],items:[],extra:0,svc:0,tax:0,sd:{},last:l,cur:null};save();closeSheet();render();toast("اتمسح","تراجع",function(){restore(p);});};return;}
 });
 function rmP(i){var p=snap();st.people.splice(i,1);st.items.forEach(function(it){it.s=it.s.filter(function(x){return x!==i;}).map(function(x){return x>i?x-1:x;});if(it.p===i)it.p=0;else if(it.p>i)it.p--;});st.items=st.items.filter(function(it){return it.s.length;});save();render();toast("اتمسح","تراجع",function(){restore(p);});}
+document.addEventListener("click",function(e){
+ if(e.target.closest("#bkpSave")){bkpSave();return;}
+ if(e.target.closest("#bkpRestore")){var bf=document.getElementById("bkpFile");if(bf)bf.click();return;}
+ if(e.target.closest("#bkpOk")){if(window.__bkpO)bkpApply(window.__bkpO);return;}
+ if(e.target.closest("#bkpNo")){closeSheet();return;}
+});
+document.addEventListener("change",function(e){
+ if(e.target&&e.target.id==="bkpFile"){var f=e.target.files&&e.target.files[0];if(f)bkpRestore(f);e.target.value="";}
+});
 load();render();
 })();
 </script>

@@ -249,10 +249,15 @@ function renderHome(){
       + '<div style="margin:0 0 12px"><button class="btn ghost wide" data-cmp style="width:100%;min-height:44px">قارن عرضين</button></div>'
       + '<div class="sectionhead"><h2>الأقساط</h2>'+(store.plans.length?'<span class="count">'+store.plans.length+' حاجة</span>':'')+'</div>'
       + tools + list + empty
+      + '<div style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px"><h3 style="margin:0 0 4px;font-size:15px">نسخة احتياطية</h3><p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)">احفظ أقساطك في ملف، وارجعهم في أي وقت.</p><div style="display:flex;gap:10px"><button class="btn ghost" id="bkpSaveHome" style="flex:1;min-height:44px">احفظ نسخة</button><button class="btn ghost" id="bkpRestoreHome" style="flex:1;min-height:44px">رجّع نسخة</button></div><input id="bkpFileHome" type="file" accept="application/json,.json" style="display:none"></div>'
       + '<div class="footnote">كل حاجة بتتحسب على موبايلك، والتطبيق شغال من غير نت.'
         + '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
     + '</main>'
     + '<button class="fab" data-newplan>'+I.plus+'قسط جديد</button>';
+  var bsh=document.getElementById("bkpSaveHome"), brh=document.getElementById("bkpRestoreHome"), bfh=document.getElementById("bkpFileHome");
+  if(bsh) bsh.addEventListener("click",bkpSave);
+  if(brh&&bfh){ brh.addEventListener("click",function(){ bfh.click(); });
+    bfh.addEventListener("change",function(){ var f=bfh.files&&bfh.files[0]; if(f) bkpRestore(f); bfh.value=""; }); }
   var qb=document.getElementById("qBox"), sb=document.getElementById("sortBox");
   if(qb) qb.addEventListener("input",function(){ UI.q=qb.value; var pos=qb.selectionStart; renderHome(); var n=document.getElementById("qBox"); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } });
   if(sb) sb.addEventListener("change",function(){ UI.sort=sb.value; renderHome(); });
@@ -469,6 +474,33 @@ function newPlanSheet(ed){
   });
 }
 
+function bkpAi(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
+function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function bkpSave(){var blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="aqsati-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast("النسخة نزلت");}
+function bkpApply(o){window.__bkpPrev=JSON.stringify(store);store=Object.assign({v:1},o,{plans:o.plans});save();}
+function bkpCheck(o){
+  if(!o||typeof o!=="object"||!Array.isArray(o.plans))return {ok:false,msg:"الملف ده مش نسخة من أقساطي"};
+  var bad=o.plans.some(function(p){return !p||typeof p.name!=="string"||!isFinite(+p.total);});
+  if(bad)return {ok:false,msg:"في أقساط ناقصة أو مش مظبوطة في الملف"};
+  var t0=store;store=Object.assign({v:1},o,{plans:o.plans});var s=totals();store=t0;
+  var rows='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>عدد الأقساط</span><b>'+bkpAi(o.plans.length)+'</b></div>'
+    +'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>القسط الشهري الكلي</span><b>'+money(s.monthly)+'</b></div>'
+    +'<div style="display:flex;justify-content:space-between;padding:6px 0"><span>إجمالي المتبقي</span><b>'+money(s.left)+'</b></div>';
+  return {ok:true,rows:rows};
+}
+function bkpRestore(file){
+  var r=new FileReader();
+  r.onload=function(){
+    var o;try{o=JSON.parse(r.result);}catch(e){toast("الملف مش JSON — مش قادر أقراه");return;}
+    var c=bkpCheck(o);
+    if(!c.ok){toast(c.msg);return;}
+    openSheet('<h3>استرجاع نسخة</h3><div style="margin:10px 0 6px">'+c.rows+'</div><p style="font-size:12.5px;color:var(--ink2);margin:10px 0 0">النسخة الحالية هتتستبدل باللي في الملف، وتقدر ترجعها بالتراجع بعدين.</p><div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="bkpOk" style="flex:1;min-height:48px">استبدل</button><button class="btn ghost" id="bkpNo" style="flex:1;min-height:48px">إلغاء</button></div>');
+    sheetEl.querySelector("#bkpOk").addEventListener("click",function(){bkpApply(o);closeSheet();renderHome();toast("النسخة رجعت","تراجع",function(){store=JSON.parse(window.__bkpPrev);save();renderHome();});});
+    sheetEl.querySelector("#bkpNo").addEventListener("click",closeSheet);
+  };
+  r.onerror=function(){toast("مش قادر أقرا الملف");};
+  r.readAsText(file);
+}
 function settingsSheet(){
   var th=getTheme();
   var u=(window.MHAuth&&MHAuth.user)?MHAuth.user():null;
@@ -512,24 +544,12 @@ function settingsSheet(){
   sheetEl.querySelector("#setInc").addEventListener("change",function(){ store.income=+this.value||0; save(); renderHome(); });
   sheetEl.querySelector("#shAll").addEventListener("click",function(){ shareText(summaryText()); });
   sheetEl.querySelector("#csvBtn").addEventListener("click",csvOut);
-  sheetEl.querySelector("#expBtn").addEventListener("click",function(){
-    var blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
-    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="aqsati-backup.json"; a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000); toast("النسخة نزلت");
-  });
+  sheetEl.querySelector("#expBtn").addEventListener("click",bkpSave);
   var fi=sheetEl.querySelector("#impFile");
   sheetEl.querySelector("#impBtn").addEventListener("click",function(){ fi.click(); });
   fi.addEventListener("change",function(){
     var f=fi.files&&fi.files[0]; if(!f) return;
-    var r=new FileReader();
-    r.onload=function(){
-      try{
-        var o=JSON.parse(r.result);
-        if(!o||!Array.isArray(o.plans)) throw 0;
-        store=Object.assign({v:1},o,{plans:o.plans}); save(); closeSheet(); renderHome(); toast("النسخة رجعت");
-      }catch(e){ toast("الملف مش صالح"); }
-    };
-    r.readAsText(f);
+    bkpRestore(f); fi.value="";
   });
   sheetEl.querySelector("#wipeBtn").addEventListener("click",function(){
     var b=this;
@@ -722,7 +742,7 @@ trim();
   },true);
 })();
 </script>
-<script src="/mh-digits.js?v=19" defer></script>
+<script src="/mh-digits.js?v=21" defer></script>
 <script>(function(){var f=null,ft=null,r=document.documentElement,applied=0;
 function t(){f=(f&&document.contains(f))?f:document.querySelector('.fab');ft=document.querySelector('footer');
 if(!f||!ft){document.body.classList.remove('fab-hide');r.style.setProperty('--fab-lift','0px');applied=0;return;}
