@@ -1018,6 +1018,7 @@ function detailSheet(id){
   var m=mById(id);if(!m)return;lgmHit(m.lg);tmmHit(m);detId=id;var open=canBet(m,Date.now()),y=sheet?sheet.querySelector(".sheet").scrollTop:0;
   var h='<div class="dhead"><button class="x" data-close>✕</button><button class="sh" data-share="'+esc(m.id)+'" aria-label="شارك الماتش" title="شارك">'+SHICON+'</button><div class="teams" style="margin:0"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div><div class="vs">'+hhmm(m.t)+'</div><div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div><div class="note" style="text-align:center">'+esc(lgName(m.lg))+(m.state==="in"?" · مباشر "+minTxt(m)+" · "+m.hg+" - "+m.ag:"")+(m.done?" · انتهت "+m.hg+" - "+m.ag:"")+(open?"":" · التوقع مقفول")+'</div></div>';
   h+='<div class="note">اختيار واحد لكل مباراة في القسيمة. الأودز محسوبة جوه اللعبة، نقاط لعب بس.</div>';
+  h+='<div class="note"><b style="color:var(--ink)">إزاي بتتحسب النقاط:</b> نقاطك × الأودز، وكل اختيارات القسيمة لازم تطلع صح.</div>';
   var an=anLine(m);
   h+='<div class="note" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid '+(an.ok?'rgba(63,165,107,.35)':'rgba(224,163,90,.35)')+';border-radius:10px;padding:6px 8px;margin:0 0 2px"><span style="width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:'+(an.ok?'#3fa56b':'#e0a35a')+'"></span><span>'+esc(an.t)+'</span></div>';
   if(m.done){var mine=(st.bets||[]).filter(function(b){return b.sel.some(function(q){return q.m===id;});});
