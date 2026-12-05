@@ -709,7 +709,17 @@ trim();
 (function(){
   var D="٠١٢٣٤٥٦٧٨٩",re=/[0-9]/g,busy=0;
   var ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t){var a=Array.prototype.slice.call(arguments);a[0]=String(t).replace(re,function(d){return D[d];});return ft.apply(this,a);};
-  function skip(n){for(var e=n.parentNode;e&&e.nodeType===1;e=e.parentNode){var t=e.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||t==="OPTION"||t==="SCRIPT"||t==="STYLE"||t==="FOOTER"||e.getAttribute("dir")==="ltr"||(e.classList&&e.classList.contains("site-foot")))return true;}return false;}
+  function skip(n){
+  for(var e=n.parentNode;e&&e.nodeType===1;e=e.parentNode){
+    var t=e.tagName;
+    if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||t==="OPTION"||t==="SCRIPT"||t==="STYLE"||t==="FOOTER"||t==="CODE")return true;
+    if(e.getAttribute("dir")==="ltr")return true;
+    if(t==="A"&&e.getAttribute("href"))return true;
+    if(e.classList&&(e.classList.contains("site-foot")||e.classList.contains("email")||e.classList.contains("mail")||e.classList.contains("link")||e.classList.contains("url")||e.classList.contains("code")||e.classList.contains("mha-btn")))return true;
+  }
+  var v=n.nodeValue||"";
+  return /@|https?:\/\/|www\./i.test(v);
+}
   function conv(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode())){re.lastIndex=0;if(re.test(n.nodeValue)&&!skip(n))L.push(n);}
     re.lastIndex=0;L.forEach(function(x){x.nodeValue=x.nodeValue.replace(re,function(d){return D[d];});});}
   function run(){busy=0;try{conv(document.body);}catch(e){}}
