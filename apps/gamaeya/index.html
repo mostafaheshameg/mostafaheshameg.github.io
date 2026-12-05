@@ -272,7 +272,7 @@ function renderCircle(id,sel){
   h+='<div class="ordh">ترتيب القبض</div><ul class="list">';
   c.members.forEach(function(m,k){
     var p=m.paid&&m.paid[sel],mk=mOf(c,k);
-    h+='<li class="mem'+(mk===ci?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr">· '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(mk===ci?"دوره الشهر ده":mk===sel?"بيقبض الشهر ده":(mk<ci?"قبض في "+MN[ymAdd(c.start,mk).m]:"هيقبض في "+MN[ymAdd(c.start,mk).m]+" · "+mLeft(mk-ci)))+'</span>'+(n(c)>1?'<button class="swp" data-swap="'+k+'">⇄ بدّل الدور</button>':'')+'</span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
+    h+='<li class="mem'+(mk===sel?' cur':'')+'"><span class="no">'+(k+1)+'</span><span class="nm">'+esc(m.name)+(m.phone?'<span class="ph" dir="ltr">· '+esc(m.phone)+'</span>':'')+'<span class="tag">'+(mk===sel?"بيقبض الشهر ده":(mk<sel?"قبض في "+MN[ymAdd(c.start,mk).m]:"هيقبض في "+MN[ymAdd(c.start,mk).m]+" · "+mLeft(mk-sel)))+'</span>'+(n(c)>1?'<button class="swp" data-swap="'+k+'">⇄ بدّل الدور</button>':'')+'</span><button class="tog'+(p?" paid":"")+'" data-tog="'+k+'">'+(p?"دفع ✓":"لسه")+'</button></li>';
   });
   h+='</ul><div class="row"><button class="btn ghost" data-share>ابعت الكشف'+pillU()+'</button><button class="btn ghost" data-allpaid>الكل دفع</button></div><div class="row"><button class="btn ghost" data-img>صورة الكشف للمشاركة</button><button class="btn ghost" data-ordimg>صورة ترتيب الدور</button></div><div class="row"><button class="btn ghost" data-remind>ذكّر اللي لسه'+pillN()+'</button><button class="btn ghost" data-csv>Excel'+pillN()+'</button></div>'+foot()+'</div>';
   root.innerHTML=h;
