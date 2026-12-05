@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "zakat-v20";
+const VERSION = "zakat-v21";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "/auth.js?v=4", "/mh-extras.js?v=12", "/mh-notify.js?v=3", "/mh-admin.js", "../fonts/Reem_Kufi-ar.woff2", "../fonts/Almarai-ar.woff2", "../fonts/Almarai-700-ar.woff2"];
-const RUNTIME = "zakat-rt-v20";
+const RUNTIME = "zakat-rt-v21";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f))).then(() => c.add("../mh-ads.js").catch(() => {}))).catch(() => {}).then(() => self.skipWaiting()));
