@@ -1,4 +1,4 @@
-const CACHE = 'match-v70';
+const CACHE = 'match-v71';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
