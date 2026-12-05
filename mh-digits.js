@@ -1,4 +1,4 @@
-/* mh-digits.js : Arabic/Persian digits and separators typed into number fields become Latin digits.
+/* mh-digits.js v22 : Arabic/Persian digits and separators typed into number fields become Latin digits.
    Covers inputs and textareas. A field counts as numeric from its own hints (type, inputmode,
    min/max/pattern/data-num) or from a value made only of digits and separators, so a name or a
    note that merely contains Arabic digits is left alone.
@@ -262,6 +262,79 @@
       }
     }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["placeholder"] });
   } catch (e) {}
+
+
+  /* ---------- v22: protect emails, links and codes from the page's own digit converter ----------
+     Several apps run an inline pass that turns Latin digits into Arabic-Indic ones across every
+     text node. That is right for money, counters and dates, and wrong for an email, a URL or a
+     code: «qa.signtest1@gmail.com» must never read «qa.signtest١@gmail.com».
+     This guard reverts those nodes once and marks their element dir="ltr", which the apps' own
+     converters already skip, so nothing ping-pongs. Input values are never touched. */
+  var AR_D = /[\u0660-\u0669\u06F0-\u06F9]/;
+  var LAT = { "\u0660": "0", "\u0661": "1", "\u0662": "2", "\u0663": "3", "\u0664": "4", "\u0665": "5", "\u0666": "6", "\u0667": "7", "\u0668": "8", "\u0669": "9", "\u06F0": "0", "\u06F1": "1", "\u06F2": "2", "\u06F3": "3", "\u06F4": "4", "\u06F5": "5", "\u06F6": "6", "\u06F7": "7", "\u06F8": "8", "\u06F9": "9" };
+  function deAr(v) { return v.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (c) { return LAT[c] || c; }); }
+  var RE_MAIL = /[A-Za-z0-9._%+\u0660-\u0669-]+@[A-Za-z0-9.\u0660-\u0669-]+\.[A-Za-z]{2,}/;
+  var RE_URL = /(https?:\/\/|www\.)[^\s<>"']+/i;
+  var RE_DOM = /[A-Za-z0-9-]+\.(com|net|org|io|dev|app|me|co|info|xyz|shop|store|site|online|eg)\b/i;
+  function protectedText(v) {
+    if (!v || !AR_D.test(v)) return false;
+    if (RE_MAIL.test(v) || RE_URL.test(v) || RE_DOM.test(v)) return true;
+    return false;
+  }
+  function safeZone(el) {
+    for (var e = el; e && e.nodeType === 1; e = e.parentNode) {
+      var t = e.tagName;
+      if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || t === "CODE" || t === "SCRIPT" || t === "STYLE") return true;
+      if (e.getAttribute && e.getAttribute("dir") === "ltr") return true;
+      var cn = " " + (e.className && e.className.baseVal != null ? e.className.baseVal : (e.className || "")) + " ";
+      if (/\s(email|mail|link|url|code|token|key|serial|iban|handle|username)\s/i.test(cn)) return true;
+      if (t === "A" && e.getAttribute("href")) return true;
+    }
+    return false;
+  }
+  function guardText(n) {
+    if (!n || n.nodeType !== 3) return;
+    var v = n.nodeValue;
+    if (!protectedText(v)) return;
+    var host = n.parentNode;
+    if (!host || host.nodeType !== 1 || safeZone(host)) return;
+    /* mark the smallest element that is essentially just this email/link, so the app's own
+       converter leaves it alone from now on */
+    try {
+      var whole = host.textContent || "";
+      var rest = whole.replace(RE_MAIL, "").replace(RE_URL, "").replace(RE_DOM, "");
+      if (whole.length <= 160 && !/[\u0600-\u06FF]/.test(rest)) host.setAttribute("dir", "ltr");
+    } catch (x) {}
+    n.nodeValue = deAr(v);
+  }
+  function guardPass(root) {
+    try {
+      var el = root && root.nodeType === 3 ? root.parentNode : root;
+      if (!el || !el.querySelectorAll) return;
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false), n;
+      while ((n = w.nextNode())) guardText(n);
+    } catch (x) {}
+  }
+  guardPass(document.body || document.documentElement);
+  try {
+    var gq = 0;
+    new MutationObserver(function (ms) {
+      if (gq) return;
+      gq = 1;
+      setTimeout(function () {
+        gq = 0;
+        for (var i = 0; i < ms.length; i++) {
+          var m = ms[i];
+          if (m.type === "characterData") { guardText(m.target); continue; }
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var a = m.addedNodes[j];
+            if (a.nodeType === 3) guardText(a); else guardPass(a);
+          }
+        }
+      }, 60);
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
+  window.MHDigits = { deAr: deAr, guardPass: guardPass };
 
   document.addEventListener("input", function (e) {
     var t = e.target;

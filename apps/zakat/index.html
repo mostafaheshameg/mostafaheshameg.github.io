@@ -138,6 +138,17 @@ function toast(t){var e=document.createElement("div");e.className="toast";e.inne
 
 var BKPL={gold:"سعر جرام الذهب",kar:"العيار",g:"وزن الذهب",cash:"نقدي وحسابات",trade:"بضاعة تجارة",owed:"ديون ليك",debt:"ديون عليك",start:"بداية الحول"};
 function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function zkConfirm(msg,ok,fn){
+  var old=document.getElementById("zkConfScrim");if(old)old.remove();
+  var d=document.createElement("div");d.id="zkConfScrim";
+  d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:90;padding:12px";
+  d.innerHTML='<div style="background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;width:100%;max-width:420px"><h3 style="margin:0 0 8px;font-size:16px">'+msg+'</h3><div class="acts" style="margin-top:8px"><button class="btn" id="zkConfOk" type="button" style="background:#b3261e">'+ok+'</button><button class="lnk" id="zkConfNo" type="button">إلغاء</button></div></div>';
+  d.addEventListener("click",function(e){if(e.target===d)d.remove();});
+  document.body.appendChild(d);
+  d.querySelector("#zkConfOk").addEventListener("click",function(){d.remove();fn&&fn();});
+  d.querySelector("#zkConfNo").addEventListener("click",function(){d.remove();});
+}
+window.__zkConfirm=zkConfirm;
 function bkpCard(){return '<div class="step" style="padding:14px;margin-top:12px"><p style="margin:0 0 4px;font-weight:700;font-size:14px">نسخة احتياطية</p><p class="hint" style="margin:0 0 10px">احفظ أرقامك في ملف، وارجعها في أي وقت أو على موبايل تاني.</p><div class="acts"><button class="btn" id="bkpSave" type="button">احفظ نسخة</button><button class="lnk" id="bkpRestore" type="button">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>';}
 function bkpSave(){var blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="zakat-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);if(!document.getElementById("bkpScrim"))toast("النسخة نزلت");}
 function bkpRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+k+'</span><b>'+v+'</b></div>';}
@@ -156,7 +167,7 @@ function bkpCheck(o){
   if(!n)rows='<p style="margin:0;font-size:14px;color:var(--ink3)">مفيش أرقام محفوظة في الملف</p>';
   return {ok:true,rows:rows};
 }
-function bkpToast(t,act,fn){var e=document.createElement("div");e.className="toast";e.style.pointerEvents="none";e.innerHTML='<div style="pointer-events:none;display:inline-flex;align-items:center;gap:10px">'+t+'<button type="button" style="pointer-events:auto;background:none;border:0;color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:6px 4px;margin-inline-start:8px;text-decoration:underline;cursor:pointer">'+act+'</button></div>';document.body.appendChild(e);e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},4500);}
+function bkpToast(t,act,fn){var e=document.createElement("div");e.className="toast";e.style.pointerEvents="none";e.style.top="auto";e.style.bottom="calc(env(safe-area-inset-bottom) + 16px)";e.innerHTML='<div style="pointer-events:none;display:inline-flex;align-items:center;gap:10px">'+t+'<button type="button" style="pointer-events:auto;background:none;border:0;color:#fff;font-family:inherit;font-weight:700;font-size:13px;padding:6px 4px;margin-inline-start:8px;text-decoration:underline;cursor:pointer">'+act+'</button></div>';document.body.appendChild(e);e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},4500);}
 function bkpClose(){var d=document.getElementById("bkpScrim");if(d)d.remove();}
 function bkpApply(o){
   var snap=JSON.stringify(st),n={};
@@ -184,7 +195,7 @@ document.addEventListener("input",function(ev){var k=ev.target.getAttribute&&ev.
 document.addEventListener("change",function(ev){if(ev.target.id==="kar"){st.kar=ev.target.value;save();upd();}});
 document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="bkpFile"){var f=ev.target.files&&ev.target.files[0];if(f)bkpRestore(f);ev.target.value="";}});
 document.addEventListener("click",function(ev){var t=ev.target;
- if(t.id==="clr"){st={gold:st.gold,kar:st.kar,cash:"",g:"",trade:"",owed:"",debt:"",start:""};save();render();toast("اتمسح");}
+ if(t.id==="clr"){zkConfirm("هتمسح كل الأرقام اللي كتبتها في الخطوات. متأكد؟","امسح",function(){var snap=JSON.stringify(st);st={gold:st.gold,kar:st.kar,cash:"",g:"",trade:"",owed:"",debt:"",start:""};save();render();bkpToast("اتمسح","تراجع",function(){st=JSON.parse(snap);save();render();});});return;}
  if(t.id==="bkpSave"){bkpSave();return;}
  if(t.id==="bkpRestore"){var bf=document.getElementById("bkpFile");if(bf)bf.click();return;}
  if(t.id==="bkpOk"){if(window.__bkpO)bkpApply(window.__bkpO);return;}
@@ -203,7 +214,7 @@ window.addEventListener("load",function(){if(window.MHAuth){try{MHAuth.init({app
 <script src="/mh-notify.js?v=4" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=21" defer></script>
+<script src="/mh-digits.js?v=22" defer></script>
 
 <style id="zk-pro-css">
 #proCard{margin:14px 0 0;padding:14px;border-radius:18px;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 6px 18px rgba(0,0,0,.05)}
@@ -254,7 +265,10 @@ window.addEventListener("load",function(){if(window.MHAuth){try{MHAuth.init({app
     if(list){list.addEventListener('click',function(e){var b=e.target.closest('.pro-it');if(!b)return;var it=load()[+b.dataset.i];if(!it)return;
       var s=it.x; if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast('اتنسخ')},function(){toast(s.slice(0,40))})}else{toast(s.slice(0,40))}});}
     var clr=card.querySelector('#proClr');
-    if(clr)clr.addEventListener('click',function(){save([]);draw();toast('اتمسح السجل')});
+    if(clr)clr.addEventListener('click',function(){
+      var doIt=function(){var prev=load();save([]);draw();toast('اتمسح السجل');};
+      if(window.__zkConfirm)window.__zkConfirm("هتمسح سجل آخر الحسابات كله. متأكد؟","امسح",doIt);else doIt();
+    });
     var img=card.querySelector('#proImg');
     if(img)img.addEventListener('click',function(){shareImg()});
   }
