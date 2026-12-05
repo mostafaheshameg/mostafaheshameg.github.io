@@ -68,7 +68,7 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
 .site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
-<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="dgfix">.hint{font-size:12.5px}</style><style id="fs13">.three2 label{font-size:13px!important}</style></head>
+<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="dgfix">.hint{font-size:12.5px}</style><style id="fs13">.three2 label{font-size:13px!important}</style><style id="phfix">input::placeholder,textarea::placeholder{font-weight:600!important;opacity:.9!important}</style></head>
 <body>
 <div id="app"></div>
 <script>
@@ -146,7 +146,7 @@ function sheet(h){close();var s=document.createElement("div");s.className="scrim
 function close(){var s=document.getElementById("sc");if(s)s.remove();}
 function undo(msg,snap){toast(msg,"تراجع",function(){st=JSON.parse(snap);save();render();});}
 function form(e){
- sheet('<h3>'+(e?"تعديل الدرجة":"درجة جديدة")+'</h3><label>المادة أو الامتحان (اختياري)</label><input id="mn" maxlength="30" placeholder="مثلا: ميد ترم" value="'+esc(e?e.n:"")+'"><label>جبت كام؟</label><input id="mg" inputmode="decimal" placeholder="٠" value="'+(e?ai(e.g):"")+'"><label>من كام؟</label><input id="mo" inputmode="decimal" placeholder="١٠٠" value="'+(e?ai(e.o):"")+'"><div class="row"><button class="btn" id="ms">حفظ</button>'+(e?'<button class="btn danger" id="mx">مسح</button>':'<button class="btn ghost" id="mc">لأ</button>')+'</div>');
+ sheet('<h3>'+(e?"تعديل الدرجة":"درجة جديدة")+'</h3><label>المادة أو الامتحان (اختياري)</label><input id="mn" maxlength="30" placeholder="مثلا: ميد ترم" value="'+esc(e?e.n:"")+'"><label>جبت كام؟</label><input id="mg" inputmode="decimal" placeholder="مثلا ٨٠" value="'+(e?ai(e.g):"")+'"><label>من كام؟</label><input id="mo" inputmode="decimal" placeholder="مثلا ١٠٠" value="'+(e?ai(e.o):"")+'"><div class="row"><button class="btn" id="ms">حفظ</button>'+(e?'<button class="btn danger" id="mx">مسح</button>':'<button class="btn ghost" id="mc">لأ</button>')+'</div>');
  var c=document.getElementById("mc");if(c)c.onclick=close;
  document.getElementById("ms").onclick=function(){var g=num(document.getElementById("mg").value),o=num(document.getElementById("mo").value);
   if(isNaN(g)){toast("اكتب الدرجة اللي جبتها");return;}if(isNaN(o)||o<=0){toast("اكتب الدرجة من كام");return;}if(g>o){toast("الدرجة أكبر من النهاية");return;}

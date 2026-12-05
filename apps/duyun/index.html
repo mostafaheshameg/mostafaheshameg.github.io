@@ -60,7 +60,7 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .toast button{pointer-events:auto;padding:13px 10px;margin:-13px -10px -13px 4px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
-<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style></head>
+<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="phfix">input::placeholder,textarea::placeholder{font-weight:600!important;opacity:.9!important}</style></head>
 <body>
 <div id="app"></div>
 <script>
@@ -145,7 +145,7 @@ function openP(id){
  document.getElementById("dp").onclick=function(){var snap=JSON.stringify(st);st.people=st.people.filter(function(p){return p.id!==id;});st.en=st.en.filter(function(e){return e.p!==id;});save();close();render();undo("اتمسح",snap);};
 }
 function addE(id,sg){
- sheet('<h3>'+esc(nm(id))+' · '+(sg>0?"سلّفته":"استلفت منه")+'</h3><label>المبلغ (ج.م)</label><input id="ea" inputmode="decimal" placeholder="٠"><label>ملاحظة (اختياري)</label><input id="en" maxlength="40" placeholder="مثلا: غدا الجمعة"><div class="row"><button class="btn" id="es">حفظ</button><button class="btn ghost" id="ec">لأ</button></div>');
+ sheet('<h3>'+esc(nm(id))+' · '+(sg>0?"سلّفته":"استلفت منه")+'</h3><label>المبلغ (ج.م)</label><input id="ea" inputmode="decimal" placeholder="مثلا ٥٠٠"><label>ملاحظة (اختياري)</label><input id="en" maxlength="40" placeholder="مثلا: غدا الجمعة"><div class="row"><button class="btn" id="es">حفظ</button><button class="btn ghost" id="ec">لأ</button></div>');
  document.getElementById("ec").onclick=function(){openP(id);};
  document.getElementById("es").onclick=function(){var a=num(document.getElementById("ea").value);if(isNaN(a)){toast("المبلغ مش واضح");return;}
   var snap=JSON.stringify(st);st.en.push({id:uid(),p:id,a:sg*a,d:today(),n:document.getElementById("en").value.trim()});save();render();openP(id);undo("اتسجل",snap);};

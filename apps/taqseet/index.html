@@ -59,7 +59,7 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
 .site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
 </style>
-<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="fs13">.grid2 label{font-size:13px!important}</style></head>
+<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="fs13">.grid2 label{font-size:13px!important}</style><style id="phfix">input::placeholder,textarea::placeholder{font-weight:600!important;opacity:.9!important}</style></head>
 <body>
 <div id="app"></div>
 <script>
@@ -116,9 +116,9 @@ function optHtml(i){
  var o=st.o[i],h='<div class="card opt"><h2>'+(i?"الخيار ب":"الخيار أ")+'</h2><input data-o="'+i+'" data-f="n" maxlength="20" placeholder="اسم (مثلا: المحل)" aria-label="اسم الخيار" value="'+esc(o.n)+'">';
  if(i&&(String(st.o[0].c).trim()!==""||String(st.o[0].k).trim()!==""))h+='<button class="chip" data-copya="1" style="margin-top:8px;width:100%;justify-content:center;min-height:44px">هات سعر الكاش والشهور من أ</button>';
  h+='<div class="seg"><button class="chip'+(o.m==="i"?" on":"")+'" data-m="'+i+':i">عارف القسط</button><button class="chip'+(o.m==="r"?" on":"")+'" data-m="'+i+':r">عارف النسبة</button></div>';
- h+='<div class="grid2">'+field(i,"c","سعر الكاش","٥٠٠")+field(i,"d","المقدم","مثلا ١٠٠٠٠");
- if(o.m==="i")h+=field(i,"i","القسط الشهري","٢٥٠٠")+field(i,"k","عدد الشهور","١٢");
- else h+=field(i,"r","النسبة السنوية ٪","١٥")+field(i,"k","عدد الشهور","١٢");
+ h+='<div class="grid2">'+field(i,"c","سعر الكاش","مثلا ٥٠٠")+field(i,"d","المقدم","مثلا ١٠٠٠٠");
+ if(o.m==="i")h+=field(i,"i","القسط الشهري","مثلا ٢٥٠٠")+field(i,"k","عدد الشهور","مثلا ١٢");
+ else h+=field(i,"r","النسبة السنوية ٪","مثلا ١٥")+field(i,"k","عدد الشهور","مثلا ١٢");
  h+='</div>';
  if(o.m==="r")h+='<div class="seg"><button class="chip'+(o.t==="f"?" on":"")+'" data-t="'+i+':f">ثابتة على أصل المبلغ</button><button class="chip'+(o.t==="d"?" on":"")+'" data-t="'+i+':d">متناقصة على الباقي</button></div><div class="hint">'+(o.t==="f"?"الفايدة = المبلغ المتقسط × النسبة × السنين، وتتقسم على الشهور.":"الفايدة كل شهر على اللي لسه باقي من المبلغ.")+'</div>';
  h+='<div id="r'+i+'">'+resHtml(o)+'</div></div>';return h;
