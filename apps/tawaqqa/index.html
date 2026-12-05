@@ -568,12 +568,14 @@ function patchMins(a){for(var i=0;i<a.length;i++){var m=a[i];if(m.state!=="in")c
 var QO={};
 function qodd(s){var v=QO[s.m+"|"+s.pick];return (v!=null&&v>1)?v:oddFor(mById(s.m),s.pick);}
 function qready(s){var v=QO[s.m+"|"+s.pick];return v!=null&&v>1;}
+function qmarket(s){var m=mById(s.m);return !!(m&&m.mkt&&m.state!=="in");}
+function qsafe(s){return qready(s)||qmarket(s);}
 function quoteSlip(cb){
   if(!slip.length){cb&&cb(null);return;}
   var req={sel:slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:oddFor(mm,q.pick)};})};
   api("/quote",req).then(function(j){var ch=[];(j.list||[]).forEach(function(x){var k=x.m+"|"+x.pick,old=QO[k];if(old!=null&&Math.abs(old-x.odd)>1e-9)ch.push({m:x.m,pick:x.pick,from:old,to:x.odd});QO[k]=x.odd;});cb&&cb(ch);}).catch(function(){cb&&cb(null);});
 }
-var QCH=null,QTRIED=0;
+var QCH=null,QFAIL=0,QBIGOK=0;
 function slipOdds(){var o=slip.reduce(function(a,s){return a*qodd(s);},1);return slip.length>1?Math.min(o,MAXO):o;}
 function slipRaw(){return slip.reduce(function(a,s){return a*qodd(s);},1);}
 function viewToday(){
@@ -976,7 +978,7 @@ function mktApply(){
   try{localStorage.setItem("tawaqqa.mkt",JSON.stringify(saved));}catch(e){}
 }
 var sheet=null,shH=false,shBk=0;function openSheet(h){if(sheet){sheet.remove();sheet=null;}if(!shH){try{history.pushState({sh:1},"");shH=true;}catch(e){}}sheet=document.createElement("div");sheet.className="scrim";sheet.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+h+'</div>';sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});document.body.appendChild(sheet);return sheet;}
-function closeSheet(){QCH=null;QTRIED=0;if(sheet){sheet.remove();sheet=null;}if(shH)setTimeout(function(){if(!sheet&&shH){shH=false;shBk++;try{history.back();}catch(e){shBk--;}}},0);}
+function closeSheet(){QCH=null;QFAIL=0;QBIGOK=0;if(sheet){sheet.remove();sheet=null;}if(shH)setTimeout(function(){if(!sheet&&shH){shH=false;shBk++;try{history.back();}catch(e){shBk--;}}},0);}
 window.addEventListener("popstate",function(){if(shBk>0){shBk--;return;}if(sheet){sheet.remove();sheet=null;}shH=false;});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sheet)closeSheet();});
 function toast(t){var e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.setAttribute("aria-live","polite");e.innerHTML="<div>"+esc(t)+"</div>";document.body.appendChild(e);setTimeout(function(){e.remove();},1900);}
@@ -996,28 +998,34 @@ function slipSheet(){
   var multi=slip.length>1,o=slipOdds();
   var h='<h3>قسيمة التوقعات</h3><div class="note" style="margin-top:0">نقاط وهمية بس. مفيش فلوس حقيقية.</div>';
   slip.forEach(function(s,i){var m=mById(s.m);var _c=QCH?QCH.filter(function(x){return x.m===s.m&&x.pick===s.pick;})[0]:null;h+='<div class="sel-item"'+(_c?' style="border-color:var(--gold)"':'')+'><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+' · '+(qready(s)?qodd(s).toFixed(2):'…')+(m.state==="in"?' · سعر اللحظة':'')+(_c?' <b style="color:var(--gold)">(كانت '+_c.from.toFixed(2)+')</b>':'')+'</small></div><button class="x" aria-label="حذف التوقع" style="min-width:44px;min-height:44px" data-rm="'+i+'">✕</button></div>';});
-  var ready=slip.every(qready)||QTRIED;
-  if(QCH&&QCH.length)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold);line-height:1.9">الأودز اتغيرت قبل ما تأكد: '+QCH.map(function(c){return '<bdi>'+esc(pickLabel({m:c.m,pick:c.pick}))+'</bdi> '+c.from.toFixed(2)+' ← '+c.to.toFixed(2);}).join(' · ')+'<br>راجع الأرقام وبعدين أكّد.</div>';
+  var big=!!(QCH&&QCH.length&&QCH.some(function(c){return c.from>0&&(Math.abs(c.to-c.from)/c.from)>0.10;}));
+  var ready=slip.every(qsafe)&&!QFAIL&&(!big||QBIGOK);
+  if(QCH&&QCH.length)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold);line-height:1.9">الأودز اتغيرت قبل ما تأكد: '+QCH.map(function(c){return '<bdi>'+esc(pickLabel({m:c.m,pick:c.pick}))+'</bdi> '+c.from.toFixed(2)+' ← '+c.to.toFixed(2);}).join(' · ')+'<br>'+(big?'التغيير كبير، اختار بنفسك:':'راجع الأرقام وبعدين أكّد.')+'</div>';
+  if(big&&!QBIGOK)h+='<div class="row" style="gap:8px;margin:6px 0"><button class="btn gold" data-qbig style="flex:1">أكّد بالسعر الجديد</button><button class="btn danger" data-qdrop style="flex:1">شيل الاختيار</button></div>';
+  if(QFAIL)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold)">الأودز مش جاهزة دلوقتي، جرّب تاني.</div><button class="btn gold" data-qretry style="width:100%;margin:6px 0">إعادة المحاولة</button>';
   var _hl=slip.some(function(q){var mm=mById(q.m);return mm&&mm.state==="in";});
   if(_hl)h+='<div class="note" style="color:var(--ink)">توقع حي: النقاط بتتحسب على سعر اللحظة، وأقصى أودز للتوقع الحي 5.00. السعر بيفضل يتغير لحد صافرة النهاية.</div>';
-  h+='<div class="note">'+(multi?"قسيمة متعددة: لازم كل التوقعات تتحقق. الأودز "+o.toFixed(2)+(slipRaw()>MAXO?" (وصلت للحد الأقصى "+MAXO+")":""):"قسيمة فردية")+'</div>';
+  h+='<div class="note">'+(multi?"قسيمة متعددة: لازم كل التوقعات تتحقق. الأودز "+(ready?o.toFixed(2):"…")+(slipRaw()>MAXO?" (وصلت للحد الأقصى "+MAXO+")":""):"قسيمة فردية")+'</div>';
   if(!multi&&!(st.bets&&st.bets.length))h+='<div class="note" style="color:var(--ink)">لو توقعك صح هتاخد <b id="win1" style="color:var(--gold)"></b> نقطة. ولو غلط النقاط اللي لعبت بيها بتروح.</div>';
   h+='<input class="stake" id="stk" type="number" step="any" inputmode="decimal" value="'+stakeV+'"><div class="chips"><button class="chip" data-st="10">10</button><button class="chip" data-st="50">50</button><button class="chip" data-st="100">100</button><button class="chip" data-st="max">الكل</button></div>';
   h+='<div class="row" style="margin:6px 0"><span>النقاط المتوقعة</span><b id="win" dir="rtl" style="text-align:left;color:var(--gold)"></b></div><button class="slipbtn" id="place"'+(ready?'':' disabled style="opacity:.6"')+'>تأكيد التوقع</button>';
   var s=openSheet(h);
-  function upd(){var v=rd2(+s.querySelector("#stk").value||0);stakeV=v;o=slipOdds();s.querySelector("#win").textContent=fp(v*o)+" نقطة";var w1=s.querySelector("#win1");if(w1)w1.textContent=fp(v*o);}
+  function upd(){var v=rd2(+s.querySelector("#stk").value||0);stakeV=v;o=slipOdds();s.querySelector("#win").textContent=(ready?fp(v*o)+" نقطة":"…");var w1=s.querySelector("#win1");if(w1)w1.textContent=fp(v*o);}
   upd();
-  quoteSlip(function(ch){if(!slip.length)return;try{stakeV=rd2(+s.querySelector("#stk").value||stakeV);}catch(e){}
-    if(ch===null){QTRIED=1;closeSheet();slipSheet();return;}
+  if(!QFAIL)quoteSlip(function(ch){if(!slip.length)return;try{stakeV=rd2(+s.querySelector("#stk").value||stakeV);}catch(e){}
+    if(ch===null){closeSheet();QFAIL=1;slipSheet();return;}
     if(!ch.length)return;closeSheet();QCH=ch;slipSheet();});
   s.querySelector("#stk").addEventListener("input",upd);s.querySelector("#stk").addEventListener("focus",function(){var i=this;setTimeout(function(){try{i.select();}catch(e){}},0);});
   s.querySelectorAll("[data-st]").forEach(function(b){b.addEventListener("click",function(){var v=b.dataset.st==="max"?Math.floor(st.bal*100)/100:+b.dataset.st;s.querySelector("#stk").value=v;upd();});});
   s.querySelectorAll("[data-rm]").forEach(function(b){b.addEventListener("click",function(){slip.splice(+b.dataset.rm,1);closeSheet();render();if(slip.length)slipSheet();});});
+  var _rb=s.querySelector("[data-qretry]");if(_rb)_rb.addEventListener("click",function(){QFAIL=0;closeSheet();slipSheet();});
+  s.querySelectorAll("[data-qbig]").forEach(function(b){b.addEventListener("click",function(){var keep=QCH;closeSheet();QCH=keep;QBIGOK=1;slipSheet();});});
+  s.querySelectorAll("[data-qdrop]").forEach(function(b){b.addEventListener("click",function(){var drop=QCH||[];slip=slip.filter(function(x){return !drop.some(function(c){return c.m===x.m&&c.pick===x.pick;});});closeSheet();if(slip.length)slipSheet();else render();});});
   s.querySelector("#place").addEventListener("click",function(){
     var btn=s.querySelector("#place");
     if(btn.getAttribute("data-busy")==="1")return;
     var v=rd2(+s.querySelector("#stk").value||0);
-    if(!ready){toast("ثانية، بنجيب السعر الحالي");return;}
+    if(!ready){toast(QFAIL?"الأودز مش جاهزة دلوقتي، جرّب تاني":"ثانية، بنجيب السعر الحالي");return;}
     if(v<0.1){toast("اكتب عدد نقاط (أقل حاجة 0.10)");return;}
     if(v>st.bal){toast(st.bal<=0?"رصيدك صفر. النقاط بتتمنح من الأدمن":"رصيدك مش كفاية");return;}
     btn.setAttribute("data-busy","1");btn.disabled=true;btn.textContent="اتسجل \u2713";
