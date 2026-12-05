@@ -441,7 +441,7 @@ function ringTasks(){
 function homeHtml(){
   var p=S.plan,t=today(),dn=S.done[t]||{},di=dayIdx(),want=wantToday(),due=dueItems().length;
   var finished=S.ptr>=END(),over=di>p.days;
-  var lvN=END()-LV().from,lvD=Math.max(0,S.ptr-LV().from);
+  var lvLo=(p.base&&p.base>LV().from&&p.base<LV().to)?p.base:LV().from,lvN=END()-lvLo,lvD=Math.max(0,S.ptr-lvLo);
   var pct=Math.round(lvD/lvN*100);
   var ahead=S.ptr-target(Math.min(di,p.days));
   var h="";
@@ -495,7 +495,7 @@ function latestTip(){
 function planHtml(){
   var p=S.plan,di=dayIdx(),h="";
   h+='<div class="card"><h2>خطتك</h2><div class="muted">'+ar(p.days)+' يوم · بدأت '+fmtDate(p.start)+' · تخلص '+fmtDate(addDays(p.start,p.days-1))+'</div>';
-  h+='<div class="stats3" style="margin-bottom:8px"><div class="stat"><b>'+ar(Math.max(0,S.ptr-LV().from))+'</b><span>اتعلمت</span></div><div class="stat"><b>'+ar(END()-S.ptr)+'</b><span>فاضل</span></div><div class="stat"><b>'+ar(Math.max(0,p.days-di+1))+'</b><span>يوم متبقي</span></div></div>';
+  h+='<div class="stats3" style="margin-bottom:8px"><div class="stat"><b>'+ar(Math.max(0,S.ptr-((p.base&&p.base>LV().from&&p.base<LV().to)?p.base:LV().from)))+'</b><span>اتعلمت</span></div><div class="stat"><b>'+ar(END()-S.ptr)+'</b><span>فاضل</span></div><div class="stat"><b>'+ar(Math.max(0,p.days-di+1))+'</b><span>يوم متبقي</span></div></div>';
   h+='<button class="btn sec sm" id="bChange">غيّر مدة الخطة</button></div>';
   h+='<div class="card"><h2>آخر ١٠ أيام</h2><div class="week">';
   var mx=1;for(var k=9;k>=0;k--){var x=(S.days[addDays(today(),-k)]||{}).xp||0;if(x>mx)mx=x}
@@ -503,7 +503,7 @@ function planHtml(){
   h+='</div></div>';
   h+='<div class="card"><h2>مسار المستويات</h2>';
   LEVELS.forEach(function(L,i){
-    var cur=i===(S.cur||0),done=!!S.lvDone[L.id],lock=i>(S.cur||0),n=L.to-L.from,d=Math.max(0,Math.min(n,S.ptr-L.from));
+    var cur=i===(S.cur||0),done=!!S.lvDone[L.id],lock=i>(S.cur||0),lo=(cur&&p.base&&p.base>L.from&&p.base<L.to)?p.base:L.from,n=L.to-lo,d=Math.max(0,Math.min(n,S.ptr-lo));
     h+='<div class="sw"><span><b>'+L.id+'</b> · '+L.n+'<br><span class="muted">'+(L.soon?'قريباً، لسه بنكتبه':(done?'مكتمل ✅ '+ar(S.lvDone[L.id].pct)+'٪':(lock?'مقفول 🔒 يتفتح بعد امتحان المستوى اللي قبله':ar(d)+' من '+ar(n)+' عنصر')))+'</span></span><span class="muted">'+(cur&&!L.soon?'◀ الحالي':'')+'</span></div>';
   });
   h+='</div>';
