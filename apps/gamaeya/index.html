@@ -128,11 +128,14 @@ function parseLine(l){var m=l.match(/^(.*?)[\s\-–,،:]*(\+?[0-9٠-٩][0-9٠-٩
 function memLine(m){return m.name+(m.phone?" "+m.phone:"");}
 function waNum(p){var d=String(p||"").replace(/[^0-9+]/g,"");if(d.indexOf("+")===0)return d.slice(1);if(d.indexOf("00")===0)return d.slice(2);if(d.indexOf("0")===0)return "20"+d.slice(1);return d;}
 function waLink(p,t){return "https://wa.me/"+(p?waNum(p):"")+"?text="+encodeURIComponent(t);}
-function dueDate(c,i){var o=ymAdd(c.start,i);return new Date(o.y,o.m,Math.min(+c.due||1,28));}
+function dueBad(c){var d=Math.round(+c.due||0);return !(d>=1&&d<=28);}
+function dueDay(c){return dueBad(c)?28:Math.round(+c.due);}
+function dueTxt(c){return dueBad(c)?"آخر الشهر":"يوم "+aiD(dueDay(c));}
+function dueDate(c,i){var o=ymAdd(c.start,i);return new Date(o.y,o.m,dueDay(c));}
 function dz(n){n=Math.abs(n);return n===1?"يوم":n===2?"يومين":(n>=3&&n<=10)?n+" أيام":n+" يوم";}
 function rcvLbl(x){var p=String(x||"").split("/");return p.length===2&&MN[+p[1]-1]?p[0]+" "+MN[+p[1]-1]:String(x);}
 function dueInfo(c){
-  if(!c.due)return null;var ci=curIdx(c);if(ci<0||ci>=months(c))return null;
+  var ci=curIdx(c);if(ci<0||ci>=months(c))return null;
   if(paidIn(c,ci)===n(c))return {t:"الشهر ده كله دفع ✓",k:""};
   var t=new Date();t.setHours(0,0,0,0);var d=Math.round((dueDate(c,ci)-t)/86400000);
   if(d<0)return {t:"متأخر "+(d===-1?"يوم":d===-2?"يومين":dz(d)),k:"late"};
@@ -170,7 +173,7 @@ function renderHome(){
     h+='<div class="sectionhead"><h2>جمعياتي</h2><span class="count">'+cs.length+'</span></div><ul class="list">';
     cs.forEach(function(c){
       var ci=curIdx(c),i=clampIdx(c),done=ci>=months(c);
-      var di=dueInfo(c);var sub=ci<0?"تبدأ "+mLabel(c,0):done?"خلصت":"الشهر "+(i+1)+" من "+months(c)+" · القابض: "+esc(cNames(c,i).join(" + "))+(di?' · <span class="due '+di.k+'">'+di.t+'</span>':"");
+      var di=dueInfo(c);var sub=ci<0?"تبدأ "+mLabel(c,0):done?"خلصت":"الشهر "+(i+1)+" من "+months(c)+" · القابض: "+esc(cNames(c,i).join(" + "))+(dueBad(c)?' · <span class="due">آخر الشهر</span>':"")+(di?' · <span class="due '+di.k+'">'+di.t+'</span>':"");
       var pct=Math.round(totalPaid(c)/(months(c)*n(c))*100);
       h+='<li class="card" data-open="'+c.id+'" data-q="'+esc((c.name+" "+c.members.map(function(m){return m.name;}).join(" ")).toLowerCase())+'"><div class="ptop"><span class="pname">'+esc(c.name)+'</span><span class="pamt">'+money(c.amount)+' / شهر</span></div><div class="psub">'+sub+'</div><div class="bar"><i style="width:'+pct+'%"></i></div></li>';
     });
@@ -193,7 +196,7 @@ function turnLine(c){
   if(ci<0){m={name:cNames(c,0).join(" + ")};return '<div class="turn"><div class="tt">الدور الأول على</div><div class="tn">'+esc(m.name)+'</div><div class="td">الجمعية بتبدأ '+mLabel(c,0)+' · '+mLeft(-ci)+'</div></div>';}
   if(ci>=months(c))return '<div class="turn done"><div class="tt">الجمعية خلصت</div><div class="td">كل الأدوار اتقبضت</div></div>';
   var cms=cNames(c,ci);m={name:cms.join(" + ")};d=dueDate(c,ci);
-  ds=c.due?'يوم '+d.getDate()+' '+MN[d.getMonth()]:'في '+mLabel(c,ci);
+  ds=dueBad(c)?'آخر الشهر '+MN[d.getMonth()]:'يوم '+d.getDate()+' '+MN[d.getMonth()];
   var nx2=cNames(c,ci+1);var nxt=(ci+1<months(c)&&nx2.length)?{name:nx2.join(" + ")}:null;
   var nx=nxt?'<div class="td">الدور الجاي على '+esc(nxt.name)+' · '+mLeft(1)+(c.me&&c.me===nxt.name?' (دورك)':'')+'</div>':'';
   var mine=!!(c.me&&cms.indexOf(c.me)>-1);
@@ -261,7 +264,7 @@ function renderCircle(id,sel){
   var c=find(id);if(!c){renderHome();return;}
   var ci=curIdx(c);if(sel==null)sel=clampIdx(c);
   view={name:"circle",id:id,sel:sel};
-  var h='<div class="wrap"><header class="top"><button class="back" data-home>← كل الجمعيات</button><div class="topbar"><h1>'+esc(c.name)+'</h1><span class="spacer"></span><button class="iconbtn" data-edit aria-label="تعديل" title="تعديل">'+ic(IC.pen)+'</button></div><div class="psub">'+n(c)+' أعضاء · '+money(c.amount)+' كل شهر · القبض '+money(pot(c))+'</div>'+(function(){var di=dueInfo(c);return di?'<div class="due '+di.k+'" style="margin-top:2px">'+di.t+(c.due?' · يوم '+c.due+' كل شهر':'')+pillN()+'</div>':(c.due?'<div class="due">ميعاد الدفع يوم '+c.due+' كل شهر</div>':'');})()+'</header>';
+  var h='<div class="wrap"><header class="top"><button class="back" data-home>← كل الجمعيات</button><div class="topbar"><h1>'+esc(c.name)+'</h1><span class="spacer"></span><button class="iconbtn" data-edit aria-label="تعديل" title="تعديل">'+ic(IC.pen)+'</button></div><div class="psub">'+n(c)+' أعضاء · '+money(c.amount)+' كل شهر · القبض '+money(pot(c))+'</div>'+(function(){var di=dueInfo(c);return di?'<div class="due '+di.k+'" style="margin-top:2px">'+di.t+' · '+dueTxt(c)+' كل شهر'+pillN()+'</div>':(c.due||dueBad(c)?'<div class="due">ميعاد الدفع '+dueTxt(c)+' كل شهر</div>':'');})()+'</header>';
   if(c.note)h+='<div class="note">'+esc(c.note)+'</div>';
   h+=turnLine(c);
   h+='<div class="months">';
@@ -297,7 +300,7 @@ function newSheet(c){
    +'<label>اسم الجمعية</label><input id="fN" placeholder="جمعية الشغل" value="'+(edit?esc(c.name):"")+'">'
    +'<label>المبلغ الشهري لكل عضو (ج.م)</label><input id="fA" type="text" inputmode="numeric" placeholder="1000" value="'+(edit?c.amount:"")+'">'
    +'<label>أول شهر</label><input id="fS" type="month" value="'+(edit?c.start:ymNow())+'">'
-   +'<label>ميعاد الدفع كل شهر (يوم من 1 لـ 28) '+pillN()+'</label><input id="fD" type="text" inputmode="numeric" min="1" max="28" placeholder="مثلاً 5" value="'+(edit&&c.due?c.due:"")+'">'
+   +'<label>ميعاد الدفع كل شهر (يوم من 1 لـ 28) '+pillN()+'</label><input id="fD" type="text" inputmode="numeric" placeholder="مثلاً 5" aria-describedby="fDErr" value="'+(edit&&c.due?c.due:"")+'"><div class="hint" id="fDErr" style="display:none;color:var(--neg);font-weight:700" role="alert"></div>'
    +'<label>الأعضاء بالترتيب (اسم في كل سطر). الأول بيقبض أول شهر. تقدر تكتب رقم الموبايل بعد الاسم للتذكير على واتساب. '+pillN()+'</label><textarea id="fM" placeholder="أحمد 01012345678\nمنى\nمحمود">'+esc(names)+'</textarea>'
    +'<label>كام واحد بيقبض في الشهر؟ '+pillN()+'</label><select id="fPer" style="width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit">'+[1,2,3].map(function(v){return '<option value="'+v+'"'+((edit?cper(c):1)===v?' selected':'')+'>'+['١ — واحد كل شهر (المعتاد)','٢ — اتنين كل شهر','٣ — تلاتة كل شهر'][v-1]+'</option>';}).join("")+'</select>'
    +(edit?'<label>أنا مين في الجمعية؟</label><select id="fMe" style="width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit"><option value="">مش محدد</option>'+c.members.map(function(m){return '<option value="'+esc(m.name)+'"'+(c.me===m.name?' selected':'')+'>'+esc(m.name)+'</option>';}).join("")+'</select>':'')
@@ -325,9 +328,12 @@ function newSheet(c){
   s.querySelector("#fOk").addEventListener("click",function(){
     var name=s.querySelector("#fN").value.trim()||"جمعيتي",amt=+s.querySelector("#fA").value,st=s.querySelector("#fS").value||ymNow();
     var l=ta.value.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(parseLine);
-    var due=Math.max(0,Math.min(28,Math.round(+s.querySelector("#fD").value)||0)),note=s.querySelector("#fNote").value.trim();
+    var dEl=s.querySelector("#fD"),dErr=s.querySelector("#fDErr"),dueN=Math.round(+enD((dEl.value||"").trim())),note=s.querySelector("#fNote").value.trim();
     var perEl=s.querySelector("#fPer"),perV=Math.max(1,Math.min(3,Math.round(+(perEl?perEl.value:1))||1));
     if(!(amt>0)){toast("اكتب المبلغ الشهري");return;}
+    if(!(dueN>=1&&dueN<=28)){if(dErr){dErr.textContent="اختار يوم من ١ لـ ٢٨";dErr.style.display="block";}dEl.setAttribute("aria-invalid","true");try{dEl.focus();}catch(e){}return;}
+    if(dErr)dErr.style.display="none";dEl.removeAttribute("aria-invalid");
+    var due=dueN;
     if(l.length<2){toast("ضيف عضوين على الأقل");return;}
     if(edit){
       var old={};c.members.forEach(function(m){old[m.name]=m.paid||[];});
