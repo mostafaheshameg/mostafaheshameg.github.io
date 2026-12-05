@@ -127,7 +127,6 @@
   .tour-btn .ic{width:1.1em; height:1.1em; margin-inline-end:.4em; vertical-align:-.18em;}
   .tour-line .ic{width:1em; height:1em; margin-inline-end:.3em; vertical-align:-.15em; color:var(--gold);}
   .tour-line{font-size:.76rem; opacity:.92; text-align:center; min-height:18px;}
-  footer span,footer a{display:block}
   footer{
     padding:12px; text-align:center; font-size:.75rem; opacity:.9; line-height:1.7;
   }
@@ -185,6 +184,8 @@ button{font-family:inherit}
     <div class="stat"><div class="num" id="level">١</div><div class="lbl">المستوى</div></div>
   </div>
 
+  <div class="seqrow" id="seq" aria-label="نتايج الركلات"></div>
+
   <div class="pitch" id="pitch">
     <div class="goal" id="goal"></div>
     <div class="keeper" id="keeper"><svg viewBox="0 0 64 84" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="17" r="8.5"/><path d="M32 26v23"/><path d="M32 30L13 19M32 30l19-11"/><path d="M32 49L21 76M32 49l11 27"/></svg></div>
@@ -206,7 +207,7 @@ button{font-family:inherit}
 
   <p class="desc">لعبة ضربات جزاء مصرية خفيفة: اسحب الكورة ناحية المرمى عشان تشوّت، والحارس بيقرأ لعبك ويزيد صعوبة كل مستوى. سجّل أطول سلسلة أهداف، وأعلى نتيجة بتتحفظ على موبايلك. وفيه بطولة من ٥ ركلات بتصعّب مع كل جولة. بتشتغل أوفلاين من غير نت.</p>
 
-  <footer><span>© 2026 مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 10px;margin:-13px -10px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
+  <footer><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 10px;margin:-13px -10px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 </div>
 
 <div class="modal" id="howto">
@@ -238,6 +239,8 @@ button{font-family:inherit}
 
   var LS_BEST='pen_best', LS_SOUND='pen_sound', LS_SEEN='pen_seen';
   var score=0, streak=0, misses=0, busy=false, soundOn=true;
+  var seq=[];
+  function drawSeq(){var w=document.getElementById('seq');if(!w)return;var h='';for(var i=0;i<seq.length;i++){h+='<i class="'+(seq[i]?'g':'x')+(i===seq.length-1?' new':'')+'">'+(seq[i]?'✓':'✗')+'</i>';}w.innerHTML=h;}
   var LS_TOUR='pen_tour';
   var tourOn=false, tourRound=0, tourBest=0, casual=null;
 
@@ -456,6 +459,7 @@ button{font-family:inherit}
         streak=0; misses++; sndMiss();
         say(tooStrong?'طارت فوق العارضة!':'جنب القائم!','#ffd1d1');
       }
+      seq.push(goal?1:0); drawSeq();
       updateStats();
 
       if(tourOn){
@@ -479,7 +483,7 @@ button{font-family:inherit}
     sndEnd();
     say('انتهت الجولة! نتيجتك: '+score,'#fff');
     setTimeout(function(){
-      score=0; streak=0; misses=0; updateStats();
+      score=0; streak=0; misses=0; seq=[]; drawSeq(); updateStats();
       resetBall(); resetKeeper(); busy=false;
       say('جولة جديدة، يلا!','#fff');
     },1600);
@@ -500,7 +504,7 @@ button{font-family:inherit}
   function startTour(){
     if(tourOn||busy) return;
     casual={score:score,streak:streak,misses:misses};
-    tourOn=true; tourRound=1; score=0; streak=0; misses=0;
+    tourOn=true; tourRound=1; score=0; streak=0; misses=0; seq=[]; drawSeq();
     elTourBtn.textContent='اقفل البطولة';
     elMisses.style.display='none';
     resetBall(); resetKeeper(); tourRender(); updateStats();
@@ -509,7 +513,7 @@ button{font-family:inherit}
   function endTour(){
     var g=score, better=g>tourBest;
     if(better){ tourBest=g; try{ localStorage.setItem(LS_TOUR,String(g)); }catch(e){} }
-    tourOn=false; tourRound=0;
+    tourOn=false; tourRound=0; seq=[]; drawSeq();
     elTourBtn.innerHTML='<span class="ic">'+SVG.trophy+'</span> ابدأ بطولة الركلات';
     elMisses.style.display='';
     score=casual?casual.score:0; streak=casual?casual.streak:0; misses=casual?casual.misses:0;
@@ -518,7 +522,7 @@ button{font-family:inherit}
     say(better?('أحسن بطولة لحد دلوقتي! '+g+' من 5'):('خلصت البطولة: '+g+' من 5'),'#f6c445','trophy');
   }
   function cancelTour(){
-    tourOn=false; tourRound=0;
+    tourOn=false; tourRound=0; seq=[]; drawSeq();
     elTourBtn.innerHTML='<span class="ic">'+SVG.trophy+'</span> ابدأ بطولة الركلات';
     elMisses.style.display='';
     score=casual?casual.score:0; streak=casual?casual.streak:0; misses=casual?casual.misses:0;
@@ -583,6 +587,13 @@ button{font-family:inherit}
 #pnFair{margin:10px auto 2px;max-width:420px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.78rem;color:rgba(255,255,255,.78)}
 #pnFair .pf{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 11px;white-space:nowrap}
 #pnFair .pf b{color:#f6c445;font-weight:800}
+
+  .seqrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 12px 0;min-height:28px}
+  .seqrow i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;line-height:1;font-family:inherit}
+  .seqrow i.g{background:#e6f7ec;color:#12703f;border:1px solid #b7e3c8}
+  .seqrow i.x{background:#fdeaea;color:#a11d1d;border:1px solid #f3c4c4}
+  .seqrow i.new{animation:popSeq .28s ease}
+  @keyframes popSeq{from{transform:scale(.4);opacity:.2}to{transform:scale(1);opacity:1}}
 </style>
 <script id="pn-fair-js">
 (function(){
