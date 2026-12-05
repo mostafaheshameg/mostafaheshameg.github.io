@@ -521,10 +521,6 @@ function settingsSheet(){
     + '<label class="f"><span>دخلك الشهري (اختياري) <span class="tag">جديد</span></span><input id="setInc" type="text" inputmode="decimal" placeholder="مثال: 12000" value="'+(+store.income||"")+'"></label>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مشاركة وتصدير <span class="tag">جديد</span></div><div style="font-size:12.5px;color:var(--ink2)">ملخص واتساب أو ملف Excel</div></div>'
       + '<button class="btn ghost" id="shAll" style="height:42px;padding:0 12px">مشاركة</button><button class="btn ghost" id="csvBtn" style="height:42px;padding:0 12px">Excel</button></div>'
-    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">نزّل ملف فيه كل الأقساط</div></div>'
-      + '<button class="btn ghost" id="expBtn" style="height:42px;padding:0 14px">تنزيل</button></div>'
-    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">استرجاع نسخة</div><div style="font-size:12.5px;color:var(--ink2)">اختار ملف النسخة الاحتياطية</div></div>'
-      + '<button class="btn ghost" id="impBtn" style="height:42px;padding:0 14px">استرجاع</button><input id="impFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مسح كل البيانات</div><div style="font-size:12.5px;color:var(--ink2)">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
     + '<div class="hint">التطبيق شغال أوفلاين، وبياناتك متخزنة على جهازك بس. الإصدار '+VER+' · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
@@ -544,13 +540,6 @@ function settingsSheet(){
   sheetEl.querySelector("#setInc").addEventListener("change",function(){ store.income=+this.value||0; save(); renderHome(); });
   sheetEl.querySelector("#shAll").addEventListener("click",function(){ shareText(summaryText()); });
   sheetEl.querySelector("#csvBtn").addEventListener("click",csvOut);
-  sheetEl.querySelector("#expBtn").addEventListener("click",bkpSave);
-  var fi=sheetEl.querySelector("#impFile");
-  sheetEl.querySelector("#impBtn").addEventListener("click",function(){ fi.click(); });
-  fi.addEventListener("change",function(){
-    var f=fi.files&&fi.files[0]; if(!f) return;
-    bkpRestore(f); fi.value="";
-  });
   sheetEl.querySelector("#wipeBtn").addEventListener("click",function(){
     var b=this;
     if(b.dataset.armed==="1"){ store={v:1,plans:[]}; save(); closeSheet(); renderHome(); toast("كل البيانات اتمسحت"); return; }
@@ -671,7 +660,7 @@ function show(){
   b.querySelector("#bkLater").onclick=function(){try{localStorage.setItem(SZ,String(Date.now()));}catch(e){}hide();};
   b.querySelector("#bkGo").onclick=function(){var s=document.querySelector("[data-settings]");if(s)s.click();};
 }
-document.addEventListener("click",function(e){if(e.target.closest("#exportBtn,#expBtn,#exp"))stamp();},true);
+document.addEventListener("click",function(e){if(e.target.closest("#exportBtn,#exp"))stamp();},true);
 window.addEventListener("load",function(){setTimeout(show,1500);});
 })();
 </script>
