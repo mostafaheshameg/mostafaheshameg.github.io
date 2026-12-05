@@ -548,7 +548,7 @@ function loadAppStats(){
   fetch(WK+"/stats").then(function(r){return r.json();}).then(function(j){
     var x=(j&&j.bets)||{};
     TQST.n=+x.n||0;TQST.hits=+x.hits||0;TQST.at=Date.now();TQST.busy=0;
-    if(tab==="bets"&&authState==="in")render();
+    if((tab==="bets"||tab==="stats")&&authState==="in")render();
   }).catch(function(e){TQST.busy=0;try{console.error("[tq] app stats failed",(e&&e.message)||e);}catch(x){}});
 }
 function shareText(t){if(navigator.share){navigator.share({text:t}).catch(function(){});}else{try{navigator.clipboard.writeText(t);toast("اتنسخ النص");}catch(e){toast(t);}}}
@@ -627,6 +627,7 @@ if(pk.indexOf("cs:")===0)return "نتيجة بالظبط: "+pk.slice(3);
 if(pk.indexOf("ht-")===0)return "الشوط الأول: "+pk.slice(3).toUpperCase();
 return pk;}
 function viewStats(){
+  loadAppStats();
   var B=tqSBets();
   if(!B.length)return '<div class="tqstatsview"><div class="match" style="text-align:center;padding:26px 16px"><b style="font-size:17px">لسه مفيش توقعات محفوظة</b><div class="note" style="margin:8px 0 16px;line-height:1.7">أول ما تسجل توقع، هتلاقي هنا نسبة نجاحك، ونسبة كل نوع توقع، وسلسلة آخر ١٠.</div><button class="btn" data-tab="today">روح للمباريات</button></div></div>';
   var w=0,l=0,pd=0,net=0,last=[],types={},order=[];
@@ -653,7 +654,9 @@ function viewStats(){
   h+='<div class="match"><div class="mt"><span>نسبة النجاح</span><span>'+adg(done)+' مسوّى</span></div>';
   h+='<div style="display:flex;align-items:baseline;gap:10px"><b class="tqstat-big">'+(done?adg(rate)+"٪":"—")+'</b><span class="note" style="margin:0">صح <b style="color:var(--win)">'+adg(w)+'</b> من <b>'+adg(done)+'</b></span></div>';
   h+='<div class="tqbar"><i style="width:'+(done?rate:0)+'%"></i></div>';
-  h+='<div class="note" style="margin:10px 0 0">فاضل '+adg(pd)+' لسه · صافي النقاط <b style="color:'+(net>=0?"var(--win)":"var(--lose)")+'">'+(net>0?"+":"")+adg(net)+'</b></div></div>';
+  h+='<div class="note" style="margin:10px 0 0">فاضل '+adg(pd)+' لسه · صافي النقاط <b style="color:'+(net>=0?"var(--win)":"var(--lose)")+'">'+(net>0?"+":"")+adg(net)+'</b></div>';
+  if(TQST.n&&TQST.n<30)h+='<div class="note" style="margin:8px 0 0">التطبيق: تقدير مبدئي · <b>'+adg(TQST.hits)+'</b> من <b>'+adg(TQST.n)+'</b></div>';
+  h+='</div>';
   if(last.length){
     h+='<div class="tqsec">آخر '+adg(last.length)+' نتيجة</div><div class="match">';
     h+='<div style="display:flex;gap:6px;flex-wrap:wrap">';
@@ -1113,8 +1116,8 @@ function tqRateLines(bs){
   var done=bs.w+bs.l,pend=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
   var h='<div class="note" style="margin-top:0">صح <b style="color:var(--win)">'+adg(bs.w)+'</b> من <b>'+adg(done)+'</b> مسوّى'+(pend?' · فاضل '+adg(pend)+' لسه':'')+'</div>';
   h+=tqLastSettled();
-  if(TQST.at){
-    h+=TQST.n>=30?'<div class="note" style="margin-top:0">التطبيق: <b>'+adg(Math.round(100*TQST.hits/TQST.n))+'٪</b> على '+adg(TQST.n)+' توقع فردي</div>':'<div class="note" style="margin-top:0">التطبيق: لسه بنجمع نتايج كفاية</div>';
+  if(TQST.at&&TQST.n){
+    h+=TQST.n>=30?'<div class="note" style="margin-top:0">التطبيق: <b>'+adg(Math.round(100*TQST.hits/TQST.n))+'٪</b> على '+adg(TQST.n)+' توقع فردي</div>':'<div class="note" style="margin-top:0">التطبيق: تقدير مبدئي من <b>'+adg(TQST.n)+'</b> توقع</div>';
   }
   return h;
 }
