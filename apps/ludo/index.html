@@ -156,9 +156,8 @@ input.name{min-height:48px;border-radius:13px;font-size:16px}
   <button class="big" id="go2" style="margin:10px 0 6px">يلا نلعب</button>
   <div class="stats" id="go2h" style="margin:0 0 12px;opacity:.85;text-align:center"></div>
   <div id="daily" class="card" style="margin-bottom:10px;background:#ffd24a14"></div>
-  <button class="seg" id="tutb" style="width:100%;min-height:44px;margin-bottom:8px"><i data-i="cap"></i> كيف تلعب (شرح سريع)</button>
-  <button class="seg" id="setb" style="width:100%;min-height:44px;margin-bottom:8px"><i data-i="gear"></i> الإعدادات</button>
-  <button class="seg" id="stb" style="width:100%;min-height:44px;margin-bottom:10px"><i data-i="chart"></i> إحصائياتي</button>
+  
+  <button class="seg" id="tutb" style="width:100%;min-height:36px;font-size:13px;opacity:.9;margin-bottom:6px"><i data-i="cap"></i> كيف تلعب</button><button class="seg" id="setb" style="width:100%;min-height:36px;font-size:13px;opacity:.9;margin-bottom:8px"><i data-i="gear"></i> الإعدادات</button><button class="seg" id="stb" style="width:100%;min-height:44px;margin-bottom:10px"><i data-i="chart"></i> إحصائياتي</button>
   <button class="seg" id="hisb" style="width:100%;min-height:44px;margin-bottom:10px"><i data-i="archive"></i> سجل الماتشات</button>
   <div class="lbl" style="margin-top:0">اختار الوضع</div>
   <div id="modes"></div>
@@ -403,16 +402,14 @@ const TUT=[
  ['repeat','نرد زيادة','لو طلع ٦، أو أكلت بيدق، أو وصّلت بيدق للبيت، بتلعب تاني (لحد ٣ مرات ورا بعض).'],
  ['burst','الأكل والأمان','لو وقفت على بيدق خصم لوحده بيرجع بيته. المربعات النجمة آمنة، وبيدقين من لونك على مربع واحد محصّنين.'],
  ['home','البيت بالظبط','في الآخر لازم تعدّي على مربع البيت بالرقم بالظبط. جرّب لعبة تدريب قصاد كمبيوتر سهل!']];
-function showTut(i=0){
-  const t=TUT[i];
-  $('#mb').innerHTML=`<div class="tut"><div class="ic">${ic(t[0])}</div><h2>${t[1]}</h2><p>${t[2]}</p><div class="dots">${TUT.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
-  <div class="row"><button class="seg" id="tp" ${i===0?'disabled':''}>السابق</button>${i<TUT.length-1?'<button class="big" id="tn" style="flex:2">التالي</button>':'<button class="big" id="tg" style="flex:2">لعبة تدريب</button>'}</div>
-  <button class="act close" style="width:100%" id="ts">${i<TUT.length-1?'تخطّي':'إغلاق'}</button></div>`;
+function showTut(){
+  const L=['ارمي النرد وحرّك بيدق بالرقم. البيدق بيخرج من البيت لما يطلعلك ٦.',
+    'لو وقفت على بيدق خصم لوحده، بيرجع بيته من الأول.',
+    '٦، أو تاكل بيدق، أو توصّل بيدق للبيت = بتلعب دور تاني.',
+    'اللي يوصّل كل بيادقه لنص اللوحة الأول هو اللي يكسب.'];
+  $('#mb').innerHTML=`<div class="tut"><h2 style="margin-bottom:6px">${ic('cap')} كيف تلعب</h2><ol style="text-align:right;padding-inline-start:22px;margin:4px 0 12px;line-height:1.9;font-size:15px">${L.map(l=>`<li>${l}</li>`).join('')}</ol><button class="big" id="tg" style="width:100%">يلا نلعب</button></div>`;
   $('#m').style.display='flex';store.set('tut',true);
-  $('#tp').onclick=()=>showTut(i-1);
-  if($('#tn'))$('#tn').onclick=()=>showTut(i+1);
-  if($('#tg'))$('#tg').onclick=()=>{$('#m').style.display='none';startPractice()};
-  $('#ts').onclick=()=>{$('#m').style.display='none'};
+  $('#tg').onclick=()=>{$('#m').style.display='none';startPractice()};
 }
 let OVR=null;
 function startPractice(){
@@ -1332,7 +1329,7 @@ $('#snd').addEventListener('click',updMus);
 updMus();
 $('#go').onclick=()=>{store.set('nm',$('#nm').value);newGame()};
 if($('#go2'))$('#go2').onclick=()=>{store.set('nm',$('#nm').value);newGame()};
-function homeHint(){const h=$('#go2h');if(!h||!$('#go2'))return;const m=MODES[cfg.mode]||MODES.classic;const lv=['سهل','متوسط','صعب'][cfg.lv]||'متوسط';h.textContent='هتلعب '+ar(cfg.np)+' لاعبين · '+m.n+' · الكمبيوتر '+lv}
+function homeHint(){const h=$('#go2h');if(!h||!$('#go2'))return;const m=MODES[cfg.mode]||MODES.classic;const lv=['سهل','متوسط','صعب'][cfg.lv]||'متوسط';h.textContent=m.n+' · الكمبيوتر '+lv;const g=$('#go2');if(g)g.textContent='يلا نلعب ('+ar(cfg.np)+' لاعبين)'}
 $('#rollb').onclick=()=>{if(G&&G.pl[G.cur].me)G.pl[G.cur].tto=0;doRoll()};
 [0,1].forEach(i=>$('#d'+i).onclick=()=>{if(!humanTurn()||G.used[i]||!G.dice[i])return;G.sel=i;G.mode='move';S.tick();refreshUI()});
 $('#trapb').onclick=()=>{if(!humanTurn())return;G.mode=G.mode==='trap'?'move':'trap';if(G.mode==='trap')say('اختار مربع تحط عليه الفخ');refreshUI()};
