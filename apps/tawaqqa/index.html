@@ -567,23 +567,26 @@ function listSig(a){var s=[];for(var i=0;i<a.length;i++){var m=a[i];s.push(m.id+
 function patchMins(a){for(var i=0;i<a.length;i++){var m=a[i];if(m.state!=="in")continue;var el=document.querySelector('.match[data-detail="'+m.id+'"] .score small');if(el){var t="\u25cf مباشر "+minTxt(m);if(el.textContent!==t)el.textContent=t;}}}
 
 var QO={};
-function qodd(s){var v=QO[s.m+"|"+s.pick];return (v!=null&&v>1)?v:oddFor(mById(s.m),s.pick);}
-function qready(s){var v=QO[s.m+"|"+s.pick];return v!=null&&v>1;}
+function qk(s){return (s&&(s.cid||s.m))+"|"+s.pick;}
+function qodd(s){var v=QO[qk(s)];return (v!=null&&v>1)?v:oddFor(mById(s.m),s.pick);}
+function qready(s){var v=QO[qk(s)];return v!=null&&v>1;}
 function qmarket(s){var m=mById(s.m);return !!(m&&m.mkt&&m.state!=="in");}
 function qsafe(s){return qready(s)||qmarket(s);}
 function quoteSlip(cb){
   if(!slip.length){cb&&cb(null);return;}
   var sel=slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:oddFor(mm,q.pick)};});
   var req={sel:sel};
-  var base={};slip.forEach(function(q){var k=q.m+"|"+q.pick;if(QO[k]==null){var mb=mById(q.m);if(mb){var d0=dispOdd(mb,q.pick);if(d0>1)base[k]=d0;}}});
+  var base={};slip.forEach(function(q){var k=qk(q);if(QO[k]==null){var mb=mById(q.m);if(mb){var d0=dispOdd(mb,q.pick);if(d0>1)base[k]=d0;}}});
   api("/quote",req).then(function(j){
     var list=(j&&j.list)||[],ch=[],fill=0,miss=0;
     if(!list.length){try{console.error("[tq] quote empty",JSON.stringify(req).slice(0,240),JSON.stringify(j).slice(0,160));}catch(e){}cb&&cb(null,0,{err:"empty"});return;}
     sel.forEach(function(src,ix){
       var x=list[ix]||null;
       if(!x||!(x.odd>1)){miss++;return;}
-      var k=src.m+"|"+src.pick,had=(QO[k]!=null),old=had?QO[k]:base[k];
-      if(!had)fill=1;
+      var live=slip[ix];
+      if(live&&live.pick===src.pick&&x.cid)live.cid=x.cid;
+      var k0=src.m+"|"+src.pick,k=(x.cid||src.m)+"|"+src.pick,had=(QO[k]!=null),old=had?QO[k]:(QO[k0]!=null?QO[k0]:base[k0]);
+      if(!had&&QO[k0]==null)fill=1;
       if(old!=null&&Math.abs(old-x.odd)>1e-9)ch.push({m:src.m,pick:src.pick,from:old,to:x.odd,src:had?null:"card"});
       QO[k]=x.odd;
       if((src.pick==="h"||src.pick==="d"||src.pick==="a")&&x.odd>1){var mm=mById(src.m);if(mm){mm.mkt=mm.mkt||{};mm.mkt[src.pick]=Math.round(x.odd*MKM*100)/100;}}
@@ -660,7 +663,7 @@ function api(path,body){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();if(!u)re
 function applyMe(j){hydrated=false;try{localStorage.setItem("tawaqqa.ui",JSON.stringify({p:!!j.plane,a:!!j.admin}));}catch(e){}st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=+j.bal||0;st.bets=j.bets||[];st.admin=!!j.admin;st.qa=!!j.qa;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;st.sk=j.streak||null;st.pf=j.pf||0;st.plane=!!j.plane;srvErr=false;loaded=true;try{var cu=MHAuth.user();localStorage.setItem("tawaqqa.me",JSON.stringify({k:cu&&(cu.email||cu.uid)||"",bal:st.bal,bets:st.bets.slice(0,40)}));}catch(e){}if(j.bonus>0)setTimeout(function(){toast("كسبت "+fp(j.bonus)+" نقطة: سلسلة دخول في شلة المراكب");},600);}
 var syncing=false;
 function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;if(!loaded){try{hydrate(MHAuth.user());}catch(x){}}setTimeout(sync,4000);}}).then(function(){syncing=false;if(tab==="games"&&GM==="plane"){var hb=document.querySelector(".top .bal");if(hb)hb.textContent=fp(st.bal)+" نقطة";}else render();});}
-var ERRS={timeout:"مش قادرين نجيب السعر دلوقتي",noauth:"الحساب لسه بيحمّل، جرّب تاني بعد لحظة",banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 0.10 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
+var ERRS={timeout:"مش قادرين نجيب السعر دلوقتي",noauth:"الحساب لسه بيحمّل، جرّب تاني بعد لحظة",banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 0.10 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة",match_mismatch:"المباراة اتغيّرت، حدّث الصفحة وجرّب تاني"};
 var admFx=[],admAw=[];
 function loadAdmin(){admUsers=null;
   api("/admin/users").then(function(j){if(!admUsers){admUsers=j;admUsers.settings=null;render();}}).catch(function(){if(!admUsers){admUsers={count:0,users:[],err:1};render();}});
@@ -1061,7 +1064,7 @@ function slipSheet(){
     btn.setAttribute("data-busy","1");btn.disabled=true;btn.textContent="اتسجل \u2713";
     var nb0=(st.bets||[]).length;
     var agNew=slip.length===1&&agCrowd(slip[0].m,slip[0].pick)?[slip[0].m+"|"+slip[0].pick]:[];
-    var req={stake:v,sel:slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:qodd(q)};})};
+    var req={stake:v,sel:slip.map(function(q){var mm=mById(q.m)||{};return {m:q.cid||q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:qodd(q)};})};
     var back=slip.slice(),prevBal=st.bal,tmp="tmp"+Date.now(),tot=slipOdds();
     st.bal=rd2(st.bal-v);
     (st.bets||[]).unshift({id:tmp,status:"pending",t:Date.now(),stake:v,odds:tot,sel:req.sel.slice(),opt:1});
@@ -1084,7 +1087,7 @@ function slipSheet(){
       }
       if(e&&e.err==="odds_changed"){QCH=null;QFAIL=0;QBIGOK=0;toast("الأودز اتغيرت قبل ما يتسجل، راجع القسيمة");if(slip.length)slipSheet();else render();sync();return;}
       toast(e&&e.err==="settled"?"السوق ده اتحسم، اختار غيره":(ERRS[e&&e.err]||"تعذر تسجيل التوقع، جرّب تاني"));
-      if(e&&(e.err==="odds_changed"||e.err==="suspended"||e.err==="settled"))refresh();
+      if(e&&(e.err==="odds_changed"||e.err==="suspended"||e.err==="settled"||e.err==="match_mismatch"))refresh();
       sync();
     });
   });
@@ -1259,6 +1262,46 @@ try{var uiC=JSON.parse(localStorage.getItem("tawaqqa.ui")||"null");st.plane=uiC?
 loadCache();render();refresh();
 window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();var v=+localStorage.getItem("tawaqqa.wn")||0;var seen0=!!(localStorage.getItem("tawaqqa.onb")||(st.bets&&st.bets.length));if(v<WNV&&authState==="in")setTimeout(function(){if(seen0&&!slip.length)whatsNew();},2500);}catch(e){}});
 setTimeout(function(){if(authState==="wait"){authState="out";render();}},6000);
+function authNow(){try{return (window.MHAuth&&MHAuth.user&&MHAuth.user())||(window.firebase&&firebase.auth&&firebase.auth().currentUser)||null;}catch(e){return null;}}
+function adoptAuth(){var u=authNow();if(u&&authState!=="in"){setAuth(u);return true;}return false;}
+var apT=setInterval(function(){if(adoptAuth()||authState==="in")clearInterval(apT);},800);
+setTimeout(function(){clearInterval(apT);},25000);
+function mhMsg(t,ok){var m=document.querySelector(".mha-sheet .mha-msg");if(!m)return null;m.textContent=t;m.className="mha-msg"+(ok?" ok":"");return m;}
+var lgT=null,lgN=0;
+function loginWatch(){
+  var n=++lgN;
+  mhMsg("بندخّلك…",true);
+  clearTimeout(lgT);
+  lgT=setTimeout(function(){
+    if(n!==lgN)return;
+    if(authNow()){adoptAuth();return;}
+    var m=document.querySelector(".mha-sheet .mha-msg"),shown=m?(m.textContent||"").trim():"";
+    if(shown&&shown!=="بندخّلك…"){try{console.error("[tq] login stalled after:",shown);}catch(e){}return;}
+    try{console.error("[tq] login stalled: no user after 9s");}catch(e){}
+    mhMsg("مش قادرين نكمّل الدخول دلوقتي. جرّب تاني.",false);
+    var sh=document.querySelector(".mha-sheet");
+    if(sh&&!sh.querySelector("[data-tqfix]")){
+      var b=document.createElement("button");b.type="button";b.className="mha-b alt";b.setAttribute("data-tqfix","1");b.textContent="صلّح الدخول وأعد التحميل";
+      b.onclick=function(){tqRepair();};
+      var x=document.createElement("button");x.type="button";x.className="mha-link";x.textContent="جرّب تاني";x.onclick=function(){loginWatch();};
+      sh.appendChild(b);sh.appendChild(x);
+    }
+  },9000);
+}
+function tqRepair(){
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("tawaqqa.")===0)localStorage.removeItem(k);});}catch(e){}
+  try{sessionStorage.clear();}catch(e){}
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister();});});}catch(e){}
+  try{if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n);});});}catch(e){}
+  try{indexedDB.deleteDatabase("firebaseLocalStorageDb");}catch(e){}
+  setTimeout(function(){location.reload();},500);
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest(".mha-sheet .mha-b"):null;
+  if(!b)return;
+  var tx=(b.textContent||"").trim();
+  if(tx==="دخول"||tx.indexOf("إنشاء حساب")>-1||tx.indexOf("المتابعة بحساب جوجل")>-1)loginWatch();
+},true);
 if(window.MHAuth){try{var sl=document.createElement("div");sl.style.display="none";document.body.appendChild(sl);MHAuth.init({appId:"tawaqqa",getData:function(){return {v:3};},applyData:function(){},container:sl});if(MHAuth.onChange)MHAuth.onChange(function(u){setAuth(u||(MHAuth.user&&MHAuth.user()));});}catch(e){}}
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
 })();
