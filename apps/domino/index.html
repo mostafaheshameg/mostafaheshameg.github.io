@@ -486,7 +486,7 @@ function claim(id){var m=MIS.filter(function(x){return x.id===id;})[0];if(!m||S.
 var TURNMS=20000;
 var G=null; // {mode:'local'|'online', st, me, code, token, names:[], poll, bot timer}
 var view="home";
-function route(){var a=$("#app");if(G&&G.st&&G.screen==="game"){drawGame();return;}try{document.body.classList.remove("gm");}catch(e){}
+function route(){var a=$("#app");if(G&&G.st&&G.screen==="game"){drawGame();return;}try{document.body.classList.remove("gm");document.body.classList.toggle("rm",view==="room");}catch(e){}
  ({home:home,pad:padView,stats:statsView,play:playMenu,room:roomMenu,mis:misView,store:storeView,rules:rulesView,lobby:lobby,hist:histView,badges:badgesView})[view]();}
 function go(v){killEnd();view=v;try{document.title="دومينو";}catch(e){}route();window.scrollTo(0,0);}
 function foot(){return '<div class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث.</span></div>';}
@@ -537,9 +537,9 @@ function handCheck(){if(!G||!G.st||G.pp||G.puz!=null)return;var st=G.st;if(G._hr
  var h=st.hands[G.me];if(!h||h.length<5)return;
  var sc=0,dbl=0;h.forEach(function(t){sc+=t[0]+t[1];if(t[0]===t[1])dbl++;});sc+=dbl*4;
  var wk=Date.now()-7*864e5;
- if(!S.bestHand||!S.bestHand.t||S.bestHand.t<wk||sc>S.bestHand.sc){S.bestHand={sc:sc,tiles:h.map(function(t){return [t[0],t[1]];}),t:Date.now()};save();}}
+ if(!S.bestHand||!S.bestHand.t||S.bestHand.t<wk||sc>S.bestHand.sc){S.bestHand={sc:sc,tiles:h.map(function(t){return t[0]+"-"+t[1];}),t:Date.now()};save();}}
 function weekSumCard(){var n=new Date();if(n.getDay()!==5||n.getHours()<15)return "";var wk=Date.now()-7*864e5,h=(S.hist||[]).filter(function(x){return x.t>=wk;});if(!h.length)return "";var w=h.filter(function(x){return x.w;}).length;var bm=0;h.forEach(function(x){if(x.w&&x.me-x.opp>bm)bm=x.me-x.opp;});return '<div class="card"><h3>ملخص الأسبوع 📅</h3><div class="sub" style="margin:0">لعبت '+h.length+' · كسبت '+w+(bm?' · أحسن فوز بفرق '+bm:'')+(w>=3?' 💪':'')+'</div></div>';}
-function weekHandLine(){var wk=Date.now()-7*864e5,b=S.bestHand;if(!b||!b.t||b.t<wk)return "";return '<div class="sub" style="margin:0 0 8px">أقوى إيد اتوزعت ليك الأسبوع ده: '+b.tiles.map(function(t){return t[0]+"-"+t[1];}).join(" · ")+" 🔥 ("+b.sc+" نقطة)</div>";}
+function weekHandLine(){var wk=Date.now()-7*864e5,b=S.bestHand;if(!b||!b.t||b.t<wk)return "";return '<div class="sub" style="margin:0 0 8px">أقوى إيد اتوزعت ليك الأسبوع ده: '+b.tiles.map(function(t){return (t&&t.length===2&&typeof t!=="string")?(t[0]+"-"+t[1]):String(t);}).join(" · ")+" 🔥 ("+b.sc+" نقطة)</div>";}
 function weekBest(){var wk=Date.now()-7*864e5,b=null;(S.hist||[]).forEach(function(x){if(x.w&&x.t>=wk&&(!b||x.me-x.opp>b.me-b.opp))b=x;});return b;}
 function shareWeek(){var b=weekBest();if(!b)return;var t="أحلى لعبة لعبتها الأسبوع ده: كسبت "+b.me+" - "+b.opp+" 🌟 تعالى نلعب: https://mostafaheshameg.github.io/apps/domino/";try{if(navigator.share){navigator.share({text:t}).catch(function(){});return;}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){toast("اتنسخ، ابعته لصحابك");},function(){toast(t);});}catch(e){toast(t);}}
 function histSum(){var hh=(S.hist||[]);if(!hh.length)return "لسه مفيش ماتشات متسجلة. أول ماتش تخلّصه هيتسجل هنا.";var hw=hh.filter(function(x){return x.w===1;}).length,ht=hh.filter(function(x){return x.w===2;}).length;return "آخر "+hh.length+" ماتشات: "+hw+" فوز · "+(hh.length-hw-ht)+" خسارة"+(ht?" · "+ht+" تعادل":"");}
@@ -956,7 +956,7 @@ function vcOn(m){try{if(!VC||!m)return;var t=m.t,d=m.d;
 function vcReconnect(auto){if(!VC)return;if(auto){VC.rcN=(VC.rcN||0)+1;if(VC.rcN>4){vcUi();return;}}else VC.rcN=0;toast("بنعيد توصيل الصوت...");try{if(VC.pc)VC.pc.close();}catch(e){}VC.pc=null;VC.q=[];VC.state="new";sgSend("hello",1);if(G.me===0)vcOffer();vcUi();}
 function vcState(){if(!VC)return;sgSend("ice",{x:"vs",mic:VC.talk?1:0,mute:VC.mute?1:0,ok:VC.state==="connected"?1:0});}
 function vsIn(d){if(VC){VC.peer={mic:d.mic,mute:d.mute,ok:d.ok,at:Date.now()};vcUi();}}
-function vcStart(){if(VC)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){toast("الدردشة الصوتية مش شغالة على المتصفح ده");return;}
+function vcStart(){if(VC)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){toast("الدردشة الصوتية مش شغالة هنا");return;}
  var au=document.createElement("audio");au.autoplay=true;au.setAttribute("playsinline","");au.style.display="none";document.body.appendChild(au);try{au.srcObject=new MediaStream();var p0=au.play();if(p0&&p0.catch)p0.catch(function(){});}catch(e){}
  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){if(VC||!sgCtx()){st.getTracks().forEach(function(t){t.stop();});au.remove();return;}
   st.getAudioTracks().forEach(function(t){t.enabled=false;});VC={stream:st,pc:null,mute:0,talk:0,state:"new",q:[],t0:Date.now(),audio:au,rcN:0};
@@ -1277,6 +1277,7 @@ window.__T={get G(){return G},DM:DM,drawGame:drawGame};
 
 <style id="dm-fair-css">
 .lvlwhy{font-size:12px;line-height:1.6;opacity:.75;margin:6px 2px 0}
+body.rm .mhx-fab,body.gm .mhx-fab{display:none!important}
 </style>
 <script id="dm-fair-js">
 (function(){
