@@ -53,6 +53,10 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 .searchbox{margin-top:8px;display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:12px 14px;border-radius:14px;min-height:46px}
 .searchbox::placeholder{color:var(--ink2)}
 .nores{display:none;color:var(--ink2);font-size:14px;text-align:center;padding:24px 8px}
+.recent{margin:0 0 12px}
+.recent .rch{font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:8px;letter-spacing:.3px}
+.recent .rcapps{display:flex;gap:8px;flex-wrap:wrap}
+.recent a.rc{display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;padding:9px 12px;border-radius:999px;min-height:40px}
 .today{margin:0 0 12px}
 .today .tdbox{background:var(--accent-soft);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .today .tdh{font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:8px;letter-spacing:.3px}
@@ -89,6 +93,7 @@ a.app-link .tag{grid-area:tag;justify-self:start;align-self:center}
   </div>
   <input class="searchbox" id="q" type="search" inputmode="search" placeholder="دوّر على تطبيق…" aria-label="بحث في التطبيقات">
 </div>
+<div class="recent" id="recent" hidden></div>
 <div id="list"></div>
 <div class="nores" id="nores">مفيش تطبيق بالاسم ده. جرّب كلمة تانية أو اختار تصنيف من فوق.</div>
 
@@ -717,6 +722,41 @@ apply();
     }).catch(function(){box.hidden=true;});
   }
   if(document.readyState==='complete') go(); else window.addEventListener('load',go,{once:true});
+})();
+</script>
+<script>
+(function(){
+  var box=document.getElementById('recent'); if(!box) return;
+  var KEY='hub.recent';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function keyOf(a){return (a.getAttribute('href')||'').replace(/^\.\//,'').replace(/\/+$/,'');}
+  function nameOf(a){var c=a.closest('.app'),n=c&&c.querySelector('.name');return n?n.textContent.trim():'';}
+  function filtering(){var q=document.getElementById('q');if(q&&q.value.trim())return true;var on=document.querySelector('.chip.on');return !!(on&&on.getAttribute('data-cat')!=='all');}
+  function draw(){
+    if(filtering()){box.hidden=true;return;}
+    var o=load(),arr=[],k,total=0;
+    for(k in o){if(o.hasOwnProperty(k)&&o[k]&&+o[k].n>0){arr.push({k:k,n:+o[k].n,t:+o[k].t||0,name:o[k].name||k});total+=+o[k].n;}}
+    if(arr.length<2||total<3){box.hidden=true;box.innerHTML='';return;}
+    arr.sort(function(a,b){return b.n-a.n||b.t-a.t;});
+    var h='<div class="rch">بتستخدمهم كتير</div><div class="rcapps">';
+    arr.slice(0,3).forEach(function(x){h+='<a class="rc" href="'+esc(x.k)+'/">'+esc(x.name)+'</a>';});
+    box.innerHTML=h+'</div>';box.hidden=false;
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('.app a[href]'):null;
+    if(!a)return;
+    var k=keyOf(a);if(!k)return;
+    var o=load(),row=o[k]||{n:0,t:0,name:''};
+    row.n=(+row.n||0)+1;row.t=Date.now();row.name=nameOf(a)||row.name;o[k]=row;
+    var ks=Object.keys(o);
+    if(ks.length>12){ks.sort(function(x,y){return (+o[x].t||0)-(+o[y].t||0);});while(ks.length>12)delete o[ks.shift()];}
+    save(o);
+  },{passive:true});
+  var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
+  var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
+  draw();
 })();
 </script>
 </body>
