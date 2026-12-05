@@ -1136,8 +1136,8 @@ function viewBets(){
     var nl=b.status==="won"?'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · كسبت <b style="color:var(--win)">+'+fp(b.pay)+'</b>':
       b.status==="lost"?'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · خسرت':
       b.status==="void"?'اترجعت لك <bdi>'+fp(b.stake)+'</bdi> نقطة':
-      'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · النقاط اللي هتكسبها <bdi>'+fp(b.stake*b.odds)+'</bdi>';
-    h+='<div class="note">'+nl+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:44px;font-size:13px">شارك توقعك</button></div>';});
+      'النقاط اللي لعبتها <bdi>'+fp(b.stake)+'</bdi> · النقاط اللي هتكسبها <bdi>'+fp(b.stake*b.odds)+'</bdi>';var pot=Math.round((+b.stake||0)*(+b.odds||0)*100)/100;var calc='إزاي اتحسبت: <bdi>'+fp(b.stake)+'</bdi> × <bdi>'+b.odds.toFixed(2)+'</bdi>'+(b.sel.length>1?' (أودز مجمّعة)':'')+' = <bdi>'+fp(pot)+'</bdi> نقطة';if(b.status==="won"){if(Math.abs(pot-(+b.pay||0))>0.009)calc+=' · اتقيد لك <bdi>'+fp(b.pay)+'</bdi>';}else if(b.status==="lost"){calc+=' · كانت هتتقيد لو كسبت';}else if(b.status==="void"){calc='إزاي اتحسبت: اتلغت واترجعت لك <bdi>'+fp(b.stake)+'</bdi> نقطة كاملة';}else{calc+=' لو كسبت';}
+    h+='<div class="note">'+nl+'</div><div class="note" style="margin-top:-4px;font-size:13px">'+calc+'</div><button class="btn" data-sharebet="'+esc(b.id||"")+'" data-i="'+st.bets.indexOf(b)+'" style="height:44px;font-size:13px">شارك توقعك</button></div>';});
   return h;
 }
 var MKT=[],MKTJ="",_lastSig="";
