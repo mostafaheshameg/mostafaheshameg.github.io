@@ -630,6 +630,16 @@ if(/^u\d/.test(pk))return "أقل من "+pk.slice(1);
 if(pk.indexOf("cs:")===0)return "نتيجة بالظبط: "+pk.slice(3);
 if(pk.indexOf("ht-")===0)return "الشوط الأول: "+pk.slice(3).toUpperCase();
 return pk;}
+function wilsonR(w,n){
+  if(!n)return [0,1];
+  var z=1.96,p=w/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+  return [Math.max(0,c-h),Math.min(1,c+h)];
+}
+function rateRange(w,n){
+  if(!n||n<3)return "";
+  var r=wilsonR(w,n),lo=Math.round(100*r[0]),hi=Math.round(100*r[1]);
+  return '<div class="note" style="margin:8px 0 0">'+(n<30?"عينة صغيرة · ":"")+'المدى المتوقع <b>'+adg(lo)+'٪</b>–<b>'+adg(hi)+'٪</b></div>';
+}
 function egyFeedLine(){
   if(!TQST.at)return "";
   var t=+TQST.egy||0;
@@ -668,6 +678,7 @@ function viewStats(){
   h+='<div style="display:flex;align-items:baseline;gap:10px"><b class="tqstat-big">'+(done?adg(rate)+"٪":"—")+'</b><span class="note" style="margin:0">صح <b style="color:var(--win)">'+adg(w)+'</b> من <b>'+adg(done)+'</b></span></div>';
   h+='<div class="tqbar"><i style="width:'+(done?rate:0)+'%"></i></div>';
   h+='<div class="note" style="margin:10px 0 0">فاضل '+adg(pd)+' لسه · صافي النقاط <b style="color:'+(net>=0?"var(--win)":"var(--lose)")+'">'+(net>0?"+":"")+adg(net)+'</b></div>';
+  h+=rateRange(w,done);
   if(TQST.n&&TQST.n<30)h+='<div class="note" style="margin:8px 0 0">التطبيق: تقدير مبدئي · <b>'+adg(TQST.hits)+'</b> من <b>'+adg(TQST.n)+'</b></div>';
   h+=egyFeedLine();
   h+='</div>';
@@ -1129,6 +1140,7 @@ function tqNtfHint(){
 function tqRateLines(bs){
   var done=bs.w+bs.l,pend=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
   var h='<div class="note" style="margin-top:0">صح <b style="color:var(--win)">'+adg(bs.w)+'</b> من <b>'+adg(done)+'</b> مسوّى'+(pend?' · فاضل '+adg(pend)+' لسه':'')+'</div>';
+  h+=rateRange(bs.w,done);
   h+=tqLastSettled();
   if(TQST.at&&TQST.n){
     h+=TQST.n>=30?'<div class="note" style="margin-top:0">التطبيق: <b>'+adg(Math.round(100*TQST.hits/TQST.n))+'٪</b> على '+adg(TQST.n)+' توقع فردي</div>':'<div class="note" style="margin-top:0">التطبيق: تقدير مبدئي من <b>'+adg(TQST.n)+'</b> توقع</div>';
