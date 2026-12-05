@@ -305,11 +305,11 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
         <p id="streakLine" style="text-align:center;font-size:.78rem;margin:4px 0 0;color:#bf360c;font-weight:800;"></p>
         <p id="badgeCase" style="text-align:center;font-size:.8rem;margin:2px 0;"></p>
         <div id="taskCard" style="background:#f1f8e9;border:1px solid #43a047;border-radius:12px;padding:8px;margin:10px 0 0;">
-          <b style="color:#1b5e20;"><svg class="ic"><use href="#i-check"/></svg> مهام النهاردة <small style="opacity:.7;">(كل مهمة بـ ٢٠ كريديت)</small></b>
+          <b style="color:#1b5e20;"><svg class="ic"><use href="#i-check"/></svg> مهام النهاردة <small style="opacity:.7;">(كل مهمة بـ ٢٠ نقطة)</small></b>
           <div id="taskRows" style="font-size:.78rem;margin-top:4px;color:#222;"></div>
         </div>
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
-          <b><svg class="ic"><use href="#i-shop"/></svg> كشك الحارة - كريديتك: <span id="crCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
+          <b><svg class="ic"><use href="#i-shop"/></svg> كشك الحارة - نقطك: <span id="crCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
           <div id="shopRows"></div>
         </div>
         <p style="text-align:center;font-size:.75rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. كل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي سيرفر.</p>
@@ -392,7 +392,7 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
         <p id="leagueRound" style="text-align:center;margin:4px 0;font-size:.8rem;opacity:.85;"></p>
         <div id="leagueTable" style="margin:6px 0;"></div>
         <div id="marketCard" style="display:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:8px 0 4px;text-align:right;">
-          <b><svg class="ic"><use href="#i-refresh"/></svg> سوق الانتقالات - كريديتك: <span id="mCrCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
+          <b><svg class="ic"><use href="#i-refresh"/></svg> سوق الانتقالات - نقطك: <span id="mCrCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
           <div id="marketRows"></div>
         </div>
         <button class="big-btn" id="leaguePlay">العب الجولة <svg class="ic"><use href="#i-ball"/></svg></button>
@@ -469,7 +469,7 @@ img.j-photo:not([src]),img.j-photo[src=""]{display:none}
     <div class="overlay" id="jglOv">
       <div class="panel" style="text-align:center;">
         <h2>تدريب النجم <svg class="ic"><use href="#i-ball"/></svg></h2>
-        <p style="font-size:.78rem;margin:2px 0;">دوس على الكورة عشان تفضل طايرة.. لو نزلت الأرض الجولة تخلص! أحسن رقم النهاردة بيكسب كريديت.</p>
+        <p style="font-size:.78rem;margin:2px 0;">دوس على الكورة عشان تفضل طايرة.. لو نزلت الأرض الجولة تخلص! أحسن رقم النهاردة بيكسب نقط.</p>
         <canvas id="jglCanvas" width="300" height="300" style="width:100%;max-width:300px;border-radius:12px;background:linear-gradient(#1b5e20,#2e7d32);touch-action:none;"></canvas>
         <p style="margin:6px 0 2px;font-size:1rem;"><b id="jglScore">٠</b> لمسة</p>
         <p id="jglBest" style="font-size:.78rem;opacity:.8;margin:2px 0;"></p>
@@ -703,7 +703,7 @@ document.getElementById('homeName').textContent=GAME_DATA.home;
 document.getElementById('awayName').textContent=awayNow;
 var starIdx=1;
 var awayNow=GAME_DATA.away;
-/* أسطورة الأسبوع: أسطورة حارة بتتبدل كل أسبوع، بتتشتري بكريديت الحارة */
+/* أسطورة الأسبوع: أسطورة حارة بتتبدل كل أسبوع، بتتشتري بنقط الحارة */
 var LS_LEGEND='match_legend', LEGEND_COST=300;
 function legendWeekIdx(){ return hashStr(weekKey())%GAME_DATA.legends.length; }
 function legendOfWeek(){ return GAME_DATA.legends[legendWeekIdx()]; }
@@ -1281,7 +1281,7 @@ function startVersus(){
   updateHud();
 }
 
-/* ---------- مسيرة الحارة: كريديت وتطويرات ---------- */
+/* ---------- مسيرة الحارة: نقط وتطويرات ---------- */
 var LS_CR='match_credits', LS_UPG='match_upgrades';
 var UPG_DEFS=[
   {k:'speed', name:'سرعة النجم', desc:'+٤٪ لكل لفل'},
@@ -1344,7 +1344,7 @@ function renderShop(){
 function addCredits(n){
   var cr=loadCr()+n;
   try{ localStorage.setItem(LS_CR,String(cr)); }catch(e){}
-  endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+''+icn('coin')+' +'+n+' كريديت حارة (المجموع: '+cr+')';
+  endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+''+icn('coin')+' +'+n+' نقطة حارة (المجموع: '+cr+')';
   renderShop();
 }
 
@@ -2458,7 +2458,7 @@ function checkReturnBonus(){
   try{ ls=parseInt(localStorage.getItem('match_seen')||'0',10)||0; }catch(e){}
   if(ls>0&&now>=ls&&now-ls>=48*3600*1000){
     try{ localStorage.setItem('match_return_pending','1'); }catch(e){}
-    flash('وحشتنا يا كابتن! أول ماتش بـ 25 كريديت زيادة',3000);
+    flash('وحشتنا يا كابتن! أول ماتش بـ 25 نقطة زيادة',3000);
   }
   try{ localStorage.setItem('match_seen',String(Math.max(now,ls))); }catch(e){}
 }
@@ -2467,7 +2467,7 @@ function payReturnBonus(){
   if(p!=='1') return;
   try{ localStorage.removeItem('match_return_pending'); }catch(e){}
   addCredits(25);
-  flash('مكافأة الرجوع: +25 كريديت ');
+  flash('مكافأة الرجوع: +25 نقطة ');
 }
 /* ---------- أوسمة الحارة ---------- */
 var BADGES=[
@@ -2539,7 +2539,7 @@ function taskBump(id,n){
   if(rec.prog[id]>=t.target){
     rec.done[id]=true;
     addCredits(20);
-    flash('مهمة اكتملت: '+t.name+'+20 كريديت');
+    flash('مهمة اكتملت: '+t.name+'+20 نقطة');
   }
   saveDaily(rec); renderTasks();
 }
@@ -2708,7 +2708,7 @@ function drawSheet(){
     c.fillText('العب ماتش وسجّل رقمك',W/2,452);
   }
   c.strokeStyle='#e3eae5'; c.beginPath(); c.moveTo(112,482); c.lineTo(W-112,482); c.stroke();
-  var rows=[['إجمالي الجوان',d.goals],['الكريديت',d.cr],['أطول سلسلة',d.streak],['الأوسمة',d.badges]], y=560;
+  var rows=[['إجمالي الجوان',d.goals],['النقط',d.cr],['أطول سلسلة',d.streak],['الأوسمة',d.badges]], y=560;
   rows.forEach(function(r){
     c.textAlign='right'; c.fillStyle='#41564a'; c.font='30px Tahoma,Arial,sans-serif'; c.fillText(r[0],W-120,y);
     c.textAlign='left';  c.fillStyle='#0b6b3a'; c.font='bold 38px Tahoma,Arial,sans-serif'; c.fillText(arNum(r[1]),120,y);
@@ -2791,9 +2791,9 @@ function s7bCreate(){
 /* ---------- مزاج الحارة: تويست عشوائي لكل ماتش عادي ---------- */
 var TWISTS=[
   {id:'golden',icon:'',name:'جون وخلاص',desc:'أول جون يكسب الماتش كله!',apply:function(){ st.golden=true; }},
-  {id:'comeback',icon:'',name:'بداية صعبة',desc:'بتبدأ متأخر 0-1.. قلبها وخد 40 كريديت بونص!',apply:function(){ st.op=1; updateHud(); }},
+  {id:'comeback',icon:'',name:'بداية صعبة',desc:'بتبدأ متأخر 0-1.. قلبها وخد 40 نقطة بونص!',apply:function(){ st.op=1; updateHud(); }},
   {id:'quick',icon:'',name:'ماتش خاطف',desc:'ماتش دقيقة واحدة بس.. كل ثانية تحسب!',apply:function(){ st.t0=60; st.t=60; updateHud(); }},
-  {id:'rich',icon:'',name:'جون بفلوس',desc:'كل جون ليك في الماتش ده بـ 15 كريديت زيادة!',apply:function(){}}
+  {id:'rich',icon:'',name:'جون بفلوس',desc:'كل جون ليك في الماتش ده بـ 15 نقطة زيادة!',apply:function(){}}
 ];
 function applyTwist(){
   if(st.versus||st.boss||st.derby||st.challenge||st.street||st.cup||st.story||st.league||st.mondial) return;
@@ -3002,7 +3002,7 @@ function endMatch(){
     flash(s7v,2600);
   }
   if(s7bOrigRandom){ Math.random=s7bOrigRandom; s7bOrigRandom=null; }
-  if(st.twistEarned>0){ endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+icn('coin')+' جون بفلوس: +'+st.twistEarned+' كريديت'; }
+  if(st.twistEarned>0){ endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+icn('coin')+' جون بفلوس: +'+st.twistEarned+' نقطة'; }
   fillEndStats();
   taskBump('matches3',1);
   if(st.my>st.op){ taskBump('win1',1); if(st.op===0) taskBump('cleansheet',1); }
@@ -3011,14 +3011,14 @@ function endMatch(){
     str.cur++; if(str.cur>str.best) str.best=str.cur;
     var strBonus=Math.min(str.cur,5)*5;
     addCredits(strBonus);
-    flash('سلسلة الحارة: '+str.cur+' ورا بعض! +'+strBonus+' كريديت');
+    flash('سلسلة الحارة: '+str.cur+' ورا بعض! +'+strBonus+' نقطة');
   } else if(st.my<st.op){ str.cur=0; }
   saveStreak(str); renderStreak();
   payReturnBonus();
   var ltm=loadLifetime();
   if(st.my>st.op||st.pensWin){ ltm.wins++; if(st.stats.maxDeficit>=2) ltm.comebacks++; saveLifetime(ltm); }
   checkBadges();
-  if(st.twist&&st.twist.id==='comeback'&&st.my>st.op){ addCredits(40); flash('قلبتها من 0-1! بونص 40 كريديت '); }
+  if(st.twist&&st.twist.id==='comeback'&&st.my>st.op){ addCredits(40); flash('قلبتها من 0-1! بونص 40 نقطة '); }
   sWhistle();
   if(mic.on) micStop();
   var uls=loadUltras(), ulv0=ultrasLevel(uls.pts);
@@ -3743,12 +3743,12 @@ document.querySelectorAll('#pensZones button').forEach(function(b){
 var mic={on:false, stream:null, actx:null, analyser:null, buf:null, freq:null, cd:0, hold:0};
 var btnMic=document.getElementById('btnMic');
 function micToggle(){
-  if(mic.on){ micStop(); flash('الميكروفون اتقفل '); return; }
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ flash('الميكروفون مش مدعوم هنا '); return; }
+  if(mic.on){ micStop(); flash('المايك اتقفل '); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ flash('المايك مش شغال على المتصفح ده '); return; }
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(stream){
     mic.stream=stream;
     try{ mic.actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ mic.actx=null; }
-    if(!mic.actx){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e2){} flash('الميكروفون مش متاح '); return; }
+    if(!mic.actx){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e2){} flash('المايك مش متاح '); return; }
     var src=mic.actx.createMediaStreamSource(stream);
     mic.analyser=mic.actx.createAnalyser();
     mic.analyser.fftSize=1024;
@@ -3757,10 +3757,10 @@ function micToggle(){
     src.connect(mic.analyser); /* تحليل بس - مفيش output ولا تسجيل ولا شبكة */
     mic.on=true; mic.cd=1;
     btnMic.classList.add('on');
-    flash('الميكروفون شغال: اكفخ أو صفّر وزميلك هيتحرك ');
-    comment('الميكروفون شغال.. نادِ زمايلك زي الحارة الحقيقية');
+    flash('المايك شغال: اكفخ أو صفّر وزميلك هيتحرك ');
+    comment('المايك شغال.. نادِ زمايلك زي الحارة الحقيقية');
   }).catch(function(){
-    flash('الميكروفون مقفول.. سماح بيه من المتصفح لو حبيت ');
+    flash('المايك مقفول.. اسمح بيه من المتصفح لو حبيت ');
   });
 }
 function micStop(){
@@ -3919,7 +3919,7 @@ function gkEnd(){
   var ltk=loadLifetime(); if(gk.saves>ltk.gkBest){ ltk.gkBest=gk.saves; saveLifetime(ltk); }
   checkBadges();
   document.getElementById('gkMsg').textContent='خلصت! '+gk.saves+' تصدي و'+gk.miss+' في مرماك.'+(isNew?' رقم قياسي جديد! ':'');
-  document.getElementById('gkBest').textContent='أحسن مرة: '+gk.best+' تصدي | +'+(cr)+' كريديت'+(up>0?' | +'+(up)+' نقطة جمهور':'');
+  document.getElementById('gkBest').textContent='أحسن مرة: '+gk.best+' تصدي | +'+(cr)+' نقطة'+(up>0?' | +'+(up)+' نقطة جمهور':'');
 }
 (function(){
   var cv=document.getElementById('gkCanvas'), px=null, pt=0;
@@ -4272,7 +4272,7 @@ function jglEnd(){
     try{ localStorage.setItem(LS_JGL+dayKey(),String(n)); }catch(e){}
     var pay=Math.floor(n/2);
     addCreditsSilent(pay);
-    msg='رقم قياسي النهاردة! '+n+' لمسة.. كسبت '+pay+' كريديت ';
+    msg='رقم قياسي النهاردة! '+n+' لمسة.. كسبت '+pay+' نقطة ';
     sGoal();
   } else if(n>=3){ msg=n+' لمسة.. قربت من رقمك ('+best+')! حاول تاني '; sBad(); }
   else { msg='الكورة نزلت الأرض.. دوس عليها وهيا نازلة! '; sBad(); }
