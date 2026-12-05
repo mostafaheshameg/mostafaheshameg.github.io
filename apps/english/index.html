@@ -188,9 +188,29 @@ nav.nav button.on{color:var(--accent)}
 .spk .svgi{width:22px;height:22px;vertical-align:middle;stroke-width:1.9}
 .vbtns.big .spk .svgi{width:26px;height:26px}
 .i .svgi{width:22px;height:22px}
-.exrow{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:2px}
-.exrow .spk{flex:none;width:38px;height:38px}
+.exrow{display:flex;align-items:center;gap:8px;justify-content:flex-start;margin-top:2px}
+.exrow .spk{flex:none;width:44px;height:44px}
 .svgi.out{opacity:.22}
+.spk{display:inline-grid;grid-auto-flow:row;place-items:center;align-content:center;gap:0;padding:0;line-height:1}
+.spk .svgi{width:17px;height:17px;vertical-align:0}
+.spk .vl{font-size:9px;font-weight:800;letter-spacing:.4px;line-height:1;color:inherit}
+.spk.slow .svgi{width:16px;height:16px}
+.spk.ar .vl{font-size:12px;font-weight:800;line-height:1;margin-top:-2px}
+.vbtns.big .spk .svgi{width:23px;height:23px}
+.vbtns.big .spk .vl{font-size:10px}
+.exrow2{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.exrow2 .ex-en{flex:1;min-width:0}
+.exrow2 .vbtns{flex:none;margin-top:2px}
+.spk .vs{font-size:9px;font-weight:800;line-height:1;opacity:.95}
+.spk.slow{grid-auto-flow:row}
+.spk.slow{grid-auto-flow:column;gap:4px;width:auto;min-width:58px;padding:0 8px;border-radius:22px}
+.spk.slow .svgi{width:15px;height:15px}
+.spk.slow .vl{font-size:9px}
+.vbtns.big .spk .vs{font-size:8px}
+@media (max-width:360px){.exrow2 .bigex{font-size:16.5px}}
+.enrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.enrow .lcard-en{flex:0 1 auto}
+.enrow .vbtns{flex:none}
 </style>
 <script src="/auth.js?v=5"></script>
 <script src="/mh-admin.js?v=2"></script>
@@ -458,11 +478,11 @@ function speak(text,slow){say(text,{slow:slow})}
 function sayAr(text){say(text,{ar:true})}
 function enBtns(txt,cls){
   var off=hasEn()?"":' off',dis=hasEn()?"":' aria-disabled="true" title="الصوت الإنجليزي مش متاح على الجهاز"';
-  return '<div class="vbtns'+(cls?" "+cls:"")+'"><button class="spk'+off+'" data-say="'+esc(txt)+'" aria-label="نطق بالإنجليزي"'+dis+'>'+ic("spk")+'</button><button class="spk slow'+off+'" data-slow="'+esc(txt)+'" aria-label="نطق بطيء بالإنجليزي"'+dis+'>'+ic("slow")+'</button></div>';
+  return '<div class="vbtns'+(cls?" "+cls:"")+'"><button class="spk'+off+'" data-say="'+esc(txt)+'" aria-label="نطق بالإنجليزي"'+dis+'>'+ic("spk")+'<span class="vl">EN</span></button><button class="spk slow'+off+'" data-slow="'+esc(txt)+'" aria-label="نطق بطيء بالإنجليزي"'+dis+'>'+ic("slow")+'<span class="vl">EN</span><span class="vs">بطيء</span></button></div>';
 }
 function arBtn(txt){
   var off=hasAr()?"":' off',dis=hasAr()?"":' aria-disabled="true" title="الصوت العربي مش متاح على الجهاز"';
-  return '<button class="spk ar'+off+'" data-sayar="'+esc(txt)+'" aria-label="نطق بالعربي"'+dis+'>'+ic("spk")+'</button>';
+  return '<button class="spk ar'+off+'" data-sayar="'+esc(txt)+'" aria-label="نطق بالعربي"'+dis+'>'+ic("spk")+'<span class="vl">ع</span></button>';
 }
 function noVoiceNote(){
   if(hasEn())return "";
@@ -920,7 +940,7 @@ function showQ(q){
     h+='<div class="q-title">اختار الكلمة بالإنجليزي</div><div class="q-main"><div class="big ar">'+esc(it.ar)+'</div></div><div class="opts">';
     q.opts.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'"><span class="en">'+esc(o.en)+'</span></button>'});h+='</div>';
   }else if(q.type==="listen"){
-    h+='<div class="q-title">اسمع واختار اللي سمعته</div><div class="q-main"><button class="spk" style="width:76px;height:76px;font-size:34px;margin:0 auto" data-say="'+esc(it.en)+'" aria-label="شغّل">'+ic("spk")+'</button><div style="margin-top:8px"><button class="chip" data-slow="'+esc(it.en)+'">'+ic("slow")+' أبطأ</button></div></div><div class="opts">';
+    h+='<div class="q-title">اسمع واختار اللي سمعته</div><div class="q-main"><button class="spk" style="width:76px;height:76px;font-size:34px;margin:0 auto" data-say="'+esc(it.en)+'" aria-label="شغّل">'+ic("spk")+'<span class="vl">EN</span></button><div style="margin-top:8px"><button class="chip" data-slow="'+esc(it.en)+'">'+ic("slow")+' أبطأ</button></div></div><div class="opts">';
     q.opts.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'"><span class="en">'+esc(o.en)+'</span></button>'});h+='</div>';
   }else if(q.type==="cloze"){
     var re=new RegExp("\\b"+it.en.replace(/[^A-Za-z' ]/g,"")+"\\b","i");
@@ -1165,7 +1185,7 @@ function cardStep(ls){
   $("#ovBar").style.width=Math.round(ls.k/ls.batch.length*50)+"%";
   $("#ovCnt").textContent=ar(ls.k+1)+"/"+ar(ls.batch.length);
   var u=UNITS[it.u];
-  body.innerHTML='<div class="q-title">'+u.e+' '+esc(u.t)+' · '+(isNew(it)?"كلمة جديدة":'<span class="wtag rev">مراجعة</span>')+'</div><div class="q-main" style="padding:20px 14px"><div class="lcard-en">'+esc(it.en)+'</div><div class="sub" style="font-size:15px;margin-top:6px">'+esc(it.pr)+'</div><div class="row" style="margin:10px 0 4px;justify-content:center">'+enBtns(it.en,'big')+'</div><div class="lcard-sep"></div><div class="lcard-ar">'+esc(it.ar)+'</div><div class="row" style="margin-top:8px;justify-content:center">'+arBtn(it.ar)+'</div></div><div class="card" style="margin-top:0"><div class="muted">مثال</div><div class="ex-en bigex">'+esc(it.ex)+'</div><div class="ex-ar exrow"><span>'+esc(it.exa)+'</span>'+arBtn(it.exa)+'</div>'+enBtns(it.ex)+'</div>'+noVoiceNote()+(ls.k===0&&u.tip&&u.from===it.id?'<div class="tipc"><b>قاعدة الوحدة</b><br>'+esc(u.tip)+'</div>':'');
+  body.innerHTML='<div class="q-title">'+u.e+' '+esc(u.t)+' · '+(isNew(it)?"كلمة جديدة":'<span class="wtag rev">مراجعة</span>')+'</div><div class="q-main" style="padding:20px 14px"><div class="enrow"><div class="lcard-en">'+esc(it.en)+'</div>'+enBtns(it.en,'big')+'</div><div class="sub" style="font-size:15px;margin-top:6px">'+esc(it.pr)+'</div><div class="lcard-sep"></div><div class="exrow"><div class="lcard-ar">'+esc(it.ar)+'</div>'+arBtn(it.ar)+'</div></div><div class="card" style="margin-top:0"><div class="muted">مثال</div><div class="exrow2"><div class="ex-en bigex">'+esc(it.ex)+'</div>'+enBtns(it.ex)+'</div><div class="ex-ar exrow"><span>'+esc(it.exa)+'</span>'+arBtn(it.exa)+'</div></div>'+noVoiceNote()+(ls.k===0&&u.tip&&u.from===it.id?'<div class="tipc"><b>قاعدة الوحدة</b><br>'+esc(u.tip)+'</div>':'');
   foot.innerHTML='<button class="btn" id="cNext">'+(ls.k===ls.batch.length-1?"ابدأ التمرين":"التالي")+'</button>';
   $("#cNext").onclick=function(){if(ls.k<ls.batch.length-1){ls.k++;cardStep(ls)}else lessonQuiz(ls)};
   setTimeout(function(){if($("#ov").classList.contains("open")&&sess&&sess.mode==="lessoncards")speak(it.en)},200);
