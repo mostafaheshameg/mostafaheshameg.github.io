@@ -166,7 +166,7 @@ header h1{font-size:1.15rem;font-weight:700;letter-spacing:-.2px}
 .btn,.again,.cta{border-radius:14px}
 button{font-family:inherit}
 </style>
-<style id="dgfix">.tour-line{font-size:13.5px}</style></head>
+<style id="dgfix">.tour-line{font-size:13.5px}</style><style id="pch">@media (max-width:360px){header{gap:6px;padding-left:10px;padding-right:10px}header>div{gap:6px!important}.icon-btn{width:40px;height:40px}}</style></head>
 <body>
 <div class="wrap">
   <header>
@@ -174,6 +174,7 @@ button{font-family:inherit}
     <div style="display:flex;gap:8px;">
       <button class="icon-btn" id="soundBtn" aria-label="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 9.2a4.5 4.5 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg></button>
       <button class="icon-btn" id="helpBtn" aria-label="طريقة اللعب" style="font-weight:800; font-size:1.15rem">؟</button>
+      <button class="icon-btn" id="shareBtn" aria-label="تحدي صاحبك"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg></button>
     </div>
   </header>
 
@@ -236,8 +237,27 @@ button{font-family:inherit}
       elTourBtn=document.getElementById('tourStart'), elTourLine=document.getElementById('tourLine'),
       soundBtn=document.getElementById('soundBtn'), helpBtn=document.getElementById('helpBtn'),
       howto=document.getElementById('howto'), closeHowto=document.getElementById('closeHowto');
+  var shareBtn=document.getElementById('shareBtn');
 
   var LS_BEST='pen_best', LS_SOUND='pen_sound', LS_SEEN='pen_seen';
+  var chal=0; try{ var mch=location.search.match(/[?&]ch=(\d{1,6})/); if(mch) chal=parseInt(mch[1],10)||0; }catch(e){}
+  function chalBest(){ var b=0; try{ b=parseInt(localStorage.getItem(LS_BEST)||'0',10)||0; }catch(e){} return b; }
+  function chalAnnounce(){
+    if(!chal) return;
+    say('صاحبك جاب '+chal+' هدف — عدّيه','#ffd166');
+    setTimeout(function(){ try{ if(!busy) msg.classList.add('show'); }catch(e){} },950);
+    setTimeout(function(){ try{ msg.classList.remove('show'); }catch(e){} },3800);
+  }
+  function shareChal(){
+    var b=chalBest(); if(score>b) b=score;
+    var u=location.origin+location.pathname+(b>0?'?ch='+b:'');
+    var tx=b>0?('جبت '+toAr(b)+' هدف في ضربات الجزاء — تقدر تغلبني؟\n'+u):('جرب ضربات الجزاء — اسحب وشوّت، وشوف تقدر تجيب كام هدف\n'+u);
+    try{ if(navigator.share){ navigator.share({text:tx}).catch(function(){}); return; } }catch(e){}
+    window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank','noopener');
+  }
+  if(shareBtn) shareBtn.addEventListener('click',shareChal);
+  try{ if(closeHowto) closeHowto.addEventListener('click',function(){ setTimeout(chalAnnounce,320); }); }catch(e){}
+  setTimeout(function(){ try{ if(!howto.classList.contains('open')) chalAnnounce(); }catch(e){} },1200);
   var score=0, streak=0, misses=0, busy=false, soundOn=true;
   var seq=[];
   function drawSeq(){var w=document.getElementById('seq');if(!w)return;var h='';for(var i=0;i<seq.length;i++){h+='<i class="'+(seq[i]?'g':'x')+(i===seq.length-1?' new':'')+'">'+(seq[i]?'✓':'✗')+'</i>';}w.innerHTML=h;}
@@ -482,6 +502,7 @@ button{font-family:inherit}
   function endGame(){
     sndEnd();
     say('انتهت الجولة! نتيجتك: '+score,'#fff');
+    if(chal>0&&score>chal)setTimeout(function(){say('عدّيت صاحبك ✓ جاب '+chal,'#ffd166');},2700);
     setTimeout(function(){
       score=0; streak=0; misses=0; seq=[]; drawSeq(); updateStats();
       resetBall(); resetKeeper(); busy=false;
