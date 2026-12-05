@@ -153,9 +153,11 @@ input.name{min-height:48px;border-radius:13px;font-size:16px}
 
 <section id="home" class="card">
 <div class="goal-line">الهدف: وصّل كل بيدقك لنص اللوحة قبل الباقي — أول واحد يخلّص يكسب.</div>
+  <button class="big" id="go2" style="margin:10px 0 6px">يلا نلعب</button>
+  <div class="stats" id="go2h" style="margin:0 0 12px;opacity:.85;text-align:center"></div>
   <div id="daily" class="card" style="margin-bottom:10px;background:#ffd24a14"></div>
   <button class="seg" id="tutb" style="width:100%;min-height:44px;margin-bottom:8px"><i data-i="cap"></i> كيف تلعب (شرح سريع)</button>
-  <button class="seg" id="setb" style="width:100%;min-height:44px;margin-bottom:8px"><i data-i="gear"></i> الإعدادات والإتاحة</button>
+  <button class="seg" id="setb" style="width:100%;min-height:44px;margin-bottom:8px"><i data-i="gear"></i> الإعدادات</button>
   <button class="seg" id="stb" style="width:100%;min-height:44px;margin-bottom:10px"><i data-i="chart"></i> إحصائياتي</button>
   <button class="seg" id="hisb" style="width:100%;min-height:44px;margin-bottom:10px"><i data-i="archive"></i> سجل الماتشات</button>
   <div class="lbl" style="margin-top:0">اختار الوضع</div>
@@ -167,7 +169,7 @@ input.name{min-height:48px;border-radius:13px;font-size:16px}
   <input class="name" id="nm" maxlength="14" placeholder="اكتب اسمك" autocomplete="off">
   <div class="lbl">عدد اللاعبين (انت + كمبيوتر)</div>
   <div class="row" id="gp"><button class="seg" data-v="2">٢</button><button class="seg" data-v="3">٣</button><button class="seg" data-v="4">٤</button><button class="seg" data-v="5">٥</button><button class="seg" data-v="6">٦</button><button class="seg" data-v="7">٧</button><button class="seg" data-v="8">٨</button></div>
-  <div class="lbl">طول اللعبة <span style="opacity:.6">(لو ٥+ لاعبين بنختار «سريعة» تلقائي)</span></div>
+  <div class="lbl">طول اللعبة <span style="opacity:.6">(لو ٥ لاعبين أو أكتر بنختار «سريعة» لوحده)</span></div>
   <div class="row" id="gk"><button class="seg" data-v="2">سريعة (٢ بيدق)</button><button class="seg" data-v="4">كاملة (٤ بيادق)</button></div>
   <div class="lbl">مستوى الكمبيوتر</div>
   <div class="row" id="gl"><button class="seg" data-v="0">سهل</button><button class="seg" data-v="1">متوسط</button><button class="seg" data-v="2">صعب</button></div>
@@ -392,7 +394,7 @@ function statGame(modeKey,won,turns){
 }
 function showPrefs(){
   const row=(k,n)=>`<button class="tg ${pref[k]?'on':''}" data-k="${k}">${n}<b></b></button>`;
-  modal(`<h2>${ic('gear')} الإعدادات والإتاحة</h2>${row('big',ic('zoom')+' بيادق أكبر (أسهل في الضغط)')}${row('shapes',ic('shapes')+' أشكال على البيادق (لعمى الألوان)')}${row('fast',ic('fast')+' سرعة عالية (حركة وانتظار الكمبيوتر أقصر)')}${row('timer',ic('timer')+' مؤقت الدور (٢٠ ثانية وبعدها حركة تلقائية)')}<button class="tg ${snd?'on':''}" data-k="snd">${ic('sound')} المؤثرات الصوتية<b></b></button>${row('rm',ic('turtle')+' حركة أقل')}${row('vib',ic('vibrate')+' اهتزاز')}<button class="tg ${musOn?'on':''}" data-k="mus">${ic('music')} موسيقى<b></b></button>`);
+  modal(`<h2>${ic('gear')} الإعدادات</h2>${row('big',ic('zoom')+' بيادق أكبر (أسهل في الضغط)')}${row('shapes',ic('shapes')+' أشكال على البيادق (لعمى الألوان)')}${row('fast',ic('fast')+' سرعة عالية (حركة وانتظار الكمبيوتر أقصر)')}${row('timer',ic('timer')+' مؤقت الدور (٢٠ ثانية وبعدها حركة تلقائية)')}<button class="tg ${snd?'on':''}" data-k="snd">${ic('sound')} المؤثرات الصوتية<b></b></button>${row('rm',ic('turtle')+' حركة أقل')}${row('vib',ic('vibrate')+' اهتزاز')}<button class="tg ${musOn?'on':''}" data-k="mus">${ic('music')} موسيقى<b></b></button>`);
   document.querySelectorAll('#mb .tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='mus'){$('#mus').click()}else if(k==='snd'){$('#snd').click()}else{pref[k]=!pref[k];store.set(k,pref[k]);if(k==='fast'&&!DEMO)SP=pref.fast?0.45:1;applyPrefs()}showPrefs()});
 }
 const TUT=[
@@ -509,7 +511,7 @@ function showHist(){
 }
 function renderDaily(){
   const d=dailyDef(dayKey()),x=stx().daily,done=x.last===dayKey()&&x.won;
-  $('#daily').innerHTML=`<div class="lbl" style="margin-top:0">${ic('target')} تحدي النهارده <span style="opacity:.6">(نفس القواعد والنرد لكل الناس)</span></div><div style="font-size:13px;line-height:1.6">${d.label} · ${ar(d.np)} لاعبين · بيدقين</div><button class="big" id="dgo" style="margin-top:8px;min-height:44px;font-size:15px">${done?ic('check')+' كسبته النهارده، العب تاني':'ابدأ التحدي'}</button>`;
+  $('#daily').innerHTML=`<div class="lbl" style="margin-top:0">${ic('target')} تحدي النهارده <span style="opacity:.6">(نفس القواعد والنرد لكل الناس)</span></div><div style="font-size:13px;line-height:1.6">${ar(d.np)} لاعبين · كل واحد بيدقين · قواعد مختلفة كل يوم</div><button class="seg" id="dgo" style="margin-top:8px;min-height:44px;font-size:15px;width:100%">${done?ic('check')+' كسبته النهارده، العب تاني':'ابدأ التحدي'}</button>`;
   $('#dgo').onclick=startDaily;
 }
 function startDaily(){
@@ -1273,7 +1275,7 @@ if(window.MHAuth)try{MHAuth.init({appId:'ludo',getData:()=>store.get('st',{g:0,w
 function seg(id,key,conv){
   document.querySelectorAll(id+' .seg').forEach(b=>{
     b.classList.toggle('on',String(cfg[key])===b.dataset.v);
-    b.onclick=()=>{cfg[key]=+b.dataset.v;store.set(key,cfg[key]);seg(id,key)};
+    b.onclick=()=>{cfg[key]=+b.dataset.v;store.set(key,cfg[key]);seg(id,key);homeHint()};
   });
 }
 function renderModes(){
@@ -1287,6 +1289,7 @@ function renderModes(){
     renderModes();seg('#gp','np');
   });
   const m=MODES[cfg.mode];
+  homeHint();
   $('#mdesc').textContent=m.d+(cfg.mode==='team'?' (عدد زوجي: ٤ أو ٦ أو ٨ لاعبين)':'');
   const cu=$('#cust');cu.style.display=cfg.mode==='custom'?'block':'none';
   if(cfg.mode==='custom'){
@@ -1317,7 +1320,7 @@ const RULES=`<h2>إزاي تلعب</h2>
 <p><b>الأوضاع:</b> كلاسيك (نرد واحد)، القوافل، سريع، فريق ٢×٢، أكل إجباري، بدون أمان، الأنفاق، صيد الجواهر، ووضعك الخاص تركّب فيه القواعد. زرار «مفاجأة» بيطلّع لك وضع عشوائي.</p>
 <p><b>المربعات النجمة:</b> آمنة، مفيهاش أكل ولا فخاخ.</p>`;
 function modal(html){$('#mb').innerHTML=html+'<button class="big close" id="cl">تمام</button>';$('#m').style.display='flex';$('#cl').onclick=()=>$('#m').style.display='none'}
-$('#hlp').onclick=()=>{modal(rulesHTML(G?R:rulesNow(),G?(G.modeKey||cfg.mode):cfg.mode)+'<hr style="opacity:.2">'+RULES+'<button class="seg" id="hs" style="width:100%;margin-top:8px"><i data-i="gear"></i> الإعدادات والإتاحة</button>');$('#hs').onclick=showPrefs};
+$('#hlp').onclick=()=>{modal(rulesHTML(G?R:rulesNow(),G?(G.modeKey||cfg.mode):cfg.mode)+'<hr style="opacity:.2">'+RULES+'<button class="seg" id="hs" style="width:100%;margin-top:8px"><i data-i="gear"></i> الإعدادات</button>');$('#hs').onclick=showPrefs};
 const cfgMode=()=>cfg.mode;
 $('#m').onclick=e=>{if(e.target.id==='m'&&!G?.over)$('#m').style.display='none'};
 $('#snd').onclick=()=>{snd=!snd;store.set('snd2',snd);$('#snd').innerHTML=snd?ic('sound'):ic('mute');if(snd)S.tick()};
@@ -1328,6 +1331,8 @@ $('#mus').onclick=()=>{musOn=!musOn;store.set('mus',musOn);if(musOn&&!snd){snd=t
 $('#snd').addEventListener('click',updMus);
 updMus();
 $('#go').onclick=()=>{store.set('nm',$('#nm').value);newGame()};
+if($('#go2'))$('#go2').onclick=()=>{store.set('nm',$('#nm').value);newGame()};
+function homeHint(){const h=$('#go2h');if(!h||!$('#go2'))return;const m=MODES[cfg.mode]||MODES.classic;const lv=['سهل','متوسط','صعب'][cfg.lv]||'متوسط';h.textContent='هتلعب '+ar(cfg.np)+' لاعبين · '+m.n+' · الكمبيوتر '+lv}
 $('#rollb').onclick=()=>{if(G&&G.pl[G.cur].me)G.pl[G.cur].tto=0;doRoll()};
 [0,1].forEach(i=>$('#d'+i).onclick=()=>{if(!humanTurn()||G.used[i]||!G.dice[i])return;G.sel=i;G.mode='move';S.tick();refreshUI()});
 $('#trapb').onclick=()=>{if(!humanTurn())return;G.mode=G.mode==='trap'?'move':'trap';if(G.mode==='trap')say('اختار مربع تحط عليه الفخ');refreshUI()};
