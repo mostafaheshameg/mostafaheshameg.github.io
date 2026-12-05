@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ديموات جاهزة</title>
+<meta name="description" content="٤٥ صفحة ديمو جاهزة لأعمال حقيقية: مطاعم وكافيهات وأثاث وعيادات وجيم ومتاجر. نماذج تجريبية مش الصفحات الرسمية.">
+<meta name="theme-color" content="#FAF8F3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ديموات جاهزة">
+<meta property="og:description" content="٤٥ صفحة ديمو جاهزة، كل واحدة مبنية على بيانات النشاط الحقيقية.">
+<meta property="og:locale" content="ar_EG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF8F3; --card:#FFFFFF; --ink:#12151C; --ink-2:#5C6472; --line:#E7E2D6;
+  --amber:#F5B841; --amber-deep:#8a6109; --amber-soft:#FDF3DC; --night:#0E1118;
+  --radius:20px; --max:760px;
+  --shadow:0 1px 2px rgba(18,21,28,.05), 0 10px 24px rgba(18,21,28,.06);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Cairo","Segoe UI","Noto Naskh Arabic",system-ui,-apple-system,Tahoma,Arial,sans-serif;
+line-height:1.7;-webkit-font-smoothing:antialiased;padding:0 0 calc(env(safe-area-inset-bottom) + 28px)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 16px}
+header{padding:calc(env(safe-area-inset-top) + 26px) 0 0}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;color:var(--amber-deep);background:var(--amber-soft);border:1px solid #F2E3BE;border-radius:999px;padding:4px 11px}
+h1{margin:12px 0 0;font-size:29px;line-height:1.3;font-weight:800;letter-spacing:-.4px}
+.lead{margin:7px 0 0;color:var(--ink-2);font-size:15px;line-height:1.75}
+.note{margin:12px 0 0;background:#fff;border:1px solid var(--line);border-right:4px solid var(--amber);border-radius:12px;padding:10px 13px;font-size:13px;color:var(--ink-2);line-height:1.7}
+.search{position:relative;margin:18px 0 0}
+.search svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--ink-2);opacity:.7}
+#q{width:100%;font-family:inherit;font-size:15.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;
+padding:13px 44px 13px 14px;box-shadow:var(--shadow);appearance:none}
+#q:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:#E9C979}
+#q::placeholder{color:#98a0ab}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink-2);background:#fff;border:1px solid var(--line);
+border-radius:999px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
+.chip b{font-size:11.5px;font-weight:800;color:var(--amber-deep);background:var(--amber-soft);border-radius:999px;padding:1px 7px}
+.chip.on{background:var(--night);border-color:var(--night);color:#fff}
+.chip.on b{background:#ffffff26;color:#FBE0A8}
+.sec{margin:26px 0 0}
+.sec h2{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+.cnt{font-size:12px;font-weight:800;color:var(--amber-deep);background:var(--amber-soft);border:1px solid #F2E3BE;border-radius:999px;padding:1px 9px}
+.secdesc{margin:3px 0 12px;font-size:12.5px;color:var(--ink-2)}
+.grid{display:grid;gap:10px;grid-template-columns:1fr}
+.card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+padding:12px;box-shadow:var(--shadow);transition:transform .12s ease,border-color .15s ease}
+.card:active{transform:scale(.99)}
+.tile{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;
+color:#fff;background:var(--tile);box-shadow:0 4px 12px rgba(18,21,28,.16)}
+.cb{flex:1;min-width:0;display:flex;flex-direction:column}
+.cname{font-weight:800;font-size:16px;line-height:1.45}
+.cmeta{font-size:12.5px;color:var(--ink-2);line-height:1.5;margin-top:1px}
+.ccity{font-size:12px;color:#6b7480;line-height:1.55}
+.pin{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-inline-end:4px;opacity:.75}
+.cgo{flex:none;font-size:12.5px;font-weight:800;color:var(--amber-deep);background:var(--amber-soft);border:1px solid #F2E3BE;
+border-radius:11px;padding:8px 11px;white-space:nowrap}
+#empty{display:none;margin:26px 0 0;text-align:center;color:var(--ink-2);font-size:14px;background:#fff;border:1px dashed var(--line);border-radius:16px;padding:26px 16px}
+footer{margin:34px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:12.5px;text-align:center}
+footer .links{display:flex;gap:14px;justify-content:center;margin:0 0 8px;font-size:13px}
+footer .links a{text-decoration:underline;text-underline-offset:3px}
+@media (min-width:560px){
+  .grid{grid-template-columns:1fr 1fr}
+  h1{font-size:33px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="eyebrow">نرد — ستوديو</span>
+  <h1>ديموات جاهزة</h1>
+  <p class="lead">٤٥ صفحة جاهزة، كل واحدة مبنية على بيانات النشاط الحقيقية.</p>
+  <p class="note">دي نماذج تجريبية لعرض الشغل، مش الصفحات الرسمية لأصحاب الأنشطة.</p>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث باسم النشاط أو النوع أو المدينة" aria-label="ابحث في الديموات">
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-filter="all">الكل <b>٤٥</b></button><button class="chip" data-filter="restaurants">مطاعم <b>١٨</b></button><button class="chip" data-filter="cafes">كافيهات <b>١٠</b></button><button class="chip" data-filter="furniture">أثاث ومطابخ <b>٦</b></button><button class="chip" data-filter="clinics">عيادات <b>٣</b></button><button class="chip" data-filter="beauty">تجميل وعناية <b>٢</b></button><button class="chip" data-filter="gyms">جيم ورياضة <b>٢</b></button><button class="chip" data-filter="shops">متاجر <b>٣</b></button><button class="chip" data-filter="companies">شركات وتوريد <b>١</b></button>
+  </div>
+</header>
+    <section class="sec" data-sec="restaurants">
+      <h2>مطاعم <span class="cnt">١٨</span></h2>
+      <p class="secdesc">مطاعم ومشويات وأكل بيتي</p>
+      <div class="grid">
+      <a class="card" href="madena.html" data-cat="restaurants" data-s="مطعم المدينه مطعم شرقي السيده زينب مطاعم">
+        <span class="tile" style="--tile:#7a1b1b" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم المدينة</span>
+          <span class="cmeta">مطعم شرقي</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>السيدة زينب</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="kahera30.html" data-cat="restaurants" data-s="مطعم القاهره ٣٠ مطعم مصري المقطم مطاعم">
+        <span class="tile" style="--tile:#a33a24" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم القاهرة ٣٠</span>
+          <span class="cmeta">مطعم مصري</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المقطم</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="alsaif.html" data-cat="restaurants" data-s="السيف الدمشقي تيك اواي سوري الجيزه مطاعم">
+        <span class="tile" style="--tile:#0f5132" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">السيف الدمشقي</span>
+          <span class="cmeta">تيك أواي سوري</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الجيزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="gad.html" data-cat="restaurants" data-s="مطعم جاد فطار ومطعم فرع الدقي مطاعم">
+        <span class="tile" style="--tile:#c2410c" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم جاد</span>
+          <span class="cmeta">فطار ومطعم</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>فرع الدقي</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="desouky.html" data-cat="restaurants" data-s="مطعم دسوقي ماكولات مصريه من ١٩٦١ الزمالك مطاعم">
+        <span class="tile" style="--tile:#28543c" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم دسوقي</span>
+          <span class="cmeta">مأكولات مصرية من ١٩٦١</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الزمالك</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="oasis.html" data-cat="restaurants" data-s="مطعم الواحه مطعم بدوي علي طريق الواحات الواحات البحريه مطاعم">
+        <span class="tile" style="--tile:#a15c1e" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم الواحة</span>
+          <span class="cmeta">مطعم بدوي على طريق الواحات</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الواحات البحرية</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="chefzizo.html" data-cat="restaurants" data-s="chef zizo بيتزا المريوطيه، الهرم مطاعم">
+        <span class="tile" style="--tile:#1a1a1a" aria-hidden="true">C</span>
+        <span class="cb">
+          <span class="cname">Chef Zizo</span>
+          <span class="cmeta">بيتزا</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المريوطية، الهرم</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="almassa.html" data-cat="restaurants" data-s="مطعم الماسه ماكولات بحريه الجيزه مطاعم">
+        <span class="tile" style="--tile:#14707d" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم الماسة</span>
+          <span class="cmeta">مأكولات بحرية</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الجيزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="hmada.html" data-cat="restaurants" data-s="مطعم حماده فطار ووجبات الخليفه مطاعم">
+        <span class="tile" style="--tile:#a1441f" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم حمادة</span>
+          <span class="cmeta">فطار ووجبات</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الخليفة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="ab2a2ablny.html" data-cat="restaurants" data-s="مطعم ابقي قابلني وهالو تشيكن وفراخ الزقازيق مطاعم">
+        <span class="tile" style="--tile:#c0392b" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم ابقى قابلني</span>
+          <span class="cmeta">وهالو تشيكن وفراخ</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الزقازيق</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="aborawiya.html" data-cat="restaurants" data-s="مطعم ابو راويه للمشويات مشويات واكلات بلدي بحري، الاسكندريه مطاعم">
+        <span class="tile" style="--tile:#7d2a1c" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم أبو راوية للمشويات</span>
+          <span class="cmeta">مشويات وأكلات بلدي</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>بحري، الإسكندرية</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="barqa.html" data-cat="restaurants" data-s="جزاره ومطعم برقه لحوم ومشويات الاسكندريه مطاعم">
+        <span class="tile" style="--tile:#8c1f24" aria-hidden="true">ج</span>
+        <span class="cb">
+          <span class="cname">جزارة ومطعم برقة</span>
+          <span class="cmeta">لحوم ومشويات</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الإسكندرية</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="darsh.html" data-cat="restaurants" data-s="مطعم درش اكل بيتي ومشاوي امبابه، الجيزه مطاعم">
+        <span class="tile" style="--tile:#9c4a24" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم درش</span>
+          <span class="cmeta">أكل بيتي ومشاوي</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>إمبابة، الجيزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="mashrabia.html" data-cat="restaurants" data-s="مطعم المشربيه اكلات شرقيه ومصريه الجيزه مطاعم">
+        <span class="tile" style="--tile:#7a4a2b" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم المشربية</span>
+          <span class="cmeta">أكلات شرقية ومصرية</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الجيزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="sayadalex.html" data-cat="restaurants" data-s="مطعم صياد اسكندريه ماكولات بحريه حدايق الاهرام مطاعم">
+        <span class="tile" style="--tile:#0d6b8a" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم صياد اسكندرية</span>
+          <span class="cmeta">مأكولات بحرية</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>حدائق الأهرام</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="sayakh.html" data-cat="restaurants" data-s="مطعم السياخ مشويات واكل صحي وفطار الهرم مطاعم">
+        <span class="tile" style="--tile:#2f6b4f" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم السياخ</span>
+          <span class="cmeta">مشويات وأكل صحي وفطار</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الهرم</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="tagsoy.html" data-cat="restaurants" data-s="مطعم التاج السوري تيك اواي سوري الجيزه مطاعم">
+        <span class="tile" style="--tile:#8c2f2f" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم التاج السوري</span>
+          <span class="cmeta">تيك أواي سوري</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الجيزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="zad.html" data-cat="restaurants" data-s="مطعم زاد بيتزا وشاورما وبرجر المنصوره مطاعم">
+        <span class="tile" style="--tile:#b5751a" aria-hidden="true">م</span>
+        <span class="cb">
+          <span class="cname">مطعم زاد</span>
+          <span class="cmeta">بيتزا وشاورما وبرجر</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المنصورة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      </div>
+    </section>
+    <section class="sec" data-sec="cafes">
+      <h2>كافيهات <span class="cnt">١٠</span></h2>
+      <p class="secdesc">كافيهات وكوفي شوب</p>
+      <div class="grid">
+      <a class="card" href="dubai-cafe.html" data-cat="cafes" data-s="كافيه دبي كافيه شارع شبرا كافيهات">
+        <span class="tile" style="--tile:#5b3a29" aria-hidden="true">ك</span>
+        <span class="cb">
+          <span class="cname">كافيه دبي</span>
+          <span class="cmeta">كافيه</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>شارع شبرا</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="sanan.html" data-cat="cafes" data-s="سنان كافيه كافيه ومطعم الزيتون كافيهات">
+        <span class="tile" style="--tile:#243b55" aria-hidden="true">س</span>
+        <span class="cb">
+          <span class="cname">سنان كافية</span>
+          <span class="cmeta">كافيه ومطعم</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الزيتون</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="smile.html" data-cat="cafes" data-s="سمايل كافيه كافيه مدينه نصر كافيهات">
+        <span class="tile" style="--tile:#0f7a8a" aria-hidden="true">س</span>
+        <span class="cb">
+          <span class="cname">سمايل كافيه</span>
+          <span class="cmeta">كافيه</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>مدينة نصر</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="noah.html" data-cat="cafes" data-s="نوح كافيه كافيه القاهره كافيهات">
+        <span class="tile" style="--tile:#3a3f6b" aria-hidden="true">ن</span>
+        <span class="cb">
+          <span class="cname">نوح كافيه</span>
+          <span class="cmeta">كافيه</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>القاهرة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="albasha.html" data-cat="cafes" data-s="الباشا كافيه كافيه الجيزه كافيهات">
+        <span class="tile" style="--tile:#7b3f00" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">الباشا كافية</span>
+          <span class="cmeta">كافيه</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الجيزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="fatouma.html" data-cat="cafes" data-s="كافيه فطومه كافيه القاهره كافيهات">
+        <span class="tile" style="--tile:#8e3b6b" aria-hidden="true">ك</span>
+        <span class="cb">
+          <span class="cname">كافيه فطومه</span>
+          <span class="cmeta">كافيه</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>القاهرة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="elomda.html" data-cat="cafes" data-s="el omda cafe كافيه كفر بيع، طريق طنوب كافيهات">
+        <span class="tile" style="--tile:#1f2937" aria-hidden="true">E</span>
+        <span class="cb">
+          <span class="cname">El Omda Cafe</span>
+          <span class="cmeta">كافيه</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>كفر بيع، طريق طنوب</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="ezz.html" data-cat="cafes" data-s="كافيه عزو كافيه القاهره كافيهات">
+        <span class="tile" style="--tile:#5b21b6" aria-hidden="true">ك</span>
+        <span class="cb">
+          <span class="cname">كافيه عزو</span>
+          <span class="cmeta">كافيه</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>القاهرة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="mazag.html" data-cat="cafes" data-s="mazag cafe كافيه قريه المعركه، طريق سنفا كافيهات">
+        <span class="tile" style="--tile:#1a1a1a" aria-hidden="true">M</span>
+        <span class="cb">
+          <span class="cname">Mazag Cafe</span>
+          <span class="cmeta">كافيه</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>قرية المعركة، طريق سنفا</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="biza.html" data-cat="cafes" data-s="biza drinks &amp; coffee كوفي شوب العجوزه كافيهات">
+        <span class="tile" style="--tile:#4a3223" aria-hidden="true">B</span>
+        <span class="cb">
+          <span class="cname">Biza drinks &amp; coffee</span>
+          <span class="cmeta">كوفي شوب</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>العجوزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      </div>
+    </section>
+    <section class="sec" data-sec="furniture">
+      <h2>أثاث ومطابخ <span class="cnt">٦</span></h2>
+      <p class="secdesc">معارض أثاث ومطابخ</p>
+      <div class="grid">
+      <a class="card" href="sharkawi.html" data-cat="furniture" data-s="الشرقاوي للاثاث معرض اثاث المنصوره اثاث ومطابخ">
+        <span class="tile" style="--tile:#5c3a21" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">الشرقاوى للأثاث</span>
+          <span class="cmeta">معرض أثاث</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المنصورة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="egycan.html" data-cat="furniture" data-s="المصريه الكنديه للمطابخ والاثاث مطابخ وحمامات واثاث المنصوره اثاث ومطابخ">
+        <span class="tile" style="--tile:#0f5f8f" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">المصرية الكندية للمطابخ والأثاث</span>
+          <span class="cmeta">مطابخ وحمامات وأثاث</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المنصورة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="elhaya.html" data-cat="furniture" data-s="الحياه للاثاث اثاث حديث المشايه، المنصوره اثاث ومطابخ">
+        <span class="tile" style="--tile:#a4632b" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">الحياه للأثاث</span>
+          <span class="cmeta">أثاث حديث</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المشاية، المنصورة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="elsamah.html" data-cat="furniture" data-s="السماح للاثاث المكتبي اثاث مكتبي المنصوره اثاث ومطابخ">
+        <span class="tile" style="--tile:#334155" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">السماح للأثاث المكتبي</span>
+          <span class="cmeta">أثاث مكتبي</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المنصورة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="ayadi.html" data-cat="furniture" data-s="العياضي للاثاث الحديث اثاث حديث المنصوره اثاث ومطابخ">
+        <span class="tile" style="--tile:#4a3728" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">العياضي للأثاث الحديث</span>
+          <span class="cmeta">أثاث حديث</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المنصورة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="nemky.html" data-cat="furniture" data-s="النِمكي للاثاث معرض اثاث المنصوره اثاث ومطابخ">
+        <span class="tile" style="--tile:#8c6239" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">النِمكى للأثاث</span>
+          <span class="cmeta">معرض أثاث</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المنصورة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      </div>
+    </section>
+    <section class="sec" data-sec="clinics">
+      <h2>عيادات <span class="cnt">٣</span></h2>
+      <p class="secdesc">عيادات وأطباء</p>
+      <div class="grid">
+      <a class="card" href="drissa.html" data-cat="clinics" data-s="د. احمد عيسي الجنايني طب وجراحه العيون طنطا عيادات">
+        <span class="tile" style="--tile:#1d5fa8" aria-hidden="true">د</span>
+        <span class="cb">
+          <span class="cname">د. أحمد عيسى الجنايني</span>
+          <span class="cmeta">طب وجراحة العيون</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>طنطا</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="drzainab.html" data-cat="clinics" data-s="د. زينب جاد احمد اخصاييه الجلديه والتجميل والليزر طنطا عيادات">
+        <span class="tile" style="--tile:#0f766e" aria-hidden="true">د</span>
+        <span class="cb">
+          <span class="cname">د. زينب جاد أحمد</span>
+          <span class="cmeta">أخصائية الجلدية والتجميل والليزر</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>طنطا</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="yehia.html" data-cat="clinics" data-s="د. محمد يحيي استشاري جراحه التجميل والسمنه المفرطه الجيزه عيادات">
+        <span class="tile" style="--tile:#0e4f4a" aria-hidden="true">د</span>
+        <span class="cb">
+          <span class="cname">د. محمد يحيى</span>
+          <span class="cmeta">استشاري جراحة التجميل والسمنة المفرطة</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الجيزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      </div>
+    </section>
+    <section class="sec" data-sec="beauty">
+      <h2>تجميل وعناية <span class="cnt">٢</span></h2>
+      <p class="secdesc">مراكز تجميل وليزر</p>
+      <div class="grid">
+      <a class="card" href="aimabel.html" data-cat="beauty" data-s="aimabel مركز تجميل — د. هبه مصطفي المهندسين تجميل وعنايه">
+        <span class="tile" style="--tile:#9d3c5f" aria-hidden="true">A</span>
+        <span class="cb">
+          <span class="cname">AimaBel</span>
+          <span class="cmeta">مركز تجميل — د. هبة مصطفى</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المهندسين</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="elegantlady.html" data-cat="beauty" data-s="elegant lady ليزر وعنايه بالبشره المهندسين تجميل وعنايه">
+        <span class="tile" style="--tile:#a83a63" aria-hidden="true">E</span>
+        <span class="cb">
+          <span class="cname">Elegant Lady</span>
+          <span class="cmeta">ليزر وعناية بالبشرة</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المهندسين</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      </div>
+    </section>
+    <section class="sec" data-sec="gyms">
+      <h2>جيم ورياضة <span class="cnt">٢</span></h2>
+      <p class="secdesc">جيم وعلاج طبيعي</p>
+      <div class="grid">
+      <a class="card" href="oxgym.html" data-cat="gyms" data-s="ox gym جيم وسبا الجيزه جيم ورياضه">
+        <span class="tile" style="--tile:#141414" aria-hidden="true">O</span>
+        <span class="cb">
+          <span class="cname">OX Gym</span>
+          <span class="cmeta">جيم وسبا</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الجيزة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="lifesport.html" data-cat="gyms" data-s="life sport جيم وعلاج طبيعي وتخسيس الهرم جيم ورياضه">
+        <span class="tile" style="--tile:#1d4ed8" aria-hidden="true">L</span>
+        <span class="cb">
+          <span class="cname">Life Sport</span>
+          <span class="cmeta">جيم وعلاج طبيعي وتخسيس</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>الهرم</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      </div>
+    </section>
+    <section class="sec" data-sec="shops">
+      <h2>متاجر <span class="cnt">٣</span></h2>
+      <p class="secdesc">محلات وموبايلات وملابس</p>
+      <div class="grid">
+      <a class="card" href="masa.html" data-cat="shops" data-s="masa ملابس نساييه، جمله وتجزيه المهندسين متاجر">
+        <span class="tile" style="--tile:#111111" aria-hidden="true">M</span>
+        <span class="cb">
+          <span class="cname">MASA</span>
+          <span class="cmeta">ملابس نسائية، جملة وتجزئة</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المهندسين</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="abuammar.html" data-cat="shops" data-s="ابو عمار لخدمات الموبايل والاكسسوار موبايلات واكسسوارات وصيانه المحله الكبري متاجر">
+        <span class="tile" style="--tile:#101c33" aria-hidden="true">ا</span>
+        <span class="cb">
+          <span class="cname">ابو عمار لخدمات الموبايل والإكسسوار</span>
+          <span class="cmeta">موبايلات وإكسسوارات وصيانة</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المحلة الكبرى</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      <a class="card" href="meso.html" data-cat="shops" data-s="meso men&#x27;s wear ملابس رجالي المحله الكبري متاجر">
+        <span class="tile" style="--tile:#111111" aria-hidden="true">M</span>
+        <span class="cb">
+          <span class="cname">MESO Men&#x27;s Wear</span>
+          <span class="cmeta">ملابس رجالي</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المحلة الكبرى</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      </div>
+    </section>
+    <section class="sec" data-sec="companies">
+      <h2>شركات وتوريد <span class="cnt">١</span></h2>
+      <p class="secdesc">شركات ومستلزمات وتوريد للعيادات</p>
+      <div class="grid">
+      <a class="card" href="fatth.html" data-cat="companies" data-s="شركه الفتح لمستلزمات طب الاسنان مستلزمات طب اسنان وتوريد للعيادات المنصوره شركات وتوريد">
+        <span class="tile" style="--tile:#1e3a5f" aria-hidden="true">ش</span>
+        <span class="cb">
+          <span class="cname">شركة الفتح لمستلزمات طب الأسنان</span>
+          <span class="cmeta">مستلزمات طب أسنان وتوريد للعيادات</span>
+          <span class="ccity"><svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.3 6.5-10a6.5 6.5 0 1 0-13 0C5.5 15.7 12 21 12 21Z"/><circle cx="12" cy="11" r="2.3"/></svg>المنصورة</span>
+        </span>
+        <span class="cgo">افتح الديمو</span>
+      </a>
+      </div>
+    </section>
+<p id="empty">مفيش نتايج مطابقة. جرّب اسم تاني.</p>
+<footer>
+  <div class="links"><a href="../apps/">التطبيقات</a><a href="../studio/">الاستوديو</a></div>
+  © ٢٠٢٦ جميع الحقوق محفوظة
+</footer>
+</div>
+<script>
+(function(){
+  var q=document.getElementById('q'), chips=document.getElementById('chips'),
+      cards=[].slice.call(document.querySelectorAll('.card')),
+      secs=[].slice.call(document.querySelectorAll('.sec')),
+      empty=document.getElementById('empty'), cat='all';
+  function norm(s){
+    return (s||'').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+      .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+  }
+  cards.forEach(function(c){ c._s=norm(c.getAttribute('data-s')); });
+  function apply(){
+    var term=norm(q.value.trim()), shown=0;
+    cards.forEach(function(c){
+      var ok=(cat==='all'||c.getAttribute('data-cat')===cat) && (!term||c._s.indexOf(term)>-1);
+      c.style.display=ok?'':'none'; if(ok) shown++;
+    });
+    secs.forEach(function(s){
+      var any=[].some.call(s.querySelectorAll('.card'),function(c){ return c.style.display!=='none'; });
+      s.style.display=any?'':'none';
+    });
+    empty.style.display=shown?'none':'block';
+  }
+  q.addEventListener('input',apply);
+  chips.addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    cat=b.getAttribute('data-filter');
+    [].forEach.call(chips.querySelectorAll('.chip'),function(x){ x.classList.toggle('on',x===b); });
+    apply();
+  });
+})();
+</script>
+</body>
+</html>
