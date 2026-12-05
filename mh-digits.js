@@ -229,6 +229,40 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
 
+  /* Placeholders: an app that prints "1000" or "مثلا 5" in a placeholder shows Latin
+     digits next to Arabic ones. The user's own typing is handled above; this turns the
+     hint text itself into Arabic-Indic digits, on load and whenever an app re-renders or
+     rewrites a placeholder. Values are never touched. */
+  var reLat = /[0-9]/;
+  function arDigits(v) {
+    return v.replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 1632 - 48); });
+  }
+  function fixHint(el) {
+    if (!el || !el.getAttribute) return;
+    var tag = el.tagName;
+    if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") return;
+    var ph = el.getAttribute("placeholder");
+    if (!ph || !reLat.test(ph)) return;
+    el.setAttribute("placeholder", arDigits(ph));
+  }
+  function scanHints(root) {
+    if (!root) return;
+    if (root.nodeType === 1) fixHint(root);
+    if (!root.querySelectorAll) return;
+    var l = root.querySelectorAll("input[placeholder],textarea[placeholder],select[placeholder]");
+    for (var i = 0; i < l.length; i++) fixHint(l[i]);
+  }
+  scanHints(document);
+  try {
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === "attributes") { fixHint(m.target); continue; }
+        for (var j = 0; j < m.addedNodes.length; j++) scanHints(m.addedNodes[j]);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["placeholder"] });
+  } catch (e) {}
+
   document.addEventListener("input", function (e) {
     var t = e.target;
     if (!t || (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA")) return;

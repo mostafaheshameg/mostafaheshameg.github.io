@@ -1,7 +1,7 @@
 /* حاسبة العزيمة - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "azima-v1";
+const VERSION = "azima-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
-const RUNTIME = "azima-rt-v1";
+const RUNTIME = "azima-rt-v2";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f)))).catch(() => {}).then(() => self.skipWaiting()));
