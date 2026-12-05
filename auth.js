@@ -146,7 +146,7 @@
     return ensure().then(function (ok) {
       if (!ok) return { ok: false, text: MSG['auth/network-request-failed'] };
       return auth.signInWithEmailAndPassword(email, pass).then(function (cred) {
-        if (cred && cred.user && !cred.user.emailVerified) return { ok: true, text: 'دخلت. لسه مأكدتش بريدك من لينك التأكيد اللي اتبعت لك وقت التسجيل.' };
+        if (cred && cred.user && !cred.user.emailVerified) return { ok: true, needsVerify: true, text: 'دخلت، بس بريدك لسه ما اتأكدش.' };
         return { ok: true };
       }, function (e) { return { ok: false, text: errText(e) }; });
     });
@@ -291,6 +291,34 @@
     document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
     function show(t, ok) { msg.textContent = t || ''; msg.className = 'mha-msg' + (ok ? ' ok' : ''); }
     function finish(r) { if (r.ok && !r.text) { close(); } else show(r.text, r.ok); }
+    function verifyScreen(mail) {   /* v6: clear "confirm your email" screen with a resend */
+      while (box.firstChild) box.removeChild(box.firstChild);
+      box.appendChild(el('h2', { text: 'أكد بريدك' }));
+      box.appendChild(el('p', { text: 'افتح لينك التأكيد اللي بعتناه على بريدك، وبعدها تقدر تستخدم حسابك على أي جهاز.' }));
+      box.appendChild(el('p', { text: mail, dir: 'ltr', style: 'font-weight:700;color:#0f766e;word-break:break-all' }));
+      var vmsg = el('p', { 'class': 'mha-msg', role: 'status' });
+      var re = el('button', { type: 'button', 'class': 'mha-b alt', text: 'ابعت لينك التأكيد تاني' });
+      re.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        re.disabled = true;
+        var u = auth && auth.currentUser;
+        if (!u) { vmsg.className = 'mha-msg'; vmsg.textContent = 'سجّل دخولك تاني عشان نبعت اللينك.'; re.disabled = false; return; }
+        u.sendEmailVerification().then(function () {
+          vmsg.className = 'mha-msg ok';
+          vmsg.textContent = 'بعتناه تاني. بص في بريدك (وكمان الـSpam).';
+          re.disabled = false;
+        }, function (e2) {
+          vmsg.className = 'mha-msg';
+          vmsg.textContent = errText(e2);
+          re.disabled = false;
+        });
+      };
+      box.appendChild(re);
+      var okb = el('button', { type: 'button', 'class': 'mha-b', text: 'تمام' });
+      okb.onclick = function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); close(); };
+      box.appendChild(okb);
+      box.appendChild(vmsg);
+    }
     function done(head, text, mail) {   /* v5: clear success screen instead of leaving the login form up */
       while (box.firstChild) box.removeChild(box.firstChild);
       box.appendChild(el('h2', { text: head }));
@@ -360,8 +388,10 @@
         if (!e) { show(MSG['auth/invalid-email']); return; }
         var up = (mode === 'up');
         (up ? emailUp(e, p) : emailIn(e, p)).then(function (r) {
-          if (r && r.ok && up) done('اتعمل حسابك', r.text || 'اتعمل حسابك.', e);
-          else finish(r);
+          if (!r || !r.ok) { finish(r); return; }
+          if (up) { done('اتعمل حسابك', r.text || 'اتعمل حسابك.', e); return; }
+          if (r.needsVerify) { verifyScreen(e); return; }
+          close();   /* v6: a clean login closes the sheet; the account button shows the account */
         });
       };
       sw.onclick = function () {

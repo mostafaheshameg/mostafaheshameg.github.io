@@ -100,7 +100,7 @@ setTimeout(fb,5000);window.addEventListener("error",function(){setTimeout(fb,800
 <body>
 <div class="free">لعبة مجانية 100%. النقاط مبتتباعش ومبتتحولش لفلوس، ومفيش إيداع ولا سحب ولا دفع.</div>
 <div id="app"><div class="wrap"><div class="gate"><h1>توقّع</h1><p>لعبة توقعات كورة مجانية. اختار نتيجة أي ماتش حقيقي بنقاط لعب، وتابع توقعاتك وتنافس مع اللاعبين.</p><h2 style="font-size:16px">إزاي تلعب</h2><p>1. سجّل دخولك بحساب جوجل أو بريدك.<br>2. اختار مباراة من الدوري المصري أو الإنجليزي أو الإسباني أو أبطال أوروبا وغيرهم.<br>3. وزّع نقاطك على توقع أو أكتر، وانتظر نتيجة الماتش الحقيقي.<br>4. اكسب نقاط وطلّع في ترتيب الأسبوع، واستبدلها بجوايز الرعاة لما تتفعّل.</p><p>النقاط مجانية ومبتتباعش ومبتتحولش لفلوس. لو طلبت جايزة بنجمع رقم موبايلك لتسليمها بس.</p><p><a href="/terms.html" style="color:inherit;display:inline-block;padding:13px 6px">الشروط والخصوصية</a></p><noscript><p>التطبيق محتاج JavaScript عشان يشتغل.</p></noscript></div></div></div>
-<script>window.MHAUTH_REQUIRED=1;</script><script src="/auth.js?v=5"></script>
+<script>window.MHAUTH_REQUIRED=1;</script><script src="/auth.js?v=6"></script>
 <script src="/mh-extras.js?v=13" defer></script>
 <script src="/mh-notify.js?v=3" defer></script>
 <script>
@@ -547,7 +547,11 @@ function loadAppStats(){
   TQST.busy=1;
   fetch(WK+"/stats").then(function(r){return r.json();}).then(function(j){
     var x=(j&&j.bets)||{};
-    TQST.n=+x.n||0;TQST.hits=+x.hits||0;TQST.at=Date.now();TQST.busy=0;
+    TQST.n=+x.n||0;TQST.hits=+x.hits||0;
+    return fetch(WK+"/health").then(function(r){return r.json();}).catch(function(){return null;});
+  }).then(function(hh){
+    if(hh&&hh.ok===true)TQST.egy=+hh.egy_ts||0;
+    TQST.at=Date.now();TQST.busy=0;
     if((tab==="bets"||tab==="stats")&&authState==="in")render();
   }).catch(function(e){TQST.busy=0;try{console.error("[tq] app stats failed",(e&&e.message)||e);}catch(x){}});
 }
@@ -626,6 +630,15 @@ if(/^u\d/.test(pk))return "أقل من "+pk.slice(1);
 if(pk.indexOf("cs:")===0)return "نتيجة بالظبط: "+pk.slice(3);
 if(pk.indexOf("ht-")===0)return "الشوط الأول: "+pk.slice(3).toUpperCase();
 return pk;}
+function egyFeedLine(){
+  if(!TQST.at)return "";
+  var t=+TQST.egy||0;
+  if(!t)return "";
+  var d=Math.round((Date.now()-t)/6e4);if(d<0)d=0;
+  var txt=d<1?"دلوقتي":d===1?"متأخر دقيقة":d===2?"متأخر دقيقتين":d<60?("متأخر "+adg(d)+" دقيقة"):("متأخر "+adg(Math.round(d/60))+" ساعة");
+  var col=d<=20?"var(--ink3)":"#e0a35a";
+  return '<div class="note" style="margin:8px 0 0;color:'+col+'">الدوري المصري: '+txt+'</div>';
+}
 function viewStats(){
   loadAppStats();
   var B=tqSBets();
@@ -656,6 +669,7 @@ function viewStats(){
   h+='<div class="tqbar"><i style="width:'+(done?rate:0)+'%"></i></div>';
   h+='<div class="note" style="margin:10px 0 0">فاضل '+adg(pd)+' لسه · صافي النقاط <b style="color:'+(net>=0?"var(--win)":"var(--lose)")+'">'+(net>0?"+":"")+adg(net)+'</b></div>';
   if(TQST.n&&TQST.n<30)h+='<div class="note" style="margin:8px 0 0">التطبيق: تقدير مبدئي · <b>'+adg(TQST.hits)+'</b> من <b>'+adg(TQST.n)+'</b></div>';
+  h+=egyFeedLine();
   h+='</div>';
   if(last.length){
     h+='<div class="tqsec">آخر '+adg(last.length)+' نتيجة</div><div class="match">';
