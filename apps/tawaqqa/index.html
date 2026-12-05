@@ -520,6 +520,17 @@ function nightCard(gn,wn,cb){var c=document.createElement("canvas");c.width=1080
 function betStats(){var w=0,l=0,net=0,run=0,best=0;
   st.bets.slice().reverse().forEach(function(b){if(b.status==="won"){w++;net+=(b.pay||0)-b.stake;run++;if(run>best)best=run;}else if(b.status==="lost"){l++;net-=b.stake;run=0;}});
   return {w:w,l:l,net:rd2(net),rate:(w+l)?Math.round(100*w/(w+l)):0,best:best,cur:run};}
+var TQST={n:0,hits:0,at:0,busy:0};
+function loadAppStats(){
+  if(TQST.busy)return;
+  if(TQST.at&&Date.now()-TQST.at<60000)return;
+  TQST.busy=1;
+  fetch(WK+"/stats").then(function(r){return r.json();}).then(function(j){
+    var x=(j&&j.bets)||{};
+    TQST.n=+x.n||0;TQST.hits=+x.hits||0;TQST.at=Date.now();TQST.busy=0;
+    if(tab==="bets"&&authState==="in")render();
+  }).catch(function(e){TQST.busy=0;try{console.error("[tq] app stats failed",(e&&e.message)||e);}catch(x){}});
+}
 function shareText(t){if(navigator.share){navigator.share({text:t}).catch(function(){});}else{try{navigator.clipboard.writeText(t);toast("اتنسخ النص");}catch(e){toast(t);}}}
 function whatsNew(){
   var it=[["n","الدوري المصري الممتاز بكل مبارياته"],["n","28 بطولة ودوري: البرتغالي والهولندي والتركي والبلجيكي والاسكتلندي والبرازيلي والأرجنتيني وجنوب أفريقيا ودوري المؤتمر ودوري الأمم وأبطال أفريقيا والكونفدرالية وأمم أفريقيا وليبرتادوريس وأبطال آسيا وكأس العالم والتصفيات والوديات"],["n","أسواق جديدة: شوط أول/نهاية، هانديكاب، يكسب وشباكة نظيفة، نطاق الأهداف، أكتر شوط فيه أهداف"],["n","فلتر المباريات: الكل / مفضلتي / مباشر / مفتوحة للتوقع"],["n","فلتر حسب الدوري"],["n","نجمة المفضلة لأي فريق تتابعه"],["n","عدّاد وقت باقي على بداية المباراة"],["n","إحصائيات توقعاتك: نسبة الكسب وصافي النقاط وأطول سلسلة"],["n","فلتر توقعاتي: لسه / كسبت / خسرت"],["n","مشاركة توقعك على واتساب"],["n","تنبيه قبل مباريات فرقك المفضلة بـ 15 دقيقة"],["n","تفضيلات: لغة وحجم خط واهتزاز وتثبيت التطبيق"],["u","شاشة تحميل المباريات"],["u","زر تحديث يدوي وبيان آخر تحديث"]];
@@ -956,11 +967,19 @@ function srSettled(){return (st.bets||[]).filter(function(b){return b.status==="
 function srMark(){if(!loaded)return;try{localStorage.setItem("tawaqqa.sr",JSON.stringify(srSettled().map(bId).slice(-300)));}catch(e){}}
 function srBanner(){if(!loaded)return"";var sn=srSeen();if(sn===null){srMark();return"";}var f=srSettled().filter(function(b){return sn.indexOf(bId(b))<0;});if(!f.length)return"";var w=f.filter(function(b){return b.status==="won";}).length,l=f.filter(function(b){return b.status==="lost";}).length;
   return '<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer;border-color:var(--gold)">اتحسم <b style="color:var(--gold)">'+f.length+'</b> من توقعاتك'+((w||l)?': '+(w?'كسبت <b style="color:var(--win)">'+w+'</b>':'')+(w&&l?' و':'')+(l?'خسرت <b>'+l+'</b>':''):'')+' \u2039</button>';}
+function tqRateLines(bs){
+  var done=bs.w+bs.l,pend=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
+  var h='<div class="note" style="margin-top:0">صح <b style="color:var(--win)">'+adg(bs.w)+'</b> من <b>'+adg(done)+'</b> مسوّى'+(pend?' · فاضل '+adg(pend)+' لسه':'')+'</div>';
+  if(TQST.at){
+    h+=TQST.n>=30?'<div class="note" style="margin-top:0">التطبيق: <b>'+adg(Math.round(100*TQST.hits/TQST.n))+'٪</b> على '+adg(TQST.n)+' توقع فردي</div>':'<div class="note" style="margin-top:0">التطبيق: لسه بنجمع نتايج كفاية</div>';
+  }
+  return h;
+}
 function viewBets(){
   if(!loaded)return '<div class="match" style="text-align:center"><b>'+(srvErr?"السيرفر بطيء أو مش متاح دلوقتي":"جاري تحميل حسابك...")+'</b>'+(srvErr?'<div class="note">بنحاول تاني تلقائي. ممكن تدوس إعادة المحاولة.</div><button class="btn" data-retry style="margin-top:8px">إعادة المحاولة</button>':'')+'</div>';
-  var ivh=viewInvite();srMark();
+  var ivh=viewInvite();srMark();loadAppStats();
   if(!st.bets.length)return ivh+'<div class="match" style="text-align:center"><b>لسه ماعملتش توقعات</b><div class="note">اختار أودز من المباريات وابعت القسيمة.</div><button class="btn gold" data-tab="today" style="margin-top:8px">روح المباريات</button></div>';
-  var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+adg((bs.net>0?"+":"")+fp(bs.net))+'</b><span>صافي النقاط</span></div><div><b>'+((bs.w+bs.l)?bs.best:"—")+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+(accBadge()?'<div class="note" style="margin-top:0">مستواك: <b style="color:'+accBadge()[1]+'">'+accBadge()[0]+'</b></div>':'')+boldView()+(agStat().t>=1?'<div class="note" style="margin-top:0">ضد التيار: لعبت عكس الجمهور <b>'+agStat().t+'</b> مرة وكسبت <b style="color:var(--gold)">'+agStat().w+'</b></div>':'')+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+foolView()+dayView()+(weekRecap().n>=1?'<button class="btn" data-recap style="width:100%;height:44px;margin:0 0 8px">شارك ملخص أسبوعك</button>':'')+(st.bets.length===1&&st.bets[0].status==="pending"?'<div class="note" style="color:var(--gold)">أول توقع ليك اتسجل. استنى الماتش يخلص والنتيجة هتظهر هنا لوحدها.</div>':'')+'<div class="chips2">';
+  var bs=betStats(),h=ivh+'<div class="stat4"><div><b>'+bs.rate+'%</b><span>نسبة الكسب</span></div><div><b dir="ltr">'+adg((bs.net>0?"+":"")+fp(bs.net))+'</b><span>صافي النقاط</span></div><div><b>'+((bs.w+bs.l)?bs.best:"—")+'</b><span>أطول سلسلة</span></div><div><b>'+st.bets.length+'</b><span>كل توقعاتك</span></div></div>'+tqRateLines(bs)+(accBadge()?'<div class="note" style="margin-top:0">مستواك: <b style="color:'+accBadge()[1]+'">'+accBadge()[0]+'</b></div>':'')+boldView()+(agStat().t>=1?'<div class="note" style="margin-top:0">ضد التيار: لعبت عكس الجمهور <b>'+agStat().t+'</b> مرة وكسبت <b style="color:var(--gold)">'+agStat().w+'</b></div>':'')+(bs.cur>=2?'<div class="note" style="margin-top:0;color:var(--gold)">سلسلتك الحالية: '+bs.cur+' توقعات صح ورا بعض</div>':'')+foolView()+dayView()+(weekRecap().n>=1?'<button class="btn" data-recap style="width:100%;height:44px;margin:0 0 8px">شارك ملخص أسبوعك</button>':'')+(st.bets.length===1&&st.bets[0].status==="pending"?'<div class="note" style="color:var(--gold)">أول توقع ليك اتسجل. استنى الماتش يخلص والنتيجة هتظهر هنا لوحدها.</div>':'')+'<div class="chips2">';
   [["all","الكل"],["pending","لسه"],["won","كسبت"],["lost","خسرت"]].forEach(function(c){h+='<button class="fc'+(bflt===c[0]?" on":"")+'" data-bflt="'+c[0]+'">'+c[1]+'</button>';});
   h+='</div>';
   var bl=st.bets.filter(function(b){return bflt==="all"||b.status===bflt;});
