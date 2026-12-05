@@ -163,6 +163,7 @@ function deadPick(m,pk){
   for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++){var x=g[i].i[j];if(x[0]===pk){var p=x[3];return !(p<0.97&&p>0.01);}}
   return false;
 }
+function dispOdd(m,pk){var g=[];try{g=markets(m);}catch(e){return null;}for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++){var x=g[i].i[j];if(x[0]===pk)return x[3];}return null;}
 function hasMkt(m,pk){return !!(m.mkt&&(m.state!=="in"||m.mktLive)&&(pk==="h"||pk==="d"||pk==="a"||pk==="x1"||pk==="12"||pk==="x2"||pk==="dnbh"||pk==="dnba"));}
 function thinM(m){var a=+m.nh||0,b=+m.na||0;return Math.min(a,b)<4;}
 function pctHtml(p,o,sz,lab,thin,imp){
@@ -357,7 +358,7 @@ function tmo(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(fun
 function refresh(){
   if(loading)return;loading=true;var jobs=[],now=new Date();
   if(authState==="in"&&!(lastUpd&&LIST.length&&Date.now()-lastUpd<60000))jobs.push(api("/fixtures",{}).then(function(j){return (j&&j.list)||[];}).catch(function(){return null;}));
-  if(authState==="in")api("/market").then(function(j){var _mj=JSON.stringify((j&&j.list)||[]);if(_mj!==MKTJ){MKTJ=_mj;MKT=(j&&j.list)||[];mktApply();render();}}).catch(function(){});
+  if(authState==="in"){var _mkLoad=function(tr){api("/market").then(function(j){var _mj=JSON.stringify((j&&j.list)||[]);if(_mj!==MKTJ){MKTJ=_mj;MKT=(j&&j.list)||[];mktApply();render();}if(!((j&&j.list)||[]).length&&tr>0)setTimeout(function(){_mkLoad(tr-1);},5000);}).catch(function(){if(tr>0)setTimeout(function(){_mkLoad(tr-1);},5000);});};_mkLoad(2);}
   LGS.forEach(function(l){if(l[0]==="egypt"){jobs.push(fetchSofa().catch(function(){return null;}));return;}for(var k=0;k<3;k++)jobs.push(fetchDay(l[0],new Date(now.getTime()+k*864e5)).catch(function(){return null;}));});
   if(!LIST.length)jobs.forEach(function(j){j.then(function(r){if(r&&r.length&&!LIST.length&&loading){LIST=r.filter(function(m){return m.t>=Date.now()-6*36e5;}).sort(function(a,b){return a.t-b.t;});LIST.forEach(function(m){KM[m.id]=m;});render();}});});
   jobs=jobs.map(function(j){return tmo(j,7000);});
@@ -573,7 +574,8 @@ function qsafe(s){return qready(s)||qmarket(s);}
 function quoteSlip(cb){
   if(!slip.length){cb&&cb(null);return;}
   var req={sel:slip.map(function(q){var mm=mById(q.m)||{};return {m:q.m,lg:mm.lg,t:mm.t,pick:q.pick,odd:oddFor(mm,q.pick)};})};
-  api("/quote",req).then(function(j){var ch=[],fill=0;(j.list||[]).forEach(function(x){var k=x.m+"|"+x.pick,old=QO[k];if(old==null)fill=1;else if(Math.abs(old-x.odd)>1e-9)ch.push({m:x.m,pick:x.pick,from:old,to:x.odd});QO[k]=x.odd;
+  var base={};slip.forEach(function(q){var k=q.m+"|"+q.pick;if(QO[k]==null){var mb=mById(q.m);if(mb){var d0=dispOdd(mb,q.pick);if(d0>1)base[k]=d0;}}});
+  api("/quote",req).then(function(j){var ch=[],fill=0;(j.list||[]).forEach(function(x){var k=x.m+"|"+x.pick,had=(QO[k]!=null),old=had?QO[k]:base[k];if(old==null)fill=1;else if(Math.abs(old-x.odd)>1e-9)ch.push({m:x.m,pick:x.pick,from:old,to:x.odd,src:had?null:"card"});QO[k]=x.odd;
       if((x.pick==="h"||x.pick==="d"||x.pick==="a")&&x.odd>1){var mm=mById(x.m);if(mm){mm.mkt=mm.mkt||{};mm.mkt[x.pick]=Math.round(x.odd*MKM*100)/100;}}});cb&&cb(ch,fill);}).catch(function(e){cb&&cb(null,0,e||null);});
 }
 var QCH=null,QFAIL=0,QBIGOK=0,QERR=null;
@@ -613,9 +615,9 @@ function viewToday(){
     h+='<div class="match" data-detail="'+m.id+'"><div class="mt"><span>'+hhmm(m.t)+' · '+esc(lgName(m.lg))+(m.state==="pre"?(lockChip(m.t)?' · '+lockChip(m.t):(cdText(m.t)?' · <span class="cd">'+cdText(m.t)+'</span>':"")):"")+'</span><span>'+tag+susRing(m)+' <button class="star'+(isFav(m)?" on":"")+'" data-fav="'+esc(m.h.n)+'|'+esc(m.a.n)+'" aria-label="مفضلة">'+(isFav(m)?"\u2605":"\u2606")+'</button>'+remBtn(m)+'</span></div>'+gfFlash(m)+'<div class="teams"><div class="team">'+badge(m.h)+esc(tName(m.h))+'</div>';
     if(fin||m.state==="in")h+='<div class="score">'+m.hg+' - '+m.ag+(m.state==="in"?'<small style="display:block;font-size:12px;color:#f6c54d">\u25cf مباشر '+minTxt(m)+'</small>':"")+'</div>';else h+='<div class="vs">ضد</div>';
     h+='<div class="team">'+badge(m.a)+esc(tName(m.a))+'</div></div>'+(fin?'':leg+'<div class="odds">');
-    if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){var o1=pickMeta(m,p[0]);var _lt=(m.state==="in")?(o1.o==null?'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">مفيش سعر</span>':'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">من السوق</span>'):pctHtml(o1.p,o1.o,10,hasMkt(m,p[0])?'mkt':'model',thinM(m),m.mki?m.mki[p[0]]:null);var inner='<small>'+p[1]+'</small><b>'+oD(o1.o)+'</b>'+_lt;var dpx=(open&&!sl&&!deadPick(m,p[0]));h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(dpx?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oD(o1.o)+'">'+inner+'</button>';});
+    if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){var o1=pickMeta(m,p[0]);var _lt=(m.state==="in")?(o1.o==null?'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">مفيش سعر</span>':'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">من السوق</span>'):pctHtml(o1.p,o1.o,10,hasMkt(m,p[0])?'mkt':'model',thinM(m),m.mki?m.mki[p[0]]:null);var _src=(o1.o==null)?'':(m.state==="in"?'سوق':(hasMkt(m,p[0])?'سوق':'تقدير'));var inner='<small>'+p[1]+'</small><b>'+oD(o1.o)+'</b>'+(_src?'<span style="display:block;font-size:7.5px;color:var(--ink3);line-height:1.15;margin-top:1px">'+_src+'</span>':'')+_lt;var dpx=(open&&!sl&&!deadPick(m,p[0]));h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(dpx?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oD(o1.o)+'">'+inner+'</button>';});
     if(!fin)h+=(m.mkt&&m.state!=="in"?'<div class="note" style="font-size:11px;margin:4px 2px 0"><a href="https://tipsaudit.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">البيانات: TipsAudit</a></div>':'')+'</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
-    if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){var inner='<small style="font-size:12px">'+p[1]+'</small><b>'+oD(oddFor(m,p[0]))+'</b>'+(m.state==="in"&&oddFor(m,p[0])!=null?'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">تقدير الموديل</span>':'');var dpy=(open&&!sl&&!deadPick(m,p[0]));h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(dpy?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'">'+inner+'</button>';});
+    if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){var inner='<small style="font-size:12px">'+p[1]+'</small><b>'+oD(oddFor(m,p[0]))+'</b>'+(m.state!=="in"&&oddFor(m,p[0])!=null?'<span style="display:block;font-size:7.5px;color:var(--ink3);line-height:1.15;margin-top:1px">'+(hasMkt(m,p[0])?'سوق':'تقدير')+'</span>':'')+(m.state==="in"&&oddFor(m,p[0])!=null?'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">تقدير الموديل</span>':'');var dpy=(open&&!sl&&!deadPick(m,p[0]));h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(dpy?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'">'+inner+'</button>';});
     h+=(fin?'':'</div>')+crowdBlock(m)+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ‹':'كل الأسواق ‹')+'</button></div>';
     
   });
@@ -679,7 +681,7 @@ function todayCard(){var now=Date.now(),td=cDay(now),idx={};LGS.forEach(function
      +(mp?'<span class="note" style="margin:0;color:#38d98a;white-space:nowrap">\u2713 توقعت</span>':'<button class="btn gold" data-tpick="'+esc(m.id)+'|'+pk+'" style="flex:none;height:44px;padding:0 12px;font-size:13px">'+esc(pickText(m,pk).replace(/^[^:]*: /,""))+'</button>')+'</div>';});
   return h+(dn===l.length?'<div class="note" style="margin:6px 0 0">خلصت توقعات النهاردة. '+(function(){var tm=cDay(now+864e5),c=LIST.filter(function(m){return m.state==="pre"&&cDay(m.t)===tm;}).length;return c?'بكرة فيه '+(c===1?'ماتش':c===2?'ماتشين':c+(c<=10?' ماتشات':' ماتش'))+'، ارجع تشوفهم.':'ارجع بكرة لماتشات جديدة.';})()+'</div>':'<div class="note" style="margin:6px 0 0">دوس على الزرار يفتحلك القسيمة وإنت اللي بتأكد.</div>')+'</div>';}
 function podCard(){var m=podOf();if(!m)return"";var o=canBet(m,Date.now());
-  return '<div class="match pod"><div class="mt"><span>أصعب ماتش في التوقع</span><span>'+hhmm(m.t)+'</span></div><div style="font-weight:800;margin:4px 0"><bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi></div><div class="note" style="margin:0 0 8px">الأودز متقاربة، يعني مفيش فايز واضح. توقعك إيه؟</div><div class="odds">'+[["h","1"],["d","تعادل"],["a","2"]].map(function(p){var o2=pickMeta(m,p[0]);return '<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(o?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+oD(o2.o)+'</b>'+pctHtml(o2.p,o2.o,10,hasMkt(m,p[0])?'mkt':'model',thinM(m),m.mki?m.mki[p[0]]:null)+'</button>';}).join("")+'</div></div>';}
+  return '<div class="match pod"><div class="mt"><span>أصعب ماتش في التوقع</span><span>'+hhmm(m.t)+'</span></div><div style="font-weight:800;margin:4px 0"><bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi></div><div class="note" style="margin:0 0 8px">الأودز متقاربة، يعني مفيش فايز واضح. توقعك إيه؟</div><div class="odds">'+[["h","1"],["d","تعادل"],["a","2"]].map(function(p){var o2=pickMeta(m,p[0]);return '<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(o?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'"><small>'+p[1]+'</small><b>'+oD(o2.o)+'</b>'+(o2.o==null?'':'<span style="display:block;font-size:7.5px;color:var(--ink3);line-height:1.15;margin-top:1px">'+(hasMkt(m,p[0])?'سوق':'تقدير')+'</span>')+pctHtml(o2.p,o2.o,10,hasMkt(m,p[0])?'mkt':'model',thinM(m),m.mki?m.mki[p[0]]:null)+'</button>';}).join("")+'</div></div>';}
 var GP={};
 function loadGP(c){var ids=[];LIST.forEach(function(m){if(m.done&&m.state==="post"&&ids.length<60)ids.push(m.id);});if(!ids.length){GP[c]={rows:[]};return;}
   api("/crowd",{ids:ids,code:c,done:true}).then(function(j){var mp=j.map||{},rows=[];LIST.forEach(function(m){var e=mp[m.id];if(!e||!m.done)return;var top=Math.max(e.h,e.d,e.a),ks=["h","d","a"].filter(function(k){return e[k]===top;});if(ks.length!==1)return;var res=m.hg>m.ag?"h":m.hg===m.ag?"d":"a";rows.push({m:m,pick:ks[0],ok:ks[0]===res,n:e.n});});rows.sort(function(a,b){return b.m.t-a.m.t;});GP[c]={rows:rows};render();}).catch(function(){GP[c]={rows:[]};render();});}
@@ -967,7 +969,10 @@ function mktApply(){
   LIST.forEach(function(m){
     var h=nmz(m.h&&m.h.n),a=nmz(m.a&&m.a.n),best=null;
     if(!h||!a)return;
-    MKT.forEach(function(x){var xh=nmz(x.h),xa=nmz(x.a);if(!xh||!xa)return;
+    MKT.forEach(function(x){
+      if(best&&best.d===-1)return;
+      if(x.id!=null){if(String(x.id)===String(m.id))best={d:-1,o:x.o,lv:(x.lv?1:0)};return;}
+      var xh=nmz(x.h),xa=nmz(x.a);if(!xh||!xa)return;
       var ok=(xh===h&&xa===a)||((xh.indexOf(h)>=0||h.indexOf(xh)>=0)&&(xa.indexOf(a)>=0||a.indexOf(xa)>=0)&&Math.min(h.length,xh.length)>4);
       if(!ok)return;var d=Math.abs((x.t||0)-(+m.t||0));if(d>6*36e5)return;
       var sc=d-(((m.state==="in")&&x.lv)?1e9:0);
@@ -1001,7 +1006,8 @@ function slipSheet(){
   slip.forEach(function(s,i){var m=mById(s.m);var _c=QCH?QCH.filter(function(x){return x.m===s.m&&x.pick===s.pick;})[0]:null;h+='<div class="sel-item"'+(_c?' style="border-color:var(--gold)"':'')+'><div>'+'<bdi>'+esc(tName(m.h))+'</bdi> ضد <bdi>'+esc(tName(m.a))+'</bdi>'+'<small>'+esc(pickLabel(s))+' · '+(qready(s)?qodd(s).toFixed(2):'…')+(m.state==="in"?' · سعر اللحظة':'')+(_c?' <b style="color:var(--gold)">(كانت '+_c.from.toFixed(2)+')</b>':'')+'</small></div><button class="x" aria-label="حذف التوقع" style="min-width:44px;min-height:44px" data-rm="'+i+'">✕</button></div>';});
   var big=!!(QCH&&QCH.length&&QCH.some(function(c){return c.from>0&&(Math.abs(c.to-c.from)/c.from)>0.10;}));
   var ready=slip.every(qsafe)&&!QFAIL&&(!big||QBIGOK);
-  if(QCH&&QCH.length)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold);line-height:1.9">الأودز اتغيرت قبل ما تأكد: '+QCH.map(function(c){return '<bdi>'+esc(pickLabel({m:c.m,pick:c.pick}))+'</bdi> '+c.from.toFixed(2)+' ← '+c.to.toFixed(2);}).join(' · ')+'<br>'+(big?'التغيير كبير، اختار بنفسك:':'راجع الأرقام وبعدين أكّد.')+'</div>';
+  var _allCard=!!(QCH&&QCH.length&&QCH.every(function(c){return c.src==="card";}));
+  if(QCH&&QCH.length)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold);line-height:1.9">'+(_allCard?"السعر اتحدّث من السوق قبل ما تأكد: ":"الأودز اتغيرت قبل ما تأكد: ")+QCH.map(function(c){return '<bdi>'+esc(pickLabel({m:c.m,pick:c.pick}))+'</bdi> '+c.from.toFixed(2)+' ← '+c.to.toFixed(2);}).join(' · ')+'<br>'+(big?'التغيير كبير، اختار بنفسك:':'راجع الأرقام وبعدين أكّد.')+'</div>';
   if(big&&!QBIGOK)h+='<div class="row" style="gap:8px;margin:6px 0"><button class="btn gold" data-qbig style="flex:1">أكّد بالسعر الجديد</button><button class="btn danger" data-qdrop style="flex:1">شيل الاختيار</button></div>';
   if(QFAIL)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold)">'+(QERR&&ERRS[QERR.err]?ERRS[QERR.err]:"الأودز مش جاهزة دلوقتي، جرّب تاني.")+'</div>'+((QERR&&QERR.m)?'<button class="btn danger" data-qdropm="'+esc(QERR.m)+'" style="width:100%;margin:0 0 6px">شيل الماتش ده من القسيمة</button>':'')+'<button class="btn gold" data-qretry style="width:100%;margin:6px 0">إعادة المحاولة</button>';
   var _hl=slip.some(function(q){var mm=mById(q.m);return mm&&mm.state==="in";});
