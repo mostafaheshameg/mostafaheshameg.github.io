@@ -1025,7 +1025,7 @@ function terms(){
  +'إكسلها تطبيق مجاني لتعليم إكسل بالعربي.<br><br>'
  +'<b>البيانات:</b> تقدّمك في الدروس بيتخزن على جهازك. لو سجّلت دخول بحساب جوجل بيتخزن نسخة من تقدّمك على حسابك (Firebase) عشان تكمّل من أي جهاز. مفيش إعلانات ولا بيع لأي بيانات.<br><br>'
  +'<b>الاستخدام:</b> التطبيق مجاني للاستخدام الشخصي. ممنوع نسخ التصميم أو الكود بدون إذن كتابي من المؤلف. التطبيق متاح «كما هو» بدون ضمانات.<br><br>'
- +'<b>حذف البيانات:</b> امسح بيانات التطبيق من إعدادات المتصفح، ولو عندك حساب سجّل دخول وامسح التقدم من جهازك وهيتمزامن.<br><br>'
+ +'<b>حذف البيانات:</b> امسح بيانات التطبيق من إعدادات الموبايل، ولو عندك حساب سجّل دخول وامسح التقدم من جهازك وهيتمزامن.<br><br>'
  +'<span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div></div>'
  +'<button class="btn g" id="bhome">الرئيسية</button>';
  $("#bhome").onclick=function(){location.hash="";home();};
@@ -1837,7 +1837,7 @@ function msGridHtml(){
 function msView(){
  ret=null;view="mysheet";head("اتدرب على شيتك");$("#back").style.display="";
  var h='<div class="card"><h3>'+ico("trend")+' اتدرب على شيتك</h3>'
- +'<div class="sub">الصق بيانات من إكسل أو جوجل شيتس (حدّد الخلايا وانسخها) أو ارفع ملف CSV / Excel، والتطبيق هيولّدلك تمارين معادلات على بياناتك الحقيقية ويصححها.<br><b>خصوصيتك:</b> بياناتك بتتحلل على جهازك بس، مفيش حاجة بتتبعت لأي سيرفر.</div></div>'
+ +'<div class="sub">الصق بيانات من إكسل أو جوجل شيتس (حدّد الخلايا وانسخها) أو ارفع ملف CSV / Excel، والتطبيق هيولّدلك تمارين معادلات على بياناتك الحقيقية ويصححها.<br><b>خصوصيتك:</b> بياناتك بتتحلل على جهازك بس، مفيش حاجة بتطلع من موبايلك.</div></div>'
  +'<div class="card"><textarea id="msPaste" class="cin" rows="5" placeholder="الصق الخلايا المنسوخة هنا..." style="font:16px/1.8 Tahoma;resize:vertical"></textarea>'
  +'<div class="row2"><label class="btn g" style="text-align:center;margin-top:10px" for="msFile">ارفع ملف (CSV أو Excel)</label><input id="msFile" type="file" accept=".csv,.tsv,.txt,.xlsx" style="display:none">'
  +'<button class="btn" id="msGo">حلّل البيانات</button></div>'
@@ -1855,7 +1855,7 @@ function msView(){
   rd.onload=function(){
    var done=function(mat){if(!mat||!mat.length){fb.className="feedback bad";fb.textContent="مش قادر أقرا بيانات من الملف ده.";return;}fileMat=mat;fb.className="feedback ok";fb.textContent="الملف اتقرا ✓ دوس حلّل البيانات";};
    if(/\.xlsx$/i.test(f.name)){
-    if(typeof DecompressionStream==="undefined"){fb.className="feedback bad";fb.textContent="المتصفح ده مش بيدعم قراية Excel — الصق البيانات أو ارفع CSV.";return;}
+    if(typeof DecompressionStream==="undefined"){fb.className="feedback bad";fb.textContent="قراية ملفات إكسل مش شغالة هنا، الصق البيانات أو ارفع CSV";return;}
     readXlsx(rd.result).then(done,function(m){fb.className="feedback bad";fb.textContent=m||"الملف مش متقروش.";});
    }else{
     var txt;try{txt=new TextDecoder("utf-8",{fatal:true}).decode(rd.result);}catch(e2){try{txt=new TextDecoder("windows-1256").decode(rd.result);}catch(e3){txt=new TextDecoder().decode(rd.result);}}
