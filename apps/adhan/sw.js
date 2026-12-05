@@ -1,6 +1,6 @@
 /* © 2026 Mostafa Hesham. Offline shell for the Adhan app. Bump VERSION on every deploy. */
-const VERSION="adhan-v3";
-const SHELL=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./badge-96.png","/auth.js?v=4"];
+const VERSION="adhan-v4";
+const SHELL=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./badge-96.png"];
 const AUDIO=["audio/v1.mp3","audio/v2.mp3","audio/v3.mp3","audio/v4.mp3","audio/v5.mp3"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.allSettled(SHELL.concat(AUDIO).map(f=>c.add(f)))).then(()=>self.skipWaiting()));
