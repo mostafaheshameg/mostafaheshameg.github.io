@@ -163,7 +163,7 @@ function deadPick(m,pk){
   for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++){var x=g[i].i[j];if(x[0]===pk){var p=x[3];return !(p<0.97&&p>0.01);}}
   return false;
 }
-function dispOdd(m,pk){var g=[];try{g=markets(m);}catch(e){return null;}for(var i=0;i<g.length;i++)for(var j=0;j<g[i].i.length;j++){var x=g[i].i[j];if(x[0]===pk)return x[3];}return null;}
+function dispOdd(m,pk){try{var o=pickMeta(m,pk).o;return (o!=null&&o>1)?o:null;}catch(e){return null;}}
 function hasMkt(m,pk){return !!(m.mkt&&(m.state!=="in"||m.mktLive)&&(pk==="h"||pk==="d"||pk==="a"||pk==="x1"||pk==="12"||pk==="x2"||pk==="dnbh"||pk==="dnba"));}
 function thinM(m){var a=+m.nh||0,b=+m.na||0;return Math.min(a,b)<4;}
 function pctHtml(p,o,sz,lab,thin,imp){
@@ -358,7 +358,7 @@ function tmo(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(fun
 function refresh(){
   if(loading)return;loading=true;var jobs=[],now=new Date();
   if(authState==="in"&&!(lastUpd&&LIST.length&&Date.now()-lastUpd<60000))jobs.push(api("/fixtures",{}).then(function(j){return (j&&j.list)||[];}).catch(function(){return null;}));
-  if(authState==="in"){var _mkLoad=function(tr){api("/market").then(function(j){var _mj=JSON.stringify((j&&j.list)||[]);if(_mj!==MKTJ){MKTJ=_mj;MKT=(j&&j.list)||[];mktApply();render();}if(!((j&&j.list)||[]).length&&tr>0)setTimeout(function(){_mkLoad(tr-1);},5000);}).catch(function(){if(tr>0)setTimeout(function(){_mkLoad(tr-1);},5000);});};_mkLoad(2);}
+  var _mkLoad=function(tr){fetch(WK+"/market",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json();}).then(function(j){var _mj=JSON.stringify((j&&j.list)||[]);if(_mj!==MKTJ){MKTJ=_mj;MKT=(j&&j.list)||[];mktApply();render();}if(!((j&&j.list)||[]).length&&tr>0)setTimeout(function(){_mkLoad(tr-1);},5000);}).catch(function(){if(tr>0)setTimeout(function(){_mkLoad(tr-1);},5000);});};_mkLoad(2);
   LGS.forEach(function(l){if(l[0]==="egypt"){jobs.push(fetchSofa().catch(function(){return null;}));return;}for(var k=0;k<3;k++)jobs.push(fetchDay(l[0],new Date(now.getTime()+k*864e5)).catch(function(){return null;}));});
   if(!LIST.length)jobs.forEach(function(j){j.then(function(r){if(r&&r.length&&!LIST.length&&loading){LIST=r.filter(function(m){return m.t>=Date.now()-6*36e5;}).sort(function(a,b){return a.t-b.t;});LIST.forEach(function(m){KM[m.id]=m;});render();}});});
   jobs=jobs.map(function(j){return tmo(j,7000);});
@@ -646,7 +646,7 @@ function api(path,body){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();if(!u)re
 function applyMe(j){hydrated=false;try{localStorage.setItem("tawaqqa.ui",JSON.stringify({p:!!j.plane,a:!!j.admin}));}catch(e){}st.code=j.code||"";st.invited=j.invited||0;st.inv=j.inv||{reward:25,welcome:0};st.bal=+j.bal||0;st.bets=j.bets||[];st.admin=!!j.admin;st.qa=!!j.qa;st.banned=!!j.banned;st.req=j.req||null;st.uid=j.uid;st.email=j.email;st.sk=j.streak||null;st.pf=j.pf||0;st.plane=!!j.plane;srvErr=false;loaded=true;try{var cu=MHAuth.user();localStorage.setItem("tawaqqa.me",JSON.stringify({k:cu&&(cu.email||cu.uid)||"",bal:st.bal,bets:st.bets.slice(0,40)}));}catch(e){}if(j.bonus>0)setTimeout(function(){toast("كسبت "+fp(j.bonus)+" نقطة: سلسلة دخول في شلة المراكب");},600);}
 var syncing=false;
 function sync(){if(syncing||authState!=="in")return;syncing=true;api("/sync").then(function(j){applyMe(j);tryRef();}).catch(function(e){if(e!=="noauth"){srvErr=true;if(!loaded){try{hydrate(MHAuth.user());}catch(x){}}setTimeout(sync,4000);}}).then(function(){syncing=false;if(tab==="games"&&GM==="plane"){var hb=document.querySelector(".top .bal");if(hb)hb.textContent=fp(st.bal)+" نقطة";}else render();});}
-var ERRS={banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 0.10 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
+var ERRS={noauth:"الحساب لسه بيحمّل، جرّب تاني بعد لحظة",banned:"تم إيقاف هذا الحساب",suspended:"التوقع على المباراة دي موقوف لحظات بعد حدث في الماتش. جرّب بعد دقيقة",odds_low:"الأودز واطية جدًا للتوقع اللحظي",no_balance:"رصيدك مش كفاية. النقاط بتتمنح من الأدمن",match_closed:"فيه مباراة بدأت أو اتقفلت، شيلها",bad_stake:"عدد النقاط غير صالح (من 0.10 لـ 1000)",too_many_pending:"عندك توقعات كتير لسه ماخلصتش",bad_slip:"القسيمة غير صالحة",match_not_found:"المباراة مش متاحة دلوقتي",bad_pick:"الاختيار غير صالح",bad_sel:"القسيمة غير صالحة"};
 var admFx=[],admAw=[];
 function loadAdmin(){admUsers=null;
   api("/admin/users").then(function(j){if(!admUsers){admUsers=j;admUsers.settings=null;render();}}).catch(function(){if(!admUsers){admUsers={count:0,users:[],err:1};render();}});
@@ -1009,7 +1009,7 @@ function slipSheet(){
   var _allCard=!!(QCH&&QCH.length&&QCH.every(function(c){return c.src==="card";}));
   if(QCH&&QCH.length)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold);line-height:1.9">'+(_allCard?"السعر اتحدّث من السوق قبل ما تأكد: ":"الأودز اتغيرت قبل ما تأكد: ")+QCH.map(function(c){return '<bdi>'+esc(pickLabel({m:c.m,pick:c.pick}))+'</bdi> '+c.from.toFixed(2)+' ← '+c.to.toFixed(2);}).join(' · ')+'<br>'+(big?'التغيير كبير، اختار بنفسك:':'راجع الأرقام وبعدين أكّد.')+'</div>';
   if(big&&!QBIGOK)h+='<div class="row" style="gap:8px;margin:6px 0"><button class="btn gold" data-qbig style="flex:1">أكّد بالسعر الجديد</button><button class="btn danger" data-qdrop style="flex:1">شيل الاختيار</button></div>';
-  if(QFAIL)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold)">'+(QERR&&ERRS[QERR.err]?ERRS[QERR.err]:"الأودز مش جاهزة دلوقتي، جرّب تاني.")+'</div>'+((QERR&&QERR.m)?'<button class="btn danger" data-qdropm="'+esc(QERR.m)+'" style="width:100%;margin:0 0 6px">شيل الماتش ده من القسيمة</button>':'')+'<button class="btn gold" data-qretry style="width:100%;margin:6px 0">إعادة المحاولة</button>';
+  if(QFAIL)h+='<div class="note" style="border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0;color:var(--gold)">'+(ERRS[(QERR&&QERR.err)||QERR]||"الأودز مش جاهزة دلوقتي، جرّب تاني.")+'</div>'+((QERR&&QERR.m)?'<button class="btn danger" data-qdropm="'+esc(QERR.m)+'" style="width:100%;margin:0 0 6px">شيل الماتش ده من القسيمة</button>':'')+'<button class="btn gold" data-qretry style="width:100%;margin:6px 0">إعادة المحاولة</button>';
   var _hl=slip.some(function(q){var mm=mById(q.m);return mm&&mm.state==="in";});
   if(_hl)h+='<div class="note" style="color:var(--ink)">توقع حي: النقاط بتتحسب على سعر اللحظة، وأقصى أودز للتوقع الحي 5.00. السعر بيفضل يتغير لحد صافرة النهاية.</div>';
   h+='<div class="note">'+(multi?"قسيمة متعددة: لازم كل التوقعات تتحقق. الأودز "+(ready?o.toFixed(2):"…")+(slipRaw()>MAXO?" (وصلت للحد الأقصى "+MAXO+")":""):"قسيمة فردية")+'</div>';
