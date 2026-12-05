@@ -144,6 +144,7 @@ function render(){
   var k=counts();if(k.d===30&&!st.fin){st.fin=Date.now();save();}else if(k.d<30&&st.fin){st.fin=0;save();}
   var h='<div class="wrap"><header class="top"><h1>'+esc(title())+'</h1><button class="optbtn" data-opt aria-label="خيارات الختمة">خيارات</button></header>';
   h+='<div class="summary">'+(st.ded?'<div class="ded">'+esc(st.ded)+'</div>':'')+'<div class="lbl">خلص</div><div class="big">'+k.d+' من 30</div><div class="seg"><i class="d" style="width:'+(k.d/30*100)+'%"></i><i class="c" style="width:'+(k.c/30*100)+'%"></i></div><div class="stats"><div><b>'+k.d+'</b>خلّصوا</div><div><b>'+k.c+'</b>محجوزة</div><div><b>'+k.f.length+'</b>فاضل</div></div></div>';
+  if(!k.c&&!k.d){h+='<div class="left"><h2>ابدأ من هنا</h2><p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">اضغط على أي جزء واحجزه باسم اللي هيقرأه، أو اكتب الأسماء وكلهم يتوزعوا مرة واحدة. بعدها ابعت صورة للجروب.</p><button class="btn" data-dist style="width:100%">وزّع الأجزاء على الأسماء</button></div>';}
   h+=meCard();
   var gg=groups();
   if(gg.length){
@@ -155,8 +156,7 @@ function render(){
     if(lastAt)h+='<div class="fin" style="text-align:right;margin-top:8px">آخر تحديث: '+agoTxt(lastAt)+'</div>';
     h+='</div>';
   }
-  if(!k.c&&!k.d){h+='<div class="left"><h2>ابدأ من هنا</h2><p style="margin:0 0 10px;font-size:14px;color:var(--ink2)">اضغط على أي جزء واحجزه باسم اللي هيقرأه، أو اكتب الأسماء وكلهم يتوزعوا مرة واحدة. بعدها ابعت صورة للجروب.</p><button class="btn" data-dist style="width:100%">وزّع الأجزاء على الأسماء</button></div>';}
-  else{h+='<div class="left"><h2>اللي فاضل</h2>';
+  if(k.c||k.d){h+='<div class="left"><h2>اللي فاضل</h2>';
   if(k.f.length){h+='<div class="chips">'+k.f.map(function(n){return '<button class="chip" data-j="'+(n-1)+'">'+n+'</button>';}).join("")+'</div>';}
   else h+='<div class="allin">كل الأجزاء اتحجزت ✓</div>';
   h+='</div>';}

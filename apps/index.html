@@ -45,6 +45,14 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 /* login float: slide away while scrolling so it never sits on card text */
 .mha-float{transition:transform .18s ease,opacity .18s ease}
 .mha-float.mha-hide{opacity:0;transform:translateY(-170%);pointer-events:none}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:2px 0 10px;margin:-4px 0 4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.searchbox{margin-top:8px;display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:12px 14px;border-radius:14px;min-height:46px}
+.searchbox::placeholder{color:var(--ink2)}
+.nores{display:none;color:var(--ink2);font-size:14px;text-align:center;padding:24px 8px}
 </style>
 <style id="hubfix">@media (max-width:480px){
 .app{flex-wrap:wrap}
@@ -61,6 +69,21 @@ a.app-link .tag{grid-area:tag;justify-self:start;align-self:center}
 <div class="wrap">
   <h1><img src="hub-icon.svg" alt="" width="40" height="40" style="vertical-align:-8px;margin-left:8px">التطبيقات</h1>
   <p class="lead">تطبيقات عربية بسيطة، خفيفة، وبتشتغل على أي موبايل.</p>
+<div class="filters" id="filters">
+  <div class="chips" role="tablist" aria-label="تصنيفات التطبيقات">
+    <button class="chip on" data-cat="all" role="tab">الكل</button>
+    <button class="chip" data-cat="money" role="tab">فلوس</button>
+    <button class="chip" data-cat="health" role="tab">صحة</button>
+    <button class="chip" data-cat="deen" role="tab">دين</button>
+    <button class="chip" data-cat="games" role="tab">ألعاب</button>
+    <button class="chip" data-cat="learn" role="tab">تعليم</button>
+    <button class="chip" data-cat="tools" role="tab">أدوات</button>
+  </div>
+  <input class="searchbox" id="q" type="search" inputmode="search" placeholder="دوّر على تطبيق…" aria-label="بحث في التطبيقات">
+</div>
+<div id="list"></div>
+<div class="nores" id="nores">مفيش تطبيق بالاسم ده. جرّب كلمة تانية.</div>
+
 
     <div class="app">
   <a class="app-link" href="adhan/">
@@ -546,5 +569,42 @@ try{ MHAuth.init({ appId:"hub", getData:function(){ return {}; }, applyData:func
 </script>
 
 <script src="/mh-share.js?v=1" defer></script>
+
+<script>
+(function(){
+var CAT={'':'tools',aqsati:'money',duyun:'money',taqseet:'money',bayt:'money',qisma:'money',daftar:'money',araba:'money',gamaeya:'money',mouna:'money',sarkilo:'money',
+sihha:'health',mayya:'health',
+adhan:'deen',zakat:'deen',qada:'deen',khatma:'deen','../quran':'deen',
+match:'games',ludo:'games',penalty:'games',domino:'games',fatteh:'games',tawaqqa:'games','../studio':'games',
+english:'learn',excel:'learn',daragat:'learn',numoo:'learn',
+waraqi:'tools',wasselha:'tools',azima:'tools'};
+var RANK=['aqsati','duyun','taqseet','bayt','tawaqqa','sarkilo','gamaeya','qisma','daftar','araba','mouna','wasselha','sihha','mayya','adhan','zakat','qada','khatma','../quran','waraqi','azima','match','ludo','penalty','domino','fatteh','english','excel','daragat','numoo','../studio'];
+var list=document.getElementById('list');
+var cards=[].slice.call(document.querySelectorAll('.app'));
+function hrefOf(c){var a=c.querySelector('a[href]');if(!a)return '';return a.getAttribute('href').replace(/^\.\//,'').replace(/\/+$/,'');}
+function rankOf(c){var i=RANK.indexOf(hrefOf(c));return i<0?999:i;}
+cards.sort(function(a,b){return rankOf(a)-rankOf(b);});
+cards.forEach(function(c){list.appendChild(c);});
+function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim();}
+cards.forEach(function(c){c.setAttribute('data-txt',norm(c.textContent));});
+var cat='all',q=document.getElementById('q');
+function apply(){
+  var v=norm(q.value),shown=0;
+  cards.forEach(function(c){
+    var on=((cat==='all')||(CAT[hrefOf(c)]===cat))&&(!v||c.getAttribute('data-txt').indexOf(v)>=0);
+    c.style.display=on?'':'none';if(on)shown++;
+  });
+  document.getElementById('nores').style.display=shown?'none':'block';
+}
+document.getElementById('filters').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-cat]'):null;if(!b)return;
+  cat=b.getAttribute('data-cat');
+  [].forEach.call(document.querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===b);});
+  apply();
+});
+q.addEventListener('input',apply);
+apply();
+})();
+</script>
 </body>
 </html>

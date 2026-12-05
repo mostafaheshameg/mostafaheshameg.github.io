@@ -600,6 +600,39 @@ var authState=(function(){try{return localStorage.getItem("tawaqqa.in")==="1"?"i
 var hydrated=false;
 function hydrate(u){try{var c=JSON.parse(localStorage.getItem("tawaqqa.me")||"null"),k=u&&(u.email||u.uid);if(!c||!c.k||!k||c.k!==k)return;st.bal=+c.bal||0;st.bets=c.bets||[];try{st.admin=!!JSON.parse(localStorage.getItem("tawaqqa.ui")||"{}").a;}catch(e){}loaded=true;hydrated=true;}catch(e){}}
 function setAuth(u){authState=u?"in":"out";try{localStorage.setItem("tawaqqa.in",u?"1":"0");}catch(e){}if(!u){st={bal:0,bets:[],admin:false,uid:"",email:""};loaded=false;hydrated=false;try{localStorage.removeItem("tawaqqa.ui");}catch(e){}}else if(!loaded){hydrate(u);}render();if(u)sync();}
+
+var GV={ready:false,loading:false,list:[]};
+function gTime(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes(),suf=h<12?"ص":"م",h12=h%12;if(h12===0)h12=12;return ar2(String(h12))+":"+ar2(m<10?"0"+m:String(m))+" "+suf;}
+function gDay(t){var a=new Date(t),b=new Date(),k=function(d){return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();};if(k(a)===k(b))return "النهارده";if(k(a)===k(new Date(Date.now()+864e5)))return "بكره";return ar2(String(a.getDate()))+"/"+ar2(String(a.getMonth()+1));}
+function guestLoad(){
+  if(GV.loading||GV.ready)return;GV.loading=true;
+  var now=new Date(),tmr=new Date(Date.now()+864e5),jobs=[];
+  ["eng.1","esp.1","ita.1","ger.1","ksa.1","fra.1"].forEach(function(c){jobs.push(fetchDay(c,now).catch(function(){return [];}));jobs.push(fetchDay(c,tmr).catch(function(){return [];}));});
+  jobs.push(fetchSofa().catch(function(){return [];}));
+  Promise.all(jobs).then(function(rs){
+    var out=[],seen={};
+    (rs||[]).forEach(function(l){(l||[]).forEach(function(m){if(m&&!seen[m.id]){seen[m.id]=1;out.push(m);}});});
+    out=out.filter(function(m){return m.state==="pre"&&m.t>Date.now()-3e5&&m.t<Date.now()+72*36e5;}).sort(function(a,b){return a.t-b.t;});
+    GV.list=out.slice(0,5);GV.ready=true;GV.loading=false;render();
+  }).catch(function(){GV.ready=true;GV.loading=false;render();});
+}
+function guestView(){
+  guestLoad();
+  var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><button class="ib ib-login" data-login aria-label="تسجيل الدخول">دخول</button></header>';
+  h+='<div class="gate" style="padding:14px 16px 6px"><h1 style="margin:0 0 6px">توقّع نتايج الماتشات</h1><p style="margin:0">مجانية ١٠٠٪. اختار نتيجة ماتش حقيقي، وكل توقع يطلع صح بيجيبلك نقاط ويرفعك في ترتيب الأسبوع. النقاط للعب بس ومالهاش قيمة.</p></div>';
+  h+='<div class="tqsec">ماتشات قريب</div>';
+  if(!GV.ready)h+='<div class="note">بنجيب ماتشات النهارده…</div>';
+  else if(!GV.list.length)h+='<div class="note">مفيش ماتشات قريبة دلوقتي. سجّل دخولك وهتلاقي مباريات الأسبوع كلها.</div>';
+  else GV.list.forEach(function(m){
+    h+='<button class="match" data-login style="width:100%;text-align:right;font:inherit;color:var(--ink);cursor:pointer;display:block">'
+      +'<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:800;font-size:14px">'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'</span><span class="tag" style="flex:none">'+hhmm(m.t)+'</span></div>'
+      +'<div class="note" style="margin:6px 0 0">'+esc(lgName(m.lg)||"ماتش")+' · '+gDay(m.t)+' '+gTime(m.t)+' · دوس تتوقع</div></button>';
+  });
+  h+='<button class="slipbtn" data-login style="max-width:340px;margin:14px auto 0">سجّل دخولك وابدأ تتوقع</button>';
+  h+='<div class="note" style="text-align:center;margin:10px 0 0;line-height:1.9">التسجيل مجاني وبيفتح تلقائي أول ما تدوس «توقع» على أي ماتش. حسابك بيحفظ توقعاتك ورصيدك.</div>';
+  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+  return h;
+}
 function gateView(){
   var wait=authState==="wait",off=!window.MHAuth;
   return '<div class="wrap"><div class="gate"><div class="gatelogo"><img src="icon.svg" alt="شعار توقّع" width="96" height="96"></div><h1>توقّع</h1><p>توقّع نتايج مباريات حقيقية بنقاط لعب. مجانية ١٠٠٪، والنقاط مبتتباعش ومبتتحولش لفلوس.</p><div class="note" style="margin:0 0 14px;line-height:1.9">اختار نتيجة مباريات حقيقية من الدوري المصري والإنجليزي والإسباني وأبطال أوروبا وغيرهم. وزّع نقاطك، وانتظر النتيجة، واكسب نقاط وطلّع في ترتيب الأسبوع. الجوايز بدعم الرعاة بتظهر لما تتفعّل.</div>'
@@ -709,7 +742,7 @@ function viewStats(){
   return h+'</div>';
 }
 function render(){
-  if(authState!=="in"){app.innerHTML=gateView();return;}
+  if(authState!=="in"){app.innerHTML=(authState==="wait")?gateView():guestView();return;}
   if(settle())save();
   var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><span class="bal"'+(hydrated?' style="opacity:.55" title="آخر رصيد معروف" ':'')+'>'+(loaded?balTxt(st.bal):"...")+' نقطة</span>'+(st.qa?'<span class="tag win" style="font-size:11px;margin-inline-start:6px">تجريبي</span>':'')+'<button class="ib ib-login" data-login aria-label="تسجيل الدخول">'+((window.MHAuth&&MHAuth.user&&MHAuth.user())?"حسابي":"دخول")+'</button><button class="ib" data-more aria-label="المزيد">⋯</button></header>';
   h+='<div class="tabs"'+((st.admin||st.plane)?' style="gap:3px"':'')+'><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">توقعاتي</button><button class="tab'+(tab==="stats"?" on":"")+'" data-tab="stats">إحصائيات</button><button class="tab'+(tab==="prizes"?" on":"")+'" data-tab="prizes">الجوايز</button><button class="tab'+(tab==="friends"?" on":"")+'" data-tab="friends">الأصحاب</button>'+((st.plane||st.admin)?'<button class="tab'+(tab==="games"?" on":"")+'" data-tab="games">الألعاب</button>':'')+(st.admin?'<button class="tab'+(tab==="admin"?" on":"")+'" data-tab="admin">الأدمن</button>':"")+'</div>';
