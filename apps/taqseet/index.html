@@ -254,7 +254,7 @@ load();render();
   function save(arr){try{localStorage.setItem(KEY,JSON.stringify(arr.slice(0,6)))}catch(e){}}
   function toast(m){var d=document.createElement('div');d.className='pro-toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}},2200)}
   function clean(s){return (s||'').replace(/\s+/g,' ').trim()}
-  function fmt(ts){var d=new Date(ts),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}
+  function fmt(ts){var d=new Date(ts),h=d.getHours(),m=d.getMinutes(),ap=h<12?'ص':'م',h12=h%12;if(!h12)h12=12;var A=function(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[+c];});};return A(h12)+':'+A((m<10?'0':'')+m)+" "+ap}
   function box(){return document.querySelector(SEL)}
   function mount(){
     var el=box(); if(!el||!el.parentNode) return null;

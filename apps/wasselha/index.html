@@ -85,7 +85,7 @@ const ST={1:'اتسجل',2:'السواق في الطريق',3:'وصل'};
 const tn=t=>(TYPES.find(x=>x[0]===t)||TYPES[0])[1];
 const ti=t=>'<span class="ti">'+ic((TYPES.find(x=>x[0]===t)||TYPES[0])[2],20)+'</span>';
 const fee=t=>Number(S.price)+(TYPES.find(x=>x[0]===t)||TYPES[0])[3];
-const tm=ts=>{const d=new Date(ts);return ar(d.getHours())+':'+ar(String(d.getMinutes()).padStart(2,'0'))+' - '+ar(d.getDate())+'/'+ar(d.getMonth()+1)};
+const tm=ts=>{const d=new Date(ts);let h=d.getHours(),ap=h<12?'ص':'م',h12=h%12||12;return ar(h12)+':'+ar(String(d.getMinutes()).padStart(2,'0'))+' '+ap+' - '+ar(d.getDate())+'/'+ar(d.getMonth()+1)};
 const isToday=ts=>new Date(ts).toDateString()===new Date().toDateString();
 let type='food',draft={from:'',to:'',note:''};
 const NAV=[['home','bike','اطلب'],['track','track','تتبع'],['history','list','طلباتي'],['driver','car','السواق'],['settings','gear','إعدادات']];
