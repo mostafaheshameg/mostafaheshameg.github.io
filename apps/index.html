@@ -738,8 +738,9 @@ apply();
     if(filtering()){box.hidden=true;return;}
     var o=load(),arr=[],k,total=0;
     for(k in o){if(o.hasOwnProperty(k)&&o[k]&&+o[k].n>0){arr.push({k:k,n:+o[k].n,t:+o[k].t||0,name:o[k].name||k});total+=+o[k].n;}}
-    if(arr.length<2||total<3){box.hidden=true;box.innerHTML='';return;}
     arr.sort(function(a,b){return b.n-a.n||b.t-a.t;});
+    /* يظهر بس لو فيه تطبيق اتفتح مرتين على الأقل — عشان العنوان يبقى صادق */
+    if(arr.length<2||total<3||arr[0].n<2){box.hidden=true;box.innerHTML='';return;}
     var h='<div class="rch">بتستخدمهم كتير</div><div class="rcapps">';
     arr.slice(0,3).forEach(function(x){h+='<a class="rc" href="'+esc(x.k)+'/">'+esc(x.name)+'</a>';});
     box.innerHTML=h+'</div>';box.hidden=false;
