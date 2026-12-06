@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "sarkilo-v27";
-const RUNTIME = "sarkilo-rt-v15";
+const VERSION = "sarkilo-v28";
+const RUNTIME = "sarkilo-rt-v16";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/Tajawal-500-ar.woff2", "../fonts/Tajawal-700-ar.woff2"];
 
 self.addEventListener("install", (e) => {
