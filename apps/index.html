@@ -751,6 +751,7 @@ apply();
   function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
   function keyOf(a){return (a.getAttribute('href')||'').replace(/^\.\//,'').replace(/\/+$/,'');}
   function nameOf(a){var c=a.closest('.app'),n=c&&c.querySelector('.name');return n?n.textContent.trim():'';}
+  function appNames(){var m={},as=document.querySelectorAll('.app a.app-link[href]'),i,k,n;for(i=0;i<as.length;i++){k=keyOf(as[i]);n=nameOf(as[i]);if(k&&n&&!m[k])m[k]=n;}return m;}
   function filtering(){var q=document.getElementById('q');if(q&&q.value.trim())return true;var on=document.querySelector('.chip.on');return !!(on&&on.getAttribute('data-cat')!=='all');}
   var HUBURL='https://mostafaheshameg.github.io/apps/';
   function shareTop(top,btn){
@@ -770,8 +771,9 @@ apply();
   }
   function draw(){
     if(filtering()){box.hidden=true;return;}
-    var o=load(),arr=[],k,total=0;
-    for(k in o){if(o.hasOwnProperty(k)&&o[k]&&+o[k].n>0){arr.push({k:k,n:+o[k].n,t:+o[k].t||0,name:o[k].name||k});total+=+o[k].n;}}
+    var o=load(),arr=[],k,total=0,NM=appNames(),nm;
+    /* الاسم من كارت التطبيق في الصفحة أولاً، وبعدين الاسم المحفوظ من وقت الفتح؛ ومن غير اسم عربي مايتعرضش الشيب */
+    for(k in o){if(o.hasOwnProperty(k)&&o[k]&&+o[k].n>0){nm=NM[k]||o[k].name||'';if(!nm)continue;arr.push({k:k,n:+o[k].n,t:+o[k].t||0,name:nm});total+=+o[k].n;}}
     arr.sort(function(a,b){return b.n-a.n||b.t-a.t;});
     /* يظهر بس لو فيه تطبيق اتفتح مرتين على الأقل — عشان العنوان يبقى صادق */
     if(arr.length<2||total<3||arr[0].n<2){box.hidden=true;box.innerHTML='';return;}
@@ -807,11 +809,13 @@ apply();
   function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
   function keyOf(a){return (a.getAttribute('href')||'').replace(/^\.\//,'').replace(/\/+$/,'');}
   function nameOf(a){var c=a.closest('.app'),n=c&&c.querySelector('.name');return n?n.textContent.trim():'';}
+  function appNames(){var m={},as=document.querySelectorAll('.app a.app-link[href]'),i,k,n;for(i=0;i<as.length;i++){k=keyOf(as[i]);n=nameOf(as[i]);if(k&&n&&!m[k])m[k]=n;}return m;}
   function filtering(){var q=document.getElementById('q');if(q&&q.value.trim())return true;var on=document.querySelector('.chip.on');return !!(on&&on.getAttribute('data-cat')!=='all');}
   function draw(){
     if(filtering()){box.hidden=true;return;}
     var o=load();
     if(!o){box.hidden=true;box.innerHTML='';return;}
+    o.name=appNames()[o.k]||o.name;
     box.innerHTML='<div class="lbox"><div class="ltxt"><div class="lbl">آخر تطبيق فتحته</div>'
       +'<div class="lnm">'+esc(o.name)+'</div></div>'
       +'<a class="lgo" href="'+esc(o.k)+'/">افتحه تاني</a></div>';
