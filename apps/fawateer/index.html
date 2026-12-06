@@ -106,6 +106,7 @@ label.f input,label.f select{display:block;width:100%;height:48px;margin-top:5px
 <div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script src="/auth.js?v=13"></script>
+<script src="/mh-notify.js?v=4" defer></script>
 <script>
 (function(){
 "use strict";
@@ -126,7 +127,7 @@ function dueDate(b,k){var p=k.split("-"),d=Math.min(Math.max(1,+b.due||1),daysIn
 function daysTo(b,k){var t=new Date();t.setHours(0,0,0,0);var d=dueDate(b,k);d.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
 
 function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1&&Array.isArray(r.bills)){S=r;if(!Array.isArray(S.meters))S.meters=[]}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} if(window.MHAuth){try{MHAuth.save()}catch(e){}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} if(window.MHAuth){try{MHAuth.save()}catch(e){}} if(window.MHN&&MHN.provider){try{ntfProv()}catch(e){}}}
 function toast(m){var t=$("#toast");t.textContent=m;t.className="toast on";clearTimeout(t._h);t._h=setTimeout(function(){t.className="toast"},2000)}
 function hideToast(){var t=$("#toast");clearTimeout(t._h);t.className="toast"}
 
@@ -259,6 +260,34 @@ function meterSheet(id){
   if(!isNew)$("#mDel").onclick=function(){S.meters=S.meters.filter(function(x){return x.id!==m.id});save();closeSheet();render();toast("اتمسح")};
 }
 
+/* ---- تنبيهات: قبل الاستحقاق بيوم، ولو الفاتورة اتأخرت ---- */
+function ntfProv(){
+  if(!window.MHN||!MHN.provider)return;
+  MHN.provider(function(){
+    var out=[],now=Date.now(),t=new Date(),c=new Date(t.getFullYear(),t.getMonth(),1);
+    S.bills.forEach(function(b){
+      for(var off=0;off<2;off++){
+        var k=mk(new Date(c.getFullYear(),c.getMonth()+off,1));
+        if(paid(b,k))continue;
+        var d=dueDate(b,k),due=new Date(d.getFullYear(),d.getMonth(),d.getDate(),9,0,0,0);
+        var rem=new Date(due.getTime()-86400000),late=new Date(due.getTime()+86400000);
+        var amt=money(+b.amt||0),when="الاستحقاق يوم "+ar(b.due);
+        if(rem.getTime()>now-86400000)out.push({id:"fw"+b.id+"r"+k,at:rem.getTime(),title:"فاتورة "+b.n+" بكرة",body:"المطلوب "+amt+" — "+when});
+        if(late.getTime()>now-86400000)out.push({id:"fw"+b.id+"l"+k,at:late.getTime(),title:"فاتورة "+b.n+" متأخرة",body:"المطلوب "+amt+" — كان المفروض تدفعها يوم "+ar(b.due)});
+      }
+    });
+    return out;
+  });
+}
+function ntfState(){
+  try{
+    if(!window.MHN||!MHN.supported||!MHN.supported())return "";
+    if(MHN.enabled())return "";
+    if(localStorage.getItem("fawateer.ntfhint")==="1")return "";
+    return MHN.perm()==="denied"?"blocked":"ask";
+  }catch(e){return ""}
+}
+
 function render(){
   var k=mk(),st=monthStats(k),pk=prevKey(k),pst=monthStats(pk),h="";
   h+='<div class="card"><h2>'+mLabel(k)+'<small>'+(S.bills.length?pl(S.bills.length,"فاتورة واحدة","فاتورتين","فواتير","فاتورة"):"مفيش فواتير")+'</small></h2>'
@@ -307,6 +336,14 @@ function render(){
   }
   h+='</div>';
 
+  var ns=ntfState();
+  if(ns){
+    h+='<div class="card"><h2>افتكر فواتيرك</h2><p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px">'
+      +(ns==="blocked"?"الإشعارات متقفلة من المتصفح. فعّلها من إعدادات الموقع (أيقونة القفل جنب العنوان)، والتطبيق يفكّرك قبل الاستحقاق بيوم ولو الفاتورة اتأخرت."
+        :"فعّل التنبيهات، والتطبيق يفكّرك قبل الاستحقاق بيوم ولو الفاتورة اتأخرت.")
+      +'</p><button class="btn" id="ntfGo">'+(ns==="blocked"?"تمام":"فعّل التنبيهات")+'</button></div>';
+  }
+
   /* آخر ٦ شهور */
   var six=lastSix(),mx=Math.max.apply(null,six.map(function(x){return x.v}));
   if(mx>0){
@@ -329,6 +366,13 @@ function render(){
   Array.prototype.forEach.call($("#view").querySelectorAll("[data-meter]"),function(x){
     x.onclick=function(){meterSheet(x.getAttribute("data-meter"))};
   });
+  var ng=$("#ntfGo");
+  if(ng)ng.onclick=function(){
+    if(ntfState()==="blocked"){try{localStorage.setItem("fawateer.ntfhint","1")}catch(e){}render();return}
+    try{
+      MHN.ask(function(ok){try{localStorage.setItem("fawateer.ntfhint","1")}catch(e){}if(ok){ntfProv();try{MHN.sync(true)}catch(e){}}render();toast(ok?"التنبيهات اتفعّلت":"من غير إذن المتصفح مفيش تنبيهات")});
+    }catch(e){try{localStorage.setItem("fawateer.ntfhint","1")}catch(x){}render()}
+  };
 }
 
 window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save()}catch(e){}}});
@@ -349,6 +393,7 @@ if(window.MHAuth&&window.MHAuth.init){
 }
 render();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check()}catch(e){}});
 })();
 </script>
 </body>
