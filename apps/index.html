@@ -843,7 +843,7 @@ apply();
     var d=0,c=0,i,x;
     for(i=0;i<30;i++){x=o.juz[i];if(!x||typeof x!=='object')return null;if(x.d)d++;else if(x.w)c++;}
     if(!d&&!c)return null;
-    return {k:'khatma',n:'ختمة',d:ai(Math.round(d/30*100))+'%'};
+    return {k:'khatma',n:'ختمة',d:ai(Math.round(d/30*100))+'٪'};
   }
   /* aqsati.v1 -> {plans:[{total,down,feePct,months,paid:[amounts]}]} */
   function aqsati(){
