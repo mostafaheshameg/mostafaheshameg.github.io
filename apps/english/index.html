@@ -266,7 +266,7 @@ nav.nav button.on{color:var(--accent)}
   </header>
   <div id="view"></div>
 </div>
-<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
+<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="/terms.html">الشروط والخصوصية</a></footer>
 <nav class="nav" id="nav">
   <button data-t="home" class="on"><span class="i"><svg class="svgi" viewBox="0 0 24 24"><use href="#i-home"/></svg></span>اليوم</button>
   <button data-t="plan"><span class="i"><svg class="svgi" viewBox="0 0 24 24"><use href="#i-map"/></svg></span>الخطة</button>
@@ -672,6 +672,16 @@ function homeHtml(){
   h+='<div class="card"><h2>الأبجدية بالنطق</h2><div class="muted" style="margin-bottom:8px">اضغط على حرف تسمع اسمه وكلمة عليه.</div><button class="btn sec sm" id="bAlpha">افتح الحروف</button></div>';
   return h;
 }
+function buildPool(){
+  var kw={},kn=ITEMS.filter(function(it){return isKnown(it)});
+  kn.forEach(function(it){String(it.en).toLowerCase().split(/[^a-z']+/).forEach(function(w){if(w)kw[w]=1})});
+  return kn.filter(function(it){
+    if(!it.ex)return false;
+    var t=tokens(it);
+    if(t.length<3)return false;
+    return t.every(function(w){var c=String(w).toLowerCase().replace(/[^a-z']/g,"");return !c||kw[c]});
+  });
+}
 function reviewHtml(){
   var st=srsStats(),due=reviewDue(),wk=learnedItems().filter(function(it){var r=srsOf(it);return r&&r.w>0});
   var h='<div class="hero"><h2>قسم المراجعة</h2><p>مراجعة اللي اتعلمته بس. مفيش كلمة جديدة هنا.</p></div>';
@@ -745,7 +755,7 @@ function planHtml(){
 /* drill hub */
 function drillHtml(){
   var L=S.ptr,w=Object.keys(S.wrong).filter(function(k){return S.wrong[k]>0&&+k<S.ptr}).length;
-  function dr(id,e,t,s,dis){if(dis){var RS={review:"مفيش كلمات مستحقة دلوقتي",mix:"بيفتح بعد ما تتعلم ٤ كلمات",listen:"بيفتح بعد ٤ كلمات (ومحتاج صوت الجهاز)",spell:"بيفتح بعد ما تتعلم ٤ كلمات",order:"بيفتح بعد ما تتعلم ٦ كلمات",build:"بيفتح بعد ما تتعلم ٦ كلمات",match:"بيفتح بعد ما تتعلم ٥ كلمات",speed:"بيفتح بعد ما تتعلم ٦ كلمات",weak:"لسه مفيش كلمات صعبة"};if(RS[id])s=RS[id];}return '<button class="dr" data-dr="'+id+'"'+(dis?" disabled":"")+'><span class="e">'+e+'</span><b>'+t+'</b><span>'+s+'</span></button>'}
+  function dr(id,e,t,s,dis){if(dis){var RS={review:"مفيش كلمات مستحقة دلوقتي",mix:"بيفتح بعد ما تتعلم ٤ كلمات",listen:"بيفتح بعد ٤ كلمات (ومحتاج صوت الجهاز)",spell:"بيفتح بعد ما تتعلم ٤ كلمات",order:"بيفتح بعد ما تتعلم ٦ كلمات",build:"اتعلم كلمات أكتر الأول",match:"بيفتح بعد ما تتعلم ٥ كلمات",speed:"بيفتح بعد ما تتعلم ٦ كلمات",weak:"لسه مفيش كلمات صعبة"};if(RS[id])s=RS[id];}return '<button class="dr" data-dr="'+id+'"'+(dis?" disabled":"")+'><span class="e">'+e+'</span><b>'+t+'</b><span>'+s+'</span></button>'}
   var h='<div class="card"><h2>تدرّب واختبر نفسك</h2><div class="muted">كل ما تتدرب أكتر الكلمة بتثبت. كل إجابة صح بتديك نقاط.</div></div><div class="drill">';
   h+=dr("review",ic("repeat"),"مراجعة مستحقة",ar(dueItems().length)+" كلمة",dueItems().length===0);
   h+=dr("mix",ic("target"),"اختبار متنوع","١٠ أسئلة من اللي اتعلمته",L<4);
@@ -755,7 +765,7 @@ function drillHtml(){
   h+=dr("match",ic("link"),"وصّل الكلمات","إنجليزي بعربي",L<5);
   h+=dr("speed",ic("timer"),"جولة سرعة","٦٠ ثانية، كام إجابة؟",L<6);
   h+=dr("weak",ic("dumb"),"كلماتي الصعبة",ar(w)+" كلمة غلطت فيها",w===0);
-  h+=dr("build",ic("brick"),"كوّن جملة","جمل من كلماتك المتعلمة",knownCount()<6);
+  h+=dr("build",ic("brick"),"كوّن جملة","جمل من كلماتك المتعلمة",buildPool().length===0);
   h+=dr("final",ic("crown"),"امتحان مستوى "+LV().id,"٣٠ سؤال من المستوى",S.ptr-LV().from<50);
   h+='</div>';
   if(L<50)h+='<div class="hint" style="margin-top:10px">الامتحان النهائي بيفتح لما تتعلم ٥٠ كلمة.</div>';
@@ -1228,12 +1238,8 @@ function runDrill(id,arg){
     var wk=Object.keys(S.wrong).filter(function(k){return S.wrong[k]>0&&+k<S.ptr}).map(Number);
     qs=pick(wk,12).map(function(i){return makeQ(ITEMS[i])});startSession("weak",qs);
   }else if(id==="build"){
-    var kn=ITEMS.filter(function(it){return isKnown(it)}),kw={};
-    kn.forEach(function(it){tokens(it).forEach(function(w){kw[w.replace(/[^a-z']/g,"")]=1});String(it.en).toLowerCase().split(/[^a-z']+/).forEach(function(w){if(w)kw[w]=1})});
-    var cand=kn.filter(function(it){return canType(it,"order")});
-    var strict=cand.filter(function(it){return tokens(it).every(function(w){var c=w.replace(/[^a-z']/g,"");return !c||kw[c]})});
-    var bp=strict.length>=4?strict:cand;
-    if(!bp.length){toast("لسه محتاج تتعلم كلمات أكتر");return}
+    var bp=buildPool();
+    if(!bp.length){toast("اتعلم كلمات أكتر الأول، وبعدها الجمل بتتفتح");return}
     qs=pick(bp,Math.min(6,bp.length)).map(function(it){return makeQ(it,"order")});startSession("build",qs);
   }else if(id==="final"){
     var LL=ITEMS.slice(LV().from,S.ptr);qs=pick(LL,Math.min(30,LL.length)).map(function(it){return makeQ(it)});startSession("final",qs);
