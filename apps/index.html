@@ -75,6 +75,7 @@ a.app-link .pg.on{display:inline-block}
 .keep a.krow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;color:var(--ink);min-height:40px;padding:7px 0;border-top:1px solid var(--line);margin-top:2px}
 .keep a.krow .kn{font-size:14px;font-weight:800}
 .keep a.krow .kd{font-size:12.5px;color:var(--ink2);font-weight:700}
+.keep .knote{font-size:11.5px;line-height:1.7;color:var(--ink2);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .lastapp{margin:0 0 12px}
 .lastapp .lbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .lastapp .ltxt{flex:1;min-width:0}
@@ -921,21 +922,36 @@ apply();
     }
   }
   function recency(){try{var o=JSON.parse(localStorage.getItem('hub.recent')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+  /* التطبيق اللي واخد الكارت العلوي: تقدّمه ١٠٪ أو أكتر وأقل من ١٠٠٪، والأحدث فتحًا */
+  function pending(){
+    var M=all(),r=recency(),best=null,k,x;
+    for(k in M){
+      if(!M.hasOwnProperty(k))continue;
+      x=M[k];
+      if(x.pct==null||x.pct<10||x.pct>=100)continue;
+      if(!best||((r[k]&&+r[k].t)||0)>((r[best.k]&&+r[best.k].t)||0))best=x;
+    }
+    return best;
+  }
   function draw(){
-    var M=all(),keys=[],k;
+    var M=all(),keys=[],k,top=pending();
     chips(M);
     for(k in M){if(M.hasOwnProperty(k))keys.push(k);}
+    /* اللي ظاهر فوق مايتكررش تحت */
+    if(top)keys=keys.filter(function(x){return x!==top.k;});
     if(filtering()||!keys.length){box.hidden=true;box.innerHTML='';return;}
     var r=recency();
     keys.sort(function(a,b){return ((r[b]&&+r[b].t)||0)-((r[a]&&+r[a].t)||0);});
     var h='<div class="kbox"><div class="kh">كمّل اللي بدأته</div>',i,x;
     for(i=0;i<keys.length&&i<2;i++){x=M[keys[i]];h+='<a class="krow" href="'+esc(x.k)+'/"><span class="kn">'+esc(x.n)+'</span><span class="kd">'+esc(x.d)+'</span></a>';}
+    h+='<div class="knote">تقدّمك محفوظ على الموبايل ده. سجّل دخول يفضل معاك لو غيّرت الموبايل</div>';
     h+='</div>';
     box.innerHTML=h;box.hidden=false;
   }
   var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
   var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
   window.hubProgress=all;
+  window.hubPending=pending;
   window.addEventListener('pageshow',draw);
   draw();
 })();
@@ -990,18 +1006,8 @@ apply();
     var c=a.closest('.app'),d=c&&c.querySelector('.desc');
     return d?d.textContent.trim():'';
   }
-  /* تطبيق بدأه ولسه مخلصوش: التقدّم ١٠٪ أو أكتر وأقل من ١٠٠٪ — الأحدث فتحًا بس */
-  function pending(){
-    var P=(window.hubProgress?window.hubProgress():null)||{},r={},best=null,bk='',k,x;
-    try{r=JSON.parse(localStorage.getItem('hub.recent')||'{}')||{};}catch(e){}
-    for(k in P){
-      if(!P.hasOwnProperty(k))continue;
-      x=P[k];
-      if(x.pct==null||x.pct<10||x.pct>=100)continue;
-      if(!best||((r[k]&&+r[k].t)||0)>((r[bk]&&+r[bk].t)||0)){best=x;bk=k;}
-    }
-    return best;
-  }
+  /* تطبيق بدأه ولسه مخلصوش — نفس الدالة اللي صف «كمّل اللي بدأته» بيستعملها */
+  function pending(){return window.hubPending?window.hubPending():null;}
   function draw(){
     if(filtering()){box.hidden=true;return;}
     var p=pending();
