@@ -112,15 +112,19 @@ function needHtml(){
  if(isNaN(N))return '<div class="hint">اكتب الكمية وهنقولك هتشتري كام عبوة وكام هتدفع في كل اختيار.</div>';
  if(A.n<1)return '<div class="hint">اكتب سعر وحجم عبوة الأول.</div>';
  var nu=needUnit(),NB=N*nu[2];
+ var costs=[];
  st.k.forEach(function(k,i){
    var u=unit(f,k),sz=packSize(f,k);
    if(u===null||!(sz>0))return;
    var packs=Math.ceil(NB/sz-1e-9),price=num(k.p),d=(k.d===""||k.d==null)?0:num(k.d);
    if(!isNaN(d)&&d>0&&d<100)price=price*(1-d/100);
    var cost=packs*price,extra=(packs*sz-NB)/nu[2];
+   costs.push({i:i,c:cost});
    h+='<div class="fr"><b>العبوة '+lab(i)+'</b><span>'+ai(packs)+' عبوة = '+fmt(cost,false)+' ج.م'+(extra>0.0001?' · هيفضل '+fp(extra)+' '+nu[1]:' · بالمظبوط')+'</span></div>';
  });
  if(!h)return '<div class="hint">اكتب سعر وحجم عبوة الأول.</div>';
+ if(costs.length>=2){costs.sort(function(a,b){return a.c-b.c;});var df=costs[1].c-costs[0].c;
+  h+=(df<1||df<costs[0].c*0.01)?'<div class="bn off" style="margin-top:8px">التكلفة تقريبًا نفسها</div>':'<div class="bn" style="margin-top:8px">العبوة '+lab(costs[0].i)+' أوفر بـ '+fmt(df,false)+' ج.م على الكمية دي</div>';}
  return h;
 }
 function needCard(){
@@ -147,7 +151,7 @@ function render(){
  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
-function refresh(){var A=all();for(var i=0;i<3;i++){var c=document.getElementById("c"+i),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9;c.classList.toggle("win",win);document.getElementById("r"+i).innerHTML=res(i);}document.getElementById("bn").innerHTML=banner();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();}
+function refresh(){var A=all();for(var i=0;i<3;i++){var c=document.getElementById("c"+i),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9;c.classList.toggle("win",win);document.getElementById("r"+i).innerHTML=res(i);}document.getElementById("bn").innerHTML=banner();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();var nr0=document.getElementById("ndr");if(nr0)nr0.innerHTML=needHtml();}
 function onchg(e){var t=e.target;
  if(t&&t.id==="ndu"){st.nu=t.value;save();var nr2=document.getElementById("ndr");if(nr2)nr2.innerHTML=needHtml();return;}if(t&&t.id==="ndq"){st.need=t.value;save();var nr=document.getElementById("ndr");if(nr)nr.innerHTML=needHtml();return;}if(t.getAttribute&&t.getAttribute("data-fm")){st.fam[t.getAttribute("data-fm")]=t.value;save();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();return;}var i=t.getAttribute&&t.getAttribute("data-i");if(i===null||i===undefined)return;st.k[+i][t.getAttribute("data-f")]=t.value;save();refresh();}
 document.addEventListener("input",onchg);document.addEventListener("change",onchg);

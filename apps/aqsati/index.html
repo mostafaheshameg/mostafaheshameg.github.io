@@ -40,6 +40,10 @@ h1{font-size:21px;margin:0;font-weight:700}
 .chip{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .chip .t{font-size:12px;color:var(--ink2)}
 .chip .v{font-size:16px;font-weight:700}
+.chip.mo .v{font-size:14px;line-height:1.5}
+.calcln{font-size:11.5px;line-height:1.75;color:#5b6b86;margin-top:6px;font-weight:400}
+:root[data-theme="dark"] .calcln{color:#a9b6cc}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"] .calcln{color:#a9b6cc}}
 .sectionhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
 .sectionhead h2{font-size:16px;margin:0}
 .sectionhead .count{font-size:12px;color:var(--ink3)}
@@ -116,7 +120,7 @@ footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 7
 <div id="view"><div class="seo-intro"><h1>أقساطي</h1><p>أقساطي تطبيق مجاني بالعربي لمتابعة أقساط الموبايل والأجهزة والسيارة وغيرها. سجّل كل قسط وشوف المدفوع والمتبقي وميعاد القسط الجاي.</p><ul><li>احسب القسط الشهري من السعر والمقدم وعدد الشهور.</li><li>علّم كل شهر دفعته وتابع المتبقي.</li><li>تنبيه قبل ميعاد القسط الجاي.</li><li>شاركه أو صدّره لإكسل.</li><li>شغال من غير نت وبياناتك على جهازك.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
 <script src="/auth.js?v=13"></script>
 <script src="/mh-admin.js?v=2" defer></script>
-<script>window.MHX_CFG={noEn:1};window.MHX_DICT={"أقساطي":"My Installments","الإعدادات":"Settings","قسط جديد":"New installment","القسط الجاي":"Next installment","القسط الشهري الكلي":"Total monthly payment","إجمالي المتبقي":"Total remaining","عدد الأقساط":"Installments","الأقساط":"Installments","لسه مفيش أقساط":"No installments yet","ضيف أول قسط":"Add first installment","حفظ القسط":"Save","اسم الحاجة":"Item name","السعر الكلي":"Total price","المقدم":"Down payment","عدد الشهور":"Months","يبدأ من شهر":"Starts in","الجهة (اختياري)":"Vendor (optional)","ملاحظة (اختياري)":"Note (optional)","يوم الاستحقاق من الشهر":"Due day of month","تعديل":"Edit","مشاركة":"Share","امسح القسط":"Delete","التنبيهات":"Notifications","فعّل":"Enable","الحساب":"Account","الشكل":"Theme","تلقائي":"Auto","فاتح":"Light","غامق":"Dark","متأخر":"Late","قريب":"Soon","جديد":"New","تم تحديثه لـ":"Updated:","تمام":"OK","الجديد في أقساطي":"What's new","دخلك الشهري (اختياري)":"Monthly income (optional)","نسخة احتياطية":"Backup","تنزيل":"Download","استرجاع":"Restore","مسح":"Wipe","النهارده":"Today","بكرة":"Tomorrow","ج.م":"EGP","خلص":"Done","الأقرب موعد":"Soonest","بالاسم":"By name","الأكبر متبقي":"Largest remaining","ابحث عن قسط":"Search"};</script>
+<script>window.MHX_CFG={noEn:1};window.MHX_DICT={"أقساطي":"My Installments","الإعدادات":"Settings","قسط جديد":"New installment","القسط الجاي":"Next installment","القسط الشهري الكلي":"Total monthly payment","إجمالي المتبقي":"Total remaining","عدد المشتريات":"Purchases","المدة":"Duration","فاضل":"Left","من":"of","شهر":"months","خلصت كلها":"All paid","الحساب:":"Calculation:","بعد المقدم":"after down payment","مصاريف":"fees","، على":", over","الأقساط":"Installments","لسه مفيش أقساط":"No installments yet","ضيف أول قسط":"Add first installment","حفظ القسط":"Save","اسم الحاجة":"Item name","السعر الكلي":"Total price","المقدم":"Down payment","عدد الشهور":"Months","يبدأ من شهر":"Starts in","الجهة (اختياري)":"Vendor (optional)","ملاحظة (اختياري)":"Note (optional)","يوم الاستحقاق من الشهر":"Due day of month","تعديل":"Edit","مشاركة":"Share","امسح القسط":"Delete","التنبيهات":"Notifications","فعّل":"Enable","الحساب":"Account","الشكل":"Theme","تلقائي":"Auto","فاتح":"Light","غامق":"Dark","متأخر":"Late","قريب":"Soon","جديد":"New","تم تحديثه لـ":"Updated:","تمام":"OK","الجديد في أقساطي":"What's new","دخلك الشهري (اختياري)":"Monthly income (optional)","نسخة احتياطية":"Backup","تنزيل":"Download","استرجاع":"Restore","مسح":"Wipe","النهارده":"Today","بكرة":"Tomorrow","ج.م":"EGP","خلص":"Done","الأقرب موعد":"Soonest","بالاسم":"By name","الأكبر متبقي":"Largest remaining","ابحث عن قسط":"Search"};</script>
 <script src="/mh-extras.js?v=12" defer></script>
 <script src="/mh-notify.js?v=4" defer></script>
 <script>
@@ -147,6 +151,20 @@ function planTotal(p){ return planMonthly(p)*Math.max(1,+p.months||1); }
 function leftAmt(p){ return Math.max(0,planTotal(p)-paidSum(p)); }
 function paidCount(p){ var k=0,t=Math.max(1,+p.months||1); for(var i=0;i<t;i++) if(isFull(p,i)) k++; return k; }
 function leftCount(p){ return Math.max(0,(+p.months||0)-paidCount(p)); }
+function calcLine(total,down,fee,months){
+  var fin=Math.max(0,(+total||0)-(+down||0)); if(!(fin>0)) return "";
+  var h='<span>الحساب:</span> <span>'+nf.format(Math.round(fin))+'</span>';
+  if(+down>0) h+=' <span>بعد المقدم</span>';
+  if(+fee>0) h+=' <span>+</span> <span>'+nf.format(+fee)+'٪</span> <span>مصاريف</span>';
+  h+='<span>، على</span> <span>'+nf.format(Math.max(1,+months||1))+'</span> <span>شهر</span>';
+  return '<div class="calcln">'+h+'</div>';
+}
+function planCalc(p){ return calcLine(p.total,p.down,p.feePct,p.months); }
+function monthsChip(){
+  var best=null; store.plans.forEach(function(p){ var l=leftCount(p); if(l>0&&(!best||l>best.l)) best={l:l,t:Math.max(1,+p.months||1)}; });
+  var v=best?'<span>فاضل</span> <span>'+nf.format(best.l)+'</span> <span>من</span> <span>'+nf.format(best.t)+'</span> <span>شهر</span>':(store.plans.length?'<span>خلصت كلها</span>':'—');
+  return '<div class="chip mo"><div class="t">المدة</div><div class="v">'+v+'</div></div>';
+}
 function totals(){
   var monthly=0, left=0;
   store.plans.forEach(function(p){ var m=planMonthly(p), l=leftCount(p); monthly+=l>0?m:0; left+=leftAmt(p); });
@@ -227,6 +245,7 @@ function renderHome(){
     if(n) pay='<button class="paynow" data-pay="'+p.id+'">✓ دفعت قسط '+esc(monthLabel(p.start,n.i))+'</button>';
     return '<li class="plan" data-open="'+p.id+'" role="button" tabindex="0">'
       + '<div class="ptop"><div class="pname">'+esc(p.name)+tag+'</div><div class="pamt'+(finished?' done':'')+'">'+(finished?"خلص":money(m)+" / شهر")+'</div></div>'
+      + planCalc(p)
       + (p.vendor?'<div class="psub">'+esc(p.vendor)+'</div>':'')
       + '<div class="psub">'+pc+' من '+total+' شهر · فاضل '+money(leftAmt(p))+(n?' · الجاي '+dayLabel(n.date)+' ('+rel(n.days)+')':'')+'</div>'
       + '<div class="bar"><i style="width:'+pct+'%"></i></div>'+pay
@@ -243,9 +262,9 @@ function renderHome(){
     '<header class="top"><div class="wrap"><div class="topbar"><h1>أقساطي</h1><div class="spacer"></div>'
       + '<button class="iconbtn lbl" data-whatsnew aria-label="ما الجديد في التطبيق">الجديد</button><button class="iconbtn" data-settings aria-label="الإعدادات">'+I.gear+'</button></div></div></header>'
     + '<main class="wrap">'
-      + '<section class="summary"><div class="lbl">القسط الشهري الكلي</div><div class="big">'+(t.monthly?money(t.monthly):'— ج.م')+'</div>'
+      + '<section class="summary"><div class="lbl">القسط الشهري الكلي</div><div class="big">'+(t.monthly?money(t.monthly):'— ج.م')+'</div>'+(store.plans.length===1?planCalc(store.plans[0]):'')
         + '<div class="chips"><div class="chip"><div class="t">إجمالي المتبقي</div><div class="v">'+(t.left?money(t.left):'— ج.م')+'</div></div>'
-        + '<div class="chip"><div class="t">عدد الأقساط</div><div class="v">'+(store.plans.length||'—')+'</div></div></div>'+burden+lateTxt+'</section>'+nextCard+weekStrip()
+        + '<div class="chip"><div class="t">عدد المشتريات</div><div class="v">'+(store.plans.length||'—')+'</div></div>'+monthsChip()+'</div>'+burden+lateTxt+'</section>'+nextCard+weekStrip()
       + '<div style="margin:0 0 12px"><button class="btn ghost wide" data-cmp style="width:100%;min-height:44px">قارن عرضين</button></div>'
       + '<div class="sectionhead"><h2>الأقساط</h2>'+(store.plans.length?'<span class="count">'+store.plans.length+' حاجة</span>':'')+'</div>'
       + tools + list + empty
@@ -382,7 +401,7 @@ function renderPlan(id){
     rows+='<li class="'+(on?"paid":"")+(part?" part":"")+'" data-month="'+i+'"><span class="tick">'+(part?"◐":"✓")+'</span><span class="m">'+esc(monthLabel(p.start,i))+(part?'<small>دفعت '+money(a)+' · فاضل '+money(Math.max(0,m-a))+'</small>':'')+'</span><span>'+money(m)+'</span></li>';
   }
   openSheet('<h3>'+esc(p.name)+'</h3>'
-    + '<div class="preview">القسط الشهري <b>'+money(m)+'</b><br>مدفوع '+pc+' من '+total+' · دفعت '+money(paidSum(p))+' من '+money(planTotal(p))+' · فاضل '+money(leftAmt(p))+'<div style="height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px"><i style="display:block;height:100%;width:'+Math.round(pc/total*100)+'%;background:var(--accent)"></i></div>'+(pc>=total?'خلّصت القسط كله':'آخر قسط: '+esc(monthLabel(p.start,total-1)))+'</div>'
+    + '<div class="preview">القسط الشهري <b>'+money(m)+'</b>'+planCalc(p)+'<br>مدفوع '+pc+' من '+total+' · دفعت '+money(paidSum(p))+' من '+money(planTotal(p))+' · فاضل '+money(leftAmt(p))+'<div style="height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px"><i style="display:block;height:100%;width:'+Math.round(pc/total*100)+'%;background:var(--accent)"></i></div>'+(pc>=total?'خلّصت القسط كله':'آخر قسط: '+esc(monthLabel(p.start,total-1)))+'</div>'
     + (p.vendor||p.note?'<div class="hint" style="margin:0 0 10px">'+(p.vendor?esc(p.vendor):"")+(p.vendor&&p.note?" · ":"")+(p.note?esc(p.note):"")+'</div>':'')
     + '<div class="hint" style="margin:0 0 10px">يوم الاستحقاق كل شهر: '+(+p.dueDay||1)+'</div>'
     + (function(){var left=total-pc,fee=+p.feePct||0;if(left<1||!(fee>0))return "";var rem=m*left,feePart=rem*fee/(100+fee);
@@ -448,7 +467,7 @@ function newPlanSheet(ed){
     var fin=Math.max(0,total-down);
     var m=fin*(1+fee/100)/months;
     document.getElementById("prev").innerHTML = fin>0
-      ? 'القسط الشهري <b>'+money(m)+'</b><br>على '+cN(months)+' شهر · إجمالي هتدفعه '+money(m*months+down)
+      ? 'القسط الشهري <b>'+money(m)+'</b>'+calcLine(total,down,fee,months)+'على '+cN(months)+' شهر · إجمالي هتدفعه '+money(m*months+down)
       : 'اكتب السعر وعدد الشهور ويظهرلك القسط.';
     return {m:m,fin:fin};
   }

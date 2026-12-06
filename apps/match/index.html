@@ -3199,7 +3199,8 @@ function endMatch(){
     if(score>0) hof.push({score:score, star:star().name.split(' ')[0], week:k});
     hof.sort(function(a,b){ return b.score-a.score; }); hof=hof.slice(0,5); saveHof(hof);
     endTitle.innerHTML='نتيجة التحدي '+icn('star')+'';
-    endText.textContent='جبت '+g+' جون ونقاطك '+score+' نقطة'+(isNew?'.. رقم قياسي جديد! ':'.');
+    var bwhy=st.my>st.op?'فوز':(st.my===st.op?'تعادل':'خسارة');
+    endText.innerHTML='جبت '+g+' جون<br>نقاط الأهداف: '+g+' × 100 = '+(g*100)+'<br>بونص النتيجة ('+bwhy+'): '+bonus+'<br><b>الإجمالي: '+score+' نقطة</b>'+(isNew?'<br>رقم قياسي جديد! ':'');
     var html='أفضل نتيجة الأسبوع ده: '+Math.max(score,prev);
     if(hof.length){ html+='<br>قاعة المشاهير: '+hof.map(function(h,i){ return (i+1)+'. '+h.star+' ('+h.score+')'; }).join(' - '); }
     endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+html;
