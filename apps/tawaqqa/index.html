@@ -616,10 +616,18 @@ function guestLoad(){
   ["eng.1","esp.1","ita.1","ger.1","ksa.1","fra.1"].forEach(function(c){jobs.push(fetchDay(c,now).catch(function(){return null;}));jobs.push(fetchDay(c,tmr).catch(function(){return null;}));});
   jobs.push(fetchSofa().then(function(l){return (l&&l.length)?l:null;}).catch(function(){return null;}));
   Promise.all(jobs).then(function(rs){
-    var out=[],seen={},ok=0;
-    (rs||[]).forEach(function(l){if(l)ok++;(l||[]).forEach(function(m){if(m&&!seen[m.id]){seen[m.id]=1;out.push(m);}});});
+    var out=[],seen={},ok=0,raw=0;
+    (rs||[]).forEach(function(l){if(l)ok++;(l||[]).forEach(function(m){raw++;if(m&&!seen[m.id]){seen[m.id]=1;out.push(m);}});});
     out=out.filter(function(m){return m.state==="pre"&&m.t>Date.now()-3e5&&m.t<Date.now()+72*36e5;}).sort(function(a,b){return a.t-b.t;});
-    GV.err=(ok===0);GV.list=out.slice(0,5);GV.ready=true;GV.loading=false;render();
+    if(raw===0){
+      /* ESPN failed or came back empty: show the odds feed as a view-only list (no ids, so never bettable) */
+      fetch(WK+"/market",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(x){if(!x.ok)throw 0;return x.json();}).then(function(j){
+        var now=Date.now(),L=((j&&j.list)||[]).filter(function(x){return x&&x.h&&x.a&&x.t>now-3e5&&x.t<now+72*36e5;}).sort(function(a,b){return a.t-b.t;}).slice(0,8).map(function(x){return {id:"mk"+x.t+x.h,h:{n:x.h,logo:"",col:"#2a6a4a"},a:{n:x.a,logo:"",col:"#2a6a4a"},t:x.t,lg:x.lg,mkO:x.o,mkL:1};});
+        GV.err=!L.length;GV.delayed=true;GV.list=L;GV.ready=true;GV.loading=false;render();
+      }).catch(function(){GV.err=true;GV.delayed=true;GV.list=[];GV.ready=true;GV.loading=false;render();});
+      return;
+    }
+    GV.err=(ok===0);GV.delayed=false;GV.list=out.slice(0,5);GV.ready=true;GV.loading=false;render();
   }).catch(function(){GV.ready=true;GV.err=true;GV.loading=false;render();});
 }
 function guestView(){
@@ -629,12 +637,13 @@ function guestView(){
   h+='<div class="gate" style="padding:14px 16px 6px"><h1 style="margin:0 0 6px">توقّع نتايج الماتشات</h1><p style="margin:0">مجانية ١٠٠٪. اختار نتيجة ماتش حقيقي، وكل توقع يطلع صح بيجيبلك نقاط ويرفعك في ترتيب الأسبوع. النقاط للعب بس ومالهاش قيمة.</p></div>';
   h+='<div class="tqsec">ماتشات قريب</div>';
   if(!GV.ready)h+='<div class="note">بنجيب ماتشات النهارده…</div>';
-  else if(GV.err)h+='<div class="match" style="text-align:center"><b>مش عارفين نجيب الماتشات دلوقتي</b><div class="note">اتأكد إن النت شغال وجرّب تاني.</div><button class="btn gold" data-gvretry style="margin-top:8px">جرّب تاني</button></div>';
+  else if(GV.err)h+='<div class="match" style="text-align:center"><b>'+(GV.delayed?"النتايج اتأخرت":"مش عارفين نجيب الماتشات دلوقتي")+'</b><div class="note">'+(GV.delayed?"مصدر المباريات مش بيرد دلوقتي. جرّب تاني بعد شوية.":"اتأكد إن النت شغال وجرّب تاني.")+'</div><button class="btn gold" data-gvretry style="margin-top:8px">جرّب تاني</button></div>';
   else if(!GV.list.length)h+='<div class="note">مفيش ماتشات قريبة دلوقتي. سجّل دخولك وهتلاقي مباريات الأسبوع كلها.</div>';
   else GV.list.forEach(function(m){
     h+='<button class="match" data-login style="width:100%;text-align:right;font:inherit;color:var(--ink);cursor:pointer;display:block">'
       +'<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:800;font-size:14px">'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'</span><span class="tag" style="flex:none;font-size:14px;font-weight:800;padding:5px 11px;letter-spacing:.5px">'+gTime(m.t)+'</span></div>'
-      +'<div class="note" style="margin:6px 0 0">'+esc(lgName(m.lg)||"ماتش")+' · '+gDay(m.t)+' · دوس تتوقع</div></button>';
+      +'<div class="note" style="margin:6px 0 0">'+esc(lgName(m.lg)||(m.mkL&&m.lg)||"ماتش")+' · '+gDay(m.t)+' · دوس تتوقع</div>'
+      +(m.mkO&&m.mkO.h>0?'<div class="note" style="margin:4px 0 0;direction:rtl">أودز: فوز الأرض '+ar2(m.mkO.h.toFixed(2))+' · تعادل '+ar2((m.mkO.d||0).toFixed(2))+' · فوز الضيف '+ar2((m.mkO.a||0).toFixed(2))+'</div>':'')+'</button>';
   });
   h+='<button class="slipbtn" data-login style="max-width:340px;margin:14px auto 0">سجّل دخولك وابدأ تتوقع</button>';
   h+='<div class="note" style="text-align:center;margin:10px 0 0;line-height:1.9">التسجيل مجاني وبيفتح تلقائي أول ما تدوس «توقع» على أي ماتش. حسابك بيحفظ توقعاتك ورصيدك.</div>';
