@@ -57,6 +57,7 @@ h1{font-size:20px;margin:0;font-weight:800;flex:1;min-width:0}
 .btn.full{width:100%}
 .row .btn{flex:1}
 .note{font-size:12.5px;color:var(--ink3);margin:10px 0 0}
+.pin{display:block;width:100%;height:46px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit;box-sizing:border-box}
 .item{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
 .item:last-of-type{border-bottom:0}
 .item .op{flex:1;min-width:0;display:block;background:none;border:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;padding:11px 0;min-height:var(--tap)}
@@ -133,13 +134,21 @@ h1{font-size:20px;margin:0;font-weight:800;flex:1;min-width:0}
 
 <div class="card">
   <h2>الكمية المطلوبة <small id="mealName">أرز ولحمة</small></h2>
-  <div class="total"><b id="totQty">—</b><span id="totLbl">لسه مفيش ضيوف</span></div>
+  <div class="total"><b id="totQty">٠ فرد</b><span id="totLbl">لسه مفيش ضيوف</span></div>
   <div class="list" id="out"></div>
   <div class="row">
     <button class="btn" id="btnShare" type="button">ابعت القايمة</button>
     <button class="btn ghost" id="btnSave" type="button">احفظ العزومة</button>
   </div>
-  <p class="note">الأرقام تقديرية على الشائع في البيوت المصرية (نص كيلو لحمة للفرد وأكلة جامدة). زوّد شوية لو الأكل بيخلص بسرعة.</p>
+  <div id="costBox" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+    <div style="font-weight:800;font-size:15px;margin-bottom:8px">تكلفة تقديرية</div>
+    <div style="display:flex;gap:10px">
+      <label style="flex:1;font-size:12.5px;color:var(--ink3);font-weight:700">سعر كيلو الرز<input id="prRice" class="pin" inputmode="decimal" placeholder="ج.م"></label>
+      <label style="flex:1;font-size:12.5px;color:var(--ink3);font-weight:700"><span id="prLbl">سعر كيلو اللحمة</span><input id="prProt" class="pin" inputmode="decimal" placeholder="ج.م"></label>
+    </div>
+    <div id="costOut" class="note"></div>
+  </div>
+  <p class="note" id="noteTxt"></p>
 </div>
 
 <div class="card" id="bkpCard">
@@ -165,7 +174,7 @@ h1{font-size:20px;margin:0;font-weight:800;flex:1;min-width:0}
 (function(){
 "use strict";
 var KEY="azima.v1";
-var st={g:{m:0,w:0,k:0},meal:"rice",ex:{salad:1,bread:1,water:1,sweet:1},saved:[]};
+var st={g:{m:0,w:0,k:0},meal:"rice",ex:{salad:1,bread:1,water:1,sweet:1},saved:[],price:{}};
 var AR="٠١٢٣٤٥٦٧٨٩";
 function adg(v){return String(v).replace(/[0-9]/g,function(d){return AR.charAt(+d);});}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
@@ -179,14 +188,16 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
   try{if(window.MHAuth)MHAuth.save();}catch(e){}}
 
 var MEALS={rice:{n:"أرز ولحمة",rice:1,prot:"لحمة",pg:250},fattah:{n:"فتة",rice:.8,prot:"لحمة",pg:220},grill:{n:"مشويات",rice:.55,prot:"لحمة",pg:330},chicken:{n:"فراخ",rice:.8,prot:"فراخ",pg:380},fish:{n:"سمك",rice:.8,prot:"سمك",pg:320}};
-var W={m:1,w:.75,k:.5};
+var W={m:1,w:.75,k:.5},RICE_G=120;
+function pnum(v){var n=parseFloat(String(v==null?"":v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/٫/g,".").replace(/[^0-9.]/g,""));return isFinite(n)&&n>=0?n:NaN;}
+function money0(n){return adg(Math.round(n).toLocaleString("en-US")).replace(/,/g,"٬");}
 
 function calc(){
   var g=st.g,tot=g.m+g.w+g.k,meal=MEALS[st.meal]||MEALS.rice;
-  var wsum=g.m*1+g.w*.75+g.k*.5;
+  var wsum=g.m*W.m+g.w*W.w+g.k*W.k;
   var out=[];
   if(tot>0){
-    var riceG=wsum*120*(meal.rice||1);
+    var riceG=wsum*RICE_G*(meal.rice||1);
     out.push({n:"رز (نيء)",q:kg(riceG),u:"كيلو"});
     var protG=wsum*(meal.pg||250);
     out.push({n:meal.prot,q:kg(protG),u:"كيلو"});
@@ -198,7 +209,10 @@ function calc(){
     if(st.ex.water) out.push({n:"مياه",q:String(num(wsum*1+1,1)),u:"لتر"});
     if(st.ex.sweet) out.push({n:"حلو",q:kg(wsum*100),u:"كيلو"});
   }
-  return {tot:tot,wsum:wsum,meal:meal,out:out};
+  var cost=null;
+  if(tot>0){var pr=+st.price.rice,pp=+st.price[meal.prot];
+    if(pr>0&&pp>0){var cr=wsum*RICE_G*(meal.rice||1)/1000*pr,cp=wsum*(meal.pg||250)/1000*pp;cost={rice:cr,prot:cp,sum:cr+cp};}}
+  return {tot:tot,wsum:wsum,meal:meal,out:out,cost:cost};
 }
 
 function render(){
@@ -208,7 +222,7 @@ function render(){
   var c=calc();
   document.getElementById("guestSum").textContent=adg(c.tot)+" فرد";
   document.getElementById("mealName").textContent=c.meal.n;
-  document.getElementById("totQty").textContent=c.tot?adg(c.tot)+" فرد":"—";
+  document.getElementById("totQty").textContent=c.tot?adg(c.tot)+" فرد":"٠ فرد";
   document.getElementById("totLbl").textContent=c.tot?("لـ "+c.meal.n):"لسه مفيش ضيوف";
   var out=document.getElementById("out");
   if(!c.out.length){out.innerHTML='<div class="empty">زوّد عدد الضيوف فوق وهتلاقي الكمية هنا.</div>';}
@@ -217,6 +231,14 @@ function render(){
       return '<div class="ln"><span class="n">'+esc(r.n)+'</span><span class="q">'+adg(r.q)+'<small>'+esc(r.u)+'</small></span></div>';
     }).join("");
   }
+  document.getElementById("noteTxt").textContent="الأرقام تقديرية للفرد الراجل: حوالي "+adg(c.meal.pg)+" جم "+c.meal.prot+" و"+adg(Math.round(RICE_G*(c.meal.rice||1)))+" جم رز للفرد في "+c.meal.n+". الستات "+adg(Math.round(W.w*100))+"٪ والعيال "+adg(Math.round(W.k*100))+"٪ منه. زوّد شوية لو الأكل بيخلص بسرعة.";
+  document.getElementById("prLbl").textContent="سعر كيلو "+c.meal.prot;
+  var pi=document.getElementById("prRice"),pq=document.getElementById("prProt");
+  if(document.activeElement!==pi)pi.value=st.price.rice>0?adg(st.price.rice):"";
+  if(document.activeElement!==pq)pq.value=st.price[c.meal.prot]>0?adg(st.price[c.meal.prot]):"";
+  var co=document.getElementById("costOut");
+  if(c.cost)co.innerHTML='حوالي <b><bdi>'+money0(c.cost.sum)+' ج.م</bdi></b> للرز و'+esc(c.meal.prot)+' بس (رز <bdi>'+money0(c.cost.rice)+'</bdi> + '+esc(c.meal.prot)+' <bdi>'+money0(c.cost.prot)+'</bdi>). مش شاملة باقي الأصناف.';
+  else co.textContent=c.tot?"اكتب سعر كيلو الرز وسعر كيلو "+c.meal.prot+" وهتظهر التكلفة. الأسعار بتتحفظ على جهازك.":"";
   var ms=document.getElementById("meals").querySelectorAll("[data-meal]");
   for(var i=0;i<ms.length;i++) ms[i].classList.toggle("on",ms[i].getAttribute("data-meal")===st.meal);
   var ex=document.getElementById("extras").querySelectorAll("[data-ex]");
@@ -230,6 +252,7 @@ function summary(){
   var c=calc();
   var lines=["عزومة لـ "+adg(c.tot)+" فرد · "+c.meal.n];
   c.out.forEach(function(r){lines.push("• "+r.n+": "+adg(r.q)+" "+r.u);});
+  if(c.cost)lines.push("تكلفة تقديرية للرز و"+c.meal.prot+": حوالي "+money0(c.cost.sum)+" ج.م");
   return lines.join("\n");
 }
 
@@ -251,9 +274,10 @@ function bkpCheck(o){
   return {ok:true,rows:rows};
 }
 function bkpToast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML='<div>'+esc(t)+' <button type="button">'+esc(act)+'</button></div>';document.body.appendChild(e);e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},4500);}
+function cleanPrice(p){var r={};if(p&&typeof p==="object"&&!Array.isArray(p))["rice","لحمة","فراخ","سمك"].forEach(function(k){var v=+p[k];if(v>0&&isFinite(v))r[k]=v;});return r;}
 function bkpApply(o){
   var snap=JSON.stringify(st);
-  st={g:{m:+o.g.m||0,w:+o.g.w||0,k:+o.g.k||0},meal:(typeof o.meal==="string"&&MEALS[o.meal])?o.meal:"rice",ex:{salad:0,bread:0,water:0,sweet:0},saved:Array.isArray(o.saved)?o.saved:[]};
+  st={g:{m:+o.g.m||0,w:+o.g.w||0,k:+o.g.k||0},meal:(typeof o.meal==="string"&&MEALS[o.meal])?o.meal:"rice",ex:{salad:0,bread:0,water:0,sweet:0},saved:Array.isArray(o.saved)?o.saved:[],price:cleanPrice(o.price)};
   if(o.ex&&typeof o.ex==="object")for(var k in st.ex)st.ex[k]=o.ex[k]?1:0;
   save();render();closeSheet();
   bkpToast("النسخة رجعت","تراجع",function(){st=JSON.parse(snap);save();render();});
@@ -266,10 +290,16 @@ function bkpAsk(o){
 }
 function bkpRestore(file){
   var rd=new FileReader();
-  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}bkpAsk(o);};
+  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}bkpAsk(o);};
   rd.onerror=function(){toast("مش قادر أقرا الملف");};
   rd.readAsText(file);
 }
+document.addEventListener("input",function(e){
+  var t=e.target;if(!t||(t.id!=="prRice"&&t.id!=="prProt"))return;
+  var k=t.id==="prRice"?"rice":(MEALS[st.meal]||MEALS.rice).prot,v=pnum(t.value);
+  if(isNaN(v)||v<=0)delete st.price[k];else st.price[k]=v;
+  save();render();
+});
 document.addEventListener("click",function(e){
   if(e.target.closest("#bkpSave")){bkpSave();return;}
   if(e.target.closest("#bkpRestore")){var f=document.getElementById("bkpFile");if(f)f.click();return;}
@@ -364,6 +394,7 @@ function applyData(o){
   if(o.meal&&MEALS[o.meal]) st.meal=o.meal;
   if(o.ex) st.ex={salad:o.ex.salad?1:0,bread:o.ex.bread?1:0,water:o.ex.water?1:0,sweet:o.ex.sweet?1:0};
   if(Array.isArray(o.saved)) st.saved=o.saved.slice(-40);
+  if(o.price!==undefined) st.price=cleanPrice(o.price);
   render();
 }
 
