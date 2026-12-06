@@ -393,7 +393,7 @@ if(window.MHAuth&&window.MHAuth.init){
 }
 render();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
-window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check()}catch(e){}});
+window.addEventListener("load",function(){try{ntfProv();if(window.MHN&&MHN.enabled())MHN.check();if(ntfState()&&!$("#ntfGo"))render()}catch(e){}});
 })();
 </script>
 </body>
