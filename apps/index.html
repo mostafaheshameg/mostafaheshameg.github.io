@@ -122,13 +122,23 @@ a.app-link .pg{grid-area:pg;justify-self:start;align-self:start;margin-top:2px}
 
 
     <div class="app">
+  <a class="app-link" href="fawateer/">
+    <div class="ico"><img alt="" src="fawateer/icon.svg"></div>
+    <div class="meta">
+      <div class="name">فواتير</div>
+      <div class="desc">فواتير البيت وميعادها، إجمالي الشهر، وافحص فاتورة الكهربا من قراية العداد.</div>
+    </div>
+    <span class="tag">جديد</span>
+  </a>
+  <a class="dlbtn" href="apk/fawateer.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg><span>تحميل APK</span><small>٣٢ كيلوبايت</small></a>
+</div>
+    <div class="app">
   <a class="app-link" href="kitabi/">
     <div class="ico"><img alt="" src="kitabi/icon.svg"></div>
     <div class="meta">
       <div class="name">كتابي</div>
       <div class="desc">سجّل الصفحات اللي قرأتها في كل كتاب، وشوف فاضل كام.</div>
     </div>
-    <span class="tag">جديد</span>
   </a>
 </div>
     <div class="app">
@@ -618,7 +628,7 @@ try{ MHAuth.init({ appId:"hub", getData:function(){ return {}; }, applyData:func
 
 <script>
 (function(){
-var CAT={'':'tools',aqsati:'money',duyun:'money',taqseet:'money',bayt:'money',qisma:'money',daftar:'money',araba:'money',gamaeya:'money',mouna:'money',sarkilo:'money',
+var CAT={'':'tools',fawateer:'money',aqsati:'money',duyun:'money',taqseet:'money',bayt:'money',qisma:'money',daftar:'money',araba:'money',gamaeya:'money',mouna:'money',sarkilo:'money',
 sihha:'health',mayya:'health',
 adhan:'deen',zakat:'deen',qada:'deen',khatma:'deen','../quran':'deen',
 match:'games',ludo:'games',penalty:'games',domino:'games',fatteh:'games',tawaqqa:'games','../studio':'games',
@@ -630,6 +640,7 @@ taqseet:'تقسيط قرض اقساط فايدة زيادة كاش',
 duyun:'مديونية ديون قرض قروض سلفة استلاف فلوس',
 daftar:'فلوس حساب ميزانية دخل صرف مصاريف',
 bayt:'مصاريف فاتورة فواتير ايجار كهربا نت غاز',
+fawateer:'فواتير فاتورة كهربا غاز ميه نت تليفون عداد قراية استحقاق دفع',
 araba:'عربية بنزين صيانة سيارة مواصلات',
 qisma:'حساب خروجة شلة قسمة',
 gamaeya:'جمعية جمعيات ادخار فلوس دور',
@@ -659,7 +670,7 @@ tawaqqa:'توقعات كورة ماتش نقاط',
 '../studio':'العاب ستوديو',
 backup:'نسخة احتياطية باك اب حفظ نقل بيانات'
 };
-var RANK=['aqsati','duyun','taqseet','bayt','tawaqqa','sarkilo','gamaeya','qisma','daftar','araba','mouna','wasselha','sihha','mayya','adhan','zakat','qada','khatma','../quran','waraqi','azima','match','ludo','penalty','domino','fatteh','english','kitabi','excel','daragat','numoo','../studio'];
+var RANK=['aqsati','duyun','taqseet','bayt','fawateer','tawaqqa','sarkilo','gamaeya','qisma','daftar','araba','mouna','wasselha','sihha','mayya','adhan','zakat','qada','khatma','../quran','waraqi','azima','match','ludo','penalty','domino','fatteh','english','kitabi','excel','daragat','numoo','../studio'];
 var list=document.getElementById('list');
 var cards=[].slice.call(document.querySelectorAll('.app'));
 function hrefOf(c){var a=c.querySelector('a[href]');if(!a)return '';return a.getAttribute('href').replace(/^\.\//,'').replace(/\/+$/,'');}
