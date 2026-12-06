@@ -157,7 +157,7 @@ function billSheet(id){
   var b=null,i;
   for(i=0;i<S.bills.length;i++)if(S.bills[i].id===id)b=S.bills[i];
   var isNew=!b;
-  b=b||{n:"",cat:"كهربا",due:1,amt:""};
+  b=b||{n:"",cat:"تاني",due:1,amt:""};
   var cats=CATS.map(function(c){return '<button type="button" data-c="'+esc(c[0])+'"'+(c[0]===b.cat?' class="on"':'')+'>'+esc(c[0])+'</button>'}).join("");
   openSheet('<h3>'+(isNew?"فاتورة جديدة":"تعديل «"+esc(b.n)+"»")+'</h3>'
     +'<label class="f">اسم الفاتورة<input id="fN" maxlength="40" value="'+esc(b.n)+'" placeholder="مثال: كهربا الشقة"></label>'
@@ -167,7 +167,11 @@ function billSheet(id){
     +'<div class="row"><button class="btn sec" id="bCancel">إلغاء</button><button class="btn" id="bSave">'+(isNew?"ضيفها":"احفظ")+'</button></div>'
     +(isNew?"":'<button class="btn sec" id="bDel" style="margin-top:10px;color:var(--red);border-color:var(--red)">امسح الفاتورة</button>'));
   var cur=b.cat;
-  $("#fC").onclick=function(e){var t=e.target.closest("[data-c]");if(!t)return;cur=t.getAttribute("data-c");Array.prototype.forEach.call($("#fC").children,function(x){x.className=x===t?"on":""})};
+  $("#fC").onclick=function(e){var t=e.target.closest("[data-c]");if(!t)return;cur=t.getAttribute("data-c");picked=true;Array.prototype.forEach.call($("#fC").children,function(x){x.className=x===t?"on":""})};
+  var picked=!isNew;
+  var guess=function(v){var t=String(v||"");if(/كهرب|نور|عداد/.test(t))return "كهربا";if(/غاز|انبوبة|أنبوبة|بوتاجاز/.test(t))return "غاز";if(/مي[هة]|مياه|ميه|مية/.test(t))return "ميه";if(/نت|انترنت|إنترنت|راوتر|دش|واي ?فاي|wifi/i.test(t))return "نت";if(/تليفون|موبايل|خط|فودافون|اتصالات|اورنج|وي|فون/i.test(t))return "تليفون";return "تاني";};
+  var setCat=function(c){cur=c;Array.prototype.forEach.call($("#fC").children,function(x){x.className=x.getAttribute("data-c")===c?"on":""})};
+  $("#fN").addEventListener("input",function(){if(picked)return;setCat(guess(this.value))});
   $("#bCancel").onclick=closeSheet;
   $("#bSave").onclick=function(){
     var n=$("#fN").value.trim(),d=Math.round(num($("#fD").value)),a=num($("#fA").value);
