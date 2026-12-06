@@ -115,8 +115,9 @@ var CATS=[["كهربا","#b8860b"],["غاز","#b3261e"],["ميه","#0b6ea8"],["�
 var S={v:1,bills:[],meters:[]};
 var $=function(s,r){return (r||document).querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ad(n){return ar(n).replace(/\./g,"٫")}
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
-function num(v){var s=String(v==null?"":v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[^0-9.]/g,"");var f=parseFloat(s);return isFinite(f)?f:NaN}
+function num(v){var s=String(v==null?"":v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/٫/g,".").replace(/[^0-9.]/g,"");var f=parseFloat(s);return isFinite(f)?f:NaN}
 function money(n){if(!isFinite(n))return "—";var r=Math.round(n*100)/100;return ar(String(r%1===0?r:r.toFixed(2)))+" ج.م"}
 function pl(n,one,two,few,many){n=Math.abs(n);if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return ar(n)+" "+few;return ar(n)+" "+many}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -163,8 +164,8 @@ function billSheet(id){
   openSheet('<h3>'+(isNew?"فاتورة جديدة":"تعديل «"+esc(b.n)+"»")+'</h3>'
     +'<label class="f">اسم الفاتورة<input id="fN" maxlength="40" value="'+esc(b.n)+'" placeholder="مثال: كهربا الشقة"></label>'
     +'<div style="font-size:13px;color:var(--ink2);font-weight:700;margin:0 0 4px">النوع</div><div class="cats" id="fC">'+cats+'</div>'
-    +'<label class="f">يوم الاستحقاق في الشهر<input id="fD" inputmode="numeric" maxlength="2" value="'+esc(b.due)+'" placeholder="مثال: ١٥"></label>'
-    +'<label class="f">المبلغ المعتاد<input id="fA" inputmode="decimal" value="'+(b.amt===""?"":esc(b.amt))+'" placeholder="مثال: ٣٢٠"></label>'
+    +'<label class="f">يوم الاستحقاق في الشهر<input id="fD" inputmode="numeric" maxlength="2" value="'+ar(esc(b.due))+'" placeholder="مثال: ١٥"></label>'
+    +'<label class="f">المبلغ المعتاد<input id="fA" inputmode="decimal" value="'+(b.amt===""?"":ad(esc(b.amt)))+'" placeholder="مثال: ٣٢٠"></label>'
     +'<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13.5px;color:var(--ink2)"><input type="checkbox" id="fL" style="width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)"'+(+b.lead===2?' checked':'')+'><label for="fL" style="font-weight:700">فكّرني قبل الميعاد بيومين بدل يوم</label></div>'
     +'<div class="row"><button class="btn sec" id="bCancel">إلغاء</button><button class="btn" id="bSave">'+(isNew?"ضيفها":"احفظ")+'</button></div>'
     +(isNew?"":'<button class="btn sec" id="bDel" style="margin-top:10px;color:var(--red);border-color:var(--red)">امسح الفاتورة</button>'));
@@ -198,7 +199,7 @@ function paySheet(id){
   if(!b)return;
   var k=mk(),p=paid(b,k);
   openSheet('<h3>دفعت «'+esc(b.n)+'»؟</h3>'
-    +'<label class="f">المبلغ اللي دفعته<input id="pA" inputmode="decimal" value="'+esc(p?p.amt:b.amt)+'"></label>'
+    +'<label class="f">المبلغ اللي دفعته<input id="pA" inputmode="decimal" value="'+ad(esc(p?p.amt:b.amt))+'"></label>'
     +'<div class="row"><button class="btn sec" id="pCancel">إلغاء</button><button class="btn" id="pSave">سجّل الدفع</button></div>'
     +(p?'<button class="btn sec" id="pUndo" style="margin-top:10px">شيل تسجيل الدفع</button>':""));
   $("#pCancel").onclick=closeSheet;
@@ -217,8 +218,8 @@ function meterSheet(id){
   m=m||{n:"",price:"",prev:"",hist:[]};
   openSheet('<h3>'+(isNew?"عداد جديد":"فحص «"+esc(m.n)+"»")+'</h3>'
     +'<label class="f">اسم العداد<input id="mN" maxlength="30" value="'+esc(m.n)+'" placeholder="مثال: عداد الكهربا"></label>'
-    +'<label class="f">سعر الوحدة (انت اللي بتكتبه)<input id="mP" inputmode="decimal" value="'+(m.price===""?"":esc(m.price))+'" placeholder="مثال: ١.٤٥"></label>'
-    +'<label class="f">القراية اللي قبلها<input id="mB" inputmode="decimal" value="'+(m.prev===""?"":esc(m.prev))+'" placeholder="آخر قراية عندك"></label>'
+    +'<label class="f">سعر الوحدة (انت اللي بتكتبه)<input id="mP" inputmode="decimal" value="'+(m.price===""?"":ad(esc(m.price)))+'" placeholder="مثال: ١.٤٥"></label>'
+    +'<label class="f">القراية اللي قبلها<input id="mB" inputmode="decimal" value="'+(m.prev===""?"":ad(esc(m.prev)))+'" placeholder="آخر قراية عندك"></label>'
     +'<label class="f">القراية الحالية<input id="mC" inputmode="decimal" placeholder="القراية اللي في الفاتورة"></label>'
     +'<label class="f">المبلغ اللي الشركة طالبته (اختياري)<input id="mA" inputmode="decimal" placeholder="علشان نقارن"></label>'
     +'<div class="calc" id="mOut"></div>'
