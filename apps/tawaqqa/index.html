@@ -117,7 +117,7 @@ function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=
 function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 var LGS=[["egypt","المصري"],["eng.1","الإنجليزي"],["esp.1","الإسباني"],["ita.1","الإيطالي"],["ger.1","الألماني"],["fra.1","الفرنسي"],["ksa.1","السعودي"],["por.1","البرتغالي"],["ned.1","الهولندي"],["tur.1","التركي"],["bel.1","البلجيكي"],["sco.1","الاسكتلندي"],["bra.1","البرازيلي"],["arg.1","الأرجنتيني"],["rsa.1","جنوب أفريقيا"],["uefa.champions","أبطال أوروبا"],["uefa.europa","الدوري الأوروبي"],["uefa.europa.conf","دوري المؤتمر"],["uefa.nations","دوري الأمم"],["caf.champions","أبطال أفريقيا"],["caf.confed","الكونفدرالية"],["caf.nations","أمم أفريقيا"],["conmebol.libertadores","ليبرتادوريس"],["afc.champions","أبطال آسيا"],["fifa.world","كأس العالم"],["fifa.worldq.caf","تصفيات المونديال: أفريقيا"],["fifa.worldq.uefa","تصفيات المونديال: أوروبا"],["fifa.friendly","وديات دولية"]];
 var API="https://site.api.espn.com/apis/site/v2/sports/soccer/",SKEY="tawaqqa.slate.v2";
-var KM={},LIST=[],lastUpd=0,EGL=[],egUpd=0,netErr=false,loading=false;
+var KM={},LIST=[],lastUpd=0,EGL=[],egUpd=0,netErr=false,delayed=false,loading=false;
 function lgName(c){for(var i=0;i<LGS.length;i++)if(LGS[i][0]===c)return LGS[i][1];return"";}
 function ymd(d){return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0");}
 function strength(c){var rec=(c.records&&c.records[0]&&c.records[0].summary)||"",m=rec.match(/^(\d+)-(\d+)-(\d+)/),ppg=1.4;
@@ -378,15 +378,20 @@ function loadCache(){try{var o=JSON.parse(localStorage.getItem(SKEY)||"null");if
 function tmo(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null);},ms);})]);}
 function refresh(){
   if(loading)return;loading=true;var jobs=[],now=new Date();
-  if(authState==="in"&&!(lastUpd&&LIST.length&&Date.now()-lastUpd<60000))jobs.push(api("/fixtures",{}).then(function(j){return (j&&j.list)||[];}).catch(function(){return null;}));
+  var wkIn=authState==="in"&&!(lastUpd&&LIST.length&&Date.now()-lastUpd<60000);
+  if(wkIn)jobs.push(api("/fixtures",{}).then(function(j){return (j&&j.list)||[];}).catch(function(){return null;}));
   var _mkLoad=function(tr){fetch(WK+"/market",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json();}).then(function(j){var _mj=JSON.stringify((j&&j.list)||[]);if(_mj!==MKTJ){MKTJ=_mj;MKT=(j&&j.list)||[];mktApply();render();}if(!((j&&j.list)||[]).length&&tr>0)setTimeout(function(){_mkLoad(tr-1);},5000);}).catch(function(){if(tr>0)setTimeout(function(){_mkLoad(tr-1);},5000);});};_mkLoad(2);
   LGS.forEach(function(l){if(l[0]==="egypt"){jobs.push((EGL.length&&Date.now()-egUpd<3e5)?Promise.resolve(EGL):api("/fixtures",{}).then(function(j){EGL=((j&&j.list)||[]).filter(function(m){return m.lg==="egypt";});egUpd=Date.now();return EGL;}).catch(function(){return EGL.length?EGL:null;}));return;}for(var k=0;k<3;k++)jobs.push(fetchDay(l[0],new Date(now.getTime()+k*864e5)).catch(function(){return null;}));});
   if(!LIST.length)jobs.forEach(function(j){j.then(function(r){if(r&&r.length&&!LIST.length&&loading){LIST=r.filter(function(m){return m.t>=Date.now()-6*36e5;}).sort(function(a,b){return a.t-b.t;});LIST.forEach(function(m){KM[m.id]=m;});render();}});});
   jobs=jobs.map(function(j){return tmo(j,7000);});
-  Promise.all(jobs).then(function(rs){var ok=0,out=[],seen={};rs.forEach(function(r){if(r){ok++;r.forEach(function(m){if(!seen[m.id]){seen[m.id]=1;out.push(m);}});}});
+  Promise.all(jobs).then(function(rs){
+    var nonEg=0;rs.forEach(function(r){if(r)r.forEach(function(m){if(m.lg!=="egypt")nonEg++;});});
+    if(nonEg===0&&authState==="in"&&!wkIn)return tmo(api("/fixtures",{}).then(function(j){return (j&&j.list)||[];}).catch(function(){return null;}),7000).then(function(x){return x&&x.length?rs.concat([x]):rs;});
+    return rs;
+  }).then(function(rs){var ok=0,out=[],seen={};rs.forEach(function(r){if(r){ok++;r.forEach(function(m){if(!seen[m.id]){seen[m.id]=1;out.push(m);}});}});
     loading=false;
-    if(ok===0){netErr=true;render();return;}
-    netErr=false;var lo=Date.now()-6*36e5,hi=Date.now()+48*36e5;
+    if(ok===0||!out.length){netErr=true;delayed=ok>0;render();return;}
+    netErr=false;delayed=false;var lo=Date.now()-6*36e5,hi=Date.now()+48*36e5;
     out=out.filter(function(m){return m.t>=lo&&m.t<=(m.lg==="egypt"?Date.now()+7*864e5:hi);}).sort(function(a,b){return (a.done?1:0)-(b.done?1:0)||(a.done?b.t-a.t:a.t-b.t);}).slice(0,160);
     out.forEach(function(m){var pv=KM[m.id];if(pv&&m.state==="in"&&pv.state==="in"&&(pv.hg!==m.hg||pv.ag!==m.ag)){if(document.hidden||(lastUpd&&Date.now()-lastUpd>25000))GW[m.id]={s:m.hg+" - "+m.ag,shown:0};GA[m.id]=Date.now();GF[m.id]=Date.now();try{var ov={};ov[m.id]=m;(st.bets||[]).forEach(function(b){if(b.status==='pending'&&(b.sel||[]).some(function(q){return q.m===m.id;})&&!betOk(b)&&betOk(b,ov))BF[b.id]=Date.now();});}catch(e){}}});
     LIST=out;lastUpd=Date.now();out.forEach(function(m){KM[m.id]=m;});try{mktApply();}catch(e){}
@@ -798,7 +803,7 @@ function slipRaw(){return slip.reduce(function(a,s){return a*qodd(s);},1);}
 function viewToday(){
   var onb='';try{if(loaded&&!(st.bets&&st.bets.length)&&!localStorage.getItem('tawaqqa.onb'))onb='<div class="match" style="border-color:var(--gold)"><b>أهلاً في توقّع، معاك '+fp(st.bal)+' نقطة مجانية</b><ol style="margin:8px 18px 4px;padding:0;line-height:1.9;font-size:14px;list-style-type:arabic-indic"><li>دوس على رقم تحت أي ماتش. 1 = فوز صاحب الأرض، 2 = فوز الضيف. كل ما الرقم أكبر، التوقع أصعب والنقاط لو صح أكتر.</li><li>اكتب كام نقطة تلعب بيها وأكّد.</li><li>استنى نتيجة الماتش الحقيقي والنقاط بتتحسب لوحدها.</li></ol><div class="note" style="margin:4px 0 2px">النجمة بتتابع الفريق، والجرس بيفكرك قبل ما التوقع يقفل.</div><div class="note" style="margin:4px 0 8px">النقاط للعب بس ومالهاش قيمة.</div><div style="display:flex;gap:8px"><button class="btn gold" data-onbq style="flex:1">أول توقع في 5 ثواني</button><button class="btn" data-onb>فهمت</button></div><button class="btn" data-onbgo style="width:100%;margin-top:8px;height:36px;font-size:13px">أنا هختار بنفسي، وريني ماتش</button></div>';}catch(e){}
   var now=Date.now(),h=onb+(st.banned?'<div class="note" style="margin-top:0;color:var(--red,#c62828);border-color:var(--red,#c62828)">تم إيقاف هذا الحساب. لو تعتقد إن ده خطأ، تواصل مع صاحب التطبيق.</div>':'')+(loaded&&st.bal<=0?'<div class="note" style="margin-top:0;color:var(--gold)">رصيدك 0 نقطة. النقاط بتتمنح من الأدمن بس، ولما تتضاف تقدر تتوقع. تقدر تتصفح المباريات والأسواق دلوقتي.</div>':"")+'<div class="note" style="margin-top:0">مباريات حقيقية قادمة من الدوريات الكبرى. الأودز محسوبة جوه اللعبة من سجل الفريق وآخر نتايجه، والتسوية بنتيجة المباراة الحقيقية (90 دقيقة).</div>';
-  if(!LIST.length)h+='<div class="match" style="text-align:center"><b>'+(netErr?"مش عارفين نجيب الماتشات دلوقتي":"بنحمّل المباريات...")+'</b>'+(netErr?'<div class="note">اتأكد إن النت شغال وجرّب تاني.</div><button class="btn gold" data-tqretry style="margin-top:8px">جرّب تاني</button>':'<div class="note">لحظة.</div>')+'</div>';
+  if(!LIST.length)h+='<div class="match" style="text-align:center"><b>'+(netErr?(delayed?"النتايج اتأخرت":"مش عارفين نجيب الماتشات دلوقتي"):"بنحمّل المباريات...")+'</b>'+(netErr?'<div class="note">'+(delayed?'مصدر المباريات رجع فاضي دلوقتي. جرّب تاني بعد شوية.':'اتأكد إن النت شغال وجرّب تاني.')+'</div><button class="btn gold" data-tqretry style="margin-top:8px">جرّب تاني</button>':'<div class="note">لحظة.</div>')+'</div>';
   function reqCard(){if(!loaded||st.admin)return "";var r=st.req,day=864e5;
     if(r&&r.status==="pending")return '<div class="note" style="margin-top:0;color:var(--gold)">طلب النقاط بتاعك مستني موافقة صاحب التطبيق.</div>';
     var o=r&&r.status==="approved"&&Date.now()-r.dts<day?'<div class="note" style="margin-top:0;color:var(--win)">اتضاف لك '+fp(r.granted)+' نقطة من طلبك.</div>':r&&r.status==="rejected"&&Date.now()-r.dts<day?'<div class="note" style="margin-top:0">طلبك الأخير اترفض.</div>':'';
@@ -807,7 +812,7 @@ function viewToday(){
   var pn=(st.bets||[]).filter(function(b){return b.status==="pending";}).length;
   h+=srBanner();
   if(loaded&&pn)h+='<button class="match" data-tab="bets" style="width:100%;text-align:right;color:var(--ink);font:inherit;cursor:pointer">عندك <b style="color:var(--gold)">'+pn+'</b> توقع مستني نتيجة ‹</button>';
-  if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">مفيش اتصال دلوقتي، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما النت يرجع.</div>';
+  if(LIST.length&&netErr)h+='<div class="note" style="margin-top:0;color:var(--gold)">'+(delayed?'النتايج اتأخرت دلوقتي':'مفيش اتصال دلوقتي')+'، بتشوف آخر مباريات اتحمّلت'+(lastUpd?' ('+hhmm(lastUpd)+')':'')+'. هتتحدث لوحدها لما '+(delayed?'المصدر يرجع':'النت يرجع')+'.</div>';
   if(loaded&&LIST.length&&!netErr&&!LIST.some(function(m){return canBet(m,now)}))h+='<div class="note" style="margin-top:0">مفيش ماتشات مفتوحة للتوقع دلوقتي. الماتشات الجديدة بتنزل هنا أول بأول.</div>';
   if(LIST.length)h+=chipsRow();
   if(LIST.length&&!TQ&&!(lgF==="all"&&todayCard()))h+=todayLine();
