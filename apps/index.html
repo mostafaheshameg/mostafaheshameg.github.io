@@ -850,13 +850,13 @@ apply();
     var d=0,c=0,i,x;
     for(i=0;i<30;i++){x=o.juz[i];if(!x||typeof x!=='object')return null;if(x.d)d++;else if(x.w)c++;}
     if(!d&&!c)return null;
-    return {k:'khatma',n:'ختمة',d:ai(Math.round(d/30*100))+'٪'};
+    return {k:'khatma',n:'ختمة',g:'f',pct:Math.round(d/30*100),d:ai(Math.round(d/30*100))+'٪'};
   }
   /* aqsati.v1 -> {plans:[{total,down,feePct,months,paid:[amounts]}]} */
   function aqsati(){
     var o=rd('aqsati.v1');
     if(!o||!Array.isArray(o.plans)||!o.plans.length)return null;
-    var left=0,i,q,m,p,monthly,paid,full,v;
+    var left=0,i,q,m,p,monthly,paid,full,v,totM=0,totP=0;
     for(i=0;i<o.plans.length;i++){
       p=o.plans[i];if(!p||typeof p!=='object')return null;
       m=Math.max(1,+p.months||1);
@@ -868,26 +868,26 @@ apply();
         if(v===true)v=monthly;else if(v===false||v==null)v=0;else v=Math.max(0,Math.min(monthly,+v||0));
         if(v>=monthly-0.5)full++;
       }
-      left+=Math.max(0,m-full);
+      left+=Math.max(0,m-full);totM+=m;totP+=full;
     }
     if(left<=0)return null;
     var t = left===1 ? 'فاضل قسط واحد'
           : left===2 ? 'فاضل قسطين'
           : 'فاضل '+ai(left)+(left<=10?' أقساط':' قسط');
-    return {k:'aqsati',n:'أقساطي',d:t};
+    return {k:'aqsati',n:'أقساطي',g:'m',pct:totM?Math.round(totP/totM*100):0,d:t};
   }
   /* duyun.v1 -> {people:[{id,n}], en:[{p:personId,a:amount}]} */
   function duyun(){
     var o=rd('duyun.v1');
     if(!o||!Array.isArray(o.people)||!Array.isArray(o.en))return null;
-    var bal={},i,e,k,n=0;
+    var bal={},i,e,k,n=0,started=0,settled=0;
     for(i=0;i<o.en.length;i++){e=o.en[i];if(!e||typeof e!=='object'||e.p==null)return null;bal[e.p]=(bal[e.p]||0)+(+e.a||0);}
-    for(k in bal){if(bal.hasOwnProperty(k)&&Math.round(bal[k]*100)/100!==0)n++;}
+    for(k in bal){if(!bal.hasOwnProperty(k))continue;started++;if(Math.round(bal[k]*100)/100!==0)n++;else settled++;}
     if(!n)return null;
     var t = n===1 ? 'حساب واحد مفتوح'
           : n===2 ? 'حسابين مفتوحين'
           : ai(n)+(n<=10?' حسابات مفتوحة':' حساب مفتوح');
-    return {k:'duyun',n:'دفتر الديون',d:t};
+    return {k:'duyun',n:'دفتر الديون',g:'m',pct:started?Math.round(settled/started*100):0,d:t};
   }
   /* english.v1 -> {v:1, wl:{word:1}} */
   function english(){
@@ -899,7 +899,7 @@ apply();
     var t = n===1 ? 'كلمة واحدة'
           : n===2 ? 'كلمتين'
           : ai(n)+(n<=10?' كلمات':' كلمة');
-    return {k:'english',n:'إنجليزي بسهولة',d:t};
+    return {k:'english',n:'إنجليزي بسهولة',g:'m',pct:null,d:t};
   }
   function all(){
     var arr=[khatma(),aqsati(),duyun(),english()],m={},i,x;
@@ -935,6 +935,7 @@ apply();
   }
   var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
   var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
+  window.hubProgress=all;
   window.addEventListener('pageshow',draw);
   draw();
 })();
@@ -982,8 +983,35 @@ apply();
     var days=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/86400000);
     return ((days%D.length)+D.length)%D.length;
   }
+  function ai(x){return String(x).replace(/[0-9]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[+c];});}
+  function descOf(k){
+    var a=document.querySelector('.app a.app-link[href="'+k+'/"]');
+    if(!a)return '';
+    var c=a.closest('.app'),d=c&&c.querySelector('.desc');
+    return d?d.textContent.trim():'';
+  }
+  /* تطبيق بدأه ولسه مخلصوش: التقدّم ١٠٪ أو أكتر وأقل من ١٠٠٪ — الأحدث فتحًا بس */
+  function pending(){
+    var P=(window.hubProgress?window.hubProgress():null)||{},r={},best=null,bk='',k,x;
+    try{r=JSON.parse(localStorage.getItem('hub.recent')||'{}')||{};}catch(e){}
+    for(k in P){
+      if(!P.hasOwnProperty(k))continue;
+      x=P[k];
+      if(x.pct==null||x.pct<10||x.pct>=100)continue;
+      if(!best||((r[k]&&+r[k].t)||0)>((r[bk]&&+r[bk].t)||0)){best=x;bk=k;}
+    }
+    return best;
+  }
   function draw(){
     if(filtering()){box.hidden=true;return;}
+    var p=pending();
+    if(p){
+      box.innerHTML='<div class="tdbox"><div class="tdh">كمّل اللي بدأته</div>'
+        +'<div class="tdline">'+esc(p.n)+' '+(p.g==='f'?'ناقصة':'ناقص')+' '+ai(100-p.pct)+'٪</div>'
+        +'<div class="tdsub">'+esc(descOf(p.k))+'</div>'
+        +'<div class="tdapps"><a class="tda tdm" href="'+esc(p.k)+'/">افتحه</a></div></div>';
+      box.hidden=false;return;
+    }
     var it=D[dayIndex()];
     box.innerHTML='<div class="tdbox"><div class="tdh">تطبيق النهارده</div>'
       +'<div class="tdline">'+esc(it[1])+'</div>'
@@ -993,6 +1021,7 @@ apply();
   }
   var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
   var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
+  window.addEventListener('pageshow',draw);
   draw();
 })();
 </script>
