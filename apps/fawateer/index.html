@@ -165,6 +165,7 @@ function billSheet(id){
     +'<div style="font-size:13px;color:var(--ink2);font-weight:700;margin:0 0 4px">النوع</div><div class="cats" id="fC">'+cats+'</div>'
     +'<label class="f">يوم الاستحقاق في الشهر<input id="fD" inputmode="numeric" maxlength="2" value="'+esc(b.due)+'" placeholder="مثال: ١٥"></label>'
     +'<label class="f">المبلغ المعتاد<input id="fA" inputmode="decimal" value="'+(b.amt===""?"":esc(b.amt))+'" placeholder="مثال: ٣٢٠"></label>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13.5px;color:var(--ink2)"><input type="checkbox" id="fL" style="width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)"'+(+b.lead===2?' checked':'')+'><label for="fL" style="font-weight:700">فكّرني قبل الميعاد بيومين بدل يوم</label></div>'
     +'<div class="row"><button class="btn sec" id="bCancel">إلغاء</button><button class="btn" id="bSave">'+(isNew?"ضيفها":"احفظ")+'</button></div>'
     +(isNew?"":'<button class="btn sec" id="bDel" style="margin-top:10px;color:var(--red);border-color:var(--red)">امسح الفاتورة</button>'));
   var cur=b.cat;
@@ -179,8 +180,9 @@ function billSheet(id){
     if(!n){toast("اكتب اسم الفاتورة");return}
     if(!(d>=1&&d<=31)){toast("يوم الاستحقاق من ١ لـ٣١");return}
     if(!(a>=0)){toast("اكتب المبلغ");return}
-    if(isNew){S.bills.push({id:uid(),n:n,cat:cur,due:d,amt:a,pay:{}})}
-    else{b.n=n;b.cat=cur;b.due=d;b.amt=a}
+    var ld=$("#fL")&&$("#fL").checked?2:1;
+    if(isNew){S.bills.push({id:uid(),n:n,cat:cur,due:d,amt:a,lead:ld,pay:{}})}
+    else{b.n=n;b.cat=cur;b.due=d;b.amt=a;b.lead=ld}
     save();closeSheet();render();toast(isNew?"اتضافت «"+n+"»":"اتحفظت");
   };
   if(!isNew)$("#bDel").onclick=function(){
@@ -270,10 +272,11 @@ function ntfProv(){
         var k=mk(new Date(c.getFullYear(),c.getMonth()+off,1));
         if(paid(b,k))continue;
         var d=dueDate(b,k),due=new Date(d.getFullYear(),d.getMonth(),d.getDate(),9,0,0,0);
-        var rem=new Date(due.getTime()-86400000),late=new Date(due.getTime()+86400000);
+        var lead=(+b.lead===2?2:1);
+        var rem=new Date(due.getTime()-lead*86400000),late=new Date(due.getTime()+86400000);
         var amt=money(+b.amt||0),when="الاستحقاق يوم "+ar(b.due);
-        if(rem.getTime()>now-86400000)out.push({id:"fw"+b.id+"r"+k,at:rem.getTime(),title:"فاتورة "+b.n+" بكرة",body:"المطلوب "+amt+" — "+when});
-        if(late.getTime()>now-86400000)out.push({id:"fw"+b.id+"l"+k,at:late.getTime(),title:"فاتورة "+b.n+" متأخرة",body:"المطلوب "+amt+" — كان المفروض تدفعها يوم "+ar(b.due)});
+        if(rem.getTime()>now-86400000)out.push({id:"fw"+b.id+"r"+k,at:rem.getTime(),title:"فاتورة "+b.n+(lead===2?" بعد يومين":" بكرة"),body:"المطلوب "+amt+" · "+when});
+        if(late.getTime()>now-86400000)out.push({id:"fw"+b.id+"l"+k,at:late.getTime(),title:"فاتورة "+b.n+" متأخرة",body:"المطلوب "+amt+" · كان المفروض تدفعها يوم "+ar(b.due)});
       }
     });
     return out;
@@ -297,7 +300,7 @@ function render(){
     +'<div'+(st.left>0?' class="warn"':'')+'><b>'+money(st.left)+'</b><span>فاضل</span></div>'
     +'</div>'
     +'<div class="bar"><i style="width:'+(st.exp>0?Math.min(100,Math.round(st.got/st.exp*100)):0)+'%"></i></div>'
-    +'<p class="cmp">'+(pst.got>0?("دفعت في "+mLabel(pk)+": "+money(pst.got)+(st.got>0?" — النهارده "+(st.got>pst.got?"أكتر بـ"+money(st.got-pst.got):st.got<pst.got?"أقل بـ"+money(pst.got-st.got):"نفس المبلغ"):"")):"مفيش دفعات مسجلة الشهر اللي فات.")+'</p>'
+    +'<p class="cmp">'+(pst.got>0?("دفعت في "+mLabel(pk)+": "+money(pst.got)+(st.got>0?" · النهارده "+(st.got>pst.got?"أكتر بـ"+money(st.got-pst.got):st.got<pst.got?"أقل بـ"+money(pst.got-st.got):"نفس المبلغ"):"")):"مفيش دفعات مسجلة الشهر اللي فات.")+'</p>'
     +'</div>';
 
   if(S.bills.length){
