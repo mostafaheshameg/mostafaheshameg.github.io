@@ -84,7 +84,7 @@ label.f input{width:100%;height:var(--tap);border:1px solid var(--line);border-r
 .months li .m small{display:block;font-size:11.5px;color:var(--ink3);font-weight:700;margin-top:2px}
 .months li .m{flex:1}
 .hint{font-size:12.5px;color:var(--ink3);margin-top:10px}
-.footnote{font-size:12px;color:var(--ink3);text-align:center;margin:22px 0 0}
+.footnote{font-size:12px;color:var(--ink3);text-align:center;margin:22px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;margin:0 -10px;color:inherit}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
@@ -247,7 +247,7 @@ function renderHome(){
       + '<div class="ptop"><div class="pname">'+esc(p.name)+tag+'</div><div class="pamt'+(finished?' done':'')+'">'+(finished?"خلص":money(m)+" / شهر")+'</div></div>'
       + planCalc(p)
       + (p.vendor?'<div class="psub">'+esc(p.vendor)+'</div>':'')
-      + '<div class="psub">'+pc+' من '+total+' شهر · فاضل '+money(leftAmt(p))+(n?' · الجاي '+dayLabel(n.date)+' ('+rel(n.days)+')':'')+'</div>'
+      + '<div class="psub">دفعت '+pc+' من '+total+' شهر · فاضل '+money(leftAmt(p))+(n?' · الجاي '+dayLabel(n.date)+' ('+rel(n.days)+')':'')+'</div>'
       + '<div class="bar"><i style="width:'+pct+'%"></i></div>'+pay
       + '</li>';
   }).join("")+'</ul>' : (store.plans.length?'<div class="empty"><p>مفيش نتيجة للبحث.</p></div>':"");
@@ -502,7 +502,7 @@ function bkpCheck(o){
   var bad=o.plans.some(function(p){return !p||typeof p.name!=="string"||!isFinite(+p.total);});
   if(bad)return {ok:false,msg:"في أقساط ناقصة أو مش مظبوطة في الملف"};
   var t0=store;store=Object.assign({v:1},o,{plans:o.plans});var s=totals();store=t0;
-  var rows='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>عدد الأقساط</span><b>'+bkpAi(o.plans.length)+'</b></div>'
+  var rows='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>عدد المشتريات</span><b>'+bkpAi(o.plans.length)+'</b></div>'
     +'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>القسط الشهري الكلي</span><b>'+money(s.monthly)+'</b></div>'
     +'<div style="display:flex;justify-content:space-between;padding:6px 0"><span>إجمالي المتبقي</span><b>'+money(s.left)+'</b></div>';
   return {ok:true,rows:rows};
