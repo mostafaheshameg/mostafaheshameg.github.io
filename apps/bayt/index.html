@@ -85,7 +85,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function ar(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776;}).replace(/٫/g,".").replace(/٬/g,"");}
 function num(v){var n=parseFloat(ar(v).replace(/,/g,"."));return isFinite(n)&&n>=0?n:NaN;}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
-function fmt(n){n=Math.round(n*100)/100;return ai(n.toLocaleString("en-US",{maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
+function fmt(n){n=Math.round(n*100)/100;var f=n%1!==0?2:0;return ai(n.toLocaleString("en-US",{minimumFractionDigits:f,maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
 function dim(m){return new Date(Math.floor(m/12),m%12+1,0).getDate();}
 function isP(b,m){return (st.paid[key(m)]||[]).indexOf(b.id)>=0;}
 function setP(b,m,v,amt){var k=key(m),a=(st.paid[k]||[]).filter(function(x){return x!==b.id;});if(v)a.push(b.id);st.paid[k]=a;if(!st.act[k])st.act[k]={};if(v)st.act[k][b.id]=(amt==null?(mvv(b,m)!=null?mvv(b,m):b.a):amt);else delete st.act[k][b.id];save();}
@@ -139,7 +139,7 @@ function render(){
  if(!L.length){h+='<div class="card"><h2>ابدأ بأول فاتورة</h2><p class="in">ضيف الحاجات اللي بتتدفع كل شهر: الإيجار، الكهربا، النت، الجمعية. هتتسجل مرة واحدة وتظهر كل شهر.</p><button class="btn full" data-add="1">+ فاتورة</button></div>';}
  else{
   var tot=0,left=0,n=0;L.forEach(function(b){tot+=amt(b,m);if(!isP(b,m)){left+=amt(b,m);n++;}});
-  h+='<div class="card"><div class="tots">'+(n?"لسه عليك الشهر ده":"الشهر ده خلص")+'</div><div class="tot">'+(n?fmt(left)+" ج.م":"كله اتدفع ✓")+'</div><div class="tots">'+(n?ai(n)+" من "+ai(L.length)+" فواتير · الإجمالي "+fmt(tot)+" ج.م":"إجمالي الشهر "+fmt(tot)+" ج.م")+'</div>'+(n?'':cmp(m,tot))+(m===cur()?'<div class="tots">الشهر الجاي هتدفع حوالي '+fmt(st.bills.reduce(function(x,b){return x+b.a;},0))+' ج.م</div>':'')+'</div>';
+  h+='<div class="card"><div class="tots">'+(n?"لسه عليك الشهر ده":"الشهر ده خلص")+'</div><div class="tot">'+(n?"<bdi>"+fmt(left)+" ج.م</bdi>":"كله اتدفع ✓")+'</div><div class="tots">'+(n?ai(n)+" من "+ai(L.length)+" فواتير · الإجمالي <bdi>"+fmt(tot)+" ج.م</bdi>":"إجمالي الشهر <bdi>"+fmt(tot)+" ج.م</bdi>")+'</div>'+(n?'':cmp(m,tot))+(m===cur()?'<div class="tots">الشهر الجاي هتدفع حوالي <bdi>'+fmt(st.bills.reduce(function(x,b){return x+b.a;},0))+' ج.م</bdi></div>':'')+'</div>';
   h+='<div class="card">';
   L.forEach(function(b){var p=isP(b,m),s=status(b,m),sub="يوم "+ai(dueDay(b,m))+(s==="late"?" · متأخرة":s==="today"?" · النهارده":s==="soon"?" · قريب":"");
    h+='<div class="bill'+(p?" ok":"")+(s==="late"?" late":"")+'"><button class="tick" data-tick="'+b.id+'" aria-label="'+(p?"الغي الدفع":"اتدفعت")+'">'+(p?"✓":"")+'</button><button class="t" data-edit="'+b.id+'"><b>'+esc(b.n)+'</b><span>'+sub+(b.v&&!p?" · متغيرة":"")+'</span>'+(note(b,m)?'<span class="nt">'+esc(note(b,m))+'</span>':'')+'</button>'+(b.v&&!p?'<button class="a amb" data-mv="'+b.id+'" aria-label="غيّر مبلغ الشهر ده">'+fmt(amt(b,m))+'</button>':'<span class="a">'+fmt(amt(b,m))+'</span>')+'</div>';});
@@ -165,7 +165,7 @@ function form(b){
 }
 function askMv(b,mm){
  var has=hasMv(b,mm);
- sheet('<h3>'+esc(b.n)+'</h3><label>مبلغ '+MN[mm%12]+' (ج.م)</label><input id="fm" inputmode="decimal" value="'+ai(amt(b,mm))+'"><div class="hint">التعديل ده للشهر ده بس. المبلغ الأصلي: <bdi>'+fmt(b.a)+' ج.م</bdi></div><div class="row"><button class="btn" id="fms">احفظ</button>'+(has?'<button class="btn ghost" id="fmr">رجّع للمبلغ الأصلي</button>':'<button class="btn ghost" id="fmc">لأ</button>')+'</div>');
+ sheet('<h3>'+esc(b.n)+'</h3><label>مبلغ '+MN[mm%12]+' (ج.م)</label><input id="fm" inputmode="decimal" value="'+ai(amt(b,mm))+'"><div class="hint">للشهر ده بس. الأصلي: <bdi>'+fmt(b.a)+' ج.م</bdi></div><div class="row"><button class="btn" id="fms">احفظ</button>'+(has?'<button class="btn ghost" id="fmr">رجّع للمبلغ الأصلي</button>':'<button class="btn ghost" id="fmc">لأ</button>')+'</div>');
  var i=document.getElementById("fm");i.select();
  var c=document.getElementById("fmc");if(c)c.onclick=close;
  document.getElementById("fms").onclick=function(){var a=num(i.value);if(isNaN(a)){toast("المبلغ مش واضح");return;}var k=key(mm);if(!st.mv[k])st.mv[k]={};if(a===b.a)delete st.mv[k][b.id];else st.mv[k][b.id]=a;save();close();render();};

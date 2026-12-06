@@ -74,7 +74,7 @@ function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤�
 function ar(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776;}).replace(/٫/g,".").replace(/٬/g,"");}
 function num(v){var s=ar(v).replace(/,/g,".").trim();if(s==="")return NaN;var n=parseFloat(s);return isFinite(n)&&n>=0?n:NaN;}
 function r2(n){return Math.round(n*100)/100;}
-function fmt(n){return ai(r2(n).toLocaleString("en-US",{maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
+function fmt(n){return ai(r2(n).toLocaleString("en-US",{minimumFractionDigits:(r2(n)%1!==0?2:0),maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
 function fp(n){return ai((Math.round(n*10)/10).toLocaleString("en-US",{maximumFractionDigits:1})).replace(/\./g,"٫");}
 /* o: {m:"i"|"r", c cash, d deposit, i instalment, k months, r yearly rate %, t "f" flat | "d" declining} */
 function calc(o){
