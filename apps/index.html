@@ -67,6 +67,8 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 .today .tdapps{display:flex;gap:8px;flex-wrap:wrap}
 .today a.tda{display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;padding:9px 12px;border-radius:999px;min-height:40px}
 .today a.tdm{background:var(--accent);border-color:var(--accent);color:#fff}
+a.app-link .pg{display:none;margin-top:5px;align-self:flex-start;background:var(--accent-soft);border:1px solid var(--line);color:var(--accent);font-size:11.5px;font-weight:800;line-height:1.2;padding:3px 8px;border-radius:999px;white-space:nowrap}
+a.app-link .pg.on{display:inline-block}
 .keep{margin:0 0 12px}
 .keep .kbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .keep .kh{font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.3px;margin-bottom:2px}
@@ -82,12 +84,13 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 </style>
 <style id="hubfix">@media (max-width:480px){
 .app{flex-wrap:wrap}
-a.app-link{flex:1 1 100%;display:grid;grid-template-columns:auto minmax(0,auto) 1fr;grid-template-areas:"ico name tag" "ico desc desc";column-gap:12px;row-gap:2px;align-items:center}
+a.app-link{flex:1 1 100%;display:grid;grid-template-columns:auto minmax(0,auto) 1fr;grid-template-areas:"ico name tag" "ico desc desc" "ico pg pg";column-gap:12px;row-gap:2px;align-items:center}
 a.app-link .ico{grid-area:ico}
 a.app-link .meta{display:contents}
 a.app-link .name{grid-area:name;min-width:0}
 a.app-link .desc{grid-area:desc;min-width:0;margin-top:0}
 a.app-link .tag{grid-area:tag;justify-self:start;align-self:center}
+a.app-link .pg{grid-area:pg;justify-self:start;align-self:start;margin-top:2px}
 .dlbtn{width:100%;flex-direction:row;justify-content:center;gap:8px;min-height:48px;padding:10px 12px}
 .dlbtn small{margin-inline-start:2px}
 }</style></head>
@@ -886,15 +889,47 @@ apply();
           : ai(n)+(n<=10?' حسابات مفتوحة':' حساب مفتوح');
     return {k:'duyun',n:'دفتر الديون',d:t};
   }
+  /* english.v1 -> {v:1, wl:{word:1}} */
+  function english(){
+    var o=rd('english.v1');
+    if(!o||o.v!==1||!o.wl||typeof o.wl!=='object')return null;
+    var n=0,k;
+    for(k in o.wl){if(o.wl.hasOwnProperty(k)&&o.wl[k])n++;}
+    if(!n)return null;
+    var t = n===1 ? 'كلمة واحدة'
+          : n===2 ? 'كلمتين'
+          : ai(n)+(n<=10?' كلمات':' كلمة');
+    return {k:'english',n:'إنجليزي بسهولة',d:t};
+  }
+  function all(){
+    var arr=[khatma(),aqsati(),duyun(),english()],m={},i,x;
+    for(i=0;i<arr.length;i++){x=arr[i];if(x)m[x.k]=x;}
+    return m;
+  }
+  function keyOf(a){return (a.getAttribute('href')||'').replace(/^\.\//,'').replace(/\/+$/,'');}
+  /* الشيب الصغير على كارت التطبيق نفسه */
+  function chips(M){
+    var as=document.querySelectorAll('.app a.app-link[href]'),i,a,m,old,key;
+    for(i=0;i<as.length;i++){
+      a=as[i];m=a.querySelector('.meta');if(!m)continue;
+      key=keyOf(a);old=a.querySelector('.pg');
+      if(M[key]){
+        if(!old){old=document.createElement('span');old.className='pg';m.appendChild(old);}
+        if(old.textContent!==M[key].d)old.textContent=M[key].d;
+        old.className='pg on';
+      }else if(old){old.parentNode.removeChild(old);}
+    }
+  }
   function recency(){try{var o=JSON.parse(localStorage.getItem('hub.recent')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
   function draw(){
-    if(filtering()){box.hidden=true;return;}
-    var list=[khatma(),aqsati(),duyun()].filter(Boolean);
-    if(!list.length){box.hidden=true;box.innerHTML='';return;}
+    var M=all(),keys=[],k;
+    chips(M);
+    for(k in M){if(M.hasOwnProperty(k))keys.push(k);}
+    if(filtering()||!keys.length){box.hidden=true;box.innerHTML='';return;}
     var r=recency();
-    list.sort(function(a,b){return ((r[b.k]&&+r[b.k].t)||0)-((r[a.k]&&+r[a.k].t)||0);});
+    keys.sort(function(a,b){return ((r[b]&&+r[b].t)||0)-((r[a]&&+r[a].t)||0);});
     var h='<div class="kbox"><div class="kh">كمّل اللي بدأته</div>',i,x;
-    for(i=0;i<list.length&&i<2;i++){x=list[i];h+='<a class="krow" href="'+esc(x.k)+'/"><span class="kn">'+esc(x.n)+'</span><span class="kd">'+esc(x.d)+'</span></a>';}
+    for(i=0;i<keys.length&&i<2;i++){x=M[keys[i]];h+='<a class="krow" href="'+esc(x.k)+'/"><span class="kn">'+esc(x.n)+'</span><span class="kd">'+esc(x.d)+'</span></a>';}
     h+='</div>';
     box.innerHTML=h;box.hidden=false;
   }
