@@ -101,7 +101,7 @@ function resHtml(o){
  if(allEmpty)return "";
  if(x.e)return '<div class="res3">'+esc(x.e)+'</div>';
  var more=x.extra>=0;
- return '<div class="res3">'+(o.m==="r"?'<div class="l"><span>القسط الشهري</span><b>'+fmt(x.inst)+' ج.م</b></div>':'')+'<div class="l"><span>هتدفع في الآخر</span><b>'+fmt(x.total)+' ج.م</b></div><div class="l"><span>'+(more?"أكتر من الكاش بـ":"أقل من النقدي بـ")+'</span><b>'+fmt(Math.abs(x.extra))+' ج.م</b></div><div class="l"><span>يعني</span><b>'+fp(Math.abs(x.pct))+'٪ '+(more?"زيادة":"أقل")+'</b></div></div>';
+ return '<div class="res3">'+(o.m==="r"?'<div class="l"><span>القسط الشهري</span><b><bdi>'+fmt(x.inst)+' ج.م</bdi></b></div>':'')+'<div class="l"><span>هتدفع في الآخر</span><b><bdi>'+fmt(x.total)+' ج.م</bdi></b></div><div class="l"><span>'+(more?"أكتر من الكاش بـ":"أقل من النقدي بـ")+'</span><b><bdi>'+fmt(Math.abs(x.extra))+' ج.م</bdi></b></div><div class="l"><span>يعني</span><b><bdi>'+fp(Math.abs(x.pct))+'٪</bdi> '+(more?"زيادة":"أقل")+'</b></div></div>';
 }
 function cmpHtml(){
  var a=calc(st.o[0]),b=calc(st.o[1]);
@@ -109,7 +109,7 @@ function cmpHtml(){
  var na=st.o[0].n||"الخيار أ",nb=st.o[1].n||"الخيار ب",d=r2(a.total-b.total);
  if(d===0)return '<div class="cmpc">الاتنين بنفس الإجمالي.</div>';
  var w=d<0?na:nb;
- return '<div class="cmpc">'+esc(w)+' أرخص بـ '+fmt(Math.abs(d))+' ج.م في الآخر.</div><div class="hint">المقارنة على اللي هتدفعه في الآخر بس، حتى لو السعر النقدي مختلف بين الاتنين.</div>';
+ return '<div class="cmpc">'+esc(w)+' أرخص بـ <bdi>'+fmt(Math.abs(d))+' ج.م</bdi> في الآخر.</div><div class="hint">المقارنة على اللي هتدفعه في الآخر بس، حتى لو السعر النقدي مختلف بين الاتنين.</div>';
 }
 function field(i,k,l,ph){return '<div><label for="f'+i+k+'">'+l+'</label><input id="f'+i+k+'" data-o="'+i+'" data-f="'+k+'" inputmode="decimal" placeholder="'+ph+'" aria-label="'+l+'" value="'+esc((String(st.o[i][k])==="0"||String(st.o[i][k])==="٠")?"":st.o[i][k])+'"></div>';}
 function optHtml(i){
