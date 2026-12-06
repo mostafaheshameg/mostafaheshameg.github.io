@@ -57,7 +57,7 @@ h1 img{width:30px;height:30px;border-radius:9px}
 .sheet{background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);width:100%;max-width:520px;max-height:92vh;overflow:auto}
 .sheet h3{margin:0 0 12px;font-size:17px}
 label.f{display:block;margin:0 0 10px;font-size:13px;color:var(--ink2);font-weight:700}
-label.f input,label.f select{display:block;width:100%;height:48px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
+label.f input,label.f select,input.tin{box-sizing:border-box;display:block;width:100%;height:48px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:0 12px}
 .sheet .row{display:flex;gap:8px;margin-top:12px}
 .sheet .row .btn{flex:1}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
@@ -226,12 +226,13 @@ function meterSheet(id){
   var m=null,i;for(i=0;i<S.meters.length;i++)if(S.meters[i].id===id)m=S.meters[i];
   var isNew=!m;
   m=m||{n:"",price:"",prev:"",hist:[]};
+  var src=null;if(isNew)S.meters.forEach(function(x){if(x.mode==="t"&&x.tiers&&x.tiers.length>=2)src=x});
   var mode=m.mode==="t"?"t":"p",T=(m.tiers&&m.tiers.length>=2?m.tiers:[{},{},{}]).map(function(x){return {lim:x.lim>0?x.lim:"",price:x.price==null?"":x.price}});
   openSheet('<h3>'+(isNew?"عداد جديد":"فحص «"+esc(m.n)+"»")+'</h3>'
     +'<label class="f">اسم العداد<input id="mN" maxlength="30" value="'+esc(m.n)+'" placeholder="مثال: عداد الكهربا"></label>'
     +'<div class="cats" id="mM"><button type="button" data-md="p"'+(mode==="p"?' class="on"':'')+'>سعر واحد</button><button type="button" data-md="t"'+(mode==="t"?' class="on"':'')+'>شرائح</button></div>'
     +'<div id="mPw"><label class="f">سعر الوحدة (انت اللي بتكتبه)<input id="mP" inputmode="decimal" value="'+(m.price===""||mode==="t"?"":ad(esc(m.price)))+'" placeholder="مثال: ١.٤٥"></label></div>'
-    +'<div id="mTw" style="display:none"><div style="font-size:12px;color:var(--ink2);font-weight:700;margin:0 0 6px">اكتب الحد وسعر كل شريحة زي ما هي في فاتورتك. الحد بيتحسب من أول العداد.</div><div id="mTl"></div><button type="button" class="btn sec" id="tAdd" style="height:40px;margin:0 0 10px">+ شريحة</button></div>'
+    +'<div id="mTw" style="display:none"><div style="font-size:12px;color:var(--ink2);font-weight:700;margin:0 0 6px">اكتب الحد وسعر كل شريحة زي ما هي في فاتورتك. الحد بيتحسب من أول العداد.</div>'+(src?'<button type="button" class="btn sec" id="tUse" style="height:40px;margin:0 0 10px">استخدم شرائح آخر عداد</button>':'')+'<div id="mTl"></div><button type="button" class="btn sec" id="tAdd" style="height:40px;margin:0 0 10px">+ شريحة</button></div>'
     +'<label class="f">القراية اللي قبلها<input id="mB" inputmode="decimal" value="'+(m.prev===""?"":ad(esc(m.prev)))+'" placeholder="آخر قراية عندك"></label>'
     +'<label class="f">القراية الحالية<input id="mC" inputmode="decimal" placeholder="القراية اللي في الفاتورة"></label>'
     +'<label class="f">المبلغ اللي الشركة طالبته (اختياري)<input id="mA" inputmode="decimal" placeholder="علشان نقارن"></label>'
@@ -239,14 +240,15 @@ function meterSheet(id){
     +'<div class="row"><button class="btn sec" id="mCancel">إلغاء</button><button class="btn" id="mSave">'+(isNew?"ضيف العداد":"احفظ القراية")+'</button></div>'
     +(isNew?"":'<button class="btn sec" id="mDel" style="margin-top:10px;color:var(--red);border-color:var(--red)">امسح العداد</button>'));
   function drawT(){
-    var n=T.length,h="";
+    var n=T.length,IS='margin:0;min-width:0',h='<div style="display:flex;gap:8px;font-size:12px;color:var(--ink2);font-weight:700;margin:0 0 4px"><span style="flex:1">لحد كام وحدة</span><span style="flex:1">سعر الوحدة</span></div>';
     T.forEach(function(x,i){var last=i===n-1;
-      h+='<div style="display:flex;gap:8px;align-items:flex-end">'
-        +(last?'<div class="f" style="flex:1;margin:0 0 10px;font-size:13px;color:var(--ink2);font-weight:700;padding-bottom:14px">الشريحة '+ar(i+1)+': فوق كده</div>'
-              :'<label class="f" style="flex:1">الشريحة '+ar(i+1)+': لحد<input data-ti="'+i+'" data-tf="lim" inputmode="decimal" value="'+(x.lim===""?"":ad(esc(x.lim)))+'"></label>')
-        +'<label class="f" style="flex:1">السعر<input data-ti="'+i+'" data-tf="price" inputmode="decimal" value="'+(x.price===""?"":ad(esc(x.price)))+'"></label>'
-        +(n>2?'<button type="button" data-td="'+i+'" aria-label="احذف الشريحة '+ar(i+1)+'" style="flex:none;width:40px;height:48px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--red);font:inherit;font-size:18px;cursor:pointer">×</button>':'')
-        +'</div>'});
+      h+='<div style="margin:0 0 10px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink2);font-weight:800;margin:0 0 3px"><span>الشريحة '+ar(i+1)+'</span>'
+        +(n>2?'<button type="button" data-td="'+i+'" aria-label="احذف الشريحة '+ar(i+1)+'" style="border:0;background:none;color:var(--red);font:inherit;font-size:12px;font-weight:800;padding:4px 0;cursor:pointer">حذف</button>':'')
+        +'</div><div style="display:flex;gap:8px">'
+        +(last?'<div style="flex:1;min-width:0"><div style="height:48px;display:flex;align-items:center;padding:0 12px;border:1px dashed var(--line);border-radius:12px;color:var(--ink2);font-weight:700;font-size:14px">فوق كده</div></div>'
+              :'<div style="flex:1;min-width:0"><input class="tin" style="'+IS+'" data-ti="'+i+'" data-tf="lim" inputmode="decimal" aria-label="حد الشريحة '+ar(i+1)+'" value="'+(x.lim===""?"":ad(esc(x.lim)))+'"></div>')
+        +'<div style="flex:1;min-width:0"><input class="tin" style="'+IS+'" data-ti="'+i+'" data-tf="price" inputmode="decimal" aria-label="سعر الشريحة '+ar(i+1)+'" value="'+(x.price===""?"":ad(esc(x.price)))+'"></div>'
+        +'</div></div>'});
     $("#mTl").innerHTML=h;
     $("#tAdd").style.display=n>=6?"none":"";
   }
@@ -297,6 +299,7 @@ function meterSheet(id){
   drawT();
   $("#mTl").addEventListener("input",function(e){var t=e.target;if(t.getAttribute("data-ti")==null)return;T[+t.getAttribute("data-ti")][t.getAttribute("data-tf")]=t.value;calc()});
   $("#mTl").addEventListener("click",function(e){var d=e.target.closest("[data-td]");if(!d||T.length<=2)return;T.splice(+d.getAttribute("data-td"),1);drawT();calc()});
+  var tu=$("#tUse");if(tu)tu.onclick=function(){T=src.tiers.map(function(x){return {lim:x.lim>0?x.lim:"",price:x.price}});drawT();calc()};
   $("#tAdd").onclick=function(){if(T.length>=6)return;T.push({lim:"",price:""});drawT();calc()};
   function setMode(v){mode=v;$("#mPw").style.display=v==="p"?"":"none";$("#mTw").style.display=v==="t"?"":"none";Array.prototype.forEach.call($("#mM").children,function(x){x.className=x.getAttribute("data-md")===v?"on":""});calc()}
   $("#mM").onclick=function(e){var t=e.target.closest("[data-md]");if(t)setMode(t.getAttribute("data-md"))};
