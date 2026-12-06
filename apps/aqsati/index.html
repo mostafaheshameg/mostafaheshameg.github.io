@@ -137,6 +137,7 @@ var store={v:1,plans:[]};
 var nf=new Intl.NumberFormat("ar-EG");
 function money(n){ return nf.format(Math.round(Math.abs(n)))+" ج.م"; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function an(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[+c]});}
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function load(){ try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&Array.isArray(o.plans)){
   /* القديم كان true/false لكل شهر. بقى مبلغ: true = القسط كامل، false = صفر. */
@@ -247,7 +248,7 @@ function renderHome(){
       + '<div class="ptop"><div class="pname">'+esc(p.name)+tag+'</div><div class="pamt'+(finished?' done':'')+'">'+(finished?"خلص":money(m)+" / شهر")+'</div></div>'
       + planCalc(p)
       + (p.vendor?'<div class="psub">'+esc(p.vendor)+'</div>':'')
-      + '<div class="psub">دفعت '+pc+' من '+total+' شهر · فاضل '+money(leftAmt(p))+(n?' · الجاي '+dayLabel(n.date)+' ('+rel(n.days)+')':'')+'</div>'
+      + '<div class="psub">دفعت <bdi>'+an(pc)+'</bdi> من <bdi>'+an(total)+'</bdi> شهر · فاضل <bdi>'+money(leftAmt(p))+'</bdi>'+(n?' · الجاي '+dayLabel(n.date)+' ('+rel(n.days)+')':'')+'</div>'
       + '<div class="bar"><i style="width:'+pct+'%"></i></div>'+pay
       + '</li>';
   }).join("")+'</ul>' : (store.plans.length?'<div class="empty"><p>مفيش نتيجة للبحث.</p></div>':"");
@@ -401,7 +402,7 @@ function renderPlan(id){
     rows+='<li class="'+(on?"paid":"")+(part?" part":"")+'" data-month="'+i+'"><span class="tick">'+(part?"◐":"✓")+'</span><span class="m">'+esc(monthLabel(p.start,i))+(part?'<small>دفعت '+money(a)+' · فاضل '+money(Math.max(0,m-a))+'</small>':'')+'</span><span>'+money(m)+'</span></li>';
   }
   openSheet('<h3>'+esc(p.name)+'</h3>'
-    + '<div class="preview">القسط الشهري <b>'+money(m)+'</b>'+planCalc(p)+'<br>مدفوع '+pc+' من '+total+' · دفعت '+money(paidSum(p))+' من '+money(planTotal(p))+' · فاضل '+money(leftAmt(p))+'<div style="height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px"><i style="display:block;height:100%;width:'+Math.round(pc/total*100)+'%;background:var(--accent)"></i></div>'+(pc>=total?'خلّصت القسط كله':'آخر قسط: '+esc(monthLabel(p.start,total-1)))+'</div>'
+    + '<div class="preview">القسط الشهري <b>'+money(m)+'</b>'+planCalc(p)+'<br>مدفوع <bdi>'+an(pc)+'</bdi> من <bdi>'+an(total)+'</bdi> · دفعت <bdi>'+money(paidSum(p))+'</bdi> من <bdi>'+money(planTotal(p))+'</bdi> · فاضل <bdi>'+money(leftAmt(p))+'</bdi><div style="height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 6px"><i style="display:block;height:100%;width:'+Math.round(pc/total*100)+'%;background:var(--accent)"></i></div>'+(pc>=total?'خلّصت القسط كله':'آخر قسط: '+esc(monthLabel(p.start,total-1)))+'</div>'
     + (p.vendor||p.note?'<div class="hint" style="margin:0 0 10px">'+(p.vendor?esc(p.vendor):"")+(p.vendor&&p.note?" · ":"")+(p.note?esc(p.note):"")+'</div>':'')
     + '<div class="hint" style="margin:0 0 10px">يوم الاستحقاق كل شهر: '+(+p.dueDay||1)+'</div>'
     + (function(){var left=total-pc,fee=+p.feePct||0;if(left<1||!(fee>0))return "";var rem=m*left,feePart=rem*fee/(100+fee);
