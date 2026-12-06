@@ -43,6 +43,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'BY',system-ui,"
 .bill .t span{font-size:11.5px;color:var(--ink2)}
 .bill.ok .t b{text-decoration:line-through;color:var(--ink3)}
 .bill .a{font-weight:700;font-size:15px;white-space:nowrap}
+.bill .amb{background:none;border:0;border-bottom:1.5px dashed var(--line);border-radius:0;font-family:inherit;color:inherit;padding:6px 2px;cursor:pointer}
 .bill .nt{display:block;color:var(--ink3);font-style:italic;font-size:11px}
 .bill.late .t span{color:var(--neg);font-weight:700}
 .line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
@@ -74,11 +75,11 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 <div id="app"></div>
 <script>
 (function(){
-var KEY="bayt.v1",st={bills:[],paid:{},act:{},notes:{}},ym=cur(),el;
+var KEY="bayt.v1",st={bills:[],paid:{},act:{},notes:{},mv:{}},ym=cur(),el;
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function cur(){var d=new Date();return d.getFullYear()*12+d.getMonth();}
 function key(m){var y=Math.floor(m/12),n=m%12+1;return y+"-"+(n<10?"0":"")+n;}
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.bills)){st=o;if(!st.paid)st.paid={};if(!st.act)st.act={};if(!st.notes)st.notes={};}}}catch(e){}}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.bills)){st=o;if(!st.paid)st.paid={};if(!st.act)st.act={};if(!st.notes)st.notes={};if(!st.mv)st.mv={};}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function ar(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776;}).replace(/٫/g,".").replace(/٬/g,"");}
@@ -87,8 +88,10 @@ function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤�
 function fmt(n){n=Math.round(n*100)/100;return ai(n.toLocaleString("en-US",{maximumFractionDigits:2})).replace(/,/g,"٬").replace(/\./g,"٫");}
 function dim(m){return new Date(Math.floor(m/12),m%12+1,0).getDate();}
 function isP(b,m){return (st.paid[key(m)]||[]).indexOf(b.id)>=0;}
-function setP(b,m,v,amt){var k=key(m),a=(st.paid[k]||[]).filter(function(x){return x!==b.id;});if(v)a.push(b.id);st.paid[k]=a;if(!st.act[k])st.act[k]={};if(v)st.act[k][b.id]=(amt==null?b.a:amt);else delete st.act[k][b.id];save();}
-function amt(b,m){var k=key(m);return isP(b,m)&&st.act[k]&&st.act[k][b.id]!=null?st.act[k][b.id]:b.a;}
+function setP(b,m,v,amt){var k=key(m),a=(st.paid[k]||[]).filter(function(x){return x!==b.id;});if(v)a.push(b.id);st.paid[k]=a;if(!st.act[k])st.act[k]={};if(v)st.act[k][b.id]=(amt==null?(mvv(b,m)!=null?mvv(b,m):b.a):amt);else delete st.act[k][b.id];save();}
+function mvv(b,m){var k=key(m);return st.mv&&st.mv[k]&&st.mv[k][b.id]!=null?st.mv[k][b.id]:null;}
+function hasMv(b,m){return mvv(b,m)!==null;}
+function amt(b,m){var k=key(m);if(isP(b,m)&&st.act[k]&&st.act[k][b.id]!=null)return st.act[k][b.id];var v=mvv(b,m);return v!==null?v:b.a;}
 function prevAmts(b,mm){
  var out=[];
  for(var i=1;i<=6&&out.length<3;i++){var m=mm-i;if(isP(b,m))out.unshift(amt(b,m));}
@@ -135,11 +138,11 @@ function render(){
  h+=cmpCard(ym);
  if(!L.length){h+='<div class="card"><h2>ابدأ بأول فاتورة</h2><p class="in">ضيف الحاجات اللي بتتدفع كل شهر: الإيجار، الكهربا، النت، الجمعية. هتتسجل مرة واحدة وتظهر كل شهر.</p><button class="btn full" data-add="1">+ فاتورة</button></div>';}
  else{
-  var tot=0,left=0,n=0;L.forEach(function(b){tot+=amt(b,m);if(!isP(b,m)){left+=b.a;n++;}});
+  var tot=0,left=0,n=0;L.forEach(function(b){tot+=amt(b,m);if(!isP(b,m)){left+=amt(b,m);n++;}});
   h+='<div class="card"><div class="tots">'+(n?"لسه عليك الشهر ده":"الشهر ده خلص")+'</div><div class="tot">'+(n?fmt(left)+" ج.م":"كله اتدفع ✓")+'</div><div class="tots">'+(n?ai(n)+" من "+ai(L.length)+" فواتير · الإجمالي "+fmt(tot)+" ج.م":"إجمالي الشهر "+fmt(tot)+" ج.م")+'</div>'+(n?'':cmp(m,tot))+(m===cur()?'<div class="tots">الشهر الجاي هتدفع حوالي '+fmt(st.bills.reduce(function(x,b){return x+b.a;},0))+' ج.م</div>':'')+'</div>';
   h+='<div class="card">';
   L.forEach(function(b){var p=isP(b,m),s=status(b,m),sub="يوم "+ai(dueDay(b,m))+(s==="late"?" · متأخرة":s==="today"?" · النهارده":s==="soon"?" · قريب":"");
-   h+='<div class="bill'+(p?" ok":"")+(s==="late"?" late":"")+'"><button class="tick" data-tick="'+b.id+'" aria-label="'+(p?"الغي الدفع":"اتدفعت")+'">'+(p?"✓":"")+'</button><button class="t" data-edit="'+b.id+'"><b>'+esc(b.n)+'</b><span>'+sub+(b.v&&!p?" · متغيرة":"")+'</span>'+(note(b,m)?'<span class="nt">'+esc(note(b,m))+'</span>':'')+'</button><span class="a">'+fmt(amt(b,m))+'</span></div>';});
+   h+='<div class="bill'+(p?" ok":"")+(s==="late"?" late":"")+'"><button class="tick" data-tick="'+b.id+'" aria-label="'+(p?"الغي الدفع":"اتدفعت")+'">'+(p?"✓":"")+'</button><button class="t" data-edit="'+b.id+'"><b>'+esc(b.n)+'</b><span>'+sub+(b.v&&!p?" · متغيرة":"")+'</span>'+(note(b,m)?'<span class="nt">'+esc(note(b,m))+'</span>':'')+'</button>'+(b.v&&!p?'<button class="a amb" data-mv="'+b.id+'" aria-label="غيّر مبلغ الشهر ده">'+fmt(amt(b,m))+'</button>':'<span class="a">'+fmt(amt(b,m))+'</span>')+'</div>';});
   h+='<div class="row"><button class="btn ghost" data-add="1">+ فاتورة</button>'+(n?'<button class="btn ghost" data-share="1">ابعت اللي لسه</button>':'')+'</div></div>';
   var Y=Math.floor(m/12),yy=yr(Y);
   if(yy.t>0){h+='<div class="card"><h2>اتدفع في <bdi>'+ai(Y)+'</bdi><small class="yt">'+fmt(yy.t)+' ج.م</small></h2>';yy.rows.forEach(function(r){h+='<div class="res"><div class="line"><span>'+MN[r[0]]+'</span><b>'+fmt(r[1])+'</b></div></div>';});h+='</div>';}
@@ -149,7 +152,7 @@ function render(){
  document.getElementById("app").innerHTML=h;
 }
 function cmp(m,tot){var p=0,c=0;st.bills.forEach(function(b){if(isP(b,m-1)){p+=amt(b,m-1);c++;}});if(!c||p<=0)return "";var d=Math.round((tot-p)*100)/100;if(d===0)return '<div class="tots">زي الشهر اللي فات بالظبط</div>';return '<div class="tots">'+(d<0?"أخف":"أتقل")+" من الشهر اللي فات بـ "+fmt(Math.abs(d))+" ج.م</div>";}
-function shareTxt(){var m=ym,t="لسه عليا "+MN[m%12]+" "+ai(Math.floor(m/12))+":",sum=0;st.bills.slice().sort(function(a,b){return dueDay(a,m)-dueDay(b,m);}).forEach(function(b){if(!isP(b,m)){t+="\n- "+b.n+": "+fmt(b.a)+" ج.م (يوم "+ai(dueDay(b,m))+")";sum+=b.a;}});t+="\nالإجمالي: "+fmt(sum)+" ج.م";return t;}
+function shareTxt(){var m=ym,t="لسه عليا "+MN[m%12]+" "+ai(Math.floor(m/12))+":",sum=0;st.bills.slice().sort(function(a,b){return dueDay(a,m)-dueDay(b,m);}).forEach(function(b){if(!isP(b,m)){t+="\n- "+b.n+": "+fmt(amt(b,m))+" ج.م (يوم "+ai(dueDay(b,m))+")";sum+=amt(b,m);}});t+="\nالإجمالي: "+fmt(sum)+" ج.م";return t;}
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);var i=s.querySelector("input");if(i&&!i.value)i.focus();}
 function close(){var s=document.getElementById("sc");if(s)s.remove();}
 function form(b){
@@ -160,8 +163,16 @@ function form(b){
  var c=document.getElementById("fc");if(c)c.onclick=close;
  var x=document.getElementById("fx");if(x)x.onclick=function(){var snap=JSON.stringify(st);st.bills=st.bills.filter(function(z){return z.id!==b.id;});save();close();render();toast("اتمسحت","تراجع",function(){st=JSON.parse(snap);save();render();});};
 }
+function askMv(b,mm){
+ var has=hasMv(b,mm);
+ sheet('<h3>'+esc(b.n)+'</h3><label>مبلغ '+MN[mm%12]+' (ج.م)</label><input id="fm" inputmode="decimal" value="'+ai(amt(b,mm))+'"><div class="hint">التعديل ده للشهر ده بس. المبلغ الأصلي: <bdi>'+fmt(b.a)+' ج.م</bdi></div><div class="row"><button class="btn" id="fms">احفظ</button>'+(has?'<button class="btn ghost" id="fmr">رجّع للمبلغ الأصلي</button>':'<button class="btn ghost" id="fmc">لأ</button>')+'</div>');
+ var i=document.getElementById("fm");i.select();
+ var c=document.getElementById("fmc");if(c)c.onclick=close;
+ document.getElementById("fms").onclick=function(){var a=num(i.value);if(isNaN(a)){toast("المبلغ مش واضح");return;}var k=key(mm);if(!st.mv[k])st.mv[k]={};if(a===b.a)delete st.mv[k][b.id];else st.mv[k][b.id]=a;save();close();render();};
+ var rr=document.getElementById("fmr");if(rr)rr.onclick=function(){var k=key(mm);if(st.mv[k])delete st.mv[k][b.id];save();close();render();};
+}
 function ask(b,mm){
- sheet('<h3>'+esc(b.n)+'</h3><label>اتدفعت بكام فعلا؟ (ج.م)</label><input id="fa2" inputmode="decimal" value="'+ai(b.a)+'"><div class="hint">المبلغ ده هيبقى تقدير الشهر الجاي.</div>'+(prevLine(b,mm)?'<div class="hint" style="font-weight:700">'+prevLine(b,mm)+'</div>':'')+'<div class="row"><button class="btn" id="ok2">اتدفعت ✓</button><button class="btn ghost" id="no2">لأ</button></div>');
+ sheet('<h3>'+esc(b.n)+'</h3><label>اتدفعت بكام فعلا؟ (ج.م)</label><input id="fa2" inputmode="decimal" value="'+ai(amt(b,mm))+'"><div class="hint">المبلغ ده هيبقى تقدير الشهر الجاي.</div>'+(prevLine(b,mm)?'<div class="hint" style="font-weight:700">'+prevLine(b,mm)+'</div>':'')+'<div class="row"><button class="btn" id="ok2">اتدفعت ✓</button><button class="btn ghost" id="no2">لأ</button></div>');
  var i=document.getElementById("fa2");i.select();
  document.getElementById("no2").onclick=close;
  document.getElementById("ok2").onclick=function(){var a=num(i.value);if(isNaN(a)){toast("المبلغ مش واضح");return;}var snap=JSON.stringify(st);setP(b,mm,true,a);b.a=a;save();close();render();toast("اتدفعت ✓","تراجع",function(){st=JSON.parse(snap);save();render();});};
@@ -171,6 +182,7 @@ document.addEventListener("click",function(e){var t=e.target,x;
  if((x=t.closest("[data-tick]"))){var b=st.bills.filter(function(z){return z.id===x.getAttribute("data-tick");})[0];if(!b)return;var was=isP(b,ym),mm=ym;
   if(!was&&b.v){ask(b,mm);return;}
   var snap=JSON.stringify(st);setP(b,mm,!was);render();toast(was?"اتلغى الدفع":"اتدفعت ✓","تراجع",function(){st=JSON.parse(snap);save();render();});return;}
+ if((x=t.closest("[data-mv]"))){var b3=st.bills.filter(function(z){return z.id===x.getAttribute("data-mv");})[0];if(b3&&!isP(b3,ym))askMv(b3,ym);return;}
  if((x=t.closest("[data-edit]"))){var b2=st.bills.filter(function(z){return z.id===x.getAttribute("data-edit");})[0];if(b2)form(b2);return;}
  if(t.closest("[data-share]")){var tx=shareTxt();if(navigator.share){navigator.share({text:tx}).catch(function(){});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(function(){toast("اتنسخ");},function(){toast("مقدرتش أنسخ");});}else toast("مقدرتش أنسخ");return;}
  if(t.closest("[data-backup]")){doBackup();return;}
@@ -180,7 +192,7 @@ document.addEventListener("click",function(e){var t=e.target,x;
 function backupName(){var d=new Date();return "bayt-backup-"+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".json";}
 function doBackup(){
  if(!st.bills.length){toast("مفيش فواتير تتحفظ");return;}
- var payload={app:"bayt",v:1,saved:new Date().toISOString(),data:{bills:st.bills,paid:st.paid,act:st.act,notes:st.notes}};
+ var payload={app:"bayt",v:1,saved:new Date().toISOString(),data:{bills:st.bills,paid:st.paid,act:st.act,notes:st.notes,mv:st.mv}};
  var txt=JSON.stringify(payload,null,1);
  try{
   var blob=new Blob([txt],{type:"application/json"});
@@ -189,7 +201,7 @@ function doBackup(){
   setTimeout(function(){a.remove();URL.revokeObjectURL(url);},1500);
   toast("اتحفظت نسخة على جهازك");
  }catch(e){
-  sheet('<h3>انسخ النسخة</h3><p class="in">مش قادر أنزّل الملف — انسخ النص ده واحفظه في مكان آمن.</p><textarea id="bk" rows="8" style="width:100%;font:12px monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="row"><button class="btn ghost" id="bkc">قفل</button></div>');
+  sheet('<h3>انسخ النسخة</h3><p class="in">مش قادر أنزّل الملف. انسخ النص ده واحفظه في مكان آمن.</p><textarea id="bk" rows="8" style="width:100%;font:12px monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)"></textarea><div class="row"><button class="btn ghost" id="bkc">قفل</button></div>');
   var ta=document.getElementById("bk");ta.value=txt;ta.focus();ta.select();
   document.getElementById("bkc").onclick=close;
  }
@@ -208,7 +220,7 @@ function doRestore(){
    sheet('<h3>رجّع النسخة؟</h3><p class="in">الملف فيه '+ai(nb)+' فاتورة و'+ai(np)+' دفعة مسجّلة. اللي عندك دلوقتي ('+ai(st.bills.length)+' فاتورة) هيتشال ويتحل محلّه.</p><div class="row"><button class="btn" id="rsy">رجّع</button><button class="btn ghost" id="rsn">لأ</button></div>');
    document.getElementById("rsn").onclick=close;
    document.getElementById("rsy").onclick=function(){
-    st={bills:d.bills,paid:(d.paid&&typeof d.paid==="object")?d.paid:{},act:(d.act&&typeof d.act==="object")?d.act:{},notes:(d.notes&&typeof d.notes==="object")?d.notes:{}};save();close();render();toast("رجعت النسخة");
+    st={bills:d.bills,paid:(d.paid&&typeof d.paid==="object")?d.paid:{},act:(d.act&&typeof d.act==="object")?d.act:{},notes:(d.notes&&typeof d.notes==="object")?d.notes:{},mv:(d.mv&&typeof d.mv==="object")?d.mv:{}};save();close();render();toast("رجعت النسخة");
    };
   };
   r.readAsText(f);
@@ -267,7 +279,7 @@ load();render();
     var wrap=document.querySelector('.wrap');
     if(!wrap||document.getElementById('btNtf'))return;
     var b=document.createElement('div');b.id='btNtf';
-    b.innerHTML='<h2>تذكير البيت</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
+    b.innerHTML='<h2>تذكير البيت</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره. من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
       '<div class="row2"><input type="hidden" id="btT" value="'+getT()+'"><div class="mhTw" data-i="btT"></div></div>'+
       '<div class="hint" id="btTxt" style="margin-top:6px">'+btLabel()+'</div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" id="btTgl" class="wfull">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
