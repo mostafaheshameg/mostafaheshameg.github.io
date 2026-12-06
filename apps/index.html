@@ -121,6 +121,16 @@ a.app-link .pg{grid-area:pg;justify-self:start;align-self:start;margin-top:2px}
 
 
     <div class="app">
+  <a class="app-link" href="kitabi/">
+    <div class="ico"><img alt="" src="kitabi/icon.svg"></div>
+    <div class="meta">
+      <div class="name">كتابي</div>
+      <div class="desc">سجّل الصفحات اللي قرأتها في كل كتاب، وشوف فاضل كام.</div>
+    </div>
+    <span class="tag">جديد</span>
+  </a>
+</div>
+    <div class="app">
   <a class="app-link" href="adhan/">
     <div class="ico"><img alt="" src="adhan/icon-192.png"></div>
     <div class="meta">
@@ -611,7 +621,7 @@ var CAT={'':'tools',aqsati:'money',duyun:'money',taqseet:'money',bayt:'money',qi
 sihha:'health',mayya:'health',
 adhan:'deen',zakat:'deen',qada:'deen',khatma:'deen','../quran':'deen',
 match:'games',ludo:'games',penalty:'games',domino:'games',fatteh:'games',tawaqqa:'games','../studio':'games',
-english:'learn',excel:'learn',daragat:'learn',numoo:'learn',
+english:'learn',excel:'learn',daragat:'learn',numoo:'learn',kitabi:'learn',
 waraqi:'tools',wasselha:'tools',azima:'tools'};
 var SYN={
 aqsati:'قرض قروض تقسيط اقساط تمويل بنك سلفة استلاف شهرية',
@@ -636,6 +646,7 @@ azima:'عزومة عزيمة ضيوف كمية رز لحمة',
 wasselha:'توصيل طلب دليفري اوردر',
 numoo:'انستقرام كابشن هاشتاج متابعين سوشيال',
 english:'انجليزي انجلش كلمات نطق قاموس',
+kitabi:'كتاب كتب قراءة قرايه صفحات قرأت اقرأ مكتبة رواية',
 excel:'اكسل دوال جداول',
 daragat:'درجات نسبة امتحان مجموع',
 match:'كورة ماتش',
@@ -647,7 +658,7 @@ tawaqqa:'توقعات كورة ماتش نقاط',
 '../studio':'العاب ستوديو',
 backup:'نسخة احتياطية باك اب حفظ نقل بيانات'
 };
-var RANK=['aqsati','duyun','taqseet','bayt','tawaqqa','sarkilo','gamaeya','qisma','daftar','araba','mouna','wasselha','sihha','mayya','adhan','zakat','qada','khatma','../quran','waraqi','azima','match','ludo','penalty','domino','fatteh','english','excel','daragat','numoo','../studio'];
+var RANK=['aqsati','duyun','taqseet','bayt','tawaqqa','sarkilo','gamaeya','qisma','daftar','araba','mouna','wasselha','sihha','mayya','adhan','zakat','qada','khatma','../quran','waraqi','azima','match','ludo','penalty','domino','fatteh','english','kitabi','excel','daragat','numoo','../studio'];
 var list=document.getElementById('list');
 var cards=[].slice.call(document.querySelectorAll('.app'));
 function hrefOf(c){var a=c.querySelector('a[href]');if(!a)return '';return a.getAttribute('href').replace(/^\.\//,'').replace(/\/+$/,'');}
