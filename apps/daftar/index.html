@@ -279,7 +279,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px) !important}
 .fab-hide .fab{opacity:0;pointer-events:none}
 </style><style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="fs13">.netbadge,.pamt small,.tag,.archcard .ar1 span,.lateb{font-size:13px!important}</style></head>
 <body>
-<div id="view"><div class="seo-intro"><h1>دفتر الحساب</h1><p>دفتر الحساب تطبيق مجاني بالعربي لتسجيل الديون بينك وبين الأصحاب والعملاء والجيران. سجّل كل مبلغ ليك عند حد أو عليك لحد، والتطبيق يحسب الرصيد الصافي لكل شخص وللدفتر كله.</p><ul><li>أضف شخص وسجّل حركة: إقراض، اقتراض، أو سداد.</li><li>شوف الرصيد الصافي لكل شخص ولكل الدفتر في لحظة.</li><li>ابعت تذكير مهذّب بالواتساب لمن عليه فلوس.</li><li>صدّر الدفتر لملف إكسل أو نسخة احتياطية.</li><li>شغال بدون إنترنت، وبياناتك محفوظة على جهازك.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
+<div id="view"><div class="seo-intro"><h1>دفتر الحساب</h1><p>دفتر الحساب تطبيق مجاني بالعربي لتسجيل الديون بينك وبين الأصحاب والعملاء والجيران. سجّل كل مبلغ ليك عند حد أو عليك لحد، والتطبيق يحسب الرصيد الصافي لكل شخص وللدفتر كله.</p><ul><li>أضف شخص وسجّل حركة: إقراض، اقتراض، أو سداد.</li><li>شوف الرصيد الصافي لكل شخص ولكل الدفتر في لحظة.</li><li>ابعت تذكير مهذّب بالواتساب لمن عليه فلوس.</li><li>صدّر الدفتر لملف إكسل أو نسخة احتياطية.</li><li>شغال بدون إنترنت، وبياناتك محفوظة على جهازك.</li></ul><p>© ٢٠٢٦ Mostafa Hesham. <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a>. قد يعرض التطبيق إعلانات من طرف ثالث.</p></div></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <div class="toast" id="toast"></div>
@@ -980,7 +980,7 @@ function renderHome(){
       + archHtml()
       + '<div class="sectionhead"><h2>الناس</h2><span class="count">'+store.people.length+' شخص</span></div>'
       + listHtml + emptyHtml
-      + '<div class="footnote">البيانات محفوظة على موبايلك، ولو سجّلت دخولك بتتزامن مع حسابك بين أجهزتك. اعمل نسخة احتياطية من الإعدادات.<footer class="site-foot"><span>© <span class="yr">٢٠٢٦</span> مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
+      + '<div class="footnote">البيانات محفوظة على موبايلك، ولو سجّلت دخولك بتتزامن مع حسابك بين أجهزتك. اعمل نسخة احتياطية من الإعدادات.<footer class="site-foot"><span>© <span class="yr">٢٠٢٦</span> مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>'
     + '</main>'
     + '<button class="fab" data-newperson>'+I.plus+'حساب جديد</button>';
 
@@ -1173,7 +1173,7 @@ function settingsSheet(){
       + '<button class="btn ghost" id="importBtn" style="height:42px;padding:0 14px">'+I.up+'استرجاع</button></div>'
     + '<div class="settingsrow"><div><div class="st">مسح كل البيانات</div><div class="sd">مش بيترجع تاني</div></div>'
       + '<button class="btn danger" id="wipeBtn" style="height:42px;padding:0 14px">مسح</button></div>'
-    + '<div class="hint">الدفتر شغال من غير نت. البيانات محفوظة على موبايلك بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.3 · <a href="/terms.html" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
+    + '<div class="hint">الدفتر شغال من غير نت. البيانات محفوظة على موبايلك بس، فخليك بتعمل نسخة احتياطية كل فترة.<br><br>الإصدار 1.3 · <a href="/terms.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a><br><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span></div>');
 
   document.getElementById("ownBtn").addEventListener("click",function(){var v=prompt("اسمك على الإيصال",ownerName());if(v===null)return;try{localStorage.setItem("daftar.owner",v.trim().slice(0,24));}catch(e){}settingsSheet();});
   document.getElementById("newsBtn").addEventListener("click",newsSheet);

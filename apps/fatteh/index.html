@@ -91,7 +91,7 @@ var S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(K)||'{}'))}catch(
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function ar(n){return String(n).replace(/[0-9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-48+1632)})}
 var app=document.getElementById('app');
-var foot='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';
+var foot='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';
 var G=null,timer=null;
 function pairsFor(lv){return Math.min(12,[3,4,6,8,10,12][Math.min(lv,6)-1])}
 function limitFor(lv){var p=pairsFor(lv),r=Math.max(1.9,3.4-0.22*(lv-1));return Math.ceil(p*r)}

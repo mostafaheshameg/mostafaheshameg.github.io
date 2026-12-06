@@ -144,7 +144,7 @@ function render(){
   if(yy.t>0){h+='<div class="card"><h2>اتدفع في '+ai(Y)+'<small class="yt">'+fmt(yy.t)+' ج.م</small></h2>';yy.rows.forEach(function(r){h+='<div class="res"><div class="line"><span>'+MN[r[0]]+'</span><b>'+fmt(r[1])+'</b></div></div>';});h+='</div>';}
  }
  h+='<div class="card"><h2>نسخة احتياطية</h2><p class="in" style="margin:0 0 8px">احفظ فواتيرك ومدفوعاتك على جهازك، أو رجّعها على موبايل تاني.</p><div class="row" style="margin:0"><button class="btn ghost" data-backup="1">احفظ نسخة</button><button class="btn ghost" data-restore="1">رجّع نسخة</button></div></div>';
- h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function cmp(m,tot){var p=0,c=0;st.bills.forEach(function(b){if(isP(b,m-1)){p+=amt(b,m-1);c++;}});if(!c||p<=0)return "";var d=Math.round((tot-p)*100)/100;if(d===0)return '<div class="tots">زي الشهر اللي فات بالظبط</div>';return '<div class="tots">'+(d<0?"أخف":"أتقل")+" من الشهر اللي فات بـ "+fmt(Math.abs(d))+" ج.م</div>";}

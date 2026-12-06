@@ -193,7 +193,7 @@ function render(){
  h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button><button class="btn ghost" data-past="1">يوم فات</button></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-shareprog="1" style="width:100%">ابعت تقدمك</button></div></div>';
  if(st.log.length){var L=st.log.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});h+='<div class="card"><h2>السجل</h2>';
   L.forEach(function(e){var y=st.yr.filter(function(z){return z.id===e.y;})[0];h+='<button class="sv" data-log="'+e.id+'"><span class="t"><b>'+dt(e.d)+'</b><small>'+(e.k==="q"?"قضاء"+(y?" · "+esc(y.l):""):"تطوع")+'</small></span></button>';});h+='</div>';}
- h+=bkpCard()+'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+=bkpCard()+'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}

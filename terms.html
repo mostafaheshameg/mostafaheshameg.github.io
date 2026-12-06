@@ -26,6 +26,7 @@ a{color:var(--accent)}
 </head>
 <body>
 <div class="wrap">
+  <button type="button" id="backBtn" style="display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:700 14px/1 inherit;padding:9px 14px;border-radius:999px;min-height:40px;margin:0 0 14px;cursor:pointer">→ رجوع</button>
   <h1>الشروط والخصوصية</h1>
   <p class="cr" style="text-align:right">© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</p>
 
@@ -78,5 +79,16 @@ a{color:var(--accent)}
     <a href="/apps/">التطبيقات</a>
   </footer>
 </div>
+<script>
+(function(){
+  var b=document.getElementById('backBtn');
+  if(!b) return;
+  b.addEventListener('click', function(){
+    var sameOrigin = document.referrer && document.referrer.indexOf(location.origin)===0;
+    if (history.length > 1 && sameOrigin) { history.back(); return; }
+    location.href = '/apps/';
+  });
+})();
+</script>
 </body>
 </html>

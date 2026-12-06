@@ -113,7 +113,7 @@ function render(){
  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var n=cnt(key(d)),hh=Math.max(6,Math.min(100,Math.round(n/st.goal*100)));h+='<div class="'+(n>=st.goal?"ok":"")+'"><i style="height:'+hh+'%"></i><span>'+DN[d.getDay()]+'</span></div>';}
  h+='</div></div>';
  h+='<details class="step"><summary><span>إعدادات الهدف</span><span class="ss">'+ai(st.goal)+' كوباية · '+ai(st.ml)+' مل</span><i class="ch"></i></summary><div class="sb"><div class="gpreset" role="group" aria-label="هدف جاهز"><span>هدف جاهز:</span><button type="button" data-gp="6">٦</button><button type="button" data-gp="8">٨</button><button type="button" data-gp="10">١٠</button><button type="button" data-gp="12">١٢</button><button type="button" data-gp="15">١٥</button></div><div class="g2"><div><label for="goal">هدفك (كوباية)</label><input id="goal" inputmode="numeric" dir="ltr" value="'+ai(st.goal)+'"></div><div><label for="ml">حجم الكوباية (مل)</label><input id="ml" inputmode="numeric" dir="ltr" value="'+ai(st.ml)+'"></div></div><div class="hint">الهدف والحجم بتحددهم إنت. ده عدّاد بس، مش نصيحة طبية.</div></div></details>';
- h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button");if(!b)return;var t=key(new Date());
