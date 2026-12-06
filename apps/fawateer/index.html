@@ -75,7 +75,7 @@ label.f input,label.f select{display:block;width:100%;height:48px;margin-top:5px
 .hist i{display:block;width:100%;background:var(--accent);border-radius:8px 8px 3px 3px;min-height:3px;opacity:.85}
 .hist span{font-size:10.5px;color:var(--ink2);font-weight:700}
 .hist b{font-size:10.5px;font-weight:800}
-.toast{position:fixed;inset-inline:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#161a19;color:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;text-align:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:60;max-width:480px;margin:0 auto}
+.toast{position:fixed;inset-inline:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#161a19;color:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;text-align:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:30;max-width:480px;margin:0 auto}
 .toast.on{opacity:1;transform:none}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
 .site-foot a{color:inherit;padding:10px 6px;display:inline-block}
@@ -117,6 +117,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
 function num(v){var s=String(v==null?"":v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[^0-9.]/g,"");var f=parseFloat(s);return isFinite(f)?f:NaN}
 function money(n){if(!isFinite(n))return "—";var r=Math.round(n*100)/100;return ar(String(r%1===0?r:r.toFixed(2)))+" ج.م"}
+function pl(n,one,two,few,many){n=Math.abs(n);if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return ar(n)+" "+few;return ar(n)+" "+many}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function mk(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}
 function mLabel(k){var p=k.split("-"),M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];return M[+p[1]-1]+" "+ar(p[0])}
@@ -126,7 +127,8 @@ function daysTo(b,k){var t=new Date();t.setHours(0,0,0,0);var d=dueDate(b,k);d.s
 
 function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1&&Array.isArray(r.bills)){S=r;if(!Array.isArray(S.meters))S.meters=[]}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} if(window.MHAuth){try{MHAuth.save()}catch(e){}}}
-function toast(m){var t=$("#toast");t.textContent=m;t.className="toast on";clearTimeout(t._h);t._h=setTimeout(function(){t.className="toast"},2400)}
+function toast(m){var t=$("#toast");t.textContent=m;t.className="toast on";clearTimeout(t._h);t._h=setTimeout(function(){t.className="toast"},2000)}
+function hideToast(){var t=$("#toast");clearTimeout(t._h);t.className="toast"}
 
 var SYNC={timer:null};
 function syncBar(st){var bar=$("#syncbar");if(!bar)return;clearTimeout(SYNC.timer);
@@ -146,7 +148,7 @@ function monthStats(k){
 function prevKey(k){var p=k.split("-"),d=new Date(+p[0],+p[1]-2,1);return mk(d)}
 function lastSix(){var out=[],k=mk();for(var i=5;i>=0;i--){var p=k.split("-"),d=new Date(+p[0],+p[1]-1-i,1),kk=mk(d);out.push({k:kk,v:monthStats(kk).got})}return out}
 
-function openSheet(h){$("#sheet").innerHTML=h;$("#sheetbg").className="sheetbg on"}
+function openSheet(h){hideToast();$("#sheet").innerHTML=h;$("#sheetbg").className="sheetbg on"}
 function closeSheet(){$("#sheetbg").className="sheetbg";$("#sheet").innerHTML=""}
 
 function catChip(c){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===c)return '<span class="chip" style="background:'+CATS[i][1]+'">'+esc(c)+'</span>';return ""}
@@ -221,7 +223,7 @@ function meterSheet(id){
     if(!(c>=0)||!(b>=0)||!(c>=b)||!(p>=0)){h='<div class="line" style="color:var(--ink2)">اكتب القرايتين وسعر الوحدة، والحساب هيظهر هنا.</div>'}
     else{
       var cons=c-b,exp=cons*p;
-      h+='<div class="line"><span>الاستهلاك</span><b class="mono">'+ar(cons)+' وحدة</b></div>';
+      h+='<div class="line"><span>الاستهلاك</span><b class="mono">'+pl(cons,"وحدة","وحدتين","وحدات","وحدة")+'</b></div>';
       h+='<div class="line"><span>المتوقع بالحساب</span><b class="mono">'+money(exp)+'</b></div>';
       if(a>=0){
         var d=a-exp;
@@ -255,7 +257,7 @@ function meterSheet(id){
 
 function render(){
   var k=mk(),st=monthStats(k),pk=prevKey(k),pst=monthStats(pk),h="";
-  h+='<div class="card"><h2>'+mLabel(k)+'<small>'+(S.bills.length===1?"فاتورة واحدة":ar(S.bills.length)+" فواتير")+'</small></h2>'
+  h+='<div class="card"><h2>'+mLabel(k)+'<small>'+(S.bills.length?pl(S.bills.length,"فاتورة واحدة","فاتورتين","فواتير","فاتورة"):"مفيش فواتير")+'</small></h2>'
     +'<div class="tot">'
     +'<div><b>'+money(st.exp)+'</b><span>إجمالي الشهر</span></div>'
     +'<div><b>'+money(st.got)+'</b><span>اتدفع</span></div>'
@@ -271,9 +273,9 @@ function render(){
     sorted.forEach(function(b){
       var p=paid(b,k),dl=daysTo(b,k),cls=p?"paid":(dl<0?"late":""),s;
       if(p)s="دفعت "+money(p.amt)+" · "+ar(new Date(p.ts).getDate())+"/"+ar(new Date(p.ts).getMonth()+1);
-      else if(dl<0)s="متأخرة "+ar(-dl)+" يوم";
+      else if(dl<0)s=(dl===-1?"متأخرة بيوم":"متأخرة "+pl(-dl,"يوم","يومين","أيام","يوم"));
       else if(dl===0)s="مستحقة النهارده";
-      else s="فاضل "+ar(dl)+" يوم · الاستحقاق يوم "+ar(b.due);
+      else s="فاضل "+pl(dl,"يوم واحد","يومين","أيام","يوم")+" · الاستحقاق يوم "+ar(b.due);
       h+='<li class="'+cls+'" data-bill="'+esc(b.id)+'">'
         +'<div class="nm"><b>'+catChip(b.cat)+esc(b.n)+'</b><span>'+s+'</span></div>'
         +'<span class="amt">'+(p?money(p.amt):money(+b.amt||0))+'</span>'
@@ -291,7 +293,7 @@ function render(){
     S.meters.forEach(function(m){
       var last=m.hist&&m.hist.length?m.hist[m.hist.length-1]:null,cons=last?(last.cur-last.prev):0;
       h+='<div class="calc" style="margin-bottom:8px"><div class="line"><b>'+esc(m.n)+'</b><span class="mono">آخر قراية: '+ar(m.prev||0)+'</span></div>'
-        +'<div class="line" style="font-size:12.5px;color:var(--ink2)">'+(last?("آخر استهلاك "+ar(cons)+" وحدة · "+money(cons*(+last.price||0))):"لسه مفيش قراية مسجلة")+'</div>'
+        +'<div class="line" style="font-size:12.5px;color:var(--ink2)">'+(last?("آخر استهلاك "+pl(cons,"وحدة","وحدتين","وحدات","وحدة")+" · "+money(cons*(+last.price||0))):"لسه مفيش قراية مسجلة")+'</div>'
         +'<button class="btn sec" data-meter="'+esc(m.id)+'" style="height:42px;margin-top:8px">افحص قراية جديدة</button></div>';
     });
     h+='<button class="btn sec" id="bMeter" style="height:44px">+ عداد جديد</button>';
