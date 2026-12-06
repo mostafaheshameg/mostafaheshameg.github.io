@@ -119,6 +119,9 @@ var LGS=[["egypt","المصري"],["eng.1","الإنجليزي"],["esp.1","ال�
 var API="https://site.api.espn.com/apis/site/v2/sports/soccer/",SKEY="tawaqqa.slate.v2";
 var KM={},LIST=[],lastUpd=0,EGL=[],egUpd=0,netErr=false,delayed=false,loading=false;
 function lgName(c){for(var i=0;i<LGS.length;i++)if(LGS[i][0]===c)return LGS[i][1];return"";}
+/* raw league names that come from the odds feed (/market) -> short Arabic labels, same style as LGS */
+var LGA={"Premier League":"الإنجليزي","Championship":"دوري البطولة الإنجليزي","League One":"الدوري الإنجليزي الأول","League Two":"الدوري الإنجليزي الثاني","FA Cup":"كأس إنجلترا","La Liga":"الإسباني","Segunda Division":"الإسباني الثاني","Serie A":"الإيطالي","Serie B":"الإيطالي الثاني","Bundesliga":"الألماني","2. Bundesliga":"الألماني الثاني","3. Liga":"الألماني الثالث","Ligue 1":"الفرنسي","Ligue 2":"الفرنسي الثاني","Eredivisie":"الهولندي","Primeira Liga":"البرتغالي","Saudi Pro League":"السعودي","Süper Lig":"التركي","J1 League":"الياباني","A-League":"الأسترالي","MLS":"الأمريكي","Liga MX":"المكسيكي","Greek Super League":"اليوناني","Scottish Premiership":"الاسكتلندي","Jupiler Pro League":"البلجيكي","Swiss Super League":"السويسري","Austrian Bundesliga":"النمساوي","Danish Superliga":"الدنماركي","Eliteserien":"النرويجي","Ekstraklasa":"البولندي","UEFA Champions League":"أبطال أوروبا","UEFA Europa League":"الدوري الأوروبي","UEFA Conference League":"دوري المؤتمر"};
+function lgAr(c){return lgName(c)||LGA[c]||"";}
 function ymd(d){return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0");}
 function strength(c){var rec=(c.records&&c.records[0]&&c.records[0].summary)||"",m=rec.match(/^(\d+)-(\d+)-(\d+)/),ppg=1.4;
   if(m){var g=+m[1]+ +m[2]+ +m[3];if(g>0)ppg=(3*m[1]+ +m[2])/g;}
@@ -642,7 +645,7 @@ function guestView(){
   else GV.list.forEach(function(m){
     h+='<button class="match" data-login style="width:100%;text-align:right;font:inherit;color:var(--ink);cursor:pointer;display:block">'
       +'<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:800;font-size:14px">'+esc(tName(m.h))+' ضد '+esc(tName(m.a))+'</span><span class="tag" style="flex:none;font-size:14px;font-weight:800;padding:5px 11px;letter-spacing:.5px">'+gTime(m.t)+'</span></div>'
-      +'<div class="note" style="margin:6px 0 0">'+esc(lgName(m.lg)||(m.mkL&&m.lg)||"ماتش")+' · '+gDay(m.t)+' · دوس تتوقع</div>'
+      +'<div class="note" style="margin:6px 0 0">'+esc(lgAr(m.lg)||(m.mkL&&m.lg)||"ماتش")+' · '+gDay(m.t)+' · دوس تتوقع</div>'
       +(m.mkO&&m.mkO.h>0?'<div class="note" style="margin:4px 0 0;direction:rtl">أودز: فوز الأرض '+ar2(m.mkO.h.toFixed(2))+' · تعادل '+ar2((m.mkO.d||0).toFixed(2))+' · فوز الضيف '+ar2((m.mkO.a||0).toFixed(2))+'</div>':'')+'</button>';
   });
   h+='<button class="slipbtn" data-login style="max-width:340px;margin:14px auto 0">سجّل دخولك وابدأ تتوقع</button>';
