@@ -196,6 +196,7 @@
 
   function pull() {
     var id = opts.appId;
+    var pullOk = true;
     docRef().get().then(function (snap) {
       var all = snap.exists ? (snap.data().apps || {}) : {};
       var mine = all[id];
@@ -218,7 +219,8 @@
         }
         push();
       }
-    }).catch(function () { softWarn(); /* offline or rules: local data keeps working, say so once */ });
+    }).catch(function () { pullOk = false; softWarn(); /* offline or rules: local data keeps working, say so once */ })
+      .then(function () { try { if (opts && opts.onSync) opts.onSync(pullOk); } catch (e) {} });
   }
 
   var pushTries = 0;
@@ -469,7 +471,7 @@
     function verifyScreen(mail) {   /* v6: clear "confirm your email" screen with a resend */
       while (box.firstChild) box.removeChild(box.firstChild);
       box.appendChild(el('h2', { text: 'أكد بريدك' }));
-      box.appendChild(el('p', { text: 'افتح لينك التأكيد اللي بعتناه على بريدك، وبعدها تقدر تستخدم حسابك على أي جهاز.' }));
+      box.appendChild(el('p', { text: 'بعتناه على بريدك. التأكيد مش شرط للمزامنة، بياناتك بتتزامن عادي من غيره. الفايدة إنه يخليك تقدر ترجّع حسابك لو احتجت.' }));
       box.appendChild(el('p', { 'data-noar': '', text: mail, dir: 'ltr', style: 'font-weight:700;color:#0f766e;word-break:break-all' }));
       var vmsg = el('p', { 'class': 'mha-msg', role: 'status' });
       var re = el('button', { type: 'button', 'class': 'mha-b alt', text: 'ابعت لينك التأكيد تاني' });
@@ -735,6 +737,7 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
     },
     save: save,
+    sync: function () { if (user && db) { pull(); return true; } return false; },
     onChange: function (fn) { listeners.push(fn); },
     user: function () { return user; },
     open: open,

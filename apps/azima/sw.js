@@ -1,6 +1,6 @@
 /* حاسبة العزيمة - offline first. Bump VERSION and RUNTIME on every deploy. */
 const VERSION = "azima-v5";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "/auth.js?v=5"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "/auth.js?v=13"];
 const RUNTIME = "azima-rt-v5";
 
 self.addEventListener("install", (e) => {
