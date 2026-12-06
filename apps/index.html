@@ -76,6 +76,7 @@ a.app-link .pg.on{display:inline-block}
 .keep a.krow .kn{font-size:14px;font-weight:800}
 .keep a.krow .kd{font-size:12.5px;color:var(--ink2);font-weight:700}
 .keep .knote{font-size:11.5px;line-height:1.7;color:var(--ink2);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.keep .kbox>.knote:first-child{margin-top:0;padding-top:0;border-top:0}
 .lastapp{margin:0 0 12px}
 .lastapp .lbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .lastapp .ltxt{flex:1;min-width:0}
@@ -901,6 +902,23 @@ apply();
           : ai(n)+(n<=10?' حسابات مفتوحة':' حساب مفتوح');
     return {k:'duyun',n:'دفتر الديون',g:'m',pct:started?Math.round(settled/started*100):0,d:t};
   }
+  /* kitabi.v1 -> {v:1, books:[{id,total,read,fin}], cur:id} */
+  function kitabi(){
+    var o=rd('kitabi.v1');
+    if(!o||o.v!==1||!Array.isArray(o.books)||!o.books.length)return null;
+    var b=null,i;
+    for(i=0;i<o.books.length;i++){if(o.books[i]&&o.books[i].id===o.cur){b=o.books[i];break;}}
+    if(!b)for(i=0;i<o.books.length;i++){if(o.books[i]&&!o.books[i].fin){b=o.books[i];break;}}
+    if(!b||typeof b!=='object')return null;
+    var total=+b.total||0,read=+b.read||0;
+    if(total<=0||read<=0)return null;
+    var left=Math.max(0,total-read);
+    var t = left===0 ? 'خلصت الكتاب'
+          : left===1 ? 'فاضل صفحة واحدة'
+          : left===2 ? 'فاضل صفحتين'
+          : 'فاضل '+ai(left)+(left<=10?' صفحات':' صفحة');
+    return {k:'kitabi',n:'كتابي',g:'m',pct:Math.min(100,Math.round(read/total*100)),d:t};
+  }
   /* english.v1 -> {v:1, wl:{word:1}} */
   function english(){
     var o=rd('english.v1');
@@ -914,7 +932,7 @@ apply();
     return {k:'english',n:'إنجليزي بسهولة',g:'m',pct:null,d:t};
   }
   function all(){
-    var arr=[khatma(),aqsati(),duyun(),english()],m={},i,x;
+    var arr=[khatma(),aqsati(),duyun(),english(),kitabi()],m={},i,x;
     for(i=0;i<arr.length;i++){x=arr[i];if(x)m[x.k]=x;}
     return m;
   }
@@ -948,13 +966,17 @@ apply();
     var M=all(),keys=[],k,top=pending();
     chips(M);
     for(k in M){if(M.hasOwnProperty(k))keys.push(k);}
-    /* اللي ظاهر فوق مايتكررش تحت */
-    if(top)keys=keys.filter(function(x){return x!==top.k;});
     if(filtering()||!keys.length){box.hidden=true;box.innerHTML='';return;}
+    /* اللي ظاهر فوق مايتكررش تحت */
+    var rows=keys.filter(function(x){return !top||x!==top.k;});
     var r=recency();
-    keys.sort(function(a,b){return ((r[b]&&+r[b].t)||0)-((r[a]&&+r[a].t)||0);});
-    var h='<div class="kbox"><div class="kh">كمّل اللي بدأته</div>',i,x;
-    for(i=0;i<keys.length&&i<2;i++){x=M[keys[i]];h+='<a class="krow" href="'+esc(x.k)+'/"><span class="kn">'+esc(x.n)+'</span><span class="kd">'+esc(x.d)+'</span></a>';}
+    rows.sort(function(a,b){return ((r[b]&&+r[b].t)||0)-((r[a]&&+r[a].t)||0);});
+    var h='<div class="kbox">',i,x;
+    if(rows.length){
+      h+='<div class="kh">كمّل اللي بدأته</div>';
+      for(i=0;i<rows.length&&i<2;i++){x=M[rows[i]];h+='<a class="krow" href="'+esc(x.k)+'/"><span class="kn">'+esc(x.n)+'</span><span class="kd">'+esc(x.d)+'</span></a>';}
+    }
+    /* السطر بيفضل ظاهر طول ما فيه أي تقدّم، حتى لو مفيش صفوف تحت */
     h+='<div class="knote">تقدّمك محفوظ على الموبايل ده. سجّل دخول يفضل معاك لو غيّرت الموبايل</div>';
     h+='</div>';
     box.innerHTML=h;box.hidden=false;

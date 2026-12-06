@@ -82,7 +82,7 @@ label.f input{display:block;width:100%;height:48px;margin-top:5px;border:1px sol
   </header>
   <div id="auth-slot"></div>
   <div id="view"></div>
-  <footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="#/terms">الشروط والخصوصية</a></footer>
+  <footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>
 </div>
 <div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -155,7 +155,6 @@ function confirmDelete(id){
 }
 
 function render(){
-  if(location.hash==="#/terms"){renderTerms();return}
   var v=$("#view"),h="",c=curBook();
   h+='<div class="card"><div class="today">'
     +'<div><b>'+ar(pagesToday())+'</b><span>صفحة النهارده</span></div>'
@@ -211,21 +210,7 @@ function render(){
   });
 }
 
-function renderTerms(){
-  $("#view").innerHTML='<div class="card terms">'
-    +'<h2>الشروط والخصوصية</h2>'
-    +'<p><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></p>'
-    +'<p><b>إيه اللي بيتخزن:</b> أسماء الكتب اللي بتضيفها، عدد صفحاتها، والصفحات اللي بتسجّلها كل يوم. البيانات دي بتتخزن على جهازك في متصفحك (localStorage) وبتفضل موجودة لو قفلت التطبيق أو كنت من غير نت.</p>'
-    +'<p><b>الحساب (اختياري):</b> لو سجّلت دخول، بنستخدم Firebase لتخزين نسخة من نفس البيانات عشان تفضل معاك لو غيّرت الموبايل. التطبيق شغال بالكامل من غير حساب.</p>'
-    +'<p><b>خدمات خارجية:</b> التطبيق بيستخدم Firebase (جوجل) لتسجيل الدخول ومزامنة البيانات بس. مفيش أي خدمة تانية، ومفيش تتبّع ليك.</p>'
-    +'<p><b>الإعلانات:</b> التطبيق مايعرضش إعلانات دلوقتي.</p>'
-    +'<p><b>حذف بياناتك:</b> من داخل التطبيق بتحذف أي كتاب بزر ✕. ولمسح كل حاجة: امسح بيانات الموقع من إعدادات المتصفح، أو ابعت لنا ونمسح نسخة الحساب.</p>'
-    +'<p><b>الشروط:</b> التطبيق مجاني للاستخدام الشخصي. ممنوع نسخ التصميم أو الكود من غير إذن كتابي. التطبيق مقدّم «زي ما هو» من غير ضمانات، والأرقام تقديرية لمساعدتك على المتابعة.</p>'
-    +'<p><a href="#/">رجوع للتطبيق</a></p>'
-    +'</div>';
-}
 
-window.addEventListener("hashchange",render);
 window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save()}catch(e){}}});
 
 load();
