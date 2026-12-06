@@ -237,7 +237,7 @@ function render(){
   if(document.activeElement!==pi)pi.value=st.price.rice>0?adg(st.price.rice):"";
   if(document.activeElement!==pq)pq.value=st.price[c.meal.prot]>0?adg(st.price[c.meal.prot]):"";
   var co=document.getElementById("costOut");
-  if(c.cost)co.innerHTML='حوالي <b><bdi>'+money0(c.cost.sum)+' ج.م</bdi></b> للرز و'+esc(c.meal.prot)+' بس (رز <bdi>'+money0(c.cost.rice)+'</bdi> + '+esc(c.meal.prot)+' <bdi>'+money0(c.cost.prot)+'</bdi>). مش شاملة باقي الأصناف.';
+  if(c.cost)co.innerHTML='حوالي <b><bdi>'+money0(c.cost.sum)+' ج.م</bdi></b> للرز و'+esc(c.meal.prot)+' بس (رز <bdi>'+money0(c.cost.rice)+'</bdi> + '+esc(c.meal.prot)+' <bdi>'+money0(c.cost.prot)+'</bdi>). مش شاملة باقي الأصناف.<br>يعني حوالي <b><bdi>'+money0(c.cost.sum/c.tot)+' ج.م</bdi></b> للفرد.';
   else co.textContent=c.tot?"اكتب سعر كيلو الرز وسعر كيلو "+c.meal.prot+" وهتظهر التكلفة. الأسعار بتتحفظ على جهازك.":"";
   var ms=document.getElementById("meals").querySelectorAll("[data-meal]");
   for(var i=0;i<ms.length;i++) ms[i].classList.toggle("on",ms[i].getAttribute("data-meal")===st.meal);
@@ -252,7 +252,7 @@ function summary(){
   var c=calc();
   var lines=["عزومة لـ "+adg(c.tot)+" فرد · "+c.meal.n];
   c.out.forEach(function(r){lines.push("• "+r.n+": "+adg(r.q)+" "+r.u);});
-  if(c.cost)lines.push("تكلفة تقديرية للرز و"+c.meal.prot+": حوالي "+money0(c.cost.sum)+" ج.م");
+  if(c.cost)lines.push("تكلفة تقديرية للرز و"+c.meal.prot+": حوالي "+money0(c.cost.sum)+" ج.م، يعني حوالي "+money0(c.cost.sum/c.tot)+" ج.م للفرد");
   return lines.join("\n");
 }
 
