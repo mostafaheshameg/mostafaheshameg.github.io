@@ -1357,7 +1357,7 @@ function renderShop(){
 function addCredits(n){
   var cr=loadCr()+n;
   try{ localStorage.setItem(LS_CR,String(cr)); }catch(e){}
-  endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+''+icn('coin')+' +'+n+' نقطة حارة (المجموع: '+cr+')';
+  if(n>0) endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+''+icn('coin')+' +'+n+' نقطة حارة (المجموع: '+cr+')';
   renderShop();
 }
 
@@ -1710,7 +1710,7 @@ function step(dt){
   if(st.quiz){ updateParticles(dt); return; }
   st.players.forEach(function(q){ if(q.kickAnim>0) q.kickAnim-=dt; if(q.slideAnim>0) q.slideAnim-=dt; if(q.spinAnim>0) q.spinAnim-=dt; if(q.stumble>0) q.stumble-=dt; });
   st.t-=dt;
-  if(!st.halfDone&&!st.golden&&!st.over&&st.t>0&&st.t<=st.t0/2){
+  if(!st.halfDone&&!st.challenge&&!st.golden&&!st.over&&st.t>0&&st.t<=st.t0/2){
     st.halfDone=true;
     openQuiz();
   } st.level=(st.derby?st.rivalLevel:(st.boss?4:1))+Math.floor((st.my+st.op)/2);
@@ -3200,7 +3200,7 @@ function endMatch(){
     hof.sort(function(a,b){ return b.score-a.score; }); hof=hof.slice(0,5); saveHof(hof);
     endTitle.innerHTML='نتيجة التحدي '+icn('star')+'';
     var bwhy=st.my>st.op?'فوز':(st.my===st.op?'تعادل':'خسارة');
-    endText.innerHTML='جبت '+g+' جون<br>نقاط الأهداف: '+g+' × 100 = '+(g*100)+'<br>بونص النتيجة ('+bwhy+'): '+bonus+'<br><b>الإجمالي: '+score+' نقطة</b>'+(isNew?'<br>رقم قياسي جديد! ':'');
+    endText.innerHTML='جبت '+g+' جون'+(g>0?'<br>نقاط الأهداف: '+g+' × 100 = '+(g*100):'')+(bonus>0?'<br>بونص النتيجة ('+bwhy+'): '+bonus:'')+'<br><b>الإجمالي: '+score+' نقطة</b>'+(isNew?'<br>رقم قياسي جديد! ':'');
     var html='أفضل نتيجة الأسبوع ده: '+Math.max(score,prev);
     if(hof.length){ html+='<br>قاعة المشاهير: '+hof.map(function(h,i){ return (i+1)+'. '+h.star+' ('+h.score+')'; }).join(' - '); }
     endBest.innerHTML+=(endBest.innerHTML?'<br>':'')+html;
