@@ -67,6 +67,12 @@ font-family:inherit;font-size:12px;font-weight:800;line-height:1.35;cursor:point
 .today .tdapps{display:flex;gap:8px;flex-wrap:wrap}
 .today a.tda{display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;padding:9px 12px;border-radius:999px;min-height:40px}
 .today a.tdm{background:var(--accent);border-color:var(--accent);color:#fff}
+.keep{margin:0 0 12px}
+.keep .kbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.keep .kh{font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.3px;margin-bottom:2px}
+.keep a.krow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;color:var(--ink);min-height:40px;padding:7px 0;border-top:1px solid var(--line);margin-top:2px}
+.keep a.krow .kn{font-size:14px;font-weight:800}
+.keep a.krow .kd{font-size:12.5px;color:var(--ink2);font-weight:700}
 .lastapp{margin:0 0 12px}
 .lastapp .lbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .lastapp .ltxt{flex:1;min-width:0}
@@ -105,6 +111,7 @@ a.app-link .tag{grid-area:tag;justify-self:start;align-self:center}
 </div>
 <div class="recent" id="recent" hidden></div>
 <div class="lastapp" id="lastapp" hidden></div>
+<div class="keep" id="keep" hidden></div>
 <div id="list"></div>
 <div class="nores" id="nores">مفيش تطبيق بالاسم ده. جرّب كلمة تانية أو اختار تصنيف من فوق.</div>
 
@@ -819,6 +826,77 @@ apply();
   },{passive:true});
   var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
   var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
+  draw();
+})();
+</script>
+<script>
+(function(){
+  var box=document.getElementById('keep'); if(!box) return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function ai(x){return String(x).replace(/[0-9]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[+c];});}
+  function rd(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
+  function filtering(){var q=document.getElementById('q');if(q&&q.value.trim())return true;var on=document.querySelector('.chip.on');return !!(on&&on.getAttribute('data-cat')!=='all');}
+  /* khatma.v1 -> {juz:[{w:person,d:done} x30]} */
+  function khatma(){
+    var o=rd('khatma.v1');
+    if(!o||!Array.isArray(o.juz)||o.juz.length!==30)return null;
+    var d=0,c=0,i,x;
+    for(i=0;i<30;i++){x=o.juz[i];if(!x||typeof x!=='object')return null;if(x.d)d++;else if(x.w)c++;}
+    if(!d&&!c)return null;
+    return {k:'khatma',n:'ختمة',d:ai(Math.round(d/30*100))+'%'};
+  }
+  /* aqsati.v1 -> {plans:[{total,down,feePct,months,paid:[amounts]}]} */
+  function aqsati(){
+    var o=rd('aqsati.v1');
+    if(!o||!Array.isArray(o.plans)||!o.plans.length)return null;
+    var left=0,i,q,m,p,monthly,paid,full,v;
+    for(i=0;i<o.plans.length;i++){
+      p=o.plans[i];if(!p||typeof p!=='object')return null;
+      m=Math.max(1,+p.months||1);
+      monthly=Math.max(0,(+p.total||0)-(+p.down||0))*(1+(+p.feePct||0)/100)/m;
+      paid=Array.isArray(p.paid)?p.paid:[];
+      full=0;
+      for(q=0;q<m;q++){
+        v=paid[q];
+        if(v===true)v=monthly;else if(v===false||v==null)v=0;else v=Math.max(0,Math.min(monthly,+v||0));
+        if(v>=monthly-0.5)full++;
+      }
+      left+=Math.max(0,m-full);
+    }
+    if(left<=0)return null;
+    var t = left===1 ? 'فاضل قسط واحد'
+          : left===2 ? 'فاضل قسطين'
+          : 'فاضل '+ai(left)+(left<=10?' أقساط':' قسط');
+    return {k:'aqsati',n:'أقساطي',d:t};
+  }
+  /* duyun.v1 -> {people:[{id,n}], en:[{p:personId,a:amount}]} */
+  function duyun(){
+    var o=rd('duyun.v1');
+    if(!o||!Array.isArray(o.people)||!Array.isArray(o.en))return null;
+    var bal={},i,e,k,n=0;
+    for(i=0;i<o.en.length;i++){e=o.en[i];if(!e||typeof e!=='object'||e.p==null)return null;bal[e.p]=(bal[e.p]||0)+(+e.a||0);}
+    for(k in bal){if(bal.hasOwnProperty(k)&&Math.round(bal[k]*100)/100!==0)n++;}
+    if(!n)return null;
+    var t = n===1 ? 'حساب واحد مفتوح'
+          : n===2 ? 'حسابين مفتوحين'
+          : ai(n)+(n<=10?' حسابات مفتوحة':' حساب مفتوح');
+    return {k:'duyun',n:'دفتر الديون',d:t};
+  }
+  function recency(){try{var o=JSON.parse(localStorage.getItem('hub.recent')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+  function draw(){
+    if(filtering()){box.hidden=true;return;}
+    var list=[khatma(),aqsati(),duyun()].filter(Boolean);
+    if(!list.length){box.hidden=true;box.innerHTML='';return;}
+    var r=recency();
+    list.sort(function(a,b){return ((r[b.k]&&+r[b.k].t)||0)-((r[a.k]&&+r[a.k].t)||0);});
+    var h='<div class="kbox"><div class="kh">كمّل اللي بدأته</div>',i,x;
+    for(i=0;i<list.length&&i<2;i++){x=list[i];h+='<a class="krow" href="'+esc(x.k)+'/"><span class="kn">'+esc(x.n)+'</span><span class="kd">'+esc(x.d)+'</span></a>';}
+    h+='</div>';
+    box.innerHTML=h;box.hidden=false;
+  }
+  var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
+  var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
+  window.addEventListener('pageshow',draw);
   draw();
 })();
 </script>
