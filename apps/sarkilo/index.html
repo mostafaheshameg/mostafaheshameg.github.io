@@ -76,8 +76,8 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
 (function(){
 var KEY="sarkilo.v1";
 var FAM={w:{n:"وزن",per:"للكيلو",u:[["g","جرام",0.001],["k","كيلو",1]]},v:{n:"سوائل",per:"للتر",u:[["m","مل",0.001],["l","لتر",1]]},c:{n:"عدد",per:"للقطعة",u:[["p","قطعة",1]]}};
-function blank(f){return {p:"",s:"",u:FAM[f].u[FAM[f].u.length-1][0],x:""};}
-var st={f:"w",k:[blank("w"),blank("w"),blank("w")],fam:{n:"4",c:"2"},need:""};
+function blank(f){return {p:"",s:"",u:FAM[f].u[0][0],x:""};}
+var st={f:"w",k:[blank("w"),blank("w"),blank("w")],fam:{n:"4",c:"2"},need:"",nu:""};
 function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&FAM[o.f]&&Array.isArray(o.k)&&o.k.length===3){st=o;if(!st.fam||(st.fam.n===""&&st.fam.c===""))st.fam={n:"4",c:"2"};}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -106,23 +106,26 @@ function famHtml(){
 function famCard(){
  return '<div class="card" id="fam"><h2>الأرخص للأسرة</h2><div class="g3" style="grid-template-columns:1fr 1fr"><div><label>عدد الأفراد</label><input data-fm="n" inputmode="numeric" placeholder="مثلا ٤" aria-label="عدد أفراد الأسرة" value="'+esc(st.fam.n)+'"></div><div><label>استهلاك الفرد في الشهر ('+FU[st.f]+')</label><input data-fm="c" inputmode="decimal" placeholder="مثلا ٢" aria-label="استهلاك الفرد في الشهر" value="'+esc(st.fam.c)+'"></div></div><div id="famr">'+famHtml()+'</div></div>';
 }
+function needUnit(){var L=FAM[st.f].u,k=st.nu;for(var i=0;i<L.length;i++)if(L[i][0]===k)return L[i];return L[L.length-1];}
 function needHtml(){
  var f=st.f,A=all(),N=num(st.need),h="";
  if(isNaN(N))return '<div class="hint">اكتب الكمية وهنقولك هتشتري كام عبوة وكام هتدفع في كل اختيار.</div>';
  if(A.n<1)return '<div class="hint">اكتب سعر وحجم عبوة الأول.</div>';
+ var nu=needUnit(),NB=N*nu[2];
  st.k.forEach(function(k,i){
    var u=unit(f,k),sz=packSize(f,k);
    if(u===null||!(sz>0))return;
-   var packs=Math.ceil(N/sz-1e-9),price=num(k.p),d=(k.d===""||k.d==null)?0:num(k.d);
+   var packs=Math.ceil(NB/sz-1e-9),price=num(k.p),d=(k.d===""||k.d==null)?0:num(k.d);
    if(!isNaN(d)&&d>0&&d<100)price=price*(1-d/100);
-   var cost=packs*price,extra=packs*sz-N;
-   h+='<div class="fr"><b>العبوة '+lab(i)+'</b><span>'+ai(packs)+' عبوة = '+fmt(cost,false)+' ج.م'+(extra>0.0001?' · هيفضل '+fp(extra)+' '+FU[f]:' · بالمظبوط')+'</span></div>';
+   var cost=packs*price,extra=(packs*sz-NB)/nu[2];
+   h+='<div class="fr"><b>العبوة '+lab(i)+'</b><span>'+ai(packs)+' عبوة = '+fmt(cost,false)+' ج.م'+(extra>0.0001?' · هيفضل '+fp(extra)+' '+nu[1]:' · بالمظبوط')+'</span></div>';
  });
  if(!h)return '<div class="hint">اكتب سعر وحجم عبوة الأول.</div>';
  return h;
 }
 function needCard(){
- return '<div class="card" id="nd"><h2>محتاج كام؟</h2><label style="display:block;font-size:13px;color:var(--ink2);margin:0 0 4px" for="ndq">الكمية اللي محتاجها ('+FU[st.f]+')</label><input id="ndq" inputmode="decimal" placeholder="مثلاً ٥" aria-label="الكمية المطلوبة" value="'+esc(st.need||"")+'"><div id="ndr">'+needHtml()+'</div></div>';
+ var nu=needUnit(),L=FAM[st.f].u;
+ return '<div class="card" id="nd"><h2>محتاج كام؟</h2><label style="display:block;font-size:13px;color:var(--ink2);margin:0 0 4px" for="ndq">الكمية اللي محتاجها</label><div style="display:flex;gap:8px"><input id="ndq" style="flex:1;min-width:0" inputmode="decimal" placeholder="مثلاً ٥" aria-label="الكمية المطلوبة" value="'+esc(st.need||"")+'"><select id="ndu" style="width:auto;flex:none;min-width:96px" aria-label="وحدة الكمية">'+L.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===nu[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+'</select></div><div id="ndr">'+needHtml()+'</div></div>';
 }
 function card(i){
  var k=st.k[i],f=st.f,A=all(),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9,h="";
@@ -146,10 +149,10 @@ function render(){
 }
 function refresh(){var A=all();for(var i=0;i<3;i++){var c=document.getElementById("c"+i),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9;c.classList.toggle("win",win);document.getElementById("r"+i).innerHTML=res(i);}document.getElementById("bn").innerHTML=banner();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();}
 function onchg(e){var t=e.target;
- if(t&&t.id==="ndq"){st.need=t.value;save();var nr=document.getElementById("ndr");if(nr)nr.innerHTML=needHtml();return;}if(t.getAttribute&&t.getAttribute("data-fm")){st.fam[t.getAttribute("data-fm")]=t.value;save();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();return;}var i=t.getAttribute&&t.getAttribute("data-i");if(i===null||i===undefined)return;st.k[+i][t.getAttribute("data-f")]=t.value;save();refresh();}
+ if(t&&t.id==="ndu"){st.nu=t.value;save();var nr2=document.getElementById("ndr");if(nr2)nr2.innerHTML=needHtml();return;}if(t&&t.id==="ndq"){st.need=t.value;save();var nr=document.getElementById("ndr");if(nr)nr.innerHTML=needHtml();return;}if(t.getAttribute&&t.getAttribute("data-fm")){st.fam[t.getAttribute("data-fm")]=t.value;save();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();return;}var i=t.getAttribute&&t.getAttribute("data-i");if(i===null||i===undefined)return;st.k[+i][t.getAttribute("data-f")]=t.value;save();refresh();}
 document.addEventListener("input",onchg);document.addEventListener("change",onchg);
 document.addEventListener("click",function(e){var x;
- if((x=e.target.closest("[data-fam]"))){var f=x.getAttribute("data-fam");if(f!==st.f){st.f=f;st.k=[blank(f),blank(f),blank(f)];save();render();}return;}
+ if((x=e.target.closest("[data-fam]"))){var f=x.getAttribute("data-fam");if(f!==st.f){st.f=f;st.nu="";st.k=[blank(f),blank(f),blank(f)];save();render();}return;}
  if(e.target.closest("#clr")){var cb=e.target.closest("#clr");if(cb.dataset.a!=="1"){cb.dataset.a="1";cb.textContent="متأكد؟ اضغط تاني";setTimeout(function(){cb.dataset.a="";cb.textContent="فضّي";},2500);return;}var snap=JSON.stringify(st);st.k=[blank(st.f),blank(st.f),blank(st.f)];save();render();toast("اتفضّت","تراجع",function(){st=JSON.parse(snap);save();render();});}
 });
 function toast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML="<div>"+esc(t)+(act?'<button type="button">'+esc(act)+'</button>':"")+"</div>";document.body.appendChild(e);if(act)e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},act?4500:1900);}
