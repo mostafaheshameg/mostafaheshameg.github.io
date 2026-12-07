@@ -740,7 +740,7 @@ function loadExtra(){
     res.forEach(function(x){
       if(!x)return;
       (x.deals||[]).forEach(function(d){
-        var ex=(d.u&&byLink[d.u])||((d.t&&d.s)?byNS[d.t+'|'+d.s]:null);
+        var ex=(d.u&&byLink[d.u])||((!d.u&&d.t&&d.s)?byNS[d.t+'|'+d.s]:null);
         if(ex){if(d.img&&(!ex.img||/^data:|image\/svg/.test(ex.img)))ex.img=d.img;if(!ex.u&&d.u)ex.u=d.u;if(!ex.aff&&d.aff)ex.aff=d.aff;return;}
         if(have[d.id])return;
         have[d.id]=1;d._x=1;add.push(d);reg(d);
