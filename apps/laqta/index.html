@@ -24,6 +24,7 @@
 --accent:#2dd4bf;--accent-soft:#0f302c;--deal:#ff5c7a;--deal-soft:#33161f;
 --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.28);}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%;overflow-x:hidden}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic",Arial,sans-serif;line-height:1.55;font-size:15px;
 padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -34,10 +35,10 @@ img{display:block;max-width:100%}
 
 /* header */
 header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;max-width:1040px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;max-width:1040px;margin:0 auto;min-width:0}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.4px}
 .brand svg{width:26px;height:26px;flex:none}
-.stamp{margin-inline-start:auto;font-size:11.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);
+.stamp{margin-inline-start:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);
 border-radius:999px;padding:5px 10px;white-space:nowrap}
 .stamp b{color:var(--accent);font-weight:700}
 .rf{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);
@@ -45,8 +46,8 @@ color:var(--accent);font-size:16px;line-height:1;display:grid;place-items:center
 .rf:active{transform:scale(.94)}
 .rf.spin{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.searchbox{max-width:1040px;margin:0 auto;padding:0 14px 10px}
-.sb{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;box-shadow:var(--shadow)}
+.searchbox{max-width:1040px;width:100%;margin:0 auto;padding:0 14px 10px;min-width:0}
+.sb{display:flex;align-items:center;gap:8px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;box-shadow:var(--shadow)}
 .sb svg{width:18px;height:18px;color:var(--ink3);flex:none}
 .sb input{flex:1;border:0;background:none;outline:none;padding:12px 0;font-size:15px;color:var(--ink);min-width:0}
 .sb input::placeholder{color:var(--ink3)}
