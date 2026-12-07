@@ -212,7 +212,8 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     document.getElementById('todayPill').textContent=ar(st.logs.filter(function(e){return dkey(new Date(e.t))===today;}).length)+' تسجيل';
 
     var days=[],max=1;
-    for(var i=6;i>=0;i--){
+    /* النهارده أول عمود: في RTL أول عنصر بيقع على اليمين، فالنهارده يبان يمين والتاريخ بيرجع لليسار */
+    for(var i=0;i<7;i++){
       var d=new Date();d.setDate(d.getDate()-i);
       var k=dkey(d),c=0;
       st.logs.forEach(function(e){if(e.k==='feed'&&dkey(new Date(e.t))===k)c++;});
