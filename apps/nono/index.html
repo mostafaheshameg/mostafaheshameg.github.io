@@ -80,6 +80,7 @@ header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
 .hint{font-size:11px;color:var(--ink3);line-height:1.7}
 .toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:86%;background:#221233;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
 .toast.on{opacity:1;transform:none}
+.toast.on.undo{pointer-events:auto}
 footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
 footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
 .mh-moreapps a{color:var(--accent);font-weight:800}
@@ -208,7 +209,8 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 
   function toast(m,undo){
     var t=document.getElementById('toast');
-    t.innerHTML=esc(m)+(undo?' <button type="button" id="tUndo" style="margin-inline-start:10px;background:none;border:1px solid currentColor;border-radius:9px;padding:3px 9px;font:inherit;color:inherit;cursor:pointer">تراجع</button>':'');
+    t.innerHTML=esc(m)+(undo?' <button type="button" id="tUndo" style="margin-inline-start:10px;background:none;border:1px solid currentColor;border-radius:10px;padding:7px 14px;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation">تراجع</button>':'');
+    if(undo)t.classList.add('undo');else t.classList.remove('undo');
     t.classList.add('on');clearTimeout(t._h);
     t._h=setTimeout(function(){t.classList.remove('on');},undo?5000:1900);
     if(undo){var b=t.querySelector('#tUndo');if(b)b.onclick=function(){t.classList.remove('on');clearTimeout(t._h);undo();};}
