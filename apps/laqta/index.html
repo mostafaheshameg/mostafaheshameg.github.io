@@ -386,7 +386,7 @@ function card(d){
   var img=d.img?'<img loading="lazy" decoding="async" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\'">':'';
   return '<article class="card">'+
     '<a href="#/d/'+encodeURIComponent(d.id)+'" aria-label="'+esc(d.t)+'">'+
-      '<div class="imgw">'+img+'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span></div>'+
+      '<div class="imgw">'+img+'(d.pct>=3?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':'')</div>'+
       '<div class="body">'+
         '<div class="t">'+esc(d.t)+'</div>'+
         '<div class="row">'+priceHtml(d)+'</div>'+
@@ -431,6 +431,9 @@ function vHome(){
   h+='<div class="sub" style="font-size:12.5px;color:var(--ink2);margin:10px 2px 0"><b style="color:var(--accent)">'+D.deals.length+'</b> عرض من <b style="color:var(--accent)">'+Object.keys(storeCounts()).length+'</b> متجر</div>';
   h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+top.length+' عرض متاح</span>'+
      '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(top.slice(1,13))+'</section>';
+  var mild=pool.filter(function(d){return d.pct>0&&d.pct<3;});
+  if(mild.length)h+='<section class="sec"><div class="sec-h"><h2>سعرها أقل من سعرها المعتاد</h2><span class="sub">'+mild.length+' عرض</span></div>'+grid(mild.slice(0,8))+'</section>';
+  h+='<section class="sec"><div class="sec-h"><h2>عروض حصرية وكوبونات</h2><a class="more" href="#/coupons">افتح ›</a></div><div class="rows"><a class="row" href="#/coupons"><div class="ph" style="font-size:20px">🎟️</div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">كوبونات المتاجر</div><div class="rp" style="font-size:12px;color:var(--ink2)">بننشر بس الأكواد المتأكد منها من مصدر رسمي</div></div><span style="color:var(--ink3)">›</span></a></div></section>';
   h+='<section class="sec"><div class="sec-h"><h2>الأقسام</h2></div><div class="rows">'+
       D.cats.map(function(c){
         var n=D.deals.filter(function(d){return d.c===c.id;}).length;
@@ -553,20 +556,21 @@ function vCompare(){
   return h;
 }
 function vStores(){
-  var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">المتاجر</h2></div><div class="rows">';
-  D.stores.forEach(function(s){
-    var n=D.deals.filter(function(d){return d.s===s.id;}).length;
-    h+='<a class="row" href="#/s/'+s.id+'"><div class="ph" style="font-size:20px;font-weight:800;color:'+s.c+'">'+esc((s.sn||s.n).slice(0,2))+'</div>'+
-       '<div class="rx"><div class="rt" style="font-weight:800;font-size:14px">'+esc(s.n)+'</div>'+
+  var sc=storeCounts(),keys=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a];});
+  var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">المتاجر</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+keys.length+' متجر</span></div><div class="rows">';
+  keys.forEach(function(k){
+    var n=sc[k], nm=storeName[k]||k, col="#0f766e";
+    h+='<a class="row" href="#/s/'+k+'"><div class="ph" style="font-size:15px;font-weight:800;color:#fff;background:'+col+'">'+esc((storeShort[k]||nm).slice(0,2))+'</div>'+
+       '<div class="rx"><div class="rt" style="font-weight:800;font-size:14px">'+esc(nm)+'</div>'+
        '<div class="rp" style="font-size:12px;color:var(--ink2)">'+n+' عرض متاح</div></div><span style="color:var(--ink3)">›</span></a>';
   });
   h+='</div>';
   return h;
 }
 function vStore(id){
-  var s=D.stores.filter(function(x){return x.id===id;})[0];
   var list=D.deals.filter(function(d){return d.s===id;});
-  if(!s)return empty("المتجر مش موجود","","<a class=\"btn-ghost\" href=\"#/stores\">المتاجر</a>");
+  if(!list.length)return empty("المتجر مش موجود","","<a class=\"btn-ghost\" href=\"#/stores\">المتاجر</a>");
+  var s={n:storeName[id]||id};
   return '<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(s.n)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>'+grid(sortDeals(list,"pct"));
 }
@@ -576,6 +580,21 @@ function vSearch(q){
   if(!list.length)return empty("مفيش نتايج لـ«"+esc(q)+"»","جرّب كلمة أقصر أو من القسم.","<a class=\"btn-ghost\" href=\"#/\">كل العروض</a>");
   return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>'+grid(list);
+}
+function vCoupons(){
+  var list=(window.COUPONS||[]).filter(function(c){return !c.until||Date.parse(c.until)>Date.now();});
+  var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">كوبونات وعروض حصرية</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' كود</span></div>';
+  if(!list.length){
+    return h+'<div class="rows"><div class="row"><div class="ph" style="font-size:22px">🎟️</div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">مفيش كوبونات شغالة دلوقتي</div><div class="rp" style="font-size:12px;color:var(--ink2)">بننشر هنا بس الأكواد اللي نتأكد منها من مصدر رسمي. أول ما يبقى فيه كود شغال هيظهر هنا بتاريخ انتهائه.</div></div></div></div>'+
+      '<div class="legal" style="margin-top:14px">مش بنخترع أكواد. أي كود بيتشال تلقائيًا بعد تاريخ انتهائه.</div>';
+  }
+  h+=grid([]);
+  h+='<div class="rows">'+list.map(function(c){
+    return '<div class="row"><div class="ph" style="font-size:20px">🎟️</div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">'+esc(c.store)+' — '+esc(c.title)+'</div>'+
+      '<div class="rp" style="font-size:13px;color:var(--ink);font-weight:800;letter-spacing:1px" dir="ltr">'+esc(c.code)+'</div>'+
+      '<div class="rp" style="font-size:12px;color:var(--ink2)">'+(c.until?'ينتهي '+esc(c.until):'من غير تاريخ انتهاء معلن')+' · المصدر: '+esc(c.source||'')+'</div></div></div>';
+  }).join("")+'</div>';
+  return h;
 }
 function vTerms(){
   return '<div class="legal">'+
@@ -617,6 +636,7 @@ function render(){
   else if(seg[0]==="stores")h=vStores();
   else if(seg[0]==="s")h=vStore(seg[1]);
   else if(seg[0]==="search")h=vSearch(r.params.q||"");
+  else if(seg[0]==="coupons")h=vCoupons();
   else if(seg[0]==="terms")h=vTerms();
   else if(seg[0]==="about")h=vAbout();
   else h=vHome();
