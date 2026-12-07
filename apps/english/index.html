@@ -148,6 +148,15 @@ nav.nav button.on{color:var(--accent)}
 .res .sc{font-size:44px;font-weight:900;color:var(--accent)}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:700;z-index:60;display:none;max-width:90%;text-align:center}
 .toast.show{display:block}
+.tundo{background:none;border:0;color:var(--bg);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0 6px;min-height:28px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:4px}
+.cd{aspect-ratio:1;border-radius:7px;background:var(--line);display:grid;place-items:center;font-size:10.5px;color:var(--ink2)}
+.cd.on{background:var(--accent);color:#fff;font-weight:700}
+.cd.today{box-shadow:0 0 0 2px var(--accent2) inset}
+.lvrow{display:flex;align-items:center;gap:8px;padding:3px 0}
+.lvrow .bar{flex:1;min-width:0;height:8px}
+.lvrow b{font-size:12.5px;min-width:26px}
+.lvrow span{font-size:11.5px;color:var(--ink2);min-width:52px;text-align:left;direction:ltr}
 .pop{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
 .pop.open{display:flex}
 .pop>div{background:var(--card);border-radius:22px;max-width:360px;width:100%;padding:20px;text-align:center;max-height:88vh;overflow-y:auto}
@@ -234,6 +243,10 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 <symbol id="i-starout" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 10l6.1-.9z"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V9"/><path d="M8 13l4-4 4 4"/><path d="M5 4h14"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3.2v3.6M15 3.2v3.6"/></symbol>
 <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></symbol>
 <symbol id="i-xp" viewBox="0 0 24 24"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
@@ -304,6 +317,7 @@ function dayNum(s){var p=s.split("-");return Math.round(new Date(+p[0],+p[1]-1,+
 function addDays(s,n){var p=s.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]+n,12);return ymd(d)}
 function fmtDate(s){try{return new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"long",year:"numeric"}).format(new Date(s+"T12:00:00"))}catch(e){return s}}
 function ar(n){var s=(typeof n==="number")?String(n):String(n==null?"":n);return s.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
+if(typeof mhPlural!=="function")window.mhPlural=function(n){return String(n)};
 
 /* ---------- content ---------- */
 var ITEMS=[],UNITS=[],PTRMAP=[],LEVELS=[],TOTAL=0;
@@ -401,8 +415,10 @@ function unitLocked(u){
 
 /* ---------- state ---------- */
 var S=null;
-function fresh(){return {v:1,updated:0,plan:null,ptr:0,box:{},xp:0,streak:{last:"",n:0,best:0},days:{},badges:{},tests:{},wrong:{},fav:{},custom:[],stat:{c:0,t:0,listen:0,speed:0},st:{sound:false,speed:0.9,remind:false},done:{},cur:0,lvDone:{},pm:2,wl:{},pm2:0,srs:{},startU:0,gap:0}}
-function load(){S=fresh();try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){for(var k in s)S[k]=s[k]}}catch(e){}}
+function fresh(){return {v:1,updated:0,plan:null,ptr:0,box:{},xp:0,streak:{last:"",n:0,best:0},days:{},badges:{},tests:{},wrong:{},fav:{},custom:[],stat:{c:0,t:0,listen:0,speed:0},st:{sound:false,speed:0.9,remind:false,rh:20,rm:0},done:{},cur:0,lvDone:{},pm:2,wl:{},pm2:0,srs:{},startU:0,gap:0}}
+function load(){S=fresh();try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){for(var k in s)S[k]=s[k]}}catch(e){}
+  if(!S.st||typeof S.st!=="object")S.st={sound:false,speed:0.9,remind:false,rh:20,rm:0};
+  if(S.st.rh==null)S.st.rh=20;if(S.st.rm==null)S.st.rm=0;if(!S.days||typeof S.days!=="object")S.days={}}
 function migrate(){
   var changed=0;
   if(S.pm!==2){
@@ -426,7 +442,15 @@ function migrate(){
   if(changed)save();
 }
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.MHAuth){try{MHAuth.save()}catch(e){}}}
-function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2400)}
+function toast(m,undo){
+  var t=$("#toast");
+  if(undo){
+    t.innerHTML='<span>'+esc(m)+'</span><button class="tundo" id="tUndo">تراجع</button>';
+    $("#tUndo").onclick=function(){clearTimeout(t._h);t.classList.remove("show");try{undo()}catch(e){}};
+  }else t.textContent=m;
+  t.classList.add("show");clearTimeout(t._h);
+  t._h=setTimeout(function(){t.classList.remove("show")},undo?5200:2400);
+}
 function today(){return ymd()}
 
 /* ---------- speech: English text uses an English voice, Arabic text uses an Arabic voice ---------- */
@@ -508,7 +532,7 @@ function wordRow(it,extra){
     (it.pr?'<div class="pr">'+esc(it.pr)+'</div>':'')+
     '<div class="war"><span class="w-ar">'+esc(it.ar)+'</span>'+arBtn(it.ar)+'</div>'+
     (it.ex&&String(it.ex).trim()!==String(it.en).trim()?'<div class="ex"><div class="ex-en">'+esc(it.ex)+'</div><div class="ex-ar exrow"><span>'+esc(it.exa)+'</span>'+arBtn(it.exa)+'</div></div>':'')+
-    '</div>';
+    '</div></div>';
 }
 /* soft feedback sounds, off by default */
 var AC=null;
@@ -599,6 +623,7 @@ function render(){
   else if(tab==="dict")v.innerHTML=dictHtml();
   else v.innerHTML=meHtml();
   if(tab==="dict")bindDict();
+  if(tab==="plan"){var uq=$("#uq");if(uq)uq.oninput=function(){unitQ=this.value;var l=$("#uList");if(l)l.innerHTML=unitsHtml()}}
 }
 
 /* setup */
@@ -752,8 +777,23 @@ function planHtml(){
     h+='<div class="sw"><span><b>'+L.id+'</b> · '+L.n+'<br><span class="muted">'+(L.soon?'قريباً، لسه بنكتبه':(done?ic("check")+' مكتمل '+ar(S.lvDone[L.id].pct)+'٪':(lock?'مقفول '+ic("lock")+' يتفتح بعد امتحان المستوى اللي قبله':mhPlural(d,'عنصر واحد','عنصرين','عناصر','عنصر')+' من '+ar(n))))+'</span></span><span class="muted">'+(cur&&!L.soon?'الحالي':'')+'</span></div>';
   });
   h+='</div>';
-  h+='<h2 style="font-size:16px;margin:16px 2px 8px">وحدات '+LV().id+'</h2>';
-  UNITS.filter(function(u){return u.i>=LV().u0&&u.i<LV().u1}).forEach(function(u){
+  h+='<input class="search" id="uq" type="search" placeholder="دوّر على وحدة أو كلمة…" value="'+esc(unitQ)+'" autocomplete="off">';
+  h+='<h2 style="font-size:16px;margin:12px 2px 8px">وحدات '+LV().id+'</h2><div id="uList">'+unitsHtml()+'</div>';
+  return h;
+}
+var unitQ="";
+function unitsHtml(){
+  var q=unitQ.trim(),lq=q.toLowerCase(),lv=LV(),h="";
+  var list=UNITS.filter(function(u){return u.i>=lv.u0&&u.i<lv.u1});
+  var shown=list.filter(function(u){
+    if(!q)return true;
+    if(String(u.t).toLowerCase().indexOf(lq)>=0)return true;
+    for(var i=u.from;i<u.from+u.n;i++){var it=ITEMS[i];if(it&&(String(it.en).toLowerCase().indexOf(lq)>=0||String(it.ar).indexOf(q)>=0))return true}
+    return false;
+  });
+  if(!shown.length)return '<div class="card muted" style="text-align:center">مفيش وحدة فيها «'+esc(q)+'» في '+lv.id+'.</div>';
+  if(q)h+='<div class="muted" style="margin:0 2px 8px">'+ar(shown.length)+' وحدة فيها «'+esc(q)+'»</div>';
+  shown.forEach(function(u){
     var st=unitStats(u),ed=unitEndDay(u.i),sc=S.tests[u.i],lk=unitLocked(u);
     h+='<div class="unit"><div class="em">'+u.e+'</div><div class="t"><b>'+ar(u.i+1)+'. '+esc(u.t)+'</b><span>'+mhPlural(st.n,'كلمة واحدة','كلمتين','كلمات','كلمة')+' · '+ar(st.newN)+' جديدة · '+mhPlural(st.revN,'مراجعة واحدة','مراجعتين','مراجعات','مراجعة')+(ed?" · لحد يوم "+ar(ed):" · متعدّية")+(sc!=null?" · أعلى نتيجة "+ar(sc)+"٪"+(sc>=70?" "+ic("check"):""):"")+'</span>'+(lk?'<div class="muted" style="font-size:12px;margin-top:4px">'+ic("lock")+' يتفتح بعد ما تخلص الوحدة اللي قبلها</div>':'<div class="bar mini"><i style="width:'+Math.round(st.known/Math.max(1,st.n)*100)+'%"></i></div>')+'</div><button class="utest" data-ut="'+u.i+'"'+((st.n&&!lk)?"":" disabled")+'>'+(lk?"مقفولة":"اختبار")+'</button></div>';
   });
@@ -812,7 +852,7 @@ function dictList(){
   }
   if(!rows.length)h+='<div class="card muted" style="text-align:center">مفيش نتايج.</div>';
   rows.slice(0,120).forEach(function(x){
-    h+=wordRow(x,(x.c?'<button class="star" data-del="'+x.ci+'" aria-label="حذف">'+ic("trash")+'</button>':'<button class="star'+(S.fav[x.id]?" on":"")+'" data-fav="'+x.id+'" aria-label="مفضلة">'+ic("star")+'</button>'));
+    h+=wordRow(x,'<button class="star" data-shr="'+x.id+'" aria-label="شارك الكلمة">'+ic("share")+'</button>'+(x.c?'<button class="star" data-del="'+x.ci+'" aria-label="حذف">'+ic("trash")+'</button>':'<button class="star'+(S.fav[x.id]?" on":"")+'" data-fav="'+x.id+'" aria-label="مفضلة">'+ic("star")+'</button>'));
   });
   if(rows.length>120)h+='<div class="hint">بيظهر أول ١٢٠ نتيجة، ضيّق البحث.</div>';
   return h;
@@ -829,22 +869,43 @@ function meHtml(){
   h+='<div class="hero"><h2>المستوى '+ar(l)+' · '+levelName(l)+'</h2><p>'+mhPlural(S.xp,'نقطة واحدة','نقطتين','نقط','نقطة')+' · باقي '+ar(b[1]-S.xp)+' للمستوى اللي بعده</p><div class="bar"><i style="width:'+Math.round((S.xp-b[0])/(b[1]-b[0])*100)+'%"></i></div></div>';
   var acc=S.stat.t?Math.round(S.stat.c/S.stat.t*100):0;
   h+='<div class="stats3"><div class="stat"><b>'+ar(S.streak.n&&streakAlive()?streakAlive():0)+'</b><span>سلسلة حالية</span></div><div class="stat"><b>'+ar(S.streak.best)+'</b><span>أطول سلسلة</span></div><div class="stat"><b>'+ar(acc)+'٪</b><span>دقة إجاباتك</span></div></div>';
+  var kc=knownCount(),due=dueItems().length;
+  h+='<div class="card"><h2>إحصائياتك</h2><div class="stats3"><div class="stat"><b>'+ar(kc)+'</b><span>كلمة اتعلمتها</span></div><div class="stat"><b>'+ar(acc)+'٪</b><span>دقة إجاباتك</span></div><div class="stat"><b>'+ar(due)+'</b><span>مستحقة للمراجعة</span></div></div>';
+  LEVELS.forEach(function(L){
+    if(L.soon)return;var t=levelTotal(L),d=levelKnown(L);
+    h+='<div class="lvrow"><b>'+L.id+'</b><div class="bar"><i style="width:'+Math.round(d/Math.max(1,t)*100)+'%"></i></div><span>'+ar(d)+'/'+ar(t)+'</span></div>';
+  });
+  h+='</div>';
+  h+='<div class="card"><h2>آخر ٢٨ يوم</h2><div class="cal">';
+  for(var kk=27;kk>=0;kk--){var cd=addDays(today(),-kk),cx=(S.days[cd]||{}).xp||0;
+    h+='<div class="cd'+(cx?" on":"")+(kk===0?" today":"")+'">'+ar(+cd.slice(8))+'</div>';}
+  h+='</div><div class="muted" style="margin-top:8px;font-size:12px">'+ar(Object.keys(S.days).filter(function(d){return (S.days[d]||{}).xp>0}).length)+' يوم فيهم نشاط. المربع الملوّن يعني يوم درست فيه.</div></div>';
   h+='<div class="card"><h2>الأوسمة</h2><div class="badges">';
   BADGES.forEach(function(b){h+='<div class="bdg'+(S.badges[b[0]]?"":" off")+'"><span class="e">'+b[1]+'</span>'+b[2]+'</div>'});
   h+='</div></div>';
   h+='<div class="card"><h2>الإعدادات</h2>';
   h+='<div class="sw"><span>أصوات التصحيح (صح وغلط)</span><button class="tg'+(S.st.sound?" on":"")+'" id="tgSound" aria-label="أصوات التصحيح"></button></div>';
-  h+='<div class="sw"><span>تذكير يومي ٨ مساءً</span><button class="tg'+(S.st.remind?" on":"")+'" id="tgRemind" aria-label="تذكير"></button></div>';
+  h+='<div class="sw"><span>تذكير يومي</span><button class="tg'+(S.st.remind?" on":"")+'" id="tgRemind" aria-label="تذكير"></button></div>';
+  var curM=(S.st.rh||0)*60+(S.st.rm||0),tOpts="";
+  for(var mm=0;mm<1440;mm+=30)tOpts+='<option value="'+mm+'"'+(mm===curM?" selected":"")+'>'+fmtTime(Math.floor(mm/60),mm%60)+'</option>';
+  h+='<div class="sw"><span>وقت التذكير</span><select class="inp" id="rtime" style="width:142px;flex:none;font-size:14px;padding:8px 6px;text-align:center">'+tOpts+'</select></div>';
   h+='<div class="sw" style="flex-direction:column;align-items:stretch;gap:6px"><span>سرعة نطق الكلمات</span><div class="seg" id="segSpeed"><button data-s="0.7" class="'+(S.st.speed===0.7?"on":"")+'">بطيء</button><button data-s="0.9" class="'+(S.st.speed===0.9?"on":"")+'">عادي</button><button data-s="1.05" class="'+(S.st.speed===1.05?"on":"")+'">سريع</button></div></div>';
   h+='<div class="sw"><span>صوت الإنجليزي</span><span class="muted" style="font-size:12px;max-width:55%;text-align:left;direction:ltr">'+(hasEn()?esc(V.enName||"English"):"مش متاح")+'</span></div>';
   h+='<div class="sw"><span>جرّب النطق الإنجليزي</span>'+enBtns("Hello, welcome to English made easy.")+'</div>';
   h+='<div class="sw"><span>جرّب النطق العربي</span>'+arBtn("أهلاً بيك، خلينا نتعلم إنجليزي")+'</div>';
   h+=noVoiceNote();
   h+=hasAr()?'':'<div class="muted" style="margin:0 2px 8px;font-size:12px">الصوت العربي مش متاح على الجهاز، فزرار النطق العربي مقفول.</div>';
-  h+='<div class="sw"><span>نسخة احتياطية من تقدمك</span><button class="btn sec sm" style="width:auto;padding:0 16px" id="bBackup">احفظ</button></div>';
-  h+='<div class="sw"><span>استعادة نسخة</span><button class="btn ghost sm" style="width:auto;padding:0 16px" id="bRestore">استعيد</button></div>';
+  h+='<div class="sw"><span>نزّل نسخة احتياطية (ملف)</span><button class="btn sec sm" style="width:auto;padding:0 16px" id="bBackup">'+ic("dl")+' نزّل</button></div>';
+  h+='<div class="sw"><span>استورد نسخة من ملف</span><button class="btn ghost sm" style="width:auto;padding:0 16px" id="bImport">'+ic("up")+' اختار</button></div>';
+  h+='<input type="file" id="impFile" accept=".json,application/json" style="display:none">';
+  h+='<div class="sw"><span>استعادة بنص النسخة</span><button class="btn ghost sm" style="width:auto;padding:0 16px" id="bRestore">استعيد</button></div>';
+  h+='<div class="sw"><span>شارك تقدمك</span><button class="btn ghost sm" style="width:auto;padding:0 16px" id="bShareProg">'+ic("share")+' شارك</button></div>';
+  h+='<div class="sw"><span>نزّل كلماتك في ملف CSV</span><button class="btn ghost sm" style="width:auto;padding:0 16px" id="bCsv">'+ic("dl")+' نزّل</button></div>';
   h+='<div class="sw"><span>حسابي وحفظ التقدم</span><button class="btn sec sm" style="width:auto;padding:0 16px" id="bAcct">افتح</button></div>';
   h+='<div class="sw"><span>ابدأ من الأول</span><button class="btn ghost sm" style="width:auto;padding:0 16px;color:var(--neg)" id="bReset">مسح التقدم</button></div></div>';
+  h+='<div class="card"><h2>بدون نت</h2><div class="sw"><span>الحالة</span><span class="muted" id="offState" style="font-size:12.5px;max-width:60%;text-align:left">'+offState()+'</span></div>';
+  h+='<button class="btn sec sm" id="bOff">'+ic("dl")+' حمّل التطبيق للاستخدام بدون نت</button>';
+  h+='<div class="hint" style="margin-top:6px">بعد التحميل، التطبيق بيفتح ويشتغل من غير إنترنت.</div></div>';
   return h;
 }
 
@@ -866,17 +927,94 @@ function restoreOpen(){
     try{
       var o=JSON.parse(t),s2=o&&o.state?o.state:o;
       if(!s2||typeof s2!=="object"||s2.v!==1)throw 0;
-      S=fresh();for(var k in s2)S[k]=s2[k];
-      S.pm=2;save();$("#pop").classList.remove("open");render();toast("رجعت نسختك");
+      applyState(s2);toast("رجعت نسختك");
     }catch(e){toast("النسخة دي مش صحيحة")}
   };
 }
+function applyState(s2){
+  S=fresh();for(var k in s2)S[k]=s2[k];
+  if(!S.st||typeof S.st!=="object")S.st={sound:false,speed:0.9,remind:false,rh:20,rm:0};
+  if(S.st.rh==null)S.st.rh=20;if(S.st.rm==null)S.st.rm=0;
+  if(!S.days||typeof S.days!=="object")S.days={};
+  S.pm=2;save();var pp=$("#pop");if(pp)pp.classList.remove("open");render();ntf();
+}
+function importFile(f){
+  if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(String(r.result||"")),s2=o&&o.state?o.state:o;
+      if(!s2||typeof s2!=="object"||s2.v!==1)throw 0;
+      applyState(s2);toast("رجعت نسختك من الملف");
+    }catch(e){toast("الملف ده مش نسخة صحيحة")}
+  };
+  r.onerror=function(){toast("مش قادر أقرا الملف")};
+  r.readAsText(f);
+}
+function shareText(txt,label){
+  if(navigator.share){navigator.share({title:"إنجليزي بسهولة",text:txt}).catch(function(){});return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ "+label)},function(){popup('<h2>'+esc(label)+'</h2><p style="white-space:pre-line;margin-top:6px;overflow-wrap:anywhere">'+esc(txt)+'</p>')});return;
+  }
+  popup('<h2>'+esc(label)+'</h2><p style="white-space:pre-line;margin-top:6px;overflow-wrap:anywhere">'+esc(txt)+'</p>');
+}
+function shareProgress(){
+  var txt="تقدمي في «إنجليزي بسهولة»\n"+ar(knownCount())+" كلمة اتعلمتها · المستوى "+ar(level(S.xp))+" · "+ar(S.xp)+" نقطة\nسلسلة "+ar(streakAlive())+" يوم\nhttps://mostafaheshameg.github.io/apps/english/";
+  shareText(txt,"تقدمك");
+}
+function itemById(id){
+  if(!id)return null;
+  if(/^c[0-9]+$/.test(String(id))){var c=S.custom[+String(id).slice(1)];if(c)return {id:id,en:c.en,ar:c.ar,ex:"",exa:""}}
+  for(var i=0;i<ITEMS.length;i++)if(String(ITEMS[i].id)===String(id))return ITEMS[i];
+  return null;
+}
+function csvCell(v){v=String(v==null?"":v);return '"'+v.replace(/"/g,'""')+'"'}
+function exportCsv(){
+  var lines=[["الكلمة","المعنى","المثال","المستوى"]],n=0;
+  ITEMS.forEach(function(it,i){
+    if(!(S.wl&&S.wl[keyOf(it.en)]))return;
+    var lid="";for(var j=0;j<LEVELS.length;j++){var L=LEVELS[j];if(i>=L.from&&i<L.to){lid=L.id;break}}
+    lines.push([it.en,it.ar,it.ex||"",lid]);n++;
+  });
+  S.custom.forEach(function(c){lines.push([c.en,c.ar,"","كلماتي"]);n++});
+  if(!n){toast("لسه مفيش كلمات اتعلمتها");return}
+  var csv="\ufeff"+lines.map(function(r){return r.map(csvCell).join(",")}).join("\r\n");
+  try{
+    var b=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+    a.href=URL.createObjectURL(b);a.download="english-words-"+today()+".csv";
+    document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},400);
+    toast("نزل ملف فيه "+ar(n)+" كلمة");
+  }catch(e){toast("مش قادر أنزّل الملف")}
+}
+function fmtTime(hh,mm){hh=+hh||0;mm=+mm||0;var H=hh%12;if(H===0)H=12;return ar(H)+":"+ar(two(mm))+" "+(hh<12?"ص":"م")}
+var CACHEV="english-v31";
+var offReady=false;
+function offState(){
+  if(!("serviceWorker" in navigator))return "المتصفح ده مش بيدعم التشغيل بدون نت";
+  if(offReady||navigator.serviceWorker.controller)return "جاهز · التطبيق بيفتح بدون نت";
+  return "محتاج تحمّله مرة واحدة (الزرار اللي تحت)";
+}
+function offCheck(){
+  if(!("caches" in window))return;
+  try{caches.has(CACHEV).then(function(y){offReady=!!y;var st=$("#offState");if(st)st.textContent=offState()})}catch(e){}
+}
+function offlineCache(){
+  if(!("caches" in window)){toast("المتصفح ده مش بيدعم التخزين");return}
+  var list=["./","./index.html","./data.js","./data-x1.js","./data-x2.js","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./badge-96.png"];
+  toast("بنحمّل التطبيق… استنى ثانية");
+  caches.open(CACHEV).then(function(c){
+    return Promise.all(list.map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){})}));
+  }).then(function(){
+    var st=$("#offState");if(st)st.textContent="جاهز · التطبيق بيفتح بدون نت";
+    toast("التطبيق بقى شغال بدون نت");
+  }).catch(function(){toast("مش قادر أحمّل دلوقتي، جرّب تاني")});
+}
+window.addEventListener("online",function(){var st=$("#offState");if(st)st.textContent=offState()});
+window.addEventListener("offline",function(){var st=$("#offState");if(st)st.textContent="بدون نت دلوقتي · التطبيق شغال من الكاش"});
 function shareResult(r){
   var kind=r.m==="final"?"امتحان المستوى":r.m==="unit"?"اختبار وحدة":r.m==="place"?"اختبار تحديد المستوى":"اختبار";
   var txt="إنجليزي بسهولة\n"+kind+": "+ar(r.pct)+"٪ · "+ar(r.right)+" صح من "+ar(r.total)+" · +"+ar(r.xp)+" نقطة\nhttps://mostafaheshameg.github.io/apps/english/";
-  if(navigator.share){navigator.share({title:"إنجليزي بسهولة",text:txt}).catch(function(){});return}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("اتنسخت النتيجة")},function(){popup('<h2>نتيجتك</h2><p style="white-space:pre-line;margin-top:6px">'+esc(txt)+'</p>')});return}
-  popup('<h2>نتيجتك</h2><p style="white-space:pre-line;margin-top:6px">'+esc(txt)+'</p>');
+  shareText(txt,"نتيجتك");
 }
 
 /* ---------- quiz engine ---------- */
@@ -1277,19 +1415,44 @@ function openAlpha(){
 
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
-  var t=e.target.closest?e.target.closest("[data-say],[data-slow],[data-sayar],[data-fav],[data-del],[data-ut],[data-dr]"):null;
+  var t=e.target.closest?e.target.closest("[data-say],[data-slow],[data-sayar],[data-fav],[data-del],[data-shr],[data-ut],[data-dr]"):null;
   if(!t)return;
   if(t.hasAttribute("data-say")){e.preventDefault();speak(t.getAttribute("data-say"),false);return}
   if(t.hasAttribute("data-slow")){e.preventDefault();speak(t.getAttribute("data-slow"),true);return}
   if(t.hasAttribute("data-sayar")){e.preventDefault();sayAr(t.getAttribute("data-sayar"));return}
-  if(t.hasAttribute("data-fav")){var id=t.getAttribute("data-fav");if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();t.classList.toggle("on");return}
-  if(t.hasAttribute("data-del")){S.custom.splice(+t.getAttribute("data-del"),1);save();bindDict();return}
+  if(t.hasAttribute("data-fav")){
+    var id=t.getAttribute("data-fav"),was=!!S.fav[id];
+    if(was)delete S.fav[id];else S.fav[id]=1;save();t.classList.toggle("on");
+    toast(was?"اتشالت من المفضلة":"اتضافت للمفضلة",function(){
+      if(was)S.fav[id]=1;else delete S.fav[id];save();
+      if(tab==="dict")bindDict();else render();
+    });
+    return;
+  }
+  if(t.hasAttribute("data-del")){
+    var ix=+t.getAttribute("data-del"),gone=S.custom[ix];
+    S.custom.splice(ix,1);save();bindDict();
+    toast("اتشالت الكلمة",function(){S.custom.splice(Math.min(ix,S.custom.length),0,gone);save();bindDict()});
+    return;
+  }
+  if(t.hasAttribute("data-shr")){
+    var sh=itemById(t.getAttribute("data-shr"));
+    if(sh){
+      var pl=["«"+sh.en+"» = "+sh.ar];
+      if(sh.ex&&String(sh.ex).trim())pl.push(sh.ex);
+      if(sh.exa&&String(sh.exa).trim())pl.push(sh.exa);
+      pl.push("من تطبيق إنجليزي بسهولة");
+      pl.push("https://mostafaheshameg.github.io/apps/english/");
+      shareText(pl.join("\n"),"الكلمة");
+    }
+    return;
+  }
   if(t.hasAttribute("data-ut")&&!t.disabled){runDrill("unit",+t.getAttribute("data-ut"));return}
   if(t.hasAttribute("data-dr")&&!t.disabled){runDrill(t.getAttribute("data-dr"));return}
 });
 document.addEventListener("click",function(e){
   var id=e.target.closest?(e.target.closest("[id]")||{}).id:"";
-  if(id==="cAdd"){var en=$("#cEn").value.trim(),a=$("#cAr").value.trim();if(!en||!a){toast("اكتب الكلمة ومعناها");return}S.custom.push({en:en.slice(0,60),ar:a.slice(0,80)});save();dictFilter="custom";dictQ="";render();toast("اتضافت");}
+  if(id==="cAdd"){var en=$("#cEn").value.trim(),a=$("#cAr").value.trim();if(!en||!a){toast("اكتب الكلمة ومعناها");return}S.custom.push({en:en.slice(0,60),ar:a.slice(0,80)});save();dictFilter="custom";dictQ="";render();toast("اتضافت الكلمة",function(){S.custom.pop();save();render()});}
 });
 $("#nav").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;tab=b.getAttribute("data-t");window.scrollTo(0,0);render()});
 $("#ovClose").onclick=function(){
@@ -1297,10 +1460,22 @@ $("#ovClose").onclick=function(){
   closeOv();
 };
 $("#acctBtn").onclick=function(){if(window.MHAuth)MHAuth.open();else toast("الحساب مش متاح دلوقتي")};
+$("#view").addEventListener("change",function(e){
+  var t=e.target;
+  if(t.id==="rtime"){
+    var mins=Math.max(0,Math.min(1439,+t.value||0));
+    S.st.rh=Math.floor(mins/60);S.st.rm=mins%60;
+    save();ntf();render();toast("التذكير بقى "+fmtTime(S.st.rh,S.st.rm));
+  }else if(t.id==="impFile"){importFile(t.files&&t.files[0])}
+});
 $("#view").addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t)return;var id=t.id;
   if(id==="bBackup")backupNow();
+  else if(id==="bImport"){var fi=$("#impFile");if(fi)fi.click()}
   else if(id==="bRestore")restoreOpen();
+  else if(id==="bShareProg")shareProgress();
+  else if(id==="bCsv")exportCsv();
+  else if(id==="bOff")offlineCache();
   else if(id==="bLesson")startLesson();
   else if(id==="bReviewAll"){tab="review";window.scrollTo(0,0);render()}
   else if(id==="bRevStart")startReview();
@@ -1329,7 +1504,7 @@ function ntf(){
   MHN.provider(function(){
     var out=[],now=new Date(),t=today(),dn=S.done[t]||{};
     if(!S.st.remind||!S.plan)return out;
-    var at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),20,0,0,0).getTime();
+    var at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),S.st.rh||20,S.st.rm||0,0,0).getTime();
     if(!(S.days[t]&&S.days[t].xp>0))out.push({id:"eng-"+t,at:at,title:"إنجليزي بسهولة",body:streakAlive()?"درس النهارده مستنيك. حافظ على سلسلة "+ar(streakAlive())+" يوم "+ic("fire"):"١٠ دقايق النهارده وتكمّل. يلا!"});
     var tm=addDays(t,1);out.push({id:"eng-"+tm,at:at+86400000,title:"إنجليزي بسهولة",body:"درس النهارده مستنيك. ١٠ دقايق بس!"});
     return out;
@@ -1342,7 +1517,7 @@ function applyCloud(obj){
 window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save()}catch(e){}}});
 
 /* ---------- boot ---------- */
-load();migrate();render();ntf();
+load();migrate();render();ntf();offCheck();
 if(window.MHAuth){
   try{
     var slot=document.createElement("div");slot.style.display="none";document.body.appendChild(slot);
