@@ -625,7 +625,7 @@ var CHEAP=null;
 function vCheap(){
   if(!CHEAP){
     if(!CH._cheapBusy){
-      CH._cheapBusy=cj(SRC+"/cheap.json").then(function(j){CHEAP=j||[];CH._cheapBusy=null;render();}).catch(function(){CHEAP=[];CH._cheapBusy=null;render();});
+      CH._cheapBusy=cj(SRC+"/cheap-v2.json").then(function(j){CHEAP=j||[];CH._cheapBusy=null;render();}).catch(function(){CHEAP=[];CH._cheapBusy=null;render();});
     }
     return '<div class="sec" style="padding:36px;text-align:center;color:var(--ink2)">بنجيب مقارنة الأسعار…</div>';
   }
