@@ -244,8 +244,8 @@ function bkpCheck(o){
   if(bad)return {ok:false,msg:"في بيانات ناقصة أو مش مظبوطة في الملف"};
   var sk=o.streak||{};
   var rows=bkpRow("المجال",esc((NICHES[o.niche]||NICHES.food).n));
-  rows+=bkpRow("الاسم",esc(o.name||"—"));
-  rows+=bkpRow("المدينة",esc(o.city||"—"));
+  rows+=bkpRow("الاسم",esc(o.name||'-'));
+  rows+=bkpRow("المدينة",esc(o.city||'-'));
   rows+=bkpRow("أيام متتالية",n(+sk.count||0));
   rows+=bkpRow("أيام خلصت في الخطة",n(Array.isArray(o.done)?o.done.length:0));
   return {ok:true,rows:rows};
@@ -270,7 +270,7 @@ function bkpAsk(o){
 }
 function bkpRestore(file){
   var rd=new FileReader();
-  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}bkpAsk(o);};
+  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}bkpAsk(o);};
   rd.onerror=function(){toast("مش قادر أقرا الملف");};
   rd.readAsText(file);
 }
@@ -372,9 +372,9 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventLis
     var low=base/1000*60*mult, high=base/1000*120*mult;
     var story=low*0.4, storyH=high*0.4;
     var packL=low*3*0.85, packH=high*3*0.85;
-    out.innerHTML='<div><b>'+egp(low)+' – '+egp(high)+'</b><div class="muted" style="font-size:12.5px;margin-top:2px">للبوست الواحد</div></div>'+
-      '<div class="pr-row"><span>ستوري (٤٠٪ من البوست)</span><span>'+egp(story)+' – '+egp(storyH)+'</span></div>'+
-      '<div class="pr-row"><span>باكدج ٣ بوستات (خصم ١٥٪)</span><span>'+egp(packL)+' – '+egp(packH)+'</span></div>'+
+    out.innerHTML='<div><b>'+egp(low)+' - '+egp(high)+'</b><div class="muted" style="font-size:12.5px;margin-top:2px">للبوست الواحد</div></div>'+
+      '<div class="pr-row"><span>ستوري (٤٠٪ من البوست)</span><span>'+egp(story)+' - '+egp(storyH)+'</span></div>'+
+      '<div class="pr-row"><span>باكدج ٣ بوستات (خصم ١٥٪)</span><span>'+egp(packL)+' - '+egp(packH)+'</span></div>'+
       '<div class="pr-row"><span>معامل التفاعل اللي اتحسب</span><span>×'+ar(mult.toFixed(2))+'</span></div>';
   }
   document.addEventListener('click',function(e){

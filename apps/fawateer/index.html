@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>فواتير — فواتير البيت وميعادها</title>
+<title>فواتير: فواتير البيت وميعادها</title>
 <!-- © 2026 Mostafa Hesham, all rights reserved -->
 <meta name="author" content="Mostafa Hesham">
 <meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
@@ -119,7 +119,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function ad(n){return ar(n).replace(/\./g,"٫")}
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
 function num(v){var s=String(v==null?"":v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/٫/g,".").replace(/[^0-9.]/g,"");var f=parseFloat(s);return isFinite(f)?f:NaN}
-function money(n){if(!isFinite(n))return "—";var r=Math.round(n*100)/100;return ar(String(r%1===0?r:r.toFixed(2))).replace(".","٫")+" ج.م"}
+function money(n){if(!isFinite(n))return '-';var r=Math.round(n*100)/100;return ar(String(r%1===0?r:r.toFixed(2))).replace(".","٫")+" ج.م"}
 function pl(n,one,two,few,many){n=Math.abs(n);if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return ar(n)+" "+few;return ar(n)+" "+many}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function mk(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}

@@ -107,16 +107,16 @@ function render(){
  var R=80,CC=2*Math.PI*R,off=CC*(1-pct/100);
  var h='<div class="wrap"><header class="hd"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c-3.9 4.6-6.4 8.1-6.4 11.4a6.4 6.4 0 0 0 12.8 0C18.4 10.6 15.9 7.1 12 2.5Z"/></svg></span><div class="bt"><h1>ميّه</h1><p>هدفك '+ai(st.goal)+' كوباية كل يوم</p></div></div></header>';
  h+='<section class="hero">';
- h+='<div class="ring"><svg viewBox="0 0 200 200" width="208" height="208"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="var(--accent-soft)" stroke-width="15"/><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="url(#wg)" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+CC.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><div class="ringc"><b class="pc">'+(c?'<span class="n">'+ai(c)+'</span>':'<span class="n dash">—</span>')+'<i>من</i><span class="n">'+ai(st.goal)+'</span></b><span>كوباية النهارده</span></div></div>';
+ h+='<div class="ring"><svg viewBox="0 0 200 200" width="208" height="208"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="var(--accent-soft)" stroke-width="15"/><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="url(#wg)" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+CC.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><div class="ringc"><b class="pc">'+(c?'<span class="n">'+ai(c)+'</span>':'<span class="n dash">-</span>')+'<i>من</i><span class="n">'+ai(st.goal)+'</span></b><span>كوباية النهارده</span></div></div>';
  h+='<div class="liter">'+(c?litre(c)+' لتر النهارده':'لسه ما شربتش النهارده')+'</div>';
  h+=c>=st.goal?'<div class="done">كمّلت هدف النهارده ✓</div>':'<div class="rem">باقي '+ai(Math.max(0,st.goal-c))+' كوباية</div>';
  h+='<div class="cta"><button class="btn ghost" data-m="1" '+(c?'':'disabled')+' aria-label="شيل كوباية">−</button><button class="btn big" data-p="1">+ كوباية</button></div>';
  h+='</section>';
  var S=stats(),sk=streak();
- h+='<div class="card three"><div><div class="tots">أيام متتالية</div><b>'+(sk?ai(sk):"—")+'</b></div><div><div class="tots">أيام الهدف</div><b>'+(S.ok?ai(S.ok):"—")+'</b></div><div><div class="tots">إجمالي الكوبايات</div><b>'+(S.tot?ai(S.tot):"—")+'</b></div></div>';
+ h+='<div class="card three"><div><div class="tots">أيام متتالية</div><b>'+(sk?ai(sk):'-')+'</b></div><div><div class="tots">أيام الهدف</div><b>'+(S.ok?ai(S.ok):'-')+'</b></div><div><div class="tots">إجمالي الكوبايات</div><b>'+(S.tot?ai(S.tot):'-')+'</b></div></div>';
  var any=Object.keys(st.log).length>0,wsum=0;
  for(var w=0;w<7;w++){var dw=new Date();dw.setDate(dw.getDate()-w);wsum+=cnt(key(dw));}
- h+='<div class="card"><h2>آخر ٧ أيام</h2>'+(any?'':'<div class="hint" style="margin:0 0 6px;text-align:center">لسه مفيش أيام مسجلة — أول كوباية النهارده بتبدأ السلسلة.</div>')+'<div class="days"'+(any?'':' style="height:64px"')+'>';
+ h+='<div class="card"><h2>آخر ٧ أيام</h2>'+(any?'':'<div class="hint" style="margin:0 0 6px;text-align:center">لسه مفيش أيام مسجلة، أول كوباية النهارده بتبدأ السلسلة.</div>')+'<div class="days"'+(any?'':' style="height:64px"')+'>';
  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var kk=key(d),n=cnt(kk),hh=Math.max(6,Math.min(100,Math.round(n/st.goal*100)));h+='<button type="button" class="'+(n>=st.goal?"ok":"")+(kk===editDay?" ed":"")+'" data-day="'+kk+'" aria-label="تعديل '+DN[d.getDay()]+'"><i style="height:'+hh+'%"></i><span>'+DN[d.getDay()]+'</span></button>';}
  h+='</div>';
  if(any)h+='<div class="hint" style="margin:8px 0 0;text-align:center">متوسط الأسبوع: '+ai((Math.round(wsum/7*10)/10).toString().replace(".","٫"))+' كوباية في اليوم · دوس على أي يوم تعدّله</div>';
@@ -176,7 +176,7 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
     if(left>0){
       for(var h=9;h<=21;h+=2){
         var d=new Date();d.setHours(h,0,0,0);
-        if(d.getTime()>now+60000)out.push({id:'w'+m.key(d)+'-'+h,at:d.getTime(),title:'ميّه',body:'لسه فاضل '+m.ai(left)+' كوباية النهارده — اشرب كوباية دلوقتي'});
+        if(d.getTime()>now+60000)out.push({id:'w'+m.key(d)+'-'+h,at:d.getTime(),title:'ميّه',body:'لسه فاضل '+m.ai(left)+' كوباية النهارده، اشرب كوباية دلوقتي'});
       }
     }
     if(testAt>now)out.push({id:'mytest'+testAt,at:testAt,title:'التذكير شغال ✓',body:'ده تذكير تجريبي من تطبيق ميّه'});
@@ -204,14 +204,14 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
     if(!wrap||document.getElementById('myNtf'))return;
     var box=document.createElement('div');box.id='myNtf';
     var en=on();
-    box.innerHTML='<h2>تذكير الشرب</h2><p>'+(supported()?'هنفكّرك كل ساعتين من ٩ الصبح لـ٩ بالليل لو لسه مكمّلتش هدفك. بيشتغل من الموبايل من غير نت.':'الإشعارات مش شغالة هنا — جرّب تفتح التطبيق من الموبايل.' )+'</p>'+
+    box.innerHTML='<h2>تذكير الشرب</h2><p>'+(supported()?'هنفكّرك كل ساعتين من ٩ الصبح لـ٩ بالليل لو لسه مكمّلتش هدفك. بيشتغل من الموبايل من غير نت.':'الإشعارات مش شغالة هنا، جرّب تفتح التطبيق من الموبايل.' )+'</p>'+
       '<div class="nrow"><button type="button" id="myNtfTgl">'+(en?'اقفل التذكير':'شغّل التذكير')+'</button>'+
       '<button type="button" class="ghost" id="myNtfTest">اختبر التذكير</button></div>';
     var det=wrap.querySelector('details'); if(det)wrap.insertBefore(box,det); else wrap.appendChild(box);
     box.querySelector('#myNtfTgl').addEventListener('click',function(){
       if(!window.MHN){toast('الإشعارات مش متاحة هنا');return}
       MHN.toggle(function(state){
-        if(state){register();toast('التذكير شغّلناه — هتلاقي إشعار كل ساعتين')}
+        if(state){register();toast('التذكير شغّلناه، هتلاقي إشعار كل ساعتين')}
         else toast('التذكير اتقفل');
         var c=document.getElementById('myNtf');if(c)c.querySelector('#myNtfTgl').textContent=on()?'اقفل التذكير':'شغّل التذكير';
       });

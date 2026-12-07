@@ -108,7 +108,7 @@ function cntJ(n){
 function sharePerson(n){
  var x=null;groups().forEach(function(g){if(g.n===n)x=g;});
  if(!x){toast("مش لاقي الاسم");return;}
- var L=[title()+" — "+n];
+ var L=[title()+"، "+n];
  var all=x.a.concat(x.dn).sort(function(a,b){return a-b;});
  if(all.length)L.push("أجزاءك في الختمة: "+all.map(function(i){return ai(i);}).join("، ")+" ("+cntJ(all.length)+")");
  L.push("خلّصت "+ai(x.dn.length)+(x.a.length?" · فاضل "+ai(x.a.length):" · خلّصت كل حاجة ✓"));
@@ -284,7 +284,7 @@ function bkpApply(o){
 function bkpRestore(file){
   var rd=new FileReader();
   rd.onload=function(){
-    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
     window.__bkpO=o;
@@ -347,7 +347,7 @@ load();render();
     var out=[],now=Date.now(),t=getT().split(':'),hh=+t[0]||20,mm=+t[1]||0;
     for(var i=0;i<3;i++){
       var d=new Date();d.setDate(d.getDate()+i);d.setHours(hh,mm,0,0);
-      if(d.getTime()>now+60000)out.push({id:'khatma-'+d.toDateString(),at:d.getTime(),title:'ورد الختمة',body:'وقت ورد النهارده — افتح ختمتك وسجّل اللي قرأته'});
+      if(d.getTime()>now+60000)out.push({id:'khatma-'+d.toDateString(),at:d.getTime(),title:'ورد الختمة',body:'وقت ورد النهارده، افتح ختمتك وسجّل اللي قرأته'});
     }
     if(testAt>now)out.push({id:'khtest'+testAt,at:testAt,title:'التذكير شغال ✓',body:'ده تذكير تجريبي من تطبيق ختمة'});
     return out;
@@ -357,7 +357,7 @@ load();render();
     var wrap=document.querySelector('.wrap')||document.getElementById('app');
     if(!wrap||document.getElementById('khNtf'))return;
     var b=document.createElement('div');b.id='khNtf';
-    b.innerHTML='<h2>تذكير الورد</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
+    b.innerHTML='<h2>تذكير الورد</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره، من غير نت.':'الإشعارات مش شغالة هنا، جرّب من الموبايل.')+'</p>'+
       '<div class="row2"><input type="hidden" id="khT" value="'+getT()+'"><div class="mhTw" data-i="khT"></div>'+
       '<button type="button" id="khTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="khTest">اختبر التذكير</button></div>';

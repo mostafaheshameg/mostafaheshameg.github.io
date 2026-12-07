@@ -133,7 +133,7 @@ function render(){
  var h='<div class="wrap"><header class="top"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5h14M6.5 16.5V13l1.6-4.2A2 2 0 0 1 10 7.5h4a2 2 0 0 1 1.9 1.3L17.5 13v3.5"/><circle cx="8" cy="17.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/></svg></span><div><h1>مصاريف العربية</h1><p>بنزين وصيانة وتكلفة الكيلو</p></div></div></header>',now=today().slice(0,7),ms=0;h+=carCompare();
  st.en.forEach(function(e){if(e.d.slice(0,7)===now)ms+=e.a;});
  var p=per100(),ck=curKm();
- h+='<div class="card"><div class="tots">صرفت الشهر ده</div><div class="tot">'+(ms?fmt(ms)+' ج.م':'—')+'</div>';
+ h+='<div class="card"><div class="tots">صرفت الشهر ده</div><div class="tot">'+(ms?fmt(ms)+' ج.م':'-')+'</div>';
  if(p)h+='<div class="tots">البنزين: '+fmt(p.v)+' ج.م لكل ١٠٠ كم · آخر تفويلتين ('+fmt(p.d)+' كم)، على أساس إنك بتفوّل الخزان كل مرة</div>';
  else h+='<div class="tots">'+(st.en.length?"سجّل عداد تفويلتين ورا بعض عشان تعرف التكلفة لكل ١٠٠ كم":"سجّل أول مصروف")+'</div>';
  if(ck)h+='<div class="tots">العداد: '+fmt(ck)+' كم</div>';
@@ -210,7 +210,7 @@ function bkpApply(o){
 function bkpRestore(file){
   var rd=new FileReader();
   rd.onload=function(){
-    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
     window.__bkpO=o;
@@ -271,7 +271,7 @@ load();render();
     var wrap=document.querySelector('.wrap');
     if(!wrap||document.getElementById('arNtf'))return;
     var b=document.createElement('div');b.id='arNtf';
-    b.innerHTML='<h2>تذكير الصيانة</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
+    b.innerHTML='<h2>تذكير الصيانة</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره، من غير نت.':'الإشعارات مش شغالة هنا، جرّب من الموبايل.')+'</p>'+
       '<div class="row2"><input type="hidden" id="arT" value="'+getT()+'"><div class="mhTw" data-i="arT"></div>'+
       '<button type="button" id="arTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="arTest">اختبر التذكير</button></div>';

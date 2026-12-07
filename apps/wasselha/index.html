@@ -98,7 +98,7 @@ function route(){return (location.hash||'#home').slice(1).split('/')}
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 function latest(){return S.orders.slice().sort((a,b)=>b.id-a.id).find(o=>o.status<3)||S.orders.slice().sort((a,b)=>b.id-a.id)[0]}
 const foot='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>';
-function repeatOrder(o){if(!o)return;type=o.type;draft={from:o.from||'',to:o.to||'',note:o.note||''};location.hash='#home';render();toast('الطلب اتحمّل — راجع واطلب');}
+function repeatOrder(o){if(!o)return;type=o.type;draft={from:o.from||'',to:o.to||'',note:o.note||''};location.hash='#home';render();toast('الطلب اتحمّل، راجع واطلب');}
 function card(o,btn,rep){return '<div class="card"><div class="row"><b>'+ti(o.type)+' '+tn(o.type)+' · <bdi dir="ltr">#'+ar(o.id)+'</bdi></b><span class="tag s'+o.status+'">'+ST[o.status]+'</span></div><div class="muted" style="margin-top:8px">من: '+esc(o.from)+'<br>إلى: '+esc(o.to)+(o.note?'<br>ملاحظة: '+esc(o.note):'')+'</div><div class="row" style="margin-top:10px"><span class="muted">'+tm(o.t)+'</span><b>'+ar(o.price)+' ج</b></div>'+(btn||'')+(rep?'<button class="btn sm ghost" data-rep="'+o.id+'" style="margin-top:10px;width:100%;min-height:44px">كرر الطلب</button>':'')+'</div>'}
 function render(){
  const r=route()[0]||'home';

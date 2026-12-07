@@ -80,7 +80,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}if(w
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
 function num(v){var s=String(v||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776;}).replace(/[٫,]/g,".").replace(/٬/g,"").replace(/[^0-9.]/g,"");var n=parseFloat(s);return isFinite(n)&&n>0?n:0;}
 function fmt(n){var r=Math.round(n*100)/100;var p=r.toFixed(2).replace(/\.?0+$/,"").split(".");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,"٬");return ai(p[0]+(p[1]?"٫"+p[1]:""));}
-function money(n){return n>0?fmt(n)+" ج.م":"—";}
+function money(n){return n>0?fmt(n)+" ج.م":'-';}
 function t2d(t){var v=String(t||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[^0-9]+/g," ").trim().split(" ");if(v.length!==3)return null;var d=+v[0],m=+v[1],y=+v[2];if(y<100)y+=2000;var dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return null;return dt;}
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function dstr(d){return ai(d.getDate())+" "+MN[d.getMonth()]+" "+ai(d.getFullYear());}
@@ -108,7 +108,7 @@ function inp(id,lab,ph,mode){return '<label class="fld" for="'+id+'"><span class
 function out(){
  var c=calc(),h='<section class="hero">';
  h+='<div class="hlbl">الزكاة المستحقة</div>';
- h+='<div class="hamt'+(c.z?'':' zero')+'">'+(c.z?money(c.z):'—')+'</div>';
+ h+='<div class="hamt'+(c.z?'':' zero')+'">'+(c.z?money(c.z):'-')+'</div>';
  if(c.gp<=0)h+='<div class="hmsg">ابدأ بسعر جرام الذهب النهارده من خطوة ١.</div>';
  else if(c.assets<=0)h+='<div class="hmsg">اكتب اللي معاك من فلوس في خطوة ٢.</div>';
  else if(!c.ok)h+='<div class="hmsg ok">مالك أقل من النصاب، مفيش زكاة عليك دلوقتي.</div>';
@@ -187,7 +187,7 @@ function bkpAsk(o){
 }
 function bkpRestore(file){
   var rd=new FileReader();
-  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}bkpAsk(o);};
+  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}bkpAsk(o);};
   rd.onerror=function(){toast("مش قادر أقرا الملف");};
   rd.readAsText(file);
 }
@@ -251,7 +251,7 @@ window.addEventListener("load",function(){if(window.MHAuth){try{MHAuth.init({app
     var card=mount(); if(!card) return;
     var h=load();
     var html='<h3>آخر الحسابات</h3><p class="pro-sub">بتتحفظ على موبايلك لوحده. دوس على أي حساب ينتسخ.</p>';
-    if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ — أول ما تحسب حاجة هتلاقيها هنا.</div>';}
+    if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ، أول ما تحسب حاجة هتلاقيها هنا.</div>';}
     else{
       html+='<div id="proList">';
       for(var i=0;i<h.length;i++){
@@ -336,7 +336,7 @@ window.addEventListener("load",function(){if(window.MHAuth){try{MHAuth.init({app
     last=now;
     clearTimeout(t2);
     t2=setTimeout(function(){
-      var cur=clean(el.innerText||el.textContent); if(!cur||!/[0-9٠-٩]{2,}/.test(cur)||cur.length<4||/—/.test(cur)) return;
+      var cur=clean(el.innerText||el.textContent); if(!cur||!/[0-9٠-٩]{2,}/.test(cur)||cur.length<4||/-/.test(cur)) return;
       var h=load();
       if(h.length&&h[0].x===cur.slice(0,160))return;
       h.unshift({t:Date.now(),x:cur.slice(0,160)});
@@ -385,7 +385,7 @@ body .mha-float span{line-height:1.7;padding:2px 0;overflow:visible}
     var d=dueAt(); if(!d) return [];
     var out=[],now=Date.now();
     var early=new Date(d.getTime()-7*864e5); early.setHours(9,0,0,0);
-    if(d.getTime()>now) out.push({id:'zk-due',at:d.getTime(),title:'زكاتك بقت واجبة',body:'عدّى حول كامل على مالك — راجع زكاة السنة في تطبيق زكاة'});
+    if(d.getTime()>now) out.push({id:'zk-due',at:d.getTime(),title:'زكاتك بقت واجبة',body:'عدّى حول كامل على مالك، راجع زكاة السنة في تطبيق زكاة'});
     if(early.getTime()>now) out.push({id:'zk-soon',at:early.getTime(),title:'فاضل أسبوع على الحول',body:'جهّز حساب زكاتك قبل ما الحول يتم'});
     return out;
   }
@@ -397,7 +397,7 @@ body .mha-float span{line-height:1.7;padding:2px 0;overflow:visible}
     if(!d) txt='حدّد تاريخ بداية الحول في خطوة الحول، والتطبيق ينبّهك لما الحول يتم.';
     else{
       var left=Math.round((d-new Date())/864e5);
-      txt=left>0?('الحول بيتم يوم '+A(d.getDate())+'/'+A(d.getMonth()+1)+'/'+A(d.getFullYear())+' — باقي '+A(left)+' يوم.'):(left===0?'الحول بيتم النهارده.':'عدّى الحول بـ '+A(-left)+' يوم — راجع زكاتك.');
+      txt=left>0?('الحول بيتم يوم '+A(d.getDate())+'/'+A(d.getMonth()+1)+'/'+A(d.getFullYear())+'، باقي '+A(left)+' يوم.'):(left===0?'الحول بيتم النهارده.':'عدّى الحول بـ '+A(-left)+' يوم، راجع زكاتك.');
     }
     el.innerHTML='<h2>تذكير بالحول</h2><p>'+txt+'</p>'+
       '<div class="row"><button type="button" id="zkTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+

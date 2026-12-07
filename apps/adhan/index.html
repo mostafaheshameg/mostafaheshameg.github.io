@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>أذان — مواقيت الصلاة والمؤذن</title>
+<title>أذان: مواقيت الصلاة والمؤذن</title>
 <meta name="description" content="مواقيت الصلاة لكل مدن مصر، عدّاد للصلاة الجاية، التاريخ الهجري، اختيار المؤذن مع تجربة الصوت، وتنبيهات لكل صلاة. شغال من غير نت.">
 <meta name="theme-color" content="#0b1f1a">
 <meta name="author" content="Mostafa Hesham">
@@ -141,30 +141,30 @@ input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:0}
 <div class="wrap">
   <header class="top">
     <div class="topbar">
-      <h1>أذان<small id="subtitle">—</small></h1>
-      <button class="cityBtn" id="cityBtn" aria-label="اختيار المدينة"><svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg><span id="cityName">—</span></button>
+      <h1>أذان<small id="subtitle">-</small></h1>
+      <button class="cityBtn" id="cityBtn" aria-label="اختيار المدينة"><svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg><span id="cityName">-</span></button>
     </div>
   </header>
 
   <section class="view on" id="v-home">
     <div class="hero" aria-live="off">
       <div class="lbl">الصلاة القادمة</div>
-      <div class="nm" id="nextName">—</div>
-      <div class="tm" id="nextTime">—</div>
+      <div class="nm" id="nextName">-</div>
+      <div class="tm" id="nextTime">-</div>
       <div class="cd num" id="countdown">٠٠:٠٠:٠٠</div>
       <div class="bar"><i id="prog" style="width:0"></i></div>
       <div class="sub"><span id="prevLbl"></span><span id="leftLbl"></span></div>
     </div>
     <div class="dates">
-      <div><span class="muted">التاريخ الهجري</span><b id="hijri">—</b></div>
-      <div class="gold"><span class="muted">الميلادي</span><b id="greg">—</b></div>
+      <div><span class="muted">التاريخ الهجري</span><b id="hijri">-</b></div>
+      <div class="gold"><span class="muted">الميلادي</span><b id="greg">-</b></div>
     </div>
     <div class="card" style="padding:6px 8px">
       <div id="plist"></div>
     </div>
     <div class="card">
-      <div class="muted">طريقة الحساب: <b id="methodLbl" style="color:var(--ink)">—</b></div>
-      <div class="muted" style="margin-top:4px">اتجاه القبلة: <b id="qibla" style="color:var(--ink)">—</b> <span class="tiny">(من الشمال مع عقارب الساعة)</span></div>
+      <div class="muted">طريقة الحساب: <b id="methodLbl" style="color:var(--ink)">-</b></div>
+      <div class="muted" style="margin-top:4px">اتجاه القبلة: <b id="qibla" style="color:var(--ink)">-</b> <span class="tiny">(من الشمال مع عقارب الساعة)</span></div>
     </div>
   </section>
 
@@ -173,7 +173,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:0}
       <h2>اختيار المؤذن</h2>
       <p class="muted" style="margin:0 0 6px">اختار الصوت اللي يتشغّل وقت الأذان. زرار «جرّب» بيسمّعك ١٢ ثانية بس.</p>
       <label class="field" for="vol" style="margin-top:4px">مستوى الصوت</label>
-      <div class="volrow"><svg width="22" height="22" aria-hidden="true"><use href="#i-vol"/></svg><input type="range" id="vol" min="0" max="100" step="5" aria-label="مستوى صوت الأذان"><b class="num" id="volTxt">—</b></div>
+      <div class="volrow"><svg width="22" height="22" aria-hidden="true"><use href="#i-vol"/></svg><input type="range" id="vol" min="0" max="100" step="5" aria-label="مستوى صوت الأذان"><b class="num" id="volTxt">-</b></div>
       <div class="heard" id="heard" hidden>
         <p>سامع الصوت؟</p>
         <div class="two"><button class="btn sm" id="heardYes">أيوه</button><button class="btn sec sm" id="heardNo">مش سامع</button></div>
@@ -199,7 +199,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:0}
   <section class="view" id="v-settings">
     <div class="card">
       <h2>المدينة وطريقة الحساب</h2>
-      <button class="btn sec sm" id="pickCity"><svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg> المدينة: <span id="cityName2">—</span></button>
+      <button class="btn sec sm" id="pickCity"><svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg> المدينة: <span id="cityName2">-</span></button>
       <button class="btn sec sm" id="gpsBtn" style="margin-top:8px">استخدم موقعي الحالي</button>
       <div class="tiny" id="gpsMsg" style="margin-top:4px"></div>
       <label class="field" for="method">طريقة الحساب</label>
@@ -445,7 +445,7 @@ function tick(){
   $('#prog').style.width=(prev?Math.min(100,Math.max(0,(now-prev.t)/span*100)):0)+'%';
   const mins=Math.ceil(ms/60000);
   $('#leftLbl').textContent=mins>=60?('باقي '+ar(Math.floor(mins/60))+' س '+ar(mins%60)+' د'):('باقي '+ar(mins)+' دقيقة');
-  document.title=next.n+' '+dur(ms)+' — أذان';
+  document.title=next.n+' '+dur(ms)+' · أذان';
   fireDue(now);
   if(tick.n!==(next.k+next.o)){tick.n=next.k+next.o;renderList()}
 }

@@ -153,7 +153,7 @@ input.name{min-height:48px;border-radius:13px;font-size:16px}
 </header>
 
 <section id="home" class="card">
-<div class="goal-line">الهدف: وصّل كل بيدقك لنص اللوحة قبل الباقي — أول واحد يخلّص يكسب.</div>
+<div class="goal-line">الهدف: وصّل كل بيدقك لنص اللوحة قبل الباقي، أول واحد يخلّص يكسب.</div>
   <button class="big" id="go2" style="margin:10px 0 6px">يلا نلعب</button>
   <div class="stats" id="go2h" style="margin:0 0 12px;opacity:.85;text-align:center"></div>
   <div id="daily" class="card" style="margin-bottom:10px;background:#ffd24a14"></div>
@@ -1396,7 +1396,7 @@ header .ib .ic{width:21px;height:21px;margin:0;vertical-align:0;font-size:0;opac
     var o=load(),ks=Object.keys(o.p).filter(function(k){return o.p[k].n>0});
     var host=document.getElementById('ldStats');
     if(!host){host=document.createElement('div');host.id='ldStats';var h=document.getElementById('home');if(!h)return;(h.appendChild(host))}
-    if(!ks.length){host.innerHTML='<h3>عدالة النرد</h3><p>لسه مفيش رميات مسجلة. أول ما تلعب، هتلاقي هنا توزيع النرد لكل لاعب — عشان تتأكد إن النرد مش متحيّز.</p>';return}
+    if(!ks.length){host.innerHTML='<h3>عدالة النرد</h3><p>لسه مفيش رميات مسجلة. أول ما تلعب، هتلاقي هنا توزيع النرد لكل لاعب، عشان تتأكد إن النرد مش متحيّز.</p>';return}
     var html='<h3>عدالة النرد</h3><p>توزيع كل الأرقام لكل لاعب من أول ما بدأت تلعب على الجهاز ده. لو الأعمدة متقاربة، النرد عادل.</p>';
     var AR=function(t){return String(t).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]});};
     ks.forEach(function(k){

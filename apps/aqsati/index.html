@@ -163,7 +163,7 @@ function calcLine(total,down,fee,months){
 function planCalc(p){ return calcLine(p.total,p.down,p.feePct,p.months); }
 function monthsChip(){
   var best=null; store.plans.forEach(function(p){ var l=leftCount(p); if(l>0&&(!best||l>best.l)) best={l:l,t:Math.max(1,+p.months||1)}; });
-  var v=best?'<span>فاضل</span> <span>'+nf.format(best.l)+'</span> <span>من</span> <span>'+nf.format(best.t)+'</span> <span>شهر</span>':(store.plans.length?'<span>خلصت كلها</span>':'—');
+  var v=best?'<span>فاضل</span> <span>'+nf.format(best.l)+'</span> <span>من</span> <span>'+nf.format(best.t)+'</span> <span>شهر</span>':(store.plans.length?'<span>خلصت كلها</span>':'-');
   return '<div class="chip mo"><div class="t">المدة</div><div class="v">'+v+'</div></div>';
 }
 function totals(){
@@ -263,9 +263,9 @@ function renderHome(){
     '<header class="top"><div class="wrap"><div class="topbar"><h1>أقساطي</h1><div class="spacer"></div>'
       + '<button class="iconbtn lbl" data-whatsnew aria-label="ما الجديد في التطبيق">الجديد</button><button class="iconbtn" data-settings aria-label="الإعدادات">'+I.gear+'</button></div></div></header>'
     + '<main class="wrap">'
-      + '<section class="summary"><div class="lbl">القسط الشهري الكلي</div><div class="big">'+(t.monthly?money(t.monthly):'— ج.م')+'</div>'+(store.plans.length===1?planCalc(store.plans[0]):'')
-        + '<div class="chips"><div class="chip"><div class="t">إجمالي المتبقي</div><div class="v">'+(t.left?money(t.left):'— ج.م')+'</div></div>'
-        + '<div class="chip"><div class="t">عدد المشتريات</div><div class="v">'+(store.plans.length||'—')+'</div></div>'+monthsChip()+'</div>'+burden+lateTxt+'</section>'+nextCard+weekStrip()
+      + '<section class="summary"><div class="lbl">القسط الشهري الكلي</div><div class="big">'+(t.monthly?money(t.monthly):'- ج.م')+'</div>'+(store.plans.length===1?planCalc(store.plans[0]):'')
+        + '<div class="chips"><div class="chip"><div class="t">إجمالي المتبقي</div><div class="v">'+(t.left?money(t.left):'- ج.م')+'</div></div>'
+        + '<div class="chip"><div class="t">عدد المشتريات</div><div class="v">'+(store.plans.length||'-')+'</div></div>'+monthsChip()+'</div>'+burden+lateTxt+'</section>'+nextCard+weekStrip()
       + '<div style="margin:0 0 12px"><button class="btn ghost wide" data-cmp style="width:100%;min-height:44px">قارن عرضين</button></div>'
       + '<div class="sectionhead"><h2>الأقساط</h2>'+(store.plans.length?'<span class="count">'+store.plans.length+' حاجة</span>':'')+'</div>'
       + tools + list + empty
@@ -521,7 +521,7 @@ function bkpCheck(o){
 function bkpRestore(file){
   var r=new FileReader();
   r.onload=function(){
-    var o;try{o=JSON.parse(r.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(r.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
     document.querySelectorAll(".toast").forEach(function(e){e.remove();});
@@ -653,7 +653,7 @@ function applyCloud(obj){
   try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){}
   renderHome();
 }
-window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } toast("رجعت الشبكة — بنحدّث بياناتك"); });
+window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } toast("رجعت الشبكة، بنحدّث بياناتك"); });
 
 /* ---------- boot ---------- */
 load(); applyTheme(getTheme()); renderHome();

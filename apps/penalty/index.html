@@ -254,14 +254,14 @@ button{font-family:inherit}
   function chalBest(){ var b=0; try{ b=parseInt(localStorage.getItem(LS_BEST)||'0',10)||0; }catch(e){} return b; }
   function chalAnnounce(){
     if(!chal) return;
-    say('صاحبك جاب '+chal+' هدف — عدّيه','#ffd166');
+    say('صاحبك جاب '+chal+' هدف، عدّيه','#ffd166');
     setTimeout(function(){ try{ if(!busy) msg.classList.add('show'); }catch(e){} },950);
     setTimeout(function(){ try{ msg.classList.remove('show'); }catch(e){} },3800);
   }
   function shareChal(){
     var b=chalBest(); if(score>b) b=score;
     var u=location.origin+location.pathname+(b>0?'?ch='+b:'');
-    var tx=b>0?('جبت '+toAr(b)+' هدف في ضربات الجزاء — تقدر تغلبني؟\n'+u):('جرب ضربات الجزاء — اسحب وشوّت، وشوف تقدر تجيب كام هدف\n'+u);
+    var tx=b>0?('جبت '+toAr(b)+' هدف في ضربات الجزاء، تقدر تغلبني؟\n'+u):('جرب ضربات الجزاء، اسحب وشوّت، وشوف تقدر تجيب كام هدف\n'+u);
     try{ if(navigator.share){ navigator.share({text:tx}).catch(function(){}); return; } }catch(e){}
     window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank','noopener');
   }
@@ -460,7 +460,7 @@ button{font-family:inherit}
     var zone=dirX<-0.33?0:(dirX>0.33?2:1);                /* يمين/نص/شمال بالنسبة للجون */
 
     var lvl=tourOn?tourRound:level();
-    /* الحارس مش بيشوف التسديدة الحالية — بيقرا عادتك من آخر شوطاتك */
+    /* الحارس مش بيشوف التسديدة الحالية، بيقرا عادتك من آخر شوطاتك */
     var kZone=kDive(lvl);
     pushZone(zone);
 

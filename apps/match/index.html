@@ -928,7 +928,7 @@ function renderStars(){
 renderStars();
 
 /* ---------- مصنع السبرايتات (مرسوم بالكود، بدون صور خارجية) ---------- */
-/* Footballer sprite factory — procedural, 64x64 per frame, 3 views + mirror = 8 directions */
+/* Footballer sprite factory، procedural, 64x64 per frame, 3 views + mirror = 8 directions */
 function shade(hex, f){
   var n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
   return 'rgb('+Math.min(255,Math.round(r*f))+','+Math.min(255,Math.round(g*f))+','+Math.min(255,Math.round(b*f))+')';
@@ -2813,7 +2813,7 @@ function applyTwist(){
   var pool=st.s7b?TWISTS.filter(function(t){ return t.id!=='golden'; }):TWISTS;
   var tw=pickr(pool); st.twist=tw; tw.apply();
   flash('مزاج الحارة: '+tw.name,2400);
-  comment('مزاج الحارة: '+tw.name+' — '+tw.desc+'');
+  comment('مزاج الحارة: '+tw.name+'، '+tw.desc+'');
 }
 function openQuiz(){
   var q=QUIZ[Math.floor(Math.random()*QUIZ.length)];

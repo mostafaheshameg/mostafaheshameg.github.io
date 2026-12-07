@@ -134,8 +134,8 @@ function simBlock(){
 }
 function render(){
  var S=sums(),h='<div class="wrap"><header class="top"><div class="brand"><span class="mark2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v14.5H6.5A2.5 2.5 0 0 0 4 21V6.5Z"/><path d="M8 8h8M8 12h5"/></svg></span><div><h1>حاسبة الدرجات</h1><p>نسبتك دلوقتي، ومحتاج كام في الجاي</p></div></div></header>';
- h+='<div class="card"><div class="tots">نسبتك لحد دلوقتي</div><div class="pct'+(S.p===null?" none":"")+'">'+(S.p===null?"—":fmt(S.p)+"٪")+'</div><div class="tots">'+(S.p===null?"ضيف أول درجة":"مجموعك "+fmt(S.g)+" من "+fmt(S.o))+'</div>'+goalLine()+'</div>';
- h+='<div class="card"><h2>الدرجات</h2>'+(st.it.length?'':'<div class="empty">مفيش درجات لسه — اضغط «+ درجة» وسجّل أول مادة.<br>مثال: ميد ترم ١٨ من ٢٠</div>');
+ h+='<div class="card"><div class="tots">نسبتك لحد دلوقتي</div><div class="pct'+(S.p===null?" none":"")+'">'+(S.p===null?'-':fmt(S.p)+"٪")+'</div><div class="tots">'+(S.p===null?"ضيف أول درجة":"مجموعك "+fmt(S.g)+" من "+fmt(S.o))+'</div>'+goalLine()+'</div>';
+ h+='<div class="card"><h2>الدرجات</h2>'+(st.it.length?'':'<div class="empty">مفيش درجات لسه، اضغط «+ درجة» وسجّل أول مادة.<br>مثال: ميد ترم ١٨ من ٢٠</div>');
  st.it.forEach(function(e){h+='<button class="mk" data-it="'+e.id+'"><span class="t">'+esc(e.n||"درجة")+'</span><span class="a"><b>'+fmt(e.g)+'</b> من '+fmt(e.o)+'</span></button>';});
  h+='<div class="row"><button class="btn ghost" data-add="1">+ درجة</button>'+(st.it.length?'<button class="btn ghost" data-sh="1">ابعت درجاتك</button>':'')+'</div></div>';
  h+='<div class="card"><h2>عايز أجيب كام في آخر امتحان</h2><div class="three2"><div><label>الهدف ٪</label><input id="tp" inputmode="decimal" aria-label="الهدف بالنسبة المئوية" value="'+esc(st.t.p)+'"></div><div><label>اللي فاضل ٪</label><input id="tw" inputmode="decimal" aria-label="نسبة اللي فاضل" value="'+esc(st.t.w)+'"></div><div><label>الامتحان من</label><input id="to" inputmode="decimal" aria-label="الامتحان من كام" value="'+esc(st.t.o)+'"></div></div><div class="hint" style="margin-top:8px">مثال: هدف ٨٥٪، فاصل ٤٠٪، الامتحان من ١٠٠</div><div id="rs">'+result()+'</div><div class="hint">اللي فاضل = نسبة الامتحان الجاي (أو الباقي كله) من الدرجة النهائية. الدرجات اللي فوق بتتحسب على الباقي.</div>'+simBlock()+'</div>';
@@ -183,7 +183,7 @@ function bkpApply(o){
 function bkpRestore(file){
   var rd=new FileReader();
   rd.onload=function(){
-    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
     window.__bkpO=o;
@@ -248,7 +248,7 @@ load();render();
     var card=mount(); if(!card) return;
     var h=load();
     var html='<h3>آخر الحسابات</h3><p class="pro-sub">بتتحفظ على موبايلك لوحده. دوس على أي حساب ينتسخ.</p>';
-    if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ — أول ما تحسب حاجة هتلاقيها هنا.</div>';}
+    if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ، أول ما تحسب حاجة هتلاقيها هنا.</div>';}
     else{
       html+='<div id="proList">';
       for(var i=0;i<h.length;i++){
@@ -330,7 +330,7 @@ load();render();
     last=now;
     clearTimeout(t2);
     t2=setTimeout(function(){
-      var cur=clean(el.innerText||el.textContent); if(!cur||!/[0-9٠-٩]{2,}/.test(cur)||cur.length<4||/—/.test(cur)) return;
+      var cur=clean(el.innerText||el.textContent); if(!cur||!/[0-9٠-٩]{2,}/.test(cur)||cur.length<4||/-/.test(cur)) return;
       var h=load();
       if(h.length&&h[0].x===cur.slice(0,160))return;
       h.unshift({t:Date.now(),x:cur.slice(0,160)});

@@ -141,7 +141,7 @@ function pastForm(){
  };
 }
 function hy(){try{var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric"});if(/islamic-umalqura/.test(f.resolvedOptions().calendar))return parseInt(f.formatToParts(new Date())[0].value,10);}catch(e){}return 0;}
-function lblOk(l){l=String(l||"").trim();if(!l)return false;var v=ar(l).replace(/[^0-9]/g,"");if(/^[\s0-9٠-٩۰-۹.,٫٬\/\-—·]*$/.test(l)&&(!v||parseInt(v,10)===0))return false;return true;}
+function lblOk(l){l=String(l||"").trim();if(!l)return false;var v=ar(l).replace(/[^0-9]/g,"");if(/^[\s0-9٠-٩۰-۹.,٫٬\/\-·]*$/.test(l)&&(!v||parseInt(v,10)===0))return false;return true;}
 function tgtTxt(y){var r="باقي "+ai(Math.max(0,y.n-done(y.id)))+" يوم صيام عليك";if(!lblOk(y.l))return r;var l=String(y.l).trim(),nm=/^[\s0-9٠-٩۰-۹]+$/.test(l)?"سنة "+ai(l):l;return "هيتحسب على "+esc(nm)+"، "+r;}
 function toRam(){try{var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});if(!/islamic-umalqura/.test(f.resolvedOptions().calendar))return null;var n=new Date(),b=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12);for(var i=0;i<=400;i++){var c=new Date(b.getTime()+i*864e5),o={};f.formatToParts(c).forEach(function(p){if(p.type==="month"||p.type==="day")o[p.type]=parseInt(p.value,10);});if(o.month===9&&o.day===1)return i;}}catch(e){}return null;}
 function ramCard(T){var d=toRam();if(d===null||d<=0)return "";var t='<div class="card"><div class="tots">رمضان الجاي</div><div class="big" style="font-size:22px">باقي '+ai(d)+' يوم</div>';
@@ -164,13 +164,13 @@ function planCard(T){
   var td=new Date().getDay();
   if(plan.indexOf(td)>=0){
     var doneToday=st.log.some(function(e){return e.d===today()&&e.k==="q";});
-    h+='<div class="hint" style="margin:6px 0 0;font-weight:800;color:'+(doneToday?'#0f7a54':'#a16207')+'">'+(doneToday?'النهارده من خطتك ✓':'النهارده يوم من خطتك — سجّله من كارت «النهارده»')+'</div>';
+    h+='<div class="hint" style="margin:6px 0 0;font-weight:800;color:'+(doneToday?'#0f7a54':'#a16207')+'">'+(doneToday?'النهارده من خطتك ✓':'النهارده يوم من خطتك، سجّله من كارت «النهارده»')+'</div>';
   }
   return h+'</div>';
 }
 function render(){
  var T=totals(),h='<div class="wrap"><header class="top"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12.4A6.6 6.6 0 1 1 9.6 5a5.4 5.4 0 0 0 7.4 7.4Z"/></svg></span><div><h1>قضاء الصيام</h1><p>عدّاد أيام القضاء والتطوع</p></div></div></header>';
- h+='<div class="card three"><div><div class="tots">لسه عليك</div><div class="big">'+(T.left?ai(T.left):'<span class="z">—</span>')+'</div></div><div><div class="tots">صمت قضاء</div><div class="big">'+(T.q?ai(T.q):'<span class="z">—</span>')+'</div></div><div><div class="tots">صمت تطوع</div><div class="big">'+(T.v?ai(T.v):'<span class="z">—</span>')+'</div></div></div>';
+ h+='<div class="card three"><div><div class="tots">لسه عليك</div><div class="big">'+(T.left?ai(T.left):'<span class="z">-</span>')+'</div></div><div><div class="tots">صمت قضاء</div><div class="big">'+(T.q?ai(T.q):'<span class="z">-</span>')+'</div></div><div><div class="tots">صمت تطوع</div><div class="big">'+(T.v?ai(T.v):'<span class="z">-</span>')+'</div></div></div>';
  h+=ramCard(T);
  h+=planCard(T);
  var lg=st.log.filter(function(e){return e.d===today();})[0];
@@ -181,7 +181,7 @@ function render(){
  } else if(tgt){
    h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">لسه مسجّلش صيام</div><div class="hint" style="margin:2px 0 0">'+tgtTxt(tgt)+'</div></div><button class="btn" data-today="q" style="flex:none">صمت النهارده</button></div>';
  } else {
-   h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">لسه مسجّلش صيام</div><div class="hint" style="margin:2px 0 0">مفيش أيام قضاء باقية — سجّل تطوع لو صمت</div></div><button class="btn ghost" data-today="v" style="flex:none">صمت تطوع</button></div>';
+   h+='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-weight:800;font-size:16px">لسه مسجّلش صيام</div><div class="hint" style="margin:2px 0 0">مفيش أيام قضاء باقية، سجّل تطوع لو صمت</div></div><button class="btn ghost" data-today="v" style="flex:none">صمت تطوع</button></div>';
  }
  h+='</div>';
  if(st.log.length){var S=streaks();h+='<div class="card three"><div><div class="tots">أيام متتالية</div><div class="big">'+ai(S.cur)+'</div></div><div><div class="tots">أطول تتابع</div><div class="big">'+ai(S.best)+'</div></div><div><div class="tots">الشهر ده</div><div class="big">'+ai(S.mo)+'</div></div></div>';}
@@ -256,7 +256,7 @@ function bkpApply(o){
 function bkpRestore(file){
   var rd=new FileReader();
   rd.onload=function(){
-    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
     window.__bkpO=o;
@@ -312,9 +312,9 @@ load();render();
   function draw(){
     var card=mount(); if(!card) return;
     var h=load(), html='<h3>'+(HIST?'آخر الحسابات':'مشاركة النتيجة')+'</h3>';
-    html+='<p class="pro-sub">'+(HIST?'بتتحفظ على موبايلك لوحده. دوس على أي حساب ينتسخ.':'صورة جاهزة تبعتها لأي حد — من غير سكرين شوت.')+'</p>';
+    html+='<p class="pro-sub">'+(HIST?'بتتحفظ على موبايلك لوحده. دوس على أي حساب ينتسخ.':'صورة جاهزة تبعتها لأي حد، من غير سكرين شوت.')+'</p>';
     if(HIST){
-      if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ — أول ما تحسب حاجة هتلاقيها هنا.</div>'}
+      if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ، أول ما تحسب حاجة هتلاقيها هنا.</div>'}
       else{html+='<div id="proList">';for(var i=0;i<h.length;i++){html+='<button class="pro-it" data-i="'+i+'" type="button"><span class="pro-t">'+fmt(h[i].t)+'</span><span class="pro-x">'+h[i].x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></button>'}html+='</div>'}
     }
     html+='<div class="pro-btns"><button type="button" id="proImg">مشاركة النتيجة كصورة</button>'+(HIST&&h.length?'<button type="button" class="pro-clear" id="proClr">امسح</button>':'')+'</div>';

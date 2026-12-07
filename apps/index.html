@@ -179,7 +179,7 @@ a.app-link .pg{grid-area:pg;justify-self:start;align-self:start;margin-top:2px}
   <a class="app-link" href="../studio/">
     <div class="ico"><img alt="" src="../studio/icon-192.png"></div>
     <div class="meta">
-      <div class="name">نرد — ستوديو ألعاب</div>
+      <div class="name">نرد: ستوديو ألعاب</div>
       <div class="desc">كل التطبيقات والألعاب في مكان واحد، والألعاب اللي بنعملها.</div>
     </div>
     <span class="tag">استوديو</span>
@@ -736,7 +736,7 @@ apply();
   var HUBURL='https://mostafaheshameg.github.io/apps/';
   function shareTop(top,btn){
     var names=top.map(function(x){return x.name;}).join('، ');
-    var txt='جربت دول وعجبوني: '+names+' — كلهم من هنا: '+HUBURL;
+    var txt='جربت دول وعجبوني: '+names+'، كلهم من هنا: '+HUBURL;
     function done(){ if(!btn)return; var old=btn.textContent; btn.textContent='اتنسخ النص ✓'; setTimeout(function(){btn.textContent=old;},2500); }
     function show(){
       var out=box.querySelector('.rcout');
@@ -755,7 +755,7 @@ apply();
     /* الاسم من كارت التطبيق في الصفحة أولاً، وبعدين الاسم المحفوظ من وقت الفتح؛ ومن غير اسم عربي مايتعرضش الشيب */
     for(k in o){if(o.hasOwnProperty(k)&&o[k]&&+o[k].n>0){nm=NM[k]||o[k].name||'';if(!nm)continue;arr.push({k:k,n:+o[k].n,t:+o[k].t||0,name:nm});total+=+o[k].n;}}
     arr.sort(function(a,b){return b.n-a.n||b.t-a.t;});
-    /* يظهر بس لو فيه تطبيق اتفتح مرتين على الأقل — عشان العنوان يبقى صادق */
+    /* يظهر بس لو فيه تطبيق اتفتح مرتين على الأقل، عشان العنوان يبقى صادق */
     if(arr.length<2||total<3||arr[0].n<2){box.hidden=true;box.innerHTML='';return;}
     var top=arr.slice(0,3);
     var h='<div class="rch">بتستخدمهم كتير</div><div class="rcapps">';
@@ -1150,7 +1150,7 @@ apply();
     ['gamaeya','جمعيتي','جمعيتك: مين دفع ومين قبض'],
     ['mouna','مونة البيت','مونة البيت بالصوت والصورة'],
     ['sarkilo','سعر الكيلو','أنهي عبوة أرخص بالكيلو'],
-    ['../studio','نرد — ستوديو ألعاب','ستوديو ألعاب مصرية — شوف ألعابه والعبها']
+    ['../studio','نرد: ستوديو ألعاب','ستوديو ألعاب مصرية، شوف ألعابه والعبها']
   ];
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function filtering(){var q=document.getElementById('q');if(q&&q.value.trim())return true;var on=document.querySelector('.chip.on');return !!(on&&on.getAttribute('data-cat')!=='all');}
@@ -1166,7 +1166,7 @@ apply();
     var c=a.closest('.app'),d=c&&c.querySelector('.desc');
     return d?d.textContent.trim():'';
   }
-  /* تطبيق بدأه ولسه مخلصوش — نفس الدالة اللي صف «كمّل اللي بدأته» بيستعملها */
+  /* تطبيق بدأه ولسه مخلصوش، نفس الدالة اللي صف «كمّل اللي بدأته» بيستعملها */
   function pending(){return window.hubPending?window.hubPending():null;}
   function draw(){
     if(filtering()){box.hidden=true;return;}

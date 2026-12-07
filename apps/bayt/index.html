@@ -279,7 +279,7 @@ load();render();
     var wrap=document.querySelector('.wrap');
     if(!wrap||document.getElementById('btNtf'))return;
     var b=document.createElement('div');b.id='btNtf';
-    b.innerHTML='<h2>تذكير البيت</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره. من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
+    b.innerHTML='<h2>تذكير البيت</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره. من غير نت.':'الإشعارات مش شغالة هنا، جرّب من الموبايل.')+'</p>'+
       '<div class="row2"><input type="hidden" id="btT" value="'+getT()+'"><div class="mhTw" data-i="btT"></div></div>'+
       '<div class="hint" id="btTxt" style="margin-top:6px">'+btLabel()+'</div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" id="btTgl" class="wfull">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+

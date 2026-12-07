@@ -168,7 +168,7 @@ function bkpCheck(o){
 function bkpRestore(file){
   var rd=new FileReader();
   rd.onload=function(){
-    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){toast(c.msg);return;}
     window.__bkpO=o;
@@ -266,7 +266,7 @@ load();render();
     var card=mount(); if(!card) return;
     var h=load();
     var html='<h3>آخر الحسابات</h3><p class="pro-sub">بتتحفظ على موبايلك لوحده. دوس على أي حساب ينتسخ.</p>';
-    if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ — أول ما تحسب حاجة هتلاقيها هنا.</div>';}
+    if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ، أول ما تحسب حاجة هتلاقيها هنا.</div>';}
     else{
       html+='<div id="proList">';
       for(var i=0;i<h.length;i++){
@@ -348,7 +348,7 @@ load();render();
     last=now;
     clearTimeout(t2);
     t2=setTimeout(function(){
-      var cur=clean(el.innerText||el.textContent); if(!cur||!/[0-9٠-٩]{2,}/.test(cur)||cur.length<4||/—/.test(cur)) return;
+      var cur=clean(el.innerText||el.textContent); if(!cur||!/[0-9٠-٩]{2,}/.test(cur)||cur.length<4||/-/.test(cur)) return;
       var h=load();
       if(h.length&&h[0].x===cur.slice(0,160))return;
       h.unshift({t:Date.now(),x:cur.slice(0,160)});

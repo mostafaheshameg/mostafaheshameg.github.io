@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>أوراقي — وثائقك ما تفوتش</title>
+<title>أوراقي: وثائقك ما تفوتش</title>
 <meta name="description" content="سجّل تواريخ انتهاء البطاقة والجواز والرخص وكل ورقة مهمة، واعرف فاضل قد إيه عليها، من غير نت.">
 <meta name="theme-color" content="#0f766e">
 <meta name="author" content="Mostafa Hesham">
@@ -386,7 +386,7 @@ $("#ntfBtn").addEventListener("click",function(){
   if(MHN.enabled()){ MHN.off(); toast("التنبيهات اتقفلت"); renderBell(); return; }
   MHN.ask(function(ok){ if(ok){ ntfProv(); if(window.MHN&&MHN.sync) MHN.sync(true); toast("التنبيهات اتفعلت"); } renderBell(); });
 });
-window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } toast("رجعت الشبكة — بنحدّث بياناتك"); });
+window.addEventListener("online",function(){ if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} } toast("رجعت الشبكة، بنحدّث بياناتك"); });
 
 /* ----- cloud sync ----- */
 function applyCloud(obj){

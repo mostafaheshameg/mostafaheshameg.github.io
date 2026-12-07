@@ -154,7 +154,7 @@ function rdW(n){
 function shareText(){
  var en=st.en.slice().sort(function(a,b){return a.d<b.d?1:-1;});
  if(!en.length){alert("مفيش قراءات لسه");return;}
- var L=["ضغط وسكر — سجل قراءاتي"];
+ var L=["ضغط وسكر، سجل قراءاتي"];
  var w=Date.now()-7*864e5;
  var pw=st.en.filter(function(e){return e.t==="p"&&new Date(e.d).getTime()>=w;});
  var sw=st.en.filter(function(e){return e.t==="s"&&new Date(e.d).getTime()>=w;});
@@ -164,7 +164,7 @@ function shareText(){
  if(parts.length)L.push("متوسط آخر ٧ أيام: "+parts.join(" · "));
  L.push("");
  en.slice(0,10).forEach(function(e){
-   L.push("· "+fmtDt(e.d)+" — "+(e.t==="p"?"ضغط "+ai(e.s+"/"+e.b):"سكر "+ai(e.v)+" مجم ("+ctxName(e.x)+")"));
+   L.push("· "+fmtDt(e.d)+"، "+(e.t==="p"?"ضغط "+ai(e.s+"/"+e.b):"سكر "+ai(e.v)+" مجم ("+ctxName(e.x)+")"));
  });
  if(en.length>10)L.push("(آخر ١٠ من "+ai(en.length)+" قراءة)");
  L.push("","سجل شخصي، مش نصيحة طبية.");
@@ -188,7 +188,7 @@ function repData(days){
     high:high,maxS:maxS,maxD:maxD};
 }
 function repText(){
-  var r=repData(30), L=["تقرير قراءات — آخر ٣٠ يوم"];
+  var r=repData(30), L=["تقرير قراءات، آخر ٣٠ يوم"];
   if(!r.n) return "";
   L.push("عدد القراءات: "+ai(r.n)+" في "+dayWord(r.dayCount));
   if(r.pw) L.push("الضغط: متوسط "+ai(r.ms+"/"+r.md)+" · أعلى "+ai(r.maxS+"/"+r.maxD)+" ("+rdW(r.pw)+")");
@@ -198,14 +198,14 @@ function repText(){
   else L.push("كل القراءات ضمن المعتاد");
   var last=st.en.slice().sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,5);
   if(last.length){L.push("","آخر القراءات:");last.forEach(function(e){
-    L.push("· "+fmtDt(e.d)+" — "+(e.t==="p"?"ضغط "+ai(e.s+"/"+e.b):"سكر "+ai(e.v)+" مجم ("+ctxName(e.x)+")"));});}
+    L.push("· "+fmtDt(e.d)+"، "+(e.t==="p"?"ضغط "+ai(e.s+"/"+e.b):"سكر "+ai(e.v)+" مجم ("+ctxName(e.x)+")"));});}
   L.push("","سجل شخصي، مش نصيحة طبية.");
   return L.join("\n");
 }
 function render(){
   var list=document.getElementById("list");
   var en=st.en.slice().sort(function(a,b){return a.d<b.d?1:-1;});
-  if(!en.length){list.innerHTML='<div class="empty"><b>مفيش قراءات لسه</b>مثال: ضغط ١٢٠/٨٠ الصبح، أو سكر ١٠٠ مجم فاطر — سجّل أول قراءة فوق.</div>';}
+  if(!en.length){list.innerHTML='<div class="empty"><b>مفيش قراءات لسه</b>مثال: ضغط ١٢٠/٨٠ الصبح، أو سكر ١٠٠ مجم فاطر، سجّل أول قراءة فوق.</div>';}
   else{
     list.innerHTML=en.map(function(e){
       var main,chip;
@@ -380,7 +380,7 @@ function bkpApply(o){
 function bkpRestore(file){
   var rd=new FileReader();
   rd.onload=function(){
-    var o;try{o=JSON.parse(rd.result);}catch(e){bkpToast("الملف تالف أو مش نسخة احتياطية — مش قادر أقراه");return;}
+    var o;try{o=JSON.parse(rd.result);}catch(e){bkpToast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}
     var c=bkpCheck(o);
     if(!c.ok){bkpToast(c.msg);return;}
     window.__bkpO=o;
@@ -435,9 +435,9 @@ document.addEventListener("change",function(e){
   function draw(){
     var card=mount(); if(!card) return;
     var h=load(), html='<h3>'+(HIST?'آخر الحسابات':'مشاركة النتيجة')+'</h3>';
-    html+='<p class="pro-sub">'+(HIST?'بتتحفظ على موبايلك لوحده. دوس على أي حساب ينتسخ.':'صورة جاهزة تبعتها لأي حد — من غير سكرين شوت.')+'</p>';
+    html+='<p class="pro-sub">'+(HIST?'بتتحفظ على موبايلك لوحده. دوس على أي حساب ينتسخ.':'صورة جاهزة تبعتها لأي حد، من غير سكرين شوت.')+'</p>';
     if(HIST){
-      if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ — أول ما تحسب حاجة هتلاقيها هنا.</div>'}
+      if(!h.length){html+='<div class="pro-empty">لسه مفيش حساب محفوظ، أول ما تحسب حاجة هتلاقيها هنا.</div>'}
       else{html+='<div id="proList">';for(var i=0;i<h.length;i++){html+='<button class="pro-it" data-i="'+i+'" type="button"><span class="pro-t">'+fmt(h[i].t)+'</span><span class="pro-x">'+h[i].x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span></button>'}html+='</div>'}
     }
     html+='<div class="pro-btns"><button type="button" id="proImg">مشاركة النتيجة كصورة</button>'+(HIST&&h.length?'<button type="button" class="pro-clear" id="proClr">امسح</button>':'')+'</div>';
@@ -504,7 +504,7 @@ document.addEventListener("change",function(e){
     var out=[],now=Date.now(),t=getT().split(':'),hh=+t[0]||9,mm=+t[1]||0;
     for(var i=0;i<3;i++){
       var d=new Date();d.setDate(d.getDate()+i);d.setHours(hh,mm,0,0);
-      if(d.getTime()>now+60000)out.push({id:'sihha-'+d.toDateString(),at:d.getTime(),title:'قياس الضغط والسكر',body:'وقت القياس — سجّل قراءة النهارده في صحتي'});
+      if(d.getTime()>now+60000)out.push({id:'sihha-'+d.toDateString(),at:d.getTime(),title:'قياس الضغط والسكر',body:'وقت القياس، سجّل قراءة النهارده في صحتي'});
     }
     if(testAt>now)out.push({id:'shtest'+testAt,at:testAt,title:'التذكير شغال',body:'ده تذكير تجريبي من تطبيق صحتي'});
     return out;
@@ -514,7 +514,7 @@ document.addEventListener("change",function(e){
     var wrap=document.querySelector('.wrap');
     if(!wrap||document.getElementById('shNtf'))return;
     var b=document.createElement('div');b.id='shNtf';
-    b.innerHTML='<h2>تذكير القياس</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره — من غير نت.':'الإشعارات مش شغالة هنا — جرّب من الموبايل.')+'</p>'+
+    b.innerHTML='<h2>تذكير القياس</h2><p>'+(supported()?'هنفكّرك كل يوم في الميعاد اللي تختاره، من غير نت.':'الإشعارات مش شغالة هنا، جرّب من الموبايل.')+'</p>'+
       '<div class="row2"><input type="hidden" id="shT" value="'+getT()+'"><div class="mhTw" data-i="shT"></div>'+
       '<button type="button" id="shTgl">'+(on()?'اقفل التذكير':'شغّل التذكير')+'</button></div>'+
       '<div class="row2" style="margin-top:8px"><button type="button" class="ghost" id="shTest">اختبر التذكير</button></div>';
