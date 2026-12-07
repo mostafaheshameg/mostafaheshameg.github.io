@@ -228,7 +228,7 @@ var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",be
 var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
 var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور", "2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
-function outUrl(d){if(d&&d.s==="jumia")return d.aff||JUMLINK;return (d&&d.u)||"";}
+function outUrl(d){if(!d)return "";if(d.aff)return d.aff;return d.u||"";}
 var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[],store:[]};
 var view=document.getElementById("view");
 
@@ -488,7 +488,7 @@ function vOOS(o){
   h+='<div class="legal" style="margin:0 0 12px;border-color:#f59e0b;background:rgba(245,158,11,.12)"><b style="color:#b45309">العرض خلص من المخزون</b>'+
      '<div style="font-size:12.5px;margin-top:4px">آخر سعر شفناه: '+money(o.p)+' ج.م. شلناه من العروض الشغالة بدل ما نعرضه كأنه متاح.</div></div>';
   h+='<div class="cta"><button class="main-btn" onclick="__watch(\''+esc(o.id)+'\')">'+(w?"هنبلغك لما يتوفر ✓":"نبّهني لما يتوفر")+'</button>'+
-     '<a class="btn-ghost" href="'+esc(o.s==="jumia"?JUMLINK:o.u)+'" target="_blank" rel="noopener nofollow sponsored">شوفه على المتجر</a></div>';
+     '<a class="btn-ghost" href="'+esc(o.aff||o.u||"")+'" target="_blank" rel="noopener nofollow sponsored">شوفه على المتجر</a></div>';
   h+='</div>';
   return h;
 }
@@ -515,7 +515,7 @@ function vDeal(id){
       '<button class="ic'+(inCmp(d.id)?" on":"")+'" data-cmp="'+esc(d.id)+'" aria-label="أضف للمقارنة"><svg viewBox="0 0 24 24"><path d="M5 7h9M5 12h14M5 17h6"/></svg></button>'+
      '</div>';
   h+='<p class="note">الأسعار بتتحدث تلقائيًا من المتاجر، والسعر النهائي هو اللي في صفحة المتجر.</p>'+
-     (d.s==="jumia"?'<p class="note">لو الصفحة فتحت الرئيسية، ابحث عن اسم المنتج.</p>':'');
+     '';
   h+='</div>';
   var rel=D.deals.filter(function(x){return x.c===d.c&&x.id!==d.id;}).sort(function(a,b){return b.pct-a.pct;}).slice(0,4);
   if(rel.length)h+='<section class="sec"><div class="sec-h"><h2>عروض تانية في '+esc(catName[d.c]||"القسم")+'</h2></div>'+grid(rel)+'</section>';
