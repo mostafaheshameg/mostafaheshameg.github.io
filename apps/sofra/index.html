@@ -76,6 +76,11 @@ header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
 .note{font-size:12.5px;color:var(--ink2);line-height:1.8}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#241a12;color:#fff;font-size:13px;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.undo{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px}
+.toast.undo .ub{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#241a12;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1 1 120px}
+.cost{font-size:13.5px;font-weight:800;color:var(--ok);background:var(--oksoft);border-radius:12px;padding:9px 12px;margin:0}
 footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
 footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
 .mh-moreapps a{color:var(--accent);font-weight:800}
@@ -111,6 +116,11 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 <section class="card">
   <div class="chead"><h2>قايمة المشتريات</h2><button class="pill" id="copyPill" type="button" hidden>انسخ القايمة</button><span class="pill" id="listPill" hidden></span></div>
   <div id="list"></div>
+  <p class="cost" id="costLine" hidden></p>
+  <div class="acts" id="listActs" hidden>
+    <button class="btn sm" type="button" id="waPill">ابعت واتساب</button>
+    <button class="btn sm" type="button" id="pdfPill">طباعة / PDF</button>
+  </div>
   <p class="empty" id="listEmpty" hidden>لسه مفيش أكلات في الخطة. اختار أكلة من فوق والقايمة هتتكوّن لوحدها.</p>
 </section>
 
@@ -182,12 +192,21 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function catOf(n){return INGCAT[n]||'بقالة وحبوب';}
 
-  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.plan)return {plan:o.plan,custom:o.custom||[],checked:o.checked||{}};}catch(e){}return {plan:{},custom:[],checked:{}};}
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.plan)return {plan:o.plan,custom:o.custom||[],checked:o.checked||{},prices:o.prices||{}};}catch(e){}return {plan:{},custom:[],checked:{},prices:{}};}
   var st=load();
   function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
   function save(){persist();try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}}
   var tEl=null;
-  function toast(m){var el=document.getElementById('toast');if(!el)return;el.textContent=m;el.classList.add('on');if(tEl)clearTimeout(tEl);tEl=setTimeout(function(){el.classList.remove('on');},2200);}
+  function toast(m){var el=document.getElementById('toast');if(!el)return;el.classList.remove('undo');el.textContent=m;el.classList.add('on');if(tEl)clearTimeout(tEl);tEl=setTimeout(function(){el.classList.remove('on');},2200);}
+  function toastUndo(m,cb){
+    var el=document.getElementById('toast');if(!el)return;
+    el.innerHTML='<span>'+esc(m)+'</span><button class="ub" type="button" id="undoBtn">تراجع</button>';
+    el.classList.add('on');el.classList.add('undo');
+    if(tEl)clearTimeout(tEl);
+    tEl=setTimeout(function(){el.classList.remove('on');el.classList.remove('undo');},5200);
+    var b=document.getElementById('undoBtn');
+    if(b)b.addEventListener('click',function(){el.classList.remove('on');el.classList.remove('undo');cb();});
+  }
 
   function weekStart(){var d=new Date();var dow=(d.getDay()+1)%7;d.setDate(d.getDate()-dow);d.setHours(0,0,0,0);return d;}
   function weekDays(){var s=weekStart(),out=[];for(var i=0;i<7;i++)out.push(new Date(s.getTime()+i*864e5));return out;}
@@ -267,6 +286,11 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
       lines.push('');
     });
     lastListText=total?lines.join('\n').trim():'';
+    var cost=0,anyPrice=false;
+    ds.forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){if(!p[s])return;var pr=st.prices&&st.prices[p[s]];if(pr){cost+=+pr||0;anyPrice=true;}});});
+    var cl=document.getElementById('costLine');
+    if(anyPrice&&total){cl.hidden=false;cl.textContent='تقديري '+ar(Math.round(cost))+' ج.م';}else{cl.hidden=true;}
+    var acts=document.getElementById('listActs');acts.hidden=!total;acts.style.display=total?'':'none';
     var cp=document.getElementById('copyPill');
     cp.hidden=!total;cp.style.display=total?'':'none';
     document.getElementById('listEmpty').hidden=!!total;
@@ -275,6 +299,22 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     lp.textContent=total?(ar(done)+' من '+ar(total)):'';
   }
 
+  function printList(){
+    if(!lastListText){toast('القايمة فاضية');return;}
+    var w=null;
+    try{w=window.open('','_blank');}catch(e){}
+    if(!w){toast('المتصفح منع نافذة الطباعة');return;}
+    w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قايمة مشتريات سفرة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:20px;line-height:1.9;color:#241a12}h1{font-size:20px;margin:0 0 12px}pre{font-family:inherit;white-space:pre-wrap;font-size:15px}</style></head><body><h1>قايمة مشتريات سفرة</h1><pre>'+esc(lastListText)+'</pre></body></html>');
+    w.document.close();
+    setTimeout(function(){try{w.focus();w.print();}catch(e){}},500);
+  }
+  document.getElementById('waPill').addEventListener('click',function(){
+    if(!lastListText){toast('القايمة فاضية');return;}
+    var u='https://wa.me/?text='+encodeURIComponent(lastListText);
+    var w=null;try{w=window.open(u,'_blank');}catch(e){}
+    if(!w)toast('المتصفح منع الفتح، جرّب تاني');
+  });
+  document.getElementById('pdfPill').addEventListener('click',printList);
   document.getElementById('copyPill').addEventListener('click',function(){
     if(!lastListText){return;}
     copyText(lastListText).then(function(){toast('اتنسخت القايمة');}).catch(function(){toast('النسخ مش متاح هنا');});
@@ -314,11 +354,48 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
       +'<div class="srow">'+(acc?'<button class="btn" type="button" data-signout="1">خروج</button>':'<button class="btn pri" type="button" data-signin="1">دخول أو حساب جديد</button>')+'</div></div>'
       +'<div class="fld"><label>القايمة</label><p class="note">امسح علامات اللي اشتريته عشان تبدأ أسبوع جديد على نضافة.</p>'
       +'<div class="srow"><button class="btn" type="button" data-cleartick="1">امسح علامات المشتريات</button></div></div>'
+      +'<div class="fld"><label>نسخة احتياطية</label><p class="note">صدّر خطتك كلها في ملف، وتقدر ترجّعها على أي جهاز تاني.</p>'
+      +'<div class="srow"><button class="btn" type="button" data-export="1">صدّر ملف</button><button class="btn" type="button" data-importbtn="1">استورد ملف</button></div>'
+      +'<input id="impFile" type="file" accept="application/json,.json" hidden>'
+      +'</div>'
+      +'<div class="fld"><label>أسعار تقديرية</label><p class="note">حدّد سعر تقريبي لأي أكلة في خطتك، والتطبيق يجمعلك التكلفة التقديرية تحت القايمة.</p>'
+      +'<div style="display:flex;flex-direction:column;gap:8px">'+priceRows()+'</div></div>'
       +'<div class="fld"><label>الخطة</label><p class="note">تمسح كل أكلات الأسبوع. المشتريات اللي علّمت عليها مش هتتأثر.</p>'
       +'<div class="srow"><button class="btn" type="button" data-clearplan="1" style="color:#b42318">امسح خطة الأسبوع</button></div></div>';
     openModal();
   }
 
+  function planDishes(){
+    var out=[],seen={};
+    weekDays().forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){var n=p[s];if(n&&!seen[n]){seen[n]=1;out.push(n);}});});
+    return out;
+  }
+  function priceRows(){
+    var ds=planDishes();
+    if(!ds.length)return '<p class="note">لسه مفيش أكلات في الخطة.</p>';
+    return ds.map(function(n){var v=st.prices&&st.prices[n]?st.prices[n]:'';return '<div class="srow" style="align-items:center"><span style="flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(n)+'</span><input type="number" inputmode="numeric" min="0" step="5" data-price="'+esc(n)+'" value="'+esc(v)+'" placeholder="ج.م" style="width:96px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-family:inherit;font-size:14px;text-align:center"></div>';}).join('');
+  }
+  function exportBackup(){
+    var data=JSON.stringify({v:1,app:'sofra',plan:st.plan,custom:st.custom,checked:st.checked,prices:st.prices||{}},null,1);
+    try{
+      var b=new Blob([data],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sofra-backup.json';
+      document.body.appendChild(a);a.click();a.remove();
+      toast('اتصدّر الملف');
+    }catch(e){toast('التصدير مش متاح هنا');}
+  }
+  function importBackup(file){
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(String(r.result||''));
+        if(!d||typeof d!=='object'||!d.plan||typeof d.plan!=='object')throw 0;
+        st.plan=d.plan;st.custom=d.custom||[];st.checked=d.checked||{};st.prices=d.prices||{};
+        save();closeModal();render();toast('اتستوردت الخطة');
+      }catch(e){toast('الملف مش صالح');}
+    };
+    r.readAsText(file);
+  }
   /* ---------- events ---------- */
   document.getElementById('days').addEventListener('click',function(e){
     var b=e.target.closest('[data-day]');if(!b)return;
@@ -346,9 +423,16 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     var slot=document.getElementById('sheet').getAttribute('data-slot');
     var pk=b.getAttribute('data-pick');
     if(pk){
+      var prev=(st.plan[sel]||{})[slot]||null;
       if(!st.plan[sel])st.plan[sel]={};
       st.plan[sel][slot]=pk;
-      save();closeModal();render();toast('اتضافت للخطة');return;
+      save();closeModal();render();
+      toastUndo('اتضافت للخطة',function(){
+        if(prev){if(!st.plan[sel])st.plan[sel]={};st.plan[sel][slot]=prev;}
+        else if(st.plan[sel]){delete st.plan[sel][slot];if(!Object.keys(st.plan[sel]).length)delete st.plan[sel];}
+        save();render();toast('رجعت زي ما كانت');
+      });
+      return;
     }
     if(b.hasAttribute('data-custom')){openCustom(slot);return;}
     if(b.hasAttribute('data-savec')){
@@ -363,6 +447,8 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     }
     if(b.hasAttribute('data-signin')){try{MHAuth.open();closeModal();}catch(e){toast('الدخول مش متاح دلوقتي');}return;}
     if(b.hasAttribute('data-signout')){try{MHAuth.signOut();}catch(e){}closeModal();toast('خرجت من الحساب');return;}
+    if(b.hasAttribute('data-export')){exportBackup();return;}
+    if(b.hasAttribute('data-importbtn')){var f=document.getElementById('impFile');if(f)f.click();return;}
     if(b.hasAttribute('data-cleartick')){st.checked={};save();closeModal();renderList();toast('اتمسحت العلامات');return;}
     if(b.hasAttribute('data-clearplan')){
       if(!confirm('تمسح خطة الأسبوع كلها؟'))return;
@@ -377,6 +463,19 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
       var t=items[i].textContent||'';
       items[i].style.display=(!q||t.indexOf(q)>-1)?'':'none';
     }
+  });
+  document.getElementById('sheet').addEventListener('input',function(e){
+    var pr=e.target.getAttribute&&e.target.getAttribute('data-price');
+    if(!pr)return;
+    var v=String(e.target.value||'').replace(/[^0-9]/g,'');
+    if(!st.prices)st.prices={};
+    if(v)st.prices[pr]=+v;else delete st.prices[pr];
+    persist();renderList();
+  });
+  document.getElementById('sheet').addEventListener('change',function(e){
+    if(e.target.id!=='impFile')return;
+    var f=e.target.files&&e.target.files[0];
+    if(f)importBackup(f);
   });
   document.getElementById('mb').addEventListener('click',function(e){if(e.target.id==='mb')closeModal();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
