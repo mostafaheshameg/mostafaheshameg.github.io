@@ -595,13 +595,14 @@ function vDeal(id){
   var h='<div class="deal-top">';
   h+='<div class="ph">'+(d.img?'<img alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\'">':'')+'</div>';
   h+='<h1>'+esc(d.t)+'</h1>';
-  h+='<div class="pbox"><span class="price">'+money(d.p)+' <small>ج.م</small></span><span class="old">'+money(d.o)+' ج.م</span>'+
-     '<span class="badge" style="position:static;margin-inline-start:auto"><span dir="ltr">-'+d.pct+'%</span></span></div>';
-  h+='<div class="save-line">بتوفر '+money(d.o-d.p)+' ج.م</div>';
+  var hasOff=(d.pct>=1&&d.o>d.p);
+  h+='<div class="pbox"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+
+     (hasOff?'<span class="old">'+money(d.o)+' ج.م</span><span class="badge" style="position:static;margin-inline-start:auto"><span dir="ltr">-'+d.pct+'%</span></span>':'')+'</div>';
+  if(hasOff)h+='<div class="save-line">بتوفر '+money(d.o-d.p)+' ج.م</div>';
   h+='<div class="meta">'+
       '<div>المتجر<b>'+esc(storeName[d.s]||d.s)+'</b></div>'+
       '<div>القسم<b>'+esc(catName[d.c]||"—")+'</b></div>'+
-      '<div>السعر قبل الخصم<b>'+money(d.o)+' ج.م</b></div>'+
+      (hasOff?'<div>السعر قبل الخصم<b>'+money(d.o)+' ج.م</b></div>':'')+
       '<div>آخر تحديث للسعر<b>'+esc(arDate(D.updated))+'</b></div>'+
       '<div>آخر تأكيد للعرض<b>'+esc(arDate(d.v||D.updated))+'</b></div>'+
      '</div>';
