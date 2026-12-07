@@ -1618,8 +1618,60 @@ document.addEventListener("click",function(ev){
     if(!em||!em.getClientRects().length)return;
     ev.preventDefault();ev.stopPropagation();tqLogin();return;
   }
-  if(tx.indexOf("إنشاء حساب")>-1||tx.indexOf("المتابعة بحساب جوجل")>-1)loginWatch();
+  if(tx.indexOf("المتابعة بحساب جوجل")>-1)loginWatch();
 },true);
+/* b153: وضع إنشاء حساب حقيقي في شيت الدخول */
+function tqSh(){return document.querySelector(".mha-sheet");}
+function tqVis(sel){var sh=tqSh();if(!sh)return [];return [].slice.call(sh.querySelectorAll(sel)).filter(function(x){return x.getClientRects().length;});}
+function tqMsg(t,ok){var m=document.querySelector(".mha-sheet .mha-msg");if(!m)return null;m.textContent=t;m.className="mha-msg"+(ok?" ok":"");return m;}
+function tqUpMode(){var b=tqVis("button.mha-b").filter(function(x){return (x.textContent||"").trim()==="إنشاء حساب";})[0];return !!b;}
+function tqPaint(){
+  if(!tqVis("input[type=email]").length)return;
+  var sh=tqSh();if(!sh)return;
+  var h2=sh.querySelector("h2"),p=sh.querySelector("p");
+  var pws=tqVis("input[type=password]").filter(function(x){return !x.hasAttribute("data-tq-pw2");}),pw=pws[pws.length-1];
+  var c2=sh.querySelector("[data-tq-pw2]");
+  if(tqUpMode()){
+    if(h2)h2.textContent="اعمل حساب جديد";
+    if(p){if(!p.getAttribute("data-tq-p"))p.setAttribute("data-tq-p",p.textContent);p.textContent="اكتب بريدك وكلمة مرور، وأكّد كلمة المرور. هنبعتلك لينك تأكيد على بريدك.";}
+    if(!c2&&pw&&pw.parentNode){
+      var i2=document.createElement("input");
+      i2.type="password";i2.setAttribute("data-tq-pw2","1");i2.placeholder="تأكيد كلمة المرور";
+      i2.setAttribute("aria-label","تأكيد كلمة المرور");i2.setAttribute("autocomplete","new-password");i2.dir="ltr";
+      i2.className=pw.className;i2.style.cssText=pw.style.cssText;
+      pw.parentNode.insertBefore(i2,pw.nextSibling);
+    }
+  }else{
+    if(h2)h2.textContent="سجّل دخولك";
+    if(p&&p.getAttribute("data-tq-p"))p.textContent=p.getAttribute("data-tq-p");
+    if(c2&&c2.parentNode)c2.parentNode.removeChild(c2);
+  }
+}
+document.addEventListener("click",function(ev){
+  var t=ev.target;if(!t||!t.closest)return;
+  var b=t.closest(".mha-sheet button");if(!b)return;
+  var tx=(b.textContent||"").trim();
+  if(tx.indexOf("إنشاء حساب")>-1||tx.indexOf("عندي حساب")>-1){setTimeout(tqPaint,0);return;}
+  if(tx.indexOf("نسيت كلمة المرور")>-1){
+    setTimeout(function(){
+      var m=document.querySelector(".mha-sheet .mha-msg");
+      if(m&&m.scrollIntoView){try{m.scrollIntoView({block:"nearest"});}catch(e){}}
+      var e2=tqVis("input[type=email]")[0];
+      if(e2&&!e2.value)e2.focus();
+    },400);
+  }
+},false);
+document.addEventListener("click",function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest(".mha-sheet .mha-b"):null;
+  if(!b)return;
+  if((b.textContent||"").trim()!=="إنشاء حساب")return;
+  var pws=tqVis("input[type=password]").filter(function(x){return !x.hasAttribute("data-tq-pw2");}),pw=pws[pws.length-1];
+  if(!pw)return;
+  var c2=document.querySelector(".mha-sheet [data-tq-pw2]");
+  if(!pw.value||pw.value.length<6){ev.preventDefault();ev.stopPropagation();tqMsg("كلمة المرور لازم ٦ حروف على الأقل.");return;}
+  if(c2&&c2.value!==pw.value){ev.preventDefault();ev.stopPropagation();tqMsg("كلمتين المرور مش زي بعض.");return;}
+},true);
+
 setTimeout(function(){
   try{
     if(!fbReady())return;
