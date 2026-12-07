@@ -14,9 +14,9 @@ QUERIES = [
  ("beauty",["عطر رجالي","شامبو","كريم مرطب","فرشاة اسنان كهربائية","مزيل عرق","عطر نسائي","مكياج","كريم شعر","صابون","معجون اسنان","سيروم","واقي شمس","مكواة شعر","سيشوار"]),
  ("sports",["دمبل","سجادة يوغا","كرة قدم","مشاية رياضية","دراجة","بار حديد","حبل نط","كرة سلة","بدلة رياضية","شيكر بروتين"]),
 ]
-SLICE = 25          # عدد كلمات البحث في التشغيل العادي
-FULL_BELOW = 300    # لو الكتالوج أصغر من كده، اعمل مسح كامل
-PAGES = 2
+SLICE = 20          # عدد كلمات البحث في التشغيل العادي (أمازون بتبلوك لو أكتر من كده من سيرفرات GitHub)
+FULL_BELOW = 0      # مسح كامل ممنوع من سيرفرات GitHub (بتتحظر)
+PAGES = 1
 CAP = 120           # أقصى عدد عروض لكل قسم
 MAX_AGE_MIN = 90    # أي عرض مش اتأكد منه في المدة دي يتشال
 HERE = pathlib.Path(__file__).resolve().parent
@@ -74,8 +74,8 @@ def main():
             parse(html, cat, found)
     print("batch %d queries, found %d deals, misses %d" % (len(batch), len(found), misses))
     if not found and misses > 5:
-        print("nothing verified and many misses — leaving file untouched")
-        return 1
+        print("nothing verified and many misses (blocked) — leaving file untouched, not failing the run")
+        return 0
     for d in found.values(): d["v"] = nowiso
     others = [d for d in data.get("deals",[]) if d.get("s")!="amazon"]
     amap = {d["id"]: d for d in amazon_now}
