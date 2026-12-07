@@ -465,8 +465,17 @@ function adopt(list){
   });
   if(changed)index();
 }
-function totalCount(){return CH.man?CH.man.total:D.deals.length;}
-function countOf(c){return CH.man?(CH.man.counts.cat[c]||0):D.deals.filter(function(d){return d.c===c;}).length;}
+function totalCount(){
+  if(!CH.man)return D.deals.length;
+  if(state.store.length){var n=0;state.store.forEach(function(s){n+=(CH.man.counts.store[s]||0);});return n;}
+  return CH.man.total;
+}
+function countOf(c){
+  if(!CH.man)return D.deals.filter(function(d){return d.c===c;}).length;
+  var cs=CH.man.counts.catStore;
+  if(state.store.length&&cs){var n=0;state.store.forEach(function(s){n+=((cs[s]||{})[c]||0);});return n;}
+  return CH.man.counts.cat[c]||0;
+}
 function ensureCat(cat){
   if(!CH.man)return;
   if(cat==="all"){Object.keys(CH.man.counts.cat).forEach(ensureCat);return;}
