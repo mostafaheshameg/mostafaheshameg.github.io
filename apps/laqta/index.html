@@ -201,6 +201,7 @@ footer.site-foot a{color:var(--accent);font-weight:700}
     </div>
   </div>
   <nav class="chips" id="chips" aria-label="الأقسام"></nav>
+  <nav class="chips" id="dchips" aria-label="فلتر نسبة الخصم" style="padding-top:0"></nav>
 </header>
 
 <main id="view" class="wrap"></main>
@@ -223,13 +224,13 @@ footer.site-foot a{color:var(--accent);font-weight:700}
 "use strict";
 var LS="laqta:v1";
 var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",beauty:"#db2777",kids:"#0891b2",sports:"#16a34a"};
-var D=null, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[]};
+var D=null, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[]};
 var view=document.getElementById("view");
 
 /* ---------- storage ---------- */
 function loadState(){
   try{var s=JSON.parse(localStorage.getItem(LS)||"{}");
-    state.saved=Array.isArray(s.saved)?s.saved:[];state.cmp=Array.isArray(s.cmp)?s.cmp:[];}catch(e){}
+    state.saved=Array.isArray(s.saved)?s.saved:[];state.cmp=Array.isArray(s.cmp)?s.cmp:[];state.seen=Array.isArray(s.seen)?s.seen:[];state.notif=!!s.notif;state.lastNotif=s.lastNotif||0;state.lastPrices=(s.lastPrices&&typeof s.lastPrices==="object")?s.lastPrices:{};state.disc=Array.isArray(s.disc)?s.disc:[];}catch(e){}
 }
 function saveState(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 
@@ -274,17 +275,64 @@ function toggleCmp(id){
   saveState();render();
 }
 
+/* ---------- notifications ---------- */
+function notifSupported(){return "Notification" in window && "serviceWorker" in navigator;}
+function notifState(){return !notifSupported()?"unsupported":(Notification.permission==="granted"&&state.notif?"on":(Notification.permission==="denied"?"denied":"off"));}
+function askNotif(){
+  if(!notifSupported()){toast("المتصفح ده مش بيدعم الإشعارات");return;}
+  if(Notification.permission==="denied"){toast("الإشعارات مرفوضة من إعدادات المتصفح");return;}
+  Notification.requestPermission().then(function(p){
+    if(p==="granted"){state.notif=true;state.lastNotif=Date.now();saveState();toast("الإشعارات اتفعّلت");}
+    else{toast("من غير إشعارات، التطبيق شغال عادي");}
+    render();
+  }).catch(function(){toast("مش قادر أفعّل الإشعارات");});
+}
+function notify(title,body,url){
+  try{
+    navigator.serviceWorker.ready.then(function(reg){
+      reg.showNotification(title,{body:body,icon:"icon.svg",badge:"icon.svg",dir:"rtl",lang:"ar",tag:"laqta",data:{url:url||"./"}});
+    }).catch(function(){});
+  }catch(e){}
+}
+function checkNews(){
+  if(notifState()!=="on"||!D)return;
+  var seen={},fresh=[],i;
+  for(i=0;i<state.seen.length;i++)seen[state.seen[i]]=1;
+  var drops=[];
+  for(i=0;i<D.deals.length;i++){
+    var d=D.deals[i];
+    if(!seen[d.id]&&state.seen.length)fresh.push(d);
+    if(state.saved.indexOf(d.id)>-1&&state.lastPrices[d.id]&&d.p<state.lastPrices[d.id])drops.push(d);
+  }
+  var now=Date.now(),cool=(now-state.lastNotif)>3600000;
+  if(drops.length&&cool){
+    notify("السعر نزل","«"+drops[0].t.slice(0,60)+"» بقى "+money(drops[0].p)+" ج.م بدل "+money(state.lastPrices[drops[0].id])+" ج.م","#/saved");
+    state.lastNotif=now;
+  }else if(fresh.length>=3&&cool){
+    notify(fresh.length+" عروض جديدة","أولها: "+fresh[0].t.slice(0,60)+" — "+money(fresh[0].p)+" ج.م","#/c/all?sort=new");
+    state.lastNotif=now;
+  }
+  for(i=0;i<D.deals.length;i++)state.lastPrices[D.deals[i].id]=D.deals[i].p;
+  var ids=[];for(i=0;i<Math.min(D.deals.length,600);i++)ids.push(D.deals[i].id);
+  state.seen=ids;saveState();
+}
+
 /* ---------- data ---------- */
 function index(){
   D.deals.forEach(function(d){
     byId[d.id]=d;
     d._n=norm(d.t+" "+(catName[d.c]||"")+" "+(storeName[d.s]||"")+" "+(storeShort[d.s]||""));
-    d._save=d.o-d.p;
+    var ov=Number(d.o),pv=Number(d.p);
+    d.pct=(isFinite(ov)&&isFinite(pv)&&ov>0&&pv>=0&&ov>pv)?Math.round((ov-pv)/ov*100):0;
+    d._save=Math.max(0,ov-pv);
   });
   D.cats.forEach(function(c){catName[c.id]=c.n;});
   D.stores.forEach(function(s){storeName[s.id]=s.n;storeShort[s.id]=s.sn||s.n;});
 }
 function deal(id){return byId[id];}
+var BANDS=[{k:"b1",n:"0–25%",lo:0,hi:25},{k:"b2",n:"25–50%",lo:25,hi:50},{k:"b3",n:"50–75%",lo:50,hi:75},{k:"b4",n:"75–100%",lo:75,hi:101}];
+function bandOf(p){for(var i=0;i<BANDS.length;i++){if(p>=BANDS[i].lo&&p<BANDS[i].hi)return BANDS[i].k;}return "";}
+function passDisc(d){if(!state.disc.length)return true;return state.disc.indexOf(bandOf(d.pct))>-1;}
 function sortDeals(list,sort){
   list=list.slice();
   if(sort==="cheap")list.sort(function(a,b){return a.p-b.p;});
@@ -355,10 +403,11 @@ function heroCard(d){
 
 /* ---------- views ---------- */
 function vHome(){
-  var top=D.deals.slice().sort(function(a,b){return b.pct-a.pct;});
-  var fresh=D.deals.slice(-8).reverse();
+  var pool=D.deals.filter(passDisc);
+  var top=pool.slice().sort(function(a,b){return b.pct-a.pct;});
+  var fresh=pool.slice(-8).reverse();
   var h='';
-  h+=heroCard(top[0]);
+  h+=top.length?heroCard(top[0]):'';
   h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+top.length+' عرض متاح</span>'+
      '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(top.slice(1,13))+'</section>';
   h+='<section class="sec"><div class="sec-h"><h2>الأقسام</h2></div><div class="rows">'+
@@ -369,6 +418,14 @@ function vHome(){
         '<div class="rp" style="font-size:12px;color:var(--ink2)">'+n+' عرض</div></div><span style="color:var(--ink3)">›</span></a>';
       }).join("")+'</div></section>';
   h+='<section class="sec"><div class="sec-h"><h2>آخر الإضافات</h2></div>'+grid(fresh)+'</section>';
+  var ns=notifState();
+  h+='<section class="sec"><div class="legal" style="margin:0;display:flex;align-items:center;gap:10px">'+
+     '<div style="font-size:22px">🔔</div><div style="flex:1;min-width:0"><b style="color:var(--ink);font-size:13.5px">إشعارات العروض</b>'+
+     '<div style="font-size:12px">'+(ns==="on"?"مفعّلة: هنبلغك أول ما ينزل عرض جديد أو سعر حاجة محفوظة ينزل (بحد أقصى إشعار كل ساعة).":
+        ns==="denied"?"مرفوضة من إعدادات المتصفح. التطبيق شغال عادي من غيرها.":
+        ns==="unsupported"?"المتصفح ده مش بيدعم الإشعارات. التطبيق شغال عادي.":
+        "فعّلها وهنبلغك بأهم العروض، مرة كل ساعة على الأكثر.")+'</div></div>'+
+     (ns==="off"?'<button class="btn-ghost" onclick="__askNotif()">فعّل</button>':'')+'</div></section>';
   h+='<section class="sec"><div class="sec-h"><h2>ليه لقطة؟</h2></div><div class="rows">'+
      [["⚡","سريع على أي نت","الصفحة خفيفة بدون صور تقيلة ولا إعلانات تقطع عليك."],
       ["🏷️","السعر واضح","قبل وبعد، ونسبة الخصم، والمتجر، وكام هتوفر بالجنيه."],
@@ -381,7 +438,7 @@ function vHome(){
 }
 function vCat(id,params){
   var sort=params.sort||"pct";
-  var list=D.deals.filter(function(d){return id==="all"||d.c===id;});
+  var list=D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d);});
   var title=id==="all"?"كل العروض":(catName[id]||"قسم");
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span>'+
@@ -468,7 +525,7 @@ function vStore(id){
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>'+grid(sortDeals(list,"pct"));
 }
 function vSearch(q){
-  var list=search(q);
+  var list=search(q).filter(passDisc);
   if(!q.trim())return empty("اكتب اللي بتدور عليه","مثلاً: أرز، حفاضات، سماعات، غسالة.","");
   if(!list.length)return empty("مفيش نتايج لـ«"+esc(q)+"»","جرّب كلمة أقصر أو من القسم.","<a class=\"btn-ghost\" href=\"#/\">كل العروض</a>");
   return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
@@ -554,10 +611,23 @@ function paintChips(){
       var n=D.deals.filter(function(d){return d.c===c.id;}).length;
       return '<a class="chip'+(active===c.id?" on":"")+'" href="#/c/'+c.id+'">'+esc(c.n)+'<span class="n">'+n+'</span></a>';
     }).join("");
+  var de=document.getElementById("dchips");
+  if(de)de.innerHTML='<span class="chip" style="pointer-events:none;background:transparent;border-color:transparent;padding-inline:0;font-weight:800">الخصم:</span>'+
+    BANDS.map(function(b){
+      var n=0;for(var i=0;i<D.deals.length;i++){if(bandOf(D.deals[i].pct)===b.k)n++;}
+      return '<button type="button" class="chip'+(state.disc.indexOf(b.k)>-1?" on":"")+'" data-band="'+b.k+'">'+b.n+'<span class="n">'+n+'</span></button>';
+    }).join("")+
+    (state.disc.length?'<button type="button" class="chip" data-band="clear">مسح</button>':'');
 }
 
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
+  var bd=e.target.closest("[data-band]");
+  if(bd){e.preventDefault();
+    var k=bd.getAttribute("data-band");
+    if(k==="clear")state.disc=[];
+    else{var i=state.disc.indexOf(k);if(i>-1)state.disc.splice(i,1);else state.disc.push(k);}
+    saveState();paintChips();render();return;}
   var t=e.target.closest("[data-save]");
   if(t){e.preventDefault();e.stopPropagation();toggleSave(t.getAttribute("data-save"));return;}
   var c=e.target.closest("[data-cmp]");
@@ -607,6 +677,7 @@ function refreshData(manual){
     document.getElementById("stamp").innerHTML='آخر تحديث <b>'+esc(arDate(D.updated))+'</b>';
     paintChips();render();
     if(manual)toast(changed?"العروض اتحدثت":"الأسعار محدّثة");
+    checkNews();
     if(btn)btn.classList.remove("spin");
     return changed;
   }).catch(function(){
@@ -619,6 +690,7 @@ function refreshData(manual){
   });
 }
 document.getElementById("rf").onclick=function(){refreshData(true);};
+window.__askNotif=askNotif;
 refreshData(false);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 if("serviceWorker" in navigator){
