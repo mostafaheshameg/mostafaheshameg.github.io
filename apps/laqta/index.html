@@ -326,6 +326,7 @@ function checkNews(){
 
 /* ---------- data ---------- */
 function index(){
+  D.deals=D.deals.filter(function(d){if(d._x&&d.v){var t=Date.parse(d.v);if(t&&(Date.now()-t)>21600000)return false;}return true;});
   oosById={};(D.oos||[]).forEach(function(o){oosById[o.id]=o;});
   D.deals.forEach(function(d){
     byId[d.id]=d;
@@ -700,6 +701,16 @@ window.addEventListener("hashchange",function(){
 loadState();
 render();
 
+function loadExtra(){
+  return fetch("extra.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(x){
+    if(!x||!x.deals||!x.deals.length)return;
+    var have={};D.deals.forEach(function(d){have[d.id]=1;});
+    var add=x.deals.filter(function(d){return !have[d.id];});
+    if(!add.length)return;
+    add.forEach(function(d){d._x=1;});
+    D.deals=D.deals.concat(add);index();render();paintChips();
+  }).catch(function(){});
+}
 function refreshData(manual){
   var btn=document.getElementById("rf");
   if(manual&&btn)btn.classList.add("spin");
@@ -710,6 +721,7 @@ function refreshData(manual){
     paintChips();render();
     if(manual)toast(changed?"العروض اتحدثت":"الأسعار محدّثة");
     checkNews();
+    loadExtra();
     if(btn)btn.classList.remove("spin");
     return changed;
   }).catch(function(){
