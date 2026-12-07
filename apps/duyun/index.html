@@ -61,7 +61,14 @@ div.pay{display:block}.pay i{font-style:normal;font-size:12px;color:var(--ink3);
 .toast button{pointer-events:auto;padding:13px 10px;margin:-13px -10px -13px 4px;background:none;border:0;color:#e9a62b;font-weight:800;margin-inline-start:12px;font-size:13px;cursor:pointer;font-family:inherit}
 .site-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--ink3);font-size:12px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}.site-foot a{display:inline-block;padding:13px 10px;margin:-13px -10px;color:inherit}
 </style>
-<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="phfix">input::placeholder,textarea::placeholder{font-weight:600!important;opacity:.9!important}</style></head>
+<style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="phfix">input::placeholder,textarea::placeholder{font-weight:600!important;opacity:.9!important}</style><style>/* footer-fix */
+footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
+footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
+.mh-moreapps{flex:0 0 auto;white-space:nowrap}
+.mh-moreapps a{white-space:nowrap}
+@media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
+</style>
+</head>
 <body>
 <div id="app"></div>
 <script>
