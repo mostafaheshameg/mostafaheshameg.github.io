@@ -16,8 +16,12 @@
     var base=href.replace(/\/+$/,'')+'/';
     var rel=cache[base];
     if(rel!==undefined){apply(tag,rel);return;}
-    fetch(base+'manifest.json',{cache:'no-store'}).then(function(r){
-      return r.ok?r.json():fetch(base+'manifest.webmanifest',{cache:'no-store'}).then(function(r2){return r2.ok?r2.json():null;});
+    var slug=base.replace(/\/+$/,'').split('/').pop();
+    var JSON_ONLY={fatteh:1,match:1,penalty:1,wasselha:1};
+    var first=JSON_ONLY[slug]?'manifest.json':'manifest.webmanifest';
+    var second=JSON_ONLY[slug]?'manifest.webmanifest':'manifest.json';
+    fetch(base+first,{cache:'no-store'}).then(function(r){
+      return r.ok?r.json():fetch(base+second,{cache:'no-store'}).then(function(r2){return r2.ok?r2.json():null;});
     }).then(function(j){
       var v=(j&&(j.release_date||j.releaseDate||j.date))||'';
       cache[base]=v;save(cache);apply(tag,v);

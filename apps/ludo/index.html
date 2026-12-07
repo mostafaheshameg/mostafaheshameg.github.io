@@ -71,6 +71,7 @@ input.name{width:100%;min-height:44px;border-radius:12px;border:1px solid #fffff
 .act:disabled{opacity:.35}
 footer{margin-top:4px;text-align:center;font-size:11px;opacity:.65;line-height:1.7}
 footer a{color:inherit;text-decoration:underline;display:inline-block;padding:13px 8px;margin:-13px -4px}footer.mh-foot-stack{flex-direction:column;align-items:center;gap:2px}footer.mh-foot-stack a{margin:0;padding:8px 12px}
+#m.winm{background:#14122b;z-index:9999}.winopen .mhshare{visibility:hidden}
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal .box{background:#201a48;border:1px solid #ffffff30;border-radius:18px;padding:16px;max-width:440px;width:100%;max-height:86vh;overflow:auto;line-height:1.7;font-size:14px}
 .modal h2{margin:0 0 8px;font-size:18px}
@@ -981,7 +982,8 @@ function win(P){
   if(DEMO)$('#log').textContent='WIN '+P.name+' turns='+G.turns;
   refreshUI();bc();
   setTimeout(()=>{
-    $('#mb').innerHTML=`<div id="win"><div class="t trophy">${me?ic('trophy'):ic('sad')}</div><h2>${me?'مبروك! كسبت':'كسب '+(R.team?'الفريق اللي فيه ':'')+P.name}</h2>${me?'<div class="cel">'+ic('trophy')+'</div>':''}<p>${winTxt(me)}</p>${FRESH.length?`<div class="fresh">${ic('trophy')} إنجاز جديد: ${FRESH.map(a=>a[1]+' '+a[2]).join('، ')}</div>`:''}${me?'<button class="seg" id="shr" style="width:100%;margin-bottom:8px">'+ic('share')+' شارك فوزك</button>':''}${NET&&!NET.host?'<p class="stats">مستني صاحب الغرفة لو عايز يلعب تاني...</p>':'<button class="big" id="again">العب تاني</button>'}<button class="act close" style="width:100%" id="tohome">القائمة</button></div>`;
+    $('#m').classList.add('winm');document.documentElement.classList.add('winopen');
+  $('#mb').innerHTML=`<div id="win"><div class="t trophy">${me?ic('trophy'):ic('sad')}</div><h2>${me?'مبروك! كسبت':'كسب '+(R.team?'الفريق اللي فيه ':'')+P.name}</h2>${me?'<div class="cel">'+ic('trophy')+'</div>':''}<p>${winTxt(me)}</p>${FRESH.length?`<div class="fresh">${ic('trophy')} إنجاز جديد: ${FRESH.map(a=>a[1]+' '+a[2]).join('، ')}</div>`:''}${me?'<button class="seg" id="shr" style="width:100%;margin-bottom:8px">'+ic('share')+' شارك فوزك</button>':''}${NET&&!NET.host?'<p class="stats">مستني صاحب الغرفة لو عايز يلعب تاني...</p>':'<button class="big" id="again">العب تاني</button>'}<button class="act close" style="width:100%" id="tohome">القائمة</button></div>`;
     $('#m').style.display='flex';
     if($('#again'))$('#again').onclick=()=>{$('#m').style.display='none';if(G&&G.road!=null){const rd=store.get('road',{step:0,done:0});if(rd.step>=ROAD.length){showRoad();return}startRoad();return}if(NET&&NET.host)hostStart();else newGame()};
     if(G&&G.road!=null&&$('#again')){const rd=store.get('road',{step:0,done:0});$('#again').innerHTML=me?(rd.step>=ROAD.length?ic('trophy')+' شوف إنجازك':'الخطوة الجاية '+ic('arrow')):'جرّب تاني'}
@@ -1319,7 +1321,7 @@ const RULES=`<h2>إزاي تلعب</h2>
 function modal(html){$('#mb').innerHTML=html+'<button class="big close" id="cl">تمام</button>';$('#m').style.display='flex';$('#cl').onclick=()=>$('#m').style.display='none'}
 $('#hlp').onclick=()=>{modal(rulesHTML(G?R:rulesNow(),G?(G.modeKey||cfg.mode):cfg.mode)+'<hr style="opacity:.2">'+RULES+'<button class="seg" id="hs" style="width:100%;margin-top:8px"><i data-i="gear"></i> الإعدادات</button>');$('#hs').onclick=showPrefs};
 const cfgMode=()=>cfg.mode;
-$('#m').onclick=e=>{if(e.target.id==='m'&&!G?.over)$('#m').style.display='none'};
+$('#m').onclick=e=>{if(e.target.id==='m'&&!G?.over){$('#m').style.display='none';$('#m').classList.remove('winm');document.documentElement.classList.remove('winopen')}};
 $('#snd').onclick=()=>{snd=!snd;store.set('snd2',snd);$('#snd').innerHTML=snd?ic('sound'):ic('mute');if(snd)S.tick()};
 $('#snd').innerHTML=snd?ic('sound'):ic('mute');
 let musOn=store.get('mus',false);
@@ -1416,7 +1418,7 @@ header .ib .ic{width:21px;height:21px;margin:0;vertical-align:0;font-size:0;opac
 <script src="/mh-notify.js?v=4" defer></script>
 <script src="/mh-admin.js?v=2" defer></script>
 
-<script src="/mh-share.js?v=1" defer></script>
+<script src="/mh-share.js?v=2" defer></script>
 <script>
 (function(){
   try{
