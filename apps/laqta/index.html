@@ -660,7 +660,7 @@ function paintChips(){
   if(de)de.innerHTML='<span class="chip" style="pointer-events:none;background:transparent;border-color:transparent;padding-inline:0;font-weight:800">الخصم:</span>'+
     BANDS.map(function(b){
       var n=0;for(var i=0;i<D.deals.length;i++){if(bandOf(D.deals[i].pct)===b.k)n++;}
-      return '<button type="button" class="chip'+(state.disc.indexOf(b.k)>-1?" on":"")+'" data-band="'+b.k+'">'+b.n+'<span class="n">'+n+'</span></button>';
+      return '<button type="button" class="chip'+(state.disc.indexOf(b.k)>-1?" on":"")+'" data-band="'+b.k+'"><span dir="ltr" style="unicode-bidi:isolate">'+b.n+'</span><span class="n">'+n+'</span></button>';
     }).join("")+
     (state.disc.length?'<button type="button" class="chip" data-band="clear">مسح</button>':'');
   var se=document.getElementById("schips");
