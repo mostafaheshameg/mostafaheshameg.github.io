@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "kitabi-v17";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
-const RUNTIME = "kitabi-rt-v9";
+const VERSION = "kitabi-v18";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "/mh-notify.js?v=4", "/mh-digits.js?v=25", "/auth.js?v=13"];
+const RUNTIME = "kitabi-rt-v10";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f)))).catch(() => {}).then(() => self.skipWaiting()));
