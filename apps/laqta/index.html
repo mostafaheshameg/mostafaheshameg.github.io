@@ -433,7 +433,7 @@ function vHome(){
      '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(top.slice(1,13))+'</section>';
   var mild=pool.filter(function(d){return d.pct>0&&d.pct<3;});
   if(mild.length)h+='<section class="sec"><div class="sec-h"><h2>سعرها أقل من سعرها المعتاد</h2><span class="sub">'+mild.length+' عرض</span></div>'+grid(mild.slice(0,8))+'</section>';
-  h+='<section class="sec"><div class="sec-h"><h2>عروض حصرية وكوبونات</h2><a class="more" href="#/coupons">افتح ›</a></div><div class="rows"><a class="row" href="#/coupons"><div class="ph" style="font-size:20px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#0f766e"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/></svg></div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">كوبونات المتاجر</div><div class="rp" style="font-size:12px;color:var(--ink2)">بننشر بس الأكواد المتأكد منها من مصدر رسمي</div></div><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink3);flex:none"><path d="M15 6l-6 6 6 6"/></svg></a></div></section>';
+  h+='<section class="sec"><div class="sec-h"><h2>عروض حصرية وكوبونات</h2><a class="more" href="#/coupons">افتح ›</a></div><div class="rows"><a class="row" href="#/coupons"><div class="ph" style="font-size:20px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#0f766e"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/></svg></div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">كوبونات المتاجر</div><div class="rp" style="font-size:12px;color:var(--ink2)">فحص يومي لأكواد المتاجر، والكود الشغال بيظهر لوحده</div></div><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink3);flex:none"><path d="M15 6l-6 6 6 6"/></svg></a></div></section>';
   h+='<section class="sec"><div class="sec-h"><h2>الأقسام</h2></div><div class="rows">'+
       D.cats.map(function(c){
         var n=D.deals.filter(function(d){return d.c===c.id;}).length;
@@ -515,7 +515,7 @@ function vDeal(id){
       '<button class="ic'+(inCmp(d.id)?" on":"")+'" data-cmp="'+esc(d.id)+'" aria-label="أضف للمقارنة"><svg viewBox="0 0 24 24"><path d="M5 7h9M5 12h14M5 17h6"/></svg></button>'+
      '</div>';
   h+='<p class="note">'+(d.s==="jumia"?"لو جوميا فتحت الصفحة الرئيسية، دوّر على اسم المنتج في البحث هناك — كده الزيارة بتتحسب لينا وإحنا بنتحمل تكلفة التطبيق.":"")+'</p>'+
-     '<p class="note">المتجر مش بيعلن تاريخ انتهاء للعرض، فالعروض دي بتخلص لما الكمية تخلص. السعر والنسبة من المتجر نفسه وقت آخر تحديث. الأسعار والعروض بتتغير في أي وقت، والسعر النهائي هو اللي في صفحة المتجر. لو العرض خلص، <a href="https://wa.me/201125852365?text='+encodeURIComponent("عرض خلص في لقطة: "+d.t+" — "+d.u)+'" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">بلّغنا</a>.</p>';
+     '<p class="note">المتجر مش بيعلن تاريخ انتهاء للعرض، فالعروض دي بتخلص لما الكمية تخلص. السعر والنسبة من المتجر نفسه وقت آخر تحديث. الأسعار والعروض بتتغير في أي وقت، والسعر النهائي هو اللي في صفحة المتجر. النظام بيفحص العروض والأسعار تلقائيًا، وأي عرض بيخلص بيشيله لوحده.</p>';
   h+='</div>';
   var rel=D.deals.filter(function(x){return x.c===d.c&&x.id!==d.id;}).sort(function(a,b){return b.pct-a.pct;}).slice(0,4);
   if(rel.length)h+='<section class="sec"><div class="sec-h"><h2>عروض تانية في '+esc(catName[d.c]||"القسم")+'</h2></div>'+grid(rel)+'</section>';
@@ -585,8 +585,8 @@ function vCoupons(){
   var list=(window.COUPONS||[]).filter(function(c){return !c.until||Date.parse(c.until)>Date.now();});
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">كوبونات وعروض حصرية</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' كود</span></div>';
   if(!list.length){
-    return h+'<div class="rows"><div class="row"><div class="ph" style="font-size:22px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#0f766e"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/></svg></div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">مفيش كوبونات شغالة دلوقتي</div><div class="rp" style="font-size:12px;color:var(--ink2)">بننشر هنا بس الأكواد اللي نتأكد منها من مصدر رسمي. أول ما يبقى فيه كود شغال هيظهر هنا بتاريخ انتهائه.</div></div></div></div>'+
-      '<div class="legal" style="margin-top:14px">مش بنخترع أكواد. أي كود بيتشال تلقائيًا بعد تاريخ انتهائه.</div>';
+    return h+'<div class="rows"><div class="row"><div class="ph" style="font-size:22px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#0f766e"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/></svg></div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">مفيش كوبونات شغالة دلوقتي</div><div class="rp" style="font-size:12px;color:var(--ink2)">بنفحص أكواد المتاجر كل يوم، وأي كود شغال بيظهر هنا لوحده وأي كود بينتهي بيتشال تلقائيًا.</div></div></div></div>'+
+      '<div class="legal" style="margin-top:14px">مفيش أي كود بيظهر من غير ما نتأكد منه من مصدر رسمي.</div>';
   }
   h+=grid([]);
   h+='<div class="rows">'+list.map(function(c){
@@ -610,7 +610,7 @@ function vAbout(){
   return '<div class="legal">'+
   '<h3>لقطة</h3><p>لقطة بيجمّع أقوى عروض وتخفيضات المتاجر المصرية في مكان واحد، بشكل واضح وسريع: السعر قبل وبعد، نسبة الخصم، المتجر، وكام هتوفر.</p>'+
   '<h3>إزاي بنختار العروض</h3><p>بنجيب العروض من صفحات المتاجر، وبنعرض اللي عليه خصم حقيقي بس. مش بنحط سعر من عندنا ولا بنخترع خصم.</p>'+
-  '<h3>لو عندك عرض أو لقيت عرض خلص</h3><p>كلّمنا على واتساب من صفحة العرض، أو من <a href="https://wa.me/201125852365" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">الرقم ده</a>.</p>'+
+    '<h3>التحديث التلقائي</h3><p>العروض والأسعار بتتفحص تلقائيًا على مدار اليوم، وأي عرض بيخلص أو سعره بيتغير بيتحدّث أو بيتشال من غير ما تعمل حاجة.</p>'+
   '<h3>حقوق النشر</h3><p>© 2026 Mostafa Hesham. جميع الحقوق محفوظة.</p>'+
   '</div>';
 }
