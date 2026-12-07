@@ -632,17 +632,15 @@ function vCheap(){
   if(!CHEAP.length)return empty("لسه مفيش منتجات في أكتر من متجر","بنطابق المنتجات اللي بتتكرر بين المتاجر، وأول ما نلاقيها بتظهر هنا.",'<a class="btn-ghost" href="#/">رجوع للعروض</a>');
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">أرخص سعر بين المتاجر</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+CHEAP.length+' منتج</span></div>';
   h+='<div class="rows">'+CHEAP.map(function(g){
-    var best=g.items[0], worst=g.items[g.items.length-1];
-    var diff=Math.round(worst.p-best.p);
+    var best=g.items[0];
     return '<div class="card" style="margin-bottom:10px;padding:10px">'+
       '<div style="display:flex;gap:10px;align-items:flex-start">'+
-      (g.img?'<img src="'+esc(g.img)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff">':'')+
+      (g.img?'<img src="'+esc(g.img)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff;flex:none">':'')+
       '<div style="flex:1;min-width:0">'+
-      '<div style="font-weight:700;font-size:13px;line-height:1.5">'+esc(g.t)+'</div>'+
-      '<div style="font-size:12.5px;color:var(--ink2);margin-top:4px">أرخص: <b style="color:#0a7d33">'+money(best.p)+' ج.م</b> من '+esc(storeShort[best.s]||best.s)+
-      (diff>0?' · بتوفر '+money(diff)+' ج.م عن أغلى متجر':'')+'</div>'+
+      '<div style="font-weight:700;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+esc(g.t)+'</div>'+
+      '<div style="font-size:13px;color:var(--ink2);margin-top:6px">أرخص سعر: <b style="color:#0a7d33;font-size:15px">'+money(best.p)+' ج.م</b> من '+esc(storeShort[best.s]||best.s)+'</div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+g.items.map(function(it,i){
-        return '<a href="'+esc(it.u)+'" target="_blank" rel="noopener nofollow sponsored" class="chip'+(i===0?' on':'')+'" style="text-decoration:none">'+esc(storeShort[it.s]||it.s)+' <span dir="ltr" style="font-weight:700">'+money(it.p)+'</span></a>';
+        return '<a href="'+esc(it.u)+'" target="_blank" rel="noopener nofollow sponsored" class="chip'+(i===0?' on':'')+'" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">'+esc(storeShort[it.s]||it.s)+' <span dir="ltr" style="font-weight:700">'+money(it.p)+'</span></a>';
       }).join('')+'</div></div></div></div>';
   }).join('')+'</div>';
   return h;
