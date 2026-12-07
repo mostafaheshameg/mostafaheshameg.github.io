@@ -60,6 +60,21 @@ for (const p of PAGES) {
 }
 
 const bad = rows.filter(r => !r.err && !r.skip && (r.htmlEmoji || r.jsEmoji || r.latinVis || r.htmlDash || r.jsDash));
+
+// ملفات زيادة ممنوعة في الريبو: نسخ قديمة أو احتياطية أو ملفات محرر
+const JUNK = /(^|\/)(\.DS_Store|Thumbs\.db)$|\.(orig|rej|bak|swp|swo|old|save|tmp)$|~$/i;
+let junk = [];
+if (LOCAL) {
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === '.git' || e.name === 'node_modules') continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else { const rel = path.relative(LOCAL, p).replace(/\\/g, '/'); if (JUNK.test(rel)) junk.push(rel); }
+    }
+  };
+  walk(LOCAL);
+}
 console.log('MODE', LOCAL ? 'local:' + LOCAL : 'live');
 console.log('PAGE'.padEnd(12), 'HTML-EMOJI', 'JS-EMOJI', 'LATIN', 'HTML-DASH', 'JS-DASH');
 for (const r of rows) {
@@ -68,6 +83,7 @@ for (const r of rows) {
   console.log(String(r.p).padEnd(12), String(r.htmlEmoji).padStart(10), String(r.jsEmoji).padStart(8), String(r.latinVis).padStart(6), String(r.htmlDash).padStart(9), String(r.jsDash).padStart(7),
     (r.htmlEmoji || r.jsEmoji) ? '  ' + [...new Set([...(r.htmlList || []), ...(r.jsList || [])])].join(' ') : '');
 }
-console.log('\nTOTAL', rows.length, 'BAD', bad.length);
+if (junk.length) { console.log('\nJUNK FILES:'); for (const j of junk) console.log('  ' + j); }
+console.log('\nTOTAL', rows.length, 'BAD', bad.length, 'JUNK', junk.length);
 if (OUT) fs.writeFileSync(OUT, JSON.stringify(rows, null, 1));
-process.exit(bad.length ? 1 : 0);
+process.exit((bad.length || junk.length) ? 1 : 0);
