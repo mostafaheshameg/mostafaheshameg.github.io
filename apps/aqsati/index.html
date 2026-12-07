@@ -105,6 +105,13 @@ label.f input{width:100%;height:var(--tap);border:1px solid var(--line);border-r
 .badges{font-size:13px;margin-top:6px;color:var(--ink2)}
 .wn li{margin:0 0 10px;font-size:14px}
 .cmph{font-weight:800;margin:10px 0 2px;color:var(--accent)}.cmpc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.8}.cmpc.win{border-color:#0f7a4a;background:rgba(15,122,74,.08)}.cmpv{margin-top:8px;font-weight:800;font-size:16px;text-align:center;color:#0f7a4a}.cmpv small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
+
+/* --- aqsati chips patch --- */
+.chips{display:flex;gap:8px;align-items:stretch}
+.chip{flex:1 1 0;min-width:0;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}
+.chip .t{font-size:11px;line-height:1.35}
+.chip .v{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.mo .v{font-size:11.5px;line-height:1.45;white-space:normal;overflow:visible}
 </style>
 <meta property="og:title" content="أقساطي"><meta property="og:description" content="احسب قسطك الشهري وتابع اللي دفعته واللي فاضل، من غير نت."><meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/aqsati/"><style>.seo-intro{max-width:520px;margin:0 auto;padding:24px 18px;font-family:inherit;line-height:1.8}.seo-intro h1{font-size:22px;margin:0 0 8px}.seo-intro li{margin:4px 0}</style><style>footer.site-foot{margin-bottom:96px}</style><style>.mhx-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}
 footer.site-foot,footer.site{padding-bottom:calc(env(safe-area-inset-bottom) + 76px) !important}
@@ -128,7 +135,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 <script src="/auth.js?v=13"></script>
 <script src="/mh-admin.js?v=2" defer></script>
 <script>window.MHX_CFG={noEn:1};window.MHX_DICT={"أقساطي":"My Installments","الإعدادات":"Settings","قسط جديد":"New installment","القسط الجاي":"Next installment","القسط الشهري الكلي":"Total monthly payment","إجمالي المتبقي":"Total remaining","عدد المشتريات":"Purchases","المدة":"Duration","فاضل":"Left","من":"of","شهر":"months","خلصت كلها":"All paid","الحساب:":"Calculation:","بعد المقدم":"after down payment","مصاريف":"fees","، على":", over","الأقساط":"Installments","لسه مفيش أقساط":"No installments yet","ضيف أول قسط":"Add first installment","حفظ القسط":"Save","اسم الحاجة":"Item name","السعر الكلي":"Total price","المقدم":"Down payment","عدد الشهور":"Months","يبدأ من شهر":"Starts in","الجهة (اختياري)":"Vendor (optional)","ملاحظة (اختياري)":"Note (optional)","يوم الاستحقاق من الشهر":"Due day of month","تعديل":"Edit","مشاركة":"Share","امسح القسط":"Delete","التنبيهات":"Notifications","فعّل":"Enable","الحساب":"Account","الشكل":"Theme","تلقائي":"Auto","فاتح":"Light","غامق":"Dark","متأخر":"Late","قريب":"Soon","جديد":"New","تم تحديثه لـ":"Updated:","تمام":"OK","الجديد في أقساطي":"What's new","دخلك الشهري (اختياري)":"Monthly income (optional)","نسخة احتياطية":"Backup","تنزيل":"Download","استرجاع":"Restore","مسح":"Wipe","النهارده":"Today","بكرة":"Tomorrow","ج.م":"EGP","خلص":"Done","الأقرب موعد":"Soonest","بالاسم":"By name","الأكبر متبقي":"Largest remaining","ابحث عن قسط":"Search"};</script>
-<script src="/mh-extras.js?v=12" defer></script>
+<script src="/mh-extras.js?v=14" defer></script>
 <script src="/mh-notify.js?v=4" defer></script>
 <script>
 (function(){

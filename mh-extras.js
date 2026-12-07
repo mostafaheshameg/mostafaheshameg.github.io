@@ -180,6 +180,28 @@
     var f = h("button", { "class": "mhx-fab", type: "button", "aria-label": T("prefs") });
     f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
     f.onclick = openPrefs; document.body.appendChild(f);
+    (function () {
+      var on = false, timer = null;
+      var apply = function (v) {
+        if (v === on) return; on = v;
+        f.style.transition = "opacity .22s ease, transform .22s ease";
+        f.style.opacity = v ? "" : "0";
+        f.style.transform = v ? "none" : "translateY(10px)";
+        f.style.pointerEvents = v ? "auto" : "none";
+        f.setAttribute("aria-hidden", v ? "false" : "true");
+        try { f.tabIndex = v ? 0 : -1; } catch (e) {}
+      };
+      f.style.opacity = "0"; f.style.pointerEvents = "none"; f.setAttribute("aria-hidden", "true");
+      try { f.tabIndex = -1; } catch (e) {}
+      var check = function () {
+        var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var scrollable = (document.documentElement.scrollHeight - window.innerHeight) > 320;
+        apply(!scrollable || y > 300);
+      };
+      window.addEventListener("scroll", function () { if (timer) return; timer = setTimeout(function () { timer = null; check(); }, 60); }, { passive: true });
+      window.addEventListener("resize", check, { passive: true });
+      check();
+    })();
     if (P.lang === "en") applyLang(true);
   }
   window.MHX = { open: openPrefs, lang: function () { return P.lang; }, addDict: function (d) { Object.assign(DICT, d); buildKeys(); if (P.lang === "en") applyLang(true); } };
