@@ -1,6 +1,6 @@
 /* لقطة — offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "laqta-v4";
-const RUNTIME = "laqta-rt-v3";
+const VERSION = "laqta-v5";
+const RUNTIME = "laqta-rt-v5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -33,7 +33,12 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")).then((hit) => hit || caches.match("./"))));
     return;
   }
-  if (new URL(req.url).origin === self.location.origin) {
+  const sameOrigin = new URL(req.url).origin === self.location.origin;
+  if (sameOrigin && (req.url.indexOf("/chunks/") > -1 || /\.json(\?|$)/.test(req.url))) {
+    e.respondWith(fetch(req).then((res) => put(req, res)).catch(() => caches.match(req)));
+    return;
+  }
+  if (sameOrigin) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res)).catch(() => hit)));
     return;
   }
