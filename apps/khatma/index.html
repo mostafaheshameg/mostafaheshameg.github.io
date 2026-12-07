@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=24"></script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ختمة العيلة</title>
@@ -208,7 +208,7 @@ function distSheet(){
     if(!l.length){toast("اكتب اسم واحد على الأقل");return;}
     var p=snap(),f=counts().f,base=Math.floor(f.length/l.length),extra=f.length%l.length,pos=0;
     l.forEach(function(nm,idx){var c=base+(idx<extra?1:0);for(var q=0;q<c;q++){st.juz[f[pos]-1].w=nm;st.juz[f[pos]-1].d=0;pos++;}});
-    save();closeSheet();render();toast("اتوزّعت "+f.length+" جزء على "+l.length,"تراجع",function(){restore(p);});
+    save();closeSheet();render();toast("اتوزّعت "+mhPlural(f.length,'جزء واحد','جزئين','أجزاء','جزء')+" على "+l.length,"تراجع",function(){restore(p);});
   };
 }
 function dfull(t){var d=new Date(t);return d.getDate()+" "+MN[d.getMonth()]+" "+d.getFullYear();}

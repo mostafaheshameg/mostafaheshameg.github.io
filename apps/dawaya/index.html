@@ -276,7 +276,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     }
     document.getElementById('hist').innerHTML=html;
     document.getElementById('hRate').textContent=ar(tot?Math.round(tk/tot*100):0)+'٪';
-    document.getElementById('hNote').textContent=tot?('خدت '+ar(tk)+' جرعة من '+ar(tot)+' في آخر ٧ أيام.'):'لسه مفيش جرعات متسجلة.';
+    document.getElementById('hNote').textContent=tot?('خدت '+mhPlural(tk,'جرعة واحدة','جرعتين','جرعات','جرعة')+' من '+ar(tot)+' في آخر ٧ أيام.'):'لسه مفيش جرعات متسجلة.';
   }
 
   function render(){renderDoses();renderMeds();renderHist();}
@@ -566,7 +566,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 })();
 </script>
-<script src="/mh-digits.js?v=24" defer></script>
+<script src="/mh-digits.js?v=25" defer></script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script>
 <script src="../mh-ads.js" defer></script>
 </body>

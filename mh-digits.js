@@ -1,4 +1,4 @@
-/* mh-digits.js v24 : Arabic/Persian digits and separators typed into number fields become Latin digits.
+/* mh-digits.js v25 : Arabic/Persian digits and separators typed into number fields become Latin digits.
    Covers inputs and textareas. A field counts as numeric from its own hints (type, inputmode,
    min/max/pattern/data-num) or from a value made only of digits and separators, so a name or a
    note that merely contains Arabic digits is left alone.
@@ -346,7 +346,8 @@
        mhPlural(0,'صنف ناقص','صنفين ناقصين','أصناف ناقصة','صنف ناقص','مفيش نواقص')
      Without it, zero keeps the few form. */
   function mhPlural(n, one, two, few, many, zero) {
-    n = Math.abs(parseInt(n, 10) || 0);
+    /* v25: accepts Arabic-Indic digits too (ai(8) -> «٨» was read as 0) */
+    n = Math.abs(parseInt(deAr(String(n == null ? "" : n)), 10) || 0);
     if (n === 1) return one;
     if (n === 2) return two;
     if (n === 0 && zero != null && zero !== '') return zero;

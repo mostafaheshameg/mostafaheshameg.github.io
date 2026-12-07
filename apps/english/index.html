@@ -2,7 +2,7 @@
 <!-- © 2026 Mostafa Hesham, all rights reserved -->
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>إنجليزي بسهولة: اتعلم إنجليزي بخطة على مزاجك</title>
@@ -610,14 +610,14 @@ function setupHtml(){
   var pres=[[7,"أسبوع"],[14,"أسبوعين"],[30,"شهر"],[60,"شهرين"],[90,"٣ شهور"],[180,"٦ شهور"],[365,"سنة"]];
   var h='<div class="hero"><h2>'+(setupMode?"غيّر مدة خطتك":"أهلاً بيك ")+'</h2><p>اختار المدة اللي تناسبك، وإحنا نبني لك الخطة اليومية: كلمات، نطق، مراجعة واختبارات.</p></div>';
   h+='<div class="card"><h2>عايز تخلّص المنهج في قد إيه؟</h2><div class="dur">';
-  pres.forEach(function(p){h+='<button data-d="'+p[0]+'" class="'+(setupDays===p[0]?"on":"")+'">'+p[1]+'<small>'+ar(p[0])+' يوم</small></button>'});
+  pres.forEach(function(p){h+='<button data-d="'+p[0]+'" class="'+(setupDays===p[0]?"on":"")+'">'+p[1]+'<small>'+mhPlural(p[0],'يوم واحد','يومين','أيام','يوم')+'</small></button>'});
   h+='<button data-d="custom" class="'+(pres.every(function(p){return p[0]!==setupDays})?"on":"")+'">مدة تانية<small>اكتبها</small></button></div>';
   h+='<div class="fld" style="margin-top:10px"><label class="muted" for="cust">عدد الأيام (من ٥ لـ ٧٣٠)</label><input class="inp" id="cust" type="text" inputmode="numeric" min="5" max="730" value="'+ar(setupDays)+'"></div></div>';
   if(!setupMode){
     h+='<div class="card"><h2>مستواك</h2><div class="seg"><button data-l="0" class="'+(setupLevel===0?"on":"")+'">من الصفر</button><button data-l="1" class="'+(setupLevel===1?"on":"")+'">عندي أساس</button></div><div class="muted" style="margin-top:6px">«عندي أساس» بيبدأ بعد أول ٥ وحدات (تحيات، ضمائر، أرقام، ألوان، عائلة).</div></div>';
   }
   var mins=minutesFor(n,base);
-  h+='<div class="preview">خطتك: <b>'+ar(rem)+'</b> كلمة وجملة في <b>'+ar(n)+'</b> يوم.<br>يعني تقريباً <b>'+(rem/n<1?ar(Math.max(1,Math.round(rem/n*7)))+" كلمات في الأسبوع":ar(pd)+" في اليوم")+'</b> ومعاها مراجعة، حوالي <b>'+ar(mins)+' دقيقة</b> يومياً.<br>هتخلّص في <b>'+fmtDate(end)+'</b>.'+(pd>20?'<br> ده مكثّف جداً، هتحتاج وقت أطول كل يوم.':'')+'</div>';
+  h+='<div class="preview">خطتك: <b>'+ar(rem)+'</b> كلمة وجملة في <b>'+ar(n)+'</b> يوم.<br>يعني تقريباً <b>'+(rem/n<1?ar(Math.max(1,Math.round(rem/n*7)))+" كلمات في الأسبوع":ar(pd)+" في اليوم")+'</b> ومعاها مراجعة، حوالي <b>'+mhPlural(mins,'دقيقة واحدة','دقيقتين','دقايق','دقيقة')+'</b> يومياً.<br>هتخلّص في <b>'+fmtDate(end)+'</b>.'+(pd>20?'<br> ده مكثّف جداً، هتحتاج وقت أطول كل يوم.':'')+'</div>';
   if(!setupMode&&S.ptr===0&&(S.cur||0)===0)h+='<button class="btn sec" id="bPlace" style="margin-bottom:8px">'+ic("compass")+' اختبر مستواي الأول (٢٤ سؤال)</button>';
   h+='<button class="btn" id="goPlan">'+(setupMode?"احفظ المدة الجديدة":"ابدأ خطتي")+'</button>';
   if(setupMode)h+='<button class="btn ghost sm" id="cancelSetup" style="margin-top:8px">إلغاء</button>';
@@ -663,16 +663,16 @@ function homeHtml(){
 
   }else h+='<div style="margin-top:12px"><button class="btn" id="bExam">ابدأ امتحان مستوى '+LV().id+'</button></div>';
   h+='</div>';
-  if(!finished&&over)h+='<div class="tipc"><b>عدّت مدة الخطة.</b> لسه باقي '+ar(END()-S.ptr)+' كلمة. غيّر المدة من تبويب الخطة.</div>';
+  if(!finished&&over)h+='<div class="tipc"><b>عدّت مدة الخطة.</b> لسه باقي '+mhPlural(END()-S.ptr,'كلمة واحدة','كلمتين','كلمات','كلمة')+'. غيّر المدة من تبويب الخطة.</div>';
   else if(!finished&&want>Math.max(15,perDay(p.days,p.base)*2.5))h+='<div class="tipc"><b>متأخر شوية.</b> مفيش مشكلة، اخلص الأجزاء واحد واحد، أو غيّر المدة من تبويب الخطة.</div>';
   if((S.gap||0)>0&&S.ptr>0)h+='<div class="tipc"><b>بدأت من هنا وفاتك '+ar(S.gap)+' كلمة قبل كده.</b><br>ينفع تكمل من هنا، أو تبدأ من الأول وتاخد كل حاجة بالترتيب.<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="bGapStart">ابدأ من الأول</button><button class="btn sec sm" id="bGapReview">راجع اللي فاتك</button></div></div>';
   h+='<div class="card"><h2>مهام النهارده</h2><div class="tasks">';
-  h+=taskBtn("tLesson",ic("book"),"درس الكلمات",dn.lesson?(ic("check")+" خلصته"):(want>0?ar(want)+" كلمة":"مفيش جديد"),dn.lesson);
-  h+=taskBtn("tReview",ic("repeat"),"مراجعة",due?ar(due)+" كلمة مستحقة":"مفيش مستحق",dn.review||(!due&&S.ptr>0&&false),due===0);
+  h+=taskBtn("tLesson",ic("book"),"درس الكلمات",dn.lesson?(ic("check")+" خلصته"):(want>0?mhPlural(want,'كلمة واحدة','كلمتين','كلمات','كلمة'):"مفيش جديد"),dn.lesson);
+  h+=taskBtn("tReview",ic("repeat"),"مراجعة",due?mhPlural(due,'كلمة واحدة مستحقة','كلمتين مستحقتين','كلمات مستحقة','كلمة مستحقة'):"مفيش مستحق",dn.review||(!due&&S.ptr>0&&false),due===0);
   h+=taskBtn("tMix",ic("target"),"اختبار اليوم",dn.mix?(ic("check")+" خلصته"):"١٠ أسئلة متنوعة",dn.mix,S.ptr<4);
   h+='</div></div>';
   var rst=srsStats();
-  if(rst.total>0)h+='<div class="card"><h2>قسم المراجعة</h2><div class="muted">'+ar(rst.total)+' كلمة متعلمة · '+ar(rst.due)+' مستحقة النهارده · '+ar(rst.weak)+' محتاجة تركيز</div><button class="btn sec" id="bReviewAll" style="margin-top:10px">افتح قسم المراجعة</button></div>';
+  if(rst.total>0)h+='<div class="card"><h2>قسم المراجعة</h2><div class="muted">'+mhPlural(rst.total,'كلمة واحدة متعلمة','كلمتين متعلمتين','كلمات متعلمة','كلمة متعلمة')+' · '+ar(rst.due)+' مستحقة النهارده · '+ar(rst.weak)+' محتاجة تركيز</div><button class="btn sec" id="bReviewAll" style="margin-top:10px">افتح قسم المراجعة</button></div>';
   var w=wordOfDay();
   if(w)h+='<div class="card"><h2>كلمة اليوم</h2>'+wordRow(w)+'</div>';
   var tipU=latestTip();
@@ -698,7 +698,7 @@ function reviewHtml(){
     +'<div style="flex:1"><b style="font-size:20px">'+ar(st.due)+'</b><div class="muted" style="font-size:12px">مستحقة دلوقتي</div></div>'
     +'<div style="flex:1"><b style="font-size:20px">'+ar(st.weak)+'</b><div class="muted" style="font-size:12px">محتاجة تركيز</div></div></div>';
   if(due.length)h+='<button class="btn" id="bRevStart" style="margin-top:12px">ابدأ مراجعة ('+ar(Math.min(15,due.length))+' كلمة)</button>';
-  else h+='<div class="muted" style="margin-top:12px">مفيش حاجة مستحقة دلوقتي. اللي جاي قريب: '+ar(st.soon)+' كلمة.</div>';
+  else h+='<div class="muted" style="margin-top:12px">مفيش حاجة مستحقة دلوقتي. اللي جاي قريب: '+mhPlural(st.soon,'كلمة واحدة','كلمتين','كلمات','كلمة')+'.</div>';
   if(st.never)h+='<p class="muted" style="font-size:12px;margin-top:8px">فيه '+ar(st.never)+' كلمة متعلمة لسه ما اتراجعتش، حسبناها مستحقة النهارده.</p>';
   h+='</div>';
   var lvh='';LEVELS.forEach(function(L){var n=levelTotal(L);if(!n)return;lvh+=(lvh?' · ':'')+L.id+': '+ar(levelKnown(L))+' من '+ar(n)});
@@ -739,7 +739,7 @@ function latestTip(){
 /* plan */
 function planHtml(){
   var p=S.plan,di=dayIdx(),h="";
-  h+='<div class="card"><h2>خطتك</h2><div class="muted">'+ar(p.days)+' يوم · بدأت '+fmtDate(p.start)+' · تخلص '+fmtDate(addDays(p.start,p.days-1))+'</div>';
+  h+='<div class="card"><h2>خطتك</h2><div class="muted">'+mhPlural(p.days,'يوم واحد','يومين','أيام','يوم')+' · بدأت '+fmtDate(p.start)+' · تخلص '+fmtDate(addDays(p.start,p.days-1))+'</div>';
   h+='<div class="stats3" style="margin-bottom:8px"><div class="stat"><b>'+ar(Math.max(0,S.ptr-LV().from))+'</b><span>اتعلمت</span></div><div class="stat"><b>'+ar(END()-S.ptr)+'</b><span>فاضل</span></div><div class="stat"><b>'+ar(Math.max(0,p.days-di+1))+'</b><span>يوم متبقي</span></div></div>';
   h+='<button class="btn sec sm" id="bChange">غيّر مدة الخطة</button></div>';
   h+='<div class="card"><h2>آخر ١٠ أيام</h2><div class="week">';
@@ -772,7 +772,7 @@ function drillHtml(){
   h+=dr("order",ic("puzzle"),"رتّب الجملة","اعمل الجملة من كلمات",L<6);
   h+=dr("match",ic("link"),"وصّل الكلمات","إنجليزي بعربي",L<5);
   h+=dr("speed",ic("timer"),"جولة سرعة","٦٠ ثانية، كام إجابة؟",L<6);
-  h+=dr("weak",ic("dumb"),"كلماتي الصعبة",ar(w)+" كلمة غلطت فيها",w===0);
+  h+=dr("weak",ic("dumb"),"كلماتي الصعبة",mhPlural(w,'كلمة واحدة','كلمتين','كلمات','كلمة')+" غلطت فيها",w===0);
   h+=dr("build",ic("brick"),"كوّن جملة","جمل من كلماتك المتعلمة",buildPool().length===0);
   h+=dr("final",ic("crown"),"امتحان مستوى "+LV().id,"٣٠ سؤال من المستوى",S.ptr-LV().from<50);
   h+='</div>';
@@ -826,7 +826,7 @@ function bindDict(){
 /* me */
 function meHtml(){
   var l=level(S.xp),b=lvBounds(l),h="";
-  h+='<div class="hero"><h2>المستوى '+ar(l)+' · '+levelName(l)+'</h2><p>'+ar(S.xp)+' نقطة · باقي '+ar(b[1]-S.xp)+' للمستوى اللي بعده</p><div class="bar"><i style="width:'+Math.round((S.xp-b[0])/(b[1]-b[0])*100)+'%"></i></div></div>';
+  h+='<div class="hero"><h2>المستوى '+ar(l)+' · '+levelName(l)+'</h2><p>'+mhPlural(S.xp,'نقطة واحدة','نقطتين','نقط','نقطة')+' · باقي '+ar(b[1]-S.xp)+' للمستوى اللي بعده</p><div class="bar"><i style="width:'+Math.round((S.xp-b[0])/(b[1]-b[0])*100)+'%"></i></div></div>';
   var acc=S.stat.t?Math.round(S.stat.c/S.stat.t*100):0;
   h+='<div class="stats3"><div class="stat"><b>'+ar(S.streak.n&&streakAlive()?streakAlive():0)+'</b><span>سلسلة حالية</span></div><div class="stat"><b>'+ar(S.streak.best)+'</b><span>أطول سلسلة</span></div><div class="stat"><b>'+ar(acc)+'٪</b><span>دقة إجاباتك</span></div></div>';
   h+='<div class="card"><h2>الأوسمة</h2><div class="badges">';
@@ -1139,7 +1139,7 @@ function showResult(r){
   var stars=r.pct>=90?3:r.pct>=70?2:r.pct>=50?1:0,h='<div class="res">';
   if(r.m==="speed")h+='<div class="sc">'+ar(r.speed)+'</div><div class="muted">إجابة صح في ٦٠ ثانية · أعلى رقم ليك '+ar(S.stat.speed)+'</div>';
   else h+='<div class="stars">'+ic("star").repeat(stars)+ic("starout").repeat(3-stars)+'</div><div class="sc">'+ar(r.pct)+'٪</div><div class="muted">'+ar(r.right)+' صح من '+ar(r.total)+'</div>';
-  h+='<div class="card" style="margin-top:14px"><b>+'+ar(r.xp)+' نقطة '+ic("xp")+'</b>'+(r.extra.length?'<div class="muted">'+r.extra.map(esc).join(" · ")+'</div>':"")+'</div>';
+  h+='<div class="card" style="margin-top:14px"><b>+'+mhPlural(r.xp,'نقطة واحدة','نقطتين','نقط','نقطة')+' '+ic("xp")+'</b>'+(r.extra.length?'<div class="muted">'+r.extra.map(esc).join(" · ")+'</div>':"")+'</div>';
   if(r.m==="unit")h+='<div class="tipc">'+(r.pct>=70?" نجحت في اختبار الوحدة!":"محتاج ٧٠٪ عشان تنجح. راجع الكلمات وجرّب تاني.")+'</div>';
   if(r.m==="final")h+='<div class="tipc">'+(r.pct>=70?ic("crown")+" مبروك! نجحت في الامتحان النهائي.":"محتاج ٧٠٪ عشان تنجح. كمّل مراجعة وجرّب تاني.")+'</div>';
   if(r.wrong.length){h+='<div class="card" style="text-align:right"><h2>كلمات محتاجة مراجعة</h2>';r.wrong.slice(0,8).forEach(function(i){h+=wordRow(ITEMS[i])});h+='</div>'}

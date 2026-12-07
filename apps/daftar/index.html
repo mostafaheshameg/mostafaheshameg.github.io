@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفتر الحساب</title>
@@ -986,7 +986,7 @@ function renderHome(){
           + '</div>' : '')
       + (store.people.length>3 ? '<div class="searchrow"><div class="searchbox">'+I.search+'<input id="q" type="search" placeholder="دوّر على حد" value="'+esc(searchQ)+'" autocomplete="off"></div></div>' : '')
       + archHtml()
-      + '<div class="sectionhead"><h2>الناس</h2><span class="count">'+store.people.length+' شخص</span></div>'
+      + '<div class="sectionhead"><h2>الناس</h2><span class="count">'+mhPlural(store.people.length,'شخص واحد','شخصين','أشخاص','شخص')+'</span></div>'
       + listHtml + emptyHtml
       + '<div class="footnote">البيانات محفوظة على موبايلك، ولو سجّلت دخولك بتتزامن مع حسابك بين أجهزتك. اعمل نسخة احتياطية من الإعدادات.<footer class="site-foot"><span>© <span class="yr">٢٠٢٦</span> مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div>'
     + '</main>'

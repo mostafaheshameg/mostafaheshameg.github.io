@@ -2,7 +2,7 @@
 <!-- © ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. -->
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ميّه - سجّل شرب الميّه كل يوم</title>
@@ -113,11 +113,11 @@ function stats(){var d=new Date(),tot=0,ok=0,best=0,run=0,ks=Object.keys(st.log)
 function render(){
  var t=key(new Date()),c=cnt(t),pct=Math.min(100,Math.round(c/st.goal*100));
  var R=80,CC=2*Math.PI*R,off=CC*(1-pct/100);
- var h='<div class="wrap"><header class="hd"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c-3.9 4.6-6.4 8.1-6.4 11.4a6.4 6.4 0 0 0 12.8 0C18.4 10.6 15.9 7.1 12 2.5Z"/></svg></span><div class="bt"><h1>ميّه</h1><p>هدفك '+ai(st.goal)+' كوباية كل يوم</p></div></div></header>';
+ var h='<div class="wrap"><header class="hd"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c-3.9 4.6-6.4 8.1-6.4 11.4a6.4 6.4 0 0 0 12.8 0C18.4 10.6 15.9 7.1 12 2.5Z"/></svg></span><div class="bt"><h1>ميّه</h1><p>هدفك '+mhPlural(ai(st.goal),'كوباية واحدة','كوبايتين','كوبايات','كوباية')+' كل يوم</p></div></div></header>';
  h+='<section class="hero">';
  h+='<div class="ring"><svg viewBox="0 0 200 200" width="208" height="208"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#0369a1"/></linearGradient></defs><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="var(--accent-soft)" stroke-width="15"/><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="url(#wg)" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+CC.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg><div class="ringc"><b class="pc">'+(c?'<span class="n">'+ai(c)+'</span>':'<span class="n dash">-</span>')+'<i>من</i><span class="n">'+ai(st.goal)+'</span></b><span>كوباية النهارده</span></div></div>';
  h+='<div class="liter">'+(c?litre(c)+' لتر النهارده':'لسه ما شربتش النهارده')+'</div>';
- h+=c>=st.goal?'<div class="done">كمّلت هدف النهارده ✓</div>':'<div class="rem">باقي '+ai(Math.max(0,st.goal-c))+' كوباية</div>';
+ h+=c>=st.goal?'<div class="done">كمّلت هدف النهارده ✓</div>':'<div class="rem">باقي '+mhPlural(ai(Math.max(0,st.goal-c)),'كوباية واحدة','كوبايتين','كوبايات','كوباية')+'</div>';
  h+='<div class="cta"><button class="btn ghost" data-m="1" '+(c?'':'disabled')+' aria-label="شيل كوباية">−</button><button class="btn big" data-p="1">+ كوباية</button></div>';
  h+='</section>';
  var S=stats(),sk=streak();
@@ -130,7 +130,7 @@ function render(){
  if(any)h+='<div class="hint" style="margin:8px 0 0;text-align:center">متوسط الأسبوع: '+ai((Math.round(wsum/7*10)/10).toString().replace(".","٫"))+' كوباية في اليوم · دوس على أي يوم تعدّله</div>';
  if(editDay){var ed=new Date(editDay+"T12:00:00");h+='<div class="drow"><span>'+DN[ed.getDay()]+' '+ai(ed.getDate())+'/'+ai(ed.getMonth()+1)+'</span><button type="button" data-dm="1" aria-label="أقل">−</button><b>'+ai(cnt(editDay))+'</b><button type="button" data-dp="1" aria-label="أكتر">+</button><button type="button" class="ok" data-ddone="1">تم</button></div>';}
  h+='</div>';
- h+='<details class="step"><summary><span>إعدادات الهدف</span><span class="ss">'+ai(st.goal)+' كوباية · '+ai(st.ml)+' مل</span><i class="ch"></i></summary><div class="sb"><div class="gpreset" role="group" aria-label="هدف جاهز"><span>هدف جاهز:</span><button type="button" data-gp="6">٦</button><button type="button" data-gp="8">٨</button><button type="button" data-gp="10">١٠</button><button type="button" data-gp="12">١٢</button><button type="button" data-gp="15">١٥</button></div><div class="g2"><div><label for="goal">هدفك (كوباية)</label><input id="goal" inputmode="numeric" dir="ltr" value="'+ai(st.goal)+'"></div><div><label for="ml">حجم الكوباية (مل)</label><input id="ml" inputmode="numeric" dir="ltr" value="'+ai(st.ml)+'"></div></div><div class="hint">الهدف والحجم بتحددهم إنت. ده عدّاد بس، مش نصيحة طبية.</div></div></details>';
+ h+='<details class="step"><summary><span>إعدادات الهدف</span><span class="ss">'+mhPlural(ai(st.goal),'كوباية واحدة','كوبايتين','كوبايات','كوباية')+' · '+ai(st.ml)+' مل</span><i class="ch"></i></summary><div class="sb"><div class="gpreset" role="group" aria-label="هدف جاهز"><span>هدف جاهز:</span><button type="button" data-gp="6">٦</button><button type="button" data-gp="8">٨</button><button type="button" data-gp="10">١٠</button><button type="button" data-gp="12">١٢</button><button type="button" data-gp="15">١٥</button></div><div class="g2"><div><label for="goal">هدفك (كوباية)</label><input id="goal" inputmode="numeric" dir="ltr" value="'+ai(st.goal)+'"></div><div><label for="ml">حجم الكوباية (مل)</label><input id="ml" inputmode="numeric" dir="ltr" value="'+ai(st.ml)+'"></div></div><div class="hint">الهدف والحجم بتحددهم إنت. ده عدّاد بس، مش نصيحة طبية.</div></div></details>';
  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
@@ -182,7 +182,7 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
     if(left>0){
       for(var h=9;h<=21;h+=2){
         var d=new Date();d.setHours(h,0,0,0);
-        if(d.getTime()>now+60000)out.push({id:'w'+m.key(d)+'-'+h,at:d.getTime(),title:'ميّه',body:'لسه فاضل '+m.ai(left)+' كوباية النهارده، اشرب كوباية دلوقتي'});
+        if(d.getTime()>now+60000)out.push({id:'w'+m.key(d)+'-'+h,at:d.getTime(),title:'ميّه',body:'لسه فاضل '+mhPlural(m.ai(left),'كوباية واحدة','كوبايتين','كوبايات','كوباية')+' النهارده، اشرب كوباية دلوقتي'});
       }
     }
     if(testAt>now)out.push({id:'mytest'+testAt,at:testAt,title:'التذكير شغال ✓',body:'ده تذكير تجريبي من تطبيق ميّه'});
@@ -195,7 +195,7 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
     var m=M();var cta=document.querySelector('.cta');
     if(!m||!cta||document.getElementById('myGoalQuick'))return;
     var d=document.createElement('div');d.id='myGoalQuick';
-    d.innerHTML='<button type="button" data-g="-1" aria-label="قلل الهدف">−</button><span>هدفك <b>'+m.ai(m.st.goal)+'</b> كوباية</span><button type="button" data-g="1" aria-label="زود الهدف">+</button>';
+    d.innerHTML='<button type="button" data-g="-1" aria-label="قلل الهدف">−</button><span>هدفك <b>'+m.ai(m.st.goal)+'</b> '+mhPlural(m.st.goal,'كوباية واحدة','كوبايتين','كوبايات','كوباية')+'</span><button type="button" data-g="1" aria-label="زود الهدف">+</button>';
     cta.parentNode.insertBefore(d,cta.nextSibling);
     d.addEventListener('click',function(e){
       var b=e.target.closest('button');if(!b)return;

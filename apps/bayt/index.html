@@ -224,7 +224,7 @@ function doRestore(){
    var d=o&&o.data?o.data:o;
    if(!d||!Array.isArray(d.bills)){toast("ده مش ملف نسخة بتاع مصاريف البيت");return;}
    var nb=d.bills.length,np=0;try{for(var k in (d.paid||{})){np+=(d.paid[k]||[]).length;}}catch(e){}
-   sheet('<h3>رجّع النسخة؟</h3><p class="in">الملف فيه '+ai(nb)+' فاتورة و'+ai(np)+' دفعة مسجّلة. اللي عندك دلوقتي ('+ai(st.bills.length)+' فاتورة) هيتشال ويتحل محلّه.</p><div class="row"><button class="btn" id="rsy">رجّع</button><button class="btn ghost" id="rsn">لأ</button></div>');
+   sheet('<h3>رجّع النسخة؟</h3><p class="in">الملف فيه '+mhPlural(nb,'فاتورة واحدة','فاتورتين','فواتير','فاتورة')+' و'+mhPlural(np,'دفعة واحدة مسجّلة','دفعتين مسجّلة','دفعات مسجّلة','دفعة مسجّلة')+'. اللي عندك دلوقتي ('+mhPlural(st.bills.length,'فاتورة واحدة','فاتورتين','فواتير','فاتورة')+') هيتشال ويتحل محلّه.</p><div class="row"><button class="btn" id="rsy">رجّع</button><button class="btn ghost" id="rsn">لأ</button></div>');
    document.getElementById("rsn").onclick=close;
    document.getElementById("rsy").onclick=function(){
     st={bills:d.bills,paid:(d.paid&&typeof d.paid==="object")?d.paid:{},act:(d.act&&typeof d.act==="object")?d.act:{},notes:(d.notes&&typeof d.notes==="object")?d.notes:{},mv:(d.mv&&typeof d.mv==="object")?d.mv:{}};save();close();render();toast("رجعت النسخة");
@@ -244,7 +244,7 @@ load();render();
 <script src="/mh-notify.js?v=4" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=24" defer></script>
+<script src="/mh-digits.js?v=25" defer></script>
 
 <style id="bt-ntf-css">
 #btNtf{margin:14px 0 0;padding:14px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08))}

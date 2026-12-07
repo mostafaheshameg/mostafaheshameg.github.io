@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>كتابي: تابع قرايتك صفحة بصفحة</title>
@@ -194,7 +194,7 @@ function render(){
   if(c){
     h+='<div class="card cur"><h2>بتقرا دلوقتي</h2>'
       +'<p class="t">'+esc(c.t)+'</p>'
-      +'<p class="a">'+(c.a?esc(c.a)+" · ":"")+ar(c.total)+' صفحة</p>'
+      +'<p class="a">'+(c.a?esc(c.a)+" · ":"")+mhPlural(c.total,'صفحة واحدة','صفحتين','صفحات','صفحة')+'</p>'
       +'<div class="bar"><i style="width:'+pct(c)+'%"></i></div>'
       +'<div class="pg"><span>'+ar(c.read)+' من '+ar(c.total)+'</span><span>'+ar(pct(c))+'٪</span></div>'
       +'<div class="quick"><button data-add="5">+٥</button><button data-add="10">+١٠</button><button data-add="25">+٢٥</button></div>'

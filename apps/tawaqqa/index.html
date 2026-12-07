@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>توقّع | لعبة توقعات كورة مجانية بالنقاط</title>
@@ -494,7 +494,7 @@ function susRing(m){var r=susLeft(m);if(!r)return"";var c=2*Math.PI*8,off=c*(1-r
 function susTick(){document.querySelectorAll(".bf").forEach(function(e){if(Date.now()-(+e.getAttribute("data-g"))>8000)e.remove();});document.querySelectorAll(".gf").forEach(function(e){if(Date.now()-(+e.getAttribute("data-g"))>8000)e.remove();});var els=document.querySelectorAll(".sus"),exp=false,c=2*Math.PI*8;els.forEach(function(e){var r=90-(Date.now()-(+e.getAttribute("data-g")))/1000;if(r<=0){exp=true;return;}var t=e.querySelector(".st"),sr=e.querySelector(".sr");if(t)t.textContent=Math.ceil(r)+" ث";if(sr)sr.setAttribute("stroke-dashoffset",(c*(1-r/90)).toFixed(2));});if(exp&&!sheet)render();}
 setInterval(susTick,1000);
 function lockChip(t){var d=t-Date.now();if(d<=30e3||d>6*36e5)return"";var m=Math.max(1,Math.round(d/6e4));var tx=m<60?m+" د":(Math.floor(m/60)+" س"+(m%60?" "+(m%60)+" د":""));return '<span class="cd" style="color:#f6c54d;white-space:nowrap">بتقفل بعد '+tx+'</span>';}
-function cdText(t){var d=t-Date.now();if(d<=0||d>48*36e5)return"";var m=Math.round(d/6e4);if(m<60)return"بعد "+mhPlural(m,'دقيقة واحدة','دقيقتين','دقائق','دقيقة');var h=Math.floor(m/60);return h===1?"بعد ساعة":h===2?"بعد ساعتين":h<=10?"بعد "+h+" ساعات":"بعد "+h+" ساعة";}
+function cdText(t){var d=t-Date.now();if(d<=0||d>48*36e5)return"";var m=Math.round(d/6e4);if(m<60)return"بعد "+mhPlural(m,'دقيقة واحدة','دقيقتين','دقايق','دقيقة');var h=Math.floor(m/60);return h===1?"بعد ساعة":h===2?"بعد ساعتين":h<=10?"بعد "+h+" ساعات":"بعد "+h+" ساعة";}
 var STD={},stdOpen=false;
 function loadStd(lg){var c=STD[lg];if(c&&Date.now()-(c.t||0)<6e5)return;STD[lg]={loading:true,t:Date.now()};
   fetch("https://site.api.espn.com/apis/v2/sports/soccer/"+lg+"/standings").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){var gs=(d.children||[]).map(function(ch){return {name:ch.name||"",rows:((ch.standings&&ch.standings.entries)||[]).map(function(e){var s={};(e.stats||[]).forEach(function(x){s[x.name]=x.displayValue;});return {n:e.team.displayName,logo:(e.team.logos&&e.team.logos[0]&&e.team.logos[0].href)||"",rank:+s.rank||0,p:s.gamesPlayed||"0",gd:s.pointDifferential||"0",pts:s.points||"0"};}).sort(function(a,b){return a.rank-b.rank;})};}).filter(function(g){return g.rows.length;});STD[lg]={groups:gs,rows:gs.length?1:0,t:Date.now(),empty:!gs.length};render();}).catch(function(){STD[lg]={err:true,t:Date.now()};render();});}
@@ -1149,7 +1149,7 @@ function plPaint(){var r=PLN.rd;if(!r)return;if(!document.getElementById("plbets
   var bs="";r.bets.forEach(function(b){var rs=b.m?'<b style="color:#38d98a" dir="ltr">'+plF(b.m)+'x +'+plF(b.p)+'</b>':b.l?'<b style="color:#ff6b6b">وقع</b>':'<span style="color:var(--gold)">في الجو</span>';
     bs+='<div class="row" style="margin:5px 0;'+(b.me?'color:var(--gold)':'')+'"><span><bdi'+(b.g?' style="border:1.5px solid var(--gold);border-radius:12px;padding:1px 8px" title="من شلتك"':'')+'>'+esc(b.n)+(b.me?' (إنت)':'')+'</bdi> <small dir="ltr">'+plF(b.s)+'</small></span>'+rs+'</div>';});
   document.getElementById("plbets").innerHTML=bs||'<div class="note">لسه حد مدخلش الجولة دي.</div>';
-  document.getElementById("plcnt").textContent=r.bets.length?r.bets.length+" لاعب":"";
+  document.getElementById("plcnt").textContent=r.bets.length?mhPlural(r.bets.length,'لاعب واحد','لاعبين','لاعبين','لاعب'):"";
   document.getElementById("plfair").textContent=r.crash?("تحقق: SHA-256 للمفتاح "+r.seed.slice(0,16)+"... = "+r.commit.slice(0,16)+"..."):("رمز الجولة: "+r.commit.slice(0,24)+"...");
   plBtn();}
 function plBtn(){var b=document.getElementById("plgo"),r=PLN.rd;if(!b||!r)return;var l=plLocal(),mb=plMyBet(),s=document.getElementById("plst");

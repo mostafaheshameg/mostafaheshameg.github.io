@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفتر الديون</title>
@@ -198,7 +198,7 @@ function doRestore(){
    var d=o&&o.data?o.data:o;
    if(!d||!Array.isArray(d.people)||!Array.isArray(d.en)){toast("ده مش ملف نسخة بتاع دفتر الديون");return;}
    var np=d.people.length,ne=d.en.length;
-   sheet('<h3>رجّع النسخة؟</h3><p class="in">الملف فيه '+ai(np)+' شخص و'+ai(ne)+' حركة. اللي عندك دلوقتي ('+ai(st.people.length)+' شخص) هيتشال ويتحل محلّه.</p><div class="row"><button class="btn" id="rsy">رجّع</button><button class="btn ghost" id="rsn">لأ</button></div>');
+   sheet('<h3>رجّع النسخة؟</h3><p class="in">الملف فيه '+mhPlural(np,'شخص واحد','شخصين','أشخاص','شخص')+' و'+mhPlural(ne,'حركة واحدة','حركتين','حركات','حركة')+'. اللي عندك دلوقتي ('+mhPlural(st.people.length,'شخص واحد','شخصين','أشخاص','شخص')+') هيتشال ويتحل محلّه.</p><div class="row"><button class="btn" id="rsy">رجّع</button><button class="btn ghost" id="rsn">لأ</button></div>');
    document.getElementById("rsn").onclick=close;
    document.getElementById("rsy").onclick=function(){
     st={people:d.people,en:d.en};save();close();render();toast("رجعت النسخة");

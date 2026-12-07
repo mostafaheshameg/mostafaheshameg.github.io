@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مونة البيت</title>
@@ -562,7 +562,7 @@ function renderCatalogPage(){
     '<header class="top"><div class="wrap"><div class="topbar">'
       + '<button class="iconbtn" data-home aria-label="رجوع" style="font-size:20px;line-height:1">\u2039</button>'
       + '<h1 style="font-size:18px">كتالوج المنتجات</h1><div class="spacer"></div>'
-      + '<span class="count" style="font-size:12px;color:var(--ink3)">'+CATALOG.length+' صنف</span>'
+      + '<span class="count" style="font-size:12px;color:var(--ink3)">'+mhPlural(CATALOG.length,'صنف واحد','صنفين','أصناف','صنف')+'</span>'
     + '</div></div></header>'
     + '<main class="wrap">'
       + '<div class="hint">دوس على أي صنف يضاف للمونة بكمية ١، تعدّل الكمية أو السعر بعدها من الصنف نفسه.</div>'
@@ -703,7 +703,7 @@ function renderPlanPage(){
       + '<div class="cards"><div class="card"><div class="t">إجمالي القائمة</div><div class="v">'+money(pl.total)+'</div>'
         + '<div class="s">'+(budget>0?('المتبقي '+money(pl.remaining)):'حدّد ميزانية الأول')+'</div></div>'
       + '<div class="card"><div class="t">المدخل في الخطة</div><div class="v">'+money(pl.included.reduce(function(a,x){return a+x.cost;},0))+'</div>'
-        + '<div class="s">'+pl.included.length+' صنف</div></div></div>'
+        + '<div class="s">'+mhPlural(pl.included.length,'صنف واحد','صنفين','أصناف','صنف')+'</div></div></div>'
       + (pl.included.length?'<div class="row2" style="margin:0 0 12px"><button class="btn" data-planshare style="flex:1;height:46px">مشاركة القائمة</button><button class="btn ghost" data-plancopy style="flex:1;height:46px">نسخ القائمة</button></div>':'')
       + listHtml + deferHtml + soonHtml() + daysHtml
       + '<div class="hint">دي خطة بقواعد ثابتة على أسعارك اللي سجلتها وعلى العروض اللي حفظتها، والكميات محسوبة على عدد أفراد البيت ('+hh()+' أفراد)، حسابات من أسعارك وعدد الأفراد. لو غيّرت السعر أو حفظت عرض أرخص، الخطة بتتغير معاها.</div>'
@@ -778,13 +778,13 @@ function renderHome(){
   var empty = !store.items.length ? '<div class="empty"><h3>المونة لسه فاضية</h3><p>قول بصوتك "عندي ٣ كيلو طماطم بـ ٢٥ جنيه"<br>أو ضيف بالكتابة أو صوّر الحاجة.</p><button class="btn" data-add>ضيف أول صنف</button></div>' : "";
 
   var ex=expItems();
-  var exHtml = ex.length ? '<div class="sectionhead"><h2>قرب ينتهي</h2><span class="count">'+ex.length+' صنف</span></div>'
+  var exHtml = ex.length ? '<div class="sectionhead"><h2>قرب ينتهي</h2><span class="count">'+mhPlural(ex.length,'صنف واحد','صنفين','أصناف','صنف')+'</span></div>'
     + '<ul class="items">'+ex.map(function(it){
         return '<li class="item" data-item="'+it.id+'" role="button" tabindex="0"><div class="thumb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg></div>'
           + '<div class="meta"><div class="nm">'+esc(it.name)+'</div><div class="sub">'+expText(it)+' · '+esc(fmtQty(it))+'</div></div></li>';
       }).join("")+'</ul>' : "";
 
-  var lowHtml = low.length ? '<div class="sectionhead"><h2>ناقص في البيت</h2><span class="count">'+low.length+' صنف</span></div>'
+  var lowHtml = low.length ? '<div class="sectionhead"><h2>ناقص في البيت</h2><span class="count">'+mhPlural(low.length,'صنف واحد','صنفين','أصناف','صنف')+'</span></div>'
     + '<ul class="items">'+low.map(function(it){
         return '<li class="item" data-search="'+it.id+'"><div class="thumb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div>'
           + '<div class="meta"><div class="nm">'+esc(it.name)+'</div><div class="sub">دوس تدوّر على عروض أو أقرب مكان</div></div>'
@@ -813,7 +813,7 @@ function renderHome(){
       + '</div>'
       + advisorCard()
       + cookNotice()
-      + '<div class="sectionhead"><h2>المونة</h2><span class="count">'+store.items.length+' صنف</span></div>'
+      + '<div class="sectionhead"><h2>المونة</h2><span class="count">'+mhPlural(store.items.length,'صنف واحد','صنفين','أصناف','صنف')+'</span></div>'
       + (store.items.length>6 ? '<div style="margin:0 0 8px"><input id="pq" type="search" placeholder="دوّر على صنف" autocomplete="off" aria-label="دوّر على صنف" style="width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)"></div>' : '')
       + list + '<div id="pqEmpty" class="hint" style="display:none">مفيش صنف بالاسم ده.</div>' + empty + exHtml + lowHtml + offersHtml
       + '<div class="footnote">كل حاجة محفوظة على موبايلك، والتطبيق شغال من غير نت.'
@@ -1063,7 +1063,7 @@ function ntfProv(){
     }
     var exs=expItems();
     if(exs.length){ var d0=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+t[0]||18,+t[1]||0,0,0);
-      out.push({id:"exp-"+d0.getFullYear()+(d0.getMonth()+1)+d0.getDate(),at:d0.getTime(),title:"المونة: "+exs.length+" صنف قرب ينتهي",body:exs.slice(0,4).map(function(x){return x.name+" ("+expText(x)+")";}).join("، ")}); }
+      out.push({id:"exp-"+d0.getFullYear()+(d0.getMonth()+1)+d0.getDate(),at:d0.getTime(),title:"المونة: "+mhPlural(exs.length,'صنف واحد','صنفين','أصناف','صنف')+" قرب ينتهي",body:exs.slice(0,4).map(function(x){return x.name+" ("+expText(x)+")";}).join("، ")}); }
     var b=+store.budget||0;
     if(b>0){ var pc=periodSpent()/b; if(pc>=1) out.push({id:"bud100-"+periodRange().start.getTime(),at:Date.now()-1000,title:"الميزانية خلصت",body:"صرفت "+money(periodSpent())+" من "+money(b)});
       else if(pc>=0.8) out.push({id:"bud80-"+periodRange().start.getTime(),at:Date.now()-1000,title:"قربت على آخر الميزانية",body:"فاضل "+money(budgetRemaining())+" لـ "+daysLeft()+" يوم"}); }

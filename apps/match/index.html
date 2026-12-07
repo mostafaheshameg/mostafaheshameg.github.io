@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ماتش كورة | لعبة كورة قدم مصرية</title>
@@ -3032,7 +3032,7 @@ function endMatch(){
     str.cur++; if(str.cur>str.best) str.best=str.cur;
     var strBonus=Math.min(str.cur,5)*5;
     addCredits(strBonus);
-    flash('سلسلة الحارة: '+str.cur+' ورا بعض! +'+mhPlural(strBonus,'نقطة واحدة','نقطتين','نقاط','نقطة'));
+    flash('سلسلة الحارة: '+str.cur+' ورا بعض! +'+mhPlural(strBonus,'نقطة واحدة','نقطتين','نقط','نقطة'));
   } else if(st.my<st.op){ str.cur=0; }
   saveStreak(str); renderStreak();
   payReturnBonus();

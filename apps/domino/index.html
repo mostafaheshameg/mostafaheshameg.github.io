@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دومينو</title>
@@ -539,7 +539,7 @@ function prPick(x){if(G)G.pred=x;var o=document.getElementById("prov");if(o)o.re
 function prClose(){var o=document.getElementById("prov");if(o)o.remove();}
 function roundEcho(st){var _r=st.result||{},w=_r.winner>=0&&DM.teamOf(st,_r.winner)===DM.teamOf(st,G.me),_dm=0,_dp=0;(st.log||[]).forEach(function(l){if(l.k==="draw"&&l.s===G.me)_dm++;if(l.k==="play"&&l.s===G.me)_dp++;});
  if(_r.blocked)return w?"صدى الجولة: دفاعك حسمها":"صدى الجولة: اتقفلت عليك. الجاية أحسن";
- if(w&&(_r.pts||0)>=30)return "صدى الجولة: هجوم ساحق! "+mhPlural(_r.pts,'نقطة واحدة','نقطتين','نقاط','نقطة');
+ if(w&&(_r.pts||0)>=30)return "صدى الجولة: هجوم ساحق! "+mhPlural(_r.pts,'نقطة واحدة','نقطتين','نقط','نقطة');
  if(w&&_dm>=2)return "صدى الجولة: حظك ساعدك في السحب وكسبتها";
  if(w)return "صدى الجولة: كسبتها بهدوء";
  if(_dm>=3)return "صدى الجولة: السحب ما ساعدكش المرة دي";
@@ -609,7 +609,7 @@ function salahCard(){var s=S.salah;if(!s||!s.c)return "";var _pw=s.pw?'<div clas
  ks.sort(function(a,b){return (s.t[b].w*3-s.t[a].w*3)||(s.t[b].w-s.t[a].w);});
  var MED=["١","٢","٣"];
  return '<div class="card"><h3>صالة صحاب · غرفة <span data-noar>'+esc(s.c)+'</span></h3><div class="sub" style="margin:0 0 8px">جدول الأسبوع بينكم: 3 نقاط لكل ماتش. اللي فوق هو بطل الصالة</div>'+_pw+ks.slice(0,8).map(function(k,i){var e=s.t[k];return '<div class="mis"><div class="t">'+(MED[i]||"")+' '+esc(k)+'</div><b>'+(e.w||0)+' فوز · '+(e.l||0)+' خسارة · '+((e.w||0)*3)+' نقطة</b></div>';}).join("")+'<button class="btn g s" data-act="shareSalah">شارك جدول الصالة</button></div>';}
-function agoTxt(t){try{var m=Math.round((Date.now()-t)/6e4);if(m<2)return "دلوقتي";if(m<60)return "من "+mhPlural(m,'دقيقة واحدة','دقيقتين','دقائق','دقيقة');var h=Math.round(m/60);if(h<24)return "من "+mhPlural(h,'ساعة واحدة','ساعتين','ساعات','ساعة');var d=Math.round(h/24);return d===1?"امبارح":d===2?"من يومين":"من "+d+" أيام";}catch(e){return "";}}
+function agoTxt(t){try{var m=Math.round((Date.now()-t)/6e4);if(m<2)return "دلوقتي";if(m<60)return "من "+mhPlural(m,'دقيقة واحدة','دقيقتين','دقايق','دقيقة');var h=Math.round(m/60);if(h<24)return "من "+mhPlural(h,'ساعة واحدة','ساعتين','ساعات','ساعة');var d=Math.round(h/24);return d===1?"امبارح":d===2?"من يومين":"من "+d+" أيام";}catch(e){return "";}}
 function lastRoomCard(){var rs=(S.rooms||[]).filter(function(r){return r&&r.code;}).slice(0,3);if(!rs.length&&S.lastRoom&&S.lastRoom.code)rs=[S.lastRoom];if(!rs.length)return "";return '<div class="card"><h3>غرفك الأخيرة</h3><div class="sub" style="margin:0 0 8px">ارجع لغرفة لعبت فيها قبل كده بكود واحد.</div>'+rs.map(function(r){return '<button class="btn g s" data-act="rejoin" data-code="'+esc(r.code)+'" style="width:100%;margin:0 0 8px">غرفة <span data-noar>'+esc(r.code)+'</span> · '+agoTxt(r.at)+'</button>';}).join("")+'<div class="sub" style="margin-top:2px"><a href="#" data-act="rejoinX" style="color:inherit">امسح القائمة</a></div></div>';}
 function roomMenu(){var lg=window.MHAuth&&MHAuth.user();$("#app").innerHTML='<div class="wrap">'+head("غرفة أصدقاء","home")+(lg?"":'<div class="card"><h3>لازم تسجّل دخولك</h3><div class="sub">عشان تعمل غرفة أو تدخل غرفة لازم تكون مسجّل دخول (برقم الموبايل أو جوجل). اللعب ضد الكمبيوتر مش محتاج حساب.</div><button class="btn s" data-act="loginRoom">تسجيل الدخول</button></div>')+nameIn()+lastRoomCard()+salahCard()+'<div class="card"><h3>اعمل غرفة</h3>'+modeChips()+'<div style="height:8px"></div><div class="row"><button class="chip'+(cfg.same?' on':'')+'" data-act="sameRoom">قسمة مشتركة</button></div><div class="sub">كل اللاعبين بياخدوا نفس القطع بالظبط.</div><button class="btn" data-act="createRoom">اعمل غرفة وابعت الكود</button><div class="sub">الأماكن الفاضية بيملاها الكمبيوتر أول ما تبدأ، فاللعبة بتبدأ دايماً.</div></div>'
  +'<div class="card"><h3>ادخل غرفة</h3><input class="in" id="cd" maxlength="5" placeholder="الكود" autocapitalize="characters"><button class="btn g" data-act="joinRoom">ادخل</button></div>'+foot()+'</div>';
@@ -659,7 +659,7 @@ function welcome(){if(S.seen)return;modal("welov",'<div style="font-size:44px"><
 function welDone(){var inp=document.getElementById("welnm"),v=inp?(inp.value||"").trim():"";if(v){S.name=v.slice(0,16);S.nameMan=1;}S.seen=1;save();var x=document.getElementById("welov");if(x)x.remove();}
 function tut(i){i=i||0;if(!S.hint){S.hint=1;save();}var last=i>=TUT.length-1;modal("tutov",'<div style="font-size:44px">'+TUT[i][0]+'</div><h2>إزاي تلعب ('+(i+1)+'/'+TUT.length+')</h2><div class="endv" style="font-size:15px;line-height:1.9;color:var(--ink)">'+TUT[i][1]+'</div><button class="btn" data-act="tnext" data-i="'+(last?-1:i+1)+'">'+(last?"يلا نلعب":"التالي")+'</button>'+(last?"":'<button class="btn g" data-act="tnext" data-i="-1">تخطي</button>'));}
 function recUpd(w,me2,opp){if(w){S.rec=S.rec||{};S.rec.margin=Math.max(S.rec.margin||0,me2-opp);S.rec.pts=Math.max(S.rec.pts||0,me2);if(G.t0){var d=Math.round((Date.now()-G.t0)/1000);if(d>=60&&(!S.rec.fast||d<S.rec.fast))S.rec.fast=d;}}G.t0=null;G.maxDef=0;}
-function recRows(){var r=S.rec||{};var rows=[["أكبر فرق فوز",(r.margin||0)+" نقطة"],["أكتر نقاط في ماتش واحد",r.pts||0],["أسرع ماتش كسبته",r.fast?(Math.floor(r.fast/60)+" دقيقة "+(r.fast%60)+" ثانية"):'-'],["أقوى رجعة",r.cb?("كنت خسران بـ "+r.cb+" وكسبت"):'-'],["أطول سهرة",(r.soh||0)>=2?(r.soh+" ماتشات ورا بعض"):'-']];return rows.map(function(x){return '<div class="mis"><div class="t">'+x[0]+'</div><b>'+x[1]+'</b></div>';}).join("");}
+function recRows(){var r=S.rec||{};var rows=[["أكبر فرق فوز",mhPlural(r.margin||0,'نقطة واحدة','نقطتين','نقط','نقطة')],["أكتر نقاط في ماتش واحد",r.pts||0],["أسرع ماتش كسبته",r.fast?(Math.floor(r.fast/60)+" دقيقة "+(r.fast%60)+" ثانية"):'-'],["أقوى رجعة",r.cb?("كنت خسران بـ "+r.cb+" وكسبت"):'-'],["أطول سهرة",(r.soh||0)>=2?(r.soh+" ماتشات ورا بعض"):'-']];return rows.map(function(x){return '<div class="mis"><div class="t">'+x[0]+'</div><b>'+x[1]+'</b></div>';}).join("");}
 function recordHist(w,me,opp,m,on,tie){S.hist=(S.hist||[]);S.hist.push({w:tie?2:(w?1:0),me:me,opp:opp,m:m||"",on:on||"",t:Date.now()});if(S.hist.length>20)S.hist=S.hist.slice(-20);}
 function coffee(win,diff,streak){var d=Math.abs(diff);
  if(win){if(streak>=3)return "سلسلة "+streak+" انتصارات ورا بعض! القهوة عليك النهارده";if(d<=15)return "كسبتها بالعافية بفرق "+d+" نقطة. أعصاب حديد";if(d>=60)return "كسبتها بفرق "+d+" نقطة. ده مش لعب ده درس";return "ضربة معلم، كسبت بفرق "+d+" نقطة";}

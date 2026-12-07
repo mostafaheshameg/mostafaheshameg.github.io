@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=24"></script>
+<script src="/mh-digits.js?v=25"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>قضاء الصيام</title>
@@ -130,7 +130,7 @@ function streaks(){var ds={};st.log.forEach(function(e){ds[dnum(e.d)]=1;});var a
  var mo=today().slice(0,7),m=st.log.filter(function(e){return e.d.slice(0,7)===mo;}).length;
  return {cur:cur,best:best,mo:m};}
 function pastForm(){
- var opts=st.yr.slice().sort(function(a,b){return b.id<a.id?-1:1;}).map(function(y){var l=y.n-done(y.id);return '<option value="'+y.id+'">'+esc(lblOk(y.l)?(/^[\s0-9٠-٩۰-۹]+$/.test(String(y.l).trim())?"سنة "+ai(String(y.l).trim()):y.l):"سنة")+(l>0?"، باقي "+ai(l)+" يوم":"")+'</option>';}).join("");
+ var opts=st.yr.slice().sort(function(a,b){return b.id<a.id?-1:1;}).map(function(y){var l=y.n-done(y.id);return '<option value="'+y.id+'">'+esc(lblOk(y.l)?(/^[\s0-9٠-٩۰-۹]+$/.test(String(y.l).trim())?"سنة "+ai(String(y.l).trim()):y.l):"سنة")+(l>0?"، باقي "+mhPlural(l,'يوم واحد','يومين','أيام','يوم'):"")+'</option>';}).join("");
  sheet('<h3>سجّل يوم فات</h3>'
   +'<label>اليوم ده إيه؟</label><select id="pk"><option value="q">قضاء</option><option value="v">تطوع</option></select>'
   +(st.yr.length?'<label>يتحسب على</label><select id="py">'+opts+'</select>':'')
@@ -150,10 +150,10 @@ function pastForm(){
 }
 function hy(){try{var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric"});if(/islamic-umalqura/.test(f.resolvedOptions().calendar))return parseInt(f.formatToParts(new Date())[0].value,10);}catch(e){}return 0;}
 function lblOk(l){l=String(l||"").trim();if(!l)return false;var v=ar(l).replace(/[^0-9]/g,"");if(/^[\s0-9٠-٩۰-۹.,٫٬\/\-·]*$/.test(l)&&(!v||parseInt(v,10)===0))return false;return true;}
-function tgtTxt(y){var r="باقي "+ai(Math.max(0,y.n-done(y.id)))+" يوم صيام عليك";if(!lblOk(y.l))return r;var l=String(y.l).trim(),nm=/^[\s0-9٠-٩۰-۹]+$/.test(l)?"سنة "+ai(l):l;return "هيتحسب على "+esc(nm)+"، "+r;}
+function tgtTxt(y){var r="باقي "+mhPlural(Math.max(0,y.n-done(y.id)),'يوم صيام','يومين صيام','أيام صيام','يوم صيام')+" عليك";if(!lblOk(y.l))return r;var l=String(y.l).trim(),nm=/^[\s0-9٠-٩۰-۹]+$/.test(l)?"سنة "+ai(l):l;return "هيتحسب على "+esc(nm)+"، "+r;}
 function toRam(){try{var f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"});if(!/islamic-umalqura/.test(f.resolvedOptions().calendar))return null;var n=new Date(),b=new Date(n.getFullYear(),n.getMonth(),n.getDate(),12);for(var i=0;i<=400;i++){var c=new Date(b.getTime()+i*864e5),o={};f.formatToParts(c).forEach(function(p){if(p.type==="month"||p.type==="day")o[p.type]=parseInt(p.value,10);});if(o.month===9&&o.day===1)return i;}}catch(e){}return null;}
-function ramCard(T){var d=toRam();if(d===null||d<=0)return "";var t='<div class="card"><div class="tots">رمضان الجاي</div><div class="big" style="font-size:22px">باقي '+ai(d)+' يوم</div>';
- if(T.left>0){var w=Math.max(1,Math.ceil(d/7)),per=Math.ceil(T.left/w);t+='<div class="hint" style="margin:0">عليك '+ai(T.left)+' يوم قضاء'+(T.left>d?' ومش هيكفوا الوقت، ابدأ من النهارده':'، يعني حوالي '+ai(per)+' يوم في الأسبوع')+'. الميعاد على تقويم أم القرى وممكن يفرق يوم.</div>';}
+function ramCard(T){var d=toRam();if(d===null||d<=0)return "";var t='<div class="card"><div class="tots">رمضان الجاي</div><div class="big" style="font-size:22px">باقي '+mhPlural(d,'يوم واحد','يومين','أيام','يوم')+'</div>';
+ if(T.left>0){var w=Math.max(1,Math.ceil(d/7)),per=Math.ceil(T.left/w);t+='<div class="hint" style="margin:0">عليك '+mhPlural(T.left,'يوم قضاء','يومين قضاء','أيام قضاء','يوم قضاء')+(T.left>d?' ومش هيكفوا الوقت، ابدأ من النهارده':'، يعني حوالي '+mhPlural(per,'يوم واحد','يومين','أيام','يوم')+' في الأسبوع')+'. الميعاد على تقويم أم القرى وممكن يفرق يوم.</div>';}
  else t+='<div class="hint" style="margin:0">مفيش عليك قضاء. الميعاد على تقويم أم القرى وممكن يفرق يوم.</div>';
  return t+'</div>';}
 var DOW=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
@@ -165,7 +165,7 @@ function planCard(T){
   var left=T.left,n=0,end=null,dt=new Date();
   for(var i=1;i<=400&&n<left;i++){dt=new Date(Date.now()+i*864e5);if(plan.indexOf(dt.getDay())>=0){n++;if(n===left)end=dt;}}
   var per=plan.length;
-  h+='<div class="hint" style="margin:8px 0 0">'+ai(per)+' يوم في الأسبوع · فاضل '+ai(left)+' يوم';
+  h+='<div class="hint" style="margin:8px 0 0">'+mhPlural(per,'يوم واحد','يومين','أيام','يوم')+' في الأسبوع · فاضل '+mhPlural(left,'يوم واحد','يومين','أيام','يوم');
   if(end)h+=' · تخلص يوم '+ai(end.getDate())+'/'+ai(end.getMonth()+1)+'/'+ai(end.getFullYear());
   else h+=' · الخطة طويلة عن ٤٠٠ يوم، زوّد الأيام';
   h+='</div>';
@@ -196,7 +196,7 @@ function render(){
  h+='<div class="card"><h2>الأيام اللي عليك</h2>';
  if(!st.yr.length)h+='<p class="in" style="margin:0">ضيف السنة وعدد الأيام اللي عليك منها، وكل ما تصوم يوم اضغط «صمت يوم».</p>';
  st.yr.slice().sort(function(a,b){return b.id<a.id?-1:1;}).forEach(function(y){var d=done(y.id),l=y.n-d;
-  h+='<div class="yr'+(l<=0?" ok":"")+'"><button class="t" data-yr="'+y.id+'"><b>'+esc(y.l)+'</b><small>عليك '+ai(y.n)+' يوم<br>'+(d>0?'صمت '+ai(d)+' يوم':'لسه ما صمتش')+(l>0?'<br>باقي '+ai(l)+' يوم صيام':l===0?'<br>خلصت ✓':'<br>صمت زيادة '+ai(-l)+' يوم')+'</small></button>'+(l>0?'<button class="btn" data-fast="'+y.id+'">صمت يوم</button>':'')+'</div>';});
+  h+='<div class="yr'+(l<=0?" ok":"")+'"><button class="t" data-yr="'+y.id+'"><b>'+esc(y.l)+'</b><small>عليك '+mhPlural(y.n,'يوم واحد','يومين','أيام','يوم')+'<br>'+(d>0?'صمت '+mhPlural(d,'يوم واحد','يومين','أيام','يوم'):'لسه ما صمتش')+(l>0?'<br>باقي '+mhPlural(l,'يوم صيام','يومين صيام','أيام صيام','يوم صيام'):l===0?'<br>خلصت ✓':'<br>صمت زيادة '+mhPlural(-l,'يوم واحد','يومين','أيام','يوم'))+'</small></button>'+(l>0?'<button class="btn" data-fast="'+y.id+'">صمت يوم</button>':'')+'</div>';});
  h+='<div class="row"><button class="btn ghost" data-addy="1">+ سنة</button></div></div>';
  h+='<div class="card"><div class="row" style="margin:0"><button class="btn ghost" data-vol="1">صمت تطوع</button><button class="btn ghost" data-past="1">يوم فات</button></div><div class="row" style="margin:10px 0 0"><button class="btn ghost" data-shareprog="1" style="width:100%">ابعت تقدمك</button></div></div>';
  if(st.log.length){var L=st.log.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.i||0)<(b.i||0)?1:-1;});h+='<div class="card"><h2>السجل</h2>';
