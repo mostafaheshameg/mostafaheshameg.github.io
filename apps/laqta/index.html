@@ -360,6 +360,16 @@ function storeCounts(){if(CH.man)return CH.man.counts.store;var m={};for(var i=0
 function passDisc(d){if(!state.disc.length)return true;return state.disc.indexOf(bandOf(d.pct))>-1;}
 function passAll(d){return state.all||d.pct>0;}
 function plainCount(){return (CH&&CH.man&&CH.man.counts&&CH.man.counts.plain)||0;}
+function scopeCounts(){
+  var c=(CH&&CH.man&&CH.man.counts)||null;
+  var tot=(CH&&CH.man)?CH.man.total:D.deals.length, pl=plainCount(), st=(CH&&CH.man)?Object.keys(CH.man.counts.store||{}).length:0;
+  if(c&&c.store&&c.plainStore&&state.store.length){
+    tot=0;pl=0;
+    state.store.forEach(function(s){tot+=(c.store[s]||0);pl+=(c.plainStore[s]||0);});
+    st=state.store.length;
+  }
+  return {tot:tot,pl:pl,stores:st};
+}
 function sortDeals(list,sort){
   list=list.slice();
   if(sort==="cheap")list.sort(function(a,b){return a.p-b.p;});
@@ -532,7 +542,8 @@ function vHome(){
   var fresh=pool.slice(-8).reverse();
   var h='';
   h+=top.length?heroCard(top[0]):'';
-  h+='<div class="sub" style="font-size:12.5px;color:var(--ink2);margin:10px 2px 0"><b style="color:var(--accent)">'+(totalCount()-plainCount())+'</b> عرض و <b style="color:var(--accent)">'+plainCount()+'</b> منتج بأسعار من <b style="color:var(--accent)">'+Object.keys(storeCounts()).length+'</b> متجر</div>';
+  var _sc=scopeCounts();
+  h+='<div class="sub" style="font-size:12.5px;color:var(--ink2);margin:10px 2px 0"><b style="color:var(--accent)">'+(_sc.tot-_sc.pl)+'</b> عرض و <b style="color:var(--accent)">'+_sc.pl+'</b> منتج بأسعار من <b style="color:var(--accent)">'+_sc.stores+'</b> متجر</div>';
   h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+top.length+' عرض متاح</span>'+
      '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(top.slice(1,13))+'</section>';
   var mild=pool.filter(function(d){return d.pct>0&&d.pct<3;});
@@ -857,7 +868,14 @@ function paintChips(){
   var de=document.getElementById("dchips");
   if(de)de.innerHTML='<span class="chip" style="pointer-events:none;background:transparent;border-color:transparent;padding-inline:0;font-weight:800">الخصم:</span>'+
     BANDS.map(function(b){
-      var n=0;for(var i=0;i<D.deals.length;i++){if(bandOf(D.deals[i].pct)===b.k)n++;}
+      var n;
+      var cs=(CH&&CH.man&&CH.man.counts)||null, bm=null;
+      if(cs){
+        if(state.store.length&&cs.bandStore){bm={};state.store.forEach(function(s){var v=cs.bandStore[s]||{};Object.keys(v).forEach(function(k){bm[k]=(bm[k]||0)+v[k];});});}
+        else bm=cs.bandAll||null;
+      }
+      if(bm){n=bm[b.k]||0;}
+      else{n=0;for(var i=0;i<D.deals.length;i++){var dd=D.deals[i];if(!dd.pct)continue;if(state.store.length&&state.store.indexOf(dd.s)<0)continue;if(bandOf(dd.pct)===b.k)n++;}}
       return '<button type="button" class="chip'+(state.disc.indexOf(b.k)>-1?" on":"")+'" data-band="'+b.k+'"><span dir="ltr" style="unicode-bidi:isolate">'+b.n+'</span><span class="n">'+n+'</span></button>';
     }).join("")+
     '<button type="button" class="chip'+(state.all?' on':'')+'" data-all="1">كل المنتجات</button>'+(state.disc.length?'<button type="button" class="chip" data-band="clear">مسح</button>':'');
