@@ -429,6 +429,7 @@ function advisorCard(){
     + '<div class="chips" style="margin-top:10px">'
       + '<button class="chip" data-quickbuy>سجّل شراء</button>'
       + '<button class="chip" data-plan>قائمة الشراء ('+pl.list.length+')</button>'
+      + '<button class="chip" data-fast>بيخلص بسرعة</button>'
       + '<button class="chip" data-assist>قوللي ميزانيتي</button>'
       + '<button class="chip" data-ai>اسأل المستشار</button>'
       + '<button class="chip" data-cook>طبخت النهاردة</button>'
@@ -672,6 +673,40 @@ function soonHtml(){
     var w=x.r.left<=0?"ميعادها جه":"بعد حوالي "+(x.r.left===1?"يوم":x.r.left===2?"يومين":A(x.r.left)+(x.r.left<=10?" أيام":" يوم"));
     return '<li class="item" style="cursor:default"><div class="meta"><div class="nm">'+esc(x.it.name)+'</div><div class="sub">بتشتريها كل حوالي '+A(x.r.gap)+' يوم، وآخر مرة من '+A(x.r.since)+' يوم · '+w+'</div></div></li>';}).join("")+'</ul><div class="hint" style="margin-top:6px">من تاريخ مشترياتك المسجلة، مش من الكمية. مش داخلة في إجمالي القائمة.</div>';
 }
+function fastItems(){
+  var now=Date.now(), win=30*864e5, by={};
+  store.buys.forEach(function(b){
+    var t=new Date(b.at||0).getTime(); if(!t || now-t>win) return;
+    var n=normalize(b.name||""); if(!n) return;
+    var o=by[n]||(by[n]={name:b.name,qty:0,cost:0,times:0,days:{},last:0});
+    o.qty+=(+b.qty||0); o.cost+=(+b.price||0); o.times++;
+    o.days[new Date(t).toISOString().slice(0,10)]=1;
+    if(t>o.last) o.last=t;
+  });
+  var arr=Object.keys(by).map(function(k){ var o=by[k]; o.daysN=Object.keys(o.days).length; o.every=o.daysN>1?Math.round(30/o.daysN):0; return o; });
+  arr.sort(function(a,b){ return b.times-a.times || b.cost-a.cost; });
+  return arr;
+}
+function renderFastPage(){
+  var arr=fastItems(), top=arr.slice(0,20);
+  var rowHtml=top.map(function(o,i){
+    return '<li class="item" style="cursor:default"><div class="thumb" style="font-size:13px;font-weight:800">'+(i+1)+'</div>'
+      + '<div class="meta"><div class="nm">'+esc(o.name)+'</div>'
+      + '<div class="sub">'+(o.every?('تقريبًا كل '+o.every+' يوم'):'مرة واحدة الشهر')+' · '+mhPlural(o.times,'مرة','مرتين','مرات','مرة')+' في آخر ٣٠ يوم</div></div>'
+      + '<div class="amt">'+money(o.cost)+'</div></li>';
+  }).join("");
+  var totalCost=arr.reduce(function(a,o){return a+o.cost;},0);
+  document.getElementById("view").innerHTML =
+    '<header class="top"><div class="wrap"><div class="topbar"><button class="iconbtn" data-home aria-label="رجوع">→</button><div class="spacer"></div><h1>إيه اللي بيخلص بسرعة</h1></div></div></header>'
+    + '<main class="wrap">'
+      + '<div class="cards"><div class="card"><div class="t">أسرع صنف</div><div class="v" style="font-size:19px">'+(arr.length?esc(arr[0].name):'-')+'</div><div class="s">'+(arr.length&&arr[0].every?('كل '+arr[0].every+' يوم'):'لسه مفيش مشتريات')+'</div></div>'
+      + '<div class="card"><div class="t">مصروف آخر ٣٠ يوم</div><div class="v">'+money(totalCost)+'</div><div class="s">'+mhPlural(arr.length,'صنف واحد','صنفين','أصناف','صنف')+'</div></div></div>'
+      + (top.length?'<ul class="items">'+rowHtml+'</ul>':'<div class="empty"><h3>لسه مفيش مشتريات</h3><p>سجّل مشترياتك وأنا أقولك إيه اللي بيخلص بسرعة.</p></div>')
+      + '<div class="hint">الأرقام محسوبة من مشترياتك في آخر ٣٠ يوم. كل ما تسجّل أكتر، الترتيب يبقى أدق.</div>'
+      + '<div class="footnote">© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. <a href="/terms.html" target="_blank" rel="noopener" style="color:inherit">الشروط والخصوصية</a> <span style="opacity:.85">قد يعرض التطبيق إعلانات من طرف ثالث.</span></div>'
+    + '</main>';
+}
+
 function renderPlanPage(){
   var pl=makePlan(), budget=+store.budget||0;
   function row(x){
@@ -704,7 +739,7 @@ function renderPlanPage(){
         + '<div class="s">'+(budget>0?('المتبقي '+money(pl.remaining)):'حدّد ميزانية الأول')+'</div></div>'
       + '<div class="card"><div class="t">المدخل في الخطة</div><div class="v">'+money(pl.included.reduce(function(a,x){return a+x.cost;},0))+'</div>'
         + '<div class="s">'+mhPlural(pl.included.length,'صنف واحد','صنفين','أصناف','صنف')+'</div></div></div>'
-      + (pl.included.length?'<div class="row2" style="margin:0 0 12px"><button class="btn" data-planshare style="flex:1;height:46px">مشاركة القائمة</button><button class="btn ghost" data-plancopy style="flex:1;height:46px">نسخ القائمة</button></div>':'')
+      + (pl.included.length?'<div class="row2" style="margin:0 0 12px"><button class="btn" data-planshare style="flex:1;height:46px">مشاركة القائمة</button><button class="btn ghost" data-plancopy style="flex:1;height:46px">نسخ القائمة</button></div><div class="row2" style="margin:0 0 12px"><button class="btn ghost" data-planwa style="flex:1;height:46px">ابعت واتساب</button><button class="btn ghost" data-planprint style="flex:1;height:46px">طباعة / PDF</button></div>':'')
       + listHtml + deferHtml + soonHtml() + daysHtml
       + '<div class="hint">دي خطة بقواعد ثابتة على أسعارك اللي سجلتها وعلى العروض اللي حفظتها، والكميات محسوبة على عدد أفراد البيت ('+hh()+' أفراد)، حسابات من أسعارك وعدد الأفراد. لو غيّرت السعر أو حفظت عرض أرخص، الخطة بتتغير معاها.</div>'
       + '<div class="footnote">© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. <a href="/terms.html" target="_blank" rel="noopener" style="color:inherit">الشروط والخصوصية</a> <span style="opacity:.85">قد يعرض التطبيق إعلانات من طرف ثالث.</span></div>'
@@ -1070,6 +1105,20 @@ function ntfProv(){
     return out;
   });
 }
+function printText(title, body){
+  var w=null; try{ w=window.open('','_blank'); }catch(e){}
+  if(!w){ toast("المتصفح منع نافذة الطباعة"); return; }
+  try{
+    w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:20px;line-height:1.9;color:#241a12}h1{font-size:20px;margin:0 0 12px}pre{font-family:inherit;white-space:pre-wrap;font-size:15px}</style></head><body><h1>'+esc(title)+'</h1><pre>'+esc(body)+'</pre></body></html>');
+    w.document.close();
+    setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },500);
+  }catch(e){ toast("الطباعة مش متاحة هنا"); }
+}
+function itemsText(){
+  var L=["كشف مونة البيت ("+new Date().toLocaleDateString("ar-EG")+")"];
+  store.items.forEach(function(it){ L.push("• "+it.name+"، "+(+it.qty||0)+" "+(it.unit||"")); });
+  return L.join("\n").replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});
+}
 function planText(){
   var pl=makePlan(); var L=["قائمة المونة ("+new Date().toLocaleDateString("ar-EG")+")"];
   pl.included.forEach(function(x){ L.push("• "+x.it.name+"، "+x.qty+" "+(x.unit||"")+" (~"+money(x.cost)+")"); });
@@ -1098,10 +1147,12 @@ function settingsSheet(){
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1"><div style="font-size:14px;font-weight:700">تنبيهات</div><div style="font-size:12.5px;color:var(--ink2)">لما أصناف تقرّب تخلص، ولما الميزانية تقرّب.</div></div>'
       + '<button class="btn ghost" id="ntfBtn" style="height:42px;padding:0 14px">'+((window.MHN&&MHN.enabled())?"مفعّل ✓":"فعّل")+'</button></div>'
     + '<div id="ntfTimeRow" style="display:'+((window.MHN&&MHN.enabled())?'flex':'none')+';align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1;font-size:13px">ميعاد التذكير اليومي</div><input id="ntfTime" type="time" value="'+(store.ntfTime||"18:00")+'" style="height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px"></div>'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">إيه اللي بيخلص بسرعة</div><div style="font-size:12.5px;color:var(--ink2)">ترتيب أصنافك حسب سرعة النفاد</div></div>'
+      + '<button class="btn ghost" data-fast style="height:42px;padding:0 14px">افتح</button></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">نسخة احتياطية</div><div style="font-size:12.5px;color:var(--ink2)">نزّل ملف فيه كل حاجة</div></div>'
       + '<button class="btn ghost" id="expBtn" style="height:42px;padding:0 14px">تنزيل</button></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">ملف إكسل</div><div style="font-size:12.5px;color:var(--ink2)">المونة أو قائمة الشراء</div></div>'
-      + '<div style="display:flex;gap:6px"><button class="btn ghost" id="csvItems" style="height:42px;padding:0 12px;font-size:13px">المونة</button><button class="btn ghost" id="csvList" style="height:42px;padding:0 12px;font-size:13px">القائمة</button></div></div>'
+      + '<div style="display:flex;gap:6px"><button class="btn ghost" id="csvItems" style="height:42px;padding:0 12px;font-size:13px">المونة</button><button class="btn ghost" id="printItems" style="height:42px;padding:0 12px;font-size:13px">طباعة</button><button class="btn ghost" id="csvList" style="height:42px;padding:0 12px;font-size:13px">القائمة</button></div></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">مشاركة المونة مع حد في البيت</div><div style="font-size:12.5px;color:var(--ink2)">ابعت الملف، وهو يضمّه على مونته من "ضمّ ملف"</div></div>'
       + '<div style="display:flex;gap:6px"><button class="btn ghost" id="shareHh" style="height:42px;padding:0 12px;font-size:13px">ابعت</button><button class="btn ghost" id="mergeHh" style="height:42px;padding:0 12px;font-size:13px">ضمّ ملف</button></div><input id="mergeFile" type="file" accept="application/json,.json" style="display:none"></div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font-size:14px;font-weight:700">استرجاع نسخة</div><div style="font-size:12.5px;color:var(--ink2)">اختار ملف النسخة</div></div>'
@@ -1127,6 +1178,7 @@ function settingsSheet(){
     var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mouna-backup.json"; a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); },2000); toast("النسخة نزلت");
   });
+  sheetEl.querySelector("#printItems").addEventListener("click",function(){ printText("كشف مونة البيت", itemsText()); });
   sheetEl.querySelector("#csvItems").addEventListener("click",function(){
     var rows=[["الصنف","الكمية","الوحدة","آخر سعر","القيمة","حد التنبيه","تاريخ الانتهاء"]];
     store.items.forEach(function(it){ rows.push([it.name,+it.qty||0,it.unit||"",+it.price||0,(+it.qty||0)*(+it.price||0),it.threshold==null?1:+it.threshold,it.expiry||""]); });
@@ -1170,7 +1222,10 @@ function settingsSheet(){
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
   if(e.target.closest("[data-planshare]")){ var tx=planText(); if(navigator.share){ navigator.share({text:tx}).catch(function(){}); } else if(navigator.clipboard){ navigator.clipboard.writeText(tx).then(function(){ toast("القائمة اتنسخت"); }); } return; }
+  if(e.target.closest("[data-planprint]")){ printText("قائمة الشراء", planText()); return; }
+  if(e.target.closest("[data-planwa]")){ var wtx=planText(); var wu="https://wa.me/?text="+encodeURIComponent(wtx); var ww=null; try{ ww=window.open(wu,"_blank"); }catch(e2){} if(!ww) toast("المتصفح منع الفتح، جرّب تاني"); return; }
   if(e.target.closest("[data-plancopy]")){ if(navigator.clipboard) navigator.clipboard.writeText(planText()).then(function(){ toast("القائمة اتنسخت"); },function(){ toast("مش قادر أنسخ"); }); return; }
+  if(e.target.closest("[data-fast]")){ location.hash="fast"; renderFastPage(); return; }
   if(e.target.closest("[data-plan]")){ location.hash="plan"; renderPlanPage(); return; }
   if(e.target.closest("[data-assist]")){ assistantSheet(); return; }
   if(e.target.closest("[data-ai]")){ location.hash="advisor"; renderAdvisorPage(); return; }
@@ -1231,6 +1286,7 @@ if(!store.household){ setTimeout(function(){ if(!sheetEl) onboardSheet(); },200)
 function route(){
   var H=location.hash.replace(/^#\/?/,"");
   if(H==="plan"){ renderPlanPage(); return; }
+  if(H==="fast"){ renderFastPage(); return; }
   if(H==="advisor"){ renderAdvisorPage(); return; }
   if(H==="catalog"){ renderCatalogPage(); return; }
   renderHome();
