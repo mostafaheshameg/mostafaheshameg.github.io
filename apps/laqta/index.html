@@ -226,8 +226,8 @@ footer.site-foot a{color:var(--accent);font-weight:700}
 var LS="laqta:v1";
 var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",beauty:"#db2777",kids:"#0891b2",sports:"#16a34a"};
 var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
-var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور", "2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك"};
-var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك"};
+var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور", "2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",decathlon:"ديكاتلون"};
+var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",decathlon:"ديكاتلون"};
 function outUrl(d){if(d&&d.s==="jumia")return d.aff||JUMLINK;return (d&&d.u)||"";}
 var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[],store:[]};
 var view=document.getElementById("view");
@@ -741,7 +741,7 @@ function loadExtra(){
       if(!x)return;
       (x.deals||[]).forEach(function(d){
         var ex=(d.u&&byLink[d.u])||((d.t&&d.s)?byNS[d.t+'|'+d.s]:null);
-        if(ex){if(!ex.img&&d.img)ex.img=d.img;if(!ex.u&&d.u)ex.u=d.u;if(!ex.aff&&d.aff)ex.aff=d.aff;return;}
+        if(ex){if(d.img&&(!ex.img||/^data:|image\/svg/.test(ex.img)))ex.img=d.img;if(!ex.u&&d.u)ex.u=d.u;if(!ex.aff&&d.aff)ex.aff=d.aff;return;}
         if(have[d.id])return;
         have[d.id]=1;d._x=1;add.push(d);reg(d);
       });
