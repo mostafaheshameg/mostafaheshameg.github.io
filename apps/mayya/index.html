@@ -128,7 +128,7 @@ function render(){
  var any=Object.keys(st.log).length>0,wsum=0;
  for(var w=0;w<7;w++){var dw=new Date();dw.setDate(dw.getDate()-w);wsum+=cnt(key(dw));}
  h+='<div class="card"><h2>آخر ٧ أيام</h2>'+(any?'':'<div class="hint" style="margin:0 0 6px;text-align:center">لسه مفيش أيام مسجلة، أول كوباية النهارده بتبدأ السلسلة.</div>')+'<div class="days"'+(any?'':' style="height:64px"')+'>';
- for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var kk=key(d),n=cnt(kk),hh=Math.max(6,Math.min(100,Math.round(n/st.goal*100)));h+='<button type="button" class="'+(n>=st.goal?"ok":"")+(kk===editDay?" ed":"")+'" data-day="'+kk+'" aria-label="تعديل '+DN[d.getDay()]+'"><i style="height:'+hh+'%"></i><span>'+DN[d.getDay()]+'</span></button>';}
+ for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);var kk=key(d),n=cnt(kk),hh=Math.max(6,Math.min(100,Math.round(n/st.goal*100)));h+='<button type="button" class="'+(n>=st.goal?"ok":"")+(kk===editDay?" ed":"")+'" data-day="'+kk+'" aria-label="تعديل '+DN[d.getDay()]+'"><i style="height:'+hh+'%"></i><span>'+DN[d.getDay()]+'</span></button>';}
  h+='</div>';
  if(any)h+='<div class="hint" style="margin:8px 0 0;text-align:center">متوسط الأسبوع: '+ai((Math.round(wsum/7*10)/10).toString().replace(".","٫"))+' كوباية في اليوم · دوس على أي يوم تعدّله</div>';
  if(editDay){var ed=new Date(editDay+"T12:00:00");h+='<div class="drow"><span>'+DN[ed.getDay()]+' '+ai(ed.getDate())+'/'+ai(ed.getMonth()+1)+'</span><button type="button" data-dm="1" aria-label="أقل">−</button><b>'+ai(cnt(editDay))+'</b><button type="button" data-dp="1" aria-label="أكتر">+</button><button type="button" class="ok" data-ddone="1">تم</button></div>';}

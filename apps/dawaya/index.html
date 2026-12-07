@@ -267,7 +267,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     if(!st.meds.length){card.hidden=true;return;}
     card.hidden=false;
     var html='',tot=0,tk=0;
-    for(var i=6;i>=0;i--){
+    for(var i=0;i<7;i++){
       var d=new Date(Date.now()-i*864e5),ds=dosesFor(d),t=ds.length,k=0;
       ds.forEach(function(x){if(st.log[x.key]==='taken')k++;});
       tot+=t;tk+=k;
