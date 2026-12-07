@@ -626,8 +626,7 @@ function vDeal(id){
       '<div>المتجر<b>'+esc(storeName[d.s]||d.s)+'</b></div>'+
       '<div>القسم<b>'+esc(catName[d.c]||"—")+'</b></div>'+
       (hasOff?'<div>السعر قبل الخصم<b>'+money(d.o)+' ج.م</b></div>':'')+
-      '<div>آخر تحديث للسعر<b>'+esc(arDate(D.updated))+'</b></div>'+
-      '<div>آخر تأكيد للعرض<b>'+esc(arDate(d.v||D.updated))+'</b></div>'+
+      '<div>آخر تحقق<b>'+esc(d.v?arDate(d.v):"غير معروف")+'</b></div>'+
      '</div>';
   h+='<div class="cta">'+
       (outUrl(d)?'<a class="main-btn" href="'+esc(outUrl(d))+'" target="_blank" rel="noopener nofollow sponsored">شوف العرض على '+esc(storeShort[d.s]||d.s)+'</a>':'<span class="main-btn" style="opacity:.55;pointer-events:none">اللينك مش متاح دلوقتي</span>')+
