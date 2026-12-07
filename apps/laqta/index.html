@@ -242,10 +242,11 @@ function priceHtml(d){
          '<span class="old">'+money(d.o)+' ج.م</span>';
 }
 function arDate(iso){
-  try{
-    var dt=new Date(iso);
-    return dt.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"})+" "+dt.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"});
-  }catch(e){return iso;}
+  var M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var dt=new Date(iso);
+  if(isNaN(dt))return iso;
+  var h=dt.getHours(),mi=dt.getMinutes(),ap=h<12?"ص":"م",h12=h%12||12;
+  return dt.getDate()+" "+M[dt.getMonth()]+" "+h12+":"+(mi<10?"0":"")+mi+" "+ap;
 }
 function toast(msg){
   var t=document.getElementById("toast");t.firstChild.textContent=msg;t.classList.add("on");
