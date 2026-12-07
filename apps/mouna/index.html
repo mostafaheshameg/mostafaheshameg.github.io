@@ -690,14 +690,14 @@ function fastItems(){
 function renderFastPage(){
   var arr=fastItems(), top=arr.slice(0,20);
   var rowHtml=top.map(function(o,i){
-    return '<li class="item" style="cursor:default"><div class="thumb" style="font-size:13px;font-weight:800">'+(i+1)+'</div>'
+    return '<li class="item" style="cursor:default"><div class="thumb" style="width:32px;height:32px;min-width:32px;border-radius:10px;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center">'+(i+1)+'</div>'
       + '<div class="meta"><div class="nm">'+esc(o.name)+'</div>'
-      + '<div class="sub">'+(o.every?('تقريبًا كل '+o.every+' يوم'):'مرة واحدة الشهر')+' · '+mhPlural(o.times,'مرة','مرتين','مرات','مرة')+' في آخر ٣٠ يوم</div></div>'
+      + '<div class="sub">'+(o.every?('كل '+o.every+' يوم'):'مرة في الشهر')+' · '+mhPlural(o.times,'مرة','مرتين','مرات','مرة')+'</div></div>'
       + '<div class="amt">'+money(o.cost)+'</div></li>';
   }).join("");
   var totalCost=arr.reduce(function(a,o){return a+o.cost;},0);
   document.getElementById("view").innerHTML =
-    '<header class="top"><div class="wrap"><div class="topbar"><button class="iconbtn" data-home aria-label="رجوع">→</button><div class="spacer"></div><h1>إيه اللي بيخلص بسرعة</h1></div></div></header>'
+    '<header class="top"><div class="wrap"><div class="topbar"><button class="iconbtn" data-home aria-label="رجوع">→</button><div class="spacer"></div><h1>بيخلص بسرعة</h1></div></div></header>'
     + '<main class="wrap">'
       + '<div class="cards"><div class="card"><div class="t">أسرع صنف</div><div class="v" style="font-size:19px">'+(arr.length?esc(arr[0].name):'-')+'</div><div class="s">'+(arr.length&&arr[0].every?('كل '+arr[0].every+' يوم'):'لسه مفيش مشتريات')+'</div></div>'
       + '<div class="card"><div class="t">مصروف آخر ٣٠ يوم</div><div class="v">'+money(totalCost)+'</div><div class="s">'+mhPlural(arr.length,'صنف واحد','صنفين','أصناف','صنف')+'</div></div></div>'
