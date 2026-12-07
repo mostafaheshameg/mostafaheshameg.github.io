@@ -40,6 +40,11 @@ header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--b
 .stamp{margin-inline-start:auto;font-size:11.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);
 border-radius:999px;padding:5px 10px;white-space:nowrap}
 .stamp b{color:var(--accent);font-weight:700}
+.rf{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);
+color:var(--accent);font-size:16px;line-height:1;display:grid;place-items:center;box-shadow:var(--shadow)}
+.rf:active{transform:scale(.94)}
+.rf.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .searchbox{max-width:1040px;margin:0 auto;padding:0 14px 10px}
 .sb{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;box-shadow:var(--shadow)}
 .sb svg{width:18px;height:18px;color:var(--ink3);flex:none}
@@ -185,6 +190,7 @@ footer.site-foot a{color:var(--accent);font-weight:700}
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0f766e"/><path d="M13.2 5.5 7.8 13h3.4l-.9 5.5 5.6-7.7h-3.5l.8-5.3Z" fill="#fff"/></svg>
       <span>لقطة</span>
     </a>
+    <button class="rf" id="rf" aria-label="تحديث الأسعار" title="تحديث">↻</button>
     <div class="stamp" id="stamp">بيتحمّل…</div>
   </div>
   <div class="searchbox">
@@ -591,15 +597,30 @@ window.addEventListener("hashchange",function(){
 /* ---------- boot ---------- */
 loadState();
 render();
-fetch("deals.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-  D=j;index();
-  document.getElementById("stamp").innerHTML='آخر تحديث <b>'+esc(arDate(D.updated))+'</b>';
-  paintChips();render();
-  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-}).catch(function(){
-  document.getElementById("stamp").textContent="محتاج نت أول مرة";
-  view.innerHTML=empty("مش قادرين نجيب العروض","اتأكد من النت وجرّب تاني.",'<button class="btn-ghost" onclick="location.reload()">جرّب تاني</button>');
-});
+
+function refreshData(manual){
+  var btn=document.getElementById("rf");
+  if(manual&&btn)btn.classList.add("spin");
+  return fetch("deals.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    var changed=!D||j.updated!==D.updated||j.deals.length!==D.deals.length;
+    D=j;index();
+    document.getElementById("stamp").innerHTML='آخر تحديث <b>'+esc(arDate(D.updated))+'</b>';
+    paintChips();render();
+    if(manual)toast(changed?"العروض اتحدثت":"الأسعار محدّثة");
+    if(btn)btn.classList.remove("spin");
+    return changed;
+  }).catch(function(){
+    if(manual)toast(navigator.onLine?"مش قادر يجيب التحديث":"محتاج نت للتحديث");
+    if(btn)btn.classList.remove("spin");
+    if(!D){
+      document.getElementById("stamp").textContent="محتاج نت أول مرة";
+      view.innerHTML=empty("مش قادرين نجيب العروض","اتأكد من النت وجرّب تاني.",'<button class="btn-ghost" onclick="location.reload()">جرّب تاني</button>');
+    }
+  });
+}
+document.getElementById("rf").onclick=function(){refreshData(true);};
+refreshData(false);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
 }
