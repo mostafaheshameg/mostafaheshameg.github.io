@@ -1624,7 +1624,7 @@ document.addEventListener("click",function(ev){
 function tqSh(){return document.querySelector(".mha-sheet");}
 function tqVis(sel){var sh=tqSh();if(!sh)return [];return [].slice.call(sh.querySelectorAll(sel)).filter(function(x){return x.getClientRects().length;});}
 function tqMsg(t,ok){var m=document.querySelector(".mha-sheet .mha-msg");if(!m)return null;m.textContent=t;m.className="mha-msg"+(ok?" ok":"");return m;}
-function tqUpMode(){var b=tqVis("button.mha-b").filter(function(x){return (x.textContent||"").trim()==="إنشاء حساب";})[0];return !!b;}
+function tqUpMode(){var b=tqVis("button.mha-b").filter(function(x){return (x.textContent||"").indexOf("إنشاء حساب")>-1;})[0];return !!b;}
 function tqPaint(){
   if(!tqVis("input[type=email]").length)return;
   var sh=tqSh();if(!sh)return;
