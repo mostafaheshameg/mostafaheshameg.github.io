@@ -228,7 +228,7 @@ var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",be
 var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
 var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور", "2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
-function outUrl(d){if(!d)return "";if(d.aff)return d.aff;return d.u||"";}
+function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
 var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[],store:[]};
 var view=document.getElementById("view");
 
@@ -606,7 +606,7 @@ function vDeal(id){
       '<div>آخر تأكيد للعرض<b>'+esc(arDate(d.v||D.updated))+'</b></div>'+
      '</div>';
   h+='<div class="cta">'+
-      '<a class="main-btn" href="'+esc(outUrl(d))+'" target="_blank" rel="noopener nofollow sponsored">شوف العرض على '+esc(storeShort[d.s]||d.s)+'</a>'+
+      (outUrl(d)?'<a class="main-btn" href="'+esc(outUrl(d))+'" target="_blank" rel="noopener nofollow sponsored">شوف العرض على '+esc(storeShort[d.s]||d.s)+'</a>':'<span class="main-btn" style="opacity:.55;pointer-events:none">اللينك مش متاح دلوقتي</span>')+
       '<button class="ic'+(isSaved(d.id)?" on":"")+'" data-save="'+esc(d.id)+'" aria-label="حفظ"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20Z"/></svg></button>'+
       '<button class="ic" data-share="'+esc(d.id)+'" aria-label="مشاركة"><svg viewBox="0 0 24 24"><path d="M8.6 13.5 15.4 17M15.4 7 8.6 10.5"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/></svg></button>'+
       '<button class="ic'+(inCmp(d.id)?" on":"")+'" data-cmp="'+esc(d.id)+'" aria-label="أضف للمقارنة"><svg viewBox="0 0 24 24"><path d="M5 7h9M5 12h14M5 17h6"/></svg></button>'+
