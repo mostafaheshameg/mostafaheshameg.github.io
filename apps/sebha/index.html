@@ -118,7 +118,8 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
     if(arcEl){var circ=289,goal=st.tg>0?st.tg:33;
       var prog=st.tg>0?(st.n/goal):((st.n%33)/33);
       if(prog<0)prog=0;if(prog>1)prog=1;
-      arcEl.style.strokeDashoffset=String(circ*(1-prog));}
+      arcEl.style.strokeDashoffset=String(circ*(1-prog));
+      arcEl.style.opacity=prog>0?'1':'0';}
     document.getElementById("of").textContent=st.tg>0?("من "+ar(st.tg)):"حر";
     document.getElementById("dhTxt").textContent=DH[st.dh]||DH[0];
     document.getElementById("today").textContent=ar(st.today||0);
