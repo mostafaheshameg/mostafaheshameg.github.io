@@ -24,7 +24,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto
 .wrap{max-width:520px;margin:0 auto;padding:0 16px}
 header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px}
 .topbar{display:flex;align-items:center;gap:10px}
-h1{font-size:21px;margin:0;font-weight:800}
+h1{font-size:21px;margin:0;font-weight:800;white-space:nowrap}
+header.top h1{font-size:19.5px}
 .spacer{flex:1}
 .iconbtn{width:var(--tap);height:var(--tap);border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;display:grid;place-items:center;cursor:pointer}
 .iconbtn svg{width:22px;height:22px}
@@ -97,8 +98,9 @@ button.chip[data-hh]{min-width:44px;min-height:44px;justify-content:center}a.chi
 .cookcard .l{font-size:12.5px;color:var(--ink2);margin-top:2px}
 .cookcard button{margin-top:8px}
 .sugrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
-.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 84px);inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:60}
-.toast div{background:#1c1917;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;max-width:88vw;text-align:center}
+.toast{display:none;margin:0 0 10px}
+.toast.on{display:block}
+.toast div{background:#1c1917;color:#fff;padding:10px 14px;border-radius:14px;font-size:13px;max-width:100%;text-align:center;line-height:1.75}
 .stp{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .stp div{display:flex;gap:6px}
 .stp button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;line-height:1;cursor:pointer}
@@ -177,6 +179,14 @@ function applyTheme(t){ document.documentElement.setAttribute("data-theme",t); }
 function getTheme(){ try{ return localStorage.getItem(THEMEKEY)||"auto"; }catch(e){ return "auto"; } }
 function setTheme(t){ try{ localStorage.setItem(THEMEKEY,t); }catch(e){} applyTheme(t); }
 var toastTimer;
+var lastCard=null;
+document.addEventListener("click",function(ev){ var c=ev.target&&ev.target.closest?ev.target.closest(".card,.sheet"):null; if(c) lastCard=c; },true);
+function placeToast(el){
+  var host=lastCard;
+  if(!host||!document.body.contains(host)) host=document.querySelector("main.wrap")||document.querySelector("main");
+  if(!host||!document.body.contains(host)) host=document.body;
+  if(el.parentNode!==host) host.insertBefore(el,host.firstChild);
+}
 function toast(msg,undo){
   var old=document.querySelector(".toast"); if(old) old.remove();
   var d=document.createElement("div"); d.className="toast"; d.innerHTML="<div>"+esc(msg)+"</div>";
@@ -187,7 +197,7 @@ function toast(msg,undo){
     b.addEventListener("click",function(){ d.remove(); undo(); });
     box.appendChild(b);
   }
-  document.body.appendChild(d); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ d.remove(); },4000);
+  placeToast(d); d.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ d.remove(); },4000);
 }
 
 /* ---------- مصروف النهارده + تسجيل شراء سريع ---------- */
