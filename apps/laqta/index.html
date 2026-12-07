@@ -722,6 +722,38 @@ function parseHash(){
   if(qi>-1){path=h.slice(0,qi);h.slice(qi+1).split("&").forEach(function(kv){var p=kv.split("=");if(p[0])params[decodeURIComponent(p[0])]=decodeURIComponent(p[1]||"");});}
   return {seg:path.split("/").filter(Boolean).map(decodeURIComponent),params:params};
 }
+var IDX=null,idxBusy=null;
+function loadIdx(){
+  if(IDX)return Promise.resolve(IDX);
+  if(idxBusy)return idxBusy;
+  idxBusy=cj(SRC+"/idx.json").then(function(m){IDX=m||{};return IDX;}).catch(function(){IDX={};return IDX;});
+  return idxBusy;
+}
+function fileOf(id){
+  if(!IDX)return null;
+  for(var f in IDX){if(IDX[f]&&IDX[f].indexOf(id)>-1)return f;}
+  return null;
+}
+function closestFor(name){
+  var toks=String(name||"").split(/[\s،,]+/).filter(function(t){return t.length>2;}).slice(0,6);
+  if(!toks.length)return [];
+  return D.deals.filter(function(x){var t=x.t||"";for(var i=0;i<toks.length;i++){if(t.indexOf(toks[i])>-1)return true;}return false;})
+    .sort(function(a,b){return (b.pct||0)-(a.pct||0);}).slice(0,8);
+}
+function resolveDeal(id,name){
+  loadIdx().then(function(){
+    var f=fileOf(id);
+    if(!f)return false;
+    return cj(SRC+"/"+f).then(function(part){adopt(part);return !!byId[id];}).catch(function(){return false;});
+  }).then(function(ok){
+    if(ok&&byId[id]){render();return;}
+    var cand=closestFor(name);
+    var h='<div class="deal-top"><h1>العرض ده مش متاح دلوقتي</h1>'+
+      '<p class="note">يمكن خلص من المتجر أو اتشال. '+(cand.length?'دي أقرب عروض شبهه:':'بص على كل العروض الحالية:')+'</p></div>';
+    h+=cand.length?('<section class="sec"><div class="grid">'+cand.map(card).join("")+'</div></section>'):'<div class="sec"><a class="btn-ghost" href="#/">كل العروض</a></div>';
+    view.innerHTML=h;
+  });
+}
 var lastHash=null;
 window.__lqPerf={renderMs:0,cards:0,searchMs:0,searchHits:0,firstPaintMs:0,chunks:0};
 function render(){
@@ -730,7 +762,11 @@ function render(){
   var r=parseHash(),seg=r.seg,h="";
   if(!seg.length)h=vHome();
   else if(seg[0]==="c")h=vCat(seg[1]||"all",r.params);
-  else if(seg[0]==="d")h=byId[seg[1]]?vDeal(seg[1]):(oosById[seg[1]]?vOOS(oosById[seg[1]]):vDeal(seg[1]));
+  else if(seg[0]==="d"){
+    if(byId[seg[1]])h=vDeal(seg[1]);
+    else if(oosById[seg[1]])h=vOOS(oosById[seg[1]]);
+    else {h='<div class="sec" style="padding:36px;text-align:center;color:var(--ink2)">بنجيب العرض…</div>';resolveDeal(seg[1],r.params.n||"");}
+  }
   else if(seg[0]==="saved")h=vSaved();
   else if(seg[0]==="compare")h=vCompare();
   else if(seg[0]==="stores")h=vStores();
@@ -824,7 +860,7 @@ document.addEventListener("click",function(e){
   if(s){
     e.preventDefault();e.stopPropagation();
     var d=deal(s.getAttribute("data-share"));
-    var url=location.origin+location.pathname+"#/d/"+d.id;
+    var url=location.origin+location.pathname+"#/d/"+d.id+"?n="+encodeURIComponent((d.t||"").slice(0,60));
     var txt="لقطة: "+d.t+" — "+money(d.p)+" ج.م بدل "+money(d.o)+" ج.م (-"+d.pct+"%)";
     if(navigator.share){navigator.share({title:"لقطة",text:txt,url:url}).catch(function(){});}
     else if(navigator.clipboard){navigator.clipboard.writeText(txt+"\n"+url).then(function(){toast("اتنسخ اللينك");});}
