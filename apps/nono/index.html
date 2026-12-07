@@ -103,6 +103,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 .bchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .bchip.add{color:var(--accent);border-style:dashed}
 .babyadd{display:flex;gap:8px;align-items:center;margin-top:6px}
+.babyadd[hidden]{display:none}
 .babyadd input{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
 @media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
 </style>
@@ -569,19 +570,36 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     if(MHN.enabled()){MHN.off();render();toast('التذكير اتقفل');return;}
     MHN.ask(function(ok){if(ok){ntfProv();try{if(MHN.sync)MHN.sync(true);}catch(e){}render();toast('هنبهك بعد ٣ ساعات من آخر رضعة');}});
   });
+  var renameMode=false;
+  function openBabyBox(rename){
+    renameMode=!!rename;
+    var box=document.getElementById('babyAdd'),inp=document.getElementById('babyName'),btn=document.getElementById('babySave');
+    inp.value=rename?babyName():'';
+    inp.placeholder=rename?'اسم البيبي الجديد':'اسم البيبي';
+    btn.textContent=rename?'حفظ الاسم':'حفظ';
+    box.hidden=false;
+    try{inp.focus();}catch(e){}
+  }
+  function closeBabyBox(){ document.getElementById('babyAdd').hidden=true; document.getElementById('babyName').value=''; }
   document.getElementById('babies').addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('[data-baby]'):null;
-    if(b){switchBaby(b.getAttribute('data-baby'));return;}
-    if(e.target.closest&&e.target.closest('[data-babyadd]')){
-      var box=document.getElementById('babyAdd');
-      box.hidden=!box.hidden;
-      if(!box.hidden)document.getElementById('babyName').focus();
+    if(b){
+      var id=b.getAttribute('data-baby');
+      if(id===st.active)openBabyBox(true);
+      else switchBaby(id);
+      return;
     }
+    if(e.target.closest&&e.target.closest('[data-babyadd]'))openBabyBox(false);
   });
   document.getElementById('babySave').addEventListener('click',function(){
     var v=(document.getElementById('babyName').value||'').trim();
-    document.getElementById('babyName').value='';
-    document.getElementById('babyAdd').hidden=true;
+    var wasRename=renameMode;
+    closeBabyBox(); renameMode=false;
+    if(wasRename){
+      var cb=curBaby();
+      if(v&&cb&&v!==cb.name){ cb.name=v.slice(0,14); persist(); render(); toast('الاسم اتغيّر'); }
+      return;
+    }
     newBaby(v||('بيبي '+ar((st.babies||[]).length+1)));
   });
   document.getElementById('csvBtn').addEventListener('click',function(){
