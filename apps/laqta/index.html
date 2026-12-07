@@ -337,7 +337,7 @@ function checkNews(){
 
 /* ---------- data ---------- */
 function index(){
-  D.deals=D.deals.filter(function(d){if(d._x&&d.v){var t=Date.parse(d.v);if(t&&(Date.now()-t)>21600000)return false;}return true;});
+  D.deals=D.deals.filter(function(d){if(d._x&&d.v){var t=Date.parse(d.v);if(t&&(Date.now()-t)>172800000)return false;}return true;});
   oosById={};(D.oos||[]).forEach(function(o){oosById[o.id]=o;});
   D.deals.forEach(function(d){
     if(d.store&&!d.s)d.s=d.store;
