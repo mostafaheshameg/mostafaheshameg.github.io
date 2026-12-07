@@ -448,7 +448,7 @@ function settle(){
 var slip=[],tab="today",app=document.getElementById("app");
 function sq(v){var s=String(v==null?"":v).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^a-z0-9\u0600-\u06ff]+/g," ").trim();
   return s.split(" ").map(function(t){return t.replace(/^ال/,"");}).filter(Boolean).join(" ");}
-var TQ="",FAV=[],lgF="all",myLg=0,flt="all",bflt="all",WNV=3;
+var TQ="",FAV=[],lgF="all",myLg=0,flt="all",bflt="all",WNV=4;
 var LGM={};try{LGM=JSON.parse(localStorage.getItem("tawaqqa.lgm")||"{}")||{};}catch(e){LGM={};}
 function lgmHit(c){if(!c||c==="all")return;LGM[c]=(+LGM[c]||0)+1;try{var k=Object.keys(LGM);if(k.length>6){k.sort(function(x,y){return LGM[x]-LGM[y];});delete LGM[k[0]];}localStorage.setItem("tawaqqa.lgm",JSON.stringify(LGM));}catch(e){}}
 function lgmTop(){var a=Object.keys(LGM).filter(function(c){return +LGM[c]>=2;});a.sort(function(x,y){return LGM[y]-LGM[x];});return a;}
@@ -466,8 +466,8 @@ function remOn(m){return !!REM[m.id]||clubRem(m);}
 function hasBetOn(id){return (st.bets||[]).some(function(b){return (b.sel||[]).some(function(q){return q.m===id;});});}
 function ico(k){if(k==="clock")return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></svg>';return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.7 2.5H4.3L6 16.5z"/><path d="M10.2 20.3a2 2 0 0 0 3.6 0"/></svg>';}
 function remBtn(m){if(m.state!=="pre"||m.t-Date.now()<=30e3||hasBetOn(m.id))return"";var on=remOn(m);return ' <button class="star'+(on?" on":"")+'" data-rem="'+esc(m.id)+'" aria-label="تذكير">'+(on?ico("clock"):ico("bell"))+'</button>';}
-function remTick(){var now=Date.now(),ch=false,hit=null,kind="win";Object.keys(REM).forEach(function(id){var t=REM[id];if(now>t+60e3){delete REM[id];ch=true;return;}if(hasBetOn(id)){delete REM[id];ch=true;return;}if(t-now<=15*6e4&&!hit)hit=id;});
-  if(!hit){LIST.forEach(function(m){if(hit||!clubRem(m)||REMOFF[m.id]||hasBetOn(m.id)||m.state!=="pre")return;var dt=m.t-Date.now();if(dt>0&&dt<=15*6e4)hit=m.id;});}
+function remTick(){var now=Date.now(),ch=false,hit=null,kind="win";Object.keys(REM).forEach(function(id){var t=REM[id];if(now>t+60e3){delete REM[id];ch=true;return;}if(hasBetOn(id)){delete REM[id];ch=true;return;}if(t-now<=60*6e4&&!hit)hit=id;});
+  if(!hit){LIST.forEach(function(m){if(hit||!clubRem(m)||REMOFF[m.id]||hasBetOn(m.id)||m.state!=="pre")return;var dt=m.t-Date.now();if(dt>0&&dt<=60*6e4)hit=m.id;});}
   if(!hit){var sn=[];try{sn=JSON.parse(localStorage.getItem("tawaqqa.crmn")||"[]")||[];}catch(e){}
     LIST.forEach(function(m){if(hit||!clubRem(m)||!m.done||sn.indexOf(m.id)>=0)return;var bb=null;(st.bets||[]).forEach(function(x){if(bb)return;if(x.status==="pending")return;if((x.sel||[]).some(function(q){return q.m===m.id;}))bb=x;});if(!bb)return;if(Date.now()-(m.t||0)>6*36e5)return;hit=m.id;kind="set";});
     if(hit){sn.push(hit);try{localStorage.setItem("tawaqqa.crmn",JSON.stringify(sn.slice(-100)));}catch(e){}}}
@@ -574,7 +574,7 @@ function loadAppStats(){
 }
 function shareText(t){if(navigator.share){navigator.share({text:t}).catch(function(){});}else{try{navigator.clipboard.writeText(t);toast("اتنسخ النص");}catch(e){toast(t);}}}
 function whatsNew(){
-  var it=[["n","الدوري المصري الممتاز بكل مبارياته"],["n","28 بطولة ودوري: البرتغالي والهولندي والتركي والبلجيكي والاسكتلندي والبرازيلي والأرجنتيني وجنوب أفريقيا ودوري المؤتمر ودوري الأمم وأبطال أفريقيا والكونفدرالية وأمم أفريقيا وليبرتادوريس وأبطال آسيا وكأس العالم والتصفيات والوديات"],["n","أسواق جديدة: شوط أول/نهاية، هانديكاب، يكسب وشباكة نظيفة، نطاق الأهداف، أكتر شوط فيه أهداف"],["n","فلتر المباريات: الكل / مفضلتي / مباشر / مفتوحة للتوقع"],["n","فلتر حسب الدوري"],["n","نجمة المفضلة لأي فريق تتابعه"],["n","عدّاد وقت باقي على بداية المباراة"],["n","إحصائيات توقعاتك: نسبة الكسب وصافي النقاط وأطول سلسلة"],["n","فلتر توقعاتي: لسه / كسبت / خسرت"],["n","مشاركة توقعك على واتساب"],["n","تنبيه قبل مباريات فرقك المفضلة بـ 15 دقيقة"],["n","إشعار لما توقعك يتسوّى، وتنبيه لو النتيجة اتأخرت"],["n","تفضيلات: لغة وحجم خط واهتزاز وتثبيت التطبيق"],["u","شاشة تحميل المباريات"],["u","زر تحديث يدوي وبيان آخر تحديث"]];
+  var it=[["n","تذكير قبل كل ماتش بساعة، لكل ماتشاتك ومفضلاتك"],["n","شرح واضح لإزاي النقاط بتتحسب وامتى بتتقفل"],["n","الدوري المصري الممتاز بكل مبارياته"],["n","28 بطولة ودوري: البرتغالي والهولندي والتركي والبلجيكي والاسكتلندي والبرازيلي والأرجنتيني وجنوب أفريقيا ودوري المؤتمر ودوري الأمم وأبطال أفريقيا والكونفدرالية وأمم أفريقيا وليبرتادوريس وأبطال آسيا وكأس العالم والتصفيات والوديات"],["n","أسواق جديدة: شوط أول/نهاية، هانديكاب، يكسب وشباكة نظيفة، نطاق الأهداف، أكتر شوط فيه أهداف"],["n","فلتر المباريات: الكل / مفضلتي / مباشر / مفتوحة للتوقع"],["n","فلتر حسب الدوري"],["n","نجمة المفضلة لأي فريق تتابعه"],["n","عدّاد وقت باقي على بداية المباراة"],["n","إحصائيات توقعاتك: نسبة الكسب وصافي النقاط وأطول سلسلة"],["n","فلتر توقعاتي: لسه / كسبت / خسرت"],["n","مشاركة توقعك على واتساب"],["n","تنبيه قبل مباريات فرقك المفضلة بـ 15 دقيقة"],["n","إشعار لما توقعك يتسوّى، وتنبيه لو النتيجة اتأخرت"],["n","تفضيلات: لغة وحجم خط واهتزاز وتثبيت التطبيق"],["u","شاشة تحميل المباريات"],["u","زر تحديث يدوي وبيان آخر تحديث"]];
   var h='<h3>ما الجديد</h3><ul class="wn" style="padding-inline-start:18px;margin:0">';
   it.forEach(function(x){h+='<li>'+(x[0]==="n"?'<span class="nw">جديد</span> ':'<span class="nw up">اتحدّث</span> ')+esc(x[1])+'</li>';});
   h+='</ul><div class="note" style="margin-top:14px;line-height:1.7">التنبيهات بتوصل والتطبيق مفتوح أو شغّال في الخلفية القريبة.</div><button class="btn gold" data-close style="width:100%;margin-top:12px">تمام</button>';
@@ -582,7 +582,7 @@ function whatsNew(){
   try{localStorage.setItem("tawaqqa.wn",String(WNV));}catch(e){}
 }
 function ntfProv(){if(!window.MHN)return;MHN.provider(function(){var out=[];
-  LIST.forEach(function(m){if(m.state!=="pre"||!isFav(m))return;out.push({id:"ko-"+m.id,at:m.t-15*60000,title:"بعد 15 دقيقة: "+tName(m.h)+" ضد "+tName(m.a),body:"افتح توقّع واختار توقعك."});});
+  LIST.forEach(function(m){if(m.state!=="pre")return;var mine=isFav(m)||(loaded&&(st.bets||[]).some(function(b){return b.status==="pending"&&(b.sel||[]).some(function(q){return q.m===m.id;});}));if(!mine)return;out.push({id:"ko-"+m.id,at:m.t-3600000,title:"بعد ساعة: "+tName(m.h)+" ضد "+tName(m.a),body:"افتح توقّع واختار توقعك قبل ما الماتش يبدأ."});});
   if(!loaded)return out;
   var now=Date.now(),back=now-7200000;
   var bo=function(b){var q=b.sel&&b.sel[0];return (q&&+q.t)||+b.t||0;};
@@ -767,6 +767,7 @@ function viewStats(){
     var labs=(b.sel||[]).map(tqSLabel).join(" + ");
     h+='<div class="match tqb"><div class="bl"><span class="n">'+esc(labs||"توقع")+'</span><span class="'+cls+'" style="flex:none">'+txt+'</span></div><div class="note" style="margin:8px 0 0">'+tqSDate(b.t)+' · '+adg(b.stake||0)+' نقطة · أودز '+adg(Math.round((+b.odds||0)*100)/100)+'</div></div>';
   });
+  h+='<div class="tqsec">إزاي النقاط بتتحسب؟</div><div class="match"><div class="note" style="margin:0;line-height:1.9">١. كل توقع بتلعب فيه نقاط من رصيدك، وجنب كل اختيار المعامل بتاعه: الاختيار الأصعب معامله أكبر.<br>٢. لو التوقع صح بيرجعلك <b>النقاط × المعامل</b>، ولو غلط النقاط اللي لعبتها بتضيع.<br>٣. التوقع بيتقفل مع بداية الماتش ومينفعش تغيّره بعد كده، والتسوية بنتيجة الـ ٩٠ دقيقة.</div></div>';
   return h+'</div>';
 }
 var dlM=null,dlDone=false;
@@ -1449,7 +1450,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-status]")){closeSheet();statusSheet();return;}
   if(t.closest("[data-dslip]")){closeSheet();slipSheet();return;}
   var aw=t.closest("[data-aw]");if(aw){delete GW[aw.dataset.aw];aw.remove();return;}
-  var rb=t.closest("[data-rem]");if(rb){var rid=rb.dataset.rem,mm=KM[rid];if(clubRem(mm)){toast("التذكير على الفريق ده شغال من مفضلتي");return;}if(REM[rid])delete REM[rid];else if(mm){REM[rid]=mm.t;}saveRem();buzz();toast(REM[rid]?"هنفكرك قبل القفل بـ 15 دقيقة":"اتلغى التذكير");render();return;}if(t.closest("[data-crm]")){var cn=t.closest("[data-crm]").dataset.crm;if(CRM[cn])delete CRM[cn];else CRM[cn]=1;saveCrm();buzz();toast(CRM[cn]?"هنفكرك قبل كل ماتش للفريق ده":"اتقفل تذكير الفريق");render();return;}
+  var rb=t.closest("[data-rem]");if(rb){var rid=rb.dataset.rem,mm=KM[rid];if(clubRem(mm)){toast("التذكير على الفريق ده شغال من مفضلتي");return;}if(REM[rid])delete REM[rid];else if(mm){REM[rid]=mm.t;}saveRem();buzz();toast(REM[rid]?"هنفكرك قبل بداية الماتش بساعة":"اتلغى التذكير");render();return;}if(t.closest("[data-crm]")){var cn=t.closest("[data-crm]").dataset.crm;if(CRM[cn])delete CRM[cn];else CRM[cn]=1;saveCrm();buzz();toast(CRM[cn]?"هنفكرك قبل كل ماتش للفريق ده":"اتقفل تذكير الفريق");render();return;}
   var fv=t.closest("[data-fav]");if(fv){var tn=fv.dataset.fav.split("|"),on=FAV.indexOf(tn[0])>=0||FAV.indexOf(tn[1])>=0;if(on)FAV=FAV.filter(function(x){return x!==tn[0]&&x!==tn[1];});else FAV.push(tn[0],tn[1]);saveFav();buzz();toast(on?"اتشالت من المفضلة":"اتضافت للمفضلة");if(window.MHN&&MHN.enabled())MHN.check();render();return;}
   if(t.closest("[data-morelst]")){LMT+=24;render();return;}
   var ff=t.closest("[data-flt]");if(ff){flt=ff.dataset.flt;LMT=24;render();return;}
@@ -1612,37 +1613,45 @@ function tqLogin(){
 document.addEventListener("click",function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest(".mha-sheet .mha-b"):null;
   if(!b)return;
-  var tx=(b.textContent||"").trim();
-  if(tx==="دخول"){
-    var em=document.querySelector(".mha-sheet input[type=email]");
-    if(!em||!em.getClientRects().length)return;
-    ev.preventDefault();ev.stopPropagation();tqLogin();return;
-  }
-  if(tx.indexOf("المتابعة بحساب جوجل")>-1)loginWatch();
+  if((b.textContent||"").indexOf("إنشاء حساب")<0)return;
+  var pane=tqPane();if(!pane)return;
+  var pws=tqVis("input[type=password]").filter(function(x){return !x.hasAttribute("data-tq-pw2");});
+  var pw=pws[pws.length-1];if(!pw)return;
+  var c2=document.querySelector(".mha-sheet [data-tq-pw2]");
+  if(!pw.value||pw.value.length<6){ev.preventDefault();ev.stopPropagation();tqSay(tqIsPhone(pw)?"الرقم السري لازم ٦ أرقام على الأقل.":"كلمة المرور لازم ٦ حروف على الأقل.");return;}
+  if(c2&&c2.value!==pw.value){ev.preventDefault();ev.stopPropagation();tqSay(tqIsPhone(pw)?"الرقمين السريين مش زي بعض.":"كلمتين المرور مش زي بعض.");return;}
 },true);
 /* b153: وضع إنشاء حساب حقيقي في شيت الدخول */
 function tqSh(){return document.querySelector(".mha-sheet");}
 function tqVis(sel){var sh=tqSh();if(!sh)return [];return [].slice.call(sh.querySelectorAll(sel)).filter(function(x){return x.getClientRects().length;});}
 function tqMsg(t,ok){var m=document.querySelector(".mha-sheet .mha-msg");if(!m)return null;m.textContent=t;m.className="mha-msg"+(ok?" ok":"");return m;}
 function tqUpMode(){var b=tqVis("button.mha-b").filter(function(x){return (x.textContent||"").indexOf("إنشاء حساب")>-1;})[0];return !!b;}
+function tqBox(x){var r=x.getBoundingClientRect();return r.width>0&&r.height>0;}
+function tqPane(){var tl=tqVis("input[type=tel]").filter(tqBox);if(tl.length)return {k:"phone",box:tl[0]};var em=tqVis("input[type=email]").filter(tqBox);if(em.length)return {k:"mail",box:em[0]};return null;}
+function tqIsPhone(el){return ((el&&el.placeholder)||"").indexOf("الرقم السري")>=0;}
+function tqSay(t){tqMsg(t);var m=document.querySelector(".mha-sheet .mha-msg");if(m&&m.scrollIntoView){try{m.scrollIntoView({block:"center"});}catch(e){}}}
 function tqPaint(){
-  if(!tqVis("input[type=email]").length)return;
   var sh=tqSh();if(!sh)return;
+  var pane=tqPane();if(!pane)return;
   var h2=sh.querySelector("h2"),p=sh.querySelector("p");
-  var pws=tqVis("input[type=password]").filter(function(x){return !x.hasAttribute("data-tq-pw2");}),pw=pws[pws.length-1];
+  var pws=tqVis("input[type=password]").filter(function(x){return !x.hasAttribute("data-tq-pw2");});
+  var pw=pws[pws.length-1];
   var c2=sh.querySelector("[data-tq-pw2]");
   if(tqUpMode()){
     if(h2)h2.textContent="اعمل حساب جديد";
-    if(p){if(!p.getAttribute("data-tq-p"))p.setAttribute("data-tq-p",p.textContent);p.textContent="اكتب بريدك وكلمة مرور، وأكّد كلمة المرور. هنبعتلك لينك تأكيد على بريدك.";}
+    if(p){if(!p.getAttribute("data-tq-p"))p.setAttribute("data-tq-p",p.textContent);
+      p.textContent=pane.k==="phone"?"اكتب رقم موبايلك ورقم سري ٦ أرقام على الأقل، وأكّده. من غير رسايل ومن غير تكلفة.":"اكتب بريدك وكلمة مرور، وأكّد كلمة المرور. هنبعتلك لينك تأكيد على بريدك.";}
     if(!c2&&pw&&pw.parentNode){
       var i2=document.createElement("input");
-      i2.type="password";i2.setAttribute("data-tq-pw2","1");i2.placeholder="تأكيد كلمة المرور";
-      i2.setAttribute("aria-label","تأكيد كلمة المرور");i2.setAttribute("autocomplete","new-password");i2.dir="ltr";
-      i2.className=pw.className;i2.style.cssText=pw.style.cssText;
+      i2.type="password";i2.setAttribute("data-tq-pw2","1");
+      i2.placeholder=pane.k==="phone"?"تأكيد الرقم السري":"تأكيد كلمة المرور";
+      i2.setAttribute("aria-label",i2.placeholder);i2.setAttribute("autocomplete","new-password");
+      if(pane.k==="phone")i2.setAttribute("inputmode","numeric");
+      i2.dir="ltr";i2.className=pw.className;i2.style.cssText=pw.style.cssText;
       pw.parentNode.insertBefore(i2,pw.nextSibling);
     }
   }else{
-    if(h2)h2.textContent="سجّل دخولك";
+    if(h2&&h2.textContent==="اعمل حساب جديد")h2.textContent="سجّل دخولك";
     if(p&&p.getAttribute("data-tq-p"))p.textContent=p.getAttribute("data-tq-p");
     if(c2&&c2.parentNode)c2.parentNode.removeChild(c2);
   }
@@ -1661,16 +1670,6 @@ document.addEventListener("click",function(ev){
     },400);
   }
 },false);
-document.addEventListener("click",function(ev){
-  var b=ev.target&&ev.target.closest?ev.target.closest(".mha-sheet .mha-b"):null;
-  if(!b)return;
-  if((b.textContent||"").trim()!=="إنشاء حساب")return;
-  var pws=tqVis("input[type=password]").filter(function(x){return !x.hasAttribute("data-tq-pw2");}),pw=pws[pws.length-1];
-  if(!pw)return;
-  var c2=document.querySelector(".mha-sheet [data-tq-pw2]");
-  if(!pw.value||pw.value.length<6){ev.preventDefault();ev.stopPropagation();tqMsg("كلمة المرور لازم ٦ حروف على الأقل.");return;}
-  if(c2&&c2.value!==pw.value){ev.preventDefault();ev.stopPropagation();tqMsg("كلمتين المرور مش زي بعض.");return;}
-},true);
 
 setTimeout(function(){
   try{
