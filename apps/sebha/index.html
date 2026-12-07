@@ -24,10 +24,14 @@ header.top h1{font-size:19px;margin:0;font-weight:800}
 #tap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:22px;background:var(--card);border:1px solid var(--line);cursor:pointer;user-select:none;min-height:44vh;padding:16px}
 #tap:active{transform:scale(.995)}
 .dh{font-size:20px;font-weight:800;color:var(--accent)}
-.ring{width:min(200px,56vw);aspect-ratio:1;border-radius:50%;border:2px solid var(--accent);background:var(--soft);display:flex;align-items:center;justify-content:center;margin:6px 0 2px;box-shadow:inset 0 0 0 6px rgba(255,255,255,.55)}
-#num{font-size:clamp(60px,21vw,88px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-#num.one{font-size:clamp(86px,30vw,124px)}
-#num.len3{font-size:clamp(46px,16vw,66px)}
+.ring{position:relative;width:min(200px,56vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;margin:6px 0 2px}
+.ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--soft)}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4.5}
+.ring .track{stroke:#d8ece8}
+.ring .bar{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289;transition:stroke-dashoffset .18s ease}
+#num{position:relative;font-size:clamp(52px,22vw,84px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#num.len3{font-size:clamp(44px,17vw,62px)}
 .sub{font-size:13px;color:var(--ink2);line-height:1.8}
 .row{display:flex;gap:10px}
 .stat{flex:1;background:var(--soft);border-radius:14px;padding:10px 12px;text-align:center}
@@ -53,7 +57,13 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
 
   <div id="tap" role="button" tabindex="0" aria-label="اضغط للتسبيح">
     <div class="dh" id="dhTxt">سبحان الله</div>
-    <div class="ring"><div id="num">٠</div></div>
+    <div class="ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="track" cx="50" cy="50" r="46"/>
+        <circle class="bar" id="arc" cx="50" cy="50" r="46"/>
+      </svg>
+      <div id="num">٠</div>
+    </div>
     <div class="sub" id="of">من ٣٣</div>
   </div>
 
@@ -102,7 +112,12 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
   }
   function render(){
     var numEl=document.getElementById("num");var numTxt=ar(st.n);numEl.textContent=numTxt;
-    numEl.className=numTxt.length===1?"one":(numTxt.length>2?"len3":"");
+    numEl.className=numTxt.length>2?"len3":"";
+    var arcEl=document.getElementById("arc");
+    if(arcEl){var circ=289,goal=st.tg>0?st.tg:33;
+      var prog=st.tg>0?(st.n/goal):((st.n%33)/33);
+      if(prog<0)prog=0;if(prog>1)prog=1;
+      arcEl.style.strokeDashoffset=String(circ*(1-prog));}
     document.getElementById("of").textContent=st.tg>0?("من "+ar(st.tg)):"حر";
     document.getElementById("dhTxt").textContent=DH[st.dh]||DH[0];
     document.getElementById("today").textContent=ar(st.today||0);
