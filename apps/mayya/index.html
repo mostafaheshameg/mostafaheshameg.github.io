@@ -110,9 +110,10 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 (function(){
 var KEY="mayya.v1",st={goal:8,ml:250,log:{}};
 var editDay=null,lastAdd=null,rangeMode=7;var wx=null;
+var remDone={};
 var DN=["أحد","اتنين","تلات","أربع","خميس","جمعة","سبت"];
-function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){if(+o.goal>0&&+o.goal<=40)st.goal=+o.goal;if(+o.ml>=50&&+o.ml<=2000)st.ml=+o.ml;if(o.log&&typeof o.log==="object")st.log=o.log;}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){if(+o.goal>0&&+o.goal<=40)st.goal=+o.goal;if(+o.ml>=50&&+o.ml<=2000)st.ml=+o.ml;if(o.log&&typeof o.log==="object")st.log=o.log;if(o.rem&&typeof o.rem==="object"){st.rem={on:!!o.rem.on,times:Array.isArray(o.rem.times)?o.rem.times:defTimes()};}if(o.remDone&&typeof o.remDone==="object")remDone=o.remDone;}}catch(e){}}
+function save(){try{var o=JSON.parse(JSON.stringify(st));o.remDone=remDone;localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
 function num(v){var s=String(v||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776;}).replace(/[^0-9]/g,"");return s?parseInt(s,10):0;}
 function key(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
@@ -162,6 +163,30 @@ function importLog(file){
   };
   r.readAsText(file);
 }
+function defTimes(){var a=[];for(var h=9;h<=21;h+=2)a.push(("0"+h).slice(-2)+":00");return a;}
+function hhmm(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+function notifyMe(m){
+  try{if(window.Notification&&Notification.permission==="granted"){new Notification("ميّة",{body:m});return true;}}catch(e){}
+  return false;
+}
+function checkRem(){
+  try{
+    if(!st.rem||!st.rem.on)return;
+    var t=key(new Date()),c=cnt(t);
+    if(c>=st.goal)return;
+    var now=hhmm(),done=remDone[t]||[];
+    (st.rem.times||[]).forEach(function(slot){
+      if(!slot||done.indexOf(slot)>-1)return;
+      if(now>=slot){
+        var ok=notifyMe("وقت كوباية ميّة. شربت "+ai(c)+" من "+ai(st.goal)+" النهارده.");
+        done.push(slot);remDone[t]=done;
+        try{var o=JSON.parse(JSON.stringify(st));o.remDone=remDone;localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+        if(!ok)myToast("وقت كوباية ميّة");
+      }
+    });
+    remDone[t]=done;
+  }catch(e){}
+}
 function suggestByWeather(){
   if(!navigator.geolocation){myToast("متصفحك مش بيدعم تحديد الموقع");return;}
   myToast("بنجيب درجة الحرارة عندك");
@@ -208,7 +233,11 @@ function render(){
  if(any)h+='<div class="hint" style="margin:8px 0 0;text-align:center">متوسط الأسبوع: '+ai((Math.round(wsum/7*10)/10).toString().replace(".","٫"))+' كوباية في اليوم · دوس على أي يوم تعدّله</div>';
  if(editDay){var ed=new Date(editDay+"T12:00:00");h+='<div class="drow"><span>'+DN[ed.getDay()]+' '+ai(ed.getDate())+'/'+ai(ed.getMonth()+1)+'</span><button type="button" data-dm="1" aria-label="أقل">−</button><b>'+ai(cnt(editDay))+'</b><button type="button" data-dp="1" aria-label="أكتر">+</button><button type="button" class="ok" data-ddone="1">تم</button></div>';}
  h+='</div>';
- h+='<details class="step"><summary><span>إعدادات الهدف</span><span class="ss">'+mhPlural(ai(st.goal),'كوباية واحدة','كوبايتين','كوبايات','كوباية')+' · '+ai(st.ml)+' مل</span><i class="ch"></i></summary><div class="sb"><div class="gpreset" role="group" aria-label="هدف جاهز"><span>هدف جاهز:</span><button type="button" data-gp="6">٦</button><button type="button" data-gp="8">٨</button><button type="button" data-gp="10">١٠</button><button type="button" data-gp="12">١٢</button><button type="button" data-gp="15">١٥</button></div><div class="g2"><div><label for="goal">هدفك (كوباية)</label><input id="goal" inputmode="numeric" dir="ltr" value="'+ai(st.goal)+'"></div><div><label for="ml">حجم الكوباية (مل)</label><input id="ml" inputmode="numeric" dir="ltr" value="'+ai(st.ml)+'"></div></div><div class="hint">الهدف والحجم بتحددهم إنت. ده عدّاد بس، مش نصيحة طبية.</div><div class="hint" style="margin-top:10px"><b>هدف حسب الجو:</b> لو الجو حر نرفع هدفك كوبايتين.</div><div class="gpreset" style="margin-top:6px"><button type="button" data-weather="1">اقترح هدف حسب الجو</button></div><div class="hint" style="margin-top:10px"><b>نسخة احتياطية:</b> صدّر سجلك في ملف وارجعه على أي جهاز.</div><div class="gpreset" style="margin-top:6px"><button type="button" data-export="1">صدّر سجلك</button><button type="button" data-importbtn="1">استورد ملف</button></div><input id="impFile" type="file" accept="application/json,.json" hidden></div></details>';
+ h+='<div class="card" style="gap:8px"><h2>تذكير الشرب</h2><p class="hint" style="margin:0">'+(st.rem&&st.rem.on?('شغال · '+ai((st.rem.times||[]).length)+' تذكير في اليوم من ٩ الصبح لـ٩ بالليل'):'هنفكّرك لو لسه مكمّلتش هدفك. تقدر تقفله في أي وقت.')+'</p><div class="gpreset" style="margin:0"><button type="button" data-rem="1">'+(st.rem&&st.rem.on?'اقفل التذكير':'شغّل التذكير')+'</button><button type="button" data-remtest="1">اختبر التذكير</button></div></div>';
+ h+='<details class="step"><summary><span>إعدادات الهدف</span><span class="ss">'+mhPlural(ai(st.goal),'كوباية واحدة','كوبايتين','كوبايات','كوباية')+' · '+ai(st.ml)+' مل</span><i class="ch"></i></summary><div class="sb"><div class="gpreset" role="group" aria-label="هدف جاهز"><span>هدف جاهز:</span><button type="button" data-gp="6">٦</button><button type="button" data-gp="8">٨</button><button type="button" data-gp="10">١٠</button><button type="button" data-gp="12">١٢</button><button type="button" data-gp="15">١٥</button></div><div class="g2"><div><label for="goal">هدفك (كوباية)</label><input id="goal" inputmode="numeric" dir="ltr" value="'+ai(st.goal)+'"></div><div><label for="ml">حجم الكوباية (مل)</label><input id="ml" inputmode="numeric" dir="ltr" value="'+ai(st.ml)+'"></div></div><div class="hint">الهدف والحجم بتحددهم إنت. ده عدّاد بس، مش نصيحة طبية.</div><div class="hint" style="margin-top:10px"><b>تذكير الشرب:</b> '+(st.rem&&st.rem.on?('شغال · '+ai((st.rem.times||[]).length)+' مرة في اليوم'):'مقفول')+'</div>'
+'<div class="gpreset" style="margin-top:6px"><button type="button" data-rem="1">'+(st.rem&&st.rem.on?'اقفل التذكير':'شغّل التذكير')+'</button>'
++'<button type="button" data-rempreset="120">كل ساعتين</button><button type="button" data-rempreset="180">كل ٣ ساعات</button></div>'
+'<div class="hint" style="margin-top:10px"><b>هدف حسب الجو:</b> لو الجو حر نرفع هدفك كوبايتين.</div><div class="gpreset" style="margin-top:6px"><button type="button" data-weather="1">اقترح هدف حسب الجو</button></div><div class="hint" style="margin-top:10px"><b>نسخة احتياطية:</b> صدّر سجلك في ملف وارجعه على أي جهاز.</div><div class="gpreset" style="margin-top:6px"><button type="button" data-export="1">صدّر سجلك</button><button type="button" data-importbtn="1">استورد ملف</button></div><input id="impFile" type="file" accept="application/json,.json" hidden></div></details>';
  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
@@ -221,7 +250,29 @@ document.addEventListener("click",function(ev){
  var b=ev.target.closest&&ev.target.closest("button");if(!b)return;var t=key(new Date());
  if(b.hasAttribute("data-p")){lastAdd={k:t,prev:cnt(t)};st.log[t]=Math.min(99,cnt(t)+1);save();render();return;}
  if(b.hasAttribute("data-undo")&&lastAdd){var pv=lastAdd.prev;if(pv)st.log[lastAdd.k]=pv;else delete st.log[lastAdd.k];lastAdd=null;save();render();myToast("اتشالت الكوباية");return;}
- if(b.hasAttribute("data-weather")){suggestByWeather();return;}
+ if(b.hasAttribute("data-rem")){
+      if(!st.rem)st.rem={on:false,times:defTimes()};
+      st.rem.on=!st.rem.on;
+      if(st.rem.on){
+        try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission();}catch(e){}
+        if(!st.rem.times||!st.rem.times.length)st.rem.times=defTimes();
+      }
+      save();render();checkRem();myToast(st.rem.on?"التذكير اتفعّل":"التذكير اتقفل");return;
+    }
+    var rp=b.getAttribute("data-rempreset");
+    if(rp){
+      var step=+rp||120,a=[];
+      for(var hh=9;hh<=21;hh+=(step/60))a.push(("0"+Math.round(hh)).slice(-2)+":00");
+      st.rem={on:true,times:a};
+      try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission();}catch(e){}
+      save();render();myToast("التذكير اتفعّل");return;
+    }
+    if(b.hasAttribute("data-remtest")){
+      var okT=notifyMe("دي تجربة. أول ما توصل لهدفك في اليوم مش هنبعتلك.");
+      myToast(okT?"بعتنا إشعار تجربة":"الإشعارات مش مسموحة من المتصفح");
+      return;
+    }
+    if(b.hasAttribute("data-weather")){suggestByWeather();return;}
     if(b.hasAttribute("data-wxapply")&&wx&&wx.sug>0){st.goal=wx.sug;wx=null;save();render();myToast("الهدف بقى "+ai(st.goal)+" كوبايات");return;}
     if(b.hasAttribute("data-share")){shareToday();return;}
  if(b.hasAttribute("data-sharestreak")){shareStreak();return;}
@@ -234,7 +285,7 @@ document.addEventListener("click",function(ev){
 document.addEventListener("change",function(ev){var e=ev.target;if(e.id==="impFile"){var f=e.target.files&&e.target.files[0];if(f)importLog(f);return;}if(e.id==="goal"){var g=num(e.value);if(g>=1&&g<=40)st.goal=g;save();render();}if(e.id==="ml"){var m=num(e.value);if(m>=50&&m<=2000)st.ml=m;save();render();}});
 function applyCloud(o){if(o&&typeof o==="object"){if(+o.goal>0&&+o.goal<=40)st.goal=+o.goal;if(+o.ml>=50&&+o.ml<=2000)st.ml=+o.ml;if(o.log&&typeof o.log==="object")st.log=o.log;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}render();}}
 window.addEventListener("online",function(){if(window.MHAuth){try{MHAuth.save();}catch(e){}}});
-load();render();
+load();render();checkRem();setInterval(checkRem,60000);
 window.addEventListener("load",function(){if(window.MHAuth){try{MHAuth.init({appId:"mayya",getData:function(){return st;},applyData:applyCloud});if(window.MHAdmin){MHAdmin.init({appId:"mayya"});}}catch(e){}}});
 window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
 })();
@@ -292,6 +343,7 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
     });
   }
   function card(){
+    return;
     var wrap=document.querySelector('.wrap');
     if(!wrap||document.getElementById('myNtf'))return;
     var box=document.createElement('div');box.id='myNtf';
