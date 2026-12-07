@@ -185,6 +185,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 <div class="card">
   <div class="chead"><h2>آخر ٧ أيام</h2><span class="pill" id="barsPill">رضعات</span></div>
   <div class="bars" id="bars"></div>
+  <div class="hint" id="barsEmpty" hidden style="margin-top:6px">لسه مفيش رضعات مسجلة في آخر ٧ أيام. أول ما تسجّل هتلاقي الشرايط هنا.</div>
 </div>
 
 <div class="card">
@@ -341,6 +342,8 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
       if(c>max)max=c;
       days.push({k:k,c:c,lb:['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'][d.getDay()]});
     }
+    var feedsWeek=days.reduce(function(a,x){return a+x.c;},0);
+    var be=document.getElementById('barsEmpty'); if(be) be.hidden=feedsWeek>0;
     document.getElementById('bars').innerHTML=days.map(function(x){
       var h=x.c?Math.max(8,Math.round(x.c/max*72)):4;
       return '<div class="bcol"><span class="bn">'+(x.c?ar(x.c):'')+'</span><span class="bbar'+(x.c?' on':'')+'" style="height:'+h+'px"></span><span class="bd">'+x.lb+'</span></div>';
