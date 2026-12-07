@@ -255,8 +255,9 @@ var SYN={"تخفيضات":"","تخفيض":"","خصومات":"","خصم":"","عر
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function money(n){var v=Number(n)||0;var s=(Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:v%1?2:0});return s;}
 function priceHtml(d){
+  var hasOld=(typeof d.o==="number"&&d.o>d.p);
   return '<span class="price">'+money(d.p)+' <small>ج.م</small></span>'+
-         '<span class="old">'+money(d.o)+' ج.م</span>';
+         (hasOld?'<span class="old">'+money(d.o)+' ج.م</span>':'');
 }
 function arDate(iso){
   var M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
@@ -520,7 +521,7 @@ function heroCard(d){
       '<h3>'+esc(d.t)+'</h3><div class="prices">'+priceHtml(d)+'</div>'+
       '<span class="store-pill">'+esc(storeName[d.s]||d.s)+'</span></div>'+
     '</div>'+
-    '<div class="foot"><span>وفّرت '+money(d.o-d.p)+' ج.م</span><span class="go">شوف العرض ›</span></div>'+
+    '<div class="foot"><span>وفّرت '+money((d.o>d.p?d.o-d.p:0))+' ج.م</span><span class="go">شوف العرض ›</span></div>'+
   '</a>';
 }
 
@@ -655,7 +656,7 @@ function vCheap(){
 function vSaved(){
   var list=state.saved.map(deal).filter(Boolean);
   if(!list.length)return empty("لسه محفظتش حاجة","دوس على القلب في أي عرض وهتلاقيه هنا.","<a class=\"btn-ghost\" href=\"#/\">اتفرج على العروض</a>");
-  var save=list.reduce(function(s,d){return s+(d.o-d.p);},0);
+  var save=list.reduce(function(s,d){return s+(d.o>d.p?d.o-d.p:0);},0);
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">اللي يهمني</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>';
   h+='<div class="legal" style="margin:10px 0 14px;display:flex;align-items:center;gap:10px">'+
@@ -678,7 +679,7 @@ function vCompare(){
     return '<div class="c"><div class="ph">'+(d.img?'<img alt="" src="'+esc(d.img)+'">':'')+'</div>'+
       '<div class="k">العرض</div><div class="v" style="font-size:12.5px;font-weight:600;line-height:1.4">'+esc(d.t)+'</div>'+
       '<div class="k">السعر</div><div class="v'+(d.p===minP?" best":"")+'">'+money(d.p)+' ج.م'+(d.p===minP?" · أرخص":"")+'</div>'+
-      '<div class="k">قبل الخصم</div><div class="v">'+money(d.o)+' ج.م</div>'+
+      '<div class="k">قبل الخصم</div><div class="v">'+(d.o>d.p?money(d.o)+' ج.م':'—')+'</div>'+
       '<div class="k">الخصم</div><div class="v'+(d.pct===maxPct?" best":"")+'">-'+d.pct+'%</div>'+
       '<div class="k">المتجر</div><div class="v">'+esc(storeName[d.s]||d.s)+'</div>'+
       '<a class="btn-ghost" style="display:block;text-align:center;margin-top:8px" href="#/d/'+encodeURIComponent(d.id)+'">التفاصيل</a>'+
@@ -898,7 +899,7 @@ document.addEventListener("click",function(e){
     e.preventDefault();e.stopPropagation();
     var d=deal(s.getAttribute("data-share"));
     var url=location.origin+location.pathname+"#/d/"+d.id+"?n="+encodeURIComponent((d.t||"").slice(0,60));
-    var txt="لقطة: "+d.t+" — "+money(d.p)+" ج.م بدل "+money(d.o)+" ج.م (-"+d.pct+"%)";
+    var txt=(d.o>d.p)?("لقطة: "+d.t+" — "+money(d.p)+" ج.م بدل "+money(d.o)+" ج.م (-"+d.pct+"%)"):("لقطة: "+d.t+" — "+money(d.p)+" ج.م");
     if(navigator.share){navigator.share({title:"لقطة",text:txt,url:url}).catch(function(){});}
     else if(navigator.clipboard){navigator.clipboard.writeText(txt+"\n"+url).then(function(){toast("اتنسخ اللينك");});}
     else{window.open("https://wa.me/?text="+encodeURIComponent(txt+" "+url),"_blank");}
