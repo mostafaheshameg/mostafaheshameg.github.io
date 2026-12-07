@@ -55,7 +55,8 @@ header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
 .bcol .bd{font-size:10px;color:var(--ink3);font-weight:700}
 .bcol .bn{font-size:11px;font-weight:800;color:var(--ink2)}
 .wrow{display:flex;gap:8px;align-items:center}
-.wrow input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink);text-align:center}
+.wrow .btn{flex:0 0 auto}
+.wrow input{flex:1 1 0;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink);text-align:center}
 .wrow input:focus{outline:2px solid var(--soft);border-color:var(--accent)}
 .btn{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .btn.ghost{background:#fff;color:var(--accent)}
@@ -209,7 +210,8 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     var tsl=document.getElementById('tSleepLb');
     if(ts>=60){document.getElementById('tSleep').textContent=ar(String(Math.round(ts/6)/10).replace('.','٫'));tsl.textContent='ساعة نوم';}
     else{document.getElementById('tSleep').textContent=ar(Math.round(ts));tsl.textContent='دقيقة نوم';}
-    document.getElementById('todayPill').textContent=ar(st.logs.filter(function(e){return dkey(new Date(e.t))===today;}).length)+' تسجيل';
+    var todayN=st.logs.filter(function(e){return dkey(new Date(e.t))===today;}).length;
+    document.getElementById('todayPill').textContent=todayN?ar(todayN)+' تسجيل':'لسه مفيش تسجيل';
 
     var days=[],max=1;
     /* النهارده أول عمود: في RTL أول عنصر بيقع على اليمين، فالنهارده يبان يمين والتاريخ بيرجع لليسار */
