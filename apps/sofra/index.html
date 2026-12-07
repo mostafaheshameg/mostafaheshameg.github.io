@@ -100,7 +100,7 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
 </section>
 
 <section class="card">
-  <div class="chead"><h2>قايمة المشتريات</h2><span class="pill" id="listPill">٠ من ٠</span></div>
+  <div class="chead"><h2>قايمة المشتريات</h2><span class="pill" id="listPill" hidden></span></div>
   <div id="list"></div>
   <p class="empty" id="listEmpty" hidden>لسه مفيش أكلات في الخطة. اختار أكلة من فوق والقايمة هتتكوّن لوحدها.</p>
 </section>
@@ -235,7 +235,9 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
     });
     box.innerHTML=html;
     document.getElementById('listEmpty').hidden=!!total;
-    document.getElementById('listPill').textContent=ar(done)+' من '+ar(total);
+    var lp=document.getElementById('listPill');
+    lp.hidden=!total;lp.style.display=total?'':'none';
+    lp.textContent=total?(ar(done)+' من '+ar(total)):'';
   }
 
   /* ---------- sheets ---------- */
