@@ -431,7 +431,6 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   document.getElementById('sleepBtn').addEventListener('click',function(){
     if(st.sleepStart){
       var mins=Math.max(1,Math.round((Date.now()-st.sleepStart)/60000));
-      st.logs.push({t:st.sleepStart,k:'sleep',dur:mins});
       var startT=st.sleepStart,e2={t:startT,k:'sleep',dur:mins},meta2=takeMeta();
       for(var mk2 in meta2)e2[mk2]=meta2[mk2];
       st.sleepStart=0;st.logs.push(e2);
