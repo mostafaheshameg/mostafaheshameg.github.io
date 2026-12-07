@@ -58,6 +58,15 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 16px);inset-inline:0;display:flex;justify-content:center;z-index:60;pointer-events:none}.toast div{background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;pointer-events:none;display:flex;gap:10px;align-items:center}.toast button{background:none;border:0;color:#f0b429;font-family:inherit;font-weight:700;font-size:13px;padding:6px;cursor:pointer;pointer-events:auto}
 .site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:11px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
 .site-foot a{display:inline-block;padding:14px 10px;margin:-14px -10px;color:inherit}
+
+/* --- taqseet header patch --- */
+header.top{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+header.top .brand{flex:1 1 auto;min-width:0}
+header.top .brand>div{min-width:0}
+header.top .brand h1{white-space:nowrap}
+header.top>p{flex:0 0 100%;font-size:12.5px;line-height:1.5;margin:2px 0 0;color:var(--ink2,#5c6a62)}
+header.top+.mhshare{width:auto!important;max-width:max-content;margin:8px 0 0 auto!important;display:inline-flex!important}
+@media (max-width:360px){header.top .mark{width:40px;height:40px}header.top>p{font-size:12px}}
 </style>
 <style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}.site-foot{font-size:12.5px}</style><style id="fs13">.grid2 label{font-size:13px!important}</style><style>/* footer-fix */
 footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
@@ -511,5 +520,10 @@ load();render();
 })();
 </script>
 <script src="/mh-tools.js"></script>
+<script>(function(){function fix(){var hd=document.querySelector('header.top');if(!hd)return false;var ok=true;
+var p=hd.querySelector('.brand p');if(p&&p.parentNode!==hd){hd.appendChild(p);}else if(!p){ok=false;}
+var sh=hd.querySelector('.mhshare');if(sh&&sh.parentNode===hd){hd.parentNode.insertBefore(sh,hd.nextSibling);}else if(!sh){ok=false;}
+return ok;}
+if(!fix()){var n=0,t=setInterval(function(){if(fix()||++n>40)clearInterval(t);},150);}})();</script>
 </body>
 </html>
