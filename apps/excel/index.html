@@ -4,6 +4,7 @@
 <!-- v43-v46: الماكسل + تحدي الدقيقتين + اتدرب على شيتك + محاكي الشغل + إحصائياتي -->
 <!-- v44: تحدي الدقيقتين اليومي + اتدرب على شيتك -->
 <head>
+<script src="/mh-digits.js?v=23"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Mostafa Hesham">
@@ -1882,7 +1883,7 @@ function msView(){
 }
 function msPlan(){
  view="msPlan";head("اتدرب على شيتك");$("#back").style.display="";
- var h='<div class="card"><h3>شيتك جاهز ✓</h3><div class="sub">اتعرفت على '+msProf.cols.length+' أعمدة و'+msProf.rows.length+' صفوف'+(msProf.trimmed?' (عرضت أول 8 صفوف و6 أعمدة بس)':'')+'. عملتلك <b>'+msEx.length+' تمارين</b> على بياناتك:</div></div>'
+ var h='<div class="card"><h3>شيتك جاهز ✓</h3><div class="sub">اتعرفت على '+mhPlural(msProf.cols.length,'عمود واحد','عمودين','أعمدة','عمود')+' و'+mhPlural(msProf.rows.length,'صف واحد','صفين','صفوف','صف')+(msProf.trimmed?' (عرضت أول 8 صفوف و6 أعمدة بس)':'')+'. عملتلك <b>'+msEx.length+' تمارين</b> على بياناتك:</div></div>'
  +msGridHtml()
  +'<div class="card">'+msEx.map(function(x,i){return '<div class="sub" style="margin-top:4px">'+(i+1)+'. '+esc(x.ask)+'</div>';}).join("")+'</div>'
  +'<button class="btn" id="msStart">ابدأ التمارين</button>';
@@ -2207,7 +2208,7 @@ if(view==="home")window.home();
 v45Hash();
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=22" defer></script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script>
 <script src="../mh-ads.js" defer></script>
 <script>
 /* ---------- تحدي الصيغة اليومي ---------- */

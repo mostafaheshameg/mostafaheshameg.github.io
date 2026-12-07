@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/mh-digits.js?v=23"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>كتابي: تابع قرايتك صفحة بصفحة</title>
@@ -139,7 +140,7 @@ function addPages(id,n){
   b.read+=n;
   var d=today();S.log[d]=(+S.log[d]||0)+n;
   if(b.read>=b.total&&!b.fin){b.fin=Date.now();toast("خلصت «"+b.t+"»")}
-  else toast("+ "+ar(n)+" صفحة");
+  else toast("+ "+mhPlural(n,'صفحة واحدة','صفحتين','صفحات','صفحة'));
   save();render();
 }
 

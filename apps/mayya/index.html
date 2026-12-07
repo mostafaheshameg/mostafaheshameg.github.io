@@ -2,6 +2,7 @@
 <!-- © ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة. -->
 <html lang="ar" dir="rtl">
 <head>
+<script src="/mh-digits.js?v=23"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ميّه - سجّل شرب الميّه كل يوم</title>
@@ -150,8 +151,6 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
 <script src="/mh-notify.js?v=4" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=22" defer></script>
-
 <style id="my-pro-css">
 #myGoalQuick{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;max-width:360px}
 #myGoalQuick span{font-size:.86rem;opacity:.75}
@@ -196,7 +195,7 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
       var mm=M();if(!mm)return;
       var g=mm.st.goal+(+b.dataset.g);
       if(g<1||g>40){toast('الهدف من ١ لـ٤٠ كوباية');return}
-      mm.st.goal=g;mm.save();mm.render();toast('الهدف بقى '+mm.ai(g)+' كوباية');
+      mm.st.goal=g;mm.save();mm.render();toast('الهدف بقى '+mhPlural(g,'كوباية واحدة','كوبايتين','كوبايات','كوباية'));
     });
   }
   function card(){

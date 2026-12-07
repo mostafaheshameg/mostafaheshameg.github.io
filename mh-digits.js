@@ -1,4 +1,4 @@
-/* mh-digits.js v22 : Arabic/Persian digits and separators typed into number fields become Latin digits.
+/* mh-digits.js v23 : Arabic/Persian digits and separators typed into number fields become Latin digits.
    Covers inputs and textareas. A field counts as numeric from its own hints (type, inputmode,
    min/max/pattern/data-num) or from a value made only of digits and separators, so a name or a
    note that merely contains Arabic digits is left alone.
@@ -334,7 +334,23 @@
       }, 60);
     }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   } catch (e) {}
-  window.MHDigits = { deAr: deAr, guardPass: guardPass };
+
+  /* ---------- v23: Arabic counting for counters and labels ----------
+     «١ أكلات» and «٥ دقيقة» are both wrong Arabic. One helper decides the form:
+     one / two carry the count themselves, 0 and 3-10 take the few form, 11+ the many form.
+       mhPlural(1,'أكلة واحدة','أكلتين','أكلات','أكلة')  -> «أكلة واحدة»
+       mhPlural(4,'أكلة واحدة','أكلتين','أكلات','أكلة')  -> «٤ أكلات»
+       mhPlural(12,'أكلة واحدة','أكلتين','أكلات','أكلة') -> «١٢ أكلة»
+     The number is printed in Arabic-Indic digits. */
+  function mhPlural(n, one, two, few, many) {
+    n = Math.abs(parseInt(n, 10) || 0);
+    if (n === 1) return one;
+    if (n === 2) return two;
+    var s = String(n).replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 1632 - 48); });
+    return s + ' ' + (n <= 10 ? few : many);
+  }
+  window.mhPlural = mhPlural;
+  window.MHDigits = { deAr: deAr, guardPass: guardPass, plural: mhPlural };
 
   document.addEventListener("input", function (e) {
     var t = e.target;

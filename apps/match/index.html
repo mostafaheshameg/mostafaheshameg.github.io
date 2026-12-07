@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/mh-digits.js?v=23"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ماتش كورة | لعبة كورة قدم مصرية</title>
@@ -3024,7 +3025,7 @@ function endMatch(){
     str.cur++; if(str.cur>str.best) str.best=str.cur;
     var strBonus=Math.min(str.cur,5)*5;
     addCredits(strBonus);
-    flash('سلسلة الحارة: '+str.cur+' ورا بعض! +'+strBonus+' نقطة');
+    flash('سلسلة الحارة: '+str.cur+' ورا بعض! +'+mhPlural(strBonus,'نقطة واحدة','نقطتين','نقاط','نقطة'));
   } else if(st.my<st.op){ str.cur=0; }
   saveStreak(str); renderStreak();
   payReturnBonus();
@@ -4320,7 +4321,8 @@ if('serviceWorker' in navigator){
 }
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script><script src="/mh-digits.js?v=22" defer></script><script src="../mh-ads.js" defer></script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script>
+<script src="../mh-ads.js" defer></script>
 <script src="/mh-notify.js?v=4" defer></script>
 <script src="/mh-admin.js?v=2" defer></script>
 

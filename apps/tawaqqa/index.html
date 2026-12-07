@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/mh-digits.js?v=23"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>توقّع | لعبة توقعات كورة مجانية بالنقاط</title>
@@ -486,7 +487,7 @@ function susRing(m){var r=susLeft(m);if(!r)return"";var c=2*Math.PI*8,off=c*(1-r
 function susTick(){document.querySelectorAll(".bf").forEach(function(e){if(Date.now()-(+e.getAttribute("data-g"))>8000)e.remove();});document.querySelectorAll(".gf").forEach(function(e){if(Date.now()-(+e.getAttribute("data-g"))>8000)e.remove();});var els=document.querySelectorAll(".sus"),exp=false,c=2*Math.PI*8;els.forEach(function(e){var r=90-(Date.now()-(+e.getAttribute("data-g")))/1000;if(r<=0){exp=true;return;}var t=e.querySelector(".st"),sr=e.querySelector(".sr");if(t)t.textContent=Math.ceil(r)+" ث";if(sr)sr.setAttribute("stroke-dashoffset",(c*(1-r/90)).toFixed(2));});if(exp&&!sheet)render();}
 setInterval(susTick,1000);
 function lockChip(t){var d=t-Date.now();if(d<=30e3||d>6*36e5)return"";var m=Math.max(1,Math.round(d/6e4));var tx=m<60?m+" د":(Math.floor(m/60)+" س"+(m%60?" "+(m%60)+" د":""));return '<span class="cd" style="color:#f6c54d;white-space:nowrap">بتقفل بعد '+tx+'</span>';}
-function cdText(t){var d=t-Date.now();if(d<=0||d>48*36e5)return"";var m=Math.round(d/6e4);if(m<60)return"بعد "+m+" دقيقة";var h=Math.floor(m/60);return h===1?"بعد ساعة":h===2?"بعد ساعتين":h<=10?"بعد "+h+" ساعات":"بعد "+h+" ساعة";}
+function cdText(t){var d=t-Date.now();if(d<=0||d>48*36e5)return"";var m=Math.round(d/6e4);if(m<60)return"بعد "+mhPlural(m,'دقيقة واحدة','دقيقتين','دقائق','دقيقة');var h=Math.floor(m/60);return h===1?"بعد ساعة":h===2?"بعد ساعتين":h<=10?"بعد "+h+" ساعات":"بعد "+h+" ساعة";}
 var STD={},stdOpen=false;
 function loadStd(lg){var c=STD[lg];if(c&&Date.now()-(c.t||0)<6e5)return;STD[lg]={loading:true,t:Date.now()};
   fetch("https://site.api.espn.com/apis/v2/sports/soccer/"+lg+"/standings").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){var gs=(d.children||[]).map(function(ch){return {name:ch.name||"",rows:((ch.standings&&ch.standings.entries)||[]).map(function(e){var s={};(e.stats||[]).forEach(function(x){s[x.name]=x.displayValue;});return {n:e.team.displayName,logo:(e.team.logos&&e.team.logos[0]&&e.team.logos[0].href)||"",rank:+s.rank||0,p:s.gamesPlayed||"0",gd:s.pointDifferential||"0",pts:s.points||"0"};}).sort(function(a,b){return a.rank-b.rank;})};}).filter(function(g){return g.rows.length;});STD[lg]={groups:gs,rows:gs.length?1:0,t:Date.now(),empty:!gs.length};render();}).catch(function(){STD[lg]={err:true,t:Date.now()};render();});}
@@ -956,7 +957,7 @@ function viewFriends(){
   if(FR.err)return h+'<div class="match" style="text-align:center"><b>تعذر تحميل الشلل</b><div class="note">جرّب تاني بعد شوية.</div><button class="btn" data-lgretry style="margin-top:8px">إعادة المحاولة</button></div>';
   if(!FR.list.length)return h+'<div class="match" style="text-align:center"><b>لسه مفيش شلل</b><div class="note">اعمل شلة وابعت الكود لصحابك.</div></div>';
   FR.list.forEach(function(l){var op=FR.open===l.code;
-    h+='<div class="match lgc"><div class="mt"><span>'+l.n+' لاعب'+(l.mine?' · إنت صاحب الشلة':'')+'</span><span class="code" dir="ltr">'+esc(l.code)+'</span></div><div style="font-weight:800;font-size:16px;margin:4px 0"><bdi>'+esc(l.name)+'</bdi></div><div class="row" style="gap:6px"><button class="btn gold" data-lgopen="'+esc(l.code)+'" style="flex:1;height:38px">'+(op?"إخفاء":"الترتيب")+'</button><button class="btn" data-lgshare="'+esc(l.code)+'" style="flex:1;height:38px">ادعي</button><button class="btn" data-lgchal="'+esc(l.code)+'" style="flex:1;height:38px">تحدّي</button><button class="btn" data-lgleave="'+esc(l.code)+'" style="flex:none;height:38px;padding:0 12px">خروج</button></div>';
+    h+='<div class="match lgc"><div class="mt"><span>'+mhPlural(l.n,'لاعب واحد','لاعبين','لاعبين','لاعب')+(l.mine?' · إنت صاحب الشلة':'')+'</span><span class="code" dir="ltr">'+esc(l.code)+'</span></div><div style="font-weight:800;font-size:16px;margin:4px 0"><bdi>'+esc(l.name)+'</bdi></div><div class="row" style="gap:6px"><button class="btn gold" data-lgopen="'+esc(l.code)+'" style="flex:1;height:38px">'+(op?"إخفاء":"الترتيب")+'</button><button class="btn" data-lgshare="'+esc(l.code)+'" style="flex:1;height:38px">ادعي</button><button class="btn" data-lgchal="'+esc(l.code)+'" style="flex:1;height:38px">تحدّي</button><button class="btn" data-lgleave="'+esc(l.code)+'" style="flex:none;height:38px;padding:0 12px">خروج</button></div>';
     if(op){if(FR.bl||!FR.board)h+='<div class="note">جاري تحميل الترتيب...</div>';else if(FR.board.code===l.code){h+=nightBox(l)+'<table class="lgt"><thead><tr><th>#</th><th style="text-align:right">اللاعب</th><th>الأسبوع</th><th>الإجمالي</th></tr></thead><tbody>'+ghostRows(FR.board.list).map(function(r,i){if(r.ghost)return '<tr class="me"><td>'+(i+1)+'</td><td class="tn"><bdi>\u{1F47B} '+(r.who?'أحسن أسبوع لـ '+esc(r.who):'أحسن أسبوع ليك')+'</bdi></td><td dir="ltr">+'+fp(r.wk)+'</td><td dir="ltr">-</td></tr>';return '<tr'+(r.me?' class="me"':'')+'><td>'+(i+1)+'</td><td class="tn"><bdi>'+esc(r.name)+(r.me?' (إنت)':'')+'</bdi>'+(r.eye?' <span title="أول واحد يتوقع صح '+r.eye+' مرات" style="font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:9px;padding:0 6px;white-space:nowrap">\u{1F985} عين الصقر</span>':'')+'</td><td dir="ltr">'+(r.wk>0?"+":"")+fp(r.wk)+'</td><td dir="ltr">'+(r.tot>0?"+":"")+fp(r.tot)+'</td></tr>';}).join("")+'</tbody></table><div class="note" style="margin:4px 0 0">صافي النقاط من التوقعات اللي اتحسمت.'+((ghostWk()!==null||FR.board.list.some(function(r){return !r.me&&r.best>0;}))?' الشبح هو أحسن أسبوع قبل كده. اكسره.':'')+'</div>'+(boldLine(FR.board)?'<div class="note" style="color:var(--gold)">'+esc(boldLine(FR.board))+'</div>':'')+firstsView(FR.board)+'<button class="btn" data-lgfri="'+esc(l.code)+'" style="width:100%;height:36px;font-size:13px;margin-top:8px">ليلة الجمعة: شارك ملخص الأسبوع</button>'+gpView(l.code);}}
     h+='</div>';});
   return h;}
@@ -980,7 +981,7 @@ function viewAdmin(){
   var h='';
   if(admAw.length){h+='<div class="match" style="border-color:var(--gold)"><div class="mt"><b>مباريات مستنية نتيجة</b><span>'+admAw.length+'</span></div><div class="note" style="margin:2px 0 6px">لما تسجل النتيجة التوقعات بتتحسب فورًا.</div>';
     admAw.forEach(function(m){var rp=(m.rep||[]).map(function(r){return r.hg+"-"+r.ag+" ("+r.n+")";}).join("، ");
-      h+='<div class="sel-item" style="display:block;margin-top:8px"><div><b><bdi>'+esc(m.h||"؟")+'</bdi> ضد <bdi>'+esc(m.a||"؟")+'</bdi></b><small>'+esc(new Date(m.t).toLocaleString("ar-EG-u-nu-latn",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+' · '+m.n+' توقع'+(rp?' · تقارير اللاعبين: '+esc(rp):'')+'</small></div><div class="row" style="gap:6px;margin-top:6px"><input class="stake" type="number" inputmode="numeric" min="0" max="15" placeholder="أرض" data-awh="'+esc(m.m)+'" style="margin:0"><input class="stake" type="number" inputmode="numeric" min="0" max="15" placeholder="ضيف" data-awa="'+esc(m.m)+'" style="margin:0"><button class="btn gold" data-awres="'+esc(m.m)+'" style="flex:none">سجّل</button></div></div>';});
+      h+='<div class="sel-item" style="display:block;margin-top:8px"><div><b><bdi>'+esc(m.h||"؟")+'</bdi> ضد <bdi>'+esc(m.a||"؟")+'</bdi></b><small>'+esc(new Date(m.t).toLocaleString("ar-EG-u-nu-latn",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+' · '+mhPlural(m.n,'توقع واحد','توقعين','توقعات','توقع')+(rp?' · تقارير اللاعبين: '+esc(rp):'')+'</small></div><div class="row" style="gap:6px;margin-top:6px"><input class="stake" type="number" inputmode="numeric" min="0" max="15" placeholder="أرض" data-awh="'+esc(m.m)+'" style="margin:0"><input class="stake" type="number" inputmode="numeric" min="0" max="15" placeholder="ضيف" data-awa="'+esc(m.m)+'" style="margin:0"><button class="btn gold" data-awres="'+esc(m.m)+'" style="flex:none">سجّل</button></div></div>';});
     h+='</div>';}
   var admReal=admUsers.users.filter(function(u){return !u.qa;});
   h+='<div class="stat"><div><b>'+admReal.length+'</b><span>المسجلين</span></div><div><b>'+fp(admReal.reduce(function(a,u){return a+u.bal;},0))+'</b><span>إجمالي النقاط</span></div><div><b>'+admReal.reduce(function(a,u){return a+u.bets;},0)+'</b><span>التوقعات</span></div></div>';
@@ -1147,7 +1148,7 @@ function plPaint(){var r=PLN.rd;if(!r)return;if(!document.getElementById("plbets
 function plBtn(){var b=document.getElementById("plgo"),r=PLN.rd;if(!b||!r)return;var l=plLocal(),mb=plMyBet(),s=document.getElementById("plst");
   if(!r.on){b.disabled=true;b.textContent="الطيارة مقفولة";return;}
   b.disabled=false;b.dataset.mode="";
-  if(l.ph==="bet"){if(mb){b.disabled=true;b.textContent="دخلت بـ "+plF(mb.s)+(mb.a?" وسحب تلقائي "+plF(mb.a)+"x":"");s.textContent="الإقلاع بعد "+l.left+" ثانية";}else{b.textContent="راهن بنقاطك";b.dataset.mode="bet";s.textContent="ادخل قبل الإقلاع: "+l.left+" ثانية";}}
+  if(l.ph==="bet"){if(mb){b.disabled=true;b.textContent="دخلت بـ "+plF(mb.s)+(mb.a?" وسحب تلقائي "+plF(mb.a)+"x":"");s.textContent="الإقلاع بعد "+mhPlural(l.left,'ثانية واحدة','ثانيتين','ثواني','ثانية');}else{b.textContent="راهن بنقاطك";b.dataset.mode="bet";s.textContent="ادخل قبل الإقلاع: "+l.left+" ثانية";}}
   else if(l.ph==="fly"){if(mb&&!mb.m){b.textContent="اسحب الآن +"+plF(Math.floor(mb.s*l.m/100));b.dataset.mode="cash";s.textContent="الطيارة في الجو";}else{b.disabled=true;b.textContent=mb&&mb.m?"سحبت عند "+plF(mb.m)+"x":"استنى الجولة الجاية";s.textContent="الطيارة في الجو";}}
   else{b.disabled=true;b.textContent="استنى الجولة الجاية";s.textContent="الطيارة وقعت عند "+plF(l.m)+"x";}}
 function plFrame(){if(!PLN.on)return;PLN.raf=requestAnimationFrame(plFrame);var cv=document.getElementById("plc");if(!cv)return;
@@ -1635,8 +1636,6 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventLis
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=22" defer></script>
-
 <script src="/mh-share.js?v=1" defer></script>
 <script>
 (function(){

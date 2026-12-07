@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/mh-digits.js?v=23"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مونة البيت</title>
@@ -257,7 +258,7 @@ function lowItems(){ return store.items.filter(isLow); }
 function expDays(it){ if(!it.expiry) return null; var p=String(it.expiry).split("-"); if(p.length<3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]), n=new Date(); n=new Date(n.getFullYear(),n.getMonth(),n.getDate()); return Math.round((d-n)/86400000); }
 function expSoon(it){ var d=expDays(it); return d!==null && d<=7 && (+it.qty||0)>0; }
 function expItems(){ return store.items.filter(expSoon).sort(function(a,b){ return expDays(a)-expDays(b); }); }
-function expText(it){ var d=expDays(it); if(d===null) return ""; if(d<0) return "منتهي من "+(d===-1?"يوم":(-d)+" يوم"); if(d===0) return "بينتهي النهارده"; if(d===1) return "بينتهي بكرة"; return "بينتهي بعد "+d+" يوم"; }
+function expText(it){ var d=expDays(it); if(d===null) return ""; if(d<0) return "منتهي من "+(d===-1?"يوم":mhPlural(-d,'يوم واحد','يومين','أيام','يوم')); if(d===0) return "بينتهي النهارده"; if(d===1) return "بينتهي بكرة"; return "بينتهي بعد "+mhPlural(d,'يوم واحد','يومين','أيام','يوم'); }
 function csvCell(v){ v=String(v==null?"":v); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
 function downloadCsv(name,rows){
   var txt="\ufeff"+rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
@@ -801,7 +802,7 @@ function renderHome(){
           + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"٪"):"حدّد ميزانية من الإعدادات")+'</div>'
           + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')
           + '<div class="s" style="margin-top:6px">النهارده '+money(todaySpend())+(budget>0?(' · مسموح '+money(dailyAllowance())):'')+'</div></div>'
-        + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+low.length+' ناقص'+(ex.length?' · '+ex.length+' قرب ينتهي':'')+'</div></div>'
+        + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+(low.length?mhPlural(low.length,'صنف ناقص','صنفين ناقصين','أصناف ناقصة','صنف ناقص'):'مفيش نواقص')+(ex.length?' · '+ex.length+' قرب ينتهي':'')+'</div></div>'
       + '</div>'
       + advisorCard()
       + cookNotice()
@@ -1039,7 +1040,7 @@ function onboardSheet(){
     + '<div class="hint">تقدر تغيّرها بعدين من الإعدادات.</div>'
     + '<div class="hint" style="margin-top:12px;text-align:center"><a href="/terms.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">الشروط والخصوصية</a></div>');
   sheetEl.querySelectorAll("[data-hh]").forEach(function(b){
-    b.addEventListener("click",function(){ store.household=+b.dataset.hh; save(); closeSheet(); renderHome(); toast("تمام، "+store.household+" أفراد"); });
+    b.addEventListener("click",function(){ store.household=+b.dataset.hh; save(); closeSheet(); renderHome(); toast("تمام، "+mhPlural(store.household,'فرد واحد','فردين','أفراد','فرد')); });
   });
 }
 
@@ -1051,7 +1052,7 @@ function ntfProv(){
       var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,+t[0]||18,+t[1]||0,0,0);
       var low=lowItems();
       if(low.length) out.push({id:"low-"+d.getFullYear()+(d.getMonth()+1)+d.getDate(),at:d.getTime(),
-        title:"المونة: "+low.length+" صنف ناقص",body:low.slice(0,4).map(function(x){return x.name;}).join("، ")+(low.length>4?" وغيرهم":"")});
+        title:"المونة: "+(low.length?mhPlural(low.length,'صنف ناقص','صنفين ناقصين','أصناف ناقصة','صنف ناقص'):'مفيش نواقص'),body:low.slice(0,4).map(function(x){return x.name;}).join("، ")+(low.length>4?" وغيرهم":"")});
     }
     var exs=expItems();
     if(exs.length){ var d0=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+t[0]||18,+t[1]||0,0,0);
@@ -1256,7 +1257,6 @@ if("serviceWorker" in navigator && location.protocol!=="file:"){
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=22" defer></script>
 <script>(function(){var f=null,ft=null,r=document.documentElement,applied=0;
 function t(){f=(f&&document.contains(f))?f:document.querySelector('.fab');ft=document.querySelector('footer');
 if(!f||!ft){document.body.classList.remove('fab-hide');r.style.setProperty('--fab-lift','0px');applied=0;return;}

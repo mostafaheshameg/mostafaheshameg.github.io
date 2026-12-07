@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/mh-digits.js?v=23"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفتر الحساب</title>
@@ -1240,7 +1241,7 @@ document.getElementById("importfile").addEventListener("change",function(e){
       var d=JSON.parse(r.result);
       if(!d || !Array.isArray(d.people) || !Array.isArray(d.tx)) throw new Error("bad");
       store.people=d.people; store.tx=d.tx; store.rec=Array.isArray(d.rec)?d.rec:[]; save(); closeSheet(); go(""); renderHome();
-      toast("رجعت النسخة: "+d.people.length+" شخص");
+      toast("رجعت النسخة: "+mhPlural(d.people.length,'شخص واحد','شخصين','أشخاص','شخص'));
     }catch(err){ toast("الملف مش نسخة صالحة"); }
   };
   r.readAsText(f);
@@ -1649,7 +1650,6 @@ if(get()){document.addEventListener("DOMContentLoaded",unlock);if(document.ready
   run();
 })();
 </script>
-<script src="/mh-digits.js?v=22" defer></script>
 <script>(function(){var f=null,ft=null,r=document.documentElement,applied=0;
 function t(){f=(f&&document.contains(f))?f:document.querySelector('.fab');ft=document.querySelector('footer');
 if(!f||!ft){document.body.classList.remove('fab-hide');r.style.setProperty('--fab-lift','0px');applied=0;return;}
