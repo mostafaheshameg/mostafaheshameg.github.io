@@ -77,7 +77,13 @@
       if (bar) { bar.insertBefore(b, bar.firstChild); return true; }
       var kids = [].filter.call(h.children, vis);
       var hasNote = !!(h.querySelector('p.note, .note'));
-      if (kids.length > 1 || hasNote) {
+      var hr0 = h.getBoundingClientRect();
+      var over = false;
+      for (var ki = 0; ki < kids.length; ki++) {
+        var kr = kids[ki].getBoundingClientRect();
+        if (kr.bottom > hr0.bottom + 1 || kr.top < hr0.top - 1) { over = true; break; }
+      }
+      if (hasNote || over) {
         var row = document.createElement('div');
         row.className = 'mhshare-row';
         row.style.cssText = 'display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:8px 0 2px';
