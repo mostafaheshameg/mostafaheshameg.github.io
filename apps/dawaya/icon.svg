@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="دوايا">
+  <rect width="512" height="512" rx="112" fill="#1c6dd0"/>
+  <g transform="rotate(-35 256 256)">
+    <rect x="146" y="200" width="220" height="112" rx="56" fill="#ffffff"/>
+    <path d="M256 200h54a56 56 0 0 1 0 112h-54z" fill="#ffffff" opacity=".55"/>
+    <line x1="256" y1="208" x2="256" y2="304" stroke="#1c6dd0" stroke-width="12" stroke-linecap="round"/>
+  </g>
+</svg>

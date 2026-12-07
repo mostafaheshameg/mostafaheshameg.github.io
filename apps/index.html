@@ -142,6 +142,16 @@ a.app-link .pg{grid-area:pg;justify-self:start;align-self:start;margin-top:2px}
   </a>
 </div>
     <div class="app">
+  <a class="app-link" href="dawaya/">
+    <div class="ico"><img alt="" src="dawaya/icon-192.png"></div>
+    <div class="meta">
+      <div class="name">دوايا</div>
+      <div class="desc">منبّه دوا بمواعيد وجرعات، وعدّاد بيقول فاضل كام في العلبة، وتنبيه تجديد قبل ما تخلص، ويشتغل بدون نت.</div>
+    </div>
+    <span class="tag">جديد</span>
+  </a>
+</div>
+<div class="app">
   <a class="app-link" href="sebha/">
     <div class="ico"><img alt="" src="sebha/icon-192.png"></div>
     <div class="meta">
@@ -1200,12 +1210,15 @@ apply();
     var out={},d=new Date();
     var a=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     var b=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    var y=new Date(d.getTime()-864e5);
+    var ay=y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate());
+    var by=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
     var l=rd('ludo_stx');
-    if(l&&l.daily&&(l.daily.last===a||l.daily.last===b)&&l.daily.won){var s=+l.daily.streak||0;if(s>1)out.ludo=s;}
+    if(l&&l.daily&&(l.daily.last===a||l.daily.last===b||l.daily.last===ay||l.daily.last===by)&&l.daily.won){var s=+l.daily.streak||0;if(s>1)out.ludo=s;}
     var dm=rd('mhd.v1');
-    if(dm&&dm.dly&&(dm.dly.k===a||dm.dly.k===b)&&dm.dly.w&&dm.dlyLast===d.toDateString()){var s2=+dm.dlyStreak||0;if(s2>1)out.domino=s2;}
+    if(dm&&dm.dly&&(dm.dly.k===a||dm.dly.k===b||dm.dly.k===ay||dm.dly.k===by)&&dm.dly.w&&(dm.dlyLast===d.toDateString()||dm.dlyLast===y.toDateString())){var s2=+dm.dlyStreak||0;if(s2>1)out.domino=s2;}
     var sb=rd('sebha.v1');
-    if(sb&&(+sb.streak||0)>1&&(sb.last===a||sb.last===b)){out.sebha=+sb.streak;}
+    if(sb&&(+sb.streak||0)>1&&(sb.last===a||sb.last===b||sb.last===ay||sb.last===by)){out.sebha=+sb.streak;}
     return out;
   }
   function paint(){

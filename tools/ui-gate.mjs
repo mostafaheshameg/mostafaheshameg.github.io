@@ -16,7 +16,7 @@ const onlyIdx = args.indexOf('--only');
 const ONLY = onlyIdx >= 0 ? new Set(String(args[onlyIdx + 1] || '').split(',').map(s => s.trim()).filter(Boolean)) : null;
 
 const BASE = 'https://mostafaheshameg.github.io/';
-const APPS = 'adhan,araba,fawateer,mayya,sarkilo,domino,ludo,match,penalty,aqsati,duyun,taqseet,bayt,tawaqqa,gamaeya,qisma,daftar,mouna,wasselha,sihha,zakat,qada,khatma,waraqi,azima,fatteh,english,kitabi,excel,daragat,numoo,sebha'.split(',');
+const APPS = 'adhan,araba,fawateer,mayya,sarkilo,domino,ludo,match,penalty,aqsati,duyun,taqseet,bayt,tawaqqa,gamaeya,qisma,daftar,mouna,wasselha,sihha,zakat,qada,khatma,waraqi,azima,fatteh,english,kitabi,excel,daragat,numoo,sebha,dawaya'.split(',');
 const PAGES = ['apps/', 'studio/', 'quran/', ...APPS.map(a => 'apps/' + a + '/')];
 const SKIP = new Set(['\u00A9', '\u00AE', '\u2122', '\u2212', '\u00B7', '\u2022', '\u00D7', '\u00F7', '\u00B1', '\u2713', '\u2714', '\u2715', '\u2716', '\u2717', '\u2718', '\u2605', '\u2606', '\u25A0', '\u25A1', '\u25B2', '\u25BC', '\u25C6', '\u2032', '\u2033', '\u2260', '\u2264', '\u2265', '\u00AB', '\u00BB', '\u060C', '\u061B', '\u061F']);
 const EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
