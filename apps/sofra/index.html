@@ -165,6 +165,15 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
   ];
 
   function ar(x){return String(x).replace(/[0-9]/g,function(c){return D[+c]});}
+  function dishCount(n){
+    n=+n||0;
+    if(n===0)return ar(0)+' أكلات';
+    if(n===1)return 'أكلة واحدة';
+    if(n===2)return 'أكلتين';
+    var m=n%100;
+    if(m>=3&&m<=10)return ar(n)+' أكلات';
+    return ar(n)+' أكلة';
+  }
   function pad(n){return (n<10?'0':'')+n;}
   function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -203,7 +212,7 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
     });
     document.getElementById('slots').innerHTML=slots;
     var count=0;ds.forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){if(p[s])count++;});});
-    document.getElementById('weekPill').textContent=ar(count)+' أكلات';
+    document.getElementById('weekPill').textContent=dishCount(count);
     renderList();
   }
 
@@ -224,7 +233,7 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
       html+='<div class="grp"><h3>'+c+'</h3>';
       items.forEach(function(n){
         var on=!!st.checked[n];if(on)done++;
-        html+='<div class="it'+(on?' done':'')+'"><button class="cb'+(on?' on':'')+'" type="button" data-ing="'+esc(n)+'" aria-label="'+esc(n)+'"></button><span class="nm">'+esc(n)+'</span><span class="ct">'+ar(need[n])+' أكلات</span></div>';
+        html+='<div class="it'+(on?' done':'')+'"><button class="cb'+(on?' on':'')+'" type="button" data-ing="'+esc(n)+'" aria-label="'+esc(n)+'"></button><span class="nm">'+esc(n)+'</span><span class="ct">'+dishCount(need[n])+'</span></div>';
       });
       html+='</div>';
     });
