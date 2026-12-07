@@ -20,16 +20,31 @@
     note._h = setTimeout(function () { t.style.opacity = '0'; }, 2600);
   }
   function keys() {
-    var out = [], pre = [APP + '.', 'mh.' + APP, APP + '_', 'mh:' + APP];
+    var out = [];
+    var pre = [APP + '.', 'mh.' + APP, APP + '_', 'mh:' + APP];
+    var pth = location.pathname.replace(/\/+$/, '');
+    var ns = ['inst.v1:' + pth, 'inst.v1:' + pth + '/', 'mh.v1:' + pth, 'mh.v1:' + pth + '/'];
     try {
       for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        for (var j = 0; j < pre.length; j++) {
-          if (k.indexOf(pre[j]) === 0) { out.push(k); break; }
-        }
+        var k = localStorage.key(i), hit = false, j;
+        for (j = 0; j < pre.length; j++) { if (k.indexOf(pre[j]) === 0) { hit = true; break; } }
+        if (!hit) { for (j = 0; j < ns.length; j++) { if (k === ns[j] || k.indexOf(ns[j]) === 0) { hit = true; break; } } }
+        if (hit) out.push(k);
       }
     } catch (e) {}
     return out;
+  }
+  function copyFallback(t) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, t.length);
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
   }
   function shareText() {
     return TITLE + ': ' + location.href;
@@ -41,9 +56,12 @@
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(location.href).then(function () { note('اتنسخ اللينك'); }, function () { note('مش قادر أنسخ، انسخ اللينك من فوق'); });
+      navigator.clipboard.writeText(location.href).then(function () { note('اتنسخ اللينك'); }, function () {
+        if (copyFallback(location.href)) note('اتنسخ اللينك'); else note('مش قادر أنسخ، انسخ اللينك من فوق');
+      });
       return;
     }
+    if (copyFallback(location.href)) { note('اتنسخ اللينك'); return; }
     note('انسخ اللينك من فوق');
   }
   function doWhats() {
