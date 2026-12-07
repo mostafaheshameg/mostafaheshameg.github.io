@@ -78,9 +78,17 @@ header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
 .log .x{border:0;background:transparent;color:var(--ink3);font-size:15px;cursor:pointer;padding:4px 2px;font-family:inherit}
 .empty{font-size:12px;color:var(--ink3);text-align:center;padding:8px 0;line-height:1.7}
 .hint{font-size:11px;color:var(--ink3);line-height:1.7}
-.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:86%;background:#221233;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
-.toast.on{opacity:1;transform:none}
-.toast.on.undo{pointer-events:auto}
+.toast{display:none;background:#221233;color:#fff;font-size:13px;font-weight:700;padding:10px 14px;border-radius:14px;margin:0 0 10px;text-align:center;line-height:1.7}
+.toast.on{display:block}
+.fever{display:none;background:#b91c1c;color:#fff;border-radius:14px;padding:11px 13px;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(185,28,28,.28);margin:0 0 10px;line-height:1.6}
+.fever.on{display:flex}
+.fever b{font-size:13px;font-weight:800}
+.fever span{font-size:11px;font-weight:700;opacity:.95}
+.fever button{border:0;background:#fff;color:#b91c1c;font-family:inherit;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;touch-action:manipulation}
+.tbox .ic{width:26px;height:26px;border-radius:9px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 4px}
+.tbox .ic svg{width:15px;height:15px}
+.log.hot{border-color:#fecaca;background:#fef2f2}
+.log.hot .lt{color:#b91c1c}
 footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
 footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
 .mh-moreapps a{color:var(--accent);font-weight:800}
@@ -141,9 +149,9 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 <div class="card">
   <div class="chead"><h2>النهارده</h2><span class="pill" id="todayPill">٠</span></div>
   <div class="today">
-    <div class="tbox"><b id="tFeed">٠</b><span>رضعة</span></div>
-    <div class="tbox"><b id="tDiaper">٠</b><span>حفاض</span></div>
-    <div class="tbox"><b id="tSleep">٠</b><span id="tSleepLb">دقيقة نوم</span></div>
+    <div class="tbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V9l2-3V3Z"/><path d="M7 13h10"/></svg></span><b id="tFeed">٠</b><span>رضعة</span></div>
+    <div class="tbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-1.2 14.2A2 2 0 0 1 14.8 20H9.2a2 2 0 0 1-2-1.8L6 4Z"/><path d="M5 8h14"/></svg></span><b id="tDiaper">٠</b><span>حفاض</span></div>
+    <div class="tbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg></span><b id="tSleep">٠</b><span id="tSleepLb">دقيقة نوم</span></div>
   </div>
 </div>
 
@@ -190,7 +198,8 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 
 <footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="fever" id="fever" role="alert" aria-live="assertive"><b>حرارة عالية، كلم الدكتور</b><span id="feverV"></span><button type="button" id="feverX">تم</button></div>
 <script src="/auth.js?v=13"></script>
 <script>
 (function(){
@@ -207,10 +216,23 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   var st=load();
   function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}}
 
+  var lastCard=null;
+  document.addEventListener('click',function(ev){var c=ev.target&&ev.target.closest?ev.target.closest('.card'):null;if(c)lastCard=c;},true);
+  function placeInCard(el){var host=lastCard||document.querySelector('.card');if(host&&el.parentNode!==host)host.insertBefore(el,host.firstChild);}
+  function feverShow(v){
+    var f=document.getElementById('fever');if(!f)return;
+    var t=document.getElementById('toast');if(t)t.classList.remove('on');
+    document.getElementById('feverV').textContent='الحرارة المسجلة '+ar(String(v).replace('.','٫'))+'°م';
+    placeInCard(f);f.classList.add('on');clearTimeout(f._h);
+    f._h=setTimeout(function(){f.classList.remove('on');},15000);
+  }
+  document.getElementById('feverX').addEventListener('click',function(){document.getElementById('fever').classList.remove('on');});
   function toast(m,undo){
     var t=document.getElementById('toast');
     t.innerHTML=esc(m)+(undo?' <button type="button" id="tUndo" style="margin-inline-start:10px;background:none;border:1px solid currentColor;border-radius:10px;padding:7px 14px;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation">تراجع</button>':'');
     if(undo)t.classList.add('undo');else t.classList.remove('undo');
+    var fv=document.getElementById('fever');if(fv)fv.classList.remove('on');
+    placeInCard(t);
     t.classList.add('on');clearTimeout(t._h);
     t._h=setTimeout(function(){t.classList.remove('on');},undo?5000:1900);
     if(undo){var b=t.querySelector('#tUndo');if(b)b.onclick=function(){t.classList.remove('on');clearTimeout(t._h);undo();};}
@@ -247,11 +269,11 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
       else if(e.k==='sleep')ts+=(e.dur||0);
     });
     if(st.sleepStart&&dkey(new Date(st.sleepStart))===today)ts+=Math.round((Date.now()-st.sleepStart)/60000);
-    document.getElementById('tFeed').textContent=ar(tf);
-    document.getElementById('tDiaper').textContent=ar(td);
+    document.getElementById('tFeed').textContent=tf?ar(tf):'-';
+    document.getElementById('tDiaper').textContent=td?ar(td):'-';
     var tsl=document.getElementById('tSleepLb');
     if(ts>=60){document.getElementById('tSleep').textContent=ar(String(Math.round(ts/6)/10).replace('.','٫'));tsl.textContent='ساعة نوم';}
-    else{document.getElementById('tSleep').textContent=ar(Math.round(ts));tsl.textContent='دقيقة نوم';}
+    else{document.getElementById('tSleep').textContent=ts?ar(Math.round(ts)):'-';tsl.textContent='دقيقة نوم';}
     var todayN=st.logs.filter(function(e){return dkey(new Date(e.t))===today;}).length;
     document.getElementById('todayPill').textContent=todayN?ar(todayN)+' تسجيل':'لسه مفيش تسجيل';
 
@@ -314,7 +336,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
       if(e.k==='sleep'&&e.dur){extra=' · '+(e.dur>=60?ar(String(Math.round(e.dur/6)/10).replace('.','٫'))+' ساعة':ar(e.dur)+' دقيقة');}
       if(e.temp)extra+=' · '+ar(String(e.temp).replace('.','٫'))+'°';
       if(e.note)extra+=' · '+esc(e.note);
-      return '<div class="log"><span class="lt">'+names[e.k]+extra+'</span><span class="lh">'+hm(e.t)+'</span><button class="x" type="button" data-del="'+e.t+'" aria-label="شيل">✕</button></div>';
+      return '<div class="log'+(e.temp&&e.temp>=38?' hot':'')+'"><span class="lt">'+names[e.k]+extra+'</span><span class="lh">'+hm(e.t)+'</span><button class="x" type="button" data-del="'+e.t+'" aria-label="شيل">✕</button></div>';
     }).join('');
     document.getElementById('logsEmpty').hidden=todayLogs.length>0;
     document.getElementById('logPill').textContent=ar(todayLogs.length)+' تسجيل';
@@ -339,6 +361,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     var e={t:Date.now(),k:k},meta=takeMeta();
     for(var mk in meta)e[mk]=meta[mk];
     st.logs.push(e);
+    if(meta.temp&&meta.temp>=38){persist();render();feverShow(meta.temp);return;}
     undoable(e,k==='feed'?'اتسجلت رضاعة':'اتسجل حفاض');
   }
 
