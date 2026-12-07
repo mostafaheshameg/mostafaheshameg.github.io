@@ -256,8 +256,11 @@ document.addEventListener("click",function(ev){
       if(st.rem.on){
         try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission();}catch(e){}
         if(!st.rem.times||!st.rem.times.length)st.rem.times=defTimes();
+        var tk=key(new Date()),nowk=hhmm(),donek=remDone[tk]||[];
+        st.rem.times.forEach(function(sl){if(sl<=nowk&&donek.indexOf(sl)<0)donek.push(sl);});
+        remDone[tk]=donek;
       }
-      save();render();checkRem();myToast(st.rem.on?"التذكير اتفعّل":"التذكير اتقفل");return;
+      save();render();myToast(st.rem.on?"التذكير اتفعّل":"التذكير اتقفل");return;
     }
     var rp=b.getAttribute("data-rempreset");
     if(rp){
@@ -265,6 +268,9 @@ document.addEventListener("click",function(ev){
       for(var hh=9;hh<=21;hh+=(step/60))a.push(("0"+Math.round(hh)).slice(-2)+":00");
       st.rem={on:true,times:a};
       try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission();}catch(e){}
+      var tk2=key(new Date()),nowk2=hhmm(),dk2=remDone[tk2]||[];
+      a.forEach(function(sl){if(sl<=nowk2&&dk2.indexOf(sl)<0)dk2.push(sl);});
+      remDone[tk2]=dk2;
       save();render();myToast("التذكير اتفعّل");return;
     }
     if(b.hasAttribute("data-remtest")){
