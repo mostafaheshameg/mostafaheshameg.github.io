@@ -41,6 +41,8 @@ header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--b
 .stamp{margin-inline-start:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--ink2);background:var(--card);border:1px solid var(--line);
 border-radius:999px;padding:5px 10px;white-space:nowrap}
 .stamp b{color:var(--accent);font-weight:700}
+.stamp{flex:0 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:340px){.stamp{font-size:10.5px;padding:4px 8px;max-width:118px}}
 .rf{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);
 color:var(--accent);font-size:16px;line-height:1;display:grid;place-items:center;box-shadow:var(--shadow)}
 .rf:active{transform:scale(.94)}
