@@ -85,6 +85,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 .mh-moreapps{flex:0 0 auto;white-space:nowrap}
 .mh-moreapps a{white-space:nowrap}
 @media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
+@media(max-width:360px){header.top .lg{display:none}header.top h1{font-size:19px}}
 </style>
 </head>
 <body>
@@ -235,17 +236,17 @@ function render(){
   if(!c.out.length){out.innerHTML='<div class="empty">زوّد عدد الضيوف فوق وهتلاقي الكمية هنا.</div>';}
   else{
     out.innerHTML=c.out.map(function(r){
-      return '<div class="ln"><span class="n">'+esc(r.n)+'</span><span class="q">'+adg(r.q)+'<small>'+esc(r.u)+'</small></span></div>';
+      return '<div class="ln"><span class="n">'+esc(r.n)+'</span><span class="q">'+adg(r.q)+' <small>'+esc(r.u)+'</small></span></div>';
     }).join("");
   }
   document.getElementById("noteTxt").textContent="الأرقام تقديرية للفرد الراجل: حوالي "+adg(c.meal.pg)+" جم "+c.meal.prot+" و"+adg(Math.round(RICE_G*(c.meal.rice||1)))+" جم رز للفرد في "+c.meal.n+". الستات "+adg(Math.round(W.w*100))+"٪ والعيال "+adg(Math.round(W.k*100))+"٪ منه. زوّد شوية لو الأكل بيخلص بسرعة.";
-  document.getElementById("prLbl").textContent="سعر كيلو "+c.meal.prot;
+  document.getElementById("prLbl").textContent="سعر كيلو ال"+c.meal.prot;
   var pi=document.getElementById("prRice"),pq=document.getElementById("prProt");
   if(document.activeElement!==pi)pi.value=st.price.rice>0?adg(st.price.rice):"";
   if(document.activeElement!==pq)pq.value=st.price[c.meal.prot]>0?adg(st.price[c.meal.prot]):"";
   var co=document.getElementById("costOut");
   if(c.cost)co.innerHTML='حوالي <b><bdi>'+money0(c.cost.sum)+' ج.م</bdi></b> للرز و'+esc(c.meal.prot)+' بس (رز <bdi>'+money0(c.cost.rice)+'</bdi> + '+esc(c.meal.prot)+' <bdi>'+money0(c.cost.prot)+'</bdi>). مش شاملة باقي الأصناف.<br>يعني حوالي <b><bdi>'+money0(c.cost.sum/c.tot)+' ج.م</bdi></b> للفرد.';
-  else co.textContent=c.tot?"اكتب سعر كيلو الرز وسعر كيلو "+c.meal.prot+" وهتظهر التكلفة. الأسعار بتتحفظ على جهازك.":"";
+  else co.textContent=c.tot?"اكتب سعر كيلو الرز وسعر كيلو ال"+c.meal.prot+" وهتظهر التكلفة. الأسعار بتتحفظ على جهازك.":"";
   var ms=document.getElementById("meals").querySelectorAll("[data-meal]");
   for(var i=0;i<ms.length;i++) ms[i].classList.toggle("on",ms[i].getAttribute("data-meal")===st.meal);
   var ex=document.getElementById("extras").querySelectorAll("[data-ex]");
