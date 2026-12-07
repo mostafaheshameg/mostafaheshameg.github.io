@@ -26,7 +26,7 @@ const label = p => p.replace('apps/', '').replace(/\/$/, '') || 'hub';
 
 function localFile(root, p) {
   // 'apps/' -> index.html في الجذر | 'apps/numoo/' -> apps/numoo/index.html | 'quran/' -> مش في الريبو ده
-  if (p === 'apps/') return path.join(root, 'index.html');
+  if (p === 'apps/') return path.join(root, 'apps', 'index.html');
   return path.join(root, p.replace(/\/$/, ''), 'index.html');
 }
 
@@ -48,16 +48,21 @@ for (const p of PAGES) {
   const latinVis = (t.match(/[0-9]/g) || []).length;
   const scripts = [...h.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).join('\n');
   const jsEmoji = [...scripts.matchAll(EMOJI)].map(m => m[0]).filter(keep);
-  rows.push({ p: name, htmlEmoji: htmlEmoji.length, htmlList: [...new Set(htmlEmoji)].slice(0, 12), latinVis, jsEmoji: jsEmoji.length, jsList: [...new Set(jsEmoji)].slice(0, 12) });
+  const DASH = /[\u2014\u2013]/g; // الشرطة الطويلة والمتوسطة
+  const htmlDash = [...t.matchAll(DASH)].length;
+  const strs = [...scripts.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map(m => m[2]);
+  const jsDash = strs.reduce((a, x) => a + [...x.matchAll(DASH)].length, 0);
+  const dashCtx = (t.match(/.{0,25}[\u2014\u2013].{0,25}/g) || []).slice(0, 3);
+  rows.push({ p: name, htmlEmoji: htmlEmoji.length, htmlList: [...new Set(htmlEmoji)].slice(0, 12), latinVis, jsEmoji: jsEmoji.length, jsList: [...new Set(jsEmoji)].slice(0, 12), htmlDash, jsDash, dashCtx });
 }
 
-const bad = rows.filter(r => !r.err && !r.skip && (r.htmlEmoji || r.jsEmoji || r.latinVis));
+const bad = rows.filter(r => !r.err && !r.skip && (r.htmlEmoji || r.jsEmoji || r.latinVis || r.htmlDash || r.jsDash));
 console.log('MODE', LOCAL ? 'local:' + LOCAL : 'live');
-console.log('PAGE'.padEnd(12), 'HTML-EMOJI', 'JS-EMOJI', 'LATIN');
+console.log('PAGE'.padEnd(12), 'HTML-EMOJI', 'JS-EMOJI', 'LATIN', 'HTML-DASH', 'JS-DASH');
 for (const r of rows) {
   if (r.err) { console.log(r.p.padEnd(12), 'ERR', r.err); continue; }
   if (r.skip) { console.log(r.p.padEnd(12), r.skip); continue; }
-  console.log(String(r.p).padEnd(12), String(r.htmlEmoji).padStart(10), String(r.jsEmoji).padStart(8), String(r.latinVis).padStart(6),
+  console.log(String(r.p).padEnd(12), String(r.htmlEmoji).padStart(10), String(r.jsEmoji).padStart(8), String(r.latinVis).padStart(6), String(r.htmlDash).padStart(9), String(r.jsDash).padStart(7),
     (r.htmlEmoji || r.jsEmoji) ? '  ' + [...new Set([...(r.htmlList || []), ...(r.jsList || [])])].join(' ') : '');
 }
 console.log('\nTOTAL', rows.length, 'BAD', bad.length);
