@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "kitabi-v9";
+const VERSION = "kitabi-v10";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 const RUNTIME = "kitabi-rt-v9";
 

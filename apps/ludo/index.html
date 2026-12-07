@@ -531,7 +531,7 @@ function tone(f,d,t='sine',v=.12,delay=0){
   }catch(e){}
 }
 const vib=p=>{if(snd&&pref.vib&&!DEMO&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
-const GLY=['●','▲','■','◆','★','✚','⬢','♥'];
+const GLY=['●','▲','■','◆','★','✚','⬢','\u2665'];
 let NB=null;
 function noise(d,f,q,v,delay=0,type='bandpass'){
   if(!snd||DEMO)return;

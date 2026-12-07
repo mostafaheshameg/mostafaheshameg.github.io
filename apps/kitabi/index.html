@@ -138,7 +138,7 @@ function addPages(id,n){
   if(!n){toast("الكتاب خلص خلاص");return}
   b.read+=n;
   var d=today();S.log[d]=(+S.log[d]||0)+n;
-  if(b.read>=b.total&&!b.fin){b.fin=Date.now();toast("خلصت «"+b.t+"» 🎉")}
+  if(b.read>=b.total&&!b.fin){b.fin=Date.now();toast("خلصت «"+b.t+"»")}
   else toast("+ "+ar(n)+" صفحة");
   save();render();
 }

@@ -99,8 +99,8 @@ setTimeout(fb,5000);window.addEventListener("error",function(){setTimeout(fb,800
 </style>
 </head>
 <body>
-<div class="free">لعبة مجانية 100%. النقاط مبتتباعش ومبتتحولش لفلوس، ومفيش إيداع ولا سحب ولا دفع.</div>
-<div id="app"><div class="wrap"><div class="gate"><h1>توقّع</h1><p>لعبة توقعات كورة مجانية. اختار نتيجة أي ماتش حقيقي بنقاط لعب، وتابع توقعاتك وتنافس مع اللاعبين.</p><h2 style="font-size:16px">إزاي تلعب</h2><p>1. سجّل دخولك بحساب جوجل أو بريدك.<br>2. اختار مباراة من الدوري المصري أو الإنجليزي أو الإسباني أو أبطال أوروبا وغيرهم.<br>3. وزّع نقاطك على توقع أو أكتر، وانتظر نتيجة الماتش الحقيقي.<br>4. اكسب نقاط وطلّع في ترتيب الأسبوع، واستبدلها بجوايز الرعاة لما تتفعّل.</p><p>النقاط مجانية ومبتتباعش ومبتتحولش لفلوس. لو طلبت جايزة بنجمع رقم موبايلك لتسليمها بس.</p><p><a href="/terms.html" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:13px 6px">الشروط والخصوصية</a></p><noscript><p>التطبيق محتاج JavaScript عشان يشتغل.</p></noscript></div></div></div>
+<div class="free">لعبة مجانية ١٠٠٪. النقاط مبتتباعش ومبتتحولش لفلوس، ومفيش إيداع ولا سحب ولا دفع.</div>
+<div id="app"><div class="wrap"><div class="gate"><h1>توقّع</h1><p>لعبة توقعات كورة مجانية. اختار نتيجة أي ماتش حقيقي بنقاط لعب، وتابع توقعاتك وتنافس مع اللاعبين.</p><h2 style="font-size:16px">إزاي تلعب</h2><p>١. سجّل دخولك بحساب جوجل أو بريدك.<br>٢. اختار مباراة من الدوري المصري أو الإنجليزي أو الإسباني أو أبطال أوروبا وغيرهم.<br>٣. وزّع نقاطك على توقع أو أكتر، وانتظر نتيجة الماتش الحقيقي.<br>٤. اكسب نقاط وطلّع في ترتيب الأسبوع، واستبدلها بجوايز الرعاة لما تتفعّل.</p><p>النقاط مجانية ومبتتباعش ومبتتحولش لفلوس. لو طلبت جايزة بنجمع رقم موبايلك لتسليمها بس.</p><p><a href="/terms.html" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:13px 6px">الشروط والخصوصية</a></p><noscript><p>التطبيق محتاج JavaScript عشان يشتغل.</p></noscript></div></div></div>
 <script>window.MHAUTH_REQUIRED=1;</script><script src="/auth.js?v=13"></script>
 <script src="/mh-extras.js?v=13" defer></script>
 <script src="/mh-notify.js?v=3" defer></script>
@@ -1111,7 +1111,7 @@ var GM="";
 function viewGames(){
   if(GM==="plane")return '<button class="btn" data-gm="" style="height:36px;font-size:13px;margin-bottom:8px">← الألعاب</button>'+viewPlane();
   return '<div class="match"><div class="mt"><b>الألعاب</b><span>نقاط للتسلية بس</span></div><div class="note" style="margin-top:0">العب بنقاطك. مفيش فلوس حقيقية ومفيش سحب فلوس.</div></div>'
-   +'<button class="match" data-gm="plane" style="width:100%;text-align:right;cursor:pointer;color:inherit;font-family:inherit;border-color:var(--gold)"><div class="mt"><b>✈ الطيارة</b><span style="color:var(--win)">أونلاين دلوقتي</span></div><div class="note" style="margin:4px 0 0">جولة واحدة لكل اللاعبين. راهن بنقاطك واسحب قبل ما الطيارة تقع.</div></button>'
+   +'<button class="match" data-gm="plane" style="width:100%;text-align:right;cursor:pointer;color:inherit;font-family:inherit;border-color:var(--gold)"><div class="mt"><b>الطيارة</b><span style="color:var(--win)">أونلاين دلوقتي</span></div><div class="note" style="margin:4px 0 0">جولة واحدة لكل اللاعبين. راهن بنقاطك واسحب قبل ما الطيارة تقع.</div></button>'
    +'<div class="match" style="opacity:.6"><div class="mt"><b>لعبة جديدة</b><span>قريبًا</span></div><div class="note" style="margin:4px 0 0">ألعاب تانية جاية في الطريق.</div></div>';}
 function viewPlane(){
   setTimeout(plStart,0);setTimeout(plPaint,0);

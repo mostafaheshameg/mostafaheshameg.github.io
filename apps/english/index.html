@@ -259,8 +259,8 @@ nav.nav button.on{color:var(--accent)}
   <header class="top">
     <div class="topbar">
       <h1>إنجليزي بسهولة <small>خطة على مزاجك، من غير نت</small></h1>
-      <div class="pill" id="pStreak" title="سلسلة الأيام"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fire"/></svg> 0</div>
-      <div class="pill" id="pXp" title="نقاط"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-xp"/></svg> 0</div>
+      <div class="pill" id="pStreak" title="سلسلة الأيام"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fire"/></svg> ٠</div>
+      <div class="pill" id="pXp" title="نقاط"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-xp"/></svg> ٠</div>
       <button class="icobtn" id="acctBtn" title="الحساب" aria-label="الحساب"><svg class="svgi" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg></button>
     </div>
   </header>
@@ -741,7 +741,7 @@ function planHtml(){
   h+='<div class="card"><h2>مسار المستويات</h2>';
   LEVELS.forEach(function(L,i){
     var cur=i===(S.cur||0),done=!!S.lvDone[L.id],lock=i>(S.cur||0),n=levelTotal(L),d=levelKnown(L);
-    h+='<div class="sw"><span><b>'+L.id+'</b> · '+L.n+'<br><span class="muted">'+(L.soon?'قريباً، لسه بنكتبه':(done?ic("check")+' مكتمل '+ar(S.lvDone[L.id].pct)+'٪':(lock?'مقفول '+ic("lock")+' يتفتح بعد امتحان المستوى اللي قبله':ar(d)+' من '+ar(n)+' عنصر')))+'</span></span><span class="muted">'+(cur&&!L.soon?'◀ الحالي':'')+'</span></div>';
+    h+='<div class="sw"><span><b>'+L.id+'</b> · '+L.n+'<br><span class="muted">'+(L.soon?'قريباً، لسه بنكتبه':(done?ic("check")+' مكتمل '+ar(S.lvDone[L.id].pct)+'٪':(lock?'مقفول '+ic("lock")+' يتفتح بعد امتحان المستوى اللي قبله':ar(d)+' من '+ar(n)+' عنصر')))+'</span></span><span class="muted">'+(cur&&!L.soon?'الحالي':'')+'</span></div>';
   });
   h+='</div>';
   h+='<h2 style="font-size:16px;margin:16px 2px 8px">وحدات '+LV().id+'</h2>';

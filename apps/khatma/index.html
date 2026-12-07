@@ -347,7 +347,7 @@ load();render();
     var out=[],now=Date.now(),t=getT().split(':'),hh=+t[0]||20,mm=+t[1]||0;
     for(var i=0;i<3;i++){
       var d=new Date();d.setDate(d.getDate()+i);d.setHours(hh,mm,0,0);
-      if(d.getTime()>now+60000)out.push({id:'khatma-'+d.toDateString(),at:d.getTime(),title:'ورد الختمة 📖',body:'وقت ورد النهارده — افتح ختمتك وسجّل اللي قرأته'});
+      if(d.getTime()>now+60000)out.push({id:'khatma-'+d.toDateString(),at:d.getTime(),title:'ورد الختمة',body:'وقت ورد النهارده — افتح ختمتك وسجّل اللي قرأته'});
     }
     if(testAt>now)out.push({id:'khtest'+testAt,at:testAt,title:'التذكير شغال ✓',body:'ده تذكير تجريبي من تطبيق ختمة'});
     return out;
