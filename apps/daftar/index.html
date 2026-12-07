@@ -762,7 +762,7 @@ function yearRow(){
 }
 function thanksOffer(pid,prev){
   var p=personById(pid);if(!p||!(prev>0)||balanceOf(pid)!==0)return;
-  var msg="شكراً يا "+p.name+"، حسابنا اتسدد بالكامل. الله يبارك فيك 🙏";
+  var msg="شكراً يا "+p.name+"، حسابنا اتسدد بالكامل. الله يبارك فيك";
   setTimeout(function(){
     openSheet('<h3 id="sheetTitle">الحساب اتقفل</h3><div class="hint" style="margin:0 0 12px">'+esc(p.name)+' سدّد كل اللي عليه. تحب تبعتله شكر؟</div><div class="rowbtns"><button class="btn wide" id="thxGo">ابعت شكر على واتساب</button></div><div class="rowbtns" style="margin-top:8px"><button class="btn ghost wide" id="thxNo">لا، مش لازم</button></div>');
     document.getElementById("thxNo").addEventListener("click",closeSheet);
@@ -963,7 +963,7 @@ function renderHome(){
       + todayChaseHTML()
       + chaseHTML()
       + inflowHTML()
-      + (lateCount()>0 ? '<div class="alertbar" data-filt="late">⏰ '+lateCount()+' حساب عدّى ميعاد سداده '+tagNew()+'</div>' : '')
+      + (lateCount()>0 ? '<div class="alertbar" data-filt="late">'+lateCount()+' حساب عدّى ميعاد سداده '+tagNew()+'</div>' : '')
       + (store.tx.length ? (function(){ var ms=monthStats(); return '<div class="stats"><h4>ملخص الشهر '+tagNew()+'</h4>'
           + '<div class="srow"><span>اتسجل ليك الشهر ده</span><b class="num">'+money(ms.a)+'</b></div>'
           + '<div class="srow"><span>اتسجل عليك الشهر ده</span><b class="num">'+money(ms.b)+'</b></div>'
@@ -1370,8 +1370,8 @@ function remind(id,tone){
   if(b>0){
     if(tone==="formal") msg="السلام عليكم "+p.name+"، أود تذكيرك بالمبلغ المستحق في حسابنا وقدره "+money(b)+ds+". برجاء التكرم بالسداد في أقرب وقت. شكراً لتعاونك.";
     else if(tone==="firm") msg="أهلاً "+p.name+"، المبلغ المتأخر "+money(b)+ds+". محتاج تسدده النهارده لو سمحت.";
-    else msg="أهلاً "+p.name+"، تذكير بسيط بحسابنا: فاضل "+money(b)+ds+". شكراً 🙏";
-  } else msg="أهلاً "+p.name+"، تذكير بحسابنا: فاضل لك "+money(Math.abs(b))+" عندي. هظبطه معاك 🙏";
+    else msg="أهلاً "+p.name+"، تذكير بسيط بحسابنا: فاضل "+money(b)+ds+". شكراً";
+  } else msg="أهلاً "+p.name+"، تذكير بحسابنا: فاضل لك "+money(Math.abs(b))+" عندي. هظبطه معاك";
   var url="https://wa.me/"+(p.phone?p.phone.replace(/^\+/,""):"")+"?text="+encodeURIComponent(msg);
   markMsgd(id);window.open(url,"_blank");
 }

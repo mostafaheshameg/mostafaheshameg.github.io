@@ -106,7 +106,7 @@ var ICO={
  grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>'
 };
 function ico(n){var p=ICO[n]||"";return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';}
-function sqHtml(s){return String(s).replace(/⬛/g,'<i class="sq b"></i>').replace(/🟩/g,'<i class="sq g"></i>').replace(/⬜/g,'<i class="sq w"></i>');}
+function sqHtml(s){return String(s).replace(/\u2B1B/g,'<i class="sq b"></i>').replace(/\uD83D\uDFE9/g,'<i class="sq g"></i>').replace(/\u2B1C/g,'<i class="sq w"></i>');}
 function arShow(s){return String(s).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
 function arDigits(s){return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
 function arNums(s){return arDigits(s).replace(/٫/g,".").replace(/٬/g,"").replace(/٪/g,"%").replace(/،/g,",");}
@@ -123,7 +123,7 @@ function arEntry(v){
 <h1 id="ttl">إكسلها</h1>
 <button class="auth-btn" id="authBtn">دخول بحساب جوجل</button>
 </header>
-<div class="wrap" id="app"><div class="card"><h2>إكسلها: اتعلم إكسل بالعربي</h2><p>دروس قصيرة بالعربي من الصفر للاحتراف، وتدريب عملي على جدول حقيقي جوّه التطبيق، وامتحانات لكل مستوى، ودليل شرح لأكتر من 450 دالة في إكسل.</p><noscript><p>التطبيق محتاج تفعيل JavaScript.</p></noscript></div></div>
+<div class="wrap" id="app"><div class="card"><h2>إكسلها: اتعلم إكسل بالعربي</h2><p>دروس قصيرة بالعربي من الصفر للاحتراف، وتدريب عملي على جدول حقيقي جوّه التطبيق، وامتحانات لكل مستوى، ودليل شرح لأكتر من ٤٥٠ دالة في إكسل.</p><noscript><p>التطبيق محتاج تفعيل JavaScript.</p></noscript></div></div>
 <footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span style="opacity:.75;display:block">قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
 <script src="https://mostafaheshameg.github.io/auth.js?v=13"></script>
 <script src="fx.js"></script>
@@ -2219,11 +2219,11 @@ function chSt(){S.ch=S.ch||{last:"",streak:0,best:0,hist:{}};S.ch.hist=S.ch.hist
 function chStop(){if(window._chiv){clearInterval(window._chiv);window._chiv=null;}}
 function chFmtT(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
 function chDays(n){return n===1?"يوم":n===2?"يومين":n<=10?"أيام":"يوم";}
-function chGrid(rec){var sq="";for(var i=1;i<=3;i++){if(rec.r==="w"){sq+=i<rec.n?"⬛":i===rec.n?"🟩":"⬜";}else{sq+="⬛";}}return sq;}
+function chGrid(rec){var sq="";for(var i=1;i<=3;i++){if(rec.r==="w"){sq+=i<rec.n?"■":i===rec.n?"✓":"□";}else{sq+="■";}}return sq;}
 function chShareText(num,rec,st){
  var g=chGrid(rec);
- var line2=rec.r==="w"?g+" "+rec.n+"/3 ⏱️ "+chFmtT(rec.t):g+" X/3 ⏱️ "+chFmtT(rec.t);
- var _sh="تحدي الصيغة اليومي #"+num+"\n"+line2+"\n🔥 "+st.streak+" "+chDays(st.streak);return _sh.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});
+ var line2=(rec.r==="w"?g+" "+rec.n+"/3 · الوقت "+chFmtT(rec.t):g+" "+rec.n+"/3 · الوقت "+chFmtT(rec.t));
+ var _sh="تحدي الصيغة اليومي #"+num+"\n"+line2+"\nسلسلتك "+st.streak+" "+chDays(st.streak);return _sh.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});
 }
 function chCopy2(txt,fb){
  try{
@@ -2277,7 +2277,7 @@ function chCheck(pz,st,day,num){
  var r=sheet.raw(cell).toUpperCase();
  if(r.indexOf(pz.rawHas[cell].toUpperCase())<0)ok=false;
  c.n++;
- var sq="";for(var i=1;i<=3;i++)sq+=i<c.n?"⬛":i===c.n?(ok?"🟩":"⬛"):"⬜";
+ var sq="";for(var i=1;i<=3;i++)sq+=i<c.n?"\u2B1B":i===c.n?(ok?"\uD83D\uDFE9":"\u2B1B"):"\u2B1C";
  var tries=document.getElementById("chtriesSq");if(tries)tries.innerHTML=sqHtml(sq);var _lbl=document.getElementById("chtriesLbl");if(_lbl){var _left=3-c.n;_lbl.textContent=ok?"المحاولات · صح ✓":(_left>0?"المحاولات · فاضل "+arShow(_left):"المحاولات · خلصت");}
  if(ok){c.over=true;chStop();chWin(pz,st,day,num,c.n,Math.round((Date.now()-c.t0)/1000));return;}
  if(c.n>=3){c.over=true;chStop();chLose(pz,st,day,num,Math.round((Date.now()-c.t0)/1000));return;}
@@ -2295,7 +2295,7 @@ function chHome(){
  h+='<div class="card"><div class="fbar"><div class="addr" id="faddr">C1</div><input id="fin" dir="ltr" style="text-align:left" placeholder="اكتب معادلة تبدأ بـ =" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
  h+='<div class="gridwrap"><table class="grid" id="grid"></table></div><div class="gh">↔ الجدول بيمتد لحد العمود H، اسحبه يمين وشمال.</div>';
  h+='<div class="row2"><button class="btn g" id="bapply">تم</button><button class="btn" id="bcheck">جرّب الإجابة</button></div>';
- h+='<div class="sub" id="chtries" style="text-align:center;font-size:13.5px;margin-top:10px"><span id="chtriesLbl" style="opacity:.8;font-weight:700">المحاولات · فاضل ٣</span> <span id="chtriesSq" dir="ltr" style="letter-spacing:1px;vertical-align:middle;margin-inline-start:6px">'+sqHtml("⬜⬜⬜")+'</span></div>';
+ h+='<div class="sub" id="chtries" style="text-align:center;font-size:13.5px;margin-top:10px"><span id="chtriesLbl" style="opacity:.8;font-weight:700">المحاولات · فاضل ٣</span> <span id="chtriesSq" dir="ltr" style="letter-spacing:1px;vertical-align:middle;margin-inline-start:6px">'+sqHtml("\u2B1C\u2B1C\u2B1C")+'</span></div>';
  h+='<div class="feedback" id="fb"></div></div>';
  $("#app").innerHTML=h;
  window._ch={n:0,t0:Date.now(),over:false};
