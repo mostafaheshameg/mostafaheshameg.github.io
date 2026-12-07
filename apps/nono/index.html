@@ -54,6 +54,15 @@ header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
 .bbar.on{background:var(--accent);border-color:var(--accent)}
 .bcol .bd{font-size:10px;color:var(--ink3);font-weight:700}
 .bcol .bn{font-size:11px;font-weight:800;color:var(--ink2)}
+.nrow{display:flex;gap:8px;margin-top:10px}
+.nrow input{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font-family:inherit;font-size:13px;background:#fff;color:var(--ink)}
+.goal{margin:0 0 10px}
+.goal .gl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);font-weight:700;margin:0 0 4px}
+.goal .gt{height:10px;border-radius:6px;background:var(--soft);overflow:hidden}
+.goal .gt i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.wk{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}
+.wk .wr{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.wk .wr b{color:var(--ink);font-size:15px}
 .wrow{display:flex;gap:8px;align-items:center}
 .wrow .btn{flex:0 0 auto}
 .wrow input{flex:1 1 0;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink);text-align:center}
@@ -121,6 +130,10 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
       <span id="sleepLb">بدأ النوم</span>
     </button>
   </div>
+  <div class="nrow">
+    <input id="nNote" maxlength="40" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة">
+    <input id="nTemp" inputmode="decimal" placeholder="حرارة °م" aria-label="حرارة">
+  </div>
   <div class="hint">كل ضغطة بتتسجل بوقتها، ومحفوظة على الجهاز، وبتترفع لحسابك لو مسجّل دخول.</div>
 </div>
 
@@ -131,6 +144,21 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     <div class="tbox"><b id="tDiaper">٠</b><span>حفاض</span></div>
     <div class="tbox"><b id="tSleep">٠</b><span id="tSleepLb">دقيقة نوم</span></div>
   </div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>أهداف النهارده</h2><span class="pill" id="goalPill">لسه مفيش هدف</span></div>
+  <div id="goals"></div>
+  <div class="nrow">
+    <input id="gFeed" inputmode="numeric" placeholder="هدف رضعات" aria-label="هدف الرضعات">
+    <input id="gSleep" inputmode="decimal" placeholder="هدف ساعات نوم" aria-label="هدف ساعات النوم">
+    <button class="btn" type="button" id="gSave">حفظ</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>الأسبوع</h2><span class="pill">آخر ٧ أيام</span></div>
+  <div class="wk" id="weekBox"></div>
 </div>
 
 <div class="card">
@@ -153,6 +181,12 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   <div class="empty" id="logsEmpty" hidden>لسه مفيش حاجة مسجلة النهارده. اضغط رضاعة أو حفاض أو نوم فوق.</div>
 </div>
 
+<div class="card">
+  <div class="chead"><h2>السجل والتصدير</h2></div>
+  <div class="hint">ملف CSV فيه الرضعات والحفاضات والنوم والوزن، ينفع تبعته للدكتور أو تفتحه في إكسل.</div>
+  <button class="btn ghost" type="button" id="csvBtn" style="width:100%;margin-top:10px">صدّر ملف CSV</button>
+</div>
+
 <footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
 
 <div class="toast" id="toast"></div>
@@ -167,12 +201,18 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function hm(t){var d=new Date(t);return ar(pad(d.getHours()))+':'+ar(pad(d.getMinutes()));}
 
-  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.logs)return {logs:o.logs,weights:o.weights||[],sleepStart:o.sleepStart||0};}catch(e){}
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.logs)return {logs:o.logs,weights:o.weights||[],sleepStart:o.sleepStart||0,goals:o.goals||{feed:0,sleep:0}};}catch(e){}
     return {logs:[],weights:[],sleepStart:0};}
   var st=load();
   function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}}
 
-  function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on');},1900);}
+  function toast(m,undo){
+    var t=document.getElementById('toast');
+    t.innerHTML=esc(m)+(undo?' <button type="button" id="tUndo" style="margin-inline-start:10px;background:none;border:1px solid currentColor;border-radius:9px;padding:3px 9px;font:inherit;color:inherit;cursor:pointer">تراجع</button>':'');
+    t.classList.add('on');clearTimeout(t._h);
+    t._h=setTimeout(function(){t.classList.remove('on');},undo?5000:1900);
+    if(undo){var b=t.querySelector('#tUndo');if(b)b.onclick=function(){t.classList.remove('on');clearTimeout(t._h);undo();};}
+  }
 
   function ago(t){
     if(!t)return 'لسه مفيش';
@@ -227,6 +267,35 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
       return '<div class="bcol"><span class="bn">'+(x.c?ar(x.c):'')+'</span><span class="bbar'+(x.c?' on':'')+'" style="height:'+h+'px"></span><span class="bd">'+x.lb+'</span></div>';
     }).join('');
 
+    var g=st.goals||{feed:0,sleep:0};
+    var gb=document.getElementById('goals');
+    if(g.feed||g.sleep){
+      var sleepH=Math.round(ts/6)/10;
+      var gh='';
+      if(g.feed)gh+='<div class="goal"><div class="gl"><span>رضعات</span><span>'+ar(tf)+' من '+ar(g.feed)+'</span></div><div class="gt"><i style="width:'+Math.min(100,Math.round(tf/g.feed*100))+'%"></i></div></div>';
+      if(g.sleep)gh+='<div class="goal"><div class="gl"><span>نوم</span><span>'+ar(String(sleepH).replace('.','٫'))+' من '+ar(g.sleep)+' ساعة</span></div><div class="gt"><i style="width:'+Math.min(100,Math.round(sleepH/g.sleep*100))+'%"></i></div></div>';
+      gb.innerHTML=gh;
+      document.getElementById('goalPill').textContent=((g.feed&&tf>=g.feed)||(g.sleep&&sleepH>=g.sleep))?'الهدف اتحقق':'ماشي في السكة';
+    }else{gb.innerHTML='<div class="hint" style="margin:0 0 4px">حدّد هدف رضعات أو ساعات نوم، وهتشوف شريط بيقيس إنت فين النهارده.</div>';document.getElementById('goalPill').textContent='لسه مفيش هدف';}
+
+    var wsum={feed:0,diaper:0,sleep:0,days:0};
+    for(var wi=0;wi<7;wi++){
+      var wd=new Date();wd.setDate(wd.getDate()-wi);var wk=dkey(wd),had=false;
+      st.logs.forEach(function(e){
+        if(dkey(new Date(e.t))!==wk)return;had=true;
+        if(e.k==='feed')wsum.feed++;
+        else if(e.k==='diaper')wsum.diaper++;
+        else if(e.k==='sleep')wsum.sleep+=(e.dur||0);
+      });
+      if(had)wsum.days++;
+    }
+    document.getElementById('weekBox').innerHTML=wsum.days?(
+      '<div class="wr"><span>متوسط الرضعات في اليوم</span><b>'+ar(String(Math.round(wsum.feed/7*10)/10).replace('.','٫'))+'</b></div>'+
+      '<div class="wr"><span>متوسط الحفاضات في اليوم</span><b>'+ar(String(Math.round(wsum.diaper/7*10)/10).replace('.','٫'))+'</b></div>'+
+      '<div class="wr"><span>متوسط النوم في اليوم</span><b>'+ar(String(Math.round(wsum.sleep/7/6)/10).replace('.','٫'))+' ساعة</b></div>'+
+      '<div class="wr" style="border:0"><span>أيام فيها تسجيل</span><b>'+ar(wsum.days)+' من ٧</b></div>'
+    ):'<div class="hint" style="margin:0">لسه مفيش تسجيلات في آخر ٧ أيام. أول ما تسجّل هتلاقي المتوسطات هنا.</div>';
+
     var wl=document.getElementById('wLast');
     if(st.weights.length){
       var w=st.weights[st.weights.length-1];
@@ -241,16 +310,34 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     box.innerHTML=todayLogs.map(function(e,i){
       var extra='';
       if(e.k==='sleep'&&e.dur){extra=' · '+(e.dur>=60?ar(String(Math.round(e.dur/6)/10).replace('.','٫'))+' ساعة':ar(e.dur)+' دقيقة');}
+      if(e.temp)extra+=' · '+ar(String(e.temp).replace('.','٫'))+'°';
+      if(e.note)extra+=' · '+esc(e.note);
       return '<div class="log"><span class="lt">'+names[e.k]+extra+'</span><span class="lh">'+hm(e.t)+'</span><button class="x" type="button" data-del="'+e.t+'" aria-label="شيل">✕</button></div>';
     }).join('');
     document.getElementById('logsEmpty').hidden=todayLogs.length>0;
     document.getElementById('logPill').textContent=ar(todayLogs.length)+' تسجيل';
   }
 
-  function add(k){
-    st.logs.push({t:Date.now(),k:k});
+  function takeMeta(){
+    var n=document.getElementById('nNote'),tp=document.getElementById('nTemp'),o={};
+    var note=(n.value||'').trim();if(note)o.note=note.slice(0,40);
+    var tv=String(tp.value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace('٫','.').replace(',','.');
+    var t2=parseFloat(tv);if(t2>30&&t2<45)o.temp=Math.round(t2*10)/10;
+    n.value='';tp.value='';
+    return o;
+  }
+  function undoable(entry,msg){
     persist();render();
-    toast(k==='feed'?'اتسجلت رضاعة':'اتسجل حفاض');
+    toast(msg,function(){
+      st.logs=st.logs.filter(function(x){return x!==entry;});
+      persist();render();toast('اتشال');
+    });
+  }
+  function add(k){
+    var e={t:Date.now(),k:k},meta=takeMeta();
+    for(var mk in meta)e[mk]=meta[mk];
+    st.logs.push(e);
+    undoable(e,k==='feed'?'اتسجلت رضاعة':'اتسجل حفاض');
   }
 
   document.querySelectorAll('[data-add]').forEach(function(b){
@@ -261,8 +348,10 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     if(st.sleepStart){
       var mins=Math.max(1,Math.round((Date.now()-st.sleepStart)/60000));
       st.logs.push({t:st.sleepStart,k:'sleep',dur:mins});
-      st.sleepStart=0;persist();render();
-      toast('نوم '+mhPlural(mins,'دقيقة واحدة','دقيقتين','دقايق','دقيقة'));
+      var startT=st.sleepStart,e2={t:startT,k:'sleep',dur:mins},meta2=takeMeta();
+      for(var mk2 in meta2)e2[mk2]=meta2[mk2];
+      st.sleepStart=0;st.logs.push(e2);
+      undoable(e2,'نوم '+mhPlural(mins,'دقيقة واحدة','دقيقتين','دقايق','دقيقة'));
     }else{
       st.sleepStart=Date.now();persist();render();toast('بدأنا نحسب النوم');
     }
@@ -282,6 +371,32 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     if(!(n>0&&n<40)){toast('اكتب وزن بين ١ و٤٠ كيلو');return;}
     st.weights.push({t:Date.now(),kg:Math.round(n*1000)/1000});
     inp.value='';persist();render();toast('اتسجل الوزن');
+  });
+
+  document.getElementById('gSave').addEventListener('click',function(){
+    var gf=parseInt(String(document.getElementById('gFeed').value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}),10);
+    var gs=parseFloat(String(document.getElementById('gSleep').value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace('٫','.'));
+    st.goals={feed:(gf>0&&gf<30)?gf:0,sleep:(gs>0&&gs<24)?Math.round(gs*10)/10:0};
+    persist();render();
+    toast((st.goals.feed||st.goals.sleep)?'اتحفظ الهدف':'الهدف اتشال');
+  });
+
+  document.getElementById('csvBtn').addEventListener('click',function(){
+    var rows=[['النوع','التاريخ','الوقت','المدة بالدقايق','الحرارة','ملاحظة']];
+    st.logs.slice().sort(function(a,b){return a.t-b.t;}).forEach(function(e){
+      var d=new Date(e.t);
+      rows.push([e.k==='feed'?'رضاعة':e.k==='diaper'?'حفاض':'نوم',dkey(d),pad(d.getHours())+':'+pad(d.getMinutes()),e.dur||'',e.temp||'',String(e.note||'').replace(/[\r\n,]/g,' ')]);
+    });
+    rows.push(['']);
+    rows.push(['الوزن','التاريخ','','الكيلو','','']);
+    st.weights.forEach(function(w){var d=new Date(w.t);rows.push(['وزن',dkey(d),'',w.kg,'','']);});
+    var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    try{
+      var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nono-log-'+dkey()+'.csv';
+      document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+      toast('جهزت الملف، هينزل على جهازك');
+    }catch(err){toast('التصدير مش متاح هنا');}
   });
 
   function accLabel(u){
