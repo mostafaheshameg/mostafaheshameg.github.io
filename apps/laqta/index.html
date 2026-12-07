@@ -702,12 +702,18 @@ loadState();
 render();
 
 function loadExtra(){
-  return fetch("extra.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(x){
-    if(!x||!x.deals||!x.deals.length)return;
+  var files=["extra.json","jumia.json"];
+  return Promise.all(files.map(function(f){
+    return fetch(f+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+  })).then(function(res){
     var have={};D.deals.forEach(function(d){have[d.id]=1;});
-    var add=x.deals.filter(function(d){return !have[d.id];});
+    var add=[];
+    res.forEach(function(x){
+      if(!x)return;
+      (x.deals||[]).forEach(function(d){if(!have[d.id]){have[d.id]=1;d._x=1;add.push(d);}});
+      (x.oos||[]).forEach(function(o){if(!oosById[o.id])oosById[o.id]=o;});
+    });
     if(!add.length)return;
-    add.forEach(function(d){d._x=1;});
     D.deals=D.deals.concat(add);index();render();paintChips();
   }).catch(function(){});
 }
