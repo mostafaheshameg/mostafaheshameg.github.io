@@ -95,7 +95,7 @@ function restore(s){st.juz=JSON.parse(s);save();render();}
 function counts(){var d=0,c=0,f=[];st.juz.forEach(function(j,i){if(j.d)d++;else if(j.w)c++;else f.push(i+1);});return {d:d,c:c,f:f};}
 function title(){return st.name||"ختمة العيلة";}
 function names(){var s={},a=[];st.juz.forEach(function(j){if(j.w&&!s[j.w]){s[j.w]=1;a.push(j.w);}});return a.slice(0,8);}
-function foot(){return '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
+function foot(){return '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>';}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
 function fa(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,a=[];while((n=w.nextNode())){var p=n.parentNode;if(p&&(p.closest&&p.closest("[dir=ltr],textarea,script,style")))continue;a.push(n);}a.forEach(function(t){t.nodeValue=ai(t.nodeValue);});}
 function cntJ(n){

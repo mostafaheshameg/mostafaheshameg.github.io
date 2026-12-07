@@ -175,7 +175,7 @@ function tkey(t){return t.f+">"+t.t;}
 function isSd(t){return st.sd&&st.sd[tkey(t)]===t.v;}
 function nudge(a){var n=a.map(nm);var j=n.length===1?n[0]:n.slice(0,-1).join("، ")+" و"+n[n.length-1];return "لسه "+j+" ما سوّوش حسابهم.";}
 function fb(t){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(e){}a.remove();}
-function foot(){return '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer>';}
+function foot(){return '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>';}
 
 /* ---- حسابك معاهم: صافي اللي بينك وبين كل واحد من القسمات المحفوظة ---- */
 function syncCur(){

@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "mayya-v27";
+const VERSION = "mayya-v28";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "/auth.js?v=13", "/mh-extras.js?v=12", "/mh-notify.js?v=3", "/mh-admin.js", "../fonts/Readex_Pro-ar.woff2"];
-const RUNTIME = "mayya-rt-v27";
+const RUNTIME = "mayya-rt-v28";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f))).then(() => c.add("../mh-ads.js").catch(() => {}))).catch(() => {}).then(() => self.skipWaiting()));

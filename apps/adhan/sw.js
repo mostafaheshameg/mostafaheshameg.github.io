@@ -1,5 +1,5 @@
 /* © 2026 Mostafa Hesham. Offline shell for the Adhan app. Bump VERSION on every deploy. */
-const VERSION="adhan-v9";
+const VERSION="adhan-v10";
 const SHELL=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./badge-96.png"];
 const AUDIO=["audio/v1.mp3","audio/v2.mp3","audio/v3.mp3","audio/v4.mp3","audio/v5.mp3"];
 self.addEventListener("install",e=>{

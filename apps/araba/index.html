@@ -149,7 +149,7 @@ function render(){
  h+='</div>';
  var E=sorted();
  if(E.length){h+='<div class="card"><h2>المصاريف</h2>';E.forEach(function(e){h+='<button class="sv" data-en="'+e.id+'"><span class="t"><b>'+TY[e.t]+(e.n?" · "+esc(e.n):"")+'</b><small>'+dt(e.d)+(e.k!=null?" · "+fmt(e.k)+" كم":"")+'</small></span><span class="a">'+fmt(e.a)+'</span></button>';});h+='</div>';}
- h+=bkpCard()+'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+=bkpCard()+'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function sheet(h){close();var s=document.createElement("div");s.className="scrim";s.id="sc";s.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';s.addEventListener("click",function(e){if(e.target===s)close();});document.body.appendChild(s);}

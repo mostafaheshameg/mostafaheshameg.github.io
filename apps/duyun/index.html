@@ -112,7 +112,7 @@ function render(){
    +'</div>';
  }
  h+='<div class="card"><h2>نسخة احتياطية</h2><p class="in" style="margin:0 0 8px">احفظ بياناتك على جهازك، أو رجّعها على موبايل جديد.</p><div class="row" style="margin:0"><button class="btn ghost" data-backup="1">احفظ نسخة</button><button class="btn ghost" data-restore="1">رجّع نسخة</button></div></div>';
- h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div>';
  document.getElementById("app").innerHTML=h;
  var qi=document.getElementById("dq");
  if(qi)qi.addEventListener("input",function(){dq=this.value;render();var n2=document.getElementById("dq");if(n2){n2.focus();try{n2.setSelectionRange(n2.value.length,n2.value.length);}catch(e){}}});

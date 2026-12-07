@@ -1,4 +1,4 @@
-const CACHE = 'penalty-v33';
+const CACHE = 'penalty-v34';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

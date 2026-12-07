@@ -650,14 +650,14 @@ function guestView(){
   });
   h+='<button class="slipbtn" data-login style="max-width:340px;margin:14px auto 0">سجّل دخولك وابدأ تتوقع</button>';
   h+='<div class="note" style="text-align:center;margin:10px 0 0;line-height:1.9">التسجيل مجاني وبيفتح تلقائي أول ما تدوس «توقع» على أي ماتش. حسابك بيحفظ توقعاتك ورصيدك.</div>';
-  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div>';
   return h;
 }
 function gateView(){
   var wait=authState==="wait",off=!window.MHAuth;
   return '<div class="wrap"><div class="gate">'+inviteBar()+'<div class="gatelogo"><img src="icon.svg" alt="شعار توقّع" width="96" height="96"></div><h1>توقّع</h1><p>توقّع نتايج مباريات حقيقية بنقاط لعب. مجانية ١٠٠٪، والنقاط مبتتباعش ومبتتحولش لفلوس.</p><div class="note" style="margin:0 0 14px;line-height:1.9">اختار نتيجة مباريات حقيقية من الدوري المصري والإنجليزي والإسباني وأبطال أوروبا وغيرهم. وزّع نقاطك، وانتظر النتيجة، واكسب نقاط وطلّع في ترتيب الأسبوع. الجوايز بدعم الرعاة بتظهر لما تتفعّل.</div>'
    +(wait?'<div class="note">جاري التحقق من حسابك...</div>':'<button class="slipbtn" data-login style="max-width:320px">'+(off?"محتاج إنترنت للدخول":"سجّل دخولك أو أنشئ حساب")+'</button>'+(HAS_APP?'<button class="slipbtn" data-glogin style="max-width:320px;margin-top:10px;background:#fff;color:#222">المتابعة بحساب جوجل</button><div class="note" style="margin-top:6px">هيفتح Chrome لتسجيل الدخول وبعدين يرجّعك للتطبيق.</div>':'')+(IS_WV&&!HAS_APP?'<div class="note" style="margin-top:10px">جوجل بيمنع الدخول من جوه التطبيق. سجّل بالبريد وكلمة المرور (أنشئ حساب جديد أو سجّل دخول)، أو افتح الرابط في Chrome لو عايز تدخل بجوجل.</div>':'')+'<div class="note">لازم تسجّل دخولك عشان تلعب. حسابك بيحفظ توقعاتك ورصيدك.</div>')
-   +'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div></div>';
+   +'<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div></div>';
 }
 
 function tqSBets(){var B=[];try{var o=JSON.parse(localStorage.getItem("tawaqqa.me")||"null");if(o&&o.bets&&o.bets.length)B=o.bets.slice();}catch(e){}
@@ -771,7 +771,7 @@ function render(){
   h+=inviteBar();
   h+='<div class="tabs"'+((st.admin||st.plane)?' style="gap:3px"':'')+'><button class="tab'+(tab==="today"?" on":"")+'" data-tab="today">مباريات</button><button class="tab'+(tab==="bets"?" on":"")+'" data-tab="bets">توقعاتي</button><button class="tab'+(tab==="stats"?" on":"")+'" data-tab="stats">إحصائيات</button><button class="tab'+(tab==="prizes"?" on":"")+'" data-tab="prizes">الجوايز</button><button class="tab'+(tab==="friends"?" on":"")+'" data-tab="friends">الأصحاب</button>'+((st.plane||st.admin)?'<button class="tab'+(tab==="games"?" on":"")+'" data-tab="games">الألعاب</button>':'')+(st.admin?'<button class="tab'+(tab==="admin"?" on":"")+'" data-tab="admin">الأدمن</button>':"")+'</div>';
   if(tab==="today")h+=viewToday();else if(tab==="admin")h+=viewAdmin();else if(tab==="prizes")h+=viewPrizes();else if(tab==="friends")h+=viewFriends();else if(tab==="games")h+=viewGames();else if(tab==="stats")h+=viewStats();else h+=viewBets();if(!(tab==="games"&&GM==="plane"))plStop();
-  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+  h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener" style="display:inline-block;padding:13px 6px">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div>';
   if(tab==="today"&&slip.length){var o=slipOdds(),mo=o;
     h+='<div class="slipbar"><div class="slipin"><button class="slipbtn" data-slip>قسيمة التوقعات ('+slip.length+') · أودز '+mo.toFixed(2)+'</button></div></div>';}
   var y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);tqDeepLink();

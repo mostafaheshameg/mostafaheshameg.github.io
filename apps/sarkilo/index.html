@@ -148,7 +148,7 @@ function render(){
  ["w","v","c"].forEach(function(x){h+='<button class="chip'+(x===f?" on":"")+'" data-fam="'+x+'">'+FAM[x].n+'</button>';});
  h+='</div><div id="bn">'+banner()+'</div>'+card(0)+card(1)+card(2)+famCard()+needCard()+saveCard();
  h+='<div class="row"><button class="btn ghost" id="clr">فضّي</button></div>';
- h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span></footer></div>';
+ h+='<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer></div>';
  document.getElementById("app").innerHTML=h;
 }
 function refresh(){var A=all();for(var i=0;i<3;i++){var c=document.getElementById("c"+i),u=A.U[i],win=A.n>=2&&u!==null&&u-A.best<A.best*1e-9;c.classList.toggle("win",win);document.getElementById("r"+i).innerHTML=res(i);}document.getElementById("bn").innerHTML=banner();var fr=document.getElementById("famr");if(fr)fr.innerHTML=famHtml();var nr0=document.getElementById("ndr");if(nr0)nr0.innerHTML=needHtml();}
