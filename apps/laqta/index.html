@@ -183,6 +183,7 @@ footer.site-foot a{color:var(--accent);font-weight:700}
 .legal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:13.5px;line-height:1.9;color:var(--ink2);margin-top:14px}
 .legal h3{color:var(--ink);font-size:14.5px;margin:14px 0 4px}
 .legal h3:first-child{margin-top:0}
+.badge-plain{background:#334155!important;font-size:10.5px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -232,7 +233,7 @@ var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
 var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور", "2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
-var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[],store:[]};
+var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[],store:[],all:false};
 var view=document.getElementById("view");
 
 /* ---------- storage ---------- */
@@ -355,6 +356,8 @@ function bandOf(p){for(var i=0;i<BANDS.length;i++){if(p>=BANDS[i].lo&&p<BANDS[i]
 function passStore(d){if(!state.store.length)return true;return state.store.indexOf(d.s)>-1;}
 function storeCounts(){if(CH.man)return CH.man.counts.store;var m={};for(var i=0;i<D.deals.length;i++){var k=D.deals[i].s;m[k]=(m[k]||0)+1;}return m;}
 function passDisc(d){if(!state.disc.length)return true;return state.disc.indexOf(bandOf(d.pct))>-1;}
+function passAll(d){return state.all||d.pct>0;}
+function plainCount(){return (CH&&CH.man&&CH.man.counts&&CH.man.counts.plain)||0;}
 function sortDeals(list,sort){
   list=list.slice();
   if(sort==="cheap")list.sort(function(a,b){return a.p-b.p;});
@@ -425,7 +428,7 @@ function card(d){
   var img=d.img?'<img loading="lazy" decoding="async" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\'">':'';
   return '<article class="card">'+
     '<a href="#/d/'+encodeURIComponent(d.id)+'" aria-label="'+esc(d.t)+'">'+
-      '<div class="imgw">'+img+(d.pct>=3?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':'')+'</div>'+
+      '<div class="imgw">'+img+(d.pct>=3?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge badge-plain">سعر عادي</span>'))+'</div>'+
       '<div class="body">'+
         '<div class="t">'+esc(d.t)+'</div>'+
         '<div class="row">'+priceHtml(d)+'</div>'+
@@ -522,12 +525,12 @@ function heroCard(d){
 
 /* ---------- views ---------- */
 function vHome(){
-  var pool=D.deals.filter(passDisc).filter(passStore);
+  var pool=D.deals.filter(passDisc).filter(passStore).filter(passAll);
   var top=pool.slice().sort(function(a,b){return b.pct-a.pct;});
   var fresh=pool.slice(-8).reverse();
   var h='';
   h+=top.length?heroCard(top[0]):'';
-  h+='<div class="sub" style="font-size:12.5px;color:var(--ink2);margin:10px 2px 0"><b style="color:var(--accent)">'+totalCount()+'</b> عرض من <b style="color:var(--accent)">'+Object.keys(storeCounts()).length+'</b> متجر</div>';
+  h+='<div class="sub" style="font-size:12.5px;color:var(--ink2);margin:10px 2px 0"><b style="color:var(--accent)">'+(totalCount()-plainCount())+'</b> عرض و <b style="color:var(--accent)">'+plainCount()+'</b> منتج بأسعار من <b style="color:var(--accent)">'+Object.keys(storeCounts()).length+'</b> متجر</div>';
   h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+top.length+' عرض متاح</span>'+
      '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(top.slice(1,13))+'</section>';
   var mild=pool.filter(function(d){return d.pct>0&&d.pct<3;});
@@ -564,7 +567,7 @@ function vHome(){
 function vCat(id,params){
   ensureCat(id);
   var sort=params.sort||"pct";
-  var list=D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d);});
+  var list=D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&passAll(d);});
   var title=id==="all"?"كل العروض":(catName[id]||"قسم");
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span>'+
@@ -602,7 +605,7 @@ function vDeal(id){
   h+='<h1>'+esc(d.t)+'</h1>';
   var hasOff=(d.pct>=1&&d.o>d.p);
   h+='<div class="pbox"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+
-     (hasOff?'<span class="old">'+money(d.o)+' ج.م</span><span class="badge" style="position:static;margin-inline-start:auto"><span dir="ltr">-'+d.pct+'%</span></span>':'')+'</div>';
+     (hasOff?'<span class="old">'+money(d.o)+' ج.م</span><span class="badge" style="position:static;margin-inline-start:auto"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge" style="position:static;margin-inline-start:auto;background:#334155">سعر عادي</span>'))+'</div>';
   if(hasOff)h+='<div class="save-line">بتوفر '+money(d.o-d.p)+' ج.م</div>';
   h+='<div class="meta">'+
       '<div>المتجر<b>'+esc(storeName[d.s]||d.s)+'</b></div>'+
@@ -855,7 +858,7 @@ function paintChips(){
       var n=0;for(var i=0;i<D.deals.length;i++){if(bandOf(D.deals[i].pct)===b.k)n++;}
       return '<button type="button" class="chip'+(state.disc.indexOf(b.k)>-1?" on":"")+'" data-band="'+b.k+'"><span dir="ltr" style="unicode-bidi:isolate">'+b.n+'</span><span class="n">'+n+'</span></button>';
     }).join("")+
-    (state.disc.length?'<button type="button" class="chip" data-band="clear">مسح</button>':'');
+    '<button type="button" class="chip'+(state.all?' on':'')+'" data-all="1">كل المنتجات</button>'+(state.disc.length?'<button type="button" class="chip" data-band="clear">مسح</button>':'');
   var se=document.getElementById("schips");
   if(se){
     var sc=storeCounts(),keys=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a];});
@@ -877,6 +880,8 @@ document.addEventListener("click",function(e){
     if(sk==="clear")state.store=[];
     else{var si=state.store.indexOf(sk);if(si>-1)state.store.splice(si,1);else state.store.push(sk);}
     saveState();paintChips();render();return;}
+  var al=e.target.closest("[data-all]");
+  if(al){e.preventDefault();state.all=!state.all;saveState();paintChips();render();return;}
   var bd=e.target.closest("[data-band]");
   if(bd){e.preventDefault();
     var k=bd.getAttribute("data-band");
