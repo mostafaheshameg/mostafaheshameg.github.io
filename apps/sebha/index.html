@@ -24,14 +24,15 @@ header.top h1{font-size:19px;margin:0;font-weight:800}
 #tap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:22px;background:var(--card);border:1px solid var(--line);cursor:pointer;user-select:none;min-height:44vh;padding:16px}
 #tap:active{transform:scale(.995)}
 .dh{font-size:20px;font-weight:800;color:var(--accent)}
-.ring{position:relative;width:min(200px,56vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;margin:6px 0 2px}
+.ring{position:relative;width:min(200px,56vw);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:6px 0 2px}
 .ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--soft)}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:4.5}
 .ring .track{stroke:#d8ece8}
 .ring .bar{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289;transition:stroke-dashoffset .18s ease}
-#num{position:relative;font-size:clamp(52px,22vw,84px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-#num.len3{font-size:clamp(44px,17vw,62px)}
+#num{position:relative;font-size:clamp(44px,19vw,68px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#num.len3{font-size:clamp(38px,15vw,54px)}
+.ring #of{position:relative;font-size:18px;line-height:1.25;color:#8a9491;margin-top:3px}
 .sub{font-size:13px;color:var(--ink2);line-height:1.8}
 .row{display:flex;gap:10px}
 .stat{flex:1;background:var(--soft);border-radius:14px;padding:10px 12px;text-align:center}
@@ -63,8 +64,8 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
         <circle class="bar" id="arc" cx="50" cy="50" r="46"/>
       </svg>
       <div id="num">٠</div>
+      <div id="of">من ٣٣</div>
     </div>
-    <div class="sub" id="of">من ٣٣</div>
   </div>
 
   <div class="chips" id="target">
