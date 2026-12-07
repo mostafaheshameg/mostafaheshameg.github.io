@@ -52,10 +52,10 @@
   function makeBtn() {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'mhshare';
+    b.className = 'mhshare mhshare--wide';
     b.setAttribute('aria-label', 'شارك التطبيق');
     b.title = 'شارك التطبيق';
-    b.innerHTML = ICON;
+    b.innerHTML = ICON + '<span>شارك</span>';
     b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); open(); });
     return b;
   }

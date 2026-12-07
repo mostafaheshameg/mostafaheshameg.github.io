@@ -416,7 +416,7 @@ function renderList(){
 function renderStatic(){
   const P=place(),M=METHODS[S.method]||METHODS.egypt;
   $('#cityName').textContent=P.n;$('#cityName2').textContent=P.n;
-  $('#subtitle').textContent='مواقيت '+P.n;
+  $('#subtitle').textContent='مواقيت الصلاة';
   $('#methodLbl').textContent=M.n;
   $('#qibla').innerHTML='<span class="num">'+ar(Math.round(qiblaDeg(P.lat,P.lon)))+'°</span>';
   const now=new Date();
@@ -620,7 +620,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="/mh-admin.js?v=2"></script>
 <script src="/mh-notify.js?v=4"></script>
 <script src="/mh-digits.js?v=22"></script>
-<script src="/mh-share.js?v=1" defer></script>
+<script src="/mh-share.js?v=2" defer></script>
 <script>
 (function(){
   try{
