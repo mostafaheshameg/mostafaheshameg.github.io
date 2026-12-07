@@ -1,0 +1,15 @@
+#!/bin/sh
+# pre-push: يمنع رفع أي مخالفة (إيموجي في الواجهة أو في سترنجات الـJS، أو أرقام لاتينية في نص الصفحة)
+# بيفحص ملفات الريبو اللي هتترفع، مش الموقع الحقيقي (الموقع بيتأخر دقيقة بعد الرفع)
+cat >/dev/null 2>&1 || true
+root=$(git rev-parse --show-toplevel) || exit 0
+cd "$root" || exit 0
+node tools/ui-gate.mjs --local .
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo ""
+  echo "الرفع اترفض: فيه مخالفات في الجدول اللي فوق."
+  echo "صلّحها. لو محتاج تتجاوز مرة استثنائية: git push --no-verify"
+  exit 1
+fi
+exit 0
