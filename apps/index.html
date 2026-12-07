@@ -1126,7 +1126,7 @@ apply();
     if(l&&typeof l==='object'){
       var d=l.daily||{},doneToday=(d.last===today||d.last===todayPlain),txt;
       if(doneToday&&d.won){txt='كسبت النهارده ✓';var s=+d.streak||0;if(s>1)txt+='، '+dayWord(s)+' ورا بعض';}
-      else if(doneToday)txt='خسرت النهارده — جرّب تاني';
+      else if(doneToday)txt='خسرت النهارده، جرّب تاني';
       else txt='لسه ما لعبتهوش';
       out.push({k:'ludo',n:'لودو',d:txt,done:doneToday});
     }
@@ -1140,7 +1140,7 @@ apply();
     if(dm&&typeof dm==='object'){
       var dl=dm.dly||{},doneD=(dl.k===today||dl.k===todayPlain),t2;
       if(doneD&&dl.w){t2='كسبت النهارده ✓';var s2=+dm.dlyStreak||0;if(s2>1&&dm.dlyLast===now.toDateString())t2+='، '+dayWord(s2)+' ورا بعض';}
-      else if(doneD)t2='خسرت النهارده — جرّب تاني';
+      else if(doneD)t2='خسرت النهارده، جرّب تاني';
       else t2='لسه ما لعبتهوش';
       out.push({k:'domino',n:'دومينو',d:t2,done:doneD});
     }
