@@ -386,7 +386,7 @@ function card(d){
   var img=d.img?'<img loading="lazy" decoding="async" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\'">':'';
   return '<article class="card">'+
     '<a href="#/d/'+encodeURIComponent(d.id)+'" aria-label="'+esc(d.t)+'">'+
-      '<div class="imgw">'+img+'(d.pct>=3?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':'')</div>'+
+      '<div class="imgw">'+img+(d.pct>=3?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':'')+'</div>'+
       '<div class="body">'+
         '<div class="t">'+esc(d.t)+'</div>'+
         '<div class="row">'+priceHtml(d)+'</div>'+
