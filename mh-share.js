@@ -75,6 +75,16 @@
       if (h.querySelector('.mhshare')) return true;
       var bar = h.querySelector('.topbar');
       if (bar) { bar.insertBefore(b, bar.firstChild); return true; }
+      var kids = [].filter.call(h.children, vis);
+      var hasNote = !!(h.querySelector('p.note, .note'));
+      if (kids.length > 1 || hasNote) {
+        var row = document.createElement('div');
+        row.className = 'mhshare-row';
+        row.style.cssText = 'display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:8px 0 2px';
+        row.appendChild(b);
+        if (h.parentNode) h.parentNode.insertBefore(row, h.nextSibling);
+        return true;
+      }
       if (!/flex/.test(getComputedStyle(h).display)) {
         h.style.display = 'flex';
         h.style.alignItems = 'center';
