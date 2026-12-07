@@ -76,6 +76,22 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 .mh-moreapps a{white-space:nowrap}
 @media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
 </style>
+<style id="n2css">
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbox{background:#0e0720;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.sbox b{display:block;font-size:22px;color:var(--acc);line-height:1.3}
+.sbox span{font-size:12px;color:var(--ink2)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.sd{border:1px solid var(--line);border-radius:10px;padding:6px 0;text-align:center;background:#0e0720}
+.sd b{display:block;font-size:14px;line-height:1.4}
+.sd span{font-size:11px;color:var(--ink2)}
+.sd.on{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent}
+.sd.on b,.sd.on span{color:#120a26}
+.lg{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sr{display:flex;gap:10px;width:100%;text-align:right;align-items:flex-start;background:#0e0720;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit;font-size:14px;min-height:44px;cursor:pointer}
+.sk{flex:none;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(167,139,250,.2);color:var(--acc2);line-height:1.7}
+#offB{display:none;background:#fb718522;border:1px solid var(--hot);color:var(--ink);border-radius:14px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+</style>
 </head>
 <body>
 <style>.nic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}</style>
@@ -142,7 +158,7 @@ var CHECK={
 };
 var TIPS=["الناس بتتابع اللي بيفيدها أو بيضحكها أو بيلهمها. اسأل نفسك: بوستي ده بيعمل واحدة منهم؟","أول سطر هو إعلان البوست كله. اكتبه كأنه عنوان.","متشتريش متابعين: بتقتل الوصول بتاعك وبتخلي الأرقام تتفضح.","التزام ٣٠ يوم أحسن من حماس ٣ أيام.","رد على التعليقات في أول ساعة، الخوارزمية بتحب كده."];
 
-var S={niche:"food",name:"",city:"",streak:{last:"",count:0,best:0},planStart:"",done:[],check:{},seed:1};
+var S={niche:"food",name:"",city:"",streak:{last:"",count:0,best:0},planStart:"",done:[],check:{},seed:1,stats:{cap:0,copy:0,share:0,days:{}},saved:[],sets:[],mytags:[],rem:{on:0,time:"20:00"},log:[],ideaOff:{d:"",n:0}};
 function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(var k in o)S[k]=o[k];}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} if(window.MHAuth){try{MHAuth.save();}catch(e){}}}
 function dstr(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;}
@@ -151,24 +167,28 @@ function dayNum(s){var p=s.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+
 function streakNow(){var s=S.streak;if(!s.last)return 0;return dayNum(today())-dayNum(s.last)<=1?s.count:0;}
 function doneToday(){return S.streak.last===today();}
 function niche(){return NICHES[S.niche]||NICHES.food;}
-function ideaOfDay(){var N=niche(),all=N.ideas.concat(GENERIC),d=dayNum(today()),h=0,k=S.niche;for(var i=0;i<k.length;i++)h+=k.charCodeAt(i);return {t:all[(d*7+h)%all.length],f:FORMATS[d%7]};}
-function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},1800);}
-function copy(txt){
+function ideaOfDay(){var N=niche(),all=N.ideas.concat(GENERIC),d=dayNum(today()),h=0,k=S.niche;for(var i=0;i<k.length;i++)h+=k.charCodeAt(i);var off=(S.ideaOff&&S.ideaOff.d===today())?(+S.ideaOff.n||0):0;var idx=(((d*7+h)%all.length)+off)%all.length;if(idx<0)idx+=all.length;return {t:all[idx],f:FORMATS[d%7]};}
+function toast(m){document.querySelectorAll(".toast").forEach(function(e){e.remove();});var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},1800);}
+function copy(txt){try{bump("copy");}catch(e){}
   function fb(){var a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("اتنسخ ✔");}catch(e){toast("انسخه يدوي");}a.remove();}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ ✔");},fb);}else fb();
 }
-function share(txt){if(navigator.share){navigator.share({text:txt}).catch(function(){});}else copy(txt);}
+function share(txt){try{bump("share");}catch(e){}if(navigator.share){navigator.share({text:txt}).catch(function(){});}else copy(txt);}
 
 var tab="home",tmp={outs:{},sel:{},cap:{tone:"friendly",topic:"",ex:""},more:"menu"};
 var TABS=[["home","home","الرئيسية"],["cap","write","كابشن"],["tags","hash","هاشتاج"],["plan","calendar","الخطة"],["more","⋯","أكتر"]];
 function drawTabs(){$("#tabs").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(tab===t[0]?"on":"")+'" aria-label="'+t[2]+'"><span>'+ic(t[1])+'</span>'+t[2]+'</button>';}).join("");}
 function nicheChips(cur,attr){return '<div class="chips">'+Object.keys(NICHES).map(function(k){return '<button class="chip'+(cur===k?" on":"")+'" data-'+attr+'="'+k+'">'+ic(NICHES[k].e)+" "+NICHES[k].n+'</button>';}).join("")+'</div>';}
-function out(txt,id,extra){return '<div class="out">'+esc(txt)+(extra||"")+'<div class="acts"><button class="btn sm" data-copy="'+id+'">نسخ</button><button class="btn ghost sm" data-share="'+id+'">مشاركة</button></div></div>';}
+function out(txt,id,extra){return '<div class="out">'+esc(txt)+(extra||"")+'<div class="acts"><button class="btn sm" data-copy="'+id+'">نسخ</button><button class="btn ghost sm" data-share="'+id+'">مشاركة</button><button class="btn ghost sm" data-save="'+id+'">احفظ</button></div></div>';}
 
 function vHome(){
-  var I=ideaOfDay(),st=streakNow(),done=doneToday(),N=niche(),pd=S.done.length;
-  return '<div class="card"><div class="muted">فكرة النهاردة · '+ic(N.e)+" "+N.n+'</div><div class="tag">'+ic(I.f[1])+" "+I.f[0]+'</div><div class="big">'+esc(I.t)+'</div>'+
-   '<div class="row" style="margin-top:12px"><button class="btn grow" id="doneBtn">'+(done?"✔ نفذتها النهاردة":"نفذت الفكرة النهاردة")+'</button><button class="btn ghost" id="toCap">اكتب الكابشن</button></div></div>'+
+  var I=ideaOfDay(),st=streakNow(),done=doneToday(),N=niche(),pd=S.done.length,di=daysInfo(),remDue=!!(S.rem&&S.rem.on&&!done&&nowHM()>=(S.rem.time||"20:00"));
+  return '<button class="btn ghost block" id="toSearch" style="margin-bottom:12px;text-align:right">ابحث في الأفكار والهاشتاجات</button>'+
+   '<div class="card"><div class="muted">فكرة النهاردة · '+ic(N.e)+" "+N.n+'</div><div class="tag">'+ic(I.f[1])+" "+I.f[0]+'</div><div class="big">'+esc(I.t)+'</div>'+
+   '<div class="row" style="margin-top:12px"><button class="btn grow" id="doneBtn">'+(done?"✔ نفذتها النهاردة":"نفذت الفكرة النهاردة")+'</button><button class="btn ghost" id="toCap">اكتب الكابشن</button></div><div class="row" style="margin-top:8px"><button class="btn ghost grow" id="reroll">فكرة تانية</button><button class="btn ghost grow" id="toSaved">محفوظاتي</button></div></div>'+
+   (remDue?'<div class="card" style="border-color:var(--hot)"><h2 style="font-size:16px">معاد تذكيرك عدّى</h2><div class="muted">لسه مسجلتش إنك نشرت النهاردة، وفكرة اليوم مستنياك.</div><button class="btn block" id="remGo" style="margin-top:10px">يلا نكتب الكابشن</button></div>':'')+
+   '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="font-size:16px">آخر ٧ أيام</h2><button class="btn ghost sm" id="toStats" type="button">إحصائياتي</button></div>'+stripHtml()+'<div class="muted" style="margin-top:8px">'+n(di.week)+' يوم نشر الأسبوع ده</div></div>'+
+
    '<div class="card"><div class="streak"><b>'+n(st)+'</b><div><div style="font-weight:700">'+(st?"يوم متتالي":"ابدأ سلسلتك النهاردة")+'</div><div class="muted">أطول سلسلة: '+n(Math.max(S.streak.best||0,st))+" يوم</div></div></div>"+
    '<div class="muted" style="margin-top:8px">'+(done?"كمّل بكرة علشان السلسلة متتقطعش.":"اضغط الزر فوق بعد ما تنشر.")+'</div></div>'+
    '<div class="card"><h2>خطة ٣٠ يوم</h2><div class="bar"><i style="width:'+Math.round(pd/30*100)+'%"></i></div><div class="muted" style="margin-top:6px">خلصت '+n(pd)+" من "+n(30)+' يوم</div><button class="btn ghost block" id="toPlan" style="margin-top:10px">افتح الخطة</button></div>'+
@@ -190,7 +210,7 @@ function vCap(){
    '<label for="bt">وسيلة التواصل (اختياري)</label><input id="bt" dir="ltr" placeholder="رقم واتساب أو رابط" value="'+esc(tmp.bt||"")+'">'+
    '<button class="btn block" id="genBio" style="margin-top:12px">اكتبلي ٣ بايوهات</button></div><div id="bioOut">'+(tmp.bioHtml||"")+'</div>';
 }
-function genCaps(){
+function genCaps(){try{bump("cap");}catch(e){}
   var c=tmp.cap,N=niche(),T=TONES[c.tone];
   c.topic=$("#topic").value.trim();c.ex=$("#detail").value.trim();
   var t=c.topic||N.noun;
@@ -221,12 +241,15 @@ function curDay(){if(!S.planStart)return 0;return Math.max(1,Math.min(30,dayNum(
 function vPlan(){
   if(!S.planStart){return '<div class="card"><h2>خطة محتوى ٣٠ يوم</h2><p class="muted">كل يوم فكرة جاهزة وشكل مختلف علشان محتواك ميبقاش مكرر. اختار مجالك وابدأ.</p>'+nicheChips(S.niche,"np")+'<button class="btn block" id="startPlan" style="margin-top:12px">ابدأ الخطة من النهاردة</button></div>';}
   var items=planItems(),cd=curDay(),dn=S.done.length;
-  return '<div class="card"><h2>خطتك · '+niche().e+" "+niche().n+'</h2><div class="muted">النهاردة اليوم '+n(cd)+" · خلصت "+n(dn)+'</div><div class="bar" style="margin-top:10px"><i style="width:'+Math.round(dn/30*100)+'%"></i></div>'+
-   '<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="newPlan">أفكار جديدة</button><button class="btn ghost sm" id="resetPlan">ابدأ من الأول</button></div></div>'+
+  return '<div class="card"><h2>خطتك · '+ic(niche().e)+" "+niche().n+'</h2><div class="muted">النهاردة اليوم '+n(cd)+" · خلصت "+n(dn)+'</div><div class="bar" style="margin-top:10px"><i style="width:'+Math.round(dn/30*100)+'%"></i></div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="newPlan">أفكار جديدة</button><button class="btn ghost sm" id="resetPlan">ابدأ من الأول</button></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="planCopy">انسخ الخطة</button><button class="btn ghost sm" id="planShare">شارك الخطة</button></div></div>'+
    '<div class="days">'+items.map(function(it,i){var d=i+1,dd=S.done.indexOf(d)>=0;return '<div class="day'+(dd?" done":"")+(d===cd?" today":"")+'"><div class="n">'+n(d)+'</div><div class="t"><div class="tag">'+ic(it.f[1])+" "+it.f[0]+'</div><div>'+esc(it.t)+'</div></div><button class="ck" data-d="'+d+'" aria-label="تم">'+(dd?"✔":"○")+'</button></div>';}).join("")+'</div>';
 }
 function vMore(){
   var m=tmp.more,back='<button class="btn ghost sm" id="mBack" style="margin-bottom:10px">← رجوع</button>';
+  if(m==="stats")return vStats();
+  if(m==="saved")return vSaved();
+  if(m==="search")return vSearch();
   if(m==="time"){return back+'<div class="card"><h2>أحسن وقت للنشر</h2><p class="muted">دي أوقات عامة لجمهور مصر مبنية على عادات الناس، مش رقم مضمون. جرّب وقارن بإحصائيات حسابك (Insights) وكرر اللي نجح.</p></div>'+TIMING.map(function(t){return '<div class="card"><h2 style="font-size:17px">'+t[0]+'</h2><p>'+t[1]+'</p><p class="muted">'+t[2]+'</p></div>';}).join("");}
   if(m==="check"){var total=0,dn=0;Object.keys(CHECK).forEach(function(g){CHECK[g].forEach(function(x,i){total++;if(S.check[g+i])dn++;});});
     return back+'<div class="card"><h2>تظبيط البروفايل</h2><div class="bar"><i style="width:'+Math.round(dn/total*100)+'%"></i></div><div class="muted" style="margin-top:6px">'+n(dn)+" من "+n(total)+'</div></div>'+
@@ -234,8 +257,8 @@ function vMore(){
   if(m==="price"){return back+priceHtml();}
   if(m==="set"){return back+'<div class="card"><h2>الإعدادات</h2><label>مجالك الأساسي</label>'+nicheChips(S.niche,"ns")+'<label for="sn">اسمك أو اسم المحل</label><input id="sn" value="'+esc(S.name)+'"><label for="sc">المدينة</label><input id="sc" value="'+esc(S.city)+'"><button class="btn block" id="saveSet" style="margin-top:12px">حفظ</button></div>'+
     '<div class="card"><h2>حسابي</h2><p class="muted">سجّل دخول علشان بياناتك تتحفظ وتفتحها من أي موبايل.</p><button class="btn block" id="acct2">دخول / حسابي</button></div>'+
-    '<div class="card"><h2>عن التطبيق</h2><p class="muted">نمو بيشتغل على موبايلك من غير نت، ومبيطلبش باسورد أي حساب سوشيال، ومبيشتريش ولا بيزوّد متابعين بشكل مصطنع.</p></div>'+bkpCard();}
-  return '<div class="card"><h2>أكتر</h2><div class="days"><button class="btn ghost block" data-m="time">'+ic("clock")+' أحسن وقت للنشر</button><button class="btn ghost block" data-m="price">صورة السعر للرعاية</button><button class="btn ghost block" data-m="check">'+ic("clock")+' قايمة تظبيط البروفايل</button><button class="btn ghost block" data-m="set">'+ic("tools")+' الإعدادات والحساب</button></div></div>';
+    '<div class="card"><h2>عن التطبيق</h2><p class="muted">نمو بيشتغل على موبايلك من غير نت، ومبيطلبش باسورد أي حساب سوشيال، ومبيشتريش ولا بيزوّد متابعين بشكل مصطنع.</p></div>'+bkpCard()+remCard()+cacheCard();}
+  return '<div class="card"><h2>أكتر</h2><div class="days"><button class="btn ghost block" data-m="search">بحث في التطبيق</button><button class="btn ghost block" data-m="stats">إحصائياتي</button><button class="btn ghost block" data-m="saved">محفوظاتي</button><button class="btn ghost block" data-m="time">'+ic("clock")+' أحسن وقت للنشر</button><button class="btn ghost block" data-m="price">صورة السعر للرعاية</button><button class="btn ghost block" data-m="check">'+ic("clock")+' قايمة تظبيط البروفايل</button><button class="btn ghost block" data-m="set">'+ic("tools")+' الإعدادات والحساب</button></div></div>';
 }
 function bkpDate(){var d=new Date(),z=function(x){return ("0"+x).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
 function bkpCard(){return '<div class="card"><h2>نسخة احتياطية</h2><p class="muted" style="margin:0 0 10px">احفظ إعداداتك وخطتك في ملف، وارجعها في أي وقت أو على موبايل تاني.</p><div class="row"><button class="btn ghost grow" id="bkpSave" type="button">احفظ نسخة</button><button class="btn ghost grow" id="bkpRestore" type="button">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>';}
@@ -257,7 +280,7 @@ function bkpCheck(o){
   rows+=bkpRow("أيام خلصت في الخطة",n(Array.isArray(o.done)?o.done.length:0));
   return {ok:true,rows:rows};
 }
-function bkpToast(t,act,fn){var e=document.createElement("div");e.className="toast";e.style.pointerEvents="none";e.innerHTML='<span style="pointer-events:none">'+esc(t)+'</span><button type="button" style="pointer-events:auto;background:none;border:0;color:#7c3aed;font:inherit;font-weight:700;margin-inline-start:10px;padding:6px 4px;cursor:pointer">'+esc(act)+'</button>';document.body.appendChild(e);e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},4500);}
+function bkpToast(t,act,fn){document.querySelectorAll(".toast").forEach(function(x){x.remove();});var e=document.createElement("div");e.className="toast";e.style.pointerEvents="none";e.innerHTML='<span style="pointer-events:none">'+esc(t)+'</span><button type="button" style="pointer-events:auto;background:none;border:0;color:#7c3aed;font:inherit;font-weight:700;margin-inline-start:10px;padding:6px 4px;cursor:pointer">'+esc(act)+'</button>';document.body.appendChild(e);e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},4500);}
 function bkpClose(){var d=document.getElementById("bkpScrim");if(d)d.remove();}
 function bkpApply(o){
   var snap=JSON.stringify(S);
@@ -290,14 +313,14 @@ document.addEventListener("click",function(e){
 document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="bkpFile"){var f=e.target.files&&e.target.files[0];if(f)bkpRestore(f);e.target.value="";}
 });
-function render(){$("#view").innerHTML=tab==="home"?vHome():tab==="cap"?vCap():tab==="tags"?vTags():tab==="plan"?vPlan():vMore();drawTabs();}
+function render(){$("#view").innerHTML=tab==="home"?vHome():tab==="cap"?vCap():tab==="tags"?vTags():tab==="plan"?vPlan():vMore();drawTabs();if(tab==="more"&&tmp.more==="set")setTimeout(cacheInfo,60);}
 function go(t){tab=t;if(t==="more")tmp.more="menu";render();window.scrollTo(0,0);}
 
 document.addEventListener("click",function(e){
   var b=e.target.closest("button,input");if(!b)return;var D=b.dataset||{};
   if(D.t){go(D.t);return;}
   if(b.id==="acct"||b.id==="acct2"){if(window.MHAuth)MHAuth.open();else toast("الحساب مش متاح دلوقتي");return;}
-  if(b.id==="doneBtn"){if(!doneToday()){var s=S.streak,diff=s.last?dayNum(today())-dayNum(s.last):99;s.count=(diff===1)?s.count+1:1;s.last=today();s.best=Math.max(s.best||0,s.count);save();toast("برافو! "+n(s.count)+" يوم");}render();return;}
+  if(b.id==="doneBtn"){if(!doneToday()){var s=S.streak,diff=s.last?dayNum(today())-dayNum(s.last):99;s.count=(diff===1)?s.count+1:1;s.last=today();s.best=Math.max(s.best||0,s.count);S.log=S.log||[];if(!S.log.some(function(x){return x.d===today();}))S.log.unshift({d:today(),t:ideaOfDay().t});S.log=S.log.slice(0,60);act();save();render();undoMsg("برافو! "+n(s.count)+" يوم");return;}render();return;}
   if(b.id==="toCap"){go("cap");return;}
   if(b.id==="toPlan"){go("plan");return;}
   if(D.nc||D.nt||D.np||D.ns){S.niche=D.nc||D.nt||D.np||D.ns;tmp.sel={};tmp.capHtml="";tmp.bioHtml="";save();render();return;}
@@ -308,18 +331,385 @@ document.addEventListener("click",function(e){
   if(D.share){share(tmp.outs[D.share]);return;}
   if(D.h){tmp.sel[D.h]=!tmp.sel[D.h];var y0=window.scrollY;render();window.scrollTo(0,y0);return;}
   if(b.id==="mixTags"){var N=niche();tmp.sel={};shuffle(N.tags.big).slice(0,2).concat(shuffle(N.tags.mid).slice(0,3),shuffle(N.tags.small).slice(0,3)).forEach(function(x){tmp.sel[x]=1;});render();return;}
-  if(b.id==="copyTags"){var N2=niche(),p=[];["big","mid","small"].forEach(function(k){N2.tags[k].forEach(function(x){if(tmp.sel[x])p.push(x);});});if(!p.length){toast("اختار هاشتاجات الأول");return;}copy(p.join(" "));return;}
+  if(b.id==="copyTags"){var N2=niche(),p=[];["big","mid","small"].forEach(function(k){N2.tags[k].forEach(function(x){if(tmp.sel[x])p.push(x);});});(S.mytags||[]).forEach(function(x){if(tmp.sel[x.t])p.push(x.t);});if(!p.length){toast("اختار هاشتاجات الأول");return;}copy(p.join(" "));return;}
   if(b.id==="startPlan"){S.planStart=today();S.done=[];S.seed=(Date.now()%100000)+1;save();render();return;}
   if(b.id==="newPlan"){S.seed=(S.seed||1)+7919;save();render();return;}
-  if(b.id==="resetPlan"){if(confirm("تبدأ الخطة من الأول؟")){S.planStart="";S.done=[];save();render();}return;}
-  if(D.d){var d=+D.d,i=S.done.indexOf(d);if(i>=0)S.done.splice(i,1);else S.done.push(d);save();var y1=window.scrollY;render();window.scrollTo(0,y1);return;}
+  if(b.id==="resetPlan"){if(confirm("تبدأ الخطة من الأول؟")){S.planStart="";S.done=[];save();render();undoMsg("الخطة اتصفّرت");}return;}
+  if(D.d){var d=+D.d,i=S.done.indexOf(d);if(i>=0)S.done.splice(i,1);else S.done.push(d);act();save();var y1=window.scrollY;render();window.scrollTo(0,y1);undoMsg(i>=0?"اتشال من الخطة":"اتسجل في الخطة");return;}
   if(D.m){tmp.more=D.m;render();window.scrollTo(0,0);return;}
   if(b.id==="mBack"){tmp.more="menu";render();return;}
   if(b.id==="saveSet"){S.name=$("#sn").value.trim();S.city=$("#sc").value.trim();save();toast("اتحفظ ✔");return;}
-  if(D.ck){S.check[D.ck]=b.checked;save();var y2=window.scrollY;render();window.scrollTo(0,y2);return;}
+  if(D.ck){S.check[D.ck]=b.checked;act();save();var y2=window.scrollY;render();window.scrollTo(0,y2);undoMsg(b.checked?"اتعلم":"اتشال");return;}
 });
 
+/* ===== v2: helpers ===== */
+var APPURL="https://mostafaheshameg.github.io/apps/numoo/";
+function nowHM(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+function dateFromNum(num){var d=new Date(num*864e5);return dstr(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));}
+function act(){try{S.stats=S.stats||{};S.stats.days=S.stats.days||{};S.stats.days[today()]=1;}catch(e){}}
+function bump(k){try{S.stats=S.stats||{};S.stats[k]=(+S.stats[k]||0)+1;act();save();}catch(e){}}
+function daysInfo(){
+  var d=(S.stats&&S.stats.days)||{},t0=dayNum(today()),strip=[],w=0,p=0,i,dn;
+  for(i=6;i>=0;i--){dn=t0-i;strip.push({d:dateFromNum(dn),on:!!d[dateFromNum(dn)]});}
+  for(i=0;i<7;i++)if(d[dateFromNum(t0-i)])w++;
+  for(i=7;i<14;i++)if(d[dateFromNum(t0-i)])p++;
+  return {strip:strip,week:w,prev:p,active:Object.keys(d).length};
+}
+function stripHtml(){
+  var di=daysInfo(),L=["ح","ن","ث","ر","خ","ج","س"];
+  return '<div class="strip">'+di.strip.map(function(x){
+    var dt=x.d.split("-"),wd=new Date(+dt[0],+dt[1]-1,+dt[2]).getDay();
+    return '<div class="sd'+(x.on?" on":"")+'"><b>'+n(+dt[2])+'</b><span>'+L[wd]+'</span></div>';
+  }).join("")+'</div>';
+}
+function undoMsg(msg){
+  var snap=JSON.stringify(S);
+  bkpToast(msg,"تراجع",function(){
+    var b=JSON.parse(snap);
+    Object.keys(S).forEach(function(k){delete S[k];});
+    Object.keys(b).forEach(function(k){S[k]=b[k];});
+    save();render();
+  });
+}
+function sIndex(){
+  if(window.__nidx)return window.__nidx;
+  var out=[];window.__nidx=out;
+  Object.keys(NICHES).forEach(function(k){
+    var N=NICHES[k];
+    N.ideas.forEach(function(t){out.push({k:"فكرة",t:t,a:"idea",v:t});});
+    ["big","mid","small"].forEach(function(ti){N.tags[ti].forEach(function(x){out.push({k:"هاشتاج",t:x,a:"tag",v:x});});});
+  });
+  GENERIC.forEach(function(t){out.push({k:"فكرة",t:t,a:"idea",v:t});});
+  Object.keys(CHECK).forEach(function(g){CHECK[g].forEach(function(x){out.push({k:"قايمة",t:x,a:"check",v:g});});});
+  TIPS.forEach(function(t){out.push({k:"نصيحة",t:t,a:"tip",v:"tip"});});
+  TIMING.forEach(function(t){out.push({k:"وقت",t:t[0]+": "+t[1],a:"time",v:"time"});});
+  return out;
+}
+function norm(s){return String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim().toLowerCase();}
+function doSearch(q){
+  var box=document.getElementById("srchRes");if(!box)return;
+  var nq=norm(q||"");
+  if(nq.length<2){box.innerHTML='<p class="muted" style="text-align:center;margin-top:20px">اكتب حرفين على الأقل</p>';return;}
+  var hits=sIndex().filter(function(x){return norm(x.t).indexOf(nq)>=0;}).slice(0,40);
+  if(!hits.length){box.innerHTML='<div class="card"><p class="muted">مفيش نتايج. جرّب كلمة تانية زي «بيتزا» أو «هاشتاج» أو «تصوير».</p></div>';return;}
+  box.innerHTML=hits.map(function(x){
+    return '<button class="sr" type="button" data-sr="'+x.a+'" data-sv="'+esc(x.v)+'" data-st="'+esc(x.t)+'"><span class="sk">'+x.k+'</span><span style="flex:1;min-width:0">'+esc(x.t)+'</span></button>';
+  }).join("");
+}
+function saveOut(id){
+  var t=tmp.outs[id];if(!t){toast("مفيش حاجة أحفظها");return;}
+  S.saved=S.saved||[];
+  if(S.saved.some(function(x){return x.t===t;})){toast("محفوظ قبل كده");return;}
+  S.saved.unshift({k:(id.charAt(0)==="b"?"bio":"cap"),t:t,d:today()});
+  S.saved=S.saved.slice(0,80);save();
+  undoMsg("اتحفظ في المحفوظات");
+}
+function saveSet(){
+  var el=document.getElementById("setName"),nm=el?el.value.trim():"",N=niche(),tags=[];
+  ["big","mid","small"].forEach(function(k){N.tags[k].forEach(function(x){if(tmp.sel[x])tags.push(x);});});
+  (S.mytags||[]).forEach(function(x){if(tmp.sel[x.t])tags.push(x.t);});
+  if(!tags.length){toast("اختار هاشتاجات الأول");return;}
+  S.sets=S.sets||[];
+  S.sets.unshift({n:nm||("مجموعة "+n(S.sets.length+1)),tags:tags.slice(0,20),d:today()});
+  S.sets=S.sets.slice(0,30);save();render();toast("اتحفظت المجموعة");
+}
+function planText(){
+  var items=planItems(),s="خطة ٣٠ يوم، نمو ("+niche().n+")\n\n";
+  items.forEach(function(it,i){s+="اليوم "+n(i+1)+" · "+it.f[0]+"، "+it.t+"\n";});
+  return s+"\n"+APPURL;
+}
+function progressText(){
+  var di=daysInfo(),st=streakNow();
+  return "تقدمي في نمو:\nسلسلة "+n(st)+" يوم · خطة "+n(S.done.length)+"/"+n(30)+" · الأسبوع ده "+n(di.week)+" يوم نشر\n"+APPURL;
+}
+function progressCard(){
+  var di=daysInfo(),st=streakNow(),pd=S.done.length,dn=0,tot=0;
+  Object.keys(CHECK).forEach(function(g){CHECK[g].forEach(function(x,i){tot++;if(S.check[g+i])dn++;});});
+  var c=document.createElement("canvas");c.width=1080;c.height=1080;
+  var g=c.getContext("2d");
+  var gr=g.createLinearGradient(0,0,1080,1080);gr.addColorStop(0,"#2a1457");gr.addColorStop(1,"#0d0720");
+  g.fillStyle=gr;g.fillRect(0,0,1080,1080);
+  g.fillStyle="rgba(167,139,250,.13)";g.beginPath();g.arc(1010,90,330,0,7);g.fill();
+  g.fillStyle="rgba(45,212,191,.10)";g.beginPath();g.arc(60,1010,300,0,7);g.fill();
+  g.textAlign="center";g.fillStyle="#b9acdc";g.font="600 38px Tahoma,Arial,sans-serif";g.fillText("نمو · أدوات صنّاع المحتوى",540,120);
+  g.fillStyle="#f4f0ff";g.font="800 210px Tahoma,Arial,sans-serif";g.fillText(n(st),540,360);
+  g.fillStyle="#2dd4bf";g.font="700 42px Tahoma,Arial,sans-serif";g.fillText("يوم متتالي",540,420);
+  function bar(y,val,label){
+    g.textAlign="right";g.fillStyle="#b9acdc";g.font="600 34px Tahoma,Arial,sans-serif";g.fillText(label,900,y);
+    g.fillStyle="rgba(255,255,255,.13)";g.fillRect(180,y+22,720,26);
+    g.fillStyle="#2dd4bf";g.fillRect(180,y+22,Math.max(6,720*val),26);
+    g.textAlign="left";g.fillStyle="#f4f0ff";g.font="700 32px Tahoma,Arial,sans-serif";g.fillText(n(Math.round(val*100))+"%",150,y+48);
+  }
+  bar(510,pd/30,"خطة ٣٠ يوم");
+  bar(640,tot?dn/tot:0,"تظبيط البروفايل");
+  g.textAlign="center";g.fillStyle="#b9acdc";g.font="600 32px Tahoma,Arial,sans-serif";
+  g.fillText("الأسبوع ده: "+n(di.week)+" يوم نشر · اللي فات: "+n(di.prev),540,790);
+  g.fillStyle="#a78bfa";g.font="600 28px Tahoma,Arial,sans-serif";
+  g.fillText("mostafaheshameg.github.io/apps/numoo",540,880);
+  g.fillStyle="#6f6390";g.font="600 24px Tahoma,Arial,sans-serif";
+  g.fillText("© ٢٠٢٦ مصطفى هشام · جميع الحقوق محفوظة",540,940);
+  return c;
+}
+function shareCard(){
+  var c;
+  try{c=progressCard();}catch(e){toast("مش قادر أعمل الصورة");return;}
+  function dl(b){
+    var a=document.createElement("a");a.href=URL.createObjectURL(b);
+    a.download="numoo-progress.png";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    toast("الصورة نزلت على موبايلك");
+  }
+  if(!c.toBlob){toast("مش قادر أعمل الصورة");return;}
+  c.toBlob(function(b){
+    if(!b){toast("مش قادر أعمل الصورة");return;}
+    try{
+      var f=new File([b],"numoo-progress.png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        navigator.share({files:[f],text:"تقدمي في نمو"}).catch(function(){dl(b);});
+        return;
+      }
+    }catch(e){}
+    dl(b);
+  },"image/png");
+}
+function remList(){
+  if(!(S.rem&&S.rem.on))return [];
+  var p=String(S.rem.time||"20:00").split(":"),h=+p[0],m=+p[1],out=[],i,d;
+  if(isNaN(h))h=20;if(isNaN(m))m=0;
+  var now=new Date();
+  for(i=0;i<7;i++){
+    d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m,0,0);
+    if(d.getTime()<Date.now()+120000)continue;
+    out.push({id:"numoo-"+dstr(d)+"-"+h+"-"+m,at:d.getTime(),title:"فكرة النهاردة في نمو",body:"عندك فكرة جاهزة النهاردة. دقيقتين وتكتب الكابشن وتنشر."});
+  }
+  return out;
+}
+function remStatus(){
+  if(!window.MHN)return "الإشعارات مش متاحة في المتصفح ده. التطبيق هيفكّرك ببطاقة أول ما تفتحه بعد المعاد.";
+  try{
+    if(MHN.enabled())return "التذكير شغال الساعة "+S.rem.time+" كل يوم.";
+    if(MHN.perm&&MHN.perm()==="denied")return "الإشعارات مقفولة من إعدادات الموبايل. افتحها وارجع فعّل التذكير.";
+  }catch(e){}
+  return "الإشعارات مش مفعّلة. اضغط الزر ووافق على الإشعارات.";
+}
+function remCard(){
+  var on=S.rem&&S.rem.on;
+  return '<div class="card"><h2>تذكير يومي</h2><p class="muted" style="margin:0 0 10px">هنفكّرك تكتب بوست وتكمّل خطتك كل يوم في نفس الوقت.</p>'+
+   '<div class="row"><input type="time" id="remTime" value="'+esc((S.rem&&S.rem.time)||"20:00")+'" style="max-width:150px;flex:0 0 auto"><button class="btn grow" id="remToggle" type="button">'+(on?"إيقاف التذكير":"فعّل التذكير")+'</button></div>'+
+   '<div class="muted" style="margin-top:8px">'+remStatus()+'</div></div>';
+}
+function cacheCard(){
+  return '<div class="card"><h2>التطبيق على موبايلك</h2><p class="muted" id="cacheState">بنتأكد إن الملفات متخزنة...</p>'+
+   '<button class="btn ghost block" id="swUpd" type="button" style="margin-top:10px">حدّث التطبيق</button></div>';
+}
+function cacheInfo(){
+  var el=document.getElementById("cacheState");if(!el)return;
+  if(!("caches" in window)){el.textContent="المتصفح ده مش بيدعم التخزين بدون نت.";return;}
+  Promise.all([caches.keys(),caches.match("./index.html")]).then(function(r){
+    var own=r[0].filter(function(k){return k.indexOf("numoo-")===0;});
+    if(r[1]||own.length)el.textContent="متخزن على موبايلك وجاهز بدون نت ("+own.length+" نسخة محفوظة).";
+    else{
+      el.textContent="بيتخزن دلوقتي. سيبه ثانية وافتح الإعدادات تاني.";
+      window.__ci=(window.__ci||0)+1;
+      if(window.__ci<4)setTimeout(function(){if(document.getElementById("cacheState"))cacheInfo();},2200);
+    }
+  }).catch(function(){el.textContent="مش قادر أتأكد من التخزين دلوقتي.";});
+}
+function swUpdate(){
+  if(!navigator.serviceWorker||!navigator.serviceWorker.getRegistration){toast("التحديث مش متاح هنا");return;}
+  navigator.serviceWorker.getRegistration().then(function(r){
+    if(!r){location.reload();return;}
+    if(r.waiting){r.waiting.postMessage("skip-waiting");toast("بنحدّث...");setTimeout(function(){location.reload();},900);return;}
+    r.update().then(function(){
+      setTimeout(function(){
+        if(r.waiting||r.installing){
+          try{if(r.waiting)r.waiting.postMessage("skip-waiting");}catch(e){}
+          toast("بنحدّث...");setTimeout(function(){location.reload();},900);
+        }else toast("إنت على آخر نسخة");
+      },1500);
+    }).catch(function(){toast("مش قادر أتأكد من التحديث دلوقتي");});
+  }).catch(function(){toast("مش قادر أتأكد من التحديث دلوقتي");});
+}
+function offBanner(){
+  var b=document.getElementById("offB");
+  if(!b){
+    b=document.createElement("div");b.id="offB";
+    b.innerHTML='<b>إنت أوفلاين</b>، التطبيق شغال عادي وبياناتك بتتحفظ على موبايلك.';
+    var a=document.getElementById("app");
+    if(a)a.insertBefore(b,a.firstChild);
+  }
+  b.style.display=navigator.onLine?"none":"block";
+}
+function remWire(){
+  if(!window.MHN)return;
+  try{MHN.provider(remList);MHN.check();}catch(e){}
+}
+/* ===== v2: views ===== */
+function vStats(){
+  var di=daysInfo(),st=streakNow(),pd=S.done.length,dn=0,tot=0;
+  Object.keys(CHECK).forEach(function(g){CHECK[g].forEach(function(x,i){tot++;if(S.check[g+i])dn++;});});
+  var ca=(S.stats&&S.stats.cap)||0,cp=(S.stats&&S.stats.copy)||0,sv=(S.saved||[]).length;
+  var log=(S.log||[]).slice(0,6);
+  function box(v,l){return '<div class="sbox"><b>'+v+'</b><span>'+l+'</span></div>';}
+  return '<button class="btn ghost sm" id="mBack" style="margin-bottom:10px">← رجوع</button>'+
+   '<div class="card"><h2>إحصائياتي</h2><div class="sgrid">'+
+    box(n(st),"سلسلة حالية")+box(n(Math.max(S.streak.best||0,st)),"أطول سلسلة")+
+    box(n(pd)+"/"+n(30),"أيام الخطة")+box(n(dn)+"/"+n(tot),"البروفايل")+
+    box(n(ca),"كابشن اتكتب")+box(n(cp),"مرة نسخ")+
+    box(n(sv),"محفوظات")+box(n(di.active),"يوم نشاط")+'</div></div>'+
+   '<div class="card"><h2 style="font-size:16px">آخر ٧ أيام</h2>'+stripHtml()+
+    '<div class="muted" style="margin-top:10px">الأسبوع ده: '+n(di.week)+' يوم · اللي فات: '+n(di.prev)+' يوم</div></div>'+
+   '<div class="card"><h2 style="font-size:16px">اللي نشرته</h2>'+
+    (log.length?log.map(function(x){
+      var p=x.d.split("-");
+      return '<div class="lg"><span class="muted" style="flex:none">'+n(+p[2])+"/"+n(+p[1])+'</span><div style="flex:1;min-width:0">'+esc(x.t)+'</div></div>';
+    }).join(""):'<p class="muted">لسه مسجلتش حاجة. اضغط «نفذت الفكرة» في الرئيسية بعد ما تنشر.</p>')+'</div>'+
+   '<div class="card"><h2 style="font-size:16px">شارك تقدمك</h2><p class="muted" style="margin:0 0 10px">كارت صورة فيه سلسلتك وتقدمك، أو نص جاهز.</p><div class="row"><button class="btn grow" id="pgShare" type="button">كارت صورة</button><button class="btn ghost grow" id="pgText" type="button">شارك كنص</button></div></div>';
+}
+function vSaved(){
+  var arr=S.saved||[];
+  return '<button class="btn ghost sm" id="mBack" style="margin-bottom:10px">← رجوع</button>'+
+   '<div class="card"><h2>المحفوظات</h2><p class="muted" style="margin:0 0 10px">الكابشنات والبايوات اللي حفظتها. بتفضل على موبايلك وبتنزل مع النسخة الاحتياطية.</p>'+
+    (arr.length?'<button class="btn ghost block" id="savedClear" type="button">امسح الكل ('+n(arr.length)+')</button>':'')+'</div>'+
+   (arr.length?arr.map(function(it,i){
+      return '<div class="card"><div class="tag">'+(it.k==="bio"?"بايو":"كابشن")+'</div><div class="out" style="margin:8px 0">'+esc(it.t)+'</div><div class="row"><button class="btn sm" data-scopy="'+i+'" type="button">نسخ</button><button class="btn ghost sm" data-sshare="'+i+'" type="button">مشاركة</button><button class="btn ghost sm" data-sdel="'+i+'" type="button">امسح</button></div></div>';
+    }).join(""):'<div class="card"><p class="muted">لسه مفيش محفوظات. لما تكتب كابشن اضغط «احفظ».</p></div>');
+}
+function vSearch(){
+  return '<button class="btn ghost sm" id="mBack" style="margin-bottom:10px">← رجوع</button>'+
+   '<div class="card"><h2>بحث</h2><input id="srch" placeholder="اكتب كلمة: بيتزا، تصوير، هاشتاج..." autocomplete="off" enterkeyhint="search"><div class="muted" style="margin-top:8px">بيدور في الأفكار والهاشتاجات والقوايم والنصايح وأوقات النشر.</div></div>'+
+   '<div id="srchRes"><p class="muted" style="text-align:center;margin-top:20px">اكتب حرفين على الأقل</p></div>';
+}
+/* v2: tags view override (custom hashtags + saved sets) */
+vTags = function(){
+  var N=niche(),sel=tmp.sel,cnt=0,my=(S.mytags||[]),sets=(S.sets||[]);
+  var tiers=[["big","كبيرة (وصول واسع، منافسة عالية)"],["mid","متوسطة (الأفضل للبداية)"],["small","صغيرة (جمهور محلي مستهدف)"]];
+  tiers.forEach(function(t){N.tags[t[0]].forEach(function(x){if(sel[x])cnt++;});});
+  my.forEach(function(x){if(sel[x.t])cnt++;});
+  var mine=my.length?'<div class="card"><h2 style="font-size:16px">هاشتاجاتك</h2><div class="chips">'+my.map(function(x){return '<button class="chip'+(sel[x.t]?" on":"")+'" dir="auto" data-h="'+x.t+'">'+x.t+'</button>';}).join("")+'</div></div>':'';
+  var setsHtml='<div class="card"><h2 style="font-size:16px">مجموعاتي المحفوظة</h2>'+
+    (sets.length?sets.map(function(st,i){
+      return '<div class="lg" style="align-items:center"><div style="flex:1;min-width:0"><div style="font-weight:700">'+esc(st.n)+'</div><div class="muted" style="font-size:12px" dir="auto">'+esc(st.tags.join(" "))+'</div></div><button class="btn ghost sm" data-setcopy="'+i+'" type="button">نسخ</button><button class="btn ghost sm" data-setdel="'+i+'" type="button">امسح</button></div>';
+    }).join(""):'<p class="muted">لسه مفيش مجموعات. اختار هاشتاجات فوق وسمّيها واحفظها.</p>')+
+    '<label for="setName">اسم المجموعة</label><div class="row"><input id="setName" placeholder="مثال: عرض الجمعة" style="flex:1"><button class="btn sm" id="saveSetTags" type="button">احفظ المختار</button></div></div>';
+  var addHtml='<div class="card"><h2 style="font-size:16px">ضيف هاشتاج من عندك</h2><div class="row"><input id="myTag" placeholder="#اسم_محلك أو #منطقتك" dir="auto" style="flex:1"><button class="btn sm" id="addTag" type="button">ضيف</button></div><div class="muted" style="margin-top:6px">بيفضل محفوظ على موبايلك.</div></div>';
+  return '<div class="card"><h2>هاشتاجات حسب مجالك</h2>'+nicheChips(S.niche,"nt")+
+   '<div class="muted" style="margin-top:8px">النصيحة: ٥ لـ ١٠ هاشتاجات مختلطة (كبيرة + متوسطة + صغيرة) أحسن من ٣٠ عشوائية.</div></div>'+
+   tiers.map(function(t){return '<div class="card"><h2 style="font-size:16px">'+t[1]+'</h2><div class="chips">'+N.tags[t[0]].map(function(x){return '<button class="chip'+(sel[x]?" on":"")+'" dir="auto" data-h="'+x+'">'+x+'</button>';}).join("")+'</div></div>';}).join("")+
+   mine+addHtml+setsHtml+
+   '<div class="row"><button class="btn grow" id="mixTags">اختار لي مجموعة جاهزة</button><button class="btn ghost grow" id="copyTags">نسخ ('+n(cnt)+')</button></div>';
+};
+
+/* ===== v2: handlers ===== */
+function toggleRem(){
+  S.rem=S.rem||{on:0,time:"20:00"};
+  if(!window.MHN){
+    S.rem.on=S.rem.on?0:1;save();render();
+    toast(S.rem.on?"التذكير اتسجل جوه التطبيق":"التذكير اتوقف");
+    return;
+  }
+  if(S.rem.on){
+    try{if(MHN.off)MHN.off();}catch(e){}
+    S.rem.on=0;save();render();toast("التذكير اتوقف");
+    return;
+  }
+  try{
+    MHN.toggle(function(ok){
+      S.rem.on=ok?1:0;save();render();
+      if(ok){remWire();try{MHN.sync(true);}catch(e){}}
+      toast(ok?"التذكير شغال":"الإشعارات مش مفعّلة");
+    });
+  }catch(e){toast("مش قادر أفعّل الإشعارات دلوقتي");}
+}
+function remGo(){
+  var I=ideaOfDay();
+  tmp.cap=tmp.cap||{tone:"friendly",topic:"",ex:""};
+  if(!tmp.cap.topic)tmp.cap.topic=I.t;
+  go("cap");
+  toast("الفكرة اتحطت في الكابشن");
+}
+function goMore(m){tab="more";tmp.more=m;render();window.scrollTo(0,0);}
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-save],[data-sr],[data-scopy],[data-sshare],[data-sdel],[data-setcopy],[data-setdel],#toSearch,#toStats,#toSaved,#reroll,#remGo,#pgShare,#pgText,#planCopy,#planShare,#savedClear,#addTag,#saveSetTags,#remToggle,#swUpd");
+  if(!el)return;
+  var D=el.dataset||{},id=el.id;
+  if(id==="toSearch"){goMore("search");setTimeout(function(){var i=document.getElementById("srch");if(i)i.focus();},80);return;}
+  if(id==="toStats"){goMore("stats");return;}
+  if(id==="toSaved"){goMore("saved");return;}
+  if(id==="reroll"){
+    var n0=(S.ideaOff&&S.ideaOff.d===today())?(+S.ideaOff.n||0):0;
+    S.ideaOff={d:today(),n:n0+1};save();render();toast("فكرة تانية");return;
+  }
+  if(id==="remGo"){remGo();return;}
+  if(id==="pgShare"){bump("share");shareCard();return;}
+  if(id==="pgText"){share(progressText());return;}
+  if(id==="planCopy"){copy(planText());return;}
+  if(id==="planShare"){share(planText());return;}
+  if(id==="savedClear"){
+    if(!(S.saved||[]).length)return;
+    S.saved=[];save();render();undoMsg("اتمسحت المحفوظات");return;
+  }
+  if(id==="addTag"){
+    var t=(document.getElementById("myTag")||{}).value||"";
+    t=t.trim().replace(/\s+/g,"_");
+    if(!t){toast("اكتب الهاشتاج الأول");return;}
+    if(t.charAt(0)!=="#")t="#"+t;
+    S.mytags=S.mytags||[];
+    if(S.mytags.some(function(x){return x.t===t;})){toast("الهاشتاج موجود");return;}
+    S.mytags.unshift({t:t,d:today()});S.mytags=S.mytags.slice(0,30);save();render();toast("اتضاف");return;
+  }
+  if(id==="saveSetTags"){saveSet();return;}
+  if(id==="remToggle"){toggleRem();return;}
+  if(id==="swUpd"){swUpdate();return;}
+  if(D.save){saveOut(D.save);return;}
+  if(D.sr){
+    if(D.sr==="idea"){
+      tmp.cap=tmp.cap||{tone:"friendly",topic:"",ex:""};
+      tmp.cap.topic=D.st||"";go("cap");toast("الفكرة جاهزة في الكابشن");
+    }else if(D.sr==="tag"){
+      tmp.sel=tmp.sel||{};tmp.sel[D.sv]=1;go("tags");
+    }else if(D.sr==="check"){
+      goMore("check");
+    }else{
+      goMore("time");
+    }
+    return;
+  }
+  if(D.scopy!=null&&D.scopy!==""){var a1=S.saved[+D.scopy];if(a1)copy(a1.t);return;}
+  if(D.sshare!=null&&D.sshare!==""){var a2=S.saved[+D.sshare];if(a2)share(a2.t);return;}
+  if(D.sdel!=null&&D.sdel!==""){
+    var i3=+D.sdel,a3=S.saved[i3];if(!a3)return;
+    S.saved.splice(i3,1);save();render();undoMsg("اتمسح");return;
+  }
+  if(D.setcopy!=null&&D.setcopy!==""){
+    var s1=(S.sets||[])[+D.setcopy];if(!s1)return;
+    tmp.sel=tmp.sel||{};s1.tags.forEach(function(x){tmp.sel[x]=1;});
+    copy(s1.tags.join(" "));render();return;
+  }
+  if(D.setdel!=null&&D.setdel!==""){
+    var i4=+D.setdel;if(!(S.sets||[])[i4])return;
+    S.sets.splice(i4,1);save();render();undoMsg("اتمسحت المجموعة");return;
+  }
+});
+document.addEventListener("input",function(e){
+  if(e.target&&e.target.id==="srch")doSearch(e.target.value);
+});
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="remTime"){
+    S.rem=S.rem||{on:0,time:"20:00"};
+    S.rem.time=e.target.value||"20:00";save();remWire();
+    try{if(window.MHN&&MHN.enabled())MHN.sync(true);}catch(x){}
+    var box=document.getElementById("cacheState");
+    render();
+    toast("التذكير الساعة "+S.rem.time);
+  }
+});
+window.addEventListener("online",offBanner);
+window.addEventListener("offline",offBanner);
+
 load();render();
+remWire();
+offBanner();
 if(window.MHAuth){
   try{
     var slot=document.createElement("div");slot.style.display="none";document.body.appendChild(slot);
