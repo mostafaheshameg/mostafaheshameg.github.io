@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سبحة، عدّاد التسبيح</title>
+<meta name="description" content="عدّاد تسبيح بسيط: سبحان الله والحمد لله والله أكبر، ٣٣ أو ٩٩ أو حر، مع إجمالي اليوم وسلسلة الأيام. يشتغل بدون نت.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Alexandria;src:url("../fonts/Alexandria-ar.woff2") format("woff2");font-display:swap;font-weight:100 900}
+:root{--bg:#f6f5f1;--card:#ffffff;--ink:#14211f;--ink2:#5f6b68;--line:#e3e0d8;--accent:#0f766e;--soft:#e6f4f1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;display:flex;flex-direction:column;padding:12px 14px 18px;gap:12px}
+header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+header.top h1{font-size:19px;margin:0;font-weight:800}
+.wrap{display:flex;flex-direction:column;gap:12px;flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1 1 0;min-height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:14px;font-weight:700;padding:10px 6px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#tap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:22px;background:var(--card);border:1px solid var(--line);cursor:pointer;user-select:none;min-height:44vh;padding:16px}
+#tap:active{transform:scale(.995)}
+.dh{font-size:20px;font-weight:800;color:var(--accent)}
+#num{font-size:76px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:var(--ink2);line-height:1.8}
+.row{display:flex;gap:10px}
+.stat{flex:1;background:var(--soft);border-radius:14px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:800}
+.stat span{font-size:12px;color:var(--ink2)}
+.acts{display:flex;gap:8px}
+.btn{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
+footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="brand">سبحة</h1>
+</header>
+
+<div class="wrap">
+  <div class="chips" id="dhikr">
+    <button class="chip on" type="button" data-dh="0">سبحان الله</button>
+    <button class="chip" type="button" data-dh="1">الحمد لله</button>
+    <button class="chip" type="button" data-dh="2">الله أكبر</button>
+  </div>
+
+  <div id="tap" role="button" tabindex="0" aria-label="اضغط للتسبيح">
+    <div class="dh" id="dhTxt">سبحان الله</div>
+    <div id="num">٠</div>
+    <div class="sub" id="of">من ٣٣</div>
+  </div>
+
+  <div class="chips" id="target">
+    <button class="chip on" type="button" data-tg="33">٣٣</button>
+    <button class="chip" type="button" data-tg="99">٩٩</button>
+    <button class="chip" type="button" data-tg="0">حر</button>
+  </div>
+
+  <div class="row">
+    <div class="stat"><b id="today">٠</b><span>إجمالي اليوم</span></div>
+    <div class="stat"><b id="streak">٠</b><span>سلسلة الأيام</span></div>
+  </div>
+
+  <div class="acts">
+    <button class="btn" type="button" id="reset">ابدأ من الأول</button>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span>
+  <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a>
+  <span>قد يعرض التطبيق إعلانات من طرف ثالث</span>
+  <div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div>
+</footer>
+
+<script src="/mh-share.js?v=2" defer></script>
+<script>
+(function(){
+  "use strict";
+  var DH=["سبحان الله","الحمد لله","الله أكبر"];
+  var KEY="sebha.v1";
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];});}
+  function dkey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function ykey(){var d=new Date(Date.now()-864e5);return dkey(d);}
+  var st={n:0,today:0,day:dkey(),streak:0,last:"",dh:0,tg:33};
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){for(var k in st){if(o[k]!==undefined)st[k]=o[k];}}}catch(e){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function bump(){
+    var k=dkey();
+    if(st.day!==k){st.day=k;st.today=0;}
+    st.n++;st.today++;
+    if(st.last!==k){st.streak=(st.last===ykey())?(st.streak||0)+1:1;st.last=k;}
+    if(st.tg>0&&st.n>=st.tg){try{if(navigator.vibrate)navigator.vibrate(35);}catch(e){}st.n=0;}
+    save();render();
+  }
+  function render(){
+    document.getElementById("num").textContent=ar(st.n);
+    document.getElementById("of").textContent=st.tg>0?("من "+ar(st.tg)):"حر";
+    document.getElementById("dhTxt").textContent=DH[st.dh]||DH[0];
+    document.getElementById("today").textContent=ar(st.today||0);
+    document.getElementById("streak").textContent=ar(st.streak||0);
+    var dh=document.querySelectorAll("#dhikr .chip");
+    for(var i=0;i<dh.length;i++)dh[i].classList.toggle("on",+dh[i].getAttribute("data-dh")===st.dh);
+    var tg=document.querySelectorAll("#target .chip");
+    for(var j=0;j<tg.length;j++)tg[j].classList.toggle("on",+tg[j].getAttribute("data-tg")===st.tg);
+  }
+  document.getElementById("tap").addEventListener("click",bump);
+  document.getElementById("tap").addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();bump();}});
+  document.getElementById("dhikr").addEventListener("click",function(e){var b=e.target.closest("[data-dh]");if(!b)return;st.dh=+b.getAttribute("data-dh");save();render();});
+  document.getElementById("target").addEventListener("click",function(e){var b=e.target.closest("[data-tg]");if(!b)return;st.tg=+b.getAttribute("data-tg");st.n=0;save();render();});
+  document.getElementById("reset").addEventListener("click",function(){st.n=0;save();render();});
+  load();
+  if(st.day!==dkey()){st.day=dkey();st.today=0;}
+  render();
+  if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+})();
+</script>
+</body>
+</html>

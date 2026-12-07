@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="سبحة">
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <circle cx="256" cy="268" r="150" fill="none" stroke="#e6f4f1" stroke-opacity=".55" stroke-width="10"/>
+  <g fill="#ffffff">
+    <circle cx="256" cy="112" r="26"/>
+    <circle cx="352" cy="140" r="22"/>
+    <circle cx="416" cy="212" r="22"/>
+    <circle cx="432" cy="304" r="22"/>
+    <circle cx="396" cy="392" r="22"/>
+    <circle cx="316" cy="432" r="22"/>
+    <circle cx="216" cy="432" r="22"/>
+    <circle cx="136" cy="392" r="22"/>
+    <circle cx="100" cy="304" r="22"/>
+    <circle cx="116" cy="212" r="22"/>
+    <circle cx="180" cy="140" r="22"/>
+  </g>
+  <path d="M256 152v104" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+  <path d="M256 232l-52-42M256 232l52-42" stroke="#ffffff" stroke-width="22" stroke-linecap="round" fill="none"/>
+</svg>
