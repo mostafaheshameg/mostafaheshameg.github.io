@@ -118,6 +118,7 @@ a.app-link .pg{grid-area:pg;justify-self:start;align-self:start;margin-top:2px}
 <div class="lastapp" id="lastapp" hidden></div>
 <div class="keep" id="keep" hidden></div>
 <div class="keep" id="due" hidden></div>
+<div class="keep" id="games" hidden></div>
 <div id="list"></div>
 <div class="nores" id="nores">مفيش تطبيق بالاسم ده. جرّب كلمة تانية أو اختار تصنيف من فوق.</div>
 
@@ -1105,6 +1106,62 @@ apply();
   }
   var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
   var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
+  draw();
+})();
+</script>
+<script>
+(function(){
+  var box=document.getElementById('games'); if(!box) return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function ai(x){return String(x).replace(/[0-9]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[+c];});}
+  function rd(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
+  function filtering(){var q=document.getElementById('q');if(q&&q.value.trim())return true;var on=document.querySelector('.chip.on');return !!(on&&on.getAttribute('data-cat')!=='all');}
+  function pad(n){return ('0'+n).slice(-2);}
+  function keyDash(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function keyPlain(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function dayWord(n){return n===1?'يوم':n===2?'يومين':ai(n)+(n<=10?' أيام':' يوم');}
+  function rows(now){
+    var out=[],today=keyDash(now),todayPlain=keyPlain(now);
+    var l=rd('ludo_stx');
+    if(l&&typeof l==='object'){
+      var d=l.daily||{},doneToday=(d.last===today||d.last===todayPlain),txt;
+      if(doneToday&&d.won){txt='كسبت النهارده ✓';var s=+d.streak||0;if(s>1)txt+='، '+dayWord(s)+' ورا بعض';}
+      else if(doneToday)txt='خسرت النهارده — جرّب تاني';
+      else txt='لسه ما لعبتهوش';
+      out.push({k:'ludo',n:'لودو',d:txt,done:doneToday});
+    }
+    var m=rd('match_daily_'+todayPlain);
+    if(m&&m.ids&&m.ids.length){
+      var tot=m.ids.length,got=0,i;
+      for(i=0;i<m.ids.length;i++){if(m.done&&m.done[m.ids[i]])got++;}
+      out.push({k:'match',n:'ماتش',d:(got>=tot?'خلصت مهام النهارده ✓':ai(got)+' من '+ai(tot)+' مهام'),done:got>0});
+    }
+    var dm=rd('mhd.v1');
+    if(dm&&typeof dm==='object'){
+      var dl=dm.dly||{},doneD=(dl.k===today||dl.k===todayPlain),t2;
+      if(doneD&&dl.w){t2='كسبت النهارده ✓';var s2=+dm.dlyStreak||0;if(s2>1&&dm.dlyLast===now.toDateString())t2+='، '+dayWord(s2)+' ورا بعض';}
+      else if(doneD)t2='خسرت النهارده — جرّب تاني';
+      else t2='لسه ما لعبتهوش';
+      out.push({k:'domino',n:'دومينو',d:t2,done:doneD});
+    }
+    return out;
+  }
+  function draw(){
+    if(filtering()){box.hidden=true;box.innerHTML='';return;}
+    var list=rows(new Date());
+    if(!list.length){box.hidden=true;box.innerHTML='';return;}
+    list.sort(function(a,b){return (a.done?1:0)-(b.done?1:0);});
+    var h='<div class="kbox"><div class="kh">تحدي النهارده</div>';
+    for(var i=0;i<list.length;i++){
+      var x=list[i];
+      h+='<a class="krow" href="'+esc(x.k)+'/"><span class="kn">'+esc(x.n)+'</span><span class="kd">'+esc(x.d)+'</span></a>';
+    }
+    h+='<div class="knote">التحدي بيتغير كل يوم، والسلسلة بتزيد لو كسبت في يومين ورا بعض.</div></div>';
+    box.innerHTML=h;box.hidden=false;
+  }
+  var q=document.getElementById('q');if(q)q.addEventListener('input',draw);
+  var f=document.getElementById('filters');if(f)f.addEventListener('click',function(){setTimeout(draw,0);});
+  window.addEventListener('pageshow',draw);
   draw();
 })();
 </script>
