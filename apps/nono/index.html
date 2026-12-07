@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="/mh-digits.js?v=25"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نونو، سجل الرضاعة والنوم والحفاض</title>
+<meta name="description" content="سجّل رضاعة البيبي وحفاضه ونومه بضغطة، وشوف آخر مرة كان إمتى والملخص اليومي وآخر ٧ أيام، مع متابعة الوزن. يشتغل بدون نت.">
+<meta name="theme-color" content="#7e22ce">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نونو">
+<style>
+@font-face{font-family:Alexandria;src:url("../fonts/Alexandria-ar.woff2") format("woff2");font-display:swap;font-weight:100 900}
+:root{--bg:#faf7fd;--card:#fff;--ink:#221233;--ink2:#6b5b7d;--ink3:#9a8cab;--line:#ece3f4;--accent:#7e22ce;--soft:#f3e8ff;--ok:#0f766e;--oksoft:#e4f4f1;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;display:flex;flex-direction:column;padding:12px 14px 18px;gap:12px}
+header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand h1{font-size:19px;margin:0;font-weight:800}
+.brand p{font-size:11px;color:var(--ink3);margin:2px 0 0}
+.hbtns{display:flex;gap:8px}
+.ibtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.ibtn svg{width:19px;height:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.chead{display:flex;align-items:center;gap:8px}
+.chead h2{font-size:15px;margin:0;font-weight:800;flex:1}
+.pill{font-size:12px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.last{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lbox{border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;text-align:center}
+.lbox .ic{width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lbox .ic svg{width:19px;height:19px}
+.lbox .lb{font-size:11px;color:var(--ink3);font-weight:700}
+.lbox .vl{font-size:12px;font-weight:800;color:var(--ink);line-height:1.5}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.act{min-height:64px;border-radius:15px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.act svg{width:22px;height:22px}
+.act.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.act.sleepon{background:var(--oksoft);border-color:#bfe6df;color:#0b5d55}
+.act.wide{grid-column:1 / -1}
+.today{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tbox{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.tbox b{display:block;font-size:23px;font-weight:800;line-height:1.2}
+.tbox span{font-size:11px;color:var(--ink3);font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:6px;height:96px;padding-top:4px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bbar{width:100%;border-radius:7px 7px 3px 3px;background:var(--soft);border:1px solid #e6d5fb;min-height:4px;position:relative}
+.bbar.on{background:var(--accent);border-color:var(--accent)}
+.bcol .bd{font-size:10px;color:var(--ink3);font-weight:700}
+.bcol .bn{font-size:11px;font-weight:800;color:var(--ink2)}
+.wrow{display:flex;gap:8px;align-items:center}
+.wrow input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink);text-align:center}
+.wrow input:focus{outline:2px solid var(--soft);border-color:var(--accent)}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--accent)}
+.wlast{display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--ink2)}
+.wlast b{font-size:17px;color:var(--ink)}
+.logs{display:flex;flex-direction:column;gap:7px}
+.log{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff}
+.log .lt{flex:1;font-size:13px;font-weight:700}
+.log .lh{font-size:11px;color:var(--ink3);font-weight:700}
+.log .x{border:0;background:transparent;color:var(--ink3);font-size:15px;cursor:pointer;padding:4px 2px;font-family:inherit}
+.empty{font-size:12px;color:var(--ink3);text-align:center;padding:8px 0;line-height:1.7}
+.hint{font-size:11px;color:var(--ink3);line-height:1.7}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:86%;background:#221233;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+.toast.on{opacity:1;transform:none}
+footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
+footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
+.mh-moreapps a{color:var(--accent);font-weight:800}
+/* footer-fix */
+footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
+footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
+.mh-moreapps{flex:0 0 auto;white-space:nowrap}
+.mh-moreapps a{white-space:nowrap}
+@media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icon-192.png" alt="">
+    <div><h1>نونو</h1><p>سجل الرضاعة والحفاض والنوم</p></div>
+  </div>
+  <div class="hbtns">
+    <button class="ibtn" type="button" id="accBtn" aria-label="الحساب">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg>
+      <span id="accLb">دخول</span>
+    </button>
+  </div>
+</header>
+
+<div class="card">
+  <div class="chead"><h2>آخر مرة</h2></div>
+  <div class="last">
+    <div class="lbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V9l2-3V3Z"/><path d="M7 13h10"/></svg></span><span class="lb">رضاعة</span><span class="vl" id="lastFeed">لسه مفيش</span></div>
+    <div class="lbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-1.2 14.2A2 2 0 0 1 14.8 20H9.2a2 2 0 0 1-2-1.8L6 4Z"/><path d="M5 8h14"/></svg></span><span class="lb">حفاض</span><span class="vl" id="lastDiaper">لسه مفيش</span></div>
+    <div class="lbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg></span><span class="lb">نوم</span><span class="vl" id="lastSleep">لسه مفيش</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>سجّل بضغطة</h2><span class="pill" id="clockPill">النهارده</span></div>
+  <div class="acts">
+    <button class="act pri" type="button" data-add="feed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V9l2-3V3Z"/><path d="M7 13h10"/></svg>
+      رضاعة
+    </button>
+    <button class="act" type="button" data-add="diaper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-1.2 14.2A2 2 0 0 1 14.8 20H9.2a2 2 0 0 1-2-1.8L6 4Z"/><path d="M5 8h14"/></svg>
+      حفاض
+    </button>
+    <button class="act wide" type="button" id="sleepBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg>
+      <span id="sleepLb">بدأ النوم</span>
+    </button>
+  </div>
+  <div class="hint">كل ضغطة بتتسجل بوقتها، ومحفوظة على الجهاز، وبتترفع لحسابك لو مسجّل دخول.</div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>النهارده</h2><span class="pill" id="todayPill">٠</span></div>
+  <div class="today">
+    <div class="tbox"><b id="tFeed">٠</b><span>رضعة</span></div>
+    <div class="tbox"><b id="tDiaper">٠</b><span>حفاض</span></div>
+    <div class="tbox"><b id="tSleep">٠</b><span id="tSleepLb">دقيقة نوم</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>آخر ٧ أيام</h2><span class="pill" id="barsPill">رضعات</span></div>
+  <div class="bars" id="bars"></div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>الوزن</h2></div>
+  <div class="wrow">
+    <input id="wKg" inputmode="decimal" placeholder="الوزن بالكيلو" aria-label="الوزن بالكيلو">
+    <button class="btn" type="button" id="wAdd">سجّل</button>
+  </div>
+  <div class="wlast" id="wLast"><span>لسه مفيش وزن مسجّل</span></div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>سجل النهارده</h2><span class="pill" id="logPill">٠</span></div>
+  <div class="logs" id="logs"></div>
+  <div class="empty" id="logsEmpty" hidden>لسه مفيش حاجة مسجلة النهارده. اضغط رضاعة أو حفاض أو نوم فوق.</div>
+</div>
+
+<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
+
+<div class="toast" id="toast"></div>
+<script src="/auth.js?v=13"></script>
+<script>
+(function(){
+  var KEY='nono.v1';
+  var D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function ar(x){return String(x).replace(/[0-9]/g,function(c){return D[+c];});}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function pad(n){return (n<10?'0':'')+n;}
+  function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function hm(t){var d=new Date(t);return ar(pad(d.getHours()))+':'+ar(pad(d.getMinutes()));}
+
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.logs)return {logs:o.logs,weights:o.weights||[],sleepStart:o.sleepStart||0};}catch(e){}
+    return {logs:[],weights:[],sleepStart:0};}
+  var st=load();
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}}
+
+  function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on');},1900);}
+
+  function ago(t){
+    if(!t)return 'لسه مفيش';
+    var m=Math.floor((Date.now()-t)/60000);
+    if(m<1)return 'دلوقتي';
+    if(m<60)return 'منذ '+mhPlural(m,'دقيقة واحدة','دقيقتين','دقايق','دقيقة');
+    var h=Math.floor(m/60);
+    if(h<24)return 'منذ '+mhPlural(h,'ساعة واحدة','ساعتين','ساعات','ساعة');
+    return 'منذ '+mhPlural(Math.floor(h/24),'يوم واحد','يومين','أيام','يوم');
+  }
+  function lastOf(k){var t=0;st.logs.forEach(function(e){if(e.k===k&&e.t>t)t=e.t;});return t;}
+
+  function render(){
+    var now=new Date(),today=dkey(now);
+    document.getElementById('lastFeed').textContent=ago(lastOf('feed'));
+    document.getElementById('lastDiaper').textContent=ago(lastOf('diaper'));
+    var ls=document.getElementById('lastSleep');
+    if(st.sleepStart){ls.textContent='نايم '+ago(st.sleepStart).replace('منذ ','من ');}
+    else{var lastEnd=0;st.logs.forEach(function(e){if(e.k==='sleep'&&(e.t+(e.dur||0)*60000)>lastEnd)lastEnd=e.t+(e.dur||0)*60000;});ls.textContent=lastEnd?ago(lastEnd):'لسه مفيش';}
+
+    var sb=document.getElementById('sleepBtn'),sl=document.getElementById('sleepLb');
+    if(st.sleepStart){sb.classList.add('sleepon');sl.textContent='صحّى دلوقتي';}
+    else{sb.classList.remove('sleepon');sl.textContent='بدأ النوم';}
+
+    var tf=0,td=0,ts=0;
+    st.logs.forEach(function(e){
+      if(dkey(new Date(e.t))!==today)return;
+      if(e.k==='feed')tf++;
+      else if(e.k==='diaper')td++;
+      else if(e.k==='sleep')ts+=(e.dur||0);
+    });
+    if(st.sleepStart&&dkey(new Date(st.sleepStart))===today)ts+=Math.round((Date.now()-st.sleepStart)/60000);
+    document.getElementById('tFeed').textContent=ar(tf);
+    document.getElementById('tDiaper').textContent=ar(td);
+    var tsl=document.getElementById('tSleepLb');
+    if(ts>=60){document.getElementById('tSleep').textContent=ar(String(Math.round(ts/6)/10).replace('.','٫'));tsl.textContent='ساعة نوم';}
+    else{document.getElementById('tSleep').textContent=ar(Math.round(ts));tsl.textContent='دقيقة نوم';}
+    document.getElementById('todayPill').textContent=ar(st.logs.filter(function(e){return dkey(new Date(e.t))===today;}).length)+' تسجيل';
+
+    var days=[],max=1;
+    for(var i=6;i>=0;i--){
+      var d=new Date();d.setDate(d.getDate()-i);
+      var k=dkey(d),c=0;
+      st.logs.forEach(function(e){if(e.k==='feed'&&dkey(new Date(e.t))===k)c++;});
+      if(c>max)max=c;
+      days.push({k:k,c:c,lb:['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'][d.getDay()]});
+    }
+    document.getElementById('bars').innerHTML=days.map(function(x){
+      var h=x.c?Math.max(8,Math.round(x.c/max*72)):4;
+      return '<div class="bcol"><span class="bn">'+(x.c?ar(x.c):'')+'</span><span class="bbar'+(x.c?' on':'')+'" style="height:'+h+'px"></span><span class="bd">'+x.lb+'</span></div>';
+    }).join('');
+
+    var wl=document.getElementById('wLast');
+    if(st.weights.length){
+      var w=st.weights[st.weights.length-1];
+      var prev=st.weights.length>1?st.weights[st.weights.length-2]:null;
+      var diff=prev?Math.round((w.kg-prev.kg)*1000)/1000:0;
+      wl.innerHTML='<b>'+ar(String(w.kg).replace('.','٫'))+'</b><span>كيلو، '+ago(w.t)+'</span>'+(prev?('<span>'+((diff>=0?'+':'−')+ar(String(Math.abs(diff)).replace('.','٫')))+' كيلو عن اللي قبله</span>'):'');
+    }else wl.innerHTML='<span>لسه مفيش وزن مسجّل</span>';
+
+    var todayLogs=st.logs.filter(function(e){return dkey(new Date(e.t))===today;}).sort(function(a,b){return b.t-a.t;});
+    var names={feed:'رضاعة',diaper:'حفاض',sleep:'نوم'};
+    var box=document.getElementById('logs');
+    box.innerHTML=todayLogs.map(function(e,i){
+      var extra='';
+      if(e.k==='sleep'&&e.dur){extra=' · '+(e.dur>=60?ar(String(Math.round(e.dur/6)/10).replace('.','٫'))+' ساعة':ar(e.dur)+' دقيقة');}
+      return '<div class="log"><span class="lt">'+names[e.k]+extra+'</span><span class="lh">'+hm(e.t)+'</span><button class="x" type="button" data-del="'+e.t+'" aria-label="شيل">✕</button></div>';
+    }).join('');
+    document.getElementById('logsEmpty').hidden=todayLogs.length>0;
+    document.getElementById('logPill').textContent=ar(todayLogs.length)+' تسجيل';
+  }
+
+  function add(k){
+    st.logs.push({t:Date.now(),k:k});
+    persist();render();
+    toast(k==='feed'?'اتسجلت رضاعة':'اتسجل حفاض');
+  }
+
+  document.querySelectorAll('[data-add]').forEach(function(b){
+    b.addEventListener('click',function(){add(b.getAttribute('data-add'));});
+  });
+
+  document.getElementById('sleepBtn').addEventListener('click',function(){
+    if(st.sleepStart){
+      var mins=Math.max(1,Math.round((Date.now()-st.sleepStart)/60000));
+      st.logs.push({t:st.sleepStart,k:'sleep',dur:mins});
+      st.sleepStart=0;persist();render();
+      toast('نوم '+mhPlural(mins,'دقيقة واحدة','دقيقتين','دقايق','دقيقة'));
+    }else{
+      st.sleepStart=Date.now();persist();render();toast('بدأنا نحسب النوم');
+    }
+  });
+
+  document.getElementById('logs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-del]');if(!b)return;
+    var t=+b.getAttribute('data-del');
+    st.logs=st.logs.filter(function(x){return x.t!==t;});
+    persist();render();toast('اتشال');
+  });
+
+  document.getElementById('wAdd').addEventListener('click',function(){
+    var inp=document.getElementById('wKg');
+    var v=String(inp.value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace('٫','.').replace(',','.');
+    var n=parseFloat(v);
+    if(!(n>0&&n<40)){toast('اكتب وزن بين ١ و٤٠ كيلو');return;}
+    st.weights.push({t:Date.now(),kg:Math.round(n*1000)/1000});
+    inp.value='';persist();render();toast('اتسجل الوزن');
+  });
+
+  function accLabel(u){
+    var el=document.getElementById('accLb');
+    if(u&&(u.email||u.displayName))el.textContent=(u.displayName||u.email).split('@')[0].slice(0,10);
+    else el.textContent='دخول';
+  }
+  document.getElementById('accBtn').addEventListener('click',function(){
+    var u=null;try{u=MHAuth.user&&MHAuth.user();}catch(e){}
+    if(u){toast('متسجل ب'+((u.email||u.displayName||'').split('@')[0]));return;}
+    try{MHAuth.open();}catch(e){toast('الدخول مش متاح دلوقتي');}
+  });
+
+  if(window.MHAuth){
+    try{
+      var sl=document.createElement('div');sl.style.display='none';document.body.appendChild(sl);
+      MHAuth.init({appId:'nono',getData:function(){return {v:1,logs:st.logs,weights:st.weights};},applyData:function(d){
+        if(!d||!d.logs)return;
+        st.logs=d.logs;st.weights=d.weights||[];
+        persist();render();
+      },container:sl});
+      MHAuth.onChange(function(u){accLabel(u||(MHAuth.user&&MHAuth.user()));});
+      accLabel(MHAuth.user&&MHAuth.user());
+    }catch(e){}
+  }
+
+  render();
+  setInterval(function(){render();},60000);
+  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+})();
+</script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+</body>
+</html>
