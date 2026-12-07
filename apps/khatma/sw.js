@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "khatma-v36";
-const RUNTIME = "khatma-rt-v26";
+const VERSION = "khatma-v37";
+const RUNTIME = "khatma-rt-v27";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/Noto_Kufi_Arabic-ar.woff2", "/auth.js?v=13"];
 
 self.addEventListener("install", (e) => {

@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "sihha-v38";
-const RUNTIME = "sihha-rt-v22";
+const VERSION = "sihha-v39";
+const RUNTIME = "sihha-rt-v23";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/IBM_Plex_Sans_Arabic-ar.woff2", "../fonts/IBM-600-ar.woff2"];
 
 self.addEventListener("install", (e) => {
