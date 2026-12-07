@@ -48,10 +48,13 @@ for (const p of PAGES) {
   const latinVis = (t.match(/[0-9]/g) || []).length;
   const scripts = [...h.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).join('\n');
   const jsEmoji = [...scripts.matchAll(EMOJI)].map(m => m[0]).filter(keep);
-  const DASH = /[\u2014\u2013]/g; // الشرطة الطويلة والمتوسطة
-  const htmlDash = [...t.matchAll(DASH)].length;
-  const strs = [...scripts.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map(m => m[2]);
-  const jsDash = strs.reduce((a, x) => a + [...x.matchAll(DASH)].length, 0);
+  const DASH = /[\u2014\u2013]/g;
+  const htmlDash = [...t.matchAll(DASH)].length;   // نص الواجهة
+  // كل اللي بره الستايل والتعليقات: سترنجات JS + أتريبيوتس زي وصف الميتا
+  const htmlNoComments = h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
+  const scriptsClean = scripts.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+  const srcDash = [...(htmlNoComments.replace(/<script[\s\S]*?<\/script>/gi, ' ') + ' ' + scriptsClean).matchAll(DASH)].length;
+  const jsDash = Math.max(0, srcDash - 0);
   const dashCtx = (t.match(/.{0,25}[\u2014\u2013].{0,25}/g) || []).slice(0, 3);
   rows.push({ p: name, htmlEmoji: htmlEmoji.length, htmlList: [...new Set(htmlEmoji)].slice(0, 12), latinVis, jsEmoji: jsEmoji.length, jsList: [...new Set(jsEmoji)].slice(0, 12), htmlDash, jsDash, dashCtx });
 }

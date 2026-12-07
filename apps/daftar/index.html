@@ -469,7 +469,7 @@ function reportData(){
 }
 function reportText(){
   var r=reportData(), L=[];
-  L.push("تقرير دفتر الحساب — "+r.label);
+  L.push("تقرير دفتر الحساب، "+r.label);
   L.push("اتسجل ليك: "+money(r.c.a));
   L.push("اتسجل عليك: "+money(r.c.b));
   L.push("الصافي: "+moneySigned(r.c.a-r.c.b));
@@ -1461,11 +1461,11 @@ function netUI(){
 window.addEventListener("online",function(){
   netUI();
   if(window.MHAuth){ try{ MHAuth.save(); }catch(e){} }
-  toast("رجعت الشبكة — بنحدّث بياناتك");
+  toast("رجعت الشبكة، بنحدّث بياناتك");
 });
 window.addEventListener("offline",function(){
   netUI();
-  toast("مفيش نت — التطبيق شغال وبياناتك بتتسجل على الجهاز");
+  toast("مفيش نت، التطبيق شغال وبياناتك بتتسجل على الجهاز");
 });
 
 /* ---------- boot ---------- */

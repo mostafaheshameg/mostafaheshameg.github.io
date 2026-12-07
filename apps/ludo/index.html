@@ -109,7 +109,7 @@ h1 .ic{width:24px;height:24px;vertical-align:-5px;margin-left:3px}
 .mech i .ic{width:24px;height:24px;vertical-align:0}
 .mc i .ic{width:26px;height:26px;stroke-width:1.7}
 .tut .ic{width:54px;height:54px;stroke-width:1.5}
-#win .t .ic{width:56px;height:56px;stroke-width:1.5}
+#win .t .ic{width:64px;height:64px;stroke-width:1.5}
 #win .cel .ic{width:34px;height:34px}
 .ach .ic{width:22px;height:22px;stroke-width:1.8}
 .lob .pl .ic{width:16px;height:16px;vertical-align:-3px}
@@ -984,13 +984,13 @@ function win(P){
   refreshUI();bc();
   setTimeout(()=>{
     $('#m').classList.add('winm');document.documentElement.classList.add('winopen');
-  $('#mb').innerHTML=`<div id="win"><div class="t trophy">${me?ic('trophy'):ic('sad')}</div><h2>${me?'مبروك! كسبت':((P.ai&&P.name==='كمبيوتر')?(R.team?'الفريق اللي فيه الكمبيوتر كسب':'الكمبيوتر كسب'):'كسب '+(R.team?'الفريق اللي فيه ':'')+P.name)}</h2>${me?'<div class="cel">'+ic('trophy')+'</div>':''}<p>${winTxt(me)}</p>${FRESH.length?`<div class="fresh">${ic('trophy')} إنجاز جديد: ${FRESH.map(a=>a[1]+' '+a[2]).join('، ')}</div>`:''}${NET&&!NET.host?'<p class="stats">مستني صاحب الغرفة لو عايز يلعب تاني...</p>':'<div class="winrow"><button class="big" id="again" style="flex:1">العب تاني</button><button class="seg" id="shr" style="flex:1">'+ic('share')+' شارك النتيجة</button></div>'}<button class="act close" style="width:100%" id="tohome">القائمة</button></div>`;
+  $('#mb').innerHTML=`<div id="win"><div class="t trophy" style="line-height:0;margin:4px 0 8px">${me?ic('trophy'):ic('sad')}</div><h2>${me?'مبروك! كسبت':'كسب '+(R.team?'الفريق اللي فيه ':'')+P.name}</h2>${me?'<div class="cel">'+ic('trophy')+'</div>':''}<p>${winTxt(me)}</p>${FRESH.length?`<div class="fresh">${ic('trophy')} إنجاز جديد: ${FRESH.map(a=>a[1]+' '+a[2]).join('، ')}</div>`:''}${NET&&!NET.host?'<p class="stats">مستني صاحب الغرفة لو عايز يلعب تاني...</p>':'<div class="winrow"><button class="big" id="again" style="flex:1">العب تاني</button><button class="seg" id="shr" style="flex:1">'+ic('share')+' شارك النتيجة</button></div>'}<button class="act close" style="width:100%" id="tohome">القائمة</button></div>`;
     $('#m').style.display='flex';
     if($('#again'))$('#again').onclick=()=>{$('#m').style.display='none';if(G&&G.road!=null){const rd=store.get('road',{step:0,done:0});if(rd.step>=ROAD.length){showRoad();return}startRoad();return}if(NET&&NET.host)hostStart();else newGame()};
     if(G&&G.road!=null&&$('#again')){const rd=store.get('road',{step:0,done:0});$('#again').innerHTML=me?(rd.step>=ROAD.length?ic('trophy')+' شوف إنجازك':'الخطوة الجاية '+ic('arrow')):'جرّب تاني'}
     $('#tohome').onclick=()=>{$('#m').style.display='none';toHome()};
     if(me){confetti();bigConfetti();S0.win();}
-    if($('#shr'))$('#shr').onclick=()=>shareWin(me?(G.modeKey==='daily'?'كسبت تحدي لودو القوافل النهارده في '+ar(G.turns)+' دور! تعرف تغلبني؟':'كسبت في لودو القوافل ('+(MODES[G.modeKey]?MODES[G.modeKey].n:'تدريب')+') في '+ar(G.turns)+' دور! تعرف تغلبني؟'):((P.ai&&P.name==='كمبيوتر')?('الكمبيوتر كسبني في لودو القوافل ('+(MODES[G.modeKey]?MODES[G.modeKey].n:'تدريب')+') بعد '+ar(G.turns)+' دور. تعرف تغلبه؟'):(P.name+' كسبني في لودو القوافل ('+(MODES[G.modeKey]?MODES[G.modeKey].n:'تدريب')+') بعد '+ar(G.turns)+' دور. تعرف تغلبه؟')))
+    if($('#shr'))$('#shr').onclick=()=>shareWin(me?(G.modeKey==='daily'?'كسبت تحدي لودو القوافل النهارده في '+ar(G.turns)+' دور! تعرف تغلبني؟':'كسبت في لودو القوافل ('+(MODES[G.modeKey]?MODES[G.modeKey].n:'تدريب')+') في '+ar(G.turns)+' دور! تعرف تغلبني؟'):(P.name+' كسبني في لودو القوافل ('+(MODES[G.modeKey]?MODES[G.modeKey].n:'تدريب')+') بعد '+ar(G.turns)+' دور. تعرف تغلبه؟'))
     G.pl.filter(p=>p===P||mate(p,P)).forEach(p=>p.els.forEach(e=>e.classList.add('dance')));
   },DEMO?0:900);
 }
