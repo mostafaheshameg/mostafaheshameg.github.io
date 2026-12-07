@@ -244,7 +244,7 @@ function priceHtml(d){
 function arDate(iso){
   try{
     var dt=new Date(iso);
-    return dt.toLocaleDateString("ar-EG",{day:"numeric",month:"long"})+" "+dt.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+    return dt.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"})+" "+dt.toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"});
   }catch(e){return iso;}
 }
 function toast(msg){
