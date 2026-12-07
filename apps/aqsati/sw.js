@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "aqsati-v74";
-const RUNTIME = "aqsati-rt-v45";
+const VERSION = "aqsati-v77";
+const RUNTIME = "aqsati-rt-v48";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-extras.js?v=1", "/mh-notify.js?v=3", "/mh-admin.js?v=1"];
 
 self.addEventListener("install", (e) => {

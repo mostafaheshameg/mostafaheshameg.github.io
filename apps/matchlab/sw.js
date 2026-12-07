@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = 'matchlab-v19';
+const VERSION = 'matchlab-v22';
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png"];
-const RUNTIME = "matchlab-rt-v10";
+const RUNTIME = "matchlab-rt-v13";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL).then(() => c.add('../mh-ads.js').catch(() => {}))).catch(() => {}).then(() => self.skipWaiting()));
