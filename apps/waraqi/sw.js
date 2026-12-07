@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "waraqi-v32";
-const RUNTIME = "waraqi-rt-v16";
+const VERSION = "waraqi-v33";
+const RUNTIME = "waraqi-rt-v17";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "/auth.js?v=13", "../fonts/Markazi_Text-ar.woff2"];
 
 self.addEventListener("install", (e) => {

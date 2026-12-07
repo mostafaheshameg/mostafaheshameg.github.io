@@ -1,7 +1,7 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "fawateer-v10";
+const VERSION = "fawateer-v11";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "/mh-notify.js?v=4"];
-const RUNTIME = "fawateer-rt-v10";
+const RUNTIME = "fawateer-rt-v11";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f)))).catch(() => {}).then(() => self.skipWaiting()));
