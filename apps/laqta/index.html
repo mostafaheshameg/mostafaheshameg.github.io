@@ -514,8 +514,8 @@ function vDeal(id){
       '<button class="ic" data-share="'+esc(d.id)+'" aria-label="مشاركة"><svg viewBox="0 0 24 24"><path d="M8.6 13.5 15.4 17M15.4 7 8.6 10.5"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/></svg></button>'+
       '<button class="ic'+(inCmp(d.id)?" on":"")+'" data-cmp="'+esc(d.id)+'" aria-label="أضف للمقارنة"><svg viewBox="0 0 24 24"><path d="M5 7h9M5 12h14M5 17h6"/></svg></button>'+
      '</div>';
-  h+='<p class="note">'+(d.s==="jumia"?"لو جوميا فتحت الصفحة الرئيسية، دوّر على اسم المنتج في البحث هناك — كده الزيارة بتتحسب لينا وإحنا بنتحمل تكلفة التطبيق.":"")+'</p>'+
-     '<p class="note">المتجر مش بيعلن تاريخ انتهاء للعرض، فالعروض دي بتخلص لما الكمية تخلص. السعر والنسبة من المتجر نفسه وقت آخر تحديث. الأسعار والعروض بتتغير في أي وقت، والسعر النهائي هو اللي في صفحة المتجر. النظام بيفحص العروض والأسعار تلقائيًا، وأي عرض بيخلص بيشيله لوحده.</p>';
+  h+='<p class="note">الأسعار بتتحدث تلقائيًا من المتاجر، والسعر النهائي هو اللي في صفحة المتجر.</p>'+
+     (d.s==="jumia"?'<p class="note">لو الصفحة فتحت الرئيسية، ابحث عن اسم المنتج.</p>':'');
   h+='</div>';
   var rel=D.deals.filter(function(x){return x.c===d.c&&x.id!==d.id;}).sort(function(a,b){return b.pct-a.pct;}).slice(0,4);
   if(rel.length)h+='<section class="sec"><div class="sec-h"><h2>عروض تانية في '+esc(catName[d.c]||"القسم")+'</h2></div>'+grid(rel)+'</section>';
