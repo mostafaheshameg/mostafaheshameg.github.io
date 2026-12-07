@@ -259,7 +259,7 @@ window.__MY={st:st,save:save,render:render,ai:ai,key:key,cnt:cnt};
     var m=M();var cta=document.querySelector('.cta');
     if(!m||!cta||document.getElementById('myGoalQuick'))return;
     var d=document.createElement('div');d.id='myGoalQuick';
-    d.innerHTML='<button type="button" data-g="-1" aria-label="قلل الهدف">−</button><span>الهدف: <b>'+m.ai(m.st.goal)+'</b> كوبايات في اليوم</span><button type="button" data-g="1" aria-label="زود الهدف">+</button>';
+    d.innerHTML='<button type="button" data-g="-1" aria-label="قلل الهدف">−</button><span>الهدف: <b>'+m.ai(m.st.goal)+'</b> كوبايات</span><button type="button" data-g="1" aria-label="زود الهدف">+</button>';
     cta.parentNode.insertBefore(d,cta.nextSibling);
     d.addEventListener('click',function(e){
       var b=e.target.closest('button');if(!b)return;
