@@ -1240,5 +1240,50 @@ apply();
   draw();
 })();
 </script>
+<script>
+(function(){
+  function rd(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
+  function ai(x){return String(x).replace(/[0-9]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[+c];});}
+  function pad(n){return ('0'+n).slice(-2);}
+  function streaks(){
+    var out={},d=new Date();
+    var a=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    var b=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    var l=rd('ludo_stx');
+    if(l&&l.daily&&(l.daily.last===a||l.daily.last===b)&&l.daily.won){var s=+l.daily.streak||0;if(s>1)out.ludo=s;}
+    var dm=rd('mhd.v1');
+    if(dm&&dm.dly&&(dm.dly.k===a||dm.dly.k===b)&&dm.dly.w&&dm.dlyLast===d.toDateString()){var s2=+dm.dlyStreak||0;if(s2>1)out.domino=s2;}
+    return out;
+  }
+  function paint(){
+    var st=streaks();
+    var tiles=document.querySelectorAll('#list a.app-link');
+    for(var i=0;i<tiles.length;i++){
+      var a=tiles[i],href=(a.getAttribute('href')||'').replace(/\/+$/,'');
+      var nm=a.querySelector('.meta .name'); if(!nm)continue;
+      var n=st[href]||0,old=nm.querySelector('.stk');
+      if(n>1){
+        if(!old){
+          old=document.createElement('span');
+          old.className='stk';
+          old.style.cssText='display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;line-height:1.6;padding:0 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--line);white-space:nowrap;vertical-align:middle;';
+          nm.appendChild(old);
+        }
+        var txt='سلسلة '+ai(n);
+        if(old.textContent!==txt)old.textContent=txt;
+      }else if(old){old.parentNode.removeChild(old);}
+    }
+  }
+  var t=null;
+  function later(){if(t)clearTimeout(t);t=setTimeout(paint,60);}
+  var list=document.getElementById('list');
+  if(list&&window.MutationObserver){try{new MutationObserver(later).observe(list,{childList:true,subtree:true});}catch(e){}}
+  var q=document.getElementById('q');if(q)q.addEventListener('input',later);
+  var f=document.getElementById('filters');if(f)f.addEventListener('click',later);
+  window.addEventListener('pageshow',later);
+  document.addEventListener('visibilitychange',later);
+  paint();
+})();
+</script>
 </body>
 </html>
