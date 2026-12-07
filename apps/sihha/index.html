@@ -123,7 +123,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 </div>
 </div>
 
-<div class="card"><h2 style="margin:0 0 4px;font-size:16px">نسخة احتياطية</h2><p style="margin:0 0 10px;font-size:13px;color:var(--ink2)">احفظ قراءاتك في ملف، وارجعها في أي وقت.</p><div style="display:flex;gap:10px"><button class="btn ghost" id="bkpSave" style="width:auto;flex:1;margin:0;min-height:48px;white-space:nowrap;font-size:14px;padding:10px">احفظ نسخة</button><button class="btn ghost" id="bkpRestore" style="width:auto;flex:1;margin:0;min-height:48px;white-space:nowrap;font-size:14px;padding:10px">رجّع نسخة</button></div><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>
+<div class="card"><h2 style="margin:0 0 4px;font-size:16px">نسخة احتياطية</h2><p style="margin:0 0 10px;font-size:13px;color:var(--ink2)">احفظ قراءاتك في ملف، وارجعها في أي وقت.</p><div style="display:flex;gap:10px"><button class="btn ghost" id="bkpSave" style="width:auto;flex:1;margin:0;min-height:48px;white-space:nowrap;font-size:14px;padding:10px">احفظ نسخة</button><button class="btn ghost" id="bkpRestore" style="width:auto;flex:1;margin:0;min-height:48px;white-space:nowrap;font-size:14px;padding:10px">رجّع نسخة</button></div><button class="btn ghost" id="csvOut" style="width:100%;margin-top:10px;min-height:48px;font-size:14px">تصدير القراءات CSV</button><input id="bkpFile" type="file" accept="application/json,.json" style="display:none"></div>
 <footer class="site"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
 
 <script>
@@ -321,12 +321,14 @@ document.getElementById("add").addEventListener("click",function(){
     if(s<50||s>260||d<30||d>160){alert("القيم مش منطقية، راجعها");return;}
     st.en.push({i:Date.now(),t:"p",s:s,b:d,d:new Date(dt).toISOString()});
     document.getElementById("sys").value="";document.getElementById("dia").value="";
+    if(s>=140||d>=90)hiBar("قراءة ضغط عالية، راجع الدكتور","القراءة "+ai(s)+"/"+ai(d));
   }else{
     var v=+document.getElementById("sg").value,x=document.getElementById("ctx").value;
     if(!v){alert("اكتب القراءة");return;}
     if(v<30||v>600){alert("القيمة مش منطقية، راجعها");return;}
     st.en.push({i:Date.now(),t:"s",v:v,x:x,d:new Date(dt).toISOString()});
     document.getElementById("sg").value="";
+    if(v>=180)hiBar("قراءة سكر عالية، راجع الدكتور","القراءة "+ai(v)+" مجم");
   }
   save();render();
 });
@@ -336,6 +338,26 @@ document.getElementById("list").addEventListener("click",function(ev){
   if(!confirm("تمسح القراءة دي؟"))return;
   st.en=st.en.filter(function(e){return e.i!==id;});
   save();render();
+});
+function hiBar(msg,val){
+  var card=document.getElementById("add").closest(".card"),b=document.getElementById("hiBar");
+  if(!b){b=document.createElement("div");b.id="hiBar";b.setAttribute("role","alert");b.style.cssText="margin:10px 0;padding:12px;border-radius:12px;background:#b91c1c;color:#fff;font-weight:800;font-size:14px;line-height:1.7";if(card&&card.parentNode)card.parentNode.insertBefore(b,card.nextSibling);else document.body.appendChild(b);}
+  b.textContent=msg+(val?"، "+val:"");
+  clearTimeout(b._h);b._h=setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b);},15000);
+}
+document.getElementById("csvOut").addEventListener("click",function(){
+  var en=st.en.slice().sort(function(a,b){return a.d<b.d?1:-1;});
+  if(!en.length){alert("مفيش قراءات لسه");return;}
+  var rows=[["النوع","التاريخ","الوقت","القراءة","السياق"]];
+  en.forEach(function(e){
+    var d=new Date(e.d);
+    rows.push([e.t==="p"?"ضغط":"سكر",d.toISOString().slice(0,10),("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2),e.t==="p"?e.s+"/"+e.b:String(e.v),e.t==="p"?"":ctxName(e.x)]);
+  });
+  var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
+  var bl=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(bl);a.download="sihha-readings-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1200);
 });
 load();
 (function(){var d=document.getElementById("dt"),p=document.getElementById("dtp"),MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
