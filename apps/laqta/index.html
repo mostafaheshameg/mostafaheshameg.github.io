@@ -490,6 +490,7 @@ function vDeal(id){
       '<div>القسم<b>'+esc(catName[d.c]||"—")+'</b></div>'+
       '<div>السعر قبل الخصم<b>'+money(d.o)+' ج.م</b></div>'+
       '<div>آخر تحديث للسعر<b>'+esc(arDate(D.updated))+'</b></div>'+
+      '<div>آخر تأكيد للعرض<b>'+esc(arDate(d.v||D.updated))+'</b></div>'+
      '</div>';
   h+='<div class="cta">'+
       '<a class="main-btn" href="'+esc(d.u)+'" target="_blank" rel="noopener nofollow">شوف العرض على '+esc(storeShort[d.s]||d.s)+'</a>'+
