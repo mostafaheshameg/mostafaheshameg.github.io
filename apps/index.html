@@ -1204,6 +1204,8 @@ apply();
     if(l&&l.daily&&(l.daily.last===a||l.daily.last===b)&&l.daily.won){var s=+l.daily.streak||0;if(s>1)out.ludo=s;}
     var dm=rd('mhd.v1');
     if(dm&&dm.dly&&(dm.dly.k===a||dm.dly.k===b)&&dm.dly.w&&dm.dlyLast===d.toDateString()){var s2=+dm.dlyStreak||0;if(s2>1)out.domino=s2;}
+    var sb=rd('sebha.v1');
+    if(sb&&(+sb.streak||0)>1&&(sb.last===a||sb.last===b)){out.sebha=+sb.streak;}
     return out;
   }
   function paint(){
