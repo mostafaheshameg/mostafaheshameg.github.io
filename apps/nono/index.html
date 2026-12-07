@@ -97,6 +97,13 @@ footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;m
 footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 .mh-moreapps{flex:0 0 auto;white-space:nowrap}
 .mh-moreapps a{white-space:nowrap}
+.babies{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.babies::-webkit-scrollbar{display:none}
+.bchip{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.bchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.bchip.add{color:var(--accent);border-style:dashed}
+.babyadd{display:flex;gap:8px;align-items:center;margin-top:6px}
+.babyadd input{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
 @media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
 </style>
 </head>
@@ -113,6 +120,9 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     </button>
   </div>
 </header>
+
+<div class="babies" id="babies"></div>
+<div class="babyadd" id="babyAdd" hidden><input id="babyName" maxlength="14" placeholder="اسم البيبي"><button class="btn" type="button" id="babySave">حفظ</button></div>
 
 <div class="card">
   <div class="chead"><h2>آخر مرة</h2></div>
@@ -143,6 +153,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     <input id="nNote" maxlength="40" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة">
     <input id="nTemp" inputmode="decimal" placeholder="حرارة °م" aria-label="حرارة">
   </div>
+  <button class="btn ghost" type="button" id="ntfBtn" style="width:100%">فعّل تذكير الرضعة بعد ٣ ساعات</button>
   <div class="hint">كل ضغطة بتتسجل بوقتها، ومحفوظة على الجهاز، وبتترفع لحسابك لو مسجّل دخول.</div>
 </div>
 
@@ -153,6 +164,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     <div class="tbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-1.2 14.2A2 2 0 0 1 14.8 20H9.2a2 2 0 0 1-2-1.8L6 4Z"/><path d="M5 8h14"/></svg></span><b id="tDiaper">٠</b><span>حفاض</span></div>
     <div class="tbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg></span><b id="tSleep">٠</b><span id="tSleepLb">دقيقة نوم</span></div>
   </div>
+  <button class="btn ghost" type="button" id="shareDay" style="width:100%;margin-top:10px">شارك ملخص اليوم كصورة</button>
 </div>
 
 <div class="card">
@@ -194,12 +206,15 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   <div class="chead"><h2>السجل والتصدير</h2></div>
   <div class="hint">ملف CSV فيه الرضعات والحفاضات والنوم والوزن، ينفع تبعته للدكتور أو تفتحه في إكسل.</div>
   <button class="btn ghost" type="button" id="csvBtn" style="width:100%;margin-top:10px">صدّر ملف CSV</button>
+  <button class="btn ghost" type="button" id="shareLog" style="width:100%;margin-top:8px">شارك السجل مع شريك</button>
+  <div class="hint" style="margin-top:6px">المشاركة بتبعت ملف السجل نفسه على واتساب أو أي تطبيق، والشريك يفتحه في إكسل أو يبعته للدكتور.</div>
 </div>
 
 <footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="fever" id="fever" role="alert" aria-live="assertive"><b>حرارة عالية، كلم الدكتور</b><span id="feverV"></span><button type="button" id="feverX">تم</button></div>
+<script src="/mh-notify.js?v=4"></script>
 <script src="/auth.js?v=13"></script>
 <script>
 (function(){
@@ -211,10 +226,42 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function hm(t){var d=new Date(t);return ar(pad(d.getHours()))+':'+ar(pad(d.getMinutes()));}
 
-  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.logs)return {logs:o.logs,weights:o.weights||[],sleepStart:o.sleepStart||0,goals:o.goals||{feed:0,sleep:0}};}catch(e){}
-    return {logs:[],weights:[],sleepStart:0};}
+  function load(){
+    try{
+      var o=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(o&&o.babies&&o.babies.length){
+        var b=o.babies.filter(function(x){return x.id===o.active;})[0]||o.babies[0];
+        return {babies:o.babies,active:b.id,logs:b.logs||[],weights:b.weights||[],sleepStart:b.sleepStart||0,goals:o.goals||{feed:0,sleep:0}};
+      }
+      if(o&&o.logs){
+        var b0={id:'b1',name:'البيبي',logs:o.logs,weights:o.weights||[],sleepStart:o.sleepStart||0};
+        return {babies:[b0],active:'b1',logs:o.logs,weights:o.weights||[],sleepStart:o.sleepStart||0,goals:o.goals||{feed:0,sleep:0}};
+      }
+    }catch(e){}
+    return {babies:[{id:'b1',name:'البيبي',logs:[],weights:[],sleepStart:0}],active:'b1',logs:[],weights:[],sleepStart:0,goals:{feed:0,sleep:0}};
+  }
   var st=load();
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}}
+  function persist(){
+    try{
+      (st.babies||[]).forEach(function(b){ if(b.id===st.active){ b.logs=st.logs; b.weights=st.weights; b.sleepStart=st.sleepStart; } });
+      localStorage.setItem(KEY,JSON.stringify({babies:st.babies,active:st.active,goals:st.goals}));
+    }catch(e){}
+    try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}
+    try{if(window.MHN&&MHN.enabled()){ntfProv();if(MHN.check)MHN.check();}}catch(e){}
+  }
+  function curBaby(){ var a=null; (st.babies||[]).forEach(function(b){ if(b.id===st.active) a=b; }); return a||(st.babies||[])[0]; }
+  function babyName(){ var b=curBaby(); return b&&b.name?b.name:'البيبي'; }
+  function newBaby(name){
+    var b={id:'b'+Date.now().toString(36),name:(name||'بيبي').slice(0,14),logs:[],weights:[],sleepStart:0};
+    st.babies.push(b); st.active=b.id; st.logs=b.logs; st.weights=b.weights; st.sleepStart=0;
+    persist(); render(); toast('اتضاف '+b.name);
+  }
+  function switchBaby(id){
+    var b=null; (st.babies||[]).forEach(function(x){ if(x.id===id) b=x; });
+    if(!b||b.id===st.active) return;
+    st.active=b.id; st.logs=b.logs||[]; st.weights=b.weights||[]; st.sleepStart=b.sleepStart||0;
+    persist(); render(); toast('بقى '+b.name);
+  }
 
   var lastCard=null;
   document.addEventListener('click',function(ev){var c=ev.target&&ev.target.closest?ev.target.closest('.card'):null;if(c)lastCard=c;},true);
@@ -251,6 +298,14 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
 
   function render(){
     var now=new Date(),today=dkey(now);
+    var bx=document.getElementById('babies');
+    if(bx){
+      bx.innerHTML=(st.babies||[]).map(function(b){
+        return '<button class="bchip'+(b.id===st.active?' on':'')+'" type="button" data-baby="'+b.id+'">'+esc(b.name)+'</button>';
+      }).join('')+'<button class="bchip add" type="button" data-babyadd="1">+ بيبي</button>';
+    }
+    var nb=document.getElementById('ntfBtn');
+    if(nb) nb.textContent=(window.MHN&&MHN.enabled())?'تذكير الرضعة مفعّل ✓':'فعّل تذكير الرضعة بعد ٣ ساعات';
     document.getElementById('lastFeed').textContent=ago(lastOf('feed'));
     document.getElementById('lastDiaper').textContent=ago(lastOf('diaper'));
     var ls=document.getElementById('lastSleep');
@@ -406,7 +461,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     toast((st.goals.feed||st.goals.sleep)?'اتحفظ الهدف':'الهدف اتشال');
   });
 
-  document.getElementById('csvBtn').addEventListener('click',function(){
+  function buildCsv(){
     var rows=[['النوع','التاريخ','الوقت','المدة بالدقايق','الحرارة','ملاحظة']];
     st.logs.slice().sort(function(a,b){return a.t-b.t;}).forEach(function(e){
       var d=new Date(e.t);
@@ -415,13 +470,121 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     rows.push(['']);
     rows.push(['الوزن','التاريخ','','الكيلو','','']);
     st.weights.forEach(function(w){var d=new Date(w.t);rows.push(['وزن',dkey(d),'',w.kg,'','']);});
-    var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+    return '\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+  }
+  function saveFile(name,blob){
     try{
-      var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nono-log-'+dkey()+'.csv';
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
       document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
-      toast('جهزت الملف، هينزل على جهازك');
-    }catch(err){toast('التصدير مش متاح هنا');}
+      return true;
+    }catch(e){return false;}
+  }
+  function shareFile(name,blob,text){
+    var f=null;
+    try{f=new File([blob],name,{type:blob.type||'application/octet-stream'});}catch(e){f=null;}
+    if(f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],text:text||''}).then(function(){toast('اتبعت');},function(){});
+      return true;
+    }
+    return false;
+  }
+  function dayStats(){
+    var today=dkey(new Date()),tf=0,td=0,ts=0;
+    st.logs.forEach(function(e){
+      if(dkey(new Date(e.t))!==today)return;
+      if(e.k==='feed')tf++;
+      else if(e.k==='diaper')td++;
+      else if(e.k==='sleep')ts+=(e.dur||0);
+    });
+    if(st.sleepStart&&dkey(new Date(st.sleepStart))===today)ts+=Math.round((Date.now()-st.sleepStart)/60000);
+    return {feed:tf,diaper:td,sleep:ts};
+  }
+  function shareDay(){
+    var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var x=cv.getContext('2d'),s=dayStats();
+    function rr(px,py,pw,ph,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+pw,py,px+pw,py+ph,r);x.arcTo(px+pw,py+ph,px,py+ph,r);x.arcTo(px,py+ph,px,py,r);x.arcTo(px,py,px+pw,py,r);x.closePath();}
+    x.fillStyle='#faf7fd';x.fillRect(0,0,W,H);
+    x.fillStyle='#7e22ce';x.fillRect(0,0,W,190);
+    x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+    x.fillStyle='#ffffff';x.font='bold 64px Alexandria,Tahoma,Arial';x.fillText('نونو',W/2,96);
+    x.fillStyle='#221233';x.font='bold 54px Alexandria,Tahoma,Arial';x.fillText('ملخص النهارده',W/2,275);
+    x.fillStyle='#6b5b7d';x.font='bold 34px Alexandria,Tahoma,Arial';x.fillText(babyName()+' · '+ar(dkey(new Date())),W/2,340);
+    var stats=[[ar(s.feed),'رضعة'],[ar(s.diaper),'حفاض'],[s.sleep>=60?(ar(String(Math.round(s.sleep/6)/10).replace('.','٫'))+' ساعة'):(ar(s.sleep)+' دقيقة'),'نوم']];
+    stats.forEach(function(it,i){
+      var bw=300,gap=24,tot=bw*3+gap*2,left=(W-tot)/2,bx=left+i*(bw+gap);
+      x.fillStyle='#ffffff';rr(bx,400,bw,220,28);x.fill();
+      x.strokeStyle='#ece3f4';x.lineWidth=3;rr(bx,400,bw,220,28);x.stroke();
+      x.fillStyle='#7e22ce';x.font='bold 66px Alexandria,Tahoma,Arial';x.fillText(it[0],bx+bw/2,490);
+      x.fillStyle='#6b5b7d';x.font='bold 34px Alexandria,Tahoma,Arial';x.fillText(it[1],bx+bw/2,565);
+    });
+    x.fillStyle='#221233';x.font='bold 38px Alexandria,Tahoma,Arial';x.fillText('الرضعات في آخر ٧ أيام',W/2,720);
+    var days=[],max=1;
+    for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);var k=dkey(d),c=0;
+      st.logs.forEach(function(e){if(e.k==='feed'&&dkey(new Date(e.t))===k)c++;});
+      if(c>max)max=c;
+      days.push({c:c,lb:['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'][d.getDay()]});}
+    var areaX=90,areaW=W-180,base=1090,colW=areaW/7;
+    days.slice().reverse().forEach(function(d,i){
+      var cxp=areaX+colW*i+colW/2;
+      var h=d.c?Math.max(18,Math.round(d.c/max*230)):10;
+      x.fillStyle=d.c?'#7e22ce':'#ece3f4';
+      rr(cxp-colW*0.3,base-h,colW*0.6,h,14);x.fill();
+      x.fillStyle='#6b5b7d';x.font='bold 26px Alexandria,Tahoma,Arial';
+      x.fillText(d.lb,cxp,base+42);
+      if(d.c){x.fillStyle='#221233';x.font='bold 30px Alexandria,Tahoma,Arial';x.fillText(ar(d.c),cxp,base-h-30);}
+    });
+    x.fillStyle='#9a8cab';x.font='bold 28px Alexandria,Tahoma,Arial';
+    x.fillText('نونو · سجل الرضاعة والحفاض والنوم',W/2,1270);
+    cv.toBlob(function(blob){
+      if(shareFile('nono-day-'+dkey()+'.png',blob,'ملخص '+babyName()+' النهارده'))return;
+      if(saveFile('nono-day-'+dkey()+'.png',blob))toast('الصورة نزلت على جهازك');
+      else toast('مش قادر أعمل الصورة');
+    },'image/png');
+  }
+  function ntfProv(){
+    if(!window.MHN)return;
+    MHN.provider(function(){
+      var out=[],last=lastOf('feed');
+      if(last){
+        var at=last+3*3600*1000;
+        if(at>Date.now()){
+          out.push({id:'feed-'+last,at:at,title:'وقت الرضعة الجاية',body:'آخر رضعة كانت '+hm(last)+'، بقالها '+mhPlural(Math.floor((Date.now()-last)/60000),'دقيقة واحدة','دقيقتين','دقايق','دقيقة')});
+        }
+      }
+      return out;
+    });
+  }
+  document.getElementById('shareDay').addEventListener('click',shareDay);
+  document.getElementById('shareLog').addEventListener('click',function(){
+    var blob=new Blob([buildCsv()],{type:'text/csv;charset=utf-8'});
+    if(shareFile('nono-log-'+dkey()+'.csv',blob,'سجل '+babyName()))return;
+    if(saveFile('nono-log-'+dkey()+'.csv',blob))toast('المشاركة مش متاحة هنا، نزّلت الملف');
+    else toast('المشاركة مش متاحة هنا');
+  });
+  document.getElementById('ntfBtn').addEventListener('click',function(){
+    if(!window.MHN){toast('الإشعارات مش متاحة دلوقتي');return;}
+    if(MHN.enabled()){MHN.off();render();toast('التذكير اتقفل');return;}
+    MHN.ask(function(ok){if(ok){ntfProv();try{if(MHN.sync)MHN.sync(true);}catch(e){}render();toast('هنبهك بعد ٣ ساعات من آخر رضعة');}});
+  });
+  document.getElementById('babies').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-baby]'):null;
+    if(b){switchBaby(b.getAttribute('data-baby'));return;}
+    if(e.target.closest&&e.target.closest('[data-babyadd]')){
+      var box=document.getElementById('babyAdd');
+      box.hidden=!box.hidden;
+      if(!box.hidden)document.getElementById('babyName').focus();
+    }
+  });
+  document.getElementById('babySave').addEventListener('click',function(){
+    var v=(document.getElementById('babyName').value||'').trim();
+    document.getElementById('babyName').value='';
+    document.getElementById('babyAdd').hidden=true;
+    newBaby(v||('بيبي '+ar((st.babies||[]).length+1)));
+  });
+  document.getElementById('csvBtn').addEventListener('click',function(){
+    var blob=new Blob([buildCsv()],{type:'text/csv;charset=utf-8'});
+    if(saveFile('nono-log-'+dkey()+'.csv',blob))toast('جهزت الملف، هينزل على جهازك');
+    else toast('التصدير مش متاح هنا');
   });
 
   function accLabel(u){
@@ -448,6 +611,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
     }catch(e){}
   }
 
+  try{ntfProv();if(window.MHN&&MHN.enabled()&&MHN.check)MHN.check();}catch(e){}
   render();
   setInterval(function(){render();},60000);
   if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
