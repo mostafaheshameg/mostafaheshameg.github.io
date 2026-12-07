@@ -319,8 +319,13 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
         <div id="shopCard" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px;margin:10px 0 0;text-align:right;">
           <b><svg class="ic"><use href="#i-shop"/></svg> كشك الحارة - نقطك: <span id="crCount">٠</span> <svg class="ic"><use href="#i-coin"/></svg></b>
           <div id="shopRows"></div>
+          <button id="undoBtn" style="display:none;margin:6px 0 0;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;font-family:inherit;font-size:.78rem;font-weight:800;cursor:pointer;">تراجع عن آخر شراء <svg class="ic"><use href="#i-refresh"/></svg></button>
         </div>
-        <p style="text-align:center;font-size:.75rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. كل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي مكان.</p>
+                <div style="display:flex;gap:8px;margin:10px 0 0;">
+          <button class="big-btn" id="statsOpenBtn" style="margin:0;flex:1;padding:11px;font-size:.9rem;background:#00695c;">إحصائياتي <svg class="ic"><use href="#i-bars"/></svg></button>
+          <button class="big-btn" id="dataOpenBtn" style="margin:0;flex:1;padding:11px;font-size:.9rem;background:#37474f;">بياناتي <svg class="ic"><use href="#i-save"/></svg></button>
+        </div>
+<p style="text-align:center;font-size:.75rem;color:#666;margin:8px 0 0;line-height:1.7;">باللعب إنت بتوافق على شروط الاستخدام وسياسة الخصوصية. كل بياناتك بتتحفظ على جهازك بس، مش بنبعت أي حاجة لأي مكان.</p>
         <p class="desc">لعبة كورة قدم مصرية: ماتش ٥ ضد ٥ بعصاية وأزرار تمريرة وشوطة، اختار نجمك المفضل، العب ضد خصم وحارس شاطر بيزيد صعوبته معاك. أعلى نتيجة بتتحفظ على موبايلك، وبتشتغل من غير نت.</p>
         <footer class="panel-foot">
           <span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span>
@@ -328,6 +333,42 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
           <span>قد يعرض التطبيق إعلانات من طرف ثالث.</span>
         <div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
         <div id="mh-home-ad" style="margin:10px 0 0;min-height:64px;overflow:hidden"></div>
+      </div>
+    </div>
+
+    <style id="v94css">
+      #statsOv .panel,#dataOv .panel{max-width:360px;padding:14px}
+      #statsGrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+      #mSearch{width:100%;padding:10px;border-radius:10px;border:1px solid #cfd8dc;font-family:inherit;font-size:.85rem;box-sizing:border-box;text-align:right}
+      #mList{max-height:32vh;overflow:auto;margin-top:8px}
+      #netChip{margin:0 0 10px;padding:8px 10px;border-radius:10px;font-size:.78rem;font-weight:800;text-align:center;line-height:1.6}
+      #statsOv .big-btn,#dataOv .big-btn{margin-top:8px}
+    </style>
+
+    <div class="overlay" id="statsOv">
+      <div class="panel">
+        <h2 style="margin:0 0 8px">إحصائياتي <svg class="ic"><use href="#i-bars"/></svg></h2>
+        <div id="statsGrid"></div>
+        <div style="margin:12px 0 0;">
+          <div style="font-size:.82rem;font-weight:800;color:#1b5e20;margin-bottom:6px;">سجل الماتشات</div>
+          <input id="mSearch" type="search" placeholder="دوّر باسم الخصم أو بالنتيجة" aria-label="بحث في سجل الماتشات">
+          <div id="mList"></div>
+        </div>
+        <button class="big-btn" id="statsCloseBtn" style="background:#546e7a;font-size:.95rem;">قفل <svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+
+    <div class="overlay" id="dataOv">
+      <div class="panel">
+        <h2 style="margin:0 0 8px">بياناتي <svg class="ic"><use href="#i-save"/></svg></h2>
+        <p id="netChip"></p>
+        <button class="big-btn" id="expBtn">نزّل نسخة من بياناتي <svg class="ic"><use href="#i-save"/></svg></button>
+        <button class="big-btn" id="impBtn" style="background:#00695c;">رجّع نسخة محفوظة <svg class="ic"><use href="#i-refresh"/></svg></button>
+        <input id="impFile" type="file" accept=".json,application/json" style="display:none">
+        <button class="big-btn" id="offBtn" style="background:#0277bd;">حضّر اللعبة للعب من غير نت <svg class="ic"><use href="#i-globe"/></svg></button>
+        <button class="big-btn" id="ntfBtn" style="background:#6a1b9a;">فعّل التنبيهات <svg class="ic"><use href="#i-alert"/></svg></button>
+        <button class="big-btn" id="clrBtn" style="background:#b71c1c;">امسح كل بياناتي <svg class="ic"><use href="#i-close"/></svg></button>
+        <button class="big-btn" id="dataCloseBtn" style="background:#546e7a;font-size:.95rem;">قفل <svg class="ic"><use href="#i-close"/></svg></button>
       </div>
     </div>
 
@@ -350,7 +391,8 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
         <h2 id="endTitle">نهاية الماتش</h2>
         <p id="endText" style="text-align:center;margin:6px 0;"></p>
         <p id="endBest" style="text-align:center;margin:6px 0;font-size:.8rem;opacity:.8;"></p>
-        <div id="endStats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0;"></div>
+                <div id="endStats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0;"></div>
+        <button class="big-btn" id="shareResBtn" style="background:#0277bd;">شارك النتيجة <svg class="ic"><use href="#i-share"/></svg></button>
         <div id="shotWrap" style="display:none;margin:8px 0 0;">
           <div style="font-size:.8rem;font-weight:800;color:#1b5e20;text-align:right;">لقطات الجون <svg class="ic"><use href="#i-target"/></svg></div>
           <div id="shotGallery" style="display:flex;gap:8px;overflow-x:auto;padding:6px 0;"></div>
@@ -4326,6 +4368,288 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('./sw.js').catch(function(){});
   });
 }
+
+/* ================= v94: إضافات (إحصائيات، سجل وبحث، نسخة احتياطية، تنبيهات، من غير نت، تراجع، مشاركة، مسح) ================= */
+(function(){
+  'use strict';
+  var RKEY='match_results', UKEY='match_undo', NKEY='match_notify';
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function loadResults(){ try{ var a=JSON.parse(lsGet(RKEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function saveResults(a){ lsSet(RKEY,JSON.stringify(a.slice(0,40))); }
+  function num(v){ try{ return (typeof arNum==='function')? arNum(v) : String(v); }catch(e){ return String(v); } }
+  function el(id){ return document.getElementById(id); }
+  function openOv(id){ var o=el(id); if(o) o.classList.add('open'); }
+  function closeOv(id){ var o=el(id); if(o) o.classList.remove('open'); }
+
+  /* ١) تسجيل نتيجة كل ماتش */
+  function recResult(){
+    try{
+      if(!st || st._rec) return;
+      if(typeof st.my!=='number' || typeof st.op!=='number') return;
+      st._rec=1;
+      var opp=GAME_DATA.away;
+      try{ opp=oppLabel()||GAME_DATA.away; }catch(e){}
+      var md='ماتش ودّي';
+      try{ md=journalModeName(); }catch(e){}
+      var a=loadResults();
+      a.unshift({h:GAME_DATA.home,a:opp,my:st.my,op:st.op,m:md,t:Date.now()});
+      saveResults(a);
+    }catch(e){}
+  }
+  var _endMatch=endMatch;
+  endMatch=function(){ recResult(); return _endMatch.apply(this,arguments); };
+
+  /* ٢) الإحصائيات */
+  function computeStats(){
+    var a=loadResults(), w=0,d=0,l=0,gf=0,ga=0;
+    a.forEach(function(r){
+      if(r.my>r.op) w++; else if(r.my===r.op) d++; else l++;
+      gf+=r.my; ga+=r.op;
+    });
+    var sk={best:0,cur:0}; try{ sk=loadStreak()||sk; }catch(e){}
+    var badges=0; try{ badges=loadBadges().length; }catch(e){}
+    return {n:a.length,w:w,d:d,l:l,gf:gf,ga:ga,pct:a.length?Math.round(w*100/a.length):0,sk:sk,badges:badges,cr:loadCr()};
+  }
+  function chip(v,l){
+    return '<div style="background:#f0f4f0;border-radius:12px;padding:8px 10px;min-width:74px;text-align:center;font-weight:800;color:#1b3a24;font-size:.92rem;">'+v
+      +'<br><small style="font-weight:600;opacity:.72;font-size:.7rem;">'+l+'</small></div>';
+  }
+  function renderStats(){
+    var g=el('statsGrid'); if(!g) return;
+    var s=computeStats();
+    if(!s.n){
+      g.innerHTML='<p style="font-size:.85rem;color:#546e7a;text-align:center;margin:6px 0;line-height:1.7;">لسه مفيش ماتشات مسجلة.<br>العب أول ماتش وأرقامك هتظهر هنا.</p>';
+    } else {
+      g.innerHTML=chip(num(s.n),'ماتش')+chip(num(s.w),'فوز')+chip(num(s.d),'تعادل')+chip(num(s.l),'خسارة')
+        +chip(num(s.pct)+'٪','نسبة الفوز')+chip(num(s.gf),'جوان ليك')+chip(num(s.ga),'جوان عليك')
+        +chip(num((s.sk&&s.sk.best)||0),'أطول سلسلة')+chip(num(s.badges),'أوسمة')+chip(num(s.cr),'نقط');
+    }
+    renderList();
+  }
+  function fmtDate(t){ try{ return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}); }catch(e){ return ''; } }
+  function renderList(){
+    var box=el('mList'); if(!box) return;
+    var q=((el('mSearch')&&el('mSearch').value)||'').trim();
+    var a=loadResults();
+    if(q){
+      var qd=q.replace(/[٠-٩]/g,function(c){ return String(c.charCodeAt(0)-1632); });
+      a=a.filter(function(r){
+        var sc=String(r.my)+'-'+String(r.op), sc2=r.my+' - '+r.op;
+        return (r.a||'').indexOf(q)>=0 || (r.m||'').indexOf(q)>=0 || sc.indexOf(qd)>=0 || sc2.indexOf(qd)>=0;
+      });
+    }
+    if(!a.length){
+      box.innerHTML='<p style="font-size:.8rem;color:#78909c;text-align:center;margin:8px 0;">'+(q?'مفيش نتايج مطابقة للبحث.':'لسه مفيش ماتشات في السجل.')+'</p>';
+      return;
+    }
+    box.innerHTML=a.slice(0,15).map(function(r,i){
+      return '<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid #eceff1;padding:7px 2px;">'
+        +'<div style="flex:1;font-size:.8rem;color:#263238;line-height:1.55;text-align:right;">'
+        +'<b>'+r.h+'</b> '+num(r.my)+' - '+num(r.op)+' <b>'+r.a+'</b>'
+        +'<br><small style="opacity:.65;">'+r.m+' · '+fmtDate(r.t)+'</small></div>'
+        +'<button class="replayBtn" data-i="'+i+'" style="padding:9px 11px;min-height:40px;border-radius:10px;border:none;background:#00695c;color:#fff;font-family:inherit;font-size:.75rem;font-weight:800;cursor:pointer;">العب تاني</button>'
+        +'</div>';
+    }).join('');
+  }
+
+  /* ٣) نسخة احتياطية */
+  function exportData(){
+    try{
+      var o={app:'match',v:1,at:new Date().toISOString(),data:{}}, n=0;
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k && k.indexOf('match')===0){ o.data[k]=localStorage.getItem(k); n++; }
+      }
+      if(!n){ flash('لسه مفيش بيانات تتحفظ'); return; }
+      var b=new Blob([JSON.stringify(o)],{type:'application/json'});
+      var u=URL.createObjectURL(b), a=document.createElement('a');
+      a.href=u; a.download='match-backup.json'; document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} if(a.parentNode) a.parentNode.removeChild(a); },2000);
+      flash('النسخة نزلت في تنزيلاتك ');
+    }catch(e){ flash('مش قادر أعمل النسخة هنا'); }
+  }
+  function importData(file){
+    if(!file){ return; }
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var o=JSON.parse(rd.result), d=(o&&o.data)?o.data:o, n=0;
+        Object.keys(d||{}).forEach(function(k){
+          if(k.indexOf('match')===0){ lsSet(k,String(d[k])); n++; }
+        });
+        if(!n){ flash('الملف ده مش نسخة من ماتش كورة'); return; }
+        flash('رجّعنا '+num(n)+' حاجة.. بنحدّث اللعبة');
+        setTimeout(function(){ location.reload(); },900);
+      }catch(e){ flash('الملف مش مقروء'); }
+    };
+    rd.onerror=function(){ flash('مش قادر أقرا الملف'); };
+    try{ rd.readAsText(file); }catch(e){ flash('مش قادر أقرا الملف'); }
+  }
+
+  /* ٤) تراجع عن آخر شراء */
+  function snapPurchase(){
+    try{
+      var lg=null;
+      try{ lg=loadLeague(); }catch(e){}
+      lsSet(UKEY,JSON.stringify({cr:loadCr(),upg:loadUpg(),lg:lg,t:Date.now()}));
+    }catch(e){}
+    refreshUndo();
+  }
+  function refreshUndo(){
+    var b=el('undoBtn'); if(!b) return;
+    var s=null; try{ s=JSON.parse(lsGet(UKEY)||'null'); }catch(e){}
+    var ok=!!s && (Date.now()-(s.t||0))<15*60*1000;
+    b.style.display=ok?'block':'none';
+  }
+  function undoPurchase(){
+    var s=null; try{ s=JSON.parse(lsGet(UKEY)||'null'); }catch(e){}
+    if(!s){ flash('مفيش شراء يترجع'); return; }
+    lsSet(LS_CR,String(s.cr||0));
+    try{ localStorage.setItem(LS_UPG,JSON.stringify(s.upg||{})); }catch(e){}
+    try{ upg=loadUpg(); }catch(e){}
+    if(s.lg){ try{ saveLeague(s.lg); }catch(e){} }
+    lsDel(UKEY);
+    try{ renderShop(); }catch(e){}
+    try{ renderMarket(); }catch(e){}
+    try{ renderStars(); }catch(e){}
+    refreshUndo();
+    flash('رجّعنا الشراء.. نقطك رجعت ');
+  }
+
+  /* ٥) تنبيهات */
+  function notifyAllowed(){ try{ return ('Notification' in window) && Notification.permission==='granted' && lsGet(NKEY)==='1'; }catch(e){ return false; } }
+  function refreshNotifyBtn(){
+    var b=el('ntfBtn'); if(!b) return;
+    var on=notifyAllowed();
+    b.innerHTML=(on?'التنبيهات شغالة.. اقفلها':'فعّل التنبيهات')+' <svg class="ic"><use href="#i-alert"/></svg>';
+    b.style.background=on?'#2e7d32':'#6a1b9a';
+  }
+  function toggleNotify(){
+    if(!('Notification' in window)){ flash('المتصفح ده مش بيدعم التنبيهات'); return; }
+    if(lsGet(NKEY)==='1'){ lsSet(NKEY,'0'); refreshNotifyBtn(); flash('قفلنا التنبيهات'); return; }
+    var done=function(ok){
+      if(ok){
+        lsSet(NKEY,'1'); refreshNotifyBtn(); flash('تمام.. هنبّهك لو غبت يوم ');
+        try{ new Notification('ماتش كورة',{body:'التنبيهات اتفعّلت.. الحارة مستنياك'}); }catch(e){}
+      } else { flash('من غير إذن التنبيهات مش هتشتغل'); }
+    };
+    try{
+      var p=Notification.requestPermission();
+      if(p && p.then) p.then(function(r){ done(r==='granted'); }).catch(function(){ done(false); });
+      else done(Notification.permission==='granted');
+    }catch(e){ done(false); }
+  }
+  function checkReminder(){
+    try{
+      var prev=parseInt(lsGet('match_lastopen')||'0',10)||0;
+      lsSet('match_lastopen',String(Date.now()));
+      if(prev && (Date.now()-prev)>20*3600*1000 && notifyAllowed()){
+        try{ new Notification('الحارة مستنياك ',{body:'عدّى يوم من غير ماتش.. العب ماتش سريع وحافظ على سلسلتك'}); }catch(e){}
+      }
+    }catch(e){}
+  }
+
+  /* ٦) من غير نت */
+  function prepOffline(){
+    if(!('caches' in window)){ flash('المتصفح ده مش بيدعم اللعب من غير نت'); return; }
+    var base=location.href.split('#')[0].split('?')[0];
+    var list=[base];
+    ['./','index.html','manifest.json'].forEach(function(u){
+      try{ var full=new URL(u,base).href; if(list.indexOf(full)<0) list.push(full); }catch(e){}
+    });
+    try{
+      caches.open('match-offline-v1').then(function(c){
+        return Promise.all(list.map(function(u){
+          return c.add(new Request(u,{cache:'reload'})).catch(function(){});
+        }));
+      }).then(function(){
+        flash('اللعبة اتحفظت.. هتفتح من غير نت في أي وقت ');
+        refreshNetChip();
+      }).catch(function(){ flash('مش قادر أحفظ اللعبة دلوقتي'); });
+    }catch(e){ flash('مش قادر أحفظ اللعبة دلوقتي'); }
+  }
+  function refreshNetChip(){
+    var c=el('netChip'); if(!c) return;
+    var on=(navigator.onLine!==false);
+    c.textContent=on?'انت متصل بالنت.. ولو قفلت النت اللعبة شغالة عادي':'شغال من غير نت.. كل حاجة بتتحفظ على جهازك';
+    c.style.background=on?'#e8f5e9':'#fff3e0';
+    c.style.color=on?'#1b5e20':'#e65100';
+  }
+  try{
+    window.addEventListener('online',refreshNetChip);
+    window.addEventListener('offline',refreshNetChip);
+  }catch(e){}
+
+  /* ٧) مشاركة النتيجة */
+  function shareResult(){
+    var my=(st&&typeof st.my==='number')?st.my:0, op=(st&&typeof st.op==='number')?st.op:0, opp=GAME_DATA.away;
+    try{ opp=oppLabel()||GAME_DATA.away; }catch(e){}
+    var txt='لعبت ماتش كورة: '+GAME_DATA.home+' '+my+' - '+op+' '+opp+' .. تعالى العب واغلبني: '+location.origin+location.pathname;
+    if(navigator.share){
+      try{ navigator.share({title:'ماتش كورة',text:txt}).catch(function(){}); return; }catch(e){}
+    }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ flash('النتيجة اتنسخت.. الصقها في أي مكان'); }).catch(function(){ flash(txt,3200); });
+        return;
+      }
+    }catch(e){}
+    flash(txt,3200);
+  }
+
+  /* ٨) مسح البيانات */
+  function clearData(){
+    var sure=false;
+    try{ sure=window.confirm('متأكد؟ نقطك وأرقامك وسجلك هتتمسح من الجهاز ومش هترجع.'); }catch(e){ sure=true; }
+    if(!sure) return;
+    try{
+      var ks=[];
+      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('match')===0) ks.push(k); }
+      ks.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    }catch(e){}
+    flash('اتمسحت.. بنعيد تشغيل اللعبة');
+    setTimeout(function(){ location.reload(); },800);
+  }
+
+  /* ربط الأزرار */
+  function on(id,fn,ev){
+    var e=el(id); if(!e) return;
+    e.addEventListener(ev||'click',function(evt){ try{ fn(evt); }catch(err){} });
+  }
+  on('statsOpenBtn',function(){ renderStats(); openOv('statsOv'); });
+  on('dataOpenBtn',function(){ refreshNetChip(); refreshNotifyBtn(); refreshUndo(); openOv('dataOv'); });
+  on('statsCloseBtn',function(){ closeOv('statsOv'); });
+  on('dataCloseBtn',function(){ closeOv('dataOv'); });
+  on('expBtn',exportData);
+  on('impBtn',function(){ var f=el('impFile'); if(f) f.click(); });
+  on('impFile',function(e){ importData(e.target.files&&e.target.files[0]); },'change');
+  on('offBtn',prepOffline);
+  on('ntfBtn',toggleNotify);
+  on('clrBtn',clearData);
+  on('undoBtn',undoPurchase);
+  on('shareResBtn',shareResult);
+  on('mSearch',renderList,'input');
+  on('mList',function(e){
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var b=t.closest('.replayBtn'); if(!b) return;
+    closeOv('statsOv'); closeOv('startOv');
+    setTimeout(function(){ var q=el('quickStartBtn'); if(q) q.click(); },120);
+  });
+  ['shopRows','marketRows'].forEach(function(id){
+    var c=el(id); if(!c) return;
+    c.addEventListener('click',function(e){
+      var t=e.target;
+      if(t && t.closest && t.closest('button')) snapPurchase();
+    },true);
+  });
+  refreshUndo();
+  refreshNetChip();
+  refreshNotifyBtn();
+  checkReminder();
+})();
 })();
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#mh-home-ad'}</script>
