@@ -80,6 +80,8 @@ footer.site-foot a{color:#9fd4b4;text-decoration:none;display:inline-flex;align-
 
 @media (max-width:380px){header.top{gap:8px;padding-left:10px;padding-right:10px}.auth-btn{font-size:11px;padding:8px 6px}header.top img{width:28px;height:28px}}
 @media (max-width:340px){header.top h1{font-size:14.5px;-webkit-line-clamp:3}}
+
+@media (max-width:480px){header.top{gap:8px;padding-left:10px;padding-right:10px}header.top .mhshare{width:40px;min-width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}header.top .mhshare>span{display:none}.auth-btn{font-size:11px;padding:8px 6px}header.top h1{-webkit-line-clamp:3}}@media (max-width:340px){header.top img{display:none}header.top h1{font-size:14.5px}}
 </style>
 <style id="excel-tap">#rstProg{min-height:44px}</style><style id="dgfix">.sub{font-size:14px}</style><style id="fs13">#chalCard .chip{font-size:13px!important}</style><style>/* footer-fix */
 footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
@@ -2588,6 +2590,456 @@ try{
     window.addEventListener('appinstalled',function(){remove(true);});
   }catch(e){}
 })();
+</script>
+
+<script>
+/* ================= v242: ١٠ تحسينات ================= */
+(function(){
+"use strict";
+var BKAT="excelha-bk-at";
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function num(n){return arShow(String(n));}
+function todayK(){return dayKey();}
+function snap(){return JSON.stringify(S);}
+function put(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
+
+/* --- تهيئة الحقول الجديدة --- */
+try{
+  var _raw=JSON.parse(localStorage.getItem(SK)||"{}");
+  ["log","goal","pos","remT","_dc"].forEach(function(k){if(_raw&&_raw[k]!=null&&S[k]==null)S[k]=_raw[k];});
+}catch(e){}
+S.log=S.log||{};S.pos=S.pos||{};
+if(typeof S.goal!=="number")S.goal=3;
+if(typeof S.remT!=="number")S.remT=19;
+if(typeof S._dc!=="number")S._dc=Object.keys(S.done||{}).length;
+
+/* --- ١) سجل نشاط يومي: كل درس جديد يتقفل يتحسب في يومه --- */
+var _save=window.save;
+window.save=function(){
+  try{
+    var n=Object.keys(S.done||{}).length;
+    if(typeof S._dc!=="number")S._dc=n;
+    if(n>S._dc){var k=todayK();S.log=S.log||{};S.log[k]=(S.log[k]||0)+(n-S._dc);S._dc=n;}
+    else if(n<S._dc){S._dc=n;}
+  }catch(e){}
+  return _save.apply(window,arguments);
+};
+function saveNow(){return window.save();}
+
+/* --- ٢) شريط تراجع --- */
+var ubar=null,utimer=null,usnap=null;
+function hideToast(){
+  if(utimer){clearTimeout(utimer);utimer=null;}
+  if(ubar&&ubar.parentNode)ubar.parentNode.removeChild(ubar);
+  ubar=null;usnap=null;
+}
+function toast(msg,snapshot){
+  try{
+    hideToast();
+    if(snapshot)usnap=snapshot;
+    var d=document.createElement("div");
+    d.id="undobar";
+    d.setAttribute("style","position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:70;background:#0d3b25;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px/1.5 Tahoma,Arial,sans-serif;max-width:456px;margin:0 auto");
+    var s=document.createElement("span");s.setAttribute("style","flex:1;min-width:0");s.textContent=msg;
+    d.appendChild(s);
+    if(usnap){
+      var b=document.createElement("button");
+      b.type="button";b.id="undobtn";b.textContent="تراجع";
+      b.setAttribute("style","background:#fff;color:#0f6b3a;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;min-height:40px;flex:0 0 auto");
+      b.onclick=function(){doUndo();};
+      d.appendChild(b);
+    }
+    var x=document.createElement("button");
+    x.type="button";x.setAttribute("aria-label","قفل");x.textContent="✕";
+    x.setAttribute("style","background:transparent;color:#fff;border:0;font:inherit;padding:6px;min-height:40px;flex:0 0 auto;opacity:.85");
+    x.onclick=function(){hideToast();};
+    d.appendChild(x);
+    document.body.appendChild(d);ubar=d;
+    utimer=setTimeout(hideToast,12000);
+  }catch(e){}
+}
+function doUndo(){
+  if(!usnap)return;
+  var before=usnap;
+  try{
+    var d=JSON.parse(before);
+    Object.keys(d).forEach(function(k){S[k]=d[k];});
+    S._dc=Object.keys(S.done||{}).length;
+    saveNow();
+    hideToast();
+    toast("رجّعنا كل حاجة زي ما كانت",null);
+    rerender();
+  }catch(e){hideToast();}
+}
+function rerender(){
+  try{ if(view==="stats")openStats(); else home(); }catch(e){ try{home();}catch(x){} }
+}
+
+/* --- ٣) نسخة احتياطية (تصدير) --- */
+function backupText(){return JSON.stringify({app:"excelha",v:1,at:Date.now(),name:S.name||"",data:S});}
+function saveFile(text,name,type){
+  var blob=new Blob([text],{type:type||"application/json"});
+  if(navigator.msSaveBlob){navigator.msSaveBlob(blob,name);return true;}
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;a.download=name;a.rel="noopener";
+  a.setAttribute("style","position:absolute;left:-9999px");
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);if(a.parentNode)a.parentNode.removeChild(a);},2000);
+  return true;
+}
+function doBackup(){
+  try{
+    saveFile(backupText(),"excelha-backup-"+dayKey()+".json","application/json");
+    put(BKAT,String(Date.now()));
+    toast("نزّلنا نسخة احتياطية على جهازك",null);
+    var l=$("#bkLast");
+    if(l)l.textContent=bkLastText();
+  }catch(e){toast("مش عارف أعمل النسخة دلوقتي، جرّب تاني",null);}
+}
+function bkLastText(){
+  var t=+get(BKAT,0);
+  if(!t)return "لسه ماعملتش نسخة احتياطية.";
+  var d=new Date(t),now=new Date();
+  var same=d.toDateString()===now.toDateString();
+  return "آخر نسخة: "+(same?"النهاردة":num(d.getDate())+"/"+num(d.getMonth()+1)+"/"+num(d.getFullYear()))+" الساعة "+num(("0"+d.getHours()).slice(-2))+":"+num(("0"+d.getMinutes()).slice(-2));
+}
+
+/* --- ٤) استرجاع نسخة احتياطية --- */
+var RESTORE_KEYS=["done","exam","wrong","name","exT","mxl","ch","chal","ms","streak","job","log","pos","goal","remT"];
+function doRestore(file){
+  if(!file)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var o=null;
+    try{o=JSON.parse(rd.result);}catch(e){}
+    var d=o&&o.data?o.data:o;
+    if(!d||typeof d!=="object"||(!d.done&&!d.exam)){toast("الملف ده مش نسخة احتياطية من إكسلها",null);return;}
+    var nd=Object.keys(d.done||{}).length,ne=Object.keys(d.exam||{}).length;
+    var when=o&&o.at?new Date(o.at):null;
+    var msg="النسخة فيها "+nd+" درس و"+ne+" امتحان"+(when?" (اتعملت "+when.getDate()+"/"+(when.getMonth()+1)+")":"")+".\nهتستبدل تقدمك الحالي. نكمّل؟";
+    var ok=false;
+    try{ok=window.confirm(msg);}catch(e){ok=true;}
+    if(!ok)return;
+    var before=snap();
+    try{
+      RESTORE_KEYS.forEach(function(k){if(k in d)S[k]=d[k];});
+      S.log=S.log||{};S.pos=S.pos||{};
+      if(typeof S.goal!=="number")S.goal=3;
+      if(typeof S.remT!=="number")S.remT=19;
+      S._dc=Object.keys(S.done||{}).length;
+      saveNow();
+      hideToast();
+      if(view==="stats")openStats();else home();
+      toast("رجّعنا النسخة الاحتياطية",before);
+    }catch(e){toast("حصلت مشكلة في الاسترجاع",null);}
+  };
+  rd.readAsText(file);
+}
+
+/* --- ٥) بحث في الدروس والدوال --- */
+function norm(s){
+  return String(s).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/ؤ/g,"و").replace(/ئ/g,"ي");
+}
+var IDX=null;
+function idx(){
+  if(IDX)return IDX;
+  IDX=[];
+  for(var i=0;i<LESSONS.length;i++){IDX.push({i:i,t:LESSONS[i].title,lv:LESSONS[i].lv,n:norm(LESSONS[i].title+" "+LESSONS[i].lv)});}
+  return IDX;
+}
+function searchView(q){
+  ret=null;view="search";head("دوّر");$("#back").style.display="";
+  var h='<div class="card"><h3>'+ico("book")+' دوّر على درس أو دالة</h3>'
+   +'<input id="sq" class="cin" dir="auto" placeholder="اكتب اسم الدرس أو اسم الدالة (زي VLOOKUP)" value="'+esc(q||"")+'" autocomplete="off" autocapitalize="off" spellcheck="false">'
+   +'<div class="sub" id="sqinfo" style="margin-top:8px"></div></div>'
+   +'<div id="sqres"></div><button class="btn g" id="sqhome">الرئيسية</button>';
+  $("#app").innerHTML=h;
+  $("#sqhome").onclick=function(){home();};
+  var inp=$("#sq"),info=$("#sqinfo"),box=$("#sqres");
+  function run(){
+    var v=inp.value.trim(),n=norm(v);
+    if(v.length<1){info.textContent="اكتب اسم الدرس أو اسم الدالة، وهتلاقيها على طول.";box.innerHTML="";return;}
+    var all=idx(),hits=[];
+    for(var i=0;i<all.length&&hits.length<40;i++){if(all[i].n.indexOf(n)>=0)hits.push(all[i]);}
+    info.textContent=hits.length?("لقينا "+num(hits.length)+(hits.length>=40?"+":"")+" نتيجة"):"مفيش حاجة بالاسم ده. جرّب كلمة تانية أو افتح دليل الدوال.";
+    var hh="";
+    for(var j=0;j<hits.length;j++){
+      var r=hits[j];
+      hh+='<div class="entry" data-l="'+r.i+'" style="cursor:pointer"><div class="eicon">'+ico("book")+'</div><div><h4>'+esc(r.t)+'</h4><span class="lv">'+esc(r.lv)+'</span></div><div class="st">‹</div></div>';
+    }
+    box.innerHTML=hh;
+  }
+  inp.addEventListener("input",run);
+  box.addEventListener("click",function(e){
+    var el=e.target;
+    while(el&&el!==box&&!el.getAttribute("data-l"))el=el.parentNode;
+    if(el&&el!==box){var i=+el.getAttribute("data-l");if(!isNaN(i))openLesson(i);}
+  },false);
+  run();
+  try{inp.focus();}catch(e){}
+}
+
+/* --- ٦) هدف يومي + ٧) آخر ٧ أيام --- */
+function goalCard(){
+  var d=S.log&&S.log[todayK()]||0,g=S.goal||3;
+  var p=Math.min(100,Math.round(d*100/g));
+  var h='<div class="card"><h3>'+ico("target")+' هدف النهاردة</h3><div class="sub">';
+  h+=d>=g?("خلصت هدفك النهاردة ("+num(d)+")، برافو "+ico("party")):(d===0?("لسه مابدأتش النهاردة. هدفك "+num(g)+" دروس"):("خلصت "+num(d)+" من "+num(g)+" دروس"));
+  h+='</div><div class="pbar"><div style="width:'+p+'%"></div></div>';
+  h+='<div class="row2" style="margin-top:10px"><button class="btn g" id="goalMinus" style="font-size:13px">قلّل الهدف</button><button class="btn g" id="goalPlus" style="font-size:13px">زوّد الهدف</button></div></div>';
+  return h;
+}
+function weekCard(){
+  var days=[],lbl=["حد","تن","تر","أر","خم","جم","سب"],i,max=1;
+  for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=dayKey(d);days.push({n:(S.log&&S.log[k])||0,l:lbl[d.getDay()]});if(days[days.length-1].n>max)max=days[days.length-1].n;}
+  var h='<div class="card"><h3>'+ico("chart")+' آخر ٧ أيام</h3><div style="display:flex;align-items:flex-end;gap:6px;height:104px;margin-top:10px">';
+  for(i=0;i<days.length;i++){
+    var x=days[i],hh=Math.max(6,Math.round(x.n/max*66));
+    h+='<div style="flex:1 1 0;min-width:0;text-align:center">'
+      +'<div style="font-size:11px;font-weight:700;margin-bottom:4px">'+(x.n?num(x.n):"-")+'</div>'
+      +'<div style="height:'+hh+'px;background:var(--green,#107c41);border-radius:6px 6px 0 0;opacity:'+(x.n?"1":".22")+'"></div>'
+      +'<div style="font-size:11px;margin-top:5px;color:var(--muted,#667)">'+x.l+'</div></div>';
+  }
+  h+='</div><div class="sub" style="margin-top:8px">عدد الدروس اللي خلّصتها في كل يوم.</div></div>';
+  return h;
+}
+
+/* --- ٨) مشاركة التقدم --- */
+function progressText(){
+  var tot=Object.keys(S.done||{}).length,n=LESSONS.length,ex=0,exT=0;
+  Object.keys(EXAMS||{}).forEach(function(k){exT++;if(S.exam[k]===100)ex++;});
+  var st=(S.streak&&S.streak.n)||0;
+  return "أنا في إكسلها: خلّصت "+num(tot)+" من "+num(n)+" درس، وسلسلتي "+num(st)+" يوم، وامتحانات كاملة "+num(ex)+" من "+num(exT)+". جرّبها: "+location.origin+location.pathname;
+}
+function shareProgress(){
+  var txt=progressText();
+  try{
+    if(navigator.share){navigator.share({text:txt}).catch(function(){});return;}
+  }catch(e){}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ النص، الصقه في أي مكان",null);}).catch(function(){toast(txt,null);});
+      return;
+    }
+  }catch(e){}
+  toast(txt,null);
+}
+
+/* --- ٩) مشاركة الشهادة كصورة --- */
+var _certView=window.certView;
+window.certView=function(){
+  _certView();
+  try{
+    var dl=$("#cdl");if(!dl||$("#cshare"))return;
+    var b=document.createElement("button");
+    b.className="btn g";b.id="cshare";b.type="button";b.textContent="شارك الشهادة";
+    dl.parentNode.insertBefore(b,dl.nextSibling);
+    b.onclick=function(){
+      var cv=$("#cv");
+      if(!cv||!cv.getContext)return;
+      try{
+        cv.toBlob(function(blob){
+          if(!blob){toast("مش عارف أعمل صورة الشهادة",null);return;}
+          var f=null;
+          try{f=new File([blob],"excelha-certificate.png",{type:"image/png"});}catch(e){}
+          if(f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){
+            navigator.share({files:[f],text:"شهادتي من إكسلها"}).catch(function(){});
+            return;
+          }
+          var url=URL.createObjectURL(blob),a=document.createElement("a");
+          a.href=url;a.download="excelha-certificate.png";
+          a.setAttribute("style","position:absolute;left:-9999px");
+          document.body.appendChild(a);a.click();
+          setTimeout(function(){URL.revokeObjectURL(url);if(a.parentNode)a.parentNode.removeChild(a);},2000);
+          toast("نزّلنا الشهادة، ابعتها لأصحابك",null);
+        },"image/png");
+      }catch(e){toast("مش عارف أشارك الشهادة",null);}
+    };
+  }catch(e){}
+};
+
+/* --- ١٠) استكمال الدرس من التمرين اللي وقفت عنده --- */
+var _startTask=window.startTask;
+window.startTask=function(){
+  var r=_startTask.apply(window,arguments);
+  try{
+    if(curL&&curL.id&&typeof curT==="number"){
+      S.pos=S.pos||{};
+      if(S.pos[curL.id]!==curT){S.pos[curL.id]=curT;saveNow();}
+    }
+  }catch(e){}
+  return r;
+};
+var _openLesson=window.openLesson;
+window.openLesson=function(i){
+  var L=LESSONS[i],p=(S.pos&&L&&S.pos[L.id])||0;
+  _openLesson(i);
+  try{
+    if(!L)return;
+    if(p>0&&p<(L.tasks||[]).length){
+      curT=p;_startTask();
+      S.pos=S.pos||{};S.pos[L.id]=p;
+      var fb=$("#fb");
+      if(fb){
+        fb.className="feedback";
+        fb.innerHTML="كمّلت من التمرين "+num(p+1)+" لأنك وقفت هنا المرة اللي فاتت. <button class=\"btn g\" id=\"restartL\" type=\"button\" style=\"font-size:12px;margin-top:8px\">ابدأ الدرس من الأول</button>";
+        var rb=$("#restartL");
+        if(rb)rb.onclick=function(){curT=0;_startTask();};
+      }
+    }
+  }catch(e){}
+};
+
+/* --- تذكير التحدي بوقت تختاره --- */
+function remProvider(){
+  var out=[],now=new Date(),hr=S.remT||19;
+  for(var d=0;d<7;d++){
+    var dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,hr,0,0);
+    if(dt.getTime()<=Date.now())continue;
+    out.push({id:"chal-"+dayKey(dt),at:dt.getTime(),title:"تحدي الدقيقتين مستنيك "+ico("clock"),body:"دقيقتين معادلات تحافظ على سلسلتك "+ico("flame")+" ("+((S.streak&&S.streak.n)||0)+" يوم)"});
+  }
+  return out;
+}
+function injectChal(){
+  try{
+    if(!(window.MHN&&MHN.supported&&MHN.supported())){
+      if(!window.__remRetry){window.__remRetry=setTimeout(function(){window.__remRetry=null;if(view==="chal")injectChal();},800);}
+      return;
+    }
+    var app=$("#app");if(!app||$("#remSel"))return;
+    var card=document.createElement("div");
+    card.className="card";
+    var opts="";
+    [7,8,12,15,18,19,20,21,22].forEach(function(h){
+      opts+='<option value="'+h+'"'+(h===(S.remT||19)?' selected':'')+'>'+num((h<10?"0"+h:h))+":00</option>";
+    });
+    card.innerHTML='<h3>'+ico("bell")+' وقت التذكير</h3><div class="sub">اختار الوقت اللي تحب ننبهك فيه كل يوم على التحدي.</div>'
+      +'<select id="remSel" class="cin" style="margin-top:8px">'+opts+'</select>'
+      +'<div class="sub" id="remInfo" style="margin-top:6px"></div>';
+    var hom=app.querySelector("#chHome");
+    if(hom&&hom.parentNode)hom.parentNode.insertBefore(card,hom);else app.appendChild(card);
+    var sel=$("#remSel"),info=$("#remInfo");
+    function upd(){
+      S.remT=parseInt(sel.value,10)||19;
+      saveNow();
+      try{if(window.MHN&&MHN.enabled&&MHN.enabled()&&MHN.provider)MHN.provider(remProvider);}catch(e){}
+      var on=window.MHN&&MHN.enabled&&MHN.enabled();
+      if(info)info.textContent="هننبهك الساعة "+num((S.remT<10?"0"+S.remT:S.remT))+":00"+(on?"":" ،  فعّل التذكير من الزرار اللي تحت الأول");
+    }
+    sel.onchange=upd;upd();
+  }catch(e){}
+}
+function initMHN(){
+  try{if(window.MHN&&MHN.provider)MHN.provider(remProvider);}catch(e){}
+  try{if(view==="chal")injectChal();}catch(e){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initMHN);else initMHN();
+
+/* --- حقن الصفحة الرئيسية: هدف + بحث + تراجع للمسح --- */
+var _home=window.home;
+window.home=function(){
+  _home();
+  try{
+    var app=$("#app");if(!app)return;
+    var box=document.createElement("div");
+    box.innerHTML=goalCard()
+      +'<div class="entry" id="goSearch" style="cursor:pointer"><div class="eicon">'+ico("book")+'</div><div><h4>دوّر على درس أو دالة</h4><span class="lv">اكتب اسم الدرس أو اسم الدالة زي VLOOKUP</span></div><div class="st">‹</div></div>';
+    var hero=app.querySelector(".hero");
+    var anchor=hero?hero:app.firstChild;
+    while(box.firstChild){app.insertBefore(box.firstChild,anchor?anchor.nextSibling:null);}
+    var gs=$("#goSearch");if(gs)gs.onclick=function(){searchView("");};
+    var gm=$("#goalMinus"),gp=$("#goalPlus");
+    if(gm)gm.onclick=function(){S.goal=Math.max(1,(S.goal||3)-1);saveNow();home();};
+    if(gp)gp.onclick=function(){S.goal=Math.min(20,(S.goal||3)+1);saveNow();home();};
+  }catch(e){}
+};
+/* مسح التقدم: المستمع الأصلي مربوط على document، فبنلتقط الضغطة في مرحلة الالتقاط قبل ما يمسح */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  var b=t&&t.closest&&t.closest("#rstProg");
+  if(!b)return;
+  var before=snap(),d0=Object.keys(S.done||{}).length;
+  setTimeout(function(){
+    try{
+      var d1=Object.keys(S.done||{}).length;
+      if(d1!==d0){hideToast();toast("مسحنا تقدمك، تقدر ترجّعه",before);}
+    }catch(x){}
+  },0);
+},true);
+
+/* --- حقن شاشة الإحصائيات: نسخة احتياطية + مشاركة + آخر ٧ أيام --- */
+function injectStats(){
+  try{
+    if(document.getElementById("bkGo"))return;
+    var app=$("#app");if(!app)return;
+    var box=document.createElement("div");
+    box.innerHTML='<div class="card"><h3>'+ico("tools")+' نسخة احتياطية</h3>'
+      +'<div class="sub">نزّل ملف فيه كل تقدمك، وترجّعه في أي وقت أو على أي موبايل.</div>'
+      +'<div class="sub" id="bkLast" style="margin-top:6px;opacity:.85">'+esc(bkLastText())+'</div>'
+      +'<button class="btn" id="bkGo" style="margin-top:10px">نزّل نسخة احتياطية</button>'
+      +'<label class="btn g" id="bkLab" for="bkFile" style="text-align:center;margin-top:10px">استرجع من نسخة</label>'
+      +'<input id="bkFile" type="file" accept=".json,application/json" style="display:none"></div>'
+      +'<div class="card"><h3>'+ico("thumb")+' شارك تقدمك</h3><div class="sub">ابعتها لأصحابك وخلّيهم يجرّبوا معاك.</div>'
+      +'<button class="btn g" id="shProg" style="margin-top:10px">شارك تقدمك</button></div>'
+      +weekCard();
+    var first=app.firstChild;
+    while(box.firstChild){app.insertBefore(box.firstChild,first);}
+    var g=$("#bkGo");if(g)g.onclick=doBackup;
+    var f=$("#bkFile");
+    if(f)f.addEventListener("change",function(e){
+      var file=e.target.files&&e.target.files[0];
+      if(file)doRestore(file);
+      try{e.target.value="";}catch(x){}
+    },false);
+    var sp=$("#shProg");if(sp)sp.onclick=shareProgress;
+  }catch(e){}
+}
+function openStats(){
+  try{
+    var app=$("#app");if(!app)return;
+    var d=document.createElement("span");
+    d.setAttribute("data-stats","1");d.style.display="none";
+    app.appendChild(d);
+    if(d.click)d.click();else d.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    if(d.parentNode)d.parentNode.removeChild(d);
+  }catch(e){}
+}
+/* head() بيتنادى في أول كل شاشة، فبنستخدمه كنقطة حقن للشاشات اللي مش متاحة عالميًا */
+var _head=window.head;
+window.head=function(t){
+  var r=_head.apply(window,arguments);
+  try{
+    if(t==="إحصائياتي")setTimeout(injectStats,0);
+    else if(t==="تحدي الدقيقتين")setTimeout(injectChal,0);
+  }catch(e){}
+  return r;
+};
+
+/* --- رجوع شاشة البحث --- */
+var _back=$("#back").onclick;
+$("#back").onclick=function(){
+  if(view==="search"){home();return;}
+  if(_back)_back();
+};
+
+/* أول رسمة بتحصل قبل ال-wrappers بتاعتنا، فنعيد رسم الشاشة الحالية مرة عشان الحقن يبان */
+try{
+  if(document.getElementById("app")){
+    if(view==="home")window.home();
+    else if(view==="stats")injectStats();
+    else if(view==="chal")injectChal();
+  }
+}catch(e){}
+
+/* للاختبار الآلي بس */
+window.__exh={backup:doBackup,restore:doRestore,share:shareProgress,text:progressText,week:weekCard,goal:goalCard,snap:snap,toast:toast};
+})();
+
 </script>
 </body>
 </html>
