@@ -202,6 +202,7 @@ footer.site-foot a{color:var(--accent);font-weight:700}
   </div>
   <nav class="chips" id="chips" aria-label="الأقسام"></nav>
   <nav class="chips" id="dchips" aria-label="فلتر نسبة الخصم" style="padding-top:0"></nav>
+  <nav class="chips" id="schips" aria-label="فلتر المتجر" style="padding-top:0"></nav>
 </header>
 
 <main id="view" class="wrap"></main>
@@ -225,14 +226,16 @@ footer.site-foot a{color:var(--accent);font-weight:700}
 var LS="laqta:v1";
 var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",beauty:"#db2777",kids:"#0891b2",sports:"#16a34a"};
 var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
+var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور", "2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك"};
+var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك"};
 function outUrl(d){return (d&&d.s==="jumia")?JUMLINK:(d&&d.u)||"";}
-var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[]};
+var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[],store:[]};
 var view=document.getElementById("view");
 
 /* ---------- storage ---------- */
 function loadState(){
   try{var s=JSON.parse(localStorage.getItem(LS)||"{}");
-    state.saved=Array.isArray(s.saved)?s.saved:[];state.cmp=Array.isArray(s.cmp)?s.cmp:[];state.seen=Array.isArray(s.seen)?s.seen:[];state.notif=!!s.notif;state.lastNotif=s.lastNotif||0;state.lastPrices=(s.lastPrices&&typeof s.lastPrices==="object")?s.lastPrices:{};state.disc=Array.isArray(s.disc)?s.disc:[];state.watch=Array.isArray(s.watch)?s.watch:[];}catch(e){}
+    state.saved=Array.isArray(s.saved)?s.saved:[];state.cmp=Array.isArray(s.cmp)?s.cmp:[];state.seen=Array.isArray(s.seen)?s.seen:[];state.notif=!!s.notif;state.lastNotif=s.lastNotif||0;state.lastPrices=(s.lastPrices&&typeof s.lastPrices==="object")?s.lastPrices:{};state.disc=Array.isArray(s.disc)?s.disc:[];state.watch=Array.isArray(s.watch)?s.watch:[];state.store=Array.isArray(s.store)?s.store:[];}catch(e){}
 }
 function saveState(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 
@@ -331,6 +334,8 @@ function index(){
   D.deals=D.deals.filter(function(d){if(d._x&&d.v){var t=Date.parse(d.v);if(t&&(Date.now()-t)>21600000)return false;}return true;});
   oosById={};(D.oos||[]).forEach(function(o){oosById[o.id]=o;});
   D.deals.forEach(function(d){
+    if(d.store&&!d.s)d.s=d.store;
+    if(!d.s)d.s="amazon";
     byId[d.id]=d;
     d._n=norm(d.t+" "+(catName[d.c]||"")+" "+(storeName[d.s]||"")+" "+(storeShort[d.s]||""));
     var ov=Number(d.o),pv=Number(d.p);
@@ -339,10 +344,13 @@ function index(){
   });
   D.cats.forEach(function(c){catName[c.id]=c.n;});
   D.stores.forEach(function(s){storeName[s.id]=s.n;storeShort[s.id]=s.sn||s.n;});
+  Object.keys(STOREN).forEach(function(k){if(!storeName[k])storeName[k]=STOREN[k];if(!storeShort[k])storeShort[k]=STORES[k];});
 }
 function deal(id){return byId[id];}
 var BANDS=[{k:"b1",n:"0–25%",lo:0,hi:25},{k:"b2",n:"25–50%",lo:25,hi:50},{k:"b3",n:"50–75%",lo:50,hi:75},{k:"b4",n:"75–100%",lo:75,hi:101}];
 function bandOf(p){for(var i=0;i<BANDS.length;i++){if(p>=BANDS[i].lo&&p<BANDS[i].hi)return BANDS[i].k;}return "";}
+function passStore(d){if(!state.store.length)return true;return state.store.indexOf(d.s)>-1;}
+function storeCounts(){var m={};for(var i=0;i<D.deals.length;i++){var k=D.deals[i].s;m[k]=(m[k]||0)+1;}return m;}
 function passDisc(d){if(!state.disc.length)return true;return state.disc.indexOf(bandOf(d.pct))>-1;}
 function sortDeals(list,sort){
   list=list.slice();
@@ -414,11 +422,12 @@ function heroCard(d){
 
 /* ---------- views ---------- */
 function vHome(){
-  var pool=D.deals.filter(passDisc);
+  var pool=D.deals.filter(passDisc).filter(passStore);
   var top=pool.slice().sort(function(a,b){return b.pct-a.pct;});
   var fresh=pool.slice(-8).reverse();
   var h='';
   h+=top.length?heroCard(top[0]):'';
+  h+='<div class="sub" style="font-size:12.5px;color:var(--ink2);margin:10px 2px 0"><b style="color:var(--accent)">'+D.deals.length+'</b> عرض من <b style="color:var(--accent)">'+Object.keys(storeCounts()).length+'</b> متجر</div>';
   h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+top.length+' عرض متاح</span>'+
      '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(top.slice(1,13))+'</section>';
   h+='<section class="sec"><div class="sec-h"><h2>الأقسام</h2></div><div class="rows">'+
@@ -449,7 +458,7 @@ function vHome(){
 }
 function vCat(id,params){
   var sort=params.sort||"pct";
-  var list=D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d);});
+  var list=D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d);});
   var title=id==="all"?"كل العروض":(catName[id]||"قسم");
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span>'+
@@ -561,7 +570,7 @@ function vStore(id){
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>'+grid(sortDeals(list,"pct"));
 }
 function vSearch(q){
-  var list=search(q).filter(passDisc);
+  var list=search(q).filter(passDisc).filter(passStore);
   if(!q.trim())return empty("اكتب اللي بتدور عليه","مثلاً: أرز، حفاضات، سماعات، غسالة.","");
   if(!list.length)return empty("مفيش نتايج لـ«"+esc(q)+"»","جرّب كلمة أقصر أو من القسم.","<a class=\"btn-ghost\" href=\"#/\">كل العروض</a>");
   return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
@@ -654,10 +663,25 @@ function paintChips(){
       return '<button type="button" class="chip'+(state.disc.indexOf(b.k)>-1?" on":"")+'" data-band="'+b.k+'">'+b.n+'<span class="n">'+n+'</span></button>';
     }).join("")+
     (state.disc.length?'<button type="button" class="chip" data-band="clear">مسح</button>':'');
+  var se=document.getElementById("schips");
+  if(se){
+    var sc=storeCounts(),keys=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a];});
+    se.innerHTML='<span class="chip" style="pointer-events:none;background:transparent;border-color:transparent;padding-inline:0;font-weight:800">المتجر:</span>'+
+      keys.map(function(k){
+        return '<button type="button" class="chip'+(state.store.indexOf(k)>-1?" on":"")+'" data-store="'+esc(k)+'">'+esc(storeShort[k]||k)+'<span class="n">'+sc[k]+'</span></button>';
+      }).join("")+
+      (state.store.length?'<button type="button" class="chip" data-store="clear">مسح</button>':'');
+  }
 }
 
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
+  var st=e.target.closest("[data-store]");
+  if(st){e.preventDefault();
+    var sk=st.getAttribute("data-store");
+    if(sk==="clear")state.store=[];
+    else{var si=state.store.indexOf(sk);if(si>-1)state.store.splice(si,1);else state.store.push(sk);}
+    saveState();paintChips();render();return;}
   var bd=e.target.closest("[data-band]");
   if(bd){e.preventDefault();
     var k=bd.getAttribute("data-band");
