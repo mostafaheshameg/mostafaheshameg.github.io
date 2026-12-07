@@ -729,15 +729,22 @@ loadState();
 render();
 
 function loadExtra(){
-  var files=["extra.json","jumia.json"];
+  var files=["extra.json","jumia.json","multi.json"];
   return Promise.all(files.map(function(f){
     return fetch(f+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
   })).then(function(res){
-    var have={};D.deals.forEach(function(d){have[d.id]=1;});
+    var have={},byLink={},byNS={};
+    function reg(d){have[d.id]=1;if(d.u)byLink[d.u]=d;if(d.t&&d.s)byNS[d.t+'|'+d.s]=d;}
+    D.deals.forEach(reg);
     var add=[];
     res.forEach(function(x){
       if(!x)return;
-      (x.deals||[]).forEach(function(d){if(!have[d.id]){have[d.id]=1;d._x=1;add.push(d);}});
+      (x.deals||[]).forEach(function(d){
+        var ex=(d.u&&byLink[d.u])||((d.t&&d.s)?byNS[d.t+'|'+d.s]:null);
+        if(ex){if(!ex.img&&d.img)ex.img=d.img;if(!ex.u&&d.u)ex.u=d.u;return;}
+        if(have[d.id])return;
+        have[d.id]=1;d._x=1;add.push(d);reg(d);
+      });
       (x.oos||[]).forEach(function(o){if(!oosById[o.id])oosById[o.id]=o;});
     });
     if(!add.length)return;
