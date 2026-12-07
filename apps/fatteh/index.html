@@ -297,16 +297,16 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
       var dark=lum(getComputedStyle(document.body).backgroundColor)<0.5;
       var d=document.createElement('div');
       d.id='instbar';d.setAttribute('dir','rtl');
-      set(d,'display:flex;align-items:center;gap:8px;margin:8px 10px;padding:9px 12px;border-radius:14px;'+
+      set(d,'display:flex;align-items:center;gap:8px;margin:6px 10px;padding:6px 10px;border-radius:12px;'+
         'box-sizing:border-box;max-width:calc(100% - 20px);flex:0 0 auto;align-self:stretch;width:auto;min-width:0;height:auto;'+
-        'position:relative;z-index:2;font-family:inherit;font-weight:500;font-size:13px;line-height:1.5;'+
+        'position:relative;z-index:2;font-family:inherit;font-weight:500;font-size:12px;line-height:1.45;'+
         (dark?'background:var(--card,var(--paper,#232a44));color:var(--ink,#eef1ff);border:1px solid var(--line,#3a4368);':'background:var(--card,var(--paper,#f2f6f5));color:var(--ink,#1d3b33);border:1px solid var(--line,#d5e4df);'));
       var t=document.createElement('span');
-      set(t,'flex:1;min-width:0;text-align:right;font-family:inherit;font-weight:500;font-size:13px;line-height:1.5;');
+      set(t,'flex:1;min-width:0;text-align:right;font-family:inherit;font-weight:500;font-size:12px;line-height:1.45;');
       t.textContent='ثبّت التطبيق، يفتح من غير نت';
       var go=document.createElement('button');
       go.type='button';go.textContent='ثبّت';
-      set(go,'flex:0 0 auto;border:0;border-radius:10px;padding:7px 14px;cursor:pointer;background:var(--accent,var(--acc,var(--green,#0e8f74)));color:#14211f;font-family:inherit;font-weight:600;font-size:13px;line-height:1.4;');
+      set(go,'flex:0 0 auto;border:0;border-radius:10px;padding:5px 12px;cursor:pointer;background:var(--accent,var(--acc,var(--green,#0e8f74)));color:#14211f;font-family:inherit;font-weight:600;font-size:13px;line-height:1.4;');
       var x=document.createElement('button');
       x.type='button';x.setAttribute('aria-label','إغلاق');x.textContent='✕';
       set(x,'flex:0 0 auto;border:0;background:transparent;cursor:pointer;padding:4px 2px;font-family:inherit;font-weight:400;font-size:15px;line-height:1;'+(dark?'color:#aab3d6;':'color:#5d6f6a;'));
@@ -342,7 +342,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
       setTimeout(function(){if(timer&&bar&&!visible())remove(false);},180000);
     }
     window.addEventListener('resize',function(){if(bar)avoid();});
-    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();evt=e;start();});
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();evt=e;setTimeout(start,4000);});
     window.addEventListener('appinstalled',function(){remove(true);});
   }catch(e){}
 })();
