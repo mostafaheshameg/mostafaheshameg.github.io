@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/mh-digits.js?v=24" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>قضاء الصيام</title>
@@ -102,7 +103,7 @@ function t2d(t){
 function dt(s){
 var p=s.split("-");return ai(parseInt(p[2],10))+" "+MN[parseInt(p[1],10)-1]+" "+ai(p[0]);}
 function done(y){return st.log.filter(function(e){return e.k==="q"&&e.y===y;}).length;}
-function daysWord(k){k=Math.abs(k);if(k===1)return " يوم";if(k===2)return " يومين";if(k>=3&&k<=10)return " "+ai(k)+" أيام";return " "+ai(k)+" يوم";}
+function daysWord(k){k=Math.abs(k);return ' '+mhPlural(k,'يوم واحد','يومين','أيام','يوم','مفيش حاجة');}
 function shareProg(){
   var T=totals(), S=streaks(), L=["قضاء الصيام"];
   L.push("لسه عليك:"+daysWord(T.left));
@@ -283,7 +284,7 @@ load();render();
 <script src="/mh-notify.js?v=4" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=23" defer></script>
+
 
 <style id="qd2-pro2-css">
 #proCard{margin:14px 0 0;padding:14px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08));color:inherit}

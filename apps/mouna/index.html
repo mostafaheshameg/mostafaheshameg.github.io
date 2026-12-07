@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=23"></script>
+<script src="/mh-digits.js?v=24"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مونة البيت</title>
@@ -802,7 +802,7 @@ function renderHome(){
           + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"٪"):"حدّد ميزانية من الإعدادات")+'</div>'
           + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')
           + '<div class="s" style="margin-top:6px">النهارده '+money(todaySpend())+(budget>0?(' · مسموح '+money(dailyAllowance())):'')+'</div></div>'
-        + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+(low.length?mhPlural(low.length,'صنف ناقص','صنفين ناقصين','أصناف ناقصة','صنف ناقص'):'مفيش نواقص')+(ex.length?' · '+ex.length+' قرب ينتهي':'')+'</div></div>'
+        + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+mhPlural(low.length,'صنف ناقص','صنفين ناقصين','أصناف ناقصة','صنف ناقص','مفيش نواقص')+(ex.length?' · '+ex.length+' قرب ينتهي':'')+'</div></div>'
       + '</div>'
       + advisorCard()
       + cookNotice()
@@ -1052,7 +1052,7 @@ function ntfProv(){
       var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,+t[0]||18,+t[1]||0,0,0);
       var low=lowItems();
       if(low.length) out.push({id:"low-"+d.getFullYear()+(d.getMonth()+1)+d.getDate(),at:d.getTime(),
-        title:"المونة: "+(low.length?mhPlural(low.length,'صنف ناقص','صنفين ناقصين','أصناف ناقصة','صنف ناقص'):'مفيش نواقص'),body:low.slice(0,4).map(function(x){return x.name;}).join("، ")+(low.length>4?" وغيرهم":"")});
+        title:"المونة: "+mhPlural(low.length,'صنف ناقص','صنفين ناقصين','أصناف ناقصة','صنف ناقص','مفيش نواقص'),body:low.slice(0,4).map(function(x){return x.name;}).join("، ")+(low.length>4?" وغيرهم":"")});
     }
     var exs=expItems();
     if(exs.length){ var d0=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+t[0]||18,+t[1]||0,0,0);

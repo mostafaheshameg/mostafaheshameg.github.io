@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/mh-digits.js?v=24" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>قسمة الحساب</title>
@@ -184,13 +185,7 @@ function syncCur(){
     if(x.id===st.cur) x.sd=JSON.parse(JSON.stringify(st.sd||{}));
   });
 }
-function splitsWord(k){
-  if(k===1) return "قسمة واحدة";
-  if(k===2) return "قسمتين";
-  var s=nf.format(k);
-  if(k>=3&&k<=10) return s+" قسمات";
-  return s+" قسمة";
-}
+function splitsWord(k){return mhPlural(k,'قسمة واحدة','قسمتين','قسمات','قسمة','مفيش قسمات');}
 function ledger(){
   var m={},ord=[];
   function rec(name){
@@ -450,7 +445,7 @@ load();render();
 })();
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script src="/mh-digits.js?v=23" defer></script>
+
 
 <script src="/mh-share.js?v=1" defer></script>
 <script>

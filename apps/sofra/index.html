@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="/mh-digits.js?v=23"></script>
+<script src="/mh-digits.js?v=24"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سفرة، خطة أكل الأسبوع وقايمة المشتريات</title>
@@ -167,6 +167,7 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
   ];
 
   function ar(x){return String(x).replace(/[0-9]/g,function(c){return D[+c]});}
+  function dishCount(n){return mhPlural(n,'أكلة واحدة','أكلتين','أكلات','أكلة');}
   function pad(n){return (n<10?'0':'')+n;}
   function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -206,7 +207,7 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
     document.getElementById('slots').innerHTML=slots;
     var count=0;ds.forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){if(p[s])count++;});});
     var wp=document.getElementById('weekPill');
-    if(count){wp.textContent=mhPlural(count,'أكلة واحدة','أكلتين','أكلات','أكلة');wp.classList.remove('cta');}
+    if(count){wp.textContent=dishCount(count);wp.classList.remove('cta');}
     else{wp.textContent='اختار أول أكلة';wp.classList.add('cta');}
     renderList();
   }
@@ -228,7 +229,7 @@ footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-heig
       html+='<div class="grp"><h3>'+c+'</h3>';
       items.forEach(function(n){
         var on=!!st.checked[n];if(on)done++;
-        html+='<div class="it'+(on?' done':'')+'"><button class="cb'+(on?' on':'')+'" type="button" data-ing="'+esc(n)+'" aria-label="'+esc(n)+'"></button><span class="nm">'+esc(n)+'</span><span class="ct">'+mhPlural(need[n],'أكلة واحدة','أكلتين','أكلات','أكلة')+'</span></div>';
+        html+='<div class="it'+(on?' done':'')+'"><button class="cb'+(on?' on':'')+'" type="button" data-ing="'+esc(n)+'" aria-label="'+esc(n)+'"></button><span class="nm">'+esc(n)+'</span><span class="ct">'+dishCount(need[n])+'</span></div>';
       });
       html+='</div>';
     });

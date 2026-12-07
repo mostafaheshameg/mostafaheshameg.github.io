@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=24" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ختمة العيلة</title>
@@ -98,13 +99,7 @@ function names(){var s={},a=[];st.juz.forEach(function(j){if(j.w&&!s[j.w]){s[j.w
 function foot(){return '<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>';}
 function ai(x){return String(x).replace(/[0-9]/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c];});}
 function fa(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,a=[];while((n=w.nextNode())){var p=n.parentNode;if(p&&(p.closest&&p.closest("[dir=ltr],textarea,script,style")))continue;a.push(n);}a.forEach(function(t){t.nodeValue=ai(t.nodeValue);});}
-function cntJ(n){
- if(n===1)return "جزء واحد";
- if(n===2)return "جزئين";
- var s=ai(n);
- if(n>=3&&n<=10)return s+" أجزاء";
- return s+" جزء";
-}
+function cntJ(n){return mhPlural(n,'جزء واحد','جزئين','أجزاء','جزء','مفيش أجزاء');}
 function sharePerson(n){
  var x=null;groups().forEach(function(g){if(g.n===n)x=g;});
  if(!x){toast("مش لاقي الاسم");return;}
@@ -318,7 +313,7 @@ load();render();
 <script src="/mh-admin.js?v=2" defer></script>
 <script src="/mh-notify.js?v=4" defer></script>
 <script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=23" defer></script>
+
 <script src="../mh-ads.js" defer></script>
 
 <style id="kh-ntf-css">
