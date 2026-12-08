@@ -1,8 +1,9 @@
 """Hourly Amazon trickle refresh, run by GitHub Actions.
 
-Reads the oldest-checked Amazon rows one at a time with a gap between requests,
-because amazon.eg answers 503 to bursts and to concurrency. It stops at the first
-503 and leaves the rest for the next hour.
+Reads the oldest-checked Amazon rows one at a time with a 15-25 s gap between
+requests, because amazon.eg answers 503 to bursts and to concurrency. It stops at
+the first 503, 429 or robot page and leaves the rest for the next attempt: grinding
+through robot pages only spends the runner's volume budget for nothing.
 
 This script is a READER ONLY. It never writes the catalogue: no chunks, no manifest,
 no sw.js. It drops what it read into apps/laqta/amz_deltas.json and
@@ -13,7 +14,7 @@ the same manifest is how the counts drift apart.
 A price is only reported when it was really read from the page. A page that is out
 of stock, blocked, or shows no single unambiguous price is left alone and counted.
 
-Usage: python3 amazon_trickle.py [--limit 35] [--delay-min 8] [--delay-max 12]
+Usage: python3 amazon_trickle.py [--limit 20] [--delay-min 15] [--delay-max 25]
 """
 import json, os, random, re, sys, time, datetime, collections, urllib.request, urllib.error
 
@@ -23,25 +24,31 @@ UP = os.path.join(APP, 'chunks')
 DELTAS = os.path.join(APP, 'amz_deltas.json')
 STATE = os.path.join(APP, 'amz_state.json')
 LAST = os.path.join(APP, 'amz_last.json')
-# amazon.eg answers a bare urllib request with its robot page far more often than a request
-# that looks like the browser it claims to be. Measured on 2026-12-08: minimal headers + a
-# fixed 5 s gap were blocked 70-75% of the time; the full set below with a random 8-12 s gap
-# and a rotating user agent was blocked 32% (11% over the first nine pages).
-UAS = (
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
-    'Chrome/131.0.0.0 Safari/537.36',
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
-    'Chrome/130.0.0.0 Safari/537.36',
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0',
+PROFILES = (
+    {'ua': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
+           'Chrome/131.0.0.0 Safari/537.36',
+     'ch': '"Chromium";v="131", "Not_A Brand";v="24", "Google Chrome";v="131"',
+     'platform': '"Windows"', 'mobile': '?0'},
+    {'ua': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
+           'Chrome/130.0.0.0 Safari/537.36',
+     'ch': '"Chromium";v="130", "Not_A Brand";v="24", "Google Chrome";v="130"',
+     'platform': '"macOS"', 'mobile': '?0'},
+    {'ua': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) '
+           'Chrome/129.0.0.0 Safari/537.36',
+     'ch': '"Chromium";v="129", "Not_A Brand";v="24", "Google Chrome";v="129"',
+     'platform': '"Linux"', 'mobile': '?0'},
+    {'ua': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'},
+    {'ua': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14.6; rv:132.0) Gecko/20100101 Firefox/132.0'},
+    {'ua': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) '
+           'Version/18.1 Safari/605.1.15'},
 )
-UA = UAS[0]
 
 def arg(name, default):
     return float(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
 
-LIMIT = int(arg('--limit', float(os.environ.get('LIMIT', '35'))))
-DELAY_MIN = arg('--delay-min', float(os.environ.get('DELAY_MIN', '8')))
-DELAY_MAX = max(DELAY_MIN, arg('--delay-max', float(os.environ.get('DELAY_MAX', '12'))))
+LIMIT = int(arg('--limit', float(os.environ.get('LIMIT', '20'))))
+DELAY_MIN = arg('--delay-min', float(os.environ.get('DELAY_MIN', '15')))
+DELAY_MAX = max(DELAY_MIN, arg('--delay-max', float(os.environ.get('DELAY_MAX', '25'))))
 DELAY = random.uniform(DELAY_MIN, DELAY_MAX)     # kept for the messages below
 
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
@@ -83,11 +90,11 @@ print('amazon rows %d, this run takes %d' % (len(cand), len(batch)), flush=True)
 
 
 def headers():
-    ua = random.choice(UAS)
+    prof = random.choice(PROFILES)
     h = {
-        'User-Agent': ua,
+        'User-Agent': prof['ua'],
         'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'accept-language': 'ar-EG,ar;q=0.9,en-US;q=0.8,en;q=0.7',
+        'accept-language': 'en-US,en;q=0.9',
         'accept-encoding': 'gzip, deflate, br',
         'cache-control': 'no-cache',
         'pragma': 'no-cache',
@@ -98,12 +105,10 @@ def headers():
         'sec-fetch-user': '?1',
         'connection': 'keep-alive',
     }
-    if 'Firefox' in ua:
-        h['accept-language'] = 'ar,en-US;q=0.7,en;q=0.3'
-    else:
-        h['sec-ch-ua'] = '"Chromium";v="131", "Not_A Brand";v="24", "Google Chrome";v="131"'
-        h['sec-ch-ua-mobile'] = '?0'
-        h['sec-ch-ua-platform'] = '"Windows"'
+    if 'ch' in prof:
+        h['sec-ch-ua'] = prof['ch']
+        h['sec-ch-ua-mobile'] = prof['mobile']
+        h['sec-ch-ua-platform'] = prof['platform']
     return h
 
 
@@ -163,6 +168,8 @@ stats = collections.Counter()
 read_ok = {}
 oos_seen = set()
 stop_reason = 'done'
+stop_row = None
+stop_detail = ''
 first_err = ''
 tried = 0
 for n, row in enumerate(batch):
@@ -174,7 +181,9 @@ for n, row in enumerate(batch):
         first_err = 'row %d http %s: %s' % (n, st, str(html or '')[:120])
     if st in (429, 503):
         stats['http%d' % st] += 1
-        stop_reason = 'throttled at row %d (http %d)' % (n, st)
+        stop_reason = 'blocked'
+        stop_row = n
+        stop_detail = 'http %d at row %d' % (st, n)
         print('%d at row %d, stopping' % (st, n), flush=True)
         break
     if st != 200:
@@ -183,6 +192,14 @@ for n, row in enumerate(batch):
         continue
     status, price, old = parse(html)
     stats[status] += 1
+    if status == 'blocked':
+        # a robot page is the same signal as a 503: amazon has had enough of this runner.
+        # carrying on reads robot pages for the rest of the run and stamps nothing useful.
+        stop_reason = 'blocked'
+        stop_row = n
+        stop_detail = 'robot page at row %d' % n
+        print('robot page at row %d, stopping' % n, flush=True)
+        break
     if status == 'ok':
         read_ok[row['id']] = {'p': price}
         if old:
@@ -202,7 +219,8 @@ json.dump({'at': now_s, 'prices': read_ok, 'oos': sorted(oos_seen)},
           open(DELTAS, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump({'at': now_s, 'queued': len(batch), 'tried': tried,
            'stats': dict(stats), 'prices': len(read_ok), 'oos': len(oos_seen),
-           'stop': stop_reason, 'first_error': first_err},
+           'stop': stop_reason, 'stop_row': stop_row, 'stop_detail': stop_detail,
+           'first_error': first_err},
           open(LAST, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 print('result', dict(stats), 'prices', len(read_ok), 'oos_this_run', len(oos_seen),
