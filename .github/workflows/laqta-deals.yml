@@ -34,10 +34,11 @@ jobs:
             exit 1
           fi
           git add -A -- $PATHS
-          # the store/ path must stay in PATHS: a store file that changed but was not staged
-          # means the manifest would announce a 404 for it. Fail the round instead of publishing.
-          if [ -n "$(git status --porcelain -- apps/laqta/store)" ]; then
-            echo "STOP: apps/laqta/store changed but is not staged - check PATHS"
+          # the store/ path must stay in PATHS: store files the round changed but git did not
+          # stage would publish a manifest pointing at 404s. Staged files are expected, so check
+          # unstaged changes and untracked files only.
+          if [ -n "$(git diff --name-only -- apps/laqta/store)" ] || [ -n "$(git ls-files --others --exclude-standard -- apps/laqta/store)" ]; then
+            echo "STOP: apps/laqta/store has changes that are not staged - check PATHS"
             exit 1
           fi
           if git diff --cached --quiet; then
