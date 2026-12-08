@@ -535,15 +535,15 @@ def ingest_incoming(man, chunks, rows):
     chunks by id, and the file is consumed so an old price in it can never overwrite a newer
     one on the next round. One commit still carries prices, shards, manifest and index.
     """
-    d_ = os.path.join(APP, 'incoming')
-    if not os.path.isdir(d_):
+    inc_dir = os.path.join(APP, 'incoming')
+    if not os.path.isdir(inc_dir):
         return set(), 0
     files = set()
     taken = 0
-    for name in sorted(os.listdir(d_)):
+    for name in sorted(os.listdir(inc_dir)):
         if not name.endswith('.json'):
             continue
-        p_ = os.path.join(d_, name)
+        p_ = os.path.join(inc_dir, name)
         try:
             items = json.load(open(p_, encoding='utf-8'))
         except Exception as e:
@@ -611,6 +611,11 @@ def ingest_incoming(man, chunks, rows):
                 row['extraMax'] = int(mx_)
             else:
                 row.pop('extraMax', None)
+            if not row.get('v'):
+                # the reader that produced this file confirmed the row minutes ago. Without a
+                # stamp the row would look ancient, be counted in noTs/stale and get a
+                # «آخر تأكيد قبل ٨ يوم» mark on a price that was just read.
+                row['v'] = now_iso()
             of_ = clean_of(row.get('of'))
             if of_:
                 row['of'] = of_
@@ -1054,7 +1059,7 @@ def main():
             print('index rebuild failed:', e)
             return False
 
-    if not changes and not removals and not av_changed:
+    if not changes and not removals and not av_changed and not incoming_rows:
         if vstate.get('_index_pending'):
             left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
             if left_s >= INDEX_MIN_LEFT_S and rebuild_index():
