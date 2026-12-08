@@ -1184,6 +1184,13 @@ function ofTyCount(k){
   var n=0;try{var L=D.deals||[];for(var i=0;i<L.length;i++){if(state.store.length&&!passStore(L[i]))continue;if(ofHas(L[i],k))n++;}}catch(e){}
   return n;
 }
+function ofSubCount(k){
+  var c=CH&&CH.man&&CH.man.counts;if(!c)return null;
+  if(k==="any")return (typeof c.ofTotal==="number"&&c.ofTotal>0)?c.ofTotal:null;
+  var t=c.ofType;
+  if(t&&OF_WL.indexOf(k)>=0&&typeof t[k]==="number"&&t[k]>0)return t[k];
+  return null;
+}
 function ofTotalCount(){
   var c=CH&&CH.man&&CH.man.counts;
   if(!state.store.length&&c&&typeof c.ofTotal==="number"&&c.ofTotal>0)return c.ofTotal;
@@ -1652,8 +1659,9 @@ function softCat(id,sort){
   SOFTT=now;
   g.cat=id;g.sort=sort||"pct";g.dirty=1;
   var _l=catRows(id),sub=document.querySelector("#view .hrow .sub");
+  var _ofq2=(parseHash().params||{}).of;
   if(sub){
-    var txt=catSubText(id,_l);
+    var txt=_ofq2?((function(){var n=ofSubCount(_ofq2);return n===null?'…':lqNum(n)+' عرض متاح';})()):catSubText(id,_l);
     if(txt&&sub.textContent!==txt)sub.textContent=txt;
   }
   PREVCARDS=document.querySelectorAll("#"+SOFTGRID+" .card").length;
@@ -1847,7 +1855,8 @@ function vCat(id,params){
   if(!state.cmpOnly&&CH.man&&!state.store.length&&!state.minDisc&&((_failed&&loadedRows===0)||(!_failed&&claim>=100&&catDone(id)&&loadedRows<claim*0.5)))return loadErrBlock(claim,loadedRows);
   var _fetched=scopeFetched(id);
   var _missN=scopeMissed(id)?1:0;
-  var _subN=catSubText(id,list)||(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…'));
+  var _ofN=ofq?ofSubCount(ofq):null;
+  var _subN=ofq?(_ofN===null?'…':lqNum(_ofN)+' عرض متاح'):(catSubText(id,list)||(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…')));
   var title=(ofq?(ofq==="any"?"عروض بشرط":(OFTY[ofq]?OFTY[ofq].l:"عروض بشرط")):(id==="all"?"كل العروض":(catName[id]||"قسم")));
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(state.cmpOnly?lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة":_subN)+'</span>'+
