@@ -143,7 +143,16 @@ html,body{overflow-x:hidden}
   .topbar h1 small{font-size:11.5px}
 }
 @media (max-width:340px){.topbar h1{font-size:21px}}
-.doc .sub .dt{font-size:14px;font-weight:700;color:var(--ink)}
+.doc .sub .dt{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.doc .ty{font-size:12px;color:var(--ink3);line-height:1.5}
+.doc .sub{margin-top:2px;line-height:1.65}
+.doc .nt{font-size:12px;color:var(--ink3)}
+@media (max-width:380px){
+  .doc{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;row-gap:0;align-items:start}
+  .doc .em{grid-column:1;grid-row:1}
+  .doc .inf{grid-column:2;grid-row:1}
+  .doc .chip{grid-column:2;grid-row:2;justify-self:start;margin-top:8px}
+}
 .mbtn.sug{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:5px 14px}
 .rowbtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .rowbtns .mbtn{white-space:nowrap;padding:5px 6px;min-width:0}
@@ -277,10 +286,11 @@ function renderList(){
   $("#list").innerHTML=docs.map(function(doc){
     var ty=typeOf(doc.type), d=daysLeft(doc), c=chipInfo(d);
     var nm=doc.name&&doc.name.trim()?doc.name:ty.n;
-    var sub=ty.n+" · ينتهي "+"<b class=\"dt\">"+fmtDateLat(doc.expiry)+"</b>"+(doc.note?" · "+esc(ai(doc.note)):"");
+    var tyLine=(ty.n!==nm)?'<div class="ty">'+esc(ty.n)+'</div>':"";
+    var sub="ينتهي "+'<b class="dt">'+fmtDateLat(doc.expiry)+'</b>'+(doc.note?'<span class="nt"> · '+esc(doc.note)+'</span>':"");
     return '<div class="doc" data-id="'+doc.id+'">'+
       '<div class="em">'+ico(ty.p,26)+'</div>'+
-      '<div class="inf"><div class="nm">'+esc(nm)+'</div><div class="sub">'+sub+'</div>'+
+      '<div class="inf"><div class="nm">'+esc(nm)+'</div>'+tyLine+'<div class="sub">'+sub+'</div>'+
       '<div class="rowbtns"><button class="mbtn" data-edit="'+doc.id+'">تعديل</button><button class="mbtn del" data-del="'+doc.id+'">مسح</button>'+(d<=30?'<button class="mbtn" data-renew="'+doc.id+'">جدّد</button>':'')+'</div></div>'+
       '<span class="chip '+c.cls+'">'+c.txt+'</span></div>';
   }).join("");
@@ -378,13 +388,13 @@ $("#sugChips").addEventListener("click",function(e){
   var b=e.target.closest("[data-sugyrs]"); if(!b) return;
   var iso=addYears(emTodayIso(),+b.dataset.sugyrs);
   $("#fDate").value=d2txt(iso);
-  toast("التاريخ بقى "+fmtDate(iso)+"، عدّله لو مكتوب على الورقة غيره");
+  toast("التاريخ بقى "+fmtDateLat(iso)+"، عدّله لو مكتوب على الورقة غيره");
 });
 $("#rChips").addEventListener("click",function(e){
   var b=e.target.closest("[data-addyr]"); if(!b) return;
   var cur=txt2d($("#fDate").value)||emTodayIso();
   $("#fDate").value=d2txt(addYears(cur,+b.dataset.addyr));
-  toast("التاريخ بقى "+fmtDate(addYears(cur,+b.dataset.addyr)));
+  toast("التاريخ بقى "+fmtDateLat(addYears(cur,+b.dataset.addyr)));
 });
 $("#tabs").addEventListener("click",function(e){
   var t=e.target.closest("[data-tab]"); if(!t) return;
@@ -447,7 +457,7 @@ function applyCloud(obj){
 
 /* ----- boot ----- */
 /* ----- ورقة الطوارئ ----- */
-function d2txt(iso){ if(!iso) return ""; var p=String(iso).split("-"); if(p.length!==3) return ""; return ai(p[2])+"/"+ai(p[1])+"/"+ai(p[0]); }
+function d2txt(iso){ if(!iso) return ""; var p=String(iso).split("-"); if(p.length!==3) return ""; return p[2]+"/"+p[1]+"/"+p[0]; }
 function txt2d(t){
   var s=String(t||"").replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776);}).replace(/[^0-9]+/g," ").trim();
   var p=s.split(" "); if(p.length!==3) return "";
