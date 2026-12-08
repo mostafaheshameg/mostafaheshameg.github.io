@@ -343,3 +343,31 @@ The workflow commits the file with the deltas and prints it before pushing.
 
 A price nobody could confirm does not belong in a discount section, where being wrong costs
 more than being absent.
+
+## Store refreshes: replace mode, ids from the url, `validTo` (2026-12-08 14:36 EET)
+
+An incoming file can carry a header instead of a bare list:
+
+```json
+{"mode": "replace", "store": "ikea", "scope": "discounted", "rows": [ … ]}
+```
+
+- `mode: "upsert"` (default) adds or updates by id.
+- `mode: "replace"` removes every row of that store that the file does not carry.
+  `scope: "discounted"` removes only the rows that claim a discount, so plain prices the file
+  never covered stay exactly as they are. `scope: "all"` removes the whole store's rows.
+  This is the store-refresh path: a full re-read of one shop arrives as one file.
+- A row without `id` gets one in the shape the catalogue already uses for that store: the
+  store's own letter plus the first 8 hex of the product url's md5 (`k2c8de627` for ikea).
+  If the url is already in the catalogue under some id, that id is reused, so a product keeps
+  its page and its links across refreshes instead of appearing twice.
+- `ikea_no`, `validTo`, `clearance` and any other field on the row survive into the chunks and
+  the shards untouched. `clearance: true` is a flag the card renders as «تصفية»; it does not
+  touch `pct`.
+- **`validTo` is now enforced for every row type**: a row whose `validTo` has passed leaves the
+  catalogue on the next rebuild and is logged as `offers expired by validTo and removed: N`.
+  Bank offers are pruned the same way on their own `endsAt`.
+
+The ikea refresh (2026-12-08): 340 confirmed rows in, the 41 old discounted rows the file did
+not carry out, 521 plain rows untouched. ikea ends at **858 distinct products, 340 with a
+discount, 14 marked «تصفية»**.

@@ -15,7 +15,7 @@ Rules that must not be relaxed:
   data network-first, so a price shows up without a cache bump; bump_request.json is
   written for diagnostics only and is NOT a signal the builder has to act on.
 """
-import json, os, re, subprocess, sys, time, collections, tempfile, threading, concurrent.futures
+import json, os, re, subprocess, sys, time, collections, tempfile, threading, concurrent.futures, hashlib
 from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -517,6 +517,16 @@ def snap_write(rows):
         print('snapshot failed (prices are still committed):', e)
 
 
+def id_for(store, url, by_url, pref):
+    """A stable row id in the shape the catalogue already uses for that store:
+    the store's own letter plus the first 8 hex of the product url's md5."""
+    if not url:
+        return ''
+    if (store, url) in by_url:
+        return by_url[(store, url)]
+    return (pref or store[:1]) + hashlib.md5(url.encode('utf-8')).hexdigest()[:8]
+
+
 def ingest_incoming(man, chunks, rows):
     """Rows another reader produced for us land in apps/laqta/incoming/*.json.
 
@@ -539,12 +549,25 @@ def ingest_incoming(man, chunks, rows):
         except Exception as e:
             print('incoming: cannot read', name, e)
             continue
+        mode = 'upsert'; scope = 'all'; store_scope = ''
         if isinstance(items, dict):
+            mode = str(items.get('mode') or 'upsert').strip().lower()
+            scope = str(items.get('scope') or 'all').strip().lower()
+            store_scope = str(items.get('store') or '').strip().lower()
             items = items.get('rows') or []
+        by_url = {}
+        pref = ''
+        for rid_, (fn_, r_) in rows.items():
+            u_ = str(r_.get('u') or '').strip()
+            if u_:
+                by_url.setdefault((str(r_.get('s')), u_), rid_)
+            if not pref and store_scope and str(r_.get('s')) == store_scope:
+                pref = rid_[0]
         ok = 0
+        accepted_ids = set()
         why = collections.Counter()
         for r_ in items:
-            if not isinstance(r_, dict) or not r_.get('id') or not r_.get('t'):
+            if not isinstance(r_, dict) or not r_.get('t'):
                 why['no id or title'] += 1
                 continue
             c_ = str(r_.get('c') or '').strip().lower()
@@ -560,6 +583,13 @@ def ingest_incoming(man, chunks, rows):
             row = dict(r_)
             row['c'] = c_
             row['s'] = s_
+            rid_ = str(row.get('id') or '').strip()
+            if not rid_:
+                rid_ = id_for(s_, str(row.get('u') or '').strip(), by_url, pref if s_ == store_scope else '')
+            if not rid_:
+                why['no id'] += 1
+                continue
+            row['id'] = rid_
             p_v = num(row.get('p'))
             o_v = num(row.get('o'))
             if p_v and o_v and p_v > 0 and o_v > p_v:
@@ -600,7 +630,30 @@ def ingest_incoming(man, chunks, rows):
                 chunks[fn_].append(row)
                 rows[row['id']] = (fn_, row)
             files.add(fn_)
+            accepted_ids.add(row['id'])
             ok += 1
+        if mode == 'replace' and store_scope:
+            # a refresh of a whole store: every row of that store that the file does not
+            # carry is gone. `scope: discounted` touches only the rows that claim a discount,
+            # so plain prices that the file never covered stay exactly as they are.
+            gone = 0
+            for fn_, d_ in chunks.items():
+                keep_ = []
+                for r_ in d_:
+                    if (str(r_.get('s')) == store_scope and r_['id'] not in accepted_ids
+                            and (scope == 'all' or r_.get('pct'))):
+                        gone += 1
+                        files.add(fn_)
+                        continue
+                    keep_.append(r_)
+                if len(keep_) != len(d_):
+                    chunks[fn_] = keep_
+            if gone:
+                print('incoming: replace %s (%s) removed %d old rows' % (store_scope, scope, gone))
+            rows.clear()
+            for fn_, d_ in chunks.items():
+                for r_ in d_:
+                    rows[r_['id']] = (fn_, r_)
         taken += ok
         if ok and not why:
             os.remove(p_)        # consumed: the same file must never re-apply a stale price
@@ -1113,6 +1166,24 @@ def main():
             elif not want_uc and r_.get('uc'):
                 r_.pop('uc', None)
                 touched.add(fn_)
+
+    # an expired offer is not an offer: any row whose validTo has passed leaves the
+    # catalogue on the next rebuild, whatever its type
+    expired_gone = 0
+    today_local = datetime.now(timezone(timedelta(hours=2))).date()
+    for fn_, d_ in chunks.items():
+        keep_ = []
+        for r_ in d_:
+            v_ = parse_day(r_.get('validTo'))
+            if v_ is not None and v_ < today_local:
+                expired_gone += 1
+                touched.add(fn_)
+                continue
+            keep_.append(r_)
+        if len(keep_) != len(d_):
+            chunks[fn_] = keep_
+    if expired_gone:
+        print('offers expired by validTo and removed:', expired_gone)
 
     # a bank / instalment offer whose end date has passed is not an offer any more: the row
     # leaves the catalogue on the next rebuild instead of sitting in the app as if it still runs
