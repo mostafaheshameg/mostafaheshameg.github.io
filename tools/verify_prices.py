@@ -1846,8 +1846,14 @@ def main():
         if cond_ and cond_ not in OF_GENERIC_COND and cond_ not in t_:
             t_ = t_ + ' · ' + cond_
         v2_ = max([str(r_.get('v')) for r_ in rs_ if r_.get('v')] or [''])
+        # the only end date the stores publish on a product page is the offer's own validTo /
+        # endsAt on the row. When no row carries one the card says null: a made-up date is
+        # worse than an empty one. spinneys' priceValidUntil is the price's window, not the
+        # promotion's end, so it is deliberately not used here.
+        _days = [d_ for d_ in (parse_day(r_.get('validTo')) or parse_day(r_.get('endsAt')) for r_ in rs_) if d_]
+        until_ = max(_days).strftime('%Y-%m-%d') if _days else None
         o_ = {'id': 'of-%s-%s' % (s_, hashlib.md5(('|'.join([str(s_), ty_, lbl_, cond_])).encode('utf-8')).hexdigest()[:6]),
-              's': s_, 't': t_, 'ty': ty_out, 'ids': ids_}
+              's': s_, 't': t_, 'ty': ty_out, 'until': until_, 'ids': ids_}
         if pct_:
             o_['v'] = pct_
         if code_:
@@ -1880,6 +1886,7 @@ def main():
         print('OFFERS FILE TOO BIG:', _off_b, 'bytes — the app needs shard support before this grows')
     man['counts']['offers'] = len(offers)
     man['counts']['offersRows'] = _off_payload['rows']
+    man['counts']['offersUntil'] = sum(1 for o_ in offers if o_.get('until'))
     print('offers:', len(offers), 'cards |', _off_payload['rows'], 'row links |', _off_b, 'bytes')
 
     # per-store discount shards: dsc/<store>-<n>.json, only rows with a real discount
