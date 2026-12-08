@@ -21,12 +21,23 @@ jobs:
         run: |
           set -u
           PATHS="apps/laqta/chunks apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json"
+          SHELL_FILES="apps/laqta/index.html apps/laqta/sw.js"
           git config user.name "laqta-bot"
           git config user.email "actions@users.noreply.github.com"
           for attempt in 1 2; do
             if [ "$attempt" = "2" ]; then
               echo "retry: reset to origin/main and recompute"
               git fetch origin main
+              if ! git diff --quiet HEAD -- $SHELL_FILES; then
+                echo "STOP: local edits to index.html/sw.js would be lost by reset --hard"
+                exit 1
+              fi
+              for f in $SHELL_FILES; do
+                if ! git cat-file -e origin/main:$f 2>/dev/null; then
+                  echo "STOP: $f is missing from origin/main"
+                  exit 1
+                fi
+              done
               git reset --hard origin/main
             fi
             python tools/verify_prices.py
