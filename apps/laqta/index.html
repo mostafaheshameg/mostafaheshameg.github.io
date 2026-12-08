@@ -1613,16 +1613,28 @@ function refreshList(g){
   g.list=state.cmpOnly?l:sortDeals(l,g.sort||"pct");
   g.dirty=0;
 }
+function catSubText(id,list){
+  if(!list||!list.length)return "";
+  if(state.cmpOnly)return lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة";
+  var ofq=(parseHash().params||{}).of;
+  var allRows=(id!=="all")&&!(state.minDisc>0)&&!state.offOnly&&!ofq;
+  var n=allRows?countOf(id):list.length;
+  if(!n)return "";
+  var d=0;
+  for(var i=0;i<list.length;i++)if((Number(list[i].pct)||0)>0)d++;
+  if(allRows)return lqNum(n)+' منتج'+(d<n?' · '+lqNum(d)+' عرض عليه خصم':'');
+  return lqNum(n)+' عرض متاح'+(d<list.length?' · '+lqNum(d)+' عرض عليه خصم':'');
+}
 function softCat(id,sort){
   var g=GRIDS[SOFTGRID];if(!g)return;
   var now=performance.now();
   if(now-SOFTT<250)return;
   SOFTT=now;
   g.cat=id;g.sort=sort||"pct";g.dirty=1;
-  var n=catRows(id).length,sub=document.querySelector("#view .hrow .sub");
+  var _l=catRows(id),sub=document.querySelector("#view .hrow .sub");
   if(sub){
-    var txt=state.cmpOnly?(lqPl(n,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة"):(n?(n+" عرض متاح"):"بنجهّز العروض…");
-    if(sub.textContent!==txt)sub.textContent=txt;
+    var txt=catSubText(id,_l);
+    if(txt&&sub.textContent!==txt)sub.textContent=txt;
   }
   PREVCARDS=document.querySelectorAll("#"+SOFTGRID+" .card").length;
 }
@@ -1817,9 +1829,7 @@ function vCat(id,params){
   if(!state.cmpOnly&&CH.man&&!state.store.length&&!state.minDisc&&((_failed&&loadedRows===0)||(!_failed&&claim>=100&&catDone(id)&&loadedRows<claim*0.5)))return loadErrBlock(claim,loadedRows);
   var _fetched=scopeFetched(id);
   var _missN=scopeMissed(id)?1:0;
-  var _discN=list.filter(function(d){return (Number(d.pct)||0)>0;}).length;
-  var _totN=_catAll?countOf(id):list.length;
-  var _subN=_totN?(lqNum(_totN)+(_catAll?' منتج':' عرض متاح')+(_discN<_totN?' · '+lqNum(_discN)+' عرض عليه خصم':'')):(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…'));
+  var _subN=catSubText(id,list)||(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…'));
   var title=(ofq?(ofq==="any"?"عروض بشرط":(OFTY[ofq]?OFTY[ofq].l:"عروض بشرط")):(id==="all"?"كل العروض":(catName[id]||"قسم")));
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(state.cmpOnly?lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة":_subN)+'</span>'+
