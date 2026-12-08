@@ -672,7 +672,6 @@ function index(){
     if(d.store&&!d.s)d.s=d.store;
     if(!d.s)d.s="amazon";
     byId[d.id]=d;
-    d._n=norm(d.t+" "+(catName[d.c]||"")+" "+(storeName[d.s]||"")+" "+(storeShort[d.s]||""));
     var ov=Number(d.o),pv=Number(d.p);
     var _sp=(d.pct===0||d.pct)?Number(d.pct):NaN;
     d.pct=isFinite(_sp)?_sp:((isFinite(ov)&&isFinite(pv)&&ov>0&&pv>=0&&ov>pv)?Math.round((ov-pv)/ov*100):0);
@@ -687,7 +686,6 @@ function indexRows(list){
     if(d.store&&!d.s)d.s=d.store;
     if(!d.s)d.s="amazon";
     byId[d.id]=d;
-    d._n=norm(d.t+" "+(catName[d.c]||"")+" "+(storeName[d.s]||"")+" "+(storeShort[d.s]||""));
     var ov=Number(d.o),pv=Number(d.p);
     var _sp=(d.pct===0||d.pct)?Number(d.pct):NaN;
     d.pct=isFinite(_sp)?_sp:((isFinite(ov)&&isFinite(pv)&&ov>0&&pv>=0&&ov>pv)?Math.round((ov-pv)/ov*100):0);
@@ -787,7 +785,34 @@ function sortDeals(list,sort){
 }
 
 /* ---------- search ---------- */
-var SIDX=null,SIDXN=-1;
+var SIDX=null,SIDXN=-1,IDXPTR=0,IDXW=0;
+function idxSlice(budget){
+  if(!SIDX)SIDX=Object.create(null);
+  var t0=performance.now(),len=D.deals.length;
+  while(IDXPTR<len){
+    var d=D.deals[IDXPTR];
+    if(d){
+      var toks=(norm(d.t)+" "+(catName[d.c]||"")).split(" ").filter(Boolean),seen={};
+      for(var j=0;j<toks.length;j++){var t=toks[j];if(seen[t])continue;seen[t]=1;(SIDX[t]||(SIDX[t]=[])).push(IDXPTR);}
+    }
+    IDXPTR++;
+    if(performance.now()-t0>budget)break;
+  }
+  SIDXN=IDXPTR;
+  return IDXPTR>=D.deals.length;
+}
+function idxPump(dl){
+  IDXW=0;
+  var done=idxSlice(dl&&dl.timeRemaining?Math.max(3,dl.timeRemaining()-2):8);
+  if(!done)queueIdxBuild();
+}
+function queueIdxBuild(){
+  if(IDXW)return;
+  IDXW=1;
+  if(window.requestIdleCallback)requestIdleCallback(idxPump,{timeout:1200});
+  else setTimeout(function(){idxPump(null);},60);
+}
+function finishIdx(){while(!idxSlice(25)){}}
 function buildIdx(){
   SIDX=Object.create(null);
   for(var i=0;i<D.deals.length;i++){
@@ -816,7 +841,7 @@ function idxAdd(added){
   SIDXN=D.deals.length;
 }
 function candidatesV(V){
-  if(!SIDX||SIDXN!==D.deals.length)buildIdx();
+  if(!SIDX||SIDXN!==D.deals.length)finishIdx();
   var keys=Object.keys(SIDX),cand=null;
   for(var i=0;i<V.length;i++){
     var vs=V[i],set=Object.create(null),n=0;
@@ -912,7 +937,7 @@ function adopt(list){
   });
   if(added.length){
     indexRows(added);
-    idxAdd(added);
+    queueIdxBuild();
     var _sq=parseHash().seg;
     if(_sq[0]==="search")queueRender();
   }
