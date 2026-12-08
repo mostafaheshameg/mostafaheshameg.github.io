@@ -20,7 +20,7 @@ jobs:
       - name: Re-verify prices and commit
         run: |
           set -u
-          PATHS="apps/laqta/chunks apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json"
+          PATHS="apps/laqta/chunks apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json apps/laqta/amz_deltas.json"
           SHELL_FILES="apps/laqta/index.html apps/laqta/sw.js"
           git config user.name "laqta-bot"
           git config user.email "actions@users.noreply.github.com"
