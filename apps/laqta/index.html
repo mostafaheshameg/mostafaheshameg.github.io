@@ -2228,6 +2228,11 @@ function ofDate(v){
   return arDate(v);
 }
 function vOffer(id){
+  if(!OFFERS){
+    loadOffers();
+    return '<div class="hrow" style="margin-bottom:6px"><h2 style="margin:0;font-size:19px;font-weight:800">عرض</h2></div>'+
+      '<div class="legal" style="margin:0 0 12px">بنجهّب العرض…</div>'+skel(3);
+  }
   var o=null,all=(OFFERS&&OFFERS.offers)||[];
   for(var i=0;i<all.length;i++){if(all[i].id===id){o=all[i];break;}}
   if(!o)return empty("العرض مش موجود","يمكن اتشال أو اللينك غلط.",'<a class="btn-ghost" href="#/stores">المتاجر</a>');
