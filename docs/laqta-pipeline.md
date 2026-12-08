@@ -239,3 +239,51 @@ Owner's rule: normal up to 7 days since the last confirmed price, marked from da
 Verified on 2026-12-08 against the real catalogue: `total 59,453 = sum(cat) = sum(store)`; `counts.search.n 33,664 = sum(catDisc) = sum(storeDiscTotal) = rows in the dsc shards`; `total - plain 33,664 = n`. A row deliberately aged to 2026-11-01 left the dsc shards (n and dsc both dropped by one) while `total` and the per-category counts stayed the same.
 
 Still needs the studio (index.html): the «آخر تأكيد قبل N يوم» mark for the 8–14 day band, and opening a >14 day product link with that mark. The data for it is already on every row (`v`).
+
+## The `extra` field: a second, stacked discount (2026-12-08 14:20 EET)
+
+Some stores stack a second discount on top of the main one. Jumia prints it on the product
+card as «أزياء - خصم إضافي %35- JF» (the sign comes before the number), documented on the
+Defacto group as **35%**, capped at **5000 EGP**, no minimum, no code.
+
+- `extra` — the percentage only, a whole number 1–90. Absent on every row that has no such
+  badge, so nothing downstream has to tell 0 from missing.
+- `extraMax` — the cap in EGP, when the source states one. Never inferred.
+- `extraSrc` — the badge wording as the store printed it, at most 120 characters.
+
+Rules:
+- `extra` is **separate from `pct`** and never changes it. `pct` stays the main discount
+  computed from `o` and `p`; the integrity pass recomputes it on every rebuild.
+- `extra` never moves a row into another discount band, never touches `counts.pctBands`,
+  `counts.catDisc` or the `dsc` shards. The app reads it per card, nothing more.
+- `read_extra()` in `verify_prices.py` pulls the number out of the page text for the stores
+  the round reads itself; rows that arrive from an upstream reader (jumia) carry the field
+  in the row and the pipeline only validates it. Values outside 1–90 are dropped, not fixed.
+
+## Bank and instalment offers: `ty:"bank"` (2026-12-08 14:23 EET)
+
+A bank / instalment offer (2b, CIB, NBE, valU, Tru) is not a product: it has no price to
+confirm, no discount to count and no age to mark. It lives in the same chunk files with
+`ty:"bank"`, `v:0` and its own `terms`, `months`, `min` and `endsAt`.
+
+- `v:0` is not a missing timestamp. `parse_ts` returns `None` for it, so without an explicit
+  exemption every bank row would land in `counts.noTs` and `counts.stale7d` and take an
+  «آخر تأكيد قبل ٨ يوم» mark. `is_bank(r)` keeps bank rows out of `noTs`, `stale7d`,
+  `stale14d`, the discount bands, the `dsc` shards and the price-reading queue.
+- They are counted on their own line: `counts.bank = {total, store, expiredRemoved}`. They
+  still count in `total`, `counts.cat` and `counts.store` (and in `counts.plain`, since they
+  carry no discount), so `total - plain = n` keeps holding.
+- A bank offer whose `endsAt` has passed is removed from its chunk on the next rebuild and
+  counted in `counts.bank.expiredRemoved`. The row is not kept: an ended offer is not an
+  offer. Product rows have no `validTo` field in this catalogue, so nothing else is pruned.
+
+## Discount integrity pass (2026-12-08 14:20 EET)
+
+On every rebuild, for each row that claims a discount (numeric `o` and a truthy `pct`):
+
+- `pct` is recomputed from `o` and `p` and corrected when it disagrees.
+- A row whose `o` is not above its `p` is not a discount: `o` and `pct` are dropped, the row
+  stays as a plain price. Logged as `discount integrity: fixed pct N dropped fake discounts N`.
+- A guard refuses the whole pass when it wants to drop more than 2% of the claims, because a
+  pass that strips thousands of discounts is a reader bug wearing a clean-up costume.
+- Rows with `pct: 0` and no `o` are plain rows, not fake discounts, and are left alone.

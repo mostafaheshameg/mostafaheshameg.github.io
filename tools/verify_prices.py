@@ -48,6 +48,18 @@ PAUSE = {'jumia': os.environ.get('LAQTA_JUMIA_PAUSE_UNTIL', '2026-12-08T12:15:00
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'amazon', 'hyperone')
+
+# «خصم إضافي 10%» is a second, separate discount some stores stack on top of the main one.
+# It lives in its own row field (`extra`), it never touches pct, and it never moves a row
+# into another discount band. Arabic writes it on either side of the number.
+RE_EXTRA = (
+    re.compile(r'(?:خصم\s*إضافي|خصم\s*اضافى|خصم\s*اضافي)[^0-9%٪]{0,40}?([0-9٠-٩]{1,3})\s*[%٪]'),
+    re.compile(r'([0-9٠-٩]{1,3})\s*[%٪][^0-9%٪]{0,20}?(?:خصم\s*إضافي|خصم\s*اضافى|خصم\s*اضافي)'),
+    # jumia writes the sign first: «أزياء - خصم إضافي %35- JF»
+    re.compile(r'(?:خصم\s*إضافي|خصم\s*اضافى|خصم\s*اضافي)\s*[-:.\u060c]?\s*[%٪]?\s*([0-9٠-٩]{1,3})'),
+    re.compile(r'extra\s*discount[^0-9%]{0,30}?([0-9]{1,3})\s*%', re.I),
+)
+AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 PRIORITY_ROWS = 40          # deepest discounts = what the home screen shows
 
 
@@ -220,6 +232,29 @@ def row_age_days(r, now_utc=None):
     return ((now_utc or datetime.now(timezone.utc)) - d).total_seconds() / 86400.0
 
 
+def is_bank(r):
+    """A bank / instalment offer is not a product.
+
+    It has no price to confirm, no discount to count, no age to mark and no «آخر تأكيد»
+    badge. It lives in the same chunk files with ty:"bank", v:0 and its own terms,
+    months, min and endsAt, and it never enters a discount counter or a stale counter.
+    """
+    return str(r.get('ty') or '') == 'bank'
+
+
+def parse_day(v):
+    """A calendar day (an offer's endsAt) as a date, or None when there is no usable date."""
+    if not v:
+        return None
+    d = parse_ts(v)
+    if d is not None:
+        return d.date()
+    try:
+        return datetime.strptime(str(v).strip()[:10], '%Y-%m-%d').date()
+    except Exception:
+        return None
+
+
 def read_avail(store, body, url=''):
     """True = the store page says buyable, False = out of stock, None = page does not say.
 
@@ -307,6 +342,27 @@ def reading_deadline(cache):
     # the index rebuild, the commit and the push
     return min(cache['t0'] + DEADLINE_MIN * 60,
                cache['job_t0'] + (JOB_BUDGET_MIN - SAFETY_MIN) * 60)
+
+
+def read_extra(store, body, url=''):
+    """The extra stacked discount, as a whole percentage, or None.
+
+    Only the number is kept: the wording around it is the store's own. A row without the
+    badge has no `extra` key at all, so nothing downstream has to tell 0 from absent.
+    """
+    if not body:
+        return None
+    for rx in RE_EXTRA:
+        m = rx.search(body)
+        if not m:
+            continue
+        try:
+            v = int(m.group(1).translate(AR_DIGITS))
+        except Exception:
+            continue
+        if 1 <= v <= 90:
+            return v
+    return None
 
 
 def snap_write(rows):
@@ -530,8 +586,8 @@ def main():
     for store in DIRECT:
         if paused(store):
             continue
-        mine = [r for f, r in rows.values() if r.get('s') == store and r['id'] not in seen
-                and not read_recent(r['id'])]
+        mine = [r for f, r in rows.values() if r.get('s') == store and not is_bank(r)
+                and r['id'] not in seen and not read_recent(r['id'])]
         if not mine:
             continue
         start = vstate.get(store, 0) % len(mine)
@@ -551,6 +607,7 @@ def main():
     # stock: it keeps its last known price and gets av=0, so the card shows the sold-out
     # badge and the product page still opens.
     avmap = {}
+    exmap = {}
     _amz_state = os.path.join(APP, 'amz_state.json')
     if os.path.exists(_amz_state):
         try:
@@ -634,6 +691,10 @@ def main():
             if a is not None:
                 with lock:
                     avmap[r['id']] = a
+            x = read_extra(store, body, r['u']) if body else None
+            if x:
+                with lock:
+                    exmap[r['id']] = x
             p = read_price(store, body, r['u'], float(r['p'])) if body else None
             if not p:
                 st['no_price'] += 1
@@ -711,6 +772,60 @@ def main():
         print('availability', av_changed, 'rows changed,',
               dict((s_, '%d/%d oos' % (av_oos[s_], av_checked[s_])) for s_ in sorted(av_checked)))
 
+    # the stacked discount, written the same way as availability: only rows that really
+    # changed, never a guessed value, and the main pct is left exactly as it was
+    ex_touched = set()
+    ex_changed = 0
+    for rid, x in sorted(exmap.items()):
+        if rid not in rows:
+            continue
+        fn, r = rows[rid]
+        if r.get('extra') == x:
+            continue
+        r['extra'] = x
+        ex_touched.add(fn)
+        ex_changed += 1
+    if exmap:
+        print('extra discount:', ex_changed, 'rows set out of', len(exmap), 'pages read')
+    # rows that arrive from an upstream reader (jumia) can carry `extra` themselves: keep
+    # only a sane whole percentage, and drop anything else instead of trusting it
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            if 'extra' not in r_:
+                continue
+            try:
+                ex_ = int(float(str(r_['extra']).strip().replace('%', '').translate(AR_DIGITS)))
+            except Exception:
+                ex_ = 0
+            if 1 <= ex_ <= 90:
+                if r_['extra'] != ex_:
+                    r_['extra'] = ex_
+                    ex_touched.add(fn_)
+            else:
+                r_.pop('extra', None)
+                ex_touched.add(fn_)
+            # the cap and the badge wording travel with the number, but only as facts the
+            # source gave us: nothing here invents either one
+            if 'extraMax' in r_:
+                try:
+                    mx_ = int(float(str(r_['extraMax']).strip().translate(AR_DIGITS)))
+                except Exception:
+                    mx_ = None
+                if mx_ is None or not (0 < mx_ <= 1000000):
+                    r_.pop('extraMax', None)
+                    ex_touched.add(fn_)
+                elif r_['extraMax'] != mx_:
+                    r_['extraMax'] = mx_
+                    ex_touched.add(fn_)
+            if 'extraSrc' in r_:
+                src_ = str(r_.get('extraSrc') or '').strip()[:120]
+                if not src_:
+                    r_.pop('extraSrc', None)
+                    ex_touched.add(fn_)
+                elif r_.get('extraSrc') != src_:
+                    r_['extraSrc'] = src_
+                    ex_touched.add(fn_)
+
     report = {'at': now_iso(), 'jobs': len(jobs),
               'stats': {k: dict(v) for k, v in stats.items()},
               'changes': changes, 'removed': removals}
@@ -773,7 +888,82 @@ def main():
         chunks[fn] = [x for x in chunks[fn] if x['id'] != rid]
         touched.add(fn)
 
+    # every discount must be arithmetic the store itself supports: pct is recomputed from
+    # the two prices and never trusted. A row whose "original" price is not above the current
+    # one is not a discount at all, and a row whose pct disagrees with its own two prices is
+    # corrected. This runs on every rebuild, so a wrong percentage cannot survive a round.
+    fixed_pct = 0
+    num_rx = re.compile(r'[^0-9.]')
+
+    def _num(v):
+        if isinstance(v, bool) or v is None:
+            return None
+        if isinstance(v, (int, float)):
+            return float(v)
+        s_ = str(v).strip().translate(AR_DIGITS)
+        s_ = num_rx.sub('', s_)
+        try:
+            return float(s_) if s_ else None
+        except Exception:
+            return None
+
+    cands = []
+    disc_rows = 0
+    no_pct = 0
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            if 'o' not in r_ and 'pct' not in r_:
+                continue          # a plain row: no discount to check, leave it untouched
+            o_ = _num(r_.get('o')); p_ = _num(r_.get('p')); pct_ = r_.get('pct')
+            if o_ is None or not pct_:
+                # nothing here claims a discount: pct:0 on a plain row is not a fake discount
+                no_pct += 1
+                continue
+            disc_rows += 1
+            if p_ is None or o_ <= p_ or p_ <= 0:
+                cands.append((fn_, r_))
+                continue
+            want_ = max(1, round((o_ - p_) / o_ * 100))
+            if r_.get('pct') != want_:
+                r_['pct'] = want_
+                fixed_pct += 1
+                touched.add(fn_)
+    # a pass that wants to strip thousands of discounts is a reader bug wearing a clean-up
+    # costume, so it refuses instead of quietly emptying the discount sections
+    dropped_disc = 0
+    if cands and disc_rows and len(cands) > 0.02 * disc_rows:
+        print('discount integrity: refusing to drop', len(cands), 'of', disc_rows,
+              'discounted rows, that is a reader problem not bad data')
+        cands = []
+    for fn_, r_ in cands:
+        r_.pop('o', None); r_.pop('pct', None)
+        touched.add(fn_)
+        dropped_disc += 1
+    if fixed_pct or dropped_disc:
+        print('discount integrity: fixed pct', fixed_pct, 'dropped fake discounts', dropped_disc,
+              'of', disc_rows, 'claims,', no_pct, 'rows carry no pct')
+
+    # a bank / instalment offer whose end date has passed is not an offer any more: the row
+    # leaves the catalogue on the next rebuild instead of sitting in the app as if it still runs
+    bank_expired = 0
+    today_local = datetime.now(timezone(timedelta(hours=2))).date()
+    for fn_, d_ in chunks.items():
+        keep_ = []
+        for r_ in d_:
+            if is_bank(r_):
+                e_ = parse_day(r_.get('endsAt'))
+                if e_ is not None and e_ < today_local:
+                    bank_expired += 1
+                    touched.add(fn_)
+                    continue
+            keep_.append(r_)
+        if len(keep_) != len(d_):
+            chunks[fn_] = keep_
+    if bank_expired:
+        print('bank offers expired and removed:', bank_expired)
+
     touched |= av_touched
+    touched |= ex_touched
     for fn in touched:
         json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
@@ -787,16 +977,29 @@ def main():
     cat = collections.Counter(); store = collections.Counter(); plain = 0
     catDisc = collections.Counter()
     plainStore = collections.Counter(); bandAll = collections.Counter()
+    # the thresholds the app's «خصم ٣٥٪ وأكتر» / «خصم ٥٠٪ وأكتر» sections ask for, counted
+    # here so the numbers exist without loading a single shard
+    pctB = {35: collections.Counter(), 50: collections.Counter(), 70: collections.Counter()}
     bandStore = collections.defaultdict(collections.Counter); catStore = collections.defaultdict(collections.Counter)
     catStoreDisc = collections.defaultdict(collections.Counter)
     total = 0; idx = {}
     stale7 = 0; stale14 = 0; no_ts = 0; now_utc = datetime.now(timezone.utc)
+    extra_n = 0; extraStore = collections.Counter()
+    bank_n = 0; bankStore = collections.Counter()
     for c in man['chunks']:
         d = chunks[c['f']]
         c['n'] = len(d)
         idx[c['f']] = [r['id'] for r in d]
         for r in d:
             total += 1
+            s = r.get('s'); cc = r.get('c')
+            cat[cc] += 1; store[s] += 1; catStore[s][cc] += 1
+            if is_bank(r):
+                # a bank offer has no price to age, so it gets no «آخر تأكيد» mark, never
+                # reaches a discount band and is counted on its own line instead
+                bank_n += 1; bankStore[s] += 1
+                plain += 1; plainStore[s] += 1
+                continue
             age = row_age_days(r, now_utc)
             if age is None:
                 no_ts += 1
@@ -806,8 +1009,8 @@ def main():
             listed = age <= STALE_LIST_DAYS
             if not listed:
                 stale14 += 1     # out of the offer lists and the search index, kept in the catalog
-            s = r.get('s'); cc = r.get('c')
-            cat[cc] += 1; store[s] += 1; catStore[s][cc] += 1
+            if r.get('extra'):
+                extra_n += 1; extraStore[s] += 1
             pct = r.get('pct') or 0
             if pct <= 0 or not listed:
                 # a row we can no longer vouch for is not an offer: it counts as a plain
@@ -817,6 +1020,9 @@ def main():
                 b = 'b1' if pct < 25 else 'b2' if pct < 50 else 'b3' if pct < 75 else 'b4'
                 bandAll[b] += 1; bandStore[s][b] += 1
                 catDisc[cc] += 1; catStoreDisc[s][cc] += 1
+                for _t in (35, 50, 70):
+                    if pct >= _t:
+                        pctB[_t][s] += 1
     man['total'] = total
     # the app shows this string as Cairo time; the runner is UTC, so build it from UTC+2
     man['updated'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
@@ -833,6 +1039,14 @@ def main():
     man['counts']['bandAll'] = dict(bandAll)
     man['counts']['bandStore'] = {k: dict(v) for k, v in bandStore.items()}
     man['counts']['catStore'] = {k: dict(v) for k, v in catStore.items()}
+    man['counts']['pctBands'] = {
+        str(_t): {'total': sum(pctB[_t].values()), 'store': dict(pctB[_t])}
+        for _t in (35, 50, 70)}
+    print('pct bands', dict((t_, sum(pctB[t_].values())) for t_ in (35, 50, 70)))
+    man['counts']['extra'] = {'total': extra_n, 'store': dict(extraStore)}
+    print('extra field', extra_n, 'rows', dict(extraStore))
+    man['counts']['bank'] = {'total': bank_n, 'store': dict(bankStore), 'expiredRemoved': bank_expired}
+    print('bank offers', bank_n, dict(bankStore), 'expired removed', bank_expired)
     man['counts']['stale7d'] = stale7
     man['counts']['stale14d'] = stale14
     man['counts']['noTs'] = no_ts
@@ -846,7 +1060,7 @@ def main():
     for c in man['chunks']:
         for r in chunks[c['f']]:
             o, p = r.get('o'), r.get('p')
-            if o and p and float(o) > float(p):
+            if o and p and not is_bank(r) and float(o) > float(p):
                 a_ = row_age_days(r, now_utc)
                 if a_ is not None and a_ > STALE_LIST_DAYS:
                     continue        # stale rows leave the lists and the search index
