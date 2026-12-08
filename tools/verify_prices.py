@@ -1836,7 +1836,7 @@ def main():
     # a store file over STORE_SHARD_BYTES is cut into numbered shards of about that size, so a
     # phone does not download 7 MB to open one store. Every shard is valid JSON on its own and
     # storePool lists them in order.
-    store_bytes = {}; store_files = 0; store_pool = {}
+    store_bytes = {}; store_files = 0; store_pool = {}; store_expect = {}
     for s_ in sorted(store_rows):
         rs = store_rows[s_]
         blob = json.dumps(rs, ensure_ascii=False, separators=(',', ':'))
@@ -1854,12 +1854,38 @@ def main():
             with open(p_, 'w', encoding='utf-8') as fh:
                 json.dump(part, fh, ensure_ascii=False, separators=(',', ':'))
             store_bytes[nm] = os.path.getsize(p_)
+            store_expect[nm] = len(part)
             store_files += 1
         store_pool[s_] = ['store/%s.json' % nm for nm in names]
     keep = {nm + '.json' for nm in store_bytes}
     for fn in os.listdir(store_dir):
         if fn.endswith('.json') and fn not in keep:
             os.remove(os.path.join(store_dir, fn))
+    # A manifest that announces a store file the build never wrote is worse than no file at
+    # all: the app 404s and the store looks empty. Check every announced path on disk, with
+    # the row count it should hold, and fail the round instead of publishing the manifest.
+    bad = []
+    for s_ in sorted(store_pool):
+        got_total = 0
+        for rel in store_pool[s_]:
+            p_ = os.path.join(APP, rel)
+            nm = os.path.basename(rel)[:-5]
+            if not os.path.exists(p_):
+                bad.append(rel)
+                continue
+            try:
+                got = json.load(open(p_, encoding='utf-8'))
+            except Exception:
+                bad.append(rel)
+                continue
+            if len(got) != store_expect.get(nm):
+                bad.append('%s (rows %d != %d)' % (rel, len(got), store_expect.get(nm) or 0))
+            got_total += len(got)
+        if got_total != len(store_rows[s_]):
+            bad.append('%s total (rows %d != %d)' % (s_, got_total, len(store_rows[s_])))
+    if bad:
+        print('STORE FILES MISSING:', ', '.join(sorted(set(bad))))
+        sys.exit(1)
     man['counts']['storePool'] = store_pool
     print('store files:', store_files, 'files |', sum(len(v) for v in store_rows.values()),
           'rows |', sum(store_bytes.values()), 'bytes')
