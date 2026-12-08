@@ -20,7 +20,7 @@ jobs:
       - name: Re-verify prices and commit
         run: |
           set -u
-          PATHS="apps/laqta/chunks apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json apps/laqta/amz_deltas.json apps/laqta/seen.json apps/laqta/incoming"
+          PATHS="apps/laqta/chunks apps/laqta/store apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json apps/laqta/amz_deltas.json apps/laqta/seen.json apps/laqta/incoming"
           git config user.name "laqta-bot"
           git config user.email "actions@users.noreply.github.com"
           # a static check runs first: a wrong tuple arity crashes the round in production
