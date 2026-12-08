@@ -60,6 +60,59 @@ RE_EXTRA = (
     re.compile(r'extra\s*discount[^0-9%]{0,30}?([0-9]{1,3})\s*%', re.I),
 )
 AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
+STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b',
+          'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire')
+CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
+OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
+
+
+def num(v):
+    """A number out of whatever the source printed: «من 145.00 جنيه» -> 145.0."""
+    if v is None or isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s_ = re.sub(r'[^0-9.]', '', str(v).strip().translate(AR_DIGITS))
+    try:
+        return float(s_) if s_ else None
+    except Exception:
+        return None
+
+
+def store_from_url(u):
+    """The store a row belongs to, from the shop's own domain, or None."""
+    host = str(u or '').lower()
+    for s_ in STORES:
+        if s_ in host:
+            return s_
+    return None
+
+
+def clean_of(offers):
+    """The badge list a product card shows: [{ty, lbl, cond}], capped and typed.
+
+    It is display data and nothing else: it never enters a counter, a band or a shard
+    order. Unknown `ty` values are dropped rather than guessed at.
+    """
+    out = []
+    if not isinstance(offers, list):
+        return out
+    for o_ in offers[:4]:
+        if not isinstance(o_, dict):
+            continue
+        ty_ = str(o_.get('ty') or '').strip().lower()
+        if ty_ not in OF_TYPES:
+            continue
+        item = {'ty': ty_}
+        lbl_ = str(o_.get('lbl') or '').strip()[:40]
+        cond_ = str(o_.get('cond') or '').strip()[:80]
+        if lbl_:
+            item['lbl'] = lbl_
+        if cond_:
+            item['cond'] = cond_
+        if len(item) > 1:
+            out.append(item)
+    return out
 PRIORITY_ROWS = 40          # deepest discounts = what the home screen shows
 
 
@@ -458,6 +511,100 @@ def snap_write(rows):
         print('snapshot failed (prices are still committed):', e)
 
 
+def ingest_incoming(man, chunks, rows):
+    """Rows another reader produced for us land in apps/laqta/incoming/*.json.
+
+    A store the runner cannot open (jumia answers 403) is read elsewhere, and the rows come
+    in here. They are validated against the same schema the catalogue uses, merged into the
+    chunks by id, and the file is consumed so an old price in it can never overwrite a newer
+    one on the next round. One commit still carries prices, shards, manifest and index.
+    """
+    d_ = os.path.join(APP, 'incoming')
+    if not os.path.isdir(d_):
+        return set(), 0
+    files = set()
+    taken = 0
+    for name in sorted(os.listdir(d_)):
+        if not name.endswith('.json'):
+            continue
+        p_ = os.path.join(d_, name)
+        try:
+            items = json.load(open(p_, encoding='utf-8'))
+        except Exception as e:
+            print('incoming: cannot read', name, e)
+            continue
+        if isinstance(items, dict):
+            items = items.get('rows') or []
+        ok = 0
+        why = collections.Counter()
+        for r_ in items:
+            if not isinstance(r_, dict) or not r_.get('id') or not r_.get('t'):
+                why['no id or title'] += 1
+                continue
+            c_ = str(r_.get('c') or '').strip().lower()
+            if c_ not in CATS:
+                why['no category (%s)' % (c_ or '-')] += 1
+                continue
+            s_ = str(r_.get('s') or '').strip().lower()
+            if s_ not in STORES:
+                s_ = store_from_url(r_.get('u')) or ''
+            if s_ not in STORES:
+                why['no store'] += 1
+                continue
+            row = dict(r_)
+            row['c'] = c_
+            row['s'] = s_
+            p_v = num(row.get('p'))
+            o_v = num(row.get('o'))
+            if p_v and o_v and p_v > 0 and o_v > p_v:
+                row['p'] = p_v
+                row['o'] = o_v
+                row['pct'] = max(1, round((o_v - p_v) / o_v * 100))
+            else:
+                # a price we cannot read is not a zero price: the row stays, without a price
+                row.pop('p', None)
+                row.pop('o', None)
+                row.pop('pct', None)
+            ex_ = num(row.get('extra'))
+            if ex_ is not None and 1 <= ex_ <= 90:
+                row['extra'] = int(ex_)
+            else:
+                row.pop('extra', None)
+            mx_ = num(row.get('extraMax'))
+            if mx_ and 0 < mx_ <= 1000000:
+                row['extraMax'] = int(mx_)
+            else:
+                row.pop('extraMax', None)
+            of_ = clean_of(row.get('of'))
+            if of_:
+                row['of'] = of_
+            else:
+                row.pop('of', None)
+            if row['id'] in rows:
+                fn_, old_ = rows[row['id']]
+                old_.update(row)
+            else:
+                cand_ = [c for c in man['chunks'] if str(c.get('f', '')).startswith('c-%s-' % c_)]
+                if cand_:
+                    fn_ = min(cand_, key=lambda c: len(chunks.get(c['f'], [])))['f']
+                else:
+                    fn_ = 'c-%s-0.json' % c_
+                    man['chunks'].append({'f': fn_})
+                    chunks[fn_] = []
+                chunks[fn_].append(row)
+                rows[row['id']] = (fn_, row)
+            files.add(fn_)
+            ok += 1
+        taken += ok
+        if ok and not why:
+            os.remove(p_)        # consumed: the same file must never re-apply a stale price
+            print('incoming: merged', ok, 'rows from', name, 'and removed the file')
+        else:
+            print('incoming:', name, ok, 'rows merged,', dict(why),
+                  '- file kept so nothing is lost')
+    return files, taken
+
+
 def main():
     man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
     chunks = {}
@@ -467,6 +614,7 @@ def main():
         chunks[c['f']] = d
         for r in d:
             rows[r['id']] = (c['f'], r)
+    incoming_files, incoming_rows = ingest_incoming(man, chunks, rows)
     loaded = len(rows)
     # Amazon is read by its own hourly trickle (apps/laqta/tools/amazon_trickle.py) because
     # amazon.eg 503s the runner on bursts. That script no longer writes the catalogue: it
@@ -964,6 +1112,7 @@ def main():
 
     touched |= av_touched
     touched |= ex_touched
+    touched |= incoming_files
     for fn in touched:
         json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
@@ -1171,7 +1320,7 @@ def main():
     # serve an old price and the app never sees a half-written index. The pair the manifest
     # pointed at before is kept, so nothing that still holds the old name gets a 404.
     idx_ok = None
-    if changes or removals or vstate.get('_index_pending'):
+    if changes or removals or incoming_rows or vstate.get('_index_pending'):
         left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
         if left_s < INDEX_MIN_LEFT_S:
             print('index rebuild deferred: only %ds left in the job' % int(left_s))
@@ -1188,7 +1337,7 @@ def main():
         json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
 
     # daily archive on the snap branch; a failure here never blocks the prices
-    if changes or removals or av_changed:
+    if changes or removals or av_changed or incoming_rows:
         snap_write([r_ for fn_ in chunks for r_ in chunks[fn_]])
 
     # diagnostics only - see the module docstring: no cache bump is needed for prices

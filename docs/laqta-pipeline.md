@@ -287,3 +287,36 @@ On every rebuild, for each row that claims a discount (numeric `o` and a truthy 
 - A guard refuses the whole pass when it wants to drop more than 2% of the claims, because a
   pass that strips thousands of discounts is a reader bug wearing a clean-up costume.
 - Rows with `pct: 0` and no `o` are plain rows, not fake discounts, and are left alone.
+
+## Badge list `of` and incoming rows from other readers (2026-12-08 14:30 EET)
+
+**`of`** — every product row may carry the badges its card shows:
+`of: [{ty, lbl, cond}]`, `ty` one of `extra | qty | spend | install | code`, `lbl` a short
+badge label (≤ 40 chars), `cond` the condition line (≤ 80 chars).
+
+- It is display data only. `of` never enters a counter, a discount band, a `dsc` shard order
+  or the price queue; it travels with the row into the chunks and the shards like any other
+  field, so the index can read it.
+- At most 4 items per row. An unknown `ty` is dropped, not guessed at. A row with no badge
+  has no `of` key at all.
+- The numeric `extra` stays the machine-readable value for the stacked discount; `of` with
+  `ty:"extra"` is the same fact in words for the card. Where both exist they must agree: the
+  Defacto rows carry `extra: 35`, `extraMax: 5000` and
+  `of: [{ty:"extra", lbl:"خصم إضافي 35%", cond:"بحد أقصى 5000 جنيه"}]`.
+- `ty:"install"` is a badge on a product. A bank offer is a row of its own (`ty:"bank"`), and
+  the two never double count.
+
+**Incoming rows** — a store the runner cannot open (jumia answers 403 to the runner) is read
+elsewhere and its rows arrive as `apps/laqta/incoming/*.json`. `ingest_incoming()` in
+`verify_prices.py`:
+
+- validates each row against the catalogue schema: `id` and `t` required, `c` must be one of
+  the 8 categories, `s` one of the 13 stores (otherwise derived from the shop's own domain,
+  never guessed), `p`/`o` parsed from text like «من 145.00 جنيه», `pct` recomputed from them,
+  `extra` kept only in 1–90, `of` cleaned;
+- a row whose price does not parse keeps its place with no price and no discount, rather than
+  being dropped or given a zero;
+- upserts by `id` into the smallest chunk of its category and consumes the file, so an old
+  price inside it can never overwrite a newer one on a later round;
+- the merge rides the same commit as prices, shards, manifest and index (`incoming_rows`
+  triggers the index rebuild and the snapshot).
