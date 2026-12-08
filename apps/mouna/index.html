@@ -872,7 +872,7 @@ function renderHome(){
     + '<main class="wrap">'
       + '<div class="cards">'
         + '<div class="card" data-spend role="button" tabindex="0"><div class="t">'+periodName+'</div><div class="v">'+money(spend)+'</div>'
-          + '<div class="s">'+(budget>0?("من "+money(budget)+" · "+pct+"٪"):"حدّد ميزانية من الإعدادات")+'</div>'
+          + '<div class="s">'+(budget>0?("\u200F"+pct+"٪ من "+money(budget)):"حدّد ميزانية من الإعدادات")+'</div>'
           + (budget>0?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')
           + '<div class="s" style="margin-top:6px">النهارده '+money(todaySpend())+(budget>0?(' · مسموح '+money(dailyAllowance())):'')+'</div></div>'
         + '<div class="card"><div class="t">أصناف</div><div class="v">'+store.items.length+'</div><div class="s">'+mhPlural(low.length,'صنف ناقص','صنفين ناقصين','أصناف ناقصة','صنف ناقص','مفيش نواقص')+(ex.length?'<br>'+ex.length+' قرب ينتهي':'')+'</div></div>'
@@ -972,7 +972,7 @@ function itemSheet(id){
     var np=Math.max(0,Math.min(1e8,numv(document.getElementById("ePrice").value))); if(np!==(+it.price||0)) it.pu=1; it.price=np;
     it.threshold=numv(document.getElementById("eTh").value);
     var eRaw=(document.getElementById("eExp").value||"").trim(), eIso=txtToIso(eRaw);
-    if(eRaw&&!eIso){ toast("اكتب التاريخ يوم/شهر/سنة"); return; }
+    if(eRaw&&!eIso){ toast("التاريخ غلط: "+eRaw.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})+" مش يوم موجود"); return; }
     it.expiry=eIso;
     it.cat=document.getElementById("eCat").value||"";
     it.updatedAt=new Date().toISOString();
@@ -1057,7 +1057,7 @@ function addSheet(pre){
     var unit=(document.getElementById("aUnit").value||"").trim();
     var price=Math.max(0,Math.min(1e8,numv(document.getElementById("aPrice").value)));
     var expRaw=(document.getElementById("aExp").value||"").trim(), exp=txtToIso(expRaw);
-    if(expRaw&&!exp){ toast("اكتب التاريخ يوم/شهر/سنة"); return; }
+    if(expRaw&&!exp){ toast("التاريخ غلط: "+expRaw.replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})+" مش يوم موجود"); return; }
     if(!name){ toast("اكتب اسم الصنف"); return; }
     var existing=null, hint="";
     store.items.forEach(function(x){ if(normalize(x.name)===normalize(name)) existing=x; });
