@@ -181,7 +181,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
     for(var i=0;i<items.length;i++){
       var it=items[i];var t=typeOf(it.type);
       if(String(it.date||"").slice(0,4)===String(year))spent+=Number(it.cost)||0;
-      html+='<li><div class="ic">'+t.name.slice(0,2)+'</div><div class="d"><b>'+t.name+'</b><small>'+ar(it.km)+' كم · '+ar((it.date||"").slice(8,10))+'/'+ar((it.date||"").slice(5,7))+'/'+ar((it.date||"").slice(0,4))+(it.note?' · '+escapeHtml(it.note):'')+'</small></div>'+(Number(it.cost)?'<span class="c">'+money(it.cost)+'</span>':'')+'<button class="del" data-del="'+it.id+'" aria-label="امسح">×</button></li>';
+      html+='<li><div class="ic">'+t.name.replace(/^ال/,"").slice(0,2)+'</div><div class="d"><b>'+t.name+'</b><small>'+ar(it.km)+' كم · '+ar((it.date||"").slice(8,10))+'/'+ar((it.date||"").slice(5,7))+'/'+ar((it.date||"").slice(0,4))+(it.note?' · '+escapeHtml(it.note):'')+'</small></div>'+(Number(it.cost)?'<span class="c">'+money(it.cost)+'</span>':'')+'<button class="del" data-del="'+it.id+'" aria-label="امسح">×</button></li>';
     }
     ul.innerHTML=html;
     document.getElementById("spent").textContent=spent?("مصروف "+ar(year)+": "+money(spent)):"";
