@@ -28,6 +28,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'SY',system-ui,"
 .mark svg{width:24px;height:24px}
 h1{font-size:19px;margin:0;font-weight:700}
 .sub{color:var(--ink3);font-size:12.5px;margin:2px 0 0}
+  .carin{display:block;border:0;border-bottom:1px dashed currentColor;background:transparent;font:inherit;color:inherit;padding:0 0 2px;margin:2px 0 0;width:100%;max-width:280px;opacity:.95}
+  .carin::placeholder{color:inherit;opacity:.65}
+  .carin:focus{outline:none;border-bottom-color:#0f766e}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
 .card h2{font-size:14px;margin:0 0 10px;color:var(--ink2);font-weight:700}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -76,7 +79,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
 <div class="wrap">
   <div class="top">
     <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v-4l2-5h8l2 5v4"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg></div>
-    <div><h1>صيانة العربية</h1><p class="sub" id="carname">سجل الصيانة واللي جاي</p></div>
+    <div><h1>صيانة العربية</h1><input class="sub carin" id="carname" type="text" maxlength="30" placeholder="اسم العربية (اختياري)" aria-label="اسم العربية"></div>
   </div>
 
   <div class="card">
@@ -191,10 +194,11 @@ input:focus,textarea:focus{border-color:var(--accent)}
   function renderAll(){
     document.getElementById("kmView").textContent=ar(state.km);
     document.getElementById("km").value=state.km?state.km:"";
-    document.getElementById("carname").textContent=state.car||"سجل الصيانة واللي جاي";
+    document.getElementById("carname").value=state.car||"";
     renderTypes();renderRems();renderHist();
   }
 
+  document.getElementById("carname").addEventListener("input",function(){state.car=this.value.trim();save();});
   document.getElementById("km").addEventListener("input",function(){
     var v=Math.max(0,Math.floor(Number(this.value)||0));
     state.km=v;document.getElementById("kmView").textContent=ar(v);save();renderRems();
