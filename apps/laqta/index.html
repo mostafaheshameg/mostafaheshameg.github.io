@@ -142,6 +142,8 @@ background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1.5p
 
 /* deal page */
 .deal-top{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+.ph.noimg{background:var(--bg);border:1px solid rgba(128,128,128,.22)}
+.ph.noimg:after{content:'';width:34%;height:34%;max-width:40px;max-height:40px;opacity:.5;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 16l5-5 4 4 3-3 6 6'/%3E%3C/svg%3E")}
 .deal-top .ph{aspect-ratio:4/3;background:#fff;border-radius:16px;display:grid;place-items:center;overflow:hidden;margin-bottom:14px}
 @media (prefers-color-scheme:dark){.deal-top .ph{background:#f7f7f5}}
 .deal-top .ph img{max-height:100%;object-fit:contain}
@@ -1031,7 +1033,7 @@ var LOGOTILE={rayashop:1,jumia:1};
 function storeLogo(id){
   if(!id)return "";
   var f=LOGO[id];
-  if(f)return '<img class="slogo'+(LOGOTILE[id]?" tile":"")+'"'+(LOGOTILE[id]?' style="background:'+esc(storeColor[id]||"#334155")+'"':'')+' src="'+f+'" alt="" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">';
+  if(f)return '<img referrerpolicy="no-referrer" class="slogo'+(LOGOTILE[id]?" tile":"")+'"'+(LOGOTILE[id]?' style="background:'+esc(storeColor[id]||"#334155")+'"':'')+' src="'+f+'" alt="" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">';
   var sh=storeShort[id]||id, ch=String(sh).charAt(0);
   return '<i class="slogo mono" style="background:'+esc(storeColor[id]||"#334155")+'" aria-hidden="true">'+esc(ch)+'</i>';
 }
@@ -1042,7 +1044,7 @@ function isOOS(d){
   return v===0||v===false||v==="0"||v==="false";
 }
 function card(d){
-  var img=d.img?'<img loading="lazy" decoding="async" fetchpriority="low" alt="" data-src="'+esc(d.img)+'" onerror="this.style.display=\'none\'">':'';
+  var img=d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" fetchpriority="low" alt="" data-src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'';
   return '<article class="card'+(isOOS(d)?" oos":"")+'">'+
     '<a href="#/d/'+encodeURIComponent(d.id)+'" aria-label="'+esc(d.t)+'">'+
       '<div class="imgw">'+img+(isOOS(d)?'<span class="badge badge-oos">نفد</span>':(d.pct>=1?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge badge-plain">سعر عادي</span>')))+packChip(d.t)+'</div>'+
@@ -1488,7 +1490,7 @@ function armMore(){
 function rows(list){
   return '<div class="rows">'+list.map(function(d){
     return '<a class="row" href="#/d/'+encodeURIComponent(d.id)+'">'+
-      '<div class="ph">'+(d.img?'<img loading="lazy" decoding="async" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\'">':'')+'</div>'+
+      '<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>'+
       '<div class="rx"><div class="rt">'+esc(d.t)+'</div><div class="rp">'+priceHtml(d)+'</div></div>'+
       '<span class="badge" style="position:static"><span dir="ltr">-'+d.pct+'%</span></span>'+
     '</a>';
@@ -1498,7 +1500,7 @@ function heroCard(d){
   if(!d)return "";
   return '<a class="hero" href="#/d/'+encodeURIComponent(d.id)+'">'+
     '<div class="top2">'+
-      '<div class="ph">'+(d.img?'<img alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\'">':'')+'</div>'+
+      '<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>'+
       '<div class="hx"><span class="lbl">أقوى خصم النهاردة <span dir="ltr">-'+d.pct+'%</span></span>'+
       '<h3>'+esc(d.t)+'</h3><div class="prices">'+priceHtml(d)+'</div>'+
       '<span class="store-pill">'+esc(storeName[d.s]||d.s)+'</span></div>'+
@@ -1654,7 +1656,7 @@ function watchToggle(id){
 function vOOS(o){
   var w=state.watch.indexOf(o.id)>-1;
   var h='<div class="deal-top">';
-  h+='<div class="ph">'+(o.img?'<img alt="" src="'+esc(o.img)+'" onerror="this.style.display=\'none\'">':'')+'</div>';
+  h+='<div class="ph">'+(o.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(o.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>';
   h+='<h1>'+esc(o.t)+'</h1>';
   h+='<div class="legal" style="margin:0 0 12px;border-color:#f59e0b;background:rgba(245,158,11,.12)"><b style="color:#b45309">العرض خلص من المخزون</b>'+
      '<div style="font-size:12.5px;margin-top:4px">آخر سعر شفناه: '+money(o.p)+' ج.م. شلناه من العروض الشغالة بدل ما نعرضه كأنه متاح.</div></div>';
@@ -1667,7 +1669,7 @@ function vDeal(id){
   var d=deal(id);
   if(!d)return empty("العرض مش موجود","يمكن اتشال أو اللينك غلط.",'<a class="btn-ghost" href="#/">رجوع للعروض</a>');
   var h='<div class="deal-top">';
-  h+='<div class="ph">'+(d.img?'<img alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\'">':'')+'</div>';
+  h+='<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>';
   h+='<h1>'+esc(d.t)+'</h1>';
   if(isOOS(d))h+='<div class="ooslab-big">نفد من المتجر — السعر اللي فوق آخر سعر معروف.</div>';
   var hasOff=(d.pct>=1&&d.o>d.p)&&!isOOS(d);
@@ -1714,7 +1716,7 @@ function vCheap(){
     var best=g.items[0];
     return '<div class="card" style="margin-bottom:10px;padding:10px">'+
       '<div style="display:flex;gap:10px;align-items:flex-start">'+
-      (g.img?'<img src="'+esc(g.img)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff;flex:none">':'')+
+      (g.img?'<img referrerpolicy="no-referrer" src="'+esc(g.img)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#fff;flex:none">':'')+
       '<div style="flex:1;min-width:0">'+
       '<div style="font-weight:700;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+esc(g.t)+'</div>'+
       '<div style="font-size:13px;color:var(--ink2);margin-top:6px">أرخص سعر: <b style="color:#0a7d33;font-size:15px">'+money(best.p)+' ج.م</b> من '+esc(storeShort[best.s]||best.s)+'</div>'+
@@ -1736,7 +1738,7 @@ function vSaved(){
   var wl=state.watch.map(function(id){return oosById[id];}).filter(Boolean);
   if(wl.length)h+='<section class="sec"><div class="sec-h"><h2>مستنيين يتوفر</h2><span class="sub">'+wl.length+'</span></div><div class="rows">'+
     wl.map(function(o){return '<a class="row" href="#/d/'+encodeURIComponent(o.id)+'"><div class="ph">'+
-      (o.img?'<img loading="lazy" alt="" src="'+esc(o.img)+'" onerror="this.style.display=\'none\'">':'')+'</div>'+
+      (o.img?'<img referrerpolicy="no-referrer" loading="lazy" alt="" src="'+esc(o.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>'+
       '<div class="rx"><div class="rt">'+esc(o.t)+'</div><div class="rp" style="color:#b45309;font-weight:700">خلص من المخزون — هنبلغك لما يرجع</div></div></a>';}).join("")+'</div></section>';
   return h;
 }
@@ -1747,7 +1749,7 @@ function vCompare(){
   var maxPct=Math.max.apply(null,list.map(function(d){return d.pct;}));
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">مقارنة</h2></div>';
   h+='<div class="cmp">'+list.map(function(d){
-    return '<div class="c"><div class="ph">'+(d.img?'<img alt="" src="'+esc(d.img)+'">':'')+'</div>'+
+    return '<div class="c"><div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(d.img)+'">':'')+'</div>'+
       '<div class="k">العرض</div><div class="v" style="font-size:12.5px;font-weight:600;line-height:1.4">'+esc(d.t)+'</div>'+
       '<div class="k">السعر</div><div class="v'+(d.p===minP?" best":"")+'">'+money(d.p)+' ج.م'+(d.p===minP?" · أرخص":"")+'</div>'+
       '<div class="k">قبل الخصم</div><div class="v">'+(d.o>d.p?money(d.o)+' ج.م':'—')+'</div>'+
