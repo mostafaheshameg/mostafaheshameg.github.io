@@ -11,7 +11,9 @@ Rules that must not be relaxed:
 - pct is always recomputed from the two prices, never taken from a badge;
 - history points are objects {"t": "...Z", "p": n}, ascending, one per change;
 - group member prices are resynced in the same commit (a stale card is a wrong price);
-- this script never touches sw.js or index.html; it drops a bump request instead.
+- this script never touches sw.js or index.html. The service worker serves catalogue
+  data network-first, so a price shows up without a cache bump; bump_request.json is
+  written for diagnostics only and is NOT a signal the builder has to act on.
 """
 import json, os, re, subprocess, sys, time, collections, tempfile
 from datetime import datetime, timezone
@@ -19,7 +21,7 @@ from datetime import datetime, timezone
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 APP = os.path.join(ROOT, 'apps', 'laqta')
 CH = os.path.join(APP, 'chunks')
-BUDGET = int(os.environ.get('LAQTA_BUDGET', '250'))
+BUDGET = int(os.environ.get('LAQTA_BUDGET', '160'))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'amazon')
@@ -272,7 +274,7 @@ def main():
             g['members'].sort(key=lambda x: float(x['p']))
             json.dump(g, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
-    # the app is served through a service worker the builder owns: ask for a bump
+    # diagnostics only - see the module docstring: no cache bump is needed for prices
     json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total},
               open(os.path.join(APP, 'bump_request.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('applied changes', len(changes), 'removed', len(removals), 'total', total)
