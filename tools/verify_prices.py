@@ -54,7 +54,7 @@ SEEN_PATH = os.path.join(APP, 'seen.json')
 # its rows stop being offers: a price nobody could confirm does not belong in a discount
 # section, where being wrong costs more than being absent. They stay in the catalogue and
 # in search, and the queue already puts the oldest-checked rows first.
-AMZ_UNCONFIRMED_H = float(os.environ.get('LAQTA_AMZ_UNCONFIRMED_H', '24'))
+AMZ_UNCONFIRMED_H = float(os.environ.get('LAQTA_AMZ_UNCONFIRMED_H', '72'))
 # one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
 # only costs its own time instead of holding up the whole round
 WORKERS = int(os.environ.get('LAQTA_WORKERS', '6'))
@@ -1695,6 +1695,10 @@ def main():
     # on purpose: every key is a line the app prints, and each number is the rows behind it.
     # ofCampaign keeps the campaign counts alone for anything that needs them pure.
     for k_, v_ in of_camp.items():
+        if k_ == 'flash':
+            # a flash line carries no badge on the card, so it stays out of the badge counters
+            # and lives in ofCampaign alone
+            continue
         of_ty[k_] += v_
     man['counts']['ofTotal'] = of_total
     man['counts']['ofType'] = dict(of_ty)
