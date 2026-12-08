@@ -1,0 +1,87 @@
+# Laqta pipeline — reference for the next agent
+
+Last updated: 2026-12-08 12:45 EET (by the agent that ran the 08:00–13:40 shift).
+
+## Where things live
+
+- App: https://mostafaheshameg.github.io/apps/laqta/ — repo `mostafaheshameg/mostafaheshameg.github.io`, everything under `apps/laqta/`.
+- The builder/studio owns `apps/laqta/index.html` and `apps/laqta/sw.js`. **Never edit or push those two files.** Cache bumps and UI go through the main agent to the studio.
+- The token in the agent sandbox lacks the `workflow` scope, so `.github/workflows/*` cannot be pushed. Everything else can.
+- Live numbers are read from `apps/laqta/chunks/manifest.json` on Pages, never from a local build: currently 53,878 rows / 28,092 marked offers (pct>0) / 139 comparison groups.
+
+## tools/ files and what each one does
+
+- **`verify_prices.py`** — the scheduled re-verifier. Workflow `laqta verify prices` (`.github/workflows/laqta-deals.yml`, `cron */25`, job `timeout-minutes: 20`, concurrency group `laqta-verify`, `cancel-in-progress: false`).
+  - Reads a rotating slice of product pages, rewrites **only** the rows whose price really changed, then rebuilds: `chunks/<c>.json`, `dsc/<store>-<n>.json`, `idx.json`, the manifest counts, `grp/*.json` member prices, `gidx.json`, and — when a price moved — the search index via `tools/build_search.js`.
+  - Rules baked in: a failed read changes nothing; a removal needs two separate runs to agree (404 twice); `pct` is always recomputed from the two real prices; a marketplace page is read offer by offer.
+  - Env knobs: `LAQTA_BUDGET` (rows per round, default 380), `LAQTA_MIN_GAP` (seconds between one worker's own requests, default 2.5), `LAQTA_DEADLINE_MIN` (default 14; the job dies at 20), `LAQTA_FRESH_H` (a row read inside this window is not queued again, default 6 h), `LAQTA_WORKERS` (default 6), `LAQTA_JUMIA_PAUSE_UNTIL`, `LAQTA_CACHE` (per-attempt result cache, default `/tmp/laqta_verify_cache.json`).
+  - State in `apps/laqta/verify_state.json`: per-store rotation counters, `_read` (id → last usable read, pruned to ~7 h), `_oos` (404 counter per id). It is committed by the workflow.
+  - The workflow retries once: on a rejected push it does `git reset --hard origin/main` and re-runs the script. The `/tmp` cache means the retry re-applies results instead of re-reading pages. Do not push your own commits to `main` while a run is in flight — that is what makes the push get rejected (this cost two whole rounds on 2026-12-08).
+- **`build_search.js`** — builds the search index from the dsc shards. Writes `match-<tag>.json` (word → delta-encoded `row*3+pos`; pos 0 first title word, 1 other title word, 2 category name only) and `rows-<tag>.json` (`{s:[stores], c:[catIds], r:[[pct,storeIdx,catIdx,price]], i:[ids]}`), then stamps `counts.search` (merging, never replacing other keys) and keeps the current + previous pair so an old name never 404s. Needs `LAQTA_UP=<chunks dir>` and `LAQTA_DSC=<dsc dir>`. Tag = digits of `manifest.updated` plus `$REV`.
+- **`search_core.js`** — exact copies of the studio's `norm` / `SYN` / `LEX` / `refSearch` / `idxSearch`, so the index can be tested against the shard path. Used by `build_search.js` and the tests.
+- **`test_search.js`** — compares `refSearch` (shard path) against `idxSearch` (index path) for the words you pass; needs `/tmp/lex_live.json` (fetched from `apps/laqta/ar/lex.json`). Acceptance used so far: same count and same top-3 for every word.
+- `emoji-audit.mjs`, `icon-audit.mjs`, `ui-gate.mjs` — builder-side helpers, not part of the price pipeline.
+
+## How the index rebuild is triggered
+
+1. `verify_prices.py` finishes the fetch phase with `changes` and/or `removals`.
+2. It rewrites the shards, the manifest and `idx.json`, then sets `counts.search.pool` (every `dsc` shard file, plus the plain chunks of a store that has no discount shard — exactly the list the app would enumerate itself).
+3. Only if something actually changed, it runs `node tools/build_search.js --write` with `LAQTA_UP` / `LAQTA_DSC`. That writes a **new** pair of index files (new tag) and merges `counts.search = {match, rows, n, pool}`.
+4. One commit carries prices, shards, manifest, index and pool together, so the app can never see a half state. If `node` fails, the prices still commit and the log prints `index rebuild failed` plus `bump_request.index_rebuilt=false` — check for it.
+
+## Manifest keys the app reads (do not rename or drop)
+
+- `chunks[]` — `{c, i, f, n}` shard list; `total`; `updated` (`...+02:00`, shown in the app).
+- `counts.cat`, `counts.store`, `counts.catDisc`, `counts.catStore`, `counts.catStoreDisc`, `counts.storeChunks`, `counts.plain`, `counts.plainStore`, `counts.bandAll`, `counts.bandStore`, `counts.withGroup`.
+- `counts.storeDiscShards` — store → shard ids (no `.json`); `counts.storeDiscTotal` — store → offer count.
+- `counts.search` — `{match, rows, n, pool}`: `match`/`rows` are file names in `chunks/`, `n` is the index row count (28,092 today), `pool` is the list of shard files the app loads instead of enumerating. Added 2026-12-08 (commit `8223f2e7a6`) to switch v57's fast search on. Any new key must be additive.
+- `cats[]`, `stores[]`, `oos[]`, `first`, `size`.
+
+## Queue and parallelism
+
+- Work unit today: **one worker per store** (`LAQTA_WORKERS`, default 6). Each worker keeps its own `LAQTA_MIN_GAP` between its own requests, its own 12 s fetch timeout, its own circuit breaker (8 failed or unreadable reads in a row → that store is skipped for the rest of the round) and its own deadline check. Results merge into one commit, so a dead store costs only its own time.
+- Measured on 2026-12-08 on the same 24-row batch (4 rows × 6 stores, real pages): serial 77.2 s → 6 workers 15.9 s (×4.9), identical results.
+- Main asked for the next step: work unit becomes **(store + category)**, with a per-store concurrency cap (2–3 in flight per store), a global cap across stores, and automatic slowdown when a store starts answering 429. Not implemented yet.
+
+## Stores: paused, unreadable, exhausted
+
+- **jumia** — paused by the owner until 2026-12-08 14:15 Cairo (12:15 UTC), then 1 request per 2–3 s; a 403 means leave it until the next day. `LAQTA_JUMIA_PAUSE_UNTIL` in `verify_prices.py`.
+- **noon** — off until 2026-12-09 (a single 403 means stop). From GitHub runner IPs it fails 32/32, so it is out of the runner queue and refreshed from the cloud browser instead.
+- **ikea** — 29/29 pages come back without a readable price from the runner IPs; out of the runner queue.
+- **2b, elaraby** — not to be touched for now (owner's order while the app load time is being fixed).
+- **amazon** — do not crawl from the runner; handled separately from the sandbox/browser.
+- **cairosales, btech** — exhausted: nothing more to harvest, only re-verify.
+- **dream2000** — starts answering **429** after ~20 fast page reads from one IP; keep ≥2.5 s and back off on 429.
+- Stores the runner can actually read: `cairosales, btech, rayashop, dream2000, amazon, hyperone` (`DIRECT` in `verify_prices.py`).
+
+## Open items
+
+1. **Availability (out-of-stock) reader per store.** The owner's complaint: sold-out products still show as available. Do not remove the row — keep it with the last known price plus an availability flag, and report available vs out-of-stock separately. Signals found so far (verified on live pages):
+   - rayashop, btech: JSON-LD `"availability":"https://schema.org/InStock"` (OutOfStock for sold out) — first occurrence is the product.
+   - cairosales: `<span class="availability">` wrapping `available-now` (in) or `out-of-stock` (out).
+   - amazon: `#availability` → `span.primary-availability-message` text («متوفر» / «غير متوفر»), plus `id="outOfStock"`; «تبقى N فقط» means in stock.
+   - dream2000: badge `x-badges-content='نفد المخزون'` on sold-out products; the theme's i18n dictionary also contains «نفدت الكمية» on every page, which is why a naive text search is useless.
+   - hyperone: Nuxt array holds `"stock": N` — N>0 in, 0 out.
+   - Warning: a naive text probe over 120 pages flagged 93 as sold out (78%). Every one of those was template text. Never report an OOS rate without a per-store reader and a sanity check.
+2. **Daily price archive** on a separate branch (`snap`), not on the Pages branch: one gzipped file per day (`[date, id, store, p, o, pct]`), 120-day rolling window (~40–50 MB). Feasible from the runner without touching the workflow: `git worktree add` on the `snap` branch from inside `verify_prices.py`, write, prune, commit, push; a failure there must never block the price commit.
+3. **`counts.search.quick`** — same shape as `match` but only the 3,000–5,000 most used words (target 150–200 KB instead of 1.66 MB), generated on every rebuild; the app loads `quick` first and upgrades to the full `match` in the background. Do not shard `match` by first letter: «الشاشة» would land in the «ا» shard while a search for «شاشة» would never find it.
+4. Refresh `bump_request.json` semantics: it is diagnostics only; the app needs no cache bump for prices.
+5. `counts.search` was stamped on 2026-12-08 with the 11:03 index; the index prices can lag the cards until the first rebuild that changes a price.
+
+## How to tell whether the last round worked
+
+- List runs: `GET /repos/<owner>/<repo>/actions/workflows/444085111/runs` (workflow id 444085111). Look at `status`, `conclusion`, `head_sha`.
+- Read a run: `GET .../actions/runs/<id>/logs` (a zip). Inside, `verify/4_Re-verify prices and commit.txt` holds everything that matters:
+  - `jobs N {store: count}` — the queue for the round.
+  - `workers 6 elapsed Xs` — the parallel phase.
+  - `{...}` per-store `checked / same / changed / no_price / failed`.
+  - `index rebuild rc=0 ... written <tag>` — the index rebuild worked.
+  - `applied changes N removed M total T`, then `pushed on attempt 1|2` or `push rejected twice - stopping`.
+  - `deadline reached, stopping early` means the round ran out of time: check `LAQTA_BUDGET` and whether a store is burning the budget.
+- `cancelled` at ~20 minutes means the job timeout fired; `failure` with `push rejected twice` means the remote kept moving under it.
+
+## Deploy notes
+
+- Push with the GitHub Git Data / Contents API using the repo-scoped token (`/tmp/gh_tok` in the agent sandbox). `git push --force` is forbidden.
+- Pages builds the commit; confirm the live manifest before reporting numbers.
+- Never mention commission or affiliate earnings to the owner, and never ask him to report anything.
