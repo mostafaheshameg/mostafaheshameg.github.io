@@ -302,6 +302,35 @@ def main():
             g['members'].sort(key=lambda x: float(x['p']))
             json.dump(g, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
+    # gidx.json: one row per group (its cheapest available member) for the comparison filter.
+    # Rebuilt here so it moves in the same commit as any price or group change.
+    gitems = []
+    for f in sorted(glob.glob(os.path.join(APP, 'grp', '*.json'))):
+        g = json.load(open(f, encoding='utf-8'))
+        gid = g.get('gid') or os.path.basename(f)[:-5]
+        av = [m for m in g['members'] if m.get('avail', True) and (m.get('p') or 0) > 0]
+        if not av:
+            continue
+        av.sort(key=lambda x: float(x['p']))
+        b = av[0]
+        row = rowsnow.get(b['id']) or {}
+        o = b.get('o')
+        bp = float(b['p'])
+        pct = round((o - bp) / o * 100) if o and o > bp else None
+        gitems.append({'id': b['id'], 'gid': gid, 't': row.get('t'), 'p': bp, 'o': o,
+                       's': b.get('s'), 'c': row.get('c'), 'img': row.get('img'),
+                       'v': row.get('v'), 'pct': pct,
+                       'best': min(float(m['p']) for m in av),
+                       'worst': max(float(m['p']) for m in av)})
+    gitems.sort(key=lambda i: (i['pct'] is None, -(i['pct'] or 0)))
+    man['counts']['withGroup'] = len(gitems)
+    json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+    json.dump({'updated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+               'count': len(gitems), 'items': gitems},
+              open(os.path.join(CH, 'gidx.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+
     # diagnostics only - see the module docstring: no cache bump is needed for prices
     json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total},
               open(os.path.join(APP, 'bump_request.json'), 'w', encoding='utf-8'), ensure_ascii=False)
