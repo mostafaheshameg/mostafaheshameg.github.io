@@ -654,7 +654,15 @@ function rowsFor(includeAll){var _s=state.all;state.all=includeAll;var n=exactLi
 function catalogCount(){if(CH.man&&catDone("all"))return rowsFor(true);return manTotalCount();}
 function storeCounts(){
   if(CH.man&&catDone("all")){var m={};exactList().forEach(function(d){m[d.s]=(m[d.s]||0)+1;});return m;}
-  if(CH.man)return CH.man.counts.store;
+  if(CH.man){
+    var bs=CH.man.counts&&CH.man.counts.bandStore;
+    if(bs&&Object.keys(bs).length){
+      var out={};
+      Object.keys(bs).forEach(function(s){var t=0,b=bs[s]||{};Object.keys(b).forEach(function(k){t+=b[k];});out[s]=t;});
+      return out;
+    }
+    return CH.man.counts.store;
+  }
   var m2={};for(var i=0;i<D.deals.length;i++){var k=D.deals[i].s;m2[k]=(m2[k]||0)+1;}return m2;}
 function passDisc(d){return (d.pct||0)>=state.minDisc;}
 function passAll(d){return state.all||d.pct>0;}
@@ -836,6 +844,14 @@ function manCountOf(c){
   if(!CH.man)return D.deals.filter(function(d){return d.c===c;}).length;
   var cs=CH.man.counts.catStore;
   if(state.store.length&&cs){var n=0;state.store.forEach(function(s){n+=((cs[s]||{})[c]||0);});return n;}
+  var cd=CH.man.counts.catDisc;
+  if(cd&&typeof cd[c]==="number")return cd[c];
+  return CH.man.counts.cat[c]||0;
+}
+function catalogCountOf(c){
+  if(!CH.man)return D.deals.filter(function(d){return d.c===c;}).length;
+  var cs=CH.man.counts.catStore;
+  if(state.store.length&&cs){var n=0;state.store.forEach(function(s){n+=((cs[s]||{})[c]||0);});return n;}
   return CH.man.counts.cat[c]||0;
 }
 function countOf(c){
@@ -860,7 +876,7 @@ function catDone(id){
 function loadErrBlock(claim,got){
   return '<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">تعذر تحميل العروض</h2></div>'+
     '<div class="sec" style="padding:24px 14px;text-align:center">'+
-    '<div style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:14px">وصلنا '+got+' عرض من '+claim+'. يمكن النت فصل في النص.</div>'+
+    '<div style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:14px">وصلنا '+lqNum(got)+' عرض من '+lqNum(claim)+'. يمكن النت فصل في النص.</div>'+
     '<button type="button" class="btn-ghost" data-retry="1" style="padding:9px 20px;font-size:13px">حاول تاني</button></div>';
 }
 function ensureCat(cat){
@@ -879,7 +895,7 @@ function ensureCat(cat){
       var cur=parseHash().seg;
       if(cur[0]==="c"&&cur[1]===cat)queueRender();
       setTimeout(next,0);
-    }).catch(function(){CH.busy[cat]=0;});
+    }).catch(function(){CH.busy[cat]=0;CH.fail=CH.fail||{};CH.fail[cat]=1;flushPaint();paintChips();render();});
   })();
 }
 function grid(list,cap){
@@ -998,7 +1014,7 @@ function vCmpHome(){
 function scopeCatalogCount(id){
   if(!CH.man)return D.deals.length;
   if(catDone(id))return D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d);}).length;
-  return (id==="all")?manTotalCount():manCountOf(id);
+  return (id==="all")?manTotalCount():catalogCountOf(id);
 }
 function allLine(id){
   var n=scopeCatalogCount(id);
@@ -1009,9 +1025,10 @@ function vCat(id,params){
   ensureCat(id);
   var sort=params.sort||"pct";
   var list=state.cmpOnly?cmpListFor(id):D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&passAll(d);});
-  var claim=(id==="all")?manTotalCount():manCountOf(id);
+  var claim=(id==="all")?manTotalCount():catalogCountOf(id);
   var loadedRows=D.deals.filter(function(d){return id==="all"||d.c===id;}).length;
-  if(!state.cmpOnly&&CH.man&&claim>=100&&!state.store.length&&!state.minDisc&&catDone(id)&&loadedRows<claim*0.5)return loadErrBlock(claim,loadedRows);
+  var _failed=!!(CH.fail&&(CH.fail[id]||(id==="all"&&Object.keys(CH.fail).length)));
+  if(!state.cmpOnly&&CH.man&&!state.store.length&&!state.minDisc&&((_failed&&loadedRows<claim)||(claim>=100&&catDone(id)&&loadedRows<claim*0.5)))return loadErrBlock(claim,loadedRows);
   var title=id==="all"?"كل العروض":(catName[id]||"قسم");
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(state.cmpOnly?lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة":list.length+' عرض متاح')+'</span>'+
