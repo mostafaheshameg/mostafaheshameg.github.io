@@ -240,8 +240,8 @@ function todayMs(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
 function daysLeft(doc){ var t=new Date(doc.expiry+"T00:00:00"); return Math.round((t.getTime()-todayMs())/86400000); }
 function fmtDays(n){
   if(n>=365){ var y=Math.round(n/365.25); if(y<1) y=1;
-    if(y===1) return "سنة"; if(y===2) return "سنتين"; if(y>=3&&y<=10) return ai(y)+" سنين"; return ai(y)+" سنة"; }
-  if(n===1) return "يوم"; if(n===2) return "يومين"; if(n>=3&&n<=10) return ai(n)+" أيام"; return ai(n)+" يوم"; }
+    if(y===1) return "سنة"; if(y===2) return "سنتين"; if(y>=3&&y<=10) return y+" سنين"; return y+" سنة"; }
+  if(n===1) return "يوم"; if(n===2) return "يومين"; if(n>=3&&n<=10) return n+" أيام"; return n+" يوم"; }
 function chipInfo(d){
   if(d<0) return {cls:"exp",txt:"منتهية من "+fmtDays(-d)};
   if(d===0) return {cls:"exp",txt:"تنتهي النهارده"};
