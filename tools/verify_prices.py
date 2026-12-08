@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Laqta price re-verification, run by GitHub Actions.
+
+Reads the catalogue from apps/laqta/chunks/*.json, re-reads a rotating slice of
+product pages, and rewrites ONLY the rows whose price really changed. A failed
+read changes nothing; a removal needs two separate runs to agree the item is gone.
+
+Rules that must not be relaxed:
+- a wrong price is worse than a missing one, so every reader is store specific and
+  a marketplace page (several offers on one URL) is read offer by offer;
+- pct is always recomputed from the two prices, never taken from a badge;
+- history points are objects {"t": "...Z", "p": n}, ascending, one per change;
+- group member prices are resynced in the same commit (a stale card is a wrong price);
+- this script never touches sw.js or index.html; it drops a bump request instead.
+"""
+import json, os, re, subprocess, sys, time, collections, tempfile
+from datetime import datetime, timezone
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+APP = os.path.join(ROOT, 'apps', 'laqta')
+CH = os.path.join(APP, 'chunks')
+BUDGET = int(os.environ.get('LAQTA_BUDGET', '250'))
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'amazon')
+PRIORITY_ROWS = 40          # deepest discounts = what the home screen shows
+
+
+def now_iso():
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def fetch(url, timeout=20):
+    fd, tmp = tempfile.mkstemp(suffix='.html')
+    os.close(fd)
+    cmd = ['curl', '-sSL', '--http1.1', '-m', str(timeout), '-A', UA,
+           '-H', 'Accept-Language: ar-EG,ar;q=0.9', '-o', tmp, '-w', '%{http_code}', url]
+    try:
+        out = subprocess.run(cmd, capture_output=True, timeout=timeout + 5)
+        code = int(out.stdout.decode().strip()[-3:])
+    except Exception:
+        code = 0
+    body = ''
+    try:
+        with open(tmp, encoding='utf-8', errors='ignore') as f:
+            body = f.read()
+    except Exception:
+        pass
+    finally:
+        try:
+            os.unlink(tmp)
+        except Exception:
+            pass
+    return body, code
+
+
+def num(s):
+    m = re.search(r'([0-9]+(?:\.[0-9]+)?)', str(s).replace(',', ''))
+    return float(m.group(1)) if m else None
+
+
+def offer_prices(h, key):
+    """{offer_id: price} for marketplace pages, using the given price key."""
+    h2 = h.replace('\\', '')
+    pos = [m.start() for m in re.finditer(r'"offer_id":"', h2)]
+    out = {}
+    if pos:
+        for i, p in enumerate(pos):
+            seg = h2[p:pos[i + 1] if i + 1 < len(pos) else p + 8000]
+            oid = re.search(r'"offer_id":"([^"]+)"', seg)
+            m = re.search(r'"%s":([0-9.]+)' % key, seg)
+            if oid and m and float(m.group(1)) > 0:
+                out[oid.group(1)] = float(m.group(1))
+        return out
+    for m in re.finditer(r'"%s"\s*:\s*"?([0-9]+(?:\.[0-9]+)?)' % key, h2):
+        v = float(m.group(1))
+        if v > 0:
+            out[str(len(out))] = v
+    return out
+
+
+def read_price(store, body, url, old):
+    if store == 'btech':
+        off = offer_prices(body, 'final_price')
+        pin = re.search(r'offering_id=([0-9a-fA-F-]+)', url or '')
+        if pin and pin.group(1) in off:
+            return off[pin.group(1)]
+        vals = list(off.values())
+        if not vals:
+            return None
+        if any(abs(old - v) < 0.5 for v in vals):
+            return old
+        return vals[0]
+    if store == 'amazon':
+        off = offer_prices(body, 'priceAmount')
+        vals = list(off.values())
+        if not vals:
+            return None
+        if any(abs(old - v) < 0.5 for v in vals):
+            return old
+        distinct = {round(v, 2) for v in vals}
+        return vals[0] if len(distinct) == 1 else None
+    if store == 'rayashop':
+        m = re.search(r'\\?"price\\?":([0-9.]+),\\?"itemCondition', body)
+        return num(m.group(1)) if m else None
+    if store == 'dream2000':
+        m = re.search(r'\\?"price\\?":\{\\?"amount\\?":([0-9.]+)', body)
+        return num(m.group(1)) if m else None
+    if store == 'cairosales':
+        m = re.search(r'id="our_price_display"[^>]*content="([0-9.]+)"', body)
+        return num(m.group(1)) if m else None
+    return None
+
+
+def main():
+    man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
+    chunks = {}
+    rows = {}
+    for c in man['chunks']:
+        d = json.load(open(os.path.join(CH, c['f']), encoding='utf-8'))
+        chunks[c['f']] = d
+        for r in d:
+            rows[r['id']] = (c['f'], r)
+    state_path = os.path.join(APP, 'verify_state.json')
+    vstate = json.load(open(state_path, encoding='utf-8')) if os.path.exists(state_path) else {}
+    oos_path = os.path.join(APP, 'oos_state.json')
+    oos = json.load(open(oos_path, encoding='utf-8')) if os.path.exists(oos_path) else {}
+
+    jobs = []
+    seen = set()
+    # 1) the home screen: deepest real discounts first
+    discounted = [r for f, r in rows.values() if r.get('s') in DIRECT and (r.get('pct') or 0) > 0]
+    discounted.sort(key=lambda r: -(r.get('pct') or 0))
+    for r in discounted[:PRIORITY_ROWS]:
+        jobs.append(r); seen.add(r['id'])
+    # 2) rotating slice per store
+    for store in DIRECT:
+        mine = [r for f, r in rows.values() if r.get('s') == store and r['id'] not in seen]
+        if not mine:
+            continue
+        start = vstate.get(store, 0) % len(mine)
+        ordered = mine[start:] + mine[:start]
+        take = max(0, BUDGET - len(jobs))
+        quota = min(take, max(10, BUDGET // len(DIRECT)))
+        for r in ordered[:quota]:
+            jobs.append(r); seen.add(r['id'])
+        vstate[store] = start + min(quota, len(ordered))
+    jobs = jobs[:BUDGET]
+    print('jobs', len(jobs), dict(collections.Counter(r['s'] for r in jobs)))
+
+    stats = collections.defaultdict(collections.Counter)
+    changes, removals = [], []
+    for r in jobs:
+        s = r['s']
+        body, code = fetch(r['u'])
+        stats[s]['checked'] += 1
+        if code == 0 or code >= 500 or code in (403, 429):
+            stats[s]['failed'] += 1
+            continue
+        if code == 404:
+            prev = oos.get(r['id'], 0)
+            oos[r['id']] = prev + 1
+            if prev >= 1:
+                stats[s]['gone'] += 1
+                removals.append(r['id'])
+            else:
+                stats[s]['gone_candidate'] += 1
+            continue
+        p = read_price(s, body, r['u'], float(r['p'])) if body else None
+        if not p:
+            stats[s]['no_price'] += 1
+            continue
+        if abs(p - float(r['p'])) < 0.5:
+            stats[s]['same'] += 1
+            oos.pop(r['id'], None)
+            continue
+        stats[s]['changed'] += 1
+        changes.append({'id': r['id'], 'store': s, 'old': r['p'], 'new': p, 'chunk': rows[r['id']][0]})
+        oos.pop(r['id'], None)
+
+    report = {'at': now_iso(), 'jobs': len(jobs),
+              'stats': {k: dict(v) for k, v in stats.items()},
+              'changes': changes, 'removed': removals}
+    json.dump(report, open('/tmp/laqta_verify.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(json.dumps(report['stats'], ensure_ascii=False))
+    json.dump(oos, open(oos_path, 'w', encoding='utf-8'))
+    json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
+
+    if not changes and not removals:
+        print('nothing changed')
+        return 0
+
+    hist_path = os.path.join(APP, 'history.json')
+    hist = json.load(open(hist_path, encoding='utf-8'))
+    ts = now_iso()
+    touched = set()
+    shards = set()
+    for ch in changes:
+        fn, r = rows[ch['id']]
+        r['p'] = ch['new']
+        o = r.get('o')
+        if o and o > r['p']:
+            r['pct'] = round((o - r['p']) / o * 100)
+        else:
+            r.pop('o', None); r.pop('pct', None)
+        r['v'] = ts
+        pts = hist.setdefault(ch['id'], [])
+        if not (pts and abs(float(pts[-1]['p']) - ch['new']) < 0.001):
+            pts.append({'t': ts, 'p': ch['new']})
+        shards.add(ch['id'][:2])
+        touched.add(fn)
+    for rid in removals:
+        fn, r = rows[rid]
+        chunks[fn] = [x for x in chunks[fn] if x['id'] != rid]
+        touched.add(fn)
+
+    for fn in touched:
+        json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
+                  ensure_ascii=False, separators=(',', ':'))
+    json.dump(hist, open(hist_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    for p in shards:
+        sub = {k: v for k, v in hist.items() if k[:2] == p}
+        json.dump(sub, open(os.path.join(APP, 'hist', p + '.json'), 'w', encoding='utf-8'),
+                  ensure_ascii=False, separators=(',', ':'))
+
+    # manifest + idx, recounted from the chunk files
+    cat = collections.Counter(); store = collections.Counter(); plain = 0
+    plainStore = collections.Counter(); bandAll = collections.Counter()
+    bandStore = collections.defaultdict(collections.Counter); catStore = collections.defaultdict(collections.Counter)
+    total = 0; idx = {}
+    for c in man['chunks']:
+        d = chunks[c['f']]
+        c['n'] = len(d)
+        idx[c['f']] = [r['id'] for r in d]
+        for r in d:
+            total += 1
+            s = r.get('s'); cc = r.get('c')
+            cat[cc] += 1; store[s] += 1; catStore[s][cc] += 1
+            pct = r.get('pct') or 0
+            if pct <= 0:
+                plain += 1; plainStore[s] += 1
+            else:
+                b = 'b1' if pct < 25 else 'b2' if pct < 50 else 'b3' if pct < 75 else 'b4'
+                bandAll[b] += 1; bandStore[s][b] += 1
+    man['total'] = total
+    man['updated'] = datetime.now().astimezone().strftime('%Y-%m-%dT%H:%M+02:00')
+    man['counts']['cat'] = dict(cat); man['counts']['store'] = dict(store)
+    man['counts']['plain'] = plain; man['counts']['plainStore'] = dict(plainStore)
+    man['counts']['bandAll'] = dict(bandAll)
+    man['counts']['bandStore'] = {k: dict(v) for k, v in bandStore.items()}
+    man['counts']['catStore'] = {k: dict(v) for k, v in catStore.items()}
+    json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+    json.dump(idx, open(os.path.join(CH, 'idx.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+
+    # group cards must never show a price the row no longer has
+    rowsnow = {r['id']: r for fn in chunks for r in chunks[fn]}
+    import glob
+    for f in sorted(glob.glob(os.path.join(APP, 'grp', '*.json'))):
+        g = json.load(open(f, encoding='utf-8'))
+        ch = False
+        for m in g['members']:
+            r = rowsnow.get(m['id'])
+            if not r:
+                continue
+            if abs(float(r['p']) - float(m['p'])) > 0.001:
+                m['p'] = r['p']; ch = True
+            if r.get('o') is not None and m.get('o') != r.get('o'):
+                m['o'] = r.get('o'); ch = True
+        if ch:
+            g['members'].sort(key=lambda x: float(x['p']))
+            json.dump(g, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+    # the app is served through a service worker the builder owns: ask for a bump
+    json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total},
+              open(os.path.join(APP, 'bump_request.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    print('applied changes', len(changes), 'removed', len(removals), 'total', total)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
