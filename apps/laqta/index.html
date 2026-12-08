@@ -1631,7 +1631,12 @@ function vHome(){
     h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">بنجهّز العروض…</span></div>'+skel(6)+'</section>';
   }
   var offRows=(D.deals||[]).filter(function(d){return d.of&&d.of.length&&passStore(d);});
+  offRows.sort(function(a,b){var na=(a.of||[]).length,nb=(b.of||[]).length;if(nb!==na)return nb-na;return (Number(b.extra)||0)-(Number(a.extra)||0);});
   if(offRows.length)h+='<section class="sec"><div class="sec-h"><h2>عروض بشرط</h2><span class="sub">'+lqNum(offRows.length)+' عرض</span></div>'+grid(offRows.slice(0,8))+'</section>';
+  var _p50=(D.deals||[]).filter(function(d){return (d.pct||0)>=50&&passStore(d);});
+  if(_p50.length)h+='<section class="sec"><div class="sec-h"><h2>خصم ٥٠٪ وأكتر</h2><span class="sub">'+lqNum(_p50.length)+' عرض</span><a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(sortDeals(_p50,"pct").slice(0,10))+'</section>';
+  var _p35=(D.deals||[]).filter(function(d){return (d.pct||0)>=35&&passStore(d);});
+  if(_p35.length)h+='<section class="sec"><div class="sec-h"><h2>خصم ٣٥٪ وأكتر</h2><span class="sub">'+lqNum(_p35.length)+' عرض</span><a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(sortDeals(_p35,"pct").slice(0,10))+'</section>';
   var mild=pool.filter(function(d){return d.pct>0&&d.pct<3;});
   if(mild.length)h+='<section class="sec"><div class="sec-h"><h2>سعرها أقل من سعرها المعتاد</h2><span class="sub">'+mild.length+' عرض</span></div>'+grid(mild.slice(0,8))+'</section>';
   h+='<section class="sec"><div class="sec-h"><h2>عروض حصرية وكوبونات</h2><a class="more" href="#/coupons">افتح ›</a></div><div class="rows"><a class="row" href="#/coupons"><div class="ph" style="font-size:20px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#0f766e"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/></svg></div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">كوبونات المتاجر</div><div class="rp" style="font-size:12px;color:var(--ink2)">فحص يومي لأكواد المتاجر، والكود الشغال بيظهر لوحده</div></div><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink3);flex:none"><path d="M15 6l-6 6 6 6"/></svg></a></div></section>';
