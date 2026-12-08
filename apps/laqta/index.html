@@ -1693,6 +1693,31 @@ function grid(list,cap){
       if(_left<=0)return '';
       return '<div id="'+id+'w" style="text-align:center;margin:14px 0"><button type="button" class="btn-ghost" data-more="'+id+'">شوف المزيد ('+lqNum(_left)+(_st?' منتج':' عرض')+')</button></div>';})();
 }
+function progLineHtml(){return '<div class="sub" id="progline" style="font-size:12px;color:var(--ink2);margin:2px 2px 8px;display:none"></div>';}
+function viewTotal(){
+  var seg=parseHash().seg;
+  if(seg[0]==="s")return storeRowTotal(seg[1]);
+  if(seg[0]==="c"){
+    var c=CH&&CH.man&&CH.man.counts;if(!c)return null;
+    var id=seg[1]||"all";
+    if(id==="all")return (c.search&&typeof c.search.n==="number")?c.search.n:null;
+    var cn=(c.cat&&typeof c.cat[id]==="number")?c.cat[id]:null;
+    return (cn&&cn>0)?cn:null;
+  }
+  return null;
+}
+function paintProg(){
+  var el=document.getElementById("progline");if(!el)return;
+  var seg=parseHash().seg;
+  var ofq=(parseHash().params||{}).of;
+  if(!((seg[0]==="s")||(seg[0]==="c"))||ofq||state.offOnly||state.cmpOnly||state.minDisc>0){el.style.display="none";el.textContent="";return;}
+  var tot=viewTotal();
+  if(!tot){el.style.display="none";el.textContent="";return;}
+  var sh=document.querySelectorAll(".grid .card").length;
+  if(!sh||sh>=tot){el.style.display="none";el.textContent="";return;}
+  el.style.display="";
+  el.textContent="بتشوف "+lqNum(sh)+" من "+lqNum(tot);
+}
 function storeRowTotal(id){
   var c=CH&&CH.man&&CH.man.counts;if(!c||!id)return null;
   var so=c.storeOf&&c.storeOf[id];
@@ -1702,6 +1727,7 @@ function storeRowTotal(id){
 }
 function updMore(id){
   var g=GRIDS[id];if(!g)return;
+  try{paintProg();}catch(e){}
   var w=document.getElementById(id+"w");
   var _seg=parseHash().seg,_st=(_seg[0]==="s");
   var _tot=_st?storeRowTotal(_seg[1]):null;
@@ -2008,6 +2034,7 @@ function vCat(id,params){
         var n={pct:"أعلى خصم",cheap:"الأرخص",exp:"الأغلى",new:"الأحدث"}[s];
         return '<option value="'+s+'"'+(s===sort?" selected":"")+'>'+n+'</option>';
       }).join("")+'</select></div>';
+  h+=progLineHtml();
   if(ofq||state.offOnly)h+=ofChipsBar(ofq||"");
   if(state.cmpOnly&&!list.length)return h+'<div class="sub" style="font-size:13px;color:var(--ink2);margin:18px 2px 8px;text-align:center">مفيش مقارنة بين المتاجر في القسم ده.</div>'+
     '<div style="text-align:center;margin:14px 0"><a class="btn-ghost" href="#/c/all" style="padding:9px 16px;font-size:12.5px;text-decoration:none">شوف اللي فيه مقارنة ('+CMP.items.length+') ›</a></div>';
@@ -2310,6 +2337,7 @@ function vStore(id,params){
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(s.n)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+_sub+'</span></div>'+ofsec;
   if(ofq||state.offOnly)h+=ofChipsBar(ofq||"");
+  h+=progLineHtml();
   return h+grid(sortDeals(_rows,"pct"));
 }
 function ensureSearchPool(){
@@ -2645,6 +2673,7 @@ function renderInner(){
   SOFTGRID=(seg[0]==="c")?LASTGRID:null;
   armMore();
   armImgs();
+  try{paintProg();}catch(e){}
   if(SOFTGRID){var _want=Math.max(60,Math.min(PREVCARDS,MAXCARDS));PREVCARDS=0;scheduleFill(SOFTGRID,_want);}
   var P=window.__lqPerf;
   P.renderMs=Math.round((performance.now()-_t0)*10)/10;
