@@ -23,9 +23,14 @@ APP = os.path.join(ROOT, 'apps', 'laqta')
 CH = os.path.join(APP, 'chunks')
 BUDGET = int(os.environ.get('LAQTA_BUDGET', '380'))
 MIN_GAP = float(os.environ.get('LAQTA_MIN_GAP', '2.5'))   # seconds between requests, never faster
-DEADLINE_MIN = float(os.environ.get('LAQTA_DEADLINE_MIN', '14'))  # stop before the job timeout
+DEADLINE_MIN = float(os.environ.get('LAQTA_DEADLINE_MIN', '12'))  # reading window from this process's start
 JOB_BUDGET_MIN = float(os.environ.get('LAQTA_JOB_BUDGET_MIN', '20'))  # the workflow's timeout-minutes
-RETRY_MIN_LEFT = float(os.environ.get('LAQTA_RETRY_MIN_LEFT', '5'))   # a retry later than this keeps the first clock
+# time kept back after the last page read for rewriting the shards, rebuilding the index,
+# committing and pushing. Two rounds on 2026-12-08 were killed by the 20-minute job timeout
+# because reading was allowed to run to 18 minutes with a 4-minute index timeout behind it.
+SAFETY_MIN = float(os.environ.get('LAQTA_SAFETY_MIN', '4'))
+INDEX_TIMEOUT_S = int(os.environ.get('LAQTA_INDEX_TIMEOUT', '120'))
+INDEX_MIN_LEFT_S = int(os.environ.get('LAQTA_INDEX_MIN_LEFT', '150'))
 PROC_T0 = time.time()          # this process's start, used to tell a first attempt from a retry
 FRESH_H = float(os.environ.get('LAQTA_FRESH_H', '6'))      # a row this fresh is not re-read
 # one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
@@ -157,28 +162,24 @@ def plan_clock(cache, proc_t0):
     """Pick this process's reading clock.
 
     A rejected push makes the workflow reset to origin/main and run the script again inside
-    the same job. The cache then still holds the first attempt's t0, so the deadline has
-    already passed and the retry would push cached reads without fetching a single page.
-    If the job still has more than RETRY_MIN_LEFT minutes, the retry starts its own clock;
-    a later retry keeps the first clock and only re-applies what was already read.
+    the same job. That retry must NOT read pages again: it re-applies what the first attempt
+    already read and gets the commit out. Reading a second time is what ran two rounds past
+    the 20-minute job timeout on 2026-12-08 and lost them entirely.
     """
     if 'job_t0' not in cache:
         cache['job_t0'] = proc_t0
         cache['t0'] = proc_t0
         return 'first attempt'
+    cache['no_read'] = True
     left = (cache['job_t0'] + JOB_BUDGET_MIN * 60 - proc_t0) / 60.0
-    if cache['t0'] >= proc_t0 - 30:
-        return 'first attempt, clock already set'
-    if left > RETRY_MIN_LEFT:
-        cache['t0'] = proc_t0
-        cache['retry'] = int(cache.get('retry', 0)) + 1
-        return 'retry with %.1f min left in the job: fresh clock, reading again' % left
-    return 'retry with %.1f min left in the job: keeping the first clock, re-applying cached reads' % left
+    return 'retry with %.1f min left in the job: re-applying cached reads, no new requests' % left
 
 
 def reading_deadline(cache):
-    # never read past the job's own end: leave two minutes to commit, rebuild the index and push
-    return min(cache['t0'] + DEADLINE_MIN * 60, cache['job_t0'] + JOB_BUDGET_MIN * 60 - 120)
+    # never read past the job's own end: SAFETY_MIN is kept back for the shard rewrite,
+    # the index rebuild, the commit and the push
+    return min(cache['t0'] + DEADLINE_MIN * 60,
+               cache['job_t0'] + (JOB_BUDGET_MIN - SAFETY_MIN) * 60)
 
 
 def main():
@@ -191,6 +192,35 @@ def main():
         for r in d:
             rows[r['id']] = (c['f'], r)
     loaded = len(rows)
+    # Amazon is read by its own hourly trickle (apps/laqta/tools/amazon_trickle.py) because
+    # amazon.eg 503s the runner on bursts. That script no longer writes the catalogue: it
+    # drops what it read into amz_deltas.json and this script stays the only writer, so the
+    # chunks, the dsc shards, the manifest counts and the search index always move together.
+    amz_changes = []
+    amz_path = os.path.join(APP, 'amz_deltas.json')
+    if os.path.exists(amz_path):
+        try:
+            _d = json.load(open(amz_path, encoding='utf-8'))
+        except Exception:
+            _d = {}
+        for rid, v_ in (_d.get('prices') or {}).items():
+            if rid not in rows:
+                continue
+            try:
+                p_ = float(v_.get('p'))
+            except Exception:
+                continue
+            fn_, r_ = rows[rid]
+            if p_ <= 0 or abs(p_ - float(r_['p'])) < 0.5:
+                continue
+            amz_changes.append({'id': rid, 'store': r_.get('s'), 'old': r_['p'], 'new': p_, 'chunk': fn_})
+        if _d.get('prices'):
+            _d['prices'] = {}
+            try:
+                json.dump(_d, open(amz_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+            except Exception:
+                pass
+        print('amazon deltas', len(amz_changes), 'of', len(_d.get('prices') or {}) + len(amz_changes))
     state_path = os.path.join(APP, 'verify_state.json')
     vstate = json.load(open(state_path, encoding='utf-8')) if os.path.exists(state_path) else {}
     # oos_state.json is not in the workflow's commit paths, so the 404 counter lives in
@@ -236,6 +266,9 @@ def main():
             cache = {}
     cres = cache.setdefault('res', {})
     print('clock:', plan_clock(cache, PROC_T0))
+    NO_READ = bool(cache.get('no_read'))
+    if NO_READ:
+        print('retry: no new page reads this attempt')
 
     def stamp_age_h(r):
         v = r.get('v')
@@ -296,10 +329,11 @@ def main():
             jobs.append(r); seen.add(r['id'])
         vstate[store] = start + min(quota, len(ordered))
     jobs = jobs[:BUDGET]
-    print('jobs', len(jobs), dict(collections.Counter(r['s'] for r in jobs)))
+    if not NO_READ:
+        print('jobs', len(jobs), dict(collections.Counter(r['s'] for r in jobs)))
 
     stats = collections.defaultdict(collections.Counter)
-    changes, removals = [], []
+    changes, removals = list(amz_changes), []
     deadline = reading_deadline(cache)
     lock = threading.Lock()
     for rid, res in list(cres.items()):
@@ -319,6 +353,8 @@ def main():
     # one worker per store; each keeps MIN_GAP between its own requests, its own circuit
     # breaker and its own results, so one bad store cannot slow or stop the others
     by_store = collections.OrderedDict()
+    if NO_READ:
+        jobs = []                     # a retry only re-applies what the first attempt read
     for r in jobs:
         if r['id'] in cres:
             continue
@@ -415,7 +451,33 @@ def main():
     print(json.dumps(report['stats'], ensure_ascii=False))
     json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
 
+    def rebuild_index():
+        env2 = dict(os.environ)
+        env2['LAQTA_UP'] = CH
+        env2['LAQTA_DSC'] = os.path.join(APP, 'dsc')
+        try:
+            rr = subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_search.js'), '--write'],
+                                capture_output=True, text=True, timeout=INDEX_TIMEOUT_S, env=env2)
+            print('index rebuild rc=%s %s %s' % (rr.returncode, (rr.stdout or '').strip()[-300:],
+                                                (rr.stderr or '').strip()[-300:]))
+            return rr.returncode == 0
+        except Exception as e:
+            print('index rebuild failed:', e)
+            return False
+
     if not changes and not removals:
+        if vstate.get('_index_pending'):
+            left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
+            if left_s >= INDEX_MIN_LEFT_S and rebuild_index():
+                vstate.pop('_index_pending', None)
+                json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
+                json.dump({'at': now_iso(), 'changed': 0, 'removed': 0, 'total': man.get('total'),
+                           'index_rebuilt': True},
+                          open(os.path.join(APP, 'bump_request.json'), 'w', encoding='utf-8'),
+                          ensure_ascii=False)
+                print('deferred index rebuilt')
+            else:
+                print('index still deferred: %ds left in the job' % int(left_s))
         print('nothing changed')
         return 0
 
@@ -597,21 +659,21 @@ def main():
     # serve an old price and the app never sees a half-written index. The pair the manifest
     # pointed at before is kept, so nothing that still holds the old name gets a 404.
     idx_ok = None
-    if changes or removals:
-        env2 = dict(os.environ)
-        env2['LAQTA_UP'] = CH
-        env2['LAQTA_DSC'] = os.path.join(APP, 'dsc')
-        try:
-            rr = subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_search.js'), '--write'],
-                                capture_output=True, text=True, timeout=240, env=env2)
-            print('index rebuild rc=%s %s %s' % (rr.returncode, (rr.stdout or '').strip()[-300:],
-                                                (rr.stderr or '').strip()[-300:]))
-            idx_ok = rr.returncode == 0
-        except Exception as e:
-            print('index rebuild failed:', e)
+    if changes or removals or vstate.get('_index_pending'):
+        left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
+        if left_s < INDEX_MIN_LEFT_S:
+            print('index rebuild deferred: only %ds left in the job' % int(left_s))
             idx_ok = False
-        if not idx_ok:
+        else:
+            idx_ok = rebuild_index()
+        if idx_ok:
+            vstate.pop('_index_pending', None)
+        else:
+            # the next round rebuilds it even if no price moves again, so search can never
+            # stay on stale prices just because a round ran out of clock
+            vstate['_index_pending'] = True
             print('WARNING: search index NOT rebuilt - search prices are stale until it is')
+        json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
 
     # diagnostics only - see the module docstring: no cache bump is needed for prices
     json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total,

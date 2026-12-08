@@ -164,3 +164,21 @@ Removals are gated: a row leaves only when two separate rounds answer 404 for it
 - Push with the GitHub Git Data / Contents API using the repo-scoped token (`/tmp/gh_tok` in the agent sandbox). `git push --force` is forbidden.
 - Pages builds the commit; confirm the live manifest before reporting numbers.
 - Never mention commission or affiliate earnings to the owner, and never ask him to report anything.
+
+## 2026-12-08 13:55 — batch 1: round time budget + Amazon as a reader only
+
+**Why.** Two scheduled rounds (08:10, 09:36) were killed by the 20-minute job timeout and lost everything. `reading_deadline` allowed reading until `job_t0 + 18 min` with a 4-minute index timeout behind it, and a rejected push re-ran the whole script (fresh clock, reading again).
+
+**`tools/verify_prices.py` now:**
+- Reading stops at `min(t0 + LAQTA_DEADLINE_MIN (12), job_t0 + (20 - LAQTA_SAFETY_MIN (4)))` = 16 minutes after the job started at the latest.
+- A retry (push rejected, workflow resets and re-runs) **never reads again**: `plan_clock` sets `cache['no_read']`, the queue is emptied, and the cached reads are re-applied. It only writes and pushes.
+- The index rebuild has `LAQTA_INDEX_TIMEOUT` (120 s) instead of 240 s and is **deferred** when less than `LAQTA_INDEX_MIN_LEFT` (150 s) is left. A deferral sets `verify_state._index_pending`, and the next round rebuilds the index even if no price moved, so search can never sit on stale prices.
+- Measured on the real catalogue: `node tools/build_search.js --write` takes ~4 s (33,665 rows), so the index is not what eats the round; the reading window was.
+
+**Amazon is a reader only.** `apps/laqta/tools/amazon_trickle.py` no longer writes chunks, the manifest or `sw.js`. It writes `apps/laqta/amz_deltas.json` (`{at, prices:{id:{p,o}}, oos:[ids]}`) and `apps/laqta/amz_state.json` (`{seen:{id:iso}, oos:{id:{n,last}}}`). `verify_prices.py` applies the prices at the start of its next round and is the only writer of the catalogue, so chunks, dsc shards, manifest counts and the search index always move in one commit. It also means Amazon price changes now reach the dsc shards and `counts.search`, which the old trickle never updated.
+- The trickle used to bump `sw.js` (builder-owned) and rewrite the manifest with only part of the counts; both are gone.
+- The trickle advances its queue with `amz_state.seen` because a row's own `v` is now stamped by `verify_prices.py`, not by the trickle.
+
+**Amazon workflow.** The commit step rebases on `origin/main` and retries the push up to 4 times (20 s apart). Before this, all five runs on 2026-12-08 failed at that step in about one second, after 18 minutes of successful reading.
+
+**Files in this batch:** `tools/verify_prices.py`, `apps/laqta/tools/amazon_trickle.py`, `apps/laqta/amz_deltas.json` (new, empty), `apps/laqta/amz_state.json` (new, empty), `.github/workflows/laqta-amazon.yml`, `.github/workflows/laqta-deals.yml` (adds `amz_deltas.json` to the commit paths). The two workflow files need a token with the `workflow` scope.
