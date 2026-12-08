@@ -425,7 +425,7 @@ var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون",carref
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور",spinneys:"سبينس",kenzz:"كنز","2b":"٢ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;
   var _i=String(d.id||"");if(d.s==="amazon"&&/^a[A-Z0-9]{10}$/.test(_i))return "https://www.amazon.eg/dp/"+_i.slice(1);var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
-var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, storeColor={}, state={saved:[],cmp:[],seen:[],notif:false,pushOn:false,lastNotif:0,lastPrices:{},alerts:{},alerted:{},disc:[],watch:[],store:[],ofTy:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false};
+var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, storeColor={}, state={saved:[],cmp:[],seen:[],notif:false,pushOn:false,lastNotif:0,lastPrices:{},alerts:{},alerted:{},disc:[],watch:[],store:[],ofTy:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false,ofExp:false};
 var view=document.getElementById("view");
 
 /* ---------- storage ---------- */
@@ -2351,6 +2351,16 @@ function loadStoreDeals(id){
     }
   })();
 }
+function ofToggle(list){
+  if(!list||!list.length)return '';
+  var open=!!state.ofExp;
+  return '<div class="oftog" style="margin:4px 2px 10px">'+
+    '<button type="button" class="btn-ghost" data-ofexp="1" aria-expanded="'+(open?'true':'false')+'" style="width:100%;justify-content:center">'+
+      (open?'اقفل عروض المتجر':'شوف عروض المتجر ('+lqNum(list.length)+')')+
+    '</button>'+
+    (open?'<div class="ofrow" style="margin-top:10px">'+list.map(offerCard).join("")+'</div>':'')+
+  '</div>';
+}
 function vStore(id,params){
   params=params||{};
   var ofq=params.of||"";
@@ -2361,7 +2371,7 @@ function vStore(id,params){
     loadOffers();
     loadStoreDeals(id);
     var ofs0=offerList(id);
-    var sec0=ofs0.length?('<section class="sec"><div class="sec-h"><h2>عروض إضافية</h2><span class="sub">'+ofs0.length+'</span></div><div class="ofrow">'+ofs0.map(offerCard).join("")+'</div></section>'):'';
+    var sec0=ofToggle(ofs0);
     var _so0=(CH.man&&CH.man.counts&&CH.man.counts.storeOf&&CH.man.counts.storeOf[id])||null;
     var cnt=(_so0&&typeof _so0.total==="number")?_so0.total:(((CH.man&&CH.man.counts&&CH.man.counts.store&&CH.man.counts.store[id])||0));
     return '<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(storeName[id])+'</h2>'+
@@ -2371,7 +2381,7 @@ function vStore(id,params){
   var s={n:storeName[id]||id};
   loadOffers();
   var ofs=offerList(id);
-  var ofsec=ofs.length?('<section class="sec"><div class="sec-h"><h2>عروض إضافية</h2><span class="sub">'+ofs.length+'</span></div><div class="ofrow">'+ofs.map(offerCard).join("")+'</div></section>'):'';
+  var ofsec=ofToggle(ofs);
   var _ofOk=function(d){if(ofq==="any")return ofList(d).length>0;if(ofq)return ofHas(d,ofq);if(state.offOnly)return ofList(d).length>0;return true;};
   var _rows=list.filter(_ofOk);
   var _sd=list.filter(function(d){return (Number(d.pct)||0)>0;}).length;
@@ -2843,6 +2853,8 @@ document.addEventListener("click",function(e){
     if(k==="clear")state.disc=[];
     else{var i=state.disc.indexOf(k);if(i>-1)state.disc.splice(i,1);else state.disc.push(k);}
     saveState();paintChips();render();return;}
+  var oe=e.target.closest("[data-ofexp]");
+  if(oe){e.preventDefault();e.stopPropagation();state.ofExp=!state.ofExp;try{render();}catch(x){}return;}
   var cl=e.target.closest("[data-copylink]");
   if(cl){e.preventDefault();e.stopPropagation();
     var oid=cl.getAttribute("data-copylink")||"";
