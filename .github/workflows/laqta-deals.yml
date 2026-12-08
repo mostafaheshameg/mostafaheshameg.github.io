@@ -20,38 +20,37 @@ jobs:
       - name: Re-verify prices and commit
         run: |
           set -u
-          PATHS="apps/laqta/chunks apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json apps/laqta/amz_deltas.json apps/laqta/seen.json"
-          SHELL_FILES="apps/laqta/index.html apps/laqta/sw.js"
+          PATHS="apps/laqta/chunks apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json apps/laqta/amz_deltas.json apps/laqta/seen.json apps/laqta/incoming"
           git config user.name "laqta-bot"
           git config user.email "actions@users.noreply.github.com"
-          for attempt in 1 2; do
-            if [ "$attempt" = "2" ]; then
-              echo "retry: reset to origin/main and recompute"
-              git fetch origin main
-              if ! git diff --quiet HEAD -- $SHELL_FILES; then
-                echo "STOP: local edits to index.html/sw.js would be lost by reset --hard"
-                exit 1
-              fi
-              for f in $SHELL_FILES; do
-                if ! git cat-file -e origin/main:$f 2>/dev/null; then
-                  echo "STOP: $f is missing from origin/main"
-                  exit 1
-                fi
-              done
-              git reset --hard origin/main
+          # a crash here must be red, not a silent green "no change"
+          if ! python tools/verify_prices.py; then
+            echo "STOP: tools/verify_prices.py failed"
+            exit 1
+          fi
+          git add -A -- $PATHS
+          if git diff --cached --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          git commit -m "chore(laqta): scheduled price re-verify"
+          # the round takes minutes, so main has usually moved by now. Replay our commit on
+          # top of the newer main instead of recomputing: the prices are already correct.
+          for attempt in 1 2 3 4 5; do
+            if ! git fetch --quiet origin main; then
+              echo "fetch failed on attempt $attempt"; sleep $((attempt * 10)); continue
             fi
-            python tools/verify_prices.py
-            git add -A -- $PATHS
-            if git diff --cached --quiet; then
-              echo "no change on attempt $attempt"
-              exit 0
+            if ! git rebase origin/main; then
+              echo "STOP: rebase conflict on attempt $attempt"
+              git rebase --abort || true
+              exit 1
             fi
-            git commit -m "chore(laqta): scheduled price re-verify"
             if git push origin HEAD:main; then
               echo "pushed on attempt $attempt"
               exit 0
             fi
             echo "push rejected on attempt $attempt"
+            sleep $((attempt * 10))
           done
-          echo "push rejected twice - stopping"
+          echo "STOP: push rejected after 5 attempts"
           exit 1
