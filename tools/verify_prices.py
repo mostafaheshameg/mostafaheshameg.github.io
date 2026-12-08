@@ -86,9 +86,9 @@ RE_EXTRA_COUPON = RE_EXTRA[-4:-1]
 AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b',
           'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire', 'spinneys',
-          'carrefour', 'kenzz')
+          'carrefour', 'kenzz', 'raneen')
 # the letter a store's generated row id starts with, when it is not just the first letter
-STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz'}
+STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz', 'raneen': 'rn'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
 # who a product is for. Only words the store itself prints in the title or the URL slug
@@ -1704,7 +1704,8 @@ def main():
     known = {x['id']: x for x in (man.get('stores') or []) if isinstance(x, dict) and x.get('id')}
     added = {'spinneys': ('سبينس', 'https://www.spinneys.com', '#0a6b3d'),
              'carrefour': ('كارفور', 'https://www.carrefouregypt.com', '#004e9e'),
-             'kenzz': ('كنز', 'https://kenzz.com', '#0f766e')}
+             'kenzz': ('كنز', 'https://kenzz.com', '#0f766e'),
+             'raneen': ('رنين', 'https://www.raneen.com/ar', '#7c3aed')}
     stores_out = []
     for s_ in sorted(store):
         m_ = dict(known.get(s_) or {})
