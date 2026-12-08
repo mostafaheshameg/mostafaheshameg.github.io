@@ -16,7 +16,7 @@ Rules that must not be relaxed:
   written for diagnostics only and is NOT a signal the builder has to act on.
 """
 import json, os, re, subprocess, sys, time, collections, tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 APP = os.path.join(ROOT, 'apps', 'laqta')
@@ -245,7 +245,8 @@ def main():
                 b = 'b1' if pct < 25 else 'b2' if pct < 50 else 'b3' if pct < 75 else 'b4'
                 bandAll[b] += 1; bandStore[s][b] += 1
     man['total'] = total
-    man['updated'] = datetime.now().astimezone().strftime('%Y-%m-%dT%H:%M+02:00')
+    # the app shows this string as Cairo time; the runner is UTC, so build it from UTC+2
+    man['updated'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
     man['counts']['cat'] = dict(cat); man['counts']['store'] = dict(store)
     man['counts']['plain'] = plain; man['counts']['plainStore'] = dict(plainStore)
     man['counts']['bandAll'] = dict(bandAll)
