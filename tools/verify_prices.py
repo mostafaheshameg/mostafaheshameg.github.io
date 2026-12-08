@@ -1672,6 +1672,8 @@ def main():
     of_ty = collections.Counter()
     of_coupon = 0
     of_camp = collections.Counter()
+    of_disc = collections.Counter()
+    of_disc_all = 0
     for c_ in man['chunks']:
         for r_ in chunks[c_['f']]:
             # a campaign (raya's bank / flash lines) is an offer even when the card carries no
@@ -1683,14 +1685,25 @@ def main():
             if not isinstance(offs, list) or not offs:
                 continue
             of_total += 1
+            row_types = set()
             for b_ in offs:
                 if not isinstance(b_, dict):
                     continue
                 ty_ = str(b_.get('ty') or '')
                 if ty_:
                     of_ty[ty_] += 1
+                    row_types.add(ty_)
                 if ty_ == 'extra' and 'كود' in str(b_.get('cond') or ''):
                     of_coupon += 1
+            if camp_:
+                row_types.add(camp_)
+            # a row can carry a condition and still have no discount (the badge is the offer,
+            # the price may never have had an old price), so the app needs both numbers: how
+            # many rows have an offer at all, and how many of those actually show a discount
+            if (r_.get('pct') or 0) > 0:
+                of_disc_all += 1
+                for t_ in row_types:
+                    of_disc[t_] += 1
     # the bank line is the same rows as the «عرض بنكي» badge, so ofType carries two dimensions
     # on purpose: every key is a line the app prints, and each number is the rows behind it.
     # ofCampaign keeps the campaign counts alone for anything that needs them pure.
@@ -1704,6 +1717,8 @@ def main():
     man['counts']['ofType'] = dict(of_ty)
     man['counts']['ofCoupon'] = of_coupon
     man['counts']['ofCampaign'] = dict(of_camp)
+    man['counts']['ofDisc'] = dict(of_disc)
+    man['counts']['ofDiscAll'] = of_disc_all
     print('offer conditions:', of_total, 'rows', dict(of_ty), '| coupon-based', of_coupon)
 
     # per-store discount shards: dsc/<store>-<n>.json, only rows with a real discount
