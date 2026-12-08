@@ -1333,8 +1333,8 @@ function countOf(c){
       if(!miss)return n;
     } else if(state.all){
       if(C.cat&&typeof C.cat[c]==="number")return C.cat[c];
-    } else if(C.catDisc&&typeof C.catDisc[c]==="number"){
-      return C.catDisc[c];
+    } else if(C.cat&&typeof C.cat[c]==="number"){
+      return C.cat[c];
     }
   }
   if(catDone(c)){CATPIN[c]=exactList().filter(function(d){return d.c===c;}).length;return CATPIN[c];}
@@ -1602,7 +1602,10 @@ function moreGrid(id,manual){
 }
 var SOFTT=0;
 function catRows(id){
-  return state.cmpOnly?cmpListFor(id):D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&passAll(d);});
+  if(state.cmpOnly)return cmpListFor(id);
+  var _ofq=(parseHash().params||{}).of;
+  var _all=(id!=="all")&&!(state.minDisc>0)&&!state.offOnly&&!_ofq;
+  return D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&(_all?true:passAll(d));});
 }
 function refreshList(g){
   if(!g.dirty||g.cat===null||g.cat===undefined)return;
@@ -1806,7 +1809,8 @@ function vCat(id,params){
   var sort=params.sort||"pct";
   var ofq=params.of||"";
   var ofOk=function(d){if(!ofq)return true;if(ofq==="any")return ofList(d).length>0;return ofHas(d,ofq);};
-  var list=state.cmpOnly?cmpListFor(id):D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&(ofq?ofOk(d):passAll(d));});
+  var _catAll=(id!=="all")&&!(state.minDisc>0)&&!ofq;
+  var list=state.cmpOnly?cmpListFor(id):D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&(ofq?ofOk(d):(_catAll?true:passAll(d)));});
   var claim=(id==="all")?manTotalCount():catalogCountOf(id);
   var loadedRows=D.deals.filter(function(d){return id==="all"||d.c===id;}).length;
   var _failed=!!(CH.fail&&(CH.fail[id]||(id==="all"&&Object.keys(CH.fail).length)));
@@ -1814,7 +1818,8 @@ function vCat(id,params){
   var _fetched=scopeFetched(id);
   var _missN=scopeMissed(id)?1:0;
   var _discN=list.filter(function(d){return (Number(d.pct)||0)>0;}).length;
-  var _subN=list.length?(lqNum(list.length)+' عرض متاح'+(_discN<list.length?' · '+lqNum(_discN)+' عرض عليه خصم':'')):(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…'));
+  var _totN=_catAll?countOf(id):list.length;
+  var _subN=_totN?(lqNum(_totN)+(_catAll?' منتج':' عرض متاح')+(_discN<_totN?' · '+lqNum(_discN)+' عرض عليه خصم':'')):(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…'));
   var title=(ofq?(ofq==="any"?"عروض بشرط":(OFTY[ofq]?OFTY[ofq].l:"عروض بشرط")):(id==="all"?"كل العروض":(catName[id]||"قسم")));
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(state.cmpOnly?lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة":_subN)+'</span>'+
