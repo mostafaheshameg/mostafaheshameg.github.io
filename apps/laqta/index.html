@@ -827,15 +827,8 @@ function storeCounts(){
     return m;
   }
   if(CH.man){
-    var bs=CH.man.counts&&CH.man.counts.bandStore;
-    if(bs&&Object.keys(bs).length){
-      var out={};
-      Object.keys(bs).forEach(function(s){var t=0,b=bs[s]||{};Object.keys(b).forEach(function(k){t+=b[k];});out[s]=t;});
-      return out;
-    }
-    var st=(CH.man.counts&&CH.man.counts.store)||{},pl=(CH.man.counts&&CH.man.counts.plainStore)||{},tot={};
-    Object.keys(st).forEach(function(k){tot[k]=(st[k]||0)+(pl[k]||0);});
-    return tot;
+    var st=(CH.man.counts&&CH.man.counts.store)||{};
+    if(Object.keys(st).length)return st;
   }
   var m2={};for(var i=0;i<D.deals.length;i++){var k=D.deals[i].s;m2[k]=(m2[k]||0)+1;}return m2;}
 function passDisc(d){return (d.pct||0)>=state.minDisc;}
@@ -914,7 +907,15 @@ function regCmpItems(){
   });
 }
 function plainCount(){return (CH&&CH.man&&CH.man.counts&&CH.man.counts.plain)||0;}
+function storeSplit(){
+  var c=CH&&CH.man&&CH.man.counts;
+  if(!c||!c.store||!state.store.length)return null;
+  var tot=0,pl=0,ps=c.plainStore||{};
+  state.store.forEach(function(s){tot+=(c.store[s]||0);pl+=(ps[s]||0);});
+  return {tot:tot,pl:pl};
+}
 function scopeCounts(){
+  var _ss=storeSplit();if(_ss)return {tot:_ss.tot,pl:_ss.pl,stores:state.store.length};
   if(CH&&CH.man&&catDone("all")&&!state.minDisc){
     var _d=rowsFor(false),_t=rowsFor(true);
     return {tot:_t,pl:_t-_d,stores:state.store.length||Object.keys(storeCounts()).length};
@@ -1680,8 +1681,8 @@ function vHome(){
   if(CH.man&&((_sdh&&_sdh.missed>0)||(CH.miss&&Object.keys(CH.miss).length)))h+='<div class="legal" style="margin:0 2px 12px;display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0;font-size:12px;color:var(--ink2)">'+((_sdh&&_sdh.missed>0)?"في جزء من العروض مجاش، فالكروت أقل من العدد.":"بعض العروض مجتش، فالأرقام أقل من الحقيقة.")+'</div><button type="button" class="btn-ghost" data-retry="1" style="padding:5px 14px;font-size:11.5px">حاول تاني</button></div>';
   if(cmpReady())h+=cmpStrip();
   if(pool.length){
-    h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+(_sc.tot-_sc.pl)+' عرض متاح</span>'+
-       '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(top.slice(1,13))+'</section>';
+    h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+(function(){var _ss=storeSplit(),_t=_ss?_ss.tot:_sc.tot,_p=_ss?_ss.pl:_sc.pl,_all=(state.store.length||state.all)&&!state.minDisc&&!state.offOnly;return (_all&&_p>0)?(lqNum(_t)+' منتج · '+lqNum(_t-_p)+' عرض عليه خصم'):(lqNum(_t-_p)+' عرض متاح');})()+'</span>'+
+       '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+(((state.store.length||state.all)&&!state.minDisc&&!state.offOnly)?grid(top.slice(1),11):grid(top.slice(1,13)))+'</section>';
   }else if(scopeMissed("all")){
     h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2></div>'+
       '<div style="text-align:center;padding:22px 14px"><div style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:12px">تعذر تحميل العروض — وصلنا '+lqNum(pool.length)+' عرض من '+lqNum(scopeClaim("all"))+'.</div>'+
