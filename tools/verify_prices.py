@@ -24,7 +24,7 @@ CH = os.path.join(APP, 'chunks')
 BUDGET = int(os.environ.get('LAQTA_BUDGET', '160'))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'amazon')
+DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'amazon', 'hyperone')
 PRIORITY_ROWS = 40          # deepest discounts = what the home screen shows
 
 
@@ -81,6 +81,31 @@ def offer_prices(h, key):
     return out
 
 
+def nuxt_price(h):
+    """hyperone (Nuxt/devalue): the page embeds a flat array and objects hold
+    indices into it. The first "price" in the HTML belongs to a related item,
+    so resolve the product object instead of regexing the first number."""
+    import json as _json
+    m = re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>', h, re.S)
+    if not m:
+        return None
+    try:
+        arr = _json.loads(m.group(1))
+    except Exception:
+        return None
+    for v in arr:
+        if not isinstance(v, dict) or 'price' not in v:
+            continue
+        if 'sku' not in v and 'name' not in v:
+            continue
+        p = v['price']
+        if isinstance(p, int) and 0 <= p < len(arr):
+            p = arr[p]
+        if isinstance(p, (int, float)) and p > 0:
+            return round(float(p), 2)
+    return None
+
+
 def read_price(store, body, url, old):
     if store == 'btech':
         off = offer_prices(body, 'final_price')
@@ -108,6 +133,8 @@ def read_price(store, body, url, old):
     if store == 'dream2000':
         m = re.search(r'\\?"price\\?":\{\\?"amount\\?":([0-9.]+)', body)
         return num(m.group(1)) if m else None
+    if store == 'hyperone':
+        return nuxt_price(body)
     if store == 'cairosales':
         m = re.search(r'id="our_price_display"[^>]*content="([0-9.]+)"', body)
         return num(m.group(1)) if m else None
