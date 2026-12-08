@@ -1176,6 +1176,26 @@ function isOOS(d){
 }
 var OFTY={extra:{l:"خصم إضافي",c:"#0f766e"},qty:{l:"عرض كمية",c:"#7c3aed"},spend:{l:"خصم على إجمالي السلة",c:"#b45309"},install:{l:"تقسيط بدون فوائد",c:"#1d4ed8"},code:{l:"كوبون تلقائي",c:"#0e7490"}};
 function ofType(o){return OFTY[o&&o.ty]||{l:"عرض",c:"#334155"};}
+var OF_WL=["extra","install","qty","bank"];
+function ofTypeManifest(){var c=CH&&CH.man&&CH.man.counts;return (c&&c.ofType)||null;}
+function ofTyCount(k){
+  var t=ofTypeManifest();
+  if(!state.store.length&&t&&OF_WL.indexOf(k)>=0&&typeof t[k]==="number"&&t[k]>0)return t[k];
+  var n=0;try{var L=D.deals||[];for(var i=0;i<L.length;i++){if(state.store.length&&!passStore(L[i]))continue;var os=ofList(L[i]);for(var j=0;j<os.length;j++)if(os[j].ty===k){n++;break;}}}catch(e){}
+  return n;
+}
+function ofTotalCount(){
+  var c=CH&&CH.man&&CH.man.counts;
+  if(!state.store.length&&c&&typeof c.ofTotal==="number"&&c.ofTotal>0)return c.ofTotal;
+  var n=0;try{var L=D.deals||[];for(var i=0;i<L.length;i++){if(state.store.length&&!passStore(L[i]))continue;if(ofList(L[i]).length)n++;}}catch(e){}
+  return n;
+}
+function ofChipsBar(activeKey){
+  var h='<div class="ofchips"><a class="chip'+(activeKey==="any"?" on":"")+'" href="#/c/all?of=any">الكل<span class="n">'+lqNum(ofTotalCount())+'</span></a>';
+  Object.keys(OFTY).forEach(function(k){var n=ofTyCount(k);if(!n)return;
+    h+='<a class="chip'+(activeKey===k?" on":"")+'" href="#/c/all?of='+k+'">'+esc(OFTY[k].l)+'<span class="n">'+lqNum(n)+'</span></a>';});
+  return h+'</div>';
+}
 var OFALIAS={extra:"extra",discount:"extra",coupon:"code",promo:"code",code:"code",qty:"qty",quantity:"qty",min:"spend",spend:"spend",minspend:"spend",install:"install",installment:"install",installments:"install"};
 function ofNorm(o){
   if(o==null)return null;
@@ -1741,17 +1761,11 @@ function vHome(){
   }
   var offAll=(D.deals||[]).filter(function(d){return ofList(d).length&&passStore(d);});
   state.ofTy=state.ofTy||[];
-  var ofc={};
-  offAll.forEach(function(d){ofList(d).forEach(function(o){ofc[o.ty]=(ofc[o.ty]||0)+1;});});
-  var _oct=(CH&&CH.man&&CH.man.counts&&CH.man.counts.ofType)||null;
-  var OFTYPES=["extra","install","qty","bank"];
-  var ofTyCount=function(k){if(_oct&&OFTYPES.indexOf(k)>=0&&typeof _oct[k]==="number"&&_oct[k]>0)return _oct[k];return ofc[k]||0;};
-  var _ofTot=(!state.store.length&&CH&&CH.man&&CH.man.counts&&typeof CH.man.counts.ofTotal==="number"&&CH.man.counts.ofTotal>0)?CH.man.counts.ofTotal:offAll.length;
+  var _ofTot=ofTotalCount();
   var offRows=offAll;
   offRows.sort(function(a,b){var na=ofList(a).length,nb=ofList(b).length;if(nb!==na)return nb-na;return (Number(b.extra)||0)-(Number(a.extra)||0);});
   if(offAll.length){
-    var ofchips='<div class="ofchips"><a class="chip" href="#/c/all?of=any">الكل<span class="n">'+lqNum(_ofTot)+'</span></a>'+
-      Object.keys(OFTY).filter(function(k){return ofTyCount(k)>0;}).map(function(k){return '<a class="chip" href="#/c/all?of='+k+'">'+esc(OFTY[k].l)+'<span class="n">'+lqNum(ofTyCount(k))+'</span></a>';}).join("")+'</div>';
+    var ofchips=ofChipsBar("");
     h+='<section class="sec"><div class="sec-h"><h2>عروض بشرط</h2><span class="sub">'+lqNum(_ofTot)+' عرض</span><a class="more" href="#/c/all?of=any">الكل ›</a></div>'+ofchips+(offRows.length?grid(offRows.slice(0,8)):'<div class="msg"><b>مفيش عروض بالشروط المختارة</b>شيل شرط من اللي فوق أو اختار شرط تاني.</div>')+'</section>';
   }
   var _p50=(D.deals||[]).filter(function(d){return (d.pct||0)>=50&&passStore(d);});
@@ -1842,6 +1856,7 @@ function vCat(id,params){
         var n={pct:"أعلى خصم",cheap:"الأرخص",exp:"الأغلى",new:"الأحدث"}[s];
         return '<option value="'+s+'"'+(s===sort?" selected":"")+'>'+n+'</option>';
       }).join("")+'</select></div>';
+  if(ofq)h+=ofChipsBar(ofq);
   if(state.cmpOnly&&!list.length)return h+'<div class="sub" style="font-size:13px;color:var(--ink2);margin:18px 2px 8px;text-align:center">مفيش مقارنة بين المتاجر في القسم ده.</div>'+
     '<div style="text-align:center;margin:14px 0"><a class="btn-ghost" href="#/c/all" style="padding:9px 16px;font-size:12.5px;text-decoration:none">شوف اللي فيه مقارنة ('+CMP.items.length+') ›</a></div>';
   if(!state.cmpOnly&&CH.man){
