@@ -21,7 +21,10 @@ from datetime import datetime, timezone, timedelta
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 APP = os.path.join(ROOT, 'apps', 'laqta')
 CH = os.path.join(APP, 'chunks')
-BUDGET = int(os.environ.get('LAQTA_BUDGET', '160'))
+BUDGET = int(os.environ.get('LAQTA_BUDGET', '380'))
+MIN_GAP = float(os.environ.get('LAQTA_MIN_GAP', '2.5'))   # seconds between requests, never faster
+DEADLINE_MIN = float(os.environ.get('LAQTA_DEADLINE_MIN', '17'))  # stop before the job timeout
+FRESH_H = float(os.environ.get('LAQTA_FRESH_H', '6'))      # a row this fresh is not re-read
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'amazon', 'hyperone')
@@ -155,14 +158,38 @@ def main():
     oos_path = os.path.join(APP, 'oos_state.json')
     oos = json.load(open(oos_path, encoding='utf-8')) if os.path.exists(oos_path) else {}
 
+    def stamp_age_h(r):
+        v = r.get('v')
+        if not v:
+            return 1e6
+        try:
+            d = datetime.strptime(v, '%Y-%m-%dT%H:%M%z')
+        except Exception:
+            try:
+                d = datetime.strptime(v.replace('Z', '+0000'), '%Y-%m-%dT%H:%M%z')
+            except Exception:
+                return 1e6
+        return (datetime.now(timezone.utc) - d).total_seconds() / 3600.0
+
+    def is_offer(r):
+        o, p = r.get('o'), r.get('p')
+        try:
+            return bool(o) and bool(p) and float(o) > float(p)
+        except Exception:
+            return False
+
     jobs = []
     seen = set()
-    # 1) the home screen: deepest real discounts first
-    discounted = [r for f, r in rows.values() if r.get('s') in DIRECT and (r.get('pct') or 0) > 0]
-    discounted.sort(key=lambda r: -(r.get('pct') or 0))
-    for r in discounted[:PRIORITY_ROWS]:
+    # 1) every offer that has not been re-read for FRESH_H hours, most important first:
+    #    deepest real discount, then the most expensive, then the rest. A row read
+    #    inside FRESH_H is skipped so the queue always moves forward.
+    stale = [r for f, r in rows.values() if is_offer(r) and stamp_age_h(r) >= FRESH_H]
+    stale.sort(key=lambda r: (-(r.get('pct') or 0), -float(r.get('p') or 0)))
+    for r in stale:
+        if len(jobs) >= BUDGET:
+            break
         jobs.append(r); seen.add(r['id'])
-    # 2) rotating slice per store
+    # 2) rotating slice of everything else (no discount, or recently read), per store
     for store in DIRECT:
         mine = [r for f, r in rows.values() if r.get('s') == store and r['id'] not in seen]
         if not mine:
@@ -179,9 +206,19 @@ def main():
 
     stats = collections.defaultdict(collections.Counter)
     changes, removals = [], []
+    t0 = time.time()
+    deadline = t0 + DEADLINE_MIN * 60
+    last = 0.0
     for r in jobs:
         s = r['s']
+        if time.time() > deadline:
+            print('deadline reached, stopping early')
+            break
+        gap = time.time() - last
+        if gap < MIN_GAP:
+            time.sleep(MIN_GAP - gap)
         body, code = fetch(r['u'])
+        last = time.time()
         stats[s]['checked'] += 1
         if code == 0 or code >= 500 or code in (403, 429):
             stats[s]['failed'] += 1
