@@ -142,6 +142,30 @@ def availability_says_oos(html):
     return False
 
 
+def price_from_core(blk):
+    """The buybox price as amazon.eg renders it today.
+
+    It is not the `priceAmount` JSON any more: the card carries whole + fraction spans
+    inside corePriceDisplay_desktop_feature_div, and priceAmount sits ~60,000 chars away in
+    a script blob. Looking only for priceAmount is why pages that showed a price came back
+    as 'noprice'.
+    """
+    m = re.search(r'class="a-price-whole"[^>]*>\s*([0-9][0-9.,]*)', blk)
+    if not m:
+        return None
+    whole = m.group(1).replace(',', '').rstrip('.')
+    if not whole:
+        return None
+    frac = ''
+    mf = re.search(r'class="a-price-fraction"[^>]*>\s*([0-9]{1,2})', blk[m.end():m.end() + 400])
+    if mf:
+        frac = mf.group(1)
+    try:
+        return float(whole + ('.' + frac if frac else ''))
+    except ValueError:
+        return None
+
+
 def parse(html):
     if 'api-services-support@amazon' in html or 'Robot Check' in html:
         return ('blocked', None, None)
@@ -149,10 +173,15 @@ def parse(html):
     i = html.find('id="corePriceDisplay_desktop_feature_div"')
     if i > 0:
         seg = html[i:i + 8000]
-    m = re.search(r'"priceAmount":([0-9.]+)', seg)
-    if not m:
+    # the rendered spans first, the old JSON as a fallback; the spans are only trusted inside
+    # the core block, so a carousel price can never be read as the product's own
+    price = price_from_core(seg) if i > 0 else None
+    if price is None:
+        m = re.search(r'"priceAmount":([0-9.]+)', seg)
+        if m:
+            price = float(m.group(1))
+    if price is None:
         return ('oos' if availability_says_oos(html) else 'noprice', None, None)
-    price = float(m.group(1))
     old = None
     j = html.find('apex-basisprice-value')
     if j > 0:
