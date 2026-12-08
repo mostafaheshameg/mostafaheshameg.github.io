@@ -338,7 +338,7 @@ header.top{background:rgba(13,16,19,.9)}
     <button class="fbtn" id="fbtn" aria-label="ضبط أقل خصم"><svg viewBox="0 0 24 24"><use href="#i-set"/></svg></button>
   </div>
   <nav class="chips" id="chips" aria-label="الأقسام"></nav>
-  <div class="discwrap" id="discwrap"><button type="button" class="dline" id="dminline" aria-expanded="false"><span id="dminlineTxt">أقل خصم: <b>0%</b></span><span class="go2">تعديل ›</span></button><div class="in">
+  <div class="discwrap" id="discwrap"><button type="button" class="dline" id="dminline" aria-expanded="false"><span id="dminlineTxt">أقل خصم: <b>0%</b></span><span class="go2">تعديل ›</span></button><div class="dnote" id="discCatNote" hidden style="padding:0 2px 6px;font-size:11px"></div><div class="in">
     <div class="dh"><span>أقل خصم أقبله</span><b id="dval">0%</b></div>
     <input id="dmin" type="range" min="0" max="100" step="5" value="0" aria-label="أقل نسبة خصم">
     <div class="dnote">بيوريك العروض من <b id="dval2">0%</b> وطالع · نفس الحد للتنبيهات</div>
@@ -710,9 +710,9 @@ function regCmpItems(){
 }
 function plainCount(){return (CH&&CH.man&&CH.man.counts&&CH.man.counts.plain)||0;}
 function scopeCounts(){
-  if(CH&&CH.man&&catDone("all")&&!state.store.length&&!state.minDisc){
+  if(CH&&CH.man&&catDone("all")&&!state.minDisc){
     var _d=rowsFor(false),_t=rowsFor(true);
-    return {tot:_t,pl:_t-_d,stores:Object.keys(storeCounts()).length};
+    return {tot:_t,pl:_t-_d,stores:state.store.length||Object.keys(storeCounts()).length};
   }
   var c=(CH&&CH.man&&CH.man.counts)||null;
   var tot=(CH&&CH.man)?CH.man.total:D.deals.length, pl=plainCount(), st=(CH&&CH.man)?Object.keys(CH.man.counts.store||{}).length:0;
@@ -834,14 +834,37 @@ function totalCount(){
   if(catDone("all"))return exactList().length;
   var n=0,pl=0;
   if(state.store.length){
-    var c=CH.man.counts||{};
-    state.store.forEach(function(s){n+=((c.store||{})[s]||0);pl+=((c.plainStore||{})[s]||0);});
+    var _dc=discCounts();
+    if(_dc){Object.keys(_dc).forEach(function(k){n+=_dc[k];});}
+    else{var c=CH.man.counts||{};state.store.forEach(function(s){n+=((c.store||{})[s]||0);pl+=((c.plainStore||{})[s]||0);});}
   } else {n=CH.man.total;pl=plainCount();}
   if(!state.all)n=Math.max(0,n-pl);
   return n;
 }
+function discCounts(){
+  var csd=CH&&CH.man&&CH.man.counts&&CH.man.counts.catStoreDisc;
+  if(!csd||!state.store.length)return null;
+  var out={},hit=false;
+  state.store.forEach(function(s){var o=csd[s];if(o&&typeof o==="object"){hit=true;Object.keys(o).forEach(function(c){out[c]=(out[c]||0)+(Number(o[c])||0);});}});
+  return hit?out:null;
+}
+function discCountOf(c){var m=discCounts();return m?(m[c]||0):null;}
+function catClaim(c){
+  if(!CH.man||!CH.man.counts)return 0;
+  var m=discCounts();
+  if(m)return m[c]||0;
+  var cd=CH.man.counts.catDisc;
+  if(cd&&typeof cd[c]==="number")return cd[c];
+  return 0;
+}
+function catLoaded(c){
+  if(!CH.man)return 0;
+  return D.deals.filter(function(d){return d.c===c&&passDisc(d)&&passStore(d)&&passAll(d);}).length;
+}
 function manCountOf(c){
   if(!CH.man)return D.deals.filter(function(d){return d.c===c;}).length;
+  var _dd=discCountOf(c);
+  if(_dd!==null)return _dd;
   var cs=CH.man.counts.catStore;
   if(state.store.length&&cs){var n=0;state.store.forEach(function(s){n+=((cs[s]||{})[c]||0);});return n;}
   var cd=CH.man.counts.catDisc;
@@ -882,20 +905,26 @@ function loadErrBlock(claim,got){
 function ensureCat(cat){
   if(!CH.man)return;
   if(cat==="all"){Object.keys(CH.man.counts.cat).forEach(ensureCat);return;}
-  if(CH.cat[cat]==="done"||CH.busy[cat])return;
+  if(CH.cat[cat]==="done"||CH.cat[cat]==="partial"||CH.busy[cat])return;
   CH.busy[cat]=1;
   var list=CH.man.chunks.filter(function(c){return chCat(c)===cat;}).sort(chOrder);
-  var i=0;
+  var i=0,missed=0;
   (function next(){
-    if(i>=list.length){CH.cat[cat]="done";CH.busy[cat]=0;flushPaint();paintChips();render();return;}
+    if(i>=list.length){
+      CH.busy[cat]=0;
+      CH.fail=CH.fail||{};CH.miss=CH.miss||{};
+      if(missed){CH.fail[cat]=1;CH.cat[cat]="partial";CH.miss[cat]={n:missed};}
+      else{CH.cat[cat]="done";delete CH.fail[cat];delete CH.miss[cat];}
+      flushPaint();paintChips();render();return;
+    }
     var ch=list[i++];
-    cj(SRC+"/"+ch.f).then(function(part){
+    cj(SRC+"/"+ch.f).catch(function(){return new Promise(function(r){setTimeout(r,400);}).then(function(){return cj(SRC+"/"+ch.f);});}).then(function(part){
       adopt(part);
       queuePaint();
       var cur=parseHash().seg;
       if(cur[0]==="c"&&cur[1]===cat)queueRender();
       setTimeout(next,0);
-    }).catch(function(){CH.busy[cat]=0;CH.fail=CH.fail||{};CH.fail[cat]=1;flushPaint();paintChips();render();});
+    }).catch(function(){missed++;setTimeout(next,0);});
   })();
 }
 function grid(list,cap){
@@ -958,6 +987,7 @@ function vHome(){
   var _sc=scopeCounts();
   h+='<div class="sub" style="font-size:12px;color:var(--ink2);margin:2px 2px 0;line-height:1.5"><b style="color:var(--accent)">'+lqNum(_sc.tot-_sc.pl)+'</b> عرض عليه خصم · <b style="color:var(--accent)">'+lqNum(_sc.pl)+'</b> سعر عادي · <span style="white-space:nowrap">من <b style="color:var(--accent)">'+_sc.stores+'</b> متجر</span></div>';
   h+=top.length?heroCard(top[0]):'';
+  if(CH.man&&CH.miss&&Object.keys(CH.miss).length)h+='<div class="legal" style="margin:0 2px 12px;display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0;font-size:12px;color:var(--ink2)">بعض العروض مجتش، فالأرقام أقل من الحقيقة.</div><button type="button" class="btn-ghost" data-retry="1" style="padding:5px 14px;font-size:11.5px">حاول تاني</button></div>';
   if(cmpReady())h+=cmpStrip();
   h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+(_sc.tot-_sc.pl)+' عرض متاح</span>'+
      '<a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(top.slice(1,13))+'</section>';
@@ -965,7 +995,7 @@ function vHome(){
   if(mild.length)h+='<section class="sec"><div class="sec-h"><h2>سعرها أقل من سعرها المعتاد</h2><span class="sub">'+mild.length+' عرض</span></div>'+grid(mild.slice(0,8))+'</section>';
   h+='<section class="sec"><div class="sec-h"><h2>عروض حصرية وكوبونات</h2><a class="more" href="#/coupons">افتح ›</a></div><div class="rows"><a class="row" href="#/coupons"><div class="ph" style="font-size:20px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#0f766e"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/></svg></div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">كوبونات المتاجر</div><div class="rp" style="font-size:12px;color:var(--ink2)">فحص يومي لأكواد المتاجر، والكود الشغال بيظهر لوحده</div></div><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink3);flex:none"><path d="M15 6l-6 6 6 6"/></svg></a></div></section>';
   h+='<section class="sec"><div class="sec-h"><h2>الأقسام</h2></div><div class="rows">'+
-      D.cats.map(function(c){
+      D.cats.filter(function(c){return !CH.man||countOf(c.id)>0;}).map(function(c){
         var n=countOf(c.id);
         return '<a class="row" href="#/c/'+c.id+'"><div class="ph" style="font-weight:800;font-size:19px;color:#fff;background:'+(CATC[c.id]||"#0f766e")+'">'+esc(c.n.slice(0,2))+'</div>'+
         '<div class="rx"><div class="rt" style="font-weight:800;font-size:14px">'+esc(c.n)+'</div>'+
@@ -1028,7 +1058,7 @@ function vCat(id,params){
   var claim=(id==="all")?manTotalCount():catalogCountOf(id);
   var loadedRows=D.deals.filter(function(d){return id==="all"||d.c===id;}).length;
   var _failed=!!(CH.fail&&(CH.fail[id]||(id==="all"&&Object.keys(CH.fail).length)));
-  if(!state.cmpOnly&&CH.man&&!state.store.length&&!state.minDisc&&((_failed&&loadedRows<claim)||(claim>=100&&catDone(id)&&loadedRows<claim*0.5)))return loadErrBlock(claim,loadedRows);
+  if(!state.cmpOnly&&CH.man&&!state.store.length&&!state.minDisc&&((_failed&&loadedRows===0)||(!_failed&&claim>=100&&catDone(id)&&loadedRows<claim*0.5)))return loadErrBlock(claim,loadedRows);
   var title=id==="all"?"كل العروض":(catName[id]||"قسم");
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(state.cmpOnly?lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة":list.length+' عرض متاح')+'</span>'+
@@ -1039,6 +1069,13 @@ function vCat(id,params){
       }).join("")+'</select></div>';
   if(state.cmpOnly&&!list.length)return h+'<div class="sub" style="font-size:13px;color:var(--ink2);margin:18px 2px 8px;text-align:center">مفيش مقارنة بين المتاجر في القسم ده.</div>'+
     '<div style="text-align:center;margin:14px 0"><a class="btn-ghost" href="#/c/all" style="padding:9px 16px;font-size:12.5px;text-decoration:none">شوف اللي فيه مقارنة ('+CMP.items.length+') ›</a></div>';
+  if(!state.cmpOnly&&CH.man){
+    var _miss=CH.miss&&(id==="all"?(Object.keys(CH.miss).length>0):CH.miss[id]);
+    if(_miss){
+      var _msg=(id==="all"||state.all)?"بعض العروض مجتش، فالأرقام هنا أقل من الحقيقة.":("وصلنا "+lqNum(catLoaded(id))+" من "+lqNum(catClaim(id))+" في القسم ده — ملف عروض مجاش.");
+      h+='<div class="legal" style="margin:0 0 12px;display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0;font-size:12px;color:var(--ink2)">'+_msg+'</div><button type="button" class="btn-ghost" data-retry="1" style="padding:5px 14px;font-size:11.5px">حاول تاني</button></div>';
+    }
+  }
   if(state.cmpOnly){CMPCARD=1;h+=grid(list);CMPCARD=0;}
   else h+=grid(sortDeals(list,sort));
   if(!state.cmpOnly)h+=allLine(id);
@@ -1324,7 +1361,10 @@ function paintChips(){
   el.innerHTML='<a class="chip'+((active===""&&!state.cmpOnly)?" on":"")+'" href="#/">الكل<span class="n">'+totalCount()+'</span></a>'+
     (cmpReady()?'<button type="button" class="chip'+(state.cmpOnly?" on":"")+'" data-cmpf="1" aria-pressed="'+(state.cmpOnly?"true":"false")+'">فيه مقارنة<span class="n">'+CMP.items.length+'</span></button>':'')+
 
-    D.cats.map(function(c){
+    D.cats.filter(function(c){
+      if(!CH.man||active===c.id)return true;
+      return countOf(c.id)>0;
+    }).map(function(c){
       var n=countOf(c.id);
       return '<a class="chip'+(active===c.id?" on":"")+'" href="#/c/'+c.id+'">'+esc(c.n)+'<span class="n">'+n+'</span></a>';
     }).join("");
@@ -1342,6 +1382,14 @@ function paintChips(){
     var _hint=state.minDisc>0?(_ns==="on"?" · التنبيهات شغالة":" · نفس الحد للتنبيهات"):" · كل العروض";
     var _tx=document.getElementById("dminlineTxt");
     if(_tx)_tx.innerHTML='أقل خصم: <b>'+state.minDisc+'%</b>'+_hint;
+  }
+  var _dcn=document.getElementById("discCatNote");
+  if(_dcn){
+    var _csd=CH&&CH.man&&CH.man.counts&&CH.man.counts.catStoreDisc;
+    var _one=state.store.length===1?state.store[0]:null;
+    var _k=(_csd&&_one&&_csd[_one])?Object.keys(_csd[_one]).length:0;
+    if(_k>0){_dcn.hidden=false;_dcn.textContent="خصم في "+lqPl(_k,"قسم واحد","قسمين","أقسام","قسم");}
+    else{_dcn.hidden=true;_dcn.textContent="";}
   }
   var se=document.getElementById("schips");
   if(se){
@@ -1365,7 +1413,7 @@ document.addEventListener("click",function(e){
     else{var si=state.store.indexOf(sk);if(si>-1)state.store.splice(si,1);else state.store.push(sk);}
     saveState();paintChips();render();return;}
   var rt=e.target.closest("[data-retry]");
-  if(rt){e.preventDefault();CH.cat={};CH.busy={};CH.fail={};render();return;}
+  if(rt){e.preventDefault();CH.cat={};CH.busy={};CH.fail={};CH.miss={};render();return;}
   var kc=e.target.closest?e.target.closest('#chips a[href="#/"]'):null;
   if(kc&&state.cmpOnly){state.cmpOnly=false;saveState();}
   var cf=e.target.closest("[data-cmpf]");
