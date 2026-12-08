@@ -592,13 +592,16 @@ def ingest_incoming(man, chunks, rows):
             row['id'] = rid_
             p_v = num(row.get('p'))
             o_v = num(row.get('o'))
-            if p_v and o_v and p_v > 0 and o_v > p_v:
+            if p_v and p_v > 0:
                 row['p'] = p_v
-                row['o'] = o_v
-                row['pct'] = max(1, round((o_v - p_v) / o_v * 100))
             else:
                 # a price we cannot read is not a zero price: the row stays, without a price
                 row.pop('p', None)
+            if p_v and o_v and p_v > 0 and o_v > p_v:
+                row['o'] = o_v
+                row['pct'] = max(1, round((o_v - p_v) / o_v * 100))
+            else:
+                # no old price means no discount claim: a plain row that keeps its price
                 row.pop('o', None)
                 row.pop('pct', None)
             ex_ = num(row.get('extra'))
@@ -1233,6 +1236,8 @@ def main():
     total = 0; idx = {}
     stale7 = 0; stale14 = 0; no_ts = 0; now_utc = datetime.now(timezone.utc)
     extra_n = 0; extraStore = collections.Counter()
+    extra_offers = 0
+    extra_with_disc = 0
     bank_n = 0; bankStore = collections.Counter()
     uc_n = 0
     for c in man['chunks']:
@@ -1264,6 +1269,13 @@ def main():
                 stale14 += 1     # out of the offer lists and the search index, kept in the catalog
             if r.get('extra'):
                 extra_n += 1; extraStore[s] += 1
+                if listed:
+                    # the «بخصم إضافي» section shows every row that carries the badge and
+                    # can still be shown, with or without a basic discount: the extra badge
+                    # is its own offer, and a row without an old price simply has no pct
+                    extra_offers += 1
+                    if (r.get('pct') or 0) > 0:
+                        extra_with_disc += 1
             pct = r.get('pct') or 0
             if pct <= 0 or not listed:
                 # a row we can no longer vouch for is not an offer: it counts as a plain
@@ -1296,8 +1308,10 @@ def main():
         str(_t): {'total': sum(pctB[_t].values()), 'store': dict(pctB[_t])}
         for _t in (35, 50, 70)}
     print('pct bands', dict((t_, sum(pctB[t_].values())) for t_ in (35, 50, 70)))
-    man['counts']['extra'] = {'total': extra_n, 'store': dict(extraStore)}
-    print('extra field', extra_n, 'rows', dict(extraStore))
+    man['counts']['extra'] = {'total': extra_n, 'offers': extra_offers,
+                              'withDiscount': extra_with_disc, 'store': dict(extraStore)}
+    print('extra field', extra_n, 'rows,', extra_offers, 'in the extra section,',
+          extra_with_disc, 'of them with a basic discount', dict(extraStore))
     man['counts']['bank'] = {'total': bank_n, 'store': dict(bankStore), 'expiredRemoved': bank_expired}
     print('bank offers', bank_n, dict(bankStore), 'expired removed', bank_expired)
     man['counts']['unconfirmed'] = uc_n
