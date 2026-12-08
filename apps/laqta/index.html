@@ -433,6 +433,7 @@ function qVariants(t){
   }
   if(!seen[t]){out.push(t);seen[t]=1;}
   var syn=LEX&&LEX[t];
+  if(!syn&&LEX){syn=(t.indexOf("\u0627\u0644")===0)?LEX[t.slice(2)]:LEX["\u0627\u0644"+t];}
   if(syn){for(var i=0;i<syn.length&&out.length<9;i++){var v=syn[i];if(v&&!seen[v]){seen[v]=1;out.push(v);}}}
   return out;
 }
@@ -841,25 +842,37 @@ function search(q){
   var V=toks.map(qVariants);
   var cand=candidatesV(V);
   if(!cand)return [];
-  var out=[];
+  var out=[],votes={},vtot=0;
   Object.keys(cand).forEach(function(ix){
     var d=D.deals[+ix];if(!d)return;
     var nm=norm(d.t), cat=norm(catName[d.c]||"");
-    var score=0,ok=true;
+    var score=0,ok=true,bj=0,bsc=0;
     for(var i=0;i<V.length;i++){
-      var vs=V[i],best=-1;
+      var vs=V[i],best=-1,bj2=0;
       for(var j=0;j<vs.length;j++){
-        var v=vs[j],w=j?0.75:1,sc=-1;
+        var v=vs[j],sc=-1;
         var at=nm.indexOf(v);
-        if(at>-1)sc=(at===0?3:2)*w;
-        else if(cat.indexOf(v)>-1)sc=1*w;
-        if(sc>best)best=sc;
+        if(at===0)sc=(j>0?3:4.2);
+        else if(at>0)sc=(j>0?1.5:2);
+        else if(cat.indexOf(v)>-1)sc=(j>0?0.75:1);
+        if(sc>best){best=sc;bj2=j;}
       }
       if(best<0){ok=false;break;}
       score+=best;
+      if(i===0){bj=bj2;bsc=best;}
     }
-    if(ok)out.push([score+(d.pct/100),d]);
+    if(ok){
+      if(bj>0&&bsc>=1.5){votes[d.c]=(votes[d.c]||0)+1;vtot++;}
+      out.push([score+(d.pct/100),d]);
+    }
   });
+  var qCat=null;
+  if(vtot>=5){
+    var tn=0;
+    for(var cc in votes){if(votes[cc]>tn){tn=votes[cc];qCat=cc;}}
+    if(qCat&&tn/vtot<0.6)qCat=null;
+  }
+  if(qCat)out.forEach(function(x){if(x[1].c===qCat)x[0]+=1.2;});
   out.sort(function(a,b){return b[0]-a[0];});
   var res=out.map(function(x){return x[1];});
   var P=window.__lqPerf;if(P){P.searchMs=Math.round((performance.now()-_s0)*10)/10;P.searchHits=res.length;}
