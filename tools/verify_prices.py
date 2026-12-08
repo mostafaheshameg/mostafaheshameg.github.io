@@ -76,9 +76,9 @@ RE_EXTRA = (
 AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b',
           'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire', 'spinneys',
-          'carrefour')
+          'carrefour', 'kenzz')
 # the letter a store's generated row id starts with, when it is not just the first letter
-STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b'}
+STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
 
