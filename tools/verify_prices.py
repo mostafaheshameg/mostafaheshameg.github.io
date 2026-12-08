@@ -453,6 +453,17 @@ def main():
             os.remove(os.path.join(dsc_dir, fn))
     man['counts']['storeDiscShards'] = shards
     man['counts']['storeDiscTotal'] = disc_totals
+    # counts.search.pool, if someone else stamps one, is a list of shard files the app loads
+    # instead of enumerating storeDiscShards. A shard name can disappear when a store crosses
+    # a 400-row boundary, so a pool that names a file which no longer exists would silently
+    # drop offers: drop the key instead, and the app falls back to the enumeration.
+    _cs = man['counts'].get('search')
+    if isinstance(_cs, dict) and _cs.get('pool'):
+        _pool = _cs['pool'] if isinstance(_cs['pool'], list) else [_cs['pool']]
+        _exist = {n + '.json' for vv in shards.values() for n in vv}
+        if any(pp not in _exist for pp in _pool):
+            _cs.pop('pool', None)
+            print('dropped counts.search.pool: it names a shard that no longer exists')
 
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
