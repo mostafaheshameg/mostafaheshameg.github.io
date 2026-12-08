@@ -511,24 +511,15 @@ def main():
     # The search index carries a price per row ([pct, store, cat, price]), so a price that
     # moved must move there in the same commit, or search shows a price the card does not.
     # tools/build_search.js is the exact builder the studio accepted; it runs only when a
-    # price really changed, rewrites match/rows under their existing name, and stamps
-    # counts.search itself, so the app never sees a half-written index.
+    # price really changed. Every rebuild gets a NEW file name (derived from the manifest's
+    # updated stamp) and stamps counts.search in the same commit, so a cached URL can never
+    # serve an old price and the app never sees a half-written index. The pair the manifest
+    # pointed at before is kept, so nothing that still holds the old name gets a 404.
     idx_ok = None
     if changes or removals:
-        tag = None
-        cs = man['counts'].get('search') or {}
-        m = re.match(r'^match-(\d+\w*)\.json$', cs.get('match') or '')
-        if m:
-            tag = m.group(1)
-        else:
-            cands = sorted(f for f in os.listdir(CH) if re.match(r'^match-\d+\w*\.json$', f))
-            if cands:
-                tag = cands[-1][len('match-'):-len('.json')]
         env2 = dict(os.environ)
         env2['LAQTA_UP'] = CH
         env2['LAQTA_DSC'] = os.path.join(APP, 'dsc')
-        if tag:
-            env2['LAQTA_TAG'] = tag
         try:
             rr = subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_search.js'), '--write'],
                                 capture_output=True, text=True, timeout=240, env=env2)
