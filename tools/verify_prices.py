@@ -23,7 +23,7 @@ APP = os.path.join(ROOT, 'apps', 'laqta')
 CH = os.path.join(APP, 'chunks')
 BUDGET = int(os.environ.get('LAQTA_BUDGET', '380'))
 MIN_GAP = float(os.environ.get('LAQTA_MIN_GAP', '2.5'))   # seconds between requests, never faster
-DEADLINE_MIN = float(os.environ.get('LAQTA_DEADLINE_MIN', '17'))  # stop before the job timeout
+DEADLINE_MIN = float(os.environ.get('LAQTA_DEADLINE_MIN', '14'))  # stop before the job timeout
 FRESH_H = float(os.environ.get('LAQTA_FRESH_H', '6'))      # a row this fresh is not re-read
 # store pauses ordered by the owner: no requests to a paused store until this UTC instant
 PAUSE = {'jumia': os.environ.get('LAQTA_JUMIA_PAUSE_UNTIL', '2026-12-08T12:15:00Z')}
@@ -38,7 +38,7 @@ def now_iso():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-def fetch(url, timeout=20):
+def fetch(url, timeout=12):
     fd, tmp = tempfile.mkstemp(suffix='.html')
     os.close(fd)
     cmd = ['curl', '-sSL', '--http1.1', '-m', str(timeout), '-A', UA,
@@ -158,8 +158,49 @@ def main():
             rows[r['id']] = (c['f'], r)
     state_path = os.path.join(APP, 'verify_state.json')
     vstate = json.load(open(state_path, encoding='utf-8')) if os.path.exists(state_path) else {}
+    # oos_state.json is not in the workflow's commit paths, so the 404 counter lives in
+    # verify_state.json (which is committed) and survives between runs
+    oos = vstate.setdefault('_oos', {})
     oos_path = os.path.join(APP, 'oos_state.json')
-    oos = json.load(open(oos_path, encoding='utf-8')) if os.path.exists(oos_path) else {}
+    if os.path.exists(oos_path):
+        try:
+            for k, v_ in json.load(open(oos_path, encoding='utf-8')).items():
+                oos.setdefault(k, v_)
+        except Exception:
+            pass
+    # id -> time of the last read that produced a usable answer. A row read inside FRESH_H
+    # is not queued again, so the queue always moves forward even when nothing changes
+    # (the row's own v is only stamped when its price changes).
+    readmap = vstate.setdefault('_read', {})
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=max(FRESH_H + 1, 7))).strftime('%Y-%m-%dT%H:%M:%SZ')
+    for k in [k for k, v_ in readmap.items() if v_ < cutoff]:
+        del readmap[k]
+    if len(readmap) > 8000:                      # keep the committed state file small
+        for k in sorted(readmap, key=lambda k: readmap[k])[:len(readmap) - 8000]:
+            del readmap[k]
+
+    def read_recent(rid):
+        t = readmap.get(rid)
+        if not t:
+            return False
+        try:
+            d = datetime.strptime(t, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        except Exception:
+            return False
+        return (datetime.now(timezone.utc) - d).total_seconds() / 3600.0 < FRESH_H
+
+    # results already read by an earlier attempt of this same job (the push was rejected,
+    # so the job resets to origin/main and runs the script again): re-apply them instead of
+    # spending the time budget on the same pages twice
+    cache_path = os.environ.get('LAQTA_CACHE', '/tmp/laqta_verify_cache.json')
+    cache = {}
+    if os.path.exists(cache_path):
+        try:
+            cache = json.load(open(cache_path, encoding='utf-8'))
+        except Exception:
+            cache = {}
+    cres = cache.setdefault('res', {})
+    cache.setdefault('t0', time.time())
 
     def stamp_age_h(r):
         v = r.get('v')
@@ -194,7 +235,11 @@ def main():
             return datetime.now(timezone.utc) < datetime.strptime(until, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
         except Exception:
             return False
-    stale = [r for f, r in rows.values() if is_offer(r) and not paused(r.get('s')) and stamp_age_h(r) >= FRESH_H]
+    # jumia, noon, ikea, 2b and elaraby cannot be read from the runner (jumia is paused,
+    # noon and ikea answer every row with a block or an unreadable page), so spending the
+    # budget on them only starves the stores that do answer
+    stale = [r for f, r in rows.values() if is_offer(r) and r.get('s') in DIRECT
+             and not paused(r.get('s')) and stamp_age_h(r) >= FRESH_H and not read_recent(r['id'])]
     stale.sort(key=lambda r: (-(r.get('pct') or 0), -float(r.get('p') or 0)))
     for r in stale:
         if len(jobs) >= BUDGET:
@@ -204,7 +249,8 @@ def main():
     for store in DIRECT:
         if paused(store):
             continue
-        mine = [r for f, r in rows.values() if r.get('s') == store and r['id'] not in seen]
+        mine = [r for f, r in rows.values() if r.get('s') == store and r['id'] not in seen
+                and not read_recent(r['id'])]
         if not mine:
             continue
         start = vstate.get(store, 0) % len(mine)
@@ -219,14 +265,32 @@ def main():
 
     stats = collections.defaultdict(collections.Counter)
     changes, removals = [], []
-    t0 = time.time()
-    deadline = t0 + DEADLINE_MIN * 60
+    deadline = cache['t0'] + DEADLINE_MIN * 60
     last = 0.0
+    streak = collections.Counter()
+    skipped_store = set()
+    for rid, res in list(cres.items()):
+        if rid not in rows:
+            continue
+        s_ = rows[rid][1]['s']
+        kind = res[0]
+        if kind == 'changed' and abs(float(rows[rid][1]['p']) - float(res[1])) >= 0.5:
+            stats[s_]['changed'] += 1
+            changes.append({'id': rid, 'store': s_, 'old': rows[rid][1]['p'], 'new': res[1], 'chunk': rows[rid][0]})
+        elif kind == 'gone':
+            stats[s_]['gone'] += 1
+            removals.append(rid)
+        elif kind == 'gone_candidate':
+            oos[rid] = max(oos.get(rid, 0), 1)
     for r in jobs:
         s = r['s']
+        if r['id'] in cres:
+            continue
         if time.time() > deadline:
             print('deadline reached, stopping early')
             break
+        if s in skipped_store:
+            continue
         gap = time.time() - last
         if gap < MIN_GAP:
             time.sleep(MIN_GAP - gap)
@@ -235,34 +299,54 @@ def main():
         stats[s]['checked'] += 1
         if code == 0 or code >= 500 or code in (403, 429):
             stats[s]['failed'] += 1
+            cres[r['id']] = ['failed']
+            streak[s] += 1
+            if streak[s] >= 8:
+                skipped_store.add(s)
+                print('store skipped for the rest of this run after 8 failed reads in a row:', s)
             continue
         if code == 404:
             prev = oos.get(r['id'], 0)
             oos[r['id']] = prev + 1
+            readmap[r['id']] = now_iso()
+            streak[s] = 0
             if prev >= 1:
                 stats[s]['gone'] += 1
                 removals.append(r['id'])
+                cres[r['id']] = ['gone']
             else:
                 stats[s]['gone_candidate'] += 1
+                cres[r['id']] = ['gone_candidate']
             continue
         p = read_price(s, body, r['u'], float(r['p'])) if body else None
         if not p:
             stats[s]['no_price'] += 1
+            cres[r['id']] = ['no_price']
+            streak[s] += 1
+            if streak[s] >= 8:
+                skipped_store.add(s)
+                print('store skipped for the rest of this run after 8 unreadable pages in a row:', s)
             continue
+        streak[s] = 0
+        readmap[r['id']] = now_iso()
+        oos.pop(r['id'], None)
         if abs(p - float(r['p'])) < 0.5:
             stats[s]['same'] += 1
-            oos.pop(r['id'], None)
+            cres[r['id']] = ['same']
             continue
         stats[s]['changed'] += 1
         changes.append({'id': r['id'], 'store': s, 'old': r['p'], 'new': p, 'chunk': rows[r['id']][0]})
-        oos.pop(r['id'], None)
+        cres[r['id']] = ['changed', p]
+    try:
+        json.dump(cache, open(cache_path, 'w', encoding='utf-8'))
+    except Exception:
+        pass
 
     report = {'at': now_iso(), 'jobs': len(jobs),
               'stats': {k: dict(v) for k, v in stats.items()},
               'changes': changes, 'removed': removals}
     json.dump(report, open('/tmp/laqta_verify.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps(report['stats'], ensure_ascii=False))
-    json.dump(oos, open(oos_path, 'w', encoding='utf-8'))
     json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
 
     if not changes and not removals:
