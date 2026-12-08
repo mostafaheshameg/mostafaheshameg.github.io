@@ -413,8 +413,8 @@ header.top{background:rgba(13,16,19,.9)}
 var LS="laqta:v1";
 var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",beauty:"#db2777",kids:"#0891b2",sports:"#16a34a"};
 var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
-var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور", "2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
-var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
+var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور",spinneys:"سبينس", "2b":"٢ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
+var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور",spinneys:"سبينس","2b":"٢ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;
   var _i=String(d.id||"");if(d.s==="amazon"&&/^a[A-Z0-9]{10}$/.test(_i))return "https://www.amazon.eg/dp/"+_i.slice(1);var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
 var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, storeColor={}, state={saved:[],cmp:[],seen:[],notif:false,pushOn:false,lastNotif:0,lastPrices:{},alerts:{},alerted:{},disc:[],watch:[],store:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false};
@@ -796,6 +796,7 @@ function index(){
   D.cats.forEach(function(c){catName[c.id]=c.n;});
   D.stores.forEach(function(s){storeName[s.id]=s.n;storeShort[s.id]=s.sn||s.n;storeColor[s.id]=s.c||"#334155";});
   Object.keys(STOREN).forEach(function(k){if(!storeName[k])storeName[k]=STOREN[k];if(!storeShort[k])storeShort[k]=STORES[k];});
+  storeName.spinneys="سبينس";storeShort.spinneys="سبينس";storeName.carrefour="كارفور";storeShort.carrefour="كارفور";storeName["2b"]="٢ب";storeShort["2b"]="٢ب";
 }
 function indexRows(list){
   (list||[]).forEach(function(d){

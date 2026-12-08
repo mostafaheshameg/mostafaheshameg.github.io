@@ -75,7 +75,10 @@ RE_EXTRA = (
 )
 AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b',
-          'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire')
+          'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire', 'spinneys',
+          'carrefour')
+# the letter a store's generated row id starts with, when it is not just the first letter
+STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
 
@@ -551,7 +554,7 @@ def id_for(store, url, by_url, pref):
         return ''
     if (store, url) in by_url:
         return by_url[(store, url)]
-    return (pref or store[:1]) + hashlib.md5(url.encode('utf-8')).hexdigest()[:8]
+    return (pref or STORE_PREFIX.get(store) or store[:1]) + hashlib.md5(url.encode('utf-8')).hexdigest()[:8]
 
 
 def ingest_incoming(man, chunks, rows):
@@ -567,6 +570,7 @@ def ingest_incoming(man, chunks, rows):
         return set(), 0
     files = set()
     taken = 0
+    accepted_all = set()
     for name in sorted(os.listdir(inc_dir)):
         if not name.endswith('.json'):
             continue
@@ -685,6 +689,7 @@ def ingest_incoming(man, chunks, rows):
                 rows[row['id']] = (fn_, row)
             files.add(fn_)
             accepted_ids.add(row['id'])
+            accepted_all.add(row['id'])
             ok += 1
         if remove_ids:
             gone = 0
@@ -730,7 +735,7 @@ def ingest_incoming(man, chunks, rows):
         else:
             print('incoming:', name, ok, 'rows merged,', dict(why),
                   '- file kept so nothing is lost')
-    return files, taken
+    return files, taken, accepted_all
 
 
 def main():
@@ -742,7 +747,7 @@ def main():
         chunks[c['f']] = d
         for r in d:
             rows[r['id']] = (c['f'], r)
-    incoming_files, incoming_rows = ingest_incoming(man, chunks, rows)
+    incoming_files, incoming_rows, incoming_ok = ingest_incoming(man, chunks, rows)
     loaded = len(rows)
     # Amazon is read by its own hourly trickle (apps/laqta/tools/amazon_trickle.py) because
     # amazon.eg 503s the runner on bursts. That script no longer writes the catalogue: it
@@ -912,7 +917,9 @@ def main():
     lock = threading.Lock()
     # rows whose price really came back from the store this round. Only these can confirm a
     # price, and only they may be given a date when they had none.
-    seen_ok = set()
+    # rows an incoming file carried were read by that reader minutes ago, so they count as
+    # confirmed today even though their price (and therefore `v`) did not move
+    seen_ok = set(incoming_ok)
     for rid, res in list(cres.items()):
         if rid not in rows:
             continue
