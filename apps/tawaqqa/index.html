@@ -646,7 +646,7 @@ function guestView(){
   var h='<div class="wrap"><header class="top"><span class="logo">توقّع</span><span class="sp"></span><button class="ib ib-login" data-login aria-label="تسجيل الدخول">دخول</button></header>';
   h+=inviteBar();
   h+='<div class="gate" style="padding:14px 16px 6px"><h1 style="margin:0 0 6px">توقّع نتايج الماتشات</h1><p style="margin:0">مجانية ١٠٠٪. اختار نتيجة ماتش حقيقي، وكل توقع يطلع صح بيجيبلك نقاط ويرفعك في ترتيب الأسبوع. النقاط للعب بس ومالهاش قيمة.</p></div>';
-  h+='<div class="tqsec">ماتشات قريب</div>';
+  h+='<div class="note" style="margin:2px 16px 12px">عشان تحفظ توقعاتك وتنافس في ترتيب الأسبوع، اعمل حساب في ٣٠ ثانية.</div>';h+='<div class="tqsec">ماتشات قريب</div>';
   if(!GV.ready)h+='<div class="note">بنجيب ماتشات النهارده…</div>';
   else if(GV.err)h+='<div class="match" style="text-align:center"><b>'+(GV.delayed?"النتايج اتأخرت":"مش عارفين نجيب الماتشات دلوقتي")+'</b><div class="note">'+(GV.delayed?"مصدر المباريات مش بيرد دلوقتي. جرّب تاني بعد شوية.":"اتأكد إن النت شغال وجرّب تاني.")+'</div><button class="btn gold" data-gvretry style="margin-top:8px">جرّب تاني</button></div>';
   else if(!GV.list.length)h+='<div class="note">مفيش ماتشات قريبة دلوقتي. سجّل دخولك وهتلاقي مباريات الأسبوع كلها.</div>';
@@ -1083,7 +1083,7 @@ function boldBands(){var B=[["آمنة","أودز لحد 2",0,2],["متوسطة"
   B.forEach(function(x){var t=0,w=0;st.bets.forEach(function(b){if(b.status!=="won"&&b.status!=="lost")return;if(b.odds>=x[2]&&b.odds<x[3]){t++;if(b.status==="won")w++;}});n+=t;r.push({n:x[0],d:x[1],t:t,p:t?Math.round(w*100/t):0});});
   return n>=5?r:null;}
 function boldView(){var r=boldBands();if(!r)return"";var h='<div class="match"><div class="mt"><b>مقياس جرأتك</b><span>نسبة الصح حسب نوع التوقع</span></div>';
-  r.forEach(function(x){h+='<div class="row" style="margin:6px 0"><span>'+x.n+' <small>('+x.d+')</small></span><b>'+(x.t?x.p+'% <small>من '+x.t+'</small>':'-')+'</b></div><div style="height:6px;border-radius:4px;background:var(--line,#2a2f3a);overflow:hidden"><div style="height:100%;width:'+x.p+'%;background:var(--gold)"></div></div>';});
+  r.forEach(function(x){h+='<div class="row" style="margin:6px 0"><span>'+x.n+' <small>('+x.d+')</small></span><b>'+(x.t?x.p+'٪ <small>من '+x.t+'</small>':'-')+'</b></div><div style="height:6px;border-radius:4px;background:var(--line,#2a2f3a);overflow:hidden"><div style="height:100%;width:'+x.p+'%;background:var(--gold)"></div></div>';});
   var top=r.filter(function(x){return x.t>=2;}).sort(function(a,b){return b.p-a.p;})[0];
   if(top)h+='<div class="note">أحسن توقعاتك في الفئة "'+top.n+'". '+(top.n==="جريئة"?"عندك نَفَس للمخاطرة.":top.n==="آمنة"?"بتحب تلعب مضمون.":"بتختار صح في النص.")+'</div>';
   return h+'</div>';}
