@@ -40,6 +40,14 @@ STALE_MARK_DAYS = float(os.environ.get('LAQTA_STALE_MARK_DAYS', '7'))
 STALE_LIST_DAYS = float(os.environ.get('LAQTA_STALE_LIST_DAYS', '14'))
 NO_TS_AGE_DAYS = 8.0        # no timestamp at all: stale from day one, still listed
 
+# The stale rule asks when this row was last confirmed, not how old its price is: a row the
+# runner re-read today is fresh even when the price has not moved for a month. seen.json is
+# one day per row (id -> YYYY-MM-DD), sits next to the manifest, and is written at most once
+# per SEEN_FLUSH_MIN so a round every 25 minutes does not rewrite a megabyte of ids each time.
+# It never touches `v`, which stays the date the price itself started.
+SEEN_FLUSH_MIN = float(os.environ.get('LAQTA_SEEN_FLUSH_MIN', '360'))
+SEEN_PATH = os.path.join(APP, 'seen.json')
+
 # Amazon is read by its own hourly trickle. When that reader stays broken longer than this,
 # its rows stop being offers: a price nobody could confirm does not belong in a discount
 # section, where being wrong costs more than being absent. They stay in the catalogue and
@@ -289,6 +297,25 @@ def row_age_days(r, now_utc=None):
     if d is None:
         return None
     return ((now_utc or datetime.now(timezone.utc)) - d).total_seconds() / 86400.0
+
+
+def seen_day(seen, rid):
+    """The day this row was last read, as a date, or None when we have no record."""
+    s_ = seen.get(rid)
+    if not s_:
+        return None
+    return parse_day(s_)
+
+
+def row_age_days_seen(r, seen, now_utc):
+    """Days since this row was last confirmed: the younger of the price's own age and the
+    last successful read. `v` keeps its meaning and is never rewritten to fake freshness."""
+    a = row_age_days(r, now_utc)
+    d = seen_day(seen, str(r.get('id') or ''))
+    if d is None:
+        return a
+    b = float((now_utc.date() - d).days)
+    return b if a is None else min(a, b)
 
 
 def is_bank(r):
@@ -640,6 +667,12 @@ def ingest_incoming(man, chunks, rows):
             if row['id'] in rows:
                 fn_, old_ = rows[row['id']]
                 old_.update(row)
+                if row.get('fromPrice'):
+                    # a «من …» price is a starting price, not the product's price: the row
+                    # keeps it as it is and carries no discount claim at all, so an older
+                    # percentage on the same row is dropped instead of being left behind
+                    old_.pop('o', None)
+                    old_.pop('pct', None)
             else:
                 cand_ = [c for c in man['chunks'] if str(c.get('f', '')).startswith('c-%s-' % c_)]
                 if cand_:
@@ -742,6 +775,18 @@ def main():
         print('amazon deltas', len(amz_changes), 'of', len(_d.get('prices') or {}) + len(amz_changes))
     state_path = os.path.join(APP, 'verify_state.json')
     vstate = json.load(open(state_path, encoding='utf-8')) if os.path.exists(state_path) else {}
+    # last-read ledger: what the stale rule measures. Reads kept from earlier rounds that
+    # were not due a write are folded in here, newest day wins.
+    seen_doc = {}
+    if os.path.exists(SEEN_PATH):
+        try:
+            seen_doc = json.load(open(SEEN_PATH, encoding='utf-8'))
+        except Exception:
+            seen_doc = {}
+    seen_ledger = {str(k): str(v) for k, v in (seen_doc.get('seen') or {}).items() if k and v}
+    for k, v in (vstate.get('_seen_pending') or {}).items():
+        if k and v and str(v) > seen_ledger.get(str(k), ''):
+            seen_ledger[str(k)] = str(v)
     # oos_state.json is not in the workflow's commit paths, so the 404 counter lives in
     # verify_state.json (which is committed) and survives between runs
     oos = vstate.setdefault('_oos', {})
@@ -1004,6 +1049,48 @@ def main():
     if v_stamped:
         print('v stamped on', v_stamped, 'rows that had no confirmation date')
 
+    # this round's reads go into the ledger, then the ledger is pruned to the rows the stale
+    # question is about: a row whose own price is younger than the mark is already answered by
+    # v, so it needs no entry. Written only when the last write is old enough.
+    now_dt = datetime.now(timezone.utc)
+    today = now_dt.date().isoformat()
+    for rid in seen_ok:
+        if rid in rows:
+            seen_ledger[rid] = today
+    _keep = {}
+    for rid, day in seen_ledger.items():
+        if rid not in rows:
+            continue
+        a_ = row_age_days(rows[rid][1], now_dt)
+        if a_ is not None and a_ <= STALE_MARK_DAYS:
+            continue
+        _keep[rid] = day
+    seen_ledger = _keep
+    _prev_at = parse_ts(seen_doc.get('at'))
+    seen_written = _prev_at is None or (now_dt - _prev_at).total_seconds() / 60.0 >= SEEN_FLUSH_MIN
+    seen_at_out = seen_doc.get('at') or ''
+    if seen_written:
+        try:
+            json.dump({'at': now_iso(), 'rows': len(seen_ledger), 'seen': seen_ledger},
+                      open(SEEN_PATH, 'w', encoding='utf-8'), ensure_ascii=False,
+                      separators=(',', ':'))
+            vstate.pop('_seen_pending', None)
+            seen_at_out = now_iso()
+            print('seen ledger: %d rows written (previous write %s)'
+                  % (len(seen_ledger), seen_doc.get('at') or 'never'))
+        except Exception as e:
+            seen_written = False
+            print('seen ledger not written:', e)
+    else:
+        _pend = dict(vstate.get('_seen_pending') or {})
+        for rid in seen_ok:
+            if rid in rows:
+                _pend[rid] = today
+        if len(_pend) > 30000:
+            _pend = dict(sorted(_pend.items(), key=lambda kv: kv[1])[-30000:])
+        vstate['_seen_pending'] = _pend
+        print('seen ledger: %d reads held for the next write' % len(_pend))
+
     # availability: write only the rows whose flag really changed. A store that suddenly
     # reports more than 30% of the pages it was read on as out of stock is a broken reader,
     # not a sold-out shop, so its availability writes are dropped for this round.
@@ -1113,7 +1200,8 @@ def main():
             print('index rebuild failed:', e)
             return False
 
-    if not changes and not removals and not av_changed and not incoming_rows and not v_stamped:
+    if (not changes and not removals and not av_changed and not incoming_rows
+            and not v_stamped and not seen_written):
         if vstate.get('_index_pending'):
             left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
             if left_s >= INDEX_MIN_LEFT_S and rebuild_index():
@@ -1311,7 +1399,7 @@ def main():
                 uc_n += 1
                 plain += 1; plainStore[s] += 1
                 continue
-            age = row_age_days(r, now_utc)
+            age = row_age_days_seen(r, seen_ledger, now_utc)
             if age is None:
                 no_ts += 1
                 v_age['noDate'] += 1
@@ -1380,6 +1468,8 @@ def main():
     print('unconfirmed prices (kept in the catalogue, out of the discount sections):', uc_n)
     man['counts']['vAge'] = dict(v_age)
     man['counts']['seenRecent'] = len([rid for rid in readmap if rid in rows])
+    man['counts']['seenRows'] = len(seen_ledger)
+    man['counts']['seenAt'] = seen_at_out
     print('confirmation dates', dict(v_age), '| rows with a read recorded in the state file',
           man['counts']['seenRecent'])
     man['counts']['stale7d'] = stale7
@@ -1396,7 +1486,7 @@ def main():
         for r in chunks[c['f']]:
             o, p = r.get('o'), r.get('p')
             if o and p and not is_bank(r) and not r.get('uc') and float(o) > float(p):
-                a_ = row_age_days(r, now_utc)
+                a_ = row_age_days_seen(r, seen_ledger, now_utc)
                 if a_ is not None and a_ > STALE_LIST_DAYS:
                     continue        # stale rows leave the lists and the search index
                 per_store[r.get('s')].append(r)
