@@ -906,6 +906,23 @@ function loadMidx(){
     render();
   }).catch(function(){MIDXFAIL=1;MIDXBUSY=0;});
 }
+var MQX=null,MQXBUSY=0;
+function midxQuick(){var c=CH.man&&CH.man.counts;var sp=c&&c.search;return (sp&&sp.quick)?sp.quick:null;}
+function loadQuick(){
+  var f=midxQuick(); if(!f||MQX)return;
+  if(MQXBUSY)return;
+  MQXBUSY=cj(SRC+"/"+f).then(function(m){MQX=m||{};MQXBUSY=0;return MQX;}).catch(function(){MQX={};MQXBUSY=0;});
+}
+function mQuickCount(q){
+  if(!MQX)return 0;
+  try{
+    var toks=norm(q).split(" ").filter(Boolean).map(function(t){return SYN[t]!==undefined?SYN[t]:t;}).filter(Boolean);
+    if(!toks.length)return 0;
+    for(var i=0;i<toks.length;i++){ if(!Object.prototype.hasOwnProperty.call(MQX,toks[i]))return 0; }
+    var r=mSearch(q,MQX);
+    return r?r.length:0;
+  }catch(e){return 0;}
+}
 function mDecode(arr){
   var out=[],ix=0;
   for(var i=0;i<arr.length;i++){var d=arr[i];ix+=Math.floor(d/3);out.push(ix*3+(d%3));}
@@ -914,10 +931,12 @@ function mDecode(arr){
 var MKEYC=null;
 function mKeys(){if(!MKEYC&&MIDX)MKEYC=Object.keys(MIDX);return MKEYC||[];}
 function mRow(ix){return MROWS[ix]||null;}
-function mSearch(q){
+function mSearch(q,MAP){
+  var IDXMAP=MAP||MIDX;
+  if(!IDXMAP)return [];
   var toks=norm(q).split(" ").filter(Boolean).map(function(t){return SYN[t]!==undefined?SYN[t]:t;}).filter(Boolean);
   if(!toks.length)return [];
-  var V=toks.map(qVariants), keys=mKeys(), n=keys.length;
+  var V=toks.map(qVariants), keys=MAP?Object.keys(MAP):mKeys(), n=keys.length;
   var groups=[];           /* per group: {ix: bestScore, bj: variantIdx} */
   for(var gi=0;gi<V.length;gi++){
     var vs=V[gi], g=Object.create(null), bjv=Object.create(null);
@@ -925,7 +944,7 @@ function mSearch(q){
       var v=vs[vi];
       for(var k=0;k<n;k++){
         if(keys[k].indexOf(v)<0)continue;
-        var arr=MIDX[keys[k]], dec=mDecode(arr);
+        var arr=IDXMAP[keys[k]], dec=mDecode(arr);
         for(var z=0;z<dec.length;z++){
           var ix=Math.floor(dec[z]/3), pos=dec[z]%3;
           var sc;
@@ -1809,6 +1828,21 @@ function mMore(){ if(MSQ.busy||!MSQ.ixs)return; var ixs=MSQ.ixs,from=MSQ.n,to=Ma
 }
 function vSearchIdx(q,sp){
   if(!q.trim())return empty("اكتب اللي بتدور عليه","مثلاً: أرز، حفاضات، سماعات، غسالة.","");
+  if(!MIDX||MIDXFAIL){
+    loadQuick();
+    try{ loadMidx(); }catch(e){}
+    var qn=mQuickCount(q);
+    if(qn>0){
+      var qs='<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
+        '<span class="sub" style="font-size:12px;color:var(--ink2)">'+qn+'+ عرض</span></div>'+skel(4);
+      setTimeout(function(){try{loadMidx();}catch(e){}},0);
+      return qs;
+    }
+    if(!MQX){ try{ loadQuick(); }catch(e){} }
+    var poolOut=null;
+    try{ poolOut=vSearch(q); }catch(e){ poolOut=null; }
+    if(poolOut)return poolOut;
+  }
   var ixs=null;
   try{ ixs=mSearch(q); }catch(e){ ixs=null; }
   if(!ixs||!MIDS||!MIDS.length){ mFail(); return vSearch(q); }
@@ -2109,7 +2143,7 @@ document.addEventListener("click",function(e){
   }
 });
 var qi=document.getElementById("q"),clr=document.getElementById("clr");
-if(qi)qi.addEventListener("focus",function(){try{loadMidx();}catch(e){}},{once:true});
+if(qi)qi.addEventListener("focus",function(){try{loadQuick();loadMidx();}catch(e){}},{once:true});
 qi.addEventListener("input",function(){
   clr.style.display=qi.value?"block":"none";
   clearTimeout(qi._t);
@@ -2196,7 +2230,7 @@ window.__watch=watchToggle;
     setTimeout(function(){try{
       var c=navigator.connection||{};
       if(c.saveData||/(^|-)2g$/.test(c.effectiveType||""))return;
-      loadMidx();
+      loadQuick();loadMidx();
     }catch(e){}},1500);
   }).catch(function(){refreshData(false);});
 })();
