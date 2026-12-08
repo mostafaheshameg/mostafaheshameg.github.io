@@ -517,11 +517,11 @@ def main():
     if changes or removals:
         tag = None
         cs = man['counts'].get('search') or {}
-        m = re.match(r'match-(\d+)\.json$', cs.get('match') or '')
+        m = re.match(r'^match-(\d+\w*)\.json$', cs.get('match') or '')
         if m:
             tag = m.group(1)
         else:
-            cands = sorted(f for f in os.listdir(CH) if re.match(r'^match-\d+\.json$', f))
+            cands = sorted(f for f in os.listdir(CH) if re.match(r'^match-\d+\w*\.json$', f))
             if cands:
                 tag = cands[-1][len('match-'):-len('.json')]
         env2 = dict(os.environ)
