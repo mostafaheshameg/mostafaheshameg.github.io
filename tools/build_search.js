@@ -38,7 +38,7 @@ if(process.argv.includes('--write')){
   [prev.match,prev.rows].forEach(f=>{if(f)keep.add(f);});
   fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
-  if(!process.argv.includes('--nostamp')){man.counts.search={match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length};
+  if(!process.argv.includes('--nostamp')){man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length});
   fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));}
   console.log('written',tag,'manifest counts.search stamped');
 }
