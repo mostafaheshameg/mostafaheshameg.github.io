@@ -268,6 +268,35 @@ header.top{background:rgba(13,16,19,.9)}
 .cta .main-btn{flex:1 1 100%;background:var(--ink);color:#0d1013}
 .cta .ic{flex:1;width:auto;height:46px}
 </style>
+<style>
+/* ===== صفحة العرض: تاريخ السعر + المقارنة بين المتاجر ===== */
+.lqx{margin-top:12px}
+.lqx .cardx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.cardx .hh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cardx h2{margin:0;font-size:13.5px;font-weight:800;color:var(--ink);text-wrap:balance;line-height:1.35}
+.cardx .hh span{font-size:10px;color:var(--ink3);font-weight:600;white-space:nowrap}
+.cardx .now{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+.cardx .now b{font-size:22px;font-weight:900;color:#fff;letter-spacing:-.4px}
+.cardx .now i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink2)}
+.cardx .now em{font-style:normal;font-size:10px;color:var(--ink3);margin-inline-start:auto}
+.cardx svg{display:block;width:100%;height:auto;margin-top:6px}
+.cardx .axrow{display:flex;justify-content:space-between;font-size:9px;color:var(--ink3);margin-top:2px}
+.cardx .chg{font-size:10.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:8px;margin-top:8px;line-height:1.6}
+.cardx .chg b{color:var(--ink);font-weight:800}
+.cardx .msg{border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:center;font-size:11px;color:var(--ink2);line-height:1.75;margin-top:10px}
+.cardx .msg b{color:var(--ink);display:block;font-size:12px;margin-bottom:3px}
+.cardx .sk2{height:96px;border-radius:12px;background:linear-gradient(90deg,#151a20,#1c232b,#151a20);background-size:200% 100%;animation:lqsk 1.2s linear infinite;margin-top:10px}
+@keyframes lqsk{to{background-position:-200% 0}}
+.stx .conf{font-size:9px;font-weight:800;border-radius:6px;padding:2px 6px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.stx .conf.ok{background:var(--ink);color:#0d1013;border-color:var(--ink)}
+.strow2{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}
+.strow2 .nm{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35}
+.strow2 .nm u{display:block;text-decoration:none;font-size:9px;color:var(--ink3);font-weight:600;margin-top:1px}
+.strow2 .pr{font-size:15px;font-weight:900;color:var(--ink);white-space:nowrap}
+.strow2 .pr s{font-size:10px;font-weight:600;color:var(--ink3);margin-inline-start:4px}
+.strow2 .chp{font-size:8.5px;font-weight:800;background:var(--ink);color:#0d1013;border-radius:5px;padding:1.5px 5px;white-space:nowrap}
+.stx .fine{font-size:9.5px;color:var(--ink3);margin-top:8px;line-height:1.7}
+</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -391,6 +420,110 @@ function toggleCmp(id){
   saveState();render();
 }
 
+/* ---------- صفحة العرض: تاريخ السعر والمتاجر ---------- */
+var _hcache={},_gcache={};
+function lqFetch(u){
+  return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();});
+}
+function lqPl(n,one,two,few,many){if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return n+" "+few;return n+" "+many;}
+function lqNum(n){var v=Math.round(Number(n)*100)/100;return v.toLocaleString("en-US",{maximumFractionDigits:(v%1)?2:0});}
+var LQM=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function lqDate(iso,short){
+  var d=new Date(iso); if(isNaN(d))return "";
+  var h=d.getHours(),mi=d.getMinutes(),ap=h<12?"ص":"م",h12=h%12||12;
+  return d.getDate()+" "+LQM[d.getMonth()]+(short?"":" "+h12+":"+(mi<10?"0":"")+mi+" "+ap);
+}
+function lqHistSvg(hist){
+  var W=268,H=92,padL=4,padR=4,padT=12,padB=14;
+  var ps=hist.map(function(x){return x.p;});
+  var mn=Math.min.apply(null,ps),mx=Math.max.apply(null,ps);
+  var t0=new Date(hist[0].t).getTime(),t1=new Date(hist[hist.length-1].t).getTime(),span=(t1-t0)||1;
+  function X(t){return padL+(W-padL-padR)*((t-t0)/span);}
+  function Y(p){return padT+(H-padT-padB)*(1-((p-mn)/((mx-mn)||1)));}
+  var d="";
+  for(var i=0;i<hist.length;i++){
+    var x=X(new Date(hist[i].t).getTime()),y=Y(hist[i].p);
+    d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);
+    if(i<hist.length-1)d+="L"+X(new Date(hist[i+1].t).getTime()).toFixed(1)+" "+y.toFixed(1);
+  }
+  var g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="تاريخ السعر"><line x1="0" y1="'+(H-padB)+'" x2="'+W+'" y2="'+(H-padB)+'" stroke="#2a3038"/>'+
+        '<path d="'+d+'" fill="none" stroke="#f2efe6" stroke-width="2" stroke-linejoin="round"/>';
+  hist.forEach(function(x,i){
+    var cx=X(new Date(x.t).getTime()),cy=Y(x.p),last=(i===hist.length-1);
+    g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(last?4:2.4)+'" fill="'+(last?"#fff":"#0d1013")+'" stroke="#fff" stroke-width="1.5"/>';
+  });
+  g+='</svg><div class="axrow"><span>'+lqDate(hist[0].t,true)+'</span><span>'+lqDate(hist[hist.length-1].t,true)+'</span></div>';
+  return g;
+}
+function lqHistCard(hist,cur){
+  var head='<div class="hh"><h2>السعر عبر الوقت</h2>';
+  if(!hist||!hist.length)
+    return '<div class="cardx">'+head+'</div><div class="msg"><b>لسه مفيش تاريخ سعري</b>بنبدأ نسجّل السعر من أول ما نتابع العرض، وأول تغيير هيبان هنا.</div></div>';
+  if(hist.length===1)
+    return '<div class="cardx">'+head+'<span>نقطة واحدة</span></div>'+
+      '<div class="now"><b>'+lqNum(hist[0].p)+'</b><i>ج.م</i></div>'+
+      '<div class="msg"><b>سجّلنا نقطة واحدة بس</b>'+lqNum(hist[0].p)+' ج.م في '+lqDate(hist[0].t)+'<br>مفيش خط لأنه مفيش تغيير اتسجل لسه.</div></div>';
+  var last=hist[hist.length-1],prev=hist[hist.length-2];
+  var chg=hist.filter(function(x,i){return i>0&&x.p!==hist[i-1].p;}).length;
+  var staleNote=(typeof cur==="number"&&Math.abs(cur-last.p)>0.009)
+    ?'<div class="fine" style="font-size:9.5px;color:var(--ink3);margin-top:6px">آخر نقطة مسجّلة: '+lqNum(last.p)+' ج.م في '+lqDate(last.t)+'</div>':'';
+  return '<div class="cardx">'+head+'<span>'+lqPl(hist.length,"نقطة واحدة","نقطتين","نقاط","نقطة")+'</span></div>'+
+    '<div class="now"><b>'+lqNum(typeof cur==="number"?cur:last.p)+'</b><i>ج.م دلوقتي</i><em>من '+lqDate(hist[0].t,true)+'</em></div>'+
+    lqHistSvg(hist)+
+    '<div class="chg">آخر حركة: <b>'+lqNum(prev.p)+' ← '+lqNum(last.p)+' ج.م</b> · '+lqDate(last.t)+'<br>اتغيّر '+lqPl(chg,"مرة واحدة","مرتين","مرات","مرة")+' · '+lqPl(hist.length,"نقطة واحدة","نقطتين","نقاط","نقطة")+'</div>'+staleNote+'</div>';
+}
+function lqGrpCard(g){
+  var head='<div class="hh"><h2>نفس المنتج في متاجر تانية</h2>';
+  if(!g||!g.members||!g.members.length)
+    return '<div class="cardx stx">'+head+'</div><div class="msg"><b>لسه ملقيناش المنتج ده في متجر تاني</b>لما نلاقيه هنقارن السعر هنا، والأرخص هيتعلّم.</div></div>';
+  var ms=g.members.slice().sort(function(a,b){
+    var aa=(a.avail===false)?1:0,bb=(b.avail===false)?1:0;
+    if(aa!==bb)return aa-bb;
+    return a.p-b.p;
+  });
+  var best=null;
+  for(var bi=0;bi<ms.length;bi++){if(ms[bi].avail!==false){best=ms[bi];break;}}
+  var conf=(typeof g.conf==="number")?g.conf:0;
+  var h='<div class="cardx stx"><div class="hh"><h2>نفس المنتج في '+lqPl(ms.length,"متجر واحد","متجرين","متاجر","متجر")+'</h2><span class="conf'+(conf>=0.9?" ok":"")+'">'+(conf>=0.9?"مطابقة مؤكدة":"مطابقة تقريبية")+'</span></div>';
+  h+=ms.map(function(m){
+    var b=(m===best);
+    return '<a class="strow2" href="'+esc(m.u||"#")+'" target="_blank" rel="noopener nofollow sponsored">'+
+      '<span class="nm">'+esc(m.n||storeName[m.s]||m.s||"متجر")+(m.avail===false?' <span style="color:var(--ink3);font-size:9.5px">(مش متوفر)</span>':'')+
+      '<u>آخر تحقق '+(m.t?lqDate(m.t):"غير معروف")+'</u></span>'+
+      (b?'<span class="chp">الأرخص</span>':'')+
+      '<span class="pr"'+(m.avail===false?' style="opacity:.55"':'')+'>'+lqNum(m.p)+' ج.م'+((m.o&&m.o>m.p)?'<s>'+lqNum(m.o)+'</s>':'')+'</span></a>';
+  }).join("");
+  if(conf<0.9)h+='<div class="fine">المطابقة بالاسم والصور مش باركود، فاتأكد من المقاس واللون قبل الشراء.</div>';
+  return h+'</div>';
+}
+function dealExtras(id){
+  var hSlot=document.getElementById("lqx-hist"),gSlot=document.getElementById("lqx-grp");
+  if(!hSlot||!gSlot)return;
+  var d=byId[id]||{};
+  var pre=String(id).slice(0,2);
+  hSlot.innerHTML='<div class="cardx"><div class="hh"><h2>السعر عبر الوقت</h2></div><div class="sk2"></div></div>';
+  function paintHist(map){
+    if(!document.getElementById("lqx-hist"))return;
+    var raw=(map&&map[id])||[];
+    var seen={},hist=[];
+    (Array.isArray(raw)?raw:[]).forEach(function(x){
+      if(!x||typeof x.p!=="number"||!isFinite(x.p)||x.p<=0)return;
+      var t=Date.parse(x.t); if(!isFinite(t))return;
+      if(seen[t])return; seen[t]=1; hist.push({t:new Date(t).toISOString(),p:x.p,_ms:t});
+    });
+    hist.sort(function(a,b){return a._ms-b._ms;});
+    hSlot.innerHTML=lqHistCard(hist,d.p);
+  }
+  if(_hcache[pre]!==undefined)paintHist(_hcache[pre]);
+  else lqFetch("hist/"+pre+".json").then(function(j){_hcache[pre]=j||{};paintHist(_hcache[pre]);})
+    .catch(function(){_hcache[pre]=null;paintHist(null);});
+  var gid=d.gid;
+  if(!gid){gSlot.innerHTML=lqGrpCard(null);return;}
+  gSlot.innerHTML='<div class="cardx stx"><div class="hh"><h2>نفس المنتج في متاجر تانية</h2></div><div class="sk2"></div></div>';
+  if(_gcache[gid]!==undefined){gSlot.innerHTML=lqGrpCard(_gcache[gid]);return;}
+  lqFetch("grp/"+encodeURIComponent(gid)+".json").then(function(j){_gcache[gid]=j||null;if(document.getElementById("lqx-grp"))gSlot.innerHTML=lqGrpCard(_gcache[gid]);})
+    .catch(function(){_gcache[gid]=null;if(document.getElementById("lqx-grp"))gSlot.innerHTML=lqGrpCard(null);});
+}
 /* ---------- notifications ---------- */
 function notifSupported(){return "Notification" in window && "serviceWorker" in navigator;}
 function notifState(){return !notifSupported()?"unsupported":(Notification.permission==="granted"&&state.notif?"on":(Notification.permission==="denied"?"denied":"off"));}
@@ -742,7 +875,8 @@ function vDeal(id){
       '<div>القسم<b>'+esc(catName[d.c]||"—")+'</b></div>'+
       (hasOff?'<div>السعر قبل الخصم<b>'+money(d.o)+' ج.م</b></div>':'')+
       '<div>آخر تحقق<b>'+esc(d.v?arDate(d.v):"غير معروف")+'</b></div>'+
-     '</div>';
+     '</div>'+
+     '<div class="lqx" id="lqx-hist"></div><div class="lqx" id="lqx-grp"></div>';
   h+='<div class="cta">'+
       (outUrl(d)?'<a class="main-btn" href="'+esc(outUrl(d))+'" target="_blank" rel="noopener nofollow sponsored">شوف العرض على '+esc(storeShort[d.s]||d.s)+'</a>':'<span class="main-btn" style="opacity:.55;pointer-events:none">اللينك مش متاح دلوقتي</span>')+
       '<button class="ic'+(isSaved(d.id)?" on":"")+'" data-save="'+esc(d.id)+'" aria-label="حفظ"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20Z"/></svg></button>'+
@@ -942,6 +1076,7 @@ function render(){
   view.innerHTML=h;
   paintNav(seg);
   paintTray();
+  if(seg[0]==="d"&&byId[seg[1]])dealExtras(seg[1]);
   if(seg[0]==="search"){var sq=r.params.q||"";if(document.getElementById("q").value!==sq)document.getElementById("q").value=sq;document.getElementById("clr").style.display=sq?"block":"none";}
   var sel=document.getElementById("sort");
   if(sel)sel.onchange=function(){location.hash="#/c/"+(seg[1]||"all")+"?sort="+this.value;};
