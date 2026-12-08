@@ -458,7 +458,9 @@ function lqHistSvg(hist){
     var cx=X(new Date(x.t).getTime()),cy=Y(x.p),last=(i===hist.length-1);
     g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(last?4:2.4)+'" fill="'+(last?"#fff":"#0d1013")+'" stroke="#fff" stroke-width="1.5"/>';
   });
-  g+='</svg><div class="axrow"><span>'+lqDate(hist[0].t,true)+'</span><span>'+lqDate(hist[hist.length-1].t,true)+'</span></div>';
+  var ax0=lqDate(hist[0].t,true),ax1=lqDate(hist[hist.length-1].t,true);
+  if(ax0===ax1)ax1=lqDate(hist[hist.length-1].t).replace(ax0+' ','');
+  g+='</svg><div class="axrow"><span>'+ax0+'</span><span>'+ax1+'</span></div>';
   return g;
 }
 function lqHistCard(hist,cur){
@@ -538,9 +540,14 @@ function dealExtras(id){
     var raw=(map&&map[id])||[];
     var seen={},hist=[];
     (Array.isArray(raw)?raw:[]).forEach(function(x){
-      if(!x||typeof x.p!=="number"||!isFinite(x.p)||x.p<=0)return;
-      var t=Date.parse(x.t); if(!isFinite(t))return;
-      if(seen[t])return; seen[t]=1; hist.push({t:new Date(t).toISOString(),p:x.p,_ms:t});
+      if(!x)return;
+      var tv,pv;
+      if(Array.isArray(x)){tv=x[0];pv=Number(x[1]);}
+      else{tv=x.t;pv=Number(x.p);}
+      if(!isFinite(pv)||pv<=0)return;
+      var t=(typeof tv==="number")?tv:Date.parse(tv);
+      if(!isFinite(t))return;
+      if(seen[t])return; seen[t]=1; hist.push({t:new Date(t).toISOString(),p:pv,_ms:t});
     });
     hist.sort(function(a,b){return a._ms-b._ms;});
     hSlot.innerHTML=lqHistCard(hist,d.p);
