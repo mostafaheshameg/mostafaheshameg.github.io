@@ -1755,8 +1755,8 @@ function catSubText(id,list){
     var ca=CH&&CH.man&&CH.man.counts;
     if(!ca||!ca.search||typeof ca.search.n!=="number")return "…";
     var na=ca.search.n;if(!na)return "";
-    var da=catDiscSum();
-    return lqNum(na)+' عرض متاح'+(da!==null&&da<na?' · '+lqNum(da)+' عرض عليه خصم':'');
+    var ofa=(typeof ca.ofTotal==="number"&&ca.ofTotal>0&&ca.ofTotal<na)?ca.ofTotal:null;
+    return lqNum(na)+' منتج'+(ofa!==null?' · '+lqNum(ofa)+' عرض متاح':'');
   }
   if(!list||!list.length)return "";
   if(state.cmpOnly)return lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة";
@@ -1768,6 +1768,14 @@ function catSubText(id,list){
     if(!cn)return "";
     var cd=(c.catDisc&&typeof c.catDisc[id]==="number")?c.catDisc[id]:null;
     return lqNum(cn)+' منتج'+(cd!==null&&cd<cn?' · '+lqNum(cd)+' عرض عليه خصم':'');
+  }
+  var sc=scopeOfferCounts();
+  if(!sc&&ofScopeNow().kind==="all"){
+    var cg=CH&&CH.man&&CH.man.counts;
+    if(cg&&typeof cg.ofTotal==="number"&&cg.ofTotal>0)sc={total:cg.ofTotal,byType:cg.ofType||{},discAll:(typeof cg.ofDiscAll==="number")?cg.ofDiscAll:null,disc:cg.ofDisc||null,src:"man"};
+  }
+  if(sc&&typeof sc.total==="number"&&sc.total>0){
+    return lqNum(sc.total)+' عرض متاح'+((typeof sc.discAll==="number"&&sc.discAll<sc.total)?' · '+lqNum(sc.discAll)+' عرض عليه خصم':'');
   }
   var n=list.length;
   if(!n)return "";
@@ -2254,7 +2262,10 @@ function vStore(id,params){
   var _ofOk=function(d){if(ofq==="any")return ofList(d).length>0;if(ofq)return ofHas(d,ofq);if(state.offOnly)return ofList(d).length>0;return true;};
   var _rows=list.filter(_ofOk);
   var _sd=list.filter(function(d){return (Number(d.pct)||0)>0;}).length;
-  var _sub=ofq?ofSubText(ofq):(lqNum(list.length)+' عرض'+(_sd<list.length?' · '+lqNum(_sd)+' عرض عليه خصم':''));
+  var _so=((CH.man&&CH.man.counts&&CH.man.counts.storeOf&&CH.man.counts.storeOf[id])||null);
+  var _tn=(_so&&typeof _so.total==="number")?_so.total:list.length;
+  var _td=(_so&&typeof _so.disc==="number")?_so.disc:_sd;
+  var _sub=ofq?ofSubText(ofq):(lqNum(_tn)+' منتج'+(_td<_tn?' · '+lqNum(_td)+' عرض عليه خصم':''));
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(s.n)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+_sub+'</span></div>'+ofsec;
   if(ofq||state.offOnly)h+=ofChipsBar(ofq||"");
