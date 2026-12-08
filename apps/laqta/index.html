@@ -2228,6 +2228,17 @@ function ofDate(v){
   return arDate(v);
 }
 var COPYOK=0;
+function offerLinkUrl(o){
+  return location.origin+location.pathname+"#/o/"+encodeURIComponent(String((o&&o.id)||""));
+}
+function waShareHref(o){
+  var sid=(o&&o.s)||"";
+  var nm=sid?((storeShort&&storeShort[sid])||(storeName&&storeName[sid])||""):"";
+  var dl=((o&&o.ty==="pct"&&o.v)?("خصم "+o.v+"٪"):"");
+  var head=nm?(nm+(dl?" — "+dl:"")):((o&&o.t)||dl||"عرض");
+  var txt=head+"\n"+offerLinkUrl(o);
+  return "https://wa.me/?text="+encodeURIComponent(txt);
+}
 function copyText(t,btn){
   var done=function(){
     COPYOK=Date.now();
@@ -2265,7 +2276,8 @@ function vOffer(id){
   if(!o)return empty("العرض مش موجود","يمكن اتشال أو اللينك غلط.",'<a class="btn-ghost" href="#/stores">المتاجر</a>');
   var h='<div class="deal-top">';
   h+='<div class="hrow" style="margin-bottom:6px"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(o.t||"عرض")+'</h2>'+
-    '<button type="button" class="abtn" data-copylink="'+esc(String(o.id))+'">'+((Date.now()-COPYOK<1600)?"اتنسخ ✓":"انسخ اللينك")+'</button></div>';
+    '<button type="button" class="abtn" data-copylink="'+esc(String(o.id))+'">'+((Date.now()-COPYOK<1600)?"اتنسخ ✓":"انسخ اللينك")+'</button>'+
+    '<a class="abtn" target="_blank" rel="noopener" href="'+waShareHref(o)+'">شارك على واتساب</a></div>';
   h+='<div class="storeline" style="margin-bottom:10px">'+storeLogo(o.s)+esc(storeDisp(o.s))+'</div>';
   if(o.code)h+='<div class="ofcodebig"><span dir="ltr">'+esc(o.code)+'</span><button type="button" class="abtn" data-copycode="'+esc(o.code)+'">انسخ</button></div>';
   if(o.terms)h+='<div class="legal" style="margin:0 0 12px"><b>الشروط</b><div style="font-size:12.5px;margin-top:4px;line-height:1.7">'+esc(o.terms)+'</div></div>';
@@ -2834,7 +2846,7 @@ document.addEventListener("click",function(e){
   var cl=e.target.closest("[data-copylink]");
   if(cl){e.preventDefault();e.stopPropagation();
     var oid=cl.getAttribute("data-copylink")||"";
-    copyText(location.origin+location.pathname+"#/o/"+encodeURIComponent(oid),cl);return;}
+    copyText(offerLinkUrl({id:oid}),cl);return;}
   var cc=e.target.closest("[data-copycode]");
   if(cc){e.preventDefault();e.stopPropagation();
     var code=cc.getAttribute("data-copycode")||"";
