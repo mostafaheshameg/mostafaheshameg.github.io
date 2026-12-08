@@ -92,6 +92,42 @@ Last updated: 2026-12-08 12:45 EET (by the agent that ran the 08:00–13:40 shif
 5. **Daily price archive on a separate `snap` branch** (not the Pages branch): one gzipped file per day with `[date, id, store, p, o, pct]`, 120-day rolling window (~40-50 MB). Feasible inside `verify_prices.py` with `git worktree` + a push to `snap`; a failure there must never block the price commit. Not implemented. The owner wants to know when 7 days exist; no verdict is to be computed before 30.
 6. **Standing rule from the owner (2026-12-08 12:48):** only data goes to `main` without asking. Any change to search code, the index builder, or the manifest shape waits for his explicit approval. Never show a smaller count than the full index.
 
+## First thing the next agent does: prove the automatic round works
+
+The parallel version has been on `main` since 2026-12-08 12:32 EET and **no scheduled run has exercised it yet**. Do this before anything else, in order:
+
+1. `GET /repos/mostafaheshameg/mostafaheshameg.github.io/actions/workflows/444085111/runs?per_page=5` and note the newest `created_at`, `status`, `conclusion`, `head_sha`. If the newest run is older than 12:32 EET on 2026-12-08, the schedule has not fired yet (GitHub delays `cron */25` a lot; gaps of 80+ minutes have been seen). Do not dispatch a run of your own while the queue is empty — a dispatch plus a scheduled run compete for the same concurrency group `laqta-verify`.
+2. When a run exists, download its log: `GET .../actions/runs/<id>/logs` (a zip; if the request comes back without a body the run is still in progress). Inside, read `verify/4_Re-verify prices and commit.txt`.
+3. Look for these lines, in this order:
+   - `jobs N {store: count}` — the queue.
+   - `units U workers W elapsed Xs` — the parallel phase actually ran (this line only exists in the per-store/per-category version; `workers 6 elapsed Xs` means the older per-store code).
+   - the per-store JSON: `checked / same / changed / no_price / failed / ratelimited`.
+   - `deadline reached, stopping early` — the round ran out of `LAQTA_DEADLINE_MIN`.
+   - `index rebuild rc=0 ... written <tag>` — only printed when a price actually changed.
+   - `applied changes N removed M total T`.
+   - `pushed on attempt 1|2` (good) or `push rejected twice - stopping` (bad: someone else pushed during the run).
+4. If it pushed, confirm on Pages: `chunks/manifest.json` `updated` moved, `total` is sane (53,878 unless rows were added), and if `counts.search` exists then `match`/`rows`/`quick` names all answer 200.
+5. If the run was `cancelled` at ~20 minutes, the job timeout fired: lower `LAQTA_BUDGET` or raise nothing and check which store burned the time.
+6. Never push to `main` while a run is in flight. A rejected push costs the whole round; this happened twice on 2026-12-08.
+
+## Availability badge policy (owner's decision, 2026-12-08)
+
+- A «نفد» badge may appear **only** for stores whose pages we actually read: rayashop, btech, hyperone, cairosales, and amazon when its availability block is readable.
+- For every unreadable store (jumia, noon, ikea, 2b, elaraby, dream2000) there is **no badge at all** — not «نفد» and not «متاح». Defaulting to «available» is a claim we cannot support.
+- Do not try to defeat GitHub's IP blocks to widen coverage. A truthful badge on four or five stores beats a lying badge on ten.
+- The row is never removed for being out of stock: it keeps its last known price plus the availability flag, and the owner gets the two numbers separately (available vs sold out). Never change the app's headline count on your own.
+
+## Per (store + category) workers — implemented, measured, NOT pushed
+
+The code exists in the agent sandbox (work unit = store + category, per-store semaphore of 2, global cap of 8, per-store gap that doubles on 429 and halves on success). Measured on 2026-12-08:
+
+| batch | per-store workers | per (store+category) workers |
+|---|---|---|
+| 20 rows, 5 stores, 4 rows each | 18.3 s | 17.4 s |
+| 24 rows, 6 stores | 15.9 s | 56.5 s (dream2000 answered 429 to all 4 rows, and the backoff sleeps dominated the round) |
+
+So at this sample size the finer unit buys nothing: the 2.5 s per-worker gap dominates, and the 429 handling costs more than it saves. It should only be adopted after a measurement on a real 380-row round where one store's queue is long and spread across categories (amazon 305 rows is the case that motivated it), and with the per-store rate cap kept at 2. If it does not clearly win there, keep one worker per store.
+
 ## How to tell whether the last round worked
 
 - List runs: `GET /repos/<owner>/<repo>/actions/workflows/444085111/runs` (workflow id 444085111). Look at `status`, `conclusion`, `head_sha`.
