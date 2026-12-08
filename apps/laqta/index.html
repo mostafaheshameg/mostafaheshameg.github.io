@@ -1805,7 +1805,7 @@ function sqWatch(q){
     clearInterval(SQ.tm);SQ.tm=0;
     var l=search(q).filter(function(d){return d.pct>0;}).filter(passStore);
     var sub=document.querySelector("#view .hrow .sub");
-    if(sub){sub.textContent=l.length+' عرض';sub.removeAttribute("data-qwait");}
+    if(sub){sub.textContent=(midxSpec()&&!MIDX&&!MIDXFAIL)?'…':(l.length+' عرض');sub.removeAttribute("data-qwait");}
     else render();
   },600);
 }
@@ -1831,17 +1831,14 @@ function vSearchIdx(q,sp){
   if(!MIDX||MIDXFAIL){
     loadQuick();
     try{ loadMidx(); }catch(e){}
-    var qn=mQuickCount(q);
-    if(qn>0){
-      var qs='<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
-        '<span class="sub" style="font-size:12px;color:var(--ink2)">'+qn+'+ عرض</span></div>'+skel(4);
-      setTimeout(function(){try{loadMidx();}catch(e){}},0);
-      return qs;
-    }
-    if(!MQX){ try{ loadQuick(); }catch(e){} }
     var poolOut=null;
     try{ poolOut=vSearch(q); }catch(e){ poolOut=null; }
-    if(poolOut)return poolOut;
+    if(poolOut){
+      if(!MIDXFAIL)poolOut=poolOut.replace(/(<span class="sub"[^>]*>)[^<]*(<\/span>)/,'$1…$2');
+      return poolOut;
+    }
+    return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
+      '<span class="sub" style="font-size:12px;color:var(--ink2)">…</span></div>'+skel(4);
   }
   var ixs=null;
   try{ ixs=mSearch(q); }catch(e){ ixs=null; }
