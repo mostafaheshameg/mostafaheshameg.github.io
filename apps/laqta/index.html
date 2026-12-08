@@ -1658,7 +1658,7 @@ function sqWatch(q){
     if(SQ.q!==q||parseHash().seg[0]!=="search"){clearInterval(SQ.tm);SQ.tm=0;return;}
     if(searchPoolBusy()||(LEXBUSY&&!LEX))return;
     clearInterval(SQ.tm);SQ.tm=0;
-    var l=search(q).filter(passDisc).filter(passStore);
+    var l=search(q).filter(function(d){return (d.pct||0)>0&&passDisc(d);}).filter(passStore);
     var sub=document.querySelector("#view .hrow .sub");
     if(sub){sub.textContent=l.length+' عرض';sub.removeAttribute("data-qwait");}
     else render();
@@ -1667,7 +1667,7 @@ function sqWatch(q){
 function vSearch(q){
   ensureLex();
   ensureSearchPool();
-  var list=search(q).filter(passDisc).filter(passStore);
+  var list=search(q).filter(function(d){return (d.pct||0)>0&&passDisc(d);}).filter(passStore);
   if(!q.trim())return empty("اكتب اللي بتدور عليه","مثلاً: أرز، حفاضات، سماعات، غسالة.","");
   var _busy=searchPoolBusy(), _lexB=(LEXBUSY&&!LEX);
   if(SQ.q!==q){SQ.q=q;SQ.t=performance.now();if(SQ.tm){clearInterval(SQ.tm);SQ.tm=0;}}
