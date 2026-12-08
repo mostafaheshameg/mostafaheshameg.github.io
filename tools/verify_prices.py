@@ -258,6 +258,7 @@ def main():
 catDisc = collections.Counter()
     plainStore = collections.Counter(); bandAll = collections.Counter()
     bandStore = collections.defaultdict(collections.Counter); catStore = collections.defaultdict(collections.Counter)
+catStoreDisc = collections.defaultdict(collections.Counter)
     total = 0; idx = {}
     for c in man['chunks']:
         d = chunks[c['f']]
@@ -273,12 +274,13 @@ catDisc = collections.Counter()
             else:
                 b = 'b1' if pct < 25 else 'b2' if pct < 50 else 'b3' if pct < 75 else 'b4'
                 bandAll[b] += 1; bandStore[s][b] += 1
-                catDisc[cc] += 1
+                catDisc[cc] += 1; catStoreDisc[s][cc] += 1
     man['total'] = total
     # the app shows this string as Cairo time; the runner is UTC, so build it from UTC+2
     man['updated'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
     man['counts']['cat'] = dict(cat); man['counts']['store'] = dict(store)
     man['counts']['catDisc'] = dict(catDisc)
+    man['counts']['catStoreDisc'] = {k: dict(v) for k, v in catStoreDisc.items()}
     man['counts']['plain'] = plain; man['counts']['plainStore'] = dict(plainStore)
     man['counts']['bandAll'] = dict(bandAll)
     man['counts']['bandStore'] = {k: dict(v) for k, v in bandStore.items()}
