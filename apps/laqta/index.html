@@ -71,6 +71,12 @@ color:var(--accent);font-size:16px;line-height:1;display:grid;place-items:center
 .card.oos .imgw img{filter:grayscale(.55)}
 .badge-oos{background:#111!important;color:#fff!important;border-color:transparent!important}
 .oosnote{color:#b45309!important;font-weight:700}
+.alertrow{display:flex;align-items:center;gap:6px;margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.alertrow .alab{font-size:12px;font-weight:700;color:var(--ink2)}
+.alertrow input{flex:1;min-width:0;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:7px 8px;font-size:14px;font-weight:700;text-align:center}
+.alertrow .acur{font-size:11px;color:var(--ink2)}
+.alertrow .abtn{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800}
+.alertrow .abtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ooslab{display:inline-block;font-size:10.5px;font-weight:800;color:#b45309;background:rgba(245,158,11,.16);border-radius:6px;padding:1px 5px;margin-inline-end:4px;vertical-align:2px}
 .ooslab-big{display:block;font-size:12.5px;font-weight:700;color:#b45309;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);border-radius:10px;padding:7px 10px;margin:0 0 12px}
 
@@ -390,13 +396,13 @@ var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر"
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;
   var _i=String(d.id||"");if(d.s==="amazon"&&/^a[A-Z0-9]{10}$/.test(_i))return "https://www.amazon.eg/dp/"+_i.slice(1);var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
-var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, storeColor={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[],store:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false};
+var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, storeColor={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},alerts:{},alerted:{},disc:[],watch:[],store:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false};
 var view=document.getElementById("view");
 
 /* ---------- storage ---------- */
 function loadState(){
   try{var s=JSON.parse(localStorage.getItem(LS)||"{}");
-    state.saved=Array.isArray(s.saved)?s.saved:[];state.cmp=Array.isArray(s.cmp)?s.cmp:[];state.seen=Array.isArray(s.seen)?s.seen:[];state.notif=!!s.notif;state.lastNotif=s.lastNotif||0;state.lastPrices=(s.lastPrices&&typeof s.lastPrices==="object")?s.lastPrices:{};state.disc=Array.isArray(s.disc)?s.disc:[];state.watch=Array.isArray(s.watch)?s.watch:[];state.store=Array.isArray(s.store)?s.store:[];state.minDisc=(typeof s.minDisc==="number")?s.minDisc:0;state.cmpOnly=!!s.cmpOnly;state.dminOpen=!!s.dminOpen;}catch(e){}
+    state.saved=Array.isArray(s.saved)?s.saved:[];state.cmp=Array.isArray(s.cmp)?s.cmp:[];state.seen=Array.isArray(s.seen)?s.seen:[];state.notif=!!s.notif;state.lastNotif=s.lastNotif||0;state.lastPrices=(s.lastPrices&&typeof s.lastPrices==="object")?s.lastPrices:{};state.alerts=(s.alerts&&typeof s.alerts==="object")?s.alerts:{};state.alerted=(s.alerted&&typeof s.alerted==="object")?s.alerted:{};state.disc=Array.isArray(s.disc)?s.disc:[];state.watch=Array.isArray(s.watch)?s.watch:[];state.store=Array.isArray(s.store)?s.store:[];state.minDisc=(typeof s.minDisc==="number")?s.minDisc:0;state.cmpOnly=!!s.cmpOnly;state.dminOpen=!!s.dminOpen;}catch(e){}
 }
 function saveState(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 
@@ -664,6 +670,17 @@ function checkNews(){
     notify("رجع للمخزون","«"+back[0].t.slice(0,60)+"» متوفر تاني"+(back[0].p?" بـ"+money(back[0].p)+" ج.م":""),"#/d/"+back[0].id);
     state.lastNotif=now;cool=false;
     state.watch=state.watch.filter(function(id){return !byId[id];});saveState();
+  }
+  var hits=[],aid,ad,th;
+  for(aid in state.alerts){
+    ad=byId[aid];th=state.alerts[aid];
+    if(!ad||!th)continue;
+    if(ad.p<=th){ if(!state.alerted[aid]||(now-state.alerted[aid])>86400000){hits.push(ad);state.alerted[aid]=now;} }
+    else if(state.alerted[aid]){delete state.alerted[aid];}
+  }
+  if(hits.length){
+    notify("السعر وصل للرقم اللي طلبته","«"+hits[0].t.slice(0,60)+"» بقى "+money(hits[0].p)+" ج.م — طلبك كان "+money(state.alerts[hits[0].id])+" ج.م","#/d/"+hits[0].id);
+    state.lastNotif=now;saveState();
   }
   if(drops.length&&cool){
     notify("السعر نزل","«"+drops[0].t.slice(0,60)+"» بقى "+money(drops[0].p)+" ج.م بدل "+money(state.lastPrices[drops[0].id])+" ج.م","#/saved");
@@ -1646,6 +1663,11 @@ function vDeal(id){
       (dv?'<div>آخر تحقق<b>'+esc(dv)+'</b></div>':'')+
      '</div>'+
      '<div class="lqx" id="lqx-hist"></div><div class="lqx" id="lqx-grp"></div>';
+  var alv=state.alerts[d.id]||0;
+  h+='<div class="alertrow"><span class="alab">نبّهني لما ينزل تحت</span>'+
+     '<input id="alq" type="number" inputmode="numeric" min="1" step="1" value="'+(alv||Math.max(1,Math.round(d.p*0.9)))+'" aria-label="سعر التنبيه">'+
+     '<span class="acur">ج.م</span>'+
+     '<button type="button" class="abtn'+(alv?" on":"")+'" data-alert="'+esc(d.id)+'">'+(alv?"مفعّل ✓":"فعّل التنبيه")+'</button></div>';
   h+='<div class="cta">'+
       (outUrl(d)?'<a class="main-btn" href="'+esc(outUrl(d))+'" target="_blank" rel="noopener nofollow sponsored">'+(isOOS(d)?'شوفه على ':'شوف العرض على ')+esc(storeShort[d.s]||d.s)+'</a>':'<span class="main-btn" style="opacity:.55;pointer-events:none">اللينك مش متاح دلوقتي</span>')+
       '<button class="ic'+(isSaved(d.id)?" on":"")+'" data-save="'+esc(d.id)+'" aria-label="حفظ"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20Z"/></svg></button>'+
@@ -2062,6 +2084,14 @@ document.addEventListener("click",function(e){
     if(k==="clear")state.disc=[];
     else{var i=state.disc.indexOf(k);if(i>-1)state.disc.splice(i,1);else state.disc.push(k);}
     saveState();paintChips();render();return;}
+  var al=e.target.closest("[data-alert]");
+  if(al){e.preventDefault();e.stopPropagation();
+    var aid2=al.getAttribute("data-alert");
+    if(state.alerts[aid2]){delete state.alerts[aid2];delete state.alerted[aid2];toast("التنبيه اتلغى");saveState();render();return;}
+    var inp=document.getElementById("alq"),v=inp?parseInt(inp.value,10):0;
+    if(!v||v<1){toast("اكتب سعر أكبر من صفر");return;}
+    if(notifState()!=="on"){askNotif();}
+    state.alerts[aid2]=v;saveState();toast("هنبلغك لما ينزل تحت "+money(v)+" ج.م");render();return;}
   var t=e.target.closest("[data-save]");
   if(t){e.preventDefault();e.stopPropagation();toggleSave(t.getAttribute("data-save"));return;}
   var c=e.target.closest("[data-cmp]");
@@ -2079,6 +2109,7 @@ document.addEventListener("click",function(e){
   }
 });
 var qi=document.getElementById("q"),clr=document.getElementById("clr");
+if(qi)qi.addEventListener("focus",function(){try{loadMidx();}catch(e){}},{once:true});
 qi.addEventListener("input",function(){
   clr.style.display=qi.value?"block":"none";
   clearTimeout(qi._t);
@@ -2162,6 +2193,11 @@ window.__watch=watchToggle;
     return cj(SRC+"/"+m.first);
   }).then(function(first){
     adopt(first);paintChips();render();
+    setTimeout(function(){try{
+      var c=navigator.connection||{};
+      if(c.saveData||/(^|-)2g$/.test(c.effectiveType||""))return;
+      loadMidx();
+    }catch(e){}},1500);
   }).catch(function(){refreshData(false);});
 })();
 (function(){
