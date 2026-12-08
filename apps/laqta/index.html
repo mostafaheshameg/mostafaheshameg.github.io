@@ -29,6 +29,7 @@ html,body{max-width:100%;overflow-x:hidden}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic",Arial,sans-serif;line-height:1.55;font-size:15px;
 padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+body.trayon{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 img{display:block;max-width:100%}
@@ -294,7 +295,9 @@ header.top{background:rgba(13,16,19,.9)}
 .strow2 .nm u{display:block;text-decoration:none;font-size:9px;color:var(--ink3);font-weight:600;margin-top:1px}
 .strow2 .pr{font-size:15px;font-weight:900;color:var(--ink);white-space:nowrap}
 .strow2 .pr s{font-size:10px;font-weight:600;color:var(--ink3);margin-inline-start:4px}
-.strow2 .chp{font-size:8.5px;font-weight:800;background:var(--ink);color:#0d1013;border-radius:5px;padding:1.5px 5px;white-space:nowrap}
+.strow2 .chp{font-size:8.5px;font-weight:800;background:var(--ink);color:#0d1013;border-radius:5px;padding:1.5px 4px;white-space:nowrap;vertical-align:1px}
+.strow2 .nm b{font-weight:800}
+.strow2 .offx{color:var(--ink3);font-size:9.5px;font-weight:600}
 .stx .fine{font-size:9.5px;color:var(--ink3);margin-top:8px;line-height:1.7}
 </style>
 </head>
@@ -396,7 +399,7 @@ function packChip(t){
 function arDate(iso){
   var M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   var dt=new Date(iso);
-  if(isNaN(dt))return iso;
+  if(isNaN(dt))return "";
   var h=dt.getHours(),mi=dt.getMinutes(),ap=h<12?"ص":"م",h12=h%12||12;
   return dt.getDate()+" "+M[dt.getMonth()]+" "+h12+":"+(mi<10?"0":"")+mi+" "+ap;
 }
@@ -476,24 +479,40 @@ function lqGrpCard(g){
   var head='<div class="hh"><h2>نفس المنتج في متاجر تانية</h2>';
   if(!g||!g.members||!g.members.length)
     return '<div class="cardx stx">'+head+'</div><div class="msg"><b>لسه ملقيناش المنتج ده في متجر تاني</b>لما نلاقيه هنقارن السعر هنا، والأرخص هيتعلّم.</div></div>';
-  var ms=g.members.slice().sort(function(a,b){
-    var aa=(a.avail===false)?1:0,bb=(b.avail===false)?1:0;
-    if(aa!==bb)return aa-bb;
-    return a.p-b.p;
+  var byS={},ms=[];
+  g.members.forEach(function(m){
+    if(typeof m.p!=="number"||!isFinite(m.p))return;
+    var k=String(m.s||"");
+    var cur=byS[k];
+    if(!cur){byS[k]=m;ms.push(m);return;}
+    var a1=(m.avail!==false)?1:0,a2=(cur.avail!==false)?1:0;
+    if(a1>a2||(a1===a2&&m.p<cur.p)){byS[k]=m;ms[ms.indexOf(cur)]=m;}
   });
-  var best=null;
-  for(var bi=0;bi<ms.length;bi++){if(ms[bi].avail!==false){best=ms[bi];break;}}
-  var conf=(typeof g.conf==="number")?g.conf:0;
-  var h='<div class="cardx stx"><div class="hh"><h2>نفس المنتج في '+lqPl(ms.length,"متجر واحد","متجرين","متاجر","متجر")+'</h2><span class="conf'+(conf>=0.9?" ok":"")+'">'+(conf>=0.9?"مطابقة مؤكدة":"مطابقة تقريبية")+'</span></div>';
-  h+=ms.map(function(m){
-    var b=(m===best);
+  ms.sort(function(a,b){return a.p-b.p;});
+  var bestI=-1;
+  for(var bi=0;bi<ms.length;bi++){if(ms[bi].avail!==false){bestI=bi;break;}}
+  var conf=1,allBar=true;
+  ms.forEach(function(m){
+    var c=(typeof m.conf==="number")?m.conf:0;
+    if(c<conf)conf=c;
+    if(m.method!=="barcode")allBar=false;
+  });
+  var sure=(allBar&&conf>=0.9);
+  var kmeth=(g.key&&g.key.method)?String(g.key.method):"";
+  var kv=(g.key&&g.key.value)?String(g.key.value)+((g.key&&g.key.size)?" · "+String(g.key.size):""):"";
+  var KLAB={model:"الموديل",barcode:"الباركود",name:"الاسم",image:"الصورة",sku:"الكود"};
+  var h='<div class="cardx stx"><div class="hh"><h2>نفس المنتج في '+lqPl(ms.length,"متجر واحد","متجرين","متاجر","متجر")+'</h2><span class="conf'+(sure?" ok":"")+'">'+(sure?"مطابقة مؤكدة":"مطابقة تقريبية")+'</span></div>';
+  h+=ms.map(function(m,i){
     return '<a class="strow2" href="'+esc(m.u||"#")+'" target="_blank" rel="noopener nofollow sponsored">'+
-      '<span class="nm">'+esc(m.n||storeName[m.s]||m.s||"متجر")+(m.avail===false?' <span style="color:var(--ink3);font-size:9.5px">(مش متوفر)</span>':'')+
-      '<u>آخر تحقق '+(m.t?lqDate(m.t):"غير معروف")+'</u></span>'+
-      (b?'<span class="chp">الأرخص</span>':'')+
+      '<span class="nm"><b>'+esc(storeName[m.s]||m.s||"متجر")+'</b>'+(i===bestI?' <span class="chp">الأرخص</span>':'')+(m.avail===false?' <span class="offx">(مش متوفر)</span>':'')+
+      (m.t&&lqDate(m.t,true)?'<u>آخر تحقق '+lqDate(m.t,true)+'</u>':'')+'</span>'+
       '<span class="pr"'+(m.avail===false?' style="opacity:.55"':'')+'>'+lqNum(m.p)+' ج.م'+((m.o&&m.o>m.p)?'<s>'+lqNum(m.o)+'</s>':'')+'</span></a>';
   }).join("");
-  if(conf<0.9)h+='<div class="fine">المطابقة بالاسم والصور مش باركود، فاتأكد من المقاس واللون قبل الشراء.</div>';
+  if(!sure){
+    var on=(kv?'اتطابقوا على '+(KLAB[kmeth]||"الاسم")+' «'+esc(kv)+'»، مش على الباركود. ':'المطابقة بالاسم والصور مش باركود. ');
+    var what=(kmeth==="model")?'الموديل بالظبط':'المقاس واللون';
+    h+='<div class="fine">'+on+'اتأكد من '+what+' قبل الشراء.</div>';
+  }
   return h+'</div>';
 }
 function dealExtras(id){
@@ -870,11 +889,12 @@ function vDeal(id){
   h+='<div class="pbox"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+
      (hasOff?'<span class="old">'+money(d.o)+' ج.م</span><span class="badge" style="position:static;margin-inline-start:auto"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge" style="position:static;margin-inline-start:auto;background:#334155">سعر عادي</span>'))+'</div>';
   if(hasOff)h+='<div class="save-line">بتوفر '+money(d.o-d.p)+' ج.م</div>';
+  var dv=d.v?arDate(d.v):"";
   h+='<div class="meta">'+
       '<div>المتجر<b>'+esc(storeName[d.s]||d.s)+'</b></div>'+
       '<div>القسم<b>'+esc(catName[d.c]||"—")+'</b></div>'+
       (hasOff?'<div>السعر قبل الخصم<b>'+money(d.o)+' ج.م</b></div>':'')+
-      '<div>آخر تحقق<b>'+esc(d.v?arDate(d.v):"غير معروف")+'</b></div>'+
+      (dv?'<div>آخر تحقق<b>'+esc(dv)+'</b></div>':'')+
      '</div>'+
      '<div class="lqx" id="lqx-hist"></div><div class="lqx" id="lqx-grp"></div>';
   h+='<div class="cta">'+
@@ -1100,7 +1120,9 @@ function paintNav(seg){
 }
 function paintTray(){
   var el=document.getElementById("tray"),list=state.cmp.map(deal).filter(Boolean);
-  if(list.length<1){el.classList.remove("on");return;}
+  var on=list.length>0;
+  document.body.classList.toggle("trayon",on);
+  if(!on){el.classList.remove("on");return;}
   el.classList.add("on");
   document.getElementById("trayIn").innerHTML='<span>'+list.length+' عرض للمقارنة</span>'+
     '<button id="clrCmp">مسح</button><a class="go" href="#/compare">قارن</a>';
@@ -1217,7 +1239,8 @@ function refreshData(manual){
   return fetch("deals.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
     var changed=!D||j.updated!==D.updated||j.deals.length!==D.deals.length;
     D=j;index();
-    document.getElementById("stamp").innerHTML='آخر تحديث <b>'+esc(arDate(D.updated))+'</b>';
+    var _sd=arDate(D.updated);
+    if(_sd)document.getElementById("stamp").innerHTML='آخر تحديث <b>'+esc(_sd)+'</b>';
     paintChips();render();
     if(manual)toast(changed?"العروض اتحدثت":"الأسعار محدّثة");
     checkNews();
@@ -1241,7 +1264,8 @@ window.__watch=watchToggle;
     CH.man=m;
     D={updated:m.updated,cats:m.cats,stores:m.stores,oos:m.oos||[],deals:[]};
     var st=document.getElementById("stamp");
-    if(st)st.innerHTML='آخر تحديث <b>'+esc(arDate(D.updated))+'</b>';
+    var _sd2=arDate(D.updated);
+    if(st&&_sd2)st.innerHTML='آخر تحديث <b>'+esc(_sd2)+'</b>';
     return cj(SRC+"/"+m.first);
   }).then(function(first){
     adopt(first);paintChips();render();
