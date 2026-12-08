@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = 'matchlab-v26';
+const VERSION = 'matchlab-v27';
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png"];
 const RUNTIME = "matchlab-rt-v15";
 
