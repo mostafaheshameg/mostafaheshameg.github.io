@@ -647,7 +647,7 @@ function cmpList(){
 function startCmp(){
   if(CMP.busy)return CMP.busy;
   CMP.busy=cj(SRC+"/gidx.json").then(function(j){
-    var items=(j&&j.items)||[];
+    var items=((j&&j.items)||[]).filter(function(d){return typeof d.best==="number"&&typeof d.worst==="number"&&(d.worst-d.best)>0;});
     if(!items.length)return;
     items.forEach(function(d){
       if(d.store&&!d.s)d.s=d.store;
@@ -750,7 +750,7 @@ function card(d){
         '<div class="t">'+esc(d.t)+'</div>'+
         '<div class="cheaprow"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+(savedOf(d)?'<span class="oldx">'+money(d.o)+'</span>':'')+'</div>'+
         '<div class="storeline"><span class="sdot"></span>'+esc(storeShort[d.s]||d.s)+'</div>'+
-        (CMPCARD&&cmpSaving(d)>0?'<div class="wasline">أرخص بـ '+money(cmpSaving(d))+' ج.م</div>':(savedOf(d)?'<div class="wasline">وفّرت '+money(savedOf(d))+' ج.م</div>':''))+
+        (CMPCARD?'<div class="wasline" style="white-space:normal">فرق المتاجر: '+money(cmpSaving(d))+'&nbsp;ج.م</div>':(savedOf(d)?'<div class="wasline">وفّرت '+money(savedOf(d))+' ج.م</div>':''))+
       '</div>'+
     '</a>'+
     '<button class="heart'+(isSaved(d.id)?" on":"")+'" data-save="'+esc(d.id)+'" aria-label="حفظ في اللي يهمني">'+
@@ -901,7 +901,7 @@ function vCmpHome(){
   CMPCARD=1;
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">فيه مقارنة</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+'</span></div>';
-  h+='<div class="sub" style="font-size:12px;color:var(--ink2);margin:0 2px 10px">أرخص سعر لكل منتج، والفرق عن أغلى متجر. الأكبر فرقًا الأول</div>';
+  h+='<div class="sub" style="font-size:12px;color:var(--ink2);margin:0 2px 10px">كل منتج بأرخص سعر متاح، والفرق بين أرخص وأغلى متجر. الأكبر فرقًا الأول</div>';
   if(list.length){CMPCARD=1;h+=grid(list,100);CMPCARD=0;}
   else h+='<div class="sub" style="font-size:13px;color:var(--ink2);margin:16px 2px;text-align:center">مفيش منتجات عندها مقارنة بين متاجر دلوقتي.</div>';
   return h;
