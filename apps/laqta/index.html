@@ -409,13 +409,13 @@ var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر"
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;
   var _i=String(d.id||"");if(d.s==="amazon"&&/^a[A-Z0-9]{10}$/.test(_i))return "https://www.amazon.eg/dp/"+_i.slice(1);var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
-var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, storeColor={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},alerts:{},alerted:{},disc:[],watch:[],store:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false};
+var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, storeColor={}, state={saved:[],cmp:[],seen:[],notif:false,pushOn:false,lastNotif:0,lastPrices:{},alerts:{},alerted:{},disc:[],watch:[],store:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false};
 var view=document.getElementById("view");
 
 /* ---------- storage ---------- */
 function loadState(){
   try{var s=JSON.parse(localStorage.getItem(LS)||"{}");
-    state.saved=Array.isArray(s.saved)?s.saved:[];state.cmp=Array.isArray(s.cmp)?s.cmp:[];state.seen=Array.isArray(s.seen)?s.seen:[];state.notif=!!s.notif;state.lastNotif=s.lastNotif||0;state.lastPrices=(s.lastPrices&&typeof s.lastPrices==="object")?s.lastPrices:{};state.alerts=(s.alerts&&typeof s.alerts==="object")?s.alerts:{};state.alerted=(s.alerted&&typeof s.alerted==="object")?s.alerted:{};state.disc=Array.isArray(s.disc)?s.disc:[];state.watch=Array.isArray(s.watch)?s.watch:[];state.store=Array.isArray(s.store)?s.store:[];state.minDisc=(typeof s.minDisc==="number")?s.minDisc:0;state.cmpOnly=!!s.cmpOnly;state.dminOpen=!!s.dminOpen;}catch(e){}
+    state.saved=Array.isArray(s.saved)?s.saved:[];state.cmp=Array.isArray(s.cmp)?s.cmp:[];state.seen=Array.isArray(s.seen)?s.seen:[];state.notif=!!s.notif;state.pushOn=!!s.pushOn;state.lastNotif=s.lastNotif||0;state.lastPrices=(s.lastPrices&&typeof s.lastPrices==="object")?s.lastPrices:{};state.alerts=(s.alerts&&typeof s.alerts==="object")?s.alerts:{};state.alerted=(s.alerted&&typeof s.alerted==="object")?s.alerted:{};state.disc=Array.isArray(s.disc)?s.disc:[];state.watch=Array.isArray(s.watch)?s.watch:[];state.store=Array.isArray(s.store)?s.store:[];state.minDisc=(typeof s.minDisc==="number")?s.minDisc:0;state.cmpOnly=!!s.cmpOnly;state.dminOpen=!!s.dminOpen;}catch(e){}
 }
 function saveState(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 
@@ -650,11 +650,72 @@ function dealExtras(id){
 /* ---------- notifications ---------- */
 function notifSupported(){return "Notification" in window && "serviceWorker" in navigator;}
 function notifState(){return !notifSupported()?"unsupported":(Notification.permission==="granted"&&state.notif?"on":(Notification.permission==="denied"?"denied":"off"));}
+/* ---------- إشعارات من السيرفر: توصل والتطبيق مقفول ---------- */
+var PUSH_BASE="https://laqta-push.mostafaheshameg.workers.dev";
+var VAPID_PUBLIC="BINJGBWLYqz745j55f2c-hw_VNQ-oZYKitBjczDD2guhwCRaFv3veO45Ta173eodIxzmbA1IihQQ4B6nsCGfAtE";
+function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
+function b64uToU8(s){s=String(s).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function pushAlerts(){var o={},k;for(k in state.alerts){if(state.alerts[k])o[k]=state.alerts[k];}return o;}
+function pushPost(path,body){
+  return fetch(PUSH_BASE+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){return r.json().then(function(j){j=j||{};j.status=r.status;return j;},function(){return {ok:false,status:r.status};});})
+    .catch(function(){return {ok:false,offline:true};});
+}
+function pushSubscribe(reg){
+  return reg.pushManager.getSubscription().then(function(sub){
+    if(sub)return sub;
+    return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(VAPID_PUBLIC)});
+  });
+}
+function pushEnable(){
+  if(!pushSupported()||Notification.permission!=="granted")return Promise.resolve(false);
+  return navigator.serviceWorker.ready.then(function(reg){
+    return pushSubscribe(reg).then(function(sub){
+      return pushPost("/subscribe",{subscription:sub.toJSON(),alerts:pushAlerts(),ua:(navigator.userAgent||"").slice(0,120)}).then(function(r){
+        if(r&&r.ok){state.pushOn=true;saveState();}
+        return r;
+      });
+    });
+  }).catch(function(){return false;});
+}
+function pushSync(){
+  if(!pushSupported()||Notification.permission!=="granted"||!state.notif||!D)return Promise.resolve(false);
+  return navigator.serviceWorker.ready.then(function(reg){
+    return reg.pushManager.getSubscription().then(function(sub){
+      if(!sub)return pushEnable();
+      return pushPost("/sync",{endpoint:sub.endpoint,alerts:pushAlerts()}).then(function(r){
+        if(r&&r.status===404)return pushEnable();
+        return r;
+      });
+    });
+  }).catch(function(){return false;});
+}
+function pushTest(btn,tries){
+  tries=tries||0;
+  if(!pushSupported())return;
+  if(Notification.permission!=="granted"){askNotif();return;}
+  navigator.serviceWorker.ready.then(function(reg){
+    return reg.pushManager.getSubscription().then(function(sub){
+      if(!sub){
+        if(tries>0){toast("مش قادر أفعّل الإشعارات على المتصفح ده");return;}
+        return pushEnable().then(function(r){if(r&&r.ok)return pushTest(btn,tries+1);toast("مش قادر أفعّل الإشعارات على المتصفح ده");});
+      }
+      if(btn){btn.disabled=true;btn.textContent="بنجرب…";}
+      return pushPost("/selftest",{endpoint:sub.endpoint}).then(function(r){
+        if(btn){btn.disabled=false;btn.textContent="جرّب إشعار";}
+        if(r&&r.ok)toast("بعتنا إشعار تجريبي. اقفل التطبيق وشوفه في شريط الإشعارات.");
+        else if(r&&r.status===429)toast("استنى دقيقة وجرب تاني");
+        else if(r&&(r.status===404||r.status===410)&&tries<1)return pushEnable().then(function(){return pushTest(btn,tries+1);});
+        else toast("مش قادر أبعت الإشعار دلوقتي");
+      });
+    });
+  }).catch(function(){if(btn){btn.disabled=false;btn.textContent="جرّب إشعار";}});
+}
 function askNotif(){
   if(!notifSupported()){toast("المتصفح ده مش بيدعم الإشعارات");return;}
   if(Notification.permission==="denied"){toast("الإشعارات مرفوضة من إعدادات المتصفح");return;}
   Notification.requestPermission().then(function(p){
-    if(p==="granted"){state.notif=true;state.lastNotif=Date.now();saveState();toast("الإشعارات اتفعّلت");}
+    if(p==="granted"){state.notif=true;state.lastNotif=Date.now();saveState();pushEnable();toast("الإشعارات اتفعّلت");}
     else{toast("من غير إشعارات، التطبيق شغال عادي");}
     render();
   }).catch(function(){toast("مش قادر أفعّل الإشعارات");});
@@ -692,8 +753,11 @@ function checkNews(){
     else if(state.alerted[aid]){delete state.alerted[aid];}
   }
   if(hits.length){
-    notify("السعر وصل للرقم اللي طلبته","«"+hits[0].t.slice(0,60)+"» بقى "+money(hits[0].p)+" ج.م — طلبك كان "+money(state.alerts[hits[0].id])+" ج.م","#/d/"+hits[0].id);
-    state.lastNotif=now;saveState();
+    if(!state.pushOn){
+      notify("السعر وصل للرقم اللي طلبته","«"+hits[0].t.slice(0,60)+"» بقى "+money(hits[0].p)+" ج.م — طلبك كان "+money(state.alerts[hits[0].id])+" ج.م","#/d/"+hits[0].id);
+      state.lastNotif=now;
+    }
+    saveState();
   }
   if(drops.length&&cool){
     notify("السعر نزل","«"+drops[0].t.slice(0,60)+"» بقى "+money(drops[0].p)+" ج.م بدل "+money(state.lastPrices[drops[0].id])+" ج.م","#/saved");
@@ -1562,11 +1626,11 @@ function vHome(){
   var ns=notifState();
   h+='<section class="sec"><div class="legal" style="margin:0;display:flex;align-items:center;gap:10px">'+
      '<div style="font-size:22px">🔔</div><div style="flex:1;min-width:0"><b style="color:var(--ink);font-size:13.5px">إشعارات العروض</b>'+
-     '<div style="font-size:12px">'+(ns==="on"?"مفعّلة: هنبلغك أول ما ينزل عرض جديد أو سعر حاجة محفوظة ينزل (بحد أقصى إشعار كل ساعة).":
+     '<div style="font-size:12px">'+(ns==="on"?"مفعّلة: هنبلغك أول ما ينزل سعر الحاجة اللي طلبتها، حتى لو التطبيق مقفول.":
         ns==="denied"?"مرفوضة من إعدادات المتصفح. التطبيق شغال عادي من غيرها.":
         ns==="unsupported"?"المتصفح ده مش بيدعم الإشعارات. التطبيق شغال عادي.":
-        "فعّلها وهنبلغك بأهم العروض، مرة كل ساعة على الأكثر.")+'</div></div>'+
-     (ns==="off"?'<button class="btn-ghost" onclick="__askNotif()">فعّل</button>':'')+'</div></section>';
+        "فعّلها وهنبلغك بالسعر اللي طلبته، حتى لو التطبيق مقفول.")+'</div></div>'+
+     (ns==="on"?'<button class="btn-ghost" onclick="__pushTest(this)">جرّب إشعار</button>':ns==="off"?'<button class="btn-ghost" onclick="__askNotif()">فعّل</button>':'')+'</div></section>';
   h+='<section class="sec"><div class="sec-h"><h2>أرخص سعر بين المتاجر</h2><a class="go" href="#/cheap">شوف الكل</a></div>'+
      '<div class="rows"><a class="row" href="#/cheap" style="text-decoration:none"><div class="ph" style="font-size:20px">💰</div><div class="rx"><div class="rt" style="font-weight:800;font-size:13.5px">نفس المنتج في أكتر من متجر</div><div class="rp" style="font-size:12px;color:var(--ink2)">بنطابق المنتجات اللي بتتكرر ونعرض أرخص سعر الأول</div></div></a></div></section>';
   h+='<section class="sec"><div class="sec-h"><h2>ليه لقطة؟</h2></div><div class="rows">'+
@@ -1699,7 +1763,8 @@ function vDeal(id){
   h+='<div class="alertrow"><span class="alab">نبّهني لما ينزل تحت</span>'+
      '<input id="alq" type="number" inputmode="numeric" min="1" step="1" value="'+(alv||Math.max(1,Math.round(d.p*0.9)))+'" aria-label="سعر التنبيه">'+
      '<span class="acur">ج.م</span>'+
-     '<button type="button" class="abtn'+(alv?" on":"")+'" data-alert="'+esc(d.id)+'">'+(alv?"مفعّل ✓":"فعّل التنبيه")+'</button></div>';
+     '<button type="button" class="abtn'+(alv?" on":"")+'" data-alert="'+esc(d.id)+'">'+(alv?"مفعّل ✓":"فعّل التنبيه")+'</button></div>'+
+     (alv?'<div style="font-size:11.5px;color:var(--ink2);margin:-6px 2px 10px">هنبعتلك إشعار على الموبايل لما السعر ينزل، حتى لو التطبيق مقفول.</div>':'');
   h+='<div class="cta">'+
       (outUrl(d)?'<a class="main-btn" href="'+esc(outUrl(d))+'" target="_blank" rel="noopener nofollow sponsored">'+(isOOS(d)?'شوفه على ':'شوف العرض على ')+esc(storeShort[d.s]||d.s)+'</a>':'<span class="main-btn" style="opacity:.55;pointer-events:none">اللينك مش متاح دلوقتي</span>')+
       '<button class="ic'+(isSaved(d.id)?" on":"")+'" data-save="'+esc(d.id)+'" aria-label="حفظ"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20Z"/></svg></button>'+
@@ -2278,11 +2343,11 @@ document.addEventListener("click",function(e){
   var al=e.target.closest("[data-alert]");
   if(al){e.preventDefault();e.stopPropagation();
     var aid2=al.getAttribute("data-alert");
-    if(state.alerts[aid2]){delete state.alerts[aid2];delete state.alerted[aid2];toast("التنبيه اتلغى");saveState();render();return;}
+    if(state.alerts[aid2]){delete state.alerts[aid2];delete state.alerted[aid2];toast("التنبيه اتلغى");saveState();pushSync();render();return;}
     var inp=document.getElementById("alq"),v=inp?parseInt(inp.value,10):0;
     if(!v||v<1){toast("اكتب سعر أكبر من صفر");return;}
     if(notifState()!=="on"){askNotif();}
-    state.alerts[aid2]=v;saveState();toast("هنبلغك لما ينزل تحت "+money(v)+" ج.م");render();return;}
+    state.alerts[aid2]=v;saveState();pushSync();toast("هنبلغك لما ينزل تحت "+money(v)+" ج.م — حتى لو التطبيق مقفول");render();return;}
   var t=e.target.closest("[data-save]");
   if(t){e.preventDefault();e.stopPropagation();toggleSave(t.getAttribute("data-save"));return;}
   var c=e.target.closest("[data-cmp]");
@@ -2372,7 +2437,7 @@ function refreshData(manual){
   });
 }
 document.getElementById("rf").onclick=function(){refreshData(true);};
-window.__askNotif=askNotif;
+window.__askNotif=askNotif;window.__pushTest=pushTest;
 window.__watch=watchToggle;
 (function boot(){
   cj(SRC+"/manifest.json").then(function(m){
@@ -2406,7 +2471,9 @@ window.__watch=watchToggle;
 })();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 if("serviceWorker" in navigator){
-  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").then(function(){setTimeout(function(){try{pushSync();}catch(e){}},2500);}).catch(function(){});
+  });
 }
 })();
 </script>
