@@ -1560,9 +1560,11 @@ def main():
                 plain += 1; plainStore[s] += 1
                 continue
             if r.get('uc'):
+                # flagged for the operator, but counted like any other row: the catalogue's own
+                # stale rule (7 days) is what keeps an old price out of the lists, and a flag
+                # that also removed the row from the counters made Amazon's numbers disagree
+                # with Amazon's own rows in the same build
                 uc_n += 1
-                plain += 1; plainStore[s] += 1
-                continue
             age = row_age_days_seen(r, seen_ledger, now_utc)
             if age is None:
                 no_ts += 1
@@ -1666,7 +1668,7 @@ def main():
     for c in man['chunks']:
         for r in chunks[c['f']]:
             o, p = r.get('o'), r.get('p')
-            if o and p and not is_bank(r) and not r.get('uc') and float(o) > float(p):
+            if o and p and not is_bank(r) and float(o) > float(p):
                 a_ = row_age_days_seen(r, seen_ledger, now_utc)
                 if a_ is not None and a_ > STALE_LIST_DAYS:
                     continue        # stale rows leave the lists and the search index
