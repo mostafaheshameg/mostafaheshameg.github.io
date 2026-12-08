@@ -1671,8 +1671,14 @@ def main():
     of_total = 0
     of_ty = collections.Counter()
     of_coupon = 0
+    of_camp = collections.Counter()
     for c_ in man['chunks']:
         for r_ in chunks[c_['f']]:
+            # a campaign (raya's bank / flash lines) is an offer even when the card carries no
+            # badge: the flash rows have no `of` at all, so the «فيه عرض» chip would miss them
+            camp_ = str(r_.get('campaign') or '').strip()
+            if camp_:
+                of_camp[camp_] += 1
             offs = r_.get('of')
             if not isinstance(offs, list) or not offs:
                 continue
@@ -1685,9 +1691,15 @@ def main():
                     of_ty[ty_] += 1
                 if ty_ == 'extra' and 'كود' in str(b_.get('cond') or ''):
                     of_coupon += 1
+    # the bank line is the same rows as the «عرض بنكي» badge, so ofType carries two dimensions
+    # on purpose: every key is a line the app prints, and each number is the rows behind it.
+    # ofCampaign keeps the campaign counts alone for anything that needs them pure.
+    for k_, v_ in of_camp.items():
+        of_ty[k_] += v_
     man['counts']['ofTotal'] = of_total
     man['counts']['ofType'] = dict(of_ty)
     man['counts']['ofCoupon'] = of_coupon
+    man['counts']['ofCampaign'] = dict(of_camp)
     print('offer conditions:', of_total, 'rows', dict(of_ty), '| coupon-based', of_coupon)
 
     # per-store discount shards: dsc/<store>-<n>.json, only rows with a real discount
