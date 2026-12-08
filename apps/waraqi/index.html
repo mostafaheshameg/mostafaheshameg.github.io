@@ -131,6 +131,20 @@ body{font-family:'WR',Georgia,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16.5p
 .fab{border-radius:15px;min-height:56px;font-size:16.5px;font-weight:700;font-family:inherit;background:var(--accent);box-shadow:0 10px 26px rgba(29,35,33,.22)}
 .sheet{border-radius:24px 24px 0 0}
 .toast div{border-radius:99px}
+/* waraqi fixes: no sideways scroll + header fits at 320-400px */
+html,body{overflow-x:hidden}
+.topbar h1{min-width:0}
+.topbar h1 small{max-width:100%}
+@media (max-width:430px){
+  .topbar{gap:6px}
+  .icobtn span{display:none}
+  .icobtn{min-width:44px;padding:0;justify-content:center}
+  .topbar h1{font-size:23px}
+  .topbar h1 small{font-size:11.5px}
+}
+@media (max-width:340px){.topbar h1{font-size:21px}}
+.rowbtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.rowbtns .mbtn{white-space:nowrap;padding:5px 6px;min-width:0}
 </style>
 <style id="ft44">.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}</style><style id="fs13">#stats .stat span{font-size:13px!important}</style><style>/* footer-fix */
 footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
@@ -334,6 +348,13 @@ $("#addBtn").addEventListener("click",function(){ openSheet(null); });
 $("#cancelBtn").addEventListener("click",closeSheet);
 $("#sheetBg").addEventListener("click",closeSheet);
 $("#saveBtn").addEventListener("click",saveDoc);
+$("#fDate").addEventListener("input",function(){
+  var v=this.value.replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-1776);}).replace(/[^0-9]/g,"").slice(0,8);
+  var out=v;
+  if(v.length>4) out=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);
+  else if(v.length>2) out=v.slice(0,2)+"/"+v.slice(2);
+  this.value=out;
+});
 $("#types").addEventListener("click",function(e){
   var t=e.target.closest("[data-type]"); if(!t) return;
   selType=t.dataset.type; renderTypes();
