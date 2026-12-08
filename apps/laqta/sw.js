@@ -1,5 +1,5 @@
 /* لقطة — offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "laqta-v21";
+const VERSION = "laqta-v22";
 const RUNTIME = "laqta-rt-v21";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
