@@ -291,7 +291,8 @@ header.top{background:rgba(13,16,19,.9)}
 .sdot{width:5px;height:5px;border-radius:50%;background:var(--ink2);opacity:.8;flex:none}
 .wasline{font-size:10px;color:var(--ink3);margin-top:1px;white-space:nowrap}
 .oldx{font-size:10px;color:var(--ink3);text-decoration:line-through;margin-inline-start:2px}
-.staleb{font-size:9.5px;font-weight:800;color:#7c2d12;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:1px 5px;margin-inline-start:2px;letter-spacing:0}
+.staleline{margin-top:3px;line-height:1;display:flex}
+.staleb{font-size:9px;font-weight:800;color:#7c2d12;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:1px 5px;letter-spacing:0}
 .hero{background:var(--card);border-color:var(--line);border-radius:18px;box-shadow:none;margin-top:12px}
 .hero .lbl{background:rgba(255,255,255,.10);color:var(--ink);border:1px solid rgba(255,255,255,.18);font-weight:800}
 .hero .ph{background:#ecebe7;border-radius:12px}
@@ -1270,6 +1271,7 @@ function staleBadge(d){
   return '<span class="staleb" title="آخر تحديث للسعر كان من '+lqNum(Math.floor(a))+' يوم">سعر قديم</span>';
 }
 function card(d){
+  var _sb=staleBadge(d);
   var _ini=String(d.t||"").replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,"").slice(0,1)||"?";
   var img='<span class="phl" aria-hidden="true">'+esc(_ini)+'</span>'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" fetchpriority="low" alt="" data-src="'+esc(d.img)+'" onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'');
   return '<article class="card'+(isOOS(d)?" oos":"")+'">'+
@@ -1277,7 +1279,8 @@ function card(d){
       '<div class="imgw">'+img+(isOOS(d)?'<span class="badge badge-oos">نفد</span>':(d.pct>=1?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge badge-plain">سعر عادي</span>')))+packChip(d.t)+'</div>'+
       '<div class="body">'+
         '<div class="t">'+esc(d.t)+'</div>'+
-        '<div class="cheaprow"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+(savedOf(d)?'<span class="oldx">'+money(d.o)+'</span>':'')+staleBadge(d)+'</div>'+
+        '<div class="cheaprow"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+(savedOf(d)?'<span class="oldx">'+money(d.o)+'</span>':'')+'</div>'+
+        (_sb?'<div class="staleline">'+_sb+'</div>':'')+
         '<div class="storeline"><span class="sdot"></span>'+storeLogo(d.s)+esc(storeDisp(d.s))+'</div>'+cmpBadge(d)+confirmFlag(d,8)+ofTag(d)+campTag(d)+
         (isOOS(d)?'<div class="wasline oosnote">آخر سعر معروف</div>':((CMPCARD&&cmpSaving(d)>=0)?'<div class="wasline" style="white-space:normal">فرق المتاجر: '+cmpMoney(cmpSaving(d))+'&nbsp;ج.م</div>':(savedOf(d)?'<div class="wasline">وفّرت '+money(savedOf(d))+' ج.م</div>':'')))+
       '</div>'+
