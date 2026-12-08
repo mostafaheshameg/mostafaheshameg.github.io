@@ -42,10 +42,12 @@ NO_TS_AGE_DAYS = 8.0        # no timestamp at all: stale from day one, still lis
 
 # The stale rule asks when this row was last confirmed, not how old its price is: a row the
 # runner re-read today is fresh even when the price has not moved for a month. seen.json is
-# one day per row (id -> YYYY-MM-DD), sits next to the manifest, and is written at most once
-# per SEEN_FLUSH_MIN so a round every 25 minutes does not rewrite a megabyte of ids each time.
+# one day per row (id -> YYYY-MM-DD), sits next to the manifest, and is rewritten on every
+# round that actually read something, so `at` is the real time of the last successful read.
+# The file stays small because it only holds rows whose own date is older than the mark.
+# SEEN_FLUSH_MIN can throttle it again if the file ever gets heavy; 0 means write each round.
 # It never touches `v`, which stays the date the price itself started.
-SEEN_FLUSH_MIN = float(os.environ.get('LAQTA_SEEN_FLUSH_MIN', '360'))
+SEEN_FLUSH_MIN = float(os.environ.get('LAQTA_SEEN_FLUSH_MIN', '0'))
 SEEN_PATH = os.path.join(APP, 'seen.json')
 
 # Amazon is read by its own hourly trickle. When that reader stays broken longer than this,
@@ -1131,17 +1133,21 @@ def main():
         _keep[rid] = day
     seen_ledger = _keep
     _prev_at = parse_ts(seen_doc.get('at'))
-    seen_written = _prev_at is None or (now_dt - _prev_at).total_seconds() / 60.0 >= SEEN_FLUSH_MIN
+    _round_reads = len([rid for rid in readmap if rid in rows])
+    _due = _prev_at is None or (now_dt - _prev_at).total_seconds() / 60.0 >= SEEN_FLUSH_MIN
+    # written whenever this round really read rows, so `at` never lags behind the last read
+    seen_written = _prev_at is None or (bool(_round_reads) and _due)
     seen_at_out = seen_doc.get('at') or ''
     if seen_written:
         try:
-            json.dump({'at': now_iso(), 'rows': len(seen_ledger), 'seen': seen_ledger},
+            json.dump({'at': now_iso(), 'rows': len(seen_ledger), 'reads': _round_reads,
+                       'seen': seen_ledger},
                       open(SEEN_PATH, 'w', encoding='utf-8'), ensure_ascii=False,
                       separators=(',', ':'))
             vstate.pop('_seen_pending', None)
             seen_at_out = now_iso()
-            print('seen ledger: %d rows written (previous write %s)'
-                  % (len(seen_ledger), seen_doc.get('at') or 'never'))
+            print('seen ledger: %d rows written, last read %s (%d rows read this round, previous write %s)'
+                  % (len(seen_ledger), seen_at_out, _round_reads, seen_doc.get('at') or 'never'))
         except Exception as e:
             seen_written = False
             print('seen ledger not written:', e)
