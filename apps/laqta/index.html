@@ -1851,8 +1851,12 @@ function vSearchIdx(q,sp){
   MSQ.ixs=ixs;
   var show=Math.min(MSQ.n,n), ids=[];
   for(var i=0;i<show;i++){ var id=MIDS[ixs[i]]; if(id)ids.push(id); }
-  try{loadIdx().then(function(){ if(MSQ.q===q&&MSQ.n===20)render(); });}catch(e){}
-  mLoad(ids,function(loaded){ if(loaded&&MSQ.q===q)render(); });
+  var afterIdx=function(){ mLoad(ids,function(loaded){ if(loaded&&MSQ.q===q)render(); }); };
+  if(IDX){ afterIdx(); }
+  else if(!MSQ.idxWait){
+    MSQ.idxWait=1;
+    try{ loadIdx().then(function(){MSQ.idxWait=0;afterIdx();}).catch(function(){MSQ.idxWait=0;}); }catch(e){ MSQ.idxWait=0; }
+  }
   var list=ids.map(function(id){return byId[id];}).filter(Boolean);
   var left=n-MSQ.n;
   var btn=left>0?'<div style="text-align:center;margin:14px 0"><button type="button" class="btn-ghost" data-mmore="1">شوف '+Math.min(20,left)+' كمان ('+left+' فاضل)</button></div>':'';
@@ -1967,7 +1971,9 @@ function resolveDeal(id,name){
 }
 var lastHash=null;
 window.__lqPerf={renderMs:0,cards:0,searchMs:0,searchHits:0,firstPaintMs:0,chunks:0};
-function render(){
+var RENDER_BUSY=0;
+function render(){ if(RENDER_BUSY)return; RENDER_BUSY=1; try{ renderInner(); } finally { RENDER_BUSY=0; } }
+function renderInner(){
   var _t0=performance.now();
   if(!D){view.innerHTML='<div class="grid" style="margin-top:14px">'+new Array(6).join()+'<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';return;}
   var r=parseHash(),seg=r.seg,h="";
