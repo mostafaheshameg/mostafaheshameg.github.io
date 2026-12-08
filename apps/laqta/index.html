@@ -132,6 +132,7 @@ background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1.5p
 .pbox .old{font-size:14px}
 .save-line{color:var(--deal);font-weight:800;font-size:13px;margin-top:6px}
 .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:12.5px;color:var(--ink2)}
+.meta>div:last-child:nth-child(odd){grid-column:1/-1}
 .meta div{background:var(--bg);border-radius:10px;padding:8px 10px}
 .meta b{display:block;color:var(--ink);font-size:13px;font-weight:700;margin-top:2px}
 .cta{display:flex;gap:8px;margin-top:14px}
@@ -299,6 +300,8 @@ header.top{background:rgba(13,16,19,.9)}
 .strow2 .nm b{font-weight:800}
 .strow2 .offx{color:var(--ink3);font-size:9.5px;font-weight:600}
 .stx .fine{font-size:9.5px;color:var(--ink3);margin-top:8px;line-height:1.7}
+.tipx{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.6}
+.tipx b{font-weight:900}
 </style>
 </head>
 <body>
@@ -475,7 +478,7 @@ function lqHistCard(hist,cur){
     lqHistSvg(hist)+
     '<div class="chg">آخر حركة: <b>'+lqNum(prev.p)+' ← '+lqNum(last.p)+' ج.م</b> · '+lqDate(last.t)+'<br>اتغيّر '+lqPl(chg,"مرة واحدة","مرتين","مرات","مرة")+' · '+lqPl(hist.length,"نقطة واحدة","نقطتين","نقاط","نقطة")+'</div>'+staleNote+'</div>';
 }
-function lqGrpCard(g){
+function lqGrpCard(g,d){
   var head='<div class="hh"><h2>نفس المنتج في متاجر تانية</h2>';
   if(!g||!g.members||!g.members.length)
     return '<div class="cardx stx">'+head+'</div><div class="msg"><b>لسه ملقيناش المنتج ده في متجر تاني</b>لما نلاقيه هنقارن السعر هنا، والأرخص هيتعلّم.</div></div>';
@@ -491,6 +494,15 @@ function lqGrpCard(g){
   ms.sort(function(a,b){return a.p-b.p;});
   var bestI=-1;
   for(var bi=0;bi<ms.length;bi++){if(ms[bi].avail!==false){bestI=bi;break;}}
+  var tip="";
+  var cur=(d&&typeof d.p==="number")?d.p:NaN;
+  if(bestI>=0&&isFinite(cur)&&ms[bestI].p<cur-0.5){
+    var diff=cur-ms[bestI].p;
+    var bstore=esc(storeName[ms[bestI].s]||ms[bestI].s||"متجر");
+    tip='<div class="tipx">'+(String(ms[bestI].s)===String(d.s)
+      ?'نفس المنتج أرخص بـ <b>'+lqNum(diff)+' ج.م</b> من بائع تاني على '+bstore
+      :'نفس المنتج أرخص بـ <b>'+lqNum(diff)+' ج.م</b> عند '+bstore)+'</div>';
+  }
   var conf=1,allBar=true;
   ms.forEach(function(m){
     var c=(typeof m.conf==="number")?m.conf:0;
@@ -513,7 +525,7 @@ function lqGrpCard(g){
     var what=(kmeth==="model")?'الموديل بالظبط':'المقاس واللون';
     h+='<div class="fine">'+on+'اتأكد من '+what+' قبل الشراء.</div>';
   }
-  return h+'</div>';
+  return tip+h+'</div>';
 }
 function dealExtras(id){
   var hSlot=document.getElementById("lqx-hist"),gSlot=document.getElementById("lqx-grp");
@@ -537,11 +549,11 @@ function dealExtras(id){
   else lqFetch("hist/"+pre+".json").then(function(j){_hcache[pre]=j||{};paintHist(_hcache[pre]);})
     .catch(function(){_hcache[pre]=null;paintHist(null);});
   var gid=d.gid;
-  if(!gid){gSlot.innerHTML=lqGrpCard(null);return;}
+  if(!gid){gSlot.innerHTML=lqGrpCard(null,d);return;}
   gSlot.innerHTML='<div class="cardx stx"><div class="hh"><h2>نفس المنتج في متاجر تانية</h2></div><div class="sk2"></div></div>';
-  if(_gcache[gid]!==undefined){gSlot.innerHTML=lqGrpCard(_gcache[gid]);return;}
-  lqFetch("grp/"+encodeURIComponent(gid)+".json").then(function(j){_gcache[gid]=j||null;if(document.getElementById("lqx-grp"))gSlot.innerHTML=lqGrpCard(_gcache[gid]);})
-    .catch(function(){_gcache[gid]=null;if(document.getElementById("lqx-grp"))gSlot.innerHTML=lqGrpCard(null);});
+  if(_gcache[gid]!==undefined){gSlot.innerHTML=lqGrpCard(_gcache[gid],d);return;}
+  lqFetch("grp/"+encodeURIComponent(gid)+".json").then(function(j){_gcache[gid]=j||null;if(document.getElementById("lqx-grp"))gSlot.innerHTML=lqGrpCard(_gcache[gid],d);})
+    .catch(function(){_gcache[gid]=null;if(document.getElementById("lqx-grp"))gSlot.innerHTML=lqGrpCard(null,d);});
 }
 /* ---------- notifications ---------- */
 function notifSupported(){return "Notification" in window && "serviceWorker" in navigator;}
