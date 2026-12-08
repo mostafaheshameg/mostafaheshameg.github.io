@@ -653,7 +653,12 @@ function exactList(){return D.deals.filter(function(d){return passDisc(d)&&passS
 function rowsFor(includeAll){var _s=state.all;state.all=includeAll;var n=exactList().length;state.all=_s;return n;}
 function catalogCount(){if(CH.man&&catDone("all"))return rowsFor(true);return manTotalCount();}
 function storeCounts(){
-  if(CH.man&&catDone("all")){var m={};exactList().forEach(function(d){m[d.s]=(m[d.s]||0)+1;});return m;}
+  if(CH.man&&catDone("all")){
+    var m={};
+    D.deals.forEach(function(d){if(passDisc(d)&&passAll(d))m[d.s]=(m[d.s]||0)+1;});
+    Object.keys((CH.man.counts&&CH.man.counts.store)||{}).forEach(function(s){if(typeof m[s]!=="number")m[s]=0;});
+    return m;
+  }
   if(CH.man){
     var bs=CH.man.counts&&CH.man.counts.bandStore;
     if(bs&&Object.keys(bs).length){
@@ -1076,6 +1081,15 @@ function vCat(id,params){
       h+='<div class="legal" style="margin:0 0 12px;display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0;font-size:12px;color:var(--ink2)">'+_msg+'</div><button type="button" class="btn-ghost" data-retry="1" style="padding:5px 14px;font-size:11.5px">حاول تاني</button></div>';
     }
   }
+  if(!state.cmpOnly&&!list.length&&catDone(id)){
+    var _cn=catalogCountOf(id);
+    h+='<div class="sec" style="padding:26px 14px;text-align:center">'+
+      '<div style="font-size:14px;font-weight:800;margin-bottom:6px">مفيش عروض في القسم ده</div>'+
+      '<div style="font-size:12.5px;color:var(--ink2);line-height:1.7;margin-bottom:14px">'+(state.store.length?"مفيش عروض من المتجر المختار في القسم ده دلوقتي.":"مفيش عروض عليها خصم في القسم ده دلوقتي.")+'</div>'+
+      (_cn>0&&!state.minDisc?'<button type="button" class="btn-ghost" data-all="1" style="padding:9px 16px;font-size:12.5px;margin-bottom:10px">شوف كل المنتجات ('+lqNum(_cn)+')</button><div style="height:2px"></div>':'')+
+      '<a class="btn-ghost" href="#/" style="padding:9px 16px;font-size:12.5px;text-decoration:none;display:inline-block">رجوع للعروض</a></div>';
+    return h;
+  }
   if(state.cmpOnly){CMPCARD=1;h+=grid(list);CMPCARD=0;}
   else h+=grid(sortDeals(list,sort));
   if(!state.cmpOnly)h+=allLine(id);
@@ -1399,6 +1413,13 @@ function paintChips(){
         return '<button type="button" class="chip'+(state.store.indexOf(k)>-1?" on":"")+'" data-store="'+esc(k)+'">'+esc(storeShort[k]||k)+'<span class="n">'+sc[k]+'</span></button>';
       }).join("")+
       (state.store.length?'<button type="button" class="chip" data-store="clear">مسح</button>':'');
+    var _sig=state.store.join(",");
+    if(_sig!==paintChips._sig){
+      paintChips._sig=_sig;
+      var _on=se.querySelector(".chip.on");
+      if(_on&&_on.scrollIntoView){try{_on.scrollIntoView({block:"nearest",inline:"center",behavior:"auto"});}catch(e){_on.scrollIntoView(false);}}
+      else se.scrollLeft=0;
+    }
   }
 }
 
