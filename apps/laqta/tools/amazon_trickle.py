@@ -13,9 +13,9 @@ the same manifest is how the counts drift apart.
 A price is only reported when it was really read from the page. A page that is out
 of stock, blocked, or shows no single unambiguous price is left alone and counted.
 
-Usage: python3 amazon_trickle.py [--limit 200] [--delay 5]
+Usage: python3 amazon_trickle.py [--limit 35] [--delay-min 8] [--delay-max 12]
 """
-import json, os, re, sys, time, datetime, collections, urllib.request, urllib.error
+import json, os, random, re, sys, time, datetime, collections, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 APP = os.path.join(ROOT, 'apps', 'laqta')
@@ -23,11 +23,26 @@ UP = os.path.join(APP, 'chunks')
 DELTAS = os.path.join(APP, 'amz_deltas.json')
 STATE = os.path.join(APP, 'amz_state.json')
 LAST = os.path.join(APP, 'amz_last.json')
-UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
-      'Chrome/131.0.0.0 Safari/537.36')
+# amazon.eg answers a bare urllib request with its robot page far more often than a request
+# that looks like the browser it claims to be. Measured on 2026-12-08: minimal headers + a
+# fixed 5 s gap were blocked 70-75% of the time; the full set below with a random 8-12 s gap
+# and a rotating user agent was blocked 32% (11% over the first nine pages).
+UAS = (
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) '
+    'Chrome/131.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
+    'Chrome/130.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0',
+)
+UA = UAS[0]
 
-LIMIT = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else int(os.environ.get('LIMIT', '200'))
-DELAY = float(sys.argv[sys.argv.index('--delay') + 1]) if '--delay' in sys.argv else 5.0
+def arg(name, default):
+    return float(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+
+LIMIT = int(arg('--limit', float(os.environ.get('LIMIT', '35'))))
+DELAY_MIN = arg('--delay-min', float(os.environ.get('DELAY_MIN', '8')))
+DELAY_MAX = max(DELAY_MIN, arg('--delay-max', float(os.environ.get('DELAY_MAX', '12'))))
+DELAY = random.uniform(DELAY_MIN, DELAY_MAX)     # kept for the messages below
 
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
 now_s = now.strftime('%Y-%m-%dT%H:%M+02:00')
@@ -67,12 +82,33 @@ batch = [r for _t, r in cand[:LIMIT]]
 print('amazon rows %d, this run takes %d' % (len(cand), len(batch)), flush=True)
 
 
+def headers():
+    ua = random.choice(UAS)
+    h = {
+        'User-Agent': ua,
+        'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'accept-language': 'ar-EG,ar;q=0.9,en-US;q=0.8,en;q=0.7',
+        'accept-encoding': 'gzip, deflate, br',
+        'cache-control': 'no-cache',
+        'pragma': 'no-cache',
+        'upgrade-insecure-requests': '1',
+        'sec-fetch-dest': 'document',
+        'sec-fetch-mode': 'navigate',
+        'sec-fetch-site': 'none',
+        'sec-fetch-user': '?1',
+        'connection': 'keep-alive',
+    }
+    if 'Firefox' in ua:
+        h['accept-language'] = 'ar,en-US;q=0.7,en;q=0.3'
+    else:
+        h['sec-ch-ua'] = '"Chromium";v="131", "Not_A Brand";v="24", "Google Chrome";v="131"'
+        h['sec-ch-ua-mobile'] = '?0'
+        h['sec-ch-ua-platform'] = '"Windows"'
+    return h
+
+
 def fetch(url):
-    req = urllib.request.Request(url, headers={
-        'User-Agent': UA,
-        'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'accept-language': 'ar-EG,ar;q=0.9,en;q=0.8',
-    })
+    req = urllib.request.Request(url, headers=headers())
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status, r.read().decode('utf-8', 'ignore')
@@ -82,18 +118,35 @@ def fetch(url):
         return 0, str(e)[:60]
 
 
+UNAVAIL = re.compile(r'(غير متوفر|غير متاح|Currently unavailable|لا يمكن الشراء|'
+                     r"We don't know when or if this item will be back)")
+
+
+def availability_says_oos(html):
+    """Out of stock only when amazon's own availability element says so.
+
+    The old check looked for «غير متوفر» anywhere in a 600 KB page, so a recommendation row,
+    a variant selector or a shipping note could label a live product unavailable and pull it
+    out of the catalogue. This reads the two elements amazon uses for the product itself.
+    """
+    if re.search(r'id="outOfStock"', html):
+        return True
+    m = re.search(r'id="availability"(.{0,500}?)</div>', html, re.S)
+    if m:
+        return bool(UNAVAIL.search(re.sub(r'<[^>]+>', ' ', m.group(1))))
+    return False
+
+
 def parse(html):
     if 'api-services-support@amazon' in html or 'Robot Check' in html:
         return ('blocked', None, None)
     seg = html
     i = html.find('id="corePriceDisplay_desktop_feature_div"')
     if i > 0:
-        seg = html[i:i + 6000]
+        seg = html[i:i + 8000]
     m = re.search(r'"priceAmount":([0-9.]+)', seg)
     if not m:
-        if 'غير متوفر' in html or 'Currently unavailable' in html:
-            return ('oos', None, None)
-        return ('noprice', None, None)
+        return ('oos' if availability_says_oos(html) else 'noprice', None, None)
     price = float(m.group(1))
     old = None
     j = html.find('apex-basisprice-value')
@@ -119,14 +172,14 @@ for n, row in enumerate(batch):
         # the exact reason the first read failed, so a failed run explains itself in the
         # repo instead of only in a log that needs a token to open
         first_err = 'row %d http %s: %s' % (n, st, str(html or '')[:120])
-    if st == 503:
-        stats['http503'] += 1
-        stop_reason = 'throttled at row %d' % n
-        print('503 at row %d, stopping' % n, flush=True)
+    if st in (429, 503):
+        stats['http%d' % st] += 1
+        stop_reason = 'throttled at row %d (http %d)' % (n, st)
+        print('%d at row %d, stopping' % (st, n), flush=True)
         break
     if st != 200:
         stats['http%d' % st] += 1
-        time.sleep(DELAY)
+        time.sleep(random.uniform(DELAY_MIN, DELAY_MAX))
         continue
     status, price, old = parse(html)
     stats[status] += 1
@@ -137,7 +190,7 @@ for n, row in enumerate(batch):
     elif status == 'oos':
         oos_seen.add(row['id'])
     seen[row['id']] = now_s
-    time.sleep(DELAY)
+    time.sleep(random.uniform(DELAY_MIN, DELAY_MAX))
 
 for i in oos_seen:
     oos_state[i] = {'n': int(oos_state.get(i, {}).get('n', 0)) + 1, 'last': now_s}
