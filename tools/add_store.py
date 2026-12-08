@@ -58,6 +58,7 @@ if '--store-meta' in args:
 prefix = arg('--prefix')
 store_id = arg('--store')
 added = collections.Counter(); dropped = collections.Counter()
+bigdisc = []
 new_rows = []
 for rf in rows_files:
     for x in json.load(open(rf, encoding='utf-8')):
@@ -73,8 +74,11 @@ for rf in rows_files:
         if not (o > p > 0):
             dropped['no_discount'] += 1; continue
         pct = round((o - p) / o * 100)
+        # No cap on the discount percentage (user rule, 2026-12-08). The filter is
+        # whether the original price is really printed on the store page, not the
+        # size of the number. Big discounts are listed for review, never dropped.
         if pct > 75:
-            dropped['over75'] += 1; continue
+            bigdisc.append((pct, u))
         c = x.get('c')
         if c not in cats:
             dropped['bad_cat'] += 1; continue
@@ -194,3 +198,7 @@ if r.returncode != 0:
     print('build_search failed', r.stderr[-600:]); sys.exit(1)
 print('added', sum(added.values()), dict(added), 'dropped', dict(dropped))
 print('total', total, 'stores', len(store), 'disc', sum(disc_totals.values()))
+if bigdisc:
+    print('big discounts kept (verify the original price on the page):', len(bigdisc))
+    for pct_, u_ in sorted(bigdisc, reverse=True)[:20]:
+        print('  %d%% %s' % (pct_, u_))
