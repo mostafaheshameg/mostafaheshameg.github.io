@@ -2291,11 +2291,12 @@ document.addEventListener("click",function(e){
   if(s){
     e.preventDefault();e.stopPropagation();
     var d=deal(s.getAttribute("data-share"));
-    var url=location.origin+location.pathname+"#/d/"+d.id+"?n="+encodeURIComponent((d.t||"").slice(0,60));
-    var txt=(d.o>d.p)?("لقطة: "+d.t+" — "+money(d.p)+" ج.م بدل "+money(d.o)+" ج.م (-"+d.pct+"%)"):("لقطة: "+d.t+" — "+money(d.p)+" ج.م");
-    if(navigator.share){navigator.share({title:"لقطة",text:txt,url:url}).catch(function(){});}
-    else if(navigator.clipboard){navigator.clipboard.writeText(txt+"\n"+url).then(function(){toast("اتنسخ اللينك");});}
-    else{window.open("https://wa.me/?text="+encodeURIComponent(txt+" "+url),"_blank");}
+    var url=location.origin+location.pathname+"#/d/"+d.id;
+    var txt=(d.o>d.p)?(d.t+" — "+money(d.p)+" ج.م بدل "+money(d.o)):(d.t+" — "+money(d.p)+" ج.م");
+    var full=txt+"\n"+url;
+    if(navigator.share){navigator.share({text:full}).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(full).then(function(){toast("اتنسخ اللينك");});}
+    else{window.open("https://wa.me/?text="+encodeURIComponent(full),"_blank");}
     return;
   }
 });
