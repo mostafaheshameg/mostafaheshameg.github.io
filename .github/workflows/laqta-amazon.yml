@@ -1,11 +1,16 @@
 name: laqta amazon refresh
 
-# Trickles a slice of the oldest-checked Amazon rows each hour, one request at a
+# Trickles a slice of the oldest-checked Amazon rows ONCE A DAY at 07:07 Cairo, one
+# request at a
 # time with a random 8-12 s gap, stopping at the first 429/503 so the next hour
 # continues where this one stopped. Rows are picked by oldest verification timestamp,
 # so no separate cursor is needed: a stamped row moves to the back of the queue.
 #
-# Sized at 20 rows with a 15-25 s gap: the 18:36 run on 2026-12-08 was answered with a robot
+# 2026-12-08: the hourly schedule measured 0 prices an hour at 83% blocked, so the job
+# is down to 10 rows a day - enough to keep the oldest rows from ageing out without
+# spending Actions minutes on robot pages.
+#
+# Sized at 10 rows with a 15-25 s gap: the 18:36 run on 2026-12-08 was answered with a robot
 # page on 29 of 35 rows and read no price at all, so the run is shorter, the gap is longer, and
 # the first 503, 429 or robot page now ends the run with stop: blocked. When that happens the
 # job waits 30 minutes and tries once more instead of spending the rest of the hour on robot
@@ -13,13 +18,13 @@ name: laqta amazon refresh
 # rejected push is retried after a rebase below.
 on:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '7 5 * * *'
   workflow_dispatch:
     inputs:
       limit:
         description: 'rows to read this run'
         required: false
-        default: '20'
+        default: '10'
 
 permissions:
   contents: write
@@ -42,7 +47,7 @@ jobs:
 
       - name: read prices
         env:
-          LIMIT: ${{ github.event.inputs.limit || '20' }}
+          LIMIT: ${{ github.event.inputs.limit || '10' }}
         run: python3 apps/laqta/tools/amazon_trickle.py --limit "$LIMIT" --delay-min 15 --delay-max 25
 
       # the status file says what amazon answered and where the run stopped, so a failed
@@ -53,22 +58,6 @@ jobs:
           cat apps/laqta/amz_last.json || echo "no status file"
           echo "--- changes"
           git status --short
-
-      # amazon.eg answers a runner with a robot page after a few reads. The read step stops at the
-      # first one; this step waits 30 minutes and tries once more rather than reading robot pages.
-      - name: back off and retry once if amazon blocked the run
-        if: always()
-        env:
-          LIMIT: ${{ github.event.inputs.limit || '20' }}
-        run: |
-          stop=$(python3 -c "import json;print(json.load(open('apps/laqta/amz_last.json')).get('stop',''))" 2>/dev/null || echo '')
-          if [ "$stop" != "blocked" ]; then
-            echo "stop=$stop - no retry"
-            exit 0
-          fi
-          echo "amazon blocked this run; waiting 30 minutes before one retry"
-          sleep 1800
-          python3 apps/laqta/tools/amazon_trickle.py --limit "$LIMIT" --delay-min 15 --delay-max 25
 
       - name: commit what was read
         run: |
