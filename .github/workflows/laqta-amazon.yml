@@ -13,7 +13,7 @@ on:
       limit:
         description: 'rows to read this run'
         required: false
-        default: '200'
+        default: '100'
 
 permissions:
   contents: write
@@ -36,7 +36,7 @@ jobs:
 
       - name: read prices
         env:
-          LIMIT: ${{ github.event.inputs.limit || '200' }}
+          LIMIT: ${{ github.event.inputs.limit || '100' }}
         run: python3 apps/laqta/tools/amazon_trickle.py --limit "$LIMIT" --delay 5
 
       # the status file says what amazon answered and where the run stopped, so a failed
