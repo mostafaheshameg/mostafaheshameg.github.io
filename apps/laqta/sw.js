@@ -1,6 +1,6 @@
 /* لقطة — offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "laqta-v45";
-const RUNTIME = "laqta-rt-v45";
+const VERSION = "laqta-v46";
+const RUNTIME = "laqta-rt-v46";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
