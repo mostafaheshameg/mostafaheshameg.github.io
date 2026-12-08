@@ -1706,6 +1706,15 @@ def main():
     of_camp = collections.Counter()
     of_disc = collections.Counter()
     of_disc_all = 0
+    # the same offer numbers cut by category and by store, so a section or a store filter can
+    # print its own counts instead of the whole app's. Every row has exactly one category and
+    # one store, so each table must sum to the global numbers with no remainder.
+    def _blank():
+        return {'total': 0, 'disc': 0, 'ofTotal': 0, 'ofDiscAll': 0,
+                'ofType': collections.Counter(), 'ofDisc': collections.Counter()}
+
+    cat_of = {_k: _blank() for _k in (man['counts'].get('cat') or {})}
+    store_of = {_k: _blank() for _k in (man['counts'].get('store') or {})}
     for c_ in man['chunks']:
         for r_ in chunks[c_['f']]:
             # a campaign (raya's bank / flash lines) is an offer even when the card carries no
@@ -1713,6 +1722,17 @@ def main():
             camp_ = str(r_.get('campaign') or '').strip()
             if camp_:
                 of_camp[camp_] += 1
+            _buckets = ((cat_of, r_.get('c')), (store_of, r_.get('s')))
+            _a = row_age_days_seen(r_, seen_ledger, now_utc)
+            if _a is None:
+                _a = NO_TS_AGE_DAYS
+            _pct = r_.get('pct') or 0
+            _listed = _a <= STALE_LIST_DAYS
+            for _m, _k in _buckets:
+                _d = _m.setdefault(_k, _blank())
+                _d['total'] += 1
+                if _pct > 0 and _listed and not is_bank(r_):
+                    _d['disc'] += 1
             offs = r_.get('of')
             if not isinstance(offs, list) or not offs:
                 continue
@@ -1729,6 +1749,15 @@ def main():
                     of_coupon += 1
             if camp_:
                 row_types.add(camp_)
+            for _m, _k in _buckets:
+                _d = _m.setdefault(_k, _blank())
+                _d['ofTotal'] += 1
+                if _pct > 0:
+                    _d['ofDiscAll'] += 1
+                for _t in row_types:
+                    _d['ofType'][_t] += 1
+                    if _pct > 0:
+                        _d['ofDisc'][_t] += 1
             # a row can carry a condition and still have no discount (the badge is the offer,
             # the price may never have had an old price), so the app needs both numbers: how
             # many rows have an offer at all, and how many of those actually show a discount
@@ -1751,6 +1780,15 @@ def main():
     man['counts']['ofCampaign'] = dict(of_camp)
     man['counts']['ofDisc'] = dict(of_disc)
     man['counts']['ofDiscAll'] = of_disc_all
+    def _table(tbl):
+        return {_k: {'total': _v['total'], 'disc': _v['disc'],
+                     'ofTotal': _v['ofTotal'], 'ofDiscAll': _v['ofDiscAll'],
+                     'ofType': {_t: _v['ofType'].get(_t, 0) for _t in ('extra', 'install', 'qty', 'bank')},
+                     'ofDisc': {_t: _v['ofDisc'].get(_t, 0) for _t in ('extra', 'install', 'qty', 'bank')}}
+                for _k, _v in tbl.items()}
+
+    man['counts']['catOf'] = _table(cat_of)
+    man['counts']['storeOf'] = _table(store_of)
     print('offer conditions:', of_total, 'rows', dict(of_ty), '| coupon-based', of_coupon)
 
     # per-store discount shards: dsc/<store>-<n>.json, only rows with a real discount
