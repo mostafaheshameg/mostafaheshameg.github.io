@@ -91,6 +91,12 @@ STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b'
 STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
+# the offer card the app draws takes its own vocabulary: pct, code, spend, bank (anything
+# else prints as «عرض»), so the row badges are translated rather than passed through
+OF_TYPE_OUT = {'install': 'bank', 'qty': 'spend', 'spend': 'spend', 'code': 'code'}
+OF_CAMPAIGN_LABEL = {'bank': 'عرض بنكي', 'flash': 'عرض فلاش'}
+OF_GENERIC_COND = ('بيتطبق في السلة', 'بيتطبق حسب البنك والبطاقة')
+OFFERS_MAX_BYTES = 2 * 1024 * 1024
 
 
 def num(v):
@@ -1790,6 +1796,91 @@ def main():
     man['counts']['catOf'] = _table(cat_of)
     man['counts']['storeOf'] = _table(store_of)
     print('offer conditions:', of_total, 'rows', dict(of_ty), '| coupon-based', of_coupon)
+
+    # chunks/offers.json: the «عروض إضافية» feed the store page renders. The app reads an
+    # OBJECT with an `offers` array (id, s, t, ty, v, code, terms, v2, until, src, ids) and
+    # draws one card per entry with the products its `ids` point at — not a row list. So this
+    # is built from the badges the rows carry, one card per distinct condition per store.
+    of_groups = collections.OrderedDict()
+    for c_ in man['chunks']:
+        for r_ in chunks[c_['f']]:
+            _badges = r_.get('of') if isinstance(r_.get('of'), list) else []
+            _tys = set()
+            for b_ in _badges:
+                if not isinstance(b_, dict):
+                    continue
+                ty_ = str(b_.get('ty') or '').strip()
+                if not ty_:
+                    continue
+                _tys.add(ty_)
+                k_ = (r_.get('s'), ty_, str(b_.get('lbl') or '')[:40], str(b_.get('cond') or '')[:80])
+                of_groups.setdefault(k_, []).append(r_)
+            # a campaign line (raya's flash sale) is an offer even when the card has no badge,
+            # but a campaign the row already shows as a badge is not a second card: raya's bank
+            # rows carry the «عرض بنكي» badge too, so they stay in that card alone
+            camp_ = str(r_.get('campaign') or '').strip()
+            if camp_ and OF_TYPE_OUT.get(camp_, camp_) not in {OF_TYPE_OUT.get(t_, t_) for t_ in _tys}:
+                k_ = (r_.get('s'), camp_, OF_CAMPAIGN_LABEL.get(camp_, camp_), '')
+                of_groups.setdefault(k_, []).append(r_)
+    offers = []
+    for (s_, ty_, lbl_, cond_), rs_ in of_groups.items():
+        ids_ = []
+        for r_ in sorted(rs_, key=lambda r_: str(r_.get('id'))):
+            if r_.get('id') and r_['id'] not in ids_:
+                ids_.append(r_['id'])
+        if not ids_:
+            continue
+        pct_ = None
+        if ty_ == 'extra':
+            m_ = re.search(r'(\d+)\s*٪', lbl_)
+            if m_:
+                pct_ = int(m_.group(1))
+        code_ = ''
+        mc_ = re.search(r'كود\s*([A-Za-z0-9][A-Za-z0-9_-]{2,20})', cond_)
+        if mc_:
+            code_ = mc_.group(1)
+        ty_out = 'pct' if pct_ else OF_TYPE_OUT.get(ty_, ty_)
+        if ty_ == 'extra' and not pct_ and code_:
+            ty_out = 'code'
+        t_ = lbl_ or OF_CAMPAIGN_LABEL.get(ty_, 'عرض')
+        if cond_ and cond_ not in OF_GENERIC_COND and cond_ not in t_:
+            t_ = t_ + ' · ' + cond_
+        v2_ = max([str(r_.get('v')) for r_ in rs_ if r_.get('v')] or [''])
+        o_ = {'id': 'of-%s-%s' % (s_, hashlib.md5(('|'.join([str(s_), ty_, lbl_, cond_])).encode('utf-8')).hexdigest()[:6]),
+              's': s_, 't': t_, 'ty': ty_out, 'ids': ids_}
+        if pct_:
+            o_['v'] = pct_
+        if code_:
+            o_['code'] = code_
+        if cond_:
+            o_['terms'] = cond_
+        if v2_:
+            o_['v2'] = v2_
+        offers.append(o_)
+    _sorder = {s_: i for i, s_ in enumerate(STORES)}
+    offers.sort(key=lambda o_: (_sorder.get(o_['s'], 99), -len(o_['ids']), o_['id']))
+    _off_payload = {'updated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                    'count': len(offers), 'rows': sum(len(o_['ids']) for o_ in offers),
+                    'offers': offers}
+    _off_path = os.path.join(CH, 'offers.json')
+    with open(_off_path, 'w', encoding='utf-8') as fh:
+        json.dump(_off_payload, fh, ensure_ascii=False, separators=(',', ':'))
+    _off_b = os.path.getsize(_off_path)
+    try:
+        _off_back = json.load(open(_off_path, encoding='utf-8'))
+        _off_ok = isinstance(_off_back.get('offers'), list) and len(_off_back['offers']) == len(offers)
+    except Exception:
+        _off_ok = False
+    if not _off_ok:
+        print('OFFERS FILE BAD:', _off_path)
+        sys.exit(1)
+    if _off_b > OFFERS_MAX_BYTES:
+        # the app fetches this one file and reads .offers, so it cannot be split without the
+        # app learning an index: say so loudly instead of shipping a shape nothing can read
+        print('OFFERS FILE TOO BIG:', _off_b, 'bytes — the app needs shard support before this grows')
+    man['counts']['offers'] = len(offers)
+    man['counts']['offersRows'] = _off_payload['rows']
+    print('offers:', len(offers), 'cards |', _off_payload['rows'], 'row links |', _off_b, 'bytes')
 
     # per-store discount shards: dsc/<store>-<n>.json, only rows with a real discount
     # (o > p), max 400 rows per file, same row shape as the catalog chunks. They must be
