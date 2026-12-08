@@ -255,10 +255,10 @@ def main():
 
     # manifest + idx, recounted from the chunk files
     cat = collections.Counter(); store = collections.Counter(); plain = 0
-catDisc = collections.Counter()
+    catDisc = collections.Counter()
     plainStore = collections.Counter(); bandAll = collections.Counter()
     bandStore = collections.defaultdict(collections.Counter); catStore = collections.defaultdict(collections.Counter)
-catStoreDisc = collections.defaultdict(collections.Counter)
+    catStoreDisc = collections.defaultdict(collections.Counter)
     total = 0; idx = {}
     for c in man['chunks']:
         d = chunks[c['f']]
@@ -281,6 +281,12 @@ catStoreDisc = collections.defaultdict(collections.Counter)
     man['counts']['cat'] = dict(cat); man['counts']['store'] = dict(store)
     man['counts']['catDisc'] = dict(catDisc)
     man['counts']['catStoreDisc'] = {k: dict(v) for k, v in catStoreDisc.items()}
+    sc = collections.defaultdict(list)
+    for c in man['chunks']:
+        cid = c['f'][:-5] if c['f'].endswith('.json') else c['f']
+        for s_ in sorted({r.get('s') for r in chunks[c['f']]}):
+            sc[s_].append(cid)
+    man['counts']['storeChunks'] = {k: sorted(v) for k, v in sc.items()}
     man['counts']['plain'] = plain; man['counts']['plainStore'] = dict(plainStore)
     man['counts']['bandAll'] = dict(bandAll)
     man['counts']['bandStore'] = {k: dict(v) for k, v in bandStore.items()}
