@@ -143,6 +143,8 @@ html,body{overflow-x:hidden}
   .topbar h1 small{font-size:11.5px}
 }
 @media (max-width:340px){.topbar h1{font-size:21px}}
+.doc .sub .dt{font-size:14px;font-weight:700;color:var(--ink)}
+.mbtn.sug{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:5px 14px}
 .rowbtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .rowbtns .mbtn{white-space:nowrap;padding:5px 6px;min-width:0}
 </style>
@@ -178,6 +180,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   <div class="fld"><label>اسم مخصص (اختياري)</label><input id="fName" type="text" placeholder="مثال: بطاقة البنك، عقد الشقة"></div>
   <div class="fld"><label>تاريخ الانتهاء</label><input id="fDate" type="text" inputmode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" autocomplete="off"></div>
   <div class="fld"><label>أو جدّد بسرعة</label><div class="rchips" id="rChips"><button type="button" class="mbtn" data-addyr="1">سنة</button><button type="button" class="mbtn" data-addyr="5">٥ سنين</button><button type="button" class="mbtn" data-addyr="10">١٠ سنين</button></div></div>
+  <div class="fld" id="sugWrap" hidden><label>المدة المعتادة لنوع الوثيقة</label><div class="rchips" id="sugChips"></div></div>
   <div class="fld"><label>رقم الوثيقة أو ملاحظة (اختياري)</label><input id="fNote" type="text" placeholder="أي حاجة تفتكرك بيها"></div>
   <button class="save" id="saveBtn">حفظ</button>
   <button class="cancel" id="cancelBtn">إلغاء</button>
@@ -203,15 +206,15 @@ var ICONS={
 };
 function ico(p,size){var z=size||22;return '<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';}
 var TYPES=[
-  {id:"idcard",n:"بطاقة الرقم القومي",p:ICONS.idcard},
-  {id:"passport",n:"جواز السفر",p:ICONS.passport},
-  {id:"driving",n:"رخصة القيادة",p:ICONS.driving},
-  {id:"car",n:"رخصة السيارة",p:ICONS.car},
-  {id:"insurance",n:"التأمين",p:ICONS.insurance},
-  {id:"sub",n:"اشتراك / عضوية",p:ICONS.sub},
-  {id:"contract",n:"عقد",p:ICONS.contract},
-  {id:"cert",n:"شهادة",p:ICONS.cert},
-  {id:"other",n:"أخرى",p:ICONS.other}
+  {id:"idcard",n:"بطاقة الرقم القومي",p:ICONS.idcard,y:7},
+  {id:"passport",n:"جواز السفر",p:ICONS.passport,y:7},
+  {id:"driving",n:"رخصة القيادة",p:ICONS.driving,y:5},
+  {id:"car",n:"رخصة السيارة",p:ICONS.car,y:1},
+  {id:"insurance",n:"التأمين",p:ICONS.insurance,y:1},
+  {id:"sub",n:"اشتراك / عضوية",p:ICONS.sub,y:1},
+  {id:"contract",n:"عقد",p:ICONS.contract,y:1},
+  {id:"cert",n:"شهادة",p:ICONS.cert,y:0},
+  {id:"other",n:"أخرى",p:ICONS.other,y:0}
 ];
 var store={docs:[]};
 var filter="all";
@@ -226,7 +229,10 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){retur
 function typeOf(id){ for(var i=0;i<TYPES.length;i++) if(TYPES[i].id===id) return TYPES[i]; return TYPES[TYPES.length-1]; }
 function todayMs(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
 function daysLeft(doc){ var t=new Date(doc.expiry+"T00:00:00"); return Math.round((t.getTime()-todayMs())/86400000); }
-function fmtDays(n){ if(n===1) return "يوم"; if(n===2) return "يومين"; if(n>=3&&n<=10) return ai(n)+" أيام"; return ai(n)+" يوم"; }
+function fmtDays(n){
+  if(n>=365){ var y=Math.round(n/365.25); if(y<1) y=1;
+    if(y===1) return "سنة"; if(y===2) return "سنتين"; if(y>=3&&y<=10) return ai(y)+" سنين"; return ai(y)+" سنة"; }
+  if(n===1) return "يوم"; if(n===2) return "يومين"; if(n>=3&&n<=10) return ai(n)+" أيام"; return ai(n)+" يوم"; }
 function chipInfo(d){
   if(d<0) return {cls:"exp",txt:"منتهية من "+fmtDays(-d)};
   if(d===0) return {cls:"exp",txt:"تنتهي النهارده"};
@@ -235,6 +241,7 @@ function chipInfo(d){
   return {cls:"ok",txt:"باقي "+fmtDays(d)};
 }
 function fmtDate(iso){ try{ return new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"long",year:"numeric"}).format(new Date(iso+"T00:00:00")); }catch(e){ return iso; } }
+function fmtDateLat(iso){ try{ return new Intl.DateTimeFormat("ar-EG-u-nu-latn",{day:"numeric",month:"long",year:"numeric"}).format(new Date(iso+"T00:00:00")); }catch(e){ return iso; } }
 
 function renderStats(){
   var soon=0,exp=0;
@@ -270,7 +277,7 @@ function renderList(){
   $("#list").innerHTML=docs.map(function(doc){
     var ty=typeOf(doc.type), d=daysLeft(doc), c=chipInfo(d);
     var nm=doc.name&&doc.name.trim()?doc.name:ty.n;
-    var sub=ty.n+" · ينتهي "+fmtDate(doc.expiry)+(doc.note?" · "+esc(ai(doc.note)):"");
+    var sub=ty.n+" · ينتهي "+"<b class=\"dt\">"+fmtDateLat(doc.expiry)+"</b>"+(doc.note?" · "+esc(ai(doc.note)):"");
     return '<div class="doc" data-id="'+doc.id+'">'+
       '<div class="em">'+ico(ty.p,26)+'</div>'+
       '<div class="inf"><div class="nm">'+esc(nm)+'</div><div class="sub">'+sub+'</div>'+
@@ -327,6 +334,14 @@ function renderTypes(){
   $("#types").innerHTML=TYPES.map(function(t){
     return '<div class="typ'+(selType===t.id?" on":"")+'" data-type="'+t.id+'"><span class="e">'+ico(t.p)+'</span>'+t.n+'</div>';
   }).join("");
+  renderSug();
+}
+function yrsWord(n){ return n===1?"سنة":ai(n)+" سنين"; }
+function renderSug(){
+  var t=typeOf(selType), y=(t&&t.y)||0, w=$("#sugWrap");
+  if(!y){ w.hidden=true; $("#sugChips").innerHTML=""; return; }
+  w.hidden=false;
+  $("#sugChips").innerHTML='<button type="button" class="mbtn sug" data-sugyrs="'+y+'">'+yrsWord(y)+' من النهارده</button>';
 }
 function saveDoc(){
   var dt=txt2d($("#fDate").value);
@@ -358,6 +373,12 @@ $("#fDate").addEventListener("input",function(){
 $("#types").addEventListener("click",function(e){
   var t=e.target.closest("[data-type]"); if(!t) return;
   selType=t.dataset.type; renderTypes();
+});
+$("#sugChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-sugyrs]"); if(!b) return;
+  var iso=addYears(emTodayIso(),+b.dataset.sugyrs);
+  $("#fDate").value=d2txt(iso);
+  toast("التاريخ بقى "+fmtDate(iso)+"، عدّله لو مكتوب على الورقة غيره");
 });
 $("#rChips").addEventListener("click",function(e){
   var b=e.target.closest("[data-addyr]"); if(!b) return;
