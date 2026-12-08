@@ -91,6 +91,41 @@ STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b'
 STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
+# who a product is for. Only words the store itself prints in the title or the URL slug
+# count: a row that names nobody stays unclassified rather than being guessed at.
+AUD_WORDS = (
+    ('men', re.compile(r'رجالي|رجالى|للرجال|رجال|رجولي|(?:^|[^a-z])(?:men|man|male|mens)(?:[^a-z]|$)', re.I)),
+    ('women', re.compile(r'حريمي|حريمى|نسائي|نسائى|للنساء|نساء|ستاتي|(?:^|[^a-z])(?:women|woman|female|womens|ladies|lady)(?:[^a-z]|$)', re.I)),
+    ('kids', re.compile(r'ولادي|ولادى|أولادي|اولادي|أطفال|اطفال|طفولي|طفل|طفلة|رضع|مواليد|بناتي|بناتى|أولاد|اولاد|(?:^|[^a-z])(?:kid|kids|boy|boys|girl|girls|baby|infant|infants|toddler|children|child|junior)(?:[^a-z]|$)', re.I)),
+)
+AUD_UNISEX = re.compile(r'unisex|للجنسين', re.I)
+AUD_KEYS = ('men', 'women', 'kids', 'none')
+
+
+def aud_of(row):
+    """'men' / 'women' / 'kids' when the row itself says so, else None.
+
+    Reads the title and the category path inside the product URL, nothing else. Two
+    audiences in one title («رجالي ونسائي») or no audience word at all both give None:
+    an empty field is honest, a guess is not.
+    """
+    t_ = str(row.get('t') or '')
+    u_ = str(row.get('u') or '')
+    path_ = u_.split('://', 1)[-1]
+    path_ = path_.split('/', 1)[1] if '/' in path_ else ''
+    path_ = re.sub(r'[-_/.]+', ' ', path_).lower()
+    for txt in (t_, path_):
+        if not txt:
+            continue
+        if AUD_UNISEX.search(txt):
+            return None
+        found = [a_ for a_, rx_ in AUD_WORDS if rx_.search(txt)]
+        if len(found) == 1:
+            return found[0]
+        if len(found) > 1:
+            # «ولادي» and «رجالي» together still means the child, not the adult
+            return 'kids' if 'kids' in found else None
+    return None
 # the offer card the app draws takes its own vocabulary: pct, code, spend, bank (anything
 # else prints as «عرض»), so the row badges are translated rather than passed through
 OF_TYPE_OUT = {'install': 'bank', 'qty': 'spend', 'spend': 'spend', 'code': 'code'}
@@ -1518,6 +1553,23 @@ def main():
                 r_.pop('ofd', None)
                 derived += 1
                 touched.add(fn_)
+    # the audience field rides the same pass: set it where the row proves it, drop it where
+    # the proof is gone, and leave untouched files alone so a quiet round writes nothing
+    aud_changed = 0
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            a_ = aud_of(r_)
+            if a_:
+                if r_.get('aud') != a_:
+                    r_['aud'] = a_
+                    aud_changed += 1
+                    touched.add(fn_)
+            elif r_.get('aud'):
+                r_.pop('aud', None)
+                aud_changed += 1
+                touched.add(fn_)
+    if aud_changed:
+        print('audience field set or cleared:', aud_changed)
     if derived:
         print('offer badges derived from the row data:', derived)
 
@@ -1721,6 +1773,10 @@ def main():
 
     cat_of = {_k: _blank() for _k in (man['counts'].get('cat') or {})}
     store_of = {_k: _blank() for _k in (man['counts'].get('store') or {})}
+    # who the products are for, globally and cut by category and by store, so a section or a
+    # store filter prints its own numbers instead of the whole app's
+    aud_total = collections.Counter(); aud_disc = collections.Counter()
+    aud_cat = {}; aud_store = {}
     for c_ in man['chunks']:
         for r_ in chunks[c_['f']]:
             # a campaign (raya's bank / flash lines) is an offer even when the card carries no
@@ -1734,11 +1790,22 @@ def main():
                 _a = NO_TS_AGE_DAYS
             _pct = r_.get('pct') or 0
             _listed = _a <= STALE_LIST_DAYS
+            # the same rule catDisc and storeDiscTotal use, so the audience tables sum to them
+            _isdisc = _pct > 0 and _listed
             for _m, _k in _buckets:
                 _d = _m.setdefault(_k, _blank())
                 _d['total'] += 1
-                if _pct > 0 and _listed and not is_bank(r_):
+                if _isdisc:
                     _d['disc'] += 1
+            _au = r_.get('aud') if r_.get('aud') in ('men', 'women', 'kids') else 'none'
+            aud_total[_au] += 1
+            if _isdisc:
+                aud_disc[_au] += 1
+            for _tbl, _key in ((aud_cat, r_.get('c')), (aud_store, r_.get('s'))):
+                _cell = _tbl.setdefault(_key, {_k: {'total': 0, 'disc': 0} for _k in AUD_KEYS})
+                _cell[_au]['total'] += 1
+                if _isdisc:
+                    _cell[_au]['disc'] += 1
             offs = r_.get('of')
             if not isinstance(offs, list) or not offs:
                 continue
@@ -1795,6 +1862,22 @@ def main():
 
     man['counts']['catOf'] = _table(cat_of)
     man['counts']['storeOf'] = _table(store_of)
+    man['counts']['audTotal'] = {_k: aud_total.get(_k, 0) for _k in AUD_KEYS}
+    man['counts']['audDisc'] = {_k: aud_disc.get(_k, 0) for _k in AUD_KEYS}
+    man['counts']['audCat'] = aud_cat
+    man['counts']['audStore'] = aud_store
+    _abad = []
+    for _tbl, _src, _disc in ((aud_cat, man['counts'].get('cat') or {}, man['counts'].get('catDisc') or {}),
+                              (aud_store, man['counts'].get('store') or {}, man['counts'].get('storeDiscTotal') or {})):
+        for _k, _cell in _tbl.items():
+            if sum(_cell[_a]['total'] for _a in AUD_KEYS) != _src.get(_k):
+                _abad.append(('total', _k))
+            if sum(_cell[_a]['disc'] for _a in AUD_KEYS) != _disc.get(_k):
+                _abad.append(('disc', _k))
+    if sum(man['counts']['audTotal'].values()) != man['total']:
+        _abad.append(('global total', man['total']))
+    print('audience:', man['counts']['audTotal'], '| discounted', man['counts']['audDisc'],
+          '| table mismatches:', _abad if _abad else 'none')
     print('offer conditions:', of_total, 'rows', dict(of_ty), '| coupon-based', of_coupon)
 
     # chunks/offers.json: the «عروض إضافية» feed the store page renders. The app reads an
