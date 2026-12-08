@@ -218,3 +218,9 @@ Still open: readers for jumia, dream2000, shorouk and unionaire (dream2000 needs
 - No workflow change is needed, so this batch can be pushed with the ordinary contents scope.
 
 Verified on 2026-12-08 against a local bare repository: the orphan branch was created on the first call, the file landed as `snap/2026-12-08.json.gz` and decompressed to the expected rows, and later calls added commits with the day's file replaced.
+
+### Availability readers added 2026-12-08 14:05
+- `shorouk` uses the same JSON-LD `offers.availability` reader as rayashop/btech. Verified live: a real book page returns in stock.
+- `dream2000` reads the theme badge `x-badges-content='نفد المخزون'` for out of stock, and JSON-LD `availability` for in stock. **Not verified from the sandbox**: dream2000 answers 429 to the sandbox IP after a couple of requests, so the first live rounds are the real test. Watch the log line `availability N rows changed {... 'dream2000': 'x/y oos'}` and the `oos` count per store in the manifest; if `x` stays 0 while the store has sold-out products, the badge selector is wrong.
+- `unionaire` reads `class="stock out-of-stock"` / `class="stock in-stock"`. The store's own API lists 21 of 50 items out of stock, so there is plenty to compare against. Not in `DIRECT` yet, so its rows are not read by the round; the reader is there for when they are.
+- `jumia` has **no** reader: it answers 403 to the sandbox and is paused for the runner, so it gets no availability marker at all. That is deliberate: no marker for a store we cannot read.

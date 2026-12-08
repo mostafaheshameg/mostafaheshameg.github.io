@@ -135,6 +135,22 @@ def read_price(store, body, url, old):
         if any(abs(old - v) < 0.5 for v in vals):
             return old
         return vals[0]
+    if store == 'dream2000':
+        # the theme prints an out-of-stock badge on the product; the i18n dictionary also
+        # carries the same words on every page, so only the badge element counts
+        m = re.search(r"x-badges-content='([^']*)'", body)
+        if m and '\u0646\u0641\u062f' in m.group(1):
+            return False
+        m = re.search(r'"availability"\s*:\s*"([^"]+)"', body)
+        if m and m.group(1) in SCHEMA_IN:
+            return True
+        return None
+    if store == 'unionaire':
+        if re.search(r'class="stock out-of-stock"', body) or 'stock-status__out-of-stock' in body:
+            return False
+        if re.search(r'class="stock in-stock"', body):
+            return True
+        return None
     if store == 'amazon':
         off = offer_prices(body, 'priceAmount')
         vals = list(off.values())
@@ -173,7 +189,7 @@ def read_avail(store, body, url=''):
     """
     if not body:
         return None
-    if store in ('rayashop', 'btech'):
+    if store in ('rayashop', 'btech', 'shorouk'):
         m = re.search(r'"availability"\s*:\s*"([^"]+)"', body)
         if not m:
             return None
