@@ -824,8 +824,13 @@ function manTotalCount(){
 function totalCount(){
   if(!CH.man)return D.deals.length;
   if(catDone("all"))return exactList().length;
-  if(state.store.length){var n=0;state.store.forEach(function(s){n+=(CH.man.counts.store[s]||0);});return n;}
-  return CH.man.total;
+  var n=0,pl=0;
+  if(state.store.length){
+    var c=CH.man.counts||{};
+    state.store.forEach(function(s){n+=((c.store||{})[s]||0);pl+=((c.plainStore||{})[s]||0);});
+  } else {n=CH.man.total;pl=plainCount();}
+  if(!state.all)n=Math.max(0,n-pl);
+  return n;
 }
 function manCountOf(c){
   if(!CH.man)return D.deals.filter(function(d){return d.c===c;}).length;
@@ -935,7 +940,7 @@ function vHome(){
   var fresh=pool.slice(-8).reverse();
   var h='';
   var _sc=scopeCounts();
-  h+='<div class="sub" style="font-size:12.5px;color:var(--ink2);margin:2px 2px 0"><b style="color:var(--accent)">'+(_sc.tot-_sc.pl)+'</b> عرض و <b style="color:var(--accent)">'+_sc.pl+'</b> منتج بأسعار من <b style="color:var(--accent)">'+_sc.stores+'</b> متجر</div>';
+  h+='<div class="sub" style="font-size:12px;color:var(--ink2);margin:2px 2px 0;line-height:1.5"><b style="color:var(--accent)">'+lqNum(_sc.tot-_sc.pl)+'</b> عرض عليه خصم · <b style="color:var(--accent)">'+lqNum(_sc.pl)+'</b> سعر عادي · <span style="white-space:nowrap">من <b style="color:var(--accent)">'+_sc.stores+'</b> متجر</span></div>';
   h+=top.length?heroCard(top[0]):'';
   if(cmpReady())h+=cmpStrip();
   h+='<section class="sec"><div class="sec-h"><h2>أقوى الخصومات</h2><span class="sub">'+(_sc.tot-_sc.pl)+' عرض متاح</span>'+
@@ -975,9 +980,8 @@ function cmpStrip(){
   var n=CMP.items.length;
   return '<section class="sec" style="margin-top:12px"><div class="rows">'+
     '<a class="row" href="#/" data-cmpf="1" style="text-decoration:none">'+
-      '<div class="ph" style="font-weight:800;font-size:17px;color:#fff;background:#0f766e">'+n+'</div>'+
       '<div class="rx"><div class="rt" style="font-weight:800;font-size:14px">فيه مقارنة بين المتاجر</div>'+
-      '<div class="rp" style="font-size:12px;color:var(--ink2)">'+lqPl(n,"منتج واحد","منتجين","منتجات","منتج")+' موجودين في أكتر من متجر، مرتبين بالفرق الأكبر</div></div>'+
+      '<div class="rp" style="font-size:12px;color:var(--ink2)">'+lqPl(n,"منتج واحد","منتجين","منتجات","منتج")+' في أكتر من متجر، مرتبين بفرق السعر الأكبر</div></div>'+
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink3);flex:none"><path d="M15 6l-6 6 6 6"/></svg>'+
     '</a></div></section>';
 }
