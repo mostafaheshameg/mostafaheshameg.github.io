@@ -1,1 +1,1 @@
-{"at":"2026-12-08T18:29+02:00","queued":35,"tried":35,"stats":{"noprice":6,"blocked":29},"prices":0,"oos":0,"stop":"done","first_error":""}
+{"at":"2026-12-08T19:26+02:00","queued":20,"tried":3,"stats":{"noprice":2,"blocked":1},"prices":0,"oos":0,"stop":"blocked","stop_row":2,"stop_detail":"robot page at row 2","first_error":""}
