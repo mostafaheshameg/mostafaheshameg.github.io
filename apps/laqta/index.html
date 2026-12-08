@@ -2222,21 +2222,34 @@ function previewSearch(q){
   return out;
 }
 var STL={};
+function storeChunkFiles(id){
+  var c=CH&&CH.man&&CH.man.counts;
+  var sp=(CH.man&&CH.man.storePool)||(c&&c.storePool)||null;
+  var arr=sp&&sp[id];
+  if(arr&&arr.length)return arr.map(function(f){return /\.json$/.test(f)?f:f+".json";});
+  var sc=c&&c.storeChunks&&c.storeChunks[id];
+  if(sc&&sc.length)return sc.map(function(f){return /\.json$/.test(f)?f:f+".json";});
+  return [];
+}
 function loadStoreDeals(id){
   if(STL[id])return;
   STL[id]=1;
-  var sp=null; try{sp=midxSpec();}catch(e){}
-  var pool=(sp&&sp.pool)||[];
-  var files=pool.filter(function(f){return String(f).indexOf(id+"-")===0;});
+  var files=storeChunkFiles(id);
+  if(!files.length){
+    var sp=null; try{sp=midxSpec();}catch(e){}
+    var pool=(sp&&sp.pool)||[];
+    files=pool.filter(function(f){return String(f).indexOf(id+"-")===0;});
+  }
   if(!files.length){STL[id]=2;return;}
   var i=0,active=0;
   (function pump(){
     while(active<4&&i<files.length){
       active++;
       var f=files[i++];
-      cj(SRC+"/"+f).then(function(p){try{adopt(p);}catch(e){}})
+      cj(SRC+"/"+f).catch(function(){return /^[a-z0-9]+\.json$/i.test(f)?cj(SRC+"/store/"+f):Promise.reject(0);})
+        .then(function(p){try{adopt(p);}catch(e){}})
         .catch(function(){})
-        .then(function(){active--; if(i<files.length)pump(); else {STL[id]=2;render();} });
+        .then(function(){active--; try{queueRender();}catch(e){} if(i<files.length)pump(); else {STL[id]=2;render();} });
     }
   })();
 }
@@ -2250,9 +2263,10 @@ function vStore(id,params){
     loadStoreDeals(id);
     var ofs0=offerList(id);
     var sec0=ofs0.length?('<section class="sec"><div class="sec-h"><h2>عروض إضافية</h2><span class="sub">'+ofs0.length+'</span></div><div class="ofrow">'+ofs0.map(offerCard).join("")+'</div></section>'):'';
-    var cnt=(CH.man&&CH.man.counts&&CH.man.counts.store&&CH.man.counts.store[id])||0;
+    var _so0=(CH.man&&CH.man.counts&&CH.man.counts.storeOf&&CH.man.counts.storeOf[id])||null;
+    var cnt=(_so0&&typeof _so0.total==="number")?_so0.total:(((CH.man&&CH.man.counts&&CH.man.counts.store&&CH.man.counts.store[id])||0));
     return '<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(storeName[id])+'</h2>'+
-      '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(cnt?cnt+' عرض':'…')+'</span></div>'+sec0+
+      '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(cnt?lqNum(cnt)+' منتج':'…')+'</span></div>'+sec0+
       (STL[id]===2?'<div class="legal" style="margin-top:14px">مفيش عروض متاحة من المتجر ده دلوقتي.</div>':'<div class="grid" style="margin-top:14px">'+new Array(7).join()+'<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>');
   }
   var s={n:storeName[id]||id};
