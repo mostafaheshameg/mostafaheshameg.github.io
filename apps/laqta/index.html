@@ -664,6 +664,10 @@ var CMP={on:false,busy:null,items:[],ids:{},best:{},worst:{},tried:0};
 function cmpSaving(d){var b=CMP.best[d.gid],w=CMP.worst[d.gid];if(typeof b!=="number"||typeof w!=="number")return -1;return Math.max(0,w-b);}
 function cmpMoney(v){return v>=10?lqNum(Math.round(v)):money(v);}
 function cmpReady(){return CMP.items.length>0;}
+function cmpListFor(id){
+  var pool=CMP.items.filter(function(d){return id==="all"||d.c===id;}).filter(passDisc).filter(passStore);
+  return pool.sort(function(a,b){var sa=cmpSaving(a),sb=cmpSaving(b);if(sb!==sa)return sb-sa;return (b.pct||0)-(a.pct||0);});
+}
 function cmpList(){
   var pool=CMP.items.filter(passDisc).filter(passStore);
   return pool.sort(function(a,b){var sa=cmpSaving(a),sb=cmpSaving(b);if(sb!==sa)return sb-sa;return (b.pct||0)-(a.pct||0);});
@@ -678,16 +682,23 @@ function startCmp(){
       CMP.ids[d.id]=1;
       if(d.gid&&typeof d.best==="number")CMP.best[d.gid]=d.best;
       if(d.gid&&typeof d.worst==="number")CMP.worst[d.gid]=d.worst;
-      if(!byId[d.id])D.deals.push(d);
     });
     CMP.items=items;CMP.on=true;
-    index();paintChips();
+    index();regCmpItems();paintChips();
     var _sg=parseHash().seg;
     if(state.cmpOnly||!_sg.length||_sg[0]==="c")render();
   }).catch(function(){CMP.busy=null;
     if(state.cmpOnly){state.cmpOnly=false;saveState();paintChips();render();}
   });
   return CMP.busy;
+}
+function regCmpItems(){
+  (CMP.items||[]).forEach(function(d){
+    if(byId[d.id])return;
+    if(d.store&&!d.s)d.s=d.store; if(!d.s)d.s="amazon";
+    d._cmpx=1;
+    byId[d.id]=d;
+  });
 }
 function plainCount(){return (CH&&CH.man&&CH.man.counts&&CH.man.counts.plain)||0;}
 function scopeCounts(){
@@ -795,7 +806,7 @@ function adopt(list){
   if(window.__lqPerf)window.__lqPerf.chunks++;
   (list||[]).forEach(function(d){
     if(d.store&&!d.s)d.s=d.store; if(!d.s)d.s="amazon";
-    if(byId[d.id])return;
+    if(byId[d.id]&&!byId[d.id]._cmpx)return;
     D.deals.push(d); added.push(d);
   });
   if(added.length)indexRows(added);
@@ -993,10 +1004,10 @@ function allLine(id){
 function vCat(id,params){
   ensureCat(id);
   var sort=params.sort||"pct";
-  var list=D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&(state.cmpOnly?!!CMP.ids[d.id]:passAll(d));});
+  var list=state.cmpOnly?cmpListFor(id):D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&passAll(d);});
   var claim=(id==="all")?manTotalCount():manCountOf(id);
   var loadedRows=D.deals.filter(function(d){return id==="all"||d.c===id;}).length;
-  if(CH.man&&claim>=100&&!state.store.length&&!state.minDisc&&catDone(id)&&loadedRows<claim*0.5)return loadErrBlock(claim,loadedRows);
+  if(!state.cmpOnly&&CH.man&&claim>=100&&!state.store.length&&!state.minDisc&&catDone(id)&&loadedRows<claim*0.5)return loadErrBlock(claim,loadedRows);
   var title=id==="all"?"كل العروض":(catName[id]||"قسم");
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(state.cmpOnly?lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة":list.length+' عرض متاح')+'</span>'+
@@ -1007,7 +1018,7 @@ function vCat(id,params){
       }).join("")+'</select></div>';
   if(state.cmpOnly&&!list.length)return h+'<div class="sub" style="font-size:13px;color:var(--ink2);margin:18px 2px 8px;text-align:center">مفيش مقارنة بين المتاجر في القسم ده.</div>'+
     '<div style="text-align:center;margin:14px 0"><a class="btn-ghost" href="#/c/all" style="padding:9px 16px;font-size:12.5px;text-decoration:none">شوف اللي فيه مقارنة ('+CMP.items.length+') ›</a></div>';
-  if(state.cmpOnly){CMPCARD=1;h+=grid(list.slice().sort(function(a,b){var sa=cmpSaving(a),sb=cmpSaving(b);if(sb!==sa)return sb-sa;return (b.pct||0)-(a.pct||0);}));CMPCARD=0;}
+  if(state.cmpOnly){CMPCARD=1;h+=grid(list);CMPCARD=0;}
   else h+=grid(sortDeals(list,sort));
   if(!state.cmpOnly)h+=allLine(id);
   return h;
@@ -1214,11 +1225,16 @@ function resolveDeal(id,name){
     return cj(SRC+"/"+f).then(function(part){adopt(part);return !!byId[id];}).catch(function(){return false;});
   }).then(function(ok){
     if(ok&&byId[id]){render();return;}
-    var cand=closestFor(name);
-    var h='<div class="deal-top"><h1>العرض ده مش متاح دلوقتي</h1>'+
-      '<p class="note">يمكن خلص من المتجر أو اتشال. '+(cand.length?'دي أقرب عروض شبهه:':'بص على كل العروض الحالية:')+'</p></div>';
-    h+=cand.length?('<section class="sec"><div class="grid">'+cand.map(card).join("")+'</div></section>'):'<div class="sec"><a class="btn-ghost" href="#/">كل العروض</a></div>';
-    view.innerHTML=h;
+    var done=function(){
+      if(byId[id]){render();return;}
+      var cand=closestFor(name);
+      var h='<div class="deal-top"><h1>العرض ده مش متاح دلوقتي</h1>'+
+        '<p class="note">يمكن خلص من المتجر أو اتشال. '+(cand.length?'دي أقرب عروض شبهه:':'بص على كل العروض الحالية:')+'</p></div>';
+      h+=cand.length?('<section class="sec"><div class="grid">'+cand.map(card).join("")+'</div></section>'):'<div class="sec"><a class="btn-ghost" href="#/">كل العروض</a></div>';
+      view.innerHTML=h;
+    };
+    if(cmpReady()){done();return;}
+    startCmp().then(done,done);
   });
 }
 var lastHash=null;
