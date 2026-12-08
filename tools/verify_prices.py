@@ -1539,6 +1539,7 @@ def main():
     catStoreDisc = collections.defaultdict(collections.Counter)
     total = 0; idx = {}
     stale7 = 0; stale14 = 0; no_ts = 0; now_utc = datetime.now(timezone.utc)
+    amz_touched = set(); amz_age = collections.Counter(); amz_stale = 0
     v_age = collections.Counter()
     extra_n = 0; extraStore = collections.Counter()
     extra_offers = 0
@@ -1580,6 +1581,28 @@ def main():
                 v_age['gt7d'] += 1
             if age >= STALE_MARK_DAYS + 1:
                 stale7 += 1
+            if s == 'amazon':
+                # amazon answers the runner's IP with a robot page, so these prices age without
+                # a new read. Each row carries its own age in days and a flag once it passes the
+                # 7-day mark, so the app can label an old price instead of showing it as fresh.
+                sa_ = int(age)
+                st_ = 1 if age > STALE_MARK_DAYS else None
+                if r.get('sa') != sa_ or r.get('st') != st_:
+                    r['sa'] = sa_
+                    if st_:
+                        r['st'] = 1
+                    else:
+                        r.pop('st', None)
+                    amz_touched.add(c['f'])
+                if st_:
+                    amz_stale += 1
+                    amz_age['stale'] += 1
+                elif age < 1:
+                    amz_age['lt1d'] += 1
+                elif age < 3:
+                    amz_age['d1to3'] += 1
+                else:
+                    amz_age['d3to7'] += 1
             listed = age <= STALE_LIST_DAYS
             if not listed:
                 stale14 += 1     # out of the offer lists and the search index, kept in the catalog
@@ -1604,6 +1627,13 @@ def main():
                 for _t in (35, 50, 70):
                     if pct >= _t:
                         pctB[_t][s] += 1
+    if amz_touched:
+        # the chunk files were written before the counters ran, so the rows that just got their
+        # age stamped are written once more here; only amazon chunks ever land in this set
+        for fn in sorted(amz_touched):
+            json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
+                      ensure_ascii=False, separators=(',', ':'))
+        print('amazon rows stamped with price age:', len(amz_touched), 'chunk files')
     man['total'] = total
     # the app shows this string as Cairo time; the runner is UTC, so build it from UTC+2
     man['updated'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
@@ -1662,6 +1692,8 @@ def main():
     print('confirmation dates', dict(v_age), '| rows with a read recorded in the state file',
           man['counts']['seenRecent'])
     man['counts']['stale7d'] = stale7
+    man['counts']['amzStale'] = amz_stale
+    man['counts']['amzAge'] = dict(amz_age)
     man['counts']['stale14d'] = stale14
     man['counts']['noTs'] = no_ts
 
