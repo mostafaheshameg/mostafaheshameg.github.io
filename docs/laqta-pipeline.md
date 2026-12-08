@@ -63,8 +63,23 @@ Last updated: 2026-12-08 12:45 EET (by the agent that ran the 08:00–13:40 shif
    - dream2000: badge `x-badges-content='نفد المخزون'` on sold-out products; the theme's i18n dictionary also contains «نفدت الكمية» on every page, which is why a naive text search is useless.
    - hyperone: Nuxt array holds `"stock": N` — N>0 in, 0 out.
    - Warning: a naive text probe over 120 pages flagged 93 as sold out (78%). Every one of those was template text. Never report an OOS rate without a per-store reader and a sanity check.
+   - First real sample, 2026-12-08, 24 offers per store: rayashop 24 in / 0 out, btech 24/0, hyperone 24/0 (via `"stock"`), amazon 22 in / 2 unknown, cairosales 24 unknown (its pages did not carry the `class="availability"` wrapper my selector expected), dream2000 429 after the first request from the sandbox IP (needs a longer gap and backoff). **0 sold out in 94 readable pages** — plausible but not conclusive: the sample never reached jumia, noon, ikea, 2b or elaraby, which are exactly the stores that cannot be read from the runner.
 2. **Daily price archive** on a separate branch (`snap`), not on the Pages branch: one gzipped file per day (`[date, id, store, p, o, pct]`), 120-day rolling window (~40–50 MB). Feasible from the runner without touching the workflow: `git worktree add` on the `snap` branch from inside `verify_prices.py`, write, prune, commit, push; a failure there must never block the price commit.
-3. **`counts.search.quick`** — same shape as `match` but only the 3,000–5,000 most used words (target 150–200 KB instead of 1.66 MB), generated on every rebuild; the app loads `quick` first and upgrades to the full `match` in the background. Do not shard `match` by first letter: «الشاشة» would land in the «ا» shard while a search for «شاشة» would never find it.
+3. **`counts.search.quick`** — same shape as `match`, only the most typed words, generated on every rebuild; the app loads it first and upgrades to the full `match` in the background. Do not shard `match` by first letter: «الشاشة» would land in the «ا» shard while a search for «شاشة» would never find it.
+   Measured on the 2026-12-08 data (29,210 words, full `match` = 1.66 MB raw / 618 KB gz / 529 KB br), selection by document frequency (how many offers contain the word in title or category), ties broken by the shorter word:
+
+   | words kept | raw | gz | br | postings covered |
+   |---|---|---|---|---|
+   | 200 | 465 KB | 132 KB | 115 KB | 172k of 333k |
+   | 500 | 640 KB | 197 KB | 172 KB | 225k |
+   | 1,000 | 777 KB | 251 KB | 229 KB | 263k |
+   | 3,000 | 1.00 MB | 344 KB | 302 KB | 315k |
+   | 5,000 | 1.11 MB | 391 KB | 344 KB | 333k |
+
+   So the 150–200 KB target is ~500 words, not 3,000–5,000; 3,000 words costs ~344 KB gz. The top words are the expensive ones (longest posting lists), which is why the curve flattens.
+
+   **The trap that makes a naive subset wrong:** `idxSearch` expands the query through `LEX` (synonyms) and silently drops an expansion whose word is missing from the map. Example measured today: query «غساله» returns 445 rows on the full index and 420 on a 3,000-word subset, because «غساله» is in the subset but its LEX target «غسالات» is not — the count is just smaller, with no error. Any `quick` build must therefore (a) close the selection under `LEX` (pull in every target of every chosen word, transitively), and (b) the app must fall back to the full `match` when a query word or one of its expansions is absent, instead of rendering a partial count.
+   A working builder exists in the agent sandbox but is **not pushed**: it selects the top N by document frequency and closes under LEX (`LAQTA_QUICK_WORDS`, `LAQTA_QUICK_BYTES`, `LAQTA_LEX`), but the closure was still under test when the shift ended — «غسالات» was still missing from the output. Finish that and re-run the 12-word comparison against the full index before stamping `counts.search.quick`.
 4. Refresh `bump_request.json` semantics: it is diagnostics only; the app needs no cache bump for prices.
 5. `counts.search` was stamped on 2026-12-08 with the 11:03 index; the index prices can lag the cards until the first rebuild that changes a price.
 
