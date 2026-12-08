@@ -312,6 +312,8 @@ def main():
         if not av:
             continue
         av.sort(key=lambda x: float(x['p']))
+        if float(av[0]['p']) == float(av[-1]['p']):
+            continue          # same price everywhere: no comparison to offer
         b = av[0]
         row = rowsnow.get(b['id']) or {}
         o = b.get('o')
