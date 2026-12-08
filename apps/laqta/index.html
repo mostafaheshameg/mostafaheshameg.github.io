@@ -93,6 +93,7 @@ color:var(--accent);font-size:16px;line-height:1;display:grid;place-items:center
 .obadge{display:inline-block;align-self:flex-start;font-size:10.5px;font-weight:800;color:#fff;background:var(--oc,#0f766e);border-radius:6px;padding:2px 7px;margin:6px 0 0;line-height:1.6;white-space:nowrap}
 .ocond{font-size:11px;color:var(--ink2);margin-top:3px;line-height:1.5}
 .cmpb{display:inline-block;align-self:flex-start;font-size:10.5px;font-weight:800;color:#4ade80;background:rgba(22,163,74,.16);border:1px solid rgba(22,163,74,.45);border-radius:6px;padding:2px 7px;margin:6px 0 0;line-height:1.6;white-space:nowrap}
+.ofline{font-size:11px;color:var(--ink2);margin-top:3px;line-height:1.5}
 .ofchips{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}
 .fbar{position:sticky;top:var(--hh,0px);z-index:30;background:var(--bg);margin:0 -14px;padding:2px 14px 0;box-shadow:0 10px 14px -14px rgba(0,0,0,.5)}
 .ofchips .chip{flex:none}
@@ -1314,6 +1315,13 @@ function ofList(d){
   d._ofl=L;return L;
 }
 function ofHas(d,ty){var L=ofList(d);for(var i=0;i<L.length;i++){if(L[i].ty===ty)return true;}return ty==="bank"&&!!d&&d.campaign==="bank";}
+function ofLine(d){
+  var L=ofList(d);if(!L.length)return "";
+  var o=L[0],t=ofType(o);
+  var lbl=esc(o.lbl||t.l);
+  var more=(L.length>1)?' <span style="opacity:.7">+'+(L.length-1)+'</span>':"";
+  return '<div class="ofline">+ '+lbl+more+' من المتجر</div>';
+}
 function ofTag(d){var L=ofList(d);if(!L.length)return "";var o=L[0],t=ofType(o);return '<span class="obadge" style="--oc:'+t.c+'">'+esc(o.lbl||t.l)+'</span>'+(o.cond?'<div class="ocond">'+esc(o.cond)+'</div>':'');}
 function ofBlock(d){var L=ofList(d);if(!L.length)return "";return '<div class="ofblock"><h3>عروض سارية على المنتج ده</h3>'+L.map(function(o){var t=ofType(o);return '<div class="ofrow"><span class="obadge" style="--oc:'+t.c+'">'+esc(o.lbl||t.l)+'</span>'+(o.cond?'<span class="ocond" style="margin:0">'+esc(o.cond)+'</span>':'')+'</div>';}).join("")+'</div>';}
 var CAMP={flash:"فلاش سيل",bank:"تقسيط"};
@@ -1353,7 +1361,7 @@ function card(d){
         '<div class="t">'+esc(d.t)+'</div>'+
         '<div class="cheaprow"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+(savedOf(d)?'<span class="oldx">'+money(d.o)+'</span>':'')+'</div>'+
         (_sb?'<div class="staleline">'+_sb+'</div>':'')+
-        '<div class="storeline"><span class="sdot"></span>'+storeLogo(d.s)+esc(storeDisp(d.s))+'</div>'+cmpBadge(d)+confirmFlag(d,8)+ofTag(d)+campTag(d)+
+        '<div class="storeline"><span class="sdot"></span>'+storeLogo(d.s)+esc(storeDisp(d.s))+'</div>'+cmpBadge(d)+confirmFlag(d,8)+ofLine(d)+campTag(d)+
         (isOOS(d)?'<div class="wasline oosnote">آخر سعر معروف</div>':((CMPCARD&&cmpSaving(d)>=0)?'<div class="wasline" style="white-space:normal">فرق المتاجر: '+cmpMoney(cmpSaving(d))+'&nbsp;ج.م</div>':(savedOf(d)?'<div class="wasline">وفّرت '+money(savedOf(d))+' ج.م</div>':'')))+
       '</div>'+
     '</a>'+
