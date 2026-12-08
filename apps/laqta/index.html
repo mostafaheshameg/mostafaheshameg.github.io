@@ -87,6 +87,7 @@ main{min-height:60vh}
 
 /* grid + card */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;contain:layout style}
+.gblk{content-visibility:auto;contain-intrinsic-size:auto 2820px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);content-visibility:auto;contain-intrinsic-size:auto 273px}
@@ -899,7 +900,7 @@ function card(d){
 }
 var SRC=(function(){try{var v=new URLSearchParams(location.search).get("src");return v||"chunks";}catch(e){return "chunks";}})();
 var DSRC=(function(){try{var v=new URLSearchParams(location.search).get("dsrc");if(v)return v;}catch(e){}return SRC.replace(/chunks\/?$/,"dsc");})();
-var CH={man:null,cat:{},busy:{}}, PAGE=20, MAXCARDS=600, GRIDS={}, gridSeq=0, LASTGRID=null, SOFTGRID=null, SOFTKEY=null, PREVCARDS=0;
+var CH={man:null,cat:{},busy:{}}, PAGE=20, MAXCARDS=600, GRIDS={}, gridSeq=0, LASTGRID=null, SOFTGRID=null, SOFTKEY=null, PREVCARDS=0, LASTCAT=null;
 function cj(u){return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function adopt(list){
   var added=[];
@@ -1190,7 +1191,7 @@ function grid(list,cap){
   var per=Math.min(cap||PAGE,list.length);
   var first=list.slice(0,per),ids=Object.create(null);
   first.forEach(function(d){ids[d.id]=1;});
-  GRIDS[id]={list:list,i:first.length,ids:ids};
+  GRIDS[id]={list:list,i:first.length,ids:ids,cat:LASTCAT};
   LASTGRID=id;
   return '<div class="grid" id="'+id+'">'+first.map(card).join("")+'</div>'+
     (list.length>per?'<div id="'+id+'w" style="text-align:center;margin:14px 0"><button type="button" class="btn-ghost" data-more="'+id+'">شوف المزيد ('+(list.length-per)+' عرض)</button></div>':'');
@@ -1202,42 +1203,51 @@ function updMore(id){
   if(left<=0){if(w)w.remove();return;}
   if(!w){
     var el=document.getElementById(id);if(!el)return;
-    el.insertAdjacentHTML("afterend",'<div id="'+id+'w" style="text-align:center;margin:14px 0"><button type="button" class="btn-ghost" data-more="'+id+'">شوف المزيد ('+left+' عرض)</button></div>');
+    var last=el,sib=el.nextElementSibling;
+    while(sib&&sib.className&&String(sib.className).indexOf("grid")>-1){last=sib;sib=sib.nextElementSibling;}
+    last.insertAdjacentHTML("afterend",'<div id="'+id+'w" style="text-align:center;margin:14px 0"><button type="button" class="btn-ghost" data-more="'+id+'">شوف المزيد ('+left+' عرض)</button></div>');
     armMore();return;
   }
   var b=w.querySelector("[data-more]");if(b)b.textContent="شوف المزيد ("+left+" عرض)";
 }
-function scheduleFill(id,target,step){
+function scheduleFill(id,target,step,manual){
   var f=(window.requestIdleCallback||function(cb){return setTimeout(cb,60);});
-  f(function(){fillGrid(id,target,step);});
+  f(function(){fillGrid(id,target,step,manual);});
 }
-function fillGrid(id,target,step){
+function fillGrid(id,target,step,manual){
   var g=GRIDS[id];if(!g)return;
   var el=document.getElementById(id);if(!el)return;
   refreshList(g);
-  target=Math.min(target||MAXCARDS,MAXCARDS);
+  var lim=manual?g.list.length:MAXCARDS;
+  target=Math.min(target||lim,lim,g.list.length);
   var out=[],batch=step||PAGE;
   while(g.i<g.list.length&&g.i<target&&out.length<batch){
     var d=g.list[g.i++];
     if(!d||g.ids[d.id])continue;
     g.ids[d.id]=1;out.push(card(d));
   }
-  if(out.length){el.insertAdjacentHTML("beforeend",out.join(""));armImgs();}
+  if(out.length){
+    var w0=document.getElementById(id+"w");
+    var blk='<div class="grid gblk" style="margin-top:10px">'+out.join("")+'</div>';
+    if(w0)w0.insertAdjacentHTML("beforebegin",blk);else el.insertAdjacentHTML("afterend",blk);
+    armImgs();
+  }
   updMore(id);
-  if(out.length&&g.i<g.list.length&&g.i<target)scheduleFill(id,target,step);
+  if(out.length&&g.i<g.list.length&&g.i<target)scheduleFill(id,target,step,manual);
 }
 function moreGrid(id,manual){
   var g=GRIDS[id];if(!g)return;
   if(!manual&&g.i>=MAXCARDS)return;
   refreshList(g);
-  fillGrid(id,Math.min(g.i+PAGE,MAXCARDS),PAGE);
+  var add=manual?100:PAGE;
+  fillGrid(id,g.i+add,PAGE,manual?1:0);
 }
 var SOFTT=0;
 function catRows(id){
   return state.cmpOnly?cmpListFor(id):D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&passAll(d);});
 }
 function refreshList(g){
-  if(!g.dirty)return;
+  if(!g.dirty||g.cat===null||g.cat===undefined)return;
   var l=catRows(g.cat);
   g.list=state.cmpOnly?l:sortDeals(l,g.sort||"pct");
   g.dirty=0;
@@ -1456,6 +1466,7 @@ function vCat(id,params){
     h+=skel(6);
     return h;
   }
+  LASTCAT=id;
   if(state.cmpOnly){CMPCARD=1;h+=grid(list);CMPCARD=0;}
   else h+=grid(sortDeals(list,sort));
   if(!state.cmpOnly)h+=allLine(id);
@@ -1614,6 +1625,7 @@ function vSearch(q){
   var _wait='<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">بندوّر على «'+esc(q)+'»</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+(LEXBUSY&&!LEX?'بنجهّز المرادفات…':'لسه بنحمّل العروض…')+'</span></div>'+skel(4);
   if(!list.length&&LEXBUSY&&!LEX)return _wait;
   if(!list.length&&_busy)return _wait;
+  LASTCAT=null;
   if(!list.length)return empty("مفيش نتايج لـ«"+esc(q)+"»","جرّب كلمة أقصر أو من القسم.","<a class=\"btn-ghost\" href=\"#/\">كل العروض</a>");
   return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>'+
