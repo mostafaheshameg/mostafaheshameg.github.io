@@ -25,6 +25,9 @@ BUDGET = int(os.environ.get('LAQTA_BUDGET', '380'))
 MIN_GAP = float(os.environ.get('LAQTA_MIN_GAP', '2.5'))   # seconds between requests, never faster
 DEADLINE_MIN = float(os.environ.get('LAQTA_DEADLINE_MIN', '17'))  # stop before the job timeout
 FRESH_H = float(os.environ.get('LAQTA_FRESH_H', '6'))      # a row this fresh is not re-read
+# store pauses ordered by the owner: no requests to a paused store until this UTC instant
+PAUSE = {'jumia': os.environ.get('LAQTA_JUMIA_PAUSE_UNTIL', '2026-12-08T12:15:00Z')}
+
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'amazon', 'hyperone')
@@ -183,7 +186,15 @@ def main():
     # 1) every offer that has not been re-read for FRESH_H hours, most important first:
     #    deepest real discount, then the most expensive, then the rest. A row read
     #    inside FRESH_H is skipped so the queue always moves forward.
-    stale = [r for f, r in rows.values() if is_offer(r) and stamp_age_h(r) >= FRESH_H]
+    def paused(store):
+        until = PAUSE.get(store)
+        if not until:
+            return False
+        try:
+            return datetime.now(timezone.utc) < datetime.strptime(until, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        except Exception:
+            return False
+    stale = [r for f, r in rows.values() if is_offer(r) and not paused(r.get('s')) and stamp_age_h(r) >= FRESH_H]
     stale.sort(key=lambda r: (-(r.get('pct') or 0), -float(r.get('p') or 0)))
     for r in stale:
         if len(jobs) >= BUDGET:
@@ -191,6 +202,8 @@ def main():
         jobs.append(r); seen.add(r['id'])
     # 2) rotating slice of everything else (no discount, or recently read), per store
     for store in DIRECT:
+        if paused(store):
+            continue
         mine = [r for f, r in rows.values() if r.get('s') == store and r['id'] not in seen]
         if not mine:
             continue
