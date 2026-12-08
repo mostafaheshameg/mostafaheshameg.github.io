@@ -58,6 +58,7 @@ li.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1
 #view{padding-bottom:96px}
 .fab{position:fixed;inset-inline-end:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);height:54px;border:0;border-radius:99px;background:var(--accent);color:#fff;font-size:15px;font-weight:700;padding:0 20px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(180,83,9,.3);cursor:pointer;font-family:inherit}
 .fab svg{width:20px;height:20px}
+.chip{white-space:nowrap}
 .sheet-bg{position:fixed;inset:0;background:rgba(20,14,8,.45);display:flex;align-items:flex-end;justify-content:center;z-index:40}
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow:auto}
 .sheet h3{margin:0 0 12px;font-size:17px}
@@ -153,6 +154,8 @@ var store={v:1,items:[],buys:[],offers:[],budget:0,budgetPeriod:"month",househol
 var nf=new Intl.NumberFormat("ar-EG");
 var UNITS=["كيلو","كيلوجرام","كجم","جرام","جم","لتر","كيس","علبة","كرتونة","عبوة","رغيف","دستة","شيكارة","زجاجة","برطمان"];
 function money(n){ return "\u200F"+nf.format(Math.round(Math.abs(+n||0))).replace(/,/g,"٬")+"\u00A0ج.م\u200F"; }
+/* نفس money بس بيحفظ القروش — لسعر الوحدة اللي بيدخل في الحساب */
+function moneyP(n){ return "\u200F"+nf.format(Math.round(Math.abs(+n||0)*100)/100).replace(/,/g,"٬")+"\u00A0ج.م\u200F"; }
 /* يقبل الأرقام العربي ٠-٩ والفارسي ۰-۹ والفاصلة العربي ٫ */
 function numv(s){
   s=String(s==null?"":s)
@@ -725,8 +728,8 @@ function renderPlanPage(){
       + '<div class="thumb">'+(x.cheapest?'<b style="font-size:13px">أرخص</b>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="14" height="11" rx="3"/><path d="M8 9c0-3 1.8-5 4-5s4 2 4 5"/></svg>')+'</div>'
       + '<div class="meta"><div class="nm">'+esc(x.it.name)+'، '+x.qty+' '+esc(x.unit||"")+(x.partial?' <span class="pill" style="background:var(--accent-soft);color:var(--accent)">كمية مخففة</span>':'')+'</div>'
       + '<div class="sub">'+(x.cheapest
-          ? 'أرخص عرض محفوظ: '+esc(offer.store||offer.title)+' بـ '+money(offer.price)
-          : (x.price?('بسعرك القديم '+money(x.price)):'مفيش سعر محفوظ'))+'</div></div>'
+          ? 'أرخص عرض محفوظ: '+esc(offer.store||offer.title)+' بـ '+moneyP(offer.price)
+          : (x.price?('بسعرك القديم '+moneyP(x.price)):'مفيش سعر محفوظ'))+'</div></div>'
       + '<div class="amt">'+money(x.cost)+'</div></li>';
   }
   var listHtml = pl.included.length ? '<ul class="items">'+pl.included.map(row).join("")+'</ul>'
@@ -815,7 +818,7 @@ function renderHome(){
     return '<li class="item" data-item="'+it.id+'" role="button" tabindex="0">'
       + '<div class="thumb">'+(it.photo?'<img src="'+it.photo+'" alt="">':'<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"9\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/></svg>')+'</div>'
       + '<div class="meta"><div class="nm">'+esc(it.name)+(l?' <span class="pill">ناقص</span>':'')+(expSoon(it)?' <span class="pill warn">'+expText(it)+'</span>':'')+'</div>'
-      + '<div class="sub">'+esc(fmtQty(it))+(it.price?' · آخر سعر '+money(it.price):'')+'</div></div>'
+      + '<div class="sub">'+esc(fmtQty(it))+(it.price?' · '+((+it.qty||0)>0?'الوحدة بـ ':'آخر سعر ')+moneyP(it.price):'')+'</div></div>'
       + '<div class="stp"><div class="amt'+(l?' low':'')+'">'+money((+it.qty||0)*(+it.price||0))+'</div>'
       + '<div><button data-step="1" data-id="'+it.id+'" aria-label="زوّد">+</button><button data-step="-1" data-id="'+it.id+'" aria-label="قلّل">−</button></div></div></li>';
   }).join("")+'</ul>' : "";
@@ -911,7 +914,7 @@ function itemSheet(id){
     + '<div style="display:flex;gap:10px;margin-bottom:12px">'
       + '<div class="thumb" style="width:72px;height:72px;font-size:26px">'+(it.photo?'<img src="'+it.photo+'" alt="">':'<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"9\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/></svg>')+'</div>'
       + '<div style="flex:1"><div class="sub">الكمية الحالية: '+esc(fmtQty(it))+'</div>'
-      + '<div class="sub">آخر سعر: '+(it.price?money(it.price):'-')+'</div>'
+      + '<div class="sub">سعر الوحدة: '+(it.price?moneyP(it.price):'-')+'</div>'
       + '<div class="sub">القيمة: '+money((+it.qty||0)*(+it.price||0))+'</div></div>'
     + '</div>'
     + '<div class="row2"><button class="btn ghost sm" data-qty="1" style="flex:1;height:44px">+ زوّد</button>'
