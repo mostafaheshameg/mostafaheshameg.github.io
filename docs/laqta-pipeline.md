@@ -224,3 +224,18 @@ Verified on 2026-12-08 against a local bare repository: the orphan branch was cr
 - `dream2000` reads the theme badge `x-badges-content='نفد المخزون'` for out of stock, and JSON-LD `availability` for in stock. **Not verified from the sandbox**: dream2000 answers 429 to the sandbox IP after a couple of requests, so the first live rounds are the real test. Watch the log line `availability N rows changed {... 'dream2000': 'x/y oos'}` and the `oos` count per store in the manifest; if `x` stays 0 while the store has sold-out products, the badge selector is wrong.
 - `unionaire` reads `class="stock out-of-stock"` / `class="stock in-stock"`. The store's own API lists 21 of 50 items out of stock, so there is plenty to compare against. Not in `DIRECT` yet, so its rows are not read by the round; the reader is there for when they are.
 - `jumia` has **no** reader: it answers 403 to the sandbox and is paused for the runner, so it gets no availability marker at all. That is deliberate: no marker for a store we cannot read.
+
+## 2026-12-08 14:20 — batch 5: freshness policy (stale offers)
+
+Owner's rule: normal up to 7 days since the last confirmed price, marked from day 8, and gone from the offer lists and the search index after 14 days. **A row is never deleted**: it stays in the chunk, so a product link still opens.
+
+- `row_age_days(r)` reads `r.v`. A row with **no** timestamp counts as 8 days old (stale from day one, still listed) — today that is 29 discounted rows: 20 amazon, 9 jumia.
+- `counts.stale7d` = rows at least 8 days old, `counts.stale14d` = rows past 14 days, `counts.noTs` = rows with no timestamp. The round log prints `freshness stale7d N stale14d N no_timestamp N`.
+- Rows past 14 days are left out of the `dsc` shards, which also leaves them out of the search index (`build_search.js` reads only the dsc shards). They are counted as plain prices in `counts.plain`, so `total - plain` always equals the live offer count and `counts.search.n` still equals `sum(catDisc)` and `sum(storeDiscTotal)`.
+- `counts.cat` and `counts.store` still count the whole catalogue, so `sum(cat) == total == sum(store)` holds.
+
+**Parser bug fixed in the same batch.** `stamp_age_h` and the new age reader parsed only `%Y-%m-%dT%H:%M%z`, so a row stamped `2026-12-08T13:52:00Z` (the form this script writes) parsed as 1,000,000 hours old. That made the queue treat every such row as ancient, and it would have counted every one of them as having no timestamp. `parse_ts()` now accepts the ISO form with or without seconds and with `Z` or an offset.
+
+Verified on 2026-12-08 against the real catalogue: `total 59,453 = sum(cat) = sum(store)`; `counts.search.n 33,664 = sum(catDisc) = sum(storeDiscTotal) = rows in the dsc shards`; `total - plain 33,664 = n`. A row deliberately aged to 2026-11-01 left the dsc shards (n and dsc both dropped by one) while `total` and the per-category counts stayed the same.
+
+Still needs the studio (index.html): the «آخر تأكيد قبل N يوم» mark for the 8–14 day band, and opening a >14 day product link with that mark. The data for it is already on every row (`v`).

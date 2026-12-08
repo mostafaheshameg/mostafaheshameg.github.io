@@ -33,6 +33,12 @@ INDEX_TIMEOUT_S = int(os.environ.get('LAQTA_INDEX_TIMEOUT', '120'))
 INDEX_MIN_LEFT_S = int(os.environ.get('LAQTA_INDEX_MIN_LEFT', '150'))
 PROC_T0 = time.time()          # this process's start, used to tell a first attempt from a retry
 FRESH_H = float(os.environ.get('LAQTA_FRESH_H', '6'))      # a row this fresh is not re-read
+# freshness policy set by the owner on 2026-12-08: normal up to 7 days since the last
+# confirmed price, marked from day 8, and dropped from the offer lists and the search index
+# after 14 days. The row itself is never deleted, so a product link still opens.
+STALE_MARK_DAYS = float(os.environ.get('LAQTA_STALE_MARK_DAYS', '7'))
+STALE_LIST_DAYS = float(os.environ.get('LAQTA_STALE_LIST_DAYS', '14'))
+NO_TS_AGE_DAYS = 8.0        # no timestamp at all: stale from day one, still listed
 # one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
 # only costs its own time instead of holding up the whole round
 WORKERS = int(os.environ.get('LAQTA_WORKERS', '6'))
@@ -176,6 +182,42 @@ def read_price(store, body, url, old):
 
 SCHEMA_IN = ('https://schema.org/InStock', 'https://schema.org/LimitedAvailability',
              'https://schema.org/OnlineOnly', 'https://schema.org/PreOrder')
+
+
+def parse_ts(v):
+    """Tolerant timestamp parser: the catalogue carries '2026-12-08T13:52+02:00' from this
+    script, '...T10:00:00Z' from the scrapers and history points. The old minute-only
+    parser silently failed on the second-precision form, which made every row look ancient
+    to the queue and made a row with a timestamp count as having none."""
+    if not v:
+        return None
+    t = str(v).strip()
+    if t.endswith('Z'):
+        t = t[:-1] + '+00:00'
+    try:
+        d = datetime.fromisoformat(t)
+    except Exception:
+        d = None
+    if d is None:
+        for fmt in ('%Y-%m-%dT%H:%M%z', '%Y-%m-%dT%H:%M:%S%z', '%Y-%m-%dT%H:%M', '%Y-%m-%d'):
+            try:
+                d = datetime.strptime(t, fmt)
+                break
+            except Exception:
+                continue
+    if d is None:
+        return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d
+
+
+def row_age_days(r, now_utc=None):
+    """Days since this row's price was last confirmed, or None when it has no timestamp."""
+    d = parse_ts(r.get('v'))
+    if d is None:
+        return None
+    return ((now_utc or datetime.now(timezone.utc)) - d).total_seconds() / 86400.0
 
 
 def read_avail(store, body, url=''):
@@ -449,16 +491,9 @@ def main():
         print('retry: no new page reads this attempt')
 
     def stamp_age_h(r):
-        v = r.get('v')
-        if not v:
+        d = parse_ts(r.get('v'))
+        if d is None:
             return 1e6
-        try:
-            d = datetime.strptime(v, '%Y-%m-%dT%H:%M%z')
-        except Exception:
-            try:
-                d = datetime.strptime(v.replace('Z', '+0000'), '%Y-%m-%dT%H:%M%z')
-            except Exception:
-                return 1e6
         return (datetime.now(timezone.utc) - d).total_seconds() / 3600.0
 
     def is_offer(r):
@@ -755,16 +790,28 @@ def main():
     bandStore = collections.defaultdict(collections.Counter); catStore = collections.defaultdict(collections.Counter)
     catStoreDisc = collections.defaultdict(collections.Counter)
     total = 0; idx = {}
+    stale7 = 0; stale14 = 0; no_ts = 0; now_utc = datetime.now(timezone.utc)
     for c in man['chunks']:
         d = chunks[c['f']]
         c['n'] = len(d)
         idx[c['f']] = [r['id'] for r in d]
         for r in d:
             total += 1
+            age = row_age_days(r, now_utc)
+            if age is None:
+                no_ts += 1
+                age = NO_TS_AGE_DAYS
+            if age >= STALE_MARK_DAYS + 1:
+                stale7 += 1
+            listed = age <= STALE_LIST_DAYS
+            if not listed:
+                stale14 += 1     # out of the offer lists and the search index, kept in the catalog
             s = r.get('s'); cc = r.get('c')
             cat[cc] += 1; store[s] += 1; catStore[s][cc] += 1
             pct = r.get('pct') or 0
-            if pct <= 0:
+            if pct <= 0 or not listed:
+                # a row we can no longer vouch for is not an offer: it counts as a plain
+                # price so that total - plain always equals the number of live offers
                 plain += 1; plainStore[s] += 1
             else:
                 b = 'b1' if pct < 25 else 'b2' if pct < 50 else 'b3' if pct < 75 else 'b4'
@@ -786,6 +833,9 @@ def main():
     man['counts']['bandAll'] = dict(bandAll)
     man['counts']['bandStore'] = {k: dict(v) for k, v in bandStore.items()}
     man['counts']['catStore'] = {k: dict(v) for k, v in catStore.items()}
+    man['counts']['stale7d'] = stale7
+    man['counts']['stale14d'] = stale14
+    man['counts']['noTs'] = no_ts
 
     # per-store discount shards: dsc/<store>-<n>.json, only rows with a real discount
     # (o > p), max 400 rows per file, same row shape as the catalog chunks. They must be
@@ -797,6 +847,9 @@ def main():
         for r in chunks[c['f']]:
             o, p = r.get('o'), r.get('p')
             if o and p and float(o) > float(p):
+                a_ = row_age_days(r, now_utc)
+                if a_ is not None and a_ > STALE_LIST_DAYS:
+                    continue        # stale rows leave the lists and the search index
                 per_store[r.get('s')].append(r)
     shards = {}; disc_totals = {}
     for s_ in sorted(per_store):
@@ -928,6 +981,7 @@ def main():
     json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total,
                'index_rebuilt': idx_ok},
               open(os.path.join(APP, 'bump_request.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    print('freshness stale7d', stale7, 'stale14d', stale14, 'no_timestamp', no_ts)
     print('applied changes', len(changes), 'removed', len(removals),
           'loaded', loaded, 'total', total,
           '(loaded - removed must equal total)' if loaded - len(removals) != total else '')
