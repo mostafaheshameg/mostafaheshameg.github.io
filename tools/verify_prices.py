@@ -251,6 +251,99 @@ def reading_deadline(cache):
                cache['job_t0'] + (JOB_BUDGET_MIN - SAFETY_MIN) * 60)
 
 
+def snap_write(rows):
+    """Daily price archive on the `snap` branch, never on the Pages branch.
+
+    One gzipped file per day: [[date, id, store, p, o, pct], ...] for every discounted row.
+    A round that changes something rewrites the day's file, so it always holds the last price
+    seen that day; a 120-day window is kept. Built with plumbing (hash-object, mktree-free
+    index, commit-tree) so no worktree, checkout or extra remote is involved, and pushed
+    straight to refs/heads/snap. It can never fail the round: every error is printed and the
+    prices are still committed.
+    """
+    import gzip, tempfile
+    BR = 'snap'
+    env = dict(os.environ)
+
+    def git(*a, **kw):
+        return subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True,
+                              timeout=kw.get('timeout', 120), env=kw.get('env', env))
+
+    try:
+        # FETCH_HEAD, not origin/snap: the remote-tracking ref is not guaranteed to exist
+        # for a branch that was never checked out in this clone
+        git('fetch', 'origin', BR, timeout=90)
+        ftip = git('rev-parse', '--verify', 'FETCH_HEAD')
+        has = ftip.returncode == 0 and ftip.stdout.strip() != ''
+        parent = ftip.stdout.strip() if has else ''
+        day = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%d')
+        cutoff = (datetime.now(timezone(timedelta(hours=2))) - timedelta(days=120)).strftime('%Y-%m-%d')
+        keep = {}
+        if has:
+            listing = git('ls-tree', '-r', parent).stdout.splitlines()
+            for line in listing:
+                meta, path = line.split('\t', 1)
+                sha = meta.split()[2]
+                if path.startswith('snap/') and path.endswith('.json.gz') and path[5:15] < cutoff:
+                    continue
+                keep[path] = sha
+        print('snap branch before:', len(keep), 'files, day', day)
+        data = [[day, r['id'], r.get('s'), r.get('p'), r.get('o'), r['pct']]
+                for r in rows if (r.get('pct') or 0) > 0]
+        tmp = tempfile.mkstemp(suffix='.json.gz')[1]
+        with open(tmp, 'wb') as raw:
+            # mtime=0 keeps the gzip byte-identical for identical prices, so a round that
+            # changed nothing else cannot add an empty commit to the snap branch
+            with gzip.GzipFile(fileobj=raw, mode='wb', mtime=0) as f:
+                f.write(json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+        blob = git('hash-object', '-w', tmp).stdout.strip()
+        os.unlink(tmp)
+        if not blob:
+            print('snapshot skipped: hash-object failed')
+            return
+        if keep.get('snap/' + day + '.json.gz') == blob:
+            print('snapshot unchanged for', day)
+            return
+        keep['snap/' + day + '.json.gz'] = blob
+        idx = '/tmp/laqta-snap-index'
+        try:
+            os.unlink(idx)
+        except OSError:
+            pass
+        ienv = dict(env)
+        ienv['GIT_INDEX_FILE'] = idx
+        if git('read-tree', '--empty', env=ienv).returncode:
+            print('snapshot skipped: read-tree failed')
+            return
+        info = ''.join('100644 blob %s\t%s\n' % (sha, path) for path, sha in sorted(keep.items()))
+        r = subprocess.run(['git', 'update-index', '--add', '--index-info'], cwd=ROOT, input=info,
+                           capture_output=True, text=True, env=ienv, timeout=120)
+        if r.returncode:
+            print('snapshot skipped: update-index failed', (r.stderr or '').strip()[:160])
+            return
+        tree = git('write-tree', env=ienv).stdout.strip()
+        if not tree:
+            print('snapshot skipped: write-tree failed')
+            return
+        args = ['commit-tree', tree]
+        if parent:
+            args += ['-p', parent]
+        cenv = dict(env)
+        cenv.update({'GIT_AUTHOR_NAME': 'laqta-bot', 'GIT_AUTHOR_EMAIL': 'actions@users.noreply.github.com',
+                     'GIT_COMMITTER_NAME': 'laqta-bot', 'GIT_COMMITTER_EMAIL': 'actions@users.noreply.github.com'})
+        commit = git(*(args + ['-m', 'snap %s (%d rows)' % (day, len(data))]), env=cenv).stdout.strip()
+        if not commit:
+            print('snapshot skipped: commit-tree failed')
+            return
+        pr = git('push', 'origin', commit + ':refs/heads/' + BR, timeout=240)
+        if pr.returncode:
+            print('snapshot push failed:', (pr.stderr or '').strip()[:200])
+        else:
+            print('snapshot pushed', day, len(data), 'rows, files kept', len(keep))
+    except Exception as e:
+        print('snapshot failed (prices are still committed):', e)
+
+
 def main():
     man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
     chunks = {}
@@ -810,6 +903,10 @@ def main():
             vstate['_index_pending'] = True
             print('WARNING: search index NOT rebuilt - search prices are stale until it is')
         json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
+
+    # daily archive on the snap branch; a failure here never blocks the prices
+    if changes or removals or av_changed:
+        snap_write([r_ for fn_ in chunks for r_ in chunks[fn_]])
 
     # diagnostics only - see the module docstring: no cache bump is needed for prices
     json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total,

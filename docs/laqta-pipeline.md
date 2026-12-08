@@ -205,3 +205,16 @@ Rules baked in:
 Verified live on 2026-12-08: one real page per store returns True; the same page with its own marker switched to the out-of-stock form returns False for all five stores. A genuine out-of-stock page has not been observed yet (8 random Amazon pages and 3 per store were all in stock), so the negative branch is proven on the signal, not yet on a live sold-out product.
 
 Still open: readers for jumia, dream2000, shorouk and unionaire (dream2000 needs the `x-badges-content='نفد المخزون'` badge, jumia is blocked from the sandbox IP).
+
+## 2026-12-08 14:05 — batch 3: the daily price archive (snap branch)
+
+`snap_write(rows)` in `tools/verify_prices.py` keeps the archive on a separate branch so it never touches the Pages branch or its build.
+
+- One file per day: `snap/YYYY-MM-DD.json.gz`, contents `[[date, id, store, p, o, pct], ...]` for every row with a real discount. A round that changes something rewrites that day's file, so it always holds the last price seen that day.
+- 120-day window: files older than the cutoff are dropped in the same commit.
+- Built with plumbing (`hash-object`, an isolated `GIT_INDEX_FILE`, `write-tree`, `commit-tree`) and pushed straight to `refs/heads/snap`. No worktree, no checkout, no second remote, nothing that can disturb the Pages tree. `git worktree add --orphan` was rejected because it needs git >= 2.42.
+- The gzip is written with `mtime=0`, so identical prices produce identical bytes and a round with no new data adds no commit.
+- It runs after the catalogue rebuild and before the workflow commits, and every failure is caught and printed: `snapshot failed (prices are still committed)`. The price commit is never held up by the archive.
+- No workflow change is needed, so this batch can be pushed with the ordinary contents scope.
+
+Verified on 2026-12-08 against a local bare repository: the orphan branch was created on the first call, the file landed as `snap/2026-12-08.json.gz` and decompressed to the expected rows, and later calls added commits with the day's file replaced.
