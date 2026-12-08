@@ -1772,7 +1772,7 @@ function moreGrid(id,manual){
   var g=GRIDS[id];if(!g)return;
   if(!manual&&g.i>=MAXCARDS)return;
   refreshList(g);
-  var add=manual?((parseHash().seg[0]==="s")?1000:100):PAGE;
+  var add=manual?((parseHash().seg[0]==="s")?1000:500):PAGE;
   fillGrid(id,g.i+add,PAGE,manual?1:0);
 }
 var SOFTT=0;
