@@ -291,6 +291,35 @@ def main():
     man['counts']['bandAll'] = dict(bandAll)
     man['counts']['bandStore'] = {k: dict(v) for k, v in bandStore.items()}
     man['counts']['catStore'] = {k: dict(v) for k, v in catStore.items()}
+
+    # per-store discount shards: dsc/<store>-<n>.json, only rows with a real discount
+    # (o > p), max 400 rows per file, same row shape as the catalog chunks. They must be
+    # rebuilt in the same commit as the chunks or the store filter serves stale prices.
+    dsc_dir = os.path.join(APP, 'dsc')
+    os.makedirs(dsc_dir, exist_ok=True)
+    per_store = collections.defaultdict(list)
+    for c in man['chunks']:
+        for r in chunks[c['f']]:
+            o, p = r.get('o'), r.get('p')
+            if o and p and float(o) > float(p):
+                per_store[r.get('s')].append(r)
+    shards = {}; disc_totals = {}
+    for s_ in sorted(per_store):
+        rs = sorted(per_store[s_], key=lambda r: (-(r.get('pct') or 0), float(r['p'])))
+        ids = []
+        for i in range(0, len(rs), 400):
+            name = '%s-%d' % (s_, i // 400)
+            ids.append(name)
+            json.dump(rs[i:i + 400], open(os.path.join(dsc_dir, name + '.json'), 'w', encoding='utf-8'),
+                      ensure_ascii=False, separators=(',', ':'))
+        shards[s_] = ids; disc_totals[s_] = len(rs)
+    keep = {n + '.json' for v in shards.values() for n in v}
+    for fn in os.listdir(dsc_dir):
+        if fn.endswith('.json') and fn not in keep:
+            os.remove(os.path.join(dsc_dir, fn))
+    man['counts']['storeDiscShards'] = shards
+    man['counts']['storeDiscTotal'] = disc_totals
+
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     json.dump(idx, open(os.path.join(CH, 'idx.json'), 'w', encoding='utf-8'),
