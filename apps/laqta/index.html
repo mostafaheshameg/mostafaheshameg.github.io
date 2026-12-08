@@ -833,7 +833,9 @@ function storeCounts(){
   }
   var m2={};for(var i=0;i<D.deals.length;i++){var k=D.deals[i].s;m2[k]=(m2[k]||0)+1;}return m2;}
 function passDisc(d){return (d.pct||0)>=state.minDisc;}
-function passAll(d){return state.all||d.pct>0;}
+function hasOffer(d){if(!d)return false;var x=Number(d.extra);if(isFinite(x)&&x>0)return true;if(d.extra===undefined&&d.of&&d.of.length)return true;return false;}
+function offerCount(){var n=0;try{for(var i=0;i<D.deals.length;i++)if(hasOffer(D.deals[i]))n++;}catch(e){}return n;}
+function passAll(d){if(state.offOnly&&!hasOffer(d))return false;return state.all||d.pct>0;}
 /* ---------- فيه مقارنة ---------- */
 var CMPCARD=0;
 var CMP={on:false,busy:null,items:[],ids:{},best:{},worst:{},tried:0};
@@ -1128,7 +1130,7 @@ function isOOS(d){
 }
 var OFTY={extra:{l:"خصم إضافي",c:"#0f766e"},qty:{l:"عرض كمية",c:"#7c3aed"},spend:{l:"خصم على إجمالي السلة",c:"#b45309"},install:{l:"تقسيط بدون فوائد",c:"#1d4ed8"},code:{l:"كوبون تلقائي",c:"#0e7490"}};
 function ofType(o){return OFTY[o&&o.ty]||{l:"عرض",c:"#334155"};}
-function ofTag(d){if(!d||!d.of||!d.of.length)return "";var o=d.of[0],t=ofType(o);return '<span class="obadge" style="--oc:'+t.c+'">'+esc(o.lbl||t.l)+'</span>'+(o.cond?'<div class="ocond">'+esc(o.cond)+'</div>':'');}
+function ofTag(d){if(!d)return "";if(!d.of||!d.of.length){var x=Number(d.extra);if(isFinite(x)&&x>0)return '<span class="obadge" style="--oc:'+OFTY.extra.c+'">خصم إضافي '+lqNum(x)+'٪</span><div class="ocond">بيتطبق في السلة</div>';return "";}var o=d.of[0],t=ofType(o);return '<span class="obadge" style="--oc:'+t.c+'">'+esc(o.lbl||t.l)+'</span>'+(o.cond?'<div class="ocond">'+esc(o.cond)+'</div>':'');}
 function ofBlock(d){if(!d||!d.of||!d.of.length)return "";return '<div class="ofblock"><h3>عروض سارية على المنتج ده</h3>'+d.of.map(function(o){var t=ofType(o);return '<div class="ofrow"><span class="obadge" style="--oc:'+t.c+'">'+esc(o.lbl||t.l)+'</span>'+(o.cond?'<span class="ocond" style="margin:0">'+esc(o.cond)+'</span>':'')+'</div>';}).join("")+'</div>';}
 var CAMP={flash:"فلاش سيل",bank:"تقسيط"};
 function campTag(d){var c=d&&d.campaign;if(!c||!CAMP[c])return "";return '<span class="ctag">'+CAMP[c]+'</span>';}
@@ -2277,6 +2279,7 @@ function paintChips(){
   var el=document.getElementById("chips");
   el.innerHTML='<a class="chip'+((active===""&&!state.cmpOnly)?" on":"")+'" href="#/">الكل<span class="n">'+totalCount()+'</span></a>'+
     (cmpReady()?'<button type="button" class="chip'+(state.cmpOnly?" on":"")+'" data-cmpf="1" aria-pressed="'+(state.cmpOnly?"true":"false")+'">فيه مقارنة<span class="n">'+CMP.items.length+'</span></button>':'')+
+    (offerCount()?'<button type="button" class="chip'+(state.offOnly?" on":"")+'" data-offf="1" aria-pressed="'+(state.offOnly?"true":"false")+'">فيه عرض<span class="n">'+offerCount()+'</span></button>':'')+
 
     D.cats.filter(function(c){
       if(!CH.man||active===c.id)return true;
@@ -2347,6 +2350,8 @@ document.addEventListener("click",function(e){
     var nc=document.querySelector("[data-cmpf]");
     if(nc&&nc.scrollIntoView)nc.scrollIntoView({inline:"center",block:"nearest"});
     render();return;}
+  var ofh=e.target.closest("[data-offf]");
+  if(ofh){e.preventDefault();state.offOnly=!state.offOnly;saveState();paintChips();render();return;}
   var al=e.target.closest("[data-all]");
   if(al){e.preventDefault();state.all=!state.all;saveState();paintChips();render();return;}
   var bd=e.target.closest("[data-band]");
