@@ -858,7 +858,7 @@ function viewToday(){
     if(!fin)[["h","1"],["d","تعادل"],["a","2"]].forEach(function(p){var o1=pickMeta(m,p[0]);var _lt=(m.state==="in")?(o1.o==null?'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">مفيش سعر</span>':'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">من السوق</span>'):pctHtml(o1.p,o1.o,10,hasMkt(m,p[0])?'mkt':'model',thinM(m),m.mki?m.mki[p[0]]:null);var _src=(o1.o==null)?'':(m.state==="in"?'سوق':(hasMkt(m,p[0])?'سوق':'تقدير'));var inner='<small>'+p[1]+'</small><b>'+oD(o1.o)+'</b>'+(_src?'<span style="display:block;font-size:7.5px;color:var(--ink3);line-height:1.15;margin-top:1px">'+_src+'</span>':'')+_lt;var dpx=(open&&!sl&&!deadPick(m,p[0]));h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(dpx?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'" aria-label="'+esc(p[1])+' أودز '+oD(o1.o)+'">'+inner+'</button>';});
     if(!fin)h+=(m.mkt&&m.state!=="in"?'<div class="note" style="font-size:11px;margin:4px 2px 0"><a href="https://tipsaudit.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">البيانات: TipsAudit</a></div>':'')+'</div><div class="odds" style="margin-top:6px;grid-template-columns:repeat(4,1fr)">';
     if(!fin)[["o2.5","+2.5 هدف"],["u2.5","-2.5 هدف"],["y","الاتنين يسجلوا"],["n","مش الاتنين"]].forEach(function(p){var inner='<small style="font-size:12px">'+p[1]+'</small><b>'+oD(oddFor(m,p[0]))+'</b>'+(m.state!=="in"&&oddFor(m,p[0])!=null?'<span style="display:block;font-size:7.5px;color:var(--ink3);line-height:1.15;margin-top:1px">'+(hasMkt(m,p[0])?'سوق':'تقدير')+'</span>':'')+(m.state==="in"&&oddFor(m,p[0])!=null?'<span style="display:block;font-size:8.5px;color:var(--ink3);line-height:1.2">تقدير الموديل</span>':'');var dpy=(open&&!sl&&!deadPick(m,p[0]));h+='<button class="od'+(inSlip(m.id,p[0])?" sel":"")+'" '+(dpy?"":"disabled")+' data-pick="'+m.id+'|'+p[0]+'">'+inner+'</button>';});
-    h+=(fin?'':'</div>')+crowdBlock(m)+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ‹':'كل الأسواق ‹')+'</button></div>';
+    h+=(fin?'':'</div>')+((!fin&&open&&!sl)?tqBetBtn(m):'')+crowdBlock(m)+'<button class="more" data-detail="'+m.id+'">'+(fin?'التفاصيل ‹':'كل الأسواق ‹')+'</button></div>';
     
   });
   if(_totAll>LMT)h+='<button class="btn" data-morelst style="width:100%;margin:8px 0">شوف ماتشات أكتر ('+(_totAll-LMT)+' فاضل)</button>';
@@ -1082,7 +1082,18 @@ function viewInvite(){
 function boldBands(){var B=[["آمنة","أودز لحد 2",0,2],["متوسطة","من 2 لـ 5",2,5],["جريئة","فوق 5",5,1e9]],r=[],n=0;
   B.forEach(function(x){var t=0,w=0;st.bets.forEach(function(b){if(b.status!=="won"&&b.status!=="lost")return;if(b.odds>=x[2]&&b.odds<x[3]){t++;if(b.status==="won")w++;}});n+=t;r.push({n:x[0],d:x[1],t:t,p:t?Math.round(w*100/t):0});});
   return n>=5?r:null;}
-function boldView(){var r=boldBands();if(!r)return"";var h='<div class="match"><div class="mt"><b>مقياس جرأتك</b><span>نسبة الصح حسب نوع التوقع</span></div>';
+function tqBetBtn(m){
+  if(!m)return '';
+  if(myPick(m.id))return '<div class="note" style="margin:8px 0 0;color:#38d98a">\u2713 عملت توقع على الماتش ده</div>';
+  var cur=null;try{slip.forEach(function(q){if(q.m===m.id)cur=q.pick;});}catch(e){}
+  var pk=cur,pv=-1;
+  if(!pk){["h","d","a"].forEach(function(k){var v=(m.p&&m.p[k])||0;if(v>pv){pv=v;pk=k;}});}
+  if(!pk)return '';
+  if(m.state==="in"&&deadPick(m,pk))return '';
+  var nm=(pk==="h")?("فوز "+tName(m.h)):(pk==="d"?"تعادل":(pk==="a"?("فوز "+tName(m.a)):"اختيارك"));
+  return '<button class="btn gold" data-tpick="'+esc(m.id)+'|'+pk+'" style="width:100%;margin:8px 0 0;height:42px;font-size:14px">توقّع: '+esc(nm)+'</button>';
+}
+function boldView(){var r=boldBands();if(!r){var _n=0;try{(st.bets||[]).forEach(function(b){if(b.status==="won"||b.status==="lost")_n++;});}catch(e){}return '<div class="match"><div class="mt"><b>مقياس جرأتك</b><span>نسبة الصح حسب نوع التوقع</span></div><div class="note" style="margin:0">لسه محتاج ٥ توقعات مقفولة عشان يبان المقياس. عندك دلوقتي <b>'+adg(_n)+'</b>.</div></div>';}var h='<div class="match"><div class="mt"><b>مقياس جرأتك</b><span>نسبة الصح حسب نوع التوقع</span></div>';
   r.forEach(function(x){h+='<div class="row" style="margin:6px 0"><span>'+x.n+' <small>('+x.d+')</small></span><b>'+(x.t?x.p+'٪ <small>من '+x.t+'</small>':'-')+'</b></div><div style="height:6px;border-radius:4px;background:var(--line,#2a2f3a);overflow:hidden"><div style="height:100%;width:'+x.p+'%;background:var(--gold)"></div></div>';});
   var top=r.filter(function(x){return x.t>=2;}).sort(function(a,b){return b.p-a.p;})[0];
   if(top)h+='<div class="note">أحسن توقعاتك في الفئة "'+top.n+'". '+(top.n==="جريئة"?"عندك نَفَس للمخاطرة.":top.n==="آمنة"?"بتحب تلعب مضمون.":"بتختار صح في النص.")+'</div>';
@@ -1516,7 +1527,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-pzadd]")){var kd=document.getElementById("pz_k").value;api("/admin/prize-save",{kind:kd,network:kd==="credit"?document.getElementById("pz_n").value:"",title:document.getElementById("pz_t").value,cost:+document.getElementById("pz_c").value,enabled:false}).then(function(){toast("اتضافت (غير مفعّلة)");loadAdmin();}).catch(function(){toast("راجع الاسم وعدد النقاط");});return;}
   var qb=t.closest("[data-qa]");if(qb){var q4=qb.dataset.qa.split("|");api("/admin/qa",{uid:q4[0],on:q4[1]==="1"}).then(function(j){toast(j.qa?"الحساب بقى تجريبي · رصيده "+fp(j.bal):"اتشالت علامة التجريبي");loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
   var gr=t.closest("[data-grant]");if(gr){var q2=gr.dataset.grant.split("|"),inp=document.querySelector('[data-amt="'+q2[0]+'"]'),n=rd2(+inp.value||0);if(!n||n<0){toast("اكتب عدد موجب");return;}api("/admin/grant",{uid:q2[0],delta:n*(+q2[1]),note:"admin"}).then(function(j){toast("تم. الرصيد الجديد "+fp(j.bal));loadAdmin();}).catch(function(){toast("فشل التنفيذ");});return;}
-  var dt=t.closest("[data-detail]");if(dt&&!t.closest("[data-pick]")){detailSheet(dt.dataset.detail);return;}
+  var dt=t.closest("[data-detail]");if(dt&&!t.closest("[data-pick]")&&!t.closest("[data-tpick]")){detailSheet(dt.dataset.detail);return;}
   var tp=t.closest("[data-tpick]");if(tp){buzz();var ta=tp.dataset.tpick.split("|"),tm=mById(ta[0]);if(!tm||!canBet(tm,Date.now())){toast("الماتش ده اتقفل");render();return;}if(!slip.length)stakeV=Math.max(1,Math.min(stakeV||50,Math.floor(st.bal)||1));if(!slip.some(function(q){return q.m===ta[0];}))slip.push({m:ta[0],pick:ta[1]});try{localStorage.setItem("tawaqqa.onb","1");localStorage.setItem("tawaqqa.wn",String(WNV));}catch(e){}render();slipSheet();return;}
   var p=t.closest("[data-pick]");if(p){buzz();var a=p.dataset.pick.split("|"),id=a[0],pk=a[1];var i=-1;slip.forEach(function(s,k){if(s.m===id)i=k;});
     if(i>=0&&slip[i].pick===pk)slip.splice(i,1);else if(i>=0)slip[i].pick=pk;else slip.push({m:id,pick:pk});paintSlip();return;}
