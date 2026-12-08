@@ -40,12 +40,28 @@ jobs:
 
       - name: commit what was read
         run: |
+          set -u
           git config user.name "laqta-bot"
           git config user.email "laqta-bot@users.noreply.github.com"
-          git add -A
+          git add -A -- apps/laqta/amz_deltas.json apps/laqta/amz_state.json
           if git diff --cached --quiet; then
             echo "no rows stamped this run"
-          else
-            git commit -m "chore(laqta): amazon trickle refresh"
-            git push
+            exit 0
           fi
+          git commit -m "chore(laqta): amazon trickle read"
+          for attempt in 1 2 3 4; do
+            if git push origin HEAD:main; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "push rejected on attempt $attempt"
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "rebase conflicted; the next run rewrites this file"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "push rejected 4 times - the next hourly run starts again"
+          exit 1
