@@ -822,7 +822,7 @@ function catalogCount(){if(CH.man&&catDone("all"))return rowsFor(true);return ma
 function storeCounts(){
   if(CH.man&&catDone("all")){
     var m={};
-    D.deals.forEach(function(d){if(passDisc(d)&&passAll(d))m[d.s]=(m[d.s]||0)+1;});
+    D.deals.forEach(function(d){m[d.s]=(m[d.s]||0)+1;});
     Object.keys((CH.man.counts&&CH.man.counts.store)||{}).forEach(function(s){if(typeof m[s]!=="number")m[s]=0;});
     return m;
   }
@@ -833,13 +833,15 @@ function storeCounts(){
       Object.keys(bs).forEach(function(s){var t=0,b=bs[s]||{};Object.keys(b).forEach(function(k){t+=b[k];});out[s]=t;});
       return out;
     }
-    return CH.man.counts.store;
+    var st=(CH.man.counts&&CH.man.counts.store)||{},pl=(CH.man.counts&&CH.man.counts.plainStore)||{},tot={};
+    Object.keys(st).forEach(function(k){tot[k]=(st[k]||0)+(pl[k]||0);});
+    return tot;
   }
   var m2={};for(var i=0;i<D.deals.length;i++){var k=D.deals[i].s;m2[k]=(m2[k]||0)+1;}return m2;}
 function passDisc(d){return (d.pct||0)>=state.minDisc;}
 function hasOffer(d){return ofList(d).length>0;}
 function offerCount(){var n=0;try{for(var i=0;i<D.deals.length;i++)if(hasOffer(D.deals[i]))n++;}catch(e){}return n;}
-function passAll(d){if(state.offOnly)return hasOffer(d);return state.all||d.pct>0;}
+function passAll(d){if(state.offOnly)return hasOffer(d);if(state.store.length)return true;return state.all||d.pct>0;}
 /* ---------- فيه مقارنة ---------- */
 var CMPCARD=0;
 var CMP={on:false,busy:null,items:[],ids:{},best:{},worst:{},tried:0};
@@ -1780,7 +1782,8 @@ function vCat(id,params){
   if(!state.cmpOnly&&CH.man&&!state.store.length&&!state.minDisc&&((_failed&&loadedRows===0)||(!_failed&&claim>=100&&catDone(id)&&loadedRows<claim*0.5)))return loadErrBlock(claim,loadedRows);
   var _fetched=scopeFetched(id);
   var _missN=scopeMissed(id)?1:0;
-  var _subN=list.length?(list.length+' عرض متاح'):(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…'));
+  var _discN=list.filter(function(d){return (Number(d.pct)||0)>0;}).length;
+  var _subN=list.length?(lqNum(list.length)+' عرض متاح'+(_discN<list.length?' · '+lqNum(_discN)+' عرض عليه خصم':'')):(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…'));
   var title=(ofq?(ofq==="any"?"عروض بشرط":(OFTY[ofq]?OFTY[ofq].l:"عروض بشرط")):(id==="all"?"كل العروض":(catName[id]||"قسم")));
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(state.cmpOnly?lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة":_subN)+'</span>'+
@@ -2050,8 +2053,9 @@ function vStore(id){
   loadOffers();
   var ofs=offerList(id);
   var ofsec=ofs.length?('<section class="sec"><div class="sec-h"><h2>عروض إضافية</h2><span class="sub">'+ofs.length+'</span></div><div class="ofrow">'+ofs.map(offerCard).join("")+'</div></section>'):'';
+  var _sd=list.filter(function(d){return (Number(d.pct)||0)>0;}).length;
   return '<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(s.n)+'</h2>'+
-    '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>'+ofsec+grid(sortDeals(list,"pct"));
+    '<span class="sub" style="font-size:12px;color:var(--ink2)">'+lqNum(list.length)+' عرض'+(_sd<list.length?' · '+lqNum(_sd)+' عرض عليه خصم':'')+'</span></div>'+ofsec+grid(sortDeals(list,"pct"));
 }
 function ensureSearchPool(){
   if(!CH.man)return;
