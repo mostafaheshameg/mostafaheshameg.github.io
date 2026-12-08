@@ -1659,6 +1659,31 @@ def main():
     man['counts']['stale14d'] = stale14
     man['counts']['noTs'] = no_ts
 
+    # the offer-condition badges the cards show, counted here so the app can print its numbers
+    # on the first paint instead of walking every row: one total, one line per badge type, and
+    # the coupon-based extras called out on their own (a coupon is a condition, not a type)
+    of_total = 0
+    of_ty = collections.Counter()
+    of_coupon = 0
+    for c_ in man['chunks']:
+        for r_ in chunks[c_['f']]:
+            offs = r_.get('of')
+            if not isinstance(offs, list) or not offs:
+                continue
+            of_total += 1
+            for b_ in offs:
+                if not isinstance(b_, dict):
+                    continue
+                ty_ = str(b_.get('ty') or '')
+                if ty_:
+                    of_ty[ty_] += 1
+                if ty_ == 'extra' and 'كود' in str(b_.get('cond') or ''):
+                    of_coupon += 1
+    man['counts']['ofTotal'] = of_total
+    man['counts']['ofType'] = dict(of_ty)
+    man['counts']['ofCoupon'] = of_coupon
+    print('offer conditions:', of_total, 'rows', dict(of_ty), '| coupon-based', of_coupon)
+
     # per-store discount shards: dsc/<store>-<n>.json, only rows with a real discount
     # (o > p), max 400 rows per file, same row shape as the catalog chunks. They must be
     # rebuilt in the same commit as the chunks or the store filter serves stale prices.
