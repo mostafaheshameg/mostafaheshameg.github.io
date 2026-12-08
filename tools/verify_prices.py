@@ -130,6 +130,44 @@ def clean_of(offers):
         if len(item) > 1:
             out.append(item)
     return out
+# a quantity offer spelled out in the product title, and the units that mean the digits are a
+# pack size rather than a «2+1» deal
+OF_QTY = (re.compile(r'عرض\s*[\u0600-\u06FF\s]{0,8}\d+\s*\+\s*\d+'),
+          re.compile(r'\d+\s*\+\s*\d+\s*[\u0600-\u06FF\s]{0,6}?(?:مجان|مجانا|مجاناً)'),
+          re.compile(r'\d+\s*\+\s*\d+\s*(?:free)', re.I),
+          re.compile(r'(?:اشتري|اشترى|اشترِ)\s*[\u0600-\u06FF\s\d]{0,15}?(?:واحصل|و\s*احصل)'))
+OF_SPEC = re.compile(r'\s*(?:جرام|جم\b|GB|RAM|مل|لتر|وات|كجم|مم|سم|بوصة|شهر|شهور)', re.I)
+
+
+def derive_of(row):
+    """The condition badges a row's own data already proves, when the reader sent none.
+
+    Nothing is scraped and nothing is guessed: the extra-discount percent is the row's own
+    `extra`, the bank tag is the store's own campaign tag, and a quantity offer is only taken
+    when the title spells it out («عرض 2 + 1 مجاني», «5+1Free»). A title that merely says
+    «هدية» or «مجان» proves no condition and gets no badge.
+    """
+    out = []
+    x = num(row.get('extra'))
+    if x and x > 0:
+        b = {'ty': 'extra', 'lbl': 'خصم إضافي %d٪' % round(x)}
+        mx = num(row.get('extraMax'))
+        b['cond'] = ('بحد أقصى %d جنيه' % int(mx)) if mx else 'بيتطبق في السلة'
+        out.append(b)
+    if str(row.get('campaign') or row.get('grp') or '').strip().lower() == 'bank':
+        out.append({'ty': 'install', 'lbl': 'عرض بنكي', 'cond': 'بيتطبق حسب البنك والبطاقة'})
+    t_ = str(row.get('t') or '')
+    for rx in OF_QTY:
+        m = rx.search(t_)
+        if not m:
+            continue
+        if OF_SPEC.match(t_[m.end():]):
+            break
+        out.append({'ty': 'qty', 'lbl': 'عرض كمية', 'cond': m.group(0).strip()[:40]})
+        break
+    return out[:4]
+
+
 PRIORITY_ROWS = 40          # deepest discounts = what the home screen shows
 
 
@@ -1357,6 +1395,29 @@ def main():
             chunks[fn_] = keep_
     if bank_expired:
         print('bank offers expired and removed:', bank_expired)
+
+    # a reader that sends no `of` should not hide a condition the row itself proves
+    derived = 0
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            # a badge the reader sent is the reader's to keep; one we derived is ours to refresh,
+            # so a changed extra percent never leaves yesterday's badge on the card
+            if is_bank(r_) or (r_.get('of') and not r_.get('ofd')):
+                continue
+            of_ = clean_of(derive_of(r_))
+            if of_:
+                if r_.get('of') != of_:
+                    r_['of'] = of_
+                    r_['ofd'] = 1
+                    derived += 1
+                    touched.add(fn_)
+            elif r_.get('ofd'):
+                r_.pop('of', None)
+                r_.pop('ofd', None)
+                derived += 1
+                touched.add(fn_)
+    if derived:
+        print('offer badges derived from the row data:', derived)
 
     touched |= av_touched
     touched |= ex_touched
