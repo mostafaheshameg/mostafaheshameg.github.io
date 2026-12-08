@@ -255,6 +255,7 @@ def main():
 
     # manifest + idx, recounted from the chunk files
     cat = collections.Counter(); store = collections.Counter(); plain = 0
+catDisc = collections.Counter()
     plainStore = collections.Counter(); bandAll = collections.Counter()
     bandStore = collections.defaultdict(collections.Counter); catStore = collections.defaultdict(collections.Counter)
     total = 0; idx = {}
@@ -272,10 +273,12 @@ def main():
             else:
                 b = 'b1' if pct < 25 else 'b2' if pct < 50 else 'b3' if pct < 75 else 'b4'
                 bandAll[b] += 1; bandStore[s][b] += 1
+                catDisc[cc] += 1
     man['total'] = total
     # the app shows this string as Cairo time; the runner is UTC, so build it from UTC+2
     man['updated'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
     man['counts']['cat'] = dict(cat); man['counts']['store'] = dict(store)
+    man['counts']['catDisc'] = dict(catDisc)
     man['counts']['plain'] = plain; man['counts']['plainStore'] = dict(plainStore)
     man['counts']['bandAll'] = dict(bandAll)
     man['counts']['bandStore'] = {k: dict(v) for k, v in bandStore.items()}
