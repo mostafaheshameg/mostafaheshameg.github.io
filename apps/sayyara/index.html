@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صيانة العربية</title>
+<meta name="description" content="سجل صيانة عربيتك: الزيت والفلاتر والفرامل، واللي جاي على كام كيلومتر. شغال من غير نت.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<meta property="og:title" content="صيانة العربية">
+<meta property="og:description" content="سجل صيانة عربيتك واللي جاي على كام كيلومتر.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<style>
+@font-face{font-family:'SY';src:url('../fonts/Almarai-ar.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'SY';src:url('../fonts/Almarai-700-ar.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--bg:#f4f2ec;--card:#fff;--ink:#1b1c2e;--ink2:#565a72;--ink3:#8b8fa3;--line:#e5e2d8;--accent:#0f766e;--accent-soft:#e2f2ef;--warn:#b45309;--warn-soft:#fdf1e0;--bad:#b91c1c;--bad-soft:#fbe9e7;--ok:#0f7a54;--ok-soft:#e6f5ee;--r:18px}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1112;--card:#141b1c;--ink:#e8f1f0;--ink2:#a3b3b2;--ink3:#7b8b8a;--line:#22302f;--accent:#5eead4;--accent-soft:#102623;--warn:#fbbf24;--warn-soft:#2a2113;--bad:#fca5a5;--bad-soft:#2a1717;--ok:#4ade80;--ok-soft:#10291f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'SY',system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.75;padding-bottom:calc(env(safe-area-inset-bottom) + 24px);font-variant-numeric:tabular-nums}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+.top{padding:calc(env(safe-area-inset-top) + 18px) 0 10px;display:flex;align-items:center;gap:12px}
+.mark{width:44px;height:44px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.mark svg{width:24px;height:24px}
+h1{font-size:19px;margin:0;font-weight:700}
+.sub{color:var(--ink3);font-size:12.5px;margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--ink2);font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lbl{color:var(--ink2);font-size:13px}
+.big{font-size:22px;font-weight:700;letter-spacing:.5px}
+input,select,textarea,button{font-family:inherit;font-size:15px;color:var(--ink)}
+input[type=number],input[type=date],input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+.field{margin:8px 0}
+.field label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 13px;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;padding:14px;margin-top:12px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.rem{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rem:last-child{border-bottom:0}
+.rem .n{flex:1;min-width:0}
+.rem .n b{display:block;font-size:14px;font-weight:700}
+.rem .n span{font-size:12px;color:var(--ink3)}
+.rem .v{font-size:13px;font-weight:700;white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-bad{background:var(--bad-soft);color:var(--bad)}
+.bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist li:last-child{border-bottom:0}
+.hist .ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}
+.hist .d{flex:1;min-width:0}
+.hist .d b{font-size:14px}
+.hist .d small{display:block;color:var(--ink3);font-size:12px}
+.hist .c{font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.del{border:0;background:transparent;color:var(--ink3);font-size:18px;padding:6px 8px;cursor:pointer}
+.empty{color:var(--ink3);font-size:13.5px;text-align:center;padding:14px 0}
+.site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:12px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:inherit}
+.toast{position:fixed;inset-inline:0;bottom:calc(env(safe-area-inset-bottom) + 18px);margin:auto;width:max-content;max-width:90%;background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v-4l2-5h8l2 5v4"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg></div>
+    <div><h1>صيانة العربية</h1><p class="sub" id="carname">سجل الصيانة واللي جاي</p></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="lbl">عداد العربية دلوقتي</span><span class="big" id="kmView">٠</span></div>
+    <div class="field" style="margin-bottom:0"><label for="km">حدّث العداد (كيلومتر)</label>
+      <input id="km" type="number" inputmode="numeric" min="0" step="1" placeholder="مثال ٤٥٠٠٠">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>اللي جاي</h2>
+    <div id="rems"></div>
+  </div>
+
+  <div class="card">
+    <h2>سجّل صيانة</h2>
+    <div class="chips" id="types"></div>
+    <div class="two">
+      <div class="field"><label for="skm">الكيلومتر</label><input id="skm" type="number" inputmode="numeric" min="0" step="1" placeholder="٤٥٠٠٠"></div>
+      <div class="field"><label for="sd">التاريخ</label><input id="sd" type="date"></div>
+    </div>
+    <div class="field"><label for="sc">التكلفة (جنيه، اختياري)</label><input id="sc" type="number" inputmode="decimal" min="0" step="1" placeholder="٠"></div>
+    <div class="field"><label for="sn">ملاحظة (اختياري)</label><input id="sn" type="text" maxlength="80" placeholder="نوع الزيت، اسم الميكانيكي..."></div>
+    <button class="btn" id="add">أضف للسجل</button>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2 style="margin:0">السجل</h2><span class="lbl" id="spent"></span></div>
+    <ul class="hist" id="hist"></ul>
+  </div>
+
+  <footer class="site-foot">
+    <span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span>
+    <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a>
+    <div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/auth.js?v=13"></script>
+<script>
+(function(){
+  "use strict";
+  var KEY="sayyara.v1";
+  var TYPES=[
+    {id:"oil",name:"زيت الموتور",iv:5000},
+    {id:"oilf",name:"فلتر الزيت",iv:5000},
+    {id:"airf",name:"فلتر الهوا",iv:10000},
+    {id:"brake",name:"الفرامل",iv:20000},
+    {id:"tires",name:"الإطارات",iv:40000},
+    {id:"batt",name:"البطارية",iv:40000},
+    {id:"ac",name:"التكييف",iv:20000},
+    {id:"other",name:"حاجة تانية",iv:0}
+  ];
+  var state={car:"",km:0,items:[],pick:"oil"};
+
+  function ar(n){var s=String(Math.round(n));var d="٠١٢٣٤٥٦٧٨٩";return s.replace(/[0-9]/g,function(c){return d[+c];});}
+  function money(n){return ar(n)+" ج.م";}
+  function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function typeOf(id){for(var i=0;i<TYPES.length;i++)if(TYPES[i].id===id)return TYPES[i];return TYPES[0];}
+  function load(){
+    try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object"){state.car=o.car||"";state.km=Number(o.km)||0;state.items=Array.isArray(o.items)?o.items:[];}}}catch(e){}
+  }
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify({car:state.car,km:state.km,items:state.items}));}catch(e){}
+    if(window.MHAuth&&MHAuth.save)try{MHAuth.save({car:state.car,km:state.km,items:state.items});}catch(e){}
+  }
+  function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},1700);}
+
+  function lastFor(id){
+    var best=null;
+    for(var i=0;i<state.items.length;i++){var it=state.items[i];if(it.type!==id)continue;if(!best||Number(it.km)>Number(best.km))best=it;}
+    return best;
+  }
+  function renderRems(){
+    var box=document.getElementById("rems");var html="";
+    for(var i=0;i<TYPES.length;i++){
+      var t=TYPES[i];if(!t.iv)continue;
+      var last=lastFor(t.id);
+      var base=last?Number(last.km):0;
+      var due=base+t.iv;
+      var left=due-state.km;
+      var cls,label,note;
+      if(!last){cls="p-warn";label="مسجّلش قبل كده";note="سجّل أول مرة عشان نحسب اللي جاي";}
+      else if(left<=0){cls="p-bad";label="فات ميعاده";note="على "+ar(due)+" كم، فات "+ar(-left)+" كم";}
+      else if(left<=1000){cls="p-warn";label="قرب";note="فاضل "+ar(left)+" كم";}
+      else {cls="p-ok";label="تمام";note="فاضل "+ar(left)+" كم";}
+      var pct=last?Math.max(0,Math.min(100,Math.round(((t.iv-left)/t.iv)*100))):0;
+      html+='<div class="rem"><div class="n"><b>'+t.name+'</b><span>'+note+'</span>'+(last?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+'</div><span class="pill '+cls+'">'+label+'</span></div>';
+    }
+    box.innerHTML=html;
+  }
+  function renderHist(){
+    var ul=document.getElementById("hist");
+    if(!state.items.length){ul.innerHTML='<li class="empty">مفيش صيانة مسجلة لسه. أول ما تسجل حاجة هتظهر هنا.</li>';document.getElementById("spent").textContent="";return;}
+    var items=state.items.slice().sort(function(a,b){return Number(b.km)-Number(a.km)||String(b.date).localeCompare(String(a.date));});
+    var year=new Date().getFullYear();var spent=0;
+    var html="";
+    for(var i=0;i<items.length;i++){
+      var it=items[i];var t=typeOf(it.type);
+      if(String(it.date||"").slice(0,4)===String(year))spent+=Number(it.cost)||0;
+      html+='<li><div class="ic">'+t.name.slice(0,2)+'</div><div class="d"><b>'+t.name+'</b><small>'+ar(it.km)+' كم · '+ar((it.date||"").slice(8,10))+'/'+ar((it.date||"").slice(5,7))+'/'+ar((it.date||"").slice(0,4))+(it.note?' · '+escapeHtml(it.note):'')+'</small></div>'+(Number(it.cost)?'<span class="c">'+money(it.cost)+'</span>':'')+'<button class="del" data-del="'+it.id+'" aria-label="امسح">×</button></li>';
+    }
+    ul.innerHTML=html;
+    document.getElementById("spent").textContent=spent?("مصروف "+ar(year)+": "+money(spent)):"";
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function renderTypes(){
+    var box=document.getElementById("types");var html="";
+    for(var i=0;i<TYPES.length;i++){var t=TYPES[i];html+='<button type="button" class="chip" data-t="'+t.id+'" aria-pressed="'+(state.pick===t.id)+'">'+t.name+'</button>';}
+    box.innerHTML=html;
+  }
+  function renderAll(){
+    document.getElementById("kmView").textContent=ar(state.km);
+    document.getElementById("km").value=state.km?state.km:"";
+    document.getElementById("carname").textContent=state.car||"سجل الصيانة واللي جاي";
+    renderTypes();renderRems();renderHist();
+  }
+
+  document.getElementById("km").addEventListener("input",function(){
+    var v=Math.max(0,Math.floor(Number(this.value)||0));
+    state.km=v;document.getElementById("kmView").textContent=ar(v);save();renderRems();
+  });
+  document.getElementById("types").addEventListener("click",function(e){
+    var b=e.target.closest("[data-t]");if(!b)return;state.pick=b.getAttribute("data-t");renderTypes();
+  });
+  document.getElementById("add").addEventListener("click",function(){
+    var km=Math.max(0,Math.floor(Number(document.getElementById("skm").value)||state.km||0));
+    var d=document.getElementById("sd").value||today();
+    var cost=Math.max(0,Number(document.getElementById("sc").value)||0);
+    var note=(document.getElementById("sn").value||"").trim();
+    if(!km){toast("اكتب الكيلومتر الأول");return;}
+    state.items.push({id:"i"+Date.now(),type:state.pick,km:km,date:d,cost:cost,note:note});
+    if(km>state.km)state.km=km;
+    document.getElementById("skm").value="";document.getElementById("sc").value="";document.getElementById("sn").value="";
+    save();renderAll();toast("اتسجلت");
+  });
+  document.getElementById("hist").addEventListener("click",function(e){
+    var b=e.target.closest("[data-del]");if(!b)return;
+    var id=b.getAttribute("data-del");
+    state.items=state.items.filter(function(it){return it.id!==id;});
+    save();renderHist();toast("اتمسحت");
+  });
+  window.addEventListener("online",function(){save();});
+
+  window.SY={get:function(){return {car:state.car,km:state.km,items:state.items};},
+    set:function(o){o=o||{};state.car=o.car||"";state.km=Number(o.km)||0;state.items=Array.isArray(o.items)?o.items:[];save();renderAll();}};
+
+  load();
+  document.getElementById("sd").value=today();
+  renderAll();
+
+  if(window.MHAuth&&MHAuth.init){
+    try{
+      MHAuth.init({appId:"sayyara",
+        getData:function(){return {car:state.car,km:state.km,items:state.items};},
+        applyData:function(o){if(!o)return;state.car=o.car||state.car;state.km=Number(o.km)||state.km;state.items=Array.isArray(o.items)?o.items:state.items;renderAll();}
+      });
+    }catch(e){}
+  }
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+})();
+</script>
+</body>
+</html>
