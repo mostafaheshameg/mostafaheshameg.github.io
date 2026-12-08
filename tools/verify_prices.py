@@ -158,6 +158,75 @@ def read_price(store, body, url, old):
     return None
 
 
+SCHEMA_IN = ('https://schema.org/InStock', 'https://schema.org/LimitedAvailability',
+             'https://schema.org/OnlineOnly', 'https://schema.org/PreOrder')
+
+
+def read_avail(store, body, url=''):
+    """True = the store page says buyable, False = out of stock, None = page does not say.
+
+    Every store is read through its own structured signal. A plain text search for
+    the Arabic "out of stock" words is worthless: the theme dictionary carries them on
+    every page (a naive probe once called 93 of 120 pages sold out, all template text).
+    If a reader ever breaks, the per-store sanity guard in main() drops its writes
+    instead of marking a whole store dead.
+    """
+    if not body:
+        return None
+    if store in ('rayashop', 'btech'):
+        m = re.search(r'"availability"\s*:\s*"([^"]+)"', body)
+        if not m:
+            return None
+        v = m.group(1)
+        if v in SCHEMA_IN:
+            return True
+        if 'OutOfStock' in v or 'SoldOut' in v or 'Discontinued' in v:
+            return False
+        return None
+    if store == 'cairosales':
+        m = re.search(r'property="product:availability"\s+content="([^"]+)"', body)
+        if m:
+            v = m.group(1).strip().lower()
+            if v in ('instock', 'in stock', 'available'):
+                return True
+            if v in ('outofstock', 'oos', 'unavailable', 'soldout'):
+                return False
+        return None
+    if store == 'hyperone':
+        m = re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>', body, re.S)
+        if not m:
+            return None
+        try:
+            arr = json.loads(m.group(1))
+        except Exception:
+            return None
+        for v in arr:
+            if not isinstance(v, dict) or 'stock' not in v:
+                continue
+            if 'sku' not in v and 'name' not in v:
+                continue
+            q = v['stock']
+            if isinstance(q, int) and 0 <= q < len(arr):
+                q = arr[q]
+            if isinstance(q, (int, float)):
+                return q > 0
+        return None
+    if store == 'amazon':
+        i = body.find('id="availability"')
+        if i > 0:
+            seg = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', body[i:i + 900]))
+            if re.search('غير متوفر|Currently unavailable', seg):
+                return False
+            if re.search('تبقى|متوفر|Only \\d+ left|In Stock', seg):
+                return True
+        if 'id="outOfStock"' in body:
+            return False
+        if 'id="add-to-cart-button"' in body:
+            return True
+        return None
+    return None
+
+
 def plan_clock(cache, proc_t0):
     """Pick this process's reading clock.
 
@@ -334,6 +403,22 @@ def main():
 
     stats = collections.defaultdict(collections.Counter)
     changes, removals = list(amz_changes), []
+    # availability this round: id -> True/False. A row is never deleted for being out of
+    # stock: it keeps its last known price and gets av=0, so the card shows the sold-out
+    # badge and the product page still opens.
+    avmap = {}
+    _amz_state = os.path.join(APP, 'amz_state.json')
+    if os.path.exists(_amz_state):
+        try:
+            _ast = json.load(open(_amz_state, encoding='utf-8'))
+        except Exception:
+            _ast = {}
+        for rid, v_ in (_ast.get('oos') or {}).items():
+            try:
+                if rid in rows and int(v_.get('n', 0)) >= 2:
+                    avmap[rid] = False
+            except Exception:
+                pass
     deadline = reading_deadline(cache)
     lock = threading.Lock()
     for rid, res in list(cres.items()):
@@ -401,6 +486,10 @@ def main():
                     with lock:
                         cres[r['id']] = ['gone_candidate']
                 continue
+            a = read_avail(store, body, r['u']) if body else None
+            if a is not None:
+                with lock:
+                    avmap[r['id']] = a
             p = read_price(store, body, r['u'], float(r['p'])) if body else None
             if not p:
                 st['no_price'] += 1
@@ -444,6 +533,40 @@ def main():
     except Exception:
         pass
 
+    # availability: write only the rows whose flag really changed. A store that suddenly
+    # reports more than 30% of the pages it was read on as out of stock is a broken reader,
+    # not a sold-out shop, so its availability writes are dropped for this round.
+    av_checked = collections.Counter()
+    av_oos = collections.Counter()
+    for rid, a in avmap.items():
+        if rid in rows:
+            s_ = rows[rid][1].get('s')
+            av_checked[s_] += 1
+            if a is False:
+                av_oos[s_] += 1
+    av_blocked = {s_ for s_ in av_checked
+                  if av_checked[s_] >= 8 and av_oos[s_] > 0.3 * av_checked[s_]}
+    if av_blocked:
+        print('availability sanity guard: refusing writes for', sorted(av_blocked),
+              dict((s_, '%d/%d oos' % (av_oos[s_], av_checked[s_])) for s_ in sorted(av_blocked)))
+    av_changed = 0
+    av_touched = set()
+    for rid, a in sorted(avmap.items()):
+        if rid not in rows:
+            continue
+        fn, r = rows[rid]
+        if r.get('s') in av_blocked:
+            continue
+        want = 1 if a else 0
+        if r.get('av') == want:
+            continue
+        r['av'] = want
+        av_touched.add(fn)
+        av_changed += 1
+    if avmap:
+        print('availability', av_changed, 'rows changed,',
+              dict((s_, '%d/%d oos' % (av_oos[s_], av_checked[s_])) for s_ in sorted(av_checked)))
+
     report = {'at': now_iso(), 'jobs': len(jobs),
               'stats': {k: dict(v) for k, v in stats.items()},
               'changes': changes, 'removed': removals}
@@ -465,7 +588,7 @@ def main():
             print('index rebuild failed:', e)
             return False
 
-    if not changes and not removals:
+    if not changes and not removals and not av_changed:
         if vstate.get('_index_pending'):
             left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
             if left_s >= INDEX_MIN_LEFT_S and rebuild_index():
@@ -506,6 +629,7 @@ def main():
         chunks[fn] = [x for x in chunks[fn] if x['id'] != rid]
         touched.add(fn)
 
+    touched |= av_touched
     for fn in touched:
         json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
@@ -597,6 +721,18 @@ def main():
         man['counts']['search'] = _cs
     _cs['pool'] = _pool
 
+    # sold-out list: every row a store said is out of stock, with its last known price, so
+    # the product page still opens even when the row is not in a loaded shard.
+    _oos = []
+    for c in man['chunks']:
+        for r in chunks[c['f']]:
+            if r.get('av') == 0:
+                _oos.append({'id': r['id'], 't': r.get('t'), 'p': r.get('p'), 'o': r.get('o'),
+                             's': r.get('s'), 'c': r.get('c'), 'img': r.get('img'),
+                             'u': r.get('u'), 'v': r.get('v')})
+    _oos.sort(key=lambda x: x['id'])
+    man['oos'] = _oos[:400]
+    print('out of stock rows in the manifest:', len(man['oos']), 'of', len(_oos))
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     json.dump(idx, open(os.path.join(CH, 'idx.json'), 'w', encoding='utf-8'),

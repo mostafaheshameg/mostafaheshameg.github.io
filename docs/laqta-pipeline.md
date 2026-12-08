@@ -182,3 +182,26 @@ Removals are gated: a row leaves only when two separate rounds answer 404 for it
 **Amazon workflow.** The commit step rebases on `origin/main` and retries the push up to 4 times (20 s apart). Before this, all five runs on 2026-12-08 failed at that step in about one second, after 18 minutes of successful reading.
 
 **Files in this batch:** `tools/verify_prices.py`, `apps/laqta/tools/amazon_trickle.py`, `apps/laqta/amz_deltas.json` (new, empty), `apps/laqta/amz_state.json` (new, empty), `.github/workflows/laqta-amazon.yml`, `.github/workflows/laqta-deals.yml` (adds `amz_deltas.json` to the commit paths). The two workflow files need a token with the `workflow` scope.
+
+## 2026-12-08 14:00 — batch 2: availability («نفد»)
+
+`read_avail(store, body, url)` in `tools/verify_prices.py` returns True / False / None per page, using one structured signal per store (nothing is inferred from page text):
+
+| store | signal |
+| --- | --- |
+| rayashop, btech | JSON-LD `offers.availability` (`InStock` / `OutOfStock`); the first occurrence on the page is the product |
+| cairosales | `<meta property="product:availability" content="instock\|outofstock">` |
+| hyperone | Nuxt `__NUXT_DATA__`: the product object's `stock` index resolved through the array, `> 0` means in stock |
+| amazon | the `id="availability"` block text («تبقى N فقط» / «غير متوفر»), then `id="outOfStock"`, then the add-to-cart button |
+
+Rules baked in:
+- A row is **never deleted** for being out of stock. It keeps its last known price and gets `av: 0`; `av: 1` when the page says it is buyable. The app's `isOOS()` already reads `d.av` and draws the «نفد» badge with «آخر سعر معروف».
+- `manifest.oos` is rebuilt in the same commit: up to 400 rows `{id, t, p, o, s, c, img, u, v}` for every row with `av: 0`, so a product page still opens when its row is not in a loaded shard.
+- A page that does not say anything (None) changes nothing. Availability is read even when the price could not be read, so a sold-out page with no price still gets flagged.
+- **Sanity guard:** if one store reports more than 30% of the pages read in a round as out of stock (and at least 8 pages were read), that store's availability writes are dropped for the round and the log says `availability sanity guard: refusing writes for [...]`. This is the protection against a reader that starts matching template text, the mistake that once called 93 of 120 pages sold out.
+- Amazon rows are marked out of stock only after **two separate trickle runs** agreed (`amz_state.json` `oos[id].n >= 2`); a successful price read clears the flag.
+- Availability writes count as a change: they are committed and can trigger the index rebuild, so nothing has to wait for a price to move.
+
+Verified live on 2026-12-08: one real page per store returns True; the same page with its own marker switched to the out-of-stock form returns False for all five stores. A genuine out-of-stock page has not been observed yet (8 random Amazon pages and 3 per store were all in stock), so the negative branch is proven on the signal, not yet on a live sold-out product.
+
+Still open: readers for jumia, dream2000, shorouk and unionaire (dream2000 needs the `x-badges-content='نفد المخزون'` badge, jumia is blocked from the sandbox IP).
