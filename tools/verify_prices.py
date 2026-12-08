@@ -626,7 +626,7 @@ def ingest_incoming(man, chunks, rows):
     """
     inc_dir = os.path.join(APP, 'incoming')
     if not os.path.isdir(inc_dir):
-        return set(), 0
+        return set(), 0, set()
     files = set()
     taken = 0
     accepted_all = set()
