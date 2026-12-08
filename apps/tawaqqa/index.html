@@ -740,7 +740,7 @@ function viewStats(){
   h+='<div class="tqbar"><i style="width:'+(done?rate:0)+'%"></i></div>';
   h+='<div class="note" style="margin:10px 0 0">فاضل '+adg(pd)+' لسه · صافي النقاط <b style="color:'+(net>=0?"var(--win)":"var(--lose)")+'">'+(net>0?"+":"")+adg(net)+'</b></div>';
   h+=rateRange(w,done);
-  if(TQST.n&&TQST.n<30)h+='<div class="note" style="margin:8px 0 0">التطبيق: تقدير مبدئي · <b>'+adg(TQST.hits)+'</b> من <b>'+adg(TQST.n)+'</b></div>';
+  if(TQST.n&&TQST.n<30)h+='<div class="note" style="margin:8px 0 0">التطبيق: تقدير مبدئي من <b>'+adg(TQST.n)+'</b> توقع (من غير حسابات التجربة)</div>';
   h+=egyFeedLine();
   h+='</div>';
   if(last.length){
@@ -1230,7 +1230,7 @@ function tqRateLines(bs){
   h+=rateRange(bs.w,done);
   h+=tqLastSettled();
   if(TQST.at&&TQST.n){
-    h+=TQST.n>=30?'<div class="note" style="margin-top:0">التطبيق: <b>'+adg(Math.round(100*TQST.hits/TQST.n))+'٪</b> على '+adg(TQST.n)+' توقع فردي</div>':'<div class="note" style="margin-top:0">التطبيق: تقدير مبدئي من <b>'+adg(TQST.n)+'</b> توقع</div>';
+    h+=TQST.n>=30?'<div class="note" style="margin-top:0">التطبيق: <b>'+adg(Math.round(100*TQST.hits/TQST.n))+'٪</b> على '+adg(TQST.n)+' توقع (من غير حسابات التجربة)</div>':'<div class="note" style="margin-top:0">التطبيق: تقدير مبدئي من <b>'+adg(TQST.n)+'</b> توقع (من غير حسابات التجربة)</div>';
   }
   return h;
 }
