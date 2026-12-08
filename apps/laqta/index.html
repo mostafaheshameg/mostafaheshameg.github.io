@@ -2227,6 +2227,33 @@ function ofDate(v){
   }
   return arDate(v);
 }
+var COPYOK=0;
+function copyText(t,btn){
+  var done=function(){
+    COPYOK=Date.now();
+    try{toast("اللينك اتنسخ");}catch(e){}
+    if(btn&&btn.setAttribute){
+      if(!btn.getAttribute("data-lbl"))btn.setAttribute("data-lbl",btn.textContent||"");
+      btn.textContent="اتنسخ ✓";
+      if(btn._ct)clearTimeout(btn._ct);
+      btn._ct=setTimeout(function(){try{btn.textContent=btn.getAttribute("data-lbl")||"انسخ اللينك";}catch(e){}},1600);
+    }
+  };
+  var fb=function(){
+    try{
+      var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");
+      ta.style.position="fixed";ta.style.top="-1000px";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();try{ta.setSelectionRange(0,t.length);}catch(e){}
+      var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+      document.body.removeChild(ta);
+      if(ok)done();else toast("مقدرناش ننسخ — انسخ اللينك من شريط المتصفح");
+    }catch(e){toast("مقدرناش ننسخ — انسخ اللينك من شريط المتصفح");}
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(fb);
+    else fb();
+  }catch(e){fb();}
+}
 function vOffer(id){
   if(!OFFERS){
     loadOffers();
@@ -2237,7 +2264,8 @@ function vOffer(id){
   for(var i=0;i<all.length;i++){if(all[i].id===id){o=all[i];break;}}
   if(!o)return empty("العرض مش موجود","يمكن اتشال أو اللينك غلط.",'<a class="btn-ghost" href="#/stores">المتاجر</a>');
   var h='<div class="deal-top">';
-  h+='<div class="hrow" style="margin-bottom:6px"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(o.t||"عرض")+'</h2></div>';
+  h+='<div class="hrow" style="margin-bottom:6px"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(o.t||"عرض")+'</h2>'+
+    '<button type="button" class="abtn" data-copylink="'+esc(String(o.id))+'">'+((Date.now()-COPYOK<1600)?"اتنسخ ✓":"انسخ اللينك")+'</button></div>';
   h+='<div class="storeline" style="margin-bottom:10px">'+storeLogo(o.s)+esc(storeDisp(o.s))+'</div>';
   if(o.code)h+='<div class="ofcodebig"><span dir="ltr">'+esc(o.code)+'</span><button type="button" class="abtn" data-copycode="'+esc(o.code)+'">انسخ</button></div>';
   if(o.terms)h+='<div class="legal" style="margin:0 0 12px"><b>الشروط</b><div style="font-size:12.5px;margin-top:4px;line-height:1.7">'+esc(o.terms)+'</div></div>';
@@ -2803,6 +2831,10 @@ document.addEventListener("click",function(e){
     if(k==="clear")state.disc=[];
     else{var i=state.disc.indexOf(k);if(i>-1)state.disc.splice(i,1);else state.disc.push(k);}
     saveState();paintChips();render();return;}
+  var cl=e.target.closest("[data-copylink]");
+  if(cl){e.preventDefault();e.stopPropagation();
+    var oid=cl.getAttribute("data-copylink")||"";
+    copyText(location.origin+location.pathname+"#/o/"+encodeURIComponent(oid),cl);return;}
   var cc=e.target.closest("[data-copycode]");
   if(cc){e.preventDefault();e.stopPropagation();
     var code=cc.getAttribute("data-copycode")||"";
