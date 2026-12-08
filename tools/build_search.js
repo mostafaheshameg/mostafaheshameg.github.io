@@ -12,6 +12,9 @@ stores.forEach(s=>man.counts.storeDiscShards[s].forEach(n=>{
   JSON.parse(fs.readFileSync(DSD+'/'+n+'.json','utf8')).forEach(r=>deals.push(r));
 }));
 const sIdx={};stores.forEach((s,i)=>sIdx[s]=i);
+const AUD_CODE={men:0,women:1,kids:2};
+// bumped whenever the row shape changes, so the pipeline rebuilds an index built the old way
+const INDEX_REV='aud1';
 const match=Object.create(null);
 const rows=[];
 deals.forEach((d,ix)=>{
@@ -21,7 +24,9 @@ deals.forEach((d,ix)=>{
   tw.forEach((w,i)=>{const p=i===0?0:1;if(!pos.has(w)||pos.get(w)>p)pos.set(w,p);});
   cw.forEach(w=>{if(!pos.has(w))pos.set(w,2);});
   pos.forEach((p,w)=>{(match[w]||(match[w]=[])).push(ix*3+p);});
-  rows.push([d.pct||0,sIdx[d.s],catIds.indexOf(d.c),d.p]);
+  // aud: 0 men, 1 women, 2 kids, 3 not known. The category and store pages filter the
+  // index by it, so it has to travel with the row and not only in the chunk files.
+  rows.push([d.pct||0,sIdx[d.s],catIds.indexOf(d.c),d.p,AUD_CODE[d.aud]===undefined?3:AUD_CODE[d.aud]]);
 });
 const tag=process.env.LAQTA_TAG||man.updated.replace(/[^0-9]/g,'')+(process.env.REV||'');
 // shipped format: match = { word: [d0, d1, ...] }, d = (rowDelta*3 + pos); first delta is from row 0. pos 0 first title word, 1 other title word, 2 category name only
@@ -38,7 +43,7 @@ if(process.argv.includes('--write')){
   [prev.match,prev.rows].forEach(f=>{if(f)keep.add(f);});
   fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
-  if(!process.argv.includes('--nostamp')){man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length});
+  if(!process.argv.includes('--nostamp')){man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
   fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));}
   console.log('written',tag,'manifest counts.search stamped');
 }

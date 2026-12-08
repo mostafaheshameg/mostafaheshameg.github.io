@@ -132,6 +132,9 @@ OF_TYPE_OUT = {'install': 'bank', 'qty': 'spend', 'spend': 'spend', 'code': 'cod
 OF_CAMPAIGN_LABEL = {'bank': 'عرض بنكي', 'flash': 'عرض فلاش'}
 OF_GENERIC_COND = ('بيتطبق في السلة', 'بيتطبق حسب البنك والبطاقة')
 OFFERS_MAX_BYTES = 2 * 1024 * 1024
+# the search-index row shape version. tools/build_search.js stamps it, and a manifest whose
+# index predates it is rebuilt once so the category filter finds the audience code.
+INDEX_REV = 'aud1'
 
 
 def num(v):
@@ -1801,11 +1804,16 @@ def main():
             aud_total[_au] += 1
             if _isdisc:
                 aud_disc[_au] += 1
-            for _tbl, _key in ((aud_cat, r_.get('c')), (aud_store, r_.get('s'))):
-                _cell = _tbl.setdefault(_key, {_k: {'total': 0, 'disc': 0} for _k in AUD_KEYS})
-                _cell[_au]['total'] += 1
-                if _isdisc:
-                    _cell[_au]['disc'] += 1
+            _cell = aud_cat.setdefault(r_.get('c'), {_k: {'total': 0, 'disc': 0} for _k in AUD_KEYS})
+            _cell[_au]['total'] += 1
+            if _isdisc:
+                _cell[_au]['disc'] += 1
+            # the store page filters by category too, so its table is nested store -> category
+            _scell = aud_store.setdefault(r_.get('s'), {}).setdefault(
+                r_.get('c'), {_k: {'total': 0, 'disc': 0} for _k in AUD_KEYS})
+            _scell[_au]['total'] += 1
+            if _isdisc:
+                _scell[_au]['disc'] += 1
             offs = r_.get('of')
             if not isinstance(offs, list) or not offs:
                 continue
@@ -1867,15 +1875,21 @@ def main():
     man['counts']['audCat'] = aud_cat
     man['counts']['audStore'] = aud_store
     _abad = []
-    for _tbl, _src, _disc in ((aud_cat, man['counts'].get('cat') or {}, man['counts'].get('catDisc') or {}),
-                              (aud_store, man['counts'].get('store') or {}, man['counts'].get('storeDiscTotal') or {})):
-        for _k, _cell in _tbl.items():
-            if sum(_cell[_a]['total'] for _a in AUD_KEYS) != _src.get(_k):
-                _abad.append(('total', _k))
-            if sum(_cell[_a]['disc'] for _a in AUD_KEYS) != _disc.get(_k):
-                _abad.append(('disc', _k))
+    for _k, _cell in aud_cat.items():
+        if sum(_cell[_a]['total'] for _a in AUD_KEYS) != (man['counts'].get('cat') or {}).get(_k):
+            _abad.append(('cat total', _k))
+        if sum(_cell[_a]['disc'] for _a in AUD_KEYS) != (man['counts'].get('catDisc') or {}).get(_k):
+            _abad.append(('cat disc', _k))
+    for _s, _cats in aud_store.items():
+        for _k, _cell in _cats.items():
+            if sum(_cell[_a]['total'] for _a in AUD_KEYS) != ((man['counts'].get('catStore') or {}).get(_s) or {}).get(_k):
+                _abad.append(('store-cat total', _s, _k))
+            if sum(_cell[_a]['disc'] for _a in AUD_KEYS) != ((man['counts'].get('catStoreDisc') or {}).get(_s) or {}).get(_k):
+                _abad.append(('store-cat disc', _s, _k))
     if sum(man['counts']['audTotal'].values()) != man['total']:
         _abad.append(('global total', man['total']))
+    if sum(man['counts']['audDisc'].values()) != sum((man['counts'].get('storeDiscTotal') or {}).values()):
+        _abad.append(('global disc', sum(man['counts']['audDisc'].values())))
     print('audience:', man['counts']['audTotal'], '| discounted', man['counts']['audDisc'],
           '| table mismatches:', _abad if _abad else 'none')
     print('offer conditions:', of_total, 'rows', dict(of_ty), '| coupon-based', of_coupon)
@@ -2184,7 +2198,8 @@ def main():
     # serve an old price and the app never sees a half-written index. The pair the manifest
     # pointed at before is kept, so nothing that still holds the old name gets a 404.
     idx_ok = None
-    if changes or removals or incoming_rows or vstate.get('_index_pending'):
+    if (changes or removals or incoming_rows or vstate.get('_index_pending')
+            or (man['counts'].get('search') or {}).get('rev') != INDEX_REV):
         left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
         if left_s < INDEX_MIN_LEFT_S:
             print('index rebuild deferred: only %ds left in the job' % int(left_s))
