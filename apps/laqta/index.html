@@ -1191,6 +1191,23 @@ function ofSubCount(k){
   if(t&&OF_WL.indexOf(k)>=0&&typeof t[k]==="number"&&t[k]>0)return t[k];
   return null;
 }
+function ofDiscCount(k){
+  var c=CH&&CH.man&&CH.man.counts;if(!c)return null;
+  if(k==="any")return (typeof c.ofDiscAll==="number")?c.ofDiscAll:null;
+  var t=c.ofDisc;
+  if(t&&OF_WL.indexOf(k)>=0&&typeof t[k]==="number")return t[k];
+  return null;
+}
+function ofSubText(k){
+  var n=ofSubCount(k);if(n===null)return '…';
+  var d=ofDiscCount(k);
+  return lqNum(n)+' عرض متاح'+(d!==null&&d<n?' · '+lqNum(d)+' عرض عليه خصم':'');
+}
+function catDiscSum(){
+  var c=CH&&CH.man&&CH.man.counts;if(!c||!c.catDisc)return null;
+  var s=0,k;for(k in c.catDisc){if(typeof c.catDisc[k]==="number")s+=c.catDisc[k];}
+  return s;
+}
 function ofTotalCount(){
   var c=CH&&CH.man&&CH.man.counts;
   if(!state.store.length&&c&&typeof c.ofTotal==="number"&&c.ofTotal>0)return c.ofTotal;
@@ -1641,9 +1658,16 @@ function refreshList(g){
   g.dirty=0;
 }
 function catSubText(id,list){
+  var ofq=(parseHash().params||{}).of;
+  if(id==="all"&&!state.cmpOnly&&!(state.minDisc>0)&&!state.offOnly&&!ofq&&!state.store.length){
+    var ca=CH&&CH.man&&CH.man.counts;
+    if(!ca||!ca.search||typeof ca.search.n!=="number")return "…";
+    var na=ca.search.n;if(!na)return "";
+    var da=catDiscSum();
+    return lqNum(na)+' عرض متاح'+(da!==null&&da<na?' · '+lqNum(da)+' عرض عليه خصم':'');
+  }
   if(!list||!list.length)return "";
   if(state.cmpOnly)return lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة";
-  var ofq=(parseHash().params||{}).of;
   var allRows=(id!=="all")&&!(state.minDisc>0)&&!state.offOnly&&!ofq;
   if(allRows){
     var c=CH&&CH.man&&CH.man.counts;
@@ -1668,7 +1692,7 @@ function softCat(id,sort){
   var _l=catRows(id),sub=document.querySelector("#view .hrow .sub");
   var _ofq2=(parseHash().params||{}).of;
   if(sub){
-    var txt=_ofq2?((function(){var n=ofSubCount(_ofq2);return n===null?'…':lqNum(n)+' عرض متاح';})()):catSubText(id,_l);
+    var txt=_ofq2?ofSubText(_ofq2):catSubText(id,_l);
     if(txt&&sub.textContent!==txt)sub.textContent=txt;
   }
   PREVCARDS=document.querySelectorAll("#"+SOFTGRID+" .card").length;
@@ -1862,8 +1886,7 @@ function vCat(id,params){
   if(!state.cmpOnly&&CH.man&&!state.store.length&&!state.minDisc&&((_failed&&loadedRows===0)||(!_failed&&claim>=100&&catDone(id)&&loadedRows<claim*0.5)))return loadErrBlock(claim,loadedRows);
   var _fetched=scopeFetched(id);
   var _missN=scopeMissed(id)?1:0;
-  var _ofN=ofq?ofSubCount(ofq):null;
-  var _subN=ofq?(_ofN===null?'…':lqNum(_ofN)+' عرض متاح'):(catSubText(id,list)||(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…')));
+  var _subN=ofq?ofSubText(ofq):(catSubText(id,list)||(_missN?'الأرقام ناقصة':(_fetched?'':'بنجهّز العروض…')));
   var title=(ofq?(ofq==="any"?"عروض بشرط":(OFTY[ofq]?OFTY[ofq].l:"عروض بشرط")):(id==="all"?"كل العروض":(catName[id]||"قسم")));
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(title)+'</h2>'+
     '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(state.cmpOnly?lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة":_subN)+'</span>'+
