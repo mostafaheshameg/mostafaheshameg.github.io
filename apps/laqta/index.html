@@ -1645,11 +1645,18 @@ function catSubText(id,list){
   if(state.cmpOnly)return lqPl(list.length,"منتج واحد","منتجين","منتجات","منتج")+" فيه مقارنة";
   var ofq=(parseHash().params||{}).of;
   var allRows=(id!=="all")&&!(state.minDisc>0)&&!state.offOnly&&!ofq;
-  var n=allRows?countOf(id):list.length;
+  if(allRows){
+    var c=CH&&CH.man&&CH.man.counts;
+    if(!c||!c.cat)return "…";
+    var cn=Number(c.cat[id])||0;
+    if(!cn)return "";
+    var cd=(c.catDisc&&typeof c.catDisc[id]==="number")?c.catDisc[id]:null;
+    return lqNum(cn)+' منتج'+(cd!==null&&cd<cn?' · '+lqNum(cd)+' عرض عليه خصم':'');
+  }
+  var n=list.length;
   if(!n)return "";
   var d=0;
   for(var i=0;i<list.length;i++)if((Number(list[i].pct)||0)>0)d++;
-  if(allRows)return lqNum(n)+' منتج'+(d<n?' · '+lqNum(d)+' عرض عليه خصم':'');
   return lqNum(n)+' عرض متاح'+(d<list.length?' · '+lqNum(d)+' عرض عليه خصم':'');
 }
 function softCat(id,sort){
