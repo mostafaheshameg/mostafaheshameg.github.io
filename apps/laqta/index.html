@@ -930,6 +930,7 @@ var SRC=(function(){try{var v=new URLSearchParams(location.search).get("src");re
 var DSRC=(function(){try{var v=new URLSearchParams(location.search).get("dsrc");if(v)return v;}catch(e){}return SRC.replace(/chunks\/?$/,"dsc");})();
 var CH={man:null,cat:{},busy:{}}, PAGE=20, MAXCARDS=600, GRIDS={}, gridSeq=0, LASTGRID=null, SOFTGRID=null, SOFTKEY=null, PREVCARDS=0, LASTCAT=null;
 function cj(u){return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+function cjv(u){return fetch(u,{cache:"default"}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 function adopt(list){
   var added=[];
   if(window.__lqPerf)window.__lqPerf.chunks++;
@@ -1163,11 +1164,12 @@ function ensureAllDisc(){
   if(CH.sd[k]&&CH.sd[k].started)return;
   var st=CH.sd[k]={total:files.length,done:0,missed:0,started:1};
   var i=0,active=0;
+  var V="?v="+encodeURIComponent((CH.man&&CH.man.updated)||"");
   (function pump(){
-    while(active<4&&i<files.length){
+    while(active<8&&i<files.length){
       active++;
       var f=files[i++];
-      cj(DSRC+"/"+f).catch(function(){return new Promise(function(r){setTimeout(r,400);}).then(function(){return cj(DSRC+"/"+f);});}).then(function(part){
+      cjv(DSRC+"/"+f+V).catch(function(){return new Promise(function(r){setTimeout(r,400);}).then(function(){return cjv(DSRC+"/"+f+V);});}).then(function(part){
         adopt(part);queuePaint();queueRender();
       }).catch(function(){st.missed++;}).then(function(){
         active--;st.done++;
@@ -2000,13 +2002,13 @@ window.__watch=watchToggle;
   cj(SRC+"/manifest.json").then(function(m){
     CH.man=m;
     D={updated:m.updated,cats:m.cats,stores:m.stores,oos:m.oos||[],deals:[]};
+    setTimeout(function(){try{ensureLex();ensureSearchPool();}catch(e){}},0);
     var st=document.getElementById("stamp");
     var _sd2=arDate(D.updated);
     if(st&&_sd2)st.innerHTML='آخر تحديث <b>'+esc(_sd2)+'</b>';
     return cj(SRC+"/"+m.first);
   }).then(function(first){
     adopt(first);paintChips();render();
-    setTimeout(function(){try{ensureLex();ensureSearchPool();}catch(e){}},500);
   }).catch(function(){refreshData(false);});
 })();
 (function(){
