@@ -14,9 +14,9 @@ Last updated: 2026-12-08 12:45 EET (by the agent that ran the 08:00–13:40 shif
 - **`verify_prices.py`** — the scheduled re-verifier. Workflow `laqta verify prices` (`.github/workflows/laqta-deals.yml`, `cron */25`, job `timeout-minutes: 20`, concurrency group `laqta-verify`, `cancel-in-progress: false`).
   - Reads a rotating slice of product pages, rewrites **only** the rows whose price really changed, then rebuilds: `chunks/<c>.json`, `dsc/<store>-<n>.json`, `idx.json`, the manifest counts, `grp/*.json` member prices, `gidx.json`, and — when a price moved — the search index via `tools/build_search.js`.
   - Rules baked in: a failed read changes nothing; a removal needs two separate runs to agree (404 twice); `pct` is always recomputed from the two real prices; a marketplace page is read offer by offer.
-  - Env knobs: `LAQTA_BUDGET` (rows per round, default 380), `LAQTA_MIN_GAP` (seconds between one worker's own requests, default 2.5), `LAQTA_DEADLINE_MIN` (default 14; the job dies at 20), `LAQTA_FRESH_H` (a row read inside this window is not queued again, default 6 h), `LAQTA_WORKERS` (default 6), `LAQTA_JUMIA_PAUSE_UNTIL`, `LAQTA_CACHE` (per-attempt result cache, default `/tmp/laqta_verify_cache.json`).
+  - Env knobs: `LAQTA_BUDGET` (rows per round, default 380), `LAQTA_MIN_GAP` (seconds between one worker's own requests, default 2.5), `LAQTA_DEADLINE_MIN` (default 14; the job dies at 20), `LAQTA_FRESH_H` (a row read inside this window is not queued again, default 6 h), `LAQTA_WORKERS` (default 6), `LAQTA_JUMIA_PAUSE_UNTIL`, `LAQTA_CACHE` (per-attempt result cache, default `/tmp/laqta_verify_cache.json`), `LAQTA_JOB_BUDGET_MIN` (default 20, must match the workflow's `timeout-minutes`), `LAQTA_RETRY_MIN_LEFT` (default 5; see the retry note below).
   - State in `apps/laqta/verify_state.json`: per-store rotation counters, `_read` (id → last usable read, pruned to ~7 h), `_oos` (404 counter per id). It is committed by the workflow.
-  - The workflow retries once: on a rejected push it does `git reset --hard origin/main` and re-runs the script. The `/tmp` cache means the retry re-applies results instead of re-reading pages. Do not push your own commits to `main` while a run is in flight — that is what makes the push get rejected (this cost two whole rounds on 2026-12-08).
+  - The workflow retries once: on a rejected push it does `git reset --hard origin/main` and re-runs the script. Each attempt picks its own reading clock (`plan_clock()`): the `/tmp` cache keeps the job's start as `job_t0`, and a retry that still has more than `LAQTA_RETRY_MIN_LEFT` (5) minutes of the 20-minute job left gets a fresh `t0` and reads again, with the deadline capped so two minutes remain to commit, rebuild the index and push. A later retry keeps the first clock and only re-applies the cached reads. Without this, a retry after a first attempt that ran to the 14-minute deadline would push cached results and read nothing: that is what happened on run 48042291314, whose attempt 2 logged `workers 1` and only amazon's 136 cached rows. Do not push your own commits to `main` while a run is in flight — that is what makes the push get rejected (this cost two whole rounds on 2026-12-08).
 - **`build_search.js`** — builds the search index from the dsc shards. Writes `match-<tag>.json` (word → delta-encoded `row*3+pos`; pos 0 first title word, 1 other title word, 2 category name only) and `rows-<tag>.json` (`{s:[stores], c:[catIds], r:[[pct,storeIdx,catIdx,price]], i:[ids]}`), then stamps `counts.search` (merging, never replacing other keys) and keeps the current + previous pair so an old name never 404s. Needs `LAQTA_UP=<chunks dir>` and `LAQTA_DSC=<dsc dir>`. Tag = digits of `manifest.updated` plus `$REV`.
 - **`search_core.js`** — exact copies of the studio's `norm` / `SYN` / `LEX` / `refSearch` / `idxSearch`, so the index can be tested against the shard path. Used by `build_search.js` and the tests.
 - **`test_search.js`** — compares `refSearch` (shard path) against `idxSearch` (index path) for the words you pass; needs `/tmp/lex_live.json` (fetched from `apps/laqta/ar/lex.json`). Acceptance used so far: same count and same top-3 for every word.
@@ -94,9 +94,9 @@ Last updated: 2026-12-08 12:45 EET (by the agent that ran the 08:00–13:40 shif
 
 ## First thing the next agent does: prove the automatic round works
 
-The parallel version has been on `main` since 2026-12-08 12:32 EET and **no scheduled run has exercised it yet**. Do this before anything else, in order:
+The parallel version is proven end to end: run **48042291314** (2026-12-08 12:41 to 12:56 EET) completed and pushed commit `670e0e31` on attempt 2, rebuilding the index and stamping `counts.search` in the same commit. Do this before anything else, in order:
 
-1. `GET /repos/mostafaheshameg/mostafaheshameg.github.io/actions/workflows/444085111/runs?per_page=5` and note the newest `created_at`, `status`, `conclusion`, `head_sha`. If the newest run is older than 12:32 EET on 2026-12-08, the schedule has not fired yet (GitHub delays `cron */25` a lot; gaps of 80+ minutes have been seen). Do not dispatch a run of your own while the queue is empty — a dispatch plus a scheduled run compete for the same concurrency group `laqta-verify`.
+1. `GET /repos/mostafaheshameg/mostafaheshameg.github.io/actions/workflows/444085111/runs?per_page=5` and note the newest `created_at`, `status`, `conclusion`, `head_sha`. If the newest run is older than 13:00 EET on 2026-12-08, the schedule has not fired yet (GitHub delays `cron */25` a lot; gaps of 80+ minutes have been seen). Do not dispatch a run of your own while the queue is empty — a dispatch plus a scheduled run compete for the same concurrency group `laqta-verify`.
 2. When a run exists, download its log: `GET .../actions/runs/<id>/logs` (a zip; if the request comes back without a body the run is still in progress). Inside, read `verify/4_Re-verify prices and commit.txt`.
 3. Look for these lines, in this order:
    - `jobs N {store: count}` — the queue.
@@ -104,9 +104,9 @@ The parallel version has been on `main` since 2026-12-08 12:32 EET and **no sche
    - the per-store JSON: `checked / same / changed / no_price / failed / ratelimited`.
    - `deadline reached, stopping early` — the round ran out of `LAQTA_DEADLINE_MIN`.
    - `index rebuild rc=0 ... written <tag>` — only printed when a price actually changed.
-   - `applied changes N removed M total T`.
+   - `applied changes N removed M loaded L total T` — the invariant is `L - M == T`; see the removal check below.
    - `pushed on attempt 1|2` (good) or `push rejected twice - stopping` (bad: someone else pushed during the run).
-4. If it pushed, confirm on Pages: `chunks/manifest.json` `updated` moved, `total` is sane (53,878 unless rows were added), and if `counts.search` exists then `match`/`rows`/`quick` names all answer 200.
+4. If it pushed, confirm on Pages: `chunks/manifest.json` `updated` moved, `total` is sane (59,453 at 2026-12-08 12:55 EET; take the current number from the manifest, another agent may have added rows), and the `counts.search` names (`match`, `rows`, `pool`) all answer 200.
 5. If the run was `cancelled` at ~20 minutes, the job timeout fired: lower `LAQTA_BUDGET` or raise nothing and check which store burned the time.
 6. Never push to `main` while a run is in flight. A rejected push costs the whole round; this happened twice on 2026-12-08.
 
@@ -136,9 +136,28 @@ So at this sample size the finer unit buys nothing: the 2.5 s per-worker gap dom
   - `workers 6 elapsed Xs` — the parallel phase.
   - `{...}` per-store `checked / same / changed / no_price / failed`.
   - `index rebuild rc=0 ... written <tag>` — the index rebuild worked.
-  - `applied changes N removed M total T`, then `pushed on attempt 1|2` or `push rejected twice - stopping`.
+  - `applied changes N removed M loaded L total T` (invariant `L - M == T`), then `pushed on attempt 1|2` or `push rejected twice - stopping`.
   - `deadline reached, stopping early` means the round ran out of time: check `LAQTA_BUDGET` and whether a store is burning the budget.
 - `cancelled` at ~20 minutes means the job timeout fired; `failure` with `push rejected twice` means the remote kept moving under it.
+
+## Check that a round removed nothing it should not have
+
+A round that only moves prices must leave the row count exactly where it was. Two checks, both cheap:
+
+1. **In the round's own log** (`verify/4_Re-verify prices and commit.txt`), the last line is
+   `applied changes N removed M loaded L total T`. The invariant is **`L - M == T`**. If the line
+   ends with `(loaded - removed must equal total)`, the script itself dropped or duplicated a row:
+   stop and read the chunk-writing part before the next push.
+2. **On the commit**, compare the manifest total before and after:
+   `git show <sha>:apps/laqta/chunks/manifest.json | jq .counts.total` and the same for `<sha>^`.
+   If the round logged `removed 0` and no other agent pushed in that window, the two numbers must be
+   **equal**. If they differ, the difference must come from rows another agent added (new ids only,
+   e.g. shorouk and unionaire on 2026-12-08) — the after-total must never be *smaller*. A smaller
+   after-total with `removed 0` in the log means a chunk file was rewritten with rows missing:
+   restore from the parent commit and investigate before anything else.
+
+Removals are gated: a row leaves only when two separate rounds answer 404 for it
+(`gone_candidate`, then `gone` on the next round), so one flaky page can never delete a row.
 
 ## Deploy notes
 

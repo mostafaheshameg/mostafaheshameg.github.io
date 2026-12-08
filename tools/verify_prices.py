@@ -24,6 +24,9 @@ CH = os.path.join(APP, 'chunks')
 BUDGET = int(os.environ.get('LAQTA_BUDGET', '380'))
 MIN_GAP = float(os.environ.get('LAQTA_MIN_GAP', '2.5'))   # seconds between requests, never faster
 DEADLINE_MIN = float(os.environ.get('LAQTA_DEADLINE_MIN', '14'))  # stop before the job timeout
+JOB_BUDGET_MIN = float(os.environ.get('LAQTA_JOB_BUDGET_MIN', '20'))  # the workflow's timeout-minutes
+RETRY_MIN_LEFT = float(os.environ.get('LAQTA_RETRY_MIN_LEFT', '5'))   # a retry later than this keeps the first clock
+PROC_T0 = time.time()          # this process's start, used to tell a first attempt from a retry
 FRESH_H = float(os.environ.get('LAQTA_FRESH_H', '6'))      # a row this fresh is not re-read
 # one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
 # only costs its own time instead of holding up the whole round
@@ -150,6 +153,34 @@ def read_price(store, body, url, old):
     return None
 
 
+def plan_clock(cache, proc_t0):
+    """Pick this process's reading clock.
+
+    A rejected push makes the workflow reset to origin/main and run the script again inside
+    the same job. The cache then still holds the first attempt's t0, so the deadline has
+    already passed and the retry would push cached reads without fetching a single page.
+    If the job still has more than RETRY_MIN_LEFT minutes, the retry starts its own clock;
+    a later retry keeps the first clock and only re-applies what was already read.
+    """
+    if 'job_t0' not in cache:
+        cache['job_t0'] = proc_t0
+        cache['t0'] = proc_t0
+        return 'first attempt'
+    left = (cache['job_t0'] + JOB_BUDGET_MIN * 60 - proc_t0) / 60.0
+    if cache['t0'] >= proc_t0 - 30:
+        return 'first attempt, clock already set'
+    if left > RETRY_MIN_LEFT:
+        cache['t0'] = proc_t0
+        cache['retry'] = int(cache.get('retry', 0)) + 1
+        return 'retry with %.1f min left in the job: fresh clock, reading again' % left
+    return 'retry with %.1f min left in the job: keeping the first clock, re-applying cached reads' % left
+
+
+def reading_deadline(cache):
+    # never read past the job's own end: leave two minutes to commit, rebuild the index and push
+    return min(cache['t0'] + DEADLINE_MIN * 60, cache['job_t0'] + JOB_BUDGET_MIN * 60 - 120)
+
+
 def main():
     man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
     chunks = {}
@@ -159,6 +190,7 @@ def main():
         chunks[c['f']] = d
         for r in d:
             rows[r['id']] = (c['f'], r)
+    loaded = len(rows)
     state_path = os.path.join(APP, 'verify_state.json')
     vstate = json.load(open(state_path, encoding='utf-8')) if os.path.exists(state_path) else {}
     # oos_state.json is not in the workflow's commit paths, so the 404 counter lives in
@@ -203,7 +235,7 @@ def main():
         except Exception:
             cache = {}
     cres = cache.setdefault('res', {})
-    cache.setdefault('t0', time.time())
+    print('clock:', plan_clock(cache, PROC_T0))
 
     def stamp_age_h(r):
         v = r.get('v')
@@ -268,7 +300,7 @@ def main():
 
     stats = collections.defaultdict(collections.Counter)
     changes, removals = [], []
-    deadline = cache['t0'] + DEADLINE_MIN * 60
+    deadline = reading_deadline(cache)
     lock = threading.Lock()
     for rid, res in list(cres.items()):
         if rid not in rows:
@@ -585,7 +617,9 @@ def main():
     json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total,
                'index_rebuilt': idx_ok},
               open(os.path.join(APP, 'bump_request.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    print('applied changes', len(changes), 'removed', len(removals), 'total', total)
+    print('applied changes', len(changes), 'removed', len(removals),
+          'loaded', loaded, 'total', total,
+          '(loaded - removed must equal total)' if loaded - len(removals) != total else '')
     return 0
 
 
