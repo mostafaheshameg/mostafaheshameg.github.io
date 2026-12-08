@@ -31,7 +31,12 @@ const sz=s=>[Buffer.byteLength(s),zlib.gzipSync(s).length,zlib.brotliCompressSyn
 console.log('rows',deals.length,'words',Object.keys(match).length,'match raw/gz/br',sz(mj),'rows raw/gz/br',sz(rj));
 module.exports={deals,match,rows,catName,catIds,stores,tag,mj,rj};
 if(process.argv.includes('--write')){
-  fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\.json$/.test(f)&&f!=='match-'+tag+'.json'&&f!=='rows-'+tag+'.json').forEach(f=>fs.unlinkSync(UP+'/'+f));
+  const keep=new Set(['match-'+tag+'.json','rows-'+tag+'.json']);
+  const prev=man.counts.search||{};
+  if(!prev.match){const old=fs.readdirSync(UP).filter(f=>/^match-\d+\w*\.json$/.test(f)).sort();if(old.length)keep.add(old[old.length-1]);}
+  if(!prev.rows){const old=fs.readdirSync(UP).filter(f=>/^rows-\d+\w*\.json$/.test(f)).sort();if(old.length)keep.add(old[old.length-1]);}
+  [prev.match,prev.rows].forEach(f=>{if(f)keep.add(f);});
+  fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
   if(!process.argv.includes('--nostamp')){man.counts.search={match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length};
   fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));}
