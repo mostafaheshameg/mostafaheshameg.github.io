@@ -39,6 +39,12 @@ FRESH_H = float(os.environ.get('LAQTA_FRESH_H', '6'))      # a row this fresh is
 STALE_MARK_DAYS = float(os.environ.get('LAQTA_STALE_MARK_DAYS', '7'))
 STALE_LIST_DAYS = float(os.environ.get('LAQTA_STALE_LIST_DAYS', '14'))
 NO_TS_AGE_DAYS = 8.0        # no timestamp at all: stale from day one, still listed
+
+# Amazon is read by its own hourly trickle. When that reader stays broken longer than this,
+# its rows stop being offers: a price nobody could confirm does not belong in a discount
+# section, where being wrong costs more than being absent. They stay in the catalogue and
+# in search, and the queue already puts the oldest-checked rows first.
+AMZ_UNCONFIRMED_H = float(os.environ.get('LAQTA_AMZ_UNCONFIRMED_H', '24'))
 # one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
 # only costs its own time instead of holding up the whole round
 WORKERS = int(os.environ.get('LAQTA_WORKERS', '6'))
@@ -1091,6 +1097,23 @@ def main():
         print('discount integrity: fixed pct', fixed_pct, 'dropped fake discounts', dropped_disc,
               'of', disc_rows, 'claims,', no_pct, 'rows carry no pct')
 
+    # an Amazon price that could not be confirmed for too long is flagged, not deleted:
+    # the flag keeps it out of the discount sections until the trickle reads it again
+    uc_n = 0
+    uc_now = datetime.now(timezone.utc)
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            if str(r_.get('s')) != 'amazon' or is_bank(r_):
+                continue
+            a_ = row_age_days(r_, uc_now)
+            want_uc = 1 if (a_ is None or a_ * 24.0 > AMZ_UNCONFIRMED_H) else 0
+            if want_uc and not r_.get('uc'):
+                r_['uc'] = 1
+                touched.add(fn_)
+            elif not want_uc and r_.get('uc'):
+                r_.pop('uc', None)
+                touched.add(fn_)
+
     # a bank / instalment offer whose end date has passed is not an offer any more: the row
     # leaves the catalogue on the next rebuild instead of sitting in the app as if it still runs
     bank_expired = 0
@@ -1135,6 +1158,7 @@ def main():
     stale7 = 0; stale14 = 0; no_ts = 0; now_utc = datetime.now(timezone.utc)
     extra_n = 0; extraStore = collections.Counter()
     bank_n = 0; bankStore = collections.Counter()
+    uc_n = 0
     for c in man['chunks']:
         d = chunks[c['f']]
         c['n'] = len(d)
@@ -1147,6 +1171,10 @@ def main():
                 # a bank offer has no price to age, so it gets no «آخر تأكيد» mark, never
                 # reaches a discount band and is counted on its own line instead
                 bank_n += 1; bankStore[s] += 1
+                plain += 1; plainStore[s] += 1
+                continue
+            if r.get('uc'):
+                uc_n += 1
                 plain += 1; plainStore[s] += 1
                 continue
             age = row_age_days(r, now_utc)
@@ -1196,6 +1224,8 @@ def main():
     print('extra field', extra_n, 'rows', dict(extraStore))
     man['counts']['bank'] = {'total': bank_n, 'store': dict(bankStore), 'expiredRemoved': bank_expired}
     print('bank offers', bank_n, dict(bankStore), 'expired removed', bank_expired)
+    man['counts']['unconfirmed'] = uc_n
+    print('unconfirmed prices (kept in the catalogue, out of the discount sections):', uc_n)
     man['counts']['stale7d'] = stale7
     man['counts']['stale14d'] = stale14
     man['counts']['noTs'] = no_ts
@@ -1209,7 +1239,7 @@ def main():
     for c in man['chunks']:
         for r in chunks[c['f']]:
             o, p = r.get('o'), r.get('p')
-            if o and p and not is_bank(r) and float(o) > float(p):
+            if o and p and not is_bank(r) and not r.get('uc') and float(o) > float(p):
                 a_ = row_age_days(r, now_utc)
                 if a_ is not None and a_ > STALE_LIST_DAYS:
                     continue        # stale rows leave the lists and the search index

@@ -320,3 +320,26 @@ elsewhere and its rows arrive as `apps/laqta/incoming/*.json`. `ingest_incoming(
   price inside it can never overwrite a newer one on a later round;
 - the merge rides the same commit as prices, shards, manifest and index (`incoming_rows`
   triggers the index rebuild and the snapshot).
+
+## Amazon: self-explaining runs and the unconfirmed rule (2026-12-08 14:32 EET)
+
+**`amz_last.json`** — the trickle writes a status file on every attempt:
+`{at, queued, tried, stats:{http503,…}, prices, oos, stop, first_error}`. `stats` counts every
+outcome the run saw (http codes, `ok`, `oos`, `noprice`, `blocked`), `stop` says why it stopped
+(«throttled at row 0», «done»), and `first_error` keeps the first failed read verbatim. A failed
+run now leaves its own explanation in the repo instead of only in a log that needs a token.
+The workflow commits the file with the deltas and prints it before pushing.
+
+**Unconfirmed prices** — when the Amazon reader has not confirmed a row for
+`LAQTA_AMZ_UNCONFIRMED_H` hours (default 24), the row is flagged `uc: 1`:
+
+- it leaves the `dsc` shards, so it disappears from «أعلى الخصومات» and the discount sections;
+- it stays in the catalogue, in the chunks, in search and on its own product page;
+- it counts as a plain price in `counts.plain`, so `total - plain = n` still holds, and it is
+  counted in `counts.unconfirmed`;
+- a successful read clears the flag on the next round;
+- the trickle's queue already takes the oldest-checked rows first, so unconfirmed rows are the
+  first ones it tries.
+
+A price nobody could confirm does not belong in a discount section, where being wrong costs
+more than being absent.
