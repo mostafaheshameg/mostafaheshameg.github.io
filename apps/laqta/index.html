@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{appearance:none;-webkit-appearance:none;display:none}
 :root{
 --bg:#f5f3ef;--card:#fff;--ink:#121615;--ink2:#5b6562;--ink3:#8a9390;--line:#e5e2db;
 --accent:#0f766e;--accent-soft:#e2f1ee;--deal:#d81b4a;--deal-soft:#fde8ee;
@@ -117,8 +118,8 @@ main{min-height:60vh}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);content-visibility:auto;contain-intrinsic-size:auto 273px}
-.card .imgw{position:relative;aspect-ratio:1/1;background:#fff;overflow:hidden}
-@media (prefers-color-scheme:dark){.card .imgw{background:#f7f7f5}}
+.card .imgw{position:relative;aspect-ratio:1/1;background:#ecebe7;overflow:hidden}
+@media (prefers-color-scheme:dark){.card .imgw{background:#1c2026}}
 .card .imgw img{width:100%;height:100%;object-fit:contain;padding:8px;transition:transform .25s}
 .card:active .imgw img{transform:scale(.97)}
 .card .imgw .ph2{position:absolute;inset:0;display:grid;place-items:center;color:#c9cdcb;font-size:12px}
@@ -261,7 +262,7 @@ header.top{background:rgba(13,16,19,.9)}
 .dline .go2{margin-inline-start:auto;color:var(--accent);font-weight:800;font-size:11.5px;white-space:nowrap}
 .discwrap.flash .in{box-shadow:0 0 0 2px var(--ink2) inset}
 .card{border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:none}
-.card .imgw{background:#f7f7f5}
+.card .imgw{background:#ecebe7}
 .badge{background:rgba(13,16,19,.86);border:1px solid rgba(255,255,255,.26);color:#fff;font-weight:800;font-size:10.5px;border-radius:9px;padding:3px 7px;box-shadow:none;letter-spacing:0}
 .badge-plain{background:rgba(255,255,255,.92);color:#0d1013;border-color:transparent}
 .packchip{position:absolute;bottom:7px;inset-inline-start:7px;z-index:2;background:rgba(255,255,255,.94);color:#0d1013;font-size:9.5px;font-weight:700;border-radius:6px;padding:2px 6px}
@@ -339,6 +340,7 @@ header.top{background:rgba(13,16,19,.9)}
 .skel i:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--line),transparent);animation:skl 1.1s linear infinite}
 @keyframes skl{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.skel i:after{animation:none}}
+@media (prefers-color-scheme:dark){.card .imgw{background:#1c2026}}
 </style>
 </head>
 <body>
@@ -1836,9 +1838,50 @@ function vOffer(id){
   else h+='<div class="legal" style="margin-top:14px">المنتجات اللي على العرض هتظهر هنا أول ما تتوفر.</div>';
   return h;
 }
+var PREVIEW_N=2000, PREVIEW_MS=2500, MSQP={q:"",t0:0,on:0,timer:0};
+function previewSearch(q){
+  var toks=norm(q).split(" ").filter(Boolean);
+  if(!toks.length)return [];
+  var lim=Math.min(D.deals.length,PREVIEW_N), out=[];
+  for(var i=0;i<lim;i++){
+    var d=D.deals[i], t=(d.t||""), ok=true;
+    for(var j=0;j<toks.length;j++){ if(t.indexOf(toks[j])<0){ok=false;break;} }
+    if(ok)out.push(d);
+  }
+  return out;
+}
+var STL={};
+function loadStoreDeals(id){
+  if(STL[id])return;
+  STL[id]=1;
+  var sp=null; try{sp=midxSpec();}catch(e){}
+  var pool=(sp&&sp.pool)||[];
+  var files=pool.filter(function(f){return String(f).indexOf(id+"-")===0;});
+  if(!files.length){STL[id]=2;return;}
+  var i=0,active=0;
+  (function pump(){
+    while(active<4&&i<files.length){
+      active++;
+      var f=files[i++];
+      cj(SRC+"/"+f).then(function(p){try{adopt(p);}catch(e){}})
+        .catch(function(){})
+        .then(function(){active--; if(i<files.length)pump(); else {STL[id]=2;render();} });
+    }
+  })();
+}
 function vStore(id){
   var list=D.deals.filter(function(d){return d.s===id;});
-  if(!list.length)return empty("المتجر مش موجود","","<a class=\"btn-ghost\" href=\"#/stores\">المتاجر</a>");
+  if(!list.length&&!storeName[id])return empty("المتجر مش موجود","","<a class=\"btn-ghost\" href=\"#/stores\">المتاجر</a>");
+  if(!list.length){
+    loadOffers();
+    loadStoreDeals(id);
+    var ofs0=offerList(id);
+    var sec0=ofs0.length?('<section class="sec"><div class="sec-h"><h2>عروض إضافية</h2><span class="sub">'+ofs0.length+'</span></div><div class="ofrow">'+ofs0.map(offerCard).join("")+'</div></section>'):'';
+    var cnt=(CH.man&&CH.man.counts&&CH.man.counts.store&&CH.man.counts.store[id])||0;
+    return '<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">'+esc(storeName[id])+'</h2>'+
+      '<span class="sub" style="font-size:12px;color:var(--ink2)">'+(cnt?cnt+' عرض':'…')+'</span></div>'+sec0+
+      (STL[id]===2?'<div class="legal" style="margin-top:14px">مفيش عروض متاحة من المتجر ده دلوقتي.</div>':'<div class="grid" style="margin-top:14px">'+new Array(7).join()+'<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>');
+  }
   var s={n:storeName[id]||id};
   loadOffers();
   var ofs=offerList(id);
@@ -1864,18 +1907,29 @@ function searchPoolBusy(){
   if(s2)return !(s2.started&&s2.done>=s2.total);
   return !catFetched("all");
 }
-var SQ={q:'',t:0,tm:0};
+var SQ={q:'',t:0,tm:0,chunk:0,cache:null,cacheQ:''};
+function searchChunked(q,cb){
+  var toks=norm(q).split(" ").filter(Boolean);
+  if(!toks.length){cb([]);return;}
+  var out=[],i=0,STEP=1200;
+  (function step(){
+    var end=Math.min(i+STEP,D.deals.length);
+    for(;i<end;i++){
+      var d=D.deals[i]; if(!(d.pct>0))continue;
+      var t=(d.t||""),ok=true;
+      for(var j=0;j<toks.length;j++){ if(t.indexOf(toks[j])<0){ok=false;break;} }
+      if(ok&&passStore(d))out.push(d);
+    }
+    if(i<D.deals.length)setTimeout(step,0); else cb(out);
+  })();
+}
 function sqWatch(q){
   if(SQ.tm)return;
   SQ.tm=setInterval(function(){
     if(SQ.q!==q||parseHash().seg[0]!=="search"){clearInterval(SQ.tm);SQ.tm=0;return;}
-    if(midxSpec()&&MIDX&&!MIDXFAIL){clearInterval(SQ.tm);SQ.tm=0;render();return;}
+    if(midxSpec()&&MIDX&&!MIDXFAIL){clearInterval(SQ.tm);SQ.tm=0;try{render();}catch(e){}return;}
     if(searchPoolBusy()||(LEXBUSY&&!LEX))return;
-    clearInterval(SQ.tm);SQ.tm=0;
-    var l=search(q).filter(function(d){return d.pct>0;}).filter(passStore);
-    var sub=document.querySelector("#view .hrow .sub");
-    if(sub){sub.textContent=(midxSpec()&&!MIDX&&!MIDXFAIL)?'…':(l.length+' عرض');sub.removeAttribute("data-qwait");}
-    else render();
+    clearInterval(SQ.tm);SQ.tm=0;try{render();}catch(e){}
   },600);
 }
 
@@ -1900,14 +1954,19 @@ function vSearchIdx(q,sp){
   if(!MIDX||MIDXFAIL){
     loadQuick();
     try{ loadMidx(); }catch(e){}
-    var poolOut=null;
-    try{ poolOut=vSearch(q); }catch(e){ poolOut=null; }
-    if(poolOut){
-      if(!MIDXFAIL)poolOut=poolOut.replace(/(<span class="sub"[^>]*>)[^<]*(<\/span>)/,'$1…$2');
-      return poolOut;
+    if(MSQP.q!==q){ MSQP.q=q; MSQP.t0=Date.now(); MSQP.on=0; }
+    if(!MIDXFAIL&&!MSQP.on&&!MSQP.timer){
+      MSQP.timer=setTimeout(function(){ MSQP.timer=0; if((!MIDX||MIDXFAIL)&&parseHash().seg[0]==="search"&&MSQP.q===q){ MSQP.on=1; try{render();}catch(e){} } },PREVIEW_MS);
     }
-    return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
-      '<span class="sub" style="font-size:12px;color:var(--ink2)">…</span></div>'+skel(4);
+    var head='<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>';
+    if(MIDXFAIL)return vSearch(q);
+    if(MSQP.on){
+      var pv=previewSearch(q);
+      var note=MIDXFAIL?('معاينة من أول '+PREVIEW_N+' عرض — الفهرس مش متاح'):'معاينة — لسه بنكمّل التحميل';
+      return head+'<span class="sub" style="font-size:12px;color:var(--ink2)">'+note+'</span></div>'+
+        (pv.length?grid(sortDeals(pv,"pct").slice(0,20)):'<div class="legal" style="margin-top:14px">مفيش نتايج في المعاينة لحد دلوقتي.</div>');
+    }
+    return head+'<span class="sub" style="font-size:12px;color:var(--ink2)">…</span></div>'+skel(4);
   }
   var ixs=null;
   try{ ixs=mSearch(q); }catch(e){ ixs=null; }
@@ -1939,22 +1998,41 @@ function vSearch(q){
   ensureLex();
   var _sp=midxSpec();
   if(_sp){loadMidx();}
-  if(_sp&&MIDX&&!MIDXFAIL)return vSearchIdx(q,_sp);
+  if(_sp&&!MIDXFAIL)return vSearchIdx(q,_sp);
   ensureSearchPool();
-  var list=search(q).filter(function(d){return d.pct>0;}).filter(passStore);
   if(!q.trim())return empty("اكتب اللي بتدور عليه","مثلاً: أرز، حفاضات، سماعات، غسالة.","");
   var _busy=searchPoolBusy(), _lexB=(LEXBUSY&&!LEX);
-  if(SQ.q!==q){SQ.q=q;SQ.t=performance.now();if(SQ.tm){clearInterval(SQ.tm);SQ.tm=0;}}
-  var _ready=!_busy&&!_lexB;
-  var _num=_ready?(list.length+' عرض'):'';
-  if(!_ready)sqWatch(q);else if(SQ.tm){clearInterval(SQ.tm);SQ.tm=0;}
-  var _wait='<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">بندوّر على «'+esc(q)+'»</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+(LEXBUSY&&!LEX?'بنجهّز المرادفات…':'لسه بنحمّل العروض…')+'</span></div>'+skel(4);
-  if(!list.length&&!_num)return _wait;
-  LASTCAT=null;
-  if(!list.length)return empty("مفيش نتايج لـ«"+esc(q)+"»","جرّب كلمة أقصر أو من القسم.","<a class=\"btn-ghost\" href=\"#/\">كل العروض</a>");
-  return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
-    (_num?'<span class="sub" style="font-size:12px;color:var(--ink2)">'+_num+'</span>':'<span class="sub" data-qwait="1" style="font-size:12px;color:var(--ink2)"></span>')+'</div>'+grid(list);
+  if(SQ.q!==q){SQ.q=q;SQ.t=performance.now();if(SQ.tm){clearInterval(SQ.tm);SQ.tm=0;} SQ.cache=null; SQ.cacheQ='';}
+  if(_busy||_lexB){
+    sqWatch(q);
+    if(MSQP.q!==q){MSQP.q=q;MSQP.on=0;}
+    if(!MSQP.on&&!MSQP.timer){
+      MSQP.timer=setTimeout(function(){MSQP.timer=0;if(parseHash().seg[0]==="search"&&MSQP.q===q&&SQ.q===q){MSQP.on=1;try{render();}catch(e){}}},PREVIEW_MS);
+    }
+    if(MSQP.on){
+      var pv=previewSearch(q);
+      return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2><span class="sub" style="font-size:12px;color:var(--ink2)">معاينة — لسه بنكمّل التحميل</span></div>'+
+        (pv.length?grid(sortDeals(pv,"pct").slice(0,20)):'<div class="legal" style="margin-top:14px">مفيش نتايج في المعاينة لحد دلوقتي.</div>');
+    }
+    return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">بندوّر على «'+esc(q)+'»</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+( _lexB?'بنجهّز المرادفات…':'لسه بنحمّل العروض…')+'</span></div>'+skel(4);
+  }
+  if(SQ.cacheQ!==q&&!SQ.chunk){
+    SQ.chunk=1;
+    searchChunked(q,function(res){
+      SQ.chunk=0;
+      if(SQ.q!==q||parseHash().seg[0]!=="search")return;
+      SQ.cache=res; SQ.cacheQ=q; LASTCAT=null; try{render();}catch(e){}
+    });
+  }
+  var head='<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>';
+  if(SQ.cacheQ===q){
+    var list=SQ.cache||[];
+    if(!list.length)return empty("مفيش نتايج لـ«"+esc(q)+"»","جرّب كلمة أقصر أو من القسم.","<a class=\"btn-ghost\" href=\"#/\">كل العروض</a>");
+    return head+'<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>'+grid(list);
+  }
+  return head+'<span class="sub" style="font-size:12px;color:var(--ink2)">…</span></div>'+skel(4);
 }
+
 function vCoupons(){
   var list=(window.COUPONS||[]).filter(function(c){return !c.until||Date.parse(c.until)>Date.now();});
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">كوبونات وعروض حصرية</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' كود</span></div>';
