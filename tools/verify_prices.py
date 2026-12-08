@@ -139,6 +139,25 @@ OF_QTY = (re.compile(r'عرض\s*[\u0600-\u06FF\s]{0,8}\d+\s*\+\s*\d+'),
 OF_SPEC = re.compile(r'\s*(?:جرام|جم\b|GB|RAM|مل|لتر|وات|كجم|مم|سم|بوصة|شهر|شهور)', re.I)
 
 
+# a group compares one product across stores: two members whose titles name different kinds of
+# thing (a cartridge and the printer it fits) are not the same product at a better price
+GROUP_WORDS = {
+    'ink': ('حبر', 'كارتريدج', 'خرطوشة', 'خرطوشه', 'تونر', 'ink', 'cartridge', 'toner'),
+    'printer': ('طابعة', 'طابعه', 'printer'),
+    'battery': ('بطارية', 'بطاريات', 'battery', 'batteries'),
+    'charger': ('شاحن', 'charger'),
+    'case': ('جراب', 'كفر', 'case', 'cover'),
+}
+GROUP_CLASHES = (('ink', 'printer'), ('battery', 'charger'))
+GROUP_MAX_SPREAD = None     # type rule only: a wide gap between two stores is a real offer, not a wrong match
+
+
+def title_kinds(title):
+    """Which kinds of thing a title names, for the group guards above."""
+    t_ = str(title or '').lower()
+    return {k for k, ws in GROUP_WORDS.items() if any(w in t_ for w in ws)}
+
+
 def derive_of(row):
     """The condition badges a row's own data already proves, when the reader sent none.
 
@@ -1510,6 +1529,23 @@ def main():
     # the app shows this string as Cairo time; the runner is UTC, so build it from UTC+2
     man['updated'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
     man['counts']['cat'] = dict(cat); man['counts']['store'] = dict(store)
+    # the store list the app builds its filter from must be the stores the shards actually hold:
+    # a list written once leaves every store added later invisible in the filter
+    known = {x['id']: x for x in (man.get('stores') or []) if isinstance(x, dict) and x.get('id')}
+    added = {'spinneys': ('سبينس', 'https://www.spinneys.com', '#0a6b3d'),
+             'carrefour': ('كارفور', 'https://www.carrefouregypt.com', '#004e9e'),
+             'kenzz': ('كنز', 'https://kenzz.com', '#0f766e')}
+    stores_out = []
+    for s_ in sorted(store):
+        m_ = dict(known.get(s_) or {})
+        if not m_:
+            nm, u_, col = added.get(s_, (s_, '', '#334155'))
+            m_ = {'id': s_, 'n': nm, 'sn': nm, 'u': u_, 'c': col}
+        m_['id'] = s_
+        m_['count'] = store[s_]
+        stores_out.append(m_)
+    man['stores'] = stores_out
+    print('store list', len(stores_out), 'stores | counts', len(store), 'stores')
     man['counts']['catDisc'] = dict(catDisc)
     man['counts']['catStoreDisc'] = {k: dict(v) for k, v in catStoreDisc.items()}
     sc = collections.defaultdict(list)
@@ -1613,6 +1649,30 @@ def main():
     for f in sorted(glob.glob(os.path.join(APP, 'grp', '*.json'))):
         g = json.load(open(f, encoding='utf-8'))
         ch = False
+        # the group must still be one product: a kind clash splits it, so the app never prints
+        # «أرخص من التاني بـ٨٩٪» about a cartridge and the printer it fits. A wide price gap alone
+        # is a real offer, so no price cut unless GROUP_MAX_SPREAD is set above.
+        kinds = {m['id']: title_kinds((rowsnow.get(m['id']) or {}).get('t')) for m in g['members']}
+        members = list(g['members'])
+        for ka, kb in GROUP_CLASHES:
+            side_a = [m for m in members if ka in kinds[m['id']]]
+            side_b = [m for m in members if kb in kinds[m['id']] and ka not in kinds[m['id']]]
+            if side_a and side_b:
+                drop = set(id(x) for x in (side_a if len(side_b) >= len(side_a) else side_b))
+                members = [m for m in members if id(m) not in drop]
+                ch = True
+        priced = sorted([m for m in members if (m.get('p') or 0) > 0], key=lambda x: float(x['p']))
+        if GROUP_MAX_SPREAD and len(priced) > 1 and float(priced[-1]['p']) > float(priced[0]['p']) * GROUP_MAX_SPREAD:
+            floor_ = float(priced[0]['p'])
+            keep = set(id(m) for m in priced if float(m['p']) <= floor_ * GROUP_MAX_SPREAD)
+            members = [m for m in members if id(m) in keep or not (m.get('p') or 0)]
+            ch = True
+        if len(members) < 2:
+            os.remove(f)
+            print('group dropped: %s no longer compares two products' % os.path.basename(f))
+            continue
+        if ch:
+            g['members'] = members
         for m in g['members']:
             r = rowsnow.get(m['id'])
             if not r:
