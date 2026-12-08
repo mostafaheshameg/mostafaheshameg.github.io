@@ -38,19 +38,32 @@ jobs:
           LIMIT: ${{ github.event.inputs.limit || '200' }}
         run: python3 apps/laqta/tools/amazon_trickle.py --limit "$LIMIT" --delay 5
 
+      # the status file says what amazon answered and where the run stopped, so a failed
+      # run explains itself in the repo instead of only in a log that needs a token
+      - name: show what was read
+        run: |
+          echo "--- amz_last.json"
+          cat apps/laqta/amz_last.json || echo "no status file"
+          echo "--- changes"
+          git status --short
+
       - name: commit what was read
         run: |
           set -u
+          set -o pipefail
           git config user.name "laqta-bot"
           git config user.email "laqta-bot@users.noreply.github.com"
-          git add -A -- apps/laqta/amz_deltas.json apps/laqta/amz_state.json
+          git add -A -- apps/laqta/amz_deltas.json apps/laqta/amz_state.json apps/laqta/amz_last.json
           if git diff --cached --quiet; then
             echo "no rows stamped this run"
             exit 0
           fi
           git commit -m "chore(laqta): amazon trickle read"
+          echo "--- local commit"
+          git log --oneline -3
           for attempt in 1 2 3 4; do
-            if git push origin HEAD:main; then
+            echo "--- push attempt $attempt"
+            if git push origin HEAD:main 2>&1 | sed 's/^/push: /'; then
               echo "pushed on attempt $attempt"
               exit 0
             fi
@@ -61,6 +74,8 @@ jobs:
               echo "rebase conflicted; the next run rewrites this file"
               exit 0
             fi
+            echo "--- rebased onto"
+            git log --oneline -3
             sleep 20
           done
           echo "push rejected 4 times - the next hourly run starts again"
