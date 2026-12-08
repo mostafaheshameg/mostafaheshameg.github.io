@@ -1626,6 +1626,12 @@ def main():
     man['stores'] = stores_out
     print('store list', len(stores_out), 'stores | counts', len(store), 'stores')
     man['counts']['catDisc'] = dict(catDisc)
+    # an offer is by definition part of its category: catDisc[c] > cat[c] can only mean the
+    # two counters were built from different row sets, so the build says so out loud instead
+    # of shipping a manifest whose numbers contradict each other
+    _bad = {k: (cat[k], catDisc[k]) for k in catDisc if catDisc[k] > cat.get(k, 0)}
+    if _bad:
+        print('COUNTER MISMATCH catDisc > cat:', _bad)
     man['counts']['catStoreDisc'] = {k: dict(v) for k, v in catStoreDisc.items()}
     sc = collections.defaultdict(list)
     for c in man['chunks']:
