@@ -134,7 +134,12 @@ function render(){
   }
  }else if(r==='history'){
   const l=S.orders.slice().sort((a,b)=>b.id-a.id);
-  h=(l.length?l.map(o=>card(o,'',true)).join(''):'<div class="empty"><span>'+ic('list',46)+'</span>مفيش طلبات لسه</div>')+foot;
+  const paid=l.filter(o=>o.status===3).reduce((a,o)=>a+Number(o.price||0),0);
+  const way=l.filter(o=>o.status<3).length;
+  const todayN=l.filter(o=>isToday(o.t)).length;
+  h='<div class="stats"><div><b>'+ar(l.length)+'</b>كل الطلبات</div><div><b>'+ar(paid)+' ج</b>اتحصّل</div></div>'+
+    (l.length?'<div class="muted" style="margin:-4px 0 12px">النهارده '+ar(todayN)+' طلب · في الطريق '+ar(way)+'</div>':'')+
+    (l.length?l.map(o=>card(o,'',true)).join(''):'<div class="empty"><span>'+ic('list',46)+'</span>مفيش طلبات لسه</div>')+foot;
  }else if(r==='driver'){
   const nw=S.orders.filter(o=>o.status===1),mine=S.orders.filter(o=>o.status===2),dn=S.orders.filter(o=>o.status===3&&isToday(o.t3||o.t));
   const sum=dn.reduce((a,o)=>a+Number(o.price),0);
@@ -148,11 +153,6 @@ function render(){
   '<label>منطقة العمل</label><input id="sa" value="'+esc(S.area)+'" placeholder="المنطقة">'+
   '<div class="muted" style="margin-top:8px">الطرد بيزيد '+ar(10)+' جنيه على سعر التوصيل.</div>'+
   '<button class="btn" id="sv">حفظ</button></div>'+
-  '<div class="card"><h2>نسخة احتياطية</h2>'+
-  '<div class="muted">نزّل ملف فيه كل طلباتك وإعداداتك، وارجعه في أي وقت أو على تليفون تاني.</div>'+
-  '<button class="btn" id="bk1" style="margin-top:10px">نزّل نسخة</button>'+
-  '<button class="btn gray" id="bk2" style="margin-top:8px">استرجع من ملف</button>'+
-  '<input type="file" id="bkf" accept="application/json,.json" hidden></div>'+
   '<div class="card"><button class="btn gray" id="rs" style="margin:0">مسح كل الطلبات</button></div>'+foot;
  }
  v.innerHTML=h;bind(r);
@@ -174,22 +174,6 @@ function bind(r){
  if(r==='settings'){
   q('#sv').onclick=()=>{const p=parseFloat(en(q('#sp').value));if(!(p>0)){toast('اكتب سعر صحيح');return}
    S.name=q('#sn').value.trim()||'وصّلها';S.price=p;S.area=q('#sa').value.trim();save();toast('اتحفظ');render()};
-  q('#bk1').onclick=()=>{try{const b=new Blob([JSON.stringify(S)],{type:'application/json'});
-   const a=document.createElement('a');a.href=URL.createObjectURL(b);
-   a.download='wasselha-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('النسخة اتنزلت')}catch(e){toast('مش عارف أنزّل النسخة')}};
-  q('#bk2').onclick=()=>q('#bkf').click();
-  q('#bkf').onchange=(ev)=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;
-   const rd=new FileReader();
-   rd.onload=()=>{try{const d=JSON.parse(rd.result);
-     if(!d||!Array.isArray(d.orders))throw new Error('bad');
-     S.name=String(d.name||S.name);S.price=Number(d.price)>0?Number(d.price):S.price;
-     S.area=String(d.area||'');S.orders=d.orders;
-     S.next=Number(d.next)||(d.orders.reduce((m,o)=>Math.max(m,Number(o.id)||0),1000)+1);
-     save();toast('رجعت '+ar(d.orders.length)+' طلب');render();
-    }catch(err){toast('الملف مش نسخة صالحة')}};
-   rd.onerror=()=>toast('مش عارف أقرا الملف');
-   rd.readAsText(f)};
   q('#rs').onclick=()=>{if(confirm('تمسح كل الطلبات؟')){S.orders=[];S.next=1001;save();render()}};
  }
 }
