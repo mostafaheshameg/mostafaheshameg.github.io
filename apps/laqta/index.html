@@ -376,7 +376,8 @@ var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",be
 var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
 var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون مصر",carrefour:"كارفور", "2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور","2b":"2.ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
-function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
+function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;
+  var _i=String(d.id||"");if(d.s==="amazon"&&/^a[A-Z0-9]{10}$/.test(_i))return "https://www.amazon.eg/dp/"+_i.slice(1);var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
 var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, state={saved:[],cmp:[],seen:[],notif:false,lastNotif:0,lastPrices:{},disc:[],watch:[],store:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false};
 var view=document.getElementById("view");
 
@@ -1158,6 +1159,8 @@ function ensureAllDisc(){
     if(sds[s]&&sds[s].length)return;
     (c.storeChunks[s]||[]).forEach(function(id){if(!seen[id]){seen[id]=1;files.push(id+".json");}});
   });
+  var _sp=(CH.man.counts&&CH.man.counts.search)||null;
+  if(_sp&&_sp.pool){files=(typeof _sp.pool==="string")?[_sp.pool]:_sp.pool.slice();}
   if(!files.length){ensureCat("all");return;}
   CH.sd=CH.sd||{};
   var k="*";
