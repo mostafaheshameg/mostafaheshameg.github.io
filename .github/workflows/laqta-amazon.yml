@@ -18,8 +18,9 @@ on:
 permissions:
   contents: write
 
+# same group as laqta-deals so the two rounds never push over each other
 concurrency:
-  group: laqta-amazon
+  group: laqta-deals
   cancel-in-progress: false
 
 jobs:
@@ -61,22 +62,21 @@ jobs:
           git commit -m "chore(laqta): amazon trickle read"
           echo "--- local commit"
           git log --oneline -3
-          for attempt in 1 2 3 4; do
+          for attempt in 1 2 3; do
             echo "--- push attempt $attempt"
             if git push origin HEAD:main 2>&1 | sed 's/^/push: /'; then
               echo "pushed on attempt $attempt"
               exit 0
             fi
-            echo "push rejected on attempt $attempt"
-            git fetch origin main
-            if ! git rebase origin/main; then
+            echo "push rejected on attempt $attempt - pulling and retrying"
+            if ! git pull --rebase origin main; then
               git rebase --abort || true
               echo "rebase conflicted; the next run rewrites this file"
               exit 0
             fi
             echo "--- rebased onto"
             git log --oneline -3
-            sleep 20
+            sleep 10
           done
-          echo "push rejected 4 times - the next hourly run starts again"
+          echo "push rejected 3 times - the next hourly run starts again"
           exit 1
