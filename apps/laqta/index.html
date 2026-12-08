@@ -262,6 +262,12 @@ header.top{background:rgba(13,16,19,.9)}
 .tabbar .fab{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#0d1013;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.5);margin-top:-18px}
 .tabbar .fab svg{width:21px;height:21px;stroke-width:2.1;stroke:currentColor}
 </style>
+<style>
+/* hotfix: CTA على ٣٢٠ كان الزر بياخد ٤ سطور والنص أبيض على أبيض */
+.cta{flex-wrap:wrap}
+.cta .main-btn{flex:1 1 100%;background:var(--ink);color:#0d1013}
+.cta .ic{flex:1;width:auto;height:46px}
+</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
