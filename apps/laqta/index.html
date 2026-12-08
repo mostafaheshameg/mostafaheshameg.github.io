@@ -1646,25 +1646,35 @@ function searchPoolBusy(){
   if(s2)return !(s2.started&&s2.done>=s2.total);
   return !catFetched("all");
 }
-var SQ={q:'',t:0,dead:0,tm:0};
+var SQ={q:'',t:0,tm:0};
+function sqWatch(q){
+  if(SQ.tm)return;
+  SQ.tm=setInterval(function(){
+    if(SQ.q!==q||parseHash().seg[0]!=="search"){clearInterval(SQ.tm);SQ.tm=0;return;}
+    if(searchPoolBusy()||(LEXBUSY&&!LEX))return;
+    clearInterval(SQ.tm);SQ.tm=0;
+    var l=search(q).filter(passDisc).filter(passStore);
+    var sub=document.querySelector("#view .hrow .sub");
+    if(sub){sub.textContent=l.length+' عرض';sub.removeAttribute("data-qwait");}
+    else render();
+  },600);
+}
 function vSearch(q){
   ensureLex();
   ensureSearchPool();
   var list=search(q).filter(passDisc).filter(passStore);
   if(!q.trim())return empty("اكتب اللي بتدور عليه","مثلاً: أرز، حفاضات، سماعات، غسالة.","");
   var _busy=searchPoolBusy(), _lexB=(LEXBUSY&&!LEX);
-  if(SQ.q!==q){SQ.q=q;SQ.t=performance.now();SQ.dead=0;if(SQ.tm){clearTimeout(SQ.tm);SQ.tm=0;}}
+  if(SQ.q!==q){SQ.q=q;SQ.t=performance.now();if(SQ.tm){clearInterval(SQ.tm);SQ.tm=0;}}
   var _ready=!_busy&&!_lexB;
-  var _el=performance.now()-SQ.t;
-  if(!_ready&&_el>4000)SQ.dead=1;
-  if(!_ready&&!SQ.dead&&!SQ.tm)SQ.tm=setTimeout(function(){SQ.tm=0;if(parseHash().seg[0]==="search")render();},Math.max(200,4200-_el));
-  var _num=(_ready&&!SQ.dead)?(list.length+' عرض'):'';
+  var _num=_ready?(list.length+' عرض'):'';
+  if(!_ready)sqWatch(q);else if(SQ.tm){clearInterval(SQ.tm);SQ.tm=0;}
   var _wait='<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">بندوّر على «'+esc(q)+'»</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+(LEXBUSY&&!LEX?'بنجهّز المرادفات…':'لسه بنحمّل العروض…')+'</span></div>'+skel(4);
   if(!list.length&&!_num)return _wait;
   LASTCAT=null;
   if(!list.length)return empty("مفيش نتايج لـ«"+esc(q)+"»","جرّب كلمة أقصر أو من القسم.","<a class=\"btn-ghost\" href=\"#/\">كل العروض</a>");
   return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
-    (_num?'<span class="sub" style="font-size:12px;color:var(--ink2)">'+_num+'</span>':'')+'</div>'+grid(list);
+    (_num?'<span class="sub" style="font-size:12px;color:var(--ink2)">'+_num+'</span>':'<span class="sub" data-qwait="1" style="font-size:12px;color:var(--ink2)"></span>')+'</div>'+grid(list);
 }
 function vCoupons(){
   var list=(window.COUPONS||[]).filter(function(c){return !c.until||Date.parse(c.until)>Date.now();});
