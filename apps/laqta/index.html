@@ -1174,14 +1174,14 @@ function isOOS(d){
   if(v===undefined||v===null)return false;
   return v===0||v===false||v==="0"||v==="false";
 }
-var OFTY={extra:{l:"خصم إضافي",c:"#0f766e"},qty:{l:"عرض كمية",c:"#7c3aed"},spend:{l:"خصم على إجمالي السلة",c:"#b45309"},install:{l:"تقسيط بدون فوائد",c:"#1d4ed8"},code:{l:"كوبون تلقائي",c:"#0e7490"}};
+var OFTY={extra:{l:"خصم إضافي",c:"#0f766e"},qty:{l:"عرض كمية",c:"#7c3aed"},spend:{l:"خصم على إجمالي السلة",c:"#b45309"},install:{l:"تقسيط بدون فوائد",c:"#1d4ed8"},code:{l:"كوبون تلقائي",c:"#0e7490"},bank:{l:"عرض بنكي",c:"#a16207"}};
 function ofType(o){return OFTY[o&&o.ty]||{l:"عرض",c:"#334155"};}
 var OF_WL=["extra","install","qty","bank"];
 function ofTypeManifest(){var c=CH&&CH.man&&CH.man.counts;return (c&&c.ofType)||null;}
 function ofTyCount(k){
   var t=ofTypeManifest();
   if(!state.store.length&&t&&OF_WL.indexOf(k)>=0&&typeof t[k]==="number"&&t[k]>0)return t[k];
-  var n=0;try{var L=D.deals||[];for(var i=0;i<L.length;i++){if(state.store.length&&!passStore(L[i]))continue;var os=ofList(L[i]);for(var j=0;j<os.length;j++)if(os[j].ty===k){n++;break;}}}catch(e){}
+  var n=0;try{var L=D.deals||[];for(var i=0;i<L.length;i++){if(state.store.length&&!passStore(L[i]))continue;if(ofHas(L[i],k))n++;}}catch(e){}
   return n;
 }
 function ofTotalCount(){
@@ -1220,7 +1220,7 @@ function ofList(d){
   if(!L.length){var x=Number(d.extra);if(isFinite(x)&&x>0)L=[{ty:"extra",lbl:"خصم إضافي "+lqNum(x)+"٪",cond:"بيتطبق في السلة"}];}
   d._ofl=L;return L;
 }
-function ofHas(d,ty){var L=ofList(d);for(var i=0;i<L.length;i++){if(L[i].ty===ty)return true;}return false;}
+function ofHas(d,ty){var L=ofList(d);for(var i=0;i<L.length;i++){if(L[i].ty===ty)return true;}return ty==="bank"&&!!d&&d.campaign==="bank";}
 function ofTag(d){var L=ofList(d);if(!L.length)return "";var o=L[0],t=ofType(o);return '<span class="obadge" style="--oc:'+t.c+'">'+esc(o.lbl||t.l)+'</span>'+(o.cond?'<div class="ocond">'+esc(o.cond)+'</div>':'');}
 function ofBlock(d){var L=ofList(d);if(!L.length)return "";return '<div class="ofblock"><h3>عروض سارية على المنتج ده</h3>'+L.map(function(o){var t=ofType(o);return '<div class="ofrow"><span class="obadge" style="--oc:'+t.c+'">'+esc(o.lbl||t.l)+'</span>'+(o.cond?'<span class="ocond" style="margin:0">'+esc(o.cond)+'</span>':'')+'</div>';}).join("")+'</div>';}
 var CAMP={flash:"فلاش سيل",bank:"تقسيط"};
