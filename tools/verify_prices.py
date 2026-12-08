@@ -74,7 +74,15 @@ RE_EXTRA = (
     # jumia writes the sign first: «أزياء - خصم إضافي %35- JF»
     re.compile(r'(?:خصم\s*إضافي|خصم\s*اضافى|خصم\s*اضافي)\s*[-:.\u060c]?\s*[%٪]?\s*([0-9٠-٩]{1,3})'),
     re.compile(r'extra\s*discount[^0-9%]{0,30}?([0-9]{1,3})\s*%', re.I),
+    # a coupon the page names with a percent, e.g. «احصل على خصم 5% عند استخدام كود الخصم».
+    # Both halves have to be there: a bare «خصم 15%» is a store-wide banner, not this product's
+    # stacked discount, so it is left alone.
+    re.compile(r'خصم[^0-9%٪]{0,25}?([0-9٠-٩]{1,2})\s*[%٪][^<]{0,60}?كود\s*(?:ال)?خصم', re.I),
+    re.compile(r'كود\s*(?:ال)?خصم[^0-9%٪]{0,40}?([0-9٠-٩]{1,2})\s*[%٪]', re.I),
+    re.compile(r'extra\s*([0-9]{1,2})\s*%\s*(?:off|discount)', re.I),
 )
+# the coupon ones, so the badge can say where the discount applies instead of claiming the cart
+RE_EXTRA_COUPON = RE_EXTRA[-4:-1]
 AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b',
           'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire', 'spinneys',
@@ -173,11 +181,21 @@ def derive_of(row):
     if x and x > 0:
         b = {'ty': 'extra', 'lbl': 'خصم إضافي %d٪' % round(x)}
         mx = num(row.get('extraMax'))
-        b['cond'] = ('بحد أقصى %d جنيه' % int(mx)) if mx else 'بيتطبق في السلة'
+        if mx:
+            b['cond'] = 'بحد أقصى %d جنيه' % int(mx)
+        else:
+            b['cond'] = 'بيتطبق بكود الخصم' if row.get('exk') == 'coupon' else 'بيتطبق في السلة'
         out.append(b)
     if str(row.get('campaign') or row.get('grp') or '').strip().lower() == 'bank':
         out.append({'ty': 'install', 'lbl': 'عرض بنكي', 'cond': 'بيتطبق حسب البنك والبطاقة'})
     t_ = str(row.get('t') or '')
+    # the title is the second place a stacked discount is written down: only a title that
+    # spells the percent out counts, and a coupon title says so in the badge
+    if not x:
+        tx = read_extra('', t_)
+        if tx:
+            out.append({'ty': 'extra', 'lbl': 'خصم إضافي %d٪' % tx,
+                        'cond': 'بيتطبق بكود الخصم' if extra_kind(t_) else 'بيتطبق في السلة'})
     for rx in OF_QTY:
         m = rx.search(t_)
         if not m:
@@ -492,6 +510,28 @@ def reading_deadline(cache):
                cache['job_t0'] + (JOB_BUDGET_MIN - SAFETY_MIN) * 60)
 
 
+def page_text(body):
+    """The page as the reader sees it: tags and scripts out, whitespace collapsed.
+
+    A store that writes «احصل على خصم 5% عند استخدام كود الخصم» across two elements puts a tag
+    between the percent and the code, so the phrases are looked for in this text as well.
+    """
+    s_ = re.sub(r'(?is)<(script|style)[^>]*>.*?</\1>', ' ', body)
+    s_ = re.sub(r'(?s)<[^>]+>', ' ', s_)
+    return re.sub(r'\s+', ' ', s_)
+
+
+def extra_kind(body):
+    """'coupon' when the page states the stacked discount through a coupon code."""
+    if not body:
+        return None
+    for text in (body, page_text(body)):
+        for rx in RE_EXTRA_COUPON:
+            if rx.search(text):
+                return 'coupon'
+    return None
+
+
 def read_extra(store, body, url=''):
     """The extra stacked discount, as a whole percentage, or None.
 
@@ -500,16 +540,17 @@ def read_extra(store, body, url=''):
     """
     if not body:
         return None
-    for rx in RE_EXTRA:
-        m = rx.search(body)
-        if not m:
-            continue
-        try:
-            v = int(m.group(1).translate(AR_DIGITS))
-        except Exception:
-            continue
-        if 1 <= v <= 90:
-            return v
+    for text in (body, page_text(body)):
+        for rx in RE_EXTRA:
+            m = rx.search(text)
+            if not m:
+                continue
+            try:
+                v = int(m.group(1).translate(AR_DIGITS))
+            except Exception:
+                continue
+            if 1 <= v <= 90:
+                return v
     return None
 
 
@@ -960,6 +1001,8 @@ def main():
     # badge and the product page still opens.
     avmap = {}
     exmap = {}
+    exkmap = {}
+    exmiss = set()          # pages read cleanly that carry no stacked discount any more
     _amz_state = os.path.join(APP, 'amz_state.json')
     if os.path.exists(_amz_state):
         try:
@@ -1054,6 +1097,9 @@ def main():
             if x:
                 with lock:
                     exmap[r['id']] = x
+                    k_ = extra_kind(body)
+                    if k_:
+                        exkmap[r['id']] = k_
             p = read_price(store, body, r['u'], float(r['p'])) if body else None
             if not p:
                 st['no_price'] += 1
@@ -1066,6 +1112,9 @@ def main():
                     break
                 continue
             streak = 0
+            if not x:
+                with lock:
+                    exmiss.add(r['id'])
             with lock:
                 readmap[r['id']] = now_iso()
                 oos.pop(r['id'], None)
@@ -1206,10 +1255,32 @@ def main():
         if r.get('extra') == x:
             continue
         r['extra'] = x
+        r['exs'] = 1            # ours: a page that stops showing it clears it again
         ex_touched.add(fn)
         ex_changed += 1
-    if exmap:
-        print('extra discount:', ex_changed, 'rows set out of', len(exmap), 'pages read')
+    # a page that was read cleanly and no longer states a stacked discount clears the badge we
+    # put there ourselves. A value the store's own reader sent is never dropped on our word.
+    ex_cleared = 0
+    for rid in sorted(exmiss):
+        if rid not in rows:
+            continue
+        fn_, r_ = rows[rid]
+        if not r_.get('exs') or 'extra' not in r_:
+            continue
+        r_.pop('extra', None); r_.pop('exk', None); r_.pop('exs', None)
+        ex_touched.add(fn_)
+        ex_cleared += 1
+    if exmap or ex_cleared:
+        print('extra discount:', ex_changed, 'rows set out of', len(exmap), 'pages read',
+              '| coupon-based:', len(exkmap), '| cleared:', ex_cleared,
+              'of', len(exmiss), 'clean pages with no offer')
+    for rid, k_ in sorted(exkmap.items()):
+        if rid not in rows or exmap.get(rid) is None:
+            continue
+        fn_, r_ = rows[rid]
+        if r_.get('extra') == exmap[rid] and r_.get('exk') != k_:
+            r_['exk'] = k_
+            ex_touched.add(fn_)
     # rows that arrive from an upstream reader (jumia) can carry `extra` themselves: keep
     # only a sane whole percentage, and drop anything else instead of trusting it
     for fn_, d_ in chunks.items():
