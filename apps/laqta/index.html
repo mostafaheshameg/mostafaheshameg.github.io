@@ -666,6 +666,7 @@ function checkNews(){
 
 /* ---------- data ---------- */
 function index(){
+  SIDX=null;SIDXN=-1;IDXPTR=0;IDXW=0;
 
   oosById={};(D.oos||[]).forEach(function(o){oosById[o.id]=o;});
   D.deals.forEach(function(d){
@@ -789,6 +790,7 @@ var SIDX=null,SIDXN=-1,IDXPTR=0,IDXW=0;
 function idxSlice(budget){
   if(!SIDX)SIDX=Object.create(null);
   var t0=performance.now(),len=D.deals.length;
+  if(IDXPTR>len){IDXPTR=0;SIDX=Object.create(null);SIDXN=-1;}
   while(IDXPTR<len){
     var d=D.deals[IDXPTR];
     if(d){
@@ -799,6 +801,7 @@ function idxSlice(budget){
     if(performance.now()-t0>budget)break;
   }
   SIDXN=IDXPTR;
+  if(window.__lqPerf)window.__lqPerf.idxRows=IDXPTR;
   return IDXPTR>=D.deals.length;
 }
 function idxPump(dl){
@@ -930,12 +933,14 @@ function cj(u){return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function
 function adopt(list){
   var added=[];
   if(window.__lqPerf)window.__lqPerf.chunks++;
+  if(window.__lqPerf)window.__lqPerf.rows=D.deals.length;
   (list||[]).forEach(function(d){
     if(d.store&&!d.s)d.s=d.store; if(!d.s)d.s="amazon";
     if(byId[d.id]&&!byId[d.id]._cmpx)return;
     D.deals.push(d); added.push(d);
   });
   if(added.length){
+    if(IDXPTR>D.deals.length){IDXPTR=0;SIDX=null;SIDXN=-1;IDXW=0;}
     indexRows(added);
     queueIdxBuild();
     var _sq=parseHash().seg;
@@ -1641,20 +1646,25 @@ function searchPoolBusy(){
   if(s2)return !(s2.started&&s2.done>=s2.total);
   return !catFetched("all");
 }
+var SQ={q:'',t:0,dead:0,tm:0};
 function vSearch(q){
   ensureLex();
   ensureSearchPool();
   var list=search(q).filter(passDisc).filter(passStore);
   if(!q.trim())return empty("اكتب اللي بتدور عليه","مثلاً: أرز، حفاضات، سماعات، غسالة.","");
-  var _busy=searchPoolBusy();
+  var _busy=searchPoolBusy(), _lexB=(LEXBUSY&&!LEX);
+  if(SQ.q!==q){SQ.q=q;SQ.t=performance.now();SQ.dead=0;if(SQ.tm){clearTimeout(SQ.tm);SQ.tm=0;}}
+  var _ready=!_busy&&!_lexB;
+  var _el=performance.now()-SQ.t;
+  if(!_ready&&_el>4000)SQ.dead=1;
+  if(!_ready&&!SQ.dead&&!SQ.tm)SQ.tm=setTimeout(function(){SQ.tm=0;if(parseHash().seg[0]==="search")render();},Math.max(200,4200-_el));
+  var _num=(_ready&&!SQ.dead)?(list.length+' عرض'):'';
   var _wait='<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">بندوّر على «'+esc(q)+'»</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+(LEXBUSY&&!LEX?'بنجهّز المرادفات…':'لسه بنحمّل العروض…')+'</span></div>'+skel(4);
-  if(!list.length&&LEXBUSY&&!LEX)return _wait;
-  if(!list.length&&_busy)return _wait;
+  if(!list.length&&!_num)return _wait;
   LASTCAT=null;
   if(!list.length)return empty("مفيش نتايج لـ«"+esc(q)+"»","جرّب كلمة أقصر أو من القسم.","<a class=\"btn-ghost\" href=\"#/\">كل العروض</a>");
   return '<div class="hrow"><h2 style="margin:0;font-size:17px;font-weight:800">نتايج «'+esc(q)+'»</h2>'+
-    '<span class="sub" style="font-size:12px;color:var(--ink2)">'+list.length+' عرض</span></div>'+
-    (_busy?'<div class="legal" style="margin:0 0 12px;font-size:12px;color:var(--ink2)">لسه بنحمّل باقي العروض، الرقم بيكبر لوحده.</div>':'')+grid(list);
+    (_num?'<span class="sub" style="font-size:12px;color:var(--ink2)">'+_num+'</span>':'')+'</div>'+grid(list);
 }
 function vCoupons(){
   var list=(window.COUPONS||[]).filter(function(c){return !c.until||Date.parse(c.until)>Date.now();});
@@ -1986,6 +1996,7 @@ window.__watch=watchToggle;
     return cj(SRC+"/"+m.first);
   }).then(function(first){
     adopt(first);paintChips();render();
+    setTimeout(function(){try{ensureLex();ensureSearchPool();}catch(e){}},500);
   }).catch(function(){refreshData(false);});
 })();
 (function(){
