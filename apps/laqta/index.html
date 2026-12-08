@@ -1971,6 +1971,7 @@ function vHome(){
         '<div class="rx"><div class="rt" style="font-weight:800;font-size:14px">'+esc(c.n)+'</div>'+
         '<div class="rp" style="font-size:12px;color:var(--ink2)">'+n+' منتج</div></div><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink3);flex:none"><path d="M15 6l-6 6 6 6"/></svg></a>';
       }).join("")+'</div></section>';
+  h+=audQuickRow();
   if(fresh.length)h+='<section class="sec"><div class="sec-h"><h2>آخر الإضافات</h2></div>'+grid(fresh)+'</section>';
   var ns=notifState();
   h+='<section class="sec"><div class="legal" style="margin:0;display:flex;align-items:center;gap:10px">'+
@@ -2469,6 +2470,22 @@ function audBar(scope,key,cat,avail){
   });
   if(!n)return "";
   return h+"</div>";
+}
+function audQuickRow(){
+  if(!audReady())return "";
+  var c=audCounts("cat","fashion","");if(!c)return "";
+  var tot=0;AUD_ORD.forEach(function(a){tot+=(c[a]||0);});tot+=(c.none||0);
+  if(tot>0&&((tot-(c.none||0))/tot)<0.6)return "";
+  var pills="";
+  AUD_ORD.forEach(function(a){
+    var v=c[a]||0;
+    if(!(v>0))return;
+    if(tot>0&&v/tot<0.01)return;
+    pills+='<button type="button" class="chip'+(state.aud===a?" on":"")+'" data-audq="'+a+'">'+AUD_LBL[a]+'</button>';
+  });
+  if(!pills)return "";
+  return '<section class="sec"><div class="sec-h"><h2>تسوّق حسب النوع</h2><span class="sub">في أزياء</span></div>'+
+    '<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px">'+pills+'</div></section>';
 }
 function syncScatBar(){
   var bar=document.querySelector('.scatbar');if(!bar)return;
@@ -3006,6 +3023,13 @@ document.addEventListener("click",function(e){
     state.storeCat={store:_sid,cat:(sc.getAttribute("data-scat")||"")};
     if(state.offOnly||(parseHash().params||{}).of){state.offOnly=false;location.hash="#/s/"+_sid;return;}
     try{render();}catch(x){}return;}
+  var aq=e.target.closest("[data-audq]");
+  if(aq){e.preventDefault();e.stopPropagation();
+    var _av2=aq.getAttribute("data-audq")||"";
+    state.aud=_av2||null;
+    try{saveState();}catch(x){}
+    if(location.hash==="#/c/fashion"){try{render();}catch(x){}}else location.hash="#/c/fashion";
+    return;}
   var au=e.target.closest("[data-aud]");
   if(au){e.preventDefault();e.stopPropagation();
     var _av=au.getAttribute("data-aud")||"";
