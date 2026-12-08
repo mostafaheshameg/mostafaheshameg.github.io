@@ -147,11 +147,11 @@ html,body{overflow-x:hidden}
 .doc .ty{font-size:12px;color:var(--ink3);line-height:1.5}
 .doc .sub{margin-top:2px;line-height:1.65}
 .doc .nt{font-size:12px;color:var(--ink3)}
+.doc .inf .chip{display:inline-block;margin-top:7px;align-self:flex-start}
 @media (max-width:380px){
   .doc{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;row-gap:0;align-items:start}
   .doc .em{grid-column:1;grid-row:1}
   .doc .inf{grid-column:2;grid-row:1}
-  .doc .chip{grid-column:2;grid-row:2;justify-self:start;margin-top:8px}
 }
 .mbtn.sug{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:5px 14px}
 .rowbtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
@@ -291,8 +291,8 @@ function renderList(){
     return '<div class="doc" data-id="'+doc.id+'">'+
       '<div class="em">'+ico(ty.p,26)+'</div>'+
       '<div class="inf"><div class="nm">'+esc(nm)+'</div>'+tyLine+'<div class="sub">'+sub+'</div>'+
-      '<div class="rowbtns"><button class="mbtn" data-edit="'+doc.id+'">تعديل</button><button class="mbtn del" data-del="'+doc.id+'">مسح</button>'+(d<=30?'<button class="mbtn" data-renew="'+doc.id+'">جدّد</button>':'')+'</div></div>'+
-      '<span class="chip '+c.cls+'">'+c.txt+'</span></div>';
+      '<span class="chip '+c.cls+'">'+c.txt+'</span>'+
+      '<div class="rowbtns"><button class="mbtn" data-edit="'+doc.id+'">تعديل</button><button class="mbtn del" data-del="'+doc.id+'">مسح</button>'+(d<=30?'<button class="mbtn" data-renew="'+doc.id+'">جدّد</button>':'')+'</div></div></div>';
   }).join("");
 }
 function bkISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
