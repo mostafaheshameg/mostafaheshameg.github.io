@@ -229,7 +229,8 @@ def main():
         r['p'] = ch['new']
         o = r.get('o')
         if o and o > r['p']:
-            r['pct'] = round((o - r['p']) / o * 100)
+            # a real discount never shows as 0%
+            r['pct'] = max(1, round((o - r['p']) / o * 100))
         else:
             r.pop('o', None); r.pop('pct', None)
         r['v'] = ts
@@ -318,7 +319,7 @@ def main():
         row = rowsnow.get(b['id']) or {}
         o = b.get('o')
         bp = float(b['p'])
-        pct = round((o - bp) / o * 100) if o and o > bp else None
+        pct = max(1, round((o - bp) / o * 100)) if o and o > bp else None
         gitems.append({'id': b['id'], 'gid': gid, 't': row.get('t'), 'p': bp, 'o': o,
                        's': b.get('s'), 'c': row.get('c'), 'img': row.get('img'),
                        'v': row.get('v'), 'pct': pct,
