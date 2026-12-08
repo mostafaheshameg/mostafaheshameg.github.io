@@ -1821,6 +1821,48 @@ def main():
             os.remove(os.path.join(dsc_dir, fn))
     man['counts']['storeDiscShards'] = shards
     man['counts']['storeDiscTotal'] = disc_totals
+
+    # one file per store with EVERY row of that store (not only the discounted ones), so the
+    # app can open a store by path instead of guessing which chunks or shards hold it:
+    # store/<id>.json, same row shape as the catalog chunks. Unchanged files produce no diff,
+    # so a store whose rows did not move costs nothing in the commit.
+    STORE_SHARD_BYTES = 2 * 1024 * 1024
+    store_dir = os.path.join(APP, 'store')
+    os.makedirs(store_dir, exist_ok=True)
+    store_rows = collections.defaultdict(list)
+    for c in man['chunks']:
+        for r in chunks[c['f']]:
+            store_rows[r.get('s')].append(r)
+    # a store file over STORE_SHARD_BYTES is cut into numbered shards of about that size, so a
+    # phone does not download 7 MB to open one store. Every shard is valid JSON on its own and
+    # storePool lists them in order.
+    store_bytes = {}; store_files = 0; store_pool = {}
+    for s_ in sorted(store_rows):
+        rs = store_rows[s_]
+        blob = json.dumps(rs, ensure_ascii=False, separators=(',', ':'))
+        nb = len(blob.encode('utf-8'))
+        if nb <= STORE_SHARD_BYTES:
+            names = [s_]
+            parts = [rs]
+        else:
+            nsh = (nb + STORE_SHARD_BYTES - 1) // STORE_SHARD_BYTES
+            step = (len(rs) + nsh - 1) // nsh
+            parts = [rs[i:i + step] for i in range(0, len(rs), step)]
+            names = ['%s-%d' % (s_, i) for i in range(len(parts))]
+        for nm, part in zip(names, parts):
+            p_ = os.path.join(store_dir, nm + '.json')
+            with open(p_, 'w', encoding='utf-8') as fh:
+                json.dump(part, fh, ensure_ascii=False, separators=(',', ':'))
+            store_bytes[nm] = os.path.getsize(p_)
+            store_files += 1
+        store_pool[s_] = ['store/%s.json' % nm for nm in names]
+    keep = {nm + '.json' for nm in store_bytes}
+    for fn in os.listdir(store_dir):
+        if fn.endswith('.json') and fn not in keep:
+            os.remove(os.path.join(store_dir, fn))
+    man['counts']['storePool'] = store_pool
+    print('store files:', store_files, 'files |', sum(len(v) for v in store_rows.values()),
+          'rows |', sum(store_bytes.values()), 'bytes')
     # counts.search.pool: the shard files the app loads instead of working them out from
     # storeDiscShards + storeChunks. A shard name changes when a store crosses a 400-row
     # boundary, so it is rebuilt here, in the same manifest write as the shards themselves.
