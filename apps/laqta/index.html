@@ -954,22 +954,25 @@ function shardFiles(cat){
   });
   return any?out:null;
 }
-function sdState(){return (!state.all)&&CH.sd&&CH.sd[skeys()];}
+function sdState(){
+  if(state.all||!CH.sd)return null;
+  return CH.sd[state.store.length?skeys():"*"]||null;
+}
 function scopeFetched(cat){
   if(!CH.man)return false;
   if(catFetched(cat))return true;
-  if(!state.store.length)return false;
   var sd=sdState();
   if(sd&&sd.started&&sd.done>=sd.total)return true;
+  if(!state.store.length)return false;
   var st=CH.sf&&CH.sf[skey(cat)];
   return !!(st&&st.started&&st.done>=st.total);
 }
 function scopeMissed(cat){
   if(!CH.man)return false;
   var m=CH.miss?(cat==="all"?Object.keys(CH.miss).length:(CH.miss[cat]?1:0)):0;
-  if(catFetched(cat)||!state.store.length)return !!m;
   var sd=sdState();
   if(sd&&sd.missed>0)return true;
+  if(catFetched(cat)||!state.store.length)return !!m;
   var st=CH.sf&&CH.sf[skey(cat)];
   return !!((st&&st.missed>0)||m);
 }
@@ -1020,6 +1023,39 @@ function ensureDiscStore(cat){
         active--;st.done++;
         if(st.done>=st.total){
           if(st.missed>=st.total){delete CH.sd[k];ensureStoreCat(cat);return;}
+          flushPaint();paintChips();render();
+        }
+        else pump();
+      });
+    }
+  })();
+}
+function ensureAllDisc(){
+  if(!CH.man||state.store.length)return;
+  var c=CH.man.counts||{},sds=c.storeDiscShards;
+  if(!sds||typeof sds!=="object"){ensureCat("all");return;}
+  var files=[],seen={};
+  Object.keys(sds).forEach(function(s){(sds[s]||[]).forEach(function(id){if(!seen[id]){seen[id]=1;files.push(id+".json");}});});
+  Object.keys(c.storeChunks||{}).forEach(function(s){
+    if(sds[s]&&sds[s].length)return;
+    (c.storeChunks[s]||[]).forEach(function(id){if(!seen[id]){seen[id]=1;files.push(id+".json");}});
+  });
+  if(!files.length){ensureCat("all");return;}
+  CH.sd=CH.sd||{};
+  var k="*";
+  if(CH.sd[k]&&CH.sd[k].started)return;
+  var st=CH.sd[k]={total:files.length,done:0,missed:0,started:1};
+  var i=0,active=0;
+  (function pump(){
+    while(active<4&&i<files.length){
+      active++;
+      var f=files[i++];
+      cj(DSRC+"/"+f).catch(function(){return new Promise(function(r){setTimeout(r,400);}).then(function(){return cj(DSRC+"/"+f);});}).then(function(part){
+        adopt(part);queuePaint();queueRender();
+      }).catch(function(){st.missed++;}).then(function(){
+        active--;st.done++;
+        if(st.done>=st.total){
+          if(st.missed>=st.total){delete CH.sd[k];ensureCat("all");return;}
           flushPaint();paintChips();render();
         }
         else pump();
@@ -1202,7 +1238,9 @@ function allLine(id){
   return '<div style="text-align:center;margin:18px 0 10px"><button type="button" class="btn-ghost" data-all="1" style="padding:9px 16px;font-size:12.5px">دي العروض اللي عليها خصم · شوف كل المنتجات ('+lqNum(n)+') ›</button></div>';
 }
 function vCat(id,params){
-  if(state.store.length){if(state.all)ensureStoreCat(id);else ensureDiscStore(id);}else ensureCat(id);
+  if(state.store.length){if(state.all)ensureStoreCat(id);else ensureDiscStore(id);}
+  else if(!state.all&&id==="all")ensureAllDisc();
+  else ensureCat(id);
   var sort=params.sort||"pct";
   var list=state.cmpOnly?cmpListFor(id):D.deals.filter(function(d){return (id==="all"||d.c===id)&&passDisc(d)&&passStore(d)&&passAll(d);});
   var claim=(id==="all")?manTotalCount():catalogCountOf(id);
