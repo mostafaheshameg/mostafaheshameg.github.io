@@ -549,11 +549,15 @@ def ingest_incoming(man, chunks, rows):
         except Exception as e:
             print('incoming: cannot read', name, e)
             continue
-        mode = 'upsert'; scope = 'all'; store_scope = ''
+        mode = 'upsert'; scope = 'all'; store_scope = ''; remove_ids = []
         if isinstance(items, dict):
             mode = str(items.get('mode') or 'upsert').strip().lower()
             scope = str(items.get('scope') or 'all').strip().lower()
             store_scope = str(items.get('store') or '').strip().lower()
+            # `remove` is for rows an earlier file created under the wrong id: the ids are
+            # dropped before anything else, so a corrected file can replace them without
+            # leaving a duplicate product behind
+            remove_ids = [str(x).strip() for x in (items.get('remove') or []) if str(x).strip()]
             items = items.get('rows') or []
         by_url = {}
         pref = ''
@@ -614,10 +618,19 @@ def ingest_incoming(man, chunks, rows):
                 row['extraMax'] = int(mx_)
             else:
                 row.pop('extraMax', None)
+            # v is the date this price was first confirmed, not the date this file was merged.
+            # A merge that carries the same price must leave v exactly where it was, otherwise
+            # every row an import touches looks freshly confirmed for ever and the «آخر تحقق»
+            # line in the app never tells the truth.
+            prev_ = rows.get(rid_)
+            if prev_ is not None and prev_[1].get('v'):
+                p_old = num(prev_[1].get('p'))
+                p_new = num(row.get('p'))
+                if p_old is not None and p_new is not None and abs(p_old - p_new) < 0.5:
+                    row['v'] = prev_[1]['v']
             if not row.get('v'):
-                # the reader that produced this file confirmed the row minutes ago. Without a
-                # stamp the row would look ancient, be counted in noTs/stale and get a
-                # «آخر تأكيد قبل ٨ يوم» mark on a price that was just read.
+                # a row we never had, or one whose price really moved: this file's read is the
+                # first confirmation of the price it carries
                 row['v'] = now_iso()
             of_ = clean_of(row.get('of'))
             if of_:
@@ -640,6 +653,21 @@ def ingest_incoming(man, chunks, rows):
             files.add(fn_)
             accepted_ids.add(row['id'])
             ok += 1
+        if remove_ids:
+            gone = 0
+            for fn_, d_ in chunks.items():
+                keep_ = []
+                for r_ in d_:
+                    if r_['id'] in remove_ids and r_['id'] not in accepted_ids:
+                        gone += 1
+                        rows.pop(r_['id'], None)
+                        files.add(fn_)
+                        continue
+                    keep_.append(r_)
+                if len(keep_) != len(d_):
+                    chunks[fn_] = keep_
+            if gone:
+                print('incoming: removed %d rows listed in %s' % (gone, name))
         if mode == 'replace' and store_scope:
             # a refresh of a whole store: every row of that store that the file does not
             # carry is gone. `scope: discounted` touches only the rows that claim a discount,
@@ -837,11 +865,16 @@ def main():
                 pass
     deadline = reading_deadline(cache)
     lock = threading.Lock()
+    # rows whose price really came back from the store this round. Only these can confirm a
+    # price, and only they may be given a date when they had none.
+    seen_ok = set()
     for rid, res in list(cres.items()):
         if rid not in rows:
             continue
         s_ = rows[rid][1]['s']
         kind = res[0]
+        if kind in ('changed', 'same'):
+            seen_ok.add(rid)
         if kind == 'changed' and abs(float(rows[rid][1]['p']) - float(res[1])) >= 0.5:
             stats[s_]['changed'] += 1
             changes.append({'id': rid, 'store': s_, 'old': rows[rid][1]['p'], 'new': res[1], 'chunk': rows[rid][0]})
@@ -925,6 +958,7 @@ def main():
             with lock:
                 readmap[r['id']] = now_iso()
                 oos.pop(r['id'], None)
+                seen_ok.add(r['id'])
             if abs(p - float(r['p'])) < 0.5:
                 st['same'] += 1
                 with lock:
@@ -952,6 +986,23 @@ def main():
         json.dump(cache, open(cache_path, 'w', encoding='utf-8'))
     except Exception:
         pass
+
+    # a row that was read but carried no date at all gets one now: its price is confirmed as
+    # of this round, and without a stamp it would keep looking eight days old for ever. Rows
+    # that already have a date keep it: v only moves when the price itself moves.
+    v_stamped = 0
+    v_touched = set()
+    for rid in sorted(seen_ok):
+        if rid not in rows:
+            continue
+        fn_, r_ = rows[rid]
+        if r_.get('v'):
+            continue
+        r_['v'] = now_iso()
+        v_stamped += 1
+        v_touched.add(fn_)
+    if v_stamped:
+        print('v stamped on', v_stamped, 'rows that had no confirmation date')
 
     # availability: write only the rows whose flag really changed. A store that suddenly
     # reports more than 30% of the pages it was read on as out of stock is a broken reader,
@@ -1062,7 +1113,7 @@ def main():
             print('index rebuild failed:', e)
             return False
 
-    if not changes and not removals and not av_changed and not incoming_rows:
+    if not changes and not removals and not av_changed and not incoming_rows and not v_stamped:
         if vstate.get('_index_pending'):
             left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
             if left_s >= INDEX_MIN_LEFT_S and rebuild_index():
@@ -1214,6 +1265,7 @@ def main():
 
     touched |= av_touched
     touched |= ex_touched
+    touched |= v_touched
     touched |= incoming_files
     for fn in touched:
         json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
@@ -1235,6 +1287,7 @@ def main():
     catStoreDisc = collections.defaultdict(collections.Counter)
     total = 0; idx = {}
     stale7 = 0; stale14 = 0; no_ts = 0; now_utc = datetime.now(timezone.utc)
+    v_age = collections.Counter()
     extra_n = 0; extraStore = collections.Counter()
     extra_offers = 0
     extra_with_disc = 0
@@ -1261,7 +1314,16 @@ def main():
             age = row_age_days(r, now_utc)
             if age is None:
                 no_ts += 1
+                v_age['noDate'] += 1
                 age = NO_TS_AGE_DAYS
+            elif age < 1:
+                v_age['lt1d'] += 1
+            elif age < 3:
+                v_age['d1to3'] += 1
+            elif age < 7:
+                v_age['d3to7'] += 1
+            else:
+                v_age['gt7d'] += 1
             if age >= STALE_MARK_DAYS + 1:
                 stale7 += 1
             listed = age <= STALE_LIST_DAYS
@@ -1316,6 +1378,10 @@ def main():
     print('bank offers', bank_n, dict(bankStore), 'expired removed', bank_expired)
     man['counts']['unconfirmed'] = uc_n
     print('unconfirmed prices (kept in the catalogue, out of the discount sections):', uc_n)
+    man['counts']['vAge'] = dict(v_age)
+    man['counts']['seenRecent'] = len([rid for rid in readmap if rid in rows])
+    print('confirmation dates', dict(v_age), '| rows with a read recorded in the state file',
+          man['counts']['seenRecent'])
     man['counts']['stale7d'] = stale7
     man['counts']['stale14d'] = stale14
     man['counts']['noTs'] = no_ts
