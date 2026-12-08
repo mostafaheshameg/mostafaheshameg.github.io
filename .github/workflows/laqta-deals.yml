@@ -17,29 +17,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Re-verify prices
-        run: python tools/verify_prices.py
-      - name: Commit if changed
+      - name: Re-verify prices and commit
         run: |
           set -u
           PATHS="apps/laqta/chunks apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json"
           git config user.name "laqta-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -A -- $PATHS
-          if git diff --cached --quiet; then
-            echo "no change"
-            exit 0
-          fi
-          git commit -m "chore(laqta): scheduled price re-verify"
           for attempt in 1 2; do
+            if [ "$attempt" = "2" ]; then
+              echo "retry: reset to origin/main and recompute"
+              git fetch origin main
+              git reset --hard origin/main
+            fi
+            python tools/verify_prices.py
+            git add -A -- $PATHS
+            if git diff --cached --quiet; then
+              echo "no change on attempt $attempt"
+              exit 0
+            fi
+            git commit -m "chore(laqta): scheduled price re-verify"
             if git push origin HEAD:main; then
               echo "pushed on attempt $attempt"
               exit 0
             fi
-            if [ "$attempt" -eq 2 ]; then
-              echo "push rejected twice - stopping"
-              exit 1
-            fi
-            echo "push rejected, one rebase retry"
-            git pull --rebase --autostash origin main
+            echo "push rejected on attempt $attempt"
           done
+          echo "push rejected twice - stopping"
+          exit 1
