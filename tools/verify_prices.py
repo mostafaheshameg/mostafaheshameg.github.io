@@ -15,7 +15,7 @@ Rules that must not be relaxed:
   data network-first, so a price shows up without a cache bump; bump_request.json is
   written for diagnostics only and is NOT a signal the builder has to act on.
 """
-import json, os, re, subprocess, sys, time, collections, tempfile
+import json, os, re, subprocess, sys, time, collections, tempfile, threading, concurrent.futures
 from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -25,6 +25,9 @@ BUDGET = int(os.environ.get('LAQTA_BUDGET', '380'))
 MIN_GAP = float(os.environ.get('LAQTA_MIN_GAP', '2.5'))   # seconds between requests, never faster
 DEADLINE_MIN = float(os.environ.get('LAQTA_DEADLINE_MIN', '14'))  # stop before the job timeout
 FRESH_H = float(os.environ.get('LAQTA_FRESH_H', '6'))      # a row this fresh is not re-read
+# one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
+# only costs its own time instead of holding up the whole round
+WORKERS = int(os.environ.get('LAQTA_WORKERS', '6'))
 # store pauses ordered by the owner: no requests to a paused store until this UTC instant
 PAUSE = {'jumia': os.environ.get('LAQTA_JUMIA_PAUSE_UNTIL', '2026-12-08T12:15:00Z')}
 
@@ -266,9 +269,7 @@ def main():
     stats = collections.defaultdict(collections.Counter)
     changes, removals = [], []
     deadline = cache['t0'] + DEADLINE_MIN * 60
-    last = 0.0
-    streak = collections.Counter()
-    skipped_store = set()
+    lock = threading.Lock()
     for rid, res in list(cres.items()):
         if rid not in rows:
             continue
@@ -282,61 +283,94 @@ def main():
             removals.append(rid)
         elif kind == 'gone_candidate':
             oos[rid] = max(oos.get(rid, 0), 1)
+
+    # one worker per store; each keeps MIN_GAP between its own requests, its own circuit
+    # breaker and its own results, so one bad store cannot slow or stop the others
+    by_store = collections.OrderedDict()
     for r in jobs:
-        s = r['s']
         if r['id'] in cres:
             continue
-        if time.time() > deadline:
-            print('deadline reached, stopping early')
-            break
-        if s in skipped_store:
-            continue
-        gap = time.time() - last
-        if gap < MIN_GAP:
-            time.sleep(MIN_GAP - gap)
-        body, code = fetch(r['u'])
-        last = time.time()
-        stats[s]['checked'] += 1
-        if code == 0 or code >= 500 or code in (403, 429):
-            stats[s]['failed'] += 1
-            cres[r['id']] = ['failed']
-            streak[s] += 1
-            if streak[s] >= 8:
-                skipped_store.add(s)
-                print('store skipped for the rest of this run after 8 failed reads in a row:', s)
-            continue
-        if code == 404:
-            prev = oos.get(r['id'], 0)
-            oos[r['id']] = prev + 1
-            readmap[r['id']] = now_iso()
-            streak[s] = 0
-            if prev >= 1:
-                stats[s]['gone'] += 1
-                removals.append(r['id'])
-                cres[r['id']] = ['gone']
-            else:
-                stats[s]['gone_candidate'] += 1
-                cres[r['id']] = ['gone_candidate']
-            continue
-        p = read_price(s, body, r['u'], float(r['p'])) if body else None
-        if not p:
-            stats[s]['no_price'] += 1
-            cres[r['id']] = ['no_price']
-            streak[s] += 1
-            if streak[s] >= 8:
-                skipped_store.add(s)
-                print('store skipped for the rest of this run after 8 unreadable pages in a row:', s)
-            continue
-        streak[s] = 0
-        readmap[r['id']] = now_iso()
-        oos.pop(r['id'], None)
-        if abs(p - float(r['p'])) < 0.5:
-            stats[s]['same'] += 1
-            cres[r['id']] = ['same']
-            continue
-        stats[s]['changed'] += 1
-        changes.append({'id': r['id'], 'store': s, 'old': r['p'], 'new': p, 'chunk': rows[r['id']][0]})
-        cres[r['id']] = ['changed', p]
+        by_store.setdefault(r['s'], []).append(r)
+
+    def work_store(store, items):
+        st = collections.Counter()
+        ch, rm = [], []
+        last = 0.0
+        streak = 0
+        for r in items:
+            if time.time() > deadline:
+                st['skipped_deadline'] += 1
+                continue
+            gap = time.time() - last
+            if gap < MIN_GAP:
+                time.sleep(MIN_GAP - gap)
+            body, code = fetch(r['u'])
+            last = time.time()
+            st['checked'] += 1
+            if code == 0 or code >= 500 or code in (403, 429):
+                st['failed'] += 1
+                with lock:
+                    cres[r['id']] = ['failed']
+                streak += 1
+                if streak >= 8:
+                    st['store_skipped'] = 1
+                    print('store skipped for the rest of this run after 8 failed reads in a row:', store)
+                    break
+                continue
+            if code == 404:
+                with lock:
+                    prev = oos.get(r['id'], 0)
+                    oos[r['id']] = prev + 1
+                    readmap[r['id']] = now_iso()
+                streak = 0
+                if prev >= 1:
+                    st['gone'] += 1
+                    rm.append(r['id'])
+                    with lock:
+                        cres[r['id']] = ['gone']
+                else:
+                    st['gone_candidate'] += 1
+                    with lock:
+                        cres[r['id']] = ['gone_candidate']
+                continue
+            p = read_price(store, body, r['u'], float(r['p'])) if body else None
+            if not p:
+                st['no_price'] += 1
+                with lock:
+                    cres[r['id']] = ['no_price']
+                streak += 1
+                if streak >= 8:
+                    st['store_skipped'] = 1
+                    print('store skipped for the rest of this run after 8 unreadable pages in a row:', store)
+                    break
+                continue
+            streak = 0
+            with lock:
+                readmap[r['id']] = now_iso()
+                oos.pop(r['id'], None)
+            if abs(p - float(r['p'])) < 0.5:
+                st['same'] += 1
+                with lock:
+                    cres[r['id']] = ['same']
+                continue
+            st['changed'] += 1
+            ch.append({'id': r['id'], 'store': store, 'old': r['p'], 'new': p, 'chunk': rows[r['id']][0]})
+            with lock:
+                cres[r['id']] = ['changed', p]
+        return store, st, ch, rm
+
+    t_start = time.time()
+    if by_store:
+        nw = max(1, min(WORKERS, len(by_store)))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=nw) as ex:
+            futs = [ex.submit(work_store, s_, items) for s_, items in by_store.items()]
+            for f in concurrent.futures.as_completed(futs):
+                s_, st, ch, rm = f.result()
+                stats[s_].update(st)
+                changes += ch
+                removals += rm
+        print('workers', nw, 'elapsed %.1fs' % (time.time() - t_start),
+              dict((s_, sum(v_.values())) for s_, v_ in stats.items()))
     try:
         json.dump(cache, open(cache_path, 'w', encoding='utf-8'))
     except Exception:
@@ -453,17 +487,21 @@ def main():
             os.remove(os.path.join(dsc_dir, fn))
     man['counts']['storeDiscShards'] = shards
     man['counts']['storeDiscTotal'] = disc_totals
-    # counts.search.pool, if someone else stamps one, is a list of shard files the app loads
-    # instead of enumerating storeDiscShards. A shard name can disappear when a store crosses
-    # a 400-row boundary, so a pool that names a file which no longer exists would silently
-    # drop offers: drop the key instead, and the app falls back to the enumeration.
+    # counts.search.pool: the shard files the app loads instead of working them out from
+    # storeDiscShards + storeChunks. A shard name changes when a store crosses a 400-row
+    # boundary, so it is rebuilt here, in the same manifest write as the shards themselves.
+    # Same list the app would enumerate: every discount shard, plus the plain chunks of a
+    # store that has no discount shard at all.
+    _pool = [n + '.json' for s_ in sorted(shards) for n in shards[s_]]
+    for s_ in sorted({r.get('s') for f in chunks for r in chunks[f]}):
+        if shards.get(s_):
+            continue
+        _pool += [c_['f'] for c_ in man['chunks'] if s_ in {r.get('s') for r in chunks[c_['f']]}]
     _cs = man['counts'].get('search')
-    if isinstance(_cs, dict) and _cs.get('pool'):
-        _pool = _cs['pool'] if isinstance(_cs['pool'], list) else [_cs['pool']]
-        _exist = {n + '.json' for vv in shards.values() for n in vv}
-        if any(pp not in _exist for pp in _pool):
-            _cs.pop('pool', None)
-            print('dropped counts.search.pool: it names a shard that no longer exists')
+    if not isinstance(_cs, dict):
+        _cs = {}
+        man['counts']['search'] = _cs
+    _cs['pool'] = _pool
 
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
