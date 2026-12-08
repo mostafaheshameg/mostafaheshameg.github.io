@@ -25,6 +25,17 @@ DELAY = float(sys.argv[sys.argv.index('--delay') + 1]) if '--delay' in sys.argv 
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2)))
 now_s = now.strftime('%Y-%m-%dT%H:%M+02:00')
 
+# A row is removed only after the store's own page has told us twice, on two
+# separate runs, that the product cannot be bought. One failed read is never
+# enough: Amazon refuses after a few hundred requests and that must not delete
+# live offers.
+STATE = os.path.join(UP, 'oos_state.json')
+try:
+    oos_state = json.load(open(STATE, encoding='utf-8'))
+except Exception:
+    oos_state = {}
+OOS_CONFIRMATIONS = 2
+
 man = json.load(open(os.path.join(UP, 'manifest.json'), encoding='utf-8'))
 chunks = {}
 for c in man['chunks']:
@@ -81,6 +92,7 @@ def parse(html):
 
 stats = collections.Counter()
 stamped = {}
+oos_seen = set()
 stop_reason = 'done'
 for n, (_v, _f, row) in enumerate(batch):
     st, html = fetch(row['u'])
@@ -97,14 +109,32 @@ for n, (_v, _f, row) in enumerate(batch):
     stats[status] += 1
     if status == 'ok':
         stamped[row['id']] = (price, old)
+    elif status == 'oos':
+        oos_seen.add(row['id'])
     time.sleep(DELAY)
 
-print('result', dict(stats), 'stamped', len(stamped), '|', stop_reason, flush=True)
+for i in oos_seen:
+    oos_state[i] = {'n': int(oos_state.get(i, {}).get('n', 0)) + 1, 'last': now_s}
+for i in stamped:
+    oos_state.pop(i, None)
+removed = set()
+for i, st in list(oos_state.items()):
+    if int(st.get('n', 0)) >= OOS_CONFIRMATIONS:
+        removed.add(i)
+        oos_state.pop(i, None)
+json.dump(oos_state, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+print('result', dict(stats), 'stamped', len(stamped), 'oos_confirming', len(oos_seen),
+      'removed_as_finished', len(removed), '|', stop_reason, flush=True)
 
 touched = set()
 for f, d in chunks.items():
     dirty = False
-    for r in d:
+    for r in list(d):
+        if r['id'] in removed:
+            d.remove(r)
+            dirty = True
+            continue
         if r['id'] not in stamped:
             continue
         price, old = stamped[r['id']]
@@ -170,4 +200,6 @@ if os.path.exists(SW):
         open(SW, 'w', encoding='utf-8').write(s2)
         print('sw bumped', flush=True)
 
-print('TOTAL %d plain %d marked %d amazon %d' % (total, plain, total - plain, store['amazon']), flush=True)
+stale = len(cand) - len(stamped) - len(removed)
+print('TOTAL %d plain %d marked %d amazon %d removed %d still_to_check %d' % (
+    total, plain, total - plain, store['amazon'], len(removed), max(0, stale)), flush=True)
