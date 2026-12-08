@@ -508,8 +508,42 @@ def main():
               open(os.path.join(CH, 'gidx.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
 
+    # The search index carries a price per row ([pct, store, cat, price]), so a price that
+    # moved must move there in the same commit, or search shows a price the card does not.
+    # tools/build_search.js is the exact builder the studio accepted; it runs only when a
+    # price really changed, rewrites match/rows under their existing name, and stamps
+    # counts.search itself, so the app never sees a half-written index.
+    idx_ok = None
+    if changes or removals:
+        tag = None
+        cs = man['counts'].get('search') or {}
+        m = re.match(r'match-(\d+)\.json$', cs.get('match') or '')
+        if m:
+            tag = m.group(1)
+        else:
+            cands = sorted(f for f in os.listdir(CH) if re.match(r'^match-\d+\.json$', f))
+            if cands:
+                tag = cands[-1][len('match-'):-len('.json')]
+        env2 = dict(os.environ)
+        env2['LAQTA_UP'] = CH
+        env2['LAQTA_DSC'] = os.path.join(APP, 'dsc')
+        if tag:
+            env2['LAQTA_TAG'] = tag
+        try:
+            rr = subprocess.run(['node', os.path.join(ROOT, 'tools', 'build_search.js'), '--write'],
+                                capture_output=True, text=True, timeout=240, env=env2)
+            print('index rebuild rc=%s %s %s' % (rr.returncode, (rr.stdout or '').strip()[-300:],
+                                                (rr.stderr or '').strip()[-300:]))
+            idx_ok = rr.returncode == 0
+        except Exception as e:
+            print('index rebuild failed:', e)
+            idx_ok = False
+        if not idx_ok:
+            print('WARNING: search index NOT rebuilt - search prices are stale until it is')
+
     # diagnostics only - see the module docstring: no cache bump is needed for prices
-    json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total},
+    json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total,
+               'index_rebuilt': idx_ok},
               open(os.path.join(APP, 'bump_request.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('applied changes', len(changes), 'removed', len(removals), 'total', total)
     return 0
