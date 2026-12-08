@@ -23,6 +23,11 @@ jobs:
           PATHS="apps/laqta/chunks apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json apps/laqta/amz_deltas.json apps/laqta/seen.json apps/laqta/incoming"
           git config user.name "laqta-bot"
           git config user.email "actions@users.noreply.github.com"
+          # a static check runs first: a wrong tuple arity crashes the round in production
+          if ! python tools/arity.py tools/verify_prices.py; then
+            echo "STOP: tools/arity.py found a mismatch"
+            exit 1
+          fi
           # a crash here must be red, not a silent green "no change"
           if ! python tools/verify_prices.py; then
             echo "STOP: tools/verify_prices.py failed"
