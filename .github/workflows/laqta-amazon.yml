@@ -5,9 +5,10 @@ name: laqta amazon refresh
 # one stopped. Rows are picked by oldest verification timestamp, so no separate
 # cursor is needed: a stamped row moves to the back of the queue.
 
+# schedule removed on purpose: the runner's IPs get blocked by amazon (151 of 200 pages on
+# the 15:15 run, 0 prices updated) and the run holds the shared concurrency group for 20-25
+# minutes, so it starved the laqta rounds. Manual dispatch only, for a one-off check.
 on:
-  schedule:
-    - cron: '7 * * * *'
   workflow_dispatch:
     inputs:
       limit:
