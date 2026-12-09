@@ -55,6 +55,9 @@ SEEN_PATH = os.path.join(APP, 'seen.json')
 # section, where being wrong costs more than being absent. They stay in the catalogue and
 # in search, and the queue already puts the oldest-checked rows first.
 AMZ_UNCONFIRMED_H = float(os.environ.get('LAQTA_AMZ_UNCONFIRMED_H', '72'))
+# the deepest discount the app can show. Above this the badge reads as -100% / -97%, which a
+# shopper takes for a bug on the card, so the row is refused instead of displayed
+DISC_MAX = int(os.environ.get('LAQTA_DISC_MAX', '95'))
 # one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
 # only costs its own time instead of holding up the whole round
 WORKERS = int(os.environ.get('LAQTA_WORKERS', '6'))
@@ -777,8 +780,14 @@ def ingest_incoming(man, chunks, rows):
                 # a price we cannot read is not a zero price: the row stays, without a price
                 row.pop('p', None)
             if p_v and o_v and p_v > 0 and o_v > p_v:
+                pct_v = max(1, round((o_v - p_v) / o_v * 100))
+                if pct_v > DISC_MAX:
+                    # refused, not clipped: the old price is the reader's claim, so a row that
+                    # claims a discount deeper than the cap is left out of the catalogue
+                    why['discount above %d%%' % DISC_MAX] += 1
+                    continue
                 row['o'] = o_v
-                row['pct'] = max(1, round((o_v - p_v) / o_v * 100))
+                row['pct'] = pct_v
             else:
                 # no old price means no discount claim: a plain row that keeps its price
                 row.pop('o', None)
@@ -873,11 +882,18 @@ def ingest_incoming(man, chunks, rows):
                 for r_ in d_:
                     rows[r_['id']] = (fn_, r_)
         taken += ok
-        if ok and not why:
+        # a row refused for a discount above the cap is refused for good: keeping the file for
+        # it would re-merge the same rows every round and never clear the directory
+        soft = 'discount above %d%%' % DISC_MAX
+        hard = {k: v for k, v in why.items() if k != soft}
+        if why.get(soft):
+            print('incoming:', name, 'dropped', why[soft], 'rows with a discount above',
+                  '%d%%' % DISC_MAX, '- that badge would read as a bug')
+        if not hard:
             os.remove(p_)        # consumed: the same file must never re-apply a stale price
             print('incoming: merged', ok, 'rows from', name, 'and removed the file')
         else:
-            print('incoming:', name, ok, 'rows merged,', dict(why),
+            print('incoming:', name, ok, 'rows merged,', dict(hard),
                   '- file kept so nothing is lost')
     return files, taken, accepted_all
 
@@ -1481,6 +1497,26 @@ def main():
     if fixed_pct or dropped_disc:
         print('discount integrity: fixed pct', fixed_pct, 'dropped fake discounts', dropped_disc,
               'of', disc_rows, 'claims,', no_pct, 'rows carry no pct')
+
+    # a discount above DISC_MAX is not a bargain the app can show: the badge would read as
+    # -100% or -97%, which a shopper takes for a bug, so the row leaves the catalogue instead
+    # of being displayed. Counted and printed on every round it actually removes something.
+    disc_guard_gone = 0
+    for fn_, d_ in chunks.items():
+        keep_ = []
+        for r_ in d_:
+            pct_ = r_.get('pct')
+            if isinstance(pct_, (int, float)) and not isinstance(pct_, bool) and pct_ > DISC_MAX:
+                disc_guard_gone += 1
+                rows.pop(r_.get('id'), None)
+                touched.add(fn_)
+                continue
+            keep_.append(r_)
+        if len(keep_) != len(d_):
+            chunks[fn_] = keep_
+    if disc_guard_gone:
+        print('discount guard: removed', disc_guard_gone, 'rows with a discount above',
+              '%d%%' % DISC_MAX)
 
     # an Amazon price that could not be confirmed for too long is flagged, not deleted:
     # the flag keeps it out of the discount sections until the trickle reads it again
@@ -2199,7 +2235,7 @@ def main():
     # serve an old price and the app never sees a half-written index. The pair the manifest
     # pointed at before is kept, so nothing that still holds the old name gets a 404.
     idx_ok = None
-    if (changes or removals or incoming_rows or vstate.get('_index_pending')
+    if (changes or removals or disc_guard_gone or incoming_rows or vstate.get('_index_pending')
             or (man['counts'].get('search') or {}).get('rev') != INDEX_REV):
         left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
         if left_s < INDEX_MIN_LEFT_S:
@@ -2217,17 +2253,18 @@ def main():
         json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
 
     # daily archive on the snap branch; a failure here never blocks the prices
-    if changes or removals or av_changed or incoming_rows:
+    if changes or removals or disc_guard_gone or av_changed or incoming_rows:
         snap_write([r_ for fn_ in chunks for r_ in chunks[fn_]])
 
     # diagnostics only - see the module docstring: no cache bump is needed for prices
-    json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals), 'total': total,
-               'index_rebuilt': idx_ok},
+    json.dump({'at': ts, 'changed': len(changes), 'removed': len(removals),
+               'disc_removed': disc_guard_gone, 'total': total, 'index_rebuilt': idx_ok},
               open(os.path.join(APP, 'bump_request.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('freshness stale7d', stale7, 'stale14d', stale14, 'no_timestamp', no_ts)
     print('applied changes', len(changes), 'removed', len(removals),
-          'loaded', loaded, 'total', total,
-          '(loaded - removed must equal total)' if loaded - len(removals) != total else '')
+          'discount guard removed', disc_guard_gone, 'loaded', loaded, 'total', total,
+          '(loaded - removed must equal total)'
+          if loaded - len(removals) - disc_guard_gone != total else '')
     return 0
 
 
