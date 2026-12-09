@@ -1790,6 +1790,39 @@ function scheduleFill(id,target,step,manual){
   var f=(window.requestIdleCallback||function(cb){return setTimeout(cb,60);});
   f(function(){fillGrid(id,target,step,manual);});
 }
+function sIdxAnchor(){
+  var cs=document.querySelectorAll("#view .grid .card"),bi=-1,bt=0;
+  for(var i=0;i<cs.length;i++){var r=cs[i].getBoundingClientRect();if(r.top>=-4){bi=i;bt=r.top;break;}}
+  if(bi<0)return null;return {i:bi,top:bt};
+}
+function sIdxRestore(a){
+  if(!a)return;
+  var cs=document.querySelectorAll("#view .grid .card");
+  if(!cs.length)return;
+  var el=cs[Math.min(a.i,cs.length-1)];
+  if(!el)return;
+  var d=el.getBoundingClientRect().top-a.top;
+  if(Math.abs(d)>1)window.scrollBy(0,d);
+}
+function sMore(){
+  var list=SFC.list||[];
+  if(SFC.n>=list.length)return;
+  var from=SFC.n,to=Math.min(from+20,list.length),cs=list.slice(from,to);
+  if(!cs.length)return;
+  var btn=document.querySelector("#view [data-fmore]"),wrap=btn?btn.parentNode:null;
+  var an=sIdxAnchor();
+  SFC.n=to;
+  var html='<div class="grid gblk" style="margin-top:10px">'+cs.map(card).join("")+'</div>';
+  if(wrap)wrap.insertAdjacentHTML("beforebegin",html);
+  else{var g=document.querySelector("#view .grid");if(g)g.insertAdjacentHTML("afterend",html);}
+  sIdxRestore(an);requestAnimationFrame(function(){sIdxRestore(an);});
+  armImgs();
+  var left=list.length-SFC.n;
+  if(btn){
+    if(left<=0){if(wrap&&wrap.parentNode)wrap.parentNode.removeChild(wrap);}
+    else btn.textContent='شوف '+Math.min(20,left)+' كمان ('+lqNum(left)+' فاضل)';
+  }
+}
 function fillGrid(id,target,step,manual){
   var g=GRIDS[id];if(!g)return;
   var el=document.getElementById(id);if(!el)return;
@@ -1805,7 +1838,9 @@ function fillGrid(id,target,step,manual){
   if(out.length){
     var w0=document.getElementById(id+"w");
     var blk='<div class="grid gblk" style="margin-top:10px">'+out.join("")+'</div>';
+    var _an=sIdxAnchor();
     if(w0)w0.insertAdjacentHTML("beforebegin",blk);else el.insertAdjacentHTML("afterend",blk);
+    sIdxRestore(_an);requestAnimationFrame(function(){sIdxRestore(_an);});
     armImgs();
   }
   updMore(id);
@@ -3047,7 +3082,7 @@ document.addEventListener("click",function(e){
   var mb=e.target.closest?e.target.closest("[data-more]"):null;
   if(mb){moreGrid(mb.getAttribute("data-more"),1);return;}
   var fm=e.target.closest("[data-fmore]");
-  if(fm){e.preventDefault();SFC.n+=20;render();return;}
+  if(fm){e.preventDefault();sMore();return;}
   var mm=e.target.closest?e.target.closest("[data-mmore]"):null;
   if(mm){mMore();return;}
   var st=e.target.closest("[data-store]");
