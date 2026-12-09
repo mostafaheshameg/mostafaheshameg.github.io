@@ -2339,7 +2339,7 @@ function vCompare(){
   return h;
 }
 function vStores(){
-  var sc=storeCounts(),keys=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a];});
+  var sc=storeCounts(),keys=Object.keys(sc).filter(function(k){return sc[k]>0;}).sort(function(a,b){return sc[b]-sc[a];});
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">المتاجر</h2><span class="sub" style="font-size:12px;color:var(--ink2)">'+keys.length+' متجر</span></div><div class="rows">';
   keys.forEach(function(k){
     var n=sc[k], nm=storeName[k]||k, col="#0f766e";
@@ -3782,7 +3782,7 @@ function paintChips(){
   }
   var se=document.getElementById("schips");
   if(se){
-    var sc=storeCounts(),keys=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a];});
+    var sc=storeCounts(),keys=Object.keys(sc).filter(function(k){return sc[k]>0;}).sort(function(a,b){return sc[b]-sc[a];});
     se.innerHTML='<span class="chip" style="pointer-events:none;background:transparent;border-color:transparent;padding-inline:0;font-weight:800">المتجر:</span>'+
       keys.map(function(k){
         return '<button type="button" class="chip'+(state.store.indexOf(k)>-1?" on":"")+'" data-store="'+esc(k)+'">'+storeLogo(k)+esc(storeDisp(k))+'<span class="n">'+sc[k]+'</span></button>';
