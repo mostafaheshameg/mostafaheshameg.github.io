@@ -1,0 +1,36 @@
+{
+ "mode": "upsert",
+ "label": "raneen-price-repair-20261210-0126",
+ "rows": [
+  {
+   "id": "rn449bebd1",
+   "t": "بوتاجاز قائم بذاته تيست ماكس زانوسي، 5 شعلة غاز، ZCG92686XA - فضي",
+   "p": 29620,
+   "c": "home",
+   "s": "raneen",
+   "u": "https://www.raneen.com/ar/catalog/product/view/id/2094622/s/32016/category/5/",
+   "last_verified": "2026-12-10T01:26:00+02:00",
+   "o": 45045
+  },
+  {
+   "id": "rn2f170387",
+   "t": "قلاية هوائية جاماكي، 1800وات، 7 لتر، JMK5007 - أسود",
+   "p": 3839,
+   "c": "home",
+   "s": "raneen",
+   "u": "https://www.raneen.com/ar/air-fryer-jamaki-1800w-7l-jmk5007-blackj-pjmk5007bkl-conf",
+   "last_verified": "2026-12-10T01:26:00+02:00",
+   "o": 4298
+  },
+  {
+   "id": "rn4cedab5d",
+   "t": "كبة ومفرمة لحوم وخضر من جاماكى، ستنالس ستيل، 6.5لتر، 1500 وات، jmk8005 - فضى",
+   "p": 1899,
+   "c": "home",
+   "s": "raneen",
+   "u": "https://www.raneen.com/ar/jmk8005-conf",
+   "last_verified": "2026-12-10T01:26:00+02:00",
+   "o": 2125
+  }
+ ]
+}
