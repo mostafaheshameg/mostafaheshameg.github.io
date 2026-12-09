@@ -3109,7 +3109,7 @@ function snavGo(i){
 function render(){ if(RENDER_BUSY){RENDER_DIRTY=1;return;} RENDER_BUSY=1; var _g=0; try{ do{ RENDER_DIRTY=0; renderInner(); }while(RENDER_DIRTY&&++_g<3); } finally { RENDER_BUSY=0; RENDER_DIRTY=0; } try{syncScatBar();}catch(e){} try{setHH();}catch(e){} }
 
 /* ===== v123 «نسّق لي طقم» ===== */
-var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0,hist:[],histIds:[]};
+var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0,hist:[],histIds:[],useOut:true,useShoe:true};
 var FIT_KW={out:["جاكيت","jacket","بالطو","coat","بليزر","blazer","بافر","puffer","معطف","كارديجان","cardigan"],
  bot:["بنطلون","pants","trousers","جينز","jeans","شورت","shorts","ليقنز","leggings","chino","شينو","جيبة","skirt","تراك"],
  top:["تيشيرت","تشيرت","t-shirt","tshirt","قميص","shirt","بلوفر","polo","بولو","سويت شيرت","sweatshirt","هودي","hoodie","تريكو","knit","بلوزة","blouse"]};
@@ -3134,6 +3134,7 @@ var FIT_OCC={
  winter:{top:["بلوفر","pullover","سويت شيرت","sweatshirt","هودي","hoodie","تريكو","knit"],bot:["بنطلون","pants","trousers","جينز","jeans"],out:["جاكيت","jacket","بالطو","coat","كارديجان","cardigan","معطف","بافر","puffer"]}
 };
 function fitOk(x,occ){
+  if(x.k==="shoe")return true;
   var m=FIT_OCC[occ]||FIT_OCC.casual,t=(x.t||"").toLowerCase();
   if(x.k==="top"&&FIT_HARD_BOT.test(t))return false;
   if(x.k==="top"&&FIT_HARD_OUT.test(t))return false;
@@ -3150,6 +3151,9 @@ var FIT_HARD_BOT=/\b(bottom|bottoms|pants?|trousers?|jeans?|jeggings?|chinos?|sh
 var FIT_HARD_OUT=/\b(jackets?|coats?|blazers?|cardigans?|parkas?|puffers?|overcoats?)\b|جاكيت|بالطو|معطف|بليزر|كارديجان|بافر/;
 var FIT_HARD_TOP=/\b(t-?shirts?|tshirts?|tees?|shirts?|sweatshirts?|hoodies?|sweaters?|pullovers?|polos?|blouses?|tops?)\b|تيشيرت|تي شيرت|تشيرت|قميص|بلوفر|سويت شيرت|هودي|تريكو|بولو|بلوزة|بلوز/;
 var FIT_WOVEN=/\bwoven\b|منسوج|منسوجه|منسوجة/;
+var FIT_SHOE=/حذاء|احذيه|أحذية|احذية|كوتشي|سنيكر|شوز|\bsneakers?\b|\bshoes?\b|\btrainers?\b/i;
+var FIT_SHOE_BAD=/شبشب|سليبر|صندل|كعب|بوليش|اسفنج|إسفنج|خف|\bslippers?\b|\bsandals?\b|\bheel|polish|sponge/i;
+function fitShoeOk(t){var s=String(t||"");return FIT_SHOE.test(s)&&!FIT_SHOE_BAD.test(s);}
 function fitClass(t){
   var s=(t||"").toLowerCase();
   if(fitBanned(s))return "";
@@ -3157,6 +3161,7 @@ function fitClass(t){
   if(FIT_HARD_OUT.test(s))return "out";
   if(FIT_HARD_TOP.test(s))return "top";
   if(FIT_WOVEN.test(s))return "bot";
+  if(fitShoeOk(s))return "shoe";
   var order=["out","bot","top"];
   for(var i=0;i<order.length;i++){var a=FIT_ALLOW[order[i]];
     for(var j=0;j<a.length;j++){if(fitHas(s,a[j]))return order[i];}}
@@ -3279,7 +3284,7 @@ function fitPick(){
   var items=FITC.items||[];if(!items.length)return null;
   var B=FITC.budget,occ=FITC.occ,gen=FITC.gen;
   var pool=items.filter(function(x){return fitGenOk(x,gen)&&fitOk(x,occ);});
-  var by={top:[],bot:[],out:[]};
+  var by={top:[],bot:[],out:[],shoe:[]};
   pool.forEach(function(x){by[x.k].push(x);});
   Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return (fitScore(b,occ)-fitScore(a,occ))||(a.p-b.p);});});
   function order(arr){if(!arr.length)return arr;var r=FITC.seed%arr.length;return arr.slice(r).concat(arr.slice(0,r));}
@@ -3290,28 +3295,34 @@ function fitPick(){
     var famOk=function(x){return !_excl[x.fam]&&!_exId[x.id];};
     by.top=by.top.filter(famOk);by.bot=by.bot.filter(famOk);by.out=by.out.filter(famOk);
   }
-  var T=order(by.top.slice(0,40)),Bo=order(by.bot.slice(0,40)),O=order(by.out.slice(0,20));
+  var T=order(by.top.slice(0,40)),Bo=order(by.bot.slice(0,40)),O=order(by.out.slice(0,20)),S=order(by.shoe.slice(0,40));
   function fitJit(k){var h=0,q=String(k)+"|"+FITC.seed;for(var i=0;i<q.length;i++){h=(h*31+q.charCodeAt(i))|0;}return (Math.abs(h)%1000)/1000;}
   var best=null,_ban=FITC.ban||"";
   for(var i=0;i<T.length;i++){if(_ban&&T[i].id===_ban)continue;for(var j=0;j<Bo.length;j++){
     var base=T[i].p+Bo[j].p;if(base>B)continue;
-    var opts=[null];for(var k=0;k<O.length;k++){if(base+O[k].p<=B){opts.push(O[k]);break;}}
-    for(var q=0;q<opts.length;q++){
-      var o3=opts[q],tot=base+(o3?o3.p:0);if(tot>B)continue;
-      var st={};st[T[i].s]=(st[T[i].s]||0)+1;st[Bo[j].s]=(st[Bo[j].s]||0)+1;if(o3)st[o3.s]=(st[o3.s]||0)+1;
+    var optOut=[null];
+    if(FITC.useOut!==false){for(var k=0;k<O.length;k++){if(base+O[k].p<=B){optOut.push(O[k]);break;}}}
+    for(var qo=0;qo<optOut.length;qo++){
+     var o3=optOut[qo],base2=base+(o3?o3.p:0);
+     var optShoe=[null];
+     if(FITC.useShoe!==false){for(var ks=0;ks<S.length;ks++){if(base2+S[ks].p<=B){optShoe.push(S[ks]);break;}}}
+     for(var qs=0;qs<optShoe.length;qs++){
+      var s3=optShoe[qs],tot=base2+(s3?s3.p:0);if(tot>B)continue;
+      var st={};st[T[i].s]=(st[T[i].s]||0)+1;st[Bo[j].s]=(st[Bo[j].s]||0)+1;if(o3)st[o3.s]=(st[o3.s]||0)+1;if(s3)st[s3.s]=(st[s3.s]||0)+1;
       var bad=false;for(var kk in st){if(st[kk]>2)bad=true;}if(bad)continue;
-      var ps=[T[i],Bo[j]];if(o3)ps.push(o3);
+      var ps=[T[i],Bo[j]];if(o3)ps.push(o3);if(s3)ps.push(s3);
       var _sk={},_dup=false;for(var _z=0;_z<ps.length;_z++){if(_sk[ps[_z].k])_dup=true;_sk[ps[_z].k]=1;}
       if(_dup||!_sk.top)continue;
       var save=0,sc=0;for(var z=0;z<ps.length;z++){save+=(ps[z].o-ps[z].p);sc+=fitScore(ps[z],occ);}
       var _h=fitColHarmony(ps),_cs=0;
       if(_h.strong===0)_cs=8;else if(_h.strong===1)_cs=10;else if(_h.strong===2)_cs=-25;else _cs=-40;
       if(occ==="formal"&&_h.strong>=1)_cs-=6;
-      var score=sc+(ps.length===3?15:0)-(tot/B)*8+_cs+fitJit(T[i].id+Bo[j].id+(o3?o3.id:""))*14;
+      var score=sc+(ps.length>=3?15:0)+(s3?6:0)-(tot/B)*8+_cs+fitJit(T[i].id+Bo[j].id+(o3?o3.id:"")+(s3?s3.id:""))*14;
       if(!best||score>best.score)best={pieces:ps,tot:tot,save:save,score:score};
+     }
     }
   }}
-  if(best&&best.pieces.length===2&&((FIT_OCC[occ]||{}).out||[]).length){
+  if(best&&FITC.useOut!==false&&best.pieces.length===2&&((FIT_OCC[occ]||{}).out||[]).length){
     var _cnt={};for(var z3=0;z3<best.pieces.length;z3++){_cnt[best.pieces[z3].s]=(_cnt[best.pieces[z3].s]||0)+1;}
     var _cand=null;
     for(var k2=0;k2<O.length;k2++){var _o=O[k2];
@@ -3348,8 +3359,9 @@ function fitPaint(){
   var _why=fitWhy(b);
   if(_why)h+='<div style="margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.8;color:var(--ink2)">'+esc(_why)+'</div>';
   if(b.repeat)h+='<div style="margin-top:6px;font-size:11.5px;color:var(--ink3)">القطع المتاحة في النوع ده خلصت — جرّب «الكل» أو ميزانية أعلى.</div>';
-  var _allowOut=((FIT_OCC[FITC.occ]||{}).out||[]).length>0;
-  if(b.pieces.length<3&&_allowOut){
+  var _hasOut=false;for(var _ho=0;_ho<b.pieces.length;_ho++){if(b.pieces[_ho].k==="out")_hasOut=true;}
+  var _allowOut=(FITC.useOut!==false)&&((FIT_OCC[FITC.occ]||{}).out||[]).length>0;
+  if(!_hasOut&&_allowOut){
     if(b.sugg&&b.sugg.diff<=0.25*FITC.budget){
       h+='<div style="margin-top:8px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.7">أقرب جاكيت: <b>'+esc(b.sugg.item.t.slice(0,44))+'</b> بـ'+lqNum(Math.round(b.sugg.item.p))+' ج — يعدّي الميزانية بـ'+lqNum(Math.round(b.sugg.diff))+' ج <button type="button" class="chip" id="fitadd">أضيفه</button></div>';
     }else{
@@ -3389,20 +3401,30 @@ function fitShareText(b){
 function vFit(){
   fitLoad();
   var h='<div class="sec" style="padding:10px 14px 30px">';
-  h+='<div class="sec-h"><h2>نسّق لي طقم</h2><span class="cnt">٣ قطع · من غير أي API خارجي</span></div>';
+  h+='<div class="sec-h"><h2>نسّق لي طقم</h2><span class="cnt">حتى ٤ قطع · من غير أي API خارجي</span></div>';
   h+='<div style="font-size:11.5px;color:var(--ink3);font-weight:700;margin:2px 0 4px">المناسبة</div>';
   h+=fitChipRow("occ",[{v:"formal",n:"شيك"},{v:"casual",n:"كاجوال"},{v:"sport",n:"رياضي"},{v:"winter",n:"شتوي"}],FITC.occ);
   h+='<div style="font-size:11.5px;color:var(--ink3);font-weight:700;margin:2px 0 4px">الميزانية</div>';
   h+=fitChipRow("budget",[{v:500,n:"٥٠٠"},{v:800,n:"٨٠٠"},{v:1200,n:"١٢٠٠"},{v:2000,n:"٢٠٠٠"}],FITC.budget);
   h+='<div style="font-size:11.5px;color:var(--ink3);font-weight:700;margin:2px 0 4px">النوع</div>';
   h+=fitChipRow("gen",[{v:"all",n:"الكل"},{v:"men",n:"رجالي"},{v:"women",n:"حريمي"},{v:"kids",n:"أطفال"}],FITC.gen);
+  h+='<div style="font-size:11.5px;color:var(--ink3);font-weight:700;margin:2px 0 4px">الطقم فيه إيه؟</div>';
+  h+='<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">'
+    +'<button type="button" class="chip'+(FITC.useOut?" on":"")+'" data-fit="useOut" data-fv="1">بجاكيت</button>'
+    +'<button type="button" class="chip'+(FITC.useOut?"":" on")+'" data-fit="useOut" data-fv="0">بدون جاكيت</button>'
+    +'<button type="button" class="chip'+(FITC.useShoe?" on":"")+'" data-fit="useShoe" data-fv="1">بكوتشي</button>'
+    +'<button type="button" class="chip'+(FITC.useShoe?"":" on")+'" data-fit="useShoe" data-fv="0">بدون كوتشي</button>'
+    +'</div>';
   h+='<div id="fitout" style="margin-top:6px"></div></div>';
   setTimeout(function(){
     document.querySelectorAll('#view [data-fit]').forEach(function(b){
       b.onclick=function(){
         var nm=b.getAttribute("data-fit"),vv=b.getAttribute("data-fv");
-        if(nm==="occ")FITC.occ=vv;else if(nm==="budget")FITC.budget=+vv;else FITC.gen=vv;
-        FITC.seed=0;FITC.extra=null;FITC.ban="";
+        if(nm==="occ")FITC.occ=vv;else if(nm==="budget")FITC.budget=+vv;
+        else if(nm==="useOut")FITC.useOut=(vv==="1");
+        else if(nm==="useShoe")FITC.useShoe=(vv==="1");
+        else FITC.gen=vv;
+        FITC.seed=0;FITC.extra=null;FITC.ban="";FITC.hist=[];FITC.histIds=[];
         renderInner();
       };
     });
