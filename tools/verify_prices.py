@@ -58,6 +58,9 @@ AMZ_UNCONFIRMED_H = float(os.environ.get('LAQTA_AMZ_UNCONFIRMED_H', '72'))
 # the deepest discount the app can show. Above this the badge reads as -100% / -97%, which a
 # shopper takes for a bug on the card, so the row is refused instead of displayed
 DISC_MAX = int(os.environ.get('LAQTA_DISC_MAX', '95'))
+# the shallowest discount worth a place in the deals feed: a row whose old and new price differ
+# by under this much is noise on a deals card, so it is dropped instead of shown
+MIN_DISC = int(os.environ.get('LAQTA_MIN_DISC', '5'))
 # a row nobody has re-checked for this long is not shown: it leaves the search index and the
 # deals feed until a read confirms its link and price again
 VALID_DAYS = float(os.environ.get('LAQTA_VALID_DAYS', '14'))
@@ -113,9 +116,10 @@ RE_EXTRA_COUPON = RE_EXTRA[-4:-1]
 AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b',
           'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire', 'spinneys',
-          'carrefour', 'kenzz', 'raneen')
+          'carrefour', 'kenzz', 'raneen', 'ariika', 'o2morny', 'fathyibrahim')
 # the letter a store's generated row id starts with, when it is not just the first letter
-STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz', 'raneen': 'rn'}
+STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz', 'raneen': 'rn',
+                'ariika': 'ar', 'o2morny': 'o2', 'fathyibrahim': 'fb'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
 # who a product is for. Only words the store itself prints in the title or the URL slug
@@ -868,6 +872,16 @@ def ingest_incoming(man, chunks, rows):
             row = dict(r_)
             row['c'] = c_
             row['s'] = s_
+            # the item type is a filter key in the app: one spelling per type, so 'Perfumes' and
+            # 'perfumes' never split one filter in two
+            tp_raw = re.sub(r'\s+', ' ', str(row.get('type') or '').strip())
+            # a latin type is folded to one spelling; an arabic one has no case to fold and is
+            # left exactly as the store printed it
+            tp_ = tp_raw if re.search(r'[\u0600-\u06FF]', tp_raw) else tp_raw.lower()
+            if tp_:
+                row['type'] = tp_
+            else:
+                row.pop('type', None)
             rid_ = str(row.get('id') or '').strip()
             if not rid_:
                 rid_ = id_for(s_, str(row.get('u') or '').strip(), by_url, pref if s_ == store_scope else '')
@@ -912,6 +926,10 @@ def ingest_incoming(man, chunks, rows):
                         # that claims a discount deeper than the cap is left out
                         why['discount above %d%%' % DISC_MAX] += 1
                         continue
+                elif pct_v < MIN_DISC:
+                    # a discount this shallow is not an offer: the row is left out
+                    why['discount below %d%%' % MIN_DISC] += 1
+                    continue
                 else:
                     row['o'] = o_v
                     row['pct'] = pct_v
@@ -1029,11 +1047,15 @@ def ingest_incoming(man, chunks, rows):
         # a row refused for a discount above the cap is refused for good: keeping the file for
         # it would re-merge the same rows every round and never clear the directory
         soft = 'discount above %d%%' % DISC_MAX
-        softs = (soft, 'store blocked')
+        low = 'discount below %d%%' % MIN_DISC
+        softs = (soft, low, 'store blocked')
         hard = {k: v for k, v in why.items() if k not in softs}
         if why.get(soft):
             print('incoming:', name, 'dropped', why[soft], 'rows with a discount above',
                   '%d%%' % DISC_MAX, '- that badge would read as a bug')
+        if why.get(low):
+            print('incoming:', name, 'dropped', why[low], 'rows with a discount below',
+                  '%d%%' % MIN_DISC, '- not an offer')
         if agg_disc[0]:
             # the row stays and its price stays; only the discount claim was impossible to show
             print('incoming: kept', agg_disc[0], 'aggregator rows and dropped a discount claim',
@@ -2132,7 +2154,10 @@ def main():
     added = {'spinneys': ('سبينس', 'https://www.spinneys.com', '#0a6b3d'),
              'carrefour': ('كارفور', 'https://www.carrefouregypt.com', '#004e9e'),
              'kenzz': ('كنز', 'https://kenzz.com', '#0f766e'),
-             'raneen': ('رنين', 'https://www.raneen.com/ar', '#7c3aed')}
+             'raneen': ('رنين', 'https://www.raneen.com/ar', '#7c3aed'),
+             'ariika': ('أرِيكا', 'https://ariika.com', '#b45309'),
+             'o2morny': ('أو تو مورني', 'https://www.o2morny.com', '#c2185b'),
+             'fathyibrahim': ('فتحي إبراهيم', 'https://fathyibrahim.com', '#8b1e3f')}
     stores_out = []
     for s_ in sorted(store):
         m_ = dict(known.get(s_) or {})
