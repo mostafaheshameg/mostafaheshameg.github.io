@@ -1306,7 +1306,7 @@ window.__T={get G(){return G},DM:DM,drawGame:drawGame};
 })();
 </script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
-<script>(function(){var _wasOv=0;function adSync(){try{var ov=document.querySelector('.ov');var inGame=!!(window.G&&G.screen==='game');var s=document.getElementById('mh-ad-slot');if(s)s.style.display=(ov||inGame)?'none':'';document.body.classList.toggle('ovopen',!!ov);if(_wasOv&&!ov){_wasOv=0;if(window.__toastFlush)setTimeout(window.__toastFlush,220);}if(ov)_wasOv=1;}catch(e){}}
+<script>(function(){var _wasOv=0;function adSync(){try{var ov=document.querySelector('.ov');var inGame=!!(window.G&&G.screen==='game');var s=document.getElementById('mh-ad-slot');var inEnd=!!(s&&s.parentNode&&s.parentNode.id==='mhad-end');if(s)s.style.display=((ov||inGame)&&!inEnd)?'none':'';document.body.classList.toggle('ovopen',!!ov);if(_wasOv&&!ov){_wasOv=0;if(window.__toastFlush)setTimeout(window.__toastFlush,220);}if(ov)_wasOv=1;}catch(e){}}
  try{new MutationObserver(adSync).observe(document.body,{childList:true,subtree:true});}catch(e){}
  setInterval(adSync,900);adSync();})();</script>
 <style id="dm-fair-css">
@@ -1495,6 +1495,5 @@ body.rm .mhx-fab,body.gm .mhx-fab{display:none!important}
  if(!navigator.onLine)show('مفيش نت، اللعب ضد الكمبيوتر شغال عادي',false);
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
 </body>
 </html>
