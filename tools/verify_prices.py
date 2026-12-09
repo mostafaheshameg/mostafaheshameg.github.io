@@ -183,9 +183,13 @@ STORES = (          'btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2
           'khanal', 'khyoot', 'kiddyc', 'kijhak', 'kimona', 'kismet', 'kiswae',
           'kixfoo', 'koikid', 'kojaae', 'lastme', 'latige', 'latooy', 'laview',
           'lavito', 'leazus', 'leilac', 'lelust', 'leonwe', 'liekra', 'lif', 'lilaeg',
-          'lit', 'lixyeg')
+          'lit', 'lixyeg',
+          # Shopify stores added with batch 9 (2026-12-09)
+          'achill', 'ladida', 'lechar', 'levoil', 'joloud', 'kashan', 'khatou')
 # the letter a store's generated row id starts with, when it is not just the first letter
-STORE_PREFIX = {                '121bra': '121', '2b': '2b', 'a2zwom': 'a2z', 'a97': 'a97', 'abohei':
+STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
+                                'ladida': 'sh', 'lechar': 'sh', 'levoil': 'sh', 'joloud': 'sh',
+                                '121bra': '121', '2b': '2b', 'a2zwom': 'a2z', 'a97': 'a97', 'abohei':
                 'abo', 'activ': 'act', 'activj': 'avj', 'adidas': 'ad', 'alamki': 'ala',
                 'alenza': 'ale', 'alfagr': 'alf', 'allbas': 'all', 'almara': 'alm',
                 'alsharif': 'al', 'amours': 'amo', 'amzsue': 'amz', 'andia': 'and',
@@ -2266,6 +2270,13 @@ def main():
     # a list written once leaves every store added later invisible in the filter
     known = {x['id']: x for x in (man.get('stores') or []) if isinstance(x, dict) and x.get('id')}
     added = {
+             'achill': ('Achilles', 'https://achilleseg.com', '#b91c1c'),
+             'joloud': ('Joloud', 'https://joloud.com', '#b45309'),
+             'kashan': ('Kashan', 'https://kashanstore.com', '#15803d'),
+             'khatou': ('Khatoun', 'https://khatoun.net', '#be123c'),
+             'ladida': ('Ladida Boutique', 'https://ladida-boutique.com', '#a21caf'),
+             'lechar': ('Le Charpe', 'https://lecharpe.net', '#0e7490'),
+             'levoil': ('Le Voile', 'https://levoilestores.com', '#7c3aed'),
              '121bra': ('121brand', 'https://121brand.net', '#9a1d1d'),
              'a2zwom': ('A2Z Women', 'https://a2z-women.com', '#1d9a42'),
              'a97': ('A97', 'https://a97.store', '#661d9a'),
