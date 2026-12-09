@@ -1,1 +1,1 @@
-{"file":"app.02213aca.js","md5":"02213acadbad14c13a31946f71f71e18","added":"2026-12-09 23:28","note":"baseline mirror of live again; the 1a1042f8 candidate was rejected by the studio (within noise). The page now prints its own first-card timing."}
+{"file": "app.sh.225a04f0.js", "md5": "225a04f086038075dad3b18e4575c50e", "added": "2026-12-10 00:50", "note": "unpatched shard bundle staged to find why it never boots; error hook added to the page"}
