@@ -14,7 +14,9 @@ page changes until the studio says it is good.
 
 ## How it reads data
 
-The page forces `?src=../chunks`, so beta reads the **live** data directory. A
+The page forces `?src=/apps/laqta/chunks`, so beta reads the **live** data directory.
+Use an absolute path, never `../chunks`: the bundle joins some paths against the
+page origin, and a relative value silently loses the leading directories. A
 bundle bug (a search that collapses, an empty first screen) shows up here
 without touching live data. To preview data instead, open the page with a
 different `src`, for example `?src=../beta-chunks` after copying a candidate
