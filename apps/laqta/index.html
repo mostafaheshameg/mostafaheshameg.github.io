@@ -3383,15 +3383,26 @@ function fitAskCands(){
   out=out.slice(0,24);
   return out;
 }
+function whyClean(s){
+  var t=String(s||"");
+  t=t.replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);});
+  t=t.replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-0x06F0);});
+  t=t.replace(/[0-9][0-9,\.]*\s*(جنيه|جنيها|جنيهًا|جنيهاً|ج\.م|ج|ريال|٪|%|في المية)?/g,' ');
+  t=t.replace(/\s+/g,' ').replace(/\s+([،,.!؟:؛])/g,'$1');
+  t=t.replace(/\(\s*(?:قطع|قطعة)?\s*\)/g,'');
+  t=t.replace(/(?:و)?(?:السعر(?:\s+الكلي)?|الإجمالي|بسعر)\s*(?=و|،|\.|$)/g,'');
+  t=t.replace(/،\s*،/g,'،').replace(/([،.])\s*([،.])/g,'$2').replace(/\s{2,}/g,' ').replace(/[،,؛]\s*$/,'');
+  return t.trim();
+}
 function fitAskApply(a,sig){
   if(!a||!a.pick)return;
   if(FITC.aiSig!==sig)return;
   var sv=FITC.force,sw=FITC.whyAI;
-  FITC.force=a.pick;FITC.whyAI=a.why||"";
+  FITC.force=a.pick;FITC.whyAI=whyClean(a.why||"");
   var okk=!!fitByForce();
   FITC.force=sv;FITC.whyAI=sw;
   if(!okk)return;
-  FITC.force=a.pick;FITC.whyAI=a.why||"";FITC.extra=null;
+  FITC.force=a.pick;FITC.whyAI=whyClean(a.why||"");FITC.extra=null;
   fitPaint();
 }
 function fitAsk(b){
@@ -3538,7 +3549,7 @@ function fitPaint(){
   h+='<div><div style="font-size:12px;color:var(--ink2);font-weight:700">إجمالي الطقم</div><div style="font-size:16px;font-weight:900">'+lqNum(Math.round(b.tot))+' ج.م</div></div>';
   var _orig=b.tot+b.save,_pc=_orig>0?Math.round(b.save/_orig*100):0;
   h+='<div style="text-align:left"><div style="font-size:12px;color:var(--ink2);font-weight:700">وفّرت</div><div style="font-size:16px;font-weight:900">'+_pc+'٪ من السعر الأصلي</div></div></div>';
-  var _why=FITC.whyAI||fitWhy(b);
+  var _why=FITC.whyAI||whyClean(fitWhy(b));
   if(_why)h+='<div style="margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.8;color:var(--ink2)">'+esc(_why)+(FITC.whyAI?' <span style="font-size:10.5px;color:var(--ink3);font-weight:800">· ✨ مقترح ذكي</span>':'')+'</div>';
   if(b.repeat)h+='<div style="margin-top:6px;font-size:11.5px;color:var(--ink3)">القطع المتاحة في النوع ده خلصت — جرّب «الكل» أو ميزانية أعلى.</div>';
   if(FITC.swapMsg)h+='<div style="margin-top:6px;font-size:11.5px;font-weight:800;color:#f59e0b;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 10px">'+esc(FITC.swapMsg)+'</div>';
