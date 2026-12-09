@@ -1524,11 +1524,62 @@ def ld_offers(body, url=''):
     return res
 
 
+# not every store states its price in a product offer block: the ones built on woocommerce
+# print it in an amount span, and others carry an itemprop="price" or a price meta tag. Those
+# are read only when the page states exactly ONE price: two of them mean a range, a strikethrough
+# original next to a sale price, or a related product, and then nothing is written at all.
+RE_FB_WOO = re.compile(r'<span[^>]*class="[^"]*woocommerce-Price-amount[^"]*"[^>]*>(.*?)</span>',
+                       re.I | re.S)
+RE_FB_IP = re.compile(r'itemprop=["\']price["\'][^>]*?content=["\']([0-9.,]+)', re.I)
+RE_FB_IP2 = re.compile(r'content=["\']([0-9.,]+)["\'][^>]*?itemprop=["\']price["\']', re.I)
+RE_FB_META = re.compile(r'<meta[^>]+(?:property|name)=["\']'
+                        r'(?:product:price:amount|og:price:amount|twitter:data1)["\'][^>]+'
+                        r'content=["\']([0-9.,]+)', re.I)
+
+
+def fb_nums(s):
+    """The positive numbers in a markup fragment, Arabic digits read as Latin ones."""
+    s = re.sub(r'<[^>]+>', ' ', s.translate(AR_DIGITS))
+    out = []
+    for m in re.finditer(r'[0-9][0-9.,\s]*', s):
+        t = m.group(0).replace(' ', '').replace('\u00a0', '').replace(',', '')
+        try:
+            v = float(t)
+        except Exception:
+            continue
+        if v > 0:
+            out.append(round(v, 2))
+    return out
+
+
+def fb_price(body):
+    """The single price the page markup states, or None when it states none or several."""
+    if not body:
+        return None
+    found = set()
+    for m in RE_FB_WOO.finditer(body):
+        found.update(fb_nums(m.group(1)))
+    for rx in (RE_FB_IP, RE_FB_IP2, RE_FB_META):
+        for m in rx.finditer(body):
+            found.update(fb_nums(m.group(1)))
+    if len(found) != 1:
+        return None
+    return found.pop()
+
+
 def ld_price(body, url, old):
     """The page's price, or None when the page does not settle on one."""
     offs = ld_offers(body, url)
     if not offs:
-        return None
+        # no offer block on the page: fall back to the one price its markup states, under the
+        # same ratio a real price move can explain. A page that states several prices writes
+        # nothing, and the row stays as it was.
+        p = fb_price(body)
+        if p is None:
+            return None
+        if old and (p < old * 0.25 or p > old * 3.0):
+            return None
+        return p
     if any(abs(old - p) < 0.5 or (old and abs(old - p) <= 0.01 * old) for p, _ in offs):
         return old
     distinct = {round(p, 2) for p, _ in offs}
