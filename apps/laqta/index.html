@@ -3168,10 +3168,34 @@ function fitPaint(){
       h+='<div style="font-size:11.5px;color:var(--ink2);margin-top:8px;padding:8px 10px;background:var(--card);border-radius:12px;border:1px solid var(--line)">مفيش جاكيت قريب من ميزانيتك — الطقم من غير جاكيت.</div>';
     }
   }
-  h+='<button type="button" class="btn-ghost" id="fitnext" style="width:100%;margin-top:10px;padding:11px;font-weight:800">طقم تاني</button>';
+  h+='<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn-ghost" id="fitnext" style="flex:1;padding:11px;font-weight:800">طقم تاني</button><button type="button" class="btn-ghost" id="fitshare" style="flex:1;padding:11px;font-weight:800">شارك الطقم 🔗</button></div><div id="fitsharemsg" style="font-size:11.5px;color:var(--ink2);margin-top:6px;text-align:center"></div>';
   box.innerHTML=h;
+  var sb=document.getElementById("fitshare");
+  if(sb)sb.onclick=function(){
+    var txt=fitShareText(b),msg=document.getElementById("fitsharemsg");
+    function done(t){if(msg)msg.textContent=t||"";}
+    try{
+      if(navigator.share){navigator.share({title:"طقم من لقطة",text:txt}).then(function(){done("");}).catch(function(){done("");});return;}
+    }catch(e){}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){done("اتنسخ — الصقه في واتساب أو أي مكان");}).catch(function(){done("مش قادر أنسخ — جرّب تاني");});return;}
+    }catch(e){}
+    done("المشاركة مش متاحة على المتصفح ده");
+  };
   var ab=document.getElementById("fitadd");if(ab)ab.onclick=function(){FITC.extra=b.sugg.item;fitPaint();};
   var nb=document.getElementById("fitnext");if(nb)nb.onclick=function(){FITC.seed=FITC.seed+1;FITC.tried++;FITC.ban=(b.pieces&&b.pieces[0])?b.pieces[0].id:"";fitPaint();};
+}
+var FIT_OCCN={formal:"شيك",casual:"كاجوال",sport:"رياضي",winter:"شتوي"};
+function fitShareText(b){
+  var orig=b.tot+b.save,pc=orig>0?Math.round(b.save/orig*100):0;
+  var L=["طقم "+FIT_OCCN[FITC.occ]+" من لقطة 👕",
+         "الإجمالي: "+lqNum(Math.round(b.tot))+" ج.م · وفّرت "+pc+"٪ من السعر الأصلي",""];
+  for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i];
+    L.push("• "+String(x.t||"").slice(0,52)+" — "+lqNum(Math.round(x.p))+" ج");
+    L.push("  "+x.u);}
+  L.push("");
+  L.push("لقطة بتجمع عروض المتاجر في مكان واحد: https://mostafaheshameg.github.io/apps/laqta/");
+  return L.join("\n");
 }
 function vFit(){
   fitLoad();
