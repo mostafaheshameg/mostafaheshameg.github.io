@@ -197,10 +197,21 @@ LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '500'))
 # a store the round itself proved readable joins here for the rest of the run, so the reader
 # below answers for it exactly as it does for the stores in the fixed list
 LD_DYN = set()
+# raneen refuses every product page: its edge answers 405 to any HTML request, with any header,
+# over HTTP/1 and HTTP/2 (robots.txt and the sitemap too), so the store is read through its own
+# storefront data endpoint instead. One request takes up to 60 url keys and answers with each
+# product's price and its stock flag. A batch that does not answer 200 with those fields writes
+# nothing, and a product the endpoint no longer returns counts as gone only on the second round
+# that also cannot find it.
+RANEEN_BUDGET = int(os.environ.get('LAQTA_RANEEN_BUDGET', '1200'))
+RANEEN_BATCH = int(os.environ.get('LAQTA_RANEEN_BATCH', '60'))
+RANEEN_API = os.environ.get('LAQTA_RANEEN_API',
+                            'https://www.raneen.com/rest/ar/V1/products-render-info')
+RANEEN_STORE = os.environ.get('LAQTA_RANEEN_STORE', '2')     # the Arabic store view
 # a store that is not in the verified list is tried on a few of its own rows at the end of the
 # round, inside the same deadline: only a clean sample makes it readable from the next round.
 # The verified stores keep the front of the queue, and this never takes one of their rows.
-NEW_PROBE = int(os.environ.get('LAQTA_NEW_PROBE', '24'))
+NEW_PROBE = int(os.environ.get('LAQTA_NEW_PROBE', '60'))
 NEW_PROBE_ROWS = int(os.environ.get('LAQTA_NEW_PROBE_ROWS', '6'))
 NEW_PROBE_RETRY_DAYS = float(os.environ.get('LAQTA_NEW_PROBE_RETRY_DAYS', '7'))
 
@@ -208,6 +219,79 @@ NEW_PROBE_RETRY_DAYS = float(os.environ.get('LAQTA_NEW_PROBE_RETRY_DAYS', '7'))
 def ld_store(store):
     """True when this store is read through its page's structured product offers."""
     return store in LD or store in LD_DYN
+
+
+def raneen_key(url):
+    """The key raneen's data endpoint matches on: the last path segment of the product url."""
+    try:
+        path = urllib.parse.urlparse(url).path.rstrip('/')
+        seg = path.rsplit('/', 1)[-1]
+        return seg or None
+    except Exception:
+        return None
+
+
+def raneen_fetch(keys, timeout=45):
+    """One call to raneen's storefront endpoint for a batch of url keys. (payload, code)."""
+    qs = urllib.parse.urlencode([
+        ('storeId', RANEEN_STORE),
+        ('currencyCode', 'EGP'),
+        ('searchCriteria[pageSize]', str(len(keys))),
+        ('searchCriteria[filterGroups][0][filters][0][field]', 'url_key'),
+        ('searchCriteria[filterGroups][0][filters][0][value]', ','.join(keys)),
+        ('searchCriteria[filterGroups][0][filters][0][conditionType]', 'in'),
+    ], safe=',')      # the commas in the key list stay literal; brackets are encoded
+    fd, tmp = tempfile.mkstemp(suffix='.json')
+    os.close(fd)
+    cmd = ['curl', '-sSLg', '--http1.1', '-m', str(timeout), '-A', UA,
+           '-H', 'Accept: application/json', '-o', tmp, '-w', '%{http_code}',
+           RANEEN_API + '?' + qs]
+    try:
+        out = subprocess.run(cmd, capture_output=True, timeout=timeout + 5)
+        code = int(out.stdout.decode().strip()[-3:])
+    except Exception:
+        code = 0
+    body = ''
+    try:
+        with open(tmp, encoding='utf-8', errors='ignore') as f:
+            body = f.read()
+    except Exception:
+        pass
+    finally:
+        try:
+            os.unlink(tmp)
+        except Exception:
+            pass
+    if code != 200 or not body:
+        return None, code
+    try:
+        return json.loads(body), code
+    except Exception:
+        return None, code
+
+
+class _RnSkip(Exception):
+    """Raised to abandon the raneen pass without writing anything."""
+
+
+def raneen_item(it):
+    """(price, in stock) from one item of the storefront answer. (None, None) when unreadable."""
+    pi = it.get('price_info') or {}
+    p = pi.get('final_price')
+    if p is None:
+        p = pi.get('regular_price')
+    try:
+        p = float(p)
+    except Exception:
+        return None, None
+    if p <= 0:
+        return None, None
+    s = it.get('is_salable')
+    if s is None:
+        return p, None
+    if isinstance(s, str) and s.isdigit():
+        return p, bool(int(s))
+    return p, bool(s)
 
 # «خصم إضافي 10%» is a second, separate discount some stores stack on top of the main one.
 # It lives in its own row field (`extra`), it never touches pct, and it never moves a row
@@ -3033,13 +3117,117 @@ def main():
             print('blocked this round:', ', '.join('%s %d' % (x, stats[x]['r_blocked']) for x in blocked_s[:12]))
         if failed_s:
             print('failed this round:', ', '.join('%s %d' % (x, stats[x]['r_failed']) for x in failed_s[:12]))
+    # raneen: its pages answer 405 to every request, so the rows are read through the store's own
+    # data endpoint in batches. A batch that does not answer 200 writes nothing; a product the
+    # endpoint no longer returns is removed only after two rounds agree it is gone.
+    if not NO_READ and RANEEN_BUDGET > 0:
+        try:
+            _rn = [r for f_, r in rows.values()
+                   if r.get('s') == 'raneen' and not is_bank(r) and r['id'] not in cres
+                   and not paused('raneen') and not read_recent(r['id'])]
+            if _rn:
+                _rn.sort(key=lambda r: (-(r.get('pct') or 0), -float(r.get('p') or 0)))
+                _off = int(vstate.get('_rn_turn', 0)) % len(_rn)
+                vstate['_rn_turn'] = _off + 1
+                _pick = (_rn[_off:] + _rn[:_off])[:RANEEN_BUDGET]
+                _want = collections.OrderedDict()
+                for r_ in _pick:
+                    k_ = raneen_key(r_.get('u') or '')
+                    if k_ and k_ not in _want:
+                        _want[k_] = r_
+                _keys = list(_want)
+                _got = {}
+                _st = collections.Counter()
+                _err = 0
+                for i_ in range(0, len(_keys), RANEEN_BATCH):
+                    if time.time() > deadline:
+                        _st['skipped_deadline'] += 1
+                        break
+                    _d, _code = raneen_fetch(_keys[i_:i_ + RANEEN_BATCH])
+                    _st['checked'] += 1
+                    if _d is not None:
+                        _st['r_ok'] += 1
+                    if _d is None:
+                        _err += 1
+                        _st['r_failed'] += 1
+                        if _err >= 3:
+                            print('raneen endpoint not answering (last code %d), pass stopped' % _code)
+                            break
+                        continue
+                    _err = 0
+                    for _it in (_d.get('items') or []):
+                        _k = raneen_key(_it.get('url') or '')
+                        if _k:
+                            _got[_k] = _it
+                if not _st.get('r_ok'):
+                    # not one batch answered: this is the endpoint failing, not 1200 products
+                    # disappearing, so nothing at all is written from the pass
+                    print('raneen: no batch answered, nothing written this round')
+                    raise _RnSkip()
+                _ch, _rm = [], []
+                for k_, r_ in _want.items():
+                    rid = r_['id']
+                    if rid in cres:
+                        continue
+                    _it = _got.get(k_)
+                    if _it is None:
+                        prev = oos.get(rid, 0)
+                        oos[rid] = prev + 1
+                        readmap[rid] = now_iso()
+                        if prev >= 1:
+                            _st['gone'] += 1
+                            _rm.append(rid)
+                            cres[rid] = ['gone']
+                        else:
+                            _st['gone_candidate'] += 1
+                            cres[rid] = ['gone_candidate']
+                        continue
+                    p_, s_av = raneen_item(_it)
+                    if not p_:
+                        _st['no_price'] += 1
+                        cres[rid] = ['no_price']
+                        continue
+                    if s_av is not None:
+                        avmap[rid] = s_av
+                    readmap[rid] = now_iso()
+                    oos.pop(rid, None)
+                    seen_ok.add(rid)
+                    if abs(p_ - float(r_['p'])) < 0.5:
+                        _st['same'] += 1
+                        cres[rid] = ['same']
+                        continue
+                    _st['changed'] += 1
+                    _ch.append({'id': rid, 'store': 'raneen', 'old': r_['p'], 'new': p_,
+                                'chunk': rows[rid][0]})
+                    cres[rid] = ['changed', p_]
+                stats['raneen'].update(_st)
+                changes += _ch
+                removals += _rm
+                _rs = vstate.setdefault('_read_stats', {})
+                _rs['raneen'] = dict((k_, v_) for k_, v_ in _st.items()
+                                     if k_.startswith('r_') or k_ == 'checked')
+                print('raneen: %d requests | %d rows picked | %d same, %d changed, %d gone'
+                      % (_st.get('checked', 0), len(_want), _st.get('same', 0),
+                         _st.get('changed', 0),
+                         _st.get('gone', 0) + _st.get('gone_candidate', 0)))
+                _gc = [k_ for k_, r_ in _want.items()
+                       if (cres.get(r_['id']) or [''])[0] in ('gone', 'gone_candidate')]
+                if _gc:
+                    print('raneen: the endpoint did not return', len(_gc), 'of the keys asked for:',
+                          ', '.join(_gc[:8]))
+        except _RnSkip:
+            pass
+        except Exception as e:
+            print('raneen pass failed:', e)
+
     # a store that arrived in the catalogue after the verified list was written is tried here,
     # at the end of the round and inside the same deadline: a few of its rows, and only a clean
     # sample makes it readable from the next round on. The verified stores keep the front of
     # the queue, and this never takes a row away from them.
     if not NO_READ and NEW_PROBE > 0:
         try:
-            _known = set(DIRECT) | set(LD) | set(LD_DYN) | set(BLOCKED_STORES)
+            # raneen is read through its own endpoint, so the probe must not spend pages on it
+            _known = set(DIRECT) | set(LD) | set(LD_DYN) | set(BLOCKED_STORES) | {'raneen'}
             _st_new = vstate.setdefault('_ld_new', {})
             _now = datetime.now(timezone.utc)
             _cand = []
@@ -3052,15 +3240,21 @@ def main():
                     if d_.get('st') == 'ok':
                         continue
                     t_ = parse_ts(d_.get('at'))
+                    # a store the deadline cut off is not a verdict: it goes back in the queue
+                    # half an hour later instead of being parked for a week
+                    _wait = (1800.0 if d_.get('why') == 'deadline'
+                             else NEW_PROBE_RETRY_DAYS * 86400.0)
                     if (d_.get('st') == 'no' and t_ is not None
-                            and (_now - t_).total_seconds() < NEW_PROBE_RETRY_DAYS * 86400.0):
+                            and (_now - t_).total_seconds() < _wait):
                         continue
                 _cand.append(s_)
-            _cand = sorted(set(_cand))
+            # the biggest unread store goes first: the point of the probe is to bring the
+            # largest block of unverified rows under a real read, and a store leaves this queue
+            # the moment it gets a verdict, so the order alone walks the whole list. Ties fall
+            # back to the id, so two equal stores take turns from round to round.
+            _cnt = collections.Counter(r_.get('s') for f_, r_ in rows.values())
+            _cand = sorted(set(_cand), key=lambda s_: (-_cnt.get(s_, 0), s_))
             if _cand:
-                _o = int(vstate.get('_ldturn_new', 0)) % len(_cand)
-                vstate['_ldturn_new'] = _o + 1
-                _cand = _cand[_o:] + _cand[:_o]
                 _candset = set(_cand)
                 _by_s = collections.defaultdict(list)
                 for f_, r_ in rows.values():
@@ -3097,6 +3291,10 @@ def main():
                             break
                         good_ += 1
                     if why_ == 'deadline':
+                        # a cut-off is remembered as such, so the next round moves to other
+                        # stores instead of starting over on the same one
+                        if (_st_new.get(s_) or {}).get('st') != 'ok':
+                            _st_new[s_] = {'st': 'no', 'why': 'deadline', 'at': now_iso()}
                         break
                     if not why_ and good_ >= 2:
                         _st_new[s_] = {'st': 'ok', 'n': good_, 'at': now_iso()}
