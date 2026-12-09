@@ -1,5 +1,5 @@
 // usage: node build_search.js [--write]   builds match/rows from up/dsc in manifest storeDiscShards order
-const fs=require('fs'),zlib=require('zlib');
+const fs=require('fs'),zlib=require('zlib'),path=require('path');
 const {norm}=require('./search_core.js');
 const UP=process.env.LAQTA_UP||'/downloads/deals/up';
 const DSD=process.env.LAQTA_DSC||(UP+'/dsc');
@@ -11,6 +11,26 @@ const deals=[];
 stores.forEach(s=>man.counts.storeDiscShards[s].forEach(n=>{
   JSON.parse(fs.readFileSync(DSD+'/'+n+'.json','utf8')).forEach(r=>{if(!r.nv)deals.push(r);});
 }));
+// every product the catalogue shows has to be findable: the discount shards hold only rows
+// with a real discount (o > p), so a store page could list a product that search answered
+// with zero for. The catalogue chunks carry every row, so the rows the shards left out are
+// added here: priced, not a bank offer, not stale past STALE_DAYS.
+const STALE_DAYS=Number(process.env.LAQTA_STALE_DAYS||14);
+const have=new Set(deals.map(d=>d.id));
+const nowMs=Date.now();
+let plainAdded=0;
+(man.chunks||[]).forEach(c=>{
+  JSON.parse(fs.readFileSync(path.join(UP,c.f),'utf8')).forEach(r=>{
+    if(!r||!r.id||have.has(r.id))return;
+    if(r.nv)return;
+    if(String(r.ty||'')==='bank')return;
+    if(!r.p)return;
+    const v=Date.parse(r.v||'');
+    if(isFinite(v)&&(nowMs-v)/86400000>STALE_DAYS)return;
+    have.add(r.id);deals.push(r);plainAdded++;
+  });
+});
+console.log('plain rows added',plainAdded);
 const sIdx={};stores.forEach((s,i)=>sIdx[s]=i);
 const AUD_CODE={men:0,women:1,kids:2};
 // bumped whenever the row shape changes, so the pipeline rebuilds an index built the old way
@@ -38,6 +58,51 @@ const mj=JSON.stringify(enc),rj=JSON.stringify({s:stores,c:catIds,r:rows,i:deals
 const sz=s=>[Buffer.byteLength(s),zlib.gzipSync(s).length,zlib.brotliCompressSync(s).length];
 console.log('rows',deals.length,'words',Object.keys(match).length,'match raw/gz/br',sz(mj),'rows raw/gz/br',sz(rj));
 module.exports={deals,match,rows,catName,catIds,stores,tag,mj,rj};
+// ---- prefix shards (v191) -------------------------------------------------
+// The whole index is 9.3 MB of match + 8.5 MB of rows: parsing that in the page costs ~3.3 s
+// before the first keystroke is answered. The app now loads mp/pmap.json (a few KB) and then
+// only the shard of the first character of each query word, so a query parses 1-24 ms.
+// Shard names use the first UTF-16 code unit in hex (`u627`), because a lone surrogate in the
+// vocabulary breaks encodeURIComponent. Every word keeps the same (row*3+pos) delta encoding
+// as the big file, restarted from 0 for each word, so the app decodes a word with one loop.
+const SHARD_STRIDE = 9;   // pct u8 | store u16 | cat u8 | aud u8 | price u32 (piasters)
+function writeShards(enc, rows, ids) {
+  const dir = path.join(UP, 'mp');
+  fs.mkdirSync(dir, { recursive: true });
+  const byChar = new Map();
+  for (const w in enc) {
+    const k = 'u' + w.charCodeAt(0).toString(16);
+    if (!byChar.has(k)) byChar.set(k, Object.create(null));
+    byChar.get(k)[w] = enc[w];
+  }
+  const keep = new Set();
+  const pmap = { v: 1, stride: SHARD_STRIDE, rows: ids.length, shards: {} };
+  let shardBytes = 0, biggest = ['', 0];
+  for (const [k, obj] of byChar) {
+    const name = 'm-' + k + '.json';
+    const body = JSON.stringify(obj);
+    fs.writeFileSync(path.join(dir, name), body);
+    keep.add(name);
+    pmap.shards[k] = { f: name, w: Object.keys(obj).length };
+    shardBytes += Buffer.byteLength(body);
+    if (body.length > biggest[1]) biggest = [k, body.length];
+  }
+  fs.writeFileSync(path.join(dir, 'pmap.json'), JSON.stringify(pmap));
+  fs.readdirSync(dir).filter(f => /^m-u[0-9a-f]+\.json$/.test(f) && !keep.has(f)).forEach(f => fs.unlinkSync(path.join(dir, f)));
+  const buf = Buffer.alloc(ids.length * SHARD_STRIDE);
+  rows.forEach((r, i) => {
+    const o = i * SHARD_STRIDE;
+    buf.writeUInt8(Math.max(0, Math.min(255, r[0] | 0)), o);
+    buf.writeUInt16LE(r[1] & 0xffff, o + 1);
+    buf.writeUInt8(r[2] & 0xff, o + 3);
+    buf.writeUInt8(r[4] & 0xff, o + 4);
+    buf.writeUInt32LE(Math.min(4294967295, Math.max(0, Math.round((r[3] || 0) * 100))), o + 5);
+  });
+  fs.writeFileSync(path.join(dir, 'rows.bin'), buf);
+  console.log('shards', byChar.size, 'bytes', shardBytes, 'biggest', biggest[0], biggest[1],
+              'pmap', Buffer.byteLength(JSON.stringify(pmap)), 'rows.bin', buf.length);
+}
+
 if(process.argv.includes('--write')){
   const keep=new Set(['match-'+tag+'.json','rows-'+tag+'.json']);
   const prev=man.counts.search||{};
@@ -46,6 +111,7 @@ if(process.argv.includes('--write')){
   [prev.match,prev.rows].forEach(f=>{if(f)keep.add(f);});
   fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
+  if(!process.argv.includes('--noshards'))writeShards(match,rows,deals.map(d=>d.id));
   if(!process.argv.includes('--nostamp')){man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
   fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));}
   console.log('written',tag,'manifest counts.search stamped');
