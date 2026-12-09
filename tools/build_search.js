@@ -129,7 +129,7 @@ function writeShards(enc, rows, nRows, pageOf, posOf) {
     byChar.get(k)[w] = enc[w];
   }
   const keep = new Set();
-  const pmap = { v: 2, stride: SHARD_STRIDE, rows: nRows, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' } };
+  const pmap = { v: 3, stride: SHARD_STRIDE, rows: nRows, stores: stores, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' } };
   let shardBytes = 0, biggest = ['', 0];
   for (const [k, obj] of byChar) {
     const name = 'm-' + k + '.json';
