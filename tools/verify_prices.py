@@ -208,6 +208,11 @@ RANEEN_BUDGET = int(os.environ.get('LAQTA_RANEEN_BUDGET', '1200'))
 # we can stand behind: one of those came in at a third of the real price. The store's own page
 # decides the row or the row leaves the catalogue. Each round tries the own page for up to this
 # many of them, inside a slice of the round's time, before the rest are held out.
+# a store whose discounted price only exists with a promo code: the code's price is not the
+# price anyone sees, so the row keeps the store's normal price in p and carries the code price
+# separately in promo_price / promo_code
+PROMO_CODES = {'kenzz': 'DISC14'}
+KENZZ_PROMO = {}
 SRC_RESTORE = int(os.environ.get('LAQTA_SRC_RESTORE', '40'))
 SRC_RESTORE_SECS = float(os.environ.get('LAQTA_SRC_RESTORE_SECS', '120'))
 RANEEN_BATCH = int(os.environ.get('LAQTA_RANEEN_BATCH', '60'))
@@ -1741,6 +1746,34 @@ def is_challenge(body):
     return ('just a moment' in head and 'cloudflare' in head)
 
 
+def kenzz_promo(body, url=''):
+    """(normal price, code price, code) from a kenzz product page, or None.
+
+    kenzz prints the seller's original price, a sale price, and a box telling the shopper to
+    copy the promo code that the sale price needs. The sale price is therefore not a price
+    anyone can pay without the code, so the normal price is the original one.
+    """
+    if not body:
+        return None
+    # the page carries recommendation cards too, so the pair is read from the block of the
+    # product this url names, never from whichever pair happens to come first
+    seg = body
+    pid = re.search(r"/product/([A-Za-z0-9]+)", str(url or ""))
+    if pid:
+        at = body.find(chr(34) + "id" + chr(34) + ":" + chr(34) + pid.group(1) + chr(34))
+        if at > 0:
+            seg = body[at:at + 4000]
+    o_ = re.search(r'"originalPrice"\s*:\s*"([0-9.]+)"', seg)
+    s_ = re.search(r'"salePrice"\s*:\s*"([0-9.]+)"', seg)
+    c_ = re.search(r'promo_container_codeText[^>]*>\s*([A-Za-z0-9\-]{3,20})\s*<', body)
+    if not (o_ and s_ and c_):
+        return None
+    o_v, s_v = num(o_.group(1)), num(s_.group(1))
+    if not o_v or not s_v or o_v <= s_v:
+        return None
+    return o_v, s_v, c_.group(1).strip()
+
+
 def read_price(store, body, url, old):
     if store == 'btech':
         off = offer_prices(body, 'final_price')
@@ -1789,6 +1822,14 @@ def read_price(store, body, url, old):
     if store == 'cairosales':
         m = re.search(r'id="our_price_display"[^>]*content="([0-9.]+)"', body)
         return num(m.group(1)) if m else None
+    if store == 'kenzz':
+        pr = kenzz_promo(body, url)
+        if pr:
+            # the normal price is what the row stores; the code price travels beside it
+            KENZZ_PROMO[str(url or '').strip()] = (pr[1], pr[2])
+            return pr[0]
+        KENZZ_PROMO.pop(str(url or '').strip(), None)
+        return ld_price(body, url, old)
     if ld_store(store):
         return ld_price(body, url, old)
     return None
@@ -2713,7 +2754,7 @@ def hist_stats(pts, now):
     return [round(mn, 2), round(mx, 2), round(avg, 2), 1 if cur <= mn + 0.001 else 0, round(span, 1)]
 
 
-def history_round(chunks):
+def history_round(chunks, rebased=None):
     """One price point per product per Cairo day, change-only, kept out of the catalogue.
 
     hist/<id[:2]>.json  id -> [{"t","p"[,"o"]}] ascending: the first reading is a point, then
@@ -2764,6 +2805,16 @@ def history_round(chunks):
             o = o if o and o > p else None
             pts = sh.setdefault(rid[:2], {}).setdefault(rid, [])
             last = pts[-1] if pts else None
+            if rebased and rid in rebased and last is not None:
+                # the row's price moved because it now tracks the store's normal price instead
+                # of a code price, not because the store changed anything. The last point takes
+                # the new baseline in place, so no invented increase lands in the chart and the
+                # «اقل سعر في ٩٠ يوم» reading stays honest.
+                if abs(float(last['p']) - p) > 0.001:
+                    last['p'] = p
+                    last.pop('o', None)
+                    dirty.add(rid[:2])
+                continue
             if last is None:
                 pts.append(_hist_point(ts, p, o)); added += 1
             else:
@@ -2908,6 +2959,33 @@ def main():
     incoming_files, incoming_rows, incoming_ok, incoming_lv, incoming_dead = ingest_incoming(
         man, chunks, rows)
     loaded = len(rows)
+    # a code-gated price is not a price anyone sees: rows of a store in PROMO_CODES move their
+    # code price into promo_price and keep the store's normal price in p, with no discount claim
+    # of their own. Runs after incoming rows are merged, so a file cannot put one back.
+    promo_fixed = 0
+    promo_files = set()
+    promo_fixed_ids = set()
+    for _f_, _r_ in rows.values():
+        _code = PROMO_CODES.get(str(_r_.get('s') or ''))
+        if not _code:
+            continue
+        _p_, _o_ = _r_.get('p'), _r_.get('o')
+        try:
+            _p_, _o_ = float(_p_), float(_o_)
+        except (TypeError, ValueError):
+            continue
+        if _o_ > _p_ + 0.001:
+            _r_['promo_price'] = _p_
+            _r_['promo_code'] = _code
+            _r_['p'] = _o_
+            _r_.pop('o', None)
+            _r_.pop('pct', None)
+            promo_files.add(_f_)
+            promo_fixed_ids.add(_r_['id'])
+            promo_fixed += 1
+    if promo_fixed:
+        print('code-gated prices moved out of p:', promo_fixed, 'rows,',
+              ', '.join('%s=%s' % (k, v) for k, v in PROMO_CODES.items()))
     global OWN_HOSTS, BAD_HOSTS
     OWN_HOSTS = own_hosts(rows)
     BAD_HOSTS = bad_hosts(rows, OWN_HOSTS)
@@ -3268,6 +3346,20 @@ def main():
             continue
         s_ = rows[rid][1]['s']
         kind = res[0]
+        if s_ in PROMO_CODES and kind in ('changed', 'same'):
+            _pr = KENZZ_PROMO.get(str(rows[rid][1].get('u') or '').strip())
+            _row_ = rows[rid][1]
+            if _pr:
+                if (_row_.get('promo_price') != _pr[0]
+                        or _row_.get('promo_code') != _pr[1]):
+                    _row_['promo_price'] = _pr[0]
+                    _row_['promo_code'] = _pr[1]
+                    promo_files.add(rows[rid][0])
+            elif _row_.get('promo_code'):
+                # the page no longer names a code, so the row is a plain row again
+                _row_.pop('promo_price', None)
+                _row_.pop('promo_code', None)
+                promo_files.add(rows[rid][0])
         if kind in ('changed', 'same'):
             seen_ok.add(rid)
             # a real read of the page confirms the link and the price now, whatever the price
@@ -3844,7 +3936,7 @@ def main():
 
     if (not changes and not removals and not av_changed and not incoming_rows
             and not v_stamped and not seen_written and not lv_seeded and not lv_stamped
-            and not src_cleared):
+            and not src_cleared and not promo_files):
         # the round writes nothing, but the product page's small index must exist even on a
         # quiet first round after this shipped, so it is built when it is missing
         if not [f_ for f_ in os.listdir(CH) if f_.startswith('index-lite-') and f_.endswith('.json')]:
@@ -3863,12 +3955,12 @@ def main():
                 print('deferred index rebuilt')
             else:
                 print('index still deferred: %ds left in the job' % int(left_s))
-        history_round(chunks)
+        history_round(chunks, promo_fixed_ids)
         print('nothing changed')
         return 0
 
     ts = now_iso()
-    touched = set(src_cleared)
+    touched = set(src_cleared) | set(promo_files)
     for ch in changes:
         fn, r = rows[ch['id']]
         r['p'] = ch['new']
@@ -4143,7 +4235,7 @@ def main():
     man['counts']['lite'] = {'ids': sum(lite_b.values()), 'shards': lite_k, 'buckets': lite_b}
     print('index-lite: %d files, %d ids -> %d shards'
           % (len(lite_b), sum(lite_b.values()), lite_k))
-    history_round(chunks)
+    history_round(chunks, promo_fixed_ids)
 
     # manifest + idx, recounted from the chunk files
     cat = collections.Counter(); store = collections.Counter(); plain = 0
