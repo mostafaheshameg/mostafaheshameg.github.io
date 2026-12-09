@@ -152,10 +152,14 @@ LD = ('kenzz', 'shorouk', 'spinneys', 'fresh', 'dreami', 'hedomb',
       'farmho', 'fashon', 'massar', 'maliah', 'layana', 'cleopa',
       'lavore', '3bstor', 'edgesp', 'aurafi', 'elegan', 'azalya',
       'byamee', 'dibajg', 'lavint', 'laylat', 'amyfas', 'anacou',
-      'genova', 'lelamf', 'avocad', 'kleeda', 'aslaal')
+      'genova', 'lelamf', 'avocad', 'kleeda', 'aslaal',
+      # stores whose product links carry Arabic in the path: the page answered 400 until the
+      # url was percent-encoded, and these are the ones that then read cleanly row after row
+      'abohei', 'activ', 'aliafa', 'ave', 'blanka', 'blushy', 'bookbu', 'cobran',
+      'egbook', 'fathyibrahim', 'goudy', 'hindam', 'juwaye', 'kendas', 'khyoot', 'leilac')
 # how many rows the JSON-LD stores get per round. They are read after the direct stores and
 # never take a row out of their queue
-LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '140'))
+LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '220'))
 
 # «خصم إضافي 10%» is a second, separate discount some stores stack on top of the main one.
 # It lives in its own row field (`extra`), it never touches pct, and it never moves a row
@@ -596,7 +600,17 @@ def now_iso():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+def enc_url(url):
+    """A url a server will accept: only the non-ASCII characters are percent-encoded, so an
+    Arabic product path stops coming back as 400 while every ascii url stays byte for byte."""
+    u = str(url or '')
+    if all(ord(ch) < 128 for ch in u):
+        return u
+    return ''.join(ch if ord(ch) < 128 else urllib.parse.quote(ch) for ch in u)
+
+
 def fetch(url, timeout=12):
+    url = enc_url(url)
     fd, tmp = tempfile.mkstemp(suffix='.html')
     os.close(fd)
     cmd = ['curl', '-sSL', '--http1.1', '-m', str(timeout), '-A', UA,
@@ -750,7 +764,7 @@ def ld_price(body, url, old):
     offs = ld_offers(body, url)
     if not offs:
         return None
-    if any(abs(old - p) < 0.5 for p, _ in offs):
+    if any(abs(old - p) < 0.5 or (old and abs(old - p) <= 0.01 * old) for p, _ in offs):
         return old
     distinct = {round(p, 2) for p, _ in offs}
     return offs[0][0] if len(distinct) == 1 else None
