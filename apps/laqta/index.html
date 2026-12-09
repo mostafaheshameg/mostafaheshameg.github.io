@@ -3165,7 +3165,8 @@ function fitPaint(){
     if(b.sugg&&b.sugg.diff<=0.25*FITC.budget){
       h+='<div style="margin-top:8px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.7">أقرب جاكيت: <b>'+esc(b.sugg.item.t.slice(0,44))+'</b> بـ'+lqNum(Math.round(b.sugg.item.p))+' ج — يعدّي الميزانية بـ'+lqNum(Math.round(b.sugg.diff))+' ج <button type="button" class="chip" id="fitadd">أضيفه</button></div>';
     }else{
-      h+='<div style="font-size:11.5px;color:var(--ink2);margin-top:8px;padding:8px 10px;background:var(--card);border-radius:12px;border:1px solid var(--line)">مفيش جاكيت قريب من ميزانيتك — الطقم من غير جاكيت.</div>';
+      var _cs=(b.sugg&&b.sugg.item)?(' — أرخص واحد '+lqNum(Math.round(b.sugg.item.p))+' ج، والطقم كامل يبقى '+lqNum(Math.round(b.tot+b.sugg.item.p))+' ج'):'';
+      h+='<div style="font-size:11.5px;color:var(--ink2);margin-top:8px;padding:8px 10px;background:var(--card);border-radius:12px;border:1px solid var(--line)">مفيش جاكيت قريب من ميزانيتك'+_cs+' — الطقم من غير جاكيت.</div>';
     }
   }
   h+='<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn-ghost" id="fitnext" style="flex:1;padding:11px;font-weight:800">طقم تاني</button><button type="button" class="btn-ghost" id="fitshare" style="flex:1;padding:11px;font-weight:800">شارك الطقم 🔗</button></div><div id="fitsharemsg" style="font-size:11.5px;color:var(--ink2);margin-top:6px;text-align:center"></div>';
