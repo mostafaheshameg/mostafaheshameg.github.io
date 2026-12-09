@@ -143,6 +143,19 @@ PAUSE = {'jumia': os.environ.get('LAQTA_JUMIA_PAUSE_UNTIL', '2026-12-08T12:15:00
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'hyperone')
+# stores read through the schema.org Product offer block on their own product page. Each one
+# was tried on live rows before it went in: on every row sampled the page's offer price equalled
+# the price we already held, and the offer carried an availability word. A store whose page
+# answered with a challenge, a bare 200 without offers, or a price we could not match stayed out.
+LD = ('kenzz', 'shorouk', 'spinneys', 'fresh', 'dreami', 'hedomb',
+      'hijabh', 'demose', 'amirak', 'greenf', 'elbara', 'madyos',
+      'farmho', 'fashon', 'massar', 'maliah', 'layana', 'cleopa',
+      'lavore', '3bstor', 'edgesp', 'aurafi', 'elegan', 'azalya',
+      'byamee', 'dibajg', 'lavint', 'laylat', 'amyfas', 'anacou',
+      'genova', 'lelamf', 'avocad', 'kleeda', 'aslaal')
+# how many rows the JSON-LD stores get per round. They are read after the direct stores and
+# never take a row out of their queue
+LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '140'))
 
 # «خصم إضافي 10%» is a second, separate discount some stores stack on top of the main one.
 # It lives in its own row field (`extra`), it never touches pct, and it never moves a row
@@ -657,6 +670,117 @@ def nuxt_price(h):
     return None
 
 
+# ---------------------------------------------------------------- JSON-LD product offers
+# The one structured block most stores publish whatever their theme is. A price is taken only
+# when the page's own offers agree with it: a page that carries several different offers and
+# none equal to the price we hold returns nothing, because picking one of them would put a
+# price on the card that the product does not have.
+LD_RX = re.compile(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.S | re.I)
+LD_IN = ('InStock', 'LimitedAvailability', 'OnlineOnly', 'PreOrder', 'InStoreOnly')
+LD_OUT = ('OutOfStock', 'SoldOut', 'Discontinued')
+
+
+def _ld_url_key(u):
+    u = str(u or '').strip().lower()
+    u = re.sub(r'^[a-z]+://', '', u)
+    u = re.sub(r'^www\.', '', u)
+    return u.split('#')[0].split('?')[0].rstrip('/')
+
+
+def _ld_walk(o, out):
+    if isinstance(o, dict):
+        t = o.get('@type')
+        ts = t if isinstance(t, list) else [t]
+        if 'Product' in ts or 'ProductGroup' in ts:
+            out.append(o)
+        for v in o.values():
+            _ld_walk(v, out)
+    elif isinstance(o, list):
+        for v in o:
+            _ld_walk(v, out)
+
+
+def _ld_num(v):
+    try:
+        return float(str(v).replace(',', '').strip())
+    except Exception:
+        return None
+
+
+def ld_offers(body, url=''):
+    """[(price, availability word)] for the offers on this page, [] when it carries none.
+
+    A page that also embeds offers for recommended products is filtered down to the product
+    whose own url is the page's url, so a neighbour's price never stands in for this one.
+    """
+    prods = []
+    for m in LD_RX.finditer(body or ''):
+        try:
+            _ld_walk(json.loads(m.group(1).strip()), prods)
+        except Exception:
+            continue
+    if not prods:
+        return []
+    key = _ld_url_key(url)
+    if key:
+        mine = [p_ for p_ in prods if _ld_url_key(p_.get('url') or p_.get('@id')) == key]
+        if mine:
+            prods = mine
+    res = []
+    for pr in prods:
+        offs = pr.get('offers')
+        if isinstance(offs, dict):
+            offs = [offs]
+        for o in offs or []:
+            if not isinstance(o, dict):
+                continue
+            subs = o.get('offers') if isinstance(o.get('offers'), list) else [o]
+            for x in subs:
+                if not isinstance(x, dict):
+                    continue
+                p_ = _ld_num(x.get('price') if x.get('price') is not None else x.get('lowPrice'))
+                if p_ is None or p_ <= 0:
+                    continue
+                res.append((p_, str(x.get('availability') or '').rstrip('/').split('/')[-1]))
+    return res
+
+
+def ld_price(body, url, old):
+    """The page's price, or None when the page does not settle on one."""
+    offs = ld_offers(body, url)
+    if not offs:
+        return None
+    if any(abs(old - p) < 0.5 for p, _ in offs):
+        return old
+    distinct = {round(p, 2) for p, _ in offs}
+    return offs[0][0] if len(distinct) == 1 else None
+
+
+def ld_avail(body, url):
+    """True buyable, False out of stock, None when the offers disagree or say nothing."""
+    offs = ld_offers(body, url)
+    words = {w for _, w in offs if w}
+    if not words:
+        return None
+    if words & set(LD_OUT):
+        return False if not (words & set(LD_IN)) else None
+    if words & set(LD_IN):
+        return True
+    return None
+
+
+def is_challenge(body):
+    """A 200 that is really a bot wall: no price, no stock, nothing may be written from it."""
+    if not body:
+        return False
+    head = body[:6000].lower()
+    if '_cf_chl_opt' in head or 'cf-challenge' in head:
+        return True
+    if 'verifying your connection' in head:
+        return True
+    return ('just a moment' in head and 'cloudflare' in head)
+
+
 def read_price(store, body, url, old):
     if store == 'btech':
         off = offer_prices(body, 'final_price')
@@ -705,6 +829,8 @@ def read_price(store, body, url, old):
     if store == 'cairosales':
         m = re.search(r'id="our_price_display"[^>]*content="([0-9.]+)"', body)
         return num(m.group(1)) if m else None
+    if store in LD:
+        return ld_price(body, url, old)
     return None
 
 
@@ -812,6 +938,8 @@ def read_avail(store, body, url=''):
     """
     if not body:
         return None
+    if store in LD:
+        return ld_avail(body, url)
     if store in ('rayashop', 'btech', 'shorouk'):
         m = re.search(r'"availability"\s*:\s*"([^"]+)"', body)
         if not m:
@@ -1883,7 +2011,8 @@ def main():
     for f, r in rows.values():
         if len(jobs) >= max(10, BUDGET // 4):
             break
-        if r.get('av') == 0 and r.get('s') in DIRECT and not paused(r.get('s')) and r['id'] not in seen:
+        if (r.get('av') == 0 and (r.get('s') in DIRECT or r.get('s') in LD)
+                and not paused(r.get('s')) and r['id'] not in seen):
             jobs.append(r); seen.add(r['id'])
     stale = [r for f, r in rows.values() if is_offer(r) and r.get('s') in DIRECT and r['id'] not in seen
              and not paused(r.get('s')) and stamp_age_h(r) >= FRESH_H and not read_recent(r['id'])]
@@ -1908,6 +2037,44 @@ def main():
             jobs.append(r); seen.add(r['id'])
         vstate[store] = start + min(quota, len(ordered))
     jobs = jobs[:BUDGET]
+    # 3) the JSON-LD stores: the rows the app shows deepest first, then the priciest, inside
+    #    their own slice of the round. A row read inside FRESH_H is left alone, so the top of
+    #    each store's list moves on every round instead of the same rows being re-read
+    if LD and not NO_READ:
+        _lds = set(LD)
+        cand = collections.defaultdict(list)
+        rest = collections.defaultdict(list)
+        for f, r in rows.values():
+            s_ = r.get('s')
+            if not (s_ in _lds and not is_bank(r) and r['id'] not in seen
+                    and not paused(s_) and not read_recent(r['id'])
+                    and stamp_age_h(r) >= FRESH_H):
+                continue
+            if is_offer(r):
+                cand[s_].append(r)
+            else:
+                rest[s_].append(r)
+        q = max(2, LD_BUDGET // len(LD))
+        ld_jobs = []
+        for store in LD:
+            mine = cand.get(store) or []
+            mine.sort(key=lambda r: (-(r.get('pct') or 0), -float(r.get('p') or 0)))
+            take = mine[:q]
+            # a store with no discounted row left still gets its turn: the rest of its rows
+            # rotate, so every row of every JSON-LD store is confirmed on some round
+            if len(take) < q:
+                other = rest.get(store) or []
+                if other:
+                    start = vstate.get('_ld' + store, 0) % len(other)
+                    other = other[start:] + other[:start]
+                    add = other[:q - len(take)]
+                    take = take + add
+                    vstate['_ld' + store] = start + len(add)
+            for r in take:
+                ld_jobs.append(r)
+                seen.add(r['id'])
+        ld_jobs = ld_jobs[:LD_BUDGET]
+        jobs = jobs + ld_jobs
     if not NO_READ:
         print('jobs', len(jobs), dict(collections.Counter(r['s'] for r in jobs)))
 
@@ -2022,6 +2189,30 @@ def main():
             body, code = fetch(r['u'])
             last = time.time()
             st['checked'] += 1
+            kind = 'ok'
+            if code == 0 or code >= 500:
+                kind = 'failed'
+            elif code in (403, 429, 405, 406, 451):
+                kind = 'blocked'
+            elif code in (404, 410):
+                kind = 'gone'
+            elif code >= 400:
+                kind = 'rejected'
+            elif is_challenge(body):
+                kind = 'blocked'
+            st['r_' + kind] += 1
+            if kind == 'blocked' and code == 200:
+                # a 200 that carries a bot wall never showed the product: nothing is written
+                # from it, exactly as for a 403, and the store is dropped for the rest of the
+                # run if it keeps doing it
+                with lock:
+                    cres[r['id']] = ['blocked']
+                streak += 1
+                if streak >= 8:
+                    st['store_skipped'] = 1
+                    print('store skipped for the rest of this run after 8 blocked reads in a row:', store)
+                    break
+                continue
             if code == 0 or code >= 500 or code in (403, 429):
                 st['failed'] += 1
                 with lock:
@@ -2101,6 +2292,20 @@ def main():
                 removals += rm
         print('workers', nw, 'elapsed %.1fs' % (time.time() - t_start),
               dict((s_, sum(v_.values())) for s_, v_ in stats.items()))
+        # the read outcome of every store this round, kept in verify_state: a store that starts
+        # refusing us reads as blocked from now on instead of quietly looking like a page with
+        # no price on it
+        rs_ = vstate.setdefault('_read_stats', {})
+        for s_, st_ in stats.items():
+            rs_[s_] = dict((k_, v_) for k_, v_ in st_.items() if k_.startswith('r_') or k_ == 'checked')
+        blocked_s = sorted((s_ for s_, st_ in stats.items() if st_.get('r_blocked')),
+                           key=lambda x: -stats[x]['r_blocked'])
+        failed_s = sorted((s_ for s_, st_ in stats.items() if st_.get('r_failed')),
+                          key=lambda x: -stats[x]['r_failed'])
+        if blocked_s:
+            print('blocked this round:', ', '.join('%s %d' % (x, stats[x]['r_blocked']) for x in blocked_s[:12]))
+        if failed_s:
+            print('failed this round:', ', '.join('%s %d' % (x, stats[x]['r_failed']) for x in failed_s[:12]))
     try:
         json.dump(cache, open(cache_path, 'w', encoding='utf-8'))
     except Exception:
