@@ -3023,6 +3023,133 @@ function snavGo(i){
   go();setTimeout(go,60);setTimeout(go,320);setTimeout(go,900);
 }
 function render(){ if(RENDER_BUSY){RENDER_DIRTY=1;return;} RENDER_BUSY=1; var _g=0; try{ do{ RENDER_DIRTY=0; renderInner(); }while(RENDER_DIRTY&&++_g<3); } finally { RENDER_BUSY=0; RENDER_DIRTY=0; } try{syncScatBar();}catch(e){} try{setHH();}catch(e){} }
+
+/* ===== v123 «نسّق لي طقم» ===== */
+var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0};
+var FIT_KW={out:["جاكيت","jacket","بالطو","coat","بليزر","blazer","بافر","puffer","معطف","كارديجان","cardigan"],
+ bot:["بنطلون","pants","trousers","جينز","jeans","شورت","shorts","ليقنز","leggings","chino","شينو","جيبة","skirt","تراك"],
+ top:["تيشيرت","تشيرت","t-shirt","tshirt","قميص","shirt","بلوفر","polo","بولو","سويت شيرت","sweatshirt","هودي","hoodie","تريكو","knit","بلوزة","blouse"]};
+function fitHit(s,a){for(var i=0;i<a.length;i++){if(s.indexOf(a[i])>-1)return true;}return false;}
+var FIT_OCC={
+ formal:{top:["قميص","shirt","بلوفر","بلوز","polo","بولو"],bot:["بنطلون","pants","trousers","جينز","jeans","chino","شينو"],out:["بليزر","blazer","كارديجان","cardigan"]},
+ casual:{top:["تيشيرت","t-shirt","tshirt","تشيرت","سويت شيرت","sweatshirt","هودي","hoodie"],bot:["جينز","jeans","بنطلون","pants","trousers"],out:["جاكيت","jacket","كارديجان","cardigan"]},
+ sport:{top:["سويت شيرت","sweatshirt","هودي","hoodie","تيشيرت","t-shirt","tshirt"],bot:["تراك","رياضي","jogger","شورت","shorts","sweatpants"],out:[]},
+ winter:{top:["بلوفر","pullover","سويت شيرت","sweatshirt","هودي","hoodie","تريكو","knit"],bot:["بنطلون","pants","trousers","جينز","jeans"],out:["جاكيت","jacket","بالطو","coat","كارديجان","cardigan","معطف","بافر","puffer"]}
+};
+function fitOk(x,occ){
+  var m=FIT_OCC[occ]||FIT_OCC.casual,t=(x.t||"").toLowerCase();
+  if(x.k==="out"&&!m.out.length)return false;
+  if(x.k==="top"&&occ==="formal"&&/تيشيرت|t-shirt|tshirt|tee\b/.test(t))return false;
+  if(x.k==="top"&&(occ==="formal"||occ==="casual")&&/داخلي|داخلى|undershirt|inner|بادي|فانلة|فانله/.test(t))return false;
+  var list=m[x.k];if(!list)return false;
+  for(var i=0;i<list.length;i++){if(t.indexOf(list[i])>-1)return true;}
+  return false;
+}
+var FIT_EXCL=/فستان|جيب|عباية|عبايه|abaya|kaftan|قفطان|كلسون|بيجامة|بيجامه|حمالة|حماله|تونيك|سوتيان|لانجيري|بوكسر|اندر|داخلي|dress|skirt|pyjama|pajama|nightgown|lingerie|boxer|underwear/;
+function fitClass(t){var s=(t||"").toLowerCase();if(fitHit(s,FIT_KW.out)&&!FIT_EXCL.test(s))return "out";if(fitHit(s,FIT_KW.bot))return "bot";if(fitHit(s,FIT_KW.top))return "top";return "";}
+function fitGen(t){var s=(t||"").toLowerCase();if(/أطفال|اطفال|kids|child/.test(s))return "kids";if(/رجالي|رجالى|men\b|male|boys?\b/.test(s))return "men";if(/حريمي|نسائي|women|female|girl|ladi|ladies/.test(s))return "women";return "";}
+function fitStoreName(id){try{var st=(CH&&CH.man&&CH.man.stores)||[];for(var i=0;i<st.length;i++){if(st[i].id===id)return st[i].sn||st[i].n||id;}}catch(e){}return id||"";}
+function fitLoad(){
+  if(FITC.items||FITC.busy)return;FITC.busy=true;
+  var files=[];try{var ch=(CH&&CH.man&&CH.man.chunks)||[];for(var i=0;i<ch.length;i++){if(ch[i].c==="fashion")files.push(ch[i].f);}}catch(e){}
+  if(!files.length){FITC.items=[];FITC.busy=false;fitPaint();return;}
+  var out=[],done=0;
+  files.forEach(function(f){
+    fetch("chunks/"+f,{cache:"force-cache"}).then(function(r){return r.json();}).then(function(d){
+      var it=(d&&d.items)||(Array.isArray(d)?d:[]);
+      for(var i=0;i<it.length;i++){var x=it[i];if(!x||!x.u||!x.p)continue;
+        var pct=+x.pct||0,o=+x.o||0;if(!(pct>0)||!(o>x.p))continue;
+        if(/طقم|قطعت|2 قطعة|٢ قطعة|\bset\b|سوت\b/i.test(x.t||""))continue;
+        var k=fitClass(x.t);if(!k)continue;
+        out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t)});}
+    }).catch(function(){}).then(function(){done++;if(done>=files.length){FITC.items=out;FITC.busy=false;fitPaint();}});
+  });
+}
+function fitScore(x,occ){
+  var s=x.pct*1.0,t=(x.t||"").toLowerCase();
+  if(occ==="winter"){if(x.k==="out")s+=25;if(/صوف|wool|تريكو|knit|سويت|sweat|هودي|hoodie/.test(t))s+=8;}
+  if(occ==="sport"){if(/سويت|sweat|هودي|hoodie|تراك|shorts|شورت|تيشيرت|t-shirt/.test(t))s+=16;if(x.k==="out")s-=6;}
+  if(occ==="formal"){if(/قميص|shirt|polo|بولو|بليزر|blazer|chino|شينو|بنطلون|pants/.test(t))s+=16;if(/شورت|shorts|تراك/.test(t))s-=12;}
+  if(occ==="casual"){if(/تيشيرت|t-shirt|جينز|jeans/.test(t))s+=12;}
+  s+=((x.o-x.p)/x.o)*10;
+  return s;
+}
+function fitPick(){
+  var items=FITC.items||[];if(!items.length)return null;
+  var B=FITC.budget,occ=FITC.occ,gen=FITC.gen;
+  var pool=items.filter(function(x){return (gen==="all"||x.g===gen||x.g==="")&&fitOk(x,occ);});
+  var by={top:[],bot:[],out:[]};
+  pool.forEach(function(x){by[x.k].push(x);});
+  Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return (fitScore(b,occ)-fitScore(a,occ))||(a.p-b.p);});});
+  function order(arr){if(!arr.length)return arr;var r=FITC.seed%arr.length;return arr.slice(r).concat(arr.slice(0,r));}
+  var T=order(by.top.slice(0,24)),Bo=order(by.bot.slice(0,24)),O=order(by.out.slice(0,14));
+  var best=null,_ban=FITC.ban||"";
+  for(var i=0;i<T.length;i++){if(_ban&&T[i].id===_ban)continue;for(var j=0;j<Bo.length;j++){
+    var base=T[i].p+Bo[j].p;if(base>B)continue;
+    var opts=[null];for(var k=0;k<O.length;k++){if(base+O[k].p<=B){opts.push(O[k]);break;}}
+    for(var q=0;q<opts.length;q++){
+      var o3=opts[q],tot=base+(o3?o3.p:0);if(tot>B)continue;
+      var st={};st[T[i].s]=(st[T[i].s]||0)+1;st[Bo[j].s]=(st[Bo[j].s]||0)+1;if(o3)st[o3.s]=(st[o3.s]||0)+1;
+      var bad=false;for(var kk in st){if(st[kk]>2)bad=true;}if(bad)continue;
+      var ps=[T[i],Bo[j]];if(o3)ps.push(o3);
+      var save=0,sc=0;for(var z=0;z<ps.length;z++){save+=(ps[z].o-ps[z].p);sc+=fitScore(ps[z],occ);}
+      var score=sc+(ps.length===3?15:0)-(tot/B)*8;
+      if(!best||score>best.score)best={pieces:ps,tot:tot,save:save,score:score};
+    }
+  }}
+  if(!best&&_ban){FITC.ban="";return fitPick();}
+  if(best)best.topId=best.pieces[0].id;
+  return best;
+}
+function fitChipRow(name,vals,cur){var h='<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch">';for(var i=0;i<vals.length;i++){var v=vals[i];h+='<button type="button" class="chip'+(String(cur)===String(v.v)?" on":"")+'" data-fit="'+name+'" data-fv="'+v.v+'" style="white-space:nowrap">'+v.n+'</button>';}return h+'</div>';}
+function fitPaint(){
+  var box=document.getElementById("fitout");if(!box)return;
+  if(FITC.busy||!FITC.items){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">بجهّز الأطقم…</div>';return;}
+  if(!FITC.items.length){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">مفيش قطع أزياء بالداتا الحالية.</div>';return;}
+  var b=fitPick();
+  if(!b){box.innerHTML='<div style="padding:20px 0;color:var(--ink2);font-size:13px">مفيش بديل مناسب في الميزانية. جرّب ميزانية أعلى أو مناسبة تانية.</div>';return;}
+  var h='';
+  for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i];
+    h+='<a href="'+x.u+'" target="_blank" rel="noopener" style="display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;text-decoration:none;color:inherit">';
+    h+='<img src="'+(x.img||"")+'" alt="" loading="lazy" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#1a1f25">';
+    h+='<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700;line-height:1.35;max-height:35px;overflow:hidden">'+x.t+'</div>';
+    h+='<div style="font-size:11px;color:var(--ink3);margin-top:3px">'+fitStoreName(x.s)+' · خصم '+x.pct+'%</div>';
+    h+='<div style="font-size:13px;font-weight:900;margin-top:2px">'+lqNum(Math.round(x.p))+' ج.م <span style="font-size:11px;color:var(--ink3);font-weight:600;text-decoration:line-through">'+lqNum(Math.round(x.o))+'</span></div></div></a>';
+  }
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:4px">';
+  h+='<div><div style="font-size:12px;color:var(--ink2);font-weight:700">إجمالي الطقم</div><div style="font-size:16px;font-weight:900">'+lqNum(Math.round(b.tot))+' ج.م</div></div>';
+  var _orig=b.tot+b.save,_pc=_orig>0?Math.round(b.save/_orig*100):0;
+  h+='<div style="text-align:left"><div style="font-size:12px;color:var(--ink2);font-weight:700">وفّرت</div><div style="font-size:16px;font-weight:900">'+_pc+'٪ من السعر الأصلي</div></div></div>';
+  var _allowOut=((FIT_OCC[FITC.occ]||{}).out||[]).length>0;
+  if(b.pieces.length<3&&_allowOut)h+='<div style="font-size:11.5px;color:var(--ink2);margin-top:8px;padding:8px 10px;background:var(--card);border-radius:12px;border:1px solid var(--line)">الطقم من غير جاكيت بسبب الميزانية.</div>';
+  h+='<button type="button" class="btn-ghost" id="fitnext" style="width:100%;margin-top:10px;padding:11px;font-weight:800">طقم تاني</button>';
+  box.innerHTML=h;
+  var nb=document.getElementById("fitnext");if(nb)nb.onclick=function(){FITC.seed=FITC.seed+1;FITC.tried++;FITC.ban=(b.pieces&&b.pieces[0])?b.pieces[0].id:"";fitPaint();};
+}
+function vFit(){
+  fitLoad();
+  var h='<div class="sec" style="padding:10px 14px 30px">';
+  h+='<div class="sec-h"><h2>نسّق لي طقم</h2><span class="cnt">٣ قطع · من غير أي API خارجي</span></div>';
+  h+='<div style="font-size:11.5px;color:var(--ink3);font-weight:700;margin:2px 0 4px">المناسبة</div>';
+  h+=fitChipRow("occ",[{v:"formal",n:"شيك"},{v:"casual",n:"كاجوال"},{v:"sport",n:"رياضي"},{v:"winter",n:"شتوي"}],FITC.occ);
+  h+='<div style="font-size:11.5px;color:var(--ink3);font-weight:700;margin:2px 0 4px">الميزانية</div>';
+  h+=fitChipRow("budget",[{v:500,n:"٥٠٠"},{v:800,n:"٨٠٠"},{v:1200,n:"١٢٠٠"},{v:2000,n:"٢٠٠٠"}],FITC.budget);
+  h+='<div style="font-size:11.5px;color:var(--ink3);font-weight:700;margin:2px 0 4px">النوع</div>';
+  h+=fitChipRow("gen",[{v:"all",n:"الكل"},{v:"men",n:"رجالي"},{v:"women",n:"حريمي"},{v:"kids",n:"أطفال"}],FITC.gen);
+  h+='<div id="fitout" style="margin-top:6px"></div></div>';
+  setTimeout(function(){
+    document.querySelectorAll('#view [data-fit]').forEach(function(b){
+      b.onclick=function(){
+        var nm=b.getAttribute("data-fit"),vv=b.getAttribute("data-fv");
+        if(nm==="occ")FITC.occ=vv;else if(nm==="budget")FITC.budget=+vv;else FITC.gen=vv;
+        FITC.seed=0;
+        renderInner();
+      };
+    });
+    fitPaint();
+  },0);
+  return h;
+}
 function renderInner(){
   var _t0=performance.now();
   if(!D){view.innerHTML='<div class="grid" style="margin-top:14px">'+new Array(6).join()+'<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';return;}
@@ -3049,6 +3176,7 @@ function renderInner(){
   else if(seg[0]==="s")h=vStore(seg[1],r.params);
   else if(seg[0]==="o")h=vOffer(seg[1]);
   else if(seg[0]==="search")h=vSearch(r.params.q||"");
+  else if(seg[0]==="fit")h=vFit();
   else if(seg[0]==="coupons")h=vCoupons();
   else if(seg[0]==="cheap")h=vCheap();
   else if(seg[0]==="terms")h=vTerms();
@@ -3056,6 +3184,7 @@ function renderInner(){
   else h=vHome();
   view.innerHTML=h;
   if(!seg.length||seg[0]===""){try{buildSNav();}catch(e){}}
+  if(!seg.length||seg[0]==="c"){try{var _fbw=document.createElement("div");_fbw.style.cssText="max-width:1040px;margin:10px auto 0;padding:0 14px";_fbw.innerHTML='<a href="#/fit" style="display:block;text-align:center;padding:11px;font-weight:800;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none">نسّق لي طقم ✨</a>';view.insertBefore(_fbw,view.firstChild);}catch(e){}}
   paintNav(seg);
   paintTray();
   if(!CMP.busy&&!cmpReady()&&(seg[0]==="d"||state.cmpOnly))startCmp();
