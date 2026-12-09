@@ -1517,11 +1517,56 @@ def ld_offers(body, url=''):
             for x in subs:
                 if not isinstance(x, dict):
                     continue
-                p_ = _ld_num(x.get('price') if x.get('price') is not None else x.get('lowPrice'))
+                p_ = _ld_num(x.get('price'))
                 if p_ is None or p_ <= 0:
                     continue
                 res.append((p_, str(x.get('availability') or '').rstrip('/').split('/')[-1]))
     return res
+
+
+def ld_ranges(body, url=''):
+    """[(low, high)] for every offer that states a price RANGE instead of one price.
+
+    A product sold in sizes states an aggregate offer: the cheapest size and the dearest one.
+    Neither of them is the price of the row we hold, so a page like that never writes a price
+    of its own; it may only confirm a price we already have.
+    """
+    prods = []
+    for m in LD_RX.finditer(body or ''):
+        try:
+            _ld_walk(json.loads(m.group(1).strip()), prods)
+        except Exception:
+            continue
+    if not prods:
+        return []
+    key = _ld_url_key(url)
+    if key:
+        mine = [p_ for p_ in prods if _ld_url_key(p_.get('url') or p_.get('@id')) == key]
+        if mine:
+            prods = mine
+    out = []
+    for pr in prods:
+        offs = pr.get('offers')
+        if isinstance(offs, dict):
+            offs = [offs]
+        for o in offs or []:
+            if not isinstance(o, dict):
+                continue
+            subs = o.get('offers') if isinstance(o.get('offers'), list) else [o]
+            for x in subs:
+                if not isinstance(x, dict):
+                    continue
+                lo = _ld_num(x.get('lowPrice'))
+                hi = _ld_num(x.get('highPrice'))
+                if lo is None and hi is None:
+                    continue
+                if lo is None:
+                    lo = hi
+                if hi is None:
+                    hi = lo
+                if lo and hi and lo > 0 and hi > 0 and abs(hi - lo) >= 0.5:
+                    out.append((lo, hi))
+    return out
 
 
 # not every store states its price in a product offer block: the ones built on woocommerce
@@ -1570,6 +1615,18 @@ def fb_price(body):
 def ld_price(body, url, old):
     """The page's price, or None when the page does not settle on one."""
     offs = ld_offers(body, url)
+    rng = ld_ranges(body, url)
+    if old and any(abs(old - p) < 0.5 or abs(old - p) <= 0.01 * old for p, _ in offs):
+        # the page still states the price we hold, so that price is confirmed whatever else it
+        # also prints
+        return old
+    if rng:
+        # a price range is not our product's price: the cheapest and the dearest size are both
+        # wrong for a row that stands for one product. The only thing a range may do is confirm
+        # a price we already hold when it names that price as one of its ends.
+        if old and any(abs(old - lo) < 0.5 or abs(old - hi) < 0.5 for lo, hi in rng):
+            return old
+        return None
     if not offs:
         # no offer block on the page: fall back to the one price its markup states, under the
         # same ratio a real price move can explain. A page that states several prices writes
@@ -1580,6 +1637,15 @@ def ld_price(body, url, old):
         if old and (p < old * 0.25 or p > old * 3.0):
             return None
         return p
+    if len({round(p, 2) for p, _ in offs}) != 1:
+        # several prices on the page and none of them is the one we hold: variants or a
+        # neighbour's offer. Which one is our row is a guess, so nothing is written.
+        return None
+    # the page's own markup must agree with the offer block: two readers of the same page
+    # stating two different prices means one of them is reading something else
+    fb = fb_price(body)
+    if fb is not None and abs(fb - offs[0][0]) > max(1.0, 0.01 * offs[0][0]):
+        return None
     if any(abs(old - p) < 0.5 or (old and abs(old - p) <= 0.01 * old) for p, _ in offs):
         return old
     distinct = {round(p, 2) for p, _ in offs}
