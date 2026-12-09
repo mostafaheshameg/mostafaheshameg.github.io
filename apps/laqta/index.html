@@ -439,6 +439,8 @@ var LS="laqta:v1";
 var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",beauty:"#db2777",kids:"#0891b2",sports:"#16a34a"};
 var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
 var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون",carrefour:"كارفور",spinneys:"سبينس",kenzz:"كنز", "2b":"٢ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
+var CATN0={grocery:"سوبرماركت",phones:"إلكترونيات",home:"أجهزة منزلية",fashion:"أزياء",beauty:"صحة وجمال",kids:"أطفال",sports:"رياضة",books:"كتب"};
+var CATE0={grocery:"🛒",phones:"📱",home:"🏠",fashion:"👟",beauty:"🧴",kids:"🍼",sports:"🏋️",books:"📚"};
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور",spinneys:"سبينس",kenzz:"كنز","2b":"٢ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 var AFFM={},AFFB=0;
 function affOk(v){v=String(v||"").trim();return /^https?:\/\//.test(v)&&!/jforce\.jumia\.com\.eg\/s\//.test(v);}
@@ -838,6 +840,7 @@ function index(){
     d._save=Math.max(0,ov-pv);
   });
   D.cats.forEach(function(c){catName[c.id]=c.n;});
+  Object.keys(CATN0).forEach(function(k){if(!catName[k])catName[k]=CATN0[k];});
   D.stores.forEach(function(s){storeName[s.id]=s.n;storeShort[s.id]=s.sn||s.n;storeColor[s.id]=s.c||"#334155";});
   Object.keys(STOREN).forEach(function(k){if(!storeName[k])storeName[k]=STOREN[k];if(!storeShort[k])storeShort[k]=STORES[k];});
   storeName.spinneys="سبينس";storeShort.spinneys="سبينس";storeColor.spinneys="#15803d";storeName.carrefour="كارفور";storeShort.carrefour="كارفور";storeColor.carrefour="#1d4ed8";storeName["2b"]="٢ب";storeShort["2b"]="٢ب";storeColor["2b"]="#e30613";storeName.kenzz="كنز";storeShort.kenzz="كنز";storeColor.kenzz="#b45309";
@@ -4347,6 +4350,17 @@ function manCacheSet(m){try{if(m&&m.first&&m.updated)localStorage.setItem(MANKEY
     try{_ec=new AbortController();}catch(e){_ec=null;}
     _early=fetch(u,{cache:"default",signal:(_ec?_ec.signal:undefined)}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return null;});
   }
+  var _fj=null;
+  if(!_dl){
+    _fj=fetch(SRC+"/first.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return null;});
+    _fj.then(function(list){
+      if(!list||!list.length||CH.man)return;
+      try{
+        D={updated:"",cats:Object.keys(CATN0).map(function(k){return {id:k,n:CATN0[k],e:CATE0[k]||""};}),stores:[],oos:[],deals:[]};
+        index();adopt(list);paintChips();render();
+      }catch(e){}
+    });
+  }
   if(_cm&&_cm.first)startEarly(_cm);
   if(!_dl&&!_early){
     fetch(SRC+"/boot.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(b){if(b&&b.first)startEarly(b);}).catch(function(){});
@@ -4355,17 +4369,22 @@ function manCacheSet(m){try{if(m&&m.first&&m.updated)localStorage.setItem(MANKEY
     CH.man=m;manCacheSet(m);
     if(_seg0==="search"){try{loadIdx();}catch(e){}}
     try{SRCV=String(m.updated||m.seenAt||"").replace(/[^0-9A-Za-z]/g,"");}catch(e){SRCV="";}
-    D={updated:m.updated,cats:m.cats,stores:m.stores,oos:m.oos||[],deals:[]};
+    var _keep=(D&&D.deals)?D.deals.slice():[];
+    D={updated:m.updated,cats:m.cats,stores:m.stores,oos:m.oos||[],deals:_keep};
+    index();
     setTimeout(function(){try{ensureLex();if(_dl)ensureSearchPool();}catch(e){}},0);
     var st=document.getElementById("stamp");
     var _sd2=arDate(D.updated);
     if(st&&_sd2)st.innerHTML='آخر تحديث <b>'+esc(_sd2)+'</b>';
     if(_dl){paintChips();render();try{directBoot();}catch(e){}return null;}
-    try{paintChips();render();}catch(e){}
-    if(_early&&_hint&&_hint.first===m.first&&_hint.updated===String(m.updated||""))
-      return _early.then(function(p){return p||cj(SRC+"/"+m.first);});
-    try{if(_ec)_ec.abort();}catch(e){}
-    return cj(SRC+"/"+m.first);
+    return (_fj||Promise.resolve(null)).then(function(list){
+      if(list&&list.length){try{adopt(list);}catch(e){}}
+      try{paintChips();render();}catch(e){}
+      if(_early&&_hint&&_hint.first===m.first&&_hint.updated===String(m.updated||""))
+        return _early.then(function(p){return p||cj(SRC+"/"+m.first);});
+      try{if(_ec)_ec.abort();}catch(e){}
+      return cj(SRC+"/"+m.first);
+    });
   }).then(function(first){
     if(first){adopt(first);paintChips();render();}
     setTimeout(function(){try{
