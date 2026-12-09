@@ -3239,7 +3239,8 @@ function fitLoad(){
       var it=(d&&d.items)||(Array.isArray(d)?d:[]);
       for(var i=0;i<it.length;i++){var x=it[i];if(!x||!x.u||!x.p)continue;
         var pct=+x.pct||0,o=+x.o||0;if(!(pct>0)||!(o>x.p))continue;
-        if(/طقم|قطعت|2 قطعة|٢ قطعة|\bset\b|سوت\b/i.test(x.t||""))continue;
+        if(/طقم|قطعت|2 قطعة|٢ قطعة|\bset\b|سوت/i.test(x.t||""))continue;
+        if(String(x.s||"")==="amazon")continue;
         var k=fitClass(x.t);if(!k)continue;
         out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||""),sku:(x.sku||x.id||""),col:fitColor(x.t),fam:fitFam(x.t),sd:(FIT_SANDAL.test(String(x.t||""))&&!/شبشب|سليبر|كعب|بوليش|اسفنج|إسفنج|slipper|heel/i.test(String(x.t||"")))?1:0});}
     }).catch(function(){}).then(function(){done++;if(done>=files.length||(done===1&&out.length)){FITC.items=out;FITC.busy=false;fitPaint();}});
