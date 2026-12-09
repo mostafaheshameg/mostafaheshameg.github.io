@@ -15,7 +15,7 @@ Rules that must not be relaxed:
   data network-first, so a price shows up without a cache bump; bump_request.json is
   written for diagnostics only and is NOT a signal the builder has to act on.
 """
-import json, os, re, subprocess, sys, time, collections, tempfile, threading, concurrent.futures, hashlib
+import json, os, re, subprocess, sys, time, collections, tempfile, threading, concurrent.futures, hashlib, html
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 
@@ -451,8 +451,60 @@ def _seg_cat(seg):
     return None
 
 
+CAT_PATH_TOK = {str(k).lower(): v for k, v in (_cm.get('cat_path') or {}).items()}
+CAT_PATH_SKIP = set(str(x).lower() for x in (_cm.get('cat_path_skip') or []))
+CAT_PATH_AR = {str(k).lower(): v for k, v in (_cm.get('cat_path_ar') or {}).items()}
+_CP_SPLIT = re.compile(r'[^0-9a-z\u0600-\u06ff]+')
+
+
+def _cp_phrase(seg):
+    """One breadcrumb segment -> category, or None when it does not name a section."""
+    t = re.sub(r'\s+', ' ', str(seg or '')).strip().lower()
+    if not t or t in CAT_PATH_SKIP:
+        return None
+    for part in re.split(r'\s+-\s+|\s*[|/]\s*', t):
+        part = part.strip()
+        if not part or part in CAT_PATH_SKIP:
+            continue
+        if part in CAT_PATH_TOK:
+            return CAT_PATH_TOK[part]
+        for k, v in CAT_PATH_AR.items():
+            if k in part and len(k) > 2:
+                return v
+        votes = collections.Counter()
+        for tok in _CP_SPLIT.split(part):
+            if not tok or tok in CAT_PATH_SKIP:
+                continue
+            if tok in CAT_PATH_TOK:
+                votes[CAT_PATH_TOK[tok]] += len(tok)
+        if votes:
+            top = votes.most_common(2)
+            if len(top) == 1 or top[0][1] > top[1][1]:
+                return top[0][0]
+    return None
+
+
+def cat_from_cat_path(row):
+    """The store's own breadcrumb (cat_path) decides the section; deepest named shelf first."""
+    raw = row.get('cat_path')
+    if not raw:
+        return None
+    txt = html.unescape(str(raw)).strip().lower()
+    if not txt:
+        return None
+    segs = [s.strip() for s in re.split(r'>|\u203a|\u00bb', txt) if s.strip()]
+    for seg in reversed(segs):
+        got = _cp_phrase(seg)
+        if got:
+            return got
+    return None
+
+
 def cat_from_row(row):
-    """(category, source). Source is path, keywords or undetermined."""
+    """(category, source). Source is catpath, path, keywords or undetermined."""
+    cp = cat_from_cat_path(row)
+    if cp:
+        return cp, 'catpath'
     page = str(row.get('src_page') or '').strip().lower()
     if page:
         got = [c for c in (_seg_cat(x) for x in page.split('/') if x) if c]
