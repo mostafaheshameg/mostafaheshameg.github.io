@@ -23,6 +23,9 @@ deals.forEach((d,ix)=>{
   const pos=new Map();
   tw.forEach((w,i)=>{const p=i===0?0:1;if(!pos.has(w)||pos.get(w)>p)pos.set(w,p);});
   cw.forEach(w=>{if(!pos.has(w))pos.set(w,2);});
+  // the coverage rows name their brand in Arabic while the title is Latin, so the brand word
+  // is indexed too or "جهينة" finds nothing of them
+  norm(d.brand||"").split(" ").filter(Boolean).forEach(w=>{if(!pos.has(w))pos.set(w,2);});
   pos.forEach((p,w)=>{(match[w]||(match[w]=[])).push(ix*3+p);});
   // aud: 0 men, 1 women, 2 kids, 3 not known. The category and store pages filter the
   // index by it, so it has to travel with the row and not only in the chunk files.
