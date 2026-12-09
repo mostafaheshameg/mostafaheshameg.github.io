@@ -3200,6 +3200,14 @@ function vFit(){
 
 /* ===== v126 «مساعد بالكلام» ===== */
 var ASK={q:"",res:null};
+var ASKWARM=0;
+var ASK_BRAND=/iphone|ايفون|آيفون|samsung|سامسونج|galaxy|جلاكسى|جالاكسي|xiaomi|شاومي|redmi|ريدمي|realme|ريلمي|oppo|اوبو|vivo|فيفو|huawei|هواوي|honor|هونر|infinix|انفينيكس|tecno|تكنو|nokia|نوكيا|poco|بوكو|oneplus|motorola|موتورولا/i;
+var ASK_ACC=/حامل|حافظة|حافظه|تليفزيون|بوصة|tv\b|جراب|كفر|كابل|شاحن|واقي|واقى|حماية|سكرين|شاشة|عدسة|عدسات|استاند|ستاند|باور بانك|بطارية|ذاكرة|كارت ميموري|سماعة|سماعات|هيدسيت|هاندز فري|هيدفون|كيبورد|ماوس|مشبك|ترايبود|ريج|نظارة|كاردو|holder|case|cover|cable|charger|protector|glass|tempered|stand|power ?bank|earbuds|headphone|keyboard|mouse|tripod|memory card|battery/;
+function askWarm(){
+  if(ASKWARM)return;ASKWARM=1;
+  try{var cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||"")))return;}catch(e){}
+  try{if(typeof warmAll==="function")warmAll();}catch(e){}
+}
 function askNum(s){var m="٠١٢٣٤٥٦٧٨٩",o="";s=String(s==null?"":s);for(var i=0;i<s.length;i++){var k=m.indexOf(s[i]);o+=k>-1?String(k):s[i];}return o;}
 function askParse(txt){
   var s=askNum((txt||"").trim());if(!s)return null;
@@ -3222,10 +3230,14 @@ function askParse(txt){
   var cats=(CH&&CH.man&&CH.man.cats)||[];
   for(var i=0;i<cats.length;i++){if(cats[i].n&&s.indexOf(cats[i].n)>-1)return {kind:"route",url:"#/c/"+cats[i].id+"?sort=pct"};}
   var q=s.replace(/(أرخص|ارخص|رخيص|أقل من|اقل من|تحت|لحد|في حدود|بحدود)/g," ").replace(/[0-9]+\s*(الف|ألف|k)?/g," ").replace(/(عروض|عرض|عايز|عاوز|هات|وريني|فين|أشتري|اشتري|أجيب|اجيب)/g," ").replace(/\s+/g," ").trim();
+  q=q.replace(/(^|\s)([\u0600-\u06FF]{3,})ات(\s|$)/g,"$1$2$3").replace(/(^|\s)([\u0600-\u06FF]{3,})ين(\s|$)/g,"$1$2$3");
+  var ASK_CAT=[["موبايل","phones"],["تليفون","phones"],["تابلت","phones"],["لابتوب","phones"],["كمبيوتر","phones"],["سماعة","phones"],["تلفزيون","phones"],["شاشة","phones"],["تيشيرت","fashion"],["قميص","fashion"],["بنطلون","fashion"],["جينز","fashion"],["حذاء","fashion"],["جزمة","fashion"],["كوتشي","fashion"],["شنطة","fashion"],["ساعة","fashion"],["أرز","grocery"],["ارز","grocery"],["زيت","grocery"],["حفاض","kids"],["بامبرز","kids"],["لعبة","kids"],["غسالة","home"],["تلاجة","home"],["ثلاجة","home"],["مكواة","home"],["مروحة","home"],["كتاب","books"],["كريم","beauty"],["شامبو","beauty"],["عطر","beauty"],["دمبل","sports"],["مشاية","sports"]];
+  var _cat="";for(var ci=0;ci<ASK_CAT.length;ci++){if(fitHas(low,ASK_CAT[ci][0])){_cat=ASK_CAT[ci][1];break;}}
+  var _dev=/موبايل|تليفون|تابلت|لابتوب|كمبيوتر/.test(low);
   var _sig=(budget>0)||/(أرخص|ارخص|رخيص|عروض|عرض)/.test(low);
   var _stop=/^(كلام|فاضي|ازيك|إزيك|عامل|ايه|إيه|يعني|مفيش|حاجة|يا|مرحبا|مرحبًا|سلام|صباح|مساء)$/;
   var _words=q.split(" ").filter(function(w){return w.length>1&&!_stop.test(w);});
-  if(q.length>=2&&(_sig||(_words.length>0&&q.split(" ").length<=3)))return {kind:"items",q:q,maxp:budget||0,cheap:/(أرخص|ارخص|رخيص)/.test(low)};
+  if(q.length>=2&&(_sig||(_words.length>0&&q.split(" ").length<=3)))return {kind:"items",q:q,maxp:budget||0,cheap:/(أرخص|ارخص|رخيص)/.test(low),cat:_cat,dev:_dev};
   return null;
 }
 function askRun(txt){
@@ -3240,8 +3252,12 @@ function askRun(txt){
   try{if(typeof warmAll==="function")warmAll();}catch(e){}
   if(typeof FULLREADY==="undefined"||!FULLREADY){box.innerHTML='<div style="font-size:13px;color:var(--ink2);padding:10px 0;line-height:1.9">بجهّز فهرس البحث أول مرة (ثواني)… هستنى وأجيب النتايج.<br><a href="#/search?q='+encodeURIComponent(r.q)+'" style="color:inherit;text-decoration:underline">أو ابحث مباشرة</a></div>';setTimeout(function(){askRun(txt);},1200);return;}
   var list=[];try{list=searchFull(r.q)||[];}catch(e){list=[];}
-  if(r.maxp)list=list.filter(function(x){return (+x.p)<=r.maxp;});
-  list=list.sort(r.cheap?function(a,b){return a.p-b.p;}:function(a,b){return (b.pct||0)-(a.pct||0);});
+  if(r.cat)list=list.filter(function(x){return x.c===r.cat;});
+  if(!list.length&&/ات$/.test(r.q)){try{list=searchFull(r.q.replace(/ات$/,""))||[];}catch(e){}}
+  if(r.dev)list=list.filter(function(x){return ASK_BRAND.test(x.t||"")&&!ASK_ACC.test(x.t||"")&&/موبايل|تليفون|هاتف|iphone|galaxy|redmi|\d+\s*(gb|جيجا)/i.test(x.t||"");});
+  function _pp(x){var v=parseFloat(String(x&&x.p!=null?x.p:"").replace(/[^0-9.]/g,""));return isNaN(v)?0:v;}
+  if(r.maxp)list=list.filter(function(x){return _pp(x)>0&&_pp(x)<=r.maxp;});
+  list=list.sort(r.cheap?function(a,b){return _pp(a)-_pp(b);}:function(a,b){return (b.pct||0)-(a.pct||0);});
   var head='<div style="font-size:12.5px;color:var(--ink2);font-weight:700;margin:2px 0 8px">'+lqNum(list.length)+' نتيجة لـ«'+esc(r.q)+'»'+(r.maxp?' تحت '+lqNum(r.maxp)+' ج':'')+(r.cheap?' — الأرخص الأول':'')+'</div>';
   box.innerHTML=head+(list.length?grid(list.slice(0,20)):'<div style="font-size:13px;color:var(--ink2);padding:10px 0">مفيش نتايج مطابقة لـ«'+esc(r.q)+'». جرّب كلمة تانية.</div>');
 }
@@ -3254,6 +3270,7 @@ function vAsk(){
   for(var i=0;i<ex.length;i++)h+='<button type="button" class="chip" data-askex="'+esc(ex[i])+'" style="white-space:nowrap">'+ex[i]+'</button>';
   h+='</div><div id="askout"></div></div>';
   setTimeout(function(){
+    askWarm();
     var inp=document.getElementById("askin"),go=document.getElementById("askgo");
     if(inp&&ASK.q)inp.value=ASK.q;
     function sub(){if(inp)askRun(inp.value);}
@@ -3299,6 +3316,8 @@ function renderInner(){
   else h=vHome();
   view.innerHTML=h;
   if(!seg.length||seg[0]===""){try{buildSNav();}catch(e){}}
+  try{var _qq=document.getElementById("q");if(_qq&&!_qq._aw){_qq._aw=1;_qq.addEventListener("focus",askWarm);}}catch(e){}
+  if(seg[0]==="ask"){setTimeout(askWarm,300);}else if(!seg.length){setTimeout(askWarm,6000);}
   if(!seg.length||seg[0]==="c"){try{var _fbw=document.createElement("div");_fbw.style.cssText="max-width:1040px;margin:10px auto 0;padding:0 14px";_fbw.innerHTML='<div style="display:flex;gap:8px"><a href="#/fit" style="flex:1;text-align:center;padding:11px;font-weight:800;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none">نسّق لي طقم ✨</a><a href="#/ask" style="flex:1;text-align:center;padding:11px;font-weight:800;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none">اسألني 🗣️</a></div>';view.insertBefore(_fbw,view.firstChild);}catch(e){}}
   paintNav(seg);
   paintTray();
