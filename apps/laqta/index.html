@@ -2787,7 +2787,7 @@ function directBoot(){
   try{
     if(s0==="c")eagerCat(seg[1]||"all");
     else if(s0==="search"){try{loadQuick();}catch(e){} try{loadMidx();}catch(e){} try{ensureSearchPool();}catch(e){} try{loadIdx();}catch(e){}}
-    else if(s0==="d"){try{loadIdx();}catch(e){}}
+    else if(s0==="d"){try{liteLoad(seg[1]||"");}catch(e){}}
     else if(s0==="fit"){try{fitLoad();}catch(e){}}
   }catch(e){}
 }
@@ -3014,6 +3014,23 @@ function loadIdx(){
     return IDX;}).catch(function(){IDX={};return IDX;});
   return idxBusy;
 }
+var LITE={},LITEFAIL={};
+function liteChar(id){var c=String(id||"").charAt(0).toLowerCase();return /[a-z0-9]/.test(c)?c:"";}
+function liteLoad(id){
+  var c=liteChar(id);if(!c)return Promise.resolve(null);
+  if(LITE[c])return Promise.resolve(LITE[c]);
+  if(LITEFAIL[c])return Promise.resolve(null);
+  return cj(SRC+"/index-lite-"+c+".json").then(function(m){
+    if(m&&typeof m==="object"&&!Array.isArray(m)){LITE[c]=m;return m;}
+    LITEFAIL[c]=1;return null;
+  }).catch(function(){LITEFAIL[c]=1;return null;});
+}
+function liteFile(id){
+  var c=liteChar(id);if(!c)return null;
+  var m=LITE[c];if(!m)return null;
+  var f=m[id];if(!f)f=m[String(id).toLowerCase()];
+  return f||null;
+}
 function fileOf(id){
   if(!IDX)return null;
   for(var f in IDX){if(IDX[f]&&IDX[f].indexOf(id)>-1)return f;}
@@ -3025,15 +3042,32 @@ function closestFor(name){
   return D.deals.filter(function(x){var t=x.t||"";for(var i=0;i<toks.length;i++){if(t.indexOf(toks[i])>-1)return true;}return false;})
     .sort(function(a,b){return (b.pct||0)-(a.pct||0);}).slice(0,8);
 }
+function vDealSkel(name){
+  var t=name?('<h1>'+esc(name)+'</h1>'):'<div class="sk" style="height:22px;width:72%;margin:6px 0 0"></div>';
+  return '<div class="deal-top">'+t+'<div class="sk" style="height:13px;width:42%;margin-top:10px"></div>'+
+    '<div style="font-size:12px;color:var(--ink2);margin-top:10px">بنجيب العرض…</div></div>'+
+    '<section class="sec"><div class="grid"><div class="sk" style="height:230px"></div><div class="sk" style="height:230px"></div><div class="sk" style="height:230px"></div><div class="sk" style="height:230px"></div></div></section>';
+}
 function resolveDeal(id,name){
-  loadIdx().then(function(){
-    var f=fileOf(id);
-    if(!f)return false;
-    return cj(SRC+"/"+f).then(function(part){adopt(part);return !!byId[id];}).catch(function(){return false;});
-  }).then(function(ok){
-    if(ok&&byId[id]){render();return;}
+  var _run=function(f){return cj(SRC+"/"+f).then(function(part){adopt(part);return byId[id]?"ok":"nf";}).catch(function(){return "net";});};
+  liteLoad(id).then(function(){
+    var lf=liteFile(id);
+    if(lf)return _run(lf);
+    return loadIdx().then(function(){
+      var f=fileOf(id);
+      if(!f)return "nf";
+      return _run(f);
+    });
+  }).then(function(st){
+    if(st==="ok"&&byId[id]){render();return;}
     var done=function(){
       if(byId[id]){render();return;}
+      if(st==="net"){
+        view.innerHTML='<div class="deal-top"><h1>مش قادرين نحمّل العرض</h1><p class="note">النت قطع أو الملف مارجعش. العرض نفسه ممكن يكون موجود.</p></div><div class="sec"><button type="button" class="btn-ghost" id="dlretry">جرّب تاني</button> <a class="btn-ghost" href="#/">كل العروض</a></div>';
+        var _rb=document.getElementById("dlretry");
+        if(_rb)_rb.onclick=function(){view.innerHTML=vDealSkel(name);resolveDeal(id,name);};
+        return;
+      }
       var cand=closestFor(name);
       var h='<div class="deal-top"><h1>العرض ده مش متاح دلوقتي</h1>'+
         '<p class="note">يمكن خلص من المتجر أو اتشال. '+(cand.length?'دي أقرب عروض شبهه:':'بص على كل العروض الحالية:')+'</p></div>';
@@ -3075,7 +3109,7 @@ function snavGo(i){
 function render(){ if(RENDER_BUSY){RENDER_DIRTY=1;return;} RENDER_BUSY=1; var _g=0; try{ do{ RENDER_DIRTY=0; renderInner(); }while(RENDER_DIRTY&&++_g<3); } finally { RENDER_BUSY=0; RENDER_DIRTY=0; } try{syncScatBar();}catch(e){} try{setHH();}catch(e){} }
 
 /* ===== v123 «نسّق لي طقم» ===== */
-var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0};
+var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0,hist:[],histIds:[]};
 var FIT_KW={out:["جاكيت","jacket","بالطو","coat","بليزر","blazer","بافر","puffer","معطف","كارديجان","cardigan"],
  bot:["بنطلون","pants","trousers","جينز","jeans","شورت","shorts","ليقنز","leggings","chino","شينو","جيبة","skirt","تراك"],
  top:["تيشيرت","تشيرت","t-shirt","tshirt","قميص","shirt","بلوفر","polo","بولو","سويت شيرت","sweatshirt","هودي","hoodie","تريكو","knit","بلوزة","blouse"]};
@@ -3152,9 +3186,85 @@ function fitLoad(){
         var pct=+x.pct||0,o=+x.o||0;if(!(pct>0)||!(o>x.p))continue;
         if(/طقم|قطعت|2 قطعة|٢ قطعة|\bset\b|سوت\b/i.test(x.t||""))continue;
         var k=fitClass(x.t);if(!k)continue;
-        out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||""),sku:(x.sku||x.id||"")});}
+        out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||""),sku:(x.sku||x.id||""),col:fitColor(x.t),fam:fitFam(x.t)});}
     }).catch(function(){}).then(function(){done++;if(done>=files.length||(done===1&&out.length)){FITC.items=out;FITC.busy=false;fitPaint();}});
   });
+}
+var FIT_COLORS=[
+ {k:"black",ar:"الأسود",re:/أسود|اسود|\bblack\b/i,neu:1},
+ {k:"white",ar:"الأبيض",re:/أبيض|ابيض|\bwhite\b|اوف وايت|off ?white/i,neu:1},
+ {k:"gray",ar:"الرمادي",re:/رمادي|رمادى|أنثراسيت|انثراسيت|\bgray\b|\bgrey\b|anthracite|charcoal/i,neu:1},
+ {k:"navy",ar:"الكحلي",re:/كحلي|\bnavy\b/i,neu:1},
+ {k:"beige",ar:"البيج",re:/بيج|\bbeige\b|رملي/i,neu:1},
+ {k:"cream",ar:"الكريمي",re:/كريمي|\bcream\b/i,neu:1},
+ {k:"brown",ar:"البني",re:/بني|بنى|\bbrown\b|كاكي|\bkhaki\b|\bcamel\b/i,neu:1},
+ {k:"blue",ar:"الأزرق",re:/أزرق|ازرق|\bblue\b/i},
+ {k:"green",ar:"الأخضر",re:/أخضر|اخضر|\bgreen\b/i},
+ {k:"olive",ar:"الزيتي",re:/زيتي|\bolive\b/i},
+ {k:"red",ar:"الأحمر",re:/أحمر|احمر|\bred\b|burgundy|نبيتي/i},
+ {k:"pink",ar:"الوردي",re:/وردي|\bpink\b|\brose\b/i},
+ {k:"yellow",ar:"الأصفر",re:/أصفر|اصفر|\byellow\b|mustard/i},
+ {k:"purple",ar:"البنفسجي",re:/بنفسجي|\bpurple\b|\bplum\b/i}
+];
+function fitColor(t){
+  var s=String(t||"");
+  for(var i=0;i<FIT_COLORS.length;i++){if(FIT_COLORS[i].re.test(s))return FIT_COLORS[i];}
+  return null;
+}
+function fitFam(t){
+  var s=String(t||"").toLowerCase();
+  for(var i=0;i<FIT_COLORS.length;i++){s=s.replace(FIT_COLORS[i].re," ");}
+  return s.replace(/[-–—|]+/g," ").replace(/\s+/g," ").trim();
+}
+function fitColHarmony(ps){
+  var neu=0,seen={},strongN=0,list=[];
+  for(var i=0;i<ps.length;i++){var c=ps[i]&&ps[i].col;if(!c)continue;
+    if(c.neu)neu++;else{list.push(c);if(!seen[c.k]){seen[c.k]=1;strongN++;}}}
+  return {neu:neu,strong:strongN,list:list};
+}
+var FIT_KIND_AR=[["كارديجان","الكارديجان"],["جاكيت","الجاكيت"],["بالطو","البالطو"],["معطف","المعطف"],["بليزر","البليزر"],["هودي","الهودي"],["سويت شيرت","السويت شيرت"],["تيشيرت","التيشيرت"],["تي شيرت","التيشيرت"],["قميص","القميص"],["بلوفر","البلوفر"],["تريكو","التريكو"],["جينز","الجينز"],["شينو","الشينو"],["بنطلون","البنطلون"],["بنطال","البنطال"],["شورت","الشورت"]];
+function fitKindAr(t){
+  var s=String(t||"").toLowerCase();
+  for(var i=0;i<FIT_KIND_AR.length;i++){if(s.indexOf(FIT_KIND_AR[i][0])>-1)return FIT_KIND_AR[i][1];}
+  return "";
+}
+function fitWhy(b){
+  try{
+    var ps=(b&&b.pieces)||[];if(!ps.length)return "";
+    var cols=[];for(var i=0;i<ps.length;i++){if(ps[i].col)cols.push(ps[i].col);}
+    var h=fitColHarmony(ps),c1="";
+    if(!cols.length){
+      c1="";
+    }else if(h.strong===0){
+      c1=(cols.length>=2)?(cols[0].ar+" مع "+cols[1].ar+" شكل نضيف"):("اللون "+cols[0].ar+" هادي وبيمشي مع أي حاجة");
+    }else if(h.strong===1){
+      var neuC=null,stC=null;
+      for(var j=0;j<cols.length;j++){if(cols[j].neu){if(!neuC)neuC=cols[j];}else if(!stC)stC=cols[j];}
+      if(neuC&&stC)c1=neuC.ar+" بيهدي "+stC.ar+" فالطقم مش بيبقى كتير";
+      else if(stC)c1="لمسة "+stC.ar+" واحدة بتعمل الفرق";
+      else c1="";
+    }else{
+      c1="فيه أكتر من لون قوي في الطقم، فخلي بالك لو حسّيتهم كتير";
+    }
+    var out=null,bot=null;
+    for(var k=0;k<ps.length;k++){if(ps[k].k==="out"&&!out)out=ps[k];if(ps[k].k==="bot"&&!bot)bot=ps[k];}
+    var c2="";
+    if(out){
+      var ot=out.t||"",oa=fitKindAr(ot)||"الجاكيت";
+      if(/صوف|wool|تريكو|knit|فليس|fleece|بافر|puffer/i.test(ot))c2=oa+" بيدفي من غير ما يبقى تقيل";
+      else c2=oa+" بيكمّل شكل الطقم";
+    }else{
+      var bt=bot?(bot.t||""):"",ba=fitKindAr(bt)||"البنطلون";
+      var tp=null;for(var q3=0;q3<ps.length;q3++){if(ps[q3].k==="top"){tp=ps[q3];break;}}
+      var tt=tp?(tp.t||""):"",ta=fitKindAr(tt)||"القطعة العلوية";
+      if(/جينز|denim/i.test(bt))c2=ba+" عملي وبيتمشي مع أي حاجة";
+      else if(/قطن|cotton/i.test(bt))c2=ba+" قطن فمريح";
+      else if(/صوف|wool|تريكو|knit|فليس|fleece/i.test(tt))c2=ta+" بيدفي من غير ما يبقى تقيل";
+      else c2=ta+" مع "+ba+" شكلهم مرتب";
+    }
+    if(!c1&&!c2)return "";
+    return (c1?(c1+"، و"+c2):c2)+".";
+  }catch(e){return "";}
 }
 function fitScore(x,occ){
   var s=x.pct*1.0,t=(x.t||"").toLowerCase();
@@ -3173,7 +3283,15 @@ function fitPick(){
   pool.forEach(function(x){by[x.k].push(x);});
   Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return (fitScore(b,occ)-fitScore(a,occ))||(a.p-b.p);});});
   function order(arr){if(!arr.length)return arr;var r=FITC.seed%arr.length;return arr.slice(r).concat(arr.slice(0,r));}
-  var T=order(by.top.slice(0,24)),Bo=order(by.bot.slice(0,24)),O=order(by.out.slice(0,14));
+  var _hist=FITC.hist||[],_excl={},_hid=FITC.histIds||[],_exId={};
+  for(var _hi=0;_hi<_hist.length;_hi++){var _f=_hist[_hi]||[];for(var _hj=0;_hj<_f.length;_hj++)_excl[_f[_hj]]=1;}
+  for(var _hi2=0;_hi2<_hid.length;_hi2++){var _g=_hid[_hi2]||[];for(var _hj2=0;_hj2<_g.length;_hj2++)_exId[_g[_hj2]]=1;}
+  if(_hist.length||_hid.length){
+    var famOk=function(x){return !_excl[x.fam]&&!_exId[x.id];};
+    by.top=by.top.filter(famOk);by.bot=by.bot.filter(famOk);by.out=by.out.filter(famOk);
+  }
+  var T=order(by.top.slice(0,40)),Bo=order(by.bot.slice(0,40)),O=order(by.out.slice(0,20));
+  function fitJit(k){var h=0,q=String(k)+"|"+FITC.seed;for(var i=0;i<q.length;i++){h=(h*31+q.charCodeAt(i))|0;}return (Math.abs(h)%1000)/1000;}
   var best=null,_ban=FITC.ban||"";
   for(var i=0;i<T.length;i++){if(_ban&&T[i].id===_ban)continue;for(var j=0;j<Bo.length;j++){
     var base=T[i].p+Bo[j].p;if(base>B)continue;
@@ -3186,7 +3304,10 @@ function fitPick(){
       var _sk={},_dup=false;for(var _z=0;_z<ps.length;_z++){if(_sk[ps[_z].k])_dup=true;_sk[ps[_z].k]=1;}
       if(_dup||!_sk.top)continue;
       var save=0,sc=0;for(var z=0;z<ps.length;z++){save+=(ps[z].o-ps[z].p);sc+=fitScore(ps[z],occ);}
-      var score=sc+(ps.length===3?15:0)-(tot/B)*8;
+      var _h=fitColHarmony(ps),_cs=0;
+      if(_h.strong===0)_cs=8;else if(_h.strong===1)_cs=10;else if(_h.strong===2)_cs=-25;else _cs=-40;
+      if(occ==="formal"&&_h.strong>=1)_cs-=6;
+      var score=sc+(ps.length===3?15:0)-(tot/B)*8+_cs+fitJit(T[i].id+Bo[j].id+(o3?o3.id:""))*14;
       if(!best||score>best.score)best={pieces:ps,tot:tot,save:save,score:score};
     }
   }}
@@ -3198,6 +3319,7 @@ function fitPick(){
       if(!_cand||_o.p<_cand.p)_cand=_o;}
     if(_cand){var _rem=B-best.tot;best.sugg={item:_cand,diff:Math.max(0,_cand.p-_rem)};}
   }
+  if(!best&&(_hist.length||_hid.length)){FITC.hist=_hist.slice(1);FITC.histIds=_hid.slice(1);var _rr=fitPick();if(_rr&&!FITC.hist.length&&!FITC.histIds.length)_rr.repeat=1;return _rr;}
   if(!best&&_ban){FITC.ban="";return fitPick();}
   if(best)best.topId=best.pieces[0].id;
   return best;
@@ -3223,6 +3345,9 @@ function fitPaint(){
   h+='<div><div style="font-size:12px;color:var(--ink2);font-weight:700">إجمالي الطقم</div><div style="font-size:16px;font-weight:900">'+lqNum(Math.round(b.tot))+' ج.م</div></div>';
   var _orig=b.tot+b.save,_pc=_orig>0?Math.round(b.save/_orig*100):0;
   h+='<div style="text-align:left"><div style="font-size:12px;color:var(--ink2);font-weight:700">وفّرت</div><div style="font-size:16px;font-weight:900">'+_pc+'٪ من السعر الأصلي</div></div></div>';
+  var _why=fitWhy(b);
+  if(_why)h+='<div style="margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.8;color:var(--ink2)">'+esc(_why)+'</div>';
+  if(b.repeat)h+='<div style="margin-top:6px;font-size:11.5px;color:var(--ink3)">القطع المتاحة في النوع ده خلصت — جرّب «الكل» أو ميزانية أعلى.</div>';
   var _allowOut=((FIT_OCC[FITC.occ]||{}).out||[]).length>0;
   if(b.pieces.length<3&&_allowOut){
     if(b.sugg&&b.sugg.diff<=0.25*FITC.budget){
@@ -3247,7 +3372,7 @@ function fitPaint(){
     done("المشاركة مش متاحة على المتصفح ده");
   };
   var ab=document.getElementById("fitadd");if(ab)ab.onclick=function(){FITC.extra=b.sugg.item;fitPaint();};
-  var nb=document.getElementById("fitnext");if(nb)nb.onclick=function(){FITC.seed=FITC.seed+1;FITC.tried++;FITC.ban=(b.pieces&&b.pieces[0])?b.pieces[0].id:"";fitPaint();};
+  var nb=document.getElementById("fitnext");if(nb)nb.onclick=function(){FITC.seed=FITC.seed+1;FITC.tried++;FITC.ban=(b.pieces&&b.pieces[0])?b.pieces[0].id:"";try{var _fh=(b.pieces||[]).map(function(q){return q.fam;}),_fi=(b.pieces||[]).map(function(q){return q.id;});FITC.hist=(FITC.hist||[]).concat([_fh]).slice(-6);FITC.histIds=(FITC.histIds||[]).concat([_fi]).slice(-6);}catch(e){}fitPaint();};
 }
 var FIT_OCCN={formal:"شيك",casual:"كاجوال",sport:"رياضي",winter:"شتوي"};
 function fitShareText(b){
@@ -3339,7 +3464,7 @@ function askRun(txt){
   var box=document.getElementById("askout");if(!box)return;
   var r=ASK.res;
   if(!r){box.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;line-height:1.9">مش فاهم الطلب — جرّب: <b>طقم شتوي تحت ٨٠٠</b><br>أو دوس على واحد من الأمثلة فوق.</div>';return;}
-  if(r.kind==="fit"){FITC.occ=r.occ;FITC.budget=r.budget;FITC.gen=r.gen;FITC.extra=null;FITC.ban="";FITC.seed=0;location.hash="#/fit";return;}
+  if(r.kind==="fit"){FITC.occ=r.occ;FITC.budget=r.budget;FITC.gen=r.gen;FITC.extra=null;FITC.ban="";FITC.hist=[];FITC.histIds=[];FITC.seed=0;location.hash="#/fit";return;}
   if(r.kind==="route"){location.hash=r.url;return;}
   var local=!!r.maxp||!!r.cheap;
   if(!local){location.hash="#/search?q="+encodeURIComponent(r.q);return;}
@@ -3404,7 +3529,7 @@ function renderInner(){
   else if(seg[0]==="d"){
     if(byId[seg[1]])h=vDeal(seg[1]);
     else if(oosById[seg[1]])h=vOOS(oosById[seg[1]]);
-    else {h='<div class="sec" style="padding:36px;text-align:center;color:var(--ink2)">بنجيب العرض…</div>';resolveDeal(seg[1],r.params.n||"");}
+    else {h=vDealSkel(r.params.n||"");resolveDeal(seg[1],r.params.n||"");}
   }
   else if(seg[0]==="saved")h=vSaved();
   else if(seg[0]==="compare")h=vCompare();
@@ -3696,7 +3821,7 @@ window.__watch=watchToggle;
   var _dl=(_seg0==="c"||_seg0==="search"||_seg0==="d"||_seg0==="fit");
   cjMan().then(function(m){
     CH.man=m;
-    if(_seg0==="d"||_seg0==="search"){try{loadIdx();}catch(e){}}
+    if(_seg0==="search"){try{loadIdx();}catch(e){}}
     try{SRCV=String(m.updated||m.seenAt||"").replace(/[^0-9A-Za-z]/g,"");}catch(e){SRCV="";}
     D={updated:m.updated,cats:m.cats,stores:m.stores,oos:m.oos||[],deals:[]};
     setTimeout(function(){try{ensureLex();ensureSearchPool();}catch(e){}},0);
