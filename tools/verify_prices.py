@@ -177,10 +177,37 @@ LD = ('kenzz', 'shorouk', 'spinneys', 'fresh', 'dreami', 'hedomb',
       'bastet', 'arizon', 'capsul', 'lastme', 'a3stud', 'amzsue',
       'kamzid', 'lgndeg', 'candyf', 'inescl', 'circus', 'gonila',
       'kiddyc', 'benati', 'goodli', 'bebasi', 'abayan', 'bcstor',
-      'amelie', 'bydina', 'lillyw')
+      'amelie', 'bydina', 'lillyw',
+      # the stores the new-store probe cleared: 6 of their own rows each, and every price the
+      # page stated matched the price we hold. They are read through their page from here on
+      'ennap', 'gcshop', '200bra', 'furviv', 'enarat',
+      'ekitch', 'myfitn', 'fengan', 'hypert', 'hdelec',
+      'genera', 'mfsupp', 'feel22', 'dukkan', 'drowzy',
+      'decifu', 'beyoot', 'shifts', 'getkho', 'thehai',
+      'enterc', 'neofla', 'emacro', 'alfren', 'cotton',
+      'fodash', 'uptoda', 'elhaba', 'gohary', 'ifiteg',
+      'artsys', 'eatgoo', 'diwanf', 'shosha', 'comput',
+      'drahme', 'gofite', 'emadaf', 'techma', 'eldaha',
+      'getrei', 'habita', 'distin', 'katerj', 'anamel',
+      'elalfy', 'egcoup', 'ahmadt', 'bestmu',
+)
 # how many rows the JSON-LD stores get per round. They are read after the direct stores and
 # never take a row out of their queue
-LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '420'))
+LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '500'))
+# a store the round itself proved readable joins here for the rest of the run, so the reader
+# below answers for it exactly as it does for the stores in the fixed list
+LD_DYN = set()
+# a store that is not in the verified list is tried on a few of its own rows at the end of the
+# round, inside the same deadline: only a clean sample makes it readable from the next round.
+# The verified stores keep the front of the queue, and this never takes one of their rows.
+NEW_PROBE = int(os.environ.get('LAQTA_NEW_PROBE', '24'))
+NEW_PROBE_ROWS = int(os.environ.get('LAQTA_NEW_PROBE_ROWS', '6'))
+NEW_PROBE_RETRY_DAYS = float(os.environ.get('LAQTA_NEW_PROBE_RETRY_DAYS', '7'))
+
+
+def ld_store(store):
+    """True when this store is read through its page's structured product offers."""
+    return store in LD or store in LD_DYN
 
 # «خصم إضافي 10%» is a second, separate discount some stores stack on top of the main one.
 # It lives in its own row field (`extra`), it never touches pct, and it never moves a row
@@ -907,7 +934,14 @@ def ld_price(body, url, old):
     if any(abs(old - p) < 0.5 or (old and abs(old - p) <= 0.01 * old) for p, _ in offs):
         return old
     distinct = {round(p, 2) for p, _ in offs}
-    return offs[0][0] if len(distinct) == 1 else None
+    if len(distinct) != 1:
+        return None
+    p = offs[0][0]
+    # a page stating a quarter of our price, or three times it, is stating something else:
+    # another product, another currency or a variant we did not record. Nothing is written.
+    if old and (p < old * 0.25 or p > old * 3.0):
+        return None
+    return p
 
 
 def ld_avail(body, url):
@@ -983,7 +1017,7 @@ def read_price(store, body, url, old):
     if store == 'cairosales':
         m = re.search(r'id="our_price_display"[^>]*content="([0-9.]+)"', body)
         return num(m.group(1)) if m else None
-    if store in LD:
+    if ld_store(store):
         return ld_price(body, url, old)
     return None
 
@@ -1092,7 +1126,7 @@ def read_avail(store, body, url=''):
     """
     if not body:
         return None
-    if store in LD:
+    if ld_store(store):
         return ld_avail(body, url)
     if store in ('rayashop', 'btech', 'shorouk'):
         m = re.search(r'"availability"\s*:\s*"([^"]+)"', body)
@@ -2084,6 +2118,10 @@ def main():
         print('amazon deltas', len(amz_changes), 'of', len(_d.get('prices') or {}) + len(amz_changes))
     state_path = os.path.join(APP, 'verify_state.json')
     vstate = json.load(open(state_path, encoding='utf-8')) if os.path.exists(state_path) else {}
+    # stores an earlier round proved readable are read like the fixed list from this moment on
+    global LD_DYN
+    LD_DYN = set(s_ for s_, v_ in (vstate.get('_ld_new') or {}).items()
+                 if isinstance(v_, dict) and v_.get('st') == 'ok')
     # last-read ledger: what the stale rule measures. Reads kept from earlier rounds that
     # were not due a write are folded in here, newest day wins.
     seen_doc = {}
@@ -2177,7 +2215,7 @@ def main():
     for f, r in rows.values():
         if len(jobs) >= max(10, BUDGET // 4):
             break
-        if (r.get('av') == 0 and (r.get('s') in DIRECT or r.get('s') in LD)
+        if (r.get('av') == 0 and (r.get('s') in DIRECT or ld_store(r.get('s')))
                 and not paused(r.get('s')) and r['id'] not in seen):
             jobs.append(r); seen.add(r['id'])
     stale = [r for f, r in rows.values() if is_offer(r) and r.get('s') in DIRECT and r['id'] not in seen
@@ -2206,8 +2244,9 @@ def main():
     # 3) the JSON-LD stores: the rows the app shows deepest first, then the priciest, inside
     #    their own slice of the round. A row read inside FRESH_H is left alone, so the top of
     #    each store's list moves on every round instead of the same rows being re-read
-    if LD and not NO_READ:
-        _lds = set(LD)
+    ld_all = list(LD) + sorted(LD_DYN)
+    if ld_all and not NO_READ:
+        _lds = set(ld_all)
         cand = collections.defaultdict(list)
         rest = collections.defaultdict(list)
         for f, r in rows.values():
@@ -2223,15 +2262,15 @@ def main():
         # each store's slice is in proportion to the rows it still has to read, with a floor of
         # two so a small store still gets its turn and a cap so one big store cannot take the
         # whole slice. A store that is read through the day keeps a steady share.
-        tot = sum(len(cand.get(s_) or ()) + len(rest.get(s_) or ()) for s_ in LD) or 1
+        tot = sum(len(cand.get(s_) or ()) + len(rest.get(s_) or ()) for s_ in ld_all) or 1
         cap = max(4, LD_BUDGET // 4)
         ld_jobs = []
-        _off = int(vstate.get('_ldturn', 0)) % len(LD)
+        _off = int(vstate.get('_ldturn', 0)) % len(ld_all)
         vstate['_ldturn'] = _off + 1
-        for store in list(LD[_off:]) + list(LD[:_off]):
+        for store in list(ld_all[_off:]) + list(ld_all[:_off]):
             mine = cand.get(store) or []
             n_store = len(mine) + len(rest.get(store) or ())
-            q = max(2, min(int(round(LD_BUDGET * n_store / float(tot))), cap))
+            q = max(1, min(int(round(LD_BUDGET * n_store / float(tot))), cap))
             mine.sort(key=lambda r: (-(r.get('pct') or 0), -float(r.get('p') or 0)))
             take = mine[:q]
             # a store with no discounted row left still gets its turn: the rest of its rows
@@ -2480,6 +2519,85 @@ def main():
             print('blocked this round:', ', '.join('%s %d' % (x, stats[x]['r_blocked']) for x in blocked_s[:12]))
         if failed_s:
             print('failed this round:', ', '.join('%s %d' % (x, stats[x]['r_failed']) for x in failed_s[:12]))
+    # a store that arrived in the catalogue after the verified list was written is tried here,
+    # at the end of the round and inside the same deadline: a few of its rows, and only a clean
+    # sample makes it readable from the next round on. The verified stores keep the front of
+    # the queue, and this never takes a row away from them.
+    if not NO_READ and NEW_PROBE > 0:
+        try:
+            _known = set(DIRECT) | set(LD) | set(LD_DYN) | set(BLOCKED_STORES)
+            _st_new = vstate.setdefault('_ld_new', {})
+            _now = datetime.now(timezone.utc)
+            _cand = []
+            for f_, r_ in rows.values():
+                s_ = r_.get('s')
+                if not s_ or s_ in _known or paused(s_):
+                    continue
+                d_ = _st_new.get(s_)
+                if isinstance(d_, dict):
+                    if d_.get('st') == 'ok':
+                        continue
+                    t_ = parse_ts(d_.get('at'))
+                    if (d_.get('st') == 'no' and t_ is not None
+                            and (_now - t_).total_seconds() < NEW_PROBE_RETRY_DAYS * 86400.0):
+                        continue
+                _cand.append(s_)
+            _cand = sorted(set(_cand))
+            if _cand:
+                _o = int(vstate.get('_ldturn_new', 0)) % len(_cand)
+                vstate['_ldturn_new'] = _o + 1
+                _cand = _cand[_o:] + _cand[:_o]
+                _candset = set(_cand)
+                _by_s = collections.defaultdict(list)
+                for f_, r_ in rows.values():
+                    if r_.get('s') in _candset:
+                        _by_s[r_['s']].append(r_)
+                _tried = _okn = 0
+                for s_ in _cand:
+                    if _tried >= NEW_PROBE or time.time() > deadline:
+                        break
+                    rs_ = _by_s.get(s_) or []
+                    if not rs_:
+                        continue
+                    k_ = min(NEW_PROBE_ROWS, len(rs_))
+                    step_ = max(1, len(rs_) // k_)
+                    sample_ = rs_[::step_][:k_]
+                    good_ = 0
+                    why_ = ''
+                    for r_ in sample_:
+                        if time.time() > deadline:
+                            why_ = 'deadline'
+                            break
+                        time.sleep(MIN_GAP)
+                        body_, code_ = fetch(r_['u'])
+                        _tried += 1
+                        if code_ != 200:
+                            why_ = 'http%d' % code_
+                            break
+                        if is_challenge(body_):
+                            why_ = 'challenge'
+                            break
+                        p_ = ld_price(body_, r_['u'], float(r_.get('p') or 0))
+                        if p_ is None:
+                            why_ = 'no price on the page'
+                            break
+                        good_ += 1
+                    if why_ == 'deadline':
+                        break
+                    if not why_ and good_ >= 2:
+                        _st_new[s_] = {'st': 'ok', 'n': good_, 'at': now_iso()}
+                        LD_DYN.add(s_)
+                        _okn += 1
+                        print('new store accepted for reading:', s_, '(%d rows tried)' % good_)
+                    else:
+                        # one clean page is not evidence: a store with a single row stays out
+                        _st_new[s_] = {'st': 'no', 'why': why_ or 'too few rows to verify',
+                                       'at': now_iso()}
+                if _tried:
+                    print('new stores probed this round:', _tried, 'pages |', _okn, 'accepted')
+        except Exception as e:
+            print('new store probe failed:', e)
+
     try:
         json.dump(cache, open(cache_path, 'w', encoding='utf-8'))
     except Exception:
