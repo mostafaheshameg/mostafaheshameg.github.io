@@ -293,11 +293,13 @@ show();
   .card .imgw{width:104px;height:104px}
   .card .t{font-size:13.5px}
   .hero{max-width:680px;margin-inline:auto}
-  .hero .top2{gap:16px;padding:16px}
-  .hero .ph{width:200px;height:200px;border-radius:16px}
-  .hero .top2{align-items:flex-start}
+  .hero .top2{display:flex;gap:0;padding:0;align-items:stretch}
+  .hero .hx{order:1;flex:1;min-width:0;padding:16px;justify-content:center;gap:8px}
+  .hero .ph{order:2;width:45%;height:auto;flex:none;align-self:stretch;background:#f4f6f8;border-radius:0 16px 16px 0;overflow:hidden;display:block}
+  .hero .ph img{width:100%;height:100%;object-fit:cover;border-radius:0}
   .hero h3{font-size:16px;-webkit-line-clamp:3}
   .hero .prices .price{font-size:26px}
+  .hero .foot{padding:10px 16px}
 }
 </style>
 </head>
