@@ -73,6 +73,13 @@ AGG_SRC = 'forsadeals'
 def from_agg(r):
     """True when this row came from the permitted aggregator rather than our own reading."""
     return str(r.get('src') or '').strip().lower() == AGG_SRC
+
+
+def flag_on(v):
+    """A reader's own boolean field, taken only when it really says yes."""
+    if isinstance(v, bool):
+        return v
+    return str(v).strip().lower() in ('1', 'true', 'yes')
 # one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
 # only costs its own time instead of holding up the whole round
 WORKERS = int(os.environ.get('LAQTA_WORKERS', '6'))
@@ -847,10 +854,11 @@ def ingest_incoming(man, chunks, rows):
                 why['no id'] += 1
                 continue
             row['id'] = rid_
-            if row.get('dead'):
-                # the reader opened the page and the product is gone. A row nobody can buy
-                # leaves the catalogue instead of sitting there with an old price, and it is
-                # not accepted, so a second copy of the same id in the same file stays put
+            if flag_on(row.get('dead')) or flag_on(row.get('is_expired')):
+                # the reader opened the page and the product is gone, or the offer it published
+                # has ended: either way the row leaves the catalogue instead of sitting there
+                # with an old price, and it is not accepted, so a second copy of the same id in
+                # the same file stays put
                 dead_ids.add(rid_)
                 continue
             # a row the aggregator read carries its source and the fact that its price is
