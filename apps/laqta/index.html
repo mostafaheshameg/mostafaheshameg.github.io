@@ -3107,6 +3107,14 @@ function fitPick(){
       if(!best||score>best.score)best={pieces:ps,tot:tot,save:save,score:score};
     }
   }}
+  if(best&&best.pieces.length===2&&((FIT_OCC[occ]||{}).out||[]).length){
+    var _cnt={};for(var z3=0;z3<best.pieces.length;z3++){_cnt[best.pieces[z3].s]=(_cnt[best.pieces[z3].s]||0)+1;}
+    var _cand=null;
+    for(var k2=0;k2<O.length;k2++){var _o=O[k2];
+      if(_cnt[_o.s]>=2)continue;
+      if(!_cand||_o.p<_cand.p)_cand=_o;}
+    if(_cand){var _rem=B-best.tot;best.sugg={item:_cand,diff:Math.max(0,_cand.p-_rem)};}
+  }
   if(!best&&_ban){FITC.ban="";return fitPick();}
   if(best)best.topId=best.pieces[0].id;
   return best;
@@ -3118,6 +3126,8 @@ function fitPaint(){
   if(!FITC.items.length){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">مفيش قطع أزياء بالداتا الحالية.</div>';return;}
   var b=fitPick();
   if(!b||!b.pieces||b.pieces.length<2){var _gm=(FITC.gen!=="all")?'مفيش قطع كفاية في النوع ده. جرّب «الكل» أو ميزانية أعلى.':'مفيش بديل مناسب في الميزانية. جرّب ميزانية أعلى أو مناسبة تانية.';box.innerHTML='<div style="padding:20px 0;color:var(--ink2);font-size:13px">'+_gm+'</div>';return;}
+  if(FITC.extra){var _ex=FITC.extra,_dup=false;for(var q2=0;q2<b.pieces.length;q2++){if(b.pieces[q2].id===_ex.id)_dup=true;}
+    if(!_dup){b.pieces.push(_ex);b.tot+=_ex.p;b.save+=(_ex.o-_ex.p);b.sugg=null;}}
   var h='';
   for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i];
     h+='<a href="'+x.u+'" target="_blank" rel="noopener" data-aud="'+(x.a||"")+'" data-gen="'+(x.g||"")+'" style="display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;text-decoration:none;color:inherit">';
@@ -3132,8 +3142,10 @@ function fitPaint(){
   h+='<div style="text-align:left"><div style="font-size:12px;color:var(--ink2);font-weight:700">وفّرت</div><div style="font-size:16px;font-weight:900">'+_pc+'٪ من السعر الأصلي</div></div></div>';
   var _allowOut=((FIT_OCC[FITC.occ]||{}).out||[]).length>0;
   if(b.pieces.length<3&&_allowOut)h+='<div style="font-size:11.5px;color:var(--ink2);margin-top:8px;padding:8px 10px;background:var(--card);border-radius:12px;border:1px solid var(--line)">الطقم من غير جاكيت بسبب الميزانية.</div>';
+  if(b.sugg)h+='<div style="margin-top:8px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.7">أقرب جاكيت: <b>'+esc(b.sugg.item.t.slice(0,44))+'</b> بـ'+lqNum(Math.round(b.sugg.item.p))+' ج — يعدّي الميزانية بـ'+lqNum(Math.round(b.sugg.diff))+' ج <button type="button" class="chip" id="fitadd">أضيفه</button></div>';
   h+='<button type="button" class="btn-ghost" id="fitnext" style="width:100%;margin-top:10px;padding:11px;font-weight:800">طقم تاني</button>';
   box.innerHTML=h;
+  var ab=document.getElementById("fitadd");if(ab)ab.onclick=function(){FITC.extra=b.sugg.item;fitPaint();};
   var nb=document.getElementById("fitnext");if(nb)nb.onclick=function(){FITC.seed=FITC.seed+1;FITC.tried++;FITC.ban=(b.pieces&&b.pieces[0])?b.pieces[0].id:"";fitPaint();};
 }
 function vFit(){
@@ -3152,7 +3164,7 @@ function vFit(){
       b.onclick=function(){
         var nm=b.getAttribute("data-fit"),vv=b.getAttribute("data-fv");
         if(nm==="occ")FITC.occ=vv;else if(nm==="budget")FITC.budget=+vv;else FITC.gen=vv;
-        FITC.seed=0;
+        FITC.seed=0;FITC.extra=null;FITC.ban="";
         renderInner();
       };
     });
