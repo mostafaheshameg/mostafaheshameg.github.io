@@ -1672,7 +1672,7 @@ function ensureAllDisc(){
     window.addEventListener("scroll",onDiscScroll,{passive:true});
   }
 }
-var DISC_T=16;
+var DISC_T=8;
 function discTranche(st,files){
   if(!st||st.busy||!files)return;
   var end=Math.min(st.i+DISC_T,files.length);
