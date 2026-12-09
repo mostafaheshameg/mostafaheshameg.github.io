@@ -3369,6 +3369,7 @@ function fitByForce(){
   var ps=[],tot=0,save=0,sk={};
   for(var i=0;i<ids.length;i++){var x=by[ids[i]];if(!x||sk[x.k])return null;if(!fitOk(x,FITC.occ))return null;sk[x.k]=1;ps.push(x);tot+=x.p;save+=(x.o-x.p);}
   if(!sk.top||!sk.bot||ps.length<2)return null;
+  if(fitGenMix(ps))return null;
   if(tot>FITC.budget)return null;
   return {pieces:ps,tot:tot,save:save,score:0,topId:ps[0].id};
 }
@@ -3456,7 +3457,7 @@ function fitPick(){
       var bad=false;for(var kk in st){if(st[kk]>2)bad=true;}if(bad)continue;
       var ps=[T[i],Bo[j]];if(o3)ps.push(o3);if(s3)ps.push(s3);
       var _sk={},_dup=false;for(var _z=0;_z<ps.length;_z++){if(_sk[ps[_z].k])_dup=true;_sk[ps[_z].k]=1;}
-      if(_dup||!_sk.top)continue;
+      if(_dup||!_sk.top||fitGenMix(ps))continue;
       var save=0,sc=0;for(var z=0;z<ps.length;z++){save+=(ps[z].o-ps[z].p);sc+=fitScore(ps[z],occ);}
       var _h=fitColHarmony(ps),_cs=0;
       if(_h.strong===0)_cs=8;else if(_h.strong===1)_cs=10;else if(_h.strong===2)_cs=-25;else _cs=-40;
@@ -3488,6 +3489,11 @@ function fitPick(){
 }
 function fitChipRow(name,vals,cur){var h='<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch">';for(var i=0;i<vals.length;i++){var v=vals[i];h+='<button type="button" class="chip'+(String(cur)===String(v.v)?" on":"")+'" data-fit="'+name+'" data-fv="'+v.v+'" style="white-space:nowrap">'+v.n+'</button>';}return h+'</div>';}
 var FIT_SLOTN={top:"للتيشيرت",bot:"للبنطلون",out:"للجاكيت",shoe:"للكوتشي"};
+function fitGenMix(ps){
+  var g="";
+  for(var i=0;i<ps.length;i++){var x=ps[i]&&ps[i].g?ps[i].g:"";if(!x)continue;if(!g)g=x;else if(g!==x)return true;}
+  return false;
+}
 function fitFromIds(ids){
   if(!ids||!ids.length)return null;
   var by={};(FITC.items||[]).forEach(function(x){by[x.id]=x;});
@@ -3498,14 +3504,15 @@ function fitFromIds(ids){
 }
 function fitSwap(b,k,oldId){
   if(!b||!b.pieces||!FITC.items)return;
-  var others=[],rest=0,stc={};
-  for(var i=0;i<b.pieces.length;i++){var q=b.pieces[i];if(q.k===k)continue;others.push(q);rest+=q.p;stc[q.s]=(stc[q.s]||0)+1;}
+  var others=[],rest=0,stc={},g0="";
+  for(var i=0;i<b.pieces.length;i++){var q=b.pieces[i];if(q.k===k)continue;others.push(q);rest+=q.p;stc[q.s]=(stc[q.s]||0)+1;if(!g0&&q.g)g0=q.g;}
   var left=FITC.budget-rest;
   var cands=FITC.items.filter(function(x){
     if(x.k!==k||x.id===oldId)return false;
     if(!fitGenOk(x,FITC.gen)||!fitOk(x,FITC.occ))return false;
     if(x.p>left)return false;
     if((stc[x.s]||0)>=2)return false;
+    if(g0&&x.g&&x.g!==g0)return false;
     return true;
   });
   if(!cands.length){
@@ -3530,6 +3537,7 @@ function fitPaint(){
   if(FITC.busy||!FITC.items){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">بجهّز الأطقم…</div>';return;}
   if(!FITC.items.length){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">مفيش قطع أزياء بالداتا الحالية.</div>';return;}
   var b=(FITC.curIds?fitFromIds(FITC.curIds):null)||fitByForce()||fitPick();
+  if(b&&b.pieces&&fitGenMix(b.pieces))b=null;
   if(b&&b.pieces)FITC.last=b;
   if(!b||!b.pieces||b.pieces.length<2){var _gm=(FITC.gen!=="all")?'مفيش قطع كفاية في النوع ده. جرّب «الكل» أو ميزانية أعلى.':'مفيش بديل مناسب في الميزانية. جرّب ميزانية أعلى أو مناسبة تانية.';box.innerHTML='<div style="padding:20px 0;color:var(--ink2);font-size:13px">'+_gm+'</div>';return;}
   if(FITC.extra&&!FITC.force){var _ex=FITC.extra,_dup=false;for(var q2=0;q2<b.pieces.length;q2++){if(b.pieces[q2].id===_ex.id||b.pieces[q2].k===_ex.k)_dup=true;}
