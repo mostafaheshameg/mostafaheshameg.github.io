@@ -150,6 +150,7 @@ main{min-height:60vh}
 @media (prefers-color-scheme:dark){.card .imgw .phl{color:#3d464d}}
 .badge{position:absolute;top:8px;inset-inline-end:8px;z-index:2;background:var(--deal);color:#fff;font-weight:800;font-size:12px;
 border-radius:8px;padding:3px 7px;letter-spacing:-.2px;box-shadow:0 2px 6px rgba(216,27,74,.3)}
+.uvline{font-size:10.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
 .heart{position:absolute;top:6px;inset-inline-start:6px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);
 display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .heart svg{width:18px;height:18px;stroke:#7c8783;fill:none;stroke-width:2}
@@ -1401,6 +1402,7 @@ function imgAttrs(u){
   }
   return out;
 }
+function uvLine(d){return (d&&d.price_unverified)?'<div class="uvline">سعر معلن — راجع السعر قبل الشراء</div>':'';}
 function card(d){
   var _sb=staleBadge(d);
   var _ini=String(d.t||"").replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,"").slice(0,1)||"?";
@@ -1410,7 +1412,7 @@ function card(d){
       '<div class="imgw">'+img+(isOOS(d)?'<span class="badge badge-oos">نفد</span>':(d.pct>=1?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge badge-plain">سعر عادي</span>')))+packChip(d.t)+'</div>'+
       '<div class="body">'+
         '<div class="t">'+esc(d.t)+'</div>'+
-        '<div class="cheaprow"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+(savedOf(d)?'<span class="oldx">'+money(d.o)+'</span>':'')+'</div>'+
+        '<div class="cheaprow"><span class="price">'+money(d.p)+' <small>ج.م</small></span>'+(savedOf(d)?'<span class="oldx">'+money(d.o)+'</span>':'')+'</div>'+uvLine(d)+
         (_sb?'<div class="staleline">'+_sb+'</div>':'')+
         '<div class="storeline"><span class="sdot"></span>'+storeLogo(d.s)+esc(storeDisp(d.s))+'</div>'+cmpBadge(d)+confirmFlag(d,8)+ofLine(d)+campTag(d)+
         (isOOS(d)?'<div class="wasline oosnote">آخر سعر معروف</div>':((CMPCARD&&cmpSaving(d)>=0)?'<div class="wasline" style="white-space:normal">فرق المتاجر: '+cmpMoney(cmpSaving(d))+'&nbsp;ج.م</div>':(savedOf(d)?'<div class="wasline">وفّرت '+money(savedOf(d))+' ج.م</div>':'')))+
@@ -2022,7 +2024,7 @@ function rows(list){
   return '<div class="rows">'+list.map(function(d){
     return '<a class="row" href="#/d/'+encodeURIComponent(d.id)+'">'+
       '<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>'+
-      '<div class="rx"><div class="rt">'+esc(d.t)+'</div><div class="rp">'+priceHtml(d)+'</div></div>'+
+      '<div class="rx"><div class="rt">'+esc(d.t)+'</div><div class="rp">'+priceHtml(d)+'</div>'+uvLine(d)+'</div>'+
       '<span class="badge" style="position:static"><span dir="ltr">-'+d.pct+'%</span></span>'+
     '</a>';
   }).join("")+'</div>';
@@ -2033,7 +2035,7 @@ function heroCard(d){
     '<div class="top2">'+
       '<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>'+
       '<div class="hx"><span class="lbl">أقوى خصم النهاردة <span dir="ltr">-'+d.pct+'%</span></span>'+
-      '<h3>'+esc(d.t)+'</h3><div class="prices">'+priceHtml(d)+'</div>'+
+      '<h3>'+esc(d.t)+'</h3><div class="prices">'+priceHtml(d)+'</div>'+uvLine(d)+
       '<span class="store-pill">'+esc(storeName[d.s]||d.s)+'</span></div>'+
     '</div>'+
     '<div class="foot"><span>وفّرت '+money((d.o>d.p?d.o-d.p:0))+' ج.م</span><span class="go">شوف العرض ›</span></div>'+
@@ -3240,6 +3242,7 @@ function fitLoad(){
       for(var i=0;i<it.length;i++){var x=it[i];if(!x||!x.u||!x.p)continue;
         var pct=+x.pct||0,o=+x.o||0;if(!(pct>0)||!(o>x.p))continue;
         if(/طقم|قطعت|2 قطعة|٢ قطعة|\bset\b|سوت/i.test(x.t||""))continue;
+        if(x.price_unverified)continue;
         if(String(x.s||"")==="amazon")continue;
         var k=fitClass(x.t);if(!k)continue;
         out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||""),sku:(x.sku||x.id||""),col:fitColor(x.t),fam:fitFam(x.t),sd:(FIT_SANDAL.test(String(x.t||""))&&!/شبشب|سليبر|كعب|بوليش|اسفنج|إسفنج|slipper|heel/i.test(String(x.t||"")))?1:0});}
