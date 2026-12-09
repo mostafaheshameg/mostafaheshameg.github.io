@@ -226,12 +226,12 @@ input:focus,textarea:focus{border-color:var(--accent)}
       var when=new Date(Date.now()+days*86400000);
       est="على معدلك ("+ar(Math.round(rate))+" كم في اليوم) يعني حوالي "+ar(days)+" يوم، حوالي "+ar(when.getDate())+"/"+ar(when.getMonth()+1);
     }else if(best.left<=0){
-      est="فات ميعاده بـ "+ar(-best.left)+" كم";
+      est="سجّلها وهنحسب اللي جاي من أول وجديد";
     }
     var pct=Math.max(0,Math.min(100,Math.round(((best.t.iv-best.left)/best.t.iv)*100)));
     var cls=best.left<=0?"p-bad":(best.left<=1000?"p-warn":"p-ok");
     var lbl=best.left<=0?"فات ميعاده":(best.left<=1000?"قرب":"تمام");
-    var head=best.left>0?("فاضل "+ar(best.left)+" كم"):("زيادة "+ar(-best.left)+" كم");
+    var head=best.left>0?("فاضل "+ar(best.left)+" كم"):("فات بـ "+ar(-best.left)+" كم");
     box.innerHTML='<div class="hero"><div class="row"><span class="lbl">'+best.t.name+'</span><span class="pill '+cls+'">'+lbl+'</span></div>'
       +'<div class="big2">'+head+'</div>'
       +(est?'<div class="est">'+est+'</div>':'')

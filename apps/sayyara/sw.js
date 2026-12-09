@@ -1,6 +1,6 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "sayyara-v2";
-const RUNTIME = "sayyara-rt-v1";
+const VERSION = "sayyara-v3";
+const RUNTIME = "sayyara-rt-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
