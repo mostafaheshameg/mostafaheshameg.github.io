@@ -1410,9 +1410,27 @@ function imgAttrs(u){
   }
   return out;
 }
+var IMG_FAIL_URL="https://laqta-push.mostafaheshameg.workers.dev/imgfail";
+try{window.imgFail=imgFail;}catch(e){}
+function imgFailReport(im){
+  try{
+    var u=String(im.getAttribute("src")||im.currentSrc||"");
+    if(!u||/\/logos\//.test(u))return;
+    var h="";try{h=new URL(u,location.href).host.replace(/^www\./i,"");}catch(e){return;}
+    if(!h)return;
+    var sent=null;try{sent=JSON.parse(sessionStorage.getItem("lqImgFail")||"[]");}catch(e){sent=[];}
+    if(!sent||sent.length>20)return;
+    if(sent.indexOf(h)>-1)return;
+    sent.push(h);try{sessionStorage.setItem("lqImgFail",JSON.stringify(sent));}catch(e){}
+    var body=JSON.stringify({h:h});
+    if(navigator.sendBeacon){try{if(navigator.sendBeacon(IMG_FAIL_URL,new Blob([body],{type:"text/plain;charset=UTF-8"})))return;}catch(e){}}
+    fetch(IMG_FAIL_URL,{method:"POST",mode:"no-cors",headers:{"content-type":"text/plain;charset=UTF-8"},body:body,keepalive:true}).catch(function(){});
+  }catch(e){}
+}
 function imgFail(im){
   try{
     if(!im)return;
+    imgFailReport(im);
     var st=im.getAttribute("data-st")||"";
     if(im.getAttribute("data-fb")){im.style.display="none";if(im.parentNode)im.parentNode.classList.add("noimg");return;}
     im.setAttribute("data-fb","1");
