@@ -3014,22 +3014,65 @@ function loadIdx(){
     return IDX;}).catch(function(){IDX={};return IDX;});
   return idxBusy;
 }
-var LITE={},LITEFAIL={};
+var LITE={},LITEFAIL={},LITEBUS={},LITEMAP=null,LITEMAN=0,LITEMANB=null;
 function liteChar(id){var c=String(id||"").charAt(0).toLowerCase();return /[a-z0-9]/.test(c)?c:"";}
+function liteMan(){
+  if(LITEMANB)return LITEMANB;
+  var man=CH&&CH.man;
+  var p=man?Promise.resolve(man):cjMan().then(function(m){CH.man=m;return m;}).catch(function(){return null;});
+  LITEMANB=p.then(function(m){
+    var map={};
+    try{
+      var src=(m&&(m.lite||m.liteFiles||m.liteChunks||m.lite_chunks||m.liteIndex))||null;
+      if(src&&typeof src==="object"){
+        if(Object.prototype.toString.call(src)==="[object Array]"){
+          src.forEach(function(e){
+            if(typeof e==="string"){var mm=/index-lite-([a-z0-9_-]+)\.json$/i.exec(e);if(mm)map[String(mm[1]).toLowerCase()]=e;}
+            else if(e&&typeof e==="object"){
+              var f=e.f||e.file||e.name;if(!f)return;
+              var cc=e.c||e.k||e.char||e.chars||e.letters;
+              if(Object.prototype.toString.call(cc)==="[object Array]"){cc.forEach(function(x){map[String(x).toLowerCase()]=f;});}
+              else if(cc)map[String(cc).toLowerCase()]=f;
+            }
+          });
+        }else{
+          for(var k in src){var v=src[k];
+            if(typeof v==="string")map[String(k).toLowerCase()]=v;
+            else if(v&&typeof v==="object"){var f2=v.f||v.file||v.name;if(f2)map[String(k).toLowerCase()]=f2;}
+          }
+        }
+      }
+    }catch(e){}
+    LITEMAP=map;LITEMAN=1;return map;
+  });
+  return LITEMANB;
+}
+function litePath(id){
+  var c=liteChar(id);if(!c)return null;
+  if(LITEMAP&&LITEMAP[c])return LITEMAP[c];
+  if(LITEMAN&&LITEMAP){for(var k in LITEMAP)return null;}
+  return "index-lite-"+c+".json";
+}
 function liteLoad(id){
   var c=liteChar(id);if(!c)return Promise.resolve(null);
-  if(LITE[c])return Promise.resolve(LITE[c]);
-  if(LITEFAIL[c])return Promise.resolve(null);
-  return cj(SRC+"/index-lite-"+c+".json").then(function(m){
-    if(m&&typeof m==="object"&&!Array.isArray(m)){LITE[c]=m;return m;}
-    LITEFAIL[c]=1;return null;
-  }).catch(function(){LITEFAIL[c]=1;return null;});
+  return liteMan().then(function(){
+    var f=litePath(id);if(!f)return null;
+    if(LITE[f])return Promise.resolve(LITE[f]);
+    if(LITEFAIL[f])return Promise.resolve(null);
+    if(LITEBUS[f])return LITEBUS[f];
+    LITEBUS[f]=cj(SRC+"/"+f).then(function(m){
+      if(m&&typeof m==="object"&&!Array.isArray(m)){LITE[f]=m;return m;}
+      LITEFAIL[f]=1;return null;
+    }).catch(function(){LITEFAIL[f]=1;return null;}).then(function(v){delete LITEBUS[f];return v;});
+    return LITEBUS[f];
+  });
 }
 function liteFile(id){
   var c=liteChar(id);if(!c)return null;
-  var m=LITE[c];if(!m)return null;
-  var f=m[id];if(!f)f=m[String(id).toLowerCase()];
-  return f||null;
+  var f=litePath(id);if(!f)return null;
+  var m=LITE[f];if(!m)return null;
+  var x=m[id];if(!x)x=m[String(id).toLowerCase()];
+  return x||null;
 }
 function fileOf(id){
   if(!IDX)return null;
