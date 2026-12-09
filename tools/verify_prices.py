@@ -65,11 +65,13 @@ MIN_DISC = int(os.environ.get('LAQTA_MIN_DISC', '5'))
 # a row nobody has re-checked for this long is not shown: it leaves the search index and the
 # deals feed until a read confirms its link and price again
 VALID_DAYS = float(os.environ.get('LAQTA_VALID_DAYS', '14'))
+# a store that is broken on its own side stops being verified, so its rows age out faster than
+# the rest: after this many days without a real check they leave the search index and the feed
+STALE_DAYS = {'myfitn': float(os.environ.get('LAQTA_STALE_DAYS_MYFITN', '3'))}
 # stores we can never open again: a dead amazon link is worse than a missing product, so their
-# rows are dropped instead of shown unverified. The one way back in is a permitted aggregator
-# (forsadeals, el72ha) that publishes an amazon.eg link and the price it advertises: those rows
-# carry the aggregator's src, they are marked price_unverified, and the app shows «سعر معلن»
-# instead of a discount we cannot stand behind. Rows from the old trickle carry no src.
+# rows are dropped instead of shown unverified. A price copied from an aggregator (forsadeals,
+# el72ha) is not a price read from the store itself, so it does not keep an amazon row in the
+# catalogue either: every amazon row leaves, whichever src it carries.
 BLOCKED_STORES = ('amazon',)
 # the aggregators permitted to carry an amazon row: each publishes an amazon.eg link and the
 # price it advertises, so its rows come in marked price_unverified and show «سعر معلن»
@@ -2356,7 +2358,7 @@ def ingest_incoming(man, chunks, rows):
             if s_ not in STORES:
                 why['no store'] += 1
                 continue
-            if s_ in BLOCKED_STORES and not from_agg(r_) and not allow_blocked:
+            if s_ in BLOCKED_STORES and not allow_blocked:
                 # a store whose links we know go dead is not allowed back in by a file
                 why['store blocked'] += 1
                 continue
@@ -3227,7 +3229,7 @@ def main():
     # a store we can never open again is a dead link on a card: its rows leave the catalogue
     # instead of sitting there unverified, so no shopper lands on a dead page
     blocked_gone = [rid for rid, (_f, _r) in rows.items()
-                    if _r.get('s') in BLOCKED_STORES and not from_agg(_r)]
+                    if _r.get('s') in BLOCKED_STORES]
     if blocked_gone:
         removals += blocked_gone
         print('blocked stores: dropping', len(blocked_gone), 'rows from',
@@ -4093,11 +4095,12 @@ def main():
     nv_checked = 0
     for fn_, d_ in chunks.items():
         for r_ in d_:
-            if r_.get('s') not in DIRECT:
+            if r_.get('s') not in DIRECT and r_.get('s') not in STALE_DAYS:
                 continue
             nv_checked += 1
             lv_ = parse_ts(r_.get('last_verified'))
-            old_ = lv_ is None or (nv_now - lv_).total_seconds() > VALID_DAYS * 86400.0
+            _vd = STALE_DAYS.get(r_.get('s'), VALID_DAYS)
+            old_ = lv_ is None or (nv_now - lv_).total_seconds() > _vd * 86400.0
             if old_:
                 nv_n += 1
                 if not r_.get('nv'):
@@ -4109,8 +4112,8 @@ def main():
                 nv_clear += 1
                 touched.add(fn_)
     if nv_set or nv_clear:
-        print('validity: %d of %d verifiable rows are past %d days without a check; %d marked, '
-              '%d cleared' % (nv_n, nv_checked, VALID_DAYS, nv_set, nv_clear))
+        print('validity: %d of %d verifiable rows are past their store\'s check window; %d marked, '
+              '%d cleared' % (nv_n, nv_checked, nv_set, nv_clear))
     man['counts']['nv'] = nv_n
     # how much of the catalogue carries a real check time, and what the last incoming files
     # contributed to it: a reader that stops stamping rows shows up here at once
