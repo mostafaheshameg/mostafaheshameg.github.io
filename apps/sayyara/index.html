@@ -200,6 +200,12 @@ input:focus,textarea:focus{border-color:var(--accent)}
     if(isNaN(d1.getTime())||isNaN(d2.getTime()))return 0;
     return Math.round((d2-d1)/86400000);
   }
+  function daysWord(n){
+    if(n===1)return "يوم";
+    if(n===2)return "يومين";
+    if(n>=3&&n<=10)return "أيام";
+    return "يوم";
+  }
   function ratePerDay(){
     var items=state.items.filter(function(it){return Number(it.km)>0&&it.date;}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
     if(!items.length)return 0;
@@ -224,7 +230,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
     if(best.left>0&&rate>0){
       var days=Math.max(1,Math.round(best.left/rate));
       var when=new Date(Date.now()+days*86400000);
-      est="على معدلك ("+ar(Math.round(rate))+" كم في اليوم) يعني حوالي "+ar(days)+" يوم، حوالي "+ar(when.getDate())+"/"+ar(when.getMonth()+1);
+      est="على معدلك ("+ar(Math.round(rate))+" كم في اليوم) يعني حوالي "+ar(days)+" "+daysWord(days)+"، تاريخ "+ar(when.getDate())+"/"+ar(when.getMonth()+1);
     }else if(best.left<=0){
       est="سجّلها وهنحسب اللي جاي من أول وجديد";
     }
