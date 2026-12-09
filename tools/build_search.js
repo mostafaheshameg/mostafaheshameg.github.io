@@ -36,7 +36,24 @@ const AUD_CODE={men:0,women:1,kids:2};
 // bumped whenever the row shape changes, so the pipeline rebuilds an index built the old way
 const INDEX_REV='nv1';
 const match=Object.create(null);
-const rows=[];
+// ---- stable row slots -----------------------------------------------------
+// Row numbers used to be positions in the deal list, so one added product shifted every later row
+// and every shard file changed (22 MB) on a rebuild that added a handful of rows. Slots are now
+// append-only: a row keeps its number for good and a removed row leaves a tombstone, so a rebuild
+// only rewrites the shards and card pages of the rows that actually changed.
+const SLOT_FILE=path.join(UP,'mp','slots.txt');
+const slotIds=[],slotStore=[],slotMap=new Map();
+try{fs.readFileSync(SLOT_FILE,'utf8').split('\n').forEach(line=>{if(!line)return;const t=line.indexOf('\t');const id=t<0?line:line.slice(0,t),st=t<0?'':line.slice(t+1);slotMap.set(id,slotIds.length);slotIds.push(id);slotStore.push(st);});}catch(e){}
+const newSlots=[];
+const slotOf=new Array(deals.length);
+deals.forEach((d,i)=>{let s=slotMap.get(d.id);if(s===undefined){s=slotIds.length;slotMap.set(d.id,s);slotIds.push(d.id);slotStore.push(String(d.s||''));newSlots.push(s);}slotOf[i]=s;});
+const nSlots=slotIds.length;
+console.log('slots',nSlots,'live',deals.length,'new',newSlots.length,'tombstones',nSlots-deals.length);
+const rows=new Array(nSlots);
+// the big match/rows files the live bundle still loads keep the old deal-order numbering until the
+// shard path is wired in, so both numberings are built side by side
+const matchBig=Object.create(null);
+const rowsBig=[];
 deals.forEach((d,ix)=>{
   const tw=norm(d.t).split(" ").filter(Boolean);
   const cw=norm(catName[d.c]||"").split(" ").filter(Boolean);
@@ -46,10 +63,11 @@ deals.forEach((d,ix)=>{
   // the coverage rows name their brand in Arabic while the title is Latin, so the brand word
   // is indexed too or "جهينة" finds nothing of them
   norm(d.brand||"").split(" ").filter(Boolean).forEach(w=>{if(!pos.has(w))pos.set(w,2);});
-  pos.forEach((p,w)=>{(match[w]||(match[w]=[])).push(ix*3+p);});
+  pos.forEach((p,w)=>{(match[w]||(match[w]=[])).push(slotOf[ix]*3+p);(matchBig[w]||(matchBig[w]=[])).push(ix*3+p);});
   // aud: 0 men, 1 women, 2 kids, 3 not known. The category and store pages filter the
   // index by it, so it has to travel with the row and not only in the chunk files.
-  rows.push([d.pct||0,sIdx[d.s],catIds.indexOf(d.c),d.p,AUD_CODE[d.aud]===undefined?3:AUD_CODE[d.aud]]);
+  const _r=[d.pct||0,sIdx[d.s],catIds.indexOf(d.c),d.p,AUD_CODE[d.aud]===undefined?3:AUD_CODE[d.aud]];
+  rows[slotOf[ix]]=_r;rowsBig.push(_r);
 });
 const tag=process.env.LAQTA_TAG||man.updated.replace(/[^0-9]/g,'')+(process.env.REV||'');
 // ---- dialect variants, resolved at build time -----------------------------
@@ -69,18 +87,27 @@ Object.keys(LEX).forEach(k => {
   if (LEXADJ[b].indexOf(a) < 0) LEXADJ[b].push(a);
 });
 let lexWords = 0, lexAdded = 0;
-Object.keys(LEXADJ).forEach(w => {
-  if (!match[w]) return;
-  const set = new Set(match[w]);
-  const before = set.size;
-  LEXADJ[w].forEach(v => { (match[v] || []).forEach(x => set.add(x)); });
-  if (set.size !== before) { match[w] = Array.from(set).sort((a, b) => a - b); lexWords++; lexAdded += set.size - before; }
-});
-console.log('lex variants folded in:', lexWords, 'words,', lexAdded, 'extra row hits');
+function foldLex(m) {
+  Object.keys(LEXADJ).forEach(w => {
+    if (!m[w]) return;
+    const set = new Set(m[w]);
+    const before = set.size;
+    LEXADJ[w].forEach(v => { (m[v] || []).forEach(x => set.add(x)); });
+    if (set.size !== before) { m[w] = Array.from(set).sort((a, b) => a - b); lexWords++; lexAdded += set.size - before; }
+  });
+}
+foldLex(match);
+const lexWordsSlot = lexWords, lexAddedSlot = lexAdded;
+lexWords = 0; lexAdded = 0;
+foldLex(matchBig);
+console.log('lex variants folded in: slots', lexWordsSlot, 'words,', lexAddedSlot, 'hits; big', lexWords, 'words,', lexAdded, 'hits');
 
+// slots arrive in deal order, which is not slot order, and the delta encoding needs ascending rows
+for(const w in match){if(match[w].length>1)match[w].sort((a,b)=>a-b);}
 // shipped format: match = { word: [d0, d1, ...] }, d = (rowDelta*3 + pos); first delta is from row 0. pos 0 first title word, 1 other title word, 2 category name only
 const enc={};for(const w in match){let prev=0;enc[w]=match[w].map(v=>{const ix=(v/3)|0,p=v%3;const o=(ix-prev)*3+p;prev=ix;return o;});}
-const mj=JSON.stringify(enc),rj=JSON.stringify({s:stores,c:catIds,r:rows,i:deals.map(d=>d.id)});
+const encBig={};for(const w in matchBig){let prev=0;encBig[w]=matchBig[w].map(v=>{const ix=(v/3)|0,p=v%3;const o=(ix-prev)*3+p;prev=ix;return o;});}
+const mj=JSON.stringify(encBig),rj=JSON.stringify({s:stores,c:catIds,r:rowsBig,i:deals.map(d=>d.id)});
 const sz=s=>[Buffer.byteLength(s),zlib.gzipSync(s).length,zlib.brotliCompressSync(s).length];
 console.log('rows',deals.length,'words',Object.keys(match).length,'match raw/gz/br',sz(mj),'rows raw/gz/br',sz(rj));
 module.exports={deals,match,rows,catName,catIds,stores,tag,mj,rj};
@@ -92,7 +119,7 @@ module.exports={deals,match,rows,catName,catIds,stores,tag,mj,rj};
 // vocabulary breaks encodeURIComponent. Every word keeps the same (row*3+pos) delta encoding
 // as the big file, restarted from 0 for each word, so the app decodes a word with one loop.
 const SHARD_STRIDE = 12;  // pct u8 | store u16 | cat u8 | aud u8 | price u32 | card page u16 | pos u8
-function writeShards(enc, rows, ids, pageOf, posOf) {
+function writeShards(enc, rows, nRows, pageOf, posOf) {
   const dir = path.join(UP, 'mp');
   fs.mkdirSync(dir, { recursive: true });
   const byChar = new Map();
@@ -102,7 +129,7 @@ function writeShards(enc, rows, ids, pageOf, posOf) {
     byChar.get(k)[w] = enc[w];
   }
   const keep = new Set();
-  const pmap = { v: 2, stride: SHARD_STRIDE, rows: ids.length, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' } };
+  const pmap = { v: 2, stride: SHARD_STRIDE, rows: nRows, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' } };
   let shardBytes = 0, biggest = ['', 0];
   for (const [k, obj] of byChar) {
     const name = 'm-' + k + '.json';
@@ -115,9 +142,10 @@ function writeShards(enc, rows, ids, pageOf, posOf) {
   }
   fs.writeFileSync(path.join(dir, 'pmap.json'), JSON.stringify(pmap));
   fs.readdirSync(dir).filter(f => /^m-u[0-9a-f]+\.json$/.test(f) && !keep.has(f)).forEach(f => fs.unlinkSync(path.join(dir, f)));
-  const buf = Buffer.alloc(ids.length * SHARD_STRIDE);
-  rows.forEach((r, i) => {
-    const o = i * SHARD_STRIDE;
+  const buf = Buffer.alloc(nRows * SHARD_STRIDE);
+  for (let i = 0; i < nRows; i++) {
+    const r = rows[i], o = i * SHARD_STRIDE;
+    if (!r) { buf.writeUInt8(255, o); continue; }   // tombstone: a removed row keeps its slot
     buf.writeUInt8(Math.max(0, Math.min(255, r[0] | 0)), o);
     buf.writeUInt16LE(r[1] & 0xffff, o + 1);
     buf.writeUInt8(r[2] & 0xff, o + 3);
@@ -125,7 +153,7 @@ function writeShards(enc, rows, ids, pageOf, posOf) {
     buf.writeUInt32LE(Math.min(4294967295, Math.max(0, Math.round((r[3] || 0) * 100))), o + 5);
     buf.writeUInt16LE(((pageOf && pageOf[i]) || 0) & 0xffff, o + 9);
     buf.writeUInt8(((posOf && posOf[i]) || 0) & 0xff, o + 11);
-  });
+  }
   fs.writeFileSync(path.join(dir, 'rows.bin'), buf);
   console.log('shards', byChar.size, 'bytes', shardBytes, 'biggest', biggest[0], biggest[1],
               'pmap', Buffer.byteLength(JSON.stringify(pmap)), 'rows.bin', buf.length);
@@ -150,21 +178,26 @@ function cardRecord(d) {
   if (d.nv) rec.nv = 1;
   return JSON.stringify(rec);
 }
-function buildCards(deals) {
+function buildCards(deals, slotOf, slotStore, nRows) {
   const dir = path.join(UP, 'mp', 'cp');
   fs.mkdirSync(dir, { recursive: true });
-  const open = Object.create(null);
+  // page and position come from the slot's place among its own store's slots, never from the deal
+  // list order, so adding a product only touches that store's last page
+  const seen = Object.create(null);
+  const pageOf = new Int32Array(nRows), posOf = new Uint8Array(nRows);
   const pages = Object.create(null);
-  const pageOf = new Array(deals.length), posOf = new Array(deals.length);
+  for (let s = 0; s < nRows; s++) {
+    const st = slotStore[s] || '';
+    const n = seen[st] = seen[st] || 0;
+    pageOf[s] = (n / CARD_PAGE) | 0;
+    posOf[s] = n % CARD_PAGE;
+    seen[st] = n + 1;
+    const key = st + '-' + pageOf[s];
+    if (!pages[key]) pages[key] = new Array(CARD_PAGE).fill(null);
+  }
   deals.forEach((d, i) => {
-    const s = String(d.s || '');
-    let k = open[s] | 0;
-    let key = s + '-' + k;
-    if (!pages[key]) { pages[key] = []; open[s] = k; }
-    pageOf[i] = k;
-    posOf[i] = pages[key].length;
-    pages[key].push(cardRecord(d));
-    if (pages[key].length >= CARD_PAGE) open[s] = k + 1;
+    const s = slotOf[i], key = (slotStore[s] || '') + '-' + pageOf[s];
+    pages[key][posOf[s]] = cardRecord(d);
   });
   const keep = new Set();
   let wrote = 0, same = 0, bytes = 0, changedBytes = 0;
@@ -186,7 +219,7 @@ function buildCards(deals) {
     fs.unlinkSync(path.join(dir, f));
     gone++;
   });
-  console.log('cards', deals.length, 'rows in', Object.keys(pages).length, 'pages of', CARD_PAGE,
+  console.log('cards', deals.length, 'slots', nRows, 'pages', Object.keys(pages).length, 'size', CARD_PAGE,
               'total', bytes, 'bytes; wrote', wrote, 'kept', same, 'removed', gone,
               'changed', changedBytes, 'avg', Math.round(bytes / Math.max(1, deals.length)));
   return { pageOf, posOf };
@@ -200,8 +233,9 @@ if(process.argv.includes('--write')){
   [prev.match,prev.rows].forEach(f=>{if(f)keep.add(f);});
   fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
-  const _cards = process.argv.includes('--nocards') ? null : buildCards(deals);
-  if(!process.argv.includes('--noshards'))writeShards(match,rows,deals.map(d=>d.id),_cards&&_cards.pageOf,_cards&&_cards.posOf);
+  const _cards = process.argv.includes('--nocards') ? null : buildCards(deals,slotOf,slotStore,nSlots);
+  if(!process.argv.includes('--noshards'))writeShards(enc,rows,nSlots,_cards&&_cards.pageOf,_cards&&_cards.posOf);
+  if(newSlots.length){fs.mkdirSync(path.join(UP,'mp'),{recursive:true});fs.appendFileSync(SLOT_FILE,newSlots.map(s=>slotIds[s]+'\t'+slotStore[s]).join('\n')+'\n');console.log('slots.txt appended',newSlots.length);}
   if(!process.argv.includes('--nostamp')){man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
   fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));}
   console.log('written',tag,'manifest counts.search stamped');
