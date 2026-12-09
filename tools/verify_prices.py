@@ -192,7 +192,7 @@ LD = ('kenzz', 'shorouk', 'spinneys', 'fresh', 'dreami', 'hedomb',
       'drahme', 'gofite', 'emadaf', 'techma', 'eldaha',
       'getrei', 'habita', 'distin', 'katerj', 'anamel',
       'elalfy', 'egcoup', 'ahmadt', 'bestmu',
-)
+      'mazaya')
 # how many rows the JSON-LD stores get per round. They are read after the direct stores and
 # never take a row out of their queue
 LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '500'))
@@ -3010,8 +3010,9 @@ def main():
     # adidas states a price per size: the page settled on a size's price, not the product's, and
     # every one of its rows came in at a 45-70% discount it does not really have. Its rows keep
     # their place but lose the discount claim until a reader that understands the size variants
-    # exists, exactly as mazaya's do.
-    UV_STORES = ('mazaya', 'adidas')
+    # exists. mazaya left this list once its own product pages could be read: a price read from
+    # the store itself needs no «سعر معلن» label.
+    UV_STORES = ('adidas',)
     uv_marked = 0
     for f_, r_ in rows.values():
         if r_.get('s') in UV_STORES and not r_.get('price_unverified'):
