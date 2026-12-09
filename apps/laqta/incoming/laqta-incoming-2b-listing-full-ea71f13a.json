@@ -1,0 +1,3536 @@
+{
+ "mode": "upsert",
+ "label": "2b-listing-sweep-full-20261209-2310",
+ "rows": [
+  {
+   "id": "2ba8f3def4",
+   "t": "هونر باد 20 12.1 بوصة - رامات 6 جيجا - 256 جيجا بايت مع شاحن - واي فاي - لوحة مفاتيح - قلم - رمادي",
+   "p": 26499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/honor-pad-20-12-1-inch-6gb-ram-256gb-wifi-uk-charger-keyboard-pen-inbox-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 35149
+  },
+  {
+   "id": "2bff864999",
+   "t": "ابل اى باد برو M5 13 بوصة - واى فاى - رامات 12 جيجا بايت - 256 جيجا بايت - أسود",
+   "p": 109899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-pro-m5-13-inch-wi-fi-12gb-ram-256gb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 123199
+  },
+  {
+   "id": "2be9abe044",
+   "t": "لينوفو ايديا تاب - رامات 8 جيجا بايت - 256 جيجا بايت - لوحة مفاتيح + قلم - LTE - أزرق",
+   "p": 23499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-idea-tab-8gb-ram-256gb-keyboard-pen-lte-polar-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 32299
+  },
+  {
+   "id": "2bddd376e1",
+   "t": "ابل اى باد A16 الجيل الحادي عشر - واى فاى - رامات 6 جيجا بايت - 128 جيجا بايت - بينك",
+   "p": 30499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-a16-11-generation-wi-fi-6gb-ram-128gb-pink.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 45499
+  },
+  {
+   "id": "m17a412327",
+   "t": "ابل اى باد A16 الجيل الحادي عشر - واى فاى - رامات 6 جيجا بايت - 128 جيجا بايت - فضي",
+   "p": 30499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-a16-11-generation-wi-fi-6gb-ram-128gb-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 45499
+  },
+  {
+   "id": "2b37025c02",
+   "t": "هواوى 11.5 بوصة ميت باد 2025 - رامات 8 جيجا - 256 جيجا بايت - لوحة مفاتيح - قلم - بنفسجي",
+   "p": 34999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-matepad-2025-11-5-inch-8gb-ram-256gb-keyboard-pencil-mouse-violet.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 49799
+  },
+  {
+   "id": "2b782b4030",
+   "t": "هونر باد X7 - رامات 4 جيجا - 128 جيجا بايت - واي فاي - جراب - رمادي",
+   "p": 7999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/honor-pad-x7-4gb-ram-128gb-wi-fi-inbox-case-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 11399
+  },
+  {
+   "id": "2ba98246e2",
+   "t": "ابل اى باد A16 - واى فاى - رامات 6 جيجا بايت - 128 جيجا بايت - أزرق",
+   "p": 30499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-a16-wi-fi-6gb-ram-128gb-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 45499
+  },
+  {
+   "id": "2b03e4e49a",
+   "t": "لينوفو يوجا تاب بلس - واي فاي - رامات 16 جيجا - 256 جيجا بايت - لوحة مفاتيح + قلم - أزرق",
+   "p": 50599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-yoga-tab-plus-wifi-16gb-ram-256gb-keyboard-pen-tidal-teal.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 69049
+  },
+  {
+   "id": "2b2ae31eb1",
+   "t": "ابل اى باد اير M4 13 بوصة واى فاى - 256 جيجا بايت - رمادي",
+   "p": 72499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m4-13-inch-wi-fi-256gb-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 105199
+  },
+  {
+   "id": "2b25cf0417",
+   "t": "ابل اى باد اير M4 11 بوصة واى فاى - 128 جيجا بايت - رمادي",
+   "p": 51299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m4-11-inch-wi-fi-128gb-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 73749
+  },
+  {
+   "id": "2bab74f369",
+   "t": "ابل اى باد اير 11 M3 بوصة واى فاى + Cellular - رامات 8 جيجا بايت - 256 جيجا بايت - أزرق",
+   "p": 59999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m3-11-inch-wi-fi-cellular-8gb-ram-256gb-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 87199
+  },
+  {
+   "id": "2b5f23f37b",
+   "t": "ابل اى باد برو M5 13 بوصة - واى فاى + Cellular - رامات 12 جيجا بايت - 512 جيجا بايت - أسود",
+   "p": 123999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-pro-m5-13-inch-wi-fi-cellular-12gb-ram-512gb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 145049
+  },
+  {
+   "id": "2b8c9ac6b2",
+   "t": "ابل اى باد برو M5 11 بوصة - واى فاى و شريحه - رامات 12 جيجا بايت - 256 جيجا بايت - أسود",
+   "p": 113999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-pro-m5-11-inch-wi-fi-cellular-12gb-ram-256gb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 133549
+  },
+  {
+   "id": "2b8b222b88",
+   "t": "ابل اى باد برو M5 11 بوصة - واى فاى - رامات 12 جيجا بايت - 256 جيجا بايت - أسود",
+   "p": 78999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-pro-m5-11-inch-wi-fi-12gb-ram-256gb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 110999
+  },
+  {
+   "id": "2bfa087924",
+   "t": "ابل اى باد برو M5 13 بوصة - واى فاى - رامات 12 جيجا بايت - 512 جيجا بايت - أسود",
+   "p": 119999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-pro-m5-13-inch-wi-fi-12gb-ram-512gb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 126999
+  },
+  {
+   "id": "2b25dfdd76",
+   "t": "ابل اى باد برو M5 13 بوصة - واى فاى - رامات 12 جيجا بايت - 512 جيجا بايت - فضي",
+   "p": 108899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-pro-m5-13-inch-wi-fi-12gb-ram-512gb-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 119999
+  },
+  {
+   "id": "2b18d0fc01",
+   "t": "ابل اى باد A16 الجيل الحادي عشر - واى فاى - رامات 6 جيجا بايت - 256 جيجا بايت - بينك",
+   "p": 39999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-a16-wi-fi-6gb-ram-256gb-pink.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 57849
+  },
+  {
+   "id": "2b75535654",
+   "t": "ابل اى باد اير 13 بوصة واى فاى - 128 جيجا بايت - أزرق",
+   "p": 60999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-13-inch-wi-fi-128gb-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 89949
+  },
+  {
+   "id": "2b3decb53e",
+   "t": "هونر ماجيك باد 4 12.3 بوصة - رامات 12 جيجا - 256 جيجا بايت - واي فاي - لوحة مفاتيح + ماوس - رمادي",
+   "p": 56199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/honor-magicpad4-12-3-inch-12gb-ram-256gb-wifi-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 75899
+  },
+  {
+   "id": "2b03d5b074",
+   "t": "هونر باد X8b - رامات 4 جيجا - 128 جيجا بايت - جراب - LTE - رمادي",
+   "p": 14599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/honor-pad-x8b-4gb-ram-128gb-inbox-case-lte-space-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 19999
+  },
+  {
+   "id": "2bee3b823c",
+   "t": "ابل اى باد اير M4 13 بوصة - واى فاى - رامات 12 جيجا بايت - 256 جيجا بايت - أزرق",
+   "p": 72499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m4-13-inch-wi-fi-256gb-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 105199
+  },
+  {
+   "id": "2bb6f73a3e",
+   "t": "ابل اى باد اير 11 M3 بوصة واى فاى + Cellular - رامات 8 جيجا بايت - 256 جيجا بايت - بنفسجي",
+   "p": 59999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m3-11-inch-wi-fi-cellular-8gb-ram-256gb-purple.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 87199
+  },
+  {
+   "id": "2bb6f29d00",
+   "t": "ابل اى باد اير M4 13 بوصة - واى فاى - رامات 12 جيجا بايت - 256 جيجا بايت - ستار لايت",
+   "p": 72499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m4-13-inch-wi-fi-12gb-ram-256gb-starlight.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 105199
+  },
+  {
+   "id": "2b2fabb3e0",
+   "t": "ابل اى باد اير M4 11 بوصة واى فاى - 128 جيجا بايت - أزرق",
+   "p": 51299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m4-11-inch-wi-fi-128gb-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 73749
+  },
+  {
+   "id": "2b925b23d2",
+   "t": "ابل اى باد اير M4 13 بوصة واى فاى - 128 جيجا بايت - رمادي",
+   "p": 66799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m4-13-inch-wi-fi-128gb-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 94099
+  },
+  {
+   "id": "2b16eb96a1",
+   "t": "ابل اى باد اير 13 M3 بوصة واى فاى - رامات 8 جيجا بايت - 128 جيجا بايت - أزرق",
+   "p": 59499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m3-13-inch-wi-fi-8gb-ram-128gb-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 77499
+  },
+  {
+   "id": "2b1031e3c4",
+   "t": "ابل اى باد اير 11 M3 بوصة واى فاى + Cellular - رامات 8 جيجا بايت - 256 جيجا بايت - ستار لايت",
+   "p": 59999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m3-11-inch-wi-fi-cellular-8gb-ram-256gb-starligt.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 87199
+  },
+  {
+   "id": "2b2073609f",
+   "t": "ابل اى باد اير 11 M3 بوصة واى فاى + Cellular - رامات 8 جيجا بايت - 256 جيجا بايت - رمادي",
+   "p": 59999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m3-11-inch-wi-fi-cellular-8gb-ram-256gb-space-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 87199
+  },
+  {
+   "id": "2b983d3385",
+   "t": "ابل اى باد A16 الجيل الحادي عشر - واى فاى - رامات 6 جيجا بايت - 256 جيجا بايت - أزرق",
+   "p": 39999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-a16-11-generation-wi-fi-6gb-ram-256gb-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 57849
+  },
+  {
+   "id": "2b8acdd439",
+   "t": "هواوى 11.5 بوصة ميت باد 2025 - رامات 8 جيجا - 256 جيجا بايت - لوحة مفاتيح - قلم - رمادي",
+   "p": 34999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-matepad-2025-11-5-inch-8gb-ram-256gb-keyboard-pencil-mouse-space-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 49799
+  },
+  {
+   "id": "2bb7d7267c",
+   "t": "لينوفو Tab One 4G - رامات 4 جيجا - 128 جيجا بايت - رمادي",
+   "p": 7599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-tab-one-4gb-ram-128gb-4g-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 10499
+  },
+  {
+   "id": "2bb9196f4d",
+   "t": "هواوى SE 11 - رامات 8 جيجا - 128 جيجا بايت - واى فاى - قلم + جراب - رمادي",
+   "p": 17199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-matepad-se-11-8gb-ram-128gb-wifi-inbox-pen-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 25199
+  },
+  {
+   "id": "2b3a65aacd",
+   "t": "ابل اى باد برو M5 13 بوصة - واى فاى + Cellular - رامات 12 جيجا بايت - 256 جيجا بايت - أسود",
+   "p": 114999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-pro-m5-13-inch-wi-fi-cellular-12gb-ram-256gb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 126799
+  },
+  {
+   "id": "2b68d15623",
+   "t": "ابل اى باد A16 الجيل الحادي عشر - واى فاى - رامات 6 جيجا بايت - 256 جيجا بايت - فضي",
+   "p": 39999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-a16-wi-fi-6gb-ram-256gb-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 57849
+  },
+  {
+   "id": "2b4f854f40",
+   "t": "لينوفو ايديا تاب 5G - رامات 8 جيجا بايت - 128 جيجا بايت - جراب + قلم - LTE - رمادي",
+   "p": 18799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-idea-tab-5g-8gb-ram-128gb-folio-case-pen-lte-luna-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 25599
+  },
+  {
+   "id": "2b9c6b76b2",
+   "t": "هواوى ميت باد 12 X 2025 - رامات 12 جيجا - 256 جيجا بايت -Paper Matte - أبيض",
+   "p": 43999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-matepad-12-x-2025-12gb-ram-256gb-paper-matt-screen-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 60899
+  },
+  {
+   "id": "2b3d6858be",
+   "t": "هواوى ميت باد 12 X 2025 - رامات 12 جيجا - 256 جيجا بايت -Paper Matte - أخضر",
+   "p": 43999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-matepad-12-x-2025-12gb-ram-256gb-paper-matt-screen-green.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 60899
+  },
+  {
+   "id": "2ba06387ba",
+   "t": "لينوفو ThinkTab X11 الجيل الاول 5G - رامات 8 جيجا بايت - 256 جيجا بايت - جراب + قلم - أسود",
+   "p": 31899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-thinktab-x11-gen-1-5g-8gb-ram-256gb-case-pen-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 43599
+  },
+  {
+   "id": "2bb7e7dd4f",
+   "t": "هواوى ميت باد أير Paper Matte - رامات 12 جيجا - 256 جيجا بايت - واي فاي - أبيض",
+   "p": 58999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-matepad-air-papermatte-edition-12gb-ram-256gb-wifi-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 89949
+  },
+  {
+   "id": "2bca0229fa",
+   "t": "هواوى SE 11 - رامات 8 جيجا - 128 جيجا بايت - واى فاى - قلم + جراب - أزرق",
+   "p": 17199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-matepad-se-11-8gb-ram-128gb-wifi-inbox-pen-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 24999
+  },
+  {
+   "id": "2bd673ded0",
+   "t": "هواوى ميت باد SE 11 - رامات 8 جيجا - 128 جيجا بايت - LTE - رمادي",
+   "p": 17999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-matepad-se-11-8gb-ram-128gb-lte-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 23549
+  },
+  {
+   "id": "2bae1f9672",
+   "t": "لينوفو تاب 10 بوصة - رامات 4 جيجا - 128 جيجا بايت - رمادي",
+   "p": 11399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-tab-10-inch-4gb-ram-128gb-luna-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 15649
+  },
+  {
+   "id": "2b843cbb7c",
+   "t": "ابل اى باد اير 11 M4 بوصة واى فاى - رامات 12 جيجا بايت - 128 جيجا بايت - ستارلايت",
+   "p": 51299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-ipad-air-m4-11-inch-wifi-12gb-ram-128gb-starlight.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 73749
+  },
+  {
+   "id": "b15bb1ff0",
+   "t": "فيجر باور بانك  Tank Boost سعة 56000 مللي أمبير بقوة 130 وات PD سوبر شحن مع 5 منافذ  يو أس بي - أسود",
+   "p": 6999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/veger-power-bank-tank-boost-56000-mah-pd-130w-super-charging-with-5-usb-output-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 9999
+  },
+  {
+   "id": "b341a274c",
+   "t": "أنكر 535 جهاز شحن متعدد المخارج 512WH موديل A1751311 - أسود",
+   "p": 34199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-535-portable-power-station-power-house-512wh-a1751311-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 42999
+  },
+  {
+   "id": "bbf031ddf",
+   "t": "WIWU MK-006 جراب 3 في 1 قلم + لوحة مفاتيح لجهاز آيباد برو 13 بوصة 2024 - أسود",
+   "p": 1799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/wiwu-mk-006-3-in-1-premium-comboprotect-case-pencil-keyboard-for-ipad-pro-13-inch-2024-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2248.75
+  },
+  {
+   "id": "ba1de5bce",
+   "t": "WIWU MK-006 جراب 3 في 1 قلم + لوحة مفاتيح لجهاز آيباد برو 10.2 /10.5 بوصة - أسود",
+   "p": 1399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/wiwu-mk-006-3-in-1-premium-comboprotect-case-pencil-keyboard-for-ipad-pro-10-2-10-5-inch-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1748.75
+  },
+  {
+   "id": "bd434b855",
+   "t": "WIWU جراب كيبورد لاسلكي لجهاز آيباد 10.2 /10.5 بوصة - أسود",
+   "p": 3499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/wiwu-mag-touch-ipad-keyboard-case-10-2-10-5-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4373.75
+  },
+  {
+   "id": "bd2f8516b",
+   "t": "WIWU جراب كيبورد لاسلكي لجهاز آيباد 12.9 بوصة - أسود",
+   "p": 3999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/wiwu-mag-touch-ipad-keyboard-case-12-9-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4998.75
+  },
+  {
+   "id": "bcecc02d9",
+   "t": "جراب كيبورد Mag Touch لجهاز آيباد أير12.9 / برو 12.9 (2018-2022) - أسود",
+   "p": 3599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/mag-touch-ipad-keyboard-case-2024-air-12-9-pro-12-9-2018-2022-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3999
+  },
+  {
+   "id": "b0fa723b2",
+   "t": "WIWU جراب كيبورد لجهاز آيباد برو 13 2024 (انجليزي-عربي) - أسود",
+   "p": 1374,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/wiwu-protective-keyboard-case-for-ipad-pro-13-2024-arabic-english-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1999
+  },
+  {
+   "id": "bbc8df478",
+   "t": "WIWU جراب كيبورد لجهاز آيباد برو 11 2024 (انجليزي-عربي) - أسود",
+   "p": 1299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/wiwu-protective-keyboard-case-for-ipad-pro-11-2024-arabic-english-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1999
+  },
+  {
+   "id": "b9b406018",
+   "t": "أنكر باور بانك سعه 25000 مللي أمبير بقوة 165 وات مع كابل USB C مدمج A1695H11 - أسود",
+   "p": 4299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-power-bank-25000mah-165w-builtin-usbc-cable-a1695h11-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 6049
+  },
+  {
+   "id": "b9e400fe7",
+   "t": "يوجرين باور بانك سعه 20000 مللي أمبير بقوة 30 وات مع كابل USB C مدمج موديل PB521 - أبيض",
+   "p": 4949,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-pb521-power-bank-20000mah-30w-built-in-usb-c-cable-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 6599
+  },
+  {
+   "id": "bac2fbde7",
+   "t": "أبل شاحن حائط لأيفون - 20 وات - أبيض",
+   "p": 1279,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-home-charger-for-iphone-20w-3-pin-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1499
+  },
+  {
+   "id": "b8bbbefad",
+   "t": "أنكر Nano 3 شاحن بقوة 47 وات USB C موديل A2039L11 - أسود",
+   "p": 1439,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-nano-3-charger-47w-usb-c-a2039l11-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1729
+  },
+  {
+   "id": "b0c69d748",
+   "t": "أبل شاحن حائط لأيفون - 20 وات - أبيض",
+   "p": 1279,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-home-charger-for-iphone-20w-2-pin-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1499
+  },
+  {
+   "id": "b11aba16b",
+   "t": "أنكر كابل 322 من USB-A الي USB-C طوله 3 قدم A81H5H11 - أسود",
+   "p": 249,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-322-usb-a-to-usb-c-cable-3ft-black-a81h5h11.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 299
+  },
+  {
+   "id": "b99cfceda",
+   "t": "يسيدو C120 حامل هاتف تلسكوبي للسيارة يثبت على التابلوه بخاصية الجاذبية - أسود",
+   "p": 299,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/c120.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 382.72
+  },
+  {
+   "id": "b003b701d",
+   "t": "ديفيا قلم جرافيك يدعم IOS و ويندوز و أندرويد Pad - أبيض",
+   "p": 979,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-touch-pencil-for-ios-windows-android-s-pad-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1299
+  },
+  {
+   "id": "bdeb06117",
+   "t": "ديفيا Van Series واقي شاشة زجاجي مقوى عالي الوضوح لهاتف أيفون 17 برو ماكس / 18 برو ماكس - شفاف",
+   "p": 999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-van-series-ar-hd-tempered-glass-with-assist-tool-for-iphone-17-pro-max-18-pro-max-transparent.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1199
+  },
+  {
+   "id": "bb69afb57",
+   "t": "ديفيا باور بانك EP206 سعة 10000 مللي أمبير بقوة 35 وات بكابل بيلد أن - رمادي",
+   "p": 1399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-ep206-ultra-1power-bank-10000-mah-35w-built-in-cable-modern-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1749
+  },
+  {
+   "id": "ba88ed11b",
+   "t": "أنكر شاحن مكعب 3 في 1 MagSafe موديل Y1811KA1 - رمادي",
+   "p": 9999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-charger-cube-3-in-1-magsafe-y1811ka1-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 12779
+  },
+  {
+   "id": "be8056ac1",
+   "t": "ريف باور شاحن حائط Pioneer بقوة 200 وات PD موديل RP-PC1088 - أسود",
+   "p": 3889,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-rp-pc1088-pioneer-wall-charger-200w-pd-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4549
+  },
+  {
+   "id": "b3681e319",
+   "t": "يوجرين شاحن طاولة Nexode بقوة 300 وات 5 منافذ GaN - رمادي",
+   "p": 7699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-table-charger-nexode-300w-5-port-gan-table-charger-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 9849
+  },
+  {
+   "id": "ba72da437",
+   "t": "يوجرين شاحن حائط Nexode بقوة 140 وات 3 منافذ GaN شحن سريع مع كابل - أبيض",
+   "p": 3699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-wall-charger-nexode-140w-3-port-gan-fast-charger-with-cable-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4099
+  },
+  {
+   "id": "b4a515971",
+   "t": "يوجرين شاحن حائط Nexode RG بقوة 100 وات 4 منافذ GaN شحن سريع - أبيض",
+   "p": 2599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-wall-charger-nexode-rg-100w-4-port-gan-fast-charger-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2909
+  },
+  {
+   "id": "b500a24ef",
+   "t": "ريف باور شاحن حائط Pioneer بقوة 35 وات 2 منفذ PD موديل RP-PC1046 - أسود",
+   "p": 2999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-rp-pc1046-pioneer-wall-charger-35w-pd-2-port-black-1.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3499
+  },
+  {
+   "id": "bc7fa365a",
+   "t": "بيسوس شاحن حائط سريع 1C بقوة 30 وات مع كابل أبيض يو أس بي - سي الى يو أس بي - سي بقوة 60 وات طول 1 متر - أبيض",
+   "p": 699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/baseus-palm-fast-charger-1c-30w-with-mini-white-cable-usb-c-to-usb-c-60w-1m-moon-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 929
+  },
+  {
+   "id": "b9ee3f346",
+   "t": "بيسوس شاحن حائط سريع 1C بقوة 30 وات مع كابل أبيض يو أس بي - سي الى يو أس بي - سي بقوة 60 وات طول 1 متر - أسود",
+   "p": 699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/baseus-palm-fast-charger-1c-30w-with-mini-white-cable-usb-c-to-usb-c-60w-1m-cluster-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 929
+  },
+  {
+   "id": "be7c173c4",
+   "t": "بيسوس شاحن حائط سريع 1C بقوة 20 وات مع كابل أبيض يو أس بي - سي الى يو أس بي - سي بقوة 60 وات طول 1 متر - أبيض",
+   "p": 499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/baseus-palm-fast-charger-1c-20w-with-mini-white-cable-usb-c-to-usb-c-60w-1m-moon-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 669
+  },
+  {
+   "id": "bf72b9848",
+   "t": "ديفيا Gracious Series كابل داتا Type-C فولت 2.4 أمبير طوله 2 متر - أسود",
+   "p": 179,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-gracious-series-data-cable-for-type-c-nylon-woven-5v-2-4a-2m-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 229
+  },
+  {
+   "id": "bf8dbc16f",
+   "t": "بيلكين شاحن حائط USB-C بقوة 45 وات PPS - أسود",
+   "p": 1199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/belkin-wall-charger-usb-c-pd-45w-with-pps-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2199
+  },
+  {
+   "id": "b333b979e",
+   "t": "ريف باور Super Mini  شاحن سفر بقوة 25 وات 1 منفذ PD - أسود",
+   "p": 779,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-super-mini-travel-adpater-25w-pd-1-port-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 919
+  },
+  {
+   "id": "ba6b071a8",
+   "t": "ريف باور باور بانك  بقوة 10000 مللي أمبير 20 وات بيلد أن USB-C Cable - أسود",
+   "p": 1599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-power-bank-10000mah-20w-pd-build-in-usb-c-cable-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2199
+  },
+  {
+   "id": "b3a8737df",
+   "t": "ريف باور شاحن حائط Pioneer بقوة 35 وات 2 منفذ PD موديل RP-PC1046 - أسود",
+   "p": 949,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-rp-pc1046-pioneer-wall-charger-35w-pd-2-port-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1349
+  },
+  {
+   "id": "b0337db7b",
+   "t": "راڤ باور شاحن حائط GAN بقوة 30 وات PD - أبيض",
+   "p": 699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-wall-charger-gan-30w-pd-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 999
+  },
+  {
+   "id": "bba9cf1db",
+   "t": "أنكر كابل 322 من USB-A الى USB-C طوله 3 قدم A81H5H21 - أبيض",
+   "p": 179,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-322-usb-a-to-usb-c-cable-3ft-braided-a81h5h21-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 299
+  },
+  {
+   "id": "b95359d8a",
+   "t": "يوجرين شاحن حائط يو أس بي سي GaN بقوة 20 وات موديل X512 - رمادي",
+   "p": 429,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-wall-charger-usb-c-gan-20w-x512-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 599
+  },
+  {
+   "id": "b0cd9d0eb",
+   "t": "يوجرين كابل داتا Type-C to Type-C طوله 2 متر - أسود",
+   "p": 599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-type-c-to-type-c-data-cable-2m-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 669
+  },
+  {
+   "id": "b41740ba2",
+   "t": "يوجرين شاحن بقوة 100 وات 4 مداخل روبوت GaN موديل X688 Uno RG - رمادي",
+   "p": 3549,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-charger-fast-100w-4-port-robot-gan-x688-uno-rg-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3969
+  },
+  {
+   "id": "beaac4489",
+   "t": "يوجرين شاحن حائط 2 يو أس بي سي &  يو أس بي أيه بقوة 140 وات  GaN مع كابل يو أس بي سي الى  كابل يو أس بي سي بطول 1.5 متر - أسود",
+   "p": 3249,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-wall-charger-usb-a-2-usb-c-140w-gan-tech-fast-charger-with-c-to-c-cable-1-5-m-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4029
+  },
+  {
+   "id": "b5b1ab4d9",
+   "t": "ريف باور شاحن حائط Pioneer يو أس بي-سي GaN بقوة 20 وات PD موديل RP-PC1098 - أسود",
+   "p": 419,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-rp-pc1098-pioneer-wall-charger-gan-usb-c-20w-pd-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 499
+  },
+  {
+   "id": "b49048f4c",
+   "t": "راف باور شاحن حائط Pioneer بقوة 45 وات 2 منفذ PD موديل  RP-PC1099 - أسود",
+   "p": 1199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-rp-pc1099-pd-pioneer-45w-2-port-wall-charger-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1749
+  },
+  {
+   "id": "bd27dde82",
+   "t": "راف باور شاحن حائط Pioneer بقوة 65 وات 3 منفذ PD موديل RP-PC1100 - أسود",
+   "p": 1599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-rp-pc1100-pd-pioneer-65w-3-port-wall-charger-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2199
+  },
+  {
+   "id": "be12a8212",
+   "t": "راڤ باور شاحن حائط GAN بقوة 25 وات PD موديل RP-PC1097 - أبيض",
+   "p": 579,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ravpower-rp-pc1097-wall-charger-gan-25w-pd-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 799
+  },
+  {
+   "id": "babc5c649",
+   "t": "يوجرين شاحن حائط بقوة 20 وات 1x USB-A&1x USB-C يدعم الشحن السريع - 6941876243105 - أبيض",
+   "p": 599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-wall-charger-20w-gan-wall-charger-1x-usb-a-1x-usb-c-6941876243105-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 669
+  },
+  {
+   "id": "b13e22dd9",
+   "t": "يوجرين شاحن حائط يو أس بي سي GaN شحن سريع بقوة 25 وات موديل 6941876267361 - أسود",
+   "p": 559,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-wall-charger-usb-c-gan-fast-charger-25w-6941876267361-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 749
+  },
+  {
+   "id": "b504762ce",
+   "t": "أنكر Nano شاحن بقوة 100وات مع كابل بطول 6 قدم و5 أمبير Tyb-C موديل B2679G11 - أسود",
+   "p": 2099,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-nano-charger-100w-with-6ft-5a-tyb-c-c-cable-b2679g11-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2949
+  },
+  {
+   "id": "b9197b702",
+   "t": "يوجرين X614 برو شاحن حائط سريع بقوة 45 وات مع كابل مدمج موديل 6941876268221 - رمادي",
+   "p": 1699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-x614-nexode-pro-fast-charger-45w-with-retractable-cable-6941876268221-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1899
+  },
+  {
+   "id": "bb5942617",
+   "t": "يوجرين X615 برو شاحن حائط سريع بقوة 65 وات مع كابل مدمج موديل 6941876268252 - رمادي",
+   "p": 2299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-x615-nexode-pro-fast-charger-65w-with-retractable-cable-6941876268252-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2579
+  },
+  {
+   "id": "b57a3ecee",
+   "t": "أنكر باور بانك سعه 20000 مللي أمبير بقوة 87 وات مع كابل USB C مدمج A1383H11 - أسود",
+   "p": 2899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-power-bank-20000mah-87w-builtin-usbc-cable-a1383h11-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3949
+  },
+  {
+   "id": "b6b293cea",
+   "t": "سامسونج شاحن بقوة 25 وات - أبيض",
+   "p": 449,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/samsung-25w-pd-charger-2pin-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 899
+  },
+  {
+   "id": "b688d2860",
+   "t": "يوجرين شاحن حائط يو أس بي سي  GaN بقوة 30 وات موديل X513 - أبيض",
+   "p": 549,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/ugreen-wall-charger-usb-c-gan-30w-x513-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 649
+  },
+  {
+   "id": "b28a96c11",
+   "t": "أنكر كابل 322 من USB-C الي USB-C طوله 3 قدم A81F5H11 - أسود",
+   "p": 279,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-322-usb-c-to-usb-c-cable-3ft-braided-black-a81f5h11.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 349
+  },
+  {
+   "id": "b96ecbd52",
+   "t": "أنكر شاحن حائط بقوة 25 وات USB-C موديل A2656L11 - أسود",
+   "p": 649,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-25w-usb-c-charger-a2656l11-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 889
+  },
+  {
+   "id": "bf9667dc9",
+   "t": "أبل كابل أيفون من لايتينيج الي يو أس بي C - طوله 2 متر",
+   "p": 1579,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-cable-lightning-to-usb-c-2m.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2099
+  },
+  {
+   "id": "bfc31d970",
+   "t": "ديفيا شاحن متعدد الوظائف  بمخرج USB*2, 5V, 2.5A",
+   "p": 1119,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-global-multiple-function-charger-world-wide-travel-plug-adapter-output-usb-2-5v-2-5a.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1399
+  },
+  {
+   "id": "b12797741",
+   "t": "سامسونج شاحن بقوة 25 وات مع كابل شحن USB-C طوله 1 مترا - أسود",
+   "p": 719,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/samsung-25w-pd-charger-2pin-usb-c-cable-1m-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1199
+  },
+  {
+   "id": "bc9b935c0",
+   "t": "ديفيا شاحن RLC-383 Smart Series بقوة 25 وات مع كابل Type-C - أبيض",
+   "p": 479,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-rlc-383-smart-series-25w-pd-quick-home-charger-set-with-type-c-cable-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 569
+  },
+  {
+   "id": "b5a90d28f",
+   "t": "أبل قلم برو - أبيض",
+   "p": 8299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-pencil-pro-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 9999
+  },
+  {
+   "id": "ba87e7bde",
+   "t": "ديفيا جراب لهاتف أيفون 13 برو مغناطيسي Nature Series (6.1) - أزرق",
+   "p": 99,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-nature-series-magnetic-case-iphone-13-pro-6-1-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 510.72
+  },
+  {
+   "id": "b70c4b3e5",
+   "t": "أبل  كابل من لايتينيج الي يو أس بي - طوله 1 متر",
+   "p": 1279,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-lightning-to-usb-cable-1m.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1699
+  },
+  {
+   "id": "2b4656054c",
+   "t": "ديفيا حامل للسيارة Circle series Sucker - أسود",
+   "p": 199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-circle-series-sucker-car-mount-holder-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 254.72
+  },
+  {
+   "id": "2b476c9233",
+   "t": "ديفيا جراب ظهر لهاتف أيفون 13 برو ماكس (6.7) - شفاف",
+   "p": 99,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-naked-back-cover-for-iphone-13-pro-max-6-7-clear.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 254.72
+  },
+  {
+   "id": "2bc90ce0b8",
+   "t": "جوي روم 2.5D واقي شاشة كاملة للخصوصية لهاتف ايفون 17 أير- أسود",
+   "p": 99,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/joyroom-knight-series-2-5d-full-screen-privacy-for-iphone-17-air-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1199
+  },
+  {
+   "id": "b49a08913",
+   "t": "كيسليكت AI Elite2 ساعة ذكية سوار سيليكون موديل YFT2173EU - أسود",
+   "p": 5399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/kieslect-ai-elite2-titan-smart-watch-silicon-yft2173eu-infin-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 6599
+  },
+  {
+   "id": "b6a0b0475",
+   "t": "ميبرو ساعة ذكية GS أكتيف - ذهبي",
+   "p": 2799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/mibro-smart-watch-gs-active-golden.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3599
+  },
+  {
+   "id": "b87cc1c6f",
+   "t": "سمارت جيت ساعة ذكية 1.83 IP67 موديل SGW-SBLK - أسود",
+   "p": 749,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/smart-gate-smart-watch-1-83-ip67-sgw-sblk-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 999
+  },
+  {
+   "id": "b5145329c",
+   "t": "هواوي باند 11 برو - أسود",
+   "p": 3449,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-band-11-pro-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4449
+  },
+  {
+   "id": "b3ac17e62",
+   "t": "هواوي باند 11 - بنفسجي",
+   "p": 2699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-band-11-purple.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3199
+  },
+  {
+   "id": "bc0c4c6f8",
+   "t": "هواوي باند 11 - أسود",
+   "p": 2699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-band-11-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3199
+  },
+  {
+   "id": "bcdfa6509",
+   "t": "أبل ساعة ذكية 46 مم Series 11 - أسود",
+   "p": 24999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-watch-series-11-46mm-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 29999
+  },
+  {
+   "id": "b7969291f",
+   "t": "كيسليكت ساعة ذكية Balances Note - أسود",
+   "p": 1649,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/kieslect-smart-watch-balances-note-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1999
+  },
+  {
+   "id": "b3c697d68",
+   "t": "ميبرو ساعة ذكية GS أكتيف - رمادي",
+   "p": 2799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/mibro-smart-watch-gs-active-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3599
+  },
+  {
+   "id": "b6f477e19",
+   "t": "أبل ساعة ذكية 46 مم Series 11 - فضي",
+   "p": 24499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-watch-series-11-46mm-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 29999
+  },
+  {
+   "id": "b70c2d2d5",
+   "t": "أمازفيت Bip ماكس ساعة ذكية - رمادي",
+   "p": 5499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/amazfit-bip-max-smart-watch-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 6499
+  },
+  {
+   "id": "baa5dd0f8",
+   "t": "أمازفيت هيليو خاتم ذكي مقاس 10 - تيتانيوم",
+   "p": 8199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/amazfit-helio-ring-10-titanium.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 10999
+  },
+  {
+   "id": "bf6176889",
+   "t": "أمازفيت هيليو خاتم ذكي مقاس 12 - تيتانيوم",
+   "p": 8199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/amazfit-helio-ring-12-titanium.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 10999
+  },
+  {
+   "id": "bb7e4ef2a",
+   "t": "أمازفيت Bip ماكس ساعة ذكية - فضي",
+   "p": 5499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/amazfit-bip-max-smart-watch-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 6499
+  },
+  {
+   "id": "b7c4b9957",
+   "t": "أيتل سمارت واتش ساعة ذكيه موديل ISW-O20B - أسود",
+   "p": 899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/itel-smart-watch-isw-o20b-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1099
+  },
+  {
+   "id": "b819ed725",
+   "t": "هواوي ساعة ذكية GT6 مقاس 46 مم - رمادي",
+   "p": 13999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-gt6-46mm-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 16999
+  },
+  {
+   "id": "b4d233aaa",
+   "t": "أيميلاب ساعة ذكية KW66/2 ضد الماء  مع 2 سوار - أسود",
+   "p": 1399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/imilab-smart-watch-kw66-2-waterproof-2-strap-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1699
+  },
+  {
+   "id": "bf0f2772a",
+   "t": "ميبرو ساعة ذكية لايت 3 برو - رمادي كاكي",
+   "p": 4299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/mibro-smart-watch-lite-3-pro-khaki-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 5499
+  },
+  {
+   "id": "b73b059f0",
+   "t": "كيسليكت ساعة ذكية Actor Ultra - أسود",
+   "p": 4399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/kieslect-actor-ultra-smart-watch-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 5799
+  },
+  {
+   "id": "bc2799394",
+   "t": "كيسليكت ساعة ذكية Actor Leading - أسود",
+   "p": 4399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/kieslect-actor-leading-smart-watch-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 5799
+  },
+  {
+   "id": "b4e8eb47b",
+   "t": "هواوي ساعة ذكية GT6 برو مقاس 46 مم - بني",
+   "p": 19999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-gt6-pro-46mm-brown.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 24799
+  },
+  {
+   "id": "b47a1f124",
+   "t": "هواوي ساعة ذكية GT6 برو مقاس 46 مم - تيتانيوم",
+   "p": 26499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-gt6-pro-46mm-titanium.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 34999
+  },
+  {
+   "id": "bee50f4ae",
+   "t": "ريدمي ساعة ذكية 6 - أزرق",
+   "p": 7499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/redmi-watch-6-glacier-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8999
+  },
+  {
+   "id": "ba2b2839f",
+   "t": "ريدمي ساعة ذكية 6 - أسود",
+   "p": 7499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/redmi-watch-6-obsidian-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8999
+  },
+  {
+   "id": "b5d23168b",
+   "t": "ريدمي ساعة ذكية 6 - فضي",
+   "p": 7499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/redmi-watch-6-silver-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8999
+  },
+  {
+   "id": "b9e494c81",
+   "t": "هواوي ساعة ذكية GT6 مقاس 41 مم - ذهبي",
+   "p": 15499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-gt6-41mm-gold.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 19999
+  },
+  {
+   "id": "bb54403e6",
+   "t": "هواوي باند 11 برو - أزرق",
+   "p": 3449,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-band-11-pro-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4449
+  },
+  {
+   "id": "b8fd98aea",
+   "t": "هواوي باند 11 - أبيض",
+   "p": 2849,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-band-11-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3699
+  },
+  {
+   "id": "b61a0538f",
+   "t": "هواوي باند 11 - أخضر",
+   "p": 2849,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-band-11-green.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3699
+  },
+  {
+   "id": "bc1dd9ee7",
+   "t": "سايكي Feel Neo ساعة ذكية - فضي",
+   "p": 1699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/scykei-feel-neo-smart-watch-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2149
+  },
+  {
+   "id": "b78d0c7af",
+   "t": "سايكي Feel Neo ساعة ذكية - أسود",
+   "p": 1699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/scykei-feel-neo-smart-watch-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2149
+  },
+  {
+   "id": "b7ca9329c",
+   "t": "سايكي Civer ساعة ذكية - تيتانيوم",
+   "p": 2399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/scykei-civer-smart-watch-titanum.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3299
+  },
+  {
+   "id": "b40c0e9b3",
+   "t": "سايكي Civer ساعة ذكية - أسود",
+   "p": 2399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/scykei-civer-smart-watch-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3299
+  },
+  {
+   "id": "be586cc4e",
+   "t": "سايكي Civis ساعة ذكية - أسود",
+   "p": 1689,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/scykei-civis-smart-watch-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1999
+  },
+  {
+   "id": "b7d8e2090",
+   "t": "ميبرو ساعة ذكية فيت - فضي",
+   "p": 3599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/mibro-smart-watch-fit-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4799
+  },
+  {
+   "id": "b6c4c55b1",
+   "t": "ميبرو ساعة ذكية فيت - أسود",
+   "p": 3599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/mibro-smart-watch-fit-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4799
+  },
+  {
+   "id": "befe04ffc",
+   "t": "كيسليكت Lady ساعة ذكية Elfin موديل YFT2174EU- مونلايت سيلفر",
+   "p": 3099,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/kieslect-lady-smart-watch-elfin-yft2174eu-moonlit-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4099
+  },
+  {
+   "id": "b5fe75ae2",
+   "t": "كيسليكت Lady ساعة ذكية Elfin موديل YFT2162EU - جرافيت أسود",
+   "p": 3099,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/kieslect-lady-smart-watch-elfin-yft2162eu-graphite-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4099
+  },
+  {
+   "id": "b7f502191",
+   "t": "هواوي ساعة ذكية GT6 مقاس 46 مم - أسود (ضمان دولي)",
+   "p": 10499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/huawei-gt6-46mm-black-international-warranty.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 14999
+  },
+  {
+   "id": "b56d89ef4",
+   "t": "كيسليكت ساعة ذكية Lora Reno3 - ستار لايت",
+   "p": 3399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/kieslect-lora-reno3-smart-watch-starlight.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4449
+  },
+  {
+   "id": "b1cdba86e",
+   "t": "ميبرو ساعة ذكية لايت 3 - رمادي غامق",
+   "p": 1999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/mibro-smart-watch-lite-3-dark-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2999
+  },
+  {
+   "id": "b80aae649",
+   "t": "كيسليكت ساعة ذكية KR3 - أسود",
+   "p": 3399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/kieslect-kr3-smart-watch-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4699
+  },
+  {
+   "id": "2b25d2d9d0",
+   "t": "أوليمبك سخان مياه ميكانيكال knob  - أينامل - سعة 50 لتر - هيرو - موديل5411",
+   "p": 4199,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/olympic-electric-water-heater-mechanical-with-knob-50-liter-enamel-hero-5411.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 5799
+  },
+  {
+   "id": "2b8dd25dfd",
+   "t": "زانوسي بوتاجاز غاز تيستي ماكس 90 سم - ستانلس ستيل - موديل ZCG7326XA - 6528",
+   "p": 31989,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/zanussi-tastemax-air-fry-gas-cooker-90-cm-brushed-stainless-steel-zcg7326xa-6528.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 46599
+  },
+  {
+   "id": "2bc96f96a5",
+   "t": "زانوسي بوتجاز غاز ستيل ماكس 4 شعلة مع فرن غاز بقوة 29 وات (أمان كامل + ستانلس ستيل + ​​حديد زهر + جوانب من الفولاذ المقاوم للصدأ) - ستانلس ستيل - ZCG623A6XB 6574",
+   "p": 11299,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/zanussi-gas-cooker-steel-max-4-burner-with-gas-oven-hob-29-watt-full-safety-cast-iron-inox-sides-stainless-steel-zcg623a6xb-6574.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 16399
+  },
+  {
+   "id": "2be87737af",
+   "t": "زانوسي ثلاجة سعة 338 لتر - 2 باب نو فروست - فريزر علوي مع تحكم ديجيتال - فضي اينوكس - ZTB4002SA 7244",
+   "p": 19999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/zanussi-refrigerator-338-liter-2-door-no-frost-top-freezer-digital-control-silver-inox-ztb4002sa-7244.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 29099
+  },
+  {
+   "id": "2b1eae7a96",
+   "t": "زانوسي ثلاجة انفرتر سعة 463 لتر - 2 باب نو فروست - فريزر علوي مع تحكم ديجيتال - فضي اينوكس - ZTB6002SA  7246",
+   "p": 27799,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/zanussi-inverter-refrigerator-463-liter-2-door-no-frost-top-freezer-digital-control-silver-inox-ztb6002sa-7246.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 40499
+  },
+  {
+   "id": "2b7eb2fcf2",
+   "t": "زانوسي ثلاجة انفرتر سعة 535 لتر - 2 باب نو فروست - فريزر علوي مع شاشة تحكم ديجيتال - فضي اينوكس - ZTE7002SA  7247",
+   "p": 29989,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/zanussi-inverter-refrigerator-535-liter-2-door-no-frost-top-freezer-digital-display-control-silver-inox-zte7002sa-7247.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 43699
+  },
+  {
+   "id": "2b9c61d3c9",
+   "t": "ميديا ديب فريزر نو فروست سعة 392 لتر - 4 رفوف و أدراج - ديجيتال انفرتر - ستانلس ستيل - MDRU528FEN46",
+   "p": 29578.98,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-no-frost-deep-freezer-392-liter-4-shelves-and-drawer-digital-inverter-stainless-steel-mdru528fen46.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 41149
+  },
+  {
+   "id": "2b930a47f0",
+   "t": "زانوسي بوتاجاز Tastemax بفرن غاز و موقد 5 شعلة - موديل ZCG92686XA- 6490",
+   "p": 27989,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/zanussi-tastemax-5-burner-cooker-with-gas-oven-and-hob-zcg92686xa-6490.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 40699
+  },
+  {
+   "id": "2b3b0c8159",
+   "t": "زانوسي بوتاجاز Tastemax بفرن غاز و موقد 5 شعلات - موديل  ZCG92696XA - 6491",
+   "p": 29989,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/zanussi-tastemax-5-burner-cooker-with-gas-oven-and-hob-zcg92696xa-6491.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 43699
+  },
+  {
+   "id": "m947ea2747",
+   "t": "زانوسي سخان بالكهرباء سعة 50 لتر Termo Plus ++ بشاشة ديجيتال - ابيض - 5422",
+   "p": 4499,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/zanussi-electric-water-heater-50-liter-digital-display-termo-plus-white-5422.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 6299
+  },
+  {
+   "id": "2b6be8e307",
+   "t": "أوليمبيك سخان مياه  ديجيتال 10 لتر - يعمل بغاز الأنبوبة - أبيض - 5580",
+   "p": 6199,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/olympic-gas-water-heater-digital-10-liter-lpg-gas-cylinder-white-5580.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8999
+  },
+  {
+   "id": "2b559c1b7c",
+   "t": "كولدير مبرد مياة تحميل علوي - ساخن وبارد – حنفية مزدوجة - فضى - KWD-A2.1",
+   "p": 6999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/koldair-hot-cold-top-loading-water-dispenser-2-taps-silver-kwd-a2-1.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 9899
+  },
+  {
+   "id": "2b59539054",
+   "t": "كولدير كلاسيك A3.1 مبرد مياه ساخن وبارد – سعة 3.2 لتر – تحميل علوي – حنفية مزدوجة – أسود",
+   "p": 6999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/koldair-classic-a3-1-hot-cold-water-dispenser-3-2-lite-top-loading-2-taps-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 9899
+  },
+  {
+   "id": "2b11114c33",
+   "t": "توشيبا مروحة ستاند 18 بوصة 5 ريشة - 3 سرعات مع مؤقت - أسود - FASE50EG(K)",
+   "p": 2799,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-stand-fan-18-inch-with-timer-black-fase50eg-k.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3899
+  },
+  {
+   "id": "2bce91f7f1",
+   "t": "ميديا مروحة ستاند 18 بوصة بريموت كنترول - 5 ريشة - 3 سرعات - أسود - FS45-25MR-BK",
+   "p": 2399,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-stand-fan-18-inch-with-remote-control-3-speed-5-blades-black-fs45-25mr-bk.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3349
+  },
+  {
+   "id": "2b140d3bd7",
+   "t": "ميديا مكنسة كهربائية سعة 3 لتر - بقوة 1800 وات  - أسود - 16A",
+   "p": 3999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-vaccum-cleaner-3-liter-1800-watt-black-16a.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 5499
+  },
+  {
+   "id": "2ba23963d0",
+   "t": "توشيبا مروحة ستاند 16 بوصة - 3 سرعات - 3 ريشة مع ريموت كونترول - أبيض - FASD60EG(W)",
+   "p": 2999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-stand-fan-16-inch-3-speeds-3-blades-with-remote-control-white-fasd60eg-w.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4249
+  },
+  {
+   "id": "2bbb528477",
+   "t": "ميديا مروحة ستاند 18 بوصة - 3 سرعات - 5 ريشة - أسود - FS4525MTBK",
+   "p": 2199,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-stand-fan-18-inch-3-speeds-5-blades-black-fs4525mtbk.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3099
+  },
+  {
+   "id": "2b0a7ace85",
+   "t": "توشيبا مبرد مياه 3 حنفية مع وحدة تخزين - فضي - RWF-W2467TEG(K)",
+   "p": 9999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-water-dispenser-3-taps-with-storage-cabinet-silver-rwf-w2467teg-k.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 13699
+  },
+  {
+   "id": "m14f09c0fd",
+   "t": "توشيبا مبرد مياه 3 حنفية - بقوة 650 لتر مع ثلاجة - فضي - RWF-W2467RTEG(K)",
+   "p": 10699,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-water-dispenser-3-taps-650-watt-with-fridge-silver-rwf-w2467rteg-k.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 14399
+  },
+  {
+   "id": "2b227ae9f8",
+   "t": "توشيبا مكنسة كهربائية برميلية بقوة 2000 وات - سعة 21 لتر - أسود - VCDR200ACME (B)",
+   "p": 6999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-barrel-vacuum-cleaner-2000-watt-21-liter-black-vcdr200acme-b.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 9849
+  },
+  {
+   "id": "2b18604b94",
+   "t": "توشيبا مكنسة كهربائية بدون كيس بقوة 2000 وات - سعة 1.8 لتر - أسود - VC-BL200(B)",
+   "p": 6299,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-bagless-vacuum-cleaner-2000-watt-1-8-liters-black-vc-bl200-b.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8899
+  },
+  {
+   "id": "2bfd537f54",
+   "t": "توشيبا ميكرويف سعة 25 لتر - بقوة 1000 وات أنفرتر مع شواية - أسود - MW3EG25PEI(BK)",
+   "p": 7299,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-microwave-25-liter-1000-watt-inverter-with-grill-black-mw3eg25pei-bk.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 10299
+  },
+  {
+   "id": "2b2cae94a9",
+   "t": "بريفا ماكينة اسبرسو باريستا سمارت - فضى - موديل 87816",
+   "p": 19199,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/briva-espresso-machine-barista-smart-silver-87816.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 27099
+  },
+  {
+   "id": "m171f50100",
+   "t": "توشيبا ميكرويف سعة 45 لتر - بقوة 1200 وات ديجيتال انفرتر - فضي لامع - ML3-EM45PFI(MB)",
+   "p": 9499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-microwave-45-liter-1200-watt-inverter-digital-mirror-silver-ml3-em45pfi-mb.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 13399
+  },
+  {
+   "id": "2bff88daf1",
+   "t": "بريفا ماكينة قهوة موكا لاتيه برو بقوة 1350 وات - سعة 1.3 لتر - شاشة LCD - ضغط 20 بار - فضي - 50480",
+   "p": 13999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/briva-mooca-latte-pro-coffee-maker-1350-watt-1-3-liter-lcd-display-20-bar-silver-50480.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 19799
+  },
+  {
+   "id": "2b7cb65f10",
+   "t": "ميديا ميكرويف ديجيتال سعة 25 لتر - بقوة 900 وات انفرتر - أسود - EM9P022MXB",
+   "p": 6399,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-digital-inverter-microwave-25-liter-900-watt-black-em9p022mxb.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8949
+  },
+  {
+   "id": "2b28f535dc",
+   "t": "ميديا قلاية هوائية ديجيتال سعة 9 لتر - بقوة 2200 وات مع تكنولوجيا HeatXpress  - أسود - MFCY85WK",
+   "p": 5999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-digital-air-fryer-9-liter-2200-watt-with-heatxpress-technology-black-mfcy85wk.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8449
+  },
+  {
+   "id": "2ba4346f7b",
+   "t": "بريفا مطحنة القهوة ماستر - فضى - موديل 87878",
+   "p": 6149,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/briva-coffee-grinder-master-silver-model-87878.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8699
+  },
+  {
+   "id": "2bd8277945",
+   "t": "بريفا ماكينة صنع القهوة سعة 1.3 لتر بقوة 1350 وات - ستانلس ستيل - MOOCAPLUS SS",
+   "p": 11999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/briva-coffee-maker-1-3-liter-1350-watt-stainless-steel-moocaplus-ss.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 16999
+  },
+  {
+   "id": "2b57333701",
+   "t": "ميديا ميكرويف ديجيتال سعة 25 لتر - بقوة 900 وات أنفرتر مع شواية - أسود مع باب زجاجي - EG9P022MXB",
+   "p": 6899,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-digital-microwave-25-liter-900-watt-inverter-with-grill-black-with-mirror-door-eg9p022mxb.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 9149
+  },
+  {
+   "id": "2b717a3ee7",
+   "t": "نيسبريسو ماكينة صنع القهوة جران لاتيسيما حليب سعة 1 لتر- 19 بار- 15 كبسولة - ابيض - F541-EU-WH-NE + عدد 20 كبسولة قهوة مجانية",
+   "p": 32999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/nespresso-coffee-machine-gran-lattissima-milk-1-liter-19-bar-15-cap-white-f541-eu-wh-ne.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 46599
+  },
+  {
+   "id": "2b3c7c8b29",
+   "t": "ميديا ميكرويف سعة 32 لتر - بقوة 1000 وات ديجيتال - فضي مع باب - EM0P042MX-S",
+   "p": 7399,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-microwave-32-liter-1000-watt-digital-silver-with-mirror-door-em0p042mx-s.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 10399
+  },
+  {
+   "id": "2b462fb9ee",
+   "t": "توشيبا ميكرويف سعة 36 لتر - بقوة 1200 وات أنفرتر - أسود - ML3EM36PFI(MB)",
+   "p": 8799,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-microwave-36-liter-1200-watt-inverter-black-ml3em36pfi-mb.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 12249
+  },
+  {
+   "id": "2bc00bd479",
+   "t": "بربفا ماكينة اسبريسو كلاسيك سعة 1.2 لتر - بقوة 1100 وات - اسود - موديل 87823",
+   "p": 8349,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/briva-espresso-machine-classic-1-2-liter-1100-watt-black-model-87823.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 11799
+  },
+  {
+   "id": "2b180258c3",
+   "t": "بريفا ماكينة اسبرسو باريستا غلاية مزدوجة - فضى - موديل 87809",
+   "p": 29999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/briva-espresso-machine-barista-dual-boiler-silver-model-87809.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 42399
+  },
+  {
+   "id": "2b0f3d5383",
+   "t": "ميديا ماكينة قهوة أوتوماتيك كامل سعة 2 لتر - بقوة 1450-1650 وات - فضي - MAFACM1004A2",
+   "p": 27999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-coffee-machine-fully-automatic-2-liter-1450-1650-watt-silver-mafacm1004a2.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 39499
+  },
+  {
+   "id": "2b9e93c1ae",
+   "t": "توشيبا قلاية هوائية ديجيتال سعة 7.4 لتر - بقوة 1850 وات - أسود - AF74CP1VREGH",
+   "p": 6999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-digital-air-fryer-7-4-liter-1850-watt-black-af74cp1vregh.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 10599
+  },
+  {
+   "id": "2bb6d168de",
+   "t": "ميديا ميكرويف سولو سعة 25 لتر - بقوة 800 وات - 5 مستويات طاقة - أسود - MM8P022VV",
+   "p": 4999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-solo-microwave-25-liter-800-watt-5-energy-levels-black-mm8p022vv.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 7049
+  },
+  {
+   "id": "2b1a93eb82",
+   "t": "ميديا ميكرويف مع شواية سعة 32 لتر - بقوة 900 وات ديجيتال - فضي - EG0P042MX-S",
+   "p": 7899,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-microwave-with-grill-32-liter-900-watt-digital-silver-eg0p042mx-s.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 11049
+  },
+  {
+   "id": "2ba00b62c6",
+   "t": "نيسبريسو ماكينة صنع القهوة باللبن جران لاتيسيما سعة 1 لتر - 19 بار - اسود - F541-EU-BK-NE + عدد 20 كبسولة قهوة مجانية",
+   "p": 32999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/nespresso-gran-lattissima-coffee-machine-milk-1-l-19-bar-black-f541-eu-bk-ne.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 46599
+  },
+  {
+   "id": "2b1023c2d3",
+   "t": "توشيبا ميكرويف سولو سعة 25 لتر - بقوة 900 وات أنفرتر - أسود - MW3EM25PEI(BK)",
+   "p": 6599,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/toshiba-solo-microwave-25-liter-900-watt-inverter-black-mw3em25pei-bk.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 9299
+  },
+  {
+   "id": "2b65d45a5d",
+   "t": "ميديا ميكرويف ديجيتال سولو سعة 25 لتر - بقوة 900 وات انفرتر - أسود - AM9P022VB",
+   "p": 5799,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/midea-digital-solo-microwave-25-liter-900-watt-inverter-black-am9p022vb.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8099
+  },
+  {
+   "id": "2baf6ccd93",
+   "t": "هاير تكييف هواء 3 حصان ECO سمارت - 24000 وحدة حرارية بريطانية/ساعة انفرتر - بارد فقط - R32 - HSU-24KCRIC",
+   "p": 42999,
+   "c": "home",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/haier-air-conditioner-3-hp-smart-eco-24000-btu-h-inverter-cooling-only-r32-hsu-24kcric.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 60599
+  },
+  {
+   "id": "bba5cc5a0",
+   "t": "لينوفو GO سماعة رأس سلكية ANC - رمادي",
+   "p": 7999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-go-wired-headset-anc-storm-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 10639
+  },
+  {
+   "id": "b99f12391",
+   "t": "هايبر إكس بالس فاير 2 كور ماوس للألعاب لاسلكي موديل 8R2E6AA - أسود",
+   "p": 2599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hyperx-wireless-pulsefire-haste-2-core-gaming-mouse-8r2e6aa-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3749
+  },
+  {
+   "id": "bbb816217",
+   "t": "هايبر إكس بالس فاير فيوز ماوس للألعاب لاسلكي موديل A1KY6AA - أسود",
+   "p": 2699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hyperx-wireless-pulsefire-fuse-gaming-mouse-a1ky6aa-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3399
+  },
+  {
+   "id": "bb34c71ca",
+   "t": "ريدراجون ماوس للألعاب RGB موديل M801P - أسود",
+   "p": 1979,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/redragon-rgb-gaming-mouse-m801p-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2319
+  },
+  {
+   "id": "bb1ed0434",
+   "t": "ريدراجون ماوس سلكي موديل M711 - أسود",
+   "p": 799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/redragon-wired-mouse-m711-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1269
+  },
+  {
+   "id": "2b4732db5f",
+   "t": "كانون WS-1210T الة حاسبة - اسود - EMEA HB 0694B001AC",
+   "p": 149,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/canon-ws-1210t-calculator-black-emea-hb-0694b001ac.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 198.67
+  },
+  {
+   "id": "2b4cbb5300",
+   "t": "فوجي فيلم عبوة أفلام كاميرا إنستاكس ميني كونتاكت، 10 قطع",
+   "p": 899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/fujifilm-instax-mini-film-contact-single-pk-10-exposures.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1198.67
+  },
+  {
+   "id": "2bcdd640b4",
+   "t": "إنرجايزر وحدة أضاءة للكتب مع 2 بطارية coins 2032",
+   "p": 399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/energizer-one-energizer-booklight-2-coins-2032-included.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 498.75
+  },
+  {
+   "id": "2b787f91da",
+   "t": "فوجي فيلم عبوة افلام كاميرا انستاكس ميني رينبو فيلم 10 قطع",
+   "p": 899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/fujifilm-instax-mini-rainbow-film-10-exposures.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1198.67
+  },
+  {
+   "id": "2b9b42b144",
+   "t": "فوجي فيلم عبوة افلام كاميرا انستاكس ميني ماكرون فيلم 10 قطع",
+   "p": 899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/fujifilm-instax-mini-macaron-film-10-exposures.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1198.67
+  },
+  {
+   "id": "2b7130bf6a",
+   "t": "كاميليون بطارية 450 مللي أمبير 9 فولت Super Heavy Duty موديل 6F22-BP1B6F22",
+   "p": 49.99,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/camelion-battery-450mah-super-heavy-duty-v9-6f22-6f22-bp1b6f22.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 69
+  },
+  {
+   "id": "bc012af10",
+   "t": "ابل ماك بوك برو - معالج M5 chip with 10-core CPU and 10-core GPU - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - شاشه 14\" Liquid Retina ب",
+   "p": 138999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-macbook-pro-m5-chip-with-10-core-cpu-and-10-core-gpu-16gb-1tb-ssd-14-liquid-retina-macos-space-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 192699
+  },
+  {
+   "id": "ma128ee807",
+   "t": "اسوس فيفو بوك 15 X1504MA-BQ855W لاب توب - انتل® كور™ 5-320 - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - شاشة 15.6 بوصة FHD بوصه 60 هرتز - ويندوز11 - فضي",
+   "p": 36099,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-15-x1504ma-bq855w-laptop-intelr-coretm-5-320-8gb-512gb-ssd-intelr-graphics-15-6-fhd-60hz-win11-cool-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 49999
+  },
+  {
+   "id": "mfbbe16a8e",
+   "t": "اسوس فيفو بوك S S5452MA-TM857W لاب توب - انتل® كور™ 7-350 - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - شاشه 14\" WUXGA بوصه 60 هرتز - ويندوز 11 - رمادي",
+   "p": 53199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-s-s5452ma-tm857w-laptop-intelr-coretm-7-350-8gb-512gb-ssd-intelr-graphics-14-wuxga-60hz-win11-matte-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 73699
+  },
+  {
+   "id": "bc7d653fc",
+   "t": "اسوس فيفو بوك S14 S3407CA-LY007W لاب توب - انتل® كور™ الترا 7-255H - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك Intel® Arc™ Gra",
+   "p": 65999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-s14-s3407ca-ly007w-laptop-intelr-coretm-ultra-7-255h-16gb-1tb-ssd-intelr-arctm-graphics-14-wuxga-60hz-win11-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 91499
+  },
+  {
+   "id": "bacfd0119",
+   "t": "اتش بى OmniBook 5 Flip 14-km0007ne لاب توب - انتل® كور™ الترا 5-322 - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graph",
+   "p": 66999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-omnibook-5-flip-14-km0007ne-laptop-intelr-coretm-ultra-5-322-16gb-512gb-ssd-intelr-graphics-14-touch-2k-win11-glacier-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 93999
+  },
+  {
+   "id": "b4b9eb79d",
+   "t": "اسوس Zenbook 14 UX3405CA-SU157W لاب توب - انتل® كور™ الترا 7-255H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Arc™ Gr",
+   "p": 68999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-zenbook-14-ux3405ca-su157w-laptop-intelr-coretm-ultra-7-255h-16gb-512gb-ssd-intelr-arc-graphics-14-0-3k-oled-touch-win11-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 95699
+  },
+  {
+   "id": "b99f477af",
+   "t": "اتش بى OmniBook 5 Flip 14-km0009ne لاب توب - انتل® كور™ الترا 7-355 - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graph",
+   "p": 73999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-omnibook-5-flip-14-km0009ne-laptop-intelr-coretm-ultra-7-355-16gb-512gb-ssd-intelr-graphics-14-touch-2k-glacier-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 103299
+  },
+  {
+   "id": "bbc0eb6b3",
+   "t": "اسوس فيفو بوك S14 S3407AA-SF117W لاب توب - انتل® كور™ الترا 7-355 - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك Intel® Graphics ",
+   "p": 75699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-s14-s3407aa-sf117w-laptop-intelr-coretm-ultra-7-355-16gb-1tb-ssd-intelr-graphics-14-wuxga-oled-60hz-win11-matte-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 104999
+  },
+  {
+   "id": "b83c027fe",
+   "t": "اسوس فيفو بوك 14 Flip TP3407AA-SG157W لاب توب - انتل® كور™ الترا 7-355 - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Gr",
+   "p": 76899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-14-flip-tp3407aa-sg157w-laptop-intelr-coretm-ultra-7-355-16gb-512gb-ssd-intelr-graphics-14-wuxga-oled-60hz-win11-mette-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 106599
+  },
+  {
+   "id": "bf0e6f97a",
+   "t": "اتش بى OmniBook X 14-ka0000ne لاب توب - انتل® كور™ الترا 7-356H - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك Intel® Graphics - ",
+   "p": 79999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-omnibook-x-14-ka0000ne-laptop-intelr-coretm-ultra-7-356h-16gb-1tb-ssd-intelr-graphics-14-3k-oled-touch-win11-glacier-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 111999
+  },
+  {
+   "id": "b561f3af9",
+   "t": "اتش بى OmniBook 5 Flip 14-km0008ne لاب توب - انتل® كور™ الترا 7-355 - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك Intel® Graphic",
+   "p": 86299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-omnibook-5-flip-14-km0008ne-laptop-intelr-coretm-ultra-7-355-16gb-1tb-ssd-intelr-graphics-14-touch-2k-win11-glacier-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 119699
+  },
+  {
+   "id": "bd199c3e9",
+   "t": "اتش بى OmniBook X 14-kb0000ne لاب توب - انتل® كور™ الترا 7-355 - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك Intel® Graphics - ش",
+   "p": 93999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-omnibook-x-14-kb0000ne-laptop-intelr-coretm-ultra-7-355-16gb-1tb-ssd-intelr-graphics-14-2k-oled-touch-win11-atmospheric-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 130299
+  },
+  {
+   "id": "bd781a253",
+   "t": "اتش بي هايبر اكس Omen 15-ga0031ne لاب توب - انتل® كور™ الترا 5-225H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeFo",
+   "p": 98699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-hyperx-omen-15-ga0031ne-laptop-intelr-coretm-ultra-5-225h-16gb-512gb-ssd-nvidiar-geforce-rtxtm-5050-8gb-15-3-2k-165hz-win11-ash-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 136799
+  },
+  {
+   "id": "2bbbcdd7e8",
+   "t": "اسوس Zenbook Duo UX8407AA-SNL319W لاب توب - انتل® كور™ الترا X9-378H - رامات 32 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك Intel® Arc™ Graphics - شاشه 14'' 3K OLED بوصه 144 هرتز - ويندوز 11 - رمادي",
+   "p": 161199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-zenbook-duo-ux8407aa-snl319w-laptop-intelr-coretm-ultra-x9-378h-32gb-1tb-ssd-intelr-arctm-graphics-14-3k-oled-144hz-win11-moher-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 223499
+  },
+  {
+   "id": "b4f2f0f9d",
+   "t": "اتش بي OMEN 16-ah0017ne ماكس - انتل® كور™ الترا 9-275HX - رامات 32 جيجا بايت - هارد ديسك 2 تيرا بايت SSD - جرافيك NVIDIA® GeForce RTX™ 5080 ",
+   "p": 188999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-omen-max-16-ah0017ne-laptop-intelr-coretm-ultra-9-275hx-32gb-2tb-ssd-nvidiar-geforce-rtxtm-5080-16gb-16-0-2-5k-240hz-win11-shadow-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 264599
+  },
+  {
+   "id": "b180b6701",
+   "t": "اتش بي هايبر اكس Omen MAX 16-ah1004ne لاب توب - انتل® كور™ الترا 9-290HX بلس - رامات 32 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك NVIDI",
+   "p": 235599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-hyperx-omen-max-16-ah1004ne-laptop-intelr-coretm-ultra-9-290hx-plus-32gb-1tb-ssd-nvidiar-geforce-rtxtm-5070-ti-12gb-16-wqxga-oled-240hz-win11-natural-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 326699
+  },
+  {
+   "id": "b94bd3e64",
+   "t": "اتش بي هايبر اكس Omen MAX 16-ah1007ne لاب توب - انتل® كور™ الترا 9-290HX بلس - رامات 32 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك NVIDI",
+   "p": 269599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-hyperx-omen-max-16-ah1007ne-laptop-intelr-coretm-ultra-9-290hx-plus-32gb-1tb-ssd-nvidiar-geforce-rtxtm-5080-16gb-16-wqxga-oled-240hz-win11-shadow-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 373699
+  },
+  {
+   "id": "b5eed5ca4",
+   "t": "اتش بي هايبر اكس Omen MAX 16-ah1010ne لاب توب - انتل® كور™ الترا 9-290HX بلس - رامات 32 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك NVIDI",
+   "p": 283899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-hyperx-omen-max-16-ah1010ne-laptop-intelr-coretm-ultra-9-290hx-plus-32gb-1tb-ssd-nvidiar-geforce-rtxtm-5090-24gb-16-wqxga-oled-240hz-win11-shadow-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 393599
+  },
+  {
+   "id": "b46f54ee4",
+   "t": "اسوس ExpertBook B1 P1503CVA-I382B0D لاب توب - انتل® كور™ 3-100U - رامات 8 جيجا بايت - هارد ديسك 256 جيجا بايت SSD - جرافيك Intel® UHD Graphi",
+   "p": 26199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-expertbook-b1-p1503cva-i382b0d-laptop-intelr-coretm-3-100u-8gb-256gb-ssd-intelr-uhd-graphics-15-6-fhd-gentle-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 36399
+  },
+  {
+   "id": "b5b67aa92",
+   "t": "لينوفو ايديا باد Slim 3 15IRU8 لاب توب - انتل® كور™ i3-1315U - رامات 8 جيجا بايت - هارد ديسك 256 جيجا بايت SSD - جرافيك Intel® UHD Graphics ",
+   "p": 25399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15iru8-laptop-intelr-coretm-i3-1315u-8gb-256gb-ssd-intelr-uhd-graphics-15-6-fhd-arctic-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 35199
+  },
+  {
+   "id": "b70ea3a51",
+   "t": "اتش بي 240G9 لاب توب - انتل كور i5-1235U - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Iris® Xe Graphics - شاشه 14\" HD -",
+   "p": 28999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-240g9-laptop-intelr-coretm-i5-1235u-8gb-512gb-ssd-intelr-irisr-xe-graphics-14-hd-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 40199
+  },
+  {
+   "id": "b204cb78d",
+   "t": "ابل ماك بوك نيو - معالج A18 Pro chip with 6-core CPU and 5-core GPU - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - شاشه 13\" Liquid Reti",
+   "p": 58999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-macbook-neo-a18-pro-chip-with-6-core-cpu-and-5-core-gpu-8gb-512gb-ssd-13-liquid-retina-inch-macos-citrus-abm-warranty.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 80899
+  },
+  {
+   "id": "bfaa5579c",
+   "t": "لينوفو ايديا باد Slim 3 15IRH10 لاب توب - انتل® كور™ i5-13420H - رامات 16جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphic",
+   "p": 44999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15irh10-laptop-intelr-coretm-i5-13420h-16gb-512gb-ssd-intelr-uhd-graphics-15-3-wuxga-60hz-luna-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 62499
+  },
+  {
+   "id": "ba0879ee2",
+   "t": "ابل ماك بوك نيو - معالج A18 Pro chip with 6-core CPU and 5-core GPU - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - شاشه 13\" Liquid Reti",
+   "p": 57999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-macbook-neo-a18-pro-chip-with-6-core-cpu-and-5-core-gpu-8gb-512gb-ssd-13-liquid-retina-inch-macos-indigo.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 80499
+  },
+  {
+   "id": "bb40c01d2",
+   "t": "ابل ماك بوك نيو - معالج A18 Pro chip with 6-core CPU and 5-core GPU - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - شاشه 13\" Liquid Reti",
+   "p": 57999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-macbook-neo-a18-pro-chip-with-6-core-cpu-and-5-core-gpu-8gb-512gb-ssd-13-liquid-retina-inch-macos-citrus.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 80499
+  },
+  {
+   "id": "b333a9f7e",
+   "t": "لينوفو LOQ 15IRX9 لاب توب - انتل® كور™ i5-13450HX - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce RTX™ 3050 6GB ",
+   "p": 60599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-loq-15irx9-laptop-intelr-coretm-i5-13450hx-16gb-512gb-ssd-nvidiar-geforce-rtx-3050-6gb-15-6-fhd-144hz-luna-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 83999
+  },
+  {
+   "id": "b30ed3911",
+   "t": "اسوس فيفو بوك 15 X1504VA-BL823W لاب توب - انتل® كور™ i3-1315U - رامات 8 جيجا بايت - هارد ديسك 256 جيجا بايت SSD - جرافيك Intel® UHD Graphics",
+   "p": 30599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-15-x1504va-bl823w-laptop-intelr-coretm-i3-1315u-8gb-256gb-ssd-intelr-uhd-graphics-15-6-fhd-win11-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 42399
+  },
+  {
+   "id": "b4150e46d",
+   "t": "اسوس فيفو بوك 15 X1504VA-BQ4615W لاب توب - انتل® كور™ 5-120U - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - شا",
+   "p": 35999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-15-x1504va-bq4615w-laptop-intelr-coretm-5-120u-8gb-512gb-ssd-intelr-graphics-15-6-fhd-win11-cool-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 49899
+  },
+  {
+   "id": "bbff0f083",
+   "t": "لينوفو ايديا باد Slim 3 15IRH10 لاب توب - انتل® كور™ i7-13620H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphi",
+   "p": 50999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15irh10-laptop-intelr-coretm-i7-13620h-16gb-512gb-ssd-intelr-uhd-graphics-15-3-wuxga-60hz-win11-luna-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 65799
+  },
+  {
+   "id": "b3d2dee62",
+   "t": "لينوفو ايديا باد Slim 3 15IRH10 لاب توب - انتل® كور™ i7-13620H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphi",
+   "p": 49699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15irh10-laptop-intelr-coretm-i7-13620h-16gb-512gb-ssd-intelr-uhd-graphics-15-3-wuxga-60hz-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 64399
+  },
+  {
+   "id": "b3ca10698",
+   "t": "لينوفو LOQ 15IRX9 لاب توب - انتل® كور™ i7-13645HX - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce RTX™ 4050 6GB ",
+   "p": 79199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-loq-15irx9-laptop-intelr-coretm-i7-13645hx-16gb-512gb-ssd-nvidiar-geforce-rtxtm-4050-6gb-15-6-fhd-144hz-luna-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 109799
+  },
+  {
+   "id": "bb4997d98",
+   "t": "لينوفو LOQ 15IRX9 - انتل® كور™ i7-13650HX - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce RTX™ 3050 6GB - شاشه 1",
+   "p": 62599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-loq-15irx9-laptop-intelr-coretm-i7-13650hx-16gb-512gb-ssd-nvidiar-geforce-rtxtm-3050-6gb-15-6-fhd-luna-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 86799
+  },
+  {
+   "id": "ba70e15f5",
+   "t": "لينوفو ايديا باد Slim 3 15IRH10 لاب توب - انتل® كور™ i5-13420H - رامات 16جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphic",
+   "p": 44999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15irh10-laptop-intelr-coretm-i5-13420h-16gb-512gb-ssd-intelr-uhd-graphics-15-3-wuxga-60hz-cosmic-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 62399
+  },
+  {
+   "id": "bab405cf9",
+   "t": "اتش بي 15-fd0015ne لاب توب - انتل® كور® i5-1334U - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Iris® Xe Graphics - شاشه ",
+   "p": 40399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-15-fd0015ne-laptop-intelr-coretm-i5-1334u-8gb-512gb-ssd-intelr-irisr-xe-graphics-15-6-fhd-win11-natural-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 56699
+  },
+  {
+   "id": "b23937605",
+   "t": "اتش بى OmniBook 3 14-hu0004ne لاب توب - انتل® كور™ 5-120U - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - شاشة",
+   "p": 47899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-omnibook-3-14-hu0004ne-laptop-intelr-coretm-5-120u-16gb-512gb-ssd-intelr-graphics-14-2k-win11-glacier-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 66399
+  },
+  {
+   "id": "b593d5c56",
+   "t": "اتش بى OmniBook 3 16-bu0041ne لاب توب - انتل® كور™ 7-150U - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - شاشة",
+   "p": 61399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-omnibook-3-16-bu0041ne-laptop-intelr-coretm-7-150u-16gb-512gb-ssd-intelr-graphics-16-2k-60hz-win11-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 84999
+  },
+  {
+   "id": "b96510162",
+   "t": "اتش بي 15-fc0063ne لاب توب - معالج AMD Ryzen™ 7 7730U - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك AMD Radeon™ Graphics - شاش",
+   "p": 44199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-15-fc0063ne-laptop-amd-ryzentm-7-7730u-16gb-512gb-ssd-amd-radeontm-graphics-15-6-fhd-win11-natural-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 61299
+  },
+  {
+   "id": "b011675c0",
+   "t": "اسوس فيفو بوك 15 X1504VA-BQC157W لاب توب - انتل® كور™ 7-150U - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - ش",
+   "p": 48899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-15-x1504va-bqc157w-laptop-intelr-coretm-7-150u-16gb-512gb-ssd-intelr-graphics-15-6-fhd-60hz-win11-cool-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 67799
+  },
+  {
+   "id": "b29c39b5c",
+   "t": "لينوفو ايديا باد Slim 3 15IRH10 لاب توب - انتل® كور™ i5-13420H - رامات 16جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphic",
+   "p": 44999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15irh10-laptop-intelr-coretm-i5-13420h-16gb-512gb-ssd-intelr-uhd-graphics-15-3-wuxga-60hz-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 61799
+  },
+  {
+   "id": "ba04f70ba",
+   "t": "انكر نيبولا جهاز عرض كبسولة إير سمارت ميني بروجيكتور - موديل D4112211",
+   "p": 29999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/anker-nebula-capsule-air-smart-mini-projector-d4112211.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 39998.67
+  },
+  {
+   "id": "be4cafedb",
+   "t": "هيكسيمي فلاش ميموري 64 جيجا بايت يو اس بي  - موديل M200R",
+   "p": 339,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hiksemi-usb-flash-drive-64gb-m200r.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 459
+  },
+  {
+   "id": "b3c55bb98",
+   "t": "هيكسيمي فلاش ميموري 32 جيجا بايت يو اس بي  - موديل M200S",
+   "p": 279,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hiksemi-usb-flash-drive-32gb-m200s.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 375
+  },
+  {
+   "id": "b1758dc7b",
+   "t": "لينوفو ايديا باد Slim 3 15IRH10 لاب توب - انتل® كور™ i7-13620H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphi",
+   "p": 50999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15irh10-laptop-intelr-coretm-i7-13620h-16gb-512gb-ssd-intelr-uhd-graphics-15-3-wuxga-60hz-win11-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 71999
+  },
+  {
+   "id": "b12d233a5",
+   "t": "V2com موسع شاشه P4 محموله 15.6 بوصه",
+   "p": 7499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/v2com-p4-15-6-inch-portable-screen-extender.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8549
+  },
+  {
+   "id": "b5624c39e",
+   "t": "V2com موسع شاشة الكمبيوتر المحمول الثلاثي 14 بوصه S2",
+   "p": 16999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/v2com-14-inch-triple-laptop-screen-extender-s2.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 19349
+  },
+  {
+   "id": "b06db5680",
+   "t": "V2com موسّع شاشة الكمبيوتر المحمول الثلاثي 15.6″ بوصه S6",
+   "p": 21999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/v2com-15-6-inch-triple-laptop-screen-extender-s6.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 26799
+  },
+  {
+   "id": "bafdca854",
+   "t": "لينوفو ليجون برو 34WD-10 شاشه منحنيه للالعاب 34\" بوصة WQHD معدل تحديث 240 هرتز - 67C9UAC1EU",
+   "p": 61749,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-legion-pro-34wd-10-gaming-curved-monitor-34-wqhd-240hz-67c9uac1eu.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 82399
+  },
+  {
+   "id": "b8643e491",
+   "t": "لينوفو LOQ 15IRX9 لاب توب - انتل® كور™ i7-13645HX - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce RTX™ 4050 6GB ",
+   "p": 80999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-loq-15irx9-laptop-intelr-coretm-i7-13645hx-16gb-512gb-ssd-nvidiar-geforce-rtxtm-4050-6gb-15-6-fhd-144hz-win11-luna-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 101999
+  },
+  {
+   "id": "ba98d8f71",
+   "t": "فيوسونيك شاشة العاب مونيتور 24 بوصة مسطحة بدقة Full HD - معدل تحديث 120 هرتز - VA24E1-H",
+   "p": 4399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/viewsonic-gaming-monitor-24-120hz-basic-flat-full-hd-va24e1-h.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 5499
+  },
+  {
+   "id": "b31ab371f",
+   "t": "فيوسونيك  شاشة العاب مونيتور 24 بوصة بدقة Full HD - معدل تحديث 240 هرتز - VX2479A-HD-PRO",
+   "p": 6499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/viewsonic-gaming-monitor-24-fhd-240hz-vx2479a-hd-pro.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8699
+  },
+  {
+   "id": "b0c1b7041",
+   "t": "اتش بي Smart FHD Portable DLP بروجيكتور Auto Focus - موديل CC360",
+   "p": 13499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-smart-projector-fhd-portable-auto-focus-cc360.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 13799
+  },
+  {
+   "id": "b9b8e40a0",
+   "t": "اتش بي شاحن لاب توب محمول بقوة 150 وات - 7.7 أمبير - 19.5 فولت - طرف ذكي 4.5×3.0 مم - 776620-001",
+   "p": 3029,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-laptop-charger-150watt-7-7a-19-5v-4-5-3-0mm-smart-tip-776620-001.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3999
+  },
+  {
+   "id": "bf327bb70",
+   "t": "ديل Latitude 3450 لاب توب - انتل® كور™ i5-1335U - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Iris® Xe Graphics - شاشه 1",
+   "p": 38299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/dell-latitude-3450-laptop-intelr-coretm-i5-1335u-8gb-512gb-ssd-intelr-irisr-xe-graphics-14-fhd-ubuntu-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 52999
+  },
+  {
+   "id": "b6c898c99",
+   "t": "اسوس TUF Gaming F16 FX608JMI-TU657W لاب توب - انتل® كور™ i7-14650HX - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeFo",
+   "p": 83199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-tuf-gaming-f16-fx608jmi-tu657w-laptop-intelr-coretm-i7-14650hx-16gb-512gb-ssd-nvidiar-geforce-rtxtm-5060-8gb-16-fhd-144hz-win11-jaeger-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 115399
+  },
+  {
+   "id": "bdb16437c",
+   "t": "ايسر اسبير Go 16 AG16-71P-96TX لاب توب - انتل® كور™ 9-270H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - شاش",
+   "p": 48899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/acer-aspire-go-16-ag16-71p-96tx-laptop-intelr-coretm-9-270h-16gb-512gb-ssd-intelr-graphics-16-wuxga-120hz-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 67699
+  },
+  {
+   "id": "b4d43f10e",
+   "t": "اسوس ExpertBook B1 P1503CVA-S72825 لاب توب - انتل® كور™ 5-210U - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphic",
+   "p": 33999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-expertbook-b1-p1503cva-s72825-laptop-intelr-coretm-5-210u-8gb-512gb-ssd-intelr-uhd-graphics-15-6-fhd-gentle-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 46999
+  },
+  {
+   "id": "b14bc2dd5",
+   "t": "اسوس ExpertBook B1 B1503CVA-I78512G لاب توب - انتل® كور™ 7-150U - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphi",
+   "p": 41999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-expertbook-b1-b1503cva-i78512g-laptop-intelr-coretm-7-150u-8gb-512gb-ssd-intelr-uhd-graphics-15-6-fhd-gentle-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 57899
+  },
+  {
+   "id": "b2f426e3b",
+   "t": "لينوفو ليجون 5 15IRX10 لاب توب - انتل® كور™ i7-13650HX - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك NVIDIA® GeForce RTX™ 5060 8",
+   "p": 113899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-legion-5-15irx10-laptop-intelr-coretm-i7-13650hx-16gb-1tb-ssd-nvidiar-geforce-rtxtm-5060-8gb-15-1-wqxga-oled-165hz-eclipse-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 157899
+  },
+  {
+   "id": "b6eefc782",
+   "t": "اسوس فيفو بوك X1504VA-BQNF857W لاب توب - انتل® كور™ 7-150U - رامات 8 جيجا بايت - هارد ديسك 512 جيجابايت SSD - جرافيك Intel® Graphics- شاشة 1",
+   "p": 42499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-x1504va-bqnf857w-laptop-intelr-coretm-7-150u-8gb-512gb-ssd-intelr-graphics-15-6-fhd-60hz-win11-cool-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 58899
+  },
+  {
+   "id": "be88a1855",
+   "t": "اسوس Zenbook UX3407NA-QD15CW لاب توب - معالج Snapdragon® X2E-88-100 - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت - جرافيك Qualcomm® Adreno",
+   "p": 74999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-zenbook-ux3407na-qd15cw-laptop-snapdragonr-x2e-88-100-16gb-512gb-ssd-qualcommr-adrenotm-14-wuxga-oled-win11-light-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 103999
+  },
+  {
+   "id": "bb4f1d091",
+   "t": "اسوس فيفو بوك S14 Flip TP5408QA-SG155W - معالج Snapdragon® X X1 26 100 - رامات 16 جيجا بايت - جرافيك Qualcomm® Adreno™ - شاشه 14\" WUXGA OLED",
+   "p": 65999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-s14-flip-tp5408qa-sg155w-laptop-snapdragonr-x-x1-26-100-16gb-512gb-ssd-qualcommr-adrenotm-14-wuxga-oled-60hz-win11-light-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 91499
+  },
+  {
+   "id": "ba7484814",
+   "t": "ام اس اي Cyborg 15 Max C2WF لاب توب - انتل® كور™ i7-13620H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce RTX™ ",
+   "p": 75799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/msi-cyborg-15-max-c2wf-laptop-intelr-coretm-i7-13620h-16gb-512gb-ssd-nvidiar-geforce-rtxtm-5060-8gb-15-6-fhd-144hz-win11-platinum-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 104999
+  },
+  {
+   "id": "b332da41c",
+   "t": "ام اس اي Cyborg 15 Max C13WE لاب توب - انتل® كور™ i7-13620H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce RTX™",
+   "p": 71499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/msi-cyborg-15-max-c13we-laptop-intelr-coretm-i7-13620h-16gb-512gb-ssd-nvidiar-geforce-rtxtm-5050-8gb-15-6-fhd-144hz-win11-platinum-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 98999
+  },
+  {
+   "id": "b1f7c652b",
+   "t": "ديل برو 15 Essential E003 لاب توب - انتل® كور™ i7-1355U - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - شاشه 15",
+   "p": 36199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/dell-pro-15-essential-e003-laptop-intelr-coretm-i7-1355u-8gb-512gb-ssd-intelr-graphics-15-6-fhd-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 50199
+  },
+  {
+   "id": "b3c2f4bd2",
+   "t": "اسوس TUF Gaming F16 FX607VU-RL167W لاب توب - انتل® كور™ 7-240H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce R",
+   "p": 74299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-tuf-gaming-f16-fx607vu-rl167w-laptop-intelr-coretm-7-240h-16gb-512gb-ssd-nvidiar-geforce-rtxtm-4050-6gb-16-fhd-144hz-win11-jaeger-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 102999
+  },
+  {
+   "id": "b290deb13",
+   "t": "لينوفو ايديا باد Slim 3 15IRH10 لاب توب - انتل® كور™ i5-13420H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphi",
+   "p": 45999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15irh10-laptop-intelr-coretm-i5-13420h-16gb-512gb-ssd-intelr-uhd-graphics-15-3-wuxga-60hz-win11-cosmic-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 55999
+  },
+  {
+   "id": "b79145826",
+   "t": "اتش بي هايبر اكس Omen 15-ga0037ne لاب توب - انتل® كور™ i9-14900HX - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك NVIDIA® GeForce ",
+   "p": 149199,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-hyperx-omen-15-ga0037ne-laptop-intelr-coretm-i9-14900hx-16gb-1tb-ssd-nvidiar-geforce-rtxtm-5070-8gb-15-3-2k-165hz-win11-pale-gold.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 206799
+  },
+  {
+   "id": "bc077a13d",
+   "t": "لينوفو ايديا باد Slim 3 15IRU8 لاب توب - انتل® كور™ i3-1315U - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® UHD Graphics ",
+   "p": 31499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-ideapad-slim-3-15iru8-laptop-intelr-coretm-i3-1315u-8gb-512gb-ssd-intelr-uhd-graphics-15-6-fhd-arctic-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 43699
+  },
+  {
+   "id": "b19a8a04f",
+   "t": "اسوس فيفو بوك 16 X1607QA-MB155W لاب توب - معالج Snapdragon X X1 26-100 - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Qualcomm ",
+   "p": 40799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-16-x1607qa-mb155w-laptop-snapdragon-x-x1-26-100-16gb-512gb-ssd-qualcomm-adreno-16-wuxga-win11-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 56599
+  },
+  {
+   "id": "bb7f42181",
+   "t": "ام اس اي مودرن 14 H13M لاب توب - انتل® كور™ i5-1334U - رامات 8 جيجا بايت - هارد 512 جيجا بايت SSD - جرافيك Intel® Graphics - شاشة 14\" FHD+ ب",
+   "p": 33899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/msi-modern-14-h13m-laptop-intelr-coretm-i5-1334u-8gb-512gb-ssd-intelr-graphics-14-fhd-60hz-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 45499
+  },
+  {
+   "id": "bff9d2eab",
+   "t": "اتش بي هايبر اكس Omen 16-am2008ne لاب توب - انتل® كور™ i9-14900HX - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك NVIDIA® GeForce ",
+   "p": 167499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-hyperx-omen-16-am2008ne-laptop-intelr-coretm-i9-14900hx-16gb-1tb-ssd-nvidiar-geforce-rtxtm-5070-8gb-16-2-5k-240hz-win11-shadow-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 232299
+  },
+  {
+   "id": "b99bacc57",
+   "t": "اسوس فيفو بوك 16 X1607QA-MB054W لاب توب - معالج Snapdragon X1 26-100 - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك Qualcomm Adre",
+   "p": 41399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-vivobook-16-x1607qa-mb054w-laptop-snapdragon-x1-26-100-16gb-1tb-ssd-qualcomm-adreno-16-wuxga-win11-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 57399
+  },
+  {
+   "id": "be58dd69e",
+   "t": "اتش بي Victus 15-fa2103ne لاب توب - انتل® كور™ 5-210H - رامات 12 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce RTX™ 3050 ",
+   "p": 66399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-victus-15-fa2103ne-laptop-intelr-coretm-5-210h-12gb-512gb-ssd-nvidiar-geforce-rtxtm-3050-6gb-15-6-fhd-win11-mica-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 91999
+  },
+  {
+   "id": "bd78649cf",
+   "t": "ابل ماك بوك برو - معالج M5 chip with 18-core CPU and 20-core GPU -  رامات 24 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - شاشه 16\" Liquid Retina ",
+   "p": 207999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-macbook-pro-m5-chip-with-18-core-cpu-and-20-core-gpu-24gb-1tb-ssd-16-liquid-retina-macos-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 288799
+  },
+  {
+   "id": "bcd1c385a",
+   "t": "ابل ماك بوك برو - معالج M5 chip with 18-core CPU and 20-core GPU - رامات 48 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - شاشه 16\" Liquid Retina ب",
+   "p": 252999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-macbook-pro-m5-chip-with-18-core-cpu-and-20-core-gpu-48gb-1tb-ssd-16-liquid-retina-macos-space-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 350999
+  },
+  {
+   "id": "b9cc1de50",
+   "t": "ابل ماك بوك برو - معالج M5 chip with 18-core CPU and 20-core GPU - رامات 24 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - شاشه 16\" Liquid Retina ب",
+   "p": 207999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/apple-macbook-pro-m5-chip-with-18-core-cpu-and-20-core-gpu-24gb-1tb-ssd-16-liquid-retina-macos-space-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 288799
+  },
+  {
+   "id": "b9e24df07",
+   "t": "ايسر اسبير Go 16 AG16-71P-9142 لاب توب - انتل® كور™ 9-270H - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك Intel® Graphics - شاشه",
+   "p": 42999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/acer-aspire-go-16-ag16-71p-9142-laptop-intelr-coretm-9-270h-8gb-512gb-ssd-intelr-graphics-16-wuxga-120hz-pure-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 59799
+  },
+  {
+   "id": "ba749f539",
+   "t": "اسوس TUF Gaming F16 FX608JHI-TU657W لاب توب - انتل® كور™ i7-14650HX - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeFo",
+   "p": 88399,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-tuf-gaming-f16-fx608jhi-tu657w-laptop-intelr-coretm-i7-14650hx-16gb-512gb-ssd-nvidiar-geforce-rtxtm-5050-8gb-16-fhd-144hz-win11-jaeger-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 120499
+  },
+  {
+   "id": "b66af67e6",
+   "t": "اسوس TUF Gaming F16 FX608JHR-RV057W لاب توب - انتل® كور™ i7-14650HX - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeFo",
+   "p": 83999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-tuf-gaming-f16-fx608jhr-rv057w-laptop-intelr-coretm-i7-14650hx-16gb-512gb-ssd-nvidiar-geforcer-rtx-5050-8gb-16-fhd-win11-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 116599
+  },
+  {
+   "id": "bf5a4b299",
+   "t": "اتش بي هايبر اكس Omen 16-ap1004ne لاب توب - معالج AMD Ryzen™ 9-8945HX - رامات 16 جيجا بايت - هارد ديسك 1 تيرا بايت SSD - جرافيك NVIDIA® GeFo",
+   "p": 141299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-hyperx-omen-16-ap1004ne-laptop-amd-ryzentm-9-8945hx-16gb-1tb-ssd-nvidiar-geforce-rtxtm-5060-8gb-16-2-5k-240hz-win11-shadow-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 195899
+  },
+  {
+   "id": "bae84e685",
+   "t": "اسوس TUF Gaming F16 FX607VJR-TU855W لاب توب - انتل® كور™ 5-205H - رامات 8 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce R",
+   "p": 57899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-tuf-gaming-f16-fx607vjr-tu855w-laptop-intelr-coretm-5-205h-8gb-512gb-ssd-nvidiar-geforce-rtxtm-3050-6gb-16-fhd-144hz-win11-jaeger-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 80299
+  },
+  {
+   "id": "2b0d550664",
+   "t": "اسوس TUF Gaming F16 FX607VJR-TU165W لاب توب - انتل® كور™ 5-205H - رامات 16 جيجا بايت - هارد ديسك 512 جيجا بايت SSD - جرافيك NVIDIA® GeForce RTX™ 3050 6GB - شاشه 16\" FHD+ بوصه 144 هرتز - ويندوز 11 - رمادي",
+   "p": 65799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-tuf-gaming-f16-fx607vjr-tu165w-laptop-intelr-coretm-5-205h-16gb-512gb-ssd-nvidiar-geforce-rtxtm-3050-6gb-16-fhd-144hz-win11-mecha-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 91199
+  },
+  {
+   "id": "b2804fdee",
+   "t": "توبى (MO305) ماوس لاسلكي قابل للشحن 2.4 جيجا هرتز - أسود*فضي",
+   "p": 839,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/2b-mo305-2-4g-wireless-rechargeable-mouse-black-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1049
+  },
+  {
+   "id": "bd38d8b3b",
+   "t": "لينوفو شاحن لاب توب 135 وات - 6.75 أمبير - 20 فولت - مقبس مربع أصفر - شكل جديد - ADL135NLC3A",
+   "p": 2339,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-laptop-charger-135watt-6-75a-20v-yellow-square-tip-socket-new-shape-adl135nlc3a.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 3099
+  },
+  {
+   "id": "b19291ea8",
+   "t": "ديل شاحن لاب توب 65 وات - منفذ USB-C - 3.25 أمبير - 20 فولت - لأجهزة XPS وLatitude - موديل - OM1WCF",
+   "p": 1879,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/dell-laptop-charger-65watt-usb-c-3-25a-20v-for-xps-and-latitude-om1wcf.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2499
+  },
+  {
+   "id": "b6c581a6d",
+   "t": "ديل شاحن لاب توب محمول 240 وات - 12.31 أمبير - 19.5 فولت - 7.4 × 5.0 مم - مقبس ذكي - HA240PM190",
+   "p": 3989,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/dell-laptop-charger-240watt-12-31a-19-5v-7-4-5-0mm-smart-pin-socket-ha240pm190.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 5199
+  },
+  {
+   "id": "bad51245e",
+   "t": "لينوفو ماوس 300 سلكي موديل GX30M39704 - أسود",
+   "p": 269,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-300-wired-mouse-gx30m39704-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 359
+  },
+  {
+   "id": "b080df3ac",
+   "t": "لينوفو 100 كومبو ماوس و كيبورد لاسلكي - عربي - موديل GX30S99500 - أسود",
+   "p": 1059,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-100-wireless-combo-keyboard-mouse-arabic-gx30s99500-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1599
+  },
+  {
+   "id": "b2d2be86f",
+   "t": "لينوفو ماوس 530 لاسلكي 1200 نقطة في البوصة موديل GY50Z18986 - أزرق",
+   "p": 749,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-530-wireless-mouse-1200-dpi-gy50z18986-abyss-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 999
+  },
+  {
+   "id": "b633beca4",
+   "t": "لينوفو ماوس 400 لاسلكي موديل GY50R91293 - أسود",
+   "p": 649,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-400-wireless-mouse-gy50r91293-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 929
+  },
+  {
+   "id": "b52714bb7",
+   "t": "لينوفو ماوس 300 لاسلكي موديل Gy51L15679 - أزرق",
+   "p": 599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-300-wireless-mouse-gy51l15679-frost-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 799
+  },
+  {
+   "id": "ba25fcadc",
+   "t": "لينوفو ماوس 300 لاسلكي موديل GY51L15678 - رمادي قطبي",
+   "p": 599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-300-wireless-mouse-gy51l15678-arctic-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 899
+  },
+  {
+   "id": "b15206499",
+   "t": "لينوفو ماوس 150 لاسلكي موديل GY51L52638 - أسود",
+   "p": 449,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-150-wireless-mouse-gy51l52638-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 499
+  },
+  {
+   "id": "b6f180fc2",
+   "t": "لينوفو ماوس 400 سلكي USB-C موديل GY51D20875 - رمادي",
+   "p": 599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-400-wired-usb-c-mouse-gy51d20875-storm-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 799
+  },
+  {
+   "id": "b2c5cfa15",
+   "t": "أسوس شاحن لاب توب محمول 200 وات - 10 أمبير - 20 فولت - مقبس دبوس 6.0 × 3.7 مم - ADP-200JB D",
+   "p": 3709,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/asus-laptop-charger-200watt-10a-20v-6-0-3-7mm-pin-socket-adp-200jb-d.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4899
+  },
+  {
+   "id": "b9d416b17",
+   "t": "ديل شاحن لاب توب محمول من ديل 45 وات - منفذ USB-C - 2.25 أمبير - 20 فولت - يدعم تقنية الشحن السريع - LA45NM150",
+   "p": 1769,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/dell-laptop-charger-45watt-usb-c-2-25a-20v-power-delivery-la45nm150.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2299
+  },
+  {
+   "id": "be801b99c",
+   "t": "ديل شاحن لاب توب محمول 90 وات - 4.62 أمبير - 19.5 فولت - 4.5 × 3.0 مم - مقبس ذكي - DA90PM130",
+   "p": 2279,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/dell-laptop-charger-90watt-4-62a-19-5v-4-5-3-0mm-smart-pin-socket-da90pm130.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2999
+  },
+  {
+   "id": "b26e357f8",
+   "t": "لينوفو 510 كاميرا ويب Full HD 1920 x 1080 مزودة بغطاء للخصوصية - رمادي",
+   "p": 4799,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-510-webcam-fhd-1920-x-1080-privacy-shutter-cloud-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 7099
+  },
+  {
+   "id": "b69d4acdd",
+   "t": "لينوفو ماوس يوجا برو بلوتوث صامت متعدد الأجهزة قابل لإعادة الشحن - USB- C - أزرق",
+   "p": 2599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-yoga-pro-mouse-bluetooth-silent-multi-device-switch-connect-rechargeable-usb-c-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2999
+  },
+  {
+   "id": "bf79a89bd",
+   "t": "لينوفو 510 كومبو ماوس و كيبورد لاسلكي - عربي - موديل GX30N81779 - أسود",
+   "p": 1999,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-510-wireless-combo-keyboard-mouse-arabic-gx30n81779-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2659
+  },
+  {
+   "id": "b7d866112",
+   "t": "لينوفو 300 كاميرا ويب Full HD 1920 x 1080 مزودة بغطاء للخصوصية - GXC1E71383 - رمادي",
+   "p": 2899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-300-webcam-fhd-1920-x-1080-privacy-shutter-gxc1e71383-cloud-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 4199
+  },
+  {
+   "id": "bc7861a3e",
+   "t": "لينوفو ماوس 600 بلوتوث صامت موديل GY50X88832 - رمادي",
+   "p": 1499,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-600-bluetooth-silent-mouse-gy50x88832-iron-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1989
+  },
+  {
+   "id": "b65311904",
+   "t": "لينوفو ماوس 530 لاسلكي 1200 نقطة في البوصة موديل GY50Z18984 - رمادي",
+   "p": 749,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-530-wireless-mouse-1200-dpi-gy50z18984-platinum-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 999
+  },
+  {
+   "id": "b0e6d8eca",
+   "t": "لينوفو ماوس 300 لاسلكي موديل GX30K79401 - أسود",
+   "p": 599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-300-wireless-mouse-gx30k79401-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 799
+  },
+  {
+   "id": "b36e690da",
+   "t": "لينوفو ماوس 120 سلكي USB موديل GY51L52636 - أسود",
+   "p": 189,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-120-wired-usb-mouse-gy51l52636-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 225
+  },
+  {
+   "id": "bda728478",
+   "t": "لينوفو ماوس ولوحة مفاتيح 300 سلكي USB بالعربي 253  موديل GX30M39607",
+   "p": 899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lenovo-300-usb-wired-combo-arabic-253-gx30m39607.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1199
+  },
+  {
+   "id": "b14a29ed1",
+   "t": "توبي MP003 - ماوس باد معطرة - متعددة الألوان",
+   "p": 89,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/2b-mp003-small-mouse-pad-with-fragrance.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 99
+  },
+  {
+   "id": "b76ab844e",
+   "t": "أتش بى ماوس بلوتوث 240 موديل 43793F9AA#ABB - أبيض",
+   "p": 899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/240-43793f9aa-abb.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1199
+  },
+  {
+   "id": "b5c560d82",
+   "t": "أتش بي ماوس 920 لاسلكي Ergonomic - موديل 6H1A4AA#ABB - أسود",
+   "p": 7829,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-920-ergonomic-wireless-mouse-6h1a4aa-abb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 8699
+  },
+  {
+   "id": "bd1a1e5a7",
+   "t": "أتش بي ماوس لاسلكي 220 - أبيض",
+   "p": 829,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-220-snow-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1099
+  },
+  {
+   "id": "b39c397ee",
+   "t": "أتش بي ماوس لاسلكي موديل 220 - 7KX10AA - أحمر",
+   "p": 829,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-220-7kx10aa-sunset-red.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1099
+  },
+  {
+   "id": "bd6e5e6ce",
+   "t": "أتش بي ماوس لاسلكي موديل 220 - 7KX11AA - أزرق",
+   "p": 829,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-220-7kx11aa-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1099
+  },
+  {
+   "id": "b89fbab56",
+   "t": "أتش بى ماوس لاسلكي 200 - 2HU84AA - فضى",
+   "p": 449,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-200-pk-2hu84aa-silver.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 599
+  },
+  {
+   "id": "bf9e7a72c",
+   "t": "أتش بي ماوس لاسلكي موديل 220 - 3FV66AA - أسود",
+   "p": 829,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-220-3fv66aa-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1099
+  },
+  {
+   "id": "bca76d2fc",
+   "t": "اتش بي - ماوس لاسلكي 200 - 2HU83AA - ذهبي",
+   "p": 449,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-200-silk-gold-2hu83aa.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 599
+  },
+  {
+   "id": "bd64d8e5f",
+   "t": "أتش بي - ماوس لاسلكي 200 - 2HU82AA - أحمر",
+   "p": 449,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-200-empress-red-2hu82aa.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 599
+  },
+  {
+   "id": "bc0451a58",
+   "t": "أتش بي ماوس لاسلكي Z3700 - موديل X7Q43AA - ذهبى",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-z3700-gold-wireless-mouse-x7q43aa.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "b2658e410",
+   "t": "أتش بي ماوس لاسلكي Z3700 - موديل V0L82AA - أحمر",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-z3700-red-wireless-mouse-v0l82aa.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "b3537aeda",
+   "t": "أتش بي ماوس لاسلكي Z3700 - موديل V0L79AA - أسود",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-z3700-wireless-mouse-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "bc8a2d9df",
+   "t": "أتش بي ماوس لاسلكي Z3700 Dragonfly - موديل V0L81AA- أزرق",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-z3700-dragonfly-blue-wireless-mouse.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "b10215725",
+   "t": "أتش بي ماوس لاسلكي Z3700 Blizzard - موديل V0L80AA - أبيض",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-z3700-blizzard-white-wireless-mouse.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "bbf8ed4e0",
+   "t": "أتش بي ماوس سلكي 1000 موديل 4QM14AA  - أسود",
+   "p": 529,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wired-mouse-1000-4qm14aa-lack.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 669
+  },
+  {
+   "id": "bf1c3410b",
+   "t": "أتش بي ماوس لاسلكي Z3700 - موديل X7Q44AA - أبيض",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-mouse-z3700-wireless-171d8aa-ceamic.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "bf2c1f7d7",
+   "t": "أتش بي ماوس لاسلكي Z3700 - موديل 4VY82AA - بينك",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-mouse-z3700-wireless-4vy82aa-pink.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "ba8be00fd",
+   "t": "أتش بي ماوس لاسلكي Z3700 - موديل 7UH88AA - أزرق",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-mouse-z3700-wireless-7uh88aa-blue.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "bba6af78e",
+   "t": "أتش بى ماوس سلكي 100 موديل 6VY96AA#ABB - أسود",
+   "p": 469,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wired-mouse-100-6vy96aa-abb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 599
+  },
+  {
+   "id": "b72be92ac",
+   "t": "أتش بى ماوس لاسلكي 280 موديل 19U64AA#ABB - أسود",
+   "p": 1099,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-280-19u64aa-abb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1729
+  },
+  {
+   "id": "b739de791",
+   "t": "أتش بى ماوس بلوتوث 240 موديل 43N05AA#ABB - أحمر",
+   "p": 899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-bluetooth-mouse-240-emr-43n05aa-abb-red.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1199
+  },
+  {
+   "id": "b4e6c1281",
+   "t": "أتش بى ماوس لاسلكي 150 موديل 2S9L1AA#ABB - رمادي",
+   "p": 659,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-150-2s9l1aa-abb-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 829
+  },
+  {
+   "id": "b8b37d3e5",
+   "t": "أتش بى ماوس سلكي 150 موديل 240J6AA#ABB - أسود",
+   "p": 449,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wired-mouse-150-240j6aa-abb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 669
+  },
+  {
+   "id": "bd567f2b1",
+   "t": "أتش بى ماوس لاسلكي 240 موديل 3V0G9AA#ABB - أسود",
+   "p": 899,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-240-3v0g9aa-abb-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1199
+  },
+  {
+   "id": "b30904912",
+   "t": "أتش بى ماوس لاسلكي 420 - موديل 7M1D3AA#ABV - أسود",
+   "p": 2179,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-mouse-420-7m1d3aa-abv-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2549
+  },
+  {
+   "id": "bb86d407a",
+   "t": "أتش بي ماوس لاسلكي Z3700 - موديل X7Q44AA - فضى",
+   "p": 739,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-z3700-silver-wireless-mouse-x7q44aa.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 979
+  },
+  {
+   "id": "b442c1bd6",
+   "t": "توبى MO663 - ماوس سلكى BlueTrack - طوله 2 متر- أسود",
+   "p": 299,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/2b-business-series-wired-mouse-blue-track.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 379
+  },
+  {
+   "id": "b05fc323d",
+   "t": "لوجيتك ماوس سلكي M90 - رمادى",
+   "p": 209,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/logitech-wired-mouse-m90-grey.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 289
+  },
+  {
+   "id": "bd8f5c129",
+   "t": "أتش بي لوحة مفاتيح وماوس لاسلكي 230 - موديل 18H24AA#ABV - أسود",
+   "p": 1559,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wireless-keyboard-mouse-230-18h24aa-abv-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1949
+  },
+  {
+   "id": "b5d9ea232",
+   "t": "لوجيتك ماوس لاسلكي موديل M185 - رمادي",
+   "p": 579,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/logitech-wireless-mouse-m185-gray.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 769
+  },
+  {
+   "id": "b5778709c",
+   "t": "لوجيتك ماوس لاسلكى موديل M171 - أحمر",
+   "p": 549,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/logitechr-wireless-mouse-m171-red.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 729
+  },
+  {
+   "id": "bb4d0fe52",
+   "t": "مانهاتن لوحة مفاتيح رقمية USB سلكية كاملة 18 زر - أسود",
+   "p": 339,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/manhattan-numeric-keypad-usb-wired-18-full-size-keys-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 429
+  },
+  {
+   "id": "b7300e438",
+   "t": "توبى (MO877) ماوس أوبتيكال Slim لاسلكي 2.4 جيجا هرتز with Blue Light - بنفسجي",
+   "p": 629,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/2b-mo877-2-4ghz-slim-wireless-optical-mouse-with-blue-light-purple.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 899
+  },
+  {
+   "id": "be6ec31f7",
+   "t": "لوجيتك ماوس لاسلكى موديل M171 - أسود",
+   "p": 549,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/logitech-wireless-mouse-m171-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 729
+  },
+  {
+   "id": "b056f28cc",
+   "t": "لوجيتك لوحة مفاتيح ARA - NSEA MK120 - موديل 920-002546",
+   "p": 699,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/logitechr-keyboard-desktop-mk120-nsea-ara-920-002546.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 929
+  },
+  {
+   "id": "b167d7cde",
+   "t": "أتش بى كومبو لوحة مفاتيح و ماوس سلكى - أسود",
+   "p": 1599,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-wired-usb-keyboard-mouse-combo-capri-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1999
+  },
+  {
+   "id": "b3d0eecb9",
+   "t": "لوجيتك لوحة مفاتيح و ماوس لاسلكي موديل MK235 - أسود",
+   "p": 1159,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/logitech-mk235-wireless-keyboard-and-mouse-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1599
+  },
+  {
+   "id": "b12d9a156",
+   "t": "لوجيتك ماوس و  لوحة مفاتيح كومبو لاسلكي MK295 Silent موديل 920-009801 - رمادي",
+   "p": 1949,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/logitech-mk295-silent-wireless-combo-920-009801-graphite.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 2589
+  },
+  {
+   "id": "bc55bc365",
+   "t": "توبي (MO866) ماوس لاسلكي قابل للشحن اوبتيكال تردد 2.4GHz مع 5 مفاتيح - أسود",
+   "p": 839,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/2b-mo866-2-4ghz-rechargeable-wireless-optical-mouse-with-5-keys-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1049
+  },
+  {
+   "id": "b8a89f726",
+   "t": "اتش بي لوحة مفاتيح و ماوس لاسلكي 330 موديل 2V9E6AA#ABV - أسود",
+   "p": 1429,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-330-wireless-keyboard-and-mouse-2v9e6aa-abv-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1789
+  },
+  {
+   "id": "b41409371",
+   "t": "اتش بي لوحة مفاتيح و ماوس سلكي 150 موديل 240J7AA#ABV - أسود",
+   "p": 1049,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/hp-150-wired-keyboard-and-mouse-240j7aa-abv-black.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 1319
+  },
+  {
+   "id": "b03a235ad",
+   "t": "منهاتن ماوس لاسلكي أوبتيكال Performance III 1000DPI USB  - فضي/أبيض",
+   "p": 349,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/manhattan-performance-iii-wireless-optical-usb-mouse-1000-dpi-190152-white.html",
+   "last_verified": "2026-12-09T23:10:00+02:00",
+   "o": 479
+  }
+ ]
+}
