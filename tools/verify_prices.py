@@ -117,12 +117,12 @@ AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b',
           'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire', 'spinneys',
           'carrefour', 'kenzz', 'raneen', 'ariika', 'o2morny', 'fathyibrahim',
-          'wayupsports', 'inyourshoe', 'intersport')
+          'wayupsports', 'inyourshoe', 'intersport', 'alsharif', 'puma')
 # the letter a store's generated row id starts with, when it is not just the first letter
 STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz', 'raneen': 'rn',
                 'ariika': 'ar', 'o2morny': 'o2', 'fathyibrahim': 'fb',
                 'wayupsports': 'wu', 'inyourshoe': 'iy',
-                'intersport': 'is'}
+                'intersport': 'is', 'alsharif': 'al', 'puma': 'pu'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
 # who a product is for. Only words the store itself prints in the title or the URL slug
@@ -2176,7 +2176,9 @@ def main():
              'fathyibrahim': ('فتحي إبراهيم', 'https://fathyibrahim.com', '#8b1e3f'),
              'wayupsports': ('WayUp Sports', 'https://wayupsports.com', '#0b7285'),
              'inyourshoe': ('In Your Shoe', 'https://inyourshoe.com', '#1e3a8a'),
-             'intersport': ('إنترسبورت', 'https://www.intersport.com.eg', '#0f4c81')}
+             'intersport': ('إنترسبورت', 'https://www.intersport.com.eg', '#0f4c81'),
+             'alsharif': ('الشريف بيوتي', 'https://alsharifbeaute.com', '#0d9488'),
+             'puma': ('بوما', 'https://eg.puma.com', '#111827')}
     stores_out = []
     for s_ in sorted(store):
         m_ = dict(known.get(s_) or {})
