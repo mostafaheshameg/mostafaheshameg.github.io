@@ -1705,8 +1705,10 @@ def history_round(chunks):
                 del d_[rid]; dirty.add(pre)
     for pre in dirty:
         _hist_write(os.path.join(HIST_DIR, pre + '.json'), sh[pre])
-    if legacy_used:
-        os.remove(legacy)
+    if legacy_used and old:
+        # the workflow stages this path by name and git add fails when it does not exist, so
+        # the file is emptied, never deleted
+        open(legacy, 'w', encoding='utf-8').write('{}')
     # statistics: recomputed in full when the day turns or a price moved, written only where
     # the bytes differ so a quiet round commits nothing
     marker = os.path.join(STAT_DIR, '_day.json')
