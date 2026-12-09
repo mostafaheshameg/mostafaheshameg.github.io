@@ -4,7 +4,7 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch:
 concurrency:
-  group: laqta-deals
+  group: laqta-round
   cancel-in-progress: false
 permissions:
   contents: write
@@ -47,22 +47,48 @@ jobs:
           fi
           git commit -m "chore(laqta): scheduled price re-verify"
           # the round takes minutes, so main has usually moved by now. Replay our commit on
-          # top of the newer main instead of recomputing: the prices are already correct.
-          for attempt in 1 2 3 4 5; do
+          # top of the newer main; if the files conflict, start again from main and rebuild
+          # the whole round instead of failing red.
+          attempts=0
+          rebuilds=0
+          while [ "$attempts" -lt 5 ]; do
+            attempts=$((attempts + 1))
             if ! git fetch --quiet origin main; then
-              echo "fetch failed on attempt $attempt"; sleep $((attempt * 10)); continue
+              echo "fetch failed on attempt $attempts"; sleep $((attempts * 10)); continue
             fi
-            if ! git rebase origin/main; then
-              echo "STOP: rebase conflict on attempt $attempt"
-              git rebase --abort || true
+            if git rebase origin/main; then
+              if git push origin HEAD:main; then
+                echo "pushed on attempt $attempts"
+                exit 0
+              fi
+              echo "push rejected on attempt $attempts"
+              sleep $((attempts * 10))
+              continue
+            fi
+            echo "rebase conflict on attempt $attempts"
+            git rebase --abort || true
+            rebuilds=$((rebuilds + 1))
+            if [ "$rebuilds" -gt 2 ]; then
+              echo "STOP: still conflicting after $rebuilds rebuilds"
               exit 1
             fi
-            if git push origin HEAD:main; then
-              echo "pushed on attempt $attempt"
+            # main moved under us: throw our stale files away and recompute them on top of main
+            echo "rebuild $rebuilds from origin/main"
+            git reset --hard origin/main
+            if ! python tools/arity.py tools/verify_prices.py; then
+              echo "STOP: tools/arity.py found a mismatch after rebuild"
+              exit 1
+            fi
+            if ! python tools/verify_prices.py; then
+              echo "STOP: tools/verify_prices.py failed after rebuild"
+              exit 1
+            fi
+            git add -A -- $PATHS
+            if git diff --cached --quiet; then
+              echo "no change after rebuild"
               exit 0
             fi
-            echo "push rejected on attempt $attempt"
-            sleep $((attempt * 10))
+            git commit -m "chore(laqta): scheduled price re-verify"
           done
-          echo "STOP: push rejected after 5 attempts"
+          echo "STOP: gave up after $attempts attempts"
           exit 1
