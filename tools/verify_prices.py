@@ -898,6 +898,53 @@ def ingest_incoming(man, chunks, rows):
     return files, taken, accepted_all
 
 
+# a product url ends with the store's own sku (jumia: ...-73065194.html). The commission
+# link a row carries is keyed by that sku, never by the row id, so a link survives a price
+# change, a re-read and a rebuild
+SKU_RX = re.compile(r'-(\d{5,})\.html')
+
+
+def sku_of(r):
+    """The store's own product sku, read out of the product url."""
+    found = SKU_RX.findall(str(r.get('u') or ''))
+    return found[-1] if found else ''
+
+
+def apply_aff(chunks, touched):
+    """Stamp the commission link on the rows whose sku the map knows.
+
+    The map is apps/laqta/aff.json, sku -> short link, so the links are data that lives in
+    the repo instead of a one-off edit inside the shards: every rebuild re-applies them, and
+    removing a sku from the file takes its link off the row on the next round.
+    """
+    aff_rows = 0
+    aff_map = {}
+    path = os.path.join(APP, 'aff.json')
+    if os.path.exists(path):
+        try:
+            doc = json.load(open(path, encoding='utf-8'))
+        except Exception as e:
+            print('affiliate map not read:', e)
+            doc = {}
+        if isinstance(doc, dict):
+            aff_map = {str(k).strip(): str(v).strip() for k, v in doc.items()
+                       if str(k).strip() and str(v).strip()}
+    hit = set()
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            link_ = aff_map.get(sku_of(r_)) if aff_map else None
+            if link_:
+                hit.add(sku_of(r_))
+                aff_rows += 1
+                if r_.get('aff') != link_:
+                    r_['aff'] = link_
+                    touched.add(fn_)
+            elif r_.get('aff'):
+                r_.pop('aff', None)
+                touched.add(fn_)
+    return aff_rows, len([k for k in aff_map if k not in hit])
+
+
 def main():
     man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
     chunks = {}
@@ -1611,6 +1658,13 @@ def main():
         print('audience field set or cleared:', aud_changed)
     if derived:
         print('offer badges derived from the row data:', derived)
+    # the commission link rides the same pass: set from the sku map, dropped when the sku is
+    # gone from it, so the file stays the only place a link is edited
+    aff_rows, aff_miss = apply_aff(chunks, touched)
+    if aff_rows or aff_miss:
+        print('affiliate links: %d rows carry one, %d skus in the map match no row'
+              % (aff_rows, aff_miss))
+    man['counts']['affRows'] = aff_rows
 
     touched |= av_touched
     touched |= ex_touched
