@@ -949,6 +949,43 @@ def ingest_incoming(man, chunks, rows):
             # leaving a duplicate product behind
             remove_ids = [str(x).strip() for x in (items.get('remove') or []) if str(x).strip()]
             items = items.get('rows') or []
+        if mode == 'srcpage':
+            # a crawl pass sends {u, src_page} for rows whose store page we now know. The url is
+            # the key: a store's product path is stable even when its id prefix changes. Only
+            # src_page is written, nothing else on the row changes
+            by_u = {}
+            for rid_, (fn_, r_) in rows.items():
+                u_ = str(r_.get('u') or '').strip()
+                if u_:
+                    by_u.setdefault(u_, rid_)
+            setn = 0
+            same = 0
+            miss = 0
+            for it in items:
+                if not isinstance(it, dict):
+                    miss += 1
+                    continue
+                v_ = str(it.get('src_page') or '').strip()
+                rid_ = by_u.get(str(it.get('u') or '').strip())
+                if not rid_:
+                    cand_ = str(it.get('id') or '').strip()
+                    rid_ = cand_ if cand_ in rows else None
+                if not rid_ or not v_:
+                    miss += 1
+                    continue
+                fn_, r_ = rows[rid_]
+                if str(r_.get('src_page') or '') == v_:
+                    same += 1
+                    continue
+                r_['src_page'] = v_
+                files.add(fn_)
+                setn += 1
+            man.setdefault('counts', {}).setdefault('srcpage', {})[name] = {
+                'set': setn, 'same': same, 'miss': miss}
+            os.remove(p_)
+            print('incoming: srcpage %s set %d rows, %d already right, %d not in the catalogue'
+                  % (name, setn, same, miss))
+            continue
         if mode == 'catfix':
             # a review pass sends id -> category for rows whose category is wrong. The shard a
             # row lives in is named after its category, so a corrected row is moved into the
