@@ -945,6 +945,45 @@ def apply_aff(chunks, touched):
     return aff_rows, len([k for k in aff_map if k not in hit])
 
 
+def write_index_lite(chunks, ch_dir, prefix='index-lite'):
+    """id -> which shard holds it, split into one small file per first character of the id.
+
+    The product page has an id and needs one shard; loading the search index (megabytes) just
+    to learn that was the slow part. Each file carries the shard names once in `f` and the
+    rows as id -> position in `f`, so the page reads `lite.f[lite.m[id]]` after downloading a
+    few dozen kilobytes instead of a megabyte. One file per letter keeps every single request
+    small, and the letter is the id's own first character, so the page knows which file it
+    needs before it asks for it.
+    """
+    names = sorted(chunks)
+    pos = {fn_: i for i, fn_ in enumerate(names)}
+    buckets = {}
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            rid = str(r_.get('id') or '')
+            if not rid:
+                continue
+            buckets.setdefault(rid[0], {})[rid] = pos[fn_]
+    out = {}
+    for p_, m_ in sorted(buckets.items()):
+        path = os.path.join(ch_dir, '%s-%s.json' % (prefix, p_))
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump({'f': names, 'm': m_}, fh, ensure_ascii=False, separators=(',', ':'))
+        os.replace(tmp, path)
+        out[p_] = len(m_)
+    # the single big file this replaced would be stale the moment a shard changes size: it
+    # points at shards by position, so it goes instead of misleading whoever still reads it
+    stale = os.path.join(ch_dir, '%s.json' % prefix)
+    if os.path.exists(stale):
+        try:
+            os.remove(stale)
+            print('index-lite.json removed: the page reads the per-letter files now')
+        except Exception as e:
+            print('could not remove the old index-lite.json:', e)
+    return out, len(names)
+
+
 def main():
     man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
     chunks = {}
@@ -1450,6 +1489,12 @@ def main():
 
     if (not changes and not removals and not av_changed and not incoming_rows
             and not v_stamped and not seen_written):
+        # the round writes nothing, but the product page's small index must exist even on a
+        # quiet first round after this shipped, so it is built when it is missing
+        if not [f_ for f_ in os.listdir(CH) if f_.startswith('index-lite-') and f_.endswith('.json')]:
+            lite_b, lite_k = write_index_lite(chunks, CH)
+            print('index-lite built: %d files, %d ids -> %d shards'
+                  % (len(lite_b), sum(lite_b.values()), lite_k))
         if vstate.get('_index_pending'):
             left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
             if left_s >= INDEX_MIN_LEFT_S and rebuild_index():
@@ -1665,6 +1710,7 @@ def main():
         print('affiliate links: %d rows carry one, %d skus in the map match no row'
               % (aff_rows, aff_miss))
     man['counts']['affRows'] = aff_rows
+    man['counts']['lite'] = {'ids': sum(lite_b.values()), 'shards': lite_k, 'buckets': lite_b}
 
     touched |= av_touched
     touched |= ex_touched
@@ -1673,6 +1719,10 @@ def main():
     for fn in touched:
         json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
+    # the small id -> shard files the product page reads, rebuilt with the shards they describe
+    lite_b, lite_k = write_index_lite(chunks, CH)
+    print('index-lite: %d files, %d ids -> %d shards'
+          % (len(lite_b), sum(lite_b.values()), lite_k))
     json.dump(hist, open(hist_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for p in shards:
         sub = {k: v for k, v in hist.items() if k[:2] == p}
