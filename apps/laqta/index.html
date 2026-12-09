@@ -1392,7 +1392,7 @@ function imgVariant(u,w){
   return u;
 }
 var IMG_PROXY="https://laqta-push.mostafaheshameg.workers.dev/img?u=";
-var IMG_BAD=/^(2b\.com\.eg)$/i;
+var IMG_BAD=/^(2b\.com\.eg|(www\.)?raneen\.com)$/i;
 function imgProxy(u){
   var t=String(u||"");if(!t)return t;
   try{var h=new URL(t,location.href).host.replace(/^www\./i,"");if(IMG_BAD.test(h))return IMG_PROXY+encodeURIComponent(t);}catch(e){}
