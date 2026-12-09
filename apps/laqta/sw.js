@@ -1,5 +1,5 @@
 /* لقطة — offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "laqta-v185";
+const VERSION = "laqta-v186";
 const RUNTIME = "laqta-rt-v59";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./logos/amazon.webp", "./logos/jumia.webp", "./logos/ikea.svg", "./logos/btech.webp", "./logos/rayashop.webp", "./logos/hyperone.webp", "./logos/elaraby.svg", "./logos/dream2000.webp", "./logos/noon.webp", "./logos/2b.webp", "./logos/shorouk.webp", "./logos/unionaire.webp", "./logos/cairosales.webp"];
 
