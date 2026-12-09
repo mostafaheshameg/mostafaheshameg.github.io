@@ -1440,6 +1440,7 @@ function adopt(list){
   if(window.__lqPerf)window.__lqPerf.rows=D.deals.length;
   (list||[]).forEach(function(d){
     if(d.store&&!d.s)d.s=d.store; if(!d.s)d.s="amazon";
+    if(d.clx&&(d.c==="fashion"||d.c==="kids"))return;
     if(byId[d.id]&&!byId[d.id]._cmpx)return;
     d._ix=D.deals.length; D.deals.push(d); added.push(d);
   });
@@ -3174,7 +3175,9 @@ function fitHas(s,kw){
   var pat=isAr?("(^|[^\\p{L}])(ال)?"+e+"(ات|ين|ون|ة|ه)?([^\\p{L}]|$)") : ("(^|[^\\p{L}])"+e+"(s|es)?([^\\p{L}]|$)");
   try{return new RegExp(pat,"u").test(s);}catch(err){return s.indexOf(kw)>-1;}
 }
-function fitBanned(s){for(var i=0;i<FIT_BAN.length;i++){if(fitHas(s,FIT_BAN[i]))return true;}return false;}
+var FIT_BAN2=["لبس داخلي","ملابس داخليه","مايوه","بكيني","سوتيان","لانجيري","جوارب","شرابات","اندر وير","فانلة داخلية","تيشيرت داخلي"];
+var FIT_BAN_EN=/\b(under ?pants?|underwear|boxers?|briefs|trunks|socks|singlets?|undershirts?|thermal|pyjamas?|pajamas?|nightwear|swimwear|bikinis?|bras?|lingerie)\b/i;
+function fitBanned(s){var t=String(s||"");for(var i=0;i<FIT_BAN.length;i++){if(fitHas(t,FIT_BAN[i]))return true;}for(var j=0;j<FIT_BAN2.length;j++){if(t.indexOf(FIT_BAN2[j])>-1)return true;}if(FIT_BAN_EN.test(t))return true;return false;}
 function fitHit(s,a){for(var i=0;i<a.length;i++){if(s.indexOf(a[i])>-1)return true;}return false;}
 var FIT_OCC={
  formal:{top:["قميص","shirt","بلوفر","بلوز","polo","بولو","هاف زيب","half zip","half-zip","تريكو","knit"],bot:["بنطلون","pants","trousers","جينز","jeans","chino","شينو"],out:["بليزر","blazer","كارديجان","cardigan","جاكيت","jacket"]},
@@ -3204,6 +3207,7 @@ var FIT_HARD_OUT=/\b(jackets?|coats?|blazers?|cardigans?|parkas?|puffers?|overco
 var FIT_HARD_TOP=/\b(t-?shirts?|tshirts?|tees?|shirts?|sweatshirts?|hoodies?|sweaters?|pullovers?|polos?|blouses?|tops?)\b|تيشيرت|تي شيرت|تشيرت|قميص|بلوفر|سويت شيرت|هودي|تريكو|بولو|بلوزة|بلوز/;
 var FIT_WOVEN=/\bwoven\b|منسوج|منسوجه|منسوجة/;
 var FIT_SHOE=/حذاء|احذيه|أحذية|احذية|كوتشي|سنيكر|شوز|\bsneakers?\b|\bshoes?\b|\btrainers?\b/i;
+var FIT_MULTI=/\(\s*\d+\s*\)|\bpack\s*of\b|\b\d+\s*-?\s*pack\b|\bbundle\b|\bمجموعة\b|\bمجموعه\b|عدد\s*[٢٣23]\b|[٢٣23]\s*(قطع|قطعة)/i;
 var FIT_SHOE_BAD=/شبشب|سليبر|صندل|كعب|بوليش|اسفنج|إسفنج|خف|\bslippers?\b|\bsandals?\b|\bheel|polish|sponge/i;
 function fitShoeOk(t){var s=String(t||"");return FIT_SHOE.test(s)&&!FIT_SHOE_BAD.test(s);}
 function fitClass(t){
@@ -3243,8 +3247,10 @@ function fitLoad(){
       for(var i=0;i<it.length;i++){var x=it[i];if(!x||!x.u||!x.p)continue;
         var pct=+x.pct||0,o=+x.o||0;if(!(pct>0)||!(o>x.p))continue;
         if(/طقم|قطعت|2 قطعة|٢ قطعة|\bset\b|سوت/i.test(x.t||""))continue;
+        if(x.clx)continue;
         if(x.price_unverified)continue;
         if(String(x.s||"")==="amazon")continue;
+        if(FIT_MULTI.test(String(x.t||"")))continue;
         var k=fitClass(x.t);if(!k)continue;
         out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||""),sku:(x.sku||x.id||""),col:fitColor(x.t),fam:fitFam(x.t),sd:(FIT_SANDAL.test(String(x.t||""))&&!/شبشب|سليبر|كعب|بوليش|اسفنج|إسفنج|slipper|heel/i.test(String(x.t||"")))?1:0});}
     }).catch(function(){}).then(function(){done++;if(done>=files.length||(done===1&&out.length)){FITC.items=out;FITC.busy=false;fitPaint();}});
@@ -3513,6 +3519,7 @@ function fitPaint(){
   if(FITC.busy||!FITC.items){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">بجهّز الأطقم…</div>';return;}
   if(!FITC.items.length){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">مفيش قطع أزياء بالداتا الحالية.</div>';return;}
   var b=(FITC.curIds?fitFromIds(FITC.curIds):null)||fitByForce()||fitPick();
+  if(b&&b.pieces)FITC.last=b;
   if(!b||!b.pieces||b.pieces.length<2){var _gm=(FITC.gen!=="all")?'مفيش قطع كفاية في النوع ده. جرّب «الكل» أو ميزانية أعلى.':'مفيش بديل مناسب في الميزانية. جرّب ميزانية أعلى أو مناسبة تانية.';box.innerHTML='<div style="padding:20px 0;color:var(--ink2);font-size:13px">'+_gm+'</div>';return;}
   if(FITC.extra&&!FITC.force){var _ex=FITC.extra,_dup=false;for(var q2=0;q2<b.pieces.length;q2++){if(b.pieces[q2].id===_ex.id||b.pieces[q2].k===_ex.k)_dup=true;}
     if(!_dup){b.pieces.push(_ex);b.tot+=_ex.p;b.save+=(_ex.o-_ex.p);b.sugg=null;}}
@@ -3545,7 +3552,8 @@ function fitPaint(){
       h+='<div style="font-size:11.5px;color:var(--ink2);margin-top:8px;padding:8px 10px;background:var(--card);border-radius:12px;border:1px solid var(--line)">مفيش جاكيت قريب من ميزانيتك'+_cs+' — الطقم من غير جاكيت.</div>';
     }
   }
-  h+='<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn-ghost" id="fitnext" style="flex:1;padding:11px;font-weight:800">طقم تاني</button><button type="button" class="btn-ghost" id="fitshare" style="flex:1;padding:11px;font-weight:800">شارك الطقم 🔗</button></div><div id="fitsharemsg" style="font-size:11.5px;color:var(--ink2);margin-top:6px;text-align:center"></div>';
+  h+='<button type="button" id="fitry" style="width:100%;margin-top:10px;padding:11px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:13px">جرّب الطقم عليك</button>';
+  h+='<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn-ghost" id="fitnext" style="flex:1;padding:11px;font-weight:800">طقم تاني</button><button type="button" class="btn-ghost" id="fitshare" style="flex:1;padding:11px;font-weight:800">شارك الطقم</button></div><div id="fitsharemsg" style="font-size:11.5px;color:var(--ink2);margin-top:6px;text-align:center"></div>';
   box.innerHTML=h;
   var sb=document.getElementById("fitshare");
   if(sb)sb.onclick=function(){
@@ -3561,6 +3569,7 @@ function fitPaint(){
   };
   box.querySelectorAll('[data-fswap]').forEach(function(sb2){sb2.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var _k=sb2.getAttribute("data-fswap"),_old="";for(var _i=0;_i<b.pieces.length;_i++){if(b.pieces[_i].k===_k)_old=b.pieces[_i].id;}FITC.swapMsg="";fitSwap(b,_k,_old);};});
   var ab=document.getElementById("fitadd");if(ab)ab.onclick=function(){FITC.extra=b.sugg.item;fitPaint();};
+  var tb=document.getElementById("fitry");if(tb)tb.onclick=function(){FITC.last=b;trySheet();};
   var nb=document.getElementById("fitnext");if(nb)nb.onclick=function(){FITC.curIds=null;FITC.noAI=false;FITC.swapMsg="";FITC.swapN={};FITC.seed=FITC.seed+1;FITC.tried++;FITC.ban=(b.pieces&&b.pieces[0])?b.pieces[0].id:"";try{var _fh=(b.pieces||[]).map(function(q){return q.fam;}),_fi=(b.pieces||[]).map(function(q){return q.id;});FITC.hist=(FITC.hist||[]).concat([_fh]).slice(-6);FITC.histIds=(FITC.histIds||[]).concat([_fi]).slice(-6);}catch(e){}FITC.force=null;FITC.whyAI="";fitPaint();};
   fitAsk(b);
 }
@@ -3575,6 +3584,157 @@ function fitShareText(b){
   L.push("");
   L.push("لقطة بتجمع عروض المتاجر في مكان واحد: https://mostafaheshameg.github.io/apps/laqta/");
   return L.join("\n");
+}
+/* ===== v146 «جرّب الطقم عليك» (Cloudflare Workers AI /tryon) ===== */
+var TRY_URL=(function(){try{var v=new URLSearchParams(location.search).get("trysrc");return v||"https://laqta-push.mostafaheshameg.workers.dev/tryon";}catch(e){return "https://laqta-push.mostafaheshameg.workers.dev/tryon";}})();
+var TRYS={slot:"",piece:null,resUrl:"",last:""};
+var TRY_SLOT={top:"top",out:"jacket",shoe:"shoe"};
+function tryAbs(u){var s=String(u||"");if(!s)return "";if(/^https?:/i.test(s))return s;if(s.indexOf("//")===0)return "https:"+s;try{return new URL(s,location.href).href;}catch(e){return s;}}
+function tryClose(id){var e=document.getElementById(id);if(e&&e.parentNode)e.parentNode.removeChild(e);}
+function tryOverlay(html){
+  tryClose("tryov");
+  var d=document.createElement("div");d.id="tryov";
+  d.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(6,9,12,.92);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+  d.innerHTML=html;
+  d.addEventListener("click",function(ev){if(ev.target===d){tryClose("tryov");}});
+  document.body.appendChild(d);return d;
+}
+function trySheet(){
+  var b=FITC.last;if(!b||!b.pieces||!b.pieces.length)return;
+  var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;max-width:420px;width:100%">';
+  h+='<div style="font-size:14px;font-weight:900;margin-bottom:2px">جرّب أنهي قطعة؟</div>';
+  h+='<div style="font-size:11.5px;color:var(--ink3);margin-bottom:10px">اختار القطعة، وبعدها صورة ليك</div>';
+  for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i],ok=!!TRY_SLOT[x.k];
+    h+='<button type="button" data-tryslot="'+i+'" '+(ok?'':'disabled')+' style="display:flex;gap:10px;align-items:center;width:100%;text-align:right;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;color:inherit;opacity:'+(ok?'1':'.45')+'">';
+    h+='<img src="'+(x.img||"")+'" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:#1a1f25">';
+    h+='<span style="flex:1;min-width:0;font-size:12px;font-weight:700">'+esc(String(x.t||"").slice(0,54))+'</span>';
+    h+='<span style="font-size:10.5px;color:var(--ink3);font-weight:800">'+(ok?"جرّب":"مش مدعوم")+'</span></button>';
+  }
+  h+='<button type="button" id="trycancel" class="btn-ghost" style="width:100%;padding:10px;font-weight:800">إلغاء</button></div>';
+  var d=tryOverlay(h);
+  d.querySelectorAll('[data-tryslot]').forEach(function(el){el.onclick=function(){
+    var p=b.pieces[+el.getAttribute("data-tryslot")];if(!p||!TRY_SLOT[p.k])return;
+    TRYS.piece=p;TRYS.slot=TRY_SLOT[p.k];tryPickSource(p);};});
+  var c=document.getElementById("trycancel");if(c)c.onclick=function(){tryClose("tryov");};
+}
+function tryPickSource(){
+  var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;max-width:420px;width:100%">';
+  h+='<div style="font-size:14px;font-weight:900">صورة ليك</div>';
+  h+='<div style="font-size:11.5px;color:var(--ink3);margin:4px 0 10px">صورة واضحة قدام المراية أو نص الجسم بتطلع أحسن نتيجة. الصورة بتتبعت للمعالجة بس ومش بتتخزن.</div>';
+  h+='<button type="button" id="trycam" class="btn-ghost" style="width:100%;padding:11px;font-weight:800;margin-bottom:8px">كاميرا</button>';
+  h+='<button type="button" id="trygal" class="btn-ghost" style="width:100%;padding:11px;font-weight:800;margin-bottom:8px">من المعرض</button>';
+  h+='<button type="button" id="tryback" class="btn-ghost" style="width:100%;padding:10px;font-weight:800">رجوع</button>';
+  h+='<input type="file" id="trycamf" accept="image/*" capture="user" style="display:none">';
+  h+='<input type="file" id="trygalf" accept="image/*" style="display:none"></div>';
+  tryOverlay(h);
+  var cf=document.getElementById("trycamf"),gf=document.getElementById("trygalf");
+  function wire(f){if(!f)return;f.onchange=function(){var file=f.files&&f.files[0];if(file)tryGo(file);};}
+  wire(cf);wire(gf);
+  document.getElementById("trycam").onclick=function(){if(cf)cf.click();};
+  document.getElementById("trygal").onclick=function(){if(gf)gf.click();};
+  document.getElementById("tryback").onclick=function(){trySheet();};
+}
+function tryResize(file,cb){
+  var url=null;
+  try{url=URL.createObjectURL(file);}catch(e){cb(null);return;}
+  var img=new Image();
+  img.onload=function(){
+    try{
+      var w=img.width,h=img.height,mx=Math.max(w,h),sc=mx>1000?(1000/mx):1;
+      var c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      c.toBlob(function(bl){try{URL.revokeObjectURL(url);}catch(e){}cb(bl);},"image/jpeg",0.86);
+    }catch(e){try{URL.revokeObjectURL(url);}catch(_e){}cb(null);}
+  };
+  img.onerror=function(){try{URL.revokeObjectURL(url);}catch(e){}cb(null);};
+  img.src=url;
+}
+function tryNorm(v){
+  if(/^data:image\//i.test(v))return v;
+  if(/^https?:\/\//i.test(v))return v;
+  if(v.charAt(0)==="/")return tryAbs(v);
+  if(v.length>200&&!/\s/.test(v))return "data:image/jpeg;base64,"+v;
+  return v;
+}
+function tryErrMsg(code,raw){
+  var c=String(code||"").toLowerCase(),r=String(raw||"");
+  if(c==="too_large"||/http_413/.test(r))return "الصورة كبيرة — جرّب صورة أصغر من كده";
+  if(c==="not_person")return "مش لاقي شخص واضح في الصورة — صوّر نفسك واقف بكامل جسمك";
+  if(c==="timeout"||/abort/i.test(r))return "المعالجة خدت وقت أطول من المتوقع — جرّب تاني";
+  if(c==="provider"&&/4006/.test(r))return "الميزة وصلت حدها النهاردة — جرّب تاني بكرة";
+  if(c==="provider")return "حصلت مشكلة في المعالجة — جرّب تاني بعد شوية";
+  if(c==="not_configured")return "الميزة لسه مش متاحة — جرّب بعد شوية";
+  if(/http_5/.test(r))return "السيرفر مش متاح دلوقتي — جرّب تاني بعد شوية";
+  if(c==="no_image"||/no_image|http_4/.test(r))return "الصورة مش واضحة كفاية — جرّب صورة أوضح";
+  return "مش قادر أجهّز الشكل دلوقتي — جرّب تاني";
+}
+function tryGo(file){
+  if(!file||(file.type&&!/^image\//.test(file.type))){tryErr("الملف ده مش صورة — جرّب صورة تانية");return;}
+  tryBusy("بنجهّز الشكل…");
+  tryResize(file,function(blob){
+    if(!blob){tryErr("مش قادر أقرا الصورة — جرّب صورة تانية");return;}
+    var p=TRYS.piece||{};
+    var fd=new FormData();
+    fd.append("person",blob,"person.jpg");
+    fd.append("garment",tryAbs(p.img));
+    fd.append("slot",TRYS.slot||"");
+    fd.append("title",String(p.t||""));
+    var ctrl=null,tm=null;
+    try{ctrl=new AbortController();tm=setTimeout(function(){try{ctrl.abort();}catch(e){}},45000);}catch(e){ctrl=null;}
+    var opt={method:"POST",body:fd};
+    if(ctrl)opt.signal=ctrl.signal;
+    fetch(TRY_URL,opt).then(function(r){
+      if(tm)clearTimeout(tm);
+      var ct=(r.headers.get("content-type")||"").toLowerCase();
+      if(ct.indexOf("image/")===0)return r.blob().then(function(bb){return URL.createObjectURL(bb);});
+      return r.text().then(function(txt){
+        var j=null;try{j=JSON.parse(txt);}catch(e){}
+        if(j&&j.ok&&(j.image||j.img||j.url))return tryNorm(String(j.image||j.img||j.url));
+        if(j&&j.ok===false)throw new Error("E:"+String(j.error||"")+"|"+String(j.message||j.detail||""));
+        if(!r.ok)throw new Error("http_"+r.status);
+        throw new Error("no_image");
+      });
+    }).then(function(u){
+      if(!u)throw new Error("no_image");
+      tryResult(u);
+    }).catch(function(e){
+      if(tm)clearTimeout(tm);
+      var m=String((e&&e.message)||"");
+      var code="",detail="";
+      if(m.indexOf("E:")===0){var pp=m.slice(2).split("|");code=pp[0];detail=pp[1]||"";}
+      tryErr(tryErrMsg(code,m+" "+detail));
+    });
+  });
+}
+function tryBusy(msg){
+  if(!document.getElementById("tryspinstyle")){var st=document.createElement("style");st.id="tryspinstyle";st.textContent="@keyframes tryspin{to{transform:rotate(360deg)}}";document.head.appendChild(st);}
+  var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;max-width:340px;width:100%;text-align:center">';
+  h+='<div style="width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ink);margin:0 auto 12px;animation:tryspin 900ms linear infinite"></div>';
+  h+='<div style="font-size:13px;font-weight:800">'+esc(msg||"بنجهّز الشكل…")+'</div>';
+  h+='<div style="font-size:11px;color:var(--ink3);margin-top:6px">٥ ثواني تقريبًا</div></div>';
+  tryOverlay(h);
+}
+function tryErr(msg){
+  var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:360px;width:100%">';
+  h+='<div style="font-size:13px;font-weight:800;line-height:1.8;margin-bottom:12px">'+esc(msg)+'</div>';
+  h+='<button type="button" id="tryagain" class="btn-ghost" style="width:100%;padding:11px;font-weight:800;margin-bottom:8px">جرّب تاني</button>';
+  h+='<button type="button" id="tryclose2" class="btn-ghost" style="width:100%;padding:10px;font-weight:800">اقفل</button></div>';
+  tryOverlay(h);
+  document.getElementById("tryagain").onclick=function(){tryPickSource();};
+  document.getElementById("tryclose2").onclick=function(){tryClose("tryov");};
+}
+function tryResult(u){
+  TRYS.resUrl=u;
+  var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;max-width:440px;width:100%">';
+  h+='<img src="'+u+'" alt="" style="width:100%;border-radius:12px;display:block;background:#1a1f25">';
+  h+='<div style="font-size:10.5px;color:var(--ink3);margin:8px 2px 10px">الصورة دي معمولة دلوقتي وساكنة في الذاكرة بس — مش متخزنة.</div>';
+  h+='<a id="trysave" href="'+u+'" download="laqta-tryon.jpg" style="display:block;text-align:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:11px;font-weight:900;text-decoration:none;margin-bottom:8px">احفظ الصورة</a>';
+  h+='<button type="button" id="tryother" class="btn-ghost" style="width:100%;padding:11px;font-weight:800;margin-bottom:8px">جرّب حاجة تانية</button>';
+  h+='<button type="button" id="tryclose3" class="btn-ghost" style="width:100%;padding:10px;font-weight:800">اقفل</button></div>';
+  tryOverlay(h);
+  document.getElementById("tryother").onclick=function(){trySheet();};
+  document.getElementById("tryclose3").onclick=function(){if(TRYS.resUrl&&TRYS.resUrl.indexOf("blob:")===0){try{URL.revokeObjectURL(TRYS.resUrl);}catch(e){}}TRYS.resUrl="";tryClose("tryov");};
 }
 function vFit(){
   fitLoad();
