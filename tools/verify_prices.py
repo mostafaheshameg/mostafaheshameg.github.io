@@ -75,6 +75,18 @@ BLOCKED_STORES = ('amazon',)
 AGG_SRCS = ('forsadeals', 'el72ha')
 
 
+def dump_boot(man):
+    """Tiny cold-start hint next to the manifest: {updated, first} only.
+    A first visit with an empty cache can start the first data file without
+    downloading the whole manifest. Never raises: a failure must not fail a round."""
+    try:
+        with open(os.path.join(CH, 'boot.json'), 'w', encoding='utf-8') as f:
+            json.dump({'updated': man.get('updated'), 'first': man.get('first')}, f,
+                      ensure_ascii=False, separators=(',', ':'))
+    except Exception as e:
+        print('boot.json write failed:', e)
+
+
 def from_agg(r):
     """True when this row came from a permitted aggregator rather than our own reading."""
     return str(r.get('src') or '').strip().lower() in AGG_SRCS
@@ -2772,6 +2784,7 @@ def main():
     print('out of stock rows in the manifest:', len(man['oos']), 'of', len(_oos))
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
+    dump_boot(man)
     json.dump(idx, open(os.path.join(CH, 'idx.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
 
@@ -2843,6 +2856,7 @@ def main():
     man['counts']['withGroup'] = len(gitems)
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
+    dump_boot(man)
     json.dump({'updated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
                'count': len(gitems), 'items': gitems},
               open(os.path.join(CH, 'gidx.json'), 'w', encoding='utf-8'),
