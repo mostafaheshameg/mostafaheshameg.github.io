@@ -492,7 +492,7 @@ def cat_from_cat_path(row):
     txt = html.unescape(str(raw)).strip().lower()
     if not txt:
         return None
-    segs = [s.strip() for s in re.split(r'>|\u203a|\u00bb', txt) if s.strip()]
+    segs = [s.strip() for s in re.split(r'>|\u203a|\u00bb|/', txt) if s.strip()]
     for seg in reversed(segs):
         got = _cp_phrase(seg)
         if got:
