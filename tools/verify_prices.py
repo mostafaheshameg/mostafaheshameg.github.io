@@ -63,16 +63,18 @@ DISC_MAX = int(os.environ.get('LAQTA_DISC_MAX', '95'))
 VALID_DAYS = float(os.environ.get('LAQTA_VALID_DAYS', '14'))
 # stores we can never open again: a dead amazon link is worse than a missing product, so their
 # rows are dropped instead of shown unverified. The one way back in is a permitted aggregator
-# (forsadeals) that publishes an amazon.eg link and the price it advertises: those rows carry
-# src=forsadeals, they are marked price_unverified, and the app shows «سعر معلن» under them
+# (forsadeals, el72ha) that publishes an amazon.eg link and the price it advertises: those rows
+# carry the aggregator's src, they are marked price_unverified, and the app shows «سعر معلن»
 # instead of a discount we cannot stand behind. Rows from the old trickle carry no src.
 BLOCKED_STORES = ('amazon',)
-AGG_SRC = 'forsadeals'
+# the aggregators permitted to carry an amazon row: each publishes an amazon.eg link and the
+# price it advertises, so its rows come in marked price_unverified and show «سعر معلن»
+AGG_SRCS = ('forsadeals', 'el72ha')
 
 
 def from_agg(r):
-    """True when this row came from the permitted aggregator rather than our own reading."""
-    return str(r.get('src') or '').strip().lower() == AGG_SRC
+    """True when this row came from a permitted aggregator rather than our own reading."""
+    return str(r.get('src') or '').strip().lower() in AGG_SRCS
 
 
 def flag_on(v):
