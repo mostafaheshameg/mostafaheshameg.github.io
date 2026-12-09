@@ -1352,10 +1352,27 @@ function staleBadge(d){
   var ttl=(typeof inf.days==="number")?('آخر تحديث للسعر كان من '+lqNum(inf.days)+' يوم'):'السعر قديم';
   return '<span class="staleb" title="'+ttl+'">سعر قديم</span>';
 }
+function imgVariant(u,w){
+  if(!u)return u;
+  if(u.indexOf("eg.jumia.is/")>-1)return u.replace(/fit-in\/\d+x\d+\//,"fit-in/"+w+"x"+w+"/");
+  if(u.indexOf("nooncdn.com/")>-1)return u.replace(/([?&])width=\d+/,"$1width="+w);
+  return u;
+}
+function imgAttrs(u){
+  if(!u)return "";
+  var w1=imgVariant(u,300),w2=imgVariant(u,420),out=' data-src="'+esc(u)+'"';
+  if(w1!==u||w2!==u){
+    var set=[];
+    if(w1!==u)set.push(esc(w1)+" 300w");
+    if(w2!==u)set.push(esc(w2)+" 420w");
+    out+=' data-srcset="'+set.join(",")+'" sizes="(min-width:900px) 220px,(min-width:640px) 30vw,46vw"';
+  }
+  return out;
+}
 function card(d){
   var _sb=staleBadge(d);
   var _ini=String(d.t||"").replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,"").slice(0,1)||"?";
-  var img='<span class="phl" aria-hidden="true">'+esc(_ini)+'</span>'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" fetchpriority="low" alt="" data-src="'+esc(d.img)+'" onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'');
+  var img='<span class="phl" aria-hidden="true">'+esc(_ini)+'</span>'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" fetchpriority="low" alt="" '+imgAttrs(d.img)+'  onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'');
   return '<article class="card'+(isOOS(d)?" oos":"")+'">'+
     '<a href="#/d/'+encodeURIComponent(d.id)+'" aria-label="'+esc(d.t)+'">'+
       '<div class="imgw">'+img+(isOOS(d)?'<span class="badge badge-oos">نفد</span>':(d.pct>=1?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge badge-plain">سعر عادي</span>')))+packChip(d.t)+'</div>'+
@@ -1869,7 +1886,7 @@ function pumpImgs(){
     var n=0;
     while(IMGQ.length&&n<2){
       var im=IMGQ.shift(),u=im&&im.getAttribute&&im.getAttribute("data-src");
-      if(u){im.src=u;im.removeAttribute("data-src");}
+      if(u){im.src=u;var _ss=im.getAttribute("data-srcset");if(_ss){im.srcset=_ss;im.removeAttribute("data-srcset");}im.removeAttribute("data-src");}
       n++;
     }
     if(IMGQ.length){setTimeout(step,100);}else{IMGPUMP=0;}
@@ -1880,7 +1897,7 @@ function armImgs(){
   var ims=document.querySelectorAll("img[data-src]");
   if(!ims.length)return;
   if(!("IntersectionObserver" in window)){
-    for(var i=0;i<ims.length;i++){var im=ims[i];im.src=im.getAttribute("data-src");im.removeAttribute("data-src");}
+    for(var i=0;i<ims.length;i++){var im=ims[i];im.src=im.getAttribute("data-src");var _ss2=im.getAttribute("data-srcset");if(_ss2){im.srcset=_ss2;im.removeAttribute("data-srcset");}im.removeAttribute("data-src");}
     return;
   }
   if(!imgIO)imgIO=new IntersectionObserver(function(es){
