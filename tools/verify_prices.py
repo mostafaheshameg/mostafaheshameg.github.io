@@ -1512,6 +1512,194 @@ def write_index_lite(chunks, ch_dir, prefix='index-lite'):
     return out, len(names)
 
 
+HIST_DIR = os.path.join(APP, 'hist')
+STAT_DIR = os.path.join(HIST_DIR, 'stat')
+HIST_KEEP_DAYS = float(os.environ.get('LAQTA_HIST_KEEP_DAYS', '120'))
+HIST_WINDOW_DAYS = 30.0
+HIST_REAL_MIN_SPAN = float(os.environ.get('LAQTA_HIST_REAL_MIN_SPAN', '14'))
+CAIRO = timezone(timedelta(hours=2))
+
+
+def _hist_t(t):
+    return datetime.strptime(t, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+
+
+def _hist_day(t):
+    return _hist_t(t).astimezone(CAIRO).date().isoformat()
+
+
+def _hist_point(ts, p, o):
+    pt = {'t': ts, 'p': p}
+    if o:
+        pt['o'] = o
+    return pt
+
+
+def _hist_write(path, obj):
+    data = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    try:
+        if open(path, encoding='utf-8').read() == data:
+            return False
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w', encoding='utf-8').write(data)
+    return True
+
+
+def hist_stats(pts, now):
+    """[min30, max30, avg30, is_low, span_days] for one product, or None.
+
+    The price in force at each moment of the last 30 days is the latest point at or before it,
+    so the average is weighted by time, not by the number of points. A product with a single
+    point has no price movement to describe and gets no entry.
+    """
+    if len(pts) < 2:
+        return None
+    # the clock is the start of the Cairo day (or the last point, if later) so the average of a
+    # product that did not move is the same on every round of the day and its file stays put
+    now = max(now, _hist_t(pts[-1]['t']))
+    start = now - timedelta(days=HIST_WINDOW_DAYS)
+    first = _hist_t(pts[0]['t'])
+    lo = max(start, first)
+    segs = []
+    for i, pt in enumerate(pts):
+        a = _hist_t(pt['t'])
+        b = _hist_t(pts[i + 1]['t']) if i + 1 < len(pts) else now
+        a = max(a, lo)
+        if b > a:
+            segs.append((float(pt['p']), (b - a).total_seconds()))
+    if not segs:
+        return None
+    tot = sum(w for _, w in segs)
+    avg = sum(p_ * w for p_, w in segs) / tot if tot else segs[-1][0]
+    cur = float(pts[-1]['p'])
+    mn = min([cur] + [p_ for p_, _ in segs])
+    mx = max([cur] + [p_ for p_, _ in segs])
+    span = max(0.0, (now - first).total_seconds() / 86400.0)
+    return [round(mn, 2), round(mx, 2), round(avg, 2), 1 if cur <= mn + 0.001 else 0, round(span, 1)]
+
+
+def history_round(chunks):
+    """One price point per product per Cairo day, change-only, kept out of the catalogue.
+
+    hist/<id[:2]>.json  id -> [{"t","p"[,"o"]}] ascending: the first reading is a point, then
+                        only a changed price (a second change on the same day replaces that day's
+                        point). Points older than HIST_KEEP_DAYS go, keeping the last one before
+                        the cut so the chart still has a starting price.
+    hist/stat/<xx>.json id -> [min30, max30, avg30, is_low, span_days], only for products whose
+                        price has moved.
+    hist/lowest30.json  ids priced at their 30-day low after a real drop inside the window, with
+                        at least HIST_REAL_MIN_SPAN days of history: the "real offer" set.
+    Nothing here reads or changes a catalogue row. A price_unverified or unavailable row is not
+    recorded: a wrong price must not become history.
+    """
+    ts = now_iso()
+    now = _hist_t(ts)
+    today = _hist_day(ts)
+    day0 = datetime.strptime(today, '%Y-%m-%d').replace(tzinfo=CAIRO).astimezone(timezone.utc)
+    os.makedirs(HIST_DIR, exist_ok=True)
+    sh = {}
+    for fn_ in os.listdir(HIST_DIR):
+        if fn_.endswith('.json') and len(fn_) == 7:
+            try:
+                sh[fn_[:2]] = json.load(open(os.path.join(HIST_DIR, fn_), encoding='utf-8'))
+            except (OSError, ValueError):
+                sh[fn_[:2]] = {}
+    legacy = os.path.join(APP, 'history.json')
+    legacy_used = False
+    dirty = set()
+    if os.path.exists(legacy):
+        # the old single file is folded into the shards once, then dropped
+        old = json.load(open(legacy, encoding='utf-8'))
+        for rid, pts in old.items():
+            cur = sh.setdefault(rid[:2], {}).get(rid)
+            if cur is None or len(cur) < len(pts):
+                sh[rid[:2]][rid] = pts
+                dirty.add(rid[:2])
+        legacy_used = True
+    live = {}
+    added = changed_pts = 0
+    for fn_ in chunks:
+        for r in chunks[fn_]:
+            rid = r.get('id')
+            p = num(r.get('p'))
+            if not rid or p is None or p <= 0 or r.get('price_unverified') or r.get('av') == 0:
+                continue
+            live[rid] = p
+            o = num(r.get('o'))
+            o = o if o and o > p else None
+            pts = sh.setdefault(rid[:2], {}).setdefault(rid, [])
+            last = pts[-1] if pts else None
+            if last is None:
+                pts.append(_hist_point(ts, p, o)); added += 1
+            else:
+                moved = abs(float(last['p']) - p) > 0.001
+                if not moved and 'o' in last and abs(float(last.get('o') or 0) - (o or 0)) > 0.001:
+                    moved = True
+                if not moved:
+                    continue
+                if _hist_day(last['t']) == today:
+                    pts[-1] = _hist_point(ts, p, o)
+                else:
+                    pts.append(_hist_point(ts, p, o))
+                changed_pts += 1
+            dirty.add(rid[:2])
+    cut = now - timedelta(days=HIST_KEEP_DAYS)
+    pruned = 0
+    for pre, d_ in sh.items():
+        for rid in list(d_):
+            pts = d_[rid]
+            if len(pts) > 1:
+                k = 0
+                while k + 1 < len(pts) and _hist_t(pts[k + 1]['t']) <= cut:
+                    k += 1
+                if k:
+                    del pts[:k]; pruned += k; dirty.add(pre)
+            if rid not in live and pts and _hist_t(pts[-1]['t']) <= cut:
+                del d_[rid]; dirty.add(pre)
+    for pre in dirty:
+        _hist_write(os.path.join(HIST_DIR, pre + '.json'), sh[pre])
+    if legacy_used:
+        os.remove(legacy)
+    # statistics: recomputed in full when the day turns or a price moved, written only where
+    # the bytes differ so a quiet round commits nothing
+    marker = os.path.join(STAT_DIR, '_day.json')
+    try:
+        day_seen = json.load(open(marker, encoding='utf-8')).get('d')
+    except (OSError, ValueError):
+        day_seen = None
+    wrote = 0
+    low_ids = []
+    if dirty or day_seen != today:
+        stat = {}
+        for pre, d_ in sh.items():
+            for rid, pts in d_.items():
+                if rid not in live:
+                    continue
+                s_ = hist_stats(pts, day0)
+                if s_ is None:
+                    continue
+                stat.setdefault(pre, {})[rid] = s_
+                if s_[3] and s_[1] > live[rid] + 0.001 and s_[4] >= HIST_REAL_MIN_SPAN:
+                    low_ids.append(rid)
+        os.makedirs(STAT_DIR, exist_ok=True)
+        for pre in sorted(set(stat) | {f_[:2] for f_ in os.listdir(STAT_DIR) if len(f_) == 7}):
+            body = {k: stat[pre][k] for k in sorted(stat.get(pre, {}))}
+            path = os.path.join(STAT_DIR, pre + '.json')
+            if body:
+                wrote += _hist_write(path, body)
+            elif os.path.exists(path):
+                os.remove(path)
+        _hist_write(os.path.join(HIST_DIR, 'lowest30.json'),
+                    {'asOf': ts, 'ids': sorted(low_ids)})
+        _hist_write(marker, {'d': today})
+    print('history: %d new first points, %d price moves, %d pruned, %d shards written, '
+          '%d stat shards written, %d real-low ids'
+          % (added, changed_pts, pruned, len(dirty), wrote, len(low_ids)))
+    return added, changed_pts
+
+
 def main():
     man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
     chunks = {}
@@ -2078,14 +2266,12 @@ def main():
                 print('deferred index rebuilt')
             else:
                 print('index still deferred: %ds left in the job' % int(left_s))
+        history_round(chunks)
         print('nothing changed')
         return 0
 
-    hist_path = os.path.join(APP, 'history.json')
-    hist = json.load(open(hist_path, encoding='utf-8'))
     ts = now_iso()
     touched = set()
-    shards = set()
     for ch in changes:
         fn, r = rows[ch['id']]
         r['p'] = ch['new']
@@ -2096,10 +2282,6 @@ def main():
         else:
             r.pop('o', None); r.pop('pct', None)
         r['v'] = ts
-        pts = hist.setdefault(ch['id'], [])
-        if not (pts and abs(float(pts[-1]['p']) - ch['new']) < 0.001):
-            pts.append({'t': ts, 'p': ch['new']})
-        shards.add(ch['id'][:2])
         touched.add(fn)
     for rid in removals:
         fn, r = rows[rid]
@@ -2364,11 +2546,7 @@ def main():
     man['counts']['lite'] = {'ids': sum(lite_b.values()), 'shards': lite_k, 'buckets': lite_b}
     print('index-lite: %d files, %d ids -> %d shards'
           % (len(lite_b), sum(lite_b.values()), lite_k))
-    json.dump(hist, open(hist_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    for p in shards:
-        sub = {k: v for k, v in hist.items() if k[:2] == p}
-        json.dump(sub, open(os.path.join(APP, 'hist', p + '.json'), 'w', encoding='utf-8'),
-                  ensure_ascii=False, separators=(',', ':'))
+    history_round(chunks)
 
     # manifest + idx, recounted from the chunk files
     cat = collections.Counter(); store = collections.Counter(); plain = 0
