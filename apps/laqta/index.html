@@ -1439,10 +1439,22 @@ function imgFail(im){
   }catch(e){}
 }
 function uvLine(d){return (d&&d.price_unverified)?'<div class="uvline">سعر معلن — راجع السعر قبل الشراء</div>':'';}
-function card(d){
+var IMG_PRE={};var IMG_PRIO_N=0;
+function imgPre(urls){
+  try{
+    for(var i=0;i<(urls||[]).length;i++){
+      var u=urls[i];if(!u||IMG_PRE[u])continue;
+      if(Object.keys(IMG_PRE).length>=6)return;
+      IMG_PRE[u]=1;
+      var l=document.createElement("link");l.rel="preload";l.as="image";l.href=u;
+      document.head.appendChild(l);
+    }
+  }catch(e){}
+}
+function card(d,prio){
   var _sb=staleBadge(d);
   var _ini=String(d.t||"").replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,"").slice(0,1)||"?";
-  var img='<span class="phl" aria-hidden="true">'+esc(_ini)+'</span>'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" fetchpriority="low" alt="" data-st="'+esc(String(d.s||""))+'" '+imgAttrs(d.img)+'  onload="this.parentNode.classList.add(\'hasimg\')" onerror="imgFail(this)">':'');
+  var img='<span class="phl" aria-hidden="true">'+esc(_ini)+'</span>'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" fetchpriority="'+(prio===true?'high':'low')+'" alt="" data-st="'+esc(String(d.s||""))+'" '+imgAttrs(d.img)+'  onload="this.parentNode.classList.add(\'hasimg\')" onerror="imgFail(this)">':'');
   return '<article class="card'+(isOOS(d)?" oos":"")+'">'+
     '<a href="#/d/'+encodeURIComponent(d.id)+'" aria-label="'+esc(d.t)+'">'+
       '<div class="imgw">'+img+(isOOS(d)?'<span class="badge badge-oos">نفد</span>':(d.pct>=1?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge badge-plain">سعر عادي</span>')))+packChip(d.t)+'</div>'+
@@ -1811,7 +1823,14 @@ function grid(list,cap){
   first.forEach(function(d){ids[d.id]=1;});
   GRIDS[id]={list:list,i:first.length,ids:ids,cat:LASTCAT};
   LASTGRID=id;
-  return '<div class="grid" id="'+id+'">'+first.map(card).join("")+'</div>'+
+  var _pre=[];
+  var _cards=first.map(function(d,i){
+    var _p=(IMG_PRIO_N<6);
+    if(_p){IMG_PRIO_N++;if(d.img)_pre.push(imgProxy(d.img));}
+    return card(d,_p);
+  }).join("");
+  imgPre(_pre);
+  return '<div class="grid" id="'+id+'">'+_cards+'</div>'+
     (function(){var _seg=parseHash().seg,_st=(_seg[0]==="s"),_tt=_st?storeRowTotal(_seg[1]):null;
       var _tot=((_tt&&_tt>list.length)?_tt:list.length),_left=_tot-per;
       if(_left<=0)return '';
@@ -4005,6 +4024,7 @@ function vAsk(){
   return h;
 }
 function renderInner(){
+  IMG_PRIO_N=0;
   var _t0=performance.now();
   affLoad();
   if(!D){view.innerHTML='<div class="grid" style="margin-top:14px">'+new Array(6).join()+'<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';return;}
