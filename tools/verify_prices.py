@@ -2793,7 +2793,11 @@ def main():
     # a store whose page no longer states the price we hold: its rows keep their place in the
     # catalogue but lose the discount claim, because the sale we recorded has ended and there is
     # no reader there we can trust yet. The same treatment as any other unconfirmed price.
-    UV_STORES = ('mazaya',)
+    # adidas states a price per size: the page settled on a size's price, not the product's, and
+    # every one of its rows came in at a 45-70% discount it does not really have. Its rows keep
+    # their place but lose the discount claim until a reader that understands the size variants
+    # exists, exactly as mazaya's do.
+    UV_STORES = ('mazaya', 'adidas')
     uv_marked = 0
     for f_, r_ in rows.values():
         if r_.get('s') in UV_STORES and not r_.get('price_unverified'):
