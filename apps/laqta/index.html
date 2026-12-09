@@ -3254,7 +3254,7 @@ function fitLoad(){
         if(FIT_MULTI.test(String(x.t||"")))continue;
         var k=fitClass(x.t);if(!k)continue;
         out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||""),sku:(x.sku||x.id||""),col:fitColor(x.t),fam:fitFam(x.t),sd:(FIT_SANDAL.test(String(x.t||""))&&!/شبشب|سليبر|كعب|بوليش|اسفنج|إسفنج|slipper|heel/i.test(String(x.t||"")))?1:0});}
-    }).catch(function(){}).then(function(){done++;if(done>=files.length||(done===1&&out.length)){FITC.items=out;FITC.busy=false;fitPaint();}});
+    }).catch(function(){}).then(function(){done++;if(done>=files.length){FITC.items=out;FITC.busy=false;fitPaint();}else if(!FITC._slow){FITC._slow=setTimeout(function(){FITC._slow=0;if(FITC.busy){FITC.items=out;FITC.busy=false;fitPaint();}},2500);}});
   });
 }
 var FIT_COLORS=[
