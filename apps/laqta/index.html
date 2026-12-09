@@ -3240,6 +3240,12 @@ function askParse(txt){
   if(q.length>=2&&(_sig||(_words.length>0&&q.split(" ").length<=3)))return {kind:"items",q:q,maxp:budget||0,cheap:/(أرخص|ارخص|رخيص)/.test(low),cat:_cat,dev:_dev};
   return null;
 }
+function askBar(on){
+  var b=document.getElementById("askbar");if(!b)return;var i=b.firstChild;if(!i)return;
+  if(on){b.style.background="rgba(127,127,127,.18)";i.style.width="38%";
+    setTimeout(function(){if(b.style.background!=="rgba(0, 0, 0, 0)"&&i.style.width==="38%")i.style.width="72%";},700);}
+  else{b.style.background="transparent";i.style.width="0";}
+}
 function askRun(txt){
   ASK.q=txt;ASK.res=askParse(txt);
   var box=document.getElementById("askout");if(!box)return;
@@ -3249,22 +3255,31 @@ function askRun(txt){
   if(r.kind==="route"){location.hash=r.url;return;}
   var local=!!r.maxp||!!r.cheap;
   if(!local){location.hash="#/search?q="+encodeURIComponent(r.q);return;}
-  try{if(typeof warmAll==="function")warmAll();}catch(e){}
-  if(typeof FULLREADY==="undefined"||!FULLREADY){box.innerHTML='<div style="font-size:13px;color:var(--ink2);padding:10px 0;line-height:1.9">بجهّز فهرس البحث أول مرة (ثواني)… هستنى وأجيب النتايج.<br><a href="#/search?q='+encodeURIComponent(r.q)+'" style="color:inherit;text-decoration:underline">أو ابحث مباشرة</a></div>';setTimeout(function(){askRun(txt);},1200);return;}
-  var list=[];try{list=searchFull(r.q)||[];}catch(e){list=[];}
-  if(r.cat)list=list.filter(function(x){return x.c===r.cat;});
-  if(!list.length&&/ات$/.test(r.q)){try{list=searchFull(r.q.replace(/ات$/,""))||[];}catch(e){}}
-  if(r.dev)list=list.filter(function(x){return ASK_BRAND.test(x.t||"")&&!ASK_ACC.test(x.t||"")&&/موبايل|تليفون|هاتف|iphone|galaxy|redmi|\d+\s*(gb|جيجا)/i.test(x.t||"");});
+  askWarm();askBar(1);
+  var t0=Date.now();
   function _pp(x){var v=parseFloat(String(x&&x.p!=null?x.p:"").replace(/[^0-9.]/g,""));return isNaN(v)?0:v;}
-  if(r.maxp)list=list.filter(function(x){return _pp(x)>0&&_pp(x)<=r.maxp;});
-  list=list.sort(r.cheap?function(a,b){return _pp(a)-_pp(b);}:function(a,b){return (b.pct||0)-(a.pct||0);});
-  var head='<div style="font-size:12.5px;color:var(--ink2);font-weight:700;margin:2px 0 8px">'+lqNum(list.length)+' نتيجة لـ«'+esc(r.q)+'»'+(r.maxp?' تحت '+lqNum(r.maxp)+' ج':'')+(r.cheap?' — الأرخص الأول':'')+'</div>';
-  box.innerHTML=head+(list.length?grid(list.slice(0,20)):'<div style="font-size:13px;color:var(--ink2);padding:10px 0">مفيش نتايج مطابقة لـ«'+esc(r.q)+'». جرّب كلمة تانية.</div>');
+  function attempt(){
+    var ready=(typeof FULLREADY!=="undefined"&&FULLREADY);
+    var list=[];try{list=searchFull(r.q)||[];}catch(e){list=[];}
+    if(!list.length&&/ات$/.test(r.q)){try{list=searchFull(r.q.replace(/ات$/,""))||[];}catch(e){}}
+    if(r.cat)list=list.filter(function(x){return x.c===r.cat;});
+    if(r.dev)list=list.filter(function(x){return ASK_BRAND.test(x.t||"")&&!ASK_ACC.test(x.t||"")&&/موبايل|تليفون|هاتف|iphone|galaxy|redmi|\d+\s*(gb|جيجا)/i.test(x.t||"");});
+    if(r.maxp)list=list.filter(function(x){return _pp(x)>0&&_pp(x)<=r.maxp;});
+    list=list.sort(r.cheap?function(a,b){return _pp(a)-_pp(b);}:function(a,b){return (b.pct||0)-(a.pct||0);});
+    if(!list.length&&!ready&&(Date.now()-t0)<2000){setTimeout(attempt,250);return;}
+    askBar(ready?0:1);
+    var head='<div style="font-size:12.5px;color:var(--ink2);font-weight:700;margin:2px 0 6px">'+lqNum(list.length)+' نتيجة لـ«'+esc(r.q)+'»'+(r.maxp?' تحت '+lqNum(r.maxp)+' ج':'')+(r.cheap?' — الأرخص الأول':'')+'</div>';
+    var note=ready?'':'<div style="font-size:11.5px;color:var(--ink3);margin:-2px 0 8px">بنجهّز باقي النتائج… القائمة بتزيد لوحدها.</div>';
+    box.innerHTML=head+note+(list.length?grid(list.slice(0,20)):'<div style="font-size:13px;color:var(--ink2);padding:10px 0">مفيش نتايج مطابقة لـ«'+esc(r.q)+'»'+(ready?'':' لسه')+'. جرّب كلمة تانية.</div>');
+    if(!ready)setTimeout(function(){if(document.getElementById("askout")===box)attempt();},700);
+  }
+  attempt();
 }
 function vAsk(){
   var ex=["طقم شتوي تحت ٨٠٠","طقم شيك ١٢٠٠","أرخص موبايل","عروض أزياء","خصم ٥٠٪","موبايلات تحت ٥٠٠٠"];
   var h='<div class="sec" style="padding:10px 14px 30px">';
   h+='<div class="sec-h"><h2>اسألني</h2><span class="cnt">اكتب طلبك بالمصري</span></div>';
+  h+='<div id="askbar" style="height:3px;border-radius:3px;overflow:hidden;margin:0 0 6px"><i style="display:block;height:100%;width:0;background:var(--ink);transition:width .25s"></i></div>';
   h+='<div style="display:flex;gap:8px;margin:8px 0 10px"><input id="askin" type="search" placeholder="مثلاً: طقم شتوي تحت ٨٠٠" style="flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:13px"><button type="button" class="fbtn" id="askgo" aria-label="ابعت"><svg viewBox="0 0 24 24"><use href="#i-set"/></svg></button></div>';
   h+='<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px">';
   for(var i=0;i<ex.length;i++)h+='<button type="button" class="chip" data-askex="'+esc(ex[i])+'" style="white-space:nowrap">'+ex[i]+'</button>';
@@ -3276,6 +3291,7 @@ function vAsk(){
     function sub(){if(inp)askRun(inp.value);}
     if(go)go.onclick=sub;
     if(inp)inp.onkeydown=function(e){if(e.key==="Enter")sub();};
+    if(inp)inp.oninput=function(){askWarm();};
     var bs=document.querySelectorAll('#view [data-askex]');
     for(var j=0;j<bs.length;j++){(function(b){b.onclick=function(){var v=b.getAttribute("data-askex");if(inp)inp.value=v;askRun(v);};})(bs[j]);}
   },0);
@@ -3317,7 +3333,7 @@ function renderInner(){
   view.innerHTML=h;
   if(!seg.length||seg[0]===""){try{buildSNav();}catch(e){}}
   try{var _qq=document.getElementById("q");if(_qq&&!_qq._aw){_qq._aw=1;_qq.addEventListener("focus",askWarm);}}catch(e){}
-  if(seg[0]==="ask"){setTimeout(askWarm,300);}else if(!seg.length){setTimeout(askWarm,6000);}
+  if(seg[0]==="ask"){setTimeout(askWarm,300);}
   if(!seg.length||seg[0]==="c"){try{var _fbw=document.createElement("div");_fbw.style.cssText="max-width:1040px;margin:10px auto 0;padding:0 14px";_fbw.innerHTML='<div style="display:flex;gap:8px"><a href="#/fit" style="flex:1;text-align:center;padding:11px;font-weight:800;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none">نسّق لي طقم ✨</a><a href="#/ask" style="flex:1;text-align:center;padding:11px;font-weight:800;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none">اسألني 🗣️</a></div>';view.insertBefore(_fbw,view.firstChild);}catch(e){}}
   paintNav(seg);
   paintTray();
