@@ -1266,6 +1266,8 @@ def ingest_incoming(man, chunks, rows):
                   'above %d%% on them' % DISC_MAX)
         if not hard:
             os.remove(p_)        # consumed: the same file must never re-apply a stale price
+            man.setdefault('counts', {}).setdefault('inc', {})[name] = {
+                'ok': ok, 'dropped': dict(why), 'lv': dict(hard)}
             print('incoming: merged', ok, 'rows from', name, 'and removed the file')
         else:
             print('incoming:', name, ok, 'rows merged,', dict(hard),
