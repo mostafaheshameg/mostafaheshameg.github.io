@@ -2551,7 +2551,9 @@ def ingest_incoming(man, chunks, rows):
         # it would re-merge the same rows every round and never clear the directory
         soft = 'discount above %d%%' % DISC_MAX
         low = 'discount below %d%%' % MIN_DISC
-        softs = (soft, low, 'store blocked')
+        # a row whose deep claim was marked unverified is still merged, with the flag on it,
+        # so it is not a reason to keep the file: only rows that were left out entirely are
+        softs = (soft, low, 'store blocked', 'deep claim marked unverified')
         hard = {k: v for k, v in why.items() if k not in softs}
         if why.get(soft):
             print('incoming:', name, 'dropped', why[soft], 'rows with a discount above',
