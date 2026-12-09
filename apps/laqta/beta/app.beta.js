@@ -71,6 +71,11 @@ function ShFind(q){
   var out=[];
   for(var s3 in cur)out.push([cur[s3],+s3]);
   out.sort(function(a,b){return b[0]-a[0]});
+  try{var _c={},_i,_k,_m=0,_d=-1;
+    for(_i=0;_i<out.length;_i++){_k=ShRec(out[_i][1]).cat;_c[_k]=(_c[_k]||0)+1;if(_c[_k]>_m){_m=_c[_k];_d=_k;}}
+    var _r={};for(var _x in _c)_r[_x]=(+_x===_d)?0:1;
+    out.sort(function(a,b){var ra=_r[ShRec(a[1]).cat],rb=_r[ShRec(b[1]).cat];return ra!==rb?ra-rb:b[0]-a[0];});
+  }catch(e){}
   if(out.length>5000)out.length=5000;
   var res=[];
   for(i=0;i<out.length;i++)res.push(out[i][1]);

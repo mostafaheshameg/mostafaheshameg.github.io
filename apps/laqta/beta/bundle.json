@@ -1,1 +1,1 @@
-{"file": "app.sh.225a04f0.js", "md5": "225a04f086038075dad3b18e4575c50e", "added": "2026-12-10 00:50", "note": "unpatched shard bundle staged to find why it never boots; error hook added to the page"}
+{"file": "app.sh.225a04f0.js", "md5": "977679a4c0bc5a769fd9ed534a19ad40", "added": "2026-12-10 01:08", "note": "shard bundle + dominant-category ranking: rows outside the dominant category sort after it (main 2026-12-10 01:07)"}
