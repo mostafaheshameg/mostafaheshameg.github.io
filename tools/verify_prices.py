@@ -244,7 +244,37 @@ STORES = (          'btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2
           'bardis', 'iwearp', 'babyco', 'humane', 'blacki',
           'gymara', 'kanzae', 'anippe', 'blushy', 'aliafa',
           'kamzid', 'aurora', 'a3stud', 'k44', 'lillyw',
-          'leilfa', 'capsul', 'havana', 'circus', 'bcstor')
+          'leilfa', 'capsul', 'havana', 'circus', 'bcstor',
+          # stores registered from the expansion agent's code list (2026-12-09): every
+          # code a catalogue row or a queued batch carries, minus the ones still
+          # ambiguous between two domains. A code that is not here is dropped as
+          # "no store" at ingestion, so a new batch needs its codes listed first.
+          '1010sh', '200bra', '7skies', 'abwome', 'ahmadt', 'albada',
+          'alshar', 'americ', 'aminpe', 'anamel', 'andiam', 'anubix',
+          'anwar', 'aprile', 'arijba', 'artsys', 'aseele', 'athlet',
+          'audiot', 'autent', 'avenue', 'aynure', 'azzamw', 'balosk',
+          'bardee', 'bazars', 'bazarz', 'beliz', 'bestmu', 'beyoot',
+          'bfblan', 'bijaar', 'biuvst', 'breath', 'bubblz', 'bumble',
+          'burgun', 'buzzst', 'bymenn', 'calibe', 'canvae', 'carawy',
+          'chicho', 'circui', 'clarae', 'coddiw', 'coldcu', 'comput',
+          'concre', 'cotton', 'crafts', 'dalyfi', 'decifu', 'derhal',
+          'distin', 'dream2', 'drowzy', 'dukkan', 'eatgoo', 'edamfa',
+          'egcoup', 'egdigi', 'egyfre', 'egywat', 'eldaha', 'electr',
+          'elhaba', 'elhelo', 'ellieh', 'emacro', 'emadaf', 'emakpo',
+          'emcobo', 'emiceg', 'enarat', 'englan', 'ennap', 'enterc',
+          'eparkv', 'etawre', 'farawl', 'fengan', 'fitnes', 'florad',
+          'flower', 'fodash', 'freeel', 'furviv', 'gcshop', 'gebnal',
+          'geekss', 'genera', 'getkho', 'getrei', 'glorys', 'gonati',
+          'gosolu', 'guitar', 'habbah', 'hammer', 'hanker', 'happet',
+          'happin', 'hddesi', 'hdelec', 'hekaya', 'hemens', 'hitche',
+          'horrao', 'hsspar', 'hvopti', 'ideasg', 'ifiteg', 'incoto',
+          'incred', 'ingene', 'inseas', 'inyour', 'itsmox', 'janata',
+          'jellie', 'joudfo', 'jthrif', 'just4w', 'justis', 'jwshop',
+          'kaysto', 'kazary', 'kleanc', 'kmtapp', 'koaand', 'kuduho',
+          'labdip', 'lapsus', 'leilof', 'lialin', 'lifest', 'little',
+          'naqifa', 'nowfoo', 'omarto', 'radifa', 'seafoo', 'shifts',
+          'smartk', 'techma', 'wallys',
+          )
 # the letter a store's generated row id starts with, when it is not just the first letter
 STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
                                 'dreami': 'wo', 'rgbmer': 'wo', 'hedomb': 'wo',
