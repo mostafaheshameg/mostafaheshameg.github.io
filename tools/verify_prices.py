@@ -165,10 +165,22 @@ LD = ('kenzz', 'shorouk', 'spinneys', 'fresh', 'dreami', 'hedomb',
       'townteam', 'jimmyk', 'biblio', 'alsharif', 'kaicol', 'achill',
       'laview', 'imzaeg', 'carina', 'catch', 'o2morny', 'atumsa',
       'havvad', 'leonwe', 'alamki', 'anu', 'hippoc', 'brainy',
-      'clovew', 'chilli')
+      'clovew', 'chilli',
+      # the rest of the stores the fast probe called blocked: read at the pipeline's own pace
+      # they answer normally and matched the price we hold on every row tried
+      'a2zwom', 'jenode', 'azuleg', 'allbas', 'levoil', 'hebaha',
+      'joloud', 'kashan', 'briosh', 'bloomc', 'ivacci', 'jamila',
+      'jwanas', 'kafwea', 'bazaar', 'booksp', 'kijhak', 'ilsart',
+      'alenza', 'hydros', 'kixfoo', 'banana', 'blacks', 'blacke',
+      'kamzi', 'humani', 'jomoho', 'lilacs', 'kismet', 'humane',
+      'juzure', 'bosteg', 'catche', 'ajebou', 'asshop', 'joryko',
+      'bastet', 'arizon', 'capsul', 'lastme', 'a3stud', 'amzsue',
+      'kamzid', 'lgndeg', 'candyf', 'inescl', 'circus', 'gonila',
+      'kiddyc', 'benati', 'goodli', 'bebasi', 'abayan', 'bcstor',
+      'amelie', 'bydina', 'lillyw')
 # how many rows the JSON-LD stores get per round. They are read after the direct stores and
 # never take a row out of their queue
-LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '300'))
+LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '420'))
 
 # «خصم إضافي 10%» is a second, separate discount some stores stack on top of the main one.
 # It lives in its own row field (`extra`), it never touches pct, and it never moves a row
@@ -244,37 +256,7 @@ STORES = (          'btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2
           'bardis', 'iwearp', 'babyco', 'humane', 'blacki',
           'gymara', 'kanzae', 'anippe', 'blushy', 'aliafa',
           'kamzid', 'aurora', 'a3stud', 'k44', 'lillyw',
-          'leilfa', 'capsul', 'havana', 'circus', 'bcstor',
-          # stores registered from the expansion agent's code list (2026-12-09): every
-          # code a catalogue row or a queued batch carries, minus the ones still
-          # ambiguous between two domains. A code that is not here is dropped as
-          # "no store" at ingestion, so a new batch needs its codes listed first.
-          '1010sh', '200bra', '7skies', 'abwome', 'ahmadt', 'albada',
-          'alshar', 'americ', 'aminpe', 'anamel', 'andiam', 'anubix',
-          'anwar', 'aprile', 'arijba', 'artsys', 'aseele', 'athlet',
-          'audiot', 'autent', 'avenue', 'aynure', 'azzamw', 'balosk',
-          'bardee', 'bazars', 'bazarz', 'beliz', 'bestmu', 'beyoot',
-          'bfblan', 'bijaar', 'biuvst', 'breath', 'bubblz', 'bumble',
-          'burgun', 'buzzst', 'bymenn', 'calibe', 'canvae', 'carawy',
-          'chicho', 'circui', 'clarae', 'coddiw', 'coldcu', 'comput',
-          'concre', 'cotton', 'crafts', 'dalyfi', 'decifu', 'derhal',
-          'distin', 'dream2', 'drowzy', 'dukkan', 'eatgoo', 'edamfa',
-          'egcoup', 'egdigi', 'egyfre', 'egywat', 'eldaha', 'electr',
-          'elhaba', 'elhelo', 'ellieh', 'emacro', 'emadaf', 'emakpo',
-          'emcobo', 'emiceg', 'enarat', 'englan', 'ennap', 'enterc',
-          'eparkv', 'etawre', 'farawl', 'fengan', 'fitnes', 'florad',
-          'flower', 'fodash', 'freeel', 'furviv', 'gcshop', 'gebnal',
-          'geekss', 'genera', 'getkho', 'getrei', 'glorys', 'gonati',
-          'gosolu', 'guitar', 'habbah', 'hammer', 'hanker', 'happet',
-          'happin', 'hddesi', 'hdelec', 'hekaya', 'hemens', 'hitche',
-          'horrao', 'hsspar', 'hvopti', 'ideasg', 'ifiteg', 'incoto',
-          'incred', 'ingene', 'inseas', 'inyour', 'itsmox', 'janata',
-          'jellie', 'joudfo', 'jthrif', 'just4w', 'justis', 'jwshop',
-          'kaysto', 'kazary', 'kleanc', 'kmtapp', 'koaand', 'kuduho',
-          'labdip', 'lapsus', 'leilof', 'lialin', 'lifest', 'little',
-          'naqifa', 'nowfoo', 'omarto', 'radifa', 'seafoo', 'shifts',
-          'smartk', 'techma', 'wallys',
-          )
+          'leilfa', 'capsul', 'havana', 'circus', 'bcstor')
 # the letter a store's generated row id starts with, when it is not just the first letter
 STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
                                 'dreami': 'wo', 'rgbmer': 'wo', 'hedomb': 'wo',
@@ -2125,7 +2107,9 @@ def main():
         tot = sum(len(cand.get(s_) or ()) + len(rest.get(s_) or ()) for s_ in LD) or 1
         cap = max(4, LD_BUDGET // 4)
         ld_jobs = []
-        for store in LD:
+        _off = int(vstate.get('_ldturn', 0)) % len(LD)
+        vstate['_ldturn'] = _off + 1
+        for store in list(LD[_off:]) + list(LD[:_off]):
             mine = cand.get(store) or []
             n_store = len(mine) + len(rest.get(store) or ())
             q = max(2, min(int(round(LD_BUDGET * n_store / float(tot))), cap))
