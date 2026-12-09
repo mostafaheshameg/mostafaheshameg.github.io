@@ -2046,9 +2046,9 @@ function vHome(){
     h+='<section class="sec"><div class="sec-h"><h2>عروض بشرط</h2><span class="sub">'+lqNum(_ofTot)+' عرض</span><a class="more" href="#/c/all?of=any">الكل ›</a></div>'+ofchips+(offRows.length?grid(offRows.slice(0,8)):'<div class="msg"><b>مفيش عروض بالشروط المختارة</b>شيل شرط من اللي فوق أو اختار شرط تاني.</div>')+'</section>';
   }
   var _p50=(D.deals||[]).filter(function(d){return (d.pct||0)>=50&&passStore(d);});
-  if(_p50.length)h+='<section class="sec"><div class="sec-h"><h2>خصم ٥٠٪ وأكتر</h2><span class="sub">'+lqNum(_p50.length)+' عرض</span><a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(sortDeals(_p50,"pct").slice(0,10))+'</section>';
+  if(_p50.length)h+='<section class="sec"><div class="sec-h"><h2>خصم ٥٠٪ وأكتر</h2><span class="sub">'+lqNum(_p50.length)+' عرض</span><a class="more" href="#/c/all?sort=pct&dmin=50">الكل ›</a></div>'+grid(sortDeals(_p50,"pct").slice(0,10))+'</section>';
   var _p35=(D.deals||[]).filter(function(d){return (d.pct||0)>=35&&passStore(d);});
-  if(_p35.length)h+='<section class="sec"><div class="sec-h"><h2>خصم ٣٥٪ وأكتر</h2><span class="sub">'+lqNum(_p35.length)+' عرض</span><a class="more" href="#/c/all?sort=pct">الكل ›</a></div>'+grid(sortDeals(_p35,"pct").slice(0,10))+'</section>';
+  if(_p35.length)h+='<section class="sec"><div class="sec-h"><h2>خصم ٣٥٪ وأكتر</h2><span class="sub">'+lqNum(_p35.length)+' عرض</span><a class="more" href="#/c/all?sort=pct&dmin=35">الكل ›</a></div>'+grid(sortDeals(_p35,"pct").slice(0,10))+'</section>';
   var mild=pool.filter(function(d){return d.pct>0&&d.pct<3;});
   if(mild.length)h+='<section class="sec"><div class="sec-h"><h2>سعرها أقل من سعرها المعتاد</h2><span class="sub">'+mild.length+' عرض</span></div>'+grid(mild.slice(0,8))+'</section>';
   h+='<section class="sec"><div class="sec-h"><h2>عروض حصرية وكوبونات</h2><a class="more" href="#/coupons">افتح ›</a></div><div class="rows"><a class="row" href="#/coupons"><div class="ph" style="font-size:20px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#0f766e"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M13 5v14"/></svg></div><div class="rx"><div class="rt" style="font-weight:800;font-size:14px">كوبونات المتاجر</div><div class="rp" style="font-size:12px;color:var(--ink2)">فحص يومي لأكواد المتاجر، والكود الشغال بيظهر لوحده</div></div><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink3);flex:none"><path d="M15 6l-6 6 6 6"/></svg></a></div></section>';
@@ -2060,7 +2060,7 @@ function vHome(){
         '<div class="rp" style="font-size:12px;color:var(--ink2)">'+n+' منتج</div></div><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink3);flex:none"><path d="M15 6l-6 6 6 6"/></svg></a>';
       }).join("")+'</div></section>';
   h+=audQuickRow();
-  if(fresh.length)h+='<section class="sec"><div class="sec-h"><h2>آخر الإضافات</h2></div>'+grid(fresh)+'</section>';
+  if(fresh.length)h+='<section class="sec"><div class="sec-h"><h2>آخر الإضافات</h2><a class="more" href="#/c/all?sort=new">الكل ›</a></div>'+grid(fresh)+'</section>';
   var ns=notifState();
   h+='<section class="sec"><div class="legal" style="margin:0;display:flex;align-items:center;gap:10px">'+
      '<div style="font-size:22px">🔔</div><div style="flex:1;min-width:0"><b style="color:var(--ink);font-size:13.5px">إشعارات العروض</b>'+
@@ -2982,6 +2982,8 @@ function renderInner(){
   if(!D){view.innerHTML='<div class="grid" style="margin-top:14px">'+new Array(6).join()+'<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';return;}
   var r=parseHash(),seg=r.seg,h="";
   if(seg[0]==="c"){
+    var _dm=parseInt((r.params||{}).dmin||"",10);
+    if(!isNaN(_dm)&&_dm>=0&&_dm<=100&&_dm!==state.minDisc){state.minDisc=_dm;try{paintChips();}catch(e){}}
     var _id=seg[1]||"all",_sort=(r.params||{}).sort||"pct";
     var _k=["c",_id,_sort,state.store.join("+"),state.minDisc,state.cmpOnly,state.all].join("|");
     if(_k===SOFTKEY&&SOFTGRID&&document.getElementById(SOFTGRID)&&!scopeFetched(_id)){softCat(_id,_sort);return;}
