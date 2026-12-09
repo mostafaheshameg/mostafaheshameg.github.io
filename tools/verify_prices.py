@@ -487,6 +487,17 @@ def parse_ts(v):
     return d
 
 
+def canon_ts(v):
+    """A timestamp in the one shape the app is promised: Cairo wall clock, minute precision,
+    '+02:00' offset. The catalogue still carries three older shapes (the scrapers' '+0200', the
+    runner's 'Z', and minute-only), and a browser that accepts only the standard ISO form reads
+    the old ones as an invalid date, which shows up as an empty «آخر تأكيد» on the card."""
+    d = v if isinstance(v, datetime) else parse_ts(v)
+    if d is None:
+        return None
+    return d.astimezone(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M:%S+02:00')
+
+
 def row_age_days(r, now_utc=None):
     """Days since this row's price was last confirmed, or None when it has no timestamp."""
     d = parse_ts(r.get('v'))
@@ -935,8 +946,7 @@ def ingest_incoming(man, chunks, rows):
             # when the page was really opened; a file without one falls back to `v`.
             lv_in_ = parse_ts(row.get('last_verified'))
             if lv_in_ is not None:
-                row['last_verified'] = lv_in_.astimezone(
-                    timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
+                row['last_verified'] = canon_ts(lv_in_)
                 inc_lv += 1
             else:
                 row['last_verified'] = row['v']
@@ -1050,8 +1060,7 @@ def ingest_incoming(man, chunks, rows):
                 # must never make a newer check look older than it is
                 lv_keep += 1
                 continue
-            r_['last_verified'] = d_.astimezone(
-                timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
+            r_['last_verified'] = canon_ts(d_)
             files.add(fn_)
             lv_set += 1
         inc_lv += lv_set
@@ -1320,17 +1329,25 @@ def main():
     # the field take it from `v`, the date a real read first confirmed that price; a row with
     # neither has never been verified and stays without one
     lv_seeded = 0
+    lv_norm = 0
     lv_touched = set()
     for fn_, d_ in chunks.items():
         for r_ in d_:
             if r_.get('last_verified'):
+                n_ = canon_ts(r_['last_verified'])
+                if n_ and n_ != r_['last_verified']:
+                    r_['last_verified'] = n_
+                    lv_norm += 1
+                    lv_touched.add(fn_)
                 continue
             if r_.get('v'):
-                r_['last_verified'] = r_['v']
+                r_['last_verified'] = canon_ts(r_['v']) or r_['v']
                 lv_seeded += 1
                 lv_touched.add(fn_)
     if lv_seeded:
         print('last_verified seeded from the price date on', lv_seeded, 'rows')
+    if lv_norm:
+        print('last_verified rewritten in the standard form on', lv_norm, 'rows')
     # availability this round: id -> True/False. A row is never deleted for being out of
     # stock: it keeps its last known price and gets av=0, so the card shows the sold-out
     # badge and the product page still opens.
@@ -1358,7 +1375,7 @@ def main():
     # confirmed today even though their price (and therefore `v`) did not move
     seen_ok = set(incoming_ok)
     lv_stamped = 0
-    _lv_now = now_iso()
+    _lv_now = canon_ts(now_iso())
     for rid, res in list(cres.items()):
         if rid not in rows:
             continue
