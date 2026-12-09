@@ -152,7 +152,8 @@ CLX_GARMENT = tuple(re.compile(_L + w + _R, re.I) for w in (
         'بدلة', 'طقم رياضي', 'عباية', 'عبايه', 'ملابس', 'دفاية'))
 CLX_BUNDLE = tuple(re.compile(_L + w, re.I) for w in (
     'pack of', 'bundle', 'set of')) + tuple(re.compile(w, re.I) for w in (
-        r'\(\s*[2-9]\s*\)', 'مجموعة', 'طقم', 'قطعت', 'عبوة من', 'عدد [2-9]'))
+        r'\(\s*[2-9]\s*\)', 'مجموعة', 'طقم', 'قطعت', 'عدد [2-9]',
+        r'عبوة من\s*(?:[2-9]|قطعت|اثن)'))
 
 
 def aud_of(row):
