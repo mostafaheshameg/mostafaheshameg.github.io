@@ -118,13 +118,13 @@ STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b'
           'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire', 'spinneys',
           'carrefour', 'kenzz', 'raneen', 'ariika', 'o2morny', 'fathyibrahim',
           'wayupsports', 'inyourshoe', 'intersport', 'alsharif', 'puma', 'mazaya',
-          'adidas', 'ofive')
+          'adidas', 'ofive', 'townteam', 'fresh')
 # the letter a store's generated row id starts with, when it is not just the first letter
 STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz', 'raneen': 'rn',
                 'ariika': 'ar', 'o2morny': 'o2', 'fathyibrahim': 'fb',
                 'wayupsports': 'wu', 'inyourshoe': 'iy',
                 'intersport': 'is', 'alsharif': 'al', 'puma': 'pu', 'mazaya': 'mz',
-                'adidas': 'ad', 'ofive': 'of'}
+                'adidas': 'ad', 'ofive': 'of', 'townteam': 'tt', 'fresh': 'fr'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
 # who a product is for. Only words the store itself prints in the title or the URL slug
@@ -2183,7 +2183,9 @@ def main():
              'puma': ('بوما', 'https://eg.puma.com', '#111827'),
              'mazaya': ('مزايا', 'https://mazaya.eg', '#be185d'),
              'adidas': ('أديداس', 'https://www.adidas.com.eg', '#0f172a'),
-             'ofive': ("O'five", 'https://ofiveegypt.com', '#0ea5e9')}
+             'ofive': ("O'five", 'https://ofiveegypt.com', '#0ea5e9'),
+             'townteam': ('تاون تيم', 'https://townteam.com', '#1e293b'),
+             'fresh': ('فريش إلكتريك', 'https://fresh.com.eg', '#059669')}
     stores_out = []
     for s_ in sorted(store):
         m_ = dict(known.get(s_) or {})
