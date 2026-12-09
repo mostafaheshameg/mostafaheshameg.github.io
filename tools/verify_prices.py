@@ -204,6 +204,12 @@ LD_DYN = set()
 # nothing, and a product the endpoint no longer returns counts as gone only on the second round
 # that also cannot find it.
 RANEEN_BUDGET = int(os.environ.get('LAQTA_RANEEN_BUDGET', '1200'))
+# a row whose price was copied off somebody else's listing (el72ha, forsadeals) is not a price
+# we can stand behind: one of those came in at a third of the real price. The store's own page
+# decides the row or the row leaves the catalogue. Each round tries the own page for up to this
+# many of them, inside a slice of the round's time, before the rest are held out.
+SRC_RESTORE = int(os.environ.get('LAQTA_SRC_RESTORE', '40'))
+SRC_RESTORE_SECS = float(os.environ.get('LAQTA_SRC_RESTORE_SECS', '120'))
 RANEEN_BATCH = int(os.environ.get('LAQTA_RANEEN_BATCH', '60'))
 RANEEN_API = os.environ.get('LAQTA_RANEEN_API',
                             'https://www.raneen.com/rest/ar/V1/products-render-info')
@@ -219,6 +225,57 @@ NEW_PROBE_RETRY_DAYS = float(os.environ.get('LAQTA_NEW_PROBE_RETRY_DAYS', '7'))
 def ld_store(store):
     """True when this store is read through its page's structured product offers."""
     return store in LD or store in LD_DYN
+
+
+def url_host(url):
+    """The bare host of a url, without www, or '' when it carries none."""
+    try:
+        net = urllib.parse.urlparse(str(url or '').strip()).netloc.lower()
+    except Exception:
+        return ''
+    if ':' in net:
+        net = net.split(':')[0]
+    return net[4:] if net.startswith('www.') else net
+
+
+def own_hosts(rows):
+    """{store: every host its own product links use}. A price may only come from one of them."""
+    cnt = collections.defaultdict(set)
+    for _f, _r in rows.values():
+        h = url_host(_r.get('u'))
+        if h:
+            cnt[_r.get('s')].add(h)
+    return dict(cnt)
+
+
+def bad_hosts(rows, own):
+    """Hosts that only ever appear as the page a price was copied from, never as a store's own
+    product link, and that serve that role for three stores or more: somebody else's listing."""
+    seen = collections.defaultdict(set)
+    for _f, _r in rows.values():
+        h = url_host(_r.get('src_page'))
+        if h and h != url_host(_r.get('u')):
+            seen[h].add(_r.get('s'))
+    known = set()
+    for hs in own.values():
+        known |= hs
+    return set(h for h, ss in seen.items() if len(ss) >= 3 and h not in known)
+
+
+OWN_HOSTS = {}
+BAD_HOSTS = set()
+
+
+def offsite(store, url):
+    """True when this url is not the store's own page, so nothing on it is evidence about the
+    store's price. An unknown store (no rows yet) is not blocked: there is nothing to compare."""
+    h = url_host(url)
+    if not h:
+        return True
+    if h in BAD_HOSTS:
+        return True
+    known = OWN_HOSTS.get(store)
+    return bool(known) and h not in known
 
 
 def raneen_key(url):
@@ -2787,9 +2844,86 @@ def main():
         chunks[c['f']] = d
         for r in d:
             rows[r['id']] = (c['f'], r)
+    # rows an intermediary priced that left the catalogue in an earlier round wait in
+    # src_hold.json. Each round tries their own page again, and one that states a price is
+    # written back through the same incoming path every other reader uses, so it returns to the
+    # catalogue as an ordinary row with the store's own price and no src.
+    _hold_path = os.path.join(APP, 'src_hold.json')
+    try:
+        _hold = json.load(open(_hold_path, encoding='utf-8'))
+        if not isinstance(_hold, dict):
+            _hold = {}
+    except Exception:
+        _hold = {}
+    if _hold:
+        try:
+            _no_read = bool(json.load(open(os.environ.get(
+                'LAQTA_CACHE', '/tmp/laqta_verify_cache.json'), encoding='utf-8')).get('no_read'))
+        except Exception:
+            _no_read = False
+        _own = own_hosts(rows)
+        _bad = bad_hosts(rows, _own)
+        _tried = 0
+        _back = []
+        _stop = time.time() + SRC_RESTORE_SECS
+        for _rid, _h in list(_hold.items()):
+            if _rid in rows:
+                _hold.pop(_rid, None)      # already back in the catalogue: nothing to restore
+                continue
+            if _tried >= SRC_RESTORE or time.time() > _stop or _no_read:
+                break
+            _u = str(_h.get('u') or '').strip()
+            _hh = url_host(_u)
+            if not _hh or _hh in _bad:
+                continue
+            _tried += 1
+            time.sleep(MIN_GAP)
+            _b, _c = fetch(_u)
+            _p = None
+            if _c == 200 and not is_challenge(_b):
+                _p = ld_price(_b, _u, float(_h.get('p') or 0))
+            if not _p:
+                continue
+            _row = {'id': _rid, 't': _h.get('t') or '', 'p': _p, 'c': _h.get('c') or '',
+                    's': _h.get('s') or '', 'u': _u, 'v': now_iso(),
+                    'last_verified': now_iso(), 'img': _h.get('img') or ''}
+            if _h.get('type'):
+                _row['type'] = _h['type']
+            _back.append(_row)
+            _hold.pop(_rid, None)
+        if _back:
+            _inc = os.path.join(APP, 'incoming')
+            os.makedirs(_inc, exist_ok=True)
+            json.dump({'mode': 'upsert', 'label': 'srcrestore', 'allow_blocked': True,
+                       'rows': _back},
+                      open(os.path.join(_inc, 'src_restore.json'), 'w', encoding='utf-8'),
+                      ensure_ascii=False)
+            print('source restore: %d rows read from their own page are coming back' % len(_back))
+        try:
+            json.dump(_hold, open(_hold_path, 'w', encoding='utf-8'), ensure_ascii=False,
+                      separators=(',', ':'))
+        except Exception as e:
+            print('src hold file not written:', e)
+        print('source restore: %d held rows tried, %d still held' % (_tried, len(_hold)))
     incoming_files, incoming_rows, incoming_ok, incoming_lv, incoming_dead = ingest_incoming(
         man, chunks, rows)
     loaded = len(rows)
+    global OWN_HOSTS, BAD_HOSTS
+    OWN_HOSTS = own_hosts(rows)
+    BAD_HOSTS = bad_hosts(rows, OWN_HOSTS)
+    src_held = collections.OrderedDict()
+    _bys = collections.defaultdict(list)
+    for _rid, (_fn, _r) in rows.items():
+        if not str(_r.get('src') or '').strip():
+            continue
+        _h = url_host(_r.get('src_page'))
+        if _h and _h != url_host(_r.get('u')):
+            _bys[str(_r.get('s'))].append(_rid)
+    # the biggest group is tried first, so a store that answers gets its rows back before the
+    # round's slice runs out
+    for _s_ in sorted(_bys, key=lambda k: (-len(_bys[k]), k)):
+        for _rid in _bys[_s_]:
+            src_held[_rid] = rows[_rid]
     # a store whose page no longer states the price we hold: its rows keep their place in the
     # catalogue but lose the discount claim, because the sale we recorded has ended and there is
     # no reader there we can trust yet. The same treatment as any other unconfirmed price.
@@ -3065,6 +3199,62 @@ def main():
             except Exception:
                 pass
     deadline = reading_deadline(cache)
+    # the rows an intermediary priced: try each one's own page. A row whose store page states a
+    # price goes back to being an ordinary row, with the store's own price and no src; the rest
+    # leave the catalogue and wait in src_hold.json for a round that can reach them. A wrong
+    # price is worse than a product that is missing.
+    src_cleared = set()
+    src_back = 0
+    src_out = []
+    if src_held:
+        _stop = min(deadline, time.time() + SRC_RESTORE_SECS)
+        _tried = 0
+        for _rid, (_fn, _r) in src_held.items():
+            if _tried >= SRC_RESTORE or time.time() > _stop or NO_READ:
+                src_out.append(_rid)
+                continue
+            if offsite(_r.get('s'), _r.get('u')):
+                src_out.append(_rid)
+                continue
+            _tried += 1
+            time.sleep(MIN_GAP)
+            _b, _c = fetch(_r['u'])
+            _p = None
+            if _c == 200 and not is_challenge(_b):
+                _p = ld_price(_b, _r['u'], float(_r.get('p') or 0))
+            if not _p:
+                src_out.append(_rid)
+                continue
+            _r.pop('src', None)
+            _r.pop('src_page', None)
+            if _r.get('s') not in UV_STORES:
+                _r.pop('price_unverified', None)
+            src_cleared.add(_fn)
+            src_back += 1
+            if abs(float(_p) - float(_r.get('p') or 0)) >= 0.5:
+                cres[_rid] = ['changed', _p]
+            else:
+                cres[_rid] = ['same']
+        if src_out:
+            removals += src_out
+            _hp = os.path.join(APP, 'src_hold.json')
+            try:
+                _hold = json.load(open(_hp, encoding='utf-8'))
+                if not isinstance(_hold, dict):
+                    _hold = {}
+            except Exception:
+                _hold = {}
+            for _rid in src_out:
+                _h = dict(src_held[_rid][1])
+                _h['held_at'] = now_iso()
+                _hold[_rid] = _h
+            try:
+                json.dump(_hold, open(_hp, 'w', encoding='utf-8'), ensure_ascii=False,
+                          separators=(',', ':'))
+            except Exception as e:
+                print('src hold file not written:', e)
+        print('intermediary-priced rows: %d tried on the store page, %d confirmed, %d held out'
+              % (_tried, src_back, len(src_out)))
     lock = threading.Lock()
     # rows whose price really came back from the store this round. Only these can confirm a
     # price, and only they may be given a date when they had none.
@@ -3118,6 +3308,12 @@ def main():
             gap = time.time() - last
             if gap < MIN_GAP:
                 time.sleep(MIN_GAP - gap)
+            if offsite(store, r.get('u')):
+                # the link is not on the store's own site: nothing it says is a price of ours
+                st['r_offsite'] += 1
+                with lock:
+                    cres[r['id']] = ['blocked']
+                continue
             body, code = fetch(r['u'])
             last = time.time()
             st['checked'] += 1
@@ -3647,7 +3843,8 @@ def main():
             return False
 
     if (not changes and not removals and not av_changed and not incoming_rows
-            and not v_stamped and not seen_written and not lv_seeded and not lv_stamped):
+            and not v_stamped and not seen_written and not lv_seeded and not lv_stamped
+            and not src_cleared):
         # the round writes nothing, but the product page's small index must exist even on a
         # quiet first round after this shipped, so it is built when it is missing
         if not [f_ for f_ in os.listdir(CH) if f_.startswith('index-lite-') and f_.endswith('.json')]:
@@ -3671,7 +3868,7 @@ def main():
         return 0
 
     ts = now_iso()
-    touched = set()
+    touched = set(src_cleared)
     for ch in changes:
         fn, r = rows[ch['id']]
         r['p'] = ch['new']
