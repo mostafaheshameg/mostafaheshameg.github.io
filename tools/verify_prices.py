@@ -795,6 +795,7 @@ def ingest_incoming(man, chunks, rows):
     accepted_all = set()
     inc_lv = 0
     inc_dead = 0
+    patches = []
     for name in sorted(os.listdir(inc_dir)):
         if not name.endswith('.json'):
             continue
@@ -814,6 +815,12 @@ def ingest_incoming(man, chunks, rows):
             # leaving a duplicate product behind
             remove_ids = [str(x).strip() for x in (items.get('remove') or []) if str(x).strip()]
             items = items.get('rows') or []
+        if isinstance(items, list) and items and all(
+                isinstance(x, dict) and x.get('id') and not x.get('t') for x in items):
+            # a backfill file carries id -> last_verified only, with no title and no price. It is
+            # held to the end of the round so it can also reach rows this same round created
+            patches.append((name, p_, items))
+            continue
         by_url = {}
         pref = ''
         for rid_, (fn_, r_) in rows.items():
@@ -1025,6 +1032,32 @@ def ingest_incoming(man, chunks, rows):
         else:
             print('incoming:', name, ok, 'rows merged,', dict(hard),
                   '- file kept so nothing is lost')
+    for name, p_, items in patches:
+        lv_set = 0
+        lv_keep = 0
+        lv_miss = 0
+        for it in items:
+            rid_ = str(it.get('id') or '').strip()
+            d_ = parse_ts(it.get('last_verified'))
+            hit = rows.get(rid_) if rid_ else None
+            if d_ is None or hit is None:
+                lv_miss += 1
+                continue
+            fn_, r_ = hit
+            cur = parse_ts(r_.get('last_verified'))
+            if cur is not None and cur >= d_:
+                # a row that already carries a stamp at least as fresh keeps it: a backfill
+                # must never make a newer check look older than it is
+                lv_keep += 1
+                continue
+            r_['last_verified'] = d_.astimezone(
+                timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
+            files.add(fn_)
+            lv_set += 1
+        inc_lv += lv_set
+        os.remove(p_)
+        print('incoming: last_verified patch %s set %d rows, kept %d newer stamps, %d ids not in '
+              'the catalogue' % (name, lv_set, lv_keep, lv_miss))
     return files, taken, accepted_all, inc_lv, inc_dead
 
 
