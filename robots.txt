@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://mostafaheshameg.github.io/sitemap.xml
+Sitemap: https://mostafaheshameg.github.io/apps/laqta/sitemap.xml
