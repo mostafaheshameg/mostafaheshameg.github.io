@@ -1,0 +1,386 @@
+{
+ "mode": "upsert",
+ "label": "browser-reader",
+ "rows": [
+  {
+   "id": "wo2cd7929b",
+   "t": "سي ليت أفتر صن سبراي مرطب 120 مل – ألوفيرا وهيالورونيك (See Lit After Sun)",
+   "p": 199.0,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d8%b3%d9%8a-%d9%84%d9%8a%d8%aa-%d8%a3%d9%81%d8%aa%d8%b1-%d8%b5%d9%86-%d8%b3%d8%a8%d8%b1%d8%a7%d9%8a-120-%d9%85%d9%84",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "woc7d4d0a9",
+   "t": "سي ليت صن سكرين لوشن SPF 50+ للحماية من أشعة UVA وUVB",
+   "p": 239.5,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d8%b3%d9%8a-%d9%84%d9%8a%d8%aa-%d8%b5%d9%86-%d8%b3%d9%83%d8%b1%d9%8a%d9%86-%d9%84%d9%88%d8%b4%d9%86-50-%d8%ac%d9%85",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "wof1ced56d",
+   "t": "سي ليت صن سكرين كريم جل SPF50+ مضاد للمعان للبشرة الدهنية والمختلطة 50 جم",
+   "p": 239.5,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d8%b3%d9%8a-%d9%84%d9%8a%d8%aa-%d8%b5%d9%86-%d8%b3%d9%83%d8%b1%d9%8a%d9%86-%d8%ac%d9%84-50-%d9%85%d9%84",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "wo3e663137",
+   "t": "سكين سايد فاونديشن بحمض الهيالورونيك – اللون المتوسط",
+   "p": 300.0,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d9%83%d8%b1%d9%8a%d9%85-%d8%a7%d9%84%d8%a3%d8%b3%d8%a7%d8%b3-%d8%a8%d8%ad%d9%85%d8%b6-%d8%a7%d9%84%d9%87%d9%8a%d8%a7%d9%84%d9%88%d8%b1%d9%88%d9%86%d9%8a%d9%83",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "wo1edf43d0",
+   "t": "سكين سايد فاونديشن بحمض الهيالورونيك – اللون الفاتح",
+   "p": 300.0,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d9%83%d8%b1%d9%8a%d9%85-%d8%a7%d9%84%d8%a3%d8%b3%d8%a7%d8%b3-%d8%a8%d8%ad%d9%85%d8%b6-%d8%a7%d9%84%d9%87%d9%8a%d8%a7%d9%84%d9%88%d8%b1%d9%88%d9%86%d9%8a%d9%83-%d8%a7%d9%84%d9%84%d9%88%d9%86-%d8%a7",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "woc4b30016",
+   "t": "سي ليت صن سكرين سبراي SPF 50+ مقاوم للماء 120 مل – لكل أنواع البشرة",
+   "p": 239.5,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d8%b3%d9%8a-%d9%84%d9%8a%d8%aa-%d8%b5%d9%86-%d8%b3%d9%83%d8%b1%d9%8a%d9%86-%d8%b3%d8%a8%d8%b1%d8%a7%d9%8a-120-%d9%85%d9%84",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "wo0213a919",
+   "t": "سي ليت إنتنس سيروم لتقليل الانتفاخ بالكافيين وEGCG – 30 مل",
+   "p": 239.5,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d8%b3%d9%8a-%d9%84%d9%8a%d8%aa-%d8%a7%d9%86%d8%aa%d9%86%d8%b3-%d8%b3%d9%8a%d8%b1%d9%88%d9%85-30%d9%85%d9%84",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "wo96645d01",
+   "t": "سي ليت إليكسير سيروم أرجيرلاين وQ10 – يستهدف علامات التقدم في السن الظاهرة – 30 مل",
+   "p": 239.5,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d8%b3%d9%8a-%d9%84%d9%8a%d8%aa-%d8%a5%d9%84%d9%8a%d9%83%d8%b3%d9%8a%d8%b1-%d8%b3%d9%8a%d8%b1%d9%88%d9%85-30-%d9%85%d9%84-%d8%b3%d9%8a%d8%b1%d9%88%d9%85-%d9%85%d8%b6%d8%a7%d8%af-%d9%84%d9%84%d8%aa",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "wo282b1131",
+   "t": "سي ليت فيتامين سي سيروم 5 في 1 لتفتيح وتوحيد مظهر البشرة – 30 مل",
+   "p": 239.5,
+   "c": "home",
+   "s": "beseha",
+   "u": "https://beseha.com/ar/product/%d8%b3%d9%8a-%d9%84%d9%8a%d8%aa-%d9%81%d9%8a%d8%aa%d8%a7%d9%85%d9%8a%d9%86-%d8%b3%d9%8a-%d8%b3%d9%8a%d8%b1%d9%88%d9%85-30-%d9%85%d9%84",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "na69745a92",
+   "t": "trendyol Anthracite Hooded Corded Fabric Knitted Pajama Set",
+   "p": 592.0,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/anthracite-hooded-corded-fabric-knitted-pajama-set/Z6C817394DC1D3869F142Z/p/?o=f455abaa0942ed0e",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "nbb4ca37db",
+   "t": "trendyol Black Plain Skater V-neck Skater/Belt Opening Sandy Midi Dress",
+   "p": 555.0,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/black-plain-skater-v-neck-skater-belt-opening-sandy-midi-dress/Z98737F32CDF3CC0E2755Z/p/?o=eab17cac40629a3e",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "nf6aeed3ae",
+   "t": "trendyol Black Plain Skater Boat Neck Mini Stretch Knitted Dress",
+   "p": 950.0,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/black-plain-skater-boat-neck-mini-stretch-knitted-dress/Z036407DFD0797DA1FD7EZ/p/?o=f6e3dda2c425834b",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "n9087eb52d",
+   "t": "Norelle Luxury Off White 100% Cotton Bathrobe for Men and Women – Soft Comfortable Unisex Bath Robe with Waist Belt, Elegant Cotton Dressing Gown, Home Bathrobe for After Shower, Bath, Spa, Hotel and Relaxation",
+   "p": 818.8,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/luxury-off-white-100-cotton-bathrobe-for-men-and-women-soft-comfortable-unisex-bath-robe-with-waist-belt-elegant-cotton-dressing-gown-home-bathrobe-for-after-shower-bath-spa-hotel-and-relaxation/Z5A15F0AD4F1EF1F7417DZ/p/?o=b2feca35b33ee9ad&pcl=%3Fpl%3DgAAAAABrGAno-VmTndsuA4xcbseT3mTA7gqyC9wLrOinKdy33ps-hRCFaoXYKXbDysB4AJMJ2tkJZlnIfcJ6cTBprH-nbtc4_b3Y6gP1kCLC_IKC1IWLH5WzbBSc6Ayn2Ktaah5w_LueFe-BzkPSiySn9zxLG0p2f56QbomsXegnf_VfV4MeDJhjDFLCuv44HVFKCptVEaS3gxEVWUSw8hHUS9AFLKkakQ6mu5doAhyyJguirIlxXLVlaKZmh83Tk-_GgllK-rBeOJ_a1jzptWYlbeu3D7ItlsMEqviXd3NAdQkopRRrcrCN6VYrYM_Y-lxEptZS5thWB2BpInGiARGyuN6qVMlxsUY1xketsaq1CgZnMy6r9of1osVzG_b4soBPPCZ1CkmQeQ8BbfLxlA_79tcBQFji4AOWLqWsogVcuCYEwoWdhfvzMhkNieexoaVS2xpWX_e98Ui1L5e6EBAwSiLJrjbWEcJFpQ_a_rgQ48_u3WlUr9A02CzjnjrT8qbmD3hvThawAL5zJXXfV0gvZciAi2p84OhwURVzBoJPIGuLne63Sb8c3spjM3kmFomCo4VaJTgw7r4D9OS3z_Tmb638BHXQBt0aZc5hVJqyvzp_1ltwZVbbjbyYJ8ZXosW0NY-KGyAs0VLfQRAvPROw0xELtXpr-GHLz33lHoBgPN1Ae53zb22BVzlig-Z-1Oiy-_vdYk0HS3tTNPaYfNJ--ziDDvGfcbUrj_GgEoTtc2K0lZRMj2RAK4df_fgExcpGIIglicy-DvzMyOR2plS4sYp3WlkMVkdpdKK9IJBWL4mxVujlZYxqrSGxNshuW4rbdqvdczRdLb8xm-w9qH_06pxT2kBdSQwvs61YnRekgBmFBNjMwGHG4G0cIIieeXJJteUvGYE0v4-QbvMWuVVaTv_vfdh3q9WiYNctp4MmCZwsB9d4jVT1XBufetXzORkrCG8sTvrP7uzskaAmJS5bvKjgJQo0jEXBdvog_fhYxTJAnjGCI8ZcmdA8jCf89vFi1cNn4Fi9QKVsOWI-RIjEPW1eYe3fSxl25MvrMEw4R2dXZfAPEi6j5eI6safI9SzEYAINzVIz%26ix%3D6",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "nba3636013",
+   "t": "trendyol Black Boat Neck A-Line/A-Line Maxi Knitted Evening & Graduation Dress",
+   "p": 1068.0,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/black-boat-neck-a-line-a-line-maxi-knitted-evening-graduation-dress/Z2D5F0251B331BEB26D69Z/p/?o=f5e9bbb73fe4331e",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "nf71e428b6",
+   "t": "trendyol Corded Beige Knitted Pajama Set",
+   "p": 651.0,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/corded-beige-knitted-pajama-set/Z27D40BA6CB45D742878DZ/p/?o=d38a19498f16733b",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "n976f6cce1",
+   "t": "trendyol Beige Short/Mini Wide Fit Flowing Detail Knitwear Dress",
+   "p": 749.0,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/beige-short-mini-wide-fit-flowing-detail-knitwear-dress/ZFD26B1263869B897B36BZ/p/?o=b3fba7633c6952fd",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "n477c74398",
+   "t": "Norelle Luxury Off White 100% Cotton Bathrobe for Men and Women – Soft Comfortable Unisex Bath Robe with Waist Belt, Elegant Cotton Dressing Gown, Home Bathrobe for After Shower, Bath, Spa, Hotel and Relaxation",
+   "p": 818.8,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/luxury-off-white-100-cotton-bathrobe-for-men-and-women-soft-comfortable-unisex-bath-robe-with-waist-belt-elegant-cotton-dressing-gown-home-bathrobe-for-after-shower-bath-spa-hotel-and-relaxation/Z9FE1EEB4B55E4E52B0CCZ/p/?o=a2924bab2fe4e94e&pcl=%3Fpl%3DgAAAAABrGAnoV7DtgGMOlv5rFLe_UX4UOaG2mJ4wohwtoG4pyEdTGMVeFvSk7LKUEaNZ_R8eM6ExbXiXfmWftwpxKL9z-qMw_En3i_UtLBylt-RtC0_awMj8bU35_N2VuOj2zFQSad6FDDFjD5gPc25uB4C57xhpAEtLB3b2B9WtO_qu7bsaKtgmfrGCvHPQncHSNS8E4getJNpJUzRC1fgzpt-uRJafhDTQtD_hxqpl71-0BfD32G2_5UKtdmu9s7XyKHL_0q1LjCsPGSAXlKibAq33RHWCuhZPM_ba1lwqbynEmkm0Cuglqc7masOnCD25h_XLVrnMl_1Kbq3Xu1LxxMPuzur0VVWzunIY2K6dzxI9l7xOdcZgC3GPU98IKqHmVRvBGA7cMgWFjp14l8KTss4_D8x7KgN17HKxiXbOamas441mFP2R-_ntUd2U3FGdD6dz3ElbmttZRcYCQg2PWA92vjBAYbiFpVsDCS4iLzMmYuLFRpJXk-tpCFsadev8qV5o5r8NTeCBnkCxM3KwOrAadEgADXOVATREti4L-9DYfCtH18AaFdo-5BhKsPRBz3RFpm5fIVU5GbdfCP5IQrD_U6O0u1Z-v_sPr94p304vEmPdSf8QT2t62JeSED6w7Kl_5zQ0KmPEUYVcpcGjRTHFUymYqk8qUdpqKUwgcnSPJsq6BMXaF6EraxofJBFLRdz6dNnNOKXCpXT8tjFHg8I0579mzj31cS3sYiQ9YvFZnU_W8JhT2mrcMA64mN2zPx-quWbWzq4u-GhYcfpRad8oLNhYOjb6DYUC4Jv0fku2cZQw1n-aBImQPPdEavmVWJYDgqRFINCBeD3IAhvkg3fUs7rZzKxv79GUkv4TJfYHcnjPJJtyO7CdXpjoAPvgjSDidFAbBoub16VdLvYz-7CdS9TkYZatmd4ZK8ZppQwkCklQZK7R1YdJ_L1IteRKduT5JBUzKrwDMz6fIZ6uhgPbMsTH4u0knF3WnokKjtagIxRvkdVhn3hrdL3CBt-3X_L0Z0VOovn3N9QqevVPfzlo9s027suwVfO6-5yj0r9vmWOt_SYxIY9ymW7GjqKmQzPjrfbf%26ix%3D23",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "n1397f8c62",
+   "t": "Ring Light, LED Selfie Light for Phone with 3 Lighting Modes, Portable Ring Light for Selfies, Makeup, TikTok, Live Streaming, Zoom Conferences, Rechargeable for Phone, iPad, Camera, and Laptop",
+   "p": 179.0,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-en/ring-light-led-selfie-light-for-phone-with-3-lighting-modes-portable-ring-light-for-selfies-makeup-tiktok-live-streaming-zoom-conferences-rechargeable-for-phone-ipad-camera-and-laptop/ZF05B61A8255713034501Z/p/?o=c1f9b9fa8abf77cd",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2bb426f5ce",
+   "t": "ديفيا جراب ظهر لهاتف أيفون 15 بلس & 14 بلس مغناطيسي Coolplay Series (6.7) - C1",
+   "p": 99.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-back-cover-for-iphone-15-plus-14-plus-coolplay-series-magnetic-case-6-7-c1.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2b23677d39",
+   "t": "ديفيا جراب ظهرلهاتف أيفون 14 / 13 مغناطيسي Coolplay Series (6.1) - C4",
+   "p": 99.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-back-cover-for-iphone-14-13-coolplay-series-magnetic-case-6-1-c4.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2b3b0ae735",
+   "t": "ديفيا جراب ظهر لهاتف أيفون 14 / 13 مغناطيسي Coolplay Series (6.1) - C5",
+   "p": 99.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-back-cover-for-iphone-14-13-coolplay-series-magnetic-case-6-1-c5.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2bff460571",
+   "t": "ديفيا جراب ظهر لهاتف أيفون 14 / 13 مغناطيسي Coolplay Series (6.1) - C7",
+   "p": 99.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-back-cover-for-iphone-14-13-coolplay-series-magnetic-case-6-1-c7.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2b0813c168",
+   "t": "ديفيا جراب ظهر لهاتف أيفون 14 برو ماكس مغناطيسي Coolplay Series (6.7) - C7",
+   "p": 99.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-back-cover-coolplay-series-magnetic-case-for-iphone-14-pro-max-6-7-c7.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2b893d1443",
+   "t": "ايمو جراب ظهر لهاتف أيفون 16 برو ماكس مع Magsafe - أسود",
+   "p": 299.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/aimo-yind-series-back-cover-for-iphone-16-pro-max-with-magsafe-black.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2bed9bb72a",
+   "t": "ليتو واقي شاشة خصوصية بوضوح D+ زجاج مقوى لأيفون 16 برو ماكس",
+   "p": 299.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/lito-privacy-screen-protector-d-clear-tempered-glass-for-iphone-16-pro-max.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2b1f8b1646",
+   "t": "ديفيا ريبل جراب ظهر لهاتف أيفون 16 مغناطيسي Shockproof (6.1) - أسود",
+   "p": 299.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-ripple-magnetic-shockproof-case-for-i-phone-16-6-1-black.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2b0a690219",
+   "t": "ديفيا ريبل جراب ظهر لهاتف أيفون 16 مغناطيسي Shockproof (6.1) - أزرق",
+   "p": 299.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-ripple-magnetic-shockproof-case-for-i-phone-16-6-1-blue.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "2bc4784ac9",
+   "t": "ديفيا سوار رياضي Deluxe مقاس 44 مم - أزرق غامق",
+   "p": 99.0,
+   "c": "phones",
+   "s": "2b",
+   "u": "https://2b.com.eg/ar/devia-deluxe-strap-sport-band-44mm-midnight-blue.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "j14ad28f5",
+   "t": "Defacto Woman Slim Fit Halter Collar Sleeveless Tank Top",
+   "p": 139.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-woman-slim-fit-halter-collar-sleeveless-tank-top-133947175.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "jd2476cb5",
+   "t": "Defacto Woman Special Collection Denim - Black",
+   "p": 231.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-woman-special-collection-denim-black-134592556.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "j923d50c9",
+   "t": "Defacto تيشيرت نسائي بأكمام طويلة ورقبة دائرية من ديفاكتو - لون كاكي فاتح",
+   "p": 189.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-woman-crew-neck-fitted-long-sleeve-t-shirt-lt.khaki-134090826.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "j86e4dc5b",
+   "t": "Defacto ديفاكتو وومان يونغ نيتيد - أوف وايت",
+   "p": 191.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-woman-young-knitted-off-white-134563648.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "j0fa83871",
+   "t": "Defacto Woman Special Collection Denim - Black",
+   "p": 148.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-woman-special-collection-denim-black-134387892.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "jf17a73ce",
+   "t": "Defacto مجموعة ديفاكتو النسائية الخاصة من الدنيم - دي. بلو",
+   "p": 200.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-woman-special-collection-denim-d.blue-134592476.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "h8f567cdea",
+   "t": "Colins بنطلون حريمي - Maramika Wash - أزرق غامق",
+   "p": 489.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/colins-womens-pants-maramika-wash-dark-blue-134692984.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "j14406fa1",
+   "t": "Defacto بنطلون ديفاكتو ستاندارت فيت للنساء - كاكي فاتح",
+   "p": 208.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-woman-standart-fit-trousers-lt.khaki-134085629.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "jfe4c9ec5",
+   "t": "Defacto كنزة صوفية محبوكة بأكمام قصيرة ورقبة دائرية وقصة عادية",
+   "p": 273.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-regular-fit-crew-neck-short-sleeve-knit-sweater-134087401.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  },
+  {
+   "id": "jea7651b7",
+   "t": "Defacto تيشيرت ديفاكتو مان ضيق بقصة ضيقة وأكمام قصيرة محبوك",
+   "p": 123.0,
+   "c": "fashion",
+   "s": "jumia",
+   "u": "https://www.jumia.com.eg/ar/defacto-man-slim-fit-short-sleeve-knitted-t-shirt-130154047.html",
+   "v": "2026-12-09T18:57:33Z",
+   "last_verified": "2026-12-09T18:57:33Z"
+  }
+ ]
+}

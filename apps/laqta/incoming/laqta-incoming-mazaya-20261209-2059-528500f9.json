@@ -1,0 +1,296 @@
+{
+ "mode": "upsert",
+ "label": "mazaya-own-pages",
+ "rows": [
+  {
+   "id": "mz41b2c9b5",
+   "t": "Iced Cologne 60 Ml من مزايا",
+   "p": 7800.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/y-iced-cologne",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz8815cb72",
+   "t": "Uomo Born In Roma Eau De Toilette – 50ml من مزايا",
+   "p": 6700.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/uomo-born-in-roma-eau-de-toilette",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mzae27f609",
+   "t": "Sì Passione Eau De Parfum Intense 50 Ml من مزايا",
+   "p": 9600.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/si-passione-eau-de-parfum-intense",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz062102dd",
+   "t": "Libre Edp Intense Refill 100ml من مزايا",
+   "p": 7200.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/libre-edp-intense-refill-100ml",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz728b1cf3",
+   "t": "Armani Code Le Parfum 75 Ml من مزايا",
+   "p": 9800.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/armani-code-parfum",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz7f4d4ba1",
+   "t": "Uomo Born In Roma Yellow Dream Eau De Toilette 100 Ml من مزايا",
+   "p": 7900.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/uomo-born-in-roma-yellow-dream-eau-de-toilette",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mzf64fe460",
+   "t": "Guess Originals Type 3 Edp 100ml من مزايا",
+   "p": 5992.5,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/guess-originals-type-3",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mzfa95deb5",
+   "t": "Stronger With You Parfum 100 Ml من مزايا",
+   "p": 8300.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/stronger-with-you-parfum",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz17edfff1",
+   "t": "Gentleman Society Edp 100ml من مزايا",
+   "p": 8535.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/gentleman-society-edp-100ml",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mzb7f2403b",
+   "t": "1 Million Elixir Parfum Intense For Men 100ml من مزايا",
+   "p": 8500.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/1-million-elixir-parfum-intense-for-men-100ml",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz90d59021",
+   "t": "The One Man Edp Intense 100 Ml من مزايا",
+   "p": 9200.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/the-one-man-edp-intense",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz0c791de8",
+   "t": "Patchouli Wood Eau De Parfum 100 Ml من مزايا",
+   "p": 9335.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/patchouli-wood-eau-de-parfum12",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz1dde0fb9",
+   "t": "Myslf Labsolu 100 Ml من مزايا",
+   "p": 9700.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/myslf-labsolu",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mzf7818221",
+   "t": "Pour Femme Edp 100ml من مزايا",
+   "p": 10400.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/pour-femme-edp-100ml",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz38fb21cf",
+   "t": "Gucci Flora Gorgeous Intense Eau De Parfum 100ml من مزايا",
+   "p": 12000.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/gucci-flora-gorgeous-intense-eau-de-parfum-100ml",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz83fde9c6",
+   "t": "Unbelieva Brow Micro Tatouage من مزايا",
+   "p": 685.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/unbelieva-brow-micro-tatouage",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz2eae10c0",
+   "t": "Healthy Mix Serum Foundation 51.2. من مزايا",
+   "p": 974.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/healthy-mix-serum-foundation",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz8e794e0f",
+   "t": "Mon Bourjois Roex Edp 100 Ml Iv من مزايا",
+   "p": 1260.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/mon-bourjois-roex-edp-100-ml-iv",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mza0b02fbc",
+   "t": "Police Passion For Women 100 Ml من مزايا",
+   "p": 1450.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/police-passion-for-women",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz965de37b",
+   "t": "Evoke Silver Edition Female Eau De Parfum 75 Ml من مزايا",
+   "p": 2400.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/ajmal-evoke-silver-edition-female12",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mzfb5c7f38",
+   "t": "Loveshine Candy Glow Balm 5b من مزايا",
+   "p": 2781.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/loveshine-candy-glow",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz649a5571",
+   "t": "Aurum Eau De Parfum 75 Ml من مزايا",
+   "p": 3005.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/ajmal-aurum12",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz7ff14bf8",
+   "t": "Ysl All Hours Glow Foundation Ln,9 من مزايا",
+   "p": 3708.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/ysl-all-hours-glow-foundation",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mzea75589b",
+   "t": "Men’s London Eau De Toilette من مزايا",
+   "p": 4500.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/burberry-london246123455-html12",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz4dc07ee9",
+   "t": "Weekend Women Eau De Parfum من مزايا",
+   "p": 5250.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/burberry-weedend-for-woman12",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz505475ce",
+   "t": "Gentleman Society Sport Eau De Parfum For Men 60 Ml من مزايا",
+   "p": 7940.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/gentleman-society-sport-eau-de-parfum-for-men",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz0cc93267",
+   "t": "Paradigme Eau De Parfum 50 Ml من مزايا",
+   "p": 8900.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/paradigme-eau-de-parfum",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mz2fe4a2fd",
+   "t": "Ga New Code Edt V 125 Ml من مزايا",
+   "p": 6500.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/ga-new-code-edt-v",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  },
+  {
+   "id": "mzba4a4502",
+   "t": "Paradoxe Eau De Parfum Intense 50 Ml من مزايا",
+   "p": 9900.0,
+   "c": "beauty",
+   "s": "mazaya",
+   "u": "https://mazaya.eg/en/paradoxe-eau-de-parfum-intense",
+   "v": "2026-12-09T18:59:11Z",
+   "last_verified": "2026-12-09T18:59:11Z"
+  }
+ ]
+}
