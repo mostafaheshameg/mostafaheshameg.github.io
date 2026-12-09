@@ -1,7 +1,7 @@
 {
  "kind": "sweep",
  "mode": "upsert",
- "label": "2b-new-products-20261209-2316",
+ "label": "2b-new-products-20261209-2319",
  "rows": [
   {
    "t": "حجز مسبق فيفو V80 - رامات 8 جيجا بايت - 256 جيجا بايت - برتقالي",
@@ -3589,15 +3589,6 @@
    "last_verified": "2026-12-09T23:16:00+02:00",
    "o": 5979,
    "img": "https://2b.com.eg/media/catalog/product/cache/45bcba66b667d1ca52af48b101a5f0cb/h/p/hp4b1-3.jpg"
-  },
-  {
-   "t": "سوني WH-CH530 سماعة رأس لاسلكية مع ميكروفون - أزرق",
-   "p": 1000000,
-   "c": "phones",
-   "s": "2b",
-   "u": "https://2b.com.eg/ar/sony-wh-ch530-wireless-headphones-with-microphone-blue.html",
-   "last_verified": "2026-12-09T23:16:00+02:00",
-   "img": "https://2b.com.eg/media/catalog/product/cache/45bcba66b667d1ca52af48b101a5f0cb/h/p/hpl34-2.jpg"
   },
   {
    "t": "لوجيتك H390 سماعة رأس USB - أسود",
