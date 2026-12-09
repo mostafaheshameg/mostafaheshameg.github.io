@@ -156,10 +156,19 @@ LD = ('kenzz', 'shorouk', 'spinneys', 'fresh', 'dreami', 'hedomb',
       # stores whose product links carry Arabic in the path: the page answered 400 until the
       # url was percent-encoded, and these are the ones that then read cleanly row after row
       'abohei', 'activ', 'aliafa', 'ave', 'blanka', 'blushy', 'bookbu', 'cobran',
-      'egbook', 'fathyibrahim', 'goudy', 'hindam', 'juwaye', 'kendas', 'khyoot', 'leilac')
+      'egbook', 'fathyibrahim', 'goudy', 'hindam', 'juwaye', 'kendas', 'khyoot', 'leilac',
+      # the stores the fast 299-store probe called blocked. Read at the pipeline's own pace they
+      # answer normally, and these are the ones that then matched the price we hold on every row
+      # tried. A store whose pages are really behind a wall stays out: the round records it as
+      # blocked and writes nothing from it.
+      'rgbmer', 'ecadra', 'ofive', 'bahgat', 'caesar', 'ariika',
+      'townteam', 'jimmyk', 'biblio', 'alsharif', 'kaicol', 'achill',
+      'laview', 'imzaeg', 'carina', 'catch', 'o2morny', 'atumsa',
+      'havvad', 'leonwe', 'alamki', 'anu', 'hippoc', 'brainy',
+      'clovew', 'chilli')
 # how many rows the JSON-LD stores get per round. They are read after the direct stores and
 # never take a row out of their queue
-LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '220'))
+LD_BUDGET = int(os.environ.get('LAQTA_LD_BUDGET', '300'))
 
 # «خصم إضافي 10%» is a second, separate discount some stores stack on top of the main one.
 # It lives in its own row field (`extra`), it never touches pct, and it never moves a row
@@ -1901,6 +1910,18 @@ def main():
     incoming_files, incoming_rows, incoming_ok, incoming_lv, incoming_dead = ingest_incoming(
         man, chunks, rows)
     loaded = len(rows)
+    # a store whose page no longer states the price we hold: its rows keep their place in the
+    # catalogue but lose the discount claim, because the sale we recorded has ended and there is
+    # no reader there we can trust yet. The same treatment as any other unconfirmed price.
+    UV_STORES = ('mazaya',)
+    uv_marked = 0
+    for f_, r_ in rows.values():
+        if r_.get('s') in UV_STORES and not r_.get('price_unverified'):
+            r_['price_unverified'] = True
+            uv_marked += 1
+    if uv_marked:
+        print('price_unverified set on', uv_marked, 'rows of stores we cannot confirm:',
+              ', '.join(UV_STORES))
     # Amazon is read by its own hourly trickle (apps/laqta/tools/amazon_trickle.py) because
     # amazon.eg 503s the runner on bursts. That script no longer writes the catalogue: it
     # drops what it read into amz_deltas.json and this script stays the only writer, so the
@@ -2068,10 +2089,16 @@ def main():
                 cand[s_].append(r)
             else:
                 rest[s_].append(r)
-        q = max(2, LD_BUDGET // len(LD))
+        # each store's slice is in proportion to the rows it still has to read, with a floor of
+        # two so a small store still gets its turn and a cap so one big store cannot take the
+        # whole slice. A store that is read through the day keeps a steady share.
+        tot = sum(len(cand.get(s_) or ()) + len(rest.get(s_) or ()) for s_ in LD) or 1
+        cap = max(4, LD_BUDGET // 4)
         ld_jobs = []
         for store in LD:
             mine = cand.get(store) or []
+            n_store = len(mine) + len(rest.get(store) or ())
+            q = max(2, min(int(round(LD_BUDGET * n_store / float(tot))), cap))
             mine.sort(key=lambda r: (-(r.get('pct') or 0), -float(r.get('p') or 0)))
             take = mine[:q]
             # a store with no discounted row left still gets its turn: the rest of its rows
