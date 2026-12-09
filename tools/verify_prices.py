@@ -58,6 +58,21 @@ AMZ_UNCONFIRMED_H = float(os.environ.get('LAQTA_AMZ_UNCONFIRMED_H', '72'))
 # the deepest discount the app can show. Above this the badge reads as -100% / -97%, which a
 # shopper takes for a bug on the card, so the row is refused instead of displayed
 DISC_MAX = int(os.environ.get('LAQTA_DISC_MAX', '95'))
+# a row nobody has re-checked for this long is not shown: it leaves the search index and the
+# deals feed until a read confirms its link and price again
+VALID_DAYS = float(os.environ.get('LAQTA_VALID_DAYS', '14'))
+# stores we can never open again: a dead amazon link is worse than a missing product, so their
+# rows are dropped instead of shown unverified. The one way back in is a permitted aggregator
+# (forsadeals) that publishes an amazon.eg link and the price it advertises: those rows carry
+# src=forsadeals, they are marked price_unverified, and the app shows «سعر معلن» under them
+# instead of a discount we cannot stand behind. Rows from the old trickle carry no src.
+BLOCKED_STORES = ('amazon',)
+AGG_SRC = 'forsadeals'
+
+
+def from_agg(r):
+    """True when this row came from the permitted aggregator rather than our own reading."""
+    return str(r.get('src') or '').strip().lower() == AGG_SRC
 # one worker per store: each store keeps its own 2.5 s pacing, so a slow or blocked store
 # only costs its own time instead of holding up the whole round
 WORKERS = int(os.environ.get('LAQTA_WORKERS', '6'))
@@ -66,7 +81,7 @@ PAUSE = {'jumia': os.environ.get('LAQTA_JUMIA_PAUSE_UNTIL', '2026-12-08T12:15:00
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'amazon', 'hyperone')
+DIRECT = ('cairosales', 'btech', 'rayashop', 'dream2000', 'hyperone')
 
 # «خصم إضافي 10%» is a second, separate discount some stores stack on top of the main one.
 # It lives in its own row field (`extra`), it never touches pct, and it never moves a row
@@ -103,6 +118,34 @@ AUD_WORDS = (
 )
 AUD_UNISEX = re.compile(r'unisex|للجنسين', re.I)
 AUD_KEYS = ('men', 'women', 'kids', 'none')
+# a row that must not sit in the clothing section or the outfit pool even when the store files
+# it under fashion or kids: underwear, socks, sleepwear, swimwear, and multi-packs. The words
+# are the studio's own list. A bundle pattern only fires on a title that also names a garment,
+# so «طقم حبر» and «طقم سماعات» keep their place. The row itself stays in the catalogue.
+_L = r'(?:^|[^a-z0-9])'
+_R = r'(?:s|es)?(?:[^a-z0-9]|$)'
+CLX_UNDER = tuple(re.compile(_L + w + _R, re.I) for w in (
+    'under ?pants', 'underpants', 'underwear', 'boxers?', 'briefs', 'trunks', 'socks?',
+    'singlet', 'undershirt', 'thermal', 'pyjamas?', 'pajamas?', 'nightwear', 'swimwear',
+    'swimsuit', 'bikini', 'bra', 'lingerie')) + tuple(re.compile(w, re.I) for w in (
+    'بوكسر', 'كلسون', 'ملابس داخلية', 'لبس داخلي', 'شرابات', 'شراب', 'فانلة داخلية',
+    'بيجامة', 'بيجامه', 'بيجاما', 'مايوه', 'بكيني', 'حمالة صدر', 'سوتيان', 'ملابس سباحة',
+    'ملابس السباحة'))
+CLX_GARMENT = tuple(re.compile(_L + w + _R, re.I) for w in (
+    't-?shirts?', 'tshirts?', 'tees?', 'shirts?', 'blouses?', 'tops?', 'sweatshirts?',
+    'hoodies?', 'sweaters?', 'pullovers?', 'polos?', 'pants?', 'trousers?', 'jeans?',
+    'shorts?', 'skirts?', 'dress(?:es)?', 'jackets?', 'coats?', 'blazers?', 'cardigans?',
+    'leggings?', 'tunic', 'jumpsuit', 'tracksuit', 'pyjamas?', 'pajamas?', 'romper',
+    'bodysuit', 'vest', 'sweatpants?', 'joggers?', 'suit', 'uniform', 'abaya', 'kaftan'
+    )) + tuple(
+    re.compile(w, re.I) for w in (
+        'تيشيرت', 'تي شيرت', 'تشيرت', 'قميص', 'بلوزة', 'بلوز', 'توب', 'سويت شيرت', 'هودي',
+        'بلوفر', 'تريكو', 'بنطلون', 'بنطال', 'جينز', 'شورت', 'جيبة', 'جيب', 'تنورة', 'تنوره',
+        'فستان', 'جاكيت', 'كارديجان', 'بالطو', 'معطف', 'بليزر', 'ليجن', 'تونيك', 'سالوبيت',
+        'بدلة', 'طقم رياضي', 'عباية', 'عبايه', 'ملابس', 'دفاية'))
+CLX_BUNDLE = tuple(re.compile(_L + w, re.I) for w in (
+    'pack of', 'bundle', 'set of')) + tuple(re.compile(w, re.I) for w in (
+        r'\(\s*[2-9]\s*\)', 'مجموعة', 'طقم', 'قطعت', 'عبوة من', 'عدد [2-9]'))
 
 
 def aud_of(row):
@@ -207,6 +250,24 @@ GROUP_WORDS = {
 }
 GROUP_CLASHES = (('ink', 'printer'), ('battery', 'charger'))
 GROUP_MAX_SPREAD = None     # type rule only: a wide gap between two stores is a real offer, not a wrong match
+
+
+def clx_of(row):
+    """True when the row must stay out of the clothing section and the outfit pool.
+
+    Only rows the store files under fashion or kids are looked at. Underwear, socks, sleepwear
+    and swimwear go by their own words; a multi-pack only counts when the title also names a
+    garment, so a printer cartridge set or a pair of headphones keeps its place.
+    """
+    if str(row.get('c') or '') not in ('fashion', 'kids'):
+        return False
+    t_ = str(row.get('t') or '')
+    if not t_:
+        return False
+    if any(rx.search(t_) for rx in CLX_UNDER):
+        return True
+    return (any(rx.search(t_) for rx in CLX_BUNDLE)
+            and any(rx.search(t_) for rx in CLX_GARMENT))
 
 
 def title_kinds(title):
@@ -701,6 +762,12 @@ def id_for(store, url, by_url, pref):
         return ''
     if (store, url) in by_url:
         return by_url[(store, url)]
+    if store == 'amazon':
+        # amazon rows in this catalogue are keyed by their own asin ('a' + B0DG72FQR6), so a
+        # row that comes back from the aggregator lands on the same id as the one we had
+        m_ = re.search(r'/(?:dp|gp/product)/([A-Z0-9]{10})', url)
+        if m_:
+            return 'a' + m_.group(1)
     return (pref or STORE_PREFIX.get(store) or store[:1]) + hashlib.md5(url.encode('utf-8')).hexdigest()[:8]
 
 
@@ -714,10 +781,12 @@ def ingest_incoming(man, chunks, rows):
     """
     inc_dir = os.path.join(APP, 'incoming')
     if not os.path.isdir(inc_dir):
-        return set(), 0, set()
+        return set(), 0, set(), 0, 0
     files = set()
     taken = 0
     accepted_all = set()
+    inc_lv = 0
+    inc_dead = 0
     for name in sorted(os.listdir(inc_dir)):
         if not name.endswith('.json'):
             continue
@@ -747,6 +816,8 @@ def ingest_incoming(man, chunks, rows):
                 pref = rid_[0]
         ok = 0
         accepted_ids = set()
+        dead_ids = set()
+        agg_disc = [0]
         why = collections.Counter()
         for r_ in items:
             if not isinstance(r_, dict) or not r_.get('t'):
@@ -762,6 +833,10 @@ def ingest_incoming(man, chunks, rows):
             if s_ not in STORES:
                 why['no store'] += 1
                 continue
+            if s_ in BLOCKED_STORES and not from_agg(r_):
+                # a store whose links we know go dead is not allowed back in by a file
+                why['store blocked'] += 1
+                continue
             row = dict(r_)
             row['c'] = c_
             row['s'] = s_
@@ -772,6 +847,20 @@ def ingest_incoming(man, chunks, rows):
                 why['no id'] += 1
                 continue
             row['id'] = rid_
+            if row.get('dead'):
+                # the reader opened the page and the product is gone. A row nobody can buy
+                # leaves the catalogue instead of sitting there with an old price, and it is
+                # not accepted, so a second copy of the same id in the same file stays put
+                dead_ids.add(rid_)
+                continue
+            # a row the aggregator read carries its source and the fact that its price is
+            # advertised rather than confirmed: both are kept on the row so the app can say so
+            if row.get('src'):
+                row['src'] = str(row['src']).strip().lower()
+            if row.get('price_unverified'):
+                row['price_unverified'] = True
+            else:
+                row.pop('price_unverified', None)
             p_v = num(row.get('p'))
             o_v = num(row.get('o'))
             if p_v and p_v > 0:
@@ -782,12 +871,21 @@ def ingest_incoming(man, chunks, rows):
             if p_v and o_v and p_v > 0 and o_v > p_v:
                 pct_v = max(1, round((o_v - p_v) / o_v * 100))
                 if pct_v > DISC_MAX:
-                    # refused, not clipped: the old price is the reader's claim, so a row that
-                    # claims a discount deeper than the cap is left out of the catalogue
-                    why['discount above %d%%' % DISC_MAX] += 1
-                    continue
-                row['o'] = o_v
-                row['pct'] = pct_v
+                    if from_agg(row):
+                        # an aggregator row is kept, because its price is marked as advertised
+                        # rather than confirmed. What it cannot keep is a discount claim deep
+                        # enough to render as a broken badge: the row stays, the claim goes
+                        row.pop('o', None)
+                        row.pop('pct', None)
+                        agg_disc[0] += 1
+                    else:
+                        # refused, not clipped: the old price is the reader's claim, so a row
+                        # that claims a discount deeper than the cap is left out
+                        why['discount above %d%%' % DISC_MAX] += 1
+                        continue
+                else:
+                    row['o'] = o_v
+                    row['pct'] = pct_v
             else:
                 # no old price means no discount claim: a plain row that keeps its price
                 row.pop('o', None)
@@ -816,6 +914,16 @@ def ingest_incoming(man, chunks, rows):
                 # a row we never had, or one whose price really moved: this file's read is the
                 # first confirmation of the price it carries
                 row['v'] = now_iso()
+            # the file's read is also the moment the row's link and price were last checked.
+            # A reader that stamps its own `last_verified` is believed, because its pull is
+            # when the page was really opened; a file without one falls back to `v`.
+            lv_in_ = parse_ts(row.get('last_verified'))
+            if lv_in_ is not None:
+                row['last_verified'] = lv_in_.astimezone(
+                    timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
+                inc_lv += 1
+            else:
+                row['last_verified'] = row['v']
             of_ = clean_of(row.get('of'))
             if of_:
                 row['of'] = of_
@@ -824,6 +932,8 @@ def ingest_incoming(man, chunks, rows):
             if row['id'] in rows:
                 fn_, old_ = rows[row['id']]
                 old_.update(row)
+                if not row.get('price_unverified'):
+                    old_.pop('price_unverified', None)
                 if row.get('fromPrice'):
                     # a «من …» price is a starting price, not the product's price: the row
                     # keeps it as it is and carries no discount claim at all, so an older
@@ -844,6 +954,12 @@ def ingest_incoming(man, chunks, rows):
             accepted_ids.add(row['id'])
             accepted_all.add(row['id'])
             ok += 1
+        if dead_ids:
+            # a row the reader found gone is treated exactly like an id an earlier file asked
+            # us to drop: removed from the chunk, the search index and the offers feed together
+            remove_ids = list(dict.fromkeys(list(remove_ids) + sorted(dead_ids)))
+            inc_dead += len(dead_ids)
+            print('incoming: %d rows in %s are marked dead by the reader' % (len(dead_ids), name))
         if remove_ids:
             gone = 0
             for fn_, d_ in chunks.items():
@@ -885,17 +1001,22 @@ def ingest_incoming(man, chunks, rows):
         # a row refused for a discount above the cap is refused for good: keeping the file for
         # it would re-merge the same rows every round and never clear the directory
         soft = 'discount above %d%%' % DISC_MAX
-        hard = {k: v for k, v in why.items() if k != soft}
+        softs = (soft, 'store blocked')
+        hard = {k: v for k, v in why.items() if k not in softs}
         if why.get(soft):
             print('incoming:', name, 'dropped', why[soft], 'rows with a discount above',
                   '%d%%' % DISC_MAX, '- that badge would read as a bug')
+        if agg_disc[0]:
+            # the row stays and its price stays; only the discount claim was impossible to show
+            print('incoming: kept', agg_disc[0], 'aggregator rows and dropped a discount claim',
+                  'above %d%% on them' % DISC_MAX)
         if not hard:
             os.remove(p_)        # consumed: the same file must never re-apply a stale price
             print('incoming: merged', ok, 'rows from', name, 'and removed the file')
         else:
             print('incoming:', name, ok, 'rows merged,', dict(hard),
                   '- file kept so nothing is lost')
-    return files, taken, accepted_all
+    return files, taken, accepted_all, inc_lv, inc_dead
 
 
 # a product url ends with the store's own sku (jumia: ...-73065194.html). The commission
@@ -993,7 +1114,8 @@ def main():
         chunks[c['f']] = d
         for r in d:
             rows[r['id']] = (c['f'], r)
-    incoming_files, incoming_rows, incoming_ok = ingest_incoming(man, chunks, rows)
+    incoming_files, incoming_rows, incoming_ok, incoming_lv, incoming_dead = ingest_incoming(
+        man, chunks, rows)
     loaded = len(rows)
     # Amazon is read by its own hourly trickle (apps/laqta/tools/amazon_trickle.py) because
     # amazon.eg 503s the runner on bursts. That script no longer writes the catalogue: it
@@ -1142,6 +1264,31 @@ def main():
 
     stats = collections.defaultdict(collections.Counter)
     changes, removals = list(amz_changes), []
+    # a store we can never open again is a dead link on a card: its rows leave the catalogue
+    # instead of sitting there unverified, so no shopper lands on a dead page
+    blocked_gone = [rid for rid, (_f, _r) in rows.items()
+                    if _r.get('s') in BLOCKED_STORES and not from_agg(_r)]
+    if blocked_gone:
+        removals += blocked_gone
+        print('blocked stores: dropping', len(blocked_gone), 'rows from',
+              ', '.join(sorted({rows[rid][1]['s'] for rid in blocked_gone})))
+        _bg = set(blocked_gone)
+        changes = [c for c in changes if c['id'] not in _bg]
+    # every row carries the time its link and price were last really checked. Rows older than
+    # the field take it from `v`, the date a real read first confirmed that price; a row with
+    # neither has never been verified and stays without one
+    lv_seeded = 0
+    lv_touched = set()
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            if r_.get('last_verified'):
+                continue
+            if r_.get('v'):
+                r_['last_verified'] = r_['v']
+                lv_seeded += 1
+                lv_touched.add(fn_)
+    if lv_seeded:
+        print('last_verified seeded from the price date on', lv_seeded, 'rows')
     # availability this round: id -> True/False. A row is never deleted for being out of
     # stock: it keeps its last known price and gets av=0, so the card shows the sold-out
     # badge and the product page still opens.
@@ -1168,6 +1315,8 @@ def main():
     # rows an incoming file carried were read by that reader minutes ago, so they count as
     # confirmed today even though their price (and therefore `v`) did not move
     seen_ok = set(incoming_ok)
+    lv_stamped = 0
+    _lv_now = now_iso()
     for rid, res in list(cres.items()):
         if rid not in rows:
             continue
@@ -1175,6 +1324,13 @@ def main():
         kind = res[0]
         if kind in ('changed', 'same'):
             seen_ok.add(rid)
+            # a real read of the page confirms the link and the price now, whatever the price
+            # did: this is the field the 14-day rule measures
+            _row = rows[rid][1]
+            if _row.get('last_verified') != _lv_now:
+                _row['last_verified'] = _lv_now
+                lv_touched.add(rows[rid][0])
+                lv_stamped += 1
         if kind == 'changed' and abs(float(rows[rid][1]['p']) - float(res[1])) >= 0.5:
             stats[s_]['changed'] += 1
             changes.append({'id': rid, 'store': s_, 'old': rows[rid][1]['p'], 'new': res[1], 'chunk': rows[rid][0]})
@@ -1219,7 +1375,7 @@ def main():
                     print('store skipped for the rest of this run after 8 failed reads in a row:', store)
                     break
                 continue
-            if code == 404:
+            if code in (404, 410):
                 with lock:
                     prev = oos.get(r['id'], 0)
                     oos[r['id']] = prev + 1
@@ -1488,7 +1644,7 @@ def main():
             return False
 
     if (not changes and not removals and not av_changed and not incoming_rows
-            and not v_stamped and not seen_written):
+            and not v_stamped and not seen_written and not lv_seeded and not lv_stamped):
         # the round writes nothing, but the product page's small index must exist even on a
         # quiet first round after this shipped, so it is built when it is missing
         if not [f_ for f_ in os.listdir(CH) if f_.startswith('index-lite-') and f_.endswith('.json')]:
@@ -1594,11 +1750,21 @@ def main():
     # -100% or -97%, which a shopper takes for a bug, so the row leaves the catalogue instead
     # of being displayed. Counted and printed on every round it actually removes something.
     disc_guard_gone = 0
+    agg_claim_dropped = 0
     for fn_, d_ in chunks.items():
         keep_ = []
         for r_ in d_:
             pct_ = r_.get('pct')
-            if isinstance(pct_, (int, float)) and not isinstance(pct_, bool) and pct_ > DISC_MAX:
+            if (isinstance(pct_, (int, float)) and not isinstance(pct_, bool) and pct_ > DISC_MAX):
+                if from_agg(r_):
+                    # an aggregator row keeps its place and its advertised price: only the
+                    # discount claim that would render as a broken badge is dropped
+                    r_.pop('o', None)
+                    r_.pop('pct', None)
+                    agg_claim_dropped += 1
+                    touched.add(fn_)
+                    keep_.append(r_)
+                    continue
                 disc_guard_gone += 1
                 rows.pop(r_.get('id'), None)
                 touched.add(fn_)
@@ -1609,6 +1775,9 @@ def main():
     if disc_guard_gone:
         print('discount guard: removed', disc_guard_gone, 'rows with a discount above',
               '%d%%' % DISC_MAX)
+    if agg_claim_dropped:
+        print('discount guard: kept', agg_claim_dropped, 'aggregator rows and dropped their',
+              'discount claim above %d%%' % DISC_MAX)
 
     # an Amazon price that could not be confirmed for too long is flagged, not deleted:
     # the flag keeps it out of the discount sections until the trickle reads it again
@@ -1626,6 +1795,45 @@ def main():
             elif not want_uc and r_.get('uc'):
                 r_.pop('uc', None)
                 touched.add(fn_)
+
+    # a row nobody has re-checked for VALID_DAYS is not shown any more: it leaves the search
+    # index and the deals feed until a read confirms its link and price again. Only stores this
+    # reader can actually open are held to it, because a store it cannot reach would lose every
+    # row at once the moment the rule touched it
+    nv_now = datetime.now(timezone.utc)
+    nv_n = 0
+    nv_set = 0
+    nv_clear = 0
+    nv_checked = 0
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            if r_.get('s') not in DIRECT:
+                continue
+            nv_checked += 1
+            lv_ = parse_ts(r_.get('last_verified'))
+            old_ = lv_ is None or (nv_now - lv_).total_seconds() > VALID_DAYS * 86400.0
+            if old_:
+                nv_n += 1
+                if not r_.get('nv'):
+                    r_['nv'] = 1
+                    nv_set += 1
+                    touched.add(fn_)
+            elif r_.get('nv'):
+                r_.pop('nv', None)
+                nv_clear += 1
+                touched.add(fn_)
+    if nv_set or nv_clear:
+        print('validity: %d of %d verifiable rows are past %d days without a check; %d marked, '
+              '%d cleared' % (nv_n, nv_checked, VALID_DAYS, nv_set, nv_clear))
+    man['counts']['nv'] = nv_n
+    # how much of the catalogue carries a real check time, and what the last incoming files
+    # contributed to it: a reader that stops stamping rows shows up here at once
+    man['counts']['lv'] = sum(1 for _d in chunks.values() for _r in _d if _r.get('last_verified'))
+    man['counts']['incLv'] = incoming_lv
+    man['counts']['incDead'] = incoming_dead
+    man['counts']['agg'] = sum(1 for _d in chunks.values() for _r in _d if from_agg(_r))
+    man['counts']['priceUnverified'] = sum(1 for _d in chunks.values() for _r in _d
+                                           if _r.get('price_unverified'))
 
     # an expired offer is not an offer: any row whose validTo has passed leaves the
     # catalogue on the next rebuild, whatever its type
@@ -1701,6 +1909,23 @@ def main():
                 touched.add(fn_)
     if aud_changed:
         print('audience field set or cleared:', aud_changed)
+    # the clothing exclusion rides the same pass: a row the studio must keep out of the clothing
+    # section and the outfit pool carries clx=1, and loses it if its title stops qualifying
+    clx_changed = 0
+    for fn_, d_ in chunks.items():
+        for r_ in d_:
+            if clx_of(r_):
+                if not r_.get('clx'):
+                    r_['clx'] = 1
+                    clx_changed += 1
+                    touched.add(fn_)
+            elif r_.get('clx'):
+                r_.pop('clx', None)
+                clx_changed += 1
+                touched.add(fn_)
+    if clx_changed:
+        print('clothing exclusion set or cleared:', clx_changed)
+    man['counts']['clx'] = sum(1 for _d in chunks.values() for _r in _d if _r.get('clx'))
     if derived:
         print('offer badges derived from the row data:', derived)
     # the commission link rides the same pass: set from the sku map, dropped when the sku is
@@ -1714,6 +1939,7 @@ def main():
     touched |= av_touched
     touched |= ex_touched
     touched |= v_touched
+    touched |= lv_touched
     touched |= incoming_files
     for fn in touched:
         json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
@@ -2042,6 +2268,8 @@ def main():
     of_groups = collections.OrderedDict()
     for c_ in man['chunks']:
         for r_ in chunks[c_['f']]:
+            if r_.get('nv'):
+                continue          # not verified recently: not an offer we can show
             _badges = r_.get('of') if isinstance(r_.get('of'), list) else []
             _tys = set()
             for b_ in _badges:

@@ -9,12 +9,12 @@ const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
 stores.forEach(s=>man.counts.storeDiscShards[s].forEach(n=>{
-  JSON.parse(fs.readFileSync(DSD+'/'+n+'.json','utf8')).forEach(r=>deals.push(r));
+  JSON.parse(fs.readFileSync(DSD+'/'+n+'.json','utf8')).forEach(r=>{if(!r.nv)deals.push(r);});
 }));
 const sIdx={};stores.forEach((s,i)=>sIdx[s]=i);
 const AUD_CODE={men:0,women:1,kids:2};
 // bumped whenever the row shape changes, so the pipeline rebuilds an index built the old way
-const INDEX_REV='aud1';
+const INDEX_REV='nv1';
 const match=Object.create(null);
 const rows=[];
 deals.forEach((d,ix)=>{
