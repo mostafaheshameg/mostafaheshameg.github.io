@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="preload" as="script" href="app.beta.js?v=1a1042f8">
+<link rel="preload" as="script" href="app.beta.js?v=02213aca">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لقطة — عروض وتخفيضات مصر</title>
@@ -259,10 +259,29 @@ footer.site-foot a{color:var(--brand)}
 .skel i:after,.cardx .sk2{animation:none;background:var(--surface-2)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script>(function(){
+var T0=performance.now(), homeMs=null, searchMs=null, TS=0, painted='';
+function show(){
+  var el=document.getElementById('betams'); if(!el) return;
+  var s='أول كارت: '+(homeMs===null?'—':homeMs+' مللي');
+  if(searchMs!==null) s+=' · أول نتيجة بحث: '+searchMs+' مللي';
+  else if(TS) s+=' · البحث لسه';
+  if(s!==painted){el.textContent=s;painted=s;}
+  window.__betaTiming={homeFirstCardMs:homeMs,searchFirstCardMs:searchMs};
+}
+new MutationObserver(function(){
+  if(homeMs===null && document.querySelector('.card')){homeMs=Math.round(performance.now()-T0);show();}
+  if(TS && searchMs===null && document.querySelector('#view .card')){searchMs=Math.round(performance.now()-TS);show();}
+}).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){
+  if(location.hash.indexOf('#/search')===0){TS=performance.now();searchMs=null;show();}
+});
+document.addEventListener('DOMContentLoaded',show);
+})();</script>
 </head>
 <body>
 <script>try{if(!/[?&]src=/.test(location.search))history.replaceState(null,"","?src=/apps/laqta/chunks")}catch(e){}</script>
-<div id="betabar" style="background:#0B1220;color:#fff;font:700 12px/1.6 'Cairo',system-ui,sans-serif;padding:6px 12px;text-align:center;direction:rtl">نسخة بيتا · <span id="betabundle">app.beta.js</span> · داتا <span id="betasrc">/apps/laqta/chunks</span> · <span id="betatime">…</span><br><span style="font-weight:600;opacity:.75">الداتا: <a href="?src=/apps/laqta/chunks" style="color:#7dd3fc">chunks</a> (فيه chunks/mp لنسخة الشرائح)</span></div>
+<div id="betabar" style="background:#0B1220;color:#fff;font:700 12px/1.6 'Cairo',system-ui,sans-serif;padding:6px 12px;text-align:center;direction:rtl">نسخة بيتا · <span id="betabundle">app.beta.js</span> · داتا <span id="betasrc">/apps/laqta/chunks</span> · <span id="betatime">…</span><br><span id="betams" style="font-weight:600;opacity:.9">أول كارت: —</span><br><span style="font-weight:600;opacity:.75">الداتا: <a href="?src=/apps/laqta/chunks" style="color:#7dd3fc">chunks</a> (فيه chunks/mp لنسخة الشرائح)</span></div>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
 <symbol id="i-bolt" viewBox="0 0 512 512"><path d="M287 96 168 300h78l-20 116 122-208h-82l21-112Z"/></symbol>
 <symbol id="i-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.1"/><circle cx="12" cy="12" r="2.9"/><path d="M12 1.9v2.3M12 19.8v2.3M1.9 12h2.3M19.8 12h2.3"/></symbol>
@@ -325,7 +344,7 @@ footer.site-foot a{color:var(--brand)}
 <script>(function(){var q=new URLSearchParams(location.search).get("src")||"../chunks";document.getElementById("betasrc").textContent=q;
 fetch("bundle.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){document.getElementById("betabundle").textContent=j.file+" · "+String(j.md5).slice(0,8);document.getElementById("betatime").textContent="نزل "+j.added}).catch(function(){});
 fetch(q+"/boot.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var e=document.getElementById("betatime");e.textContent=e.textContent+" · داتا "+j.updated}).catch(function(){})})();</script>
-<script src="app.beta.js?v=1a1042f8"></script>
+<script src="app.beta.js?v=02213aca"></script>
 <script>MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#adslot'}</script>
 </body>
 </html>

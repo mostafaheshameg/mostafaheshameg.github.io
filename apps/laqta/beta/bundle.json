@@ -1,1 +1,1 @@
-{"file":"app.02213aca.js + live-progressive (Pr renders per chunk arrival, corpus deferred 2.5s on search)","md5":"1a1042f87d5aa950123e1cf5e051a528","added":"2026-12-09 23:12","note":"candidate for the LIVE chunks engine. Base app.02213aca.js md5 02213acadbad14c13a31946f71f71e18. Search count must stay 3551."}
+{"file":"app.02213aca.js","md5":"02213acadbad14c13a31946f71f71e18","added":"2026-12-09 23:28","note":"baseline mirror of live again; the 1a1042f8 candidate was rejected by the studio (within noise). The page now prints its own first-card timing."}
