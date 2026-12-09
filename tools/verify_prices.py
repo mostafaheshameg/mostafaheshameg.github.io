@@ -1878,7 +1878,14 @@ def main():
     # jumia, noon, ikea, 2b and elaraby cannot be read from the runner (jumia is paused,
     # noon and ikea answer every row with a block or an unreadable page), so spending the
     # budget on them only starves the stores that do answer
-    stale = [r for f, r in rows.values() if is_offer(r) and r.get('s') in DIRECT
+    # 0) a row marked out of stock is read first on every round, whatever its age: a product
+    #    that came back must lose the flag within one round, not wait for its turn in the queue
+    for f, r in rows.values():
+        if len(jobs) >= max(10, BUDGET // 4):
+            break
+        if r.get('av') == 0 and r.get('s') in DIRECT and not paused(r.get('s')) and r['id'] not in seen:
+            jobs.append(r); seen.add(r['id'])
+    stale = [r for f, r in rows.values() if is_offer(r) and r.get('s') in DIRECT and r['id'] not in seen
              and not paused(r.get('s')) and stamp_age_h(r) >= FRESH_H and not read_recent(r['id'])]
     stale.sort(key=lambda r: (-(r.get('pct') or 0), -float(r.get('p') or 0)))
     for r in stale:
@@ -2180,6 +2187,10 @@ def main():
               dict((s_, '%d/%d oos' % (av_oos[s_], av_checked[s_])) for s_ in sorted(av_blocked)))
     av_changed = 0
     av_touched = set()
+    av_cand = vstate.setdefault('_av_cand', {})
+    av_cand_new = 0
+    for rid_ in [k_ for k_ in av_cand if k_ not in rows]:
+        av_cand.pop(rid_, None)
     for rid, a in sorted(avmap.items()):
         if rid not in rows:
             continue
@@ -2187,12 +2198,24 @@ def main():
         if r.get('s') in av_blocked:
             continue
         want = 1 if a else 0
+        if want == 0 and r.get('av') != 0 and r.get('s') != 'amazon':
+            # out of stock is written only after two clean OutOfStock reads on two different
+            # rounds; the first one is kept as unconfirmed in vstate and changes nothing
+            if rid not in av_cand:
+                av_cand[rid] = now_iso()
+                av_cand_new += 1
+                continue
+            av_cand.pop(rid, None)
+        elif want == 1:
+            av_cand.pop(rid, None)
         if r.get('av') == want:
             continue
         r['av'] = want
         av_touched.add(fn)
         av_changed += 1
     if avmap:
+        print('availability: %d first out-of-stock reads held as unconfirmed, %d waiting'
+              % (av_cand_new, len(av_cand)))
         print('availability', av_changed, 'rows changed,',
               dict((s_, '%d/%d oos' % (av_oos[s_], av_checked[s_])) for s_ in sorted(av_checked)))
 
