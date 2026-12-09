@@ -16,6 +16,7 @@ Rules that must not be relaxed:
   written for diagnostics only and is NOT a signal the builder has to act on.
 """
 import json, os, re, subprocess, sys, time, collections, tempfile, threading, concurrent.futures, hashlib
+import urllib.parse
 from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -195,7 +196,25 @@ STORES = (          'btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2
           'anacou', 'damaa', 'genova', 'laylat', 'bygeha',
           'elegan', 'dibajg', 'lavint', 'lavore', 'righth',
           'lelamf', 'layana', 'kleeda', 'ronagh', 'byamee',
-          'amyfas', 'aslaal')
+          'amyfas', 'aslaal',
+          # Shopify stores added with batch 12 (2026-12-09)
+          'azzaka', 'itswav', 'kamzi', 'lakkid', 'lilacs',
+          'chiffo', 'asshop', 'blacks', 'hermod', 'beyond',
+          'brandg', 'goodli', 'hebako', 'hindam', 'banana',
+          'alivec', 'ayouof', 'inescl', 'judeof', 'kultur',
+          'hadyae', 'anjasp', 'bynusa', 'heysho', 'hicall',
+          'laplay', 'ivyout', 'houseo', 'bydina', 'alcami',
+          'boujee', 'klouds', 'anjumd', 'babydo', 'bazets',
+          'amelie', 'cielod', 'juzure', 'abayan', 'abayat',
+          'abdelr', 'allest', 'beachi', 'bebasi', 'benati',
+          'beyoue', 'bigloo', 'byyasm', 'candyf', 'gonila',
+          'harbaa', 'humani', 'knocko', 'latenu', 'leylah',
+          'lgndeg', 'amiciw', 'amsoci', 'ajebou', 'a3jean',
+          'bliswe', 'juwaye', 'bhippi', 'cairob', 'avelle',
+          'bardis', 'iwearp', 'babyco', 'humane', 'blacki',
+          'gymara', 'kanzae', 'anippe', 'blushy', 'aliafa',
+          'kamzid', 'aurora', 'a3stud', 'k44', 'lillyw',
+          'leilfa', 'capsul', 'havana', 'circus', 'bcstor')
 # the letter a store's generated row id starts with, when it is not just the first letter
 STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
                                 'dreami': 'wo', 'rgbmer': 'wo', 'hedomb': 'wo',
@@ -208,6 +227,28 @@ STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
                                 'elegan': 'wo', 'dibajg': 'wo', 'lavint': 'wo', 'lavore': 'wo',
                                 'righth': 'wo', 'lelamf': 'wo', 'layana': 'wo', 'kleeda': 'wo',
                                 'ronagh': 'wo', 'byamee': 'wo', 'amyfas': 'wo', 'aslaal': 'wo',
+                                'azzaka': 'sh', 'itswav': 'sh', 'kamzi': 'sh', 'lakkid': 'sh',
+                                'lilacs': 'sh', 'chiffo': 'sh', 'asshop': 'sh', 'blacks': 'sh',
+                                'hermod': 'sh', 'beyond': 'sh', 'brandg': 'sh', 'goodli': 'sh',
+                                'hebako': 'sh', 'hindam': 'sh', 'banana': 'sh', 'alivec': 'sh',
+                                'ayouof': 'sh', 'inescl': 'sh', 'judeof': 'sh', 'kultur': 'sh',
+                                'hadyae': 'sh', 'anjasp': 'sh', 'bynusa': 'sh', 'heysho': 'sh',
+                                'hicall': 'sh', 'laplay': 'sh', 'ivyout': 'sh', 'houseo': 'sh',
+                                'bydina': 'sh', 'alcami': 'sh', 'boujee': 'sh', 'klouds': 'sh',
+                                'anjumd': 'sh', 'babydo': 'sh', 'bazets': 'sh', 'amelie': 'sh',
+                                'cielod': 'sh', 'juzure': 'sh', 'abayan': 'sh', 'abayat': 'sh',
+                                'abdelr': 'sh', 'allest': 'sh', 'beachi': 'sh', 'bebasi': 'sh',
+                                'benati': 'sh', 'beyoue': 'sh', 'bigloo': 'sh', 'byyasm': 'sh',
+                                'candyf': 'sh', 'gonila': 'sh', 'harbaa': 'sh', 'humani': 'sh',
+                                'knocko': 'sh', 'latenu': 'sh', 'leylah': 'sh', 'lgndeg': 'sh',
+                                'amiciw': 'sh', 'amsoci': 'sh', 'ajebou': 'sh', 'a3jean': 'sh',
+                                'bliswe': 'sh', 'juwaye': 'sh', 'bhippi': 'sh', 'cairob': 'sh',
+                                'avelle': 'sh', 'bardis': 'sh', 'iwearp': 'sh', 'babyco': 'sh',
+                                'humane': 'sh', 'blacki': 'sh', 'gymara': 'sh', 'kanzae': 'sh',
+                                'anippe': 'sh', 'blushy': 'sh', 'aliafa': 'sh', 'kamzid': 'sh',
+                                'aurora': 'sh', 'a3stud': 'sh', 'k44': 'sh', 'lillyw': 'sh',
+                                'leilfa': 'sh', 'capsul': 'sh', 'havana': 'sh', 'circus': 'sh',
+                                'bcstor': 'sh',
                                 'ladida': 'sh', 'lechar': 'sh', 'levoil': 'sh', 'joloud': 'sh',
                                 '121bra': '121', '2b': '2b', 'a2zwom': 'a2z', 'a97': 'a97', 'abohei':
                 'abo', 'activ': 'act', 'activj': 'avj', 'adidas': 'ad', 'alamki': 'ala',
@@ -246,6 +287,73 @@ STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
                 'of', 'puma': 'pu', 'raneen': 'rn', 'spinneys': 'sp', 'townteam': 'tt',
                 'wayupsports': 'wu'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
+# a row's category comes from its store page path first (src_page), then from the reader's
+# keyword rules, and only when neither says anything it lands in home with a catLow mark so
+# it can be counted and reviewed instead of guessed at. The token map is a reviewed file
+# (tools/cat_map.json), never a rule guessed at run time.
+try:
+    _cm = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cat_map.json'),
+                         encoding='utf-8'))
+except Exception as _e:
+    _cm = {}
+    print('cat map not loaded:', _e)
+CAT_TOK = _cm.get('map') or {}
+CAT_SKIP = _cm.get('skip') or {}
+_CAT_RX = [(re.compile(r'(^|-)(kids?|girls?|boys?|baby|babys|new-born|newborn|junior|senior|toddler|'
+                       r'infant|children|childrens|child)(-|$)'), 'kids'),
+           (re.compile(r'(^|-)(home-living|home-decor|cushions?|tapestry|runner|bath-towels|mats|'
+                       r'kitchen|furniture|bedding)(-|$)'), 'home'),
+           (re.compile(r'(^|-)(basketball|sportswear|sports-backpacks|active-wear|active-products|'
+                       r'gym|fitness|football)(-|$)'), 'sports'),
+           (re.compile(r'(^|-)(beauty|makeup|cosmetics|perfume|skin-care|hair-care|body-care)(-|$)'),
+            'beauty'),
+           (re.compile(r'(^|-)(women|womens|woman|men|mens|shirts?|tops?|t-shirts?|tshirts?|tees?|bags?|'
+                       r'shoes?|footwear|dresses?|dress|hoodies?|pants?|jeans|jackets?|coats?|sweaters?|'
+                       r'sweatshirts?|cardigans?|blouses?|skirts?|suits?|abayas?|isdal|jalabiya|hijab|'
+                       r'hijabs?|shawls?|scarves|scarf|handbags?|wallets?|belts?|watches?|watch|earrings?|'
+                       r'necklaces?|bracelets?|rings?|accessor(y|ies)|sneakers?|sandals?|boots?|heels?|'
+                       r'flats?|ballerina|slippers?|loafers?|socks?|lingerie|underwear|pajamas?|pj|'
+                       r'night-shirts?|jumpsuit|tunic|kimonos?|vests?|polos?|blazer|blazers|trousers?|'
+                       r'shorts?|sweatpants?|sweat-pants?|leggings?|swimwear|swimsuits?|burkini|bathrobe|'
+                       r'gabardine|linen|cotton|denim|knitwear|pullovers?|clothing|wear|fashion|brooch|'
+                       r'gloves|hats|caps?|pumps|mules|beret|bandana|coverups|tuxedo|etamin|crepe|chiffon|'
+                       r'jaket|jacket)(-|$)'), 'fashion')]
+_CAT_AR = {'\u0634\u0646\u0637': 'fashion', '\u062d\u0631\u064a\u0645\u064a': 'fashion',
+           '\u0631\u062c\u0627\u0644\u064a': 'fashion', '\u0645\u0644\u0627\u0628\u0633': 'fashion',
+           '\u0627\u0637\u0641\u0627\u0644': 'kids', '\u0627\u0648\u0644\u0627\u062f\u064a': 'kids',
+           '\u0628\u0646\u0627\u062a\u064a': 'kids', '\u0628\u064a\u0628\u064a': 'kids',
+           '\u0645\u0641\u0631\u0648\u0634\u0627\u062a': 'home'}
+
+
+def _seg_cat(seg):
+    t = urllib.parse.unquote(seg).strip().lower()
+    if t in CAT_TOK:
+        return CAT_TOK[t]
+    if t in CAT_SKIP:
+        return None
+    for k, v in _CAT_AR.items():
+        if k in t and len(k) > 2:
+            return v
+    for rx, c in _CAT_RX:
+        if rx.search(t):
+            return c
+    return None
+
+
+def cat_from_row(row):
+    """(category, source). Source is path, keywords or undetermined."""
+    page = str(row.get('src_page') or '').strip().lower()
+    if page:
+        got = [c for c in (_seg_cat(x) for x in page.split('/') if x) if c]
+        if got:
+            for c in ('kids', 'home', 'sports', 'beauty', 'fashion'):
+                if c in got:
+                    return c, 'path'
+    c = str(row.get('c') or '').strip().lower()
+    if c in CATS:
+        return c, 'keywords'
+    return 'home', 'undetermined'
+
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
 # who a product is for. Only words the store itself prints in the title or the URL slug
 # count: a row that names nobody stays unclassified rather than being guessed at.
@@ -1062,6 +1170,7 @@ def ingest_incoming(man, chunks, rows):
             if not pref and store_scope and str(r_.get('s')) == store_scope:
                 pref = rid_[0]
         ok = 0
+        srcs = collections.Counter()
         accepted_ids = set()
         dead_ids = set()
         agg_disc = [0]
@@ -1070,10 +1179,10 @@ def ingest_incoming(man, chunks, rows):
             if not isinstance(r_, dict) or not r_.get('t'):
                 why['no id or title'] += 1
                 continue
-            c_ = str(r_.get('c') or '').strip().lower()
-            if c_ not in CATS:
-                why['no category (%s)' % (c_ or '-')] += 1
-                continue
+            c_, cat_src_ = cat_from_row(r_)
+            srcs[cat_src_] += 1
+            if cat_src_ == 'undetermined':
+                why['no category (%s)' % (str(r_.get('c') or '-') or '-')] += 1
             s_ = str(r_.get('s') or '').strip().lower()
             if s_ not in STORES:
                 s_ = store_from_url(r_.get('u')) or ''
@@ -1284,7 +1393,8 @@ def ingest_incoming(man, chunks, rows):
             os.remove(p_)        # consumed: the same file must never re-apply a stale price
             man.setdefault('counts', {}).setdefault('inc', {})[name] = {
                 'ok': ok, 'dropped': dict(why), 'lv': dict(hard)}
-            print('incoming: merged', ok, 'rows from', name, 'and removed the file')
+            man.setdefault('counts', {}).setdefault('catsrc', {})[name] = dict(srcs)
+            print('incoming: merged', ok, 'rows from', name, 'and removed the file', dict(srcs))
         else:
             print('incoming:', name, ok, 'rows merged,', dict(hard),
                   '- file kept so nothing is lost')
@@ -2387,6 +2497,91 @@ def main():
              'ladida': ('Ladida Boutique', 'https://ladida-boutique.com', '#a21caf'),
              'lechar': ('Le Charpe', 'https://lecharpe.net', '#0e7490'),
              'levoil': ('Le Voile', 'https://levoilestores.com', '#7c3aed'),
+             'azzaka': ('Azzakafrawy', 'https://azzakafrawy.com', '#b91c1c'),
+             'itswav': ('Itswaves', 'https://itswaves.com', '#7e22ce'),
+             'kamzi': ('Kamzi', 'https://kamzi.store', '#0369a1'),
+             'lakkid': ('Lakkids', 'https://lakkids.com', '#155e75'),
+             'lilacs': ('Lilacswear', 'https://lilacswear.com', '#9d174d'),
+             'chiffo': ('Chiffon0Store', 'https://chiffon0store.com', '#065f46'),
+             'asshop': ('As Shopping Eg', 'https://as-shopping-eg.com', '#4338ca'),
+             'blacks': ('Blackswaneg', 'https://blackswaneg.com', '#b45309'),
+             'hermod': ('Hermodestwear', 'https://hermodestwear.net', '#15803d'),
+             'beyond': ('Beyondegy', 'https://beyondegy.net', '#be123c'),
+             'brandg': ('Brandegy', 'https://brandegy.net', '#a21caf'),
+             'goodli': ('Goodlifecoeg', 'https://goodlifecoeg.com', '#0e7490'),
+             'hebako': ('Hebakonsouahk', 'https://hebakonsouahk.com', '#7c3aed'),
+             'hindam': ('Hindamieg', 'https://hindamieg.com', '#9a1d1d'),
+             'banana': ('Bananaswear', 'https://bananaswear.com', '#1d9a42'),
+             'alivec': ('Alive Creations', 'https://alive-creations.com', '#661d9a'),
+             'ayouof': ('Ayouofficial', 'https://ayouofficial.com', '#b91c1c'),
+             'inescl': ('Inesclothingeg', 'https://inesclothingeg.com', '#7e22ce'),
+             'judeof': ('Judeofficial', 'https://judeofficial.com', '#0369a1'),
+             'kultur': ('Kultureeg', 'https://kultureeg.com', '#155e75'),
+             'hadyae': ('Hadya Eg', 'https://hadya-eg.com', '#9d174d'),
+             'anjasp': ('Anjasportswear', 'https://anjasportswear.com', '#065f46'),
+             'bynusa': ('Bynusayba', 'https://bynusayba.com', '#4338ca'),
+             'heysho': ('Heyshoes', 'https://heyshoes.store', '#b45309'),
+             'hicall': ('Hicallista', 'https://hicallista.com', '#15803d'),
+             'laplay': ('Laplayacloset', 'https://laplayacloset.com', '#be123c'),
+             'ivyout': ('Ivyoutfits', 'https://ivyoutfits.com', '#a21caf'),
+             'houseo': ('Houseofasma', 'https://houseofasma.com', '#0e7490'),
+             'bydina': ('Bydinaheiba', 'https://bydinaheiba.com', '#7c3aed'),
+             'alcami': ('Alcamileonstudio', 'https://alcamileonstudio.com', '#9a1d1d'),
+             'boujee': ('Boujeelane Eg', 'https://boujeelane-eg.com', '#1d9a42'),
+             'klouds': ('Kloudsegy', 'https://kloudsegy.com', '#661d9a'),
+             'anjumd': ('Anjumdesigns', 'https://anjumdesigns.com', '#b91c1c'),
+             'babydo': ('Babydolleg', 'https://babydolleg.com', '#7e22ce'),
+             'bazets': ('Bazets', 'https://bazets.com', '#0369a1'),
+             'amelie': ('Amelie Eg', 'https://amelie-eg.com', '#155e75'),
+             'cielod': ('Cielodenim', 'https://cielodenim.com', '#9d174d'),
+             'juzure': ('Juzureg', 'https://juzureg.com', '#065f46'),
+             'abayan': ('Abayanoir', 'https://abayanoir.com', '#4338ca'),
+             'abayat': ('Abayatelkhaleej', 'https://abayatelkhaleej.com', '#b45309'),
+             'abdelr': ('Abdelrazekgroup', 'https://abdelrazekgroup.com', '#15803d'),
+             'allest': ('Allesthebrand', 'https://allesthebrand.com', '#be123c'),
+             'beachi': ('Beachillswim', 'https://beachillswim.com', '#a21caf'),
+             'bebasi': ('Bebasics Eg', 'https://bebasics-eg.com', '#0e7490'),
+             'benati': ('Benativeofficial', 'https://benativeofficial.com', '#7c3aed'),
+             'beyoue': ('Beyouegy', 'https://beyouegy.com', '#9a1d1d'),
+             'bigloo': ('Biglook Eg', 'https://biglook-eg.com', '#1d9a42'),
+             'byyasm': ('Byyasmenwagdy', 'https://byyasmenwagdy.com', '#661d9a'),
+             'candyf': ('Candy Fabric', 'https://candy-fabric.com', '#b91c1c'),
+             'gonila': ('Gonilaa', 'https://gonilaa.com', '#7e22ce'),
+             'harbaa': ('Harbaa', 'https://harbaa.com', '#0369a1'),
+             'humani': ('Humanitycode', 'https://humanitycode.shop', '#155e75'),
+             'knocko': ('Knockout Eg', 'https://knockout-eg.com', '#9d174d'),
+             'latenu': ('Latenuom', 'https://latenuom.com', '#065f46'),
+             'leylah': ('Leylahijabboutique', 'https://leylahijabboutique.com', '#4338ca'),
+             'lgndeg': ('Lgndeg', 'https://lgndeg.com', '#b45309'),
+             'amiciw': ('Amiciwear', 'https://amiciwear.com', '#15803d'),
+             'amsoci': ('Amsocietyy', 'https://amsocietyy.com', '#be123c'),
+             'ajebou': ('Ajeboutiques', 'https://ajeboutiques.com', '#a21caf'),
+             'a3jean': ('A3Jeans', 'https://a3jeans.com', '#0e7490'),
+             'bliswe': ('Bliswear', 'https://bliswear.com', '#7c3aed'),
+             'juwaye': ('Juwayeryatale', 'https://juwayeryatale.com', '#9a1d1d'),
+             'bhippi': ('Bhippie', 'https://bhippie.com', '#1d9a42'),
+             'cairob': ('Cairo Boutique', 'https://cairo-boutique.com', '#661d9a'),
+             'avelle': ('Avelleclo', 'https://avelleclo.com', '#b91c1c'),
+             'bardis': ('Bardiswear', 'https://bardiswear.com', '#7e22ce'),
+             'iwearp': ('Iwearpocket', 'https://iwearpocket.com', '#0369a1'),
+             'babyco': ('Babycoeg', 'https://babycoeg.com', '#155e75'),
+             'humane': ('Humanegypt', 'https://humanegypt.com', '#9d174d'),
+             'blacki': ('Blackieclub', 'https://blackieclub.com', '#065f46'),
+             'gymara': ('Gymara Eg', 'https://gymara-eg.com', '#4338ca'),
+             'kanzae': ('Kanzaeg', 'https://kanzaeg.com', '#b45309'),
+             'anippe': ('Anippeofficial', 'https://anippeofficial.com', '#15803d'),
+             'blushy': ('Blushy Egy', 'https://blushy-egy.com', '#be123c'),
+             'aliafa': ('Alia Fashion', 'https://alia-fashion.com', '#a21caf'),
+             'kamzid': ('Kamzi Denim', 'https://kamzi-denim.com', '#0e7490'),
+             'aurora': ('Aurorababyworld', 'https://aurorababyworld.com', '#7c3aed'),
+             'a3stud': ('A3Studio', 'https://a3studio.shop', '#9a1d1d'),
+             'k44': ('K44', 'https://k44.store', '#1d9a42'),
+             'lillyw': ('Lillywear', 'https://lillywear.store', '#661d9a'),
+             'leilfa': ('Leilfashion', 'https://leilfashion.net', '#b91c1c'),
+             'capsul': ('Capsuled', 'https://capsuled.store', '#7e22ce'),
+             'havana': ('Havanasocks', 'https://havanasocks.net', '#0369a1'),
+             'circus': ('Circuseg', 'https://circuseg.com', '#155e75'),
+             'bcstor': ('Bcstore Eg', 'https://bcstore-eg.com', '#9d174d'),
              'maliah': ('Maliah', 'https://maliah.shop', '#b91c1c'),
              '7ebrof': ('7ebro', 'https://7ebrofficial.com', '#7e22ce'),
              'massar': ('Massar', 'https://massaricb.com', '#0369a1'),
