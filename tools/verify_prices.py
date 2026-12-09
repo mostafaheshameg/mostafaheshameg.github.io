@@ -1710,7 +1710,6 @@ def main():
         print('affiliate links: %d rows carry one, %d skus in the map match no row'
               % (aff_rows, aff_miss))
     man['counts']['affRows'] = aff_rows
-    man['counts']['lite'] = {'ids': sum(lite_b.values()), 'shards': lite_k, 'buckets': lite_b}
 
     touched |= av_touched
     touched |= ex_touched
@@ -1723,6 +1722,10 @@ def main():
     lite_b, lite_k = write_index_lite(chunks, CH)
     print('index-lite: %d files, %d ids -> %d shards'
           % (len(lite_b), sum(lite_b.values()), lite_k))
+    # counts are written after the build, never before it: they read lite_b/lite_k
+    man['counts']['lite'] = {'ids': sum(lite_b.values()), 'shards': lite_k, 'buckets': lite_b}
+    # and the shard file names the page has to ask for, one per first character of the id
+    man['lite'] = {p_: 'index-lite-%s.json' % p_ for p_ in sorted(lite_b)}
     json.dump(hist, open(hist_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for p in shards:
         sub = {k: v for k, v in hist.items() if k[:2] == p}
