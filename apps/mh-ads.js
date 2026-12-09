@@ -54,6 +54,11 @@
       else document.body.appendChild(box);
     }
   }
+  // Re-mount on demand (for a screen that opens after the first mount).
+  window.__mhAdsRemount = function () {
+    try { var o = document.getElementById('mh-ad-slot'); if (o && o.parentNode) o.parentNode.removeChild(o); } catch (e) {}
+    try { mount(); } catch (e) {}
+  };
   if ('IntersectionObserver' in window) { window.addEventListener('load', function () { setTimeout(mount, 2500); }); }
   else window.addEventListener('load', mount);
 })();
