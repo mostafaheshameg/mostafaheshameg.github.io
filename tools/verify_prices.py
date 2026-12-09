@@ -197,6 +197,8 @@ STORES = (          'btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2
           'elegan', 'dibajg', 'lavint', 'lavore', 'righth',
           'lelamf', 'layana', 'kleeda', 'ronagh', 'byamee',
           'amyfas', 'aslaal',
+          # Egyptian bookstores added with books_batch1 (2026-12-09)
+          'bookbu', 'brainy', 'readto', 'booksp', 'biblio',
           # Shopify stores added with batch 12 (2026-12-09)
           'azzaka', 'itswav', 'kamzi', 'lakkid', 'lilacs',
           'chiffo', 'asshop', 'blacks', 'hermod', 'beyond',
@@ -227,6 +229,7 @@ STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
                                 'elegan': 'wo', 'dibajg': 'wo', 'lavint': 'wo', 'lavore': 'wo',
                                 'righth': 'wo', 'lelamf': 'wo', 'layana': 'wo', 'kleeda': 'wo',
                                 'ronagh': 'wo', 'byamee': 'wo', 'amyfas': 'wo', 'aslaal': 'wo',
+                                'bookbu': 'sh', 'brainy': 'sh', 'readto': 'sh', 'booksp': 'sh', 'biblio': 'sh',
                                 'azzaka': 'sh', 'itswav': 'sh', 'kamzi': 'sh', 'lakkid': 'sh',
                                 'lilacs': 'sh', 'chiffo': 'sh', 'asshop': 'sh', 'blacks': 'sh',
                                 'hermod': 'sh', 'beyond': 'sh', 'brandg': 'sh', 'goodli': 'sh',
@@ -1037,6 +1040,34 @@ def id_for(store, url, by_url, pref):
     return (pref or STORE_PREFIX.get(store) or store[:1]) + hashlib.md5(url.encode('utf-8')).hexdigest()[:8]
 
 
+_HIST_CACHE = {'d': None}
+
+
+def hist_map():
+    if _HIST_CACHE['d'] is None:
+        try:
+            _HIST_CACHE['d'] = json.load(open(os.path.join(APP, 'history.json'), encoding='utf-8'))
+        except Exception:
+            _HIST_CACHE['d'] = {}
+    return _HIST_CACHE['d']
+
+
+def hist_proves(rid, o_v):
+    # True when our own price history really carried a price near the claimed before price
+    pts = hist_map().get(str(rid or ''))
+    if not isinstance(pts, list) or len(pts) < 2 or not o_v:
+        return False
+    ts = [parse_ts(x.get('t')) for x in pts if isinstance(x, dict)]
+    ps = [num(x.get('p')) for x in pts if isinstance(x, dict)]
+    ts = [t for t in ts if t is not None]
+    ps = [x for x in ps if x]
+    if len(ts) < 2 or not ps:
+        return False
+    if max(ps) < float(o_v) * 0.8:
+        return False
+    return (max(ts) - min(ts)).days >= HIST_REAL_MIN_SPAN
+
+
 def ingest_incoming(man, chunks, rows):
     """Rows another reader produced for us land in apps/laqta/incoming/*.json.
 
@@ -1246,6 +1277,11 @@ def ingest_incoming(man, chunks, rows):
                 row.pop('p', None)
             if p_v and o_v and p_v > 0 and o_v > p_v:
                 pct_v = max(1, round((o_v - p_v) / o_v * 100))
+                if (pct_v >= 85 or o_v > p_v * 5) and not hist_proves(row.get('id'), o_v):
+                    # main's rule 2026-12-09: a claim this deep is never shown as a discount
+                    # unless our own price history proves the higher price really stood
+                    row['price_unverified'] = True
+                    why['deep claim marked unverified'] += 1
                 if pct_v > DISC_MAX:
                     if from_agg(row):
                         # an aggregator row is kept, because its price is marked as advertised
@@ -2681,6 +2717,11 @@ def main():
              'ladida': ('Ladida Boutique', 'https://ladida-boutique.com', '#a21caf'),
              'lechar': ('Le Charpe', 'https://lecharpe.net', '#0e7490'),
              'levoil': ('Le Voile', 'https://levoilestores.com', '#7c3aed'),
+             'bookbu': ('BookBuzz', 'https://bookbuzz.store', '#b91c1c'),
+             'brainy': ('Brainy Bookstore', 'https://brainy-bookstore.com', '#7e22ce'),
+             'readto': ('Read to Lead', 'https://readtolead.store', '#0369a1'),
+             'booksp': ('Book Spot Online', 'https://bookspotonline.com', '#155e75'),
+             'biblio': ('Bibliothek EG', 'https://bibliothek-eg.com', '#9d174d'),
              'azzaka': ('Azzakafrawy', 'https://azzakafrawy.com', '#b91c1c'),
              'itswav': ('Itswaves', 'https://itswaves.com', '#7e22ce'),
              'kamzi': ('Kamzi', 'https://kamzi.store', '#0369a1'),
