@@ -1047,6 +1047,7 @@ function candidates(toks){return candidatesV(toks.map(function(t){return [t];}))
 
 /* ---------- v55: search from the prebuilt index ---------- */
 var MIDX=null,MROWS=null,MIDS=null,MIDXBUSY=0,MIDXFAIL=0,MIDXNAME="";
+function searchViewNow(){try{return parseHash().seg[0]==="search";}catch(e){return false;}}
 function midxSpec(){var c=CH.man&&CH.man.counts;return (c&&c.search&&c.search.match)?c.search:null;}
 function loadMidx(){
   var sp=midxSpec(); if(!sp||MIDX||MIDXBUSY||MIDXFAIL)return;
@@ -1654,7 +1655,6 @@ function ensureAllDisc(){
   var k="*";
   if(CH.sd[k]&&CH.sd[k].started)return;
   var st=CH.sd[k]={total:files.length,done:0,missed:0,started:1,i:0,busy:0};
-  try{loadMidx();}catch(e){}
   discTranche(st,files);
   if(!window.__discScroll){
     window.__discScroll=1;
@@ -1677,8 +1677,9 @@ function discTranche(st,files){
   var i=st.i,active=0;
   var V="?v="+encodeURIComponent((CH.man&&CH.man.updated)||"");
   (function pump(){
-    var CONC=(midxSpec()&&!MIDX&&!MIDXFAIL)?0:8;
-    if(!CONC){ if(midxSpec()&&!MIDXFAIL){setTimeout(pump,250);return;} CONC=8; }
+    var _sq=searchViewNow();
+    var CONC=(_sq&&midxSpec()&&!MIDX&&!MIDXFAIL)?0:8;
+    if(!CONC){ if(_sq&&midxSpec()&&!MIDXFAIL){setTimeout(pump,250);return;} CONC=8; }
     while(active<CONC&&i<end){
       active++;
       var f=files[i++];
@@ -1938,7 +1939,7 @@ var imgIO=null,IMGQ=[],IMGT=0,IMGPUMP=0;
 function pumpImgs(){
   if(IMGPUMP)return;IMGPUMP=1;
   var step=function(){
-    if(midxSpec()&&!MIDX&&!MIDXFAIL){setTimeout(step,250);return;}
+    if(searchViewNow()&&midxSpec()&&!MIDX&&!MIDXFAIL){setTimeout(step,250);return;}
     var now=performance.now();
     if(now-IMGT<100){setTimeout(step,100);return;}
     IMGT=now;
@@ -3285,7 +3286,7 @@ window.__watch=watchToggle;
     setTimeout(function(){try{
       var c=navigator.connection||{};
       if(c.saveData||/(^|-)2g$/.test(c.effectiveType||""))return;
-      loadQuick();loadMidx();warmCur();
+      loadQuick();warmCur();
     }catch(e){}},1500);
   }).catch(function(){refreshData(false);});
 })();
