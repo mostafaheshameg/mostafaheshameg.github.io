@@ -231,6 +231,8 @@ padding-bottom:env(safe-area-inset-bottom)}
 .tabbar a.on{color:var(--accent)}
 
 footer.site-foot{margin:28px 0 10px;padding:18px 14px;text-align:center;font-size:11.5px;color:var(--ink3);line-height:1.9}
+.adslot{position:relative;z-index:1;max-width:360px;margin:16px auto 0;padding:0 14px;overflow:hidden;text-align:center}
+.adslot:empty{display:none}
 footer.site-foot a{color:var(--accent);font-weight:700}
 .toast{position:fixed;inset-inline:0;bottom:calc(140px + env(safe-area-inset-bottom));z-index:60;display:flex;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
@@ -412,6 +414,9 @@ header.top{background:rgba(13,16,19,.9)}
 </header>
 
 <main id="view" class="wrap"></main>
+
+<!-- إعلان: سلوت ثابت جوه تدفق الصفحة، بعد آخر قسم، وبعيد عن أي زرار -->
+<div class="adslot" id="adslot" aria-label="إعلان"></div>
 
 <div class="tray" id="tray"><div class="in" id="trayIn"></div></div>
 <div class="toast" id="toast"><span></span></div>
@@ -3050,7 +3055,7 @@ var FIT_KW={out:["جاكيت","jacket","بالطو","coat","بليزر","blazer"
  top:["تيشيرت","تشيرت","t-shirt","tshirt","قميص","shirt","بلوفر","polo","بولو","سويت شيرت","sweatshirt","هودي","hoodie","تريكو","knit","بلوزة","blouse"]};
 var FIT_ALLOW={
  top:["تيشيرت","تي شيرت","تشيرت","قميص","بلوفر","سويت شيرت","هودي","تريكو","بولو","توب","t-shirt","tshirt","tee","shirt","sweatshirt","hoodie","sweater","pullover","polo","blouse","top"],
- bot:["بنطلون","جينز","شينو","تراك","شورت","pants","trousers","jeans","chino","jogger","track","shorts"],
+ bot:["بنطلون","بنطال","جينز","شينو","تراك","شورت","pants","trousers","jeans","chino","jogger","track","shorts","bottom"],
  out:["جاكيت","بالطو","معطف","بليزر","كارديجان","jacket","coat","blazer","cardigan","parka"]};
 var FIT_BAN=["بوكسر","كلسون","ملابس داخلية","بيجامة","بيجامه","فستان","جيب","عباية","عبايه","حمالة","حماله","شراب","حزام","كاب","شوز","boxer","brief","underwear","pajama","pyjama","dress","skirt","abaya","bra","sock","belt","cap","shoe"];
 function fitHas(s,kw){
@@ -3070,6 +3075,9 @@ var FIT_OCC={
 };
 function fitOk(x,occ){
   var m=FIT_OCC[occ]||FIT_OCC.casual,t=(x.t||"").toLowerCase();
+  if(x.k==="top"&&FIT_HARD_BOT.test(t))return false;
+  if(x.k==="top"&&FIT_HARD_OUT.test(t))return false;
+  if(x.k==="bot"&&FIT_HARD_TOP.test(t)&&!FIT_HARD_BOT.test(t))return false;
   if(x.k==="out"&&!m.out.length)return false;
   if(x.k==="top"&&occ==="formal"&&(fitHas(t,"تيشيرت")||fitHas(t,"t-shirt")||fitHas(t,"tshirt")||fitHas(t,"tee")))return false;
   if(x.k==="top"&&(occ==="formal"||occ==="casual")&&(fitHas(t,"داخلي")||fitHas(t,"داخلى")||fitHas(t,"undershirt")||fitHas(t,"inner")||fitHas(t,"بادي")||fitHas(t,"فانلة")))return false;
@@ -3078,9 +3086,17 @@ function fitOk(x,occ){
   return false;
 }
 var FIT_EXCL=/فستان|جيب|عباية|عبايه|abaya|kaftan|قفطان|كلسون|بيجامة|بيجامه|حمالة|حماله|تونيك|سوتيان|لانجيري|بوكسر|اندر|داخلي|dress|skirt|pyjama|pajama|nightgown|lingerie|boxer|underwear/;
+var FIT_HARD_BOT=/\b(bottom|bottoms|pants?|trousers?|jeans?|jeggings?|chinos?|shorts?|sweatpants?|joggers?)\b|بنطلون|بنطال|بناطيل|سفلية|سفليه|جينز|شينو|شورت|تراك/;
+var FIT_HARD_OUT=/\b(jackets?|coats?|blazers?|cardigans?|parkas?|puffers?|overcoats?)\b|جاكيت|بالطو|معطف|بليزر|كارديجان|بافر/;
+var FIT_HARD_TOP=/\b(t-?shirts?|tshirts?|tees?|shirts?|sweatshirts?|hoodies?|sweaters?|pullovers?|polos?|blouses?|tops?)\b|تيشيرت|تي شيرت|تشيرت|قميص|بلوفر|سويت شيرت|هودي|تريكو|بولو|بلوزة|بلوز/;
+var FIT_WOVEN=/\bwoven\b|منسوج|منسوجه|منسوجة/;
 function fitClass(t){
   var s=(t||"").toLowerCase();
   if(fitBanned(s))return "";
+  if(FIT_HARD_BOT.test(s))return "bot";
+  if(FIT_HARD_OUT.test(s))return "out";
+  if(FIT_HARD_TOP.test(s))return "top";
+  if(FIT_WOVEN.test(s))return "bot";
   var order=["out","bot","top"];
   for(var i=0;i<order.length;i++){var a=FIT_ALLOW[order[i]];
     for(var j=0;j<a.length;j++){if(fitHas(s,a[j]))return order[i];}}
@@ -3141,6 +3157,8 @@ function fitPick(){
       var st={};st[T[i].s]=(st[T[i].s]||0)+1;st[Bo[j].s]=(st[Bo[j].s]||0)+1;if(o3)st[o3.s]=(st[o3.s]||0)+1;
       var bad=false;for(var kk in st){if(st[kk]>2)bad=true;}if(bad)continue;
       var ps=[T[i],Bo[j]];if(o3)ps.push(o3);
+      var _sk={},_dup=false;for(var _z=0;_z<ps.length;_z++){if(_sk[ps[_z].k])_dup=true;_sk[ps[_z].k]=1;}
+      if(_dup||!_sk.top)continue;
       var save=0,sc=0;for(var z=0;z<ps.length;z++){save+=(ps[z].o-ps[z].p);sc+=fitScore(ps[z],occ);}
       var score=sc+(ps.length===3?15:0)-(tot/B)*8;
       if(!best||score>best.score)best={pieces:ps,tot:tot,save:save,score:score};
@@ -3165,7 +3183,7 @@ function fitPaint(){
   if(!FITC.items.length){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">مفيش قطع أزياء بالداتا الحالية.</div>';return;}
   var b=fitPick();
   if(!b||!b.pieces||b.pieces.length<2){var _gm=(FITC.gen!=="all")?'مفيش قطع كفاية في النوع ده. جرّب «الكل» أو ميزانية أعلى.':'مفيش بديل مناسب في الميزانية. جرّب ميزانية أعلى أو مناسبة تانية.';box.innerHTML='<div style="padding:20px 0;color:var(--ink2);font-size:13px">'+_gm+'</div>';return;}
-  if(FITC.extra){var _ex=FITC.extra,_dup=false;for(var q2=0;q2<b.pieces.length;q2++){if(b.pieces[q2].id===_ex.id)_dup=true;}
+  if(FITC.extra){var _ex=FITC.extra,_dup=false;for(var q2=0;q2<b.pieces.length;q2++){if(b.pieces[q2].id===_ex.id||b.pieces[q2].k===_ex.k)_dup=true;}
     if(!_dup){b.pieces.push(_ex);b.tot+=_ex.p;b.save+=(_ex.o-_ex.p);b.sugg=null;}}
   var h='';
   for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i];
@@ -3686,7 +3704,7 @@ if("serviceWorker" in navigator){
 }
 })();
 </script>
-<script>MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script>
+<script>MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#adslot'}</script>
 <script src="../mh-ads.js?v=3" defer></script>
 </body>
 </html>
