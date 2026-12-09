@@ -52,6 +52,32 @@ deals.forEach((d,ix)=>{
   rows.push([d.pct||0,sIdx[d.s],catIds.indexOf(d.c),d.p,AUD_CODE[d.aud]===undefined?3:AUD_CODE[d.aud]]);
 });
 const tag=process.env.LAQTA_TAG||man.updated.replace(/[^0-9]/g,'')+(process.env.REV||'');
+// ---- dialect variants, resolved at build time -----------------------------
+// The app used to look up a query word and then its dialect variants (jzma -> hdha) as separate
+// index lookups. With a per-letter shard only the query's own letter was loaded, so a variant in
+// another letter was silently missing, and the page could also count the same row twice when it
+// ran the pass with and without the map (1332 + 2251 = the 3589 it showed). The union is built
+// here instead: every word carries its variants' rows too, so one shard answers completely.
+const LEX = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'lex.json'), 'utf8')); } catch (e) { return {}; } })();
+const LEXADJ = Object.create(null);
+Object.keys(LEX).forEach(k => {
+  const a = norm(k), b = norm(LEX[k] || '');
+  if (!a || !b || a === b) return;
+  if (!LEXADJ[a]) LEXADJ[a] = [];
+  if (!LEXADJ[b]) LEXADJ[b] = [];
+  if (LEXADJ[a].indexOf(b) < 0) LEXADJ[a].push(b);
+  if (LEXADJ[b].indexOf(a) < 0) LEXADJ[b].push(a);
+});
+let lexWords = 0, lexAdded = 0;
+Object.keys(LEXADJ).forEach(w => {
+  if (!match[w]) return;
+  const set = new Set(match[w]);
+  const before = set.size;
+  LEXADJ[w].forEach(v => { (match[v] || []).forEach(x => set.add(x)); });
+  if (set.size !== before) { match[w] = Array.from(set).sort((a, b) => a - b); lexWords++; lexAdded += set.size - before; }
+});
+console.log('lex variants folded in:', lexWords, 'words,', lexAdded, 'extra row hits');
+
 // shipped format: match = { word: [d0, d1, ...] }, d = (rowDelta*3 + pos); first delta is from row 0. pos 0 first title word, 1 other title word, 2 category name only
 const enc={};for(const w in match){let prev=0;enc[w]=match[w].map(v=>{const ix=(v/3)|0,p=v%3;const o=(ix-prev)*3+p;prev=ix;return o;});}
 const mj=JSON.stringify(enc),rj=JSON.stringify({s:stores,c:catIds,r:rows,i:deals.map(d=>d.id)});
@@ -65,8 +91,8 @@ module.exports={deals,match,rows,catName,catIds,stores,tag,mj,rj};
 // Shard names use the first UTF-16 code unit in hex (`u627`), because a lone surrogate in the
 // vocabulary breaks encodeURIComponent. Every word keeps the same (row*3+pos) delta encoding
 // as the big file, restarted from 0 for each word, so the app decodes a word with one loop.
-const SHARD_STRIDE = 9;   // pct u8 | store u16 | cat u8 | aud u8 | price u32 (piasters)
-function writeShards(enc, rows, ids) {
+const SHARD_STRIDE = 12;  // pct u8 | store u16 | cat u8 | aud u8 | price u32 | card page u16 | pos u8
+function writeShards(enc, rows, ids, pageOf, posOf) {
   const dir = path.join(UP, 'mp');
   fs.mkdirSync(dir, { recursive: true });
   const byChar = new Map();
@@ -76,7 +102,7 @@ function writeShards(enc, rows, ids) {
     byChar.get(k)[w] = enc[w];
   }
   const keep = new Set();
-  const pmap = { v: 1, stride: SHARD_STRIDE, rows: ids.length, shards: {} };
+  const pmap = { v: 2, stride: SHARD_STRIDE, rows: ids.length, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' } };
   let shardBytes = 0, biggest = ['', 0];
   for (const [k, obj] of byChar) {
     const name = 'm-' + k + '.json';
@@ -97,64 +123,73 @@ function writeShards(enc, rows, ids) {
     buf.writeUInt8(r[2] & 0xff, o + 3);
     buf.writeUInt8(r[4] & 0xff, o + 4);
     buf.writeUInt32LE(Math.min(4294967295, Math.max(0, Math.round((r[3] || 0) * 100))), o + 5);
+    buf.writeUInt16LE(((pageOf && pageOf[i]) || 0) & 0xffff, o + 9);
+    buf.writeUInt8(((posOf && posOf[i]) || 0) & 0xff, o + 11);
   });
   fs.writeFileSync(path.join(dir, 'rows.bin'), buf);
   console.log('shards', byChar.size, 'bytes', shardBytes, 'biggest', biggest[0], biggest[1],
               'pmap', Buffer.byteLength(JSON.stringify(pmap)), 'rows.bin', buf.length);
 }
 
-// ---- card records (cards.bin) ---------------------------------------------
-// A search answers with row numbers, and the page then needs a title, a price, a picture and a
-// link for the 20 rows it shows. Those used to come from the whole category chunk (c-fashion-0
-// is 19.7 MB) - 164 MB on a first search. One compact record per row plus an offset table makes
-// that 20 range reads of a few hundred bytes each.
-//   mp/cards.idx  'LQC1' + u32 count, then per row u32 offset + u16 length + u16 unused
-//   mp/cards-<b>.bin  the records of rows [b*per, (b+1)*per), concatenated JSON
-const CARDS_SPLIT = 4;
-function writeCards(deals) {
-  const dir = path.join(UP, 'mp');
+// ---- card records ---------------------------------------------------------
+// A search answers with row numbers, and the page then needs a title, a price and a picture for
+// the 20 rows it shows. Those used to come from the whole category chunk (c-fashion-0 is 19.7 MB)
+// - 164 MB on a first search.
+// The records live in small pages of CARD_PAGE rows, one page per (store, page number), and a
+// page file is only written when its bytes changed. A round touches a few dozen stores, so a
+// rebuild rewrites a few megabytes instead of the whole catalogue, and git only sees those.
+// rows.bin carries store + page + position, so the page goes straight to one page per card.
+const CARD_PAGE = 50;
+function cardRecord(d) {
+  const rec = { id: d.id, t: d.t };
+  if (d.o > d.p) rec.o = d.o;
+  if (d.img) rec.m = d.img;
+  if (d.promo_price) rec.pp = d.promo_price;
+  if (d.promo_code) rec.pc = d.promo_code;
+  if (d.extra) rec.x = d.extra;
+  if (d.nv) rec.nv = 1;
+  return JSON.stringify(rec);
+}
+function buildCards(deals) {
+  const dir = path.join(UP, 'mp', 'cp');
   fs.mkdirSync(dir, { recursive: true });
-  const N = deals.length, per = Math.ceil(N / CARDS_SPLIT);
-  const idx = Buffer.alloc(8 + N * 8);
-  idx.write('LQC1', 0, 'ascii');
-  idx.writeUInt32LE(N, 4);
-  const files = [];
-  let bytes = 0;
-  for (let b = 0; b < CARDS_SPLIT; b++) {
-    const start = b * per, end = Math.min(N, start + per);
-    const parts = [];
-    let off = 0;
-    for (let i = start; i < end; i++) {
-      const d = deals[i];
-      const rec = { id: d.id, t: d.t, s: d.s, p: d.p };
-      if (d.o > d.p) rec.o = d.o;
-      if (d.pct) rec.c = d.pct;
-      if (d.img) rec.m = d.img;
-      if (d.u) rec.u = d.u;
-      if (d.c) rec.k = d.c;
-      if (d.nv) rec.nv = 1;
-      if (d.promo_price) rec.pp = d.promo_price;
-      if (d.promo_code) rec.pc = d.promo_code;
-      if (d.extra) rec.x = d.extra;
-      const buf = Buffer.from(JSON.stringify(rec), 'utf8');
-      const o = 8 + i * 8;
-      idx.writeUInt32LE(off, o);
-      idx.writeUInt16LE(Math.min(65535, buf.length), o + 4);
-      parts.push(buf);
-      off += buf.length;
-    }
-    const body = Buffer.concat(parts);
-    const name = 'cards-' + b + '.bin';
-    fs.writeFileSync(path.join(dir, name), body);
-    files.push(name);
-    bytes += body.length;
+  const open = Object.create(null);
+  const pages = Object.create(null);
+  const pageOf = new Array(deals.length), posOf = new Array(deals.length);
+  deals.forEach((d, i) => {
+    const s = String(d.s || '');
+    let k = open[s] | 0;
+    let key = s + '-' + k;
+    if (!pages[key]) { pages[key] = []; open[s] = k; }
+    pageOf[i] = k;
+    posOf[i] = pages[key].length;
+    pages[key].push(cardRecord(d));
+    if (pages[key].length >= CARD_PAGE) open[s] = k + 1;
+  });
+  const keep = new Set();
+  let wrote = 0, same = 0, bytes = 0, changedBytes = 0;
+  for (const key in pages) {
+    const name = 'cp-' + key + '.json';
+    const body = JSON.stringify(pages[key]);
+    keep.add(name);
+    bytes += Buffer.byteLength(body);
+    const fp = path.join(dir, name);
+    let old = null;
+    try { old = fs.readFileSync(fp, 'utf8'); } catch (e) { old = null; }
+    if (old === body) { same++; continue; }
+    fs.writeFileSync(fp, body);
+    wrote++;
+    changedBytes += Buffer.byteLength(body);
   }
-  fs.writeFileSync(path.join(dir, 'cards.idx'), idx);
-  const pm = JSON.parse(fs.readFileSync(path.join(dir, 'pmap.json'), 'utf8'));
-  pm.cards = { v: 1, n: N, per: per, idx: 'cards.idx', files: files };
-  fs.writeFileSync(path.join(dir, 'pmap.json'), JSON.stringify(pm));
-  console.log('cards', N, 'rows', CARDS_SPLIT, 'files', bytes, 'bytes, idx', idx.length,
-              'avg', Math.round(bytes / Math.max(1, N)));
+  let gone = 0;
+  fs.readdirSync(dir).filter(f => /^cp-.+\.json$/.test(f) && !keep.has(f)).forEach(f => {
+    fs.unlinkSync(path.join(dir, f));
+    gone++;
+  });
+  console.log('cards', deals.length, 'rows in', Object.keys(pages).length, 'pages of', CARD_PAGE,
+              'total', bytes, 'bytes; wrote', wrote, 'kept', same, 'removed', gone,
+              'changed', changedBytes, 'avg', Math.round(bytes / Math.max(1, deals.length)));
+  return { pageOf, posOf };
 }
 
 if(process.argv.includes('--write')){
@@ -165,8 +200,8 @@ if(process.argv.includes('--write')){
   [prev.match,prev.rows].forEach(f=>{if(f)keep.add(f);});
   fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
-  if(!process.argv.includes('--noshards'))writeShards(match,rows,deals.map(d=>d.id));
-  if(!process.argv.includes('--nocards'))writeCards(deals);
+  const _cards = process.argv.includes('--nocards') ? null : buildCards(deals);
+  if(!process.argv.includes('--noshards'))writeShards(match,rows,deals.map(d=>d.id),_cards&&_cards.pageOf,_cards&&_cards.posOf);
   if(!process.argv.includes('--nostamp')){man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
   fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));}
   console.log('written',tag,'manifest counts.search stamped');
