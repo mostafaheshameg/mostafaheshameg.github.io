@@ -3367,8 +3367,9 @@ function fitAskCands(){
   var by={top:[],bot:[],out:[],shoe:[]};
   pool.forEach(function(x){by[x.k].push(x);});
   Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return (fitScore(b,occ)-fitScore(a,occ))||(a.p-b.p);});});
-  var lim={top:20,bot:20,out:8,shoe:12},out=[];
-  Object.keys(lim).forEach(function(k){for(var i=0;i<by[k].length&&i<lim[k];i++){var x=by[k][i];out.push({id:x.id,name:String(x.t||"").slice(0,80),price:Math.round(x.p),slot:x.k});}});
+  var lim={top:8,bot:8,out:4,shoe:4},out=[];
+  Object.keys(lim).forEach(function(k){var n=0;for(var i=0;i<by[k].length&&n<lim[k];i++){var x=by[k][i];if(!(x.p<=FITC.budget))continue;out.push({id:x.id,name:String(x.t||"").slice(0,40),price:Math.round(x.p),slot:x.k});n++;}});
+  out=out.slice(0,24);
   return out;
 }
 function fitAskApply(a,sig){
@@ -3391,7 +3392,7 @@ function fitAsk(b){
   var cands=fitAskCands();if(cands.length<3)return;
   ASKBUSY[sig]=1;
   var ctrl=null,tm=null;
-  try{ctrl=new AbortController();tm=setTimeout(function(){try{ctrl.abort();}catch(e){}},3000);}catch(e){ctrl=null;}
+  try{ctrl=new AbortController();tm=setTimeout(function(){try{ctrl.abort();}catch(e){}},4500);}catch(e){ctrl=null;}
   var opt={method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({occasion:FITC.occ,budget:FITC.budget,type:FITC.gen,candidates:cands})};
   if(ctrl)opt.signal=ctrl.signal;
   fetch(ASK_URL,opt).then(function(r){return r.json();}).then(function(j){
