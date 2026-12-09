@@ -261,27 +261,29 @@ footer.site-foot a{color:var(--brand)}
 </style>
 <script>(function(){
 var T0=performance.now(), homeMs=null, searchMs=null, TS=0, painted='';
+function isSearch(h){return (h||location.hash).indexOf('#/search')===0;}
 function show(){
   var el=document.getElementById('betams'); if(!el) return;
-  var s='أول كارت: '+(homeMs===null?'—':homeMs+' مللي');
-  if(searchMs!==null) s+=' · أول نتيجة بحث: '+searchMs+' مللي';
-  else if(TS) s+=' · البحث لسه';
+  var s='أول كارت · الرئيسية: '+(homeMs===null?'—':homeMs+' مللي');
+  s+=' · أول نتيجة بحث: '+(searchMs!==null?searchMs+' مللي':(TS?'لسه':'—'));
   if(s!==painted){el.textContent=s;painted=s;}
-  window.__betaTiming={homeFirstCardMs:homeMs,searchFirstCardMs:searchMs};
+  window.__betaTiming={homeFirstCardMs:homeMs,searchFirstCardMs:searchMs,searchStartedAt:TS||null};
 }
-new MutationObserver(function(){
-  if(homeMs===null && document.querySelector('.card')){homeMs=Math.round(performance.now()-T0);show();}
-  if(TS && searchMs===null && document.querySelector('#view .card')){searchMs=Math.round(performance.now()-TS);show();}
-}).observe(document.documentElement,{childList:true,subtree:true});
-window.addEventListener('hashchange',function(){
-  if(location.hash.indexOf('#/search')===0){TS=performance.now();searchMs=null;show();}
-});
+if(isSearch()) TS=T0;
+setInterval(function(){
+  var now=isSearch();
+  if(now && !TS){TS=performance.now();searchMs=null;show();}
+  if(!now && TS && searchMs===null){TS=0;show();}
+  if(homeMs===null && !now && document.querySelector('.card')){homeMs=Math.round(performance.now()-T0);show();}
+  if(TS && searchMs===null && document.querySelector('.card')){searchMs=Math.round(performance.now()-TS);show();}
+},120);
 document.addEventListener('DOMContentLoaded',show);
+show();
 })();</script>
 </head>
 <body>
 <script>try{if(!/[?&]src=/.test(location.search))history.replaceState(null,"","?src=/apps/laqta/chunks")}catch(e){}</script>
-<div id="betabar" style="background:#0B1220;color:#fff;font:700 12px/1.6 'Cairo',system-ui,sans-serif;padding:6px 12px;text-align:center;direction:rtl">نسخة بيتا · <span id="betabundle">app.beta.js</span> · داتا <span id="betasrc">/apps/laqta/chunks</span> · <span id="betatime">…</span><br><span id="betams" style="font-weight:600;opacity:.9">أول كارت: —</span><br><span style="font-weight:600;opacity:.75">الداتا: <a href="?src=/apps/laqta/chunks" style="color:#7dd3fc">chunks</a> (فيه chunks/mp لنسخة الشرائح)</span></div>
+<div id="betabar" style="background:#0B1220;color:#fff;font:700 12px/1.6 'Cairo',system-ui,sans-serif;padding:6px 12px;text-align:center;direction:rtl">نسخة بيتا · <span id="betabundle">app.beta.js</span> · داتا <span id="betasrc">/apps/laqta/chunks</span> · <span id="betatime">…</span><br><span id="betams" style="font-weight:600;opacity:.9">أول كارت · الرئيسية: — · أول نتيجة بحث: —</span><br><span style="font-weight:600;opacity:.75">الداتا: <a href="?src=/apps/laqta/chunks" style="color:#7dd3fc">chunks</a> (فيه chunks/mp لنسخة الشرائح)</span></div>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
 <symbol id="i-bolt" viewBox="0 0 512 512"><path d="M287 96 168 300h78l-20 116 122-208h-82l21-112Z"/></symbol>
 <symbol id="i-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.1"/><circle cx="12" cy="12" r="2.9"/><path d="M12 1.9v2.3M12 19.8v2.3M1.9 12h2.3M19.8 12h2.3"/></symbol>
