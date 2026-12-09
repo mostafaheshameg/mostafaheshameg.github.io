@@ -103,6 +103,60 @@ function writeShards(enc, rows, ids) {
               'pmap', Buffer.byteLength(JSON.stringify(pmap)), 'rows.bin', buf.length);
 }
 
+// ---- card records (cards.bin) ---------------------------------------------
+// A search answers with row numbers, and the page then needs a title, a price, a picture and a
+// link for the 20 rows it shows. Those used to come from the whole category chunk (c-fashion-0
+// is 19.7 MB) - 164 MB on a first search. One compact record per row plus an offset table makes
+// that 20 range reads of a few hundred bytes each.
+//   mp/cards.idx  'LQC1' + u32 count, then per row u32 offset + u16 length + u16 unused
+//   mp/cards-<b>.bin  the records of rows [b*per, (b+1)*per), concatenated JSON
+const CARDS_SPLIT = 4;
+function writeCards(deals) {
+  const dir = path.join(UP, 'mp');
+  fs.mkdirSync(dir, { recursive: true });
+  const N = deals.length, per = Math.ceil(N / CARDS_SPLIT);
+  const idx = Buffer.alloc(8 + N * 8);
+  idx.write('LQC1', 0, 'ascii');
+  idx.writeUInt32LE(N, 4);
+  const files = [];
+  let bytes = 0;
+  for (let b = 0; b < CARDS_SPLIT; b++) {
+    const start = b * per, end = Math.min(N, start + per);
+    const parts = [];
+    let off = 0;
+    for (let i = start; i < end; i++) {
+      const d = deals[i];
+      const rec = { id: d.id, t: d.t, s: d.s, p: d.p };
+      if (d.o > d.p) rec.o = d.o;
+      if (d.pct) rec.c = d.pct;
+      if (d.img) rec.m = d.img;
+      if (d.u) rec.u = d.u;
+      if (d.c) rec.k = d.c;
+      if (d.nv) rec.nv = 1;
+      if (d.promo_price) rec.pp = d.promo_price;
+      if (d.promo_code) rec.pc = d.promo_code;
+      if (d.extra) rec.x = d.extra;
+      const buf = Buffer.from(JSON.stringify(rec), 'utf8');
+      const o = 8 + i * 8;
+      idx.writeUInt32LE(off, o);
+      idx.writeUInt16LE(Math.min(65535, buf.length), o + 4);
+      parts.push(buf);
+      off += buf.length;
+    }
+    const body = Buffer.concat(parts);
+    const name = 'cards-' + b + '.bin';
+    fs.writeFileSync(path.join(dir, name), body);
+    files.push(name);
+    bytes += body.length;
+  }
+  fs.writeFileSync(path.join(dir, 'cards.idx'), idx);
+  const pm = JSON.parse(fs.readFileSync(path.join(dir, 'pmap.json'), 'utf8'));
+  pm.cards = { v: 1, n: N, per: per, idx: 'cards.idx', files: files };
+  fs.writeFileSync(path.join(dir, 'pmap.json'), JSON.stringify(pm));
+  console.log('cards', N, 'rows', CARDS_SPLIT, 'files', bytes, 'bytes, idx', idx.length,
+              'avg', Math.round(bytes / Math.max(1, N)));
+}
+
 if(process.argv.includes('--write')){
   const keep=new Set(['match-'+tag+'.json','rows-'+tag+'.json']);
   const prev=man.counts.search||{};
@@ -112,6 +166,7 @@ if(process.argv.includes('--write')){
   fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
   if(!process.argv.includes('--noshards'))writeShards(match,rows,deals.map(d=>d.id));
+  if(!process.argv.includes('--nocards'))writeCards(deals);
   if(!process.argv.includes('--nostamp')){man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
   fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));}
   console.log('written',tag,'manifest counts.search stamped');
