@@ -3155,7 +3155,7 @@ function snavGo(i){
 function render(){ if(RENDER_BUSY){RENDER_DIRTY=1;return;} RENDER_BUSY=1; var _g=0; try{ do{ RENDER_DIRTY=0; renderInner(); }while(RENDER_DIRTY&&++_g<3); } finally { RENDER_BUSY=0; RENDER_DIRTY=0; } try{syncScatBar();}catch(e){} try{setHH();}catch(e){} }
 
 /* ===== v123 «نسّق لي طقم» ===== */
-var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0,hist:[],histIds:[],useOut:true,useShoe:true,force:null,whyAI:"",aiSig:"",curIds:null,swapN:{},swapMsg:"",noAI:false};
+var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0,hist:[],histIds:[],sigHist:[],last:null,useOut:true,useShoe:true,force:null,whyAI:"",aiSig:"",curIds:null,swapN:{},swapMsg:"",noAI:false};
 if(/[?&]dbg=1/.test(location.search)){window.__lqFit=FITC;window.__lqPaint=fitPaint;}
 var FIT_KW={out:["جاكيت","jacket","بالطو","coat","بليزر","blazer","بافر","puffer","معطف","كارديجان","cardigan"],
  bot:["بنطلون","pants","trousers","جينز","jeans","شورت","shorts","ليقنز","leggings","chino","شينو","جيبة","skirt","تراك"],
@@ -3369,7 +3369,7 @@ function fitByForce(){
   var ps=[],tot=0,save=0,sk={};
   for(var i=0;i<ids.length;i++){var x=by[ids[i]];if(!x||sk[x.k])return null;if(!fitOk(x,FITC.occ))return null;sk[x.k]=1;ps.push(x);tot+=x.p;save+=(x.o-x.p);}
   if(!sk.top||!sk.bot||ps.length<2)return null;
-  if(fitGenMix(ps))return null;
+  if(fitGenMix(ps)||fitSigBan(ps))return null;
   if(tot>FITC.budget)return null;
   return {pieces:ps,tot:tot,save:save,score:0,topId:ps[0].id};
 }
@@ -3407,7 +3407,7 @@ function fitAskApply(a,sig){
   fitPaint();
 }
 function fitAsk(b){
-  if(FITC.noAI||FITC.force||!b||!b.pieces||!b.pieces.length)return;
+  if(FITC.noAI||FITC.force||!b||!b.pieces||!b.pieces.length||b.stale)return;
   var sig=b.pieces.map(function(x){return x.id;}).join(",");
   FITC.aiSig=sig;
   if(ASKC[sig]){fitAskApply(ASKC[sig],sig);return;}
@@ -3457,7 +3457,7 @@ function fitPick(){
       var bad=false;for(var kk in st){if(st[kk]>2)bad=true;}if(bad)continue;
       var ps=[T[i],Bo[j]];if(o3)ps.push(o3);if(s3)ps.push(s3);
       var _sk={},_dup=false;for(var _z=0;_z<ps.length;_z++){if(_sk[ps[_z].k])_dup=true;_sk[ps[_z].k]=1;}
-      if(_dup||!_sk.top||fitGenMix(ps))continue;
+      if(_dup||!_sk.top||fitGenMix(ps)||fitSigBan(ps))continue;
       var save=0,sc=0;for(var z=0;z<ps.length;z++){save+=(ps[z].o-ps[z].p);sc+=fitScore(ps[z],occ);}
       var _h=fitColHarmony(ps),_cs=0;
       if(_h.strong===0)_cs=8;else if(_h.strong===1)_cs=10;else if(_h.strong===2)_cs=-25;else _cs=-40;
@@ -3482,7 +3482,7 @@ function fitPick(){
       if(!_cand||_o.p<_cand.p)_cand=_o;}
     if(_cand){var _rem=B-best.tot;best.sugg={item:_cand,diff:Math.max(0,_cand.p-_rem)};}
   }
-  if(!best&&(_hist.length||_hid.length)){FITC.hist=_hist.slice(1);FITC.histIds=_hid.slice(1);var _rr=fitPick();if(_rr&&!FITC.hist.length&&!FITC.histIds.length)_rr.repeat=1;return _rr;}
+  if(!best&&(_hist.length||_hid.length)){FITC.hist=[];FITC.histIds=[];var _rr=fitPick();return _rr;}
   if(!best&&_ban){FITC.ban="";return fitPick();}
   if(best)best.topId=best.pieces[0].id;
   return best;
@@ -3490,10 +3490,13 @@ function fitPick(){
 function fitChipRow(name,vals,cur){var h='<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch">';for(var i=0;i<vals.length;i++){var v=vals[i];h+='<button type="button" class="chip'+(String(cur)===String(v.v)?" on":"")+'" data-fit="'+name+'" data-fv="'+v.v+'" style="white-space:nowrap">'+v.n+'</button>';}return h+'</div>';}
 var FIT_SLOTN={top:"للتيشيرت",bot:"للبنطلون",out:"للجاكيت",shoe:"للكوتشي"};
 function fitGenMix(ps){
-  var g="";
-  for(var i=0;i<ps.length;i++){var x=(ps[i]&&(ps[i].a||ps[i].g))?String(ps[i].a||ps[i].g):"";if(!x)continue;if(!g)g=x;else if(g!==x)return true;}
+  var g="",u=0;
+  for(var i=0;i<ps.length;i++){var x=(ps[i]&&(ps[i].a||ps[i].g))?String(ps[i].a||ps[i].g):"";if(!x){u++;continue;}if(!g)g=x;else if(g!==x)return true;}
+  if(g&&u)return true;
   return false;
 }
+function fitSig(ps){var a=[];for(var i=0;i<(ps||[]).length;i++)a.push(String(ps[i].id));a.sort();return a.join(",");}
+function fitSigBan(ps){var sg=fitSig(ps),H=FITC.sigHist||[];for(var i=0;i<H.length;i++){if(H[i]===sg)return true;}return false;}
 function fitFromIds(ids){
   if(!ids||!ids.length)return null;
   var by={};(FITC.items||[]).forEach(function(x){by[x.id]=x;});
@@ -3512,7 +3515,7 @@ function fitSwap(b,k,oldId){
     if(!fitGenOk(x,FITC.gen)||!fitOk(x,FITC.occ))return false;
     if(x.p>left)return false;
     if((stc[x.s]||0)>=2)return false;
-    if(g0&&(x.a||x.g)&&String(x.a||x.g)!==g0)return false;
+    if(g0){if(String(x.a||x.g||"")!==g0)return false;}else if(String(x.a||x.g||""))return false;
     return true;
   });
   if(!cands.length){
@@ -3538,7 +3541,8 @@ function fitPaint(){
   if(!FITC.items.length){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">مفيش قطع أزياء بالداتا الحالية.</div>';return;}
   var b=(FITC.curIds?fitFromIds(FITC.curIds):null)||fitByForce()||fitPick();
   if(b&&b.pieces&&fitGenMix(b.pieces))b=null;
-  if(b&&b.pieces)FITC.last=b;
+  if((!b||!b.pieces||b.pieces.length<2)&&FITC.last&&FITC.last.pieces&&FITC.last.pieces.length>=2){var _L=FITC.last;b={pieces:_L.pieces,tot:_L.tot,save:_L.save,score:_L.score,sugg:_L.sugg,topId:_L.topId,stale:1};}
+  if(b&&b.pieces&&!b.stale)FITC.last=b;
   if(!b||!b.pieces||b.pieces.length<2){var _gm=(FITC.gen!=="all")?'مفيش قطع كفاية في النوع ده. جرّب «الكل» أو ميزانية أعلى.':'مفيش بديل مناسب في الميزانية. جرّب ميزانية أعلى أو مناسبة تانية.';box.innerHTML='<div style="padding:20px 0;color:var(--ink2);font-size:13px">'+_gm+'</div>';return;}
   if(FITC.extra&&!FITC.force){var _ex=FITC.extra,_dup=false;for(var q2=0;q2<b.pieces.length;q2++){if(b.pieces[q2].id===_ex.id||b.pieces[q2].k===_ex.k)_dup=true;}
     if(!_dup){b.pieces.push(_ex);b.tot+=_ex.p;b.save+=(_ex.o-_ex.p);b.sugg=null;}}
@@ -3560,6 +3564,7 @@ function fitPaint(){
   var _why=FITC.whyAI||whyClean(fitWhy(b));
   if(_why)h+='<div style="margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.8;color:var(--ink2)">'+esc(_why)+(FITC.whyAI?' <span style="font-size:10.5px;color:var(--ink3);font-weight:800">· ✨ مقترح ذكي</span>':'')+'</div>';
   if(b.repeat)h+='<div style="margin-top:6px;font-size:11.5px;color:var(--ink3)">القطع المتاحة في النوع ده خلصت — جرّب «الكل» أو ميزانية أعلى.</div>';
+  if(b.stale)h+='<div style="margin-top:6px;font-size:11.5px;color:var(--ink3)">مفيش أطقم جديدة في الفلتر ده — جرّب «الكل» أو ميزانية أعلى.</div>';
   if(FITC.swapMsg)h+='<div style="margin-top:6px;font-size:11.5px;font-weight:800;color:#f59e0b;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 10px">'+esc(FITC.swapMsg)+'</div>';
   var _hasOut=false;for(var _ho=0;_ho<b.pieces.length;_ho++){if(b.pieces[_ho].k==="out")_hasOut=true;}
   var _allowOut=(FITC.useOut!==false)&&((FIT_OCC[FITC.occ]||{}).out||[]).length>0;
@@ -3589,8 +3594,8 @@ function fitPaint(){
   box.querySelectorAll('[data-fswap]').forEach(function(sb2){sb2.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var _k=sb2.getAttribute("data-fswap"),_old="";for(var _i=0;_i<b.pieces.length;_i++){if(b.pieces[_i].k===_k)_old=b.pieces[_i].id;}FITC.swapMsg="";fitSwap(b,_k,_old);};});
   var ab=document.getElementById("fitadd");if(ab)ab.onclick=function(){FITC.extra=b.sugg.item;fitPaint();};
   var tb=document.getElementById("fitry");if(tb)tb.onclick=function(){FITC.last=b;trySheet();};
-  var nb=document.getElementById("fitnext");if(nb)nb.onclick=function(){FITC.curIds=null;FITC.noAI=false;FITC.swapMsg="";FITC.swapN={};FITC.seed=FITC.seed+1;FITC.tried++;FITC.ban=(b.pieces&&b.pieces[0])?b.pieces[0].id:"";try{var _fh=(b.pieces||[]).map(function(q){return q.fam;}),_fi=(b.pieces||[]).map(function(q){return q.id;});FITC.hist=(FITC.hist||[]).concat([_fh]).slice(-6);FITC.histIds=(FITC.histIds||[]).concat([_fi]).slice(-6);}catch(e){}FITC.force=null;FITC.whyAI="";fitPaint();};
-  fitAsk(b);
+  var nb=document.getElementById("fitnext");if(nb)nb.onclick=function(){FITC.curIds=null;FITC.noAI=false;FITC.swapMsg="";FITC.swapN={};FITC.sigHist=(FITC.sigHist||[]).concat([fitSig(b.pieces)]).slice(-10);FITC.seed=FITC.seed+1;FITC.tried++;FITC.ban=(b.pieces&&b.pieces[0])?b.pieces[0].id:"";try{var _fh=(b.pieces||[]).map(function(q){return q.fam;}),_fi=(b.pieces||[]).map(function(q){return q.id;});FITC.hist=(FITC.hist||[]).concat([_fh]).slice(-6);FITC.histIds=(FITC.histIds||[]).concat([_fi]).slice(-6);}catch(e){}FITC.force=null;FITC.whyAI="";fitPaint();};
+  if(!b.stale)fitAsk(b);
 }
 var FIT_OCCN={formal:"شيك",casual:"كاجوال",sport:"رياضي",winter:"شتوي",summer:"صيفي"};
 function fitShareText(b){
@@ -3781,7 +3786,7 @@ function vFit(){
         else if(nm==="useOut")FITC.useOut=(vv==="1");
         else if(nm==="useShoe")FITC.useShoe=(vv==="1");
         else FITC.gen=vv;
-        FITC.seed=0;FITC.extra=null;FITC.ban="";FITC.hist=[];FITC.histIds=[];FITC.force=null;FITC.whyAI="";FITC.curIds=null;FITC.noAI=false;FITC.swapMsg="";FITC.swapN={};
+        FITC.seed=0;FITC.extra=null;FITC.ban="";FITC.hist=[];FITC.histIds=[];FITC.sigHist=[];FITC.last=null;FITC.force=null;FITC.whyAI="";FITC.curIds=null;FITC.noAI=false;FITC.swapMsg="";FITC.swapN={};
         renderInner();
       };
     });
@@ -3843,7 +3848,7 @@ function askRun(txt){
   var box=document.getElementById("askout");if(!box)return;
   var r=ASK.res;
   if(!r){box.innerHTML='<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;line-height:1.9">مش فاهم الطلب — جرّب: <b>طقم شتوي تحت ٨٠٠</b><br>أو دوس على واحد من الأمثلة فوق.</div>';return;}
-  if(r.kind==="fit"){FITC.occ=r.occ;FITC.budget=r.budget;FITC.gen=r.gen;FITC.extra=null;FITC.ban="";FITC.hist=[];FITC.histIds=[];FITC.seed=0;FITC.curIds=null;FITC.noAI=false;FITC.swapMsg="";location.hash="#/fit";return;}
+  if(r.kind==="fit"){FITC.occ=r.occ;FITC.budget=r.budget;FITC.gen=r.gen;FITC.extra=null;FITC.ban="";FITC.hist=[];FITC.histIds=[];FITC.sigHist=[];FITC.last=null;FITC.seed=0;FITC.curIds=null;FITC.noAI=false;FITC.swapMsg="";location.hash="#/fit";return;}
   if(r.kind==="route"){location.hash=r.url;return;}
   var local=!!r.maxp||!!r.cheap;
   if(!local){location.hash="#/search?q="+encodeURIComponent(r.q);return;}
