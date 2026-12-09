@@ -69,6 +69,10 @@ input:focus,textarea:focus{border-color:var(--accent)}
 .hist .c{font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
 .del{border:0;background:transparent;color:var(--ink3);font-size:18px;padding:6px 8px;cursor:pointer}
 .empty{color:var(--ink3);font-size:13.5px;text-align:center;padding:14px 0}
+.hero{display:flex;flex-direction:column;gap:6px}
+.hero .big2{font-size:21px;font-weight:700;letter-spacing:.4px}
+.hero .est{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.hero .go{margin-top:6px;width:100%;border:0;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;padding:11px 14px;font-size:13.5px;cursor:pointer}
 .site-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;color:var(--ink3);font-size:12px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
 .site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:inherit}
 .toast{position:fixed;inset-inline:0;bottom:calc(env(safe-area-inset-bottom) + 18px);margin:auto;width:max-content;max-width:90%;background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
@@ -87,6 +91,11 @@ input:focus,textarea:focus{border-color:var(--accent)}
     <div class="field" style="margin-bottom:0"><label for="km">حدّث العداد (كيلومتر)</label>
       <input id="km" type="number" inputmode="numeric" min="0" step="1" placeholder="مثال ٤٥٠٠٠">
     </div>
+  </div>
+
+  <div class="card">
+    <h2>الأهم دلوقتي</h2>
+    <div id="next"></div>
   </div>
 
   <div class="card">
@@ -118,7 +127,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
   </footer>
 </div>
 <div class="toast" id="toast"></div>
-<script src="/mh-digits.js?v=25">
+<script src="/mh-digits.js?v=25"></script>
 <script src="/auth.js?v=13"></script>
 <script>
 (function(){
@@ -186,6 +195,49 @@ input:focus,textarea:focus{border-color:var(--accent)}
     ul.innerHTML=html;
     document.getElementById("spent").textContent=spent?("مصروف "+ar(year)+": "+money(spent)):"";
   }
+  function daysBetween(a,b){
+    var d1=new Date(String(a)+"T00:00:00"),d2=new Date(String(b)+"T00:00:00");
+    if(isNaN(d1.getTime())||isNaN(d2.getTime()))return 0;
+    return Math.round((d2-d1)/86400000);
+  }
+  function ratePerDay(){
+    var items=state.items.filter(function(it){return Number(it.km)>0&&it.date;}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+    if(!items.length)return 0;
+    var d=daysBetween(items[0].date,today());
+    if(d<3)return 0;
+    var diff=state.km-Number(items[0].km);
+    if(diff<=0)return 0;
+    return diff/d;
+  }
+  function renderNext(){
+    var box=document.getElementById("next");
+    var best=null;
+    for(var i=0;i<TYPES.length;i++){
+      var t=TYPES[i];if(!t.iv)continue;
+      var last=lastFor(t.id);if(!last)continue;
+      var left=(Number(last.km)+t.iv)-state.km;
+      if(!best||left<best.left)best={t:t,left:left};
+    }
+    if(!best){box.innerHTML='<div class="empty">لسه مفيش صيانة مسجلة. سجّل الزيت مثلًا وهنقولك اللي جاي إمتى.</div>';return;}
+    var rate=ratePerDay();
+    var est="";
+    if(best.left>0&&rate>0){
+      var days=Math.max(1,Math.round(best.left/rate));
+      var when=new Date(Date.now()+days*86400000);
+      est="على معدلك ("+ar(Math.round(rate))+" كم في اليوم) يعني حوالي "+ar(days)+" يوم، حوالي "+ar(when.getDate())+"/"+ar(when.getMonth()+1);
+    }else if(best.left<=0){
+      est="فات ميعاده بـ "+ar(-best.left)+" كم";
+    }
+    var pct=Math.max(0,Math.min(100,Math.round(((best.t.iv-best.left)/best.t.iv)*100)));
+    var cls=best.left<=0?"p-bad":(best.left<=1000?"p-warn":"p-ok");
+    var lbl=best.left<=0?"فات ميعاده":(best.left<=1000?"قرب":"تمام");
+    var head=best.left>0?("فاضل "+ar(best.left)+" كم"):("زيادة "+ar(-best.left)+" كم");
+    box.innerHTML='<div class="hero"><div class="row"><span class="lbl">'+best.t.name+'</span><span class="pill '+cls+'">'+lbl+'</span></div>'
+      +'<div class="big2">'+head+'</div>'
+      +(est?'<div class="est">'+est+'</div>':'')
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
+      +'<button type="button" class="go" data-go="'+best.t.id+'">سجّل '+best.t.name+' دلوقتي</button></div>';
+  }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function renderTypes(){
     var box=document.getElementById("types");var html="";
@@ -196,13 +248,13 @@ input:focus,textarea:focus{border-color:var(--accent)}
     document.getElementById("kmView").textContent=ar(state.km);
     document.getElementById("km").value=state.km?state.km:"";
     document.getElementById("carname").value=state.car||"";
-    renderTypes();renderRems();renderHist();
+    renderTypes();renderNext();renderRems();renderHist();
   }
 
   document.getElementById("carname").addEventListener("input",function(){state.car=this.value.trim();save();});
   document.getElementById("km").addEventListener("input",function(){
     var v=Math.max(0,Math.floor(Number(this.value)||0));
-    state.km=v;document.getElementById("kmView").textContent=ar(v);save();renderRems();
+    state.km=v;document.getElementById("kmView").textContent=ar(v);save();renderNext();renderRems();
   });
   document.getElementById("types").addEventListener("click",function(e){
     var b=e.target.closest("[data-t]");if(!b)return;state.pick=b.getAttribute("data-t");renderTypes();
@@ -217,6 +269,12 @@ input:focus,textarea:focus{border-color:var(--accent)}
     if(km>state.km)state.km=km;
     document.getElementById("skm").value="";document.getElementById("sc").value="";document.getElementById("sn").value="";
     save();renderAll();toast("اتسجلت");
+  });
+  document.getElementById("next").addEventListener("click",function(e){
+    var b=e.target.closest("[data-go]");if(!b)return;
+    state.pick=b.getAttribute("data-go");renderTypes();
+    document.getElementById("skm").value=state.km?state.km:"";
+    document.getElementById("add").scrollIntoView({behavior:"smooth",block:"center"});
   });
   document.getElementById("hist").addEventListener("click",function(e){
     var b=e.target.closest("[data-del]");if(!b)return;
