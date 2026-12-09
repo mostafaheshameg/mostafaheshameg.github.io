@@ -2090,6 +2090,18 @@ function cmpTotal(){
   if(!n){var c=CH&&CH.man&&CH.man.counts;if(c&&typeof c.withGroup==="number")n=c.withGroup;}
   return n;
 }
+function cmpCountCat(cat){
+  if(!cmpReady())return null;
+  if(!cat||cat==="all")return CMP.items.length;
+  var n=0;for(var i=0;i<CMP.items.length;i++){if(CMP.items[i].c===cat)n++;}
+  return n;
+}
+function cmpChipCount(){
+  try{var sg=parseHash().seg;
+    if(sg[0]==="c"){var n=cmpCountCat(sg[1]||"all");return (n===null)?0:n;}
+  }catch(e){}
+  return cmpTotal();
+}
 function cmpStrip(){
   var n=cmpTotal();
   return '<section class="sec" style="margin-top:12px"><div class="rows">'+
@@ -3013,6 +3025,7 @@ function renderInner(){
   if(seg[0]==="c"){
     var _dm=parseInt((r.params||{}).dmin||"",10);
     if(!isNaN(_dm)&&_dm>=0&&_dm<=100&&_dm!==state.minDisc){state.minDisc=_dm;try{paintChips();}catch(e){}}
+    if(!CMP.busy&&!cmpReady())startCmp();
     var _id=seg[1]||"all",_sort=(r.params||{}).sort||"pct";
     var _k=["c",_id,_sort,state.store.join("+"),state.minDisc,state.cmpOnly,state.all].join("|");
     if(_k===SOFTKEY&&SOFTGRID&&document.getElementById(SOFTGRID)&&!scopeFetched(_id)){softCat(_id,_sort);return;}
@@ -3083,7 +3096,7 @@ function paintChips(){
   var el=document.getElementById("chips");
   var _onStore=(cur[0]==="s");
   el.innerHTML=(_onStore?'':'<a class="chip'+((active===""&&!state.cmpOnly)?" on":"")+'" href="#/">الكل<span class="n">'+totalCount()+'</span></a>'+
-    (cmpTotal()>0?'<button type="button" class="chip'+(state.cmpOnly?" on":"")+'" data-cmpf="1" aria-pressed="'+(state.cmpOnly?"true":"false")+'">فيه مقارنة<span class="n">'+cmpTotal()+'</span></button>':''))+
+    (cmpChipCount()>0?'<button type="button" class="chip'+(state.cmpOnly?" on":"")+'" data-cmpf="1" aria-pressed="'+(state.cmpOnly?"true":"false")+'">فيه مقارنة<span class="n">'+cmpChipCount()+'</span></button>':''))+
     (function(){var _n=inScopeId()?chipOfCount("any"):offerCount();return (_n===null)?'<button type="button" class="chip'+(state.offOnly?" on":"")+'" data-offf="1" aria-pressed="'+(state.offOnly?"true":"false")+'">فيه عرض<span class="n">…</span></button>':(_n?'<button type="button" class="chip'+(state.offOnly?" on":"")+'" data-offf="1" aria-pressed="'+(state.offOnly?"true":"false")+'">فيه عرض<span class="n">'+_n+'</span></button>':'');})()+
 
     (_onStore?'':D.cats.filter(function(c){
