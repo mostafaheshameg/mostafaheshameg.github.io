@@ -939,7 +939,7 @@ def ingest_incoming(man, chunks, rows):
         except Exception as e:
             print('incoming: cannot read', name, e)
             continue
-        mode = 'upsert'; scope = 'all'; store_scope = ''; remove_ids = []
+        mode = 'upsert'; scope = 'all'; store_scope = ''; remove_ids = []; label = 'catfix'
         if isinstance(items, dict):
             mode = str(items.get('mode') or 'upsert').strip().lower()
             scope = str(items.get('scope') or 'all').strip().lower()
@@ -948,6 +948,7 @@ def ingest_incoming(man, chunks, rows):
             # dropped before anything else, so a corrected file can replace them without
             # leaving a duplicate product behind
             remove_ids = [str(x).strip() for x in (items.get('remove') or []) if str(x).strip()]
+            label = str(items.get('label') or 'catfix').strip().lower() or 'catfix'
             items = items.get('rows') or []
         if mode == 'srcpage':
             # a crawl pass sends {u, src_page} for rows whose store page we now know. The url is
@@ -1025,7 +1026,7 @@ def ingest_incoming(man, chunks, rows):
                 files.add(new_fn)
                 moved['%s>%s' % (old_ or '-', c_)] += 1
             if moved:
-                man.setdefault('counts', {}).setdefault('catfix', {})[name] = dict(sorted(moved.items()))
+                man.setdefault('counts', {}).setdefault(label, {})[name] = dict(sorted(moved.items()))
             os.remove(p_)
             print('incoming: catfix %s moved %d rows %s; %d already right, %d ids not in the catalogue'
                   % (name, sum(moved.values()), dict(sorted(moved.items())), same, miss))
