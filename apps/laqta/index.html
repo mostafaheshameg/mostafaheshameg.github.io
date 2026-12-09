@@ -434,8 +434,27 @@ var CATC={grocery:"#0f766e",phones:"#2563eb",home:"#b45309",fashion:"#7c3aed",be
 var JUMLINK="https://jforce.jumia.com.eg/s/trC51y1";
 var STOREN={amazon:"أمازون مصر",jumia:"جوميا",noon:"نون",carrefour:"كارفور",spinneys:"سبينس",kenzz:"كنز", "2b":"٢ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
 var STORES={amazon:"أمازون",jumia:"جوميا",noon:"نون",carrefour:"كارفور",spinneys:"سبينس",kenzz:"كنز","2b":"٢ب",hyperone:"هايبر وان",dream2000:"دريم 2000",btech:"بي تك",rayashop:"راية"};
-function outUrl(d){if(!d)return "";var u=(d.u||"").trim();if(u)return u;
-  var _i=String(d.id||"");if(d.s==="amazon"&&/^a[A-Z0-9]{10}$/.test(_i))return "https://www.amazon.eg/dp/"+_i.slice(1);var a=(d.aff||"").trim();if(/^https?:\/\//.test(a)&&!/jforce\.jumia\.com\.eg\/s\//.test(a))return a;return "";}
+var AFFM={},AFFB=0;
+function affOk(v){v=String(v||"").trim();return /^https?:\/\//.test(v)&&!/jforce\.jumia\.com\.eg\/s\//.test(v);}
+function affPid(x){try{var u=String((x&&x.u)||"");var m=u.match(/-(\d{6,})\.html/);if(m)return m[1];var i=String((x&&(x.sku||x.id))||"");return /^\d{6,}$/.test(i)?i:"";}catch(e){return "";}}
+function affKey(x){try{if(!x)return "";var c=[String(x.sku||""),String(x.id||""),affPid(x)];for(var i=0;i<c.length;i++){var k=c[i];if(k&&AFFM[k])return AFFM[k];}return "";}catch(e){return "";}}
+function affLoad(){
+  if(AFFB)return;AFFB=1;
+  try{fetch("aff.json",{cache:"force-cache"}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d)return;var m=(d&&d.skus)?d.skus:d;
+    for(var k in m){if(typeof m[k]==="string"&&affOk(m[k]))AFFM[String(k)]=String(m[k]).trim();}
+    affApply();
+    try{renderInner();}catch(e){}
+  }).catch(function(){});}catch(e){}
+}
+function affApply(){
+  try{var dl=(D&&D.deals)||[];for(var i=0;i<dl.length;i++){var x=dl[i];var a=affKey(x);if(a&&!affOk(x.aff))x.aff=a;}}catch(e){}
+}
+function affU(x){
+  try{if(!x)return "";var a0=affKey(x);if(a0)return a0;var a=(x.aff||"").trim();if(affOk(a))return a;return outUrl(x)||x.u||"";}catch(e){return (x&&x.u)||"";}
+}
+function outUrl(d){if(!d)return "";var _a0=affKey(d);if(_a0)return _a0;var a=(d.aff||"").trim();if(affOk(a))return a;var u=(d.u||"").trim();if(u)return u;
+  var _i=String(d.id||"");if(d.s==="amazon"&&/^a[A-Z0-9]{10}$/.test(_i))return "https://www.amazon.eg/dp/"+_i.slice(1);return "";}
 var D=null, oosById={}, byId={}, catName={}, storeName={}, storeShort={}, storeColor={}, state={saved:[],cmp:[],seen:[],notif:false,pushOn:false,lastNotif:0,lastPrices:{},alerts:{},alerted:{},disc:[],watch:[],store:[],ofTy:[],all:false,minDisc:0,cmpOnly:false,dminOpen:false,ofExp:false,storeCat:null,aud:null};
 var view=document.getElementById("view");
 
@@ -3091,7 +3110,7 @@ function fitLoad(){
         var pct=+x.pct||0,o=+x.o||0;if(!(pct>0)||!(o>x.p))continue;
         if(/طقم|قطعت|2 قطعة|٢ قطعة|\bset\b|سوت\b/i.test(x.t||""))continue;
         var k=fitClass(x.t);if(!k)continue;
-        out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||"")});}
+        out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||""),sku:(x.sku||x.id||"")});}
     }).catch(function(){}).then(function(){done++;if(done>=files.length){FITC.items=out;FITC.busy=false;fitPaint();}});
   });
 }
@@ -3150,7 +3169,7 @@ function fitPaint(){
     if(!_dup){b.pieces.push(_ex);b.tot+=_ex.p;b.save+=(_ex.o-_ex.p);b.sugg=null;}}
   var h='';
   for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i];
-    h+='<a href="'+x.u+'" target="_blank" rel="noopener" data-aud="'+(x.a||"")+'" data-gen="'+(x.g||"")+'" data-k="'+x.k+'" style="display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;text-decoration:none;color:inherit">';
+    h+='<a href="'+affU(x)+'" target="_blank" rel="noopener nofollow sponsored" data-aud="'+(x.a||"")+'" data-gen="'+(x.g||"")+'" data-k="'+x.k+'" style="display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;text-decoration:none;color:inherit">';
     h+='<img src="'+(x.img||"")+'" alt="" loading="lazy" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#1a1f25">';
     h+='<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700;line-height:1.35;max-height:35px;overflow:hidden">'+x.t+'</div>';
     h+='<div style="font-size:11px;color:var(--ink3);margin-top:3px">'+fitStoreName(x.s)+' · خصم '+x.pct+'%</div>';
@@ -3193,7 +3212,7 @@ function fitShareText(b){
          "الإجمالي: "+lqNum(Math.round(b.tot))+" ج.م · وفّرت "+pc+"٪ من السعر الأصلي",""];
   for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i];
     L.push("• "+String(x.t||"").slice(0,52)+" — "+lqNum(Math.round(x.p))+" ج");
-    L.push("  "+x.u);}
+    L.push("  "+affU(x));}
   L.push("");
   L.push("لقطة بتجمع عروض المتاجر في مكان واحد: https://mostafaheshameg.github.io/apps/laqta/");
   return L.join("\n");
@@ -3324,6 +3343,7 @@ function vAsk(){
 }
 function renderInner(){
   var _t0=performance.now();
+  affLoad();
   if(!D){view.innerHTML='<div class="grid" style="margin-top:14px">'+new Array(6).join()+'<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';return;}
   var r=parseHash(),seg=r.seg,h="";
   if(seg[0]==="c"){
