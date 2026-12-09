@@ -3225,9 +3225,9 @@ function fitClass(t){
   return "";
 }
 function fitGen(t){var s=(t||"").toLowerCase();
-  if(/أطفال|اطفال|ولادي|بناتي|kids|child|\bboys?\b|\bgirls?\b/.test(s))return "kids";
-  if(/رجالي|رجالى|\bmen\b|\bman\b|male/.test(s))return "men";
-  if(/حريمي|نسائي|\bwomen\b|\bwoman\b|female|\blad(y|ies)\b/.test(s))return "women";
+  if(/أطفال|اطفال|ولادي|بناتي|للأطفال|للاطفال|kids|child|\bboys?\b|\bgirls?\b/.test(s))return "kids";
+  if(/رجالي|رجالى|للرجال|رجال|للرجالة|\bmen\b|\bman\b|male|(^|[\s\-\/])مان([\s\-\/]|$)/.test(s))return "men";
+  if(/حريمي|نسائي|للنساء|نساء|نسوان|\bwomen\b|\bwoman\b|female|\blad(y|ies)\b|(^|[\s\-\/])وو?مان([\s\-\/]|$)/.test(s))return "women";
   return "";}
 function fitGenOk(x,gen){
   if(gen==="all")return true;
@@ -3491,7 +3491,7 @@ function fitChipRow(name,vals,cur){var h='<div style="display:flex;gap:6px;overf
 var FIT_SLOTN={top:"للتيشيرت",bot:"للبنطلون",out:"للجاكيت",shoe:"للكوتشي"};
 function fitGenMix(ps){
   var g="";
-  for(var i=0;i<ps.length;i++){var x=ps[i]&&ps[i].g?ps[i].g:"";if(!x)continue;if(!g)g=x;else if(g!==x)return true;}
+  for(var i=0;i<ps.length;i++){var x=(ps[i]&&(ps[i].a||ps[i].g))?String(ps[i].a||ps[i].g):"";if(!x)continue;if(!g)g=x;else if(g!==x)return true;}
   return false;
 }
 function fitFromIds(ids){
@@ -3505,14 +3505,14 @@ function fitFromIds(ids){
 function fitSwap(b,k,oldId){
   if(!b||!b.pieces||!FITC.items)return;
   var others=[],rest=0,stc={},g0="";
-  for(var i=0;i<b.pieces.length;i++){var q=b.pieces[i];if(q.k===k)continue;others.push(q);rest+=q.p;stc[q.s]=(stc[q.s]||0)+1;if(!g0&&q.g)g0=q.g;}
+  for(var i=0;i<b.pieces.length;i++){var q=b.pieces[i];if(q.k===k)continue;others.push(q);rest+=q.p;stc[q.s]=(stc[q.s]||0)+1;if(!g0&&(q.a||q.g))g0=String(q.a||q.g);}
   var left=FITC.budget-rest;
   var cands=FITC.items.filter(function(x){
     if(x.k!==k||x.id===oldId)return false;
     if(!fitGenOk(x,FITC.gen)||!fitOk(x,FITC.occ))return false;
     if(x.p>left)return false;
     if((stc[x.s]||0)>=2)return false;
-    if(g0&&x.g&&x.g!==g0)return false;
+    if(g0&&(x.a||x.g)&&String(x.a||x.g)!==g0)return false;
     return true;
   });
   if(!cands.length){
