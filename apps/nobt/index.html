@@ -198,6 +198,7 @@ if(window.MHAuth){
   }catch(e){}
 }
 window.addEventListener("online",function(){try{if(window.MHAuth&&MHAuth.save)MHAuth.save()}catch(e){}});
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}
 })();
 </script>
 </body>
