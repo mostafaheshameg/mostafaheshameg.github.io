@@ -166,8 +166,8 @@ header.top .rf{font-size:0}
 
 /* product page */
 .deal-top{background:transparent;border:0;border-radius:0;padding:0;margin-top:8px;box-shadow:none}
-.deal-top .ph{height:200px;aspect-ratio:auto;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;display:grid;place-items:center}
-.deal-top .ph img{width:100%;height:100%;object-fit:cover;object-position:center 14%;padding:0}
+.deal-top .ph{position:relative;height:200px;aspect-ratio:auto;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;display:grid;place-items:center}
+.deal-top .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;padding:6px}
 .deal-top h1{font-size:16px;line-height:1.45;font-weight:600;letter-spacing:-.1px;margin:0 0 10px;color:var(--ink)}
 .pbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;gap:8px;align-items:flex-end}
 .pbox .price{font-size:34px;font-weight:700;letter-spacing:-1px;color:var(--ink)}
