@@ -949,6 +949,50 @@ def ingest_incoming(man, chunks, rows):
             # leaving a duplicate product behind
             remove_ids = [str(x).strip() for x in (items.get('remove') or []) if str(x).strip()]
             items = items.get('rows') or []
+        if mode == 'catfix':
+            # a review pass sends id -> category for rows whose category is wrong. The shard a
+            # row lives in is named after its category, so a corrected row is moved into the
+            # target category's shard and both files are marked touched; nothing else on the
+            # row changes and nothing is added or removed
+            moved = collections.Counter()
+            same = 0
+            miss = 0
+            for it in items:
+                rid_ = str(it.get('id') or '').strip()
+                c_ = str(it.get('c') or '').strip().lower()
+                hit = rows.get(rid_) if rid_ else None
+                if hit is None or c_ not in CATS:
+                    miss += 1
+                    continue
+                fn_, r_ = hit
+                old_ = str(r_.get('c') or '').strip().lower()
+                if old_ == c_:
+                    same += 1
+                    continue
+                try:
+                    chunks[fn_].remove(r_)
+                except ValueError:
+                    miss += 1
+                    continue
+                cand_ = [c for c in man['chunks'] if str(c.get('f', '')).startswith('c-%s-' % c_)]
+                if cand_:
+                    new_fn = min(cand_, key=lambda c: len(chunks.get(c['f'], [])))['f']
+                else:
+                    new_fn = 'c-%s-0.json' % c_
+                    man['chunks'].append({'f': new_fn})
+                    chunks[new_fn] = []
+                r_['c'] = c_
+                chunks[new_fn].append(r_)
+                rows[rid_] = (new_fn, r_)
+                files.add(fn_)
+                files.add(new_fn)
+                moved['%s>%s' % (old_ or '-', c_)] += 1
+            if moved:
+                man.setdefault('counts', {}).setdefault('catfix', {})[name] = dict(sorted(moved.items()))
+            os.remove(p_)
+            print('incoming: catfix %s moved %d rows %s; %d already right, %d ids not in the catalogue'
+                  % (name, sum(moved.values()), dict(sorted(moved.items())), same, miss))
+            continue
         if isinstance(items, list) and items and all(
                 isinstance(x, dict) and x.get('id') and not x.get('t') for x in items):
             # a backfill file carries id -> last_verified only, with no title and no price. It is
