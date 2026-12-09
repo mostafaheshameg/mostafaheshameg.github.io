@@ -288,6 +288,8 @@ STORES = (          'btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2
           'smartk', 'techma', 'wallys',
           # stores from batch 15 (2026-12-09): registered before their rows land
           'alfren', 'bookha', 'diwanf', 'drahme', 'ekitch', 'elalfy', 'evotec', 'gofite', 'gohary', 'habita', 'hypert', 'katerj', 'kayane', 'mfsupp', 'neofla', 'thebus', 'thehai', 'uptoda',
+          # stores from batch 16 and the updated code list (2026-12-09)
+          'beseha', 'eabcbo', 'ezzi', 'feel22', 'fresht', 'gchard', 'jansse', 'myfitn', 'rdnast', 'shosha', 'sokany',
           )
 # the letter a store's generated row id starts with, when it is not just the first letter
 STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
@@ -302,6 +304,7 @@ STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
                                 'righth': 'wo', 'lelamf': 'wo', 'layana': 'wo', 'kleeda': 'wo',
                                 'ronagh': 'wo', 'byamee': 'wo', 'amyfas': 'wo', 'aslaal': 'wo',
                                 'desiba': 'wo', 'avocad': 'wo', 'mrmeat': 'wo', 'alyfar': 'wo', 'oufmar': 'wo', 'farmho': 'wo', 'neatme': 'wo', 'egbook': 'sh',
+                                'beseha': 'wo', 'eabcbo': 'wo', 'ezzi': 'wo', 'feel22': 'sh', 'fresht': 'wo', 'gchard': 'wo', 'jansse': 'wo', 'myfitn': 'wo', 'rdnast': 'wo', 'shosha': 'wo', 'sokany': 'wo',
 # platforms from the expansion agent code list (2026-12-09): a store's row ids
 # start with this, so a store registered without one keeps the first-letter fallback
                                 '1010sh': 'sh', '200bra': 'sh', '7skies': '7sk', 'abwome': 'abw', 'ahmadt': 'sh', 'albada': 'wo',
