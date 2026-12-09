@@ -1064,6 +1064,7 @@ def ingest_incoming(man, chunks, rows):
             print('incoming: cannot read', name, e)
             continue
         mode = 'upsert'; scope = 'all'; store_scope = ''; remove_ids = []; label = 'catfix'
+        allow_blocked = False
         if isinstance(items, dict):
             mode = str(items.get('mode') or 'upsert').strip().lower()
             scope = str(items.get('scope') or 'all').strip().lower()
@@ -1073,6 +1074,9 @@ def ingest_incoming(man, chunks, rows):
             # leaving a duplicate product behind
             remove_ids = [str(x).strip() for x in (items.get('remove') or []) if str(x).strip()]
             label = str(items.get('label') or 'catfix').strip().lower() or 'catfix'
+            # one-off: rows that were already ours and were read by us, coming back after they
+            # were lost with an old shard. Never set this for a file from a third party
+            allow_blocked = flag_on(items.get('allow_blocked'))
             items = items.get('rows') or []
         if mode == 'srcpage':
             # a crawl pass sends {u, src_page} for rows whose store page we now know. The url is
@@ -1189,7 +1193,7 @@ def ingest_incoming(man, chunks, rows):
             if s_ not in STORES:
                 why['no store'] += 1
                 continue
-            if s_ in BLOCKED_STORES and not from_agg(r_):
+            if s_ in BLOCKED_STORES and not from_agg(r_) and not allow_blocked:
                 # a store whose links we know go dead is not allowed back in by a file
                 why['store blocked'] += 1
                 continue
@@ -1394,6 +1398,8 @@ def ingest_incoming(man, chunks, rows):
             man.setdefault('counts', {}).setdefault('inc', {})[name] = {
                 'ok': ok, 'dropped': dict(why), 'lv': dict(hard)}
             man.setdefault('counts', {}).setdefault('catsrc', {})[name] = dict(srcs)
+            if allow_blocked:
+                man['counts'].setdefault('allowBlocked', {})[name] = ok
             print('incoming: merged', ok, 'rows from', name, 'and removed the file', dict(srcs))
         else:
             print('incoming:', name, ok, 'rows merged,', dict(hard),
