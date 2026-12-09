@@ -875,7 +875,7 @@ function storeCounts(){
 function passDisc(d){return (d.pct||0)>=state.minDisc;}
 function hasOffer(d){return ofList(d).length>0;}
 function offerCount(){var c=CH&&CH.man&&CH.man.counts;if(c&&typeof c.ofTotal==="number"&&c.ofTotal>0)return c.ofTotal;var n=0;try{for(var i=0;i<D.deals.length;i++)if(hasOffer(D.deals[i]))n++;}catch(e){}return n;}
-function passAll(d){if(state.offOnly)return hasOffer(d);if(state.store.length)return true;return state.all||d.pct>0;}
+function passAll(d){if(d&&d.price_unverified)return true;if(state.offOnly)return hasOffer(d);if(state.store.length)return true;return state.all||d.pct>0;}
 /* ---------- فيه مقارنة ---------- */
 var CMPCARD=0;
 var CMP={on:false,busy:null,items:[],ids:{},best:{},worst:{},tried:0};
