@@ -3662,6 +3662,10 @@ function fitShareText(b){
 /* ===== v146 «جرّب الطقم عليك» (Cloudflare Workers AI /tryon) ===== */
 var TRY_URL="https://laqta-push.mostafaheshameg.workers.dev/tryon";
 var TRYS={slot:"",piece:null,resUrl:"",last:""};
+var TRYQK="lqTryQDay";
+function tryQDay(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function tryQOut(){try{return localStorage.getItem(TRYQK)===tryQDay();}catch(e){return false;}}
+function tryQSet(){try{localStorage.setItem(TRYQK,tryQDay());}catch(e){}}
 var TRY_SLOT={top:"top",out:"jacket",shoe:"shoe"};
 function tryAbs(u){var s=String(u||"");if(!s)return "";if(/^https?:/i.test(s))return s;if(s.indexOf("//")===0)return "https:"+s;try{return new URL(s,location.href).href;}catch(e){return s;}}
 function tryClose(id){var e=document.getElementById(id);if(e&&e.parentNode)e.parentNode.removeChild(e);}
@@ -3675,6 +3679,7 @@ function tryOverlay(html){
 }
 var TRY_ST={ok:null,msg:"",ts:0,busy:false,q:[]};
 function tryProbe(cb){
+  if(tryQOut()){cb(false,"الطلب على تجربة الطقم عليك خلص النهاردة. جرّب تاني بكرة الصبح.");return;}
   var now=Date.now();
   if(TRY_ST.ok!==null&&now-TRY_ST.ts<600000){cb(TRY_ST.ok,TRY_ST.msg);return;}
   TRY_ST.q.push(cb);
@@ -3814,7 +3819,7 @@ function tryGo2(file){
       var m=String((e&&e.message)||"");
       var code="",detail="";
       if(m.indexOf("E:")===0){var pp=m.slice(2).split("|");code=pp[0];detail=pp[1]||"";}
-      tryErr(tryErrMsg(code,m+" "+detail));
+      var _qm=tryErrMsg(code,m+" "+detail);if(_qm.indexOf("حدها النهاردة")>-1)tryQSet();tryErr(_qm);
     });
   });
 }
