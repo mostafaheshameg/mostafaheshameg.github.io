@@ -185,9 +185,13 @@ STORES = (          'btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2
           'lavito', 'leazus', 'leilac', 'lelust', 'leonwe', 'liekra', 'lif', 'lilaeg',
           'lit', 'lixyeg',
           # Shopify stores added with batch 9 (2026-12-09)
-          'achill', 'ladida', 'lechar', 'levoil', 'joloud', 'kashan', 'khatou')
+          'achill', 'ladida', 'lechar', 'levoil', 'joloud', 'kashan', 'khatou',
+          # WooCommerce stores added with batch 10 (2026-12-09)
+          'dreami', 'rgbmer', 'hedomb', 'hijabh', 'demose', 'amirak')
 # the letter a store's generated row id starts with, when it is not just the first letter
 STORE_PREFIX = {                'achill': 'sh', 'kashan': 'sh', 'khatou': 'sh',
+                                'dreami': 'wo', 'rgbmer': 'wo', 'hedomb': 'wo',
+                                'hijabh': 'wo', 'demose': 'wo', 'amirak': 'wo',
                                 'ladida': 'sh', 'lechar': 'sh', 'levoil': 'sh', 'joloud': 'sh',
                                 '121bra': '121', '2b': '2b', 'a2zwom': 'a2z', 'a97': 'a97', 'abohei':
                 'abo', 'activ': 'act', 'activj': 'avj', 'adidas': 'ad', 'alamki': 'ala',
@@ -2271,6 +2275,12 @@ def main():
     known = {x['id']: x for x in (man.get('stores') or []) if isinstance(x, dict) and x.get('id')}
     added = {
              'achill': ('Achilles', 'https://achilleseg.com', '#b91c1c'),
+             'amirak': ('Amira Khairy', 'https://amirakhairy.com', '#7e22ce'),
+             'demose': ('Demos EG', 'https://demos-eg.com', '#0369a1'),
+             'dreami': ('Dreamin Egypt', 'https://dreaminegypt.com', '#155e75'),
+             'hedomb': ('Hedom Banat', 'https://hedombanat.com', '#9d174d'),
+             'hijabh': ('Hijab House EG', 'https://hijabhouse-eg.com', '#065f46'),
+             'rgbmer': ('RGB Merch', 'https://rgb-merch.com', '#4338ca'),
              'joloud': ('Joloud', 'https://joloud.com', '#b45309'),
              'kashan': ('Kashan', 'https://kashanstore.com', '#15803d'),
              'khatou': ('Khatoun', 'https://khatoun.net', '#be123c'),
