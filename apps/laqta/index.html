@@ -3047,7 +3047,17 @@ function fitOk(x,occ){
 }
 var FIT_EXCL=/فستان|جيب|عباية|عبايه|abaya|kaftan|قفطان|كلسون|بيجامة|بيجامه|حمالة|حماله|تونيك|سوتيان|لانجيري|بوكسر|اندر|داخلي|dress|skirt|pyjama|pajama|nightgown|lingerie|boxer|underwear/;
 function fitClass(t){var s=(t||"").toLowerCase();if(fitHit(s,FIT_KW.out)&&!FIT_EXCL.test(s))return "out";if(fitHit(s,FIT_KW.bot))return "bot";if(fitHit(s,FIT_KW.top))return "top";return "";}
-function fitGen(t){var s=(t||"").toLowerCase();if(/أطفال|اطفال|kids|child/.test(s))return "kids";if(/رجالي|رجالى|men\b|male|boys?\b/.test(s))return "men";if(/حريمي|نسائي|women|female|girl|ladi|ladies/.test(s))return "women";return "";}
+function fitGen(t){var s=(t||"").toLowerCase();
+  if(/أطفال|اطفال|ولادي|بناتي|kids|child|\bboys?\b|\bgirls?\b/.test(s))return "kids";
+  if(/رجالي|رجالى|\bmen\b|\bman\b|male/.test(s))return "men";
+  if(/حريمي|نسائي|\bwomen\b|\bwoman\b|female|\blad(y|ies)\b/.test(s))return "women";
+  return "";}
+function fitGenOk(x,gen){
+  if(gen==="all")return true;
+  var a=x.a||"";if(a)return a===gen;
+  var g=x.g||"";if(g)return g===gen;
+  return false;
+}
 function fitStoreName(id){try{var st=(CH&&CH.man&&CH.man.stores)||[];for(var i=0;i<st.length;i++){if(st[i].id===id)return st[i].sn||st[i].n||id;}}catch(e){}return id||"";}
 function fitLoad(){
   if(FITC.items||FITC.busy)return;FITC.busy=true;
@@ -3061,7 +3071,7 @@ function fitLoad(){
         var pct=+x.pct||0,o=+x.o||0;if(!(pct>0)||!(o>x.p))continue;
         if(/طقم|قطعت|2 قطعة|٢ قطعة|\bset\b|سوت\b/i.test(x.t||""))continue;
         var k=fitClass(x.t);if(!k)continue;
-        out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t)});}
+        out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||"")});}
     }).catch(function(){}).then(function(){done++;if(done>=files.length){FITC.items=out;FITC.busy=false;fitPaint();}});
   });
 }
@@ -3077,7 +3087,7 @@ function fitScore(x,occ){
 function fitPick(){
   var items=FITC.items||[];if(!items.length)return null;
   var B=FITC.budget,occ=FITC.occ,gen=FITC.gen;
-  var pool=items.filter(function(x){return (gen==="all"||x.g===gen||x.g==="")&&fitOk(x,occ);});
+  var pool=items.filter(function(x){return fitGenOk(x,gen)&&fitOk(x,occ);});
   var by={top:[],bot:[],out:[]};
   pool.forEach(function(x){by[x.k].push(x);});
   Object.keys(by).forEach(function(k){by[k].sort(function(a,b){return (fitScore(b,occ)-fitScore(a,occ))||(a.p-b.p);});});
@@ -3107,10 +3117,10 @@ function fitPaint(){
   if(FITC.busy||!FITC.items){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">بجهّز الأطقم…</div>';return;}
   if(!FITC.items.length){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">مفيش قطع أزياء بالداتا الحالية.</div>';return;}
   var b=fitPick();
-  if(!b){box.innerHTML='<div style="padding:20px 0;color:var(--ink2);font-size:13px">مفيش بديل مناسب في الميزانية. جرّب ميزانية أعلى أو مناسبة تانية.</div>';return;}
+  if(!b||!b.pieces||b.pieces.length<2){var _gm=(FITC.gen!=="all")?'مفيش قطع كفاية في النوع ده. جرّب «الكل» أو ميزانية أعلى.':'مفيش بديل مناسب في الميزانية. جرّب ميزانية أعلى أو مناسبة تانية.';box.innerHTML='<div style="padding:20px 0;color:var(--ink2);font-size:13px">'+_gm+'</div>';return;}
   var h='';
   for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i];
-    h+='<a href="'+x.u+'" target="_blank" rel="noopener" style="display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;text-decoration:none;color:inherit">';
+    h+='<a href="'+x.u+'" target="_blank" rel="noopener" data-aud="'+(x.a||"")+'" data-gen="'+(x.g||"")+'" style="display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;text-decoration:none;color:inherit">';
     h+='<img src="'+(x.img||"")+'" alt="" loading="lazy" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#1a1f25">';
     h+='<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700;line-height:1.35;max-height:35px;overflow:hidden">'+x.t+'</div>';
     h+='<div style="font-size:11px;color:var(--ink3);margin-top:3px">'+fitStoreName(x.s)+' · خصم '+x.pct+'%</div>';
