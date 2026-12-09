@@ -1,0 +1,1699 @@
+{
+ "kind": "sweep",
+ "mode": "upsert",
+ "label": "noon-listing-sweep-20261210-0001",
+ "rows": [
+  {
+   "id": "n11e57471e",
+   "t": "شامبو الفيف ضد التساقط 200ملليلتر",
+   "p": 102,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/elvive-fall-resist-with-aminexil-reinforcing-shampoo-200ml/N47588723A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ndc230d788",
+   "t": "شامبو إلفيف هيالورون المرطب للشعر الجاف 200 مل 200ملليلتر",
+   "p": 110,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/elvive-hyaluron-moisture-filling-shampoo-replumps-hair-with-72h-of-hydration-purple-200ml/N52895404A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n90a3540d7",
+   "t": "شامبو الفيف فول ريزيست أبيض 600ملليلتر",
+   "p": 202,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/elvive-fall-resist-reinforcing-shampoo-white-600ml/N50231182A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nddaecde2b",
+   "t": "شامبو إلفيف هيالورون المرطب للشعر الجاف 400 مل 400ملليلتر",
+   "p": 167,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/elvive-hyaluron-moisture-shampoo-purple-400ml/N52895405A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nc1ec5b89a",
+   "t": "شامبو كابكسي",
+   "p": 160,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/capixy-shampoo-white-250ml/N53325295A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf9838c64a",
+   "t": "شامبو الفيف فول ريزيست أبيض 400ملليلتر",
+   "p": 157,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/elvive-fall-resist-shampoo-with-aminexil-white-400ml/N50231183A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n5d3885ea2",
+   "t": "شامبو لوريال باريس إلفيف هيالورون مويستشر 72H المرطب",
+   "p": 221,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/elvive-hyaluron-moisture-filling-shampoo-replumps-hair-with-72h-of-hydration-purple-600ml/N52895406A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne4fb074e3",
+   "t": "شامبو أبسولوت ريبير بيج 300ملليلتر",
+   "p": 757,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/absolut-repair-shampoo-300ml/N51035077A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf6df20534",
+   "t": "شامبو إلفيف شعر مملس طول الأحلام متعدد الألوان 600ملليلتر",
+   "p": 204,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/elvive-dream-long-straight-72h-straightening-shampoo-long-freezy-hiar-600ml/N46216012A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nd028bae8f",
+   "t": "ديركوس شامبو ضد القشرة للعناية بالشعر الجاف 200ملليلتر",
+   "p": 761.69,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/dercos-anti-dandruff-shampoo-for-dry-hair-200ml/N11264889A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n184a19b24",
+   "t": "ديركوس دينسي سُلوشينز شامبو لتعزيز كثافة الشعر, للشعر الضعيف والخفيف 250ملليلتر",
+   "p": 815.87,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/dercos-densi-solutions-thickening-shampoo-for-weak-and-thinning-hair-250ml/N13707589A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n62e28b64a",
+   "t": "بخاخ منشط مكثف للأسمدة للشعر من كابيكسي",
+   "p": 311.28,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/capixy-hair-fertilizer-intense-tonic-spray-white-125ml/N53325297A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n49e8f6ec1",
+   "t": "مقلاة كهربائية إسينشال مقاس Xl طراز Hd927090 6.2 L 2000 W Hd927090 , HD9270/91 أسود",
+   "p": 7190,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/essential-xl-electric-fryer-hd927090-6-2-l-2000-w-hd927090-hd9270-91-black/N52490753A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n129f68d25",
+   "t": "مقلاة هوائية مزدوجة السلة من سلسلة 3000 بضمان لمدة عامين",
+   "p": 9694,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/3000-series-dual-basket-air-fryer-xxl-8-preset-functions-with-synchronised-cooking-and-touchscreen-9-l-2750-w-na350-00-black/N70094710V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nec35c6799",
+   "t": "مقلاة هوائية رقمية XXL بسعة 1.5 كجم مع تقنية الحمل الحراري السريع للهواء (مناسبة لـ 4-6 أشخاص)",
+   "p": 5091,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/xxl-digital-air-fryer-1-5kg-capacity-with-rapid-air-convection-technology-suitable-for-4-6-people-5-8-l-1700-w-af700-b5-black/N43880982A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n525300ed6",
+   "t": "قلاية هوائية L - نافذة طهي شفافة، 16 وظيفة طهي، شاشة تعمل باللمس، تقنية RapidAir Plus",
+   "p": 5757,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/airfryer-l-see-through-cooking-window-16-cooking-functions-touchscreen-rapidair-plus-technology-4-2-l-1400-w-na322-09-black/N70137329V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n4e0bf1bd9",
+   "t": "قلاية هوائية نينجا ماكس برو، 6.2 لتر، لا تستخدم زيت، درج كبير مربع مفرد، للشواء، الخبز، القلي الهوائي، حجم عائلي، رقمية، طهي من المجمد، غير لاصق، سلة…",
+   "p": 9800,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/ninja-air-fryer-max-pro-6-2l-uses-no-oil-large-square-single-drawer-roast-bake-air-fry-family-size-digital-cook-from-frozen-non-stick-dishwasher-safe-basket-crisper-plate-grey-af180uk-6-2-l-2000-w-af180uk-black/N70129766V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n882776398",
+   "t": "قلاية هوائية رقمية XXXL 7.0L 2.5Kg 1800W مع دوران سريع للهواء الساخن للقلي والشوي والتحميص والخبز والتوست",
+   "p": 6199,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/kenwood-digital-air-fryer-xxxl-7-0l-2-5kg-1800w-with-rapid-hot-air-circulation-for-frying-grilling-broiling-roasting-baking-and-toasting-7-l-1800-w-hfp72-000bk-black/N70116353V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf616d2a23",
+   "t": "مقلاة هوائية ذات سلة مزدوجة من سلسلة 3000",
+   "p": 9800,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/dual-basket-airfryer-xxl-2-basket-drawers-8-preset-functions-touchscreen-9-l-2750-w-na350-09-na350-00-black/N70106574V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nb4f909173",
+   "t": "قلاية هوائية فيليبس NA231/00 مع لوحة لمس، تستخدم حتى 90% دهون أقل، 1700 واط، 6.2 لتر، مع تقنية الهواء السريع (أسود)، نافذة طهي، كبيرة جداً",
+   "p": 6499,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/air-fryer-with-touch-panel-uses-up-to-90-less-fat-with-rapid-air-technology-cooking-window-extra-large-6-2-l-1700-w-na231-09-na231-00-black/N70136692V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n543c5ffd2",
+   "t": "قلاية هوائية مدمجة - تناظرية، 12 وظيفة طهي، تقنية الهواء السريع",
+   "p": 4156,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/airfryer-compact-analogue-12-cooking-functions-rapid-air-technology-3-2-l-1300-w-na110-09-black/N70112140V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n74be4051d",
+   "t": "قلاية هوائية فيليبس 1000 سلسلة FlexDrawer بسلتين مزدوجتين، فاصل صينية قابل للفصل، تطبيق HomeID، مع 6 إعدادات و10 طرق طهي-NA150/09",
+   "p": 9653,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/philips-1000-series-flexdrawer-dual-basket-air-fryer-detachable-tray-divider-homeid-app-with-6-presets-and-10-cooking-methods-na150-09-7-1-l-2450-w-na150-09-black/N70195301V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne31adcfa2",
+   "t": "قلاية هوائية فيليبس 5000 سلسلة بسلتين مع وظيفة البخار، سعة 9 لتر، 12 إعداد و19 طريقة مختلفة للطهي، تذكير بالاهتزاز لطهي أفضل، تنظيف بالبخار - NA555/09",
+   "p": 14182,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/philips-5000-series-dual-basket-airfryer-with-steaming-function-9l-capacity-12-presets-and-19-different-ways-to-cook-shake-reminder-for-better-cooking-steam-cleaning-na555-09-9-l-2750-w-na555-09-silver/N70195302V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nd3aee64a5",
+   "t": "قلاية فيليبس الهوائية XL - 1700 واط، 50/60 هرتز، 6.2 لتر، 1.2 كجم، نافذة شفافة، 13 وظيفة طهي، تقنية الهواء السريع، أسود - NA230/00",
+   "p": 6457,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/philips-airfryer-xl-1700w-50-60hz-6-2l-1-2kgs-see-through-window-13-in-1-cooking-functions-rapid-air-technology-black-na230-00-6-2-l-1700-w-na230-00-na230-09-black/N70127088V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nfa5447b05",
+   "t": "قلاية هوائية تناظرية- (ضمان دولي)",
+   "p": 4904,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/air-fryer-analog-international-warranty-4-1-l-1400-w-hd9200-black/N70028074V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nc2dd17c4d",
+   "t": "قلاية هوائية رفيعة رقمية بسعة 5 لتر مع نافذة شفافة وضوء داخلي، سلة كبيرة، تصميم رفيع موفر للمساحة، 5 وظائف مسبقة، قلي هوائي، خبز، إعادة تسخين، ضمان ل…",
+   "p": 4910,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/digital-slim-air-fryer-5l-capacity-with-clear-window-internal-light-large-basket-space-saving-slim-design-5-presets-functions-air-fry-bake-reheat-2-years-warranty-5-l-1500-w-nc-afs100-black/N70129568V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n681df1058",
+   "t": "مكنسة توشيبا VC-DR200ACME(B) سعة 21 لتر 2000 واط، أسود/أكوا",
+   "p": 6499,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/toshiba-vacuum-cleaner-vc-dr200acme-b-21-l-2000-w-black-aqua-21-l-2000-w-vc-dr200acme-b-black/N70369510V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n0478afddc",
+   "t": "مكنسة ميديا الكهربائية 16A، نظام صامت، سعة غبار كبيرة، مؤشر امتلاء الغبار، تحكم في الطاقة المتغيرة، فلتر HEPA خارجي، 3 لترات، أسود وأحمر",
+   "p": 4324,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/midea-vacuum-cleaner-16a-silence-system-large-dust-capacity-dust-full-indicator-variable-power-control-outlet-hepa-filter-3-liters-black-and-red-3-l-1800-w-6221284001536-black-and-red/N70253834V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nef45a84a9",
+   "t": "مكنسة كهربائية بحاوية 1.3 L 2000 W VC5420NNTR أسود - أحمر",
+   "p": 6325,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/electric-canister-vacuum-1-3-l-2000-w-vc5420nntr-multicolour/N52064457A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n521bb6241",
+   "t": "مكنسة كهربائية 6 L 1900 W MC-CG711 أحمر/أسود/فضي",
+   "p": 8464,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/vacuum-cleaner-6-l-1900-w-mc-cg711-red-black-silver/N18195892A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n3f66fd176",
+   "t": "مكنسة كهربائية بدون كيس، تحكم في السرعة، فلتر HEPAقابل للتنظيف، مضادة للبكتيريا 3.5 L 2200 W VBP80.000RG أسود/ أحمر/ فضي",
+   "p": 7505,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/bagless-canister-vacuum-cleaner-dust-container-capacity-speed-control-cleanable-hepa-filter-anti-bacteria-3-5-l-2200-w-vbp80-000rg-black/N41010247A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n4def49d58",
+   "t": "مكنسة كهربائية اسطوانية مدمجة باور سويفت مع وظيفة منفاخ للاستخدام المنزلي والمكتبي -",
+   "p": 5250,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/power-swift-compact-drum-vacuum-cleaner-with-blower-function-for-home-office-use-15-l-1700-w-ht85-t0-me-black/N12059933A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n0be5d93a2",
+   "t": "مكنسة كهربائية دون كيس باور برو أكتيف 1.5 L 1700 W FC9570/62 متعدد الألوان",
+   "p": 9186,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/5000-series-bagless-vacuum-cleaner-powercyclone-7-allergy-h13-filter-triactive-nozzle-1-5-l-1700-w-fc9570-62-multicolor/N31215600A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n9769de9b3",
+   "t": "مكنسة كهربائية برو باور من السلسلة 6 بحاوية للغبار بقدرة 2000 وات 2000 W BGS412000 أسود/ أزرق",
+   "p": 7999,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/serie-6-propower-bagless-canister-vacuum-cleaner-with-automatic-cable-rewind-and-metal-tube-2000-w-bgs412000-blue-black/N39549765A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n33bd1df47",
+   "t": "مكنسة كهربائية بقدرة 2000 وات 6 L 2000 W MC-CG713 / MC-CG713R149 أحمر/أسود/فضي",
+   "p": 9028,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/canister-vacuum-cleaner-with-hepa-filter-and-telescopic-wand-6-l-2000-w-mc-cg713-mc-cg713r149-red-black-silver/N20710821A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf1327117f",
+   "t": "مكنسة كهربائية من دون كيس 3.5 L 2200 W VBP80.000RG / VBP80.000GB متعدد الألوان",
+   "p": 7681,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/vacuum-bagless-3-5-l-2200-w-vbp80-000rg-vbp80-000gb-multicolour/N48424847A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n94af791c2",
+   "t": "مكنسة كهربائية بحاوية 1.3 L 2000 W VC5420NNTR / VC5420NNTR.APRQLGF أسود - أحمر",
+   "p": 5973,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/electric-canister-vacuum-1-3-l-2000-w-vc5420nntr-vc5420nntr-aprqlgf-black-red/N52064267A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n1ced801f3",
+   "t": "مكنسة كهربائية باور 7 بدون كيس إعصارية مع فلتر HEPA، أداء قوي للمنزل والمكتب، سعة كبيرة -",
+   "p": 8227,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/power-7-bagless-cyclonic-canister-vacuum-cleaner-with-hepa-filter-powerful-performance-for-home-and-office-large-capacity-4-l-2400-w-hc84-p7a-me-blue-silver/N11043207A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n487b31c93",
+   "t": "مكنسة كهربائية Serie 4 Series 4 ProHygienic بدون كيس داكنة",
+   "p": 9488,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/serie-4-series-4-prohygienic-bagless-vacuum-cleaner-dark-2000-w-bgs21whyg-white/N53356592A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n7b8ec95c1",
+   "t": "مكنسة كهربائية منخفضة الضوضاء سعة 18.0 لترًا وقوة 2100.0 وات CV-950F متعدد الألوان 18 L 2100 W CV-950F متعدد الألوان",
+   "p": 7999,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/low-noise-vacuum-cleaner-18-l-2100-w-cv-950f-multicolour/N39504051A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n46c96c440",
+   "t": "مكنسة كهربائية لاسلكية بعصا، 14.4 فولت، 28.8Wh، بطارية ليثيوم-أيون 2Ah، 2 في 1 قابلة للفصل، وضعية وقوف ذاتي، حاوية غبار 500 مل، فلترة مثالية، 500 ml…",
+   "p": 5544,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/cordless-stick-vacuum-cleaner-14-4v-28-8wh-2ah-lithium-ion-battery-2-in-1-detachable-handheld-self-standing-500ml-dustbowl-optimal-filtration-500-ml-28-8-w-sva420b-b5-multicolour/N11426566A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n66dcd70da",
+   "t": "مكنسة كهربائية بقدرة 2000 وات 18 L 2000 W MC-YL633 أسود/أخضر",
+   "p": 8063,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/vacuum-cleaner-2000w-18-l-2000-w-mc-yl633-black-green/N12840183A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n2f1cbfc09",
+   "t": "مكنسة كهربائية هوفر فلتر هيبا 2000 W TTELA2000BSC",
+   "p": 8035,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/vacuum-cleaner-hepa-filter-2000-w-ttela2000bsc-black/N53419939A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n06d50354c",
+   "t": "X5c بلس 4G ثنائي الشريحة 4GB RAM 128GB أسود منتصف الليل - نسخة الشرق الأوسط",
+   "p": 8787,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/x5c-plus-4g-dual-sim-4gb-ram-128gb-midnight-black-middle-east-version/N70221570V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n4ad0902af",
+   "t": "هاتف نوكيا 105 ثنائي الشريحة باللون الأسود 4 ميجا بايت",
+   "p": 499,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/105-dual-sim-black-4mb/N53386520A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n9faa9e847",
+   "t": "ريدمي 15C ثنائي الشريحة أخضر نعناعي 8GB RAM 256GB 4G - النسخة العالمية",
+   "p": 12750,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/redmi-15c-dual-sim-mint-green-8gb-ram-256gb-4g-global-version/N70203293V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n0b9e338aa",
+   "t": "هاتف نوكيا المحمول 105 4G ثنائي الشريحة باللون الأسود",
+   "p": 1444,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/nokia-mobile-105-4g-dual-sim-black/N70035169V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n5bd778d92",
+   "t": "X5c بلس 4G ثنائي الشريحة 4GB RAM 128GB لون المحيط الأزرق - نسخة الشرق الأوسط",
+   "p": 8720,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/x5c-plus-4g-dual-sim-4gb-ram-128gb-ocean-cyan-middle-east-version/N70221571V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n677f690c1",
+   "t": "A6x ثنائي الشريحة 4G أزرق جليدي 4GB RAM 128GB - نسخة الشرق الأوسط",
+   "p": 11699,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/a6x-dual-sim-4g-ice-blue-4gb-ram-128gb-middle-east-version/N70267681V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nc1fad67fd",
+   "t": "C100i Dual SIM 4GB RAM 128GB Dawn Purple 4G -Middle East Version",
+   "p": 10150,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/c100i-dual-sim-4gb-ram-128gb-dawn-purple-4g-middle-east-version/N70405461V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n2b510e297",
+   "t": "موبايل 105 بشريحتين لون أسود بذاكرة داخلية سعة 4 ميجابايت يدعم تقنية 2G",
+   "p": 520,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/105-dual-sim-black-4mb-4g/N11046037A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n83d6e7e56",
+   "t": "ريدمي 15C ثنائي الشريحة أسود منتصف الليل 8GB RAM 256GB 4G - النسخة العالمية",
+   "p": 12414,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/redmi-15c-dual-sim-midnight-black-8gb-ram-256gb-4g-global-version/N70203296V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nadec3ec9c",
+   "t": "هاتف Galaxy-A16 ثنائي الشريحة بلون رمادي وذاكرة وصول عشوائي (RAM) سعة 4 جيجابايت وذاكرة تخزين داخلية 128 جيجابايت يدعم تقنية 4G - إصدار الشرق الأوسط",
+   "p": 11410,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/galaxy-a16-4g-dual-sim-gray-4gb-ram-128gb-middle-east-version/N70126886V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf5e9e1dba",
+   "t": "آيفون 17 برو 256 جيجابايت برتقالي كوني 5G (شريحة نانو + eSIM) مع فيس تايم - النسخة الدولية",
+   "p": 86172,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/iphone-17-pro-256gb-nano-sim-esim-cosmic-orange-5g-with-facetime-international-version/N70211567V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n35e9853e4",
+   "t": "Blade A36 Dual SIM Titanium Gold 2GB+4GB RAM 64GB 4G - Middle East Version",
+   "p": 5674,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/blade-a36-dual-sim-titanium-gold-2gb-4gb-ram-64gb-4g-middle-east-version/N70203156V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n4857e199b",
+   "t": "هاتف 106 ثنائي الشريحة بذاكرة داخلية سعة 4 ميجابايت ويدعم تقنية 2G، لون رمادي داكن",
+   "p": 512.56,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/106-dual-sim-dark-grey-4mb-2g/N20985583A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne33011111",
+   "t": "Play 20A Dual SIM 4G Midnight Black 4GB RAM 64GB - Middle East Version",
+   "p": 7555,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/play-20a-dual-sim-4g-midnight-black-4gb-ram-64gb-middle-east-version/N70407561V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n47d401611",
+   "t": "ريدمي 15C ثنائي الشريحة لون ضوء القمر 8GB RAM 256GB 4G - النسخة العالمية",
+   "p": 12314,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/redmi-15c-dual-sim-moonlight-blue-8gb-ram-256gb-4g-global-version/N70203282V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "naf6510a2b",
+   "t": "جالاكسي A17 ثنائي الشريحة 4G أسود 6GB RAM 128GB - نسخة الشرق الأوسط",
+   "p": 14499,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/galaxy-a17-dual-sim-4g-black-6gb-ram-128gb-middle-east-version/N70214275V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nccc6b93d9",
+   "t": "A6x ثنائي الشريحة 4G بنفسجي برقوقي 4GB RAM 128GB - النسخة الشرق أوسطية",
+   "p": 11699,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/a6x-dual-sim-4g-plum-purple-4gb-ram-128gb-middle-east-version/N70267680V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n8f4e4bee4",
+   "t": "A50 ثنائي الشريحة باللون الذهبي 3+5 جيجابايت رام 64 جيجابايت 4G - إصدار الشرق الأوسط",
+   "p": 7122,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/a50-dual-sim-shimmer-gold-3-5gb-ram-64gb-4g-middle-east-version/N70098237V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nc6591badf",
+   "t": "سبارك جو 3 ثنائي الشريحة أسود حبر 4 جيجابايت رام 64 جيجابايت 4G - النسخة الشرق أوسطية",
+   "p": 7199,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/spark-go-3-dual-sim-ink-black-4gb-ram-64gb-4g-middle-east-version/N70372335V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nb26569e05",
+   "t": "X7e ثنائي الشريحة 4G برتقالي شروق الشمس 6GB RAM 128GB - نسخة الشرق الأوسط",
+   "p": 12330,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/x7e-dual-sim-4g-sunrise-orange-6gb-ram-128gb-middle-east-version/N70372357V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n695030e6a",
+   "t": "هاتف POCO C71 ثنائي الشريحة باللون الأزرق وذاكرة الوصول العشوائي (RAM) سعة 4 جيجابايت وذاكرة تخزين داخلية 128 جيجابايت ويدعم تقنية الجيل الرابع - الإ…",
+   "p": 9418,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/poco-c71-dual-sim-blue-4gb-128gb-4g-global-version/N70170966V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nca017fc83",
+   "t": "108 4G TA-1654 DS GCC أسود",
+   "p": 1399,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/nokia-108-ta-1627-ds/N70153436V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n2fe1c171a",
+   "t": "هاتف Blade A36 ثنائي الشريحة نبيولا أسود 2GB+4GB RAM 64GB 4G - نسخة الشرق الأوسط",
+   "p": 5575,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/blade-a36-dual-sim-nebula-black-2gb-4gb-ram-64gb-4g-middle-east-version/N70203154V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n4bf63d40c",
+   "t": "C100i 4G Dual SIM Dawn Purple 4GB RAM 64GB - Middle East Version",
+   "p": 9470,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/c100i-4g-dual-sim-dawn-purple-4gb-ram-64gb-middle-east-version/N70367015V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n025eb1c34",
+   "t": "X7e ثنائي الشريحة 4G أسود منتصف الليل 6GB RAM 128GB - نسخة الشرق الأوسط",
+   "p": 12222,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/x7e-dual-sim-4g-midnight-black-6gb-ram-128gb-middle-east-version/N70372355V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nd0cc79f79",
+   "t": "هاتف POCO C71 ثنائي الشريحة باللون الأسود وذاكرة الوصول العشوائي (RAM) سعة 4 جيجابايت وذاكرة تخزين داخلية 128 جيجابايت ويدعم تقنية الجيل الرابع - الإ…",
+   "p": 9352,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/poco-c71-dual-sim-black-4gb-128gb-4g-global-version/N70170964V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nee27c5556",
+   "t": "موبايل 2720 فليب بشريحتين لون أسود بذاكرة داخلية 4 جيجابايت، وذاكرة رام 512 ميجابايت، يدعم تقنية 4G LTE",
+   "p": 1699,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/2720-flip-dual-sim-black-4gb-512mb-ram-4g-lte/N53331436A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n7193be403",
+   "t": "X7e ثنائي الشريحة 4G أسود منتصف الليل 6GB RAM 256GB - نسخة الشرق الأوسط",
+   "p": 13299,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/x7e-dual-sim-4g-midnight-black-6gb-ram-256gb-middle-east-version/N70372358V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n55fbb2508",
+   "t": "نوت 50 إس ثنائي الشريحة أحمر بورغندي 8 جيجابايت رام 256 جيجابايت 5G - نسخة الشرق الأوسط",
+   "p": 18599,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/note-50s-dual-sim-burgundy-red-16gb-8-8-ram-256gb-5g-middle-east-version/N70166626V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n0524ef2b4",
+   "t": "105 موبايل اسود 4G",
+   "p": 460,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/105-black-4g-mobile/N70028280V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n268a00fb9",
+   "t": "A6X ثنائي الشريحة أزرق جليدي 4GB RAM 64GB 4G - النسخة الشرق أوسطية",
+   "p": 9829,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/a6x-dual-sim-ice-blue-4gb-ram-64gb-4g-middle-east-version/N70275924V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n842bf61f5",
+   "t": "X7e ثنائي الشريحة 4G أزرق فاتح 6GB RAM 128GB - نسخة الشرق الأوسط",
+   "p": 12263,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/x7e-dual-sim-4g-light-blue-6gb-ram-128gb-middle-east-version/N70372356V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "neafe0efae",
+   "t": "هاتف Redmi A5 ثنائي الشريحة باللون ساندي جولد وذاكرة الوصول العشوائي (RAM) سعة 4 جيجابايت وذاكرة تخزين داخلية 128 جيجابايت ويدعم تقنية الجيل الرابع -…",
+   "p": 10124,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/redmi-a5-4g-dual-sim-sandy-gold-4gb-ram-128gb-global-version/N70166021V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "naae7d15bd",
+   "t": "X7e ثنائي الشريحة 4G أزرق فاتح 6GB RAM 256GB - نسخة الشرق الأوسط",
+   "p": 13299,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/x7e-dual-sim-4g-light-blue-6gb-ram-256gb-middle-east-version/N70372359V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n679ded517",
+   "t": "Y21 AI 5G Dual SIM Gold 4GB RAM 128GB - Middle East Version",
+   "p": 13020,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/y21-ai-5g-dual-sim-gold-4gb-ram-128gb-middle-east-version/N70405322V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n75e0957cd",
+   "t": "سمارت 10 ثنائي الشريحة تيتانيوم فضي 3+3 جيجابايت رام 64 جيجابايت - نسخة الشرق الأوسط",
+   "p": 8250,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/smart-10-dual-sim-titanium-silver-3-3gb-ram-64gb-middle-east-version/N70198860V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nef3a9081b",
+   "t": "A90 ثنائي الشريحة أسود متلألئ 3+5 جيجابايت رام 64 جيجابايت 4G - نسخة الشرق الأوسط",
+   "p": 8054,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/a90-dual-sim-starlit-black-3-5gb-ram-64-gb-4g-middle-east-version/N70169194V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n327fd691b",
+   "t": "بوكو C85 ثنائي الشريحة أسود 8 جيجابايت رام 256 جيجابايت 4G - النسخة العالمية",
+   "p": 12095,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/poco-c85-dual-sim-black-8gb-ram-256gb-4g-global-version/N70197090V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n084919d81",
+   "t": "سبارك جو 2 ثنائي الشريحة رمادي تيتانيوم 4 جيجابايت رام 128 جيجابايت 4G - نسخة الشرق الأوسط",
+   "p": 9166,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/spark-go-2-dual-sim-titanium-grey-4gb-ram-128gb-4g-middle-east-version/N70191643V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n1d0828e95",
+   "t": "A100c تيتانيوم ذهب 2+4 جيجابايت رام 64 جيجابايت 4G - نسخة الشرق الأوسط",
+   "p": 6018,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/a100c-titanium-gold-2-4gb-ram-64gb-4g-middle-east-version/N70248113V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf1899f50b",
+   "t": "ماك بوك إير الجديد 2026، شاشة 13 بوصة، معالج M5 Air، معالج رسومات ثماني النواة، ذاكرة وصول عشوائي 16 جيجابايت، قرص صلب SSD بسعة 512 جيجابايت، نظام ma…",
+   "p": 73300,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/new-2026-macbook-air-mdhe4-13-inch-display-m5-air-10-core-cpu-8-core-gpu-16gb-ram-512gb-ssd-macos-english-keyboard-international-version-midnight/N70298796V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne6fa915c6",
+   "t": "ماك بوك إير MDVH4 الجديد 2026 | شاشة 15 بوصة | آبل M5 إير | معالج 10 نواة | معالج رسومي 10 نواة | 16 جيجابايت رام | 512 جيجابايت SSD | macOS | لوحة م…",
+   "p": 88400,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/new-2026-macbook-air-mdvh4-15-inch-display-apple-m5-air-10-core-cpu-10-core-gpu-16gb-ram-512gb-ssd-macos-english-keyboard-international-version-midnight/N70298802V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nfef99eef9",
+   "t": "لابتوب ASUS Vivobook X1504MA-BQ853W، معالج Core 3 304، ذاكرة عشوائية 8 جيجابايت، قرص تخزين 512 جيجابايت SSD، رسومات Intel، شاشة 15.6 بوصة FHD (1920x1…",
+   "p": 31804,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/laptop-asus-vivobook-x1504ma-bq853w-core-3-304-ram-8gb-hd-512gb-ssd-intel-graphics-15-6-fhd-1920x1080-wide-view-chiclet-keyboard-with-num-key-win-90nb17i2-m00h70-cool-silver/N70431713V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n8d198959e",
+   "t": "(Upgraded Version) HP OmniBook X Flip FM0013DX  2-in-1 Laptop, 14\" 2K IPS Touchscreen, Intel Core Ultra 5 226V, 16GB LPDDR5x RAM, 512GB SSD, Intel Ar…",
+   "p": 56910,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/upgraded-version-hp-omnibook-x-flip-fm0013dx-2-in-1-laptop-14-2k-ips-touchscreen-intel-core-ultra-5-226v-16gb-lpddr5x-ram-512gb-ssd-intel-arc-130v-gpu-thunderbolt-4-windows-11-home-blue-blue-blue/N72162749V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne52529d2f",
+   "t": "ماك بوك إير MDHE4 الجديد لعام 2026 | شاشة 13 بوصة | معالج Apple M5 Air | معالج ثماني النواة | معالج رسومات بعشرة أنوية | ذاكرة وصول عشوائي 16 جيجاباي…",
+   "p": 83299,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/new-2026-macbook-air-mdhe4-13-inch-display-apple-m5-air-10-core-cpu-8-core-gpu-16gb-ram-512gb-ssd-macos-english-and-arabic-keyboard-midnight/N70298811V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n1f8f5a665",
+   "t": "ماك بوك إير الجديد لعام ٢٠٢٥، الطراز MW123، بشاشة مقاس ١٣ بوصة، مزوّد بشريحة آبل إم٤ تحتوي على وحدة معالجة مركزية بعشر أنوية ووحدة معالجة رسومية بثما…",
+   "p": 74100,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/new-2025-macbook-air-mw123-13-inch-display-apple-m4-chip-10-core-cpu-8-core-gpu-processor-16gb-ram-256gb-ssd-macos-english-arabic-midnight/N70154925V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n0302c1773",
+   "t": "ماك بوك نيو | شاشة 13 بوصة | معالج A18 برو، وحدة معالجة مركزية سداسية النواة، وحدة معالجة رسومات خماسية النواة، معالج محرك عصبي سداسي عشر النواة | ذا…",
+   "p": 45420,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/macbook-neo-13-inch-display-a18-pro-6-core-cpu-5-core-gpu-16-core-neural-engine-processor-8gb-ram-256gb-ssd-english-keyboard-international-version-silver/N70305936V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n2fbe089e7",
+   "t": "ماك بوك نيو | شاشة 13 إنش | معالج A18 برو، 6 أنوية CPU، 5 أنوية GPU، معالج Neural Engine بـ 16 نواة | 8 جيجابايت RAM | 512 جيجابايت SSD | لوحة مفاتيح…",
+   "p": 51000,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/macbook-neo-13-inch-display-a18-pro-6-core-cpu-5-core-gpu-16-core-neural-engine-processor-8gb-ram-512gb-ssd-english-keyboard-international-version-blush/N70305950V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n00e5f77b4",
+   "t": "لابتوب HP EliteBook 840 G6، معالج Intel Core i5-8365U، 256GB SSD، 8GB RAM، رسومات Intel UHD، شاشة FHD بحجم 14 بوصة، ويندوز 10 برو - فضي (مجددة)، درجة…",
+   "p": 16990,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/hp-elitebook-840-g6-laptop-intel-core-i5-8365u-256gb-ssd-8gb-ram-intel-uhd-graphics-14-inch-fhd-display-windows-10-pro-silver-renewed-grade-a-6-months-warranty-silver/N70248202V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n5d53390c5",
+   "t": "لابتوب MSI Thin 15 B 13VE - معالج Raptor Lake i7 13620H - ذاكرة RAM 16G DDR4 (3200MHz) - 512GB NVMe PCIe SSD - بطاقة رسومات RTX 4050 GDDR6 6GB - FHD…",
+   "p": 58114,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/laptop-msi-thin-15-b-13ve-cpu-raptor-lake-i7-13620h-ram-16g-ddr4-3200mhz-512gb-nvme-pcie-ssd-vga-rtx-4050-gddr6-6gb-fhd-144hz-ips-blue-backlit-2-yr-cosmos-gray-9s7-16r831-2614-english-arabic-cosmos-gray-english-arabic-cosmos-gray/N70144379V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n29ba44ca2",
+   "t": "ماك بوك إير MDVQ4 الجديد 2026 | شاشة 15 بوصة | آبل M5 إير | معالج 10-نواة | معالج رسومي 10-نواة | 16 جيجابايت رام | 512 جيجابايت SSD | macOS | لوحة م…",
+   "p": 86240,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/new-2026-macbook-air-mdvq4-15-inch-display-apple-m5-air-10-core-cpu-10-core-gpu-16gb-ram-512gb-ssd-macos-english-keyboard-international-version-sky-blue/N70298760V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n916902de2",
+   "t": "ماك بوك برو MGDR4 الجديد 2026 | شاشة 14.2 بوصة | شريحة أبل M5 برو | وحدة معالجة مركزية 15 نواة | وحدة معالجة رسومات 16 نواة | 24 جيجابايت رام | 1 تير…",
+   "p": 149449,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/new-2026-macbook-pro-mgdr4-14-2-inch-display-apple-m5-pro-chip-15-core-cpu-16-core-gpu-24gb-ram-1tb-ssd-macos-english-keyboard-international-version-space-black/N70298813V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n2d3b6ba9f",
+   "t": "ماك بوك نيو | شاشة 13 بوصة | معالج A18 برو، 6 نواة CPU، 5 نواة GPU، معالج Neural Engine 16 نواة | 8 جيجابايت RAM | 512 جيجابايت SSD | لوحة مفاتيح إنج…",
+   "p": 51000,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/macbook-neo-13-inch-display-a18-pro-6-core-cpu-5-core-gpu-16-core-neural-engine-processor-8gb-ram-512gb-ssd-english-keyboard-international-version-silver/N70305941V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n6d7da8d60",
+   "t": "(Upgraded Version) TUF Gaming F16 FX608JMI-TU657W Gaming Laptop Intel Core I7 14650HX 512GB SSD 16GB RAM 16 Inch NVIDIA GeForce RTX 5060 8GB GDDR6 Wi…",
+   "p": 87888,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/upgraded-version-tuf-gaming-f16-fx608jmi-tu657w-gaming-laptop-intel-core-i7-14650hx-512gb-ssd-16gb-ram-16-inch-nvidia-geforce-rtx-5060-8gb-gddr6-windows-11-english-arabic-jaeger-gray/N70384391V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n8e055516a",
+   "t": "تلفاز ذكي LED بدقة 43 بوصة Full HD مع جهاز استقبال مدمج [طراز 2025]",
+   "p": 15685,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/43-full-hd-smart-led-tv-hdr-purcolor-ots-lite-sound-samsung-knox-security-tizen-os-2025-ua43f6000fuxeg-ua43f6000fuxeg-black/N70215105V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n795e1c97a",
+   "t": "50-inch Crystal UHD 4K Smart TV,Vision AI, HDR10+, Crystal Processor 4K, Motion Xcelerator, Tizen OS 2026-UA50U8000HUXEG UA50U8000HUXEG",
+   "p": 18999,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/50-inch-crystal-uhd-4k-smart-tv-vision-ai-hdr10-crystal-processor-4k-motion-xcelerator-tizen-os-2026-ua50u8000huxeg-ua50u8000huxeg-black/N70369505V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n8524de4a8",
+   "t": "تلفاز جوجل الذكي FHD مقاس 43 بوصة – H43K75FFX",
+   "p": 12499,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/43-fhd-smart-google-tv-h43k75ffx-h43k75ffx-black/N70258796V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n880c1461e",
+   "t": "تلفزيون سمارت LED 43 بوصة بدقة FHD مع رسيفر داخلي -",
+   "p": 13999,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/43-inch-fhd-smart-google-tv-dolby-audio-stereo-speaker-voice-control-hdr10-chromecast-hdmi-2-1-bezel-less-design-h43k80ef-black/N70070574V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne05c636cc",
+   "t": "تلفزيون ذكي 43 بوصة بتقنية Full HD HDR LED - ريسيفر مدمج - 43LM6370PVA",
+   "p": 17137,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/smart-tv-43-inch-full-hd-hdr-led-tv-webos-50hz-built-in-receiver-dynamic-color-enhancer-virtual-surround-plus-dolby-audio-quad-core-processor-magic-remote-voice-command-2-years-warranty-43lm6370pva-black/N70097576V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n16ea711d0",
+   "t": "50-Inch 4K UHD Smart Google TV with HDMI 2.1, ALLM, VRR, Chromecast & Built-in Satellite Receiver H50K85GUX black",
+   "p": 16800,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/50-inch-4k-uhd-smart-google-tv-with-hdmi-2-1-allm-vrr-chromecast-built-in-satellite-receiver-h50k85gux-black/N70379512V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "na651a095a",
+   "t": "تلفزيون UHD 4K مقاس 55 بوصة من سلسلة UQ7500، تصميم شاشة سينمائية 4K Active HDR Webos Smart Ai Thinq 55UQ75006LG أسود 55UQ75006LG أسود",
+   "p": 26099,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/uhd-4k-tv-55-inch-uq7500-series-cinema-screen-design-4k-active-hdr-webos-smart-ai-thinq-55uq75006lg-black/N53337062A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n461afbb50",
+   "t": "65-inch M70H 4K Mini LED Smart TV,Vision AI, HDR10+, Motion Xcelerator, Tizen OS(2026)-UA65M70HAUXEG UA65M70HAUXEG",
+   "p": 29547,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/65-inch-m70h-4k-mini-led-smart-tv-vision-ai-hdr10-motion-xcelerator-tizen-os-2026-ua65m70hauxeg-ua65m70hauxeg-black/N70370957V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne991e24c8",
+   "t": "55-inch Mini LED 4K Smart TV, Advanced AI Picture Engine, HDR10+, Smart Tizen OS(2026),Black-UA55M70HAUXEG UA55M70HAUXEG black",
+   "p": 23247,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/55-inch-mini-led-4k-smart-tv-advanced-ai-picture-engine-hdr10-smart-tizen-os-2026-black-ua55m70hauxeg-ua55m70hauxeg-black/N70373636V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nca211dea2",
+   "t": "32 Inch HD TV - Built in receiver H32K70G black",
+   "p": 5890,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/32-inch-hd-tv-built-in-receiver-h32k70g-black/N70379488V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nb3844ac40",
+   "t": "تلفاز ذكي QLED 4K بحجم 55 بوصة مع جهاز استقبال مدمج",
+   "p": 22999,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/55-inch-4k-uhd-qled-smart-tv-with-built-in-receiver-h55s80fux-black/N70211219V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n27efa7109",
+   "t": "65-inch M70H 4K Mini LED Smart TV Vision AI, HDR10+, Motion Xcelerator, Tizen OS(2026),Black-UA65M70HAUXEG UA65U8000HUXEG",
+   "p": 27999,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/65-inch-crystal-uhd-smart-tv-u8000h-with-4k-resolution-and-vision-ai-2026-ua65u8000huxeg-black/N70369504V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nae5516b9d",
+   "t": "43\" A Series FHD Smart Google TV LED with Built-in Receiver, 60Hz, HDR10/HLG, Dolby Audio, Bluetooth Voice Remote L43MB-AFME black",
+   "p": 12149,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/43-a-series-fhd-smart-google-tv-led-with-built-in-receiver-60hz-hdr10-hlg-dolby-audio-bluetooth-voice-remote-l43mb-afme-black/N70433991V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n9e5960af7",
+   "t": "تلفزيون LED ذكي مقاس 43 بوصة بدقة كاملة الوضوح وتقنية HDR مع مستقبل مدمج 43LM6370PVA أسود",
+   "p": 17137,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/43-inch-smart-led-tv-full-hd-hdr-with-built-in-receiver-43lm6370pva-black/N52424423A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n182c50365",
+   "t": "تلفزيون ذكي LED بدقة FHD مقاس 43 بوصة 43LM6370PVA أسود",
+   "p": 17137,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/43-inch-fhd-led-smart-tv-43lm6370pva-black/N70072248V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf07674099",
+   "t": "تلفاز ذكي 55 بوصة من سلسلة C350RP بدقة 4K UHD",
+   "p": 18949,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/55-inch-c350rp-4k-uhd-smart-led-tv-with-vidaa-u9-os-dolby-vision-dolby-atmos-regza-engine-55c350rp-black/N70267274V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n51c5c2a8e",
+   "t": "تلفزيون ذكي 55 بوصة 4K بدون إطار 55U5965EA أسود",
+   "p": 22169,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/55-inch-4k-smart-frameless-tv-55u5965ea-black/N40855040A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ncafea38bb",
+   "t": "تلفاز ذكي VIDAA بحجم 55 بوصة، 4K، UHD، رؤية دولبي، وضع الألعاب بلس، DTS Virtual X، التحكم الصوتي بالتلفاز، التحكم المزدوج في الصوت",
+   "p": 18499,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/55-inch-4k-uhd-vidaa-smart-tv-55-inch-dolby-vision-game-mode-plus-dts-virtual-x-tv-voice-control-dual-volume-control-55a6n-black/N70102527V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n81b1daecb",
+   "t": "سماعات أذن FreeBuds SE 2، بلوتوث لاسلكية 5.3، عمر بطارية يصل إلى 40 ساعة، تشغيل الموسيقى لمدة 3 ساعات بعد شحن لمدة 10 دقائق، مدمجة ومريحة، مقاومة للغ…",
+   "p": 1124,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/freebuds-se-2-in-ear-earphones-true-wireless-earbuds-40-hour-battery-life-ip54-water-and-dust-proof-compact-and-comfortable-ceramic-white/N53425582A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n37a74f860",
+   "t": "سماعات أذن R50i True اللاسلكية مقاس 10 مم مع صوت جهير كبير، وبلوتوث 5.3، ووقت تشغيل 30 ساعة، ومقاومة للماء IPX5، ومكالمات واضحة بتقنية الذكاء الاصطنا…",
+   "p": 816.2,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/soundcore-by-anker-r50i-true-wireless-black/N53409767A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ncbb6037dc",
+   "t": "Soundcore R50i NC سماعات أذن لاسلكية حقيقية إلغاء الضوضاء سماعة بلوتوث سماعات لاسلكية سماعة بلوتوث مع ميكروفون أسود",
+   "p": 1143,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/r50i-nc-by-anker-noise-cancelling-earbuds-strong-and-smart-noise-cancelling-powerful-bass-45h-playtime-2-in-1-case-and-phone-stand-ip54-wireless-earbuds-bluetooth-5-4-app-control-black/N70082559V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne6c56e02a",
+   "t": "ماء عطر يارا 100ملليلتر",
+   "p": 1095,
+   "c": "beauty",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/yara-edp-for-women-100ml/N52261837A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n96104363d",
+   "t": "زيت زيتون بكر ممتاز 500ملليلتر",
+   "p": 403,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/virgin-olive-oil-500ml/N29762548A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nadcd2905b",
+   "t": "زيت الزيتون البكر الممتاز 2لترات",
+   "p": 1468,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/extra-virgin-olive-oil-2liters/N29595408A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n2518b764f",
+   "t": "زيت زيتون بكر ممتاز 500ملليلتر",
+   "p": 435,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/extra-virgin-olive-oil-500ml/N29595411A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n3a70d9229",
+   "t": "زيت زيتون بكر ممتاز 500ملليلتر",
+   "p": 510,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/extra-virgin-olive-oil-500ml/N29762543A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n14c488918",
+   "t": "زيت زيتون بكر 250ملليلتر",
+   "p": 229,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/virgin-olive-oil-250ml/N29595406A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ndb20bc6c7",
+   "t": "زيت زيتون بكر ممتاز أمفورا دومين ناترون 500ملليلتر",
+   "p": 1044,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/domaine-natroun-extra-virgin-olive-oil-amphora-500ml/N38961000A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n9b679ef4f",
+   "t": "زيت زيتون بكر ممتاز 250ملليلتر",
+   "p": 246,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/extra-virgin-olive-oil-250ml/N29595410A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "na54597dfb",
+   "t": "زيت زيتون 500ملليلتر",
+   "p": 270,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/olive-oil-500ml/N35958679A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n90a2c7372",
+   "t": "زيت زيتون 250ملليلتر",
+   "p": 142,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/olive-oil-250ml/N35958678A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n7ad594494",
+   "t": "أرز مصري 5كيلوجرام",
+   "p": 195,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/egyptian-white-rice-5kg/N30522021A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n9dfea55b1",
+   "t": "أرز مصري 5كيلوجرام",
+   "p": 217,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/egyptian-white-rice-5kg/N28716825A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n9f481eb4f",
+   "t": "أرز مصري فاخر 5كيلوجرام",
+   "p": 195,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/excellent-egyptian-rice-5kg/N27719586A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n36f9e4c11",
+   "t": "أرز 5كيلوجرام",
+   "p": 148,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/rice-5kg/N29047429A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n126ceab2e",
+   "t": "أرز مصري فاخر عبوة واحدة 5كيلوجرام فردي",
+   "p": 197,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/premium-egyptian-white-rice-5kg-single/N27665623A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "neab761b93",
+   "t": "أرز مصري 5كيلوجرام",
+   "p": 194,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/egpytian-white-rice-5kg/N52406611A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nd9d3770c7",
+   "t": "أرز أبيض 1كيلوجرام",
+   "p": 32,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/white-rice-1kg/N27665653A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf121362af",
+   "t": "أرز مصري 1كيلوجرام",
+   "p": 39,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/egyptian-white-rice-1kg/N30522020A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n81b9fd638",
+   "t": "أرز ذهبي مسلوق 1كيلوجرام",
+   "p": 119,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/parboiled-golden-rice-1kg/N28716826A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n81396d399",
+   "t": "معكرونة أرز 400جرام",
+   "p": 16,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/rice-pasta-400grams/N48088347A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n805dc4826",
+   "t": "أرز بسمتي ذهبي 1كيلوجرام",
+   "p": 131,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/basmati-golden-rice-1kg/N35958676A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n43a9352fb",
+   "t": "أرز أبيض",
+   "p": 230,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/white-rice-5kg/N52565770A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n6257eee18",
+   "t": "أرز خام عبوة واحدة 5كيلوجرام فردي",
+   "p": 218,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/raw-rice-5kg-single/N52738732A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n27ee45309",
+   "t": "أرز 1كيلوجرام",
+   "p": 38,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/rice-1kg/N29047417A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n1e5a87fdd",
+   "t": "أرز بني 500جرام",
+   "p": 69,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/brown-rice-500grams/N42868089A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n415f52042",
+   "t": "Egpytian White Rice 1kg",
+   "p": 39,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/egpytian-white-rice-1kg/N52406598A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne73ffa9c2",
+   "t": "أرز مصري فاخر 1كيلوجرام فردي",
+   "p": 39,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/excellent-egyptian-rice-1kg-single/N28716830A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n7e47f4044",
+   "t": "أرز بسمتي 1كيلوجرام",
+   "p": 104,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/golden-basmati-rice-1kg/N30522022A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n246e494ef",
+   "t": "أرز بسمتي سيلا طويل جداً 1كيلوجرام",
+   "p": 165,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/extra-long-sela-basmati-rice-1kg/N43088729A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n391704bca",
+   "t": "أرز 1كيلوجرام",
+   "p": 34,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/rice-1kg/N29047421A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n92c44693e",
+   "t": "أرز ذهبي 1كيلوجرام",
+   "p": 94,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/golden-rice-1kg/N29834275A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n8ab71761f",
+   "t": "تونة مبشورة سهلة الفتح 4*1 - عبوة من 4 قطع 200جرام عبوة من 4 قطع",
+   "p": 176,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/tuna-shredded-easy-open-4-1-200grams-pack-of-4/N44929281A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nb74ca7375",
+   "t": "أرز 5كيلوجرام",
+   "p": 183,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/rice-5kg/N29047424A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n9b72f2a13",
+   "t": "أرز بسمتي هندي طويل الحبة 1كيلوجرام",
+   "p": 145,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/indian-long-grain-basmati-rice-1kg/N38705928A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nd9bdf534e",
+   "t": "معكرونة حلقات 400جرام",
+   "p": 16,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/rings-pasta-400grams/N48088349A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n422684ef5",
+   "t": "أرز 1كيلوجرام",
+   "p": 30,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/rice-1kg/N29047428A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n793571e7c",
+   "t": "أرز الياسمين 1كيلوجرام",
+   "p": 159,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/jasmine-rice-1kg/N28716827A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n16aba0ae8",
+   "t": "أرز مصري 5كيلوجرام",
+   "p": 167,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/egyptian-rice-5kg/N51285874A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n36f2b76b0",
+   "t": "أرز 5كيلوجرام",
+   "p": 169,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/rice-5kg/N29047422A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n713143087",
+   "t": "معكرونة بيني 1كيلوجرام",
+   "p": 37,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/penne-pasta-macaroni-1kg/N52735700A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n2f979e143",
+   "t": "أرز مصري 1كيلوجرام فردي",
+   "p": 34,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/egyptian-rice-1kg-single/N51285875A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n6fec32ecb",
+   "t": "أرز بسمتي حبة طويلة جداً 1كيلوجرام",
+   "p": 165,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/extra-long-basmati-rice-1kg/N28991847A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n939a9f6cf",
+   "t": "معكرونة على شكل كوع 400جرام",
+   "p": 16,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/pasta-elbow-400grams/N48088352A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ne07291e20",
+   "t": "أرز بسمتي 2كيلوجرام",
+   "p": 358,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/basmati-rice-2kg/N28991849A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n0adf3e126",
+   "t": "أرز بسمتي نقي 2كيلوجرام",
+   "p": 252,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/bassmati-raw-rice-2kg/N49095960A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nf4a5761e0",
+   "t": "أرز بسمتي 5كيلوجرام",
+   "p": 705,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/basmati-rice-5kg/N29834274A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n54cf2c3ba",
+   "t": "تونة صلبة سهلة الفتح، عبوة من 3 قطع 200جرام عبوة من 3 قطع",
+   "p": 227,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/solid-tuna-easy-open-200grams-pack-of-3/N45767645A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nff1761b79",
+   "t": "أرز بسمتي نقي 2كيلوجرام",
+   "p": 247,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/bassmati-raw-rice-2kg/N49095961A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ndfff74ea5",
+   "t": "حلقات صغيرة 1كيلوجرام",
+   "p": 57,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/small-rings-1kg/N43747422A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nb505357ca",
+   "t": "أرز بسمتي خالٍ من الجلوتين 1كيلوجرام",
+   "p": 173,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/gluten-free-basmati-rice-1kg/N29598918A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nedf614a14",
+   "t": "حلقات كبيرة 1كيلوجرام",
+   "p": 61,
+   "c": "grocery",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/big-rings-1kg/N43747423A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nb61ca947b",
+   "t": "مكرونة فرن 400جرام",
+   "p": 27,
+   "c": "home",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/penne-rigate-pasta-400grams/N27719597A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ncedfb06b8",
+   "t": "ساعة X5i، شاشة أموليد 1.97 بوصة",
+   "p": 1999,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/watch-x5i-smartwatch-1-97-thin-bezel-amoled-display-21-day-battery-life-bluetooth-calling-109-sports-modes-sleep-tracking-10m-water-resistant-android-ios-compatible-white/N70356030V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "na9adb5bc0",
+   "t": "340 mAh Fit O18 Smart Watch – 2.01\" HD Touch Screen with Bluetooth Calling, IP68 Waterproof & 15-Day Battery Black",
+   "p": 599,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/340-mah-fit-o18-smart-watch-2-01-hd-touch-screen-with-bluetooth-calling-ip68-waterproof-15-day-battery-black/N70439767V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n4eee8d7ad",
+   "t": "340 mAh Fit O18 Smart Watch – 2.01\" HD Touch Screen with Bluetooth Calling, IP68 Waterproof & 15-Day Battery Beige",
+   "p": 499,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/340-mah-fit-o18-smart-watch-2-01-hd-touch-screen-with-bluetooth-calling-ip68-waterproof-15-day-battery-beige/N70439768V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n5d88a1cc7",
+   "t": "ساعة ذكية من نوع Band 10، متوافقة مع iOS وAndroid، مساعد للرفاهية العاطفية، شحن سريع وعمر بطارية قوي، مريحة للارتداء، تحليل نوم احترافي، هيكل بوليمر…",
+   "p": 1299,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/band-10-smartwatch-compatible-with-ios-android-emotional-wellbeing-assistant-fast-charging-and-robust-battery-life-comfortable-wearing-pro-level-sleep-analysis-pink/N70151075V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nfa4e2573d",
+   "t": "ساعة ريدمي 5",
+   "p": 2749,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/redmi-watch-5-lite-stylish-smartwatch-with-fitness-tracking-health-monitoring-black-lite-black/N70103817V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n67217114c",
+   "t": "ساعة ذكية Band 10، متوافقة مع iOS وأندرويد، مساعد الرفاهية العاطفية، شحن سريع وعمر بطارية قوي، ارتداء مريح، تحليل نوم احترافي، هيكل بوليمر متين",
+   "p": 1805,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/band-10-smartwatch-compatible-with-ios-android-emotional-wellbeing-assistant-fast-charging-and-robust-battery-life-comfortable-wearing-pro-level-sleep-analysis-black/N70151076V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n976aa54c3",
+   "t": "شاشة Amoled للساعة الذكية Fit 3، مقياس التسارع، مقياس الضغط الجوي، مستشعر جيروسكوبي، مستشعر بصري لمعدل ضربات القلب، مستشعر الضوء وردي/ذهبي وردي",
+   "p": 3399,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/fit-3-smartwatch-amoled-display-accelerometer-barometer-gyro-sensor-optical-heart-rate-sensor-light-sensor-pink-rose-gold/N70040526V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n15ecb2235",
+   "t": "ساعة Pro 2، شاشة AMOLED مقاس 1.32 بوصة، نظام تحديد المواقع العالمي (GPS) متعدد الأنظمة، 120 وضعًا رياضيًا، خوارزمية النوم الذكية، اتصال بلوتوث مع تقل…",
+   "p": 2595,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/watch-pro-2-1-32-amoled-display-built-in-multi-system-gps-120-sports-modes-smart-sleep-algorithm-bluetooth-calling-with-ai-noise-reduction-mena-version-dark-grey/N70092433V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n60fa43b6a",
+   "t": "ساعة ذكية WATCH GT 6 بحجم 46 مم، شاشة 1.47 بوصة، عمر بطارية يصل إلى 21 يومًا، متوافقة مع iOS و Android، مراقب صحي، أكثر من 100 وضع رياضي، باللون الأخ…",
+   "p": 9185,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/watch-gt-6-46mm-smart-watch-1-47-inch-display-up-to-21-days-battery-life-compatible-with-ios-android-health-monitor-100-sports-modes-green/N70205903V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "ncb04c4362",
+   "t": "شاشة Amoled للساعة الذكية Fit 3، مقياس التسارع، مقياس الضغط الجوي، مستشعر جيروسكوبي، مستشعر بصري لمعدل ضربات القلب، مستشعر الضوء رمادي",
+   "p": 4549,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/fit-3-smartwatch-amoled-display-accelerometer-barometer-gyro-sensor-optical-heart-rate-sensor-light-sensor-graphite-grey/N70040525V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n25dbb5e16",
+   "t": "ساعة SE 3 GPS 40 مم (نسخة دولية) هيكل ألمنيوم منتصف الليل مع",
+   "p": 15775,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/watch-se-3-gps-40mm-international-version-midnight-aluminium-case-with-midnight-sport-band-s-m/N70223287V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n80eb1b089",
+   "t": "ساعة ذكية 5 مكالمة بلوتوث ساعة لياقة بدنية بشاشة عالية الدقة 2.01 بوصة، مقاومة للخدش وشاشة زجاجية مقواة مضادة للانفجار مع أكثر من 100 وضع رياضي وجهاز…",
+   "p": 1499,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/watch-5-bluetooth-call-smart-watch-2-01inch-hd-display-fitness-watch-300-mah-scratch-resistant-anti-explosion-tempered-glass-screen-with-100-sports-modes-blood-oxygen-heart-rate-monitor-waterproof-light-chrome-black/N70106538V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n9d961759d",
+   "t": "ساعة ذكية أنيقة JR-FC2 Pro بحجم 48 مم للرجال والنساء، سلسلة كلاسيكية بسعة 350mAh – مكالمات بلوتوث، تتبع اللياقة والنوم، مراقبة معدل ضربات القلب، مقاو…",
+   "p": 1735,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/350-mah-48mm-jr-fc2-pro-classic-series-smart-watches-for-men-women-smartwatch-with-bluetooth-make-answer-calls-fitness-modes-and-sleep-modes-multi-app-message-reminder-and-languages-arabic-english-etc-moonlight-silver/N70109577V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nff88f4540",
+   "t": "ساعة أورايمو نوفا 2 لايت الذكية OSW-814L 1.93'' AMOLED مع مكالمات بلوتوث - أسود",
+   "p": 1420,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/300-mah-oraimo-watch-nova-2-lite-smart-watch-osw-814l-1-93-amoled-with-bt-calling-black-midnight-black/N70349677V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n8895f0962",
+   "t": "شاشة Amoled للساعة الذكية Fit 3، مقياس التسارع، مقياس الضغط الجوي، مستشعر جيروسكوبي، مستشعر بصري لمعدل ضربات القلب، مستشعر الضوء فضي",
+   "p": 3819,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/fit-3-smartwatch-amoled-display-accelerometer-barometer-gyro-sensor-optical-heart-rate-sensor-light-sensor-silver/N70040524V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "nc41f13b67",
+   "t": "ساعة جالاكسي 8 44 مم (نسخة الشرق الأوسط) ساعة ذكية بنظام تحديد المواقع، مدرب صحي يومي، تصميم مريح، نظام لوج ديناميكي، معالج 3 نانومتر، تدريب على النو…",
+   "p": 12145,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/galaxy-watch-8-44mm-middle-east-version-gps-smartwatch-everyday-health-coach-cushion-design-dynamic-lug-system-3nm-processor-sleep-coaching-running-coach-graphite/N70189409V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n51b9c6a62",
+   "t": "ساعة ذكية من السلسلة الكلاسيكية مقاومة للماء IP68 وظيفة الاتصال ومراقبة الصحة بشاشة عالية الدقة بقدرة 220 مللي أمبير في الساعة مع أحزمة جلدية باللون…",
+   "p": 1900,
+   "c": "phones",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/fit-life-series-upgraded-2026-smart-watch-1-83-hd-tft-fitness-tracker-100-sports-modes-heart-rate-blood-oxygen-monitor-sleep-tracking-ip68-waterproof-280mah-long-battery-5-8-days-always-on-display-weather-calls-notifications-ce-certified-space-black/N53379990A/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  },
+  {
+   "id": "n880173b97",
+   "t": "Watch Series 12 GPS 46mm (International Version) Black Aluminium Case With Black Sport Band - M/L",
+   "p": 26494,
+   "c": "fashion",
+   "s": "noon",
+   "u": "https://www.noon.com/egypt-ar/watch-series-12-gps-46mm-international-version-black-aluminium-case-with-black-sport-band-m-l/N70437063V/p/",
+   "last_verified": "2026-12-10T00:01:00+02:00"
+  }
+ ]
+}
