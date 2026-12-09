@@ -1215,7 +1215,7 @@ function storeDisp(id){if(!id)return "متجر";return storeShort[id]||storeName
 function storeLogo(id){
   if(!id)return "";
   var f=LOGO[id];
-  if(f)return '<img referrerpolicy="no-referrer" class="slogo'+(LOGOTILE[id]?" tile":"")+'"'+(LOGOTILE[id]?' style="background:'+esc(storeColor[id]||"#334155")+'"':'')+' src="'+f+'" alt="" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">';
+  if(f)return '<img referrerpolicy="no-referrer" class="slogo'+(LOGOTILE[id]?" tile":"")+'"'+(LOGOTILE[id]?' style="background:'+esc(storeColor[id]||"#334155")+'"':'')+' src="'+f+'" alt="" width="18" height="18" loading="lazy" decoding="async" onerror="imgFail(this)">';
   return '<i class="slogo mono" style="background:'+esc(storeColor[id]||"#334155")+'" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5 5 5h14l1.5 4.5"/><path d="M4.5 9.5V19h15V9.5"/><path d="M9.5 19v-5h5v5"/></svg></i>';
 }
 function isOOS(d){
@@ -1391,22 +1391,40 @@ function imgVariant(u,w){
   if(u.indexOf("nooncdn.com/")>-1)return u.replace(/([?&])width=\d+/,"$1width="+w);
   return u;
 }
+var IMG_PROXY="https://laqta-push.mostafaheshameg.workers.dev/img?u=";
+var IMG_BAD=/^(2b\.com\.eg)$/i;
+function imgProxy(u){
+  var t=String(u||"");if(!t)return t;
+  try{var h=new URL(t,location.href).host.replace(/^www\./i,"");if(IMG_BAD.test(h))return IMG_PROXY+encodeURIComponent(t);}catch(e){}
+  return t;
+}
 function imgAttrs(u){
   if(!u)return "";
-  var w1=imgVariant(u,300),w2=imgVariant(u,420),out=' data-src="'+esc(u)+'"';
+  u=imgProxy(u);
+  var w1=imgVariant(u,300),w2=imgVariant(u,420),out=' src="'+esc(u)+'"';
   if(w1!==u||w2!==u){
     var set=[];
     if(w1!==u)set.push(esc(w1)+" 300w");
     if(w2!==u)set.push(esc(w2)+" 420w");
-    out+=' data-srcset="'+set.join(",")+'" sizes="(min-width:900px) 220px,(min-width:640px) 30vw,46vw"';
+    out+=' srcset="'+set.join(",")+'" sizes="(min-width:900px) 220px,(min-width:640px) 30vw,46vw"';
   }
   return out;
+}
+function imgFail(im){
+  try{
+    if(!im)return;
+    var st=im.getAttribute("data-st")||"";
+    if(im.getAttribute("data-fb")){im.style.display="none";if(im.parentNode)im.parentNode.classList.add("noimg");return;}
+    im.setAttribute("data-fb","1");
+    if(st&&LOGO&&LOGO[st]){im.removeAttribute("srcset");im.src=LOGO[st];im.style.objectFit="contain";im.style.padding="10px";im.style.background="#12171d";if(im.parentNode)im.parentNode.classList.add("hasimg");return;}
+    im.style.display="none";if(im.parentNode)im.parentNode.classList.add("noimg");
+  }catch(e){}
 }
 function uvLine(d){return (d&&d.price_unverified)?'<div class="uvline">سعر معلن — راجع السعر قبل الشراء</div>':'';}
 function card(d){
   var _sb=staleBadge(d);
   var _ini=String(d.t||"").replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,"").slice(0,1)||"?";
-  var img='<span class="phl" aria-hidden="true">'+esc(_ini)+'</span>'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" fetchpriority="low" alt="" '+imgAttrs(d.img)+'  onload="this.parentNode.classList.add(\'hasimg\')" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'');
+  var img='<span class="phl" aria-hidden="true">'+esc(_ini)+'</span>'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" fetchpriority="low" alt="" data-st="'+esc(String(d.s||""))+'" '+imgAttrs(d.img)+'  onload="this.parentNode.classList.add(\'hasimg\')" onerror="imgFail(this)">':'');
   return '<article class="card'+(isOOS(d)?" oos":"")+'">'+
     '<a href="#/d/'+encodeURIComponent(d.id)+'" aria-label="'+esc(d.t)+'">'+
       '<div class="imgw">'+img+(isOOS(d)?'<span class="badge badge-oos">نفد</span>':(d.pct>=1?'<span class="badge"><span dir="ltr">-'+d.pct+'%</span></span>':(d.pct?'':'<span class="badge badge-plain">سعر عادي</span>')))+packChip(d.t)+'</div>'+
@@ -2024,7 +2042,7 @@ function armMore(){
 function rows(list){
   return '<div class="rows">'+list.map(function(d){
     return '<a class="row" href="#/d/'+encodeURIComponent(d.id)+'">'+
-      '<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>'+
+      '<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="" src="'+esc(imgProxy(d.img))+'" onerror="imgFail(this)">':'')+'</div>'+
       '<div class="rx"><div class="rt">'+esc(d.t)+'</div><div class="rp">'+priceHtml(d)+'</div>'+uvLine(d)+'</div>'+
       '<span class="badge" style="position:static"><span dir="ltr">-'+d.pct+'%</span></span>'+
     '</a>';
@@ -2034,7 +2052,7 @@ function heroCard(d){
   if(!d)return "";
   return '<a class="hero" href="#/d/'+encodeURIComponent(d.id)+'">'+
     '<div class="top2">'+
-      '<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>'+
+      '<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(imgProxy(d.img))+'" onerror="imgFail(this)">':'')+'</div>'+
       '<div class="hx"><span class="lbl">أقوى خصم النهاردة <span dir="ltr">-'+d.pct+'%</span></span>'+
       '<h3>'+esc(d.t)+'</h3><div class="prices">'+priceHtml(d)+'</div>'+uvLine(d)+
       '<span class="store-pill">'+esc(storeName[d.s]||d.s)+'</span></div>'+
@@ -2234,7 +2252,7 @@ function watchToggle(id){
 function vOOS(o){
   var w=state.watch.indexOf(o.id)>-1;
   var h='<div class="deal-top">';
-  h+='<div class="ph">'+(o.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(o.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>';
+  h+='<div class="ph">'+(o.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(imgProxy(o.img))+'" onerror="imgFail(this)">':'')+'</div>';
   h+='<h1>'+esc(o.t)+'</h1>';
   h+='<div class="legal" style="margin:0 0 12px;border-color:#f59e0b;background:rgba(245,158,11,.12)"><b style="color:#b45309">العرض خلص من المخزون</b>'+
      '<div style="font-size:12.5px;margin-top:4px">آخر سعر شفناه: '+money(o.p)+' ج.م. شلناه من العروض الشغالة بدل ما نعرضه كأنه متاح.</div></div>';
@@ -2247,7 +2265,7 @@ function vDeal(id){
   var d=deal(id);
   if(!d)return empty("العرض مش موجود","يمكن اتشال أو اللينك غلط.",'<a class="btn-ghost" href="#/">رجوع للعروض</a>');
   var h='<div class="deal-top">';
-  h+='<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(d.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>';
+  h+='<div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(imgProxy(d.img))+'" onerror="imgFail(this)">':'')+'</div>';
   h+='<h1>'+esc(d.t)+'</h1>';
   if(isOOS(d))h+='<div class="ooslab-big">نفد من المتجر — السعر اللي فوق آخر سعر معروف.</div>';
   var hasOff=(d.pct>=1&&d.o>d.p)&&!isOOS(d);
@@ -2297,7 +2315,7 @@ function vCheap(){
     var best=g.items[0];
     return '<div class="card" style="margin-bottom:10px;padding:10px">'+
       '<div style="display:flex;gap:10px;align-items:flex-start">'+
-      (g.img?'<img referrerpolicy="no-referrer" src="'+esc(g.img)+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#ecebe7;flex:none">':'')+
+      (g.img?'<img referrerpolicy="no-referrer" src="'+esc(imgProxy(g.img))+'" alt="" loading="lazy" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#ecebe7;flex:none">':'')+
       '<div style="flex:1;min-width:0">'+
       '<div style="font-weight:700;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+esc(g.t)+'</div>'+
       '<div style="font-size:13px;color:var(--ink2);margin-top:6px">أرخص سعر: <b style="color:#0a7d33;font-size:15px">'+money(best.p)+' ج.م</b> من '+esc(storeShort[best.s]||best.s)+'</div>'+
@@ -2319,7 +2337,7 @@ function vSaved(){
   var wl=state.watch.map(function(id){return oosById[id];}).filter(Boolean);
   if(wl.length)h+='<section class="sec"><div class="sec-h"><h2>مستنيين يتوفر</h2><span class="sub">'+wl.length+'</span></div><div class="rows">'+
     wl.map(function(o){return '<a class="row" href="#/d/'+encodeURIComponent(o.id)+'"><div class="ph">'+
-      (o.img?'<img referrerpolicy="no-referrer" loading="lazy" alt="" src="'+esc(o.img)+'" onerror="this.style.display=\'none\';if(this.parentNode)this.parentNode.classList.add(\'noimg\')">':'')+'</div>'+
+      (o.img?'<img referrerpolicy="no-referrer" loading="lazy" alt="" src="'+esc(imgProxy(o.img))+'" onerror="imgFail(this)">':'')+'</div>'+
       '<div class="rx"><div class="rt">'+esc(o.t)+'</div><div class="rp" style="color:#b45309;font-weight:700">خلص من المخزون — هنبلغك لما يرجع</div></div></a>';}).join("")+'</div></section>';
   return h;
 }
@@ -2330,7 +2348,7 @@ function vCompare(){
   var maxPct=Math.max.apply(null,list.map(function(d){return d.pct;}));
   var h='<div class="hrow"><h2 style="margin:0;font-size:19px;font-weight:800">مقارنة</h2></div>';
   h+='<div class="cmp">'+list.map(function(d){
-    return '<div class="c"><div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(d.img)+'">':'')+'</div>'+
+    return '<div class="c"><div class="ph">'+(d.img?'<img referrerpolicy="no-referrer" alt="" src="'+esc(imgProxy(d.img))+'">':'')+'</div>'+
       '<div class="k">العرض</div><div class="v" style="font-size:12.5px;font-weight:600;line-height:1.4">'+esc(d.t)+'</div>'+
       '<div class="k">السعر</div><div class="v'+(d.p===minP?" best":"")+'">'+money(d.p)+' ج.م'+(d.p===minP?" · أرخص":"")+'</div>'+
       '<div class="k">قبل الخصم</div><div class="v">'+(d.o>d.p?money(d.o)+' ج.م':'—')+'</div>'+
@@ -3156,7 +3174,7 @@ function render(){ if(RENDER_BUSY){RENDER_DIRTY=1;return;} RENDER_BUSY=1; var _g
 
 /* ===== v123 «نسّق لي طقم» ===== */
 var FIT_HIST=[],FIT_PAIR=[];
-var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0,hist:[],histIds:[],last:null,lastGen:"",useOut:true,useShoe:true,force:null,whyAI:"",aiSig:"",curIds:null,swapN:{},swapMsg:"",noAI:false};
+var FITC={busy:false,items:null,seed:0,occ:"casual",budget:800,gen:"all",tried:0,hist:[],histIds:[],last:null,lastGen:"",ready:false,useOut:true,useShoe:true,force:null,whyAI:"",aiSig:"",curIds:null,swapN:{},swapMsg:"",noAI:false};
 if(/[?&]dbg=1/.test(location.search)){window.__lqFit=FITC;window.__lqPaint=fitPaint;}
 var FIT_KW={out:["جاكيت","jacket","بالطو","coat","بليزر","blazer","بافر","puffer","معطف","كارديجان","cardigan"],
  bot:["بنطلون","pants","trousers","جينز","jeans","شورت","shorts","ليقنز","leggings","chino","شينو","جيبة","skirt","تراك"],
@@ -3254,7 +3272,7 @@ function fitLoad(){
         if(FIT_MULTI.test(String(x.t||"")))continue;
         var k=fitClass(x.t);if(!k)continue;
         out.push({id:x.id,t:x.t,p:+x.p,o:o,pct:pct,s:x.s,u:x.u,img:x.img,k:k,g:fitGen(x.t),a:(x.aud||""),sku:(x.sku||x.id||""),col:fitColor(x.t),fam:fitFam(x.t),sd:(FIT_SANDAL.test(String(x.t||""))&&!/شبشب|سليبر|كعب|بوليش|اسفنج|إسفنج|slipper|heel/i.test(String(x.t||"")))?1:0});}
-    }).catch(function(){}).then(function(){done++;if(done>=files.length){FITC.items=out;FITC.busy=false;fitPaint();}else if(!FITC._slow){FITC._slow=setTimeout(function(){FITC._slow=0;if(FITC.busy){FITC.items=out;FITC.busy=false;fitPaint();}},2500);}});
+    }).catch(function(){}).then(function(){done++;if(done>=files.length){FITC.items=out;FITC.busy=false;FITC.ready=true;fitPaint();}else if(!FITC._slow){FITC._slow=setTimeout(function(){FITC._slow=0;if(FITC.busy){FITC.items=out;FITC.busy=false;FITC.ready=true;fitPaint();}},2500);}});
   });
 }
 var FIT_COLORS=[
@@ -3563,6 +3581,7 @@ function fitSwap(b,k,oldId){
 function fitPaint(){
   var box=document.getElementById("fitout");if(!box)return;
   if(FITC.busy||!FITC.items){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">بجهّز الأطقم…</div>';return;}
+  if(!FITC.ready&&!FITC.lastGen&&fitAltTarget()){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">بجهّز الأطقم…</div>';return;}
   if(!FITC.items.length){box.innerHTML='<div style="padding:26px 0;text-align:center;color:var(--ink2);font-size:13px">مفيش قطع أزياء بالداتا الحالية.</div>';return;}
   var b=(FITC.curIds?fitFromIds(FITC.curIds):null)||fitByForce()||fitPick();
   if(b&&b.pieces&&fitGenMix(b.pieces))b=null;
@@ -3575,7 +3594,7 @@ function fitPaint(){
   for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i];
     h+='<div style="display:flex;gap:6px;align-items:stretch;margin-bottom:8px">';
     h+='<a href="'+affU(x)+'" target="_blank" rel="noopener nofollow sponsored" data-faud="'+(x.a||"")+'" data-gen="'+(x.g||"")+'" data-k="'+x.k+'" style="flex:1;min-width:0;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;text-decoration:none;color:inherit">';
-    h+='<img src="'+(x.img||"")+'" alt="" loading="lazy" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#1a1f25">';
+    h+='<img src="'+esc(imgProxy(x.img||""))+'" alt="" loading="lazy" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#1a1f25">';
     h+='<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700;line-height:1.35;max-height:35px;overflow:hidden">'+x.t+'</div>';
     h+='<div style="font-size:11px;color:var(--ink3);margin-top:3px">'+fitStoreName(x.s)+' · خصم '+x.pct+'%</div>';
     h+='<div style="font-size:13px;font-weight:900;margin-top:2px">'+lqNum(Math.round(x.p))+' ج.م <span style="font-size:11px;color:var(--ink3);font-weight:600;text-decoration:line-through">'+lqNum(Math.round(x.o))+'</span></div></div></a>';
@@ -3602,6 +3621,7 @@ function fitPaint(){
     }
   }
   h+='<button type="button" id="fitry" style="width:100%;margin-top:10px;padding:11px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:13px">جرّب الطقم عليك</button>';
+  h+='<div style="font-size:10.5px;line-height:1.7;color:var(--ink3);margin-top:5px;text-align:center">صورتك بتروح لـCloudflare بس عشان نعمل التركيب. Cloudflare مش بتحتفظ بالصور ولا بتستخدمها في تدريب الموديلات، وكودنا مش بيخزنها.</div>';
   h+='<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn-ghost" id="fitnext" style="flex:1;padding:11px;font-weight:800">طقم تاني</button><button type="button" class="btn-ghost" id="fitshare" style="flex:1;padding:11px;font-weight:800">شارك الطقم</button></div><div id="fitsharemsg" style="font-size:11.5px;color:var(--ink2);margin-top:6px;text-align:center"></div>';
   box.innerHTML=h;
   var sb=document.getElementById("fitshare");
@@ -3635,7 +3655,7 @@ function fitShareText(b){
   return L.join("\n");
 }
 /* ===== v146 «جرّب الطقم عليك» (Cloudflare Workers AI /tryon) ===== */
-var TRY_URL=(function(){try{var v=new URLSearchParams(location.search).get("trysrc");return v||"https://laqta-push.mostafaheshameg.workers.dev/tryon";}catch(e){return "https://laqta-push.mostafaheshameg.workers.dev/tryon";}})();
+var TRY_URL="https://laqta-push.mostafaheshameg.workers.dev/tryon";
 var TRYS={slot:"",piece:null,resUrl:"",last:""};
 var TRY_SLOT={top:"top",out:"jacket",shoe:"shoe"};
 function tryAbs(u){var s=String(u||"");if(!s)return "";if(/^https?:/i.test(s))return s;if(s.indexOf("//")===0)return "https:"+s;try{return new URL(s,location.href).href;}catch(e){return s;}}
@@ -3648,14 +3668,48 @@ function tryOverlay(html){
   d.addEventListener("click",function(ev){if(ev.target===d){tryClose("tryov");}});
   document.body.appendChild(d);return d;
 }
+var TRY_ST={ok:null,msg:"",ts:0,busy:false,q:[]};
+function tryProbe(cb){
+  var now=Date.now();
+  if(TRY_ST.ok!==null&&now-TRY_ST.ts<600000){cb(TRY_ST.ok,TRY_ST.msg);return;}
+  TRY_ST.q.push(cb);
+  if(TRY_ST.busy)return;
+  TRY_ST.busy=true;
+  var ctrl=null,tm=null;
+  try{ctrl=new AbortController();tm=setTimeout(function(){try{ctrl.abort();}catch(e){}},6000);}catch(e){ctrl=null;}
+  var opt={method:"GET",cache:"no-store"};
+  if(ctrl)opt.signal=ctrl.signal;
+  function done(ok,msg){
+    if(tm)clearTimeout(tm);
+    TRY_ST.ok=ok;TRY_ST.msg=msg||"";TRY_ST.ts=Date.now();TRY_ST.busy=false;
+    var q=TRY_ST.q;TRY_ST.q=[];
+    for(var i=0;i<q.length;i++){try{q[i](ok,msg||"");}catch(e){}}
+  }
+  fetch(TRY_URL,opt).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t);}catch(e){}return {r:r,j:j};});}).then(function(o){
+    var j=o.j||{};
+    var bad=(o.r.ok===false)||j.ok===false||j.ready===false||j.quota===true||j.available===false;
+    done(!bad,String(j.msg||j.message||j.error||""));
+  }).catch(function(){done(true,"");});
+}
+function tryQuotaSheet(msg){
+  var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;max-width:400px;width:100%;text-align:center">';
+  h+='<div style="font-size:15px;font-weight:900;margin-bottom:6px">الميزة هترجع بكرة الصبح</div>';
+  h+='<div style="font-size:12px;color:var(--ink2);line-height:1.8;margin-bottom:12px">'+(msg?esc(msg):"الطلب على تجربة الطقم عليك خلص النهاردة. جرّب تاني بكرة الصبح.")+'</div>';
+  h+='<button type="button" id="tryqok" class="btn-ghost" style="width:100%;padding:11px;font-weight:800">تمام</button></div>';
+  tryOverlay(h);
+  var b=document.getElementById("tryqok");if(b)b.onclick=function(){tryClose("tryov");};
+}
 function trySheet(){
+  tryProbe(function(ok,msg){if(!ok){tryQuotaSheet(msg);return;}trySheetGo();});
+}
+function trySheetGo(){
   var b=FITC.last;if(!b||!b.pieces||!b.pieces.length)return;
   var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;max-width:420px;width:100%">';
   h+='<div style="font-size:14px;font-weight:900;margin-bottom:2px">جرّب أنهي قطعة؟</div>';
   h+='<div style="font-size:11.5px;color:var(--ink3);margin-bottom:10px">اختار القطعة، وبعدها صورة ليك</div>';
   for(var i=0;i<b.pieces.length;i++){var x=b.pieces[i],ok=!!TRY_SLOT[x.k];
     h+='<button type="button" data-tryslot="'+i+'" '+(ok?'':'disabled')+' style="display:flex;gap:10px;align-items:center;width:100%;text-align:right;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;color:inherit;opacity:'+(ok?'1':'.45')+'">';
-    h+='<img src="'+(x.img||"")+'" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:#1a1f25">';
+    h+='<img src="'+esc(imgProxy(x.img||""))+'" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:#1a1f25">';
     h+='<span style="flex:1;min-width:0;font-size:12px;font-weight:700">'+esc(String(x.t||"").slice(0,54))+'</span>';
     h+='<span style="font-size:10.5px;color:var(--ink3);font-weight:800">'+(ok?"جرّب":"مش مدعوم")+'</span></button>';
   }
@@ -3669,7 +3723,7 @@ function trySheet(){
 function tryPickSource(){
   var h='<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;max-width:420px;width:100%">';
   h+='<div style="font-size:14px;font-weight:900">صورة ليك</div>';
-  h+='<div style="font-size:11.5px;color:var(--ink3);margin:4px 0 10px">صورة واضحة قدام المراية أو نص الجسم بتطلع أحسن نتيجة. الصورة بتتبعت للمعالجة بس ومش بتتخزن.</div>';
+  h+='<div style="font-size:11.5px;color:var(--ink3);margin:4px 0 10px">صورة واضحة قدام المراية أو نص الجسم بتطلع أحسن نتيجة. الصورة بتروح لـCloudflare بس عشان نعمل التركيب. Cloudflare مش بتحتفظ بالصور ولا بتستخدمها في تدريب الموديلات، وكودنا مش بيخزنها.</div>';
   h+='<button type="button" id="trycam" class="btn-ghost" style="width:100%;padding:11px;font-weight:800;margin-bottom:8px">كاميرا</button>';
   h+='<button type="button" id="trygal" class="btn-ghost" style="width:100%;padding:11px;font-weight:800;margin-bottom:8px">من المعرض</button>';
   h+='<button type="button" id="tryback" class="btn-ghost" style="width:100%;padding:10px;font-weight:800">رجوع</button>';
@@ -3720,6 +3774,9 @@ function tryErrMsg(code,raw){
 }
 function tryGo(file){
   if(!file||(file.type&&!/^image\//.test(file.type))){tryErr("الملف ده مش صورة — جرّب صورة تانية");return;}
+  tryProbe(function(ok,msg){if(!ok){tryQuotaSheet(msg);return;}tryGo2(file);});
+}
+function tryGo2(file){
   tryBusy("بنجهّز الشكل…");
   tryResize(file,function(blob){
     if(!blob){tryErr("مش قادر أقرا الصورة — جرّب صورة تانية");return;}

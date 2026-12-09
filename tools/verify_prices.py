@@ -116,10 +116,13 @@ RE_EXTRA_COUPON = RE_EXTRA[-4:-1]
 AR_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 STORES = ('btech', 'jumia', 'rayashop', 'hyperone', 'shorouk', 'dream2000', '2b',
           'amazon', 'noon', 'cairosales', 'ikea', 'elaraby', 'unionaire', 'spinneys',
-          'carrefour', 'kenzz', 'raneen', 'ariika', 'o2morny', 'fathyibrahim')
+          'carrefour', 'kenzz', 'raneen', 'ariika', 'o2morny', 'fathyibrahim',
+          'wayupsports', 'inyourshoe', 'intersport')
 # the letter a store's generated row id starts with, when it is not just the first letter
 STORE_PREFIX = {'spinneys': 'sp', 'carrefour': 'ca', '2b': '2b', 'kenzz': 'kz', 'raneen': 'rn',
-                'ariika': 'ar', 'o2morny': 'o2', 'fathyibrahim': 'fb'}
+                'ariika': 'ar', 'o2morny': 'o2', 'fathyibrahim': 'fb',
+                'wayupsports': 'wu', 'inyourshoe': 'iy',
+                'intersport': 'is'}
 CATS = ('home', 'phones', 'grocery', 'beauty', 'books', 'fashion', 'kids', 'sports')
 OF_TYPES = ('extra', 'qty', 'spend', 'install', 'code')
 # who a product is for. Only words the store itself prints in the title or the URL slug
@@ -160,6 +163,12 @@ CLX_BUNDLE = tuple(re.compile(_L + w, re.I) for w in (
     'pack of', 'bundle', 'set of')) + tuple(re.compile(w, re.I) for w in (
         r'\(\s*[2-9]\s*\)', 'مجموعة', 'طقم', 'قطعت', 'عدد [2-9]',
         r'عبوة من\s*(?:[2-9]|قطعت|اثن)'))
+# a shoe is not underwear: «Cloudfoam Sock Shoes» names a shoe style, so a title that names
+# footwear is left in the clothing section whatever else it says
+CLX_FOOT = tuple(re.compile(_L + w + _R, re.I) for w in (
+    'shoes?', 'sneakers?', 'trainers?', 'sandals?', 'slippers?', 'boots?', 'footwear'
+    )) + tuple(re.compile(w, re.I) for w in (
+    'حذاء', 'احذية', 'أحذية', 'جزمة', 'جزم', 'شوز', 'سنيكر', 'صندل', 'شبشب', 'كوتشي'))
 
 
 def aud_of(row):
@@ -277,6 +286,8 @@ def clx_of(row):
         return False
     t_ = str(row.get('t') or '')
     if not t_:
+        return False
+    if any(rx.search(t_) for rx in CLX_FOOT):
         return False
     if any(rx.search(t_) for rx in CLX_UNDER):
         return True
@@ -875,6 +886,11 @@ def ingest_incoming(man, chunks, rows):
             # the item type is a filter key in the app: one spelling per type, so 'Perfumes' and
             # 'perfumes' never split one filter in two
             tp_raw = re.sub(r'\s+', ' ', str(row.get('type') or '').strip())
+            # a collection tag is not an item type: a campaign, season or promo code would
+            # otherwise show up as a filter value, so the row simply carries no type
+            if tp_raw and (tp_raw[0] in "'-" or tp_raw.count('-') >= 2
+                           or re.search(r'(?i)promotion|sale\d|ss2\d|ws2\d|bf2\d|collection|outlet', tp_raw)):
+                tp_raw = ''
             # a latin type is folded to one spelling; an arabic one has no case to fold and is
             # left exactly as the store printed it
             tp_ = tp_raw if re.search(r'[\u0600-\u06FF]', tp_raw) else tp_raw.lower()
@@ -2157,7 +2173,10 @@ def main():
              'raneen': ('رنين', 'https://www.raneen.com/ar', '#7c3aed'),
              'ariika': ('أرِيكا', 'https://ariika.com', '#b45309'),
              'o2morny': ('أو تو مورني', 'https://www.o2morny.com', '#c2185b'),
-             'fathyibrahim': ('فتحي إبراهيم', 'https://fathyibrahim.com', '#8b1e3f')}
+             'fathyibrahim': ('فتحي إبراهيم', 'https://fathyibrahim.com', '#8b1e3f'),
+             'wayupsports': ('WayUp Sports', 'https://wayupsports.com', '#0b7285'),
+             'inyourshoe': ('In Your Shoe', 'https://inyourshoe.com', '#1e3a8a'),
+             'intersport': ('إنترسبورت', 'https://www.intersport.com.eg', '#0f4c81')}
     stores_out = []
     for s_ in sorted(store):
         m_ = dict(known.get(s_) or {})
