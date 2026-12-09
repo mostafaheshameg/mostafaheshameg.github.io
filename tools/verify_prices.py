@@ -87,6 +87,42 @@ def dump_boot(man):
         print('boot.json write failed:', e)
 
 
+def dump_first(chunks):
+    """Top deals per category for the first paint (24 per category, ~25KB gzipped).
+    The network renders from this immediately and the full chunks stream in behind it.
+    Never raises: a failure must not fail a round."""
+    try:
+        PER = 24
+        by = {}
+        for fn, rows in chunks.items():
+            if not str(fn).startswith('c-'):
+                continue
+            for r in rows:
+                cat = r.get('c') or ''
+                if not cat:
+                    continue
+                try:
+                    p = float(r.get('p'))
+                    o = float(r.get('o')) if r.get('o') is not None else None
+                except Exception:
+                    continue
+                if not o or o <= p:
+                    continue
+                pct = round((o - p) / o * 100)
+                if pct < 15:
+                    continue
+                by.setdefault(cat, []).append((pct, r))
+        out = []
+        for cat in sorted(by):
+            cur = sorted(by[cat], key=lambda x: (-x[0], str(x[1].get('id') or '')))[:PER]
+            out.extend(r for _, r in cur)
+        with open(os.path.join(CH, 'first.json'), 'w', encoding='utf-8') as f:
+            json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+        print('first.json rows:', len(out))
+    except Exception as e:
+        print('first.json write failed:', e)
+
+
 def from_agg(r):
     """True when this row came from a permitted aggregator rather than our own reading."""
     return str(r.get('src') or '').strip().lower() in AGG_SRCS
@@ -2785,6 +2821,7 @@ def main():
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     dump_boot(man)
+    dump_first(chunks)
     json.dump(idx, open(os.path.join(CH, 'idx.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
 
