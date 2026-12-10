@@ -498,7 +498,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210d8"></script>
+<script src="search.js?v=20261210d9"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -559,7 +559,10 @@ const STORES = (DATA.stores || []).filter(s => (s.count || 0) > 0)
 function readStorePref(){
   try {
     const fromUrl = new URLSearchParams(location.search).get('store');
-    if (fromUrl && STORES.some(s => s.id === fromUrl)) return fromUrl;
+    if (fromUrl && STORES.some(s => s.id === fromUrl)) {
+      try { localStorage.setItem('laqta.store', fromUrl); } catch (e) {}
+      return fromUrl;
+    }
     const saved = localStorage.getItem('laqta.store');
     if (saved && STORES.some(s => s.id === saved)) return saved;
   } catch (e) {}
@@ -685,7 +688,10 @@ function runEngine(q){
       engineGaveUp = true; render();
     }, 3000);
   }
-  const slots = LQ.search(q, sortSet ? (SORTMODE[sortKey] || '') : '');
+  /* the engine filters by store before it cuts the first 60 slots, so it has to know the store:
+     a store that came from the URL is never in localStorage unless we put it there */
+  const storeArg = activeStore === 'all' ? '' : activeStore;
+  const slots = LQ.search(q, sortSet ? (SORTMODE[sortKey] || '') : '', storeArg);
   if (slots === null) {
     engineBusy = true;
     engineTries++;
@@ -717,7 +723,7 @@ function runEngine(q){
          is still growing, so the same query never shows two different totals */
       const settle = () => {
         try {
-          const fin = LQ.search(q, sortSet ? (SORTMODE[sortKey] || '') : '');
+          const fin = LQ.search(q, sortSet ? (SORTMODE[sortKey] || '') : '', activeStore === 'all' ? '' : activeStore);
           if (fin && fin.length > engineTotal && query === q) { engineTotal = fin.length; render(); }
         } catch (e) {}
       };
