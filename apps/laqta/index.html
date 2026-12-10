@@ -1052,9 +1052,9 @@ function renderStoreTop(){
   document.getElementById('sttopgrid').innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join('');
   document.getElementById('sttopmorewrap').hidden = list.length <= sttopShown;
 }
-document.getElementById('sttopcats').addEventListener('click', e => {
-  const b = e.target.closest('[data-stcat]'); if (!b) return;
-  sttopCat = b.dataset.stcat; sttopShown = 12; renderStoreTop();
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-stcat]'); if (!b) return;
+  sttopCat = b.getAttribute('data-stcat'); sttopShown = 12; renderStoreTop();
 });
 document.getElementById('sttopmore').addEventListener('click', () => { sttopShown += 12; renderStoreTop(); });
 fetch('stores-top.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
