@@ -245,11 +245,33 @@ function QSort(list, p, mode) {
 }
 function QAcc(list, q) {
   var s = j(Aq(q || "")), out = [], i, a, k;
-  try { window.__lqAccNote = null; if (Sh.plan) Sh.plan.note = null; } catch (e) {}
+  try { window.__lqAccNote = null; if (Sh.plan && !Sh.plan.znote) Sh.plan.note = null; } catch (e) {}
   var tk0 = QTokens(QNum(q)), tw0 = [], bw0 = [];
   for (k = 0; k < tk0.length; k++) {
     if (QTYPE[tk0[k]]) tw0 = tw0.concat(QExpand(tk0[k]));
     if (QBRAND[tk0[k]]) bw0 = bw0.concat(QExpand(tk0[k]));
+  }
+  /* the shard index cannot intersect reliably ("حذاء" and "نايك" are never on the same
+     item, though Nike shoes fill the catalogue), so the widening answers with items of
+     every kind. Put the cards that really carry the type word first: "تكييف شارب" leads
+     with the split AC instead of a Sharp microwave */
+  var hasNumTok = 0, hn2;
+  for (hn2 = 0; hn2 < tk0.length; hn2++) if (/^\d+$/.test(tk0[hn2])) { hasNumTok = 1; break; }
+  if (list.length >= 4 && tw0.length && tk0.length > 1 && !hasNumTok) {
+    var tHit = [], tMiss = [], twi, twj, tn0, tyes;
+    for (twi = 0; twi < list.length; twi++) {
+      tn0 = j(list[twi].t || ""); tyes = 0;
+      for (twj = 0; twj < tw0.length; twj++) {
+        var wx = tn0.indexOf(tw0[twj]);
+        while (wx > -1) {
+          if (wx === 0 || !/[a-z\u0600-\u06ff]/.test(tn0.charAt(wx - 1))) { tyes = 1; break; }
+          wx = tn0.indexOf(tw0[twj], wx + 1);
+        }
+        if (tyes) break;
+      }
+      if (tyes) tHit.push(list[twi]); else tMiss.push(list[twi]);
+    }
+    if (tHit.length && tMiss.length) list = tHit.concat(tMiss);
   }
   if (QDEV.test(s) && !QACC.test(s)) {
     /* a real watch is titled "ساعة ... سوار ستانلس": an accessory word only disqualifies a
@@ -282,14 +304,18 @@ function QAcc(list, q) {
       if (hasType) out.push(list[i]);
     }
     if (out.length) list = out;
-    else { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
+    else { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan && !Sh.plan.znote) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
   }
   /* a number the query ties to a unit ("55 بوصة", "500 مل") has to sit next to that unit
      in the title: a 500 ml kitchen spray is not a 500 ml iron */
-  var rawq = String(QNum(q).q || "").split(" "), ui, un, uu, ualts;
+  /* read the tokens from the query as typed: QNum.q has already lost the decimal point */
+  var rawq = String(q || "").split(/\s+/), ui, un, uu, ualts;
   for (ui = 0; ui < rawq.length - 1; ui++) {
     un = j(rawq[ui]); uu = j(rawq[ui + 1]);
     if (!/^\d+$/.test(un) || !QUNIT[uu]) continue;
+    /* "1.5 حصان": j() strips the dot, so read the number as the user typed it */
+    var unRaw = String(rawq[ui] || "").trim();
+    if (/^\d+[.,]\d+$/.test(unRaw)) un = unRaw.replace(",", "[.,]");
     if (uu === "بوصه" || uu === "انش") ualts = ["بوصه", "انش", "بوصات", "inch", "\""];
     else if (uu === "جيجا") ualts = ["جيجا", "جيجابايت", "gb"];
     else if (uu === "مل") ualts = ["مل", "ml"];
@@ -298,20 +324,25 @@ function QAcc(list, q) {
     else if (uu === "كيلو" || uu === "كيلوجرام" || uu === "كجم") ualts = ["كيلو", "كجم", "كيلوجرام", "kg"];
     else ualts = [uu];
     out = [];
-    var ure = new RegExp("(^|[^0-9])" + un + "\\s*-?\\s*(" + ualts.join("|") + ")", "i");
+    /* a decimal point is not a boundary either: "مقاس 1.32 بوصة" is a watch, not a 32" TV */
+    var ure = new RegExp("(^|[^0-9.])" + un + "\\s*-?\\s*(" + ualts.join("|") + ")", "i");
     for (i = 0; i < list.length; i++) {
-      if (ure.test(j(list[i].t || ""))) out.push(list[i]);
+      /* test the raw title: j() turns "1.32" into "1 32" and the decimal then reads as 32 */
+      if (ure.test(String(list[i].t || "").toLowerCase())) out.push(list[i]);
     }
     /* the unit is a condition, not a hint: a laptop with 32 GB and a 14" screen is not a 32" */
     if (out.length) list = out;
     else {
-      /* nothing carries that exact size: at least keep the things measured in that unit first */
-      var uy = [], un2 = [], ux;
+      /* nothing carries that exact size: keep what is measured in that unit, but never a
+         decimal that merely contains the digits ("1.32 بوصة" is not a 32" screen). If not
+         one card is left, answer nothing so the page loads deeper instead of showing
+         watches for a 32-inch TV */
+      var uy = [], ux, isDec = /[.,]/.test(un), dnum = new RegExp("(^|[0-9.])" + un + "($|[^0-9])");
       for (i = 0; i < list.length; i++) {
         ux = j(list[i].t || "");
-        if (ualts.some(function (z) { return ux.indexOf(z) > -1; })) uy.push(list[i]); else un2.push(list[i]);
+        if ((isDec || !dnum.test(String(list[i].t || "").toLowerCase())) && ualts.some(function (z) { return ux.indexOf(z) > -1; })) uy.push(list[i]);
       }
-      if (uy.length >= 8) list = uy; else if (uy.length) list = uy.concat(un2);
+      if (uy.length) list = uy;
     }
   }
   /* the type the user asked for has to be in the title: "حذاء نايك" must not answer with
@@ -329,7 +360,7 @@ function QAcc(list, q) {
       if (hit) out.push(list[i]);
     }
     if (out.length >= 4) list = out;
-    else if (list.length) { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
+    else if (list.length) { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan && !Sh.plan.znote) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
   }
   /* what the user actually typed beats the synonyms: a card whose title carries the Arabic
      word they wrote comes before one that only matched "tv"/"television" */
@@ -503,6 +534,9 @@ function ShQ(q, mode) {
     }
     if (list.length) plan.near = 1;
   }
+  /* a hard price range that leaves nothing: say so, and drop the "حول" line that would
+     otherwise claim a price the page cannot show */
+  if (!list.length && (p.min || p.max)) { plan.note = "مفيش في النطاق ده — جرّب من غير السعر"; plan.znote = 1; plan.t = null; }
   list = QSort(list, p, mode);
   plan.n = list.length;
   var out = [];
