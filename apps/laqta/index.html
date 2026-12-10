@@ -565,6 +565,7 @@ function normAr(x){ return String(x||'').toLowerCase().replace(/[\u064B-\u0652\u
 /* a phone search must not answer with phone cases: drop accessory titles when the
    query names a device, and only if enough real products are left (same rule as the bundle) */
 function accFilter(list, q){
+  if (window.LQ && LQ.acc) { try { return LQ.acc(list, q); } catch (e) {} }
   const nq = normAr(q);
   if (!DEVRE.test(nq) || ACCRE.test(nq)) return list;
   const out = list.filter(it => !ACCRE.test(normAr(it.t)));

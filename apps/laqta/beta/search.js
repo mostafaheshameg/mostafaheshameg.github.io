@@ -189,12 +189,12 @@ function QBand(cand, p) {
   if (p.hard === 2 || p.hard === 1) {
     var out = pick(lo, hi);
     if (out.length < 6) {
-      var step = 0, mul, l2, h2, r2;
-      while (step < 6) {
-        step++; mul = 1 + step * 0.5;
+      var step = 0, mul, l2, h2, r2, MULS = [1.1, 1.25];
+      while (step < MULS.length) {
+        step++; mul = MULS[step - 1];
         l2 = null === lo ? null : lo / mul; h2 = null === hi ? null : hi * mul;
         r2 = pick(l2, h2);
-        if (r2.length >= 6 || step === 6) { out = r2; lo = l2; hi = h2; res.widened = 1; break; }
+        if (r2.length >= 6 || step === MULS.length) { out = r2; lo = l2; hi = h2; res.widened = 1; break; }
       }
     }
     res.list = out; res.band = [lo, hi];
@@ -204,10 +204,10 @@ function QBand(cand, p) {
     var tight = pick(t - 50, t + 50), wide = pick(t - 100, t + 100);
     if (tight.length >= 8) { res.list = tight; res.band = [t - 50, t + 50]; return res; }
     if (wide.length >= 6) { res.list = wide; res.band = [t - 100, t + 100]; return res; }
-    var fs = [0.25, 0.5, 1, 3], j2, a, b, r3;
+    var fs = [0.15, 0.3, 0.6], j2, a, b, r3;
     for (j2 = 0; j2 < fs.length; j2++) {
-      /* widen around the number, never from zero: at most x4 each side */
-      a = t / (1 + fs[j2]); b = t * (1 + fs[j2]);
+      /* widen around the number, never from zero: the budget stays mid-band */
+      a = Math.round(t / (1 + fs[j2])); b = Math.round(t * (1 + fs[j2]));
       r3 = pick(a, b);
       if (r3.length >= 6 || j2 === fs.length - 1) { res.list = r3; res.band = [a, b]; res.widened = 1; break; }
     }
@@ -351,6 +351,7 @@ var LQ = {
   state: function(){ return {ready:!!Sh.ready, loading:!!Sh.loading, fail:!!Sh.fail, tries:Sh.tries||0}; },
   search: function(q, mode){ try{ return ShQ(q, mode||''); }catch(e){ return null; } },
   plan: function(){ return Sh.plan || null; },
+  acc: function(list, q){ try { return QAcc(list, q); } catch(e) { return list; } },
   load: function(slots, cb){ try{ ShLoad(slots, cb); }catch(e){ cb(); } },
   deal: function(slot){ var id=_t[slot]; return id===undefined?null:(h[id]||null); },
   cats: function(){ return (Sh.pmap&&Sh.pmap.cats)||{}; },
