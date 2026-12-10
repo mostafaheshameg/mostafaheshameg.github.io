@@ -362,6 +362,7 @@ a{color:inherit;text-decoration:none}
 <nav class="catbar" id="storebar" aria-label="المتاجر"></nav>
 <div class="meta-line"><span id="meta"></span></div>
 <div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
+<div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر"></div>
 
 <main class="wrap">
   <button class="fitbanner" id="fitopen" type="button">
@@ -404,7 +405,6 @@ a{color:inherit;text-decoration:none}
       <span class="sub" id="cheapcount"></span>
     </div>
     <p class="cheapnote">مرتّب بالقيمة: خصم حقيقي + سعر معقول — مش أرخص سعر مطلق (مفيش قطع غيار ولا حاجات بـ١٠ جنيه)، ومش نسبة الخصم لوحدها. عايز أرخص سعر مطلق؟ غيّر الترتيب لـ«الأرخص».</p>
-    <div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر"></div>
     <div id="cheaphero"></div>
     <div id="cheaprows"></div>
     <div class="more-wrap" id="cheapmorewrap" hidden><button id="cheapmore" type="button">عرض المزيد</button></div>
@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e23"></script>
+<script src="search.js?v=20261210e24"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -644,7 +644,18 @@ function runBrowse(){
   /* cap is the target count, not the step: 2000 keeps a big category walkable while still
      mixing shops. The counter shows the true size of the section, not the walked subset */
   const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 2000) : slots;
-  brSlots = ordered;
+  /* round-robin by store: the first cards must come from many shops, not from whichever shop
+     owns the stretch of the catalogue the stride happened to land on */
+  const byS = new Map();
+  for (const sl of ordered) {
+    let d = null; try { d = LQ.deal ? LQ.deal(sl) : null; } catch (e) { d = null; }
+    const k = (d && (d.sn || d.s)) || '';
+    if (!byS.has(k)) byS.set(k, []);
+    byS.get(k).push(sl);
+  }
+  const rr = [];
+  { let go = true; while (go) { go = false; for (const a of byS.values()) if (a.length) { rr.push(a.shift()); go = true; } } }
+  brSlots = rr.length ? rr : ordered;
   brTotal = slots.length; brBusy = true; brKey = key;
   const ids = ordered.slice(0, 60);
   LQ.load(ids, () => {
@@ -1243,6 +1254,11 @@ function render(){
     list = applySort(DATA.items.filter(it => true));
   }
   list = dedupe(list);
+  /* a chip the user can press must change the screen: the band filters every view */
+  if (band !== 'all') {
+    const bb = BANDS.find(x => x[0] === band);
+    if (bb) list = list.filter(it => Number(it.p) >= bb[2] && Number(it.p) < bb[3]);
+  }
   const ht = document.getElementById('hometitle');
   /* the heading has to name what the grid actually holds: a section browse is not «أقوى الخصومات» */
   if (ht) ht.textContent = query ? ('نتايج «' + query + '»' + (activeCat !== 'all' ? ' في ' + (CATNAME[activeCat] || 'القسم') : ''))
