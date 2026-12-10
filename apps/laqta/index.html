@@ -116,6 +116,7 @@ a{color:inherit;text-decoration:none}
   background:var(--deal);color:#fff;font-size:11px;font-weight:700;
   padding:3px 7px;border-radius:6px;line-height:1.35;letter-spacing:.2px;
 }
+.badge2{position:absolute;top:8px;inset-inline-end:8px;background:#0f766e;color:#fff;font-size:10px;font-weight:700;padding:3px 6px;border-radius:6px;line-height:1.35;white-space:nowrap}
 .cbody{padding:9px 10px 11px;display:flex;flex-direction:column;gap:5px;flex:1}
 .ctitle{
   font-size:12.5px;font-weight:600;line-height:1.55;color:var(--ink);
@@ -804,6 +805,7 @@ function cardHTML(it){
   return '<button class="card" data-id="' + it.id + '">' +
     '<div class="thumb" data-sn="' + (it.sn || '') + '">' +
       (off ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
+      (off >= 50 ? '<span class="badge2">خصم إضافي</span>' : '') +
       '<img src="' + it.img + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ' +
         'onerror="this.closest(\'.thumb\').classList.add(\'noimg\');this.style.visibility=\'hidden\'">' +
     '</div>' +
