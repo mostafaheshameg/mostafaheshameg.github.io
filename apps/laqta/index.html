@@ -489,14 +489,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210r"></script>
+<script src="search.js?v=20261210s"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v30';
+const APPV = 'v31';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -678,7 +678,7 @@ function runEngine(q){
     let out = accFilter(engineCollect(ids), q);
     const more = slots.slice(60, 180);
     const finish = list => { engineItems = list; engineBusy = false; planNote(q); render(); };
-    if (out.length < 8 && more.length) {
+    if (out.length < 40 && more.length) {
       engineLoaded = ids.length + more.length;
       LQ.load(more, () => {
         if (query !== q) return;
@@ -874,7 +874,8 @@ function render(){
   let list;
   if (query) {
     if (engineQ !== query) runEngine(query);
-    list = applySort(engineItems.filter(it => activeStore === 'all' || it.s === activeStore));
+    const f = engineItems.filter(it => activeStore === 'all' || it.s === activeStore);
+    list = sortSet ? applySort(f) : f;
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const key = activeCat + '|' + activeStore + '|' + sortKey;
     if (brKey !== key) runBrowse();
@@ -1083,6 +1084,10 @@ document.addEventListener('click', e => {
   sttopCat = b.getAttribute('data-stcat'); sttopShown = 12; renderStoreTop();
 });
 document.getElementById('sttopmore').addEventListener('click', () => { sttopShown += 12; renderStoreTop(); });
+document.getElementById('sttopgrid').addEventListener('click', e => {
+  const b = e.target.closest('.card'); if (!b) return;
+  openProduct(b.dataset.id);
+});
 fetch('stores-top.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
   if (!d || !d.items || !d.items.length) return;
   STTOP = d.items; renderStoreTop();
