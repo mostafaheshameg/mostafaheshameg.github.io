@@ -366,6 +366,10 @@ function QAcc(list, q) {
       if (hit) out.push(list[i]);
     }
     if (out.length >= 4) list = out;
+    /* a brand the user named with a type: keep the few type matches and let the page pull
+       more slots (it does that while fewer than 40 cards survive) instead of answering
+       with the brand's t-shirts and leggings because the shoes are two pages deeper */
+    else if (out.length && bw0.length) list = out;
     else if (list.length) { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan && !Sh.plan.znote) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
   }
   /* what the user actually typed beats the synonyms: a card whose title carries the Arabic
@@ -400,7 +404,7 @@ function QAcc(list, q) {
        survive, answer short so index.html keeps pulling slots (it does that while under 40
        cards, up to 600), then fill the gap with the nearest results. "حذاء نايك" answers
        with Nike instead of the ZARA shoes that happen to be titled "حذاء" */
-    if (bm.length && bm.length < 4 && list.length >= 8) list = bm.concat(bn.slice(0, 8 - bm.length));
+    if (bm.length < 4 && list.length >= 8) list = bm.concat(bn.slice(0, 8 - bm.length));
   }
   /* a card with no picture looks broken next to one that has it: keep the real pictures
      on top, but never empty the page for it (a catalogue with no pictures stays as is) */
@@ -456,6 +460,8 @@ function ShQ(q, mode) {
   for (pi = 0; pi < groups.length; pi++) for (pj = 0; pj < groups[pi].length; pj++) ptx.push(groups[pi][pj]);
   for (pi = 0; pi < ptx.length; pi++) { if (ShWord(ptx[pi]) === null) { pq = 1; break; } }
   if (pq) { plan.pending = 1; return null; }
+  var brandGroup = [], bgi2, bgi3;
+  for (bgi2 = 0; bgi2 < (g.tk || []).length; bgi2++) if (QBRAND[g.tk[bgi2]]) { brandGroup = brandGroup.concat(QExpand(g.tk[bgi2]), [QBRAND[g.tk[bgi2]]]); break; }
   var st = QMatch(groups);
   if (st === null) return null;
   /* the Arabic word the user typed beats its synonyms: when it alone fills the page,
@@ -610,6 +616,33 @@ function ShQ(q, mode) {
       if (rq === 2) r2.push(list[rk]); else if (rq === 1) r1.push(list[rk]); else r0.push(list[rk]);
     }
     list = r2.concat(r1, r0);
+  }
+  /* the brand the user named and the type they asked for never sit on the same item in the
+     word index ("حذاء" and "نايك" postings never intersect, though Nike shoes fill the
+     catalogue), so the brand's own postings go to the front of the slot list and the card
+     filter keeps the ones that really are the type asked for. "حذاء نايك" then answers with
+     Nike shoes instead of the ZARA shoes that happen to be titled "حذاء" */
+  var hasTypeTok = 0, htt3;
+  for (htt3 = 0; htt3 < (g.tk || []).length; htt3++) if (QTYPE[g.tk[htt3]]) { hasTypeTok = 1; break; }
+  /* only when the user named a type of their own: "ايفون 15" is the brand itself, and its
+     postings are full of cases and screen protectors */
+  if (brandGroup.length && hasTypeTok) {
+    var bs = QMatch([brandGroup]), bpl = [], rB2;
+    if (bs) for (s in bs) {
+      if (qrank[+s] === 2) continue;
+      rB2 = ShRec(+s); bpl.push([bs[s], +s, (rB2.price || 0) / 100, rB2.pct, rB2.cat]);
+    }
+    if (bpl.length) {
+      var bl = QBand(bpl, p).list.slice(), bfront = [], bset = Object.create(null), bi3, kept = [];
+      for (bi3 = 0; bi3 < bl.length && bfront.length < 600; bi3++) {
+        if (bset[bl[bi3][1]]) continue;
+        bset[bl[bi3][1]] = 1;
+        if (qrank[bl[bi3][1]] === undefined) qrank[bl[bi3][1]] = 1;
+        bfront.push(bl[bi3]);
+      }
+      for (bi3 = 0; bi3 < list.length; bi3++) if (!bset[list[bi3][1]]) kept.push(list[bi3]);
+      list = bfront.concat(kept);
+    }
   }
   plan.n = list.length;
   var out = [];
