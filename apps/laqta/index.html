@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dr"></script>
+<script src="search.js?v=20261210ds"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v70';
+const APPV = 'v71';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -733,6 +733,10 @@ function runEngine(q){
   const ids = slots.slice(0, 60);
   engineAll = slots; engineLoaded = ids.length;
   engineBusy = true;
+  /* the count is settled the moment the engine answers, seconds before the cards land:
+     show it now instead of leaving the user on «بنجهّز البحث…» until the last record */
+  engineTotal = slots.length;
+  render();
   /* paint whatever has landed so far instead of waiting for all 60 pages */
   const tick = setInterval(() => {
     if (query !== q) { clearInterval(tick); return; }
@@ -1163,8 +1167,10 @@ function render(){
       : activeCat !== 'all'
         ? (list.length ? ('معروض ' + ar(vis.length) + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم'))
           : ('معروض ٠ نتيجة في ' + (CATNAME[activeCat] || 'القسم')))
-        : (list.length ? ('معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة'))
-          : 'معروض ٠ نتيجة');
+        : (!list.length ? 'معروض ٠ نتيجة'
+          : (engineBusy && vis.length < 40 && engineTotal > vis.length)
+            ? ('معروض ' + money(engineTotal) + ' نتيجة')
+            : ('معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة')));
     /* a button that can only do nothing is worse than no button: once the search has no
        pages left, every «عرض المزيد» on the screen goes away */
     if (!morePossible) ['morewrap', 'sttopmorewrap', 'cheapmorewrap'].forEach(id => {
