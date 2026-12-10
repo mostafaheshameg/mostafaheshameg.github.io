@@ -488,7 +488,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210k"></script>
+<script src="search.js?v=20261210l"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -785,10 +785,7 @@ function renderCheap(){
   if (ct) ct.textContent = sortKey === 'value' ? 'أرخص العروض اللي تستاهل'
       : sortKey === 'cheap' ? 'الأرخص سعراً'
       : sortKey === 'high' ? 'الأغلى سعراً' : 'أكبر خصم';
-  cheaprows.querySelectorAll('img').forEach(img => {
-    if (img.complete) img.classList.add('rd');
-    else img.addEventListener('load', () => img.classList.add('rd'), {once:true});
-  });
+  revealImgs(cheaprows, 3);
 }
 if (cheaprows) cheaprows.addEventListener('click', e => { const b = e.target.closest('.crow'); if (b) openProduct(b.dataset.id); });
 if (cheaphero) cheaphero.addEventListener('click', e => { const b = e.target.closest('.cheaphero'); if (b) openProduct(b.dataset.id); });
@@ -819,6 +816,16 @@ document.getElementById('q').addEventListener('input', e => {
   query = nq; shown = 40; renderAll();
 });
 
+function revealImgs(root, eagerN){
+  if (!root) return;
+  const imgs = root.querySelectorAll('img');
+  for (let i = 0; i < imgs.length; i++) {
+    const img = imgs[i];
+    if (i < (eagerN || 0)) { img.loading = 'eager'; img.setAttribute('fetchpriority', 'high'); }
+    if (img.complete) img.classList.add('rd');
+    else img.addEventListener('load', () => img.classList.add('rd'), {once: true});
+  }
+}
 function cardHTML(it){
   const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
   return '<button class="card" data-id="' + it.id + '">' +
@@ -898,10 +905,7 @@ function render(){
   } else {
     gc.textContent = ar(vis.length) + ' عرض';
   }
-  grid.querySelectorAll('img').forEach(img => {
-    if (img.complete) img.classList.add('rd');
-    else img.addEventListener('load', () => img.classList.add('rd'), {once:true});
-  });
+  revealImgs(grid, 4);
 }
 grid.addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b) return;
@@ -1047,9 +1051,11 @@ function renderStoreTop(){
     '<button class="srt' + (c === sttopCat ? ' on' : '') + '" data-stcat="' + c + '">' +
     (c === 'all' ? 'كل المتاجر' : (CATNAME[c] || c)) + '</button>').join('');
   const pick = STTOP.filter(x => sttopCat === 'all' || x.c === sttopCat);
-  const list = pick.filter(x => x.img).concat(pick.filter(x => !x.img));
+  const list = pick.filter(x => x.img);
   document.getElementById('sttopcount').textContent = ar(list.length) + ' متجر';
-  document.getElementById('sttopgrid').innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join('');
+  const sg = document.getElementById('sttopgrid');
+  sg.innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join('');
+  revealImgs(sg, 4);
   document.getElementById('sttopmorewrap').hidden = list.length <= sttopShown;
 }
 document.addEventListener('click', e => {
