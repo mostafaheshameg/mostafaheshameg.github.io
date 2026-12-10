@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e27"></script>
+<script src="search.js?v=20261210e28"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -623,6 +623,21 @@ function stride(slots, cap){
   const out = [];
   for (let i = 0; i < slots.length; i += k) out.push(slots[i]);
   return out;
+}
+/* interleave by store: the sort decides which products qualify, this decides the order they
+   are shown in, so the first screen is the best offers from many shops and not the best
+   offers of one shop. A stride alone cannot do this because the sort re-orders afterwards. */
+function interleaveByStore(list){
+  const by = new Map();
+  for (const it of list) {
+    const k = it.sn || it.s || '';
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(it);
+  }
+  const out = [];
+  let go = true;
+  while (go) { go = false; for (const a of by.values()) if (a.length) { out.push(a.shift()); go = true; } }
+  return out.length ? out : list;
 }
 function runBrowse(){
   if (!window.LQ) return;
@@ -1256,6 +1271,7 @@ function render(){
     list = applySort(DATA.items.filter(it => true));
   }
   list = dedupe(list);
+  if (!query && activeCat !== 'all' && activeStore === 'all') list = interleaveByStore(list);
   /* a chip the user can press must change the screen: the band filters every view */
   if (band !== 'all') {
     const bb = BANDS.find(x => x[0] === band);
