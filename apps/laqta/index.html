@@ -649,7 +649,7 @@ let shown = 40;
 /* ---- one sort + filter state for every screen ---- */
 const SORTS = [
   {k:'value', n:'أفضل قيمة', f:(a,b)=>(b.v||0)-(a.v||0)},
-  {k:'disc',  n:'أكبر خصم', f:(a,b)=>((b.o ? 1-b.p/b.o : 0)-(a.o ? 1-a.p/a.o : 0))},
+  {k:'disc',  n:'أكبر خصم', f:(a,b)=>(1-a.p/a.o)-(1-b.p/b.o)},
   {k:'cheap', n:'الأرخص',   f:(a,b)=>a.p-b.p},
   {k:'high',  n:'الأغلى',   f:(a,b)=>b.p-a.p}
 ];
