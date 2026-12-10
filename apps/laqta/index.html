@@ -172,7 +172,7 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- product view ---------- */
 .pview{
-  position:fixed;inset:0;z-index:60;background:var(--bg);
+  position:fixed;inset:0;z-index:75;background:var(--bg);
   overflow-y:auto;overscroll-behavior:contain;
   transform:translateY(100%);visibility:hidden;
   transition:transform .26s var(--ease),visibility .26s;
@@ -220,6 +220,7 @@ a{color:inherit;text-decoration:none}
 .prow-i+.prow-i{border-top:1px solid var(--line-2)}
 .prow-i b{color:var(--ink);font-weight:700;font-size:12.5px}
 .pnote{font-size:11px;color:var(--ink-3);line-height:1.8;margin:12px 0 4px}
+.appv{font-size:10px;color:#98A2B3;text-align:center;padding:10px 0 4px;letter-spacing:.6px}
 .cta{display:flex;gap:8px;align-items:center}
 .cta-fixed{
   position:fixed;inset-inline:0;bottom:0;z-index:70;
@@ -488,13 +489,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210p"></script>
+<script src="search.js?v=20261210q"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
+const APPV = 'v29';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -571,7 +573,7 @@ storebar.addEventListener('click', e => {
 /* ---- real catalogue search: the shard engine from the beta bundle ---- */
 const STORE_BY_NAME = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_NAME[st.sn || st.n || st.id] = {id: st.id, c: st.c || '#334155', u: st.u || ''}; });
-let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0;
+let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0, engineGaveUp = false, engineGiveUpT = 0;
 function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} if (!LQ.ready()) LQ.init(); } }
 try { if (window.LQ) LQ.root('chunks'); } catch (e) {}
 function toCard(d){
@@ -638,6 +640,9 @@ function runEngine(q){
   if (!window.LQ) return;
   engineBoot();
   engineQ = q;
+  clearTimeout(engineGiveUpT);
+  engineGaveUp = false;
+  engineGiveUpT = setTimeout(() => { if (query === q && !engineItems.length) { engineGaveUp = true; render(); } }, 3000);
   /* typing before the index finishes gives a one-result page; wait for it instead */
   if (window.LQ.state && !LQ.state().ready) {
     engineBusy = true;
@@ -812,7 +817,7 @@ document.getElementById('searchwrap') && document.getElementById('searchwrap').a
 document.getElementById('q').addEventListener('input', e => {
   const nq = e.target.value.trim();
   /* a new query must not keep showing the previous query's cards or counter */
-  if (nq !== query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; }
+  if (nq !== query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; if (nq && !sortSet) { sortKey = 'value'; paintSort(); } }
   query = nq; shown = 40; renderAll();
 });
 
@@ -850,10 +855,14 @@ function cardHTML(it){
    never by title: 88% of same-store/same-title/same-price rows are real
    different products (a tie shop has 180 different ties at 250). */
 function dedupe(list){
-  const out = [];
+  const out = [], seen = Object.create(null);
   for (let i = 0; i < list.length; i++) {
     const it = list[i];
     if (DUPES[it.id]) continue;
+    /* same store + same title + same price is one card on screen; the catalogue keeps both */
+    const k = (it.s || '') + '|' + (it.t || '') + '|' + it.p;
+    if (seen[k]) continue;
+    seen[k] = 1;
     out.push(it);
   }
   return out;
@@ -878,7 +887,7 @@ function render(){
   if (ht) ht.textContent = query ? ('نتايج «' + query + '»')
     : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً' : 'أقوى الخصومات'));
   const emptyEl = document.getElementById('empty');
-  if (query && engineBusy && !list.length) {
+  if (query && engineBusy && !list.length && !engineGaveUp) {
     grid.innerHTML = '';
     emptyEl.hidden = false;
     emptyEl.textContent = 'بندوّر في الكتالوج…';
@@ -893,6 +902,14 @@ function render(){
   if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
+  const stSec = document.getElementById('sttop');
+  if (stSec) stSec.hidden = !!query || !STTOP.length;
+  let av = document.getElementById('appv');
+  if (!av) {
+    av = document.createElement('div'); av.id = 'appv'; av.className = 'appv';
+    grid.parentNode.insertBefore(av, grid.nextSibling);
+  }
+  av.textContent = APPV; av.hidden = !query;
   const gc = document.getElementById('gridcount');
   if (query && engineBusy) { if (!gc.textContent) gc.textContent = 'بندوّر…'; }
   else if (query) {
@@ -1080,7 +1097,7 @@ document.getElementById('gclose').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 const SKEY = 'lq-saved-v1';
-function savedList(){ try { return JSON.parse(localStorage.getItem(SKEY) || '[]') || []; } catch (e) { return []; } }
+function savedList(){ try { const v = JSON.parse(localStorage.getItem(SKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function savedHas(id){ return savedList().some(x => x.id === id); }
 function savedToggle(it){
   const list = savedList();
