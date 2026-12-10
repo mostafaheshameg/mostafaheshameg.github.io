@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e40"></script>
+<script src="search.js?v=20261210e41"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -906,7 +906,7 @@ if (sortrow) sortrow.addEventListener('click', e => {
 });
 if (bandrow) bandrow.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !b.dataset.band) return;
-  band = b.dataset.band; paintSort(); syncUrl(); renderAll();
+  band = b.dataset.band; brKey = ''; paintSort(); syncUrl(); renderAll();
 });
 /* the price chips are the section's own prices, not numbers that were right for one section:
    four cuts at the quintiles, rounded to something a person reads, so every chip a user taps
@@ -1931,12 +1931,16 @@ loadStoreTop();
 
 /* ---- real catalogue: manifest + feed ---- */
 const CATBASE = 'chunks/';
+/* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
+   the build: the page reads its own build stamp off the search.js tag it loaded */
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e41"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
-    fetch(CATBASE + 'manifest.json', {cache: 'default'}).then(r => r.ok ? r.json() : null),
-    fetch('feed.json', {cache: 'default'}).then(r => r.ok ? r.json() : null),
-    fetch('cheap.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
-    fetch('dupes.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
+    fetch(catV(CATBASE + 'manifest.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null),
+    fetch(catV('feed.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null),
+    fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(catV('dupes.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(([man, feed, cheap, dupes]) => {
     if (!man || !feed) throw new Error('catalogue unavailable');
     DUPES = dupes || {};
