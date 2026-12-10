@@ -200,10 +200,24 @@ function ShLoadShard(key,url,sh,onmiss){
   fetch(url).then(function(r){return r.ok?r.json():null}).then(function(o){
     /* keep the waiting words: the fallback has to re-register them under the letter shard */
     if(o===null&&onmiss){ Sh.pend[key]=0; onmiss(); return; }
+    /* the file did not arrive: remember that these words were never read, so an empty answer
+       is never reported as "the shop has nothing", and give the file one more try */
+    if(o===null){
+      var qn=Sh.wq[key]||[],qi;
+      Sh.miss=Sh.miss||Object.create(null);
+      for(qi=0;qi<qn.length;qi++)Sh.miss[qn[qi]]=1;
+      Sh.retry=Sh.retry||Object.create(null);
+      if(!Sh.retry[key]){
+        Sh.retry[key]=1;Sh.pend[key]=0;
+        setTimeout(function(){ShLoadShard(key,url,sh,onmiss);},600);
+        return;
+      }
+    }
     ShFillFile(o,key,sh,0);
   }).catch(function(){
     var q=Sh.wq[key]||[],i;
-    for(i=0;i<q.length;i++){ var v=Sh.words[q[i]]; if(v===undefined||v===null)Sh.words[q[i]]=[]; }
+    Sh.miss=Sh.miss||Object.create(null);
+    for(i=0;i<q.length;i++){ var v=Sh.words[q[i]]; if(v===undefined||v===null){Sh.words[q[i]]=[];Sh.miss[q[i]]=1;} }
     delete Sh.wq[key];
     Sh.pend[key]=0;
     try{ga()}catch(e){}
@@ -255,7 +269,7 @@ var QMIN = {تلفزيون:1000,تلفاز:1000,شاشه:800,لابتوب:2500,�
 var QGENERIC = {tv:1,television:1,screen:1,device:1,gadget:1,appliance:1};
 
 /* the same accessory idea, but as words we can test against the title index */
-var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","قطع غيار","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock"];
+var QACCW = ["وحده","ترابيزه","طاوله","ستاند","شاحن","كابل","كفر","جراب","بطاريه","عدسه","شنطه","غطاء","حامل","ريموت","حمايه","مسند","كيس","case","cover","charger","cable","bumper"];
 var QACC = /(جراب|جرابات|كفر|كفرات|حامل|هولدر|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote)/;
 function QNum(q) {
   /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
@@ -335,6 +349,35 @@ function QScore(tt, groups) {
 function QNorm(d) {
   if (d._qn === undefined) { try { d._qn = j(d.t || ""); } catch (e) { d._qn = ""; } }
   return d._qn;
+}
+/* the same match over only the words whose file has arrived: the last resort when a query has
+   been waiting too long, so a slow shard costs a few results and never the whole page */
+function QMatchReady(groups) {
+  var gg = [], i, k, g2, any = 0;
+  for (i = 0; i < groups.length; i++) {
+    g2 = [];
+    for (k = 0; k < groups[i].length; k++) {
+      var w = groups[i][k], v = Sh.words[w];
+      if (v === null || v === undefined) continue;
+      g2.push(w);
+    }
+    if (g2.length) { gg.push(g2); any = 1; }
+  }
+  return any ? QMatch(gg) : null;
+}
+/* how long this query has been waiting for an answer: the deadline is measured from here, not
+   from the shared pending flag, so a query that keeps waiting still gets an answer */
+function QAge(q) {
+  Sh.qT = Sh.qT || Object.create(null);
+  if (Sh.qT[q] === undefined) Sh.qT[q] = Date.now();
+  return Date.now() - Sh.qT[q];
+}
+/* a word whose file never arrived is not an empty word: answering zero for it says the shop
+   has nothing when we simply never read the index */
+function ShMissed(tk) {
+  if (!Sh.miss) return 0;
+  for (var i = 0; i < tk.length; i++) if (Sh.miss[tk[i]]) return 1;
+  return 0;
 }
 function QMatch(groups) {
   var i, k, g, alt, L, s, sc, cur = null, loading = 0;
@@ -694,7 +737,14 @@ function ShQ(q, mode, store) {
   var brandGroup = [], bgi2, bgi3, tCat = -1;
   for (bgi2 = 0; bgi2 < (g.tk || []).length; bgi2++) if (QBRAND[g.tk[bgi2]]) { brandGroup = brandGroup.concat(QExpand(g.tk[bgi2]), [QBRAND[g.tk[bgi2]]]); break; }
   var st = QMatch(groups);
-  if (st === null) return null;
+  if (st === null) {
+    /* a word still on the wire is worth waiting for, but not for ever: after four seconds the
+       page gets an answer built from the words that did arrive instead of "searching" until
+       its own guard paints zero */
+    if (QAge(q) < 4000) return null;
+    st = QMatchReady(groups);
+    if (st === null) st = Object.create(null);
+  }
   /* the Arabic word the user typed beats its synonyms: when it alone fills the page,
      "تلفزيون" stops answering with "Television" figurines and "TV Tie-In" books */
   var hasAlt = 0, gi;
@@ -730,19 +780,22 @@ function ShQ(q, mode, store) {
       if (fc >= 30) st = fst;
     }
   }
-  /* the accessories carry the device word in their titles too ("ريموت … تلفزيون"): drop
-     them at the index level so the first page is real products, not mounts and cases */
+  /* the accessories carry the device word in their titles too ("ترابيزة تليفزيون", "شاحن
+     لابتوب ايسر"). The word index cannot say where a word sat in the title, so dropping them
+     takes real products with it: they are moved to the end of the page instead, which leaves
+     the count exactly as v54 reports it */
+  var accRow = null;
   if (QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
-    var ak, aw2, al, aq, before = Object.keys(st).length, after, tst;
-    tst = Object.create(null);
-    for (ak in st) tst[ak] = st[ak];
+    var ak, al, aq, accReady = 1;
+    accRow = Object.create(null);
     for (aq = 0; aq < QACCW.length; aq++) {
       al = ShWord(j(QACCW[aq]));
+      if (al === null) { accReady = 0; continue; }
       if (!al || !al.length) continue;
-      for (var ai2 = 0; ai2 < al.length; ai2++) { var sk2 = String(al[ai2]); if (tst[sk2] !== undefined) delete tst[sk2]; }
+      for (var ai2 = 0; ai2 < al.length; ai2++) accRow[(al[ai2] / 3) | 0] = 1;
     }
-    after = Object.keys(tst).length;
-    if (after >= 30 && after < before) st = tst;
+    /* the same query must not answer twice with two different lists */
+    if (!accReady) { plan.pending = 1; return null; }
   }
   var cand = [], s, r, qrank = Object.create(null);
   for (s in st) { r = ShRec(+s)||{}; cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat]); qrank[+s] = 2; }
@@ -889,6 +942,15 @@ function ShQ(q, mode, store) {
   }
   plan.total = idxTotal;
   plan.n = list.length;
+  /* the brand filler reads the type's whole pool, so it hands back the accessories the test at
+     the top removed ("لابتوب ايسر" filled its page with laptop chargers): the finished list is
+     cleaned once more, and only when enough real products are left to show. The counter keeps
+     the index's own count, so the number the page prints never moves */
+  if (accRow && list.length) {
+    var lk = [], lx = [], lfi;
+    for (lfi = 0; lfi < list.length; lfi++) (accRow[(list[lfi][1] / 3) | 0] ? lx : lk).push(list[lfi]);
+    if (lk.length >= 4 && lx.length) list = lk.concat(lx);
+  }
   /* the page calls search() again to settle its counter, which rebuilds this plan:
      carry the brand front forward so exactEnd is readable at that point too */
   if (Sh.exQ !== undefined && plan.q === Sh.exQ) { plan.exactEnd = Sh.exN | 0; }
@@ -935,6 +997,8 @@ function ShQ(q, mode, store) {
       }
     }
   }
+  /* a zero is an answer, so it is only given when every word of the query really arrived */
+  if (!out.length && ShMissed(g.tk) && QAge(q) < 8000) { plan.pending = 1; return null; }
   try { window.__shLast = { q: q, w: g.tk.join("|"), words: g.tk.length, n: out.length, band: plan.band, widened: plan.widened }; } catch (e) {}
   return out;
 }
