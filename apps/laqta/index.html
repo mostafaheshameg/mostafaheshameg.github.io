@@ -457,7 +457,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210c"></script>
+<script src="search.js?v=20261210d"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -549,6 +549,26 @@ function toCard(d){
           s: st.id || d.s, sn: d.s || '', sc: st.c || '#334155', c: d.c || '', u: st.u || ''};
 }
 const SORTMODE = {disc:'pct', cheap:'cheap', high:'exp', value:''};
+/* a category or a store is a browse, not a text search: read every row of it from the
+   same record table the engine uses, then load the first cards */
+let brItems = [], brTotal = 0, brBusy = false, brKey = '';
+function runBrowse(){
+  if (!window.LQ) return;
+  engineBoot();
+  const cat = activeCat, st = activeStore, key = cat + '|' + st + '|' + sortKey;
+  const mode = SORTMODE[sortKey] || '';
+  let slots = null;
+  try { slots = cat !== 'all' ? LQ.cat(cat, mode) : (st !== 'all' ? LQ.store(st, mode) : null); } catch (e) { slots = null; }
+  if (!slots) return;
+  brTotal = slots.length; brBusy = true; brKey = key;
+  const ids = slots.slice(0, 60);
+  LQ.load(ids, () => {
+    if (brKey !== key) return;
+    const out = [];
+    for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
+    brItems = out; brBusy = false; render();
+  });
+}
 function planNote(q){
   const el = document.getElementById('plannote'); if (!el) return;
   let p = null; try { p = window.LQ && LQ.plan ? LQ.plan() : null; } catch (e) {}
@@ -782,11 +802,15 @@ function render(){
   if (query) {
     if (engineQ !== query) runEngine(query);
     list = applySort(engineItems.filter(it => activeStore === 'all' || it.s === activeStore));
-  } else {
-    list = applySort(DATA.items.filter(it =>
+  } else if (activeCat !== 'all' || activeStore !== 'all') {
+    const key = activeCat + '|' + activeStore + '|' + sortKey;
+    if (brKey !== key) runBrowse();
+    list = applySort(brItems.filter(it =>
       (activeCat === 'all' || it.c === activeCat) &&
       (activeStore === 'all' || it.s === activeStore)
     ));
+  } else {
+    list = applySort(DATA.items.filter(it => true));
   }
   list = dedupe(list);
   const ht = document.getElementById('hometitle');
@@ -813,6 +837,9 @@ function render(){
     const nst = new Set(list.map(x => x.s)).size;
     gc.textContent = 'معروض ' + ar(list.length) + ' من ' + money(engineTotal || list.length) + ' نتيجة' +
       (nst ? ' · ' + ar(nst) + ' متجر' : '');
+  } else if (activeCat !== 'all' || activeStore !== 'all') {
+    const where = activeCat !== 'all' ? 'في القسم' : 'عند المتجر';
+    gc.textContent = 'معروض ' + ar(list.length) + ' من ' + money(brTotal || list.length) + ' ' + where;
   } else {
     gc.textContent = ar(list.length) + ' عرض';
   }
@@ -882,21 +909,21 @@ function openProduct(id){
     if (host && host.parentElement) host.parentElement.appendChild(nb);
   }
   const buyEls = document.querySelectorAll('.js-buy');
-  const setBuy = u => {
+  const setBuy = (u, pending) => {
     const ok = !!(u && u !== '#');
-    buyEls.forEach(a => { a.href = ok ? u : '#'; a.style.display = ok ? '' : 'none'; });
+    buyEls.forEach(a => { a.href = ok ? u : '#'; a.style.display = (ok || pending) ? '' : 'none'; });
+    document.querySelectorAll('.js-buytx').forEach(x => { x.textContent = ok ? ('اشتري من ' + it.sn) : (pending ? 'بنجيب لينك الشراء…' : 'اشتري من ' + it.sn); });
     const nb = document.getElementById('pbuynote');
-    if (nb) { nb.hidden = ok; nb.textContent = ok ? '' : 'مفيش لينك مباشر للعرض ده عند المتجر'; }
+    if (nb) { nb.hidden = ok || !!pending; nb.textContent = (ok || pending) ? '' : 'مفيش لينك مباشر للعرض ده عند المتجر'; }
   };
-  setBuy(it.u || '');
+  setBuy(it.u || '', !it.u);
   if (!it.u) {
     let bh = 0; for (const ch of String(it.id)) bh = (bh * 31 + ch.charCodeAt(0)) % 256;
     fetch('links/b' + ('00' + bh).slice(-3) + '.json', {cache: 'default'})
       .then(r => r.ok ? r.json() : null)
-      .then(map => { const u = map && map[it.id]; if (u) setBuy(u); })
-      .catch(() => {});
+      .then(map => setBuy((map && map[it.id]) || '', false))
+      .catch(() => setBuy('', false));
   }
-  document.querySelectorAll('.js-buytx').forEach(s => { s.textContent = 'اشتري من ' + it.sn; });
   hideEmptyRows(); setTimeout(hideEmptyRows, 60); setTimeout(hideEmptyRows, 400);
   pv.classList.add('open'); pv.setAttribute('aria-hidden','false');
   requestAnimationFrame(() => cta.classList.add('show'));

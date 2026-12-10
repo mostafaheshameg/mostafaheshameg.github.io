@@ -354,6 +354,38 @@ function ShLoad(slots,cb){
 }
 function Aq(x){var t=j(x||'');t=t.replace(/(^|\s)(جنيه|جنيهات|جنينه|ج م|egp|le|فقط|سعر|بسعر|بحد|اقصي|اقصي)(\s|$)/g,' ');return t.replace(/\s+/g,' ').trim();}
 
+/* browse a whole category or a whole store straight from rows.bin: no word index,
+   the same record table the search reads, sorted the way the user asked */
+function ShPick(pred, order) {
+  if (!ShMode()) return null;
+  var n = Sh.pmap.rows, i, s, r, list = [];
+  for (i = 0; i < n; i++) {
+    s = i * 3;
+    r = ShRec(s);
+    if (r.pct === 255) continue;
+    if (!pred(r)) continue;
+    list.push([r.price || 0, r.pct || 0, s]);
+  }
+  if (order === 'cheap') list.sort(function (a, b) { return (a[0] - b[0]) || (b[1] - a[1]); });
+  else if (order === 'exp') list.sort(function (a, b) { return (b[0] - a[0]) || (b[1] - a[1]); });
+  else if (order === 'pct') list.sort(function (a, b) { return (b[1] - a[1]) || (a[0] - b[0]); });
+  else list.sort(function (a, b) { return (b[1] - a[1]) || (a[0] - b[0]); });
+  var out = [], i2;
+  for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][2]);
+  return out;
+}
+function ShCat(name, order) {
+  var cats = (Sh.pmap && Sh.pmap.cats) || [], idx = -1, i;
+  for (i = 0; i < cats.length; i++) if (cats[i] === name) { idx = i; break; }
+  if (idx < 0) return null;
+  return ShPick(function (r) { return r.cat === idx; }, order);
+}
+function ShStore(name, order) {
+  var st = (Sh.pmap && Sh.pmap.stores) || [], idx = -1, i;
+  for (i = 0; i < st.length; i++) if (st[i] === name) { idx = i; break; }
+  if (idx < 0) return null;
+  return ShPick(function (r) { return r.store === idx; }, order);
+}
 var LQ = {
   root: function(r){ zn = r; },
   init: function(){ try{ ShInit(); }catch(e){} return !!(Sh.ready||Sh.loading); },
@@ -362,6 +394,8 @@ var LQ = {
   search: function(q, mode){ try{ return ShQ(q, mode||''); }catch(e){ return null; } },
   plan: function(){ return Sh.plan || null; },
   acc: function(list, q){ try { return QAcc(list, q); } catch(e) { return list; } },
+  cat: function(name, order){ try { return ShCat(name, order); }catch(e){ return null; } },
+  store: function(name, order){ try { return ShStore(name, order); }catch(e){ return null; } },
   load: function(slots, cb){ try{ ShLoad(slots, cb); }catch(e){ cb(); } },
   deal: function(slot){ var id=_t[slot]; return id===undefined?null:(h[id]||null); },
   cats: function(){ return (Sh.pmap&&Sh.pmap.cats)||{}; },
