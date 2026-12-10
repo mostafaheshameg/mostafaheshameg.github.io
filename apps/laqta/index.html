@@ -497,14 +497,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210d5"></script>
+<script src="search.js?v=20261210d6"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v51';
+const APPV = 'v52';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -670,22 +670,27 @@ function runEngine(q){
   /* typing before the index finishes gives a one-result page; wait for it instead */
   if (window.LQ.state && !LQ.state().ready) {
     engineBusy = true;
-    if (engineTries++ < 150) setTimeout(() => { if (query === q) runEngine(q); }, 200);
+    if (engineTries++ < 500) setTimeout(() => { if (query === q) runEngine(q); }, 200);
     return;
   }
   /* the 3s "no results" deadline only starts once the index is ready */
   if (engineDeadlineQ !== q) {
     engineDeadlineQ = q;
     clearTimeout(engineGiveUpT);
-    engineGiveUpT = setTimeout(() => { if (query === q && !engineItems.length) { engineGaveUp = true; render(); } }, 3000);
+    engineGiveUpT = setTimeout(() => {
+      if (query !== q || engineItems.length) return;
+      /* an index that is still building is not «no results» */
+      if (window.LQ && LQ.state && !LQ.state().ready) return;
+      engineGaveUp = true; render();
+    }, 3000);
   }
   const slots = LQ.search(q, sortSet ? (SORTMODE[sortKey] || '') : '');
   if (slots === null) {
     engineBusy = true;
     engineTries++;
     if (engineTries === 40 && window.LQ && LQ.resetPending) LQ.resetPending();
-    if (engineTries >= 60) { engineBusy = false; engineItems = []; engineTotal = 0; render(); return; }
-    if (engineTries < 120) setTimeout(() => { if (query === q) runEngine(q); }, 200);
+    if (engineTries >= 60 && !(window.LQ && LQ.state && !LQ.state().ready)) { engineBusy = false; engineItems = []; engineTotal = 0; render(); return; }
+    if (engineTries < 500) setTimeout(() => { if (query === q) runEngine(q); }, 200);
     return;
   }
   engineTries = 0;
@@ -721,6 +726,7 @@ function runEngine(q){
       setTimeout(settle, 4000);
       syncPlan(list);
       planNote(q); render();
+      searchFirstDone = true; startHomeExtras();
     };
     /* the type filter can eat most of a page: pull deeper in parallel batches until 40
        cards survive, up to 2000 slots. a normal query stops inside the first batch */
@@ -1030,8 +1036,8 @@ function render(){
   if (query && engineBusy && !list.length && !engineGaveUp) {
     grid.innerHTML = '';
     emptyEl.hidden = false;
-    emptyEl.textContent = 'بندوّر في الكتالوج…';
-    document.getElementById('gridcount').textContent = '';
+    emptyEl.textContent = query ? 'بنجهّز البحث… أول مرة بس — النتايج هتظهر لوحدها' : 'بنجهّز البحث… أول مرة بس';
+    document.getElementById('gridcount').textContent = 'بنجهّز البحث…';
     const mw0 = document.getElementById('morewrap'); if (mw0) mw0.hidden = true;
     return;
   }
@@ -1047,7 +1053,7 @@ function render(){
     : 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
   const gc = document.getElementById('gridcount');
-  if (query && engineBusy && !engineTotal) { gc.textContent = 'بندوّر…'; }
+  if (query && engineBusy && !engineTotal) { gc.textContent = 'بنجهّز البحث…'; }
   else if (query) {
     const nst = new Set(vis.map(x => x.s)).size;
     /* the big number is only honest while more cards can still arrive: once every slot is
@@ -1293,10 +1299,33 @@ document.getElementById('sttopgrid').addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b) return;
   openProduct(b.dataset.id);
 });
-fetch('stores-top.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
-  if (!d || !d.items || !d.items.length) return;
-  STTOP = d.items; renderStoreTop();
-}).catch(() => {});
+function loadStoreTop(){
+  if (storeTopAsked) return; storeTopAsked = 1;
+  fetch('stores-top.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.items || !d.items.length) return;
+    STTOP = d.items; renderStoreTop();
+  }).catch(() => {});
+}
+let storeTopAsked = 0;
+/* ---- first-paint priority: the search index goes first, the home extras queue behind ---- */
+let searchFirstDone = false, homeExtrasStarted = false;
+function startHomeExtras(){
+  if (homeExtrasStarted) return; homeExtrasStarted = true;
+  loadPromo(); loadStoreTop();
+}
+function deferHomeExtras(){
+  let n = 0;
+  const tick = () => {
+    if (searchFirstDone || n >= 100) return startHomeExtras();
+    n++; setTimeout(tick, 400);
+  };
+  setTimeout(tick, 1200);
+}
+function startSearchEarly(){
+  const go = () => { try { engineBoot(); } catch (e) {} };
+  if ('requestIdleCallback' in window) requestIdleCallback(go, {timeout: 900});
+  else setTimeout(go, 120);
+}
 
 /* ---- sheets: saved, account, every store ---- */
 const gv = document.getElementById('gview'), gbody = document.getElementById('gbody'), gtitle = document.getElementById('gtitle');
@@ -1407,7 +1436,10 @@ paintSort();
 setView(view, true);
 render();
 if (URLP.get('p')) setTimeout(() => openProduct(URLP.get('p')), 60);
-loadPromo();
+/* the index is what a visitor waits for: start it on the first paint instead of waiting
+   for a keystroke, and hold the home extras (promo, stores-top) until it has answered */
+startSearchEarly();
+deferHomeExtras();
 }
 
 /* ---- real catalogue: manifest + feed ---- */
