@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dy"></script>
+<script src="search.js?v=20261210dz"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v77';
+const APPV = 'v78';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1132,6 +1132,39 @@ function lqIdRow(base, id){
    });
 */
 
+
+/* ---- a cold product link ----
+   the id map says which row an id sits on. The row's 12-byte record in rows.bin says which
+   store, which card page and which position, so the page reads 12 bytes with a Range request
+   and then one card page (~2-12 KB). Normal browsing never touches either file. */
+function lqColdCard(id){
+  if (!window.LQ || !LQ.deal) return Promise.resolve(null);
+  return lqIdRow('chunks/p', id).then(function (row) {
+    if (row === null || row === undefined) return null;
+    var off = 12 * row;
+    return fetch('chunks/mp/rows.bin', { headers: { Range: 'bytes=' + off + '-' + (off + 11) } })
+      .then(function (r) { return r.ok ? r.arrayBuffer() : null; })
+      .then(function (ab) {
+        if (!ab || ab.byteLength < 12) return null;
+        var d = new DataView(ab);
+        var store = d.getUint16(1, true), price = d.getUint32(5, true);
+        var page = d.getUint16(9, true), pos = d.getUint8(11);
+        var st = (window.__shState && window.__shState.pmap && window.__shState.pmap.stores) || [];
+        var nm = st[store] || '';
+        if (!nm) return null;
+        return fetch('chunks/mp/cp/cp-' + nm + '-' + page + '.json')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (recs) {
+            var rec = recs && recs[pos];
+            if (typeof rec === 'string') { try { rec = JSON.parse(rec); } catch (e) { rec = null; } }
+            if (!rec || !rec.id) return null;
+            return toCard({ id: rec.id, t: rec.t || '', p: price / 100, o: rec.o || null,
+                            img: rec.m || '', s: nm });
+          });
+      });
+  }).catch(function () { return null; });
+}
+
 function noteLine(txt){
   try {
     const n = document.createElement('div');
@@ -1712,19 +1745,12 @@ if (URLP.get('p')) {
     if (!st.ready) { if (ptries++ < 60) { setTimeout(openWhenReady, 250); return; } }
     if (!info.tried) {
       info.tried = 1;
-      lqIdRow('chunks/p', pid).then(function (row) {
+      lqColdCard(pid).then(function (card) {
         if (curId === pid) return;
-        if (row === null || row === undefined) { sayMissing(); return; }
-        var done = function () {
-          if (curId === pid) return;
-          var d = null;
-          try { d = LQ.deal(row); } catch (e) { d = null; }
-          if (!d) { sayMissing(); return; }
-          LQ_PD[pid] = toCard(d);
-          openProduct(pid);
-          if (curId !== pid) sayMissing();
-        };
-        try { LQ.load([row], done); } catch (e) { done(); }
+        if (!card) { sayMissing(); return; }
+        LQ_PD[pid] = card;
+        openProduct(pid);
+        if (curId !== pid) sayMissing();
       }).catch(function () { sayMissing(); });
       return;
     }
