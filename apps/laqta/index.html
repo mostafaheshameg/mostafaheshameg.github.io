@@ -457,6 +457,7 @@ a{color:inherit;text-decoration:none}
 <script src="search.js"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
+let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
@@ -549,7 +550,9 @@ function runEngine(q){
   const slots = LQ.search(q);
   if (slots === null) {
     engineBusy = true;
-    if (engineTries++ < 80) setTimeout(() => { if (query === q) runEngine(q); }, 200);
+    engineTries++;
+    if (engineTries === 40 && window.LQ && LQ.resetPending) LQ.resetPending();
+    if (engineTries < 120) setTimeout(() => { if (query === q) runEngine(q); }, 200);
     return;
   }
   engineTries = 0;
@@ -708,15 +711,14 @@ function cardHTML(it){
     '</div>' +
   '</button>';
 }
-/* ---- one card per real offer: same store + same title + same price ---- */
-function normTitle(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+/* ---- one card per real offer, using the catalogue's own duplicate map ----
+   never by title: 88% of same-store/same-title/same-price rows are real
+   different products (a tie shop has 180 different ties at 250). */
 function dedupe(list){
-  const seen = Object.create(null), out = [];
+  const out = [];
   for (let i = 0; i < list.length; i++) {
     const it = list[i];
-    const k = (it.s || '') + '|' + normTitle(it.t) + '|' + it.p;
-    if (seen[k]) continue;
-    seen[k] = 1;
+    if (DUPES[it.id]) continue;
     out.push(it);
   }
   return out;
@@ -856,9 +858,11 @@ function loadCatalogue(){
   return Promise.all([
     fetch(CATBASE + 'manifest.json', {cache: 'default'}).then(r => r.ok ? r.json() : null),
     fetch('feed.json', {cache: 'default'}).then(r => r.ok ? r.json() : null),
-    fetch('cheap.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
-  ]).then(([man, feed, cheap]) => {
+    fetch('cheap.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch('dupes.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(([man, feed, cheap, dupes]) => {
     if (!man || !feed) throw new Error('catalogue unavailable');
+    DUPES = dupes || {};
     DATA.cats = man.cats || [];
     DATA.stores = man.stores || [];
     DATA.total = man.total || 0;

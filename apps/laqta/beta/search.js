@@ -339,5 +339,7 @@ var LQ = {
   plan: function(){ return Sh.plan || null; },
   load: function(slots, cb){ try{ ShLoad(slots, cb); }catch(e){ cb(); } },
   deal: function(slot){ var id=_t[slot]; return id===undefined?null:(h[id]||null); },
-  cats: function(){ return (Sh.pmap&&Sh.pmap.cats)||{}; }
+  cats: function(){ return (Sh.pmap&&Sh.pmap.cats)||{}; },
+  pend: function(){ return Object.keys(Sh.pend||{}).length; },
+  resetPending: function(){ try{ for(var k in Sh.pend) delete Sh.pend[k]; for(var w in Sh.words) if(Sh.words[w]===null) delete Sh.words[w]; }catch(e){} }
 };
