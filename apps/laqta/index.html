@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e45"></script>
+<script src="search.js?v=20261210e46"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1145,7 +1145,10 @@ function dedupe(list){
     /* the shop is not part of the key: the same product listed by two shops is one card.
        the price stays in it, so the same product at a different price still shows: that
        difference is the whole point, it says which shop is cheaper */
-    const k = (mm ? 'm:' + mm.toUpperCase() : 't:' + title) + '|' + Math.floor(it.p || 0);
+    /* two shops often list the same product under a title that only differs in a trailing
+       colour or size («… sneakers» / «… sneakers - brown»), so without a model code the key
+       is the first seven words of the title, not the whole of it. the price stays in the key */
+    const k = (mm ? 'm:' + mm.toUpperCase() : 't:' + title.split(' ').slice(0, 7).join(' ')) + '|' + Math.floor(it.p || 0);
     if (seen[k]) continue;
     seen[k] = 1;
     out.push(it);
@@ -1978,7 +1981,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e45"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e46"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
