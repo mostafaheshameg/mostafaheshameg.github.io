@@ -119,6 +119,53 @@ module.exports={deals,match,rows,catName,catIds,stores,tag,mj,rj};
 // vocabulary breaks encodeURIComponent. Every word keeps the same (row*3+pos) delta encoding
 // as the big file, restarted from 0 for each word, so the app decodes a word with one loop.
 const SHARD_STRIDE = 12;  // pct u8 | store u16 | cat u8 | aud u8 | price u32 | card page u16 | pos u8
+// ---- per-word row slices --------------------------------------------------
+// rows.bin is 4 MB and the first query downloads every byte of it, though a query only needs the
+// rows its own words point at. Each shard also ships its rows sliced by word:
+//   sb-<shard>-<n>.bin   the shard's rows in SLICE_BLOCK-byte blocks, 12-byte records in the
+//                        rows.bin layout, laid out word by word in the shard's own key order,
+//                        one record per posting in posting order.
+// No directory file: the engine already holds the shard, so a word's offset is 12 bytes times
+// the posting counts of the words before it - the same order the shard is written in. pmap
+// carries the shard's record and block counts so the engine can verify that arithmetic against
+// the blob length and fall back to rows.bin if it ever disagrees.
+const SLICE_BLOCK = 32768;
+function writeSlices(dir, byChar, enc, buf, pmap) {
+  let files = 0, blocks = 0, bytes = 0, words = 0, rowsOut = 0;
+  const keep = new Set();
+  for (const [k, obj] of byChar) {
+    const parts = [];
+    let off = 0, recs = 0;
+    for (const w in obj) {
+      const arr = enc[w];
+      const b = Buffer.alloc(arr.length * SHARD_STRIDE);
+      let prev = 0;
+      for (let i = 0; i < arr.length; i++) {
+        prev += (arr[i] / 3) | 0;
+        const src = prev * SHARD_STRIDE;
+        if (src + SHARD_STRIDE <= buf.length) buf.copy(b, i * SHARD_STRIDE, src, src + SHARD_STRIDE);
+      }
+      parts.push(b); off += b.length; words++; recs += arr.length;
+    }
+    const blob = Buffer.concat(parts);
+    bytes += blob.length; rowsOut += recs;
+    const nBlocks = Math.max(1, Math.ceil(blob.length / SLICE_BLOCK));
+    for (let i = 0; i < nBlocks; i++) {
+      const name = 'sb-' + k + '-' + i + '.bin';
+      fs.writeFileSync(path.join(dir, name), blob.subarray(i * SLICE_BLOCK, Math.min(blob.length, (i + 1) * SLICE_BLOCK)));
+      keep.add(name); blocks++; files++;
+    }
+    if (pmap && pmap.shards[k]) { pmap.shards[k].r = recs; pmap.shards[k].b = nBlocks; }
+  }
+  let gone = 0;
+  fs.readdirSync(dir).forEach(f => {
+    if (/^sb-u[0-9a-f]+-\d+\.bin$/.test(f) && !keep.has(f)) { fs.unlinkSync(path.join(dir, f)); gone++; }
+  });
+  console.log('slices: shards', byChar.size, 'words', words, 'rows', rowsOut, 'blocks', blocks,
+              'files', files, 'bytes', bytes, 'avg', Math.round(bytes / Math.max(1, words)), 'removed', gone);
+  return { blocks, files, bytes, words, rowsOut };
+}
+
 function writeShards(enc, rows, nRows, pageOf, posOf) {
   const dir = path.join(UP, 'mp');
   fs.mkdirSync(dir, { recursive: true });
@@ -129,7 +176,7 @@ function writeShards(enc, rows, nRows, pageOf, posOf) {
     byChar.get(k)[w] = enc[w];
   }
   const keep = new Set();
-  const pmap = { v: 3, stride: SHARD_STRIDE, rows: nRows, stores: stores, cats: catIds, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' } };
+  const pmap = { v: 3, stride: SHARD_STRIDE, rows: nRows, stores: stores, cats: catIds, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' }, slices: { v: 1, block: SLICE_BLOCK, pre: 'sb-' } };
   let shardBytes = 0, biggest = ['', 0];
   for (const [k, obj] of byChar) {
     const name = 'm-' + k + '.json';
@@ -140,7 +187,6 @@ function writeShards(enc, rows, nRows, pageOf, posOf) {
     shardBytes += Buffer.byteLength(body);
     if (body.length > biggest[1]) biggest = [k, body.length];
   }
-  fs.writeFileSync(path.join(dir, 'pmap.json'), JSON.stringify(pmap));
   fs.readdirSync(dir).filter(f => /^m-u[0-9a-f]+\.json$/.test(f) && !keep.has(f)).forEach(f => fs.unlinkSync(path.join(dir, f)));
   const buf = Buffer.alloc(nRows * SHARD_STRIDE);
   for (let i = 0; i < nRows; i++) {
@@ -155,6 +201,8 @@ function writeShards(enc, rows, nRows, pageOf, posOf) {
     buf.writeUInt8(((posOf && posOf[i]) || 0) & 0xff, o + 11);
   }
   fs.writeFileSync(path.join(dir, 'rows.bin'), buf);
+  writeSlices(dir, byChar, enc, buf, pmap);
+  fs.writeFileSync(path.join(dir, 'pmap.json'), JSON.stringify(pmap));
   console.log('shards', byChar.size, 'bytes', shardBytes, 'biggest', biggest[0], biggest[1],
               'pmap', Buffer.byteLength(JSON.stringify(pmap)), 'rows.bin', buf.length);
 }
