@@ -526,7 +526,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e66"></script>
+<script src="search.js?v=20261210e67"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2039,16 +2039,25 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e66"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e67"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
-  /* the manifest is what the shell needs: sections, stores and their counts. the feed is the
-     home grid's own rows and it is 1.2 MB — waiting for it held the first search behind a
-     download the search never reads, and on a cold phone that was 18 seconds of «بنجهّز». */
-  return Promise.all([
-    fetch(catV(CATBASE + 'manifest.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null),
-    fetch(catV('dupes.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
-  ]).then(([man, dupes]) => {
+  /* every catalogue file starts downloading at once: the home grid's rows must not queue
+     behind the manifest, and the search must not queue behind either of them */
+  const pMan = fetch(catV(CATBASE + 'manifest.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null);
+  const pFeed = fetch(catV('feed.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const pCheap = fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const pDupes = fetch(catV('dupes.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  /* the home grid draws the moment its own rows land, even before the shell is built: a
+     «بنجهّز» screen that waits for a queue of downloads is what made the home take a minute */
+  pFeed.then(feed => {
+    if (feed && feed.items && feed.items.length) {
+      DATA.items = feed.items;
+      try { renderAll(); } catch (e) {}
+    }
+  });
+  pCheap.then(cheap => { if (cheap && cheap.items) { CHEAP = cheap; try { renderAll(); } catch (e) {} } });
+  return Promise.all([pMan, pDupes]).then(([man, dupes]) => {
     if (!man) throw new Error('catalogue unavailable');
     DUPES = dupes || {};
     DATA.cats = man.cats || [];
@@ -2058,20 +2067,7 @@ function loadCatalogue(){
     DATA.storeCounts = (man.counts && man.counts.store) || {};
     DATA.storeCount = Object.keys((man.counts && man.counts.store) || {}).length || (DATA.stores || []).length;
     DATA.updated = man.updated;
-    DATA.items = [];
     boot();
-    /* the home grid fills when its own file lands, and the search is already answering */
-    whenIdle(function () {
-      fetch(catV('feed.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).then(feed => {
-        if (feed && feed.items && feed.items.length) {
-          DATA.items = feed.items;
-          try { renderAll(); } catch (e) {}
-        }
-      }).catch(() => {});
-      fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).then(cheap => {
-        if (cheap && cheap.items) { CHEAP = cheap; try { renderAll(); } catch (e) {} }
-      }).catch(() => null);
-    });
   });
 }
 /* the grid is empty until the catalogue lands, and an empty grid on a slow connection reads as
