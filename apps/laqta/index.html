@@ -498,14 +498,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210da"></script>
+<script src="search.js?v=20261210db"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v53';
+const APPV = 'v54';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -534,6 +534,7 @@ catbar.innerHTML = pills.map(p =>
 catbar.addEventListener('click', e => {
   const b = e.target.closest('.pill'); if (!b) return;
   activeCat = b.dataset.cat; shown = 40;
+  dropStoreOnBrowse();
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
   syncUrl(); renderAll();
 });
@@ -547,6 +548,7 @@ document.getElementById('catgrid').innerHTML = CATORDER.map(id =>
 document.getElementById('catgrid').addEventListener('click', e => {
   const b = e.target.closest('.cat'); if (!b) return;
   activeCat = b.dataset.cat; shown = 40;
+  dropStoreOnBrowse();
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
   setView('home', true); syncUrl(); renderAll();
   document.getElementById('homesec').scrollIntoView({behavior:'smooth', block:'start'});
@@ -1013,6 +1015,14 @@ function clearStoreFilter(){
   try { localStorage.removeItem('laqta.store'); } catch (e) {}
   paintStores(); syncUrl(); renderAll();
 }
+/* picking a section is an explicit choice of section, not of shop: a store filter saved from
+   an older visit must not empty the section the user just asked for */
+function dropStoreOnBrowse(){
+  if (query || activeStore === 'all') return;
+  activeStore = 'all'; shown = 40;
+  try { localStorage.removeItem('laqta.store'); } catch (e) {}
+  paintStores();
+}
 function render(){
   paintStoreChip();
   let list;
@@ -1032,8 +1042,11 @@ function render(){
   }
   list = dedupe(list);
   const ht = document.getElementById('hometitle');
+  /* the heading has to name what the grid actually holds: a section browse is not «أقوى الخصومات» */
   if (ht) ht.textContent = query ? ('نتايج «' + query + '»')
-    : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً' : 'أقوى الخصومات'));
+    : (activeCat !== 'all' ? (CATNAME[activeCat] || 'القسم')
+      : (activeStore !== 'all' ? ('عند ' + storeName(activeStore))
+        : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً' : 'أقوى الخصومات'))));
   const stSec = document.getElementById('sttop');
   if (stSec) stSec.hidden = !!query || !STTOP.length;
   /* the build tag lives in the console: a «v46» printed on the page reads as a bug to anyone
@@ -1055,9 +1068,11 @@ function render(){
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
      cards on screen with what the query can still give, not with what is loaded */
   if (mw) mw.hidden = query ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000))) : (list.length <= shown);
-  emptyEl.textContent = (query && activeStore !== 'all')
+  /* the empty line has to name the cause: «بالاسم ده» on a screen where nothing was typed reads broken */
+  emptyEl.textContent = activeStore !== 'all'
     ? 'مفيش نتايج عند المتجر ده'
-    : 'مفيش نتايج بالاسم ده';
+    : (query ? 'مفيش نتايج بالاسم ده'
+      : (activeCat !== 'all' ? 'مفيش حاجة في القسم ده دلوقتي' : 'مفيش حاجة هنا دلوقتي'));
   emptyEl.hidden = list.length > 0;
   const gc = document.getElementById('gridcount');
   if (query && engineBusy && !engineTotal) { gc.textContent = 'بنجهّز البحث…'; }
@@ -1073,9 +1088,12 @@ function render(){
     }
     /* with a store filter on, the index total belongs to the whole catalogue: counting it
        here said «٠ من ٢٬١١٩» while the grid was empty on purpose */
+    /* a counter that vanishes at zero leaves the user without the one line that explains the screen */
     gc.textContent = activeStore !== 'all'
-      ? ('معروض ' + ar(vis.length) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
-      : ('معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة'));
+      ? (list.length ? ('معروض ' + ar(vis.length) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
+        : ('معروض ٠ نتيجة عند ' + storeName(activeStore)))
+      : (list.length ? ('معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة'))
+        : 'معروض ٠ نتيجة');
     /* a button that can only do nothing is worse than no button: once the search has no
        pages left, every «عرض المزيد» on the screen goes away */
     if (!morePossible) ['morewrap', 'sttopmorewrap', 'cheapmorewrap'].forEach(id => {
@@ -1083,7 +1101,9 @@ function render(){
     });
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const where = activeCat !== 'all' ? 'في القسم' : 'عند المتجر';
-    gc.textContent = 'معروض ' + ar(vis.length) + ' من ' + money(brTotal || list.length) + ' ' + where;
+    gc.textContent = list.length
+      ? ('معروض ' + ar(vis.length) + ' من ' + money(brTotal || list.length) + ' ' + where)
+      : ('معروض ٠ نتيجة ' + where);
   } else {
     gc.textContent = ar(vis.length) + ' عرض';
   }
