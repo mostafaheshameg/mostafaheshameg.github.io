@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e19"></script>
+<script src="search.js?v=20261210e20"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -816,7 +816,7 @@ const SORTS = [
   /* «أكبر توفير» = the money kept, not the percentage: a 5-pound item at 90% off is not a
      better find than a 900-pound one at 30% off. Capped at 20,000 so one bad old price
      cannot own the whole top of the page */
-  {k:'save',  n:'أكبر توفير', f:(a,b)=>(Math.min(20000, b.o ? b.o-b.p : 0)) - (Math.min(20000, a.o ? a.o-a.p : 0))},
+  {k:'save',  n:'أكبر توفير', f:(a,b)=>((b.p<=20000?1:0)-(a.p<=20000?1:0)) || ((Math.min(20000, b.o ? b.o-b.p : 0)) - (Math.min(20000, a.o ? a.o-a.p : 0)))},
   {k:'value', n:'أفضل قيمة', f:(a,b)=>(b.v||0)-(a.v||0)},
   {k:'disc',  n:'أكبر خصم', f:(a,b)=>((b.o ? 1-b.p/b.o : 0)-(a.o ? 1-a.p/a.o : 0))},
   {k:'cheap', n:'الأرخص',   f:(a,b)=>a.p-b.p},
@@ -1394,7 +1394,11 @@ var LQ_PD = Object.create(null);   /* a row resolved by the id-map, keyed by pro
 function openProduct(id){
   /* the browse grid draws from brItems: leaving it out of this chain made every section
      and store card a dead tap with no error anywhere */
-  const it = LQ_PD[id] || DATA.items.find(x => x.id === id) || (CHEAP.items || []).find(x => x.id === id)
+  const stHit = (function () {   /* stores-top.json is the only place these cards carry their buy link */
+    try { const st = (typeof STTOP !== 'undefined' ? STTOP : []).find(x => x.id === id); return st ? sttopCard(st) : null; }
+    catch (e) { return null; }
+  })();
+  const it = stHit || LQ_PD[id] || DATA.items.find(x => x.id === id) || (CHEAP.items || []).find(x => x.id === id)
     || engineItems.find(x => x.id === id) || brItems.find(x => x.id === id)
     || (function () {   /* a store-offers card carries its buy link in stores-top.json:
                            without this the 918 cards opened a sheet with no way to buy */
