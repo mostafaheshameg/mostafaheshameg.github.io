@@ -6,7 +6,7 @@ var h = Object.create(null);
 function ga(){}
 function Xn(list){ for (var i=0;i<list.length;i++){ var d=list[i]; if(d&&d.id) h[d.id]=d; } }
 var S=/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g;function j(t){return(t||"").toLowerCase().replace(S,"").replace(/[\u0660-\u0669]/g,function(t){return String(t.charCodeAt(0)-1632)}).replace(/[\u06F0-\u06F9]/g,function(t){return String(t.charCodeAt(0)-1776)}).replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\p{L}\p{N}]+/gu," ").trim()}var E={"كهربا":"كهرباء","شامبوا":"شامبو","شمبو":"شامبو","مبايل":"موبايل","ثلجه":"ثلاجه","تلفزين":"تليفزيون","تليفزيو":"تليفزيون","تليفن":"تليفزيون","ميكوويف":"ميكروويف","مكرويف":"ميكروويف","ميكروف":"ميكروويف","ماكروويف":"ميكروويف","بنطون":"بنطلون","جكيت":"جاكيت","بوجاز":"بوتاجاز","بوتاز":"بوتاجاز","مكسه":"مكنسه","سخن":"سخان","مكنه":"ماكينه","مكاه":"ماكينه","فسان":"فستان","بفان":"فستان","سرر":"سرير","غسه":"غساله","كوتي":"كوتشي","سماع":"سماعات","نسكفيه":"نسكافيه","نسكايه":"نسكافيه","خلا":"خلاط","لابوب":"لابتوب","تيرت":"تيشيرت","درسه":"دراجه","فواه":"فواكه","راتر":"راوتر","راور":"راوتر","طام":"طعام","بامبز":"pampers","اطف":"اطفال","رجلي":"رجالي","القشه":"قشطه","شولدرز":"شولدر","مولفكس":"مولفيكس","طابه":"طابعه","مكوي":"مكواه","مكوه":"مكواه","جهينه":"juhayna","المراعي":"almarai","دومتي":"domty","كلوروكس":"clorox","نستله":"nestle","اولكر":"ulker","بريل":"pril","ايديال":"ideal","بيتي":"betty","سامسونج":"samsung","شاومي":"xiaomi","لوريال":"loreal","نيفيا":"nivea","فيري":"fairy","بيرسيل":"persil","شيبسي":"chipsy","كوكاكولا":"coca cola","بيبسي":"pepsi","بامبرز":"pampers","رخيص":"","حلو":"","اصلي":"","جديد":"","كبير":"","صغير":"","نضيف":"","جميل":"","رهيب":"","جامد":"","احسن":"","افضل":"","ارخص":"","اوفر":"","سعر":"","سعرها":"","بكام":"","كام":"","عايز":"","عاوز":"","ادور":"","دور":"","علي":"","عن":"","من":"","في":"","مع":"","و":"","او":"","ال":"","عندكم":"","عندك":"","محتاج":"","ممكن":"","لو":"","سمعت":"","ياريت":"","موبيل":"موبايل","مبايل":"موبايل","تلفون":"تليفون","تلاجه":"ثلاجه","تليفزيون":"تلفزيون","تخفيضات":"","تخفيض":"","خصومات":"","خصم":"","عروض":"","عرض":"","اوفر":"","ديال":"","ارخص":"","سيل":"","فلاش":"","اوكازيون":"","اوكازيونات":"","ترايمر":"تريمر","ترامير":"تريمر","تريمير":"تريمر","شامبوا":"شامبو","شمبو":"شامبو","بنطون":"بنطلون","بنتلون":"بنطلون","بنطلونات":"بنطلون","تلفزين":"تليفزيون","تلفزيون":"تليفزيون","تلفزيونه":"تليفزيون","جكيت":"جاكيت","جاكت":"جاكيت","بوجاز":"بوجازة","بوجازات":"بوجازة","مكوى":"مكواه","مكوه":"مكواه","مكواة":"مكواه","تلاة":"تلاجه","تلايه":"تلاجه","مكسة":"مكنسه","مكنسة":"مكنسه","عجة":"عجله","عجله":"عجله","نسكفيه":"نسكافيه","نسكافية":"نسكافيه","سكرناعم":"سكر","مصفاية":"مصفاه","مصفاه":"مصفاه","مروحه":"مروحه","سخانه":"سخان","سخانة":"سخان","جزمه":"حذاء","جزم":"حذاء","شوز":"حذاء","حجات":"حاجه","اوضه":"غرفه","اوضة":"غرفه","دريس":"فستان","كوتشي":"حذاء","بليه":"بليه","ميكب":"مكياج","سكين كير":"عنايه بالبشره","برفان":"عطر"},T=null,I=0,A=0;function L(){T||I||A||(I=1,Jn(function(){try{return zn.replace(/chunks\/?$/,"ar")+"/lex.json"}catch(t){return"ar/lex.json"}}()).then(function(t){var n=Object.create(null);t&&"object"==typeof t&&!Array.isArray(t)&&(Object.keys(t).forEach(function(e){var r=j(e);if(r){var a=t[e];if(Array.isArray(a)){var i=n[r]||(n[r]=[]);a.forEach(function(t){var n=j(t);n&&n!==r&&i.indexOf(n)<0&&i.length<8&&i.push(n)})}}}),Object.keys(n).forEach(function(t){n[t].slice(0,8).forEach(function(e){var r=n[e]||(n[e]=[]);r.indexOf(t)<0&&r.length<8&&r.push(t)})})),T=n,I=0,"search"===Kr().seg[0]&&ga()}).catch(function(){T=Object.create(null),I=0,A=1,"search"===Kr().seg[0]&&ga()}))}function C(t,_noT){var n=[],e=Object.create(null);if(t.length>=5&&0===t.indexOf("ال")){var r=t.slice(2);r.length>=4&&(n.push(r),e[r]=1)}e[t]||(n.push(t),e[t]=1);var a=_noT?null:T&&T[t];if(!a&&!_noT&&T&&(a=0===t.indexOf("ال")?T[t.slice(2)]:T["ال"+t]),a)for(var i=0;i<a.length&&n.length<9;i++){var o=a[i];o&&!e[o]&&(e[o]=1,n.push(o))}return n}function z(t){return String(null==t?"":t).replace(/[&<>"']/g,function(t){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[t]})}function q(t){var n=Number(t)||0;return(Math.round(100*n)/100).toLocaleString("ar-EG",{maximumFractionDigits:n%1?2:0})}function D(t){var n="number"==typeof t.o&&t.o>t.p&&!Uv(t);return'<span class="price">'+q(t.p)+" <small>ج.م</small></span>"+(n?'<span class="old">'+q(t.o)+" ج.م</span>":"")}function M(t){var n=Number(t.o),e=Number(t.p);return n>e?Math.round(100*(n-e))/100:0}function B(t){var n=new Date(t);if(isNaN(n))return"";var e=n.getHours(),r=n.getMinutes(),a=e<12?"ص":"م",i=e%12||12;return n.getDate()+" "+["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][n.getMonth()]+" "+i+":"+(r<10?"0":"")+r+" "+a}function _(t){var n=document.getElementById("toast");n.firstChild.textContent=t,n.classList.add("on"),clearTimeout(_._t),_._t=setTimeout(function(){n.classList.remove("on")},1900)}function N(t){return x.saved.indexOf(t)>-1}var F={},P={};function R(t){return fetch(t+"?t="+Date.now(),{cache:"no-store"}).then(function(t){if(!t.ok)throw 0;return t.json()})}function U(t,n,e,r,a){return 1===t?n:2===t?e:t>=3&&t<=10?t+" "+r:t+" "+a}function H(t){var n=Math.round(100*Number(t))/100;return n.toLocaleString("en-US",{maximumFractionDigits:n%1?2:0})}var Q=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];function $(t,n){var e=new Date(t);if(isNaN(e))return"";var r=e.getHours(),a=e.getMinutes(),i=r<12?"ص":"م",o=r%12||12;return e.getDate()+" "+Q[e.getMonth()]+(n?"":" "+o+":"+(a<10?"0":"")+a+" "+i)}function W(t,n){var e='<div class="hh"><h2>السعر عبر الوقت</h2>';if(!t||!t.length)return'<div class="cardx">'+e+'</div><div class="msg"><b>لسه مفيش تاريخ سعري</b>بنبدأ نسجّل السعر من أول ما نتابع العرض، وأول تغيير هيبان هنا.</div></div>';if(1===t.length)return'<div class="cardx">'+e+'<span>نقطة واحدة</span></div><div class="now"><b>'+H(t[0].p)+'</b><i>ج.م</i></div><div class="msg"><b>سجّلنا نقطة واحدة بس</b>'+H(t[0].p)+" ج.م في "+$(t[0].t)+"<br>مفيش خط لأنه مفيش تغيير اتسجل لسه.</div></div>";var r=t[t.length-1],a=t[t.length-2],i=t.filter(function(n,e){return e>0&&n.p!==t[e-1].p}).length,o="number"==typeof n&&Math.abs(n-r.p)>.009?'<div class="fine" style="font-size:9.5px;color:var(--ink3);margin-top:6px">آخر نقطة مسجّلة: '+H(r.p)+" ج.م في "+$(r.t)+"</div>":"";return'<div class="cardx">'+e+"<span>"+U(t.length,"نقطة واحدة","نقطتين","نقاط","نقطة")+'</span></div><div class="now"><b>'+H("number"==typeof n?n:r.p)+"</b><i>ج.م دلوقتي</i><em>من "+$(t[0].t,!0)+"</em></div>"+function(t){var n=t.map(function(t){return t.p}),e=Math.min.apply(null,n),r=Math.max.apply(null,n),a=new Date(t[0].t).getTime(),i=new Date(t[t.length-1].t).getTime()-a||1;function o(t){return 4+(t-a)/i*260}function s(t){return 12+66*(1-(t-e)/(r-e||1))}for(var l="",c=0;c<t.length;c++){var u=o(new Date(t[c].t).getTime()),f=s(t[c].p);l+=(c?"L":"M")+u.toFixed(1)+" "+f.toFixed(1),c<t.length-1&&(l+="L"+o(new Date(t[c+1].t).getTime()).toFixed(1)+" "+f.toFixed(1))}var d='<svg viewBox="0 0 268 92" role="img" aria-label="تاريخ السعر"><line x1="0" y1="78" x2="268" y2="78" stroke="#2a3038"/><path d="'+l+'" fill="none" stroke="#f2efe6" stroke-width="2" stroke-linejoin="round"/>';t.forEach(function(n,e){var r=o(new Date(n.t).getTime()),a=s(n.p),i=e===t.length-1;d+='<circle cx="'+r.toFixed(1)+'" cy="'+a.toFixed(1)+'" r="'+(i?4:2.4)+'" fill="'+(i?"#fff":"#0d1013")+'" stroke="#fff" stroke-width="1.5"/>'});var v=$(t[0].t,!0),p=$(t[t.length-1].t,!0);return v===p&&(p=$(t[t.length-1].t).replace(v+" ","")),d+='</svg><div class="axrow"><span>'+v+"</span><span>"+p+"</span></div>"}(t)+'<div class="chg">آخر حركة: <b>'+H(a.p)+" ← "+H(r.p)+" ج.م</b> · "+$(r.t)+"<br>اتغيّر "+U(i,"مرة واحدة","مرتين","مرات","مرة")+" · "+U(t.length,"نقطة واحدة","نقطتين","نقاط","نقطة")+"</div>"+o+"</div>"}function J(t,n){if(!t||!t.members||!t.members.length)return'<div class="cardx stx"><div class="hh"><h2>نفس المنتج في متاجر تانية</h2></div><div class="msg"><b>لسه ملقيناش المنتج ده في متجر تاني</b>لما نلاقيه هنقارن السعر هنا، والأرخص هيتعلّم.</div></div>';var e={},r=[];t.members.forEach(function(t){if("number"==typeof t.p&&isFinite(t.p)){var n=String(t.s||""),a=e[n];if(!a)return e[n]=t,void r.push(t);var i=!1!==t.avail?1:0,o=!1!==a.avail?1:0;(i>o||i===o&&t.p<a.p)&&(e[n]=t,r[r.indexOf(a)]=t)}}),r.sort(function(t,n){return t.p-n.p});for(var a=-1,i=0;i<r.length;i++)if(!1!==r[i].avail){a=i;break}var o="",s=n&&"number"==typeof n.p?n.p:NaN;if(a>=0&&isFinite(s)&&r[a].p<s-.5){var l=s-r[a].p,c=z(m[r[a].s]||r[a].s||"متجر");o='<div class="tipx">'+(String(r[a].s)===String(n.s)?"نفس المنتج أرخص بـ <b>"+H(l)+" ج.م</b> من بائع تاني على "+c:"نفس المنتج أرخص بـ <b>"+H(l)+" ج.م</b> عند "+c)+"</div>"}var u=1,f=!0;r.forEach(function(t){var n="number"==typeof t.conf?t.conf:0;n<u&&(u=n),"barcode"!==t.method&&(f=!1)});var d=f&&u>=.9,v=t.key&&t.key.method?String(t.key.method):"",p=t.key&&t.key.value?String(t.key.value)+(t.key&&t.key.size?" · "+String(t.key.size):""):"",h='<div class="cardx stx"><div class="hh"><h2>نفس المنتج في '+U(r.length,"متجر واحد","متجرين","متاجر","متجر")+'</h2><span class="conf'+(d?" ok":"")+'">'+(d?"مطابقة مؤكدة":"مطابقة تقريبية")+"</span></div>";(h+=r.map(function(t,n){return'<a class="strow2" href="'+z(t.u||"#")+'" target="_blank" rel="noopener nofollow sponsored"><span class="nm"><b>'+z(Zt(t.s))+"</b>"+(n===a?' <span class="chp">الأرخص</span>':"")+(!1===t.avail?' <span class="offx">(مش متوفر)</span>':"")+(t.t&&$(t.t,!0)?"<u>آخر تحقق "+$(t.t,!0)+"</u>":"")+'</span><span class="pr"'+(!1===t.avail?' style="opacity:.55"':"")+">"+H(t.p)+" ج.م"+(t.o&&t.o>t.p?"<s>"+H(t.o)+"</s>":"")+"</span></a>"}).join(""),d)||(h+='<div class="fine">'+(p?"اتطابقوا على "+({model:"الموديل",barcode:"الباركود",name:"الاسم",image:"الصورة",sku:"الكود"}[v]||"الاسم")+" «"+z(p)+"»، مش على الباركود. ":"المطابقة بالاسم والصور مش باركود. ")+"اتأكد من "+("model"===v?"الموديل بالظبط":"المقاس واللون")+" قبل الشراء.</div>");return o+h+"</div>"}function V(){return"Notification"in window&&"serviceWorker"in navigator}function X(){return V()?"granted"===Notification.permission&&x.notif?"on":"denied"===Notification.permission?"denied":"off":"unsupported"}var G="https://laqta-push.mostafaheshameg.workers.dev";function Y(){return"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window}function K(t){for(t=String(t).replace(/-/g,"+").replace(/_/g,"/");t.length%4;)t+="=";for(var n=atob(t),e=new Uint8Array(n.length),r=0;r<n.length;r++)e[r]=n.charCodeAt(r);return e}function Z(){var t,n={};for(t in x.alerts)x.alerts[t]&&(n[t]=x.alerts[t]);return n}function tt(t,n){return fetch(G+t,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(n)}).then(function(t){return t.json().then(function(n){return(n=n||{}).status=t.status,n},function(){return{ok:!1,status:t.status}})}).catch(function(){return{ok:!1,offline:!0}})}function nt(){return Y()&&"granted"===Notification.permission?navigator.serviceWorker.ready.then(function(t){return function(t){return t.pushManager.getSubscription().then(function(n){return n||t.pushManager.subscribe({userVisibleOnly:!0,applicationServerKey:K("BINJGBWLYqz745j55f2c-hw_VNQ-oZYKitBjczDD2guhwCRaFv3veO45Ta173eodIxzmbA1IihQQ4B6nsCGfAtE")})})}(t).then(function(t){return tt("/subscribe",{subscription:t.toJSON(),alerts:Z(),ua:(navigator.userAgent||"").slice(0,120)}).then(function(t){return t&&t.ok&&(x.pushOn=!0,k()),t})})}).catch(function(){return!1}):Promise.resolve(!1)}function et(){return Y()&&"granted"===Notification.permission&&x.notif&&v?navigator.serviceWorker.ready.then(function(t){return t.pushManager.getSubscription().then(function(t){return t?tt("/sync",{endpoint:t.endpoint,alerts:Z()}).then(function(t){return t&&404===t.status?nt():t}):nt()})}).catch(function(){return!1}):Promise.resolve(!1)}function rt(t,n,e){try{navigator.serviceWorker.ready.then(function(r){r.showNotification(t,{body:n,icon:"icon.svg",badge:"icon.svg",dir:"rtl",lang:"ar",tag:"laqta",data:{url:e||"./"}})}).catch(function(){})}catch(t){}}function at(){Tt=null,It=-1,At=0,Lt=0,p={},(v.oos||[]).forEach(function(t){p[t.id]=t}),v.deals.forEach(function(t){t.store&&!t.s&&(t.s=t.store),t.s||(t.s="amazon"),h[t.id]=t;var n=Number(t.o),e=Number(t.p),r=0===t.pct||t.pct?Number(t.pct):NaN;t.pct=isFinite(r)?r:isFinite(n)&&isFinite(e)&&n>0&&e>=0&&n>e?Math.round((n-e)/n*100):0,t._save=Math.max(0,n-e)}),v.cats.forEach(function(t){g[t.id]=t.n}),Object.keys(r).forEach(function(t){g[t]||(g[t]=r[t])}),v.stores.forEach(function(t){m[t.id]=t.n,y[t.id]=t.sn||t.n,b[t.id]=t.c||"#334155"}),Object.keys(e).forEach(function(t){m[t]||(m[t]=e[t]),y[t]||(y[t]=i[t])}),m.spinneys="سبينس",y.spinneys="سبينس",b.spinneys="#15803d",m.carrefour="كارفور",y.carrefour="كارفور",b.carrefour="#1d4ed8",m["2b"]="٢ب",y["2b"]="٢ب",b["2b"]="#e30613",m.kenzz="كنز",y.kenzz="كنز",b.kenzz="#b45309"}function it(t){return h[t]}function ot(t){return!x.store.length||x.store.indexOf(t.s)>-1}function st(){return v.deals.filter(function(t){return ut(t)&&ot(t)&&dt(t)})}function lt(t){var n=x.all;x.all=t;var e=st().length;return x.all=n,e}function ct(){if(Dn.man&&ve("all")){var t={};return v.deals.forEach(function(n){t[n.s]=(t[n.s]||0)+1}),Object.keys(Dn.man.counts&&Dn.man.counts.store||{}).forEach(function(n){"number"!=typeof t[n]&&(t[n]=0)}),t}if(Dn.man){var n=Dn.man.counts&&Dn.man.counts.store||{};if(Object.keys(n).length)return n}for(var e={},r=0;r<v.deals.length;r++){var a=v.deals[r].s;e[a]=(e[a]||0)+1}return e}function ut(t){return(t.pct||0)>=x.minDisc}function ft(t){return yn(t).length>0}function dt(t){if(!t)return!1;var _o=Number(t.o)||0,_p=Number(t.p)||0,_c=Number(t.pct)||0;if(t.price_unverified||_c>=85||(_p>0&&_o>=5*_p))return!1;return(x.offOnly?ft(t):!!x.store.length||(x.all||t.pct>0))}var vt=0,pt={on:!1,busy:null,items:[],ids:{},best:{},worst:{},tried:0};function ht(t){var n=pt.best[t.gid],e=pt.worst[t.gid];return"number"!=typeof n||"number"!=typeof e?-1:Math.max(0,e-n)}var gt=null,mt=-1;function yt(t){if(!t||!t.gid)return null;var n=function(){var t=0;for(var n in h)t++;if(gt&&mt===t)return gt;var e=Object.create(null);for(var r in h){var a=h[r];if(a&&a.gid){var i=Number(a.p);if(isFinite(i)&&!(i<=0)&&!nn(a)){var o=e[a.gid]||(e[a.gid]=Object.create(null)),s=String(a.s||"");(!(s in o)||i<o[s])&&(o[s]=i)}}}return gt=e,mt=t,e}()[t.gid];if(n){var e=[];for(var r in n)e.push(n[r]);if(e.length>1)return e.sort(function(t,n){return t-n}),{best:e[0],second:e[1]}}var a=pt.best[t.gid],i=pt.worst[t.gid];return"number"==typeof a&&"number"==typeof i&&i>a?{best:a,second:i}:null}function bt(t){var n=function(t){var n=yt(t);if(!(n&&n.second>0))return-1;var e=Number(t.p);if(!isFinite(e)||Math.abs(e-n.best)>.5)return-1;var r=Math.round((n.second-n.best)/n.second*100);return r>=5&&r<=60?r:-1}(t);return n<0?"":'<span class="cmpb">أرخص من التاني بـ'+H(n)+"٪</span>"}function xt(){return pt.items.length>0}function wt(t){return pt.items.filter(function(n){return"all"===t||n.c===t}).filter(ut).filter(ot).sort(function(t,n){var e=ht(t),r=ht(n);return r!==e?r-e:(n.pct||0)-(t.pct||0)})}function kt(){return pt.busy||(pt.busy=Jn(zn+"/gidx.json").then(function(t){var n=(t&&t.items||[]).filter(function(t){return"number"==typeof t.best&&"number"==typeof t.worst&&t.worst-t.best>0});if(n.length){n.forEach(function(t){t.store&&!t.s&&(t.s=t.store),pt.ids[t.id]=1,t.gid&&"number"==typeof t.best&&(pt.best[t.gid]=t.best),t.gid&&"number"==typeof t.worst&&(pt.worst[t.gid]=t.worst)}),pt.items=n,pt.on=!0,at(),(pt.items||[]).forEach(function(t){h[t.id]||(t.store&&!t.s&&(t.s=t.store),t.s||(t.s="amazon"),t._cmpx=1,h[t.id]=t)}),_a();var e=Kr().seg;!x.cmpOnly&&e.length&&"c"!==e[0]||ga()}}).catch(function(){pt.busy=null,x.cmpOnly&&(x.cmpOnly=!1,k(),_a(),ga())})),pt.busy}function Ot(){return Dn&&Dn.man&&Dn.man.counts&&Dn.man.counts.plain||0}function St(){var t=Dn&&Dn.man&&Dn.man.counts;if(!t||!t.store||!x.store.length)return null;var n=0,e=!0;if(x.store.forEach(function(r){"number"!=typeof t.store[r]?e=!1:n+=t.store[r]}),!e)return null;var r=null;if(ye("all")){for(var a=0,i=0;i<v.deals.length;i++){var o=v.deals[i];ot(o)&&(o.pct||0)>0&&a++}r=a}return{tot:n,disc:r}}function jt(t,n){return t=t.slice(),"cheap"===n?t.sort(function(t,n){return t.p-n.p}):"exp"===n?t.sort(function(t,n){return n.p-t.p}):"new"===n?t.reverse():t.sort(function(t,n){var e=Et(t),r=Et(n);return e!==r?e-r:n.pct-t.pct}),t}function Et(t){if(!t)return 0;if(void 0!==t._st)return t._st;var n=function(t){return!!t&&"amazon"===String(t.s||"")&&!!kn(t)}(t)?1:0;try{t._st=n}catch(t){}return n}var Tt=null,It=-1,At=0,Lt=0;function Ct(t){Tt||(Tt=Object.create(null));var n=performance.now(),e=v.deals.length;for(At>e&&(At=0,Tt=Object.create(null),It=-1);At<e;){var r=v.deals[At];if(r)for(var a=(j(r.t)+" "+(g[r.c]||"")).split(" ").filter(Boolean),i={},o=0;o<a.length;o++){var s=a[o];i[s]||(i[s]=1,(Tt[s]||(Tt[s]=[])).push(At))}if(At++,performance.now()-n>t)break}return It=At,window.__lqPerf&&(window.__lqPerf.idxRows=At),At>=v.deals.length}function zt(t){Lt=0,Ct(t&&t.timeRemaining?Math.max(3,t.timeRemaining()-2):8)||qt()}function qt(){Lt||(Lt=1,window.requestIdleCallback?requestIdleCallback(zt,{timeout:1200}):setTimeout(function(){zt(null)},60))}function Dt(t){Tt&&It===v.deals.length||function(){for(;!Ct(25););}();for(var n=Object.keys(Tt),e=null,r=0;r<t.length;r++){for(var a=t[r],i=Object.create(null),o=0,s=0;s<a.length;s++)for(var l=a[s],c=0;c<n.length;c++)if(n[c].indexOf(l)>-1)for(var u=Tt[n[c]],f=0;f<u.length;f++)i[u[f]]||(i[u[f]]=1,o++);if(!o)return null;if(null===e)e=i;else{var d=Object.create(null);for(var p in e)i[p]&&(d[p]=1);if(e=d,!Object.keys(e).length)return null}}return e}var Mt=null,Bt=null,_t=null,Nt=0,Ft=0;var ShBuild="202612092115";
-var Sh={ready:0,fail:0,loading:0,wq:Object.create(null),pmap:null,rb:null,dv:null,words:Object.create(null),pages:Object.create(null),pend:Object.create(null),done:Object.create(null)};
+var Sh={ready:0,fail:0,loading:0,wq:Object.create(null),pmap:null,rb:null,dv:null,words:Object.create(null),pages:Object.create(null),pend:Object.create(null),done:Object.create(null),recs:Object.create(null),slices:null,rowsBusy:0,wkey:Object.create(null),slinfo:Object.create(null),rdone:Object.create(null)};
 function ShV(p){var v="";try{v=ShBuild||$n||""}catch(e){}return zn+"/mp/"+p+(v?"?v="+encodeURIComponent(v):"")}
 function ShMode(){try{window.__shState=Sh}catch(e){}return Sh.ready&&Sh.pmap?1:0}
 function ShInit(){
@@ -14,19 +14,79 @@ function ShInit(){
   if(!_t)_t=[];if(!Bt)Bt=[];
   Sh.loading=1;
   try{if(!$n)$n=ShBuild}catch(e){}
-  var a=fetch(ShV("pmap.json")).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
-  var b=fetch(ShV("rows.bin")).then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null});
-  Promise.all([a,b]).then(function(x){
-    var pm=x[0],rb=x[1];
-    if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores||!rb||rb.byteLength<pm.rows*12)throw 0;
-    Sh.pmap=pm;Sh.rb=rb;Sh.dv=new DataView(rb);Sh.ready=1;Sh.loading=0;
+  /* the map first. when the index carries row slices the search reads a record from the slice
+     blocks of the words it actually matched, so the 4 MB row table is no longer part of a cold
+     first search: it is fetched only for a browse, or when the slices are missing */
+  fetch(ShV("pmap.json")).then(function(r){return r.ok?r.json():null}).then(function(pm){
+    if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores)throw 0;
+    Sh.pmap=pm;
+    Sh.slices=(pm.slices&&pm.slices.v>=1)?pm.slices:null;
+    if(!Sh.slices)return ShRows();
+  }).then(function(){
+    Sh.ready=1;Sh.loading=0;
     Ft=0;Nt=0;try{Ur=0}catch(e){}   /* the old index was never needed; clear the flags that pin the preview and the near-match mode */
     try{ga()}catch(e){}
   }).catch(function(){Sh.loading=0;Sh.tries=(Sh.tries||0)+1;Sh.fail=Sh.tries>2?1:0});
 }
+/* the whole row table, on demand: a category or a store browse needs it, a text search does not */
+function ShRows(cb){
+  if(Sh.rb){if(cb)cb();return Promise.resolve(1);}
+  if(Sh.rowsBusy)return Sh.rowsBusy;
+  Sh.rowsBusy=fetch(ShV("rows.bin")).then(function(r){return r.ok?r.arrayBuffer():null}).then(function(rb){
+    if(rb&&Sh.pmap&&rb.byteLength>=Sh.pmap.rows*12){Sh.rb=rb;Sh.dv=new DataView(rb);}
+    Sh.rowsBusy=0;if(cb)cb();return 1;
+  }).catch(function(){Sh.rowsBusy=0;if(cb)cb();return 0;});
+  return Sh.rowsBusy;
+}
 function ShRec(s){
+  var hit=Sh.recs[s];
+  if(hit!==undefined)return hit;
+  /* a two-word query keys its slots on row*3 (position 0) while the slice records are stored
+     per posting, so the same product's record can sit at position 1 or 2 of that row: a lookup
+     that misses has to try the row's other two positions before giving up */
+  var r=(s/3|0)*3, alt;
+  alt=Sh.recs[r]; if(alt===undefined)alt=Sh.recs[r+1]; if(alt===undefined)alt=Sh.recs[r+2];
+  if(alt!==undefined){Sh.recs[s]=alt;return alt;}
+  if(!Sh.dv)return null;
   var o=12*(s/3|0),d=Sh.dv;
   return {pct:d.getUint8(o),store:d.getUint16(o+1,true),cat:d.getUint8(o+3),aud:d.getUint8(o+4),price:d.getUint32(o+5,true),page:d.getUint16(o+9,true),pos:d.getUint8(o+11)};
+}
+/* the slice files hold one 12-byte record per posting, word after word in the shard's own key
+   order, so a word's first record sits at 12 x the posting counts of the words before it. a
+   word only pulls the blocks its own postings fall in, and only when it is really matched. */
+function ShSliceBlock(k,n){
+  var info=Sh.slinfo[k];
+  if(!info||info.blocks[n]||info.loading[n])return;
+  info.loading[n]=1;
+  fetch(ShV(info.pre+k+'-'+n+'.bin')).then(function(r){return r.ok?r.arrayBuffer():null}).then(function(ab){
+    info.loading[n]=0;
+    if(!ab){Sh.slices=null;ShRows();try{ga()}catch(e){};return;}
+    info.blocks[n]=new Uint8Array(ab);
+    try{ga()}catch(e){}
+  }).catch(function(){info.loading[n]=0;Sh.slices=null;ShRows();try{ga()}catch(e){}});
+}
+function ShWordRecs(w){
+  if(Sh.rdone[w])return 1;
+  var c=Sh.words[w];
+  if(!c||!c.length){Sh.rdone[w]=1;return 1;}
+  var k=Sh.wkey[w]; if(!k){Sh.rdone[w]=1;return 1;}
+  var info=Sh.slinfo[k]; if(!info){Sh.rdone[w]=1;return 1;}
+  var wv=info.cum[w]; if(!wv){Sh.rdone[w]=1;return 1;}
+  var lo=Math.floor(wv.s*12/info.BL), hi=Math.floor((wv.s+wv.n-1)*12/info.BL), n, ready=1, got=[];
+  for(n=lo;n<=hi;n++){ if(!info.blocks[n]){ ShSliceBlock(k,n); ready=0; } else got.push(n); }
+  if(!ready)return 0;
+  /* one buffer over the fetched blocks, then each posting takes its own 12 bytes */
+  var total=0,j; for(j=0;j<got.length;j++)total+=info.blocks[got[j]].length;
+  var buf=new Uint8Array(total), off=0;
+  for(j=0;j<got.length;j++){buf.set(info.blocks[got[j]],off);off+=info.blocks[got[j]].length;}
+  var dv=new DataView(buf.buffer), t, o;
+  for(t=0;t<c.length;t++){
+    o=(wv.s+t)*12-lo*info.BL;
+    if(o<0||o+12>buf.length)continue;
+    Sh.recs[c[t]]={pct:dv.getUint8(o),store:dv.getUint16(o+1,true),cat:dv.getUint8(o+3),aud:dv.getUint8(o+4),price:dv.getUint32(o+5,true),page:dv.getUint16(o+9,true),pos:dv.getUint8(o+11)};
+  }
+  Sh.rdone[w]=1;
+  return 1;
 }
 function ShDecode(a){
   var n=a.length,o=new Array(n),prev=0;
@@ -49,6 +109,14 @@ function ShWord(w){
       for(i=0;i<q.length;i++)if(Sh.words[q[i]]===undefined)Sh.words[q[i]]=[];
       delete Sh.wq[k];
       Sh.done[k]=1;Sh.pend[k]=0;
+      if(Sh.slices){
+        var cum=Object.create(null), acc=0, ks=Object.keys(obj), ii;
+        for(ii=0;ii<ks.length;ii++){ cum[ks[ii]]={s:acc,n:(obj[ks[ii]]||[]).length}; acc+=(obj[ks[ii]]||[]).length; Sh.wkey[ks[ii]]=k; }
+        /* the map and the postings must agree on how many records the shard holds, else the
+           offset of every word is wrong: drop the slices and go back to the row table */
+        if((sh.r|0)&&acc!==(sh.r|0)){Sh.slices=null;ShRows();}
+        else Sh.slinfo[k]={BL:Sh.slices.block||32768,pre:Sh.slices.pre||'sb-',cum:cum,blocks:Object.create(null),loading:Object.create(null)};
+      }
       try{ga()}catch(e){}
     }).catch(function(){
       var q=Sh.wq[k]||[],i;
@@ -199,7 +267,7 @@ function QMatch(groups) {
   for (var rk2 in cur) outM[(rk2 | 0) * 3] = cur[rk2];
   return outM;
 }
-function QPrice(s) { return (ShRec(s).price || 0) / 100; }
+function QPrice(s) { return ((ShRec(s)||{}).price || 0) / 100; }
 /* cand rows are [score, key, price, pct, cat] so one band and one sort serve
    both the shard slots (key = slot) and the loaded deals (key = the deal). */
 function QBand(cand, p) {
@@ -498,6 +566,9 @@ function ShQ(q, mode, store) {
   var pq = 0, pi, pj, ptx = (g.tk || []).slice();
   for (pi = 0; pi < groups.length; pi++) for (pj = 0; pj < groups[pi].length; pj++) ptx.push(groups[pi][pj]);
   for (pi = 0; pi < ptx.length; pi++) { if (ShWord(ptx[pi]) === null) { pq = 1; break; } }
+  /* the postings can be in while their slice records are still on the wire: a count read
+     before the records land would be right and the prices wrong, so wait for both */
+  if (!pq && !Sh.dv) { for (pi = 0; pi < ptx.length; pi++) { if (!ShWordRecs(ptx[pi])) { pq = 1; break; } } }
   if (pq) { plan.pending = 1; return null; }
   var brandGroup = [], bgi2, bgi3, tCat = -1;
   for (bgi2 = 0; bgi2 < (g.tk || []).length; bgi2++) if (QBRAND[g.tk[bgi2]]) { brandGroup = brandGroup.concat(QExpand(g.tk[bgi2]), [QBRAND[g.tk[bgi2]]]); break; }
@@ -523,7 +594,6 @@ function ShQ(q, mode, store) {
   /* the store filter narrows the match set itself, not the first page of it */
   var sId = ShStoreId((store === undefined || store === null) ? ShWantedStore() : store);
   if (sId >= 0) {
-    if (!Sh.dv) { plan.pending = 1; return null; }
     var sst = Object.create(null), sc2 = 0, sk2, sr2;
     for (sk2 in st) { sr2 = ShRec(+sk2); if (sr2 && sr2.store === sId) { sst[sk2] = st[sk2]; sc2++; } }
     st = sst;
@@ -535,7 +605,7 @@ function ShQ(q, mode, store) {
     if (fl > 0) {
       fst = Object.create(null);
       var fc = 0;
-      for (fk2 in st) if ((ShRec(+fk2).price || 0) / 100 >= fl) { fst[fk2] = st[fk2]; fc++; }
+      for (fk2 in st) if (((ShRec(+fk2)||{}).price || 0) / 100 >= fl) { fst[fk2] = st[fk2]; fc++; }
       if (fc >= 30) st = fst;
     }
   }
@@ -554,7 +624,7 @@ function ShQ(q, mode, store) {
     if (after >= 30 && after < before) st = tst;
   }
   var cand = [], s, r, qrank = Object.create(null);
-  for (s in st) { r = ShRec(+s); cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat]); qrank[+s] = 2; }
+  for (s in st) { r = ShRec(+s)||{}; cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat]); qrank[+s] = 2; }
   /* an unambiguous grocery word must not answer with a t-shirt printed with "coffee" */
   var qcat = -1, ci, cw;
   for (ci = 0; ci < g.tk.length; ci++) { cw = QCAT[g.tk[ci]]; if (cw) { qcat = (Sh.pmap && Sh.pmap.cats) ? Sh.pmap.cats.indexOf(cw) : -1; break; } }
@@ -601,7 +671,7 @@ function ShQ(q, mode, store) {
       var st2 = QMatch(g2);
       if (!st2) continue;
       var c2 = [], r2;
-      for (s in st2) { r2 = ShRec(+s); c2.push([st2[s], +s, (r2.price || 0) / 100, r2.pct, r2.cat]); }
+      for (s in st2) { r2 = ShRec(+s)||{}; c2.push([st2[s], +s, (r2.price || 0) / 100, r2.pct, r2.cat]); }
       if (!c2.length) continue;
       var b2 = QBand(c2, p), it2;
       for (i2 = 0; i2 < b2.list.length; i2++) {
@@ -618,7 +688,7 @@ function ShQ(q, mode, store) {
       var st3 = QMatch(g3);
       if (!st3) continue;
       var c3 = [], r3;
-      for (s in st3) { r3 = ShRec(+s); c3.push([st3[s], +s, (r3.price || 0) / 100, r3.pct, r3.cat]); }
+      for (s in st3) { r3 = ShRec(+s)||{}; c3.push([st3[s], +s, (r3.price || 0) / 100, r3.pct, r3.cat]); }
       if (!c3.length) continue;
       var b3 = QBand(c3, p), it3;
       for (i2 = 0; i2 < b3.list.length; i2++) {
@@ -636,7 +706,7 @@ function ShQ(q, mode, store) {
     if (stT) {
       for (tk2 = 0; tk2 < list.length; tk2++) seenT[list[tk2][1]] = 1;
       var cT = [];
-      for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s); cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat]); }
+      for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s)||{}; cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat]); }
       var bT = QBand(cT, p), itT;
 
       /* a brand the user named must keep its own items on the first page, so the type only
@@ -672,6 +742,13 @@ function ShQ(q, mode, store) {
   var idxTotal = list.length;
   var hasTypeTok = 0, htt4;
   for (htt4 = 0; htt4 < (g.tk || []).length; htt4++) if (QTYPE[g.tk[htt4]]) { hasTypeTok = 1; break; }
+  if (brandGroup.length && hasTypeTok && list.length < 400 && !Sh.dv) {
+    /* the filler reads the type's whole pool, so its records have to be in first: ask for the
+       pool's own words, and if they are still on the wire say "not ready" like any other wait */
+    var fw0 = groups[tgi] || [], fk0, ok0 = 1;
+    for (fk0 = 0; fk0 < fw0.length; fk0++) if (!ShWordRecs(fw0[fk0])) { ok0 = 0; break; }
+    if (!ok0) { plan.pending = 1; return null; }
+  }
   if (brandGroup.length && hasTypeTok && list.length < 400) {
     var fillM = QMatch([groups[tgi]]), fadd = 0, fkey;
     if (fillM) {
@@ -679,7 +756,7 @@ function ShQ(q, mode, store) {
       for (fi3 = 0; fi3 < list.length; fi3++) fseen[list[fi3][1]] = 1;
       for (fkey in fillM) {
         if (fseen[+fkey]) continue;
-        var rF3 = ShRec(+fkey);
+        var rF3 = ShRec(+fkey) || {};
         flist.push([fillM[fkey], +fkey, (rF3.price || 0) / 100, rF3.pct, rF3.cat]);
       }
       var fb = QBand(flist, p).list;
@@ -702,7 +779,7 @@ function ShQ(q, mode, store) {
 }
 var ShSTOP={"الشتا":1,"القشره":1,"بسعر":1,"تحت":1,"شتا":1,"شتاء":1,"شتوي":1,"صيف":1,"صيفي":1,"ضد":1,"فوق":1,"قشره":1,"لحد":1,"لغايه":1,"للشتا":1};
 function ShLoad(slots,cb){
-  if(!ShMode()||!Sh.rb){cb();return;}
+  if(!ShMode()){cb();return;}
   var byPage=Object.create(null),i;
   for(i=0;i<slots.length;i++){
     var s=slots[i];
@@ -740,6 +817,7 @@ function Aq(x){var t=j(x||'');t=t.replace(/(^|\s)(جنيه|جنيهات|جنين
    the same record table the search reads, sorted the way the user asked */
 function ShPick(pred, order) {
   if (!ShMode()) return null;
+  if (!Sh.dv) { ShRows(); return null; }
   var n = Sh.pmap.rows, i, s, r, list = [];
   for (i = 0; i < n; i++) {
     s = i * 3;
