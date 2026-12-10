@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e41"></script>
+<script src="search.js?v=20261210e42"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -660,6 +660,7 @@ function runBrowse(){
      mixing shops. The counter shows the true size of the section, not the walked subset */
   const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 2000) : slots;
   brTotal = slots.length; brBusy = true; brKey = key;
+  render();
   /* the row table is not loaded when a browse starts, so grouping by store before LQ.load put
      every slot in the '' bucket and the order never changed. Load a head first, then group it,
      then interleave: the first screen is many shops, not one shop's best offers. */
@@ -1131,7 +1132,9 @@ function dedupe(list){
 }
 /* the brand the user named comes first; say where the rest stops being it */
 function cardsHTML(vis){
-  hideBadge = !query;
+  /* every home row carries its old price from the feed, so the badge there is a claim we can
+     back: the grid shows the discount again instead of the bare price */
+  hideBadge = false;
   const _r = _cardsHTML(vis);
   hideBadge = false;
   return _r;
@@ -1317,7 +1320,10 @@ function render(){
     list = applySort(DATA.items.filter(it => true));
   }
   list = dedupe(list);
-  if (!query && activeCat !== 'all' && activeStore === 'all') list = interleaveByStore(list);
+  if (!query && activeCat !== 'all' && activeStore === 'all') {
+    /* the first three stay the biggest savings; after them the shops take turns */
+    list = list.slice(0, 3).concat(interleaveByStore(list.slice(3)));
+  }
   /* a chip the user can press must change the screen: the band filters every view */
   if (band !== 'all') {
     const bb = BANDS.find(x => x[0] === band);
@@ -1331,7 +1337,8 @@ function render(){
         : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً'
           : (sortKey === 'save' ? 'أكبر توفير' : 'أقوى الخصومات')))));
   const stSec = document.getElementById('sttop');
-  if (stSec) stSec.hidden = !!query || !STTOP.length;
+  /* a section page shows that section: the store strip lists every section's offers */
+  if (stSec) stSec.hidden = !!query || !STTOP.length || activeCat !== 'all';
   /* the build tag lives in the console: a «v46» printed on the page reads as a bug to anyone
      who sees it, and it told the user nothing */
   if (window.console && console.info) console.info('laqta build', APPV);
@@ -1933,7 +1940,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e41"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e42"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
