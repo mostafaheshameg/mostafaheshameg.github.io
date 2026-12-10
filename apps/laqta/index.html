@@ -220,6 +220,7 @@ a{color:inherit;text-decoration:none}
 .pprice .was{font-size:13px;color:var(--ink-3);text-decoration:line-through;font-weight:500}
 .pprice .save{margin-top:6px;font-size:12px;font-weight:700;color:var(--ok);display:flex;align-items:center;gap:5px}
 .pprice .save svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#lqtry-slot{margin-inline-start:auto;display:flex;align-items:center;gap:6px}
 .prows{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .prow-i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-size:12.5px;color:var(--ink-2);font-weight:600}
 .prow-i+.prow-i{border-top:1px solid var(--line-2)}
@@ -456,6 +457,7 @@ a{color:inherit;text-decoration:none}
         <div class="row">
           <div class="big" id="pprice"></div>
           <div class="was" id="pold"></div>
+          <div id="lqtry-slot"></div>
         </div>
         <div class="pupdnote" id="pupdnote"></div>
         <div class="save" id="psaveamt">
@@ -498,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dd"></script>
+<script src="search.js?v=20261210de"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v56';
+const APPV = 'v57';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1152,6 +1154,38 @@ document.getElementById('footupd').textContent = dateAr(DATA.updated);
 
 const pv = document.getElementById('pview');
 let curItem = null, curId = '';
+/* «جرّب اللبس عليك»: the widget loads once, on the first product open — never on the home
+   page and never in search results — and a failed load leaves the page exactly as it was */
+let tryonLoading = false, tryonFailed = false;
+function slotFor(cat, title){
+  const s = ((cat || '') + ' ' + (title || '')).toLowerCase();
+  if (/شورت|بنطلون|جينز|تروزر|pants|trousers|jeans|shorts|skirt|جيبة/.test(s)) return 'bottom';
+  if (/حذاء|كوتشي|جزم|صندل|shoe|sneaker|sandal|boot/.test(s)) return 'shoe';
+  if (/جاكيت|معطف|بلازر|jacket|coat|blazer|blouson/.test(s)) return 'jacket';
+  return 'top';
+}
+function loadTryOn(){
+  const slotEl = document.getElementById('lqtry-slot');
+  if (!slotEl || tryonFailed || !curItem) return;
+  const mount = () => {
+    try {
+      LaqtaTryOn.mount({garment: curItem.img, slot: slotFor(curItem.c, curItem.t), title: curItem.t, price: curItem.p, el: 'lqtry-slot'});
+    } catch (e) { slotEl.innerHTML = ''; }
+  };
+  if (window.LaqtaTryOn) { mount(); return; }
+  if (tryonLoading) return;
+  tryonLoading = true;
+  const s = document.createElement('script');
+  s.src = 'https://laqta-push.mostafaheshameg.workers.dev/tryon-widget.js?v=13';
+  s.async = true;
+  s.onerror = () => { tryonLoading = false; tryonFailed = true; slotEl.innerHTML = ''; };
+  s.onload = () => {
+    tryonLoading = false;
+    if (!window.LaqtaTryOn) { tryonFailed = true; slotEl.innerHTML = ''; return; }
+    mount();
+  };
+  document.head.appendChild(s);
+}
 const cta = document.getElementById('pcta');
 /* never show a row with no value: an empty line reads as a missing feature */
 function hideEmptyRows(){
@@ -1164,6 +1198,7 @@ function hideEmptyRows(){
 function openProduct(id){
   const it = DATA.items.find(x => x.id === id) || (CHEAP.items || []).find(x => x.id === id) || engineItems.find(x => x.id === id); if (!it) return;
   curItem = it; curId = it.id;
+  loadTryOn();
   document.querySelectorAll('.js-save').forEach(x => x.classList.toggle('on', savedHas(id)));
   const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
   const pi = document.getElementById('pimg');
