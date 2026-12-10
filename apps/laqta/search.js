@@ -117,22 +117,26 @@ function QTokens(p) {
   return core;
 }
 function QGroups(q) {
-  var p = QNum(q), tk = QTokens(p), g = [], i, k;
+  var p = QNum(q), tk = QTokens(p), g = [], i;
   for (i = 0; i < tk.length; i++) g.push(QExpand(tk[i]));
-  /* a number the query ties to a unit ("55 بوصة", "16 جيجا", "500 مل") has to keep that
-     unit in the title: a 55 litre heater is not a 55 inch screen */
+  /* a number the query ties to a unit ("55 بوصة", "16 جيجا", "500 مل") has to bring that
+     unit with it, or a 55 litre heater answers a 55 inch screen. The number keeps its own
+     group; the unit is added as one more required group with its synonyms. */
   var raw = p.q ? p.q.split(" ") : [], n, u, alt;
   for (i = 0; i < raw.length - 1; i++) {
     n = j(raw[i]); u = j(raw[i + 1]);
     if (!/^\d+$/.test(n) || !QUNIT[u]) continue;
-    alt = [n + " " + u, n + u];
-    if (u === "بوصه") alt.push(n + " انش", n + " inch", n + '"');
-    else if (u === "جيجا") alt.push(n + "gb", n + " gb");
-    else if (u === "مل") alt.push(n + "ml", n + " ml");
-    else if (u === "لتر") alt.push(n + "l", n + " l");
-    else if (u === "وات") alt.push(n + "w", n + " w");
-    else if (u === "كيلو" || u === "كيلوجرام" || u === "كجم") alt.push(n + "kg", n + " kg");
-    for (k = 0; k < g.length; k++) if (g[k][0] === n) g[k] = alt;
+    if (u === "بوصه" || u === "انش") alt = ["بوصه", "انش", "بوصات", "inch"];
+    else if (u === "جيجا") alt = ["جيجا", "جيجابايت", "gb"];
+    else if (u === "مل") alt = ["مل", "ml"];
+    else if (u === "لتر") alt = ["لتر", "لترات", "liter", "litre"];
+    else if (u === "وات") alt = ["وات", "watt", "w"];
+    else if (u === "كيلو" || u === "كيلوجرام" || u === "كجم") alt = ["كيلو", "كجم", "كيلوجرام", "kg"];
+    else if (u === "امبير") alt = ["امبير", "ampere", "amp"];
+    else if (u === "حصان") alt = ["حصان", "hp"];
+    else if (u === "بكسل") alt = ["بكسل", "mp", "ميجابكسل"];
+    else alt = [u];
+    g.push(alt);
   }
   return { p: p, tk: tk, groups: g };
 }
