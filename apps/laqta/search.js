@@ -795,7 +795,10 @@ function ShQ(q, mode, store) {
      rows.bin carry the 255 "no record" byte while the word index still posts them, and a query
      that fell back to the row table answered 2,527 where the slices answer 2,534 for the same
      word. The slice record is the one the index was built with, so it wins. */
-  if (!pq) { for (pi = 0; pi < ptx.length; pi++) { if (!ShWordRecs(ptx[pi])) pq = 1; } }
+  /* only a word the index actually sliced has records to read: a word answered from a letter
+     shard has no offsets, and waiting for its records would hold the whole query on the 4 MB row
+     table, which is how the page ran past its own deadline and painted "no results" */
+  if (!pq) { for (pi = 0; pi < ptx.length; pi++) { if (Sh.wkey[ptx[pi]] && !ShWordRecs(ptx[pi])) pq = 1; } }
   /* the accessory filter reads a fixed word list, so its postings have to be in before the
      count is published: otherwise the first call answers with a bigger set than the second */
   if (!pq && !AccBits && QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {

@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e47"></script>
+<script src="search.js?v=20261210e48"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -762,16 +762,10 @@ function runEngine(q){
     return;
   }
   /* the 3s "no results" deadline only starts once the index is ready */
-  if (engineDeadlineQ !== q) {
-    engineDeadlineQ = q;
-    clearTimeout(engineGiveUpT);
-    engineGiveUpT = setTimeout(() => {
-      if (query !== q || engineItems.length) return;
-      /* an index that is still building is not «no results» */
-      if (window.LQ && LQ.state && !LQ.state().ready) return;
-      engineGaveUp = true; render();
-    }, 3000);
-  }
+  /* there is no deadline that turns into «مفيش نتايج»: an engine that has not answered yet is
+     not an engine that found nothing. the empty screen belongs to a search that came back with
+     an empty list, and to nothing else */
+  if (engineDeadlineQ !== q) { engineDeadlineQ = q; clearTimeout(engineGiveUpT); }
   /* the engine filters by store before it cuts the first 60 slots, so it has to know the store:
      a store that came from the URL is never in localStorage unless we put it there */
   const storeArg = activeStore === 'all' ? '' : activeStore;
@@ -780,7 +774,9 @@ function runEngine(q){
     engineBusy = true;
     engineTries++;
     if (engineTries === 40 && window.LQ && LQ.resetPending) LQ.resetPending();
-    if (engineTries >= 60 && !(window.LQ && LQ.state && !LQ.state().ready)) { engineBusy = false; engineItems = []; engineTotal = 0; render(); return; }
+    /* 12 seconds was long enough to give up and tell the user «مفيش نتايج» while the row table
+       was still downloading on a cold browser. keep saying «بنجهّز البحث…» and keep asking */
+    if (engineTries >= 60) { engineBusy = true; render(); }
     if (engineTries < 500) setTimeout(() => { if (query === q) runEngine(q); }, 200);
     return;
   }
@@ -1983,7 +1979,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e47"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e48"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
