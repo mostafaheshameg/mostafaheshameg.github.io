@@ -109,6 +109,14 @@ a{color:inherit;text-decoration:none}
   transition:transform .12s var(--ease),border-color .15s;
 }
 .card:active{transform:scale(.985);border-color:#CBD3DF}
+/* a cold browser waits 40 seconds on the record table: the screen shows the shape of the grid
+   while it waits, so an empty screen never reads as a broken app */
+.card.sk{pointer-events:none}
+.card.sk .sk-img{aspect-ratio:1/1;background:linear-gradient(90deg,#eceff3 25%,#f7f9fb 37%,#eceff3 63%);background-size:400% 100%;animation:sk 1.3s ease infinite}
+.card.sk .sk-l{height:11px;border-radius:6px;background:#eef1f5;margin:10px 10px 0}
+.card.sk .sk-l.s{width:55%}
+.card.sk .sk-p{height:14px;border-radius:6px;background:#e7ebf0;margin:10px 10px 14px;width:40%}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 .thumb{position:relative;aspect-ratio:1/1;background:#F1F3F7;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:contain;padding:7px;opacity:0;transition:opacity .3s var(--ease)}
 .thumb img.rd{opacity:1}
@@ -505,7 +513,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e49"></script>
+<script src="search.js?v=20261210e50"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1082,6 +1090,12 @@ function demoteNoImg(root){
     for (let i = 0; i < order.length; i++) root.appendChild(order[i]);
   }
 }
+/* the grid's waiting state: the same cells the cards will fill, not a blank page */
+function skelHTML(n){
+  let h = '';
+  for (let i = 0; i < n; i++) h += '<div class="card sk"><div class="sk-img"></div><div class="sk-l"></div><div class="sk-l s"></div><div class="sk-p"></div></div>';
+  return h;
+}
 function revealImgs(root, eagerN){
   if (!root) return;
   const imgs = root.querySelectorAll('img');
@@ -1416,7 +1430,12 @@ function render(){
   const stillWorking = !list.length && (query
     ? (!engineGaveUp && (engineBusy || (engineLoaded < engineAll.length && engineLoaded < 2000)))
     : (brBusy || !brKey));
-  if (stillWorking) { emptyEl.textContent = query ? 'بنجهّز البحث…' : 'بنجهّز القسم…'; emptyEl.hidden = false; grid.innerHTML = ''; }
+  if (stillWorking) {
+    /* the line explains the wait and the skeleton fills the screen: an empty grid for forty
+       seconds on a cold browser is what made the app look dead */
+    emptyEl.textContent = query ? 'بنجهّز البحث…' : 'بنجهّز القسم…'; emptyEl.hidden = false;
+    if (!grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
+  }
   else {
   emptyEl.textContent = activeStore !== 'all'
     ? (activeCat !== 'all'
@@ -1983,7 +2002,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e49"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e50"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
