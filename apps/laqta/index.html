@@ -492,7 +492,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210b9"></script>
+<script src="search.js?v=20261210c1"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -643,12 +643,18 @@ function engineCollect(ids){
   return out;
 }
 function syncPlan(list){
-  const pl = (window.LQ && LQ.plan) ? LQ.plan() : null;
-  engineExactN = (list && pl && pl.exactEnd) ? pl.exactEnd : 0;
-  engineExactSet = null;
-  if (engineExactN > 0 && list.length) {
+  /* the engine marks each real match with item.ex = 1 and puts them first, so the exact
+     run is the leading block of ex cards; a card without the mark ends it. Reading the
+     cards themselves survives the counter's own LQ.search() call, which resets the plan */
+  engineExactN = 0; engineExactSet = null;
+  if (!list || !list.length) return;
+  for (let ex = 0; ex < list.length; ex++) {
+    if (!list[ex] || !list[ex].ex) break;
+    engineExactN++;
+  }
+  if (engineExactN > 0) {
     engineExactSet = Object.create(null);
-    for (let ex = 0; ex < engineExactN && ex < list.length; ex++) engineExactSet[list[ex].id] = 1;
+    for (let ex = 0; ex < engineExactN; ex++) engineExactSet[list[ex].id] = 1;
   }
 }
 function runEngine(q){
@@ -964,7 +970,9 @@ function render(){
   const vis = list.slice(0, shown);
   grid.innerHTML = cardsHTML(vis);
   const mw = document.getElementById('morewrap');
-  if (mw) mw.hidden = list.length <= shown;
+  /* the page holds only the slots it has loaded so far, so "more" has to compare the
+     cards on screen with what the query can still give, not with what is loaded */
+  if (mw) mw.hidden = query ? !(vis.length < (engineTotal || list.length)) : (list.length <= shown);
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
   const gc = document.getElementById('gridcount');
