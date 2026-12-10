@@ -492,14 +492,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210y"></script>
+<script src="search.js?v=20261210z"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v37';
+const APPV = 'v38';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -667,7 +667,7 @@ function runEngine(q){
     return;
   }
   engineTries = 0;
-  engineTotal = slots.length;
+  engineTotal = Math.max(engineTotal || 0, slots.length);
   const ids = slots.slice(0, 60);
   engineAll = slots; engineLoaded = ids.length;
   engineBusy = true;
@@ -834,6 +834,14 @@ document.getElementById('q').addEventListener('input', e => {
   query = nq; shown = 40; renderAll();
 });
 
+function demoteNoImg(root){
+  if (!root) return;
+  const cards = root.querySelectorAll('.card');
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i], img = c.querySelector('img');
+    if (img && img.complete && img.naturalWidth === 0) root.appendChild(c);
+  }
+}
 function revealImgs(root, eagerN){
   if (!root) return;
   const imgs = root.querySelectorAll('img');
@@ -873,7 +881,7 @@ function dedupe(list){
     const it = list[i];
     if (DUPES[it.id]) continue;
     /* same store + same title + same price is one card on screen; the catalogue keeps both */
-    const k = (it.s || '') + '|' + (it.t || '') + '|' + it.p;
+    const k = (it.s || '') + '|' + (it.t || '').trim().split(/\s+/).slice(0, 6).join(' ') + '|' + Math.round(it.p || 0);
     if (seen[k]) continue;
     seen[k] = 1;
     out.push(it);
@@ -937,6 +945,8 @@ function render(){
     gc.textContent = ar(vis.length) + ' عرض';
   }
   revealImgs(grid, 4);
+  demoteNoImg(grid);
+  setTimeout(() => demoteNoImg(grid), 2500);
 }
 grid.addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b) return;
@@ -1090,7 +1100,7 @@ function sttopCard(it){
 }
 function renderStoreTop(){
   const sec = document.getElementById('sttop'); if (!sec || !STTOP.length) return;
-  sec.hidden = false;
+  sec.hidden = !!query || !STTOP.length;
   const cats = [];
   STTOP.forEach(x => { if (x.c && cats.indexOf(x.c) < 0) cats.push(x.c); });
   document.getElementById('sttopcats').innerHTML = ['all'].concat(cats).map(c =>
