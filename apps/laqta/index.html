@@ -457,7 +457,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e"></script>
+<script src="search.js?v=20261210f"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -597,6 +597,7 @@ function accFilter(list, q){
   const out = list.filter(it => !ACCRE.test(normAr(it.t)));
   return out.length >= 4 ? out : list;
 }
+let engineSlots = [], engineIds = [];
 function engineCollect(ids){
   const out = [];
   for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
@@ -617,7 +618,8 @@ function runEngine(q){
   }
   engineTries = 0;
   engineTotal = slots.length;
-  const ids = slots.slice(0, 60);
+  const ids = slots.slice(0, 24);
+  engineSlots = slots; engineIds = ids.slice();
   engineBusy = true;
   /* paint whatever has landed so far instead of waiting for all 60 pages */
   const tick = setInterval(() => {
@@ -629,12 +631,13 @@ function runEngine(q){
     clearInterval(tick);
     if (query !== q) return;
     let out = accFilter(engineCollect(ids), q);
-    const more = slots.slice(60, 180);
+    const more = slots.slice(24, 96);
     const finish = list => { engineItems = list; engineBusy = false; planNote(q); render(); };
     if (out.length < 8 && more.length) {
       LQ.load(more, () => {
         if (query !== q) return;
-        finish(accFilter(engineCollect(ids.concat(more)), q));
+        engineIds = ids.concat(more);
+        finish(accFilter(engineCollect(engineIds), q));
       });
       return;
     }
@@ -831,7 +834,7 @@ function render(){
     return;
   }
   if (!query) { const pn = document.getElementById('plannote'); if (pn) { pn.hidden = true; pn.textContent = ''; } }
-  grid.innerHTML = list.slice(0, shown).map(cardHTML).join('');
+  grid.innerHTML = list.slice(0, query ? 240 : shown).map(cardHTML).join('');
   const mw = document.getElementById('morewrap');
   if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
@@ -947,7 +950,20 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
   document.querySelectorAll('.js-save').forEach(x => x.classList.toggle('on', on));
 }));
 
-document.getElementById('loadmore').addEventListener('click', () => { shown += 40; renderAll(); });
+function loadMoreSearch(){
+  const next = engineSlots.slice(engineIds.length, engineIds.length + 24);
+  if (!next.length) return;
+  engineIds = engineIds.concat(next);
+  LQ.load(next, () => {
+    if (!query) return;
+    engineItems = accFilter(engineCollect(engineIds), engineQ);
+    render();
+  });
+}
+document.getElementById('loadmore').addEventListener('click', () => {
+  if (query && engineSlots.length > engineIds.length) { loadMoreSearch(); return; }
+  shown += 40; renderAll();
+});
 document.querySelectorAll('.tabbar .tab').forEach(t => {
   t.addEventListener('click', e => {
     e.preventDefault();

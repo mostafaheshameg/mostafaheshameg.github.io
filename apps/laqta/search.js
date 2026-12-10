@@ -14,8 +14,8 @@ function ShInit(){
   if(!_t)_t=[];if(!Bt)Bt=[];
   Sh.loading=1;
   try{if(!$n)$n=ShBuild}catch(e){}
-  var a=fetch(ShV("pmap.json")).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
-  var b=fetch(ShV("rows.bin")).then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null});
+  var a=fetch(ShV("pmap.json"),{cache:"force-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  var b=fetch(ShV("rows.bin"),{cache:"force-cache"}).then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null});
   Promise.all([a,b]).then(function(x){
     var pm=x[0],rb=x[1];
     if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores||!rb||rb.byteLength<pm.rows*12)throw 0;
@@ -42,7 +42,7 @@ function ShWord(w){
   if(!Sh.pend[k]){
     Sh.pend[k]=1;
     (Sh.wq[k]=Sh.wq[k]||[]).push(w);
-    fetch(ShV(sh.f)).then(function(r){return r.ok?r.json():null}).then(function(o){
+    fetch(ShV(sh.f),{cache:"force-cache"}).then(function(r){return r.ok?r.json():null}).then(function(o){
       var obj=o||{},ww,i,q=Sh.wq[k]||[];
       for(ww in obj)Sh.words[ww]=ShDecode(obj[ww]);
       /* a word this shard does not carry is empty, never pending for ever */
@@ -349,7 +349,7 @@ function ShLoad(slots,cb){
     };
     var hit=Sh.pages[key];
     if(hit)return finish(hit);
-    fetch(ShV("cp/cp-"+key+".json")).then(function(r){return r.ok?r.json():null}).then(function(o){Sh.pages[key]=o||[];finish(o||[]);}).catch(function(){Sh.pages[key]=[];finish([]);});
+    fetch(ShV("cp/cp-"+key+".json"),{cache:"force-cache"}).then(function(r){return r.ok?r.json():null}).then(function(o){Sh.pages[key]=o||[];finish(o||[]);}).catch(function(){Sh.pages[key]=[];finish([]);});
   });
 }
 function Aq(x){var t=j(x||'');t=t.replace(/(^|\s)(جنيه|جنيهات|جنينه|ج م|egp|le|فقط|سعر|بسعر|بحد|اقصي|اقصي)(\s|$)/g,' ');return t.replace(/\s+/g,' ').trim();}
