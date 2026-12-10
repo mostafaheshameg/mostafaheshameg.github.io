@@ -5,7 +5,10 @@ Reads   apps/laqta/chunks/mp/slots.txt   one "<id>\t<store>" per row, line numbe
 Writes  apps/laqta/chunks/p/<3 chars>.bin        the ids that start with those three characters
         apps/laqta/chunks/p/<4 chars>.bin        a heavy three-character file, split by a fourth
         apps/laqta/chunks/p/split.json           {"split":[...]} the three-character prefixes that
-                                                 are split, so a reader knows to try four characters
+                                                 are split, so a reader knows to try four characters.
+                                                 "rows" is the row count the tree was built from:
+                                                 a reader must refuse the tree when it differs
+                                                 from pmap.rows
 
 A reader takes the first three characters of an id, looks in split.json: if the prefix is there it
 takes four characters instead. Then it fetches chunks/p/<prefix>.bin and finds the id.
@@ -144,7 +147,7 @@ def main():
         with open(p, 'wb') as f:
             f.write(body)
         written += 1
-    sj = json.dumps({'split': sorted(split)}, ensure_ascii=False,
+    sj = json.dumps({'split': sorted(split), 'rows': len(ids)}, ensure_ascii=False,
                     separators=(',', ':')).encode('utf-8')
     sp = os.path.join(args.out, 'split.json')
     if not (os.path.exists(sp) and open(sp, 'rb').read() == sj):

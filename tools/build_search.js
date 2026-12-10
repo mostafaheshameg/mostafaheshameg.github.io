@@ -31,6 +31,20 @@ let plainAdded=0;
   });
 });
 console.log('plain rows added',plainAdded);
+// a store can have no discount shard and still have rows. kenzz (10,457) and mazaya (118) are
+// like that, and every one of their rows was written with store index 0 - "1010sh" - so the page
+// asked for card pages cp-1010sh-147... that never existed and search fell back to the home cards.
+// The stores the catalogue actually uses are appended after the existing ones, so no store that
+// already has an index moves and the next rebuild rewrites only the rows that were wrong.
+(function(){
+  const known=new Set(stores), extra=new Set();
+  deals.forEach(d=>{const s=String(d.s||'');if(s&&!known.has(s))extra.add(s);});
+  try{fs.readFileSync(path.join(UP,'mp','slots.txt'),'utf8').split('\n').forEach(l=>{
+    const t=l.indexOf('\t');if(t<0)return;const s=l.slice(t+1);if(s&&!known.has(s))extra.add(s);});}catch(e){}
+  const add=Array.from(extra).sort();
+  add.forEach(s=>stores.push(s));
+  if(add.length)console.log('stores appended',add.join(','));
+})();
 const sIdx={};stores.forEach((s,i)=>sIdx[s]=i);
 const AUD_CODE={men:0,women:1,kids:2};
 // bumped whenever the row shape changes, so the pipeline rebuilds an index built the old way

@@ -68,6 +68,35 @@ VALID_DAYS = float(os.environ.get('LAQTA_VALID_DAYS', '14'))
 # a store that is broken on its own side stops being verified, so its rows age out faster than
 # the rest: after this many days without a real check they leave the search index and the feed
 STALE_DAYS = {'myfitn': float(os.environ.get('LAQTA_STALE_DAYS_MYFITN', '3'))}
+# a store this runner cannot open keeps its rows out of the validity rule above, so a price that
+# was never re-read stays in the search index and the deals feed forever. apps/laqta/flags.json
+# puts such a store back under the rule without touching the workflow:
+#   {"stale_stores": {"jumia": 3}}   jumia rows leave search and the feed after 3 days unread
+#   {"stale_stores": {"jumia": 0}}   or delete the key: back to how it is today
+# The row itself is never deleted and its product link still opens.
+try:
+    with open(os.path.join(APP, 'flags.json'), encoding='utf-8') as _ff:
+        _FLAGS = json.load(_ff) or {}
+except Exception:
+    _FLAGS = {}
+for _s, _d in ((_FLAGS.get('stale_stores') or {}) if isinstance(_FLAGS, dict) else {}).items():
+    try:
+        _dv = float(_d)
+    except Exception:
+        continue
+    if _dv > 0:
+        STALE_DAYS[str(_s).strip().lower()] = _dv
+        print('flags: %s held to the %g-day validity rule' % (_s, _dv))
+# the same switch for every store at once: {"stale_all_days": 14} holds all 915 stores the
+# runner cannot open to the validity rule, not only the five it can. Nothing is past 7 days
+# today, so switching it on removes no row; it caps how long an unread price can stay in the
+# search results and the deals feed.
+try:
+    STALE_ALL_DAYS = float((_FLAGS or {}).get('stale_all_days') or 0)
+except Exception:
+    STALE_ALL_DAYS = 0.0
+if STALE_ALL_DAYS > 0:
+    print('flags: every store held to the %g-day validity rule' % STALE_ALL_DAYS)
 # stores we can never open again: a dead amazon link is worse than a missing product, so their
 # rows are dropped instead of shown unverified. A price copied from an aggregator (forsadeals,
 # el72ha) is not a price read from the store itself, so it does not keep an amazon row in the
@@ -2267,9 +2296,23 @@ def ingest_incoming(man, chunks, rows):
     inc_lv = 0
     inc_dead = 0
     patches = []
-    for name in sorted(os.listdir(inc_dir)):
-        if not name.endswith('.json'):
-            continue
+    # a correction must win over a batch that came in the same round. Files are applied in a
+    # fixed order: every batch first, then every catfix/fix file, each group by name, so which
+    # write survives is decided by that order and not by how the filesystem listed the
+    # directory. (fix8 lost 218 of its 9575 rows to shop_batch15 before this.)
+    def _inc_rank(n_):
+        try:
+            _h = json.load(open(os.path.join(inc_dir, n_), encoding='utf-8'))
+        except Exception:
+            return 1
+        if isinstance(_h, dict):
+            _m = str(_h.get('mode') or '').strip().lower()
+            _l = str(_h.get('label') or '').strip().lower()
+            if _m == 'catfix' or _l.startswith('catfix') or _l.startswith('fix'):
+                return 2
+        return 1
+    _inc_files = [n for n in os.listdir(inc_dir) if n.endswith('.json')]
+    for name in sorted(_inc_files, key=lambda n_: (_inc_rank(n_), n_)):
         p_ = os.path.join(inc_dir, name)
         try:
             items = json.load(open(p_, encoding='utf-8'))
@@ -2976,6 +3019,73 @@ def publish_guard(prev_total, prev_stores, new_total, new_stores, processed_stor
     if prev_total and elapsed is not None and elapsed < 300 and new_total < prev_total:
         out.append('round finished in %.0fs and lost rows' % elapsed)
     return out
+
+
+class IndexTreeError(RuntimeError):
+    """the id -> row tree could not be built from the index this round wrote."""
+
+
+def build_id_tree(env):
+    """Regenerate apps/laqta/chunks/p from the slots.txt the index just wrote.
+
+    The tree maps a product id to its index row, so it is only valid for the catalogue rows.bin
+    was built from. It is generated in the same round, and the row count it was built from is
+    stamped into split.json: if that disagrees with pmap.rows the round fails instead of
+    publishing a tree that points product links at the wrong rows.
+    """
+    ch = env['LAQTA_UP']
+    slots = os.path.join(ch, 'mp', 'slots.txt')
+    pmap = os.path.join(ch, 'mp', 'pmap.json')
+    out = os.path.join(ch, 'p')
+    try:
+        rr = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build_idmap.py'),
+                             '--slots', slots, '--out', out],
+                            capture_output=True, text=True, timeout=INDEX_TIMEOUT_S, env=env)
+    except Exception as e:
+        raise IndexTreeError('build_idmap.py did not run: %s' % e)
+    print('id tree rc=%s %s %s' % (rr.returncode, (rr.stdout or '').strip()[-300:],
+                                   (rr.stderr or '').strip()[-300:]))
+    if rr.returncode != 0:
+        raise IndexTreeError('build_idmap.py exited %s' % rr.returncode)
+    try:
+        with open(os.path.join(out, 'split.json'), encoding='utf-8') as f:
+            tree_rows = int(json.load(f).get('rows') or 0)
+        with open(pmap, encoding='utf-8') as f:
+            idx_rows = int(json.load(f).get('rows') or 0)
+    except Exception as e:
+        raise IndexTreeError('cannot read the row counts back: %s' % e)
+    if not idx_rows or tree_rows != idx_rows:
+        raise IndexTreeError('id tree built on %s rows, index has %s' % (tree_rows, idx_rows))
+    print('id tree rows %d = index rows %d' % (tree_rows, idx_rows))
+    # acc.bin: the accessory bitset the engine reads for device queries. Same rule as the tree -
+    # built from the rows this round wrote, and its word list comes from the shipped search.js,
+    # so a word that lost its shard exits 1 instead of writing a file that says "no rows".
+    try:
+        ar = subprocess.run(['node', os.path.join(ROOT, 'tools', 'mkacc.mjs'),
+                             '--root', ch, '--engine', os.path.join(APP, 'search.js'),
+                             '--out', os.path.join(ch, 'mp', 'acc.bin')],
+                            capture_output=True, text=True, timeout=INDEX_TIMEOUT_S, env=env)
+    except Exception as e:
+        raise IndexTreeError('mkacc.mjs did not run: %s' % e)
+    print('acc rc=%s %s %s' % (ar.returncode, (ar.stdout or '').strip()[-300:],
+                               (ar.stderr or '').strip()[-300:]))
+    if ar.returncode != 0:
+        raise IndexTreeError('mkacc.mjs exited %s' % ar.returncode)
+    try:
+        line = [l for l in (ar.stdout or '').strip().splitlines() if l.startswith('{')][-1]
+        st = json.loads(line)
+    except Exception as e:
+        raise IndexTreeError('mkacc.mjs printed no status line: %s' % e)
+    if int(st.get('rows') or 0) != idx_rows:
+        raise IndexTreeError('acc.bin built on %s rows, index has %s'
+                             % (st.get('rows'), idx_rows))
+    if st.get('empty'):
+        raise IndexTreeError('acc.bin: words with no shard: %s' % st.get('empty'))
+    if not int(st.get('accRows') or 0):
+        raise IndexTreeError('acc.bin marked no rows')
+    print('acc rows %s (%s) words %s md5 %s' % (st.get('accRows'), st.get('pct'),
+                                                st.get('words'), st.get('md5')))
+    return True
 
 
 def main():
@@ -4034,7 +4144,15 @@ def main():
                                 capture_output=True, text=True, timeout=INDEX_TIMEOUT_S, env=env2)
             print('index rebuild rc=%s %s %s' % (rr.returncode, (rr.stdout or '').strip()[-300:],
                                                 (rr.stderr or '').strip()[-300:]))
-            return rr.returncode == 0
+            if rr.returncode != 0:
+                return False
+            # the id -> row tree is written here, in the same round, right after rows.bin. A tree
+            # built from an older catalogue sends a product link to the wrong row, so this is not
+            # a deferral: if it cannot be built on the rows this round wrote, the round fails and
+            # nothing is published.
+            return build_id_tree(env2)
+        except IndexTreeError:
+            raise
         except Exception as e:
             print('index rebuild failed:', e)
             return False
@@ -4050,7 +4168,12 @@ def main():
                   % (len(lite_b), sum(lite_b.values()), lite_k))
         if vstate.get('_index_pending'):
             left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
-            if left_s >= INDEX_MIN_LEFT_S and rebuild_index():
+            try:
+                _rb = left_s >= INDEX_MIN_LEFT_S and rebuild_index()
+            except IndexTreeError as e:
+                print('STOP: id tree not built -', e)
+                sys.exit(1)
+            if _rb:
                 vstate.pop('_index_pending', None)
                 json.dump(vstate, open(state_path, 'w', encoding='utf-8'))
                 json.dump({'at': now_iso(), 'changed': 0, 'removed': 0, 'total': man.get('total'),
@@ -4198,11 +4321,11 @@ def main():
     nv_checked = 0
     for fn_, d_ in chunks.items():
         for r_ in d_:
-            if r_.get('s') not in DIRECT and r_.get('s') not in STALE_DAYS:
+            if r_.get('s') not in DIRECT and r_.get('s') not in STALE_DAYS and not STALE_ALL_DAYS:
                 continue
             nv_checked += 1
             lv_ = parse_ts(r_.get('last_verified'))
-            _vd = STALE_DAYS.get(r_.get('s'), VALID_DAYS)
+            _vd = STALE_DAYS.get(r_.get('s'), STALE_ALL_DAYS or VALID_DAYS)
             old_ = lv_ is None or (nv_now - lv_).total_seconds() > _vd * 86400.0
             if old_:
                 nv_n += 1
@@ -5283,7 +5406,11 @@ def main():
             print('index rebuild deferred: only %ds left in the job' % int(left_s))
             idx_ok = False
         else:
-            idx_ok = rebuild_index()
+            try:
+                idx_ok = rebuild_index()
+            except IndexTreeError as e:
+                print('STOP: id tree not built -', e)
+                sys.exit(1)
         if idx_ok:
             vstate.pop('_index_pending', None)
         else:
