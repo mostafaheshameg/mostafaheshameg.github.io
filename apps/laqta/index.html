@@ -513,7 +513,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e53"></script>
+<script src="search.js?v=20261210e54"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1624,6 +1624,23 @@ function openProduct(id){
     el.className = 'pupdnote' + (old ? ' warn' : '');
   })();
   /* the button only ever points at the product itself; a store home page is not a buy link */
+  /* every post should land on a page in the app: the share sheet carries the product's own
+     /p/<id>/ page, which is the one URL that has its title, price and picture in the preview */
+  if (!document.getElementById('pshare')) {
+    const sb = document.createElement('button');
+    sb.id = 'pshare'; sb.type = 'button'; sb.className = 'btn alt';
+    sb.textContent = 'شارك العرض';
+    sb.onclick = function () {
+      const id = curId || (curItem && curItem.id) || '';
+      const u = 'https://mostafaheshameg.github.io/apps/laqta/p/' + id + '/';
+      const t = curItem ? (curItem.t || 'عرض') : 'عرض';
+      const txt = curItem && curItem.o ? (money(curItem.p) + ' ج.م بدل ' + money(curItem.o) + ' ج.م') : '';
+      if (navigator.share) { try { navigator.share({ title: t + ' — لقطة', text: txt, url: u }).catch(function () {}); } catch (e) {} return; }
+      try { navigator.clipboard.writeText(u); noteLine('اتنسخ لينك العرض'); } catch (e) { noteLine(u); }
+    };
+    const host0 = document.querySelector('#pview .js-buy') || document.querySelector('.js-buy');
+    if (host0 && host0.parentElement) host0.parentElement.appendChild(sb);
+  }
   if (!document.getElementById('pbuynote')) {
     const nb = document.createElement('div'); nb.id = 'pbuynote'; nb.className = 'buynote'; nb.hidden = true;
     const host = document.querySelector('#pview .js-buy') || document.querySelector('.js-buy');
@@ -2002,7 +2019,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e53"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e54"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
