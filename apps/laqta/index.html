@@ -492,14 +492,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210b1"></script>
+<script src="search.js?v=20261210b2"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v48';
+const APPV = 'v49';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -908,22 +908,19 @@ function dedupe(list){
 }
 /* the brand the user named comes first; say where the rest stops being it */
 function cardsHTML(vis){
-  if (!query || sortSet) return vis.map(cardHTML).join('');
-  let nEx = 0;
-  for (let i = 0; i < vis.length; i++) if (vis[i].ex) nEx++;
-  if (!nEx || nEx >= vis.length) return vis.map(cardHTML).join('');
+  if (!query || sortSet || !engineExactSet || !engineExactN) return vis.map(cardHTML).join('');
   const out = []; let put = 0, seen = 0;
   for (let i = 0; i < vis.length; i++) {
-    if (!put && seen && !vis[i].ex) { out.push(dividerHTML(nEx)); put = 1; }
-    if (vis[i].ex) seen++;
+    if (!put && seen && !engineExactSet[vis[i].id]) { out.push(dividerHTML()); put = 1; }
+    if (engineExactSet[vis[i].id]) seen++;
     out.push(cardHTML(vis[i]));
   }
   return out.join('');
 }
-function dividerHTML(nEx){
+function dividerHTML(){
   return '<div class="sep" style="grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:16px 2px 4px;font-size:11.5px;color:#9aa3ad;direction:rtl">' +
     '<span style="flex:1;height:1px;background:#2a3038"></span>' +
-    '<span>' + ar(nEx) + ' كارت مطابق لـ«' + query + '» · الباقي مش مطابق</span>' +
+    '<span>' + ar(engineExactN) + ' كارت مطابق لـ«' + query + '» · الباقي مش مطابق</span>' +
     '<span style="flex:1;height:1px;background:#2a3038"></span></div>';
 }
 function render(){
