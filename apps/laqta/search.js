@@ -895,6 +895,46 @@ function ShQ(q, mode, store) {
   plan.loaded = (Sh.exQ !== undefined && plan.q === Sh.exQ) ? ShLoaded : 0;
   var out = [];
   for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][1]);
+  /* the words of a query do not always meet in one title ("طاولة سفرة 6 افراد" against 307
+     tables and 10 "افراد"), and an empty page is the worst answer we can give. Only when the
+     page really came out empty, and only with no price filter to preserve, drop the word whose
+     removal leaves the most results and answer with those, marked as near results. */
+  if (!out.length && !Sh.strictTry && !p.min && !p.max && !p.t && groups.length > 1) {
+    var sbestN = 0, sdrop = [], sk2, sk3, sk4, sgg, smm, sn;
+    for (sk2 = 0; sk2 < groups.length; sk2++) {
+      sgg = groups.slice(0, sk2).concat(groups.slice(sk2 + 1));
+      smm = QMatch(sgg); sn = smm ? Object.keys(smm).length : 0;
+      if (sn > sbestN) { sbestN = sn; sdrop = [sk2]; }
+    }
+    /* one word is often not enough: "طاولة سفرة 6 افراد" needs two gone before anything is left */
+    if (!sbestN) {
+      for (sk2 = 0; sk2 < groups.length; sk2++) for (sk3 = sk2 + 1; sk3 < groups.length; sk3++) {
+        sgg = [];
+        for (sk4 = 0; sk4 < groups.length; sk4++) if (sk4 !== sk2 && sk4 !== sk3) sgg.push(groups[sk4]);
+        if (!sgg.length) continue;
+        smm = QMatch(sgg); sn = smm ? Object.keys(smm).length : 0;
+        if (sn > sbestN) { sbestN = sn; sdrop = [sk2, sk3]; }
+      }
+    }
+    if (sdrop.length) {
+      var sdropW = {}, sdi;
+      for (sdi = 0; sdi < sdrop.length; sdi++) sdropW[groups[sdrop[sdi]][0]] = 1;
+      var nq = [], nk;
+      for (nk = 0; nk < (g.tk || []).length; nk++) if (!sdropW[g.tk[nk]]) nq.push(g.tk[nk]);
+      var sub = null;
+      if (nq.length) {
+        Sh.strictTry = 1;
+        try { sub = ShQ(nq.join(" "), mode, store); } catch (e) { sub = null; }
+        Sh.strictTry = 0;
+      }
+      Sh.plan = plan;
+      if (sub && sub.length) {
+        plan.n = sub.length; plan.total = sub.length; plan.near = 1; plan.widened = 0;
+        plan.note = 'مفيش نتايج مطابقة — دي أقرب نتايج';
+        out = sub;
+      }
+    }
+  }
   try { window.__shLast = { q: q, w: g.tk.join("|"), words: g.tk.length, n: out.length, band: plan.band, widened: plan.widened }; } catch (e) {}
   return out;
 }
