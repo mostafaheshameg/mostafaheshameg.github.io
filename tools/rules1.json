@@ -1,0 +1,83 @@
+{
+ "mode": "classifier_rules",
+ "label": "rules1",
+ "built_against": "catalogue 2026-12-10T11:26",
+ "why": "permanent guards so today's fixes cannot regress on a rebuild or a new batch",
+ "must_exclude": [
+  {
+   "name": "pet food brands",
+   "pattern": "science plan|hairball|royal canin|hill'?s|purina|whiskas|felix|pedigree|cat food|dog food",
+   "why": "'coat' inside 'Perfect Coat' (pet food) matched a garment rule and would have moved cat food to fashion"
+  },
+  {
+   "name": "diapers",
+   "pattern": "diaper|nappy|حفاض|pampers|molfix|bebem|babyjoy|huggies",
+   "why": "'Diaper Pants' matched 'pants' and would have moved diapers out of grocery"
+  },
+  {
+   "name": "corset / Michael Kors / Corsair",
+   "pattern": "كورسيه|كورسير|مايكل كورس|michael kors|corsair",
+   "why": "'كورس' (course) matched inside these words and flagged 190+ correct rows"
+  },
+  {
+   "name": "Arabic substring traps",
+   "pattern": "سماعة (contains ساعة), برواز vs براويز, ليد vs ليديز",
+   "why": "any Arabic keyword must use Arabic letter boundaries, not plain substring search"
+  },
+  {
+   "name": "sportswear in sports",
+   "pattern": "jersey|training|running|dri-?fit|track ?suit|tricot|leggings for gym|رياضى|رياضي|جودو|كاراتيه|سباحة|flotation|life ?jacket",
+   "why": "moving clothes out of sports measured 72% precision - below the 80% bar. Sports keeps its sportswear."
+  },
+  {
+   "name": "laptop bags",
+   "pattern": "laptop (back)?pack|laptop sleeve|macbook (case|sleeve)",
+   "why": "RIVACASE and KIPLING laptop bags stay in electronics; the parent ruled them a grey area, not a leak"
+  }
+ ],
+ "must_apply": [
+  {
+   "name": "adult LEGO",
+   "pattern": "18\\+",
+   "action": "home",
+   "why": "adult LEGO sets are display models; no toys category exists"
+  },
+  {
+   "name": "clothes in grocery",
+   "pattern": "garment words",
+   "action": "fashion, or kids when the title says girls/boys/kids/baby",
+   "why": "grocery receiving clothes is the most visible leak; 96% precision on a fresh sample"
+  },
+  {
+   "name": "cleaning and personal care",
+   "pattern": "toothpaste|deodorant|shampoo|soap|tissue|sanitary|dishwash|cleaner|detergent",
+   "action": "grocery",
+   "why": "parent's category definition: these belong in the supermarket, not in beauty"
+  },
+  {
+   "name": "pet food",
+   "pattern": "cat|dog food",
+   "action": "grocery",
+   "why": "parent decision: people buy pet food with the groceries"
+  },
+  {
+   "name": "pet accessories",
+   "pattern": "litter|leash|harness|collar with bell|scratching post|pet bed|dog bowl|cat tree",
+   "action": "pets",
+   "why": "parent decision when the pets category was added"
+  },
+  {
+   "name": "car parts",
+   "pattern": "original for <car brand>|wing mirror|tail lamp|brake pad|radiator|spark plug",
+   "action": "auto",
+   "why": "1,065 rows were sitting in fashion"
+  }
+ ],
+ "measured_today": {
+  "store_signal_games_and_coffee": "97.5% on a fresh 40-row sample (1,009 rows)",
+  "clothes_in_grocery": "96% on a fresh 25-row sample (105 rows)",
+  "clothes_in_sports": "72% - rejected, not shipped",
+  "auto": "100% on a 20-row sample (775 rows)",
+  "pets": "95% on a 20-row sample after fixing 'chewing'"
+ }
+}
