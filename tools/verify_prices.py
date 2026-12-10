@@ -2202,6 +2202,54 @@ def hist_proves(rid, o_v):
     return (max(ts) - min(ts)).days >= HIST_REAL_MIN_SPAN
 
 
+CATFIX_MOVED = [0]
+
+
+def relocate_stray(man, chunks, rows):
+    """Move every row into the shard named after its own category.
+
+    A catfix moves the row in the same pass it rewrites c, but a correction written straight
+    into the chunk files leaves the row sitting in the shard named after its OLD category, and
+    a section page reads a shard by its name - so the row keeps showing in the section it was
+    moved out of. build_search.js reads the row's own c (line 69), so the search index and the
+    section pages can disagree about the same row until it physically moves.
+    """
+    files = set()
+    moved = 0
+    for fn_ in list(chunks):
+        m_ = re.match(r'^c-([a-z]+)-\d+\.json$', fn_)
+        if not m_:
+            continue
+        cat_ = m_.group(1)
+        keep = []
+        for r_ in chunks[fn_]:
+            c_ = str(r_.get('c') or '').strip().lower()
+            if not c_ or c_ == cat_ or c_ not in CATS:
+                keep.append(r_)
+                continue
+            cand_ = [c['f'] for c in man['chunks'] if str(c.get('f', '')).startswith('c-%s-' % c_)]
+            if not cand_:
+                cand_ = ['c-%s-0.json' % c_]
+            tgt = min(cand_, key=lambda f: len(chunks.get(f, [])))
+            if tgt == fn_:
+                keep.append(r_)
+                continue
+            if tgt not in chunks:
+                chunks[tgt] = []
+                if not any(str(c.get('f')) == tgt for c in man['chunks']):
+                    man['chunks'].append({'f': tgt})
+            chunks[tgt].append(r_)
+            rid_ = r_.get('id')
+            if rid_ in rows:
+                rows[rid_] = (tgt, r_)
+            files.add(tgt)
+            moved += 1
+        if len(keep) != len(chunks[fn_]):
+            chunks[fn_] = keep
+            files.add(fn_)
+    return files, moved
+
+
 def ingest_incoming(man, chunks, rows):
     """Rows another reader produced for us land in apps/laqta/incoming/*.json.
 
@@ -2320,6 +2368,9 @@ def ingest_incoming(man, chunks, rows):
                 moved['%s>%s' % (old_ or '-', c_)] += 1
             if moved:
                 man.setdefault('counts', {}).setdefault(label, {})[name] = dict(sorted(moved.items()))
+                # a category that moved is an index change: rows.bin carries a category code per
+                # row, so without this the index keeps serving the old section forever
+                CATFIX_MOVED[0] += sum(moved.values())
             os.remove(p_)
             print('incoming: catfix %s moved %d rows %s; %d already right, %d ids not in the catalogue'
                   % (name, sum(moved.values()), dict(sorted(moved.items())), same, miss))
@@ -2995,6 +3046,12 @@ def main():
         print('source restore: %d held rows tried, %d still held' % (_tried, len(_hold)))
     incoming_files, incoming_rows, incoming_ok, incoming_lv, incoming_dead = ingest_incoming(
         man, chunks, rows)
+    # a row whose c disagrees with its file name shows in the section it was moved out of, so
+    # repair the shard placement every round; a round with no stray row writes nothing
+    stray_files, stray_moved = relocate_stray(man, chunks, rows)
+    if stray_moved:
+        print('category shards repaired: %d rows moved across %d files'
+              % (stray_moved, len(stray_files)))
     loaded = len(rows)
     # a code-gated price is not a price anyone sees: rows of a store in PROMO_CODES move their
     # code price into promo_price and keep the store's normal price in p, with no discount claim
@@ -4266,6 +4323,7 @@ def main():
     touched |= v_touched
     touched |= lv_touched
     touched |= incoming_files
+    touched |= stray_files
     for fn in touched:
         json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
                   ensure_ascii=False, separators=(',', ':'))
@@ -5207,7 +5265,8 @@ def main():
     # serve an old price and the app never sees a half-written index. The pair the manifest
     # pointed at before is kept, so nothing that still holds the old name gets a 404.
     idx_ok = None
-    if (changes or removals or disc_guard_gone or incoming_rows or vstate.get('_index_pending')
+    if (changes or removals or disc_guard_gone or incoming_rows or stray_moved or CATFIX_MOVED[0]
+            or vstate.get('_index_pending')
             or (man['counts'].get('search') or {}).get('rev') != INDEX_REV):
         left_s = cache['job_t0'] + JOB_BUDGET_MIN * 60 - time.time()
         if left_s < INDEX_MIN_LEFT_S:
