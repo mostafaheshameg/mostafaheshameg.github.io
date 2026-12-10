@@ -268,6 +268,7 @@ a{color:inherit;text-decoration:none}
 .fitbanner .fss{font-size:11.5px;font-weight:600;color:var(--ink-3);margin-top:2px}
 .fitbanner .fgo{font-size:20px;color:var(--ink-3);line-height:1;flex:none}
 .more-wrap{display:flex;justify-content:center;padding:12px 0 0}
+.more-wrap[hidden]{display:none}
 .more-wrap button{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface);
   border:1px solid var(--line);border-radius:var(--r-md);padding:11px 24px;cursor:pointer}
 .more-wrap button:active{transform:scale(.98)}
@@ -969,6 +970,7 @@ document.getElementById('loadmore').addEventListener('click', () => {
     LQ.load(next, () => {
       if (!query) return;
       engineItems = accFilter(engineCollect(engineAll.slice(0, engineLoaded)), query);
+      shown += 40;
       render();
     });
     return;
