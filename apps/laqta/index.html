@@ -504,7 +504,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e13"></script>
+<script src="search.js?v=20261210e14"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -640,7 +640,7 @@ function runBrowse(){
   engineFailed = false;
   brTries = 0;
   if (brKey !== key) brItems = [];
-  const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 2000) : slots;
+  const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 200) : slots;
   brSlots = ordered;
   brTotal = ordered.length; brBusy = true; brKey = key;
   const ids = ordered.slice(0, 60);
