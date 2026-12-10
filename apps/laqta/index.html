@@ -93,6 +93,10 @@ a{color:inherit;text-decoration:none}
 .sec-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
 .sec-h h2{font-size:17px;font-weight:800;letter-spacing:-.2px;margin:0}
 .sec-h .sub{font-size:11.5px;color:var(--ink-3);font-weight:600}
+.storechip{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font:600 11.5px 'Cairo',sans-serif;color:var(--ink-2);direction:rtl}
+.storechip b{font-weight:800;color:var(--ink)}
+.storechip button{margin-inline-start:auto;border:0;background:var(--surface);color:var(--brand);font:800 11px 'Cairo',sans-serif;padding:5px 10px;border-radius:9px;cursor:pointer}
+#newver{position:fixed;inset-inline:12px;bottom:70px;z-index:70;display:flex;align-items:center;justify-content:center;padding:11px 14px;border-radius:14px;border:0;background:var(--brand);color:#fff;font:800 12.5px 'Cairo',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);direction:rtl;width:calc(100% - 24px);cursor:pointer}
 .sec-h .more{margin-inline-start:auto;font-size:12.5px;font-weight:700;color:var(--brand);display:inline-flex;align-items:center;gap:3px}
 .sec-h .more svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -369,6 +373,7 @@ a{color:inherit;text-decoration:none}
       </a>
     </div>
     <div class="plannote" id="plannote" hidden></div>
+    <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><button type="button" id="storechipclear">امسح الفلتر</button></div>
 <div class="grid" id="grid"></div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
@@ -492,14 +497,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210d3"></script>
+<script src="search.js?v=20261210d4"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v46';
+const APPV = 'v50';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -976,7 +981,27 @@ function dividerHTML(){
     '<span>' + ar(engineExactN) + ' كارت مطابق لـ«' + query + '» · الباقي مش مطابق</span>' +
     '<span style="flex:1;height:1px;background:#2a3038"></span></div>';
 }
+function storeName(id){
+  const s = STORES.find(x => x.id === id);
+  return (s && (s.sn || s.n)) || id;
+}
+/* a filter the user cannot see is the worst kind: whatever put it there (a tap, an old
+   saved preference, a link), say it in words and give a way out of it */
+function paintStoreChip(){
+  const el = document.getElementById('storechip'); if (!el) return;
+  const on = activeStore !== 'all';
+  el.hidden = !on;
+  if (!on) return;
+  const sub = document.getElementById('storechipsub');
+  if (sub) sub.innerHTML = 'بتشوف نتايج <b>' + storeName(activeStore) + '</b> بس' + (query ? ' في «' + query + '»' : '');
+}
+function clearStoreFilter(){
+  activeStore = 'all'; shown = 40;
+  try { localStorage.removeItem('laqta.store'); } catch (e) {}
+  paintStores(); syncUrl(); renderAll();
+}
 function render(){
+  paintStoreChip();
   let list;
   if (query) {
     if (engineQ !== query) runEngine(query);
@@ -1020,7 +1045,9 @@ function render(){
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
      cards on screen with what the query can still give, not with what is loaded */
   if (mw) mw.hidden = query ? !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000)) : (list.length <= shown);
-  emptyEl.textContent = 'مفيش نتايج بالاسم ده';
+  emptyEl.textContent = (query && activeStore !== 'all')
+    ? ('مفيش نتايج لـ«' + query + '» عند المتجر ده')
+    : 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
   const gc = document.getElementById('gridcount');
   if (query && engineBusy && !engineTotal) { gc.textContent = 'بندوّر…'; }
@@ -1034,8 +1061,12 @@ function render(){
       grid.insertAdjacentHTML('beforeend',
         '<div class="endnote" style="grid-column:1/-1;text-align:center;margin:18px 0 6px;font-size:12px;color:#9aa3ad;direction:rtl">دي كل النتايج</div>');
     }
-    gc.textContent = 'معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة') +
-      (nst ? ' · ' + ar(nst) + ' متجر' : '');
+    /* with a store filter on, the index total belongs to the whole catalogue: counting it
+       here said «٠ من ٢٬١١٩» while the grid was empty on purpose */
+    gc.textContent = activeStore !== 'all'
+      ? ('معروض ' + ar(vis.length) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
+      : ('معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة') +
+        (nst ? ' · ' + ar(nst) + ' متجر' : ''));
     /* a button that can only do nothing is worse than no button: once the search has no
        pages left, every «عرض المزيد» on the screen goes away */
     if (!morePossible) ['morewrap', 'sttopmorewrap', 'cheapmorewrap'].forEach(id => {
@@ -1161,6 +1192,34 @@ function closeProduct(){
   document.body.style.overflow = '';
 }
 document.getElementById('pback').addEventListener('click', closeProduct);
+/* a deploy can land while the tab is open. say it once per version, never mid-scroll and
+   never on top of an open product page */
+let lastScrollT = 0;
+window.addEventListener('scroll', () => { lastScrollT = Date.now(); }, { passive: true });
+function showNewVer(v){
+  try { if (localStorage.getItem('laqta.newver') === v) return; localStorage.setItem('laqta.newver', v); } catch (e) {}
+  const b = document.createElement('button');
+  b.id = 'newver'; b.type = 'button';
+  b.textContent = 'فيه نسخة جديدة من لقطة، دوس للتحديث';
+  b.addEventListener('click', () => { try { b.remove(); } catch (e) {} location.reload(); });
+  document.body.appendChild(b);
+  setTimeout(() => { try { b.remove(); } catch (e) {} }, 15000);
+}
+function checkNewVer(){
+  if (document.visibilityState !== 'visible') return;
+  if (Date.now() - lastScrollT < 3000) return;
+  const pv = document.getElementById('pview');
+  if (pv && pv.classList.contains('open')) return;
+  if (document.getElementById('newver')) return;
+  fetch('./?vv=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const m = /const APPV\s*=\s*'([^']+)'/.exec(t || '');
+    if (m && m[1] && m[1] !== APPV) showNewVer(m[1]);
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', checkNewVer);
+document.getElementById('storechip').addEventListener('click', e => {
+  if (e.target.closest('#storechipclear')) clearStoreFilter();
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProduct(); });
 document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', () => {
   const it = curItem; if (!it) return;
