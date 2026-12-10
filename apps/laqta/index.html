@@ -504,7 +504,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e16"></script>
+<script src="search.js?v=20261210e17"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1388,6 +1388,11 @@ function openProduct(id){
      and store card a dead tap with no error anywhere */
   const it = LQ_PD[id] || DATA.items.find(x => x.id === id) || (CHEAP.items || []).find(x => x.id === id)
     || engineItems.find(x => x.id === id) || brItems.find(x => x.id === id)
+    || (function () {   /* a store-offers card carries its buy link in stores-top.json:
+                           without this the 918 cards opened a sheet with no way to buy */
+         const st = (typeof STTOP !== 'undefined' ? STTOP : []).find(x => x.id === id);
+         return st ? sttopCard(st) : null;
+       })()
     || (window.LQ && LQ.deal ? (function () {
          /* LQ.deal() takes a row number, not a product id: asking it for an id always
             came back empty, which is why every browse-only card was a dead tap */
@@ -1577,7 +1582,7 @@ const STORE_BY_ID = Object.create(null);
 function sttopCard(it){
   const st = STORE_BY_ID[it.s] || {};
   return {id: it.id, t: it.t || '', p: it.p, o: it.o || null, img: it.img || '',
-          s: it.s, sn: st.sn || it.s, sc: st.c || '#334155', c: it.c || ''};
+          s: it.s, sn: st.sn || it.s, sc: st.c || '#334155', c: it.c || '', u: it.u || ''};
 }
 function renderStoreTop(){
   const sec = document.getElementById('sttop'); if (!sec || !STTOP.length) return;
