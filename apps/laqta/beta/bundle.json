@@ -1,1 +1,1 @@
-{"file": "app.sh.225a04f0.js", "md5": "977679a4c0bc5a769fd9ed534a19ad40", "added": "2026-12-10 01:08", "note": "shard bundle + dominant-category ranking: rows outside the dominant category sort after it (main 2026-12-10 01:07)"}
+{"file": "app.beta.js (search plan)", "md5": "abb95a8e9f4041dc8530bd662f1d6427", "added": "2026-12-10 03:15", "note": "query plan: type+brand+budget, price band +-50/+-100 with widening, sort (relevance / biggest discount / cheapest), accessory filter, shard row fix (slot = row*3+pos)"}

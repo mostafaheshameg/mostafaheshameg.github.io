@@ -406,6 +406,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
+<script src="search.js"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 function boot(){
@@ -487,16 +488,46 @@ storebar.addEventListener('click', e => {
   paintStores(); render();
 });
 
+/* ---- real catalogue search: the shard engine from the beta bundle ---- */
+const STORE_BY_NAME = Object.create(null);
+(DATA.stores || []).forEach(st => { STORE_BY_NAME[st.sn || st.n || st.id] = {id: st.id, c: st.c || '#334155', u: st.u || ''}; });
+let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0;
+function engineBoot(){ if (window.LQ && !LQ.ready()) { LQ.root('../chunks'); LQ.init(); } }
+function toCard(d){
+  const st = STORE_BY_NAME[d.s] || {};
+  return {id: d.id, t: d.t || '', p: d.p, o: d.o || null, img: d.img || '',
+          s: st.id || d.s, sn: d.s || '', sc: st.c || '#334155', c: d.c || '', u: st.u || ''};
+}
+function runEngine(q){
+  if (!window.LQ) return;
+  engineQ = q;
+  const slots = LQ.search(q);
+  if (slots === null) {
+    engineBusy = true;
+    if (engineTries++ < 80) setTimeout(() => { if (query === q) runEngine(q); }, 200);
+    return;
+  }
+  engineTries = 0;
+  const ids = slots.slice(0, 120);
+  LQ.load(ids, () => {
+    if (query !== q) return;
+    const out = [];
+    for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
+    engineItems = out; engineBusy = false; render();
+  });
+}
+
 const grid = document.getElementById('grid');
 let query = '';
 let shown = 40;
+document.getElementById('q').addEventListener('focus', engineBoot);
 document.getElementById('q').addEventListener('input', e => { query = e.target.value.trim(); shown = 40; render(); });
 
 function cardHTML(it){
-  const off = Math.round((1 - it.p/it.o) * 100);
+  const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
   return '<button class="card" data-id="' + it.id + '">' +
     '<div class="thumb">' +
-      '<span class="badge">' + ar(off) + '٪</span>' +
+      (off ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
       '<img src="' + it.img + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ' +
         'onerror="this.closest(\'.thumb\').classList.add(\'noimg\');this.style.visibility=\'hidden\'">' +
     '</div>' +
@@ -504,22 +535,37 @@ function cardHTML(it){
       '<div class="ctitle">' + it.t + '</div>' +
       '<div class="prow">' +
         '<div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
-        '<div class="old">' + money(it.o) + '</div>' +
+        (it.o ? '<div class="old">' + money(it.o) + '</div>' : '') +
       '</div>' +
       '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i>' + it.sn + '</div>' +
     '</div>' +
   '</button>';
 }
 function render(){
-  const list = DATA.items.filter(it =>
-    (activeCat === 'all' || it.c === activeCat) &&
-    (activeStore === 'all' || it.s === activeStore) &&
-    (!query || it.t.toLowerCase().includes(query.toLowerCase()))
-  ).sort((a,b) => (1-a.p/a.o) - (1-b.p/b.o));
+  let list;
+  if (query) {
+    if (engineQ !== query) runEngine(query);
+    list = engineItems.filter(it => activeStore === 'all' || it.s === activeStore);
+  } else {
+    list = DATA.items.filter(it =>
+      (activeCat === 'all' || it.c === activeCat) &&
+      (activeStore === 'all' || it.s === activeStore)
+    ).sort((a,b) => (1-a.p/a.o) - (1-b.p/b.o));
+  }
+  const emptyEl = document.getElementById('empty');
+  if (query && engineBusy && !list.length) {
+    grid.innerHTML = '';
+    emptyEl.hidden = false;
+    emptyEl.textContent = 'بندوّر في الكتالوج…';
+    document.getElementById('gridcount').textContent = '';
+    document.getElementById('morewrap').hidden = true;
+    return;
+  }
   grid.innerHTML = list.slice(0, shown).map(cardHTML).join('');
   const mw = document.getElementById('morewrap');
   if (mw) mw.hidden = list.length <= shown;
-  document.getElementById('empty').hidden = list.length > 0;
+  emptyEl.textContent = 'مفيش نتايج بالاسم ده';
+  emptyEl.hidden = list.length > 0;
   document.getElementById('gridcount').textContent = ar(list.length) + ' عرض';
   grid.querySelectorAll('img').forEach(img => {
     if (img.complete) img.classList.add('rd');
@@ -538,8 +584,8 @@ document.getElementById('footupd').textContent = dateAr(DATA.updated);
 const pv = document.getElementById('pview');
 const cta = document.getElementById('pcta');
 function openProduct(id){
-  const it = DATA.items.find(x => x.id === id); if (!it) return;
-  const off = Math.round((1 - it.p/it.o) * 100);
+  const it = DATA.items.find(x => x.id === id) || engineItems.find(x => x.id === id); if (!it) return;
+  const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
   const pi = document.getElementById('pimg');
   pi.parentElement.classList.remove('noimg');
   pi.onerror = () => { pi.parentElement.classList.add('noimg'); pi.removeAttribute('src'); };
@@ -547,7 +593,7 @@ function openProduct(id){
   pi.src = it.img;
   document.getElementById('ptitle').textContent = it.t;
   document.getElementById('pchips').innerHTML =
-    '<span class="chip deal">خصم ' + ar(off) + '٪</span>' +
+    (off ? '<span class="chip deal">خصم ' + ar(off) + '٪</span>' : '') +
     '<span class="chip ok">متوفر دلوقتي</span>' +
     '<span class="chip">السعر من المتجر نفسه</span>';
   const logo = document.getElementById('plogo');
@@ -558,12 +604,13 @@ function openProduct(id){
   logo.style.color = (0.299*rr + 0.587*gg + 0.114*bb) > 165 ? '#0E1726' : '#fff';
   document.getElementById('pstore').textContent = it.sn;
   document.getElementById('pprice').innerHTML = money(it.p) + '<small>ج.م</small>';
-  document.getElementById('pold').textContent = money(it.o);
-  document.getElementById('pwas').textContent = money(it.o) + ' ج.م';
-  document.querySelector('#psaveamt span').textContent = 'توفير ' + money(it.o - it.p) + ' ج.م';
+  document.getElementById('pold').textContent = it.o ? money(it.o) : '';
+  document.getElementById('pwas').textContent = it.o ? money(it.o) + ' ج.م' : '—';
+  document.querySelector('#psaveamt span').textContent = it.o ? 'توفير ' + money(it.o - it.p) + ' ج.م' : '';
   document.getElementById('pcat').textContent = CATNAME[it.c] || it.c;
   document.getElementById('pupd').textContent = dateAr(DATA.updated);
-  document.querySelectorAll('.js-buy').forEach(a => { a.href = it.u || '#'; });
+  const buyUrl = it.u || (STORE_BY_NAME[it.sn] || {}).u || '';
+  document.querySelectorAll('.js-buy').forEach(a => { a.href = buyUrl || '#'; a.style.display = buyUrl ? '' : 'none'; });
   document.querySelectorAll('.js-buytx').forEach(s => { s.textContent = 'اشتري من ' + it.sn; });
   pv.classList.add('open'); pv.setAttribute('aria-hidden','false');
   requestAnimationFrame(() => cta.classList.add('show'));
