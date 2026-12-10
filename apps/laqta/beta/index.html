@@ -303,6 +303,7 @@ a{color:inherit;text-decoration:none}
 </header>
 
 <nav class="catbar" id="catbar" aria-label="الأقسام"></nav>
+<nav class="catbar" id="storebar" aria-label="المتاجر"></nav>
 <div class="meta-line"><span id="meta"></span></div>
 
 <main class="wrap">
@@ -394,6 +395,15 @@ a{color:inherit;text-decoration:none}
     </div>
   </div>
 
+</section>
+
+<section class="pview" id="fit" aria-hidden="true">
+  <div class="pbar">
+    <button class="sq" id="fitback" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
+    <div class="ttl">نسّق لي طقم</div>
+    <span style="width:36px;flex:none"></span>
+  </div>
+  <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
 <script>
@@ -622,14 +632,7 @@ window.addEventListener('message', e => { if (e.data && e.data.fit === 'close') 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFit(); });
 </script>
 
-<section class="pview" id="fit" aria-hidden="true">
-  <div class="pbar">
-    <button class="sq" id="fitback" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
-    <div class="ttl">نسّق لي طقم</div>
-    <span style="width:36px;flex:none"></span>
-  </div>
-  <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
-</section>
+
 
 </body>
 </html>
