@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e42"></script>
+<script src="search.js?v=20261210e43"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -942,6 +942,25 @@ function setBandsFrom(sample){
     paintSort();
   });
 }
+function setBandsFromPrices(ps){
+  ps = (ps || []).filter(x => isFinite(x) && x > 0).map(Number).sort((a, b) => a - b);
+  if (ps.length < 40) return;
+  const q = f => ps[Math.min(ps.length - 1, Math.max(0, Math.round((ps.length - 1) * f)))];
+  const uniq = [...new Set([niceEdge(q(0.2)), niceEdge(q(0.4)), niceEdge(q(0.6)), niceEdge(q(0.8))])].filter(x => x > 0);
+  if (uniq.length < 3) return;
+  const next = [['all', 'كل الأسعار', 0, 1e9]];
+  let lo = 0;
+  uniq.forEach((hi, i) => {
+    next.push(['b' + (i + 1), (lo ? money(lo) + '–' + money(hi) : 'حتى ' + money(hi)), lo, hi]);
+    lo = hi;
+  });
+  next.push(['b' + (uniq.length + 1), 'أكتر من ' + money(lo), lo, 1e9]);
+  const sig = next.map(b => b[1]).join('|');
+  if (BANDS.map(b => b[1]).join('|') === sig) return;
+  BANDS = next;
+  if (!BANDS.some(b => b[0] === band)) band = 'all';
+  paintSort();
+}
 function minOf(id){ const s = CHEAP.stores && CHEAP.stores[id]; return (s && s.min) ? s.min : null; }
 function catMin(id){ const c = CHEAP.cats && CHEAP.cats[id]; return (c && c.min) ? c.min : null; }
 function renderAll(){ render(); if (view === 'cheap') renderCheap(); searchEndState(); }
@@ -1073,7 +1092,7 @@ function revealImgs(root, eagerN){
     else img.addEventListener('load', () => img.classList.add('rd'), {once: true});
   }
 }
-let hideBadge = false;   /* the home grid shows the price alone: until the old prices are re-read from the stores, a badge there is a claim we cannot back */
+let hideBadge = false;   /* the discount badge shows everywhere: the old price travels with every row */   /* the home grid shows the price alone: until the old prices are re-read from the stores, a badge there is a claim we cannot back */
 /* a discount is only shown when the old price is plausible. An "old" price more than five
    times the new one, or a claim of 85%+ off, is a bad number rather than a bargain. */
 function dealOff(it){
@@ -1123,7 +1142,10 @@ function dedupe(list){
     const mm = cand.find(x => !UNIT.test(x)) || null;
     /* the store and the price belong in the key: two shops selling the same model at
        35,999 and 43,799 are two offers, and collapsing them hid the cheaper one */
-    const k = (it.s || '') + '|' + (mm ? 'm:' + mm.toUpperCase() : 't:' + title) + '|' + Math.floor(it.p || 0);
+    /* the shop is not part of the key: the same product listed by two shops is one card.
+       the price stays in it, so the same product at a different price still shows: that
+       difference is the whole point, it says which shop is cheaper */
+    const k = (mm ? 'm:' + mm.toUpperCase() : 't:' + title) + '|' + Math.floor(it.p || 0);
     if (seen[k]) continue;
     seen[k] = 1;
     out.push(it);
@@ -1318,6 +1340,8 @@ function render(){
     ));
   } else {
     list = applySort(DATA.items.filter(it => true));
+    /* the home grid reads its own prices: the grocery bands (حتى ٥٠ · ٥٠–١٥٠) belong to food */
+    if (!query) { try { setBandsFromPrices(DATA.items.map(x => x.p)); } catch (e) {} }
   }
   list = dedupe(list);
   if (!query && activeCat !== 'all' && activeStore === 'all') {
@@ -1718,7 +1742,7 @@ function renderStoreTop(){
   const list = pick.filter(x => x.img);
   document.getElementById('sttopcount').textContent = ar(list.length) + ' متجر';
   const sg = document.getElementById('sttopgrid');
-  { const _hb = hideBadge; hideBadge = true; sg.innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join(''); hideBadge = _hb; }
+  sg.innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join('');
   revealImgs(sg, 4);
   document.getElementById('sttopmorewrap').hidden = list.length <= sttopShown;
 }
@@ -1940,7 +1964,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e42"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e43"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
