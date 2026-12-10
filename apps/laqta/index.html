@@ -492,7 +492,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210d1"></script>
+<script src="search.js?v=20261210d2"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1038,6 +1038,10 @@ function render(){
   revealImgs(grid, 4);
   demoteNoImg(grid);
   setTimeout(() => demoteNoImg(grid), 2500);
+  /* a lazy image below the fold is not "loaded" yet when the first pass runs, so settle the
+     order again once the pictures have had time to arrive or fail */
+  setTimeout(() => demoteNoImg(grid), 6000);
+  window.addEventListener('load', () => demoteNoImg(grid), { once: true });
 }
 grid.addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b) return;
