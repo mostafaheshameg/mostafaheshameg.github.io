@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dw"></script>
+<script src="search.js?v=20261210dx"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v75';
+const APPV = 'v76';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1062,6 +1062,76 @@ function dropStoreOnBrowse(){
 /* a filter that disappears by itself has to say so once, or the results look like they
    changed on their own */
 function noteStoreDropped(){ noteLine('شيلنا فلتر المتجر — بتشوف القسم كله'); }
+/* chunks/p - id -> row for cold product links.
+ *
+ * Path:  chunks/p/<first 3 chars of the id>.bin
+ *        chunks/p/<first 4 chars>.bin      when that 3-char prefix is listed in split.json
+ *        chunks/p/split.json               {"split":["sh0","wo1",...]}
+ *
+ * Fetch split.json once (350 B), then for an id:
+ *   var p = id.slice(0,3);
+ *   if (split.has(p)) p = id.slice(0,4);
+ *   var row = await lqIdRow(p, id);      // one small file, ~370 B typically, 7 KB at worst
+ *
+ * File format, little endian, no header:
+ *   varint n                        how many ids the file holds
+ *   n entries, ascending by id:
+ *     u8  cp|len                    high nibble: characters shared with the previous id's tail
+ *                                   low nibble:  characters that follow
+ *     ..  bytes                     those characters (UTF-8, ascii here)
+ *     ..  varint                    zigzag of this row's distance from the previous row
+ *   The file name's prefix is not stored: the reader puts it back.
+ */
+var LQ_ID = { split: null, cache: Object.create(null) };
+
+function lqIdSplit(base){
+  if (!LQ_ID.split) LQ_ID.split = fetch(base + '/split.json').then(function(r){ return r.json(); })
+    .then(function(o){ return new Set((o && o.split) || []); })
+    .catch(function(){ return new Set(); });
+  return LQ_ID.split;
+}
+
+function lqIdParse(buf, prefix){
+  var dv = new Uint8Array(buf), i = 0, x, z = 0, sh = 0;
+  do { x = dv[i++]; z |= (x & 0x7f) << sh; sh += 7; } while (x & 0x80);
+  var n = z, out = Object.create(null), prev = '', row = 0;
+  for (var k = 0; k < n; k++) {
+    var h = dv[i++], cp = h >> 4, ln = h & 15, rest = '';
+    for (var j = 0; j < ln; j++) rest += String.fromCharCode(dv[i + j]);
+    i += ln;
+    var tail = prev.slice(0, cp) + rest;
+    z = 0; sh = 0;
+    do { x = dv[i++]; z |= (x & 0x7f) << sh; sh += 7; } while (x & 0x80);
+    row += (z & 1) ? -((z + 1) >> 1) : (z >> 1);
+    out[prefix + tail] = row;
+    prev = tail;
+  }
+  return out;
+}
+
+function lqIdRow(base, id){
+  return lqIdSplit(base).then(function(split){
+    var p = id.slice(0, 3);
+    if (split.has(p)) p = id.slice(0, 4);
+    if (LQ_ID.cache[p]) return LQ_ID.cache[p][id];
+    return fetch(base + '/' + p + '.bin').then(function(r){
+      if (!r.ok) return null;
+      return r.arrayBuffer();
+    }).then(function(ab){
+      if (!ab) return null;
+      LQ_ID.cache[p] = lqIdParse(ab, p);
+      return LQ_ID.cache[p][id];
+    });
+  });
+}
+/* usage on a cold link:
+   var id = new URLSearchParams(location.search).get('p');
+   if (id) lqIdRow('../chunks/p', id).then(function(row){
+     if (row === null || row === undefined) return;         // unknown id
+     LQ.deal(row);                                          // the existing renderer, by row
+   });
+*/
+
 function noteLine(txt){
   try {
     const n = document.createElement('div');
@@ -1106,9 +1176,7 @@ function render(){
     grid.innerHTML = '';
     emptyEl.hidden = false;
     emptyEl.textContent = query ? 'بنجهّز البحث… أول مرة بس — النتايج هتظهر لوحدها' : 'بنجهّز البحث… أول مرة بس';
-    /* the count is settled the moment the engine answers, seconds before the first card:
-       showing it here is the difference between "still working" and "2,534 results coming" */
-    document.getElementById('gridcount').textContent = engineTotal ? ('معروض ' + money(engineTotal) + ' نتيجة') : 'بنجهّز البحث…';
+    document.getElementById('gridcount').textContent = 'بنجهّز البحث…';
     const mw0 = document.getElementById('morewrap'); if (mw0) mw0.hidden = true;
     return;
   }
@@ -1248,10 +1316,11 @@ function hideEmptyRows(){
     if (!t || t === '—') r.hidden = true;
   });
 }
+var LQ_PD = Object.create(null);   /* a row resolved by the id-map, keyed by product id */
 function openProduct(id){
   /* the browse grid draws from brItems: leaving it out of this chain made every section
      and store card a dead tap with no error anywhere */
-  const it = DATA.items.find(x => x.id === id) || (CHEAP.items || []).find(x => x.id === id)
+  const it = LQ_PD[id] || DATA.items.find(x => x.id === id) || (CHEAP.items || []).find(x => x.id === id)
     || engineItems.find(x => x.id === id) || brItems.find(x => x.id === id)
     || (window.LQ && LQ.deal ? (function () {
          /* LQ.deal() takes a row number, not a product id: asking it for an id always
@@ -1608,7 +1677,7 @@ render();
 /* a direct product link has to survive a cold load: the record for that id can arrive
    seconds after the page, so one 60 ms shot left every shared product link dead */
 if (URLP.get('p')) {
-  const pid = URLP.get('p'); let ptries = 0;
+  const pid = URLP.get('p'); let ptries = 0; const info = { tried: 0 };
   /* a link that opens nothing and says nothing is worse than an error: after the index
      has had its chance, say on the page that this product is not there */
   const sayMissing = () => {
@@ -1632,6 +1701,21 @@ if (URLP.get('p')) {
         try { LQ.load([sl], () => { if (curId !== pid) openProduct(pid); }); return; } catch (e) {}
       }
       openProduct(pid);
+      return;
+    }
+    /* a cold link: the row was never loaded, so ask the id-map for it (one small file) */
+    if (!info.tried) {
+      info.tried = 1;
+      lqIdRow('chunks/p', pid).then(function (row) {
+        if (curId === pid) return;
+        if (row === null || row === undefined) { sayMissing(); return; }
+        var d = null;
+        try { d = LQ.deal(row); } catch (e) { d = null; }
+        if (!d) { sayMissing(); return; }
+        LQ_PD[pid] = toCard(d);
+        openProduct(pid);
+        if (curId !== pid) sayMissing();
+      }).catch(function () { sayMissing(); });
       return;
     }
     if (ptries++ < 60) { setTimeout(openWhenReady, 250); return; }
