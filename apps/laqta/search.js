@@ -670,6 +670,7 @@ function ShQ(q, mode) {
   /* the page calls search() again to settle its counter, which rebuilds this plan:
      carry the brand front forward so exactEnd is readable at that point too */
   if (Sh.exQ !== undefined && plan.q === Sh.exQ) { plan.exactEnd = Sh.exN | 0; }
+  plan.loaded = (Sh.exQ !== undefined && plan.q === Sh.exQ) ? ShLoaded : 0;
   var out = [];
   for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][1]);
   try { window.__shLast = { q: q, w: g.tk.join("|"), words: g.tk.length, n: out.length, band: plan.band, widened: plan.widened }; } catch (e) {}
@@ -743,6 +744,35 @@ function ShStore(name, order) {
   if (idx < 0) return null;
   return ShPick(function (r) { return r.store === idx; }, order);
 }
+/* deeper loading: the page pulls slots in 60-card chunks and waits for each chunk before
+   asking for the next, so a query whose cards mostly get filtered out pays one network
+   round trip per chunk. this loads several chunks at once and stops as soon as the page
+   says it has enough, so the ordinary query (40 cards inside the first chunk) is untouched */
+var ShLoaded = 0;
+function ShLoadDeep(slots, opts, cb){
+  opts = opts || {};
+  var cap = opts.cap || 2000, batch = opts.batch || 120, inflight = opts.inflight || 3;
+  var list = slots.slice(0, cap), at = 0, active = 0, stopped = 0, done = 0;
+  function end(){ if(!done){ done = 1; cb(); } }
+  function pump(){
+    while(!stopped && active < inflight && at < list.length){
+      var chunk = list.slice(at, at + batch); at += chunk.length;
+      active++;
+      ShLoad(chunk, function(){
+        active--;
+        ShLoaded = at;
+        try { if (Sh.plan) Sh.plan.loaded = at; } catch (e) {}
+        var go = 1;
+        if (opts.onTick) { try { go = opts.onTick(at, list.length); } catch (e) { go = 1; } }
+        if (go === 0 || go === false) stopped = 1;
+        if (stopped || (active === 0 && at >= list.length)) { end(); return; }
+        pump();
+      });
+    }
+    if (!list.length) end();
+  }
+  pump();
+}
 var LQ = {
   root: function(r){ zn = r; },
   init: function(){ try{ ShInit(); }catch(e){} return !!(Sh.ready||Sh.loading); },
@@ -754,6 +784,7 @@ var LQ = {
   cat: function(name, order){ try { return ShCat(name, order); }catch(e){ return null; } },
   store: function(name, order){ try { return ShStore(name, order); }catch(e){ return null; } },
   load: function(slots, cb){ try{ ShLoad(slots, cb); }catch(e){ cb(); } },
+  loadDeep: function(slots, opts, cb){ try{ ShLoadDeep(slots, opts, cb); }catch(e){ try{cb&&cb()}catch(e2){} } },
   deal: function(slot){ var id=_t[slot]; return id===undefined?null:(h[id]||null); },
   cats: function(){ return (Sh.pmap&&Sh.pmap.cats)||{}; },
   pend: function(){ return Object.keys(Sh.pend||{}).length; },

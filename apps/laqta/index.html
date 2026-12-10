@@ -492,7 +492,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210c3"></script>
+<script src="search.js?v=20261210c4"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -701,25 +701,28 @@ function runEngine(q){
     const finish = list => {
       engineItems = list; engineBusy = false;
       /* the settled count for this query, read once the whole page of slots has landed */
-      try { const fin = LQ.search(q, sortSet ? (SORTMODE[sortKey] || '') : ''); if (fin && fin.length) engineTotal = fin.length; } catch (e) {}
+      try { const fin = LQ.search(q, sortSet ? (SORTMODE[sortKey] || '') : ''); if (fin && fin.length && !engineTotal) engineTotal = fin.length; } catch (e) {}
       syncPlan(list);
       planNote(q); render();
     };
-    /* the type filter can eat most of a page: keep pulling slots until 40 survive */
-    const deeper = (from, list) => {
-      if (list.length >= 40 || from >= slots.length || from >= 2000) { finish(list); return; }
-      const chunk = slots.slice(from, from + 60);
-      if (!chunk.length) { finish(list); return; }
-      LQ.load(chunk, () => {
-        if (query !== q) return;
-        const got = from + chunk.length;
-        engineLoaded = got;
-        const nxt = accFilter(engineCollect(slots.slice(0, got)), q);
-        engineItems = nxt; syncPlan(nxt); render();
-        deeper(got, nxt);
-      });
-    };
-    deeper(ids.length, out);
+    /* the type filter can eat most of a page: pull deeper in parallel batches until 40
+       cards survive, up to 2000 slots. a normal query stops inside the first batch */
+    if (!out.length || out.length < 40) {
+      if (window.LQ && LQ.loadDeep) {
+        LQ.loadDeep(slots, { cap: 2000, batch: 120, inflight: 3, onTick: at => {
+          if (query !== q) return 0;
+          const nxt = accFilter(engineCollect(slots.slice(0, at)), q);
+          engineLoaded = at; engineItems = nxt; syncPlan(nxt); render();
+          return nxt.length >= 40 ? 0 : 1;
+        } }, () => {
+          if (query !== q) return;
+          finish(accFilter(engineCollect(slots.slice(0, engineLoaded)), q));
+        });
+        return;
+      }
+      finish(out); return;
+    }
+    finish(out);
   });
 }
 
@@ -905,7 +908,8 @@ function dedupe(list){
     const it = list[i];
     if (DUPES[it.id]) continue;
     /* same store + same title + same price is one card on screen; the catalogue keeps both */
-    const k = (it.s || '') + '|' + (it.t || '').trim().split(/\s+/).slice(0, 6).join(' ') + '|' + Math.round(it.p || 0);
+    /* the same product in two stores is still one card on screen */
+    const k = normAr(it.t || '').trim().split(/\s+/).slice(0, 8).join(' ') + '|' + Math.round(it.p || 0);
     if (seen[k]) continue;
     seen[k] = 1;
     out.push(it);
@@ -1108,15 +1112,16 @@ document.getElementById('loadmore').addEventListener('click', () => {
     /* a type filter can eat a whole chunk, so "more" keeps pulling slots until 40 new
        cards survive, up to the 2000-slot ceiling the first page uses */
     const want = engineItems.length + 40, cap = Math.min(engineAll.length, 2000);
+    const done = () => { shown = Math.min(engineItems.length, shown + 40); syncPlan(engineItems); render(); };
     const step = () => {
       const next = engineAll.slice(engineLoaded, Math.min(engineLoaded + 60, cap));
-      if (!next.length) { shown = engineItems.length; render(); return; }
+      if (!next.length) { done(); return; }
       engineLoaded += next.length;
       LQ.load(next, () => {
         if (!query) return;
         engineItems = accFilter(engineCollect(engineAll.slice(0, engineLoaded)), query);
         if (engineItems.length < want && engineLoaded < cap) { step(); return; }
-        shown = engineItems.length; syncPlan(engineItems); render();
+        done();
       });
     };
     step();
