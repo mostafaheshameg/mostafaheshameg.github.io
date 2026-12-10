@@ -456,7 +456,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js"></script>
+<script src="search.js?v=20261210b"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -585,6 +585,7 @@ function runEngine(q){
     engineBusy = true;
     engineTries++;
     if (engineTries === 40 && window.LQ && LQ.resetPending) LQ.resetPending();
+    if (engineTries >= 60) { engineBusy = false; engineItems = []; engineTotal = 0; render(); return; }
     if (engineTries < 120) setTimeout(() => { if (query === q) runEngine(q); }, 200);
     return;
   }
@@ -805,8 +806,15 @@ function render(){
   if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
-  document.getElementById('gridcount').textContent = ar(list.length) + ' عرض' +
-    (query && engineTotal > list.length ? ' · من ' + money(engineTotal) : '');
+  const gc = document.getElementById('gridcount');
+  if (query && engineBusy) { if (!gc.textContent) gc.textContent = 'بندوّر…'; }
+  else if (query) {
+    const nst = new Set(list.map(x => x.s)).size;
+    gc.textContent = 'معروض ' + ar(list.length) + ' من ' + money(engineTotal || list.length) + ' نتيجة' +
+      (nst ? ' · ' + ar(nst) + ' متجر' : '');
+  } else {
+    gc.textContent = ar(list.length) + ' عرض';
+  }
   grid.querySelectorAll('img').forEach(img => {
     if (img.complete) img.classList.add('rd');
     else img.addEventListener('load', () => img.classList.add('rd'), {once:true});

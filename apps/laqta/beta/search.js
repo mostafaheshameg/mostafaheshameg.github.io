@@ -73,11 +73,13 @@ var QPRICE = /(جنيه|جنينه|ج م|egp|سعر|بسعر|حوالي|تقري
 var QDEV = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
 var QACC = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible)/;
 function QNum(q) {
+  /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
+  q = String(q == null ? "" : q).replace(/([0-9\u0660-\u0669\u06F0-\u06F9])\s*[-\u2013\u2014]\s*([0-9\u0660-\u0669\u06F0-\u06F9])/g, "$1 ل $2");
   var s = j(Aq(q)), o = { q: "", min: null, max: null, t: null, hard: 0 }, m, mm;
   function num(x) { var v = parseFloat(String(x).replace(/[^0-9.]/g, "")); return isFinite(v) ? v : null; }
   s = s.replace(/(\d+(?:\.\d+)?)\s*الف(?:\s|$)/g, function (a, d) { return Math.round(parseFloat(d) * 1000) + " "; });
   var priced = QPRICE.test(s);
-  if ((m = /(?:من|بين)\s*(\d+(?:\.\d+)?)\s*(?:ل|الي|و|to|and)\s*(\d+(?:\.\d+)?)/.exec(s)) || (m = /(\d+(?:\.\d+)?)\s*(?:ل|الي|to)\s*(\d+(?:\.\d+)?)/.exec(s))) {
+  if ((m = /(?:من|بين)\s*(\d+(?:\.\d+)?)\s*(?:-|–|—|ل|الي|و|to|and)\s*(\d+(?:\.\d+)?)/.exec(s)) || (m = /(\d+(?:\.\d+)?)\s*(?:-|–|—|ل|الي|to)\s*(\d+(?:\.\d+)?)/.exec(s))) {
     o.min = num(m[1]); o.max = num(m[2]); o.hard = 2; s = s.replace(m[0], " ");
   }
   if (null === o.max && (m = /(?:اقل من|اقل|تحت|لحد|حدود|في حدود|حوالي|بسعر|بحد اقصي|اقصي|max|under|less than|below)\s*(\d+(?:\.\d+)?)/.exec(s))) {
@@ -234,7 +236,7 @@ function QAcc(list, q) {
   var s = j(Aq(q || "")), out = [], i;
   if (!QDEV.test(s) || QACC.test(s)) return list;
   for (i = 0; i < list.length; i++) if (!QACC.test(j(list[i].t || ""))) out.push(list[i]);
-  return out.length >= 4 ? out : list;
+  return out.length ? out : list;
 }
 /* the loaded deals path: the local scan hands over real products */
 function QDeals(list, q, mode) {
