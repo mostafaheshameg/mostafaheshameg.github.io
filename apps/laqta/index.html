@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dx"></script>
+<script src="search.js?v=20261210dy"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v76';
+const APPV = 'v77';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1693,6 +1693,9 @@ if (URLP.get('p')) {
   };
   const openWhenReady = () => {
     if (curId === pid) return;
+    /* a product link lands on a page where nothing has been searched yet: without booting the
+       engine the row table is empty and every row lookup answers null */
+    try { engineBoot(); } catch (e) {}
     let sl = -1;
     try { if (window.LQ && LQ.slotOf) sl = LQ.slotOf(pid); } catch (e) { sl = -1; }
     if (sl >= 0) {
@@ -1704,17 +1707,24 @@ if (URLP.get('p')) {
       return;
     }
     /* a cold link: the row was never loaded, so ask the id-map for it (one small file) */
+    /* the row map needs the engine awake, and the record itself needs its page loaded */
+    var st = (window.LQ && LQ.state) ? LQ.state() : { ready: false };
+    if (!st.ready) { if (ptries++ < 60) { setTimeout(openWhenReady, 250); return; } }
     if (!info.tried) {
       info.tried = 1;
       lqIdRow('chunks/p', pid).then(function (row) {
         if (curId === pid) return;
         if (row === null || row === undefined) { sayMissing(); return; }
-        var d = null;
-        try { d = LQ.deal(row); } catch (e) { d = null; }
-        if (!d) { sayMissing(); return; }
-        LQ_PD[pid] = toCard(d);
-        openProduct(pid);
-        if (curId !== pid) sayMissing();
+        var done = function () {
+          if (curId === pid) return;
+          var d = null;
+          try { d = LQ.deal(row); } catch (e) { d = null; }
+          if (!d) { sayMissing(); return; }
+          LQ_PD[pid] = toCard(d);
+          openProduct(pid);
+          if (curId !== pid) sayMissing();
+        };
+        try { LQ.load([row], done); } catch (e) { done(); }
       }).catch(function () { sayMissing(); });
       return;
     }
