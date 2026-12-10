@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e34"></script>
+<script src="search.js?v=20261210e35"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -676,7 +676,9 @@ function runBrowse(){
     const rr = [];
     { let go = true; while (go) { go = false; for (const a of byS.values()) if (a.length) { rr.push(a.shift()); go = true; } } }
     brSlots = rr.length ? rr : ordered;
-    setBandsFrom(stride(ordered, 240));
+    /* the head is already in memory: sampling it costs no extra fetch, and after the
+       round-robin it is spread across the section's shops, not one shop's price range */
+    try { setBandsFrom(head); } catch (e) {}
     const ids = brSlots.slice(0, 60);
     LQ.load(ids, () => {
       if (brKey !== key) return;
