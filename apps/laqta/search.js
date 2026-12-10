@@ -117,8 +117,23 @@ function QTokens(p) {
   return core;
 }
 function QGroups(q) {
-  var p = QNum(q), tk = QTokens(p), g = [], i;
+  var p = QNum(q), tk = QTokens(p), g = [], i, k;
   for (i = 0; i < tk.length; i++) g.push(QExpand(tk[i]));
+  /* a number the query ties to a unit ("55 بوصة", "16 جيجا", "500 مل") has to keep
+     that unit in the title: 55 litres is not a 55 inch screen */
+  var raw = p.q ? p.q.split(" ") : [], n, u, alt;
+  for (i = 0; i < raw.length - 1; i++) {
+    n = j(raw[i]); u = j(raw[i + 1]);
+    if (!/^\d+$/.test(n) || !QUNIT[u]) continue;
+    alt = [n + " " + u, n + u];
+    if (u === "بوصه") alt.push(n + " انش", n + " inch", n + '"');
+    else if (u === "جيجا") alt.push(n + "gb", n + " gb");
+    else if (u === "مل") alt.push(n + "ml", n + " ml");
+    else if (u === "لتر") alt.push(n + "l", n + " l");
+    else if (u === "وات") alt.push(n + "w", n + " w");
+    else if (u === "كيلو" || u === "كيلوجرام" || u === "كجم") alt.push(n + "kg", n + " kg");
+    for (k = 0; k < g.length; k++) if (g[k][0] === n) g[k] = alt;
+  }
   return { p: p, tk: tk, groups: g };
 }
 function QHit(tt, groups) {
@@ -317,7 +332,7 @@ function ShQ(q, mode) {
       if (list.length) { plan.widened = 1; plan.band = bw.band; plan.near = 1; }
     }
     /* 2) only then drop a word - the commonest first, and the brand never goes */
-    if (list.length < 4 && groups.length > 1) {
+    if (!list.length && groups.length > 1) {
       var gcnt = [], gi, stg;
       for (gi = 0; gi < groups.length; gi++) { stg = QMatch([groups[gi]]); gcnt[gi] = stg ? Object.keys(stg).length : 0; }
       var gorder = [], oi;

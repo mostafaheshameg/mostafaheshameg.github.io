@@ -460,7 +460,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210i"></script>
+<script src="search.js?v=20261210j"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -616,6 +616,7 @@ function runEngine(q){
   const slots = LQ.search(q, SORTMODE[sortKey] || '');
   if (slots === null) {
     engineBusy = true;
+    engineItems = []; engineTotal = 0; render();
     engineTries++;
     if (engineTries === 40 && window.LQ && LQ.resetPending) LQ.resetPending();
     if (engineTries >= 60) { engineBusy = false; engineItems = []; engineTotal = 0; render(); return; }
@@ -624,7 +625,7 @@ function runEngine(q){
   }
   engineTries = 0;
   engineTotal = slots.length;
-  const ids = slots.slice(0, 12);
+  const ids = slots.slice(0, 24);
   engineSlots = slots; engineIds = ids.slice();
   engineBusy = true;
   /* paint whatever has landed so far instead of waiting for all 60 pages */
@@ -969,7 +970,7 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
 }));
 
 function loadMoreSearch(){
-  const next = engineSlots.slice(engineIds.length, engineIds.length + 12);
+  const next = engineSlots.slice(engineIds.length, engineIds.length + 36);
   if (!next.length) return;
   engineIds = engineIds.concat(next);
   LQ.load(next, () => {
