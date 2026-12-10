@@ -287,8 +287,16 @@ function ShQ(q, mode) {
   if (list.length < 4 && groups.length > 1) {
     var seen = {};
     for (i2 = 0; i2 < list.length; i2++) seen[list[i2][1]] = 1;
-    for (var d = groups.length - 1; d >= 0; d--) {
-      var g2 = groups.slice(0, d).concat(groups.slice(d + 1));
+    /* drop the commonest word first, so a brand or a model is the last thing to go */
+    var gcnt = [], gi, stg;
+    for (gi = 0; gi < groups.length; gi++) { stg = QMatch([groups[gi]]); gcnt[gi] = stg ? Object.keys(stg).length : 0; }
+    var gorder = [], oi;
+    for (gi = 0; gi < groups.length; gi++) gorder.push(gi);
+    gorder.sort(function (a, b) { return gcnt[b] - gcnt[a]; });
+    for (oi = 0; oi < gorder.length; oi++) {
+      var d = gorder[oi];
+      var g2 = [];
+      for (gi = 0; gi < groups.length; gi++) if (gi !== d) g2.push(groups[gi]);
       var st2 = QMatch(g2);
       if (!st2) continue;
       var c2 = [], r2;
