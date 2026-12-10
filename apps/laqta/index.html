@@ -606,6 +606,12 @@ function runEngine(q){
   if (!window.LQ) return;
   engineBoot();
   engineQ = q;
+  /* typing before the index finishes gives a one-result page; wait for it instead */
+  if (window.LQ.state && !LQ.state().ready) {
+    engineBusy = true;
+    if (engineTries++ < 150) setTimeout(() => { if (query === q) runEngine(q); }, 200);
+    return;
+  }
   const slots = LQ.search(q, SORTMODE[sortKey] || '');
   if (slots === null) {
     engineBusy = true;
@@ -618,6 +624,7 @@ function runEngine(q){
   engineTries = 0;
   engineTotal = slots.length;
   const ids = slots.slice(0, 60);
+  engineAll = slots; engineLoaded = ids.length;
   engineBusy = true;
   /* paint whatever has landed so far instead of waiting for all 60 pages */
   const tick = setInterval(() => {
@@ -632,6 +639,7 @@ function runEngine(q){
     const more = slots.slice(60, 180);
     const finish = list => { engineItems = list; engineBusy = false; planNote(q); render(); };
     if (out.length < 8 && more.length) {
+      engineLoaded = ids.length + more.length;
       LQ.load(more, () => {
         if (query !== q) return;
         finish(accFilter(engineCollect(ids.concat(more)), q));
@@ -645,6 +653,7 @@ function runEngine(q){
 const grid = document.getElementById('grid');
 let query = '';
 let shown = 40;
+let engineAll = [], engineLoaded = 0;   /* every slot for this query, and how many are loaded */
 
 /* ---- one sort + filter state for every screen ---- */
 const SORTS = [
@@ -947,7 +956,19 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
   document.querySelectorAll('.js-save').forEach(x => x.classList.toggle('on', on));
 }));
 
-document.getElementById('loadmore').addEventListener('click', () => { shown += 40; renderAll(); });
+document.getElementById('loadmore').addEventListener('click', () => {
+  if (query && engineAll.length > engineLoaded) {
+    const next = engineAll.slice(engineLoaded, engineLoaded + 60);
+    engineLoaded += next.length;
+    LQ.load(next, () => {
+      if (!query) return;
+      engineItems = accFilter(engineCollect(engineAll.slice(0, engineLoaded)), query);
+      render();
+    });
+    return;
+  }
+  shown += 40; renderAll();
+});
 document.querySelectorAll('.tabbar .tab').forEach(t => {
   t.addEventListener('click', e => {
     e.preventDefault();
