@@ -4325,8 +4325,13 @@ def main():
                 continue
             nv_checked += 1
             lv_ = parse_ts(r_.get('last_verified'))
+            if lv_ is None:
+                # a row nobody has read yet is not old, it is new: leave it where it is until a
+                # real read stamps it. Treating "no timestamp" as "stale from day one" took five
+                # jumia rows out of search for having never been read, which is not staleness.
+                continue
             _vd = STALE_DAYS.get(r_.get('s'), STALE_ALL_DAYS or VALID_DAYS)
-            old_ = lv_ is None or (nv_now - lv_).total_seconds() > _vd * 86400.0
+            old_ = (nv_now - lv_).total_seconds() > _vd * 86400.0
             if old_:
                 nv_n += 1
                 if not r_.get('nv'):
