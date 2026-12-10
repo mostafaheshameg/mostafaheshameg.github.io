@@ -489,14 +489,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210q"></script>
+<script src="search.js?v=20261210r"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v29';
+const APPV = 'v30';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -573,7 +573,7 @@ storebar.addEventListener('click', e => {
 /* ---- real catalogue search: the shard engine from the beta bundle ---- */
 const STORE_BY_NAME = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_NAME[st.sn || st.n || st.id] = {id: st.id, c: st.c || '#334155', u: st.u || ''}; });
-let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0, engineGaveUp = false, engineGiveUpT = 0;
+let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0, engineGaveUp = false, engineGiveUpT = 0, engineDeadlineQ = '';
 function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} if (!LQ.ready()) LQ.init(); } }
 try { if (window.LQ) LQ.root('chunks'); } catch (e) {}
 function toCard(d){
@@ -640,9 +640,12 @@ function runEngine(q){
   if (!window.LQ) return;
   engineBoot();
   engineQ = q;
-  clearTimeout(engineGiveUpT);
-  engineGaveUp = false;
-  engineGiveUpT = setTimeout(() => { if (query === q && !engineItems.length) { engineGaveUp = true; render(); } }, 3000);
+  if (engineDeadlineQ !== q) {
+    engineDeadlineQ = q;
+    engineGaveUp = false;
+    clearTimeout(engineGiveUpT);
+    engineGiveUpT = setTimeout(() => { if (query === q && !engineItems.length) { engineGaveUp = true; render(); } }, 3000);
+  }
   /* typing before the index finishes gives a one-result page; wait for it instead */
   if (window.LQ.state && !LQ.state().ready) {
     engineBusy = true;
@@ -886,6 +889,14 @@ function render(){
   const ht = document.getElementById('hometitle');
   if (ht) ht.textContent = query ? ('نتايج «' + query + '»')
     : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً' : 'أقوى الخصومات'));
+  const stSec = document.getElementById('sttop');
+  if (stSec) stSec.hidden = !!query || !STTOP.length;
+  let av = document.getElementById('appv');
+  if (!av) {
+    av = document.createElement('div'); av.id = 'appv'; av.className = 'appv';
+    grid.parentNode.insertBefore(av, grid.nextSibling);
+  }
+  av.textContent = APPV; av.hidden = !query;
   const emptyEl = document.getElementById('empty');
   if (query && engineBusy && !list.length && !engineGaveUp) {
     grid.innerHTML = '';
@@ -902,14 +913,6 @@ function render(){
   if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
-  const stSec = document.getElementById('sttop');
-  if (stSec) stSec.hidden = !!query || !STTOP.length;
-  let av = document.getElementById('appv');
-  if (!av) {
-    av = document.createElement('div'); av.id = 'appv'; av.className = 'appv';
-    grid.parentNode.insertBefore(av, grid.nextSibling);
-  }
-  av.textContent = APPV; av.hidden = !query;
   const gc = document.getElementById('gridcount');
   if (query && engineBusy) { if (!gc.textContent) gc.textContent = 'بندوّر…'; }
   else if (query) {
