@@ -602,7 +602,7 @@ function loadCatalogue(){
     DATA.cats = man.cats || [];
     DATA.stores = man.stores || [];
     DATA.total = man.total || 0;
-    DATA.catCounts = man.counts || {};
+    DATA.catCounts = (man.counts && man.counts.cat) || man.counts || {};
     DATA.updated = man.updated;
     DATA.items = feed.items || [];
     boot();
