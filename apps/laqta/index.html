@@ -492,7 +492,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210c9"></script>
+<script src="search.js?v=20261210d1"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -875,10 +875,29 @@ document.getElementById('q').addEventListener('input', e => {
 
 function demoteNoImg(root){
   if (!root) return;
-  const cards = root.querySelectorAll('.card');
-  for (let i = 0; i < cards.length; i++) {
-    const c = cards[i], img = c.querySelector('img');
-    if (img && img.complete && img.naturalWidth === 0) root.appendChild(c);
+  /* a card with no picture looks broken next to one that has it. Reorder inside each block of
+     the grid, so a search result keeps its "the rest are not X" divider where it belongs, and
+     a card whose image URL is missing counts as no picture, not just one that failed to load */
+  const kids = [].slice.call(root.children);
+  if (!kids.length) return;
+  const blocks = [[]];
+  for (let i = 0; i < kids.length; i++) {
+    const el = kids[i];
+    if (el.classList.contains('sep') || el.classList.contains('endnote')) { blocks.push([]); continue; }
+    blocks[blocks.length - 1].push(el);
+  }
+  for (let b = 0; b < blocks.length; b++) {
+    const withImg = [], noImg = [];
+    for (let i = 0; i < blocks[b].length; i++) {
+      const c = blocks[b][i];
+      if (!c.classList || !c.classList.contains('card')) { withImg.push(c); continue; }
+      const img = c.querySelector('img');
+      const broken = !img || !img.getAttribute('src') || (img.complete && img.naturalWidth === 0);
+      (broken ? noImg : withImg).push(c);
+    }
+    if (!noImg.length) continue;
+    const order = withImg.concat(noImg);
+    for (let i = 0; i < order.length; i++) root.appendChild(order[i]);
   }
 }
 function revealImgs(root, eagerN){
