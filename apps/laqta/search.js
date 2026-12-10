@@ -233,10 +233,17 @@ function QSort(list, p, mode) {
   return list;
 }
 function QAcc(list, q) {
-  var s = j(Aq(q || "")), out = [], i;
+  var s = j(Aq(q || "")), out = [], i, t, dm = QDEV.exec(s);
   if (!QDEV.test(s) || QACC.test(s)) return list;
-  for (i = 0; i < list.length; i++) if (!QACC.test(j(list[i].t || ""))) out.push(list[i]);
-  return out.length ? out : list;
+  /* the device the user named always wins: a TV is not a TV stand just because the
+     title also says «ستاند» or «قاعدة» */
+  var dev = dm ? dm[1] : null;
+  for (i = 0; i < list.length; i++) {
+    t = j(list[i].t || "");
+    if (QACC.test(t) && !(dev && t.indexOf(dev) >= 0)) continue;
+    out.push(list[i]);
+  }
+  return out;
 }
 /* the loaded deals path: the local scan hands over real products */
 function QDeals(list, q, mode) {
@@ -284,32 +291,54 @@ function ShQ(q, mode) {
   var band = cand.length ? QBand(cand, p) : { list: [], band: [p.min, p.max], widened: 0 };
   plan.band = band.band; plan.widened = band.widened;
   var list = band.list, i2;
-  if (list.length < 4 && groups.length > 1) {
+  plan.thin = 0;
+  if (list.length < 4) {
     var seen = {};
     for (i2 = 0; i2 < list.length; i2++) seen[list[i2][1]] = 1;
-    /* drop the commonest word first, so a brand or a model is the last thing to go */
-    var gcnt = [], gi, stg;
-    for (gi = 0; gi < groups.length; gi++) { stg = QMatch([groups[gi]]); gcnt[gi] = stg ? Object.keys(stg).length : 0; }
-    var gorder = [], oi;
-    for (gi = 0; gi < groups.length; gi++) gorder.push(gi);
-    gorder.sort(function (a, b) { return gcnt[b] - gcnt[a]; });
-    for (oi = 0; oi < gorder.length; oi++) {
-      var d = gorder[oi];
-      var g2 = [];
-      for (gi = 0; gi < groups.length; gi++) if (gi !== d) g2.push(groups[gi]);
-      var st2 = QMatch(g2);
-      if (!st2) continue;
-      var c2 = [], r2;
-      for (s in st2) { r2 = ShRec(+s); c2.push([st2[s], +s, (r2.price || 0) / 100, r2.pct, r2.cat]); }
-      if (!c2.length) continue;
-      var b2 = QBand(c2, p), it2;
-      for (i2 = 0; i2 < b2.list.length; i2++) {
-        it2 = b2.list[i2];
-        if (!seen[it2[1]]) { seen[it2[1]] = 1; list.push(it2); }
-      }
-      if (list.length >= 8) break;
+    /* 1) widen the price only, keeping every word the user typed */
+    var wf = [2, 3.5, 6], wj, pw, bw, cw, stw, sw, rw;
+    for (wj = 0; wj < wf.length && list.length < 4; wj++) {
+      pw = { t: p.t, min: p.min, max: p.max, hard: p.hard };
+      if (null !== p.t) { pw.min = Math.round(p.t / wf[wj]); pw.max = Math.round(p.t * wf[wj]); }
+      else if (null !== p.max) pw.max = Math.round(p.max * (1.2 + 0.3 * wj));
+      else if (null !== p.min) pw.min = Math.round(p.min / (1.2 + 0.3 * wj));
+      else break;
+      stw = QMatch(groups);
+      if (!stw) continue;
+      cw = [];
+      for (sw in stw) { rw = ShRec(+sw); cw.push([stw[sw], +sw, (rw.price || 0) / 100, rw.pct, rw.cat]); }
+      if (!cw.length) continue;
+      bw = QBand(cw, pw);
+      for (i2 = 0; i2 < bw.list.length; i2++) if (!seen[bw.list[i2][1]]) { seen[bw.list[i2][1]] = 1; list.push(bw.list[i2]); }
+      if (list.length) { plan.widened = 1; plan.band = bw.band; plan.near = 1; }
     }
-    if (list.length) plan.near = 1;
+    /* 2) only then drop a word - the commonest first, and the brand never goes */
+    if (list.length < 4 && groups.length > 1) {
+      var gcnt = [], gi, stg;
+      for (gi = 0; gi < groups.length; gi++) { stg = QMatch([groups[gi]]); gcnt[gi] = stg ? Object.keys(stg).length : 0; }
+      var gorder = [], oi;
+      for (gi = 0; gi < groups.length; gi++) gorder.push(gi);
+      gorder.sort(function (a, b) { return gcnt[b] - gcnt[a]; });
+      for (oi = 0; oi < gorder.length && list.length < 4; oi++) {
+        var d = gorder[oi];
+        if (QBRAND[groups[d][0]] !== undefined) continue;
+        var g2 = [];
+        for (gi = 0; gi < groups.length; gi++) if (gi !== d) g2.push(groups[gi]);
+        var st2 = QMatch(g2);
+        if (!st2) continue;
+        var c2 = [], r2;
+        for (s in st2) { r2 = ShRec(+s); c2.push([st2[s], +s, (r2.price || 0) / 100, r2.pct, r2.cat]); }
+        if (!c2.length) continue;
+        var b2 = QBand(c2, p), it2;
+        for (i2 = 0; i2 < b2.list.length; i2++) {
+          it2 = b2.list[i2];
+          if (!seen[it2[1]]) { seen[it2[1]] = 1; list.push(it2); }
+        }
+        if (list.length) plan.near = 1;
+      }
+    }
+    /* 3) a few right results beat many wrong ones - say so instead of padding */
+    if (list.length && list.length < 4) plan.thin = 1;
   }
   list = QSort(list, p, mode);
   plan.n = list.length;
