@@ -488,7 +488,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210m"></script>
+<script src="search.js?v=20261210n"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1113,17 +1113,17 @@ function storeOfferCount(id){
   const c = (DATA.storeCounts && DATA.storeCounts[id]) || 0;
   return c;
 }
-let allShown = 40, allQ = '', allBand = 'all';
+let allShown = 40, allQ = '', allBand = 'all', allDisc = false;
 const SBANDS = [['all','كل الأسعار',0,1e9],['s1','حتى ٢٥٠',0,250],['s2','٢٥٠–٥٠٠',250,500],
                 ['s3','٥٠٠–١٠٠٠',500,1000],['s4','١٠٠٠–٢٠٠٠',1000,2000],['s5','٢٠٠٠+',2000,1e9]];
 function openStores(){
-  allShown = 40; allQ = '';
+  allShown = 40; allQ = ''; allDisc = false;
   renderStoresSheet();
 }
 function renderStoresSheet(){
   const band = (SBANDS.find(b => b[0] === allBand) || SBANDS[0]);
   const list = STTOP.filter(x => (!allQ || (STORE_BY_ID[x.s] ? STORE_BY_ID[x.s].sn : x.s).toLowerCase().indexOf(allQ) > -1)
-    && x.p >= band[2] && x.p < band[3]);
+    && x.p >= band[2] && x.p < band[3] && (!allDisc || x.pct >= 20));
   const rows = list.slice(0, allShown).map(x => {
     const nm = STORE_BY_ID[x.s] ? STORE_BY_ID[x.s].sn : x.s;
     const cnt = storeOfferCount(x.s);
@@ -1131,7 +1131,8 @@ function renderStoresSheet(){
       (cnt ? money(cnt) + ' عرض' : x.t || '') + '</div></div>' +
       '<button class="gbtn" style="width:auto;margin:0" data-store="' + x.s + '">شوف</button></div>';
   }).join('');
-  const bandChips = SBANDS.map(b => '<button class="srt' + (b[0] === allBand ? ' on' : '') + '" data-band2="' + b[0] + '">' + b[1] + '</button>').join('');
+  const bandChips = SBANDS.map(b => '<button class="srt' + (b[0] === allBand ? ' on' : '') + '" data-band2="' + b[0] + '">' + b[1] + '</button>').join('') +
+    '<button class="srt' + (allDisc ? ' on' : '') + '" data-disc="20">خصم ٢٠٪ أو أكتر</button>';
   openSheet('كل المتاجر (' + ar(list.length) + ')',
     '<input class="gsearch" id="allq" placeholder="دوّر على متجر بالاسم" value="' + allQ + '">' +
     '<div class="sortrow" style="margin-bottom:10px">' + bandChips + '</div>' + rows +
@@ -1144,6 +1145,8 @@ gbody.addEventListener('click', e => {
   if (st) { closeSheet(); activeStore = st.dataset.store; activeCat = 'all'; setView('home', true); renderAll(); return; }
   const bd = e.target.closest('[data-band2]');
   if (bd) { allBand = bd.dataset.band2; allShown = 40; renderStoresSheet(); return; }
+  const dc = e.target.closest('[data-disc]');
+  if (dc) { allDisc = !allDisc; allShown = 40; renderStoresSheet(); return; }
   if (e.target.id === 'allmore') { allShown += 40; renderStoresSheet(); return; }
   if (e.target.id === 'acc-saved') { openSaved(); return; }
   if (e.target.id === 'acc-notif') { try { if (window.LQ && LQ.notify) LQ.notify(); } catch (err) {} gbody.insertAdjacentHTML('afterbegin', '<div class="grow"><div class="sm">الإشعارات بتتفعّل من إعدادات المتصفح لو مش مفعّلة.</div></div>'); return; }
