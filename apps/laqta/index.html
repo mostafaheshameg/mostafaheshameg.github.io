@@ -188,6 +188,7 @@ a{color:inherit;text-decoration:none}
 }
 .pimg{position:relative}
 .pinfo{padding:0 var(--gutter)}
+.plannote{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
 .chip.deal{background:var(--deal-soft);border-color:#F3CBD9;color:var(--deal)}
@@ -353,7 +354,8 @@ a{color:inherit;text-decoration:none}
         <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
       </a>
     </div>
-    <div class="grid" id="grid"></div>
+    <div class="plannote" id="plannote" hidden></div>
+<div class="grid" id="grid"></div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
   </section>
@@ -544,10 +546,27 @@ function toCard(d){
   return {id: d.id, t: d.t || '', p: d.p, o: d.o || null, img: d.img || '',
           s: st.id || d.s, sn: d.s || '', sc: st.c || '#334155', c: d.c || '', u: st.u || ''};
 }
+const SORTMODE = {disc:'pct', cheap:'cheap', high:'exp', value:''};
+function planNote(q){
+  const el = document.getElementById('plannote'); if (!el) return;
+  let p = null; try { p = window.LQ && LQ.plan ? LQ.plan() : null; } catch (e) {}
+  if (!p || p.q !== q) { el.hidden = true; el.textContent = ''; return; }
+  const parts = [];
+  if (p.widened && p.band) parts.push('مفيش نتايج كفاية في النطاق ده · وسّعنا لـ' + money(Math.round(p.band[0])) + '–' + money(Math.round(p.band[1])) + ' ج');
+  else if (p.t) parts.push('حول ' + money(Math.round(p.t)) + ' ج');
+  if (p.near) parts.push('وفيه نتايج قريبة من كلامك');
+  el.textContent = parts.join(' · ');
+  el.hidden = !parts.length;
+}
+function engineCollect(ids){
+  const out = [];
+  for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
+  return out;
+}
 function runEngine(q){
   if (!window.LQ) return;
   engineQ = q;
-  const slots = LQ.search(q);
+  const slots = LQ.search(q, SORTMODE[sortKey] || '');
   if (slots === null) {
     engineBusy = true;
     engineTries++;
@@ -557,12 +576,19 @@ function runEngine(q){
   }
   engineTries = 0;
   engineTotal = slots.length;
-  const ids = slots.slice(0, 120);
+  const ids = slots.slice(0, 60);
+  engineBusy = true;
+  /* paint whatever has landed so far instead of waiting for all 60 pages */
+  const tick = setInterval(() => {
+    if (query !== q) { clearInterval(tick); return; }
+    const part = engineCollect(ids);
+    if (part.length !== engineItems.length) { engineItems = part; render(); }
+  }, 150);
   LQ.load(ids, () => {
+    clearInterval(tick);
     if (query !== q) return;
-    const out = [];
-    for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
-    engineItems = out; engineBusy = false; render();
+    engineItems = engineCollect(ids); engineBusy = false;
+    planNote(q); render();
   });
 }
 
@@ -610,7 +636,7 @@ function paintSort(){
 }
 if (sortrow) sortrow.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !b.dataset.sort) return;
-  sortKey = b.dataset.sort; sortSet = true; paintSort(); syncUrl(); renderAll();
+  sortKey = b.dataset.sort; sortSet = true; paintSort(); syncUrl(); if (query) { engineQ = ''; engineTries = 0; } renderAll();
 });
 if (bandrow) bandrow.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !b.dataset.band) return;
@@ -747,6 +773,7 @@ function render(){
     const mw0 = document.getElementById('morewrap'); if (mw0) mw0.hidden = true;
     return;
   }
+  if (!query) { const pn = document.getElementById('plannote'); if (pn) { pn.hidden = true; pn.textContent = ''; } }
   grid.innerHTML = list.slice(0, shown).map(cardHTML).join('');
   const mw = document.getElementById('morewrap');
   if (mw) mw.hidden = list.length <= shown;
