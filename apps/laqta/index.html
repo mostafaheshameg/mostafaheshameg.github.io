@@ -362,6 +362,17 @@ a{color:inherit;text-decoration:none}
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
   </section>
 
+  <section class="sec" id="sttop" hidden>
+    <div class="sec-h">
+      <h2>أقوى عرض في كل متجر</h2>
+      <span class="sub" id="sttopcount"></span>
+    </div>
+    <p class="cheapnote">عرض واحد بس من كل متجر — أعلى خصم عنده، مش كل منتجاته.</p>
+    <div class="sortrow" id="sttopcats" role="group" aria-label="المواضيع"></div>
+    <div class="grid" id="sttopgrid"></div>
+    <div class="more-wrap" id="sttopmorewrap" hidden><button id="sttopmore" type="button">عرض المزيد</button></div>
+  </section>
+
   <section class="sec cheapsec" id="cheapsec" hidden>
     <div class="sec-h">
       <h2 id="cheaptitle">الأرخص دلوقتي</h2>
@@ -977,6 +988,38 @@ document.getElementById('loadmore').addEventListener('click', () => {
   }
   shown += 40; renderAll();
 });
+/* ---- «أقوى عرض في كل متجر»: one strongest offer per store, from stores-top.json ---- */
+let STTOP = [], sttopShown = 12, sttopCat = 'all';
+const STORE_BY_ID = Object.create(null);
+(DATA.stores || []).forEach(st => { STORE_BY_ID[st.id] = {sn: st.sn || st.n || st.id, c: st.c || '#334155'}; });
+function sttopCard(it){
+  const st = STORE_BY_ID[it.s] || {};
+  return {id: it.id, t: it.t || '', p: it.p, o: it.o || null, img: it.img || '',
+          s: it.s, sn: st.sn || it.s, sc: st.c || '#334155', c: it.c || ''};
+}
+function renderStoreTop(){
+  const sec = document.getElementById('sttop'); if (!sec || !STTOP.length) return;
+  sec.hidden = false;
+  const cats = [];
+  STTOP.forEach(x => { if (x.c && cats.indexOf(x.c) < 0) cats.push(x.c); });
+  document.getElementById('sttopcats').innerHTML = ['all'].concat(cats).map(c =>
+    '<button class="srt' + (c === sttopCat ? ' on' : '') + '" data-stcat="' + c + '">' +
+    (c === 'all' ? 'كل المتاجر' : (CATNAME[c] || c)) + '</button>').join('');
+  const list = STTOP.filter(x => sttopCat === 'all' || x.c === sttopCat);
+  document.getElementById('sttopcount').textContent = ar(list.length) + ' متجر';
+  document.getElementById('sttopgrid').innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join('');
+  document.getElementById('sttopmorewrap').hidden = list.length <= sttopShown;
+}
+document.getElementById('sttopcats').addEventListener('click', e => {
+  const b = e.target.closest('[data-stcat]'); if (!b) return;
+  sttopCat = b.dataset.stcat; sttopShown = 12; renderStoreTop();
+});
+document.getElementById('sttopmore').addEventListener('click', () => { sttopShown += 12; renderStoreTop(); });
+fetch('stores-top.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
+  if (!d || !d.items || !d.items.length) return;
+  STTOP = d.items; renderStoreTop();
+}).catch(() => {});
+
 document.querySelectorAll('.tabbar .tab').forEach(t => {
   t.addEventListener('click', e => {
     e.preventDefault();
