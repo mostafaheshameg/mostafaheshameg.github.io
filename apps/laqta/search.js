@@ -204,9 +204,10 @@ function QBand(cand, p) {
     var tight = pick(t - 50, t + 50), wide = pick(t - 100, t + 100);
     if (tight.length >= 8) { res.list = tight; res.band = [t - 50, t + 50]; return res; }
     if (wide.length >= 6) { res.list = wide; res.band = [t - 100, t + 100]; return res; }
-    var fs = [0.25, 0.5, 1, 2], j2, a, b, r3;
+    var fs = [0.25, 0.5, 1, 3], j2, a, b, r3;
     for (j2 = 0; j2 < fs.length; j2++) {
-      a = Math.max(0, t * (1 - fs[j2])); b = t * (1 + fs[j2]);
+      /* widen around the number, never from zero: at most x4 each side */
+      a = t / (1 + fs[j2]); b = t * (1 + fs[j2]);
       r3 = pick(a, b);
       if (r3.length >= 6 || j2 === fs.length - 1) { res.list = r3; res.band = [a, b]; res.widened = 1; break; }
     }

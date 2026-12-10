@@ -559,6 +559,17 @@ function planNote(q){
   el.textContent = parts.join(' · ');
   el.hidden = !parts.length;
 }
+const ACCRE = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|compatible)/;
+const DEVRE = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
+function normAr(x){ return String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); }
+/* a phone search must not answer with phone cases: drop accessory titles when the
+   query names a device, and only if enough real products are left (same rule as the bundle) */
+function accFilter(list, q){
+  const nq = normAr(q);
+  if (!DEVRE.test(nq) || ACCRE.test(nq)) return list;
+  const out = list.filter(it => !ACCRE.test(normAr(it.t)));
+  return out.length >= 4 ? out : list;
+}
 function engineCollect(ids){
   const out = [];
   for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
@@ -583,14 +594,23 @@ function runEngine(q){
   /* paint whatever has landed so far instead of waiting for all 60 pages */
   const tick = setInterval(() => {
     if (query !== q) { clearInterval(tick); return; }
-    const part = engineCollect(ids);
+    const part = accFilter(engineCollect(ids), q);
     if (part.length !== engineItems.length) { engineItems = part; render(); }
   }, 150);
   LQ.load(ids, () => {
     clearInterval(tick);
     if (query !== q) return;
-    engineItems = engineCollect(ids); engineBusy = false;
-    planNote(q); render();
+    let out = accFilter(engineCollect(ids), q);
+    const more = slots.slice(60, 180);
+    const finish = list => { engineItems = list; engineBusy = false; planNote(q); render(); };
+    if (out.length < 8 && more.length) {
+      LQ.load(more, () => {
+        if (query !== q) return;
+        finish(accFilter(engineCollect(ids.concat(more)), q));
+      });
+      return;
+    }
+    finish(out);
   });
 }
 
