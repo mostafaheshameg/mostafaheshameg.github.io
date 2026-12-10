@@ -471,7 +471,23 @@ function QDeals(list, q, mode) {
   plan.n = res.length;
   return res;
 }
-function ShQ(q, mode) {
+/* a store filter has to run before the page takes its first 60 slots. the slots come back in
+   row order, so a store whose rows sit further down the table (btech carries 15,819 rows) never
+   reached the page and the filter answered zero for a query the index answers with 289 rows */
+function ShStoreId(name){
+  var st=(Sh.pmap&&Sh.pmap.stores)||[],i;
+  if(!name||name==='all')return -1;
+  for(i=0;i<st.length;i++)if(st[i]===name)return i;
+  return -1;
+}
+/* the page keeps the chosen store in localStorage and does not pass it to the engine yet, so
+   fall back to that key when the caller gives no store */
+function ShWantedStore(){
+  var v=null;
+  try{ v=window.localStorage&&window.localStorage.getItem('laqta.store'); }catch(e){ v=null; }
+  return v&&v!=='all'?v:null;
+}
+function ShQ(q, mode, store) {
   var g = QGroups(q), p = g.p, groups = g.groups, plan = { q: q, t: p.t, min: p.min, max: p.max, hard: p.hard, band: null, orig: null !== p.t ? [p.t - 100, p.t + 100] : [p.min, p.max], widened: 0, near: 0, n: 0, tk: g.tk, mode: mode || "", src: "slots" };
   Sh.plan = plan;
   try { window.__lqAccNote = null; plan.note = null; } catch (e) {}
@@ -503,6 +519,14 @@ function ShQ(q, mode) {
     var gen = 0, ga;
     for (gi = 0; gi < groups.length; gi++) for (ga = 1; ga < groups[gi].length; ga++) if (QGENERIC[groups[gi][ga]]) { gen = 1; break; }
     if (gen && stLit && nl >= 150) { st = stLit; groups = litG; }
+  }
+  /* the store filter narrows the match set itself, not the first page of it */
+  var sId = ShStoreId((store === undefined || store === null) ? ShWantedStore() : store);
+  if (sId >= 0) {
+    if (!Sh.dv) { plan.pending = 1; return null; }
+    var sst = Object.create(null), sc2 = 0, sk2, sr2;
+    for (sk2 in st) { sr2 = ShRec(+sk2); if (sr2 && sr2.store === sId) { sst[sk2] = st[sk2]; sc2++; } }
+    st = sst;
   }
   /* a real TV is not 250 EGP: keep the wall mounts and cases out of the first page */
   if (!p.min && !p.max) {
@@ -778,7 +802,7 @@ var LQ = {
   init: function(){ try{ ShInit(); }catch(e){} return !!(Sh.ready||Sh.loading); },
   ready: function(){ return !!Sh.ready; },
   state: function(){ return {ready:!!Sh.ready, loading:!!Sh.loading, fail:!!Sh.fail, tries:Sh.tries||0}; },
-  search: function(q, mode){ try{ return ShQ(q, mode||''); }catch(e){ return null; } },
+  search: function(q, mode, store){ try{ return ShQ(q, mode||'', store); }catch(e){ return null; } },
   plan: function(){ return Sh.plan || null; },
   acc: function(list, q){ try { return QAcc(list, q); } catch(e) { return list; } },
   cat: function(name, order){ try { return ShCat(name, order); }catch(e){ return null; } },
