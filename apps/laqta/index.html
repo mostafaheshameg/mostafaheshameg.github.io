@@ -492,7 +492,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210c8"></script>
+<script src="search.js?v=20261210c9"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -781,7 +781,19 @@ if (bandrow) bandrow.addEventListener('click', e => {
 });
 function minOf(id){ const s = CHEAP.stores && CHEAP.stores[id]; return (s && s.min) ? s.min : null; }
 function catMin(id){ const c = CHEAP.cats && CHEAP.cats[id]; return (c && c.min) ? c.min : null; }
-function renderAll(){ render(); if (view === 'cheap') renderCheap(); }
+function renderAll(){ render(); if (view === 'cheap') renderCheap(); searchEndState(); }
+/* the section buttons belong to the home screen: during a search they point at nothing, and a
+   button that only does nothing is worse than no button. This runs last so nothing re-shows them */
+let searchExhausted = false;
+function searchEndState(){
+  if (!query) return;
+  ['sttopmorewrap', 'cheapmorewrap'].forEach(id => {
+    const w = document.getElementById(id); if (w) w.hidden = true;
+  });
+  if (searchExhausted) {
+    const w = document.getElementById('morewrap'); if (w) w.hidden = true;
+  }
+}
 
 /* ---- tab «الأرخص» ---- */
 const cheapsec = document.getElementById('cheapsec');
@@ -986,6 +998,11 @@ function render(){
     /* the big number is only honest while more cards can still arrive: once every slot is
        in and nothing is left to show, "34 of 426" is a lie, so say "34" */
     const morePossible = shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000);
+    searchExhausted = !morePossible;
+    if (!morePossible && !document.querySelector('#grid .endnote')) {
+      grid.insertAdjacentHTML('beforeend',
+        '<div class="endnote" style="grid-column:1/-1;text-align:center;margin:18px 0 6px;font-size:12px;color:#9aa3ad;direction:rtl">دي كل النتايج</div>');
+    }
     gc.textContent = 'معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة') +
       (nst ? ' · ' + ar(nst) + ' متجر' : '');
     /* a button that can only do nothing is worse than no button: once the search has no
