@@ -270,7 +270,7 @@ var QMIN = {تلفزيون:1000,تلفاز:1000,شاشه:800,لابتوب:2500,�
 var QGENERIC = {tv:1,television:1,screen:1,device:1,gadget:1,appliance:1};
 
 /* the same accessory idea, but as words we can test against the title index */
-var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock"];
+var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock","ميكروفون","microphone","mic","clip","هيدفون","headphone","grip"];
 var QACC = /(جراب|جرابات|كفر|كفرات|حامل|هولدر|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote)/;
 function QNum(q) {
   /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
@@ -458,6 +458,15 @@ function QBand(cand, p) {
   return res;
 }
 var QAccVote = null;
+/* a discounts app must not open with "0%": the cards with no discount go behind the discounted
+   ones, and only when enough discounted cards exist to fill the first page. Nothing is dropped */
+function QZeroSink(list) {
+  var d1 = [], d0 = [], i, z;
+  for (i = 0; i < list.length; i++) { z = list[i][3]; if (z && z !== 255) d1.push(list[i]); else d0.push(list[i]); }
+  if (d1.length >= 10) return d1.concat(d0);
+  return list;
+}
+
 function QSort(list, p, mode) {
   if ("pct" === mode) return list.sort(function (a, b) { return (b[3] - a[3]) || (a[2] - b[2]); }), list;
   if ("cheap" === mode) return list.sort(function (a, b) { return a[2] - b[2]; }), list;
@@ -963,7 +972,9 @@ function ShQ(q, mode, store) {
   if ((AccBits || accRow) && list.length) {
     var lk = [], lx = [], lfi;
     for (lfi = 0; lfi < list.length; lfi++) (((AccBits ? AccRow((list[lfi][1] / 3) | 0) : accRow[(list[lfi][1] / 3) | 0])) ? lx : lk).push(list[lfi]);
-    if (lk.length >= 4 && lx.length) list = lk.concat(lx);
+    if (lk.length >= 4 && lx.length) list = QZeroSink(lk).concat(QZeroSink(lx));
+  } else {
+    list = QZeroSink(list);
   }
   /* the page calls search() again to settle its counter, which rebuilds this plan:
      carry the brand front forward so exactEnd is readable at that point too */
