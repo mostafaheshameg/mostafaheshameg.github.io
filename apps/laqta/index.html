@@ -299,7 +299,8 @@ a{color:inherit;text-decoration:none}
 #fit iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 /* ---- shared sort row + tab «الأرخص» ---- */
 .sortrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0;padding:0 0 8px}
-#sortrow{padding:0 16px 8px}
+#sortrow{padding:0 16px 8px;display:flex;flex-wrap:wrap;gap:6px}
+#bandrow,#sttopcats{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 .fitbanner[hidden]{display:none!important}
 .sortrow::-webkit-scrollbar{display:none}
 .srt{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
@@ -504,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e18"></script>
+<script src="search.js?v=20261210e19"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -610,7 +611,7 @@ function toCard(d){
           s: st.id || d.s, sn: d.s || '', sc: st.c || '#334155', c: d.c || '', u: st.u || '',
           lv: d.last_verified || d.v || ''};
 }
-const SORTMODE = {disc:'pct', cheap:'cheap', high:'exp', value:''};
+const SORTMODE = {save:'save', disc:'pct', cheap:'cheap', high:'exp', value:''};
 /* a category or a store is a browse, not a text search: read every row of it from the
    same record table the engine uses, then load the first cards */
 let brItems = [], brSlots = [], brTotal = 0, brBusy = false, brKey = '', brTries = 0, engineFailed = false;
@@ -812,6 +813,10 @@ let engineAll = [], engineLoaded = 0;   /* every slot for this query, and how ma
 
 /* ---- one sort + filter state for every screen ---- */
 const SORTS = [
+  /* «أكبر توفير» = the money kept, not the percentage: a 5-pound item at 90% off is not a
+     better find than a 900-pound one at 30% off. Capped at 20,000 so one bad old price
+     cannot own the whole top of the page */
+  {k:'save',  n:'أكبر توفير', f:(a,b)=>(Math.min(20000, b.o ? b.o-b.p : 0)) - (Math.min(20000, a.o ? a.o-a.p : 0))},
   {k:'value', n:'أفضل قيمة', f:(a,b)=>(b.v||0)-(a.v||0)},
   {k:'disc',  n:'أكبر خصم', f:(a,b)=>((b.o ? 1-b.p/b.o : 0)-(a.o ? 1-a.p/a.o : 0))},
   {k:'cheap', n:'الأرخص',   f:(a,b)=>a.p-b.p},
@@ -819,7 +824,7 @@ const SORTS = [
 ];
 const BANDS = [['all','كل الأسعار',0,1e9],['b1','حتى ٥٠',0,50],['b2','٥٠–١٥٠',50,150],['b3','١٥٠–٣٠٠',150,300],['b4','٣٠٠+',300,1e9]];
 const URLP = new URLSearchParams(location.search);
-let sortKey = SORTS.some(x => x.k === URLP.get('sort')) ? URLP.get('sort') : 'disc';
+let sortKey = SORTS.some(x => x.k === URLP.get('sort')) ? URLP.get('sort') : 'save';
 let sortSet = !!URLP.get('sort');
 let view = URLP.get('view') === 'cheap' ? 'cheap' : 'home';
 if (view === 'cheap' && !sortSet) sortKey = 'value';
@@ -846,7 +851,9 @@ function syncUrl(){
 const sortrow = document.getElementById('sortrow');
 const bandrow = document.getElementById('bandrow');
 function paintSort(){
-  const onKey = sortSet ? sortKey : '';
+  /* a default order is still an order the user can see: leaving the row blank on first paint
+     read as «nothing is selected», and every tap looked like it did nothing */
+  const onKey = sortKey;
   if (sortrow) sortrow.innerHTML = SORTS.map(s =>
     '<button class="srt' + (s.k === onKey ? ' on' : '') + '" data-sort="' + s.k + '">' + s.n + '</button>').join('');
   if (bandrow) bandrow.innerHTML = BANDS.map(b =>
@@ -920,7 +927,7 @@ function renderCheap(){
   document.getElementById('cheapempty').hidden = list.length > 0;
   document.getElementById('cheapmorewrap').hidden = list.length <= cheapShown;
   const ct = document.getElementById('cheaptitle');
-  if (ct) ct.textContent = sortKey === 'value' ? 'أرخص العروض اللي تستاهل'
+  if (ct) ct.textContent = sortKey === 'save' ? 'أكبر توفير' : sortKey === 'value' ? 'أرخص العروض اللي تستاهل'
       : sortKey === 'cheap' ? 'الأرخص سعراً'
       : sortKey === 'high' ? 'الأغلى سعراً' : 'أكبر خصم';
   revealImgs(cheaprows, 3);
@@ -1231,7 +1238,8 @@ function render(){
   if (ht) ht.textContent = query ? ('نتايج «' + query + '»' + (activeCat !== 'all' ? ' في ' + (CATNAME[activeCat] || 'القسم') : ''))
     : (activeCat !== 'all' ? (CATNAME[activeCat] || 'القسم')
       : (activeStore !== 'all' ? ('عند ' + storeName(activeStore))
-        : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً' : 'أقوى الخصومات'))));
+        : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً'
+          : (sortKey === 'save' ? 'أكبر توفير' : 'أقوى الخصومات')))));
   const stSec = document.getElementById('sttop');
   if (stSec) stSec.hidden = !!query || !STTOP.length;
   /* the build tag lives in the console: a «v46» printed on the page reads as a bug to anyone
