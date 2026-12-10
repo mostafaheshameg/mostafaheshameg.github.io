@@ -709,6 +709,19 @@ function cardHTML(it){
     '</div>' +
   '</button>';
 }
+/* ---- one card per real offer: same store + same title + same price ---- */
+function normTitle(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function dedupe(list){
+  const seen = Object.create(null), out = [];
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    const k = (it.s || '') + '|' + normTitle(it.t) + '|' + it.p;
+    if (seen[k]) continue;
+    seen[k] = 1;
+    out.push(it);
+  }
+  return out;
+}
 function render(){
   let list;
   if (query) {
@@ -720,6 +733,7 @@ function render(){
       (activeStore === 'all' || it.s === activeStore)
     ));
   }
+  list = dedupe(list);
   const ht = document.getElementById('hometitle');
   if (ht) ht.textContent = query ? ('نتايج «' + query + '»')
     : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً' : 'أقوى الخصومات'));
@@ -737,7 +751,8 @@ function render(){
   if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
-  document.getElementById('gridcount').textContent = ar(query ? (engineTotal || list.length) : list.length) + ' عرض';
+  document.getElementById('gridcount').textContent = ar(list.length) + ' عرض' +
+    (query && engineTotal > list.length ? ' · من ' + money(engineTotal) : '');
   grid.querySelectorAll('img').forEach(img => {
     if (img.complete) img.classList.add('rd');
     else img.addEventListener('load', () => img.classList.add('rd'), {once:true});
