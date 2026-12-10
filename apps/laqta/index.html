@@ -492,7 +492,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210c4"></script>
+<script src="search.js?v=20261210c5"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -909,7 +909,7 @@ function dedupe(list){
     if (DUPES[it.id]) continue;
     /* same store + same title + same price is one card on screen; the catalogue keeps both */
     /* the same product in two stores is still one card on screen */
-    const k = normAr(it.t || '').trim().split(/\s+/).slice(0, 8).join(' ') + '|' + Math.round(it.p || 0);
+    const k = normAr(it.t || '').trim().replace(/\s+/g, ' ');
     if (seen[k]) continue;
     seen[k] = 1;
     out.push(it);
