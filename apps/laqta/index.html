@@ -497,17 +497,17 @@ a{color:inherit;text-decoration:none}
     <div class="ttl">نسّق لي طقم</div>
     <span style="width:36px;flex:none"></span>
   </div>
-  <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
+  <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210df"></script>
+<script src="search.js?v=20261210dg"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v58';
+const APPV = 'v59';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1182,9 +1182,11 @@ function slotFor(cat, title){
 function loadTryOn(){
   const slotEl = document.getElementById('lqtry-slot');
   if (!slotEl || tryonFailed || !curItem) return;
+  /* the widget dresses a person: offering it on toothpaste is worse than not offering it */
+  if (curItem.c !== 'fashion') { slotEl.innerHTML = ''; return; }
   const mount = () => {
     try {
-      LaqtaTryOn.mount({garment: curItem.img, slot: slotFor(curItem.c, curItem.t), title: curItem.t, price: curItem.p, el: 'lqtry-slot'});
+      LaqtaTryOn.mount({garment: curItem.img, slot: slotFor(curItem.c, curItem.t), title: curItem.t, price: curItem.p, cat: curItem.c, el: 'lqtry-slot'});
     } catch (e) { slotEl.innerHTML = ''; }
   };
   if (window.LaqtaTryOn) { mount(); return; }
@@ -1581,6 +1583,9 @@ const fitEl = document.getElementById('fit');
 function openFit(){
   fitEl.classList.add('open'); fitEl.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  /* the frame loads when the panel opens, not on every visit to the home page */
+  const ff = document.getElementById('fitframe');
+  if (ff && !ff.getAttribute('src')) ff.setAttribute('src', 'tryon.html');
 }
 function closeFit(){
   fitEl.classList.remove('open'); fitEl.setAttribute('aria-hidden', 'true');
