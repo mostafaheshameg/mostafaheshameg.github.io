@@ -890,7 +890,8 @@ function openProduct(id){
   };
   setBuy(it.u || '');
   if (!it.u) {
-    fetch('links/u' + String(it.id).slice(0, 2) + '.json', {cache: 'default'})
+    let bh = 0; for (const ch of String(it.id)) bh = (bh * 31 + ch.charCodeAt(0)) % 256;
+    fetch('links/b' + ('00' + bh).slice(-3) + '.json', {cache: 'default'})
       .then(r => r.ok ? r.json() : null)
       .then(map => { const u = map && map[it.id]; if (u) setBuy(u); })
       .catch(() => {});
