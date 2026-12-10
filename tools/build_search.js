@@ -308,6 +308,17 @@ if(process.argv.includes('--write')){
     deals.forEach(d=>{ const c=String(d.c||''); catCount[c]=(catCount[c]||0)+1; });
     man.counts.cat=catCount;
     man.total=deals.length;
+    /* the per-file row counts are read off the files themselves, not carried from an older
+       run: a chunk that lost rows has to lose them in the manifest in the same breath */
+    let drift=0;
+    (man.chunks||[]).forEach(function(e){
+      try {
+        const rows=JSON.parse(fs.readFileSync(path.join(UP,e.f),'utf8'));
+        const n=Array.isArray(rows)?rows.length:((rows.rows||rows.items||[]).length);
+        if(e.n!==n){e.n=n;drift++;}
+      } catch(err){}
+    });
+    if(drift) console.log('manifest chunks re-counted', drift, 'file(s)');
     /* the stamp is the build's own clock, in Cairo time, so «آخر تحديث» is never a day old */
     const now=new Date(Date.now()+2*3600*1000).toISOString().slice(0,16);
     man.updated=now+'+02:00';
