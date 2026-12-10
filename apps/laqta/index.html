@@ -823,7 +823,7 @@ function cardHTML(it){
   return '<button class="card" data-id="' + it.id + '">' +
     '<div class="thumb" data-sn="' + (it.sn || '') + '">' +
       (off ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
-      (off >= 50 ? '<span class="badge2">خصم إضافي</span>' : '') +
+      (PROMO[it.id] ? '<span class="badge2">خصم إضافي</span>' : '') +
       '<img src="' + it.img + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ' +
         'onerror="this.closest(\'.thumb\').classList.add(\'noimg\');this.style.visibility=\'hidden\'">' +
     '</div>' +
