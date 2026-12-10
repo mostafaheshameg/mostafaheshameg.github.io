@@ -2394,6 +2394,7 @@ def ingest_incoming(man, chunks, rows):
         accepted_ids = set()
         dead_ids = set()
         agg_disc = [0]
+        undet = 0
         why = collections.Counter()
         for r_ in items:
             if not isinstance(r_, dict) or not r_.get('t'):
@@ -2402,7 +2403,12 @@ def ingest_incoming(man, chunks, rows):
             c_, cat_src_ = cat_from_row(r_)
             srcs[cat_src_] += 1
             if cat_src_ == 'undetermined':
-                why['no category (%s)' % (str(r_.get('c') or '-') or '-')] += 1
+                # cat_from_row falls back to home, so this row still enters the catalogue:
+                # nothing is lost by it, and it must never keep the file. Before 2026-12-10
+                # this counter sat in `why`, which made `hard` non-empty, so the file was kept
+                # for ever and its last_verified was re-applied over a fresher read every round.
+                # counts.catsrc already records it as 'undetermined' for the category pass.
+                undet += 1
             s_ = str(r_.get('s') or '').strip().lower()
             if s_ not in STORES:
                 s_ = store_from_url(r_.get('u')) or ''
@@ -2616,6 +2622,10 @@ def ingest_incoming(man, chunks, rows):
             # the row stays and its price stays; only the discount claim was impossible to show
             print('incoming: kept', agg_disc[0], 'aggregator rows and dropped a discount claim',
                   'above %d%% on them' % DISC_MAX)
+        if undet:
+            # informational only: the row went in under home, so the file can be consumed
+            print('incoming:', name, 'kept', undet,
+                  'rows with no recognised category - they enter home, counts.catsrc records it')
         if not hard:
             os.remove(p_)        # consumed: the same file must never re-apply a stale price
             man.setdefault('counts', {}).setdefault('inc', {})[name] = {
