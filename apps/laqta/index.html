@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e33"></script>
+<script src="search.js?v=20261210e34"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -659,25 +659,31 @@ function runBrowse(){
   /* cap is the target count, not the step: 2000 keeps a big category walkable while still
      mixing shops. The counter shows the true size of the section, not the walked subset */
   const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 2000) : slots;
-  /* round-robin by store: the first cards must come from many shops, not from whichever shop
-     owns the stretch of the catalogue the stride happened to land on */
-  const byS = new Map();
-  for (const sl of ordered) {
-    let d = null; try { d = LQ.deal ? LQ.deal(sl) : null; } catch (e) { d = null; }
-    const k = (d && (d.sn || d.s)) || '';
-    if (!byS.has(k)) byS.set(k, []);
-    byS.get(k).push(sl);
-  }
-  const rr = [];
-  { let go = true; while (go) { go = false; for (const a of byS.values()) if (a.length) { rr.push(a.shift()); go = true; } } }
-  brSlots = rr.length ? rr : ordered;
   brTotal = slots.length; brBusy = true; brKey = key;
-  const ids = ordered.slice(0, 60);
-  LQ.load(ids, () => {
+  /* the row table is not loaded when a browse starts, so grouping by store before LQ.load put
+     every slot in the '' bucket and the order never changed. Load a head first, then group it,
+     then interleave: the first screen is many shops, not one shop's best offers. */
+  const head = ordered.slice(0, 200);
+  LQ.load(head, () => {
     if (brKey !== key) return;
-    const out = [];
-    for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
-    brItems = out; brBusy = false; render();
+    const byS = new Map();
+    for (const sl of head) {
+      let d = null; try { d = LQ.deal ? LQ.deal(sl) : null; } catch (e) { d = null; }
+      const k = (d && (d.sn || d.s)) || '';
+      if (!byS.has(k)) byS.set(k, []);
+      byS.get(k).push(sl);
+    }
+    const rr = [];
+    { let go = true; while (go) { go = false; for (const a of byS.values()) if (a.length) { rr.push(a.shift()); go = true; } } }
+    brSlots = rr.length ? rr : ordered;
+    setBandsFrom(stride(ordered, 240));
+    const ids = brSlots.slice(0, 60);
+    LQ.load(ids, () => {
+      if (brKey !== key) return;
+      const out = [];
+      for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
+      brItems = out; brBusy = false; render();
+    });
   });
 }
 function planNote(q){
@@ -839,6 +845,7 @@ function runEngine(q){
 const grid = document.getElementById('grid');
 let query = '';
 let shown = 40;
+let drawnCards = 0;
 let engineAll = [], engineLoaded = 0;   /* every slot for this query, and how many are loaded */
 
 /* ---- one sort + filter state for every screen ---- */
@@ -852,7 +859,7 @@ const SORTS = [
   {k:'cheap', n:'الأرخص',   f:(a,b)=>a.p-b.p},
   {k:'high',  n:'الأغلى',   f:(a,b)=>b.p-a.p}
 ];
-const BANDS = [['all','كل الأسعار',0,1e9],['b1','حتى ٥٠',0,50],['b2','٥٠–١٥٠',50,150],['b3','١٥٠–٣٠٠',150,300],['b4','٣٠٠+',300,1e9]];
+let BANDS = [['all','كل الأسعار',0,1e9],['b1','حتى ٥٠',0,50],['b2','٥٠–١٥٠',50,150],['b3','١٥٠–٣٠٠',150,300],['b4','٣٠٠+',300,1e9]];
 const URLP = new URLSearchParams(location.search);
 let sortKey = SORTS.some(x => x.k === URLP.get('sort')) ? URLP.get('sort') : 'save';
 let sortSet = !!URLP.get('sort');
@@ -897,6 +904,39 @@ if (bandrow) bandrow.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !b.dataset.band) return;
   band = b.dataset.band; paintSort(); syncUrl(); renderAll();
 });
+/* the price chips are the section's own prices, not numbers that were right for one section:
+   four cuts at the quintiles, rounded to something a person reads, so every chip a user taps
+   has cards behind it. Fixed 50/150/300 left four of five chips empty in a section whose
+   cheapest card is 5,750. */
+function niceEdge(v){
+  if (!isFinite(v) || v <= 0) return 0;
+  if (v < 100) return Math.ceil(v / 10) * 10;
+  if (v < 1000) return Math.ceil(v / 50) * 50;
+  if (v < 10000) return Math.ceil(v / 500) * 500;
+  return Math.ceil(v / 5000) * 5000;
+}
+function setBandsFrom(sample){
+  if (!window.LQ || !LQ.load || !sample || !sample.length) return;
+  LQ.load(sample, () => {
+    const ps = [];
+    for (const sl of sample) { let d = null; try { d = LQ.deal(sl); } catch (e) { d = null; } if (d && d.p > 0) ps.push(Number(d.p)); }
+    if (ps.length < 40) return;
+    ps.sort((a, b) => a - b);
+    const q = f => ps[Math.min(ps.length - 1, Math.max(0, Math.round((ps.length - 1) * f)))];
+    const uniq = [...new Set([niceEdge(q(0.2)), niceEdge(q(0.4)), niceEdge(q(0.6)), niceEdge(q(0.8))])].filter(x => x > 0);
+    if (uniq.length < 3) return;
+    const next = [['all', 'كل الأسعار', 0, 1e9]];
+    let lo = 0;
+    uniq.forEach((hi, i) => {
+      next.push(['b' + (i + 1), (lo ? money(lo) + '–' + money(hi) : 'حتى ' + money(hi)), lo, hi]);
+      lo = hi;
+    });
+    next.push(['b' + (uniq.length + 1), 'أكتر من ' + money(lo), lo, 1e9]);
+    BANDS = next;
+    if (!BANDS.some(b => b[0] === band)) band = 'all';
+    paintSort();
+  });
+}
 function minOf(id){ const s = CHEAP.stores && CHEAP.stores[id]; return (s && s.min) ? s.min : null; }
 function catMin(id){ const c = CHEAP.cats && CHEAP.cats[id]; return (c && c.min) ? c.min : null; }
 function renderAll(){ render(); if (view === 'cheap') renderCheap(); searchEndState(); }
@@ -1303,6 +1343,8 @@ function render(){
   if (!query) { const pn = document.getElementById('plannote'); if (pn) { pn.hidden = true; pn.textContent = ''; } }
   const vis = list.slice(0, shown);
   grid.innerHTML = cardsHTML(vis);
+  /* the counter counts what is on the screen: a card the renderer drops is not "معروض" */
+  drawnCards = grid.children.length;
   const mw = document.getElementById('morewrap');
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
      cards on screen with what the query can still give, not with what is loaded */
@@ -1359,15 +1401,15 @@ function render(){
        here said «٠ من ٢٬١١٩» while the grid was empty on purpose */
     /* a counter that vanishes at zero leaves the user without the one line that explains the screen */
     gc.textContent = activeStore !== 'all'
-      ? (list.length ? ('معروض ' + ar(vis.length) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
+      ? (list.length ? ('معروض ' + ar(drawnCards) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
         : (brBusy ? 'بنجهّز…' : ('معروض ٠ نتيجة عند ' + storeName(activeStore))))
       : activeCat !== 'all'
-        ? (list.length ? ('معروض ' + ar(vis.length) + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم'))
+        ? (list.length ? ('معروض ' + ar(drawnCards) + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم'))
           : (brBusy ? 'بنجهّز…' : ('معروض ٠ نتيجة في ' + (CATNAME[activeCat] || 'القسم'))))
         : (!list.length ? 'معروض ٠ نتيجة'
           : (engineBusy && vis.length < 40 && engineTotal > vis.length)
             ? ('معروض ' + money(engineTotal) + ' نتيجة')
-            : ('معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة')));
+            : ('معروض ' + ar(drawnCards) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة')));
     /* a button that can only do nothing is worse than no button: once the search has no
        pages left, every «عرض المزيد» on the screen goes away */
     if (!morePossible) ['morewrap', 'sttopmorewrap', 'cheapmorewrap'].forEach(id => {
@@ -1376,10 +1418,10 @@ function render(){
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const where = activeCat !== 'all' ? 'في القسم' : 'عند المتجر';
     gc.textContent = list.length
-      ? ('معروض ' + ar(vis.length) + ' من ' + money(brTotal || list.length) + ' ' + where)
+      ? ('معروض ' + ar(drawnCards) + ' من ' + money(brTotal || list.length) + ' ' + where)
       : ('معروض ٠ نتيجة ' + where);
   } else {
-    gc.textContent = ar(vis.length) + ' عرض';
+    gc.textContent = ar(drawnCards) + ' عرض';
   }
   revealImgs(grid, 4);
   demoteNoImg(grid);
