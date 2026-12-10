@@ -779,7 +779,12 @@ document.getElementById('q').addEventListener('focus', engineBoot);
 document.getElementById('q').addEventListener('input', engineBoot);
 document.getElementById('q').addEventListener('pointerdown', engineBoot);
 document.getElementById('searchwrap') && document.getElementById('searchwrap').addEventListener('pointerdown', engineBoot);
-document.getElementById('q').addEventListener('input', e => { query = e.target.value.trim(); shown = 40; renderAll(); });
+document.getElementById('q').addEventListener('input', e => {
+  const nq = e.target.value.trim();
+  /* a new query must not keep showing the previous query's cards or counter */
+  if (nq !== query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; }
+  query = nq; shown = 40; renderAll();
+});
 
 function cardHTML(it){
   const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
@@ -840,7 +845,8 @@ function render(){
     return;
   }
   if (!query) { const pn = document.getElementById('plannote'); if (pn) { pn.hidden = true; pn.textContent = ''; } }
-  grid.innerHTML = list.slice(0, shown).map(cardHTML).join('');
+  const vis = list.slice(0, shown);
+  grid.innerHTML = vis.map(cardHTML).join('');
   const mw = document.getElementById('morewrap');
   if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
@@ -848,14 +854,14 @@ function render(){
   const gc = document.getElementById('gridcount');
   if (query && engineBusy) { if (!gc.textContent) gc.textContent = 'بندوّر…'; }
   else if (query) {
-    const nst = new Set(list.map(x => x.s)).size;
-    gc.textContent = 'معروض ' + ar(list.length) + ' من ' + money(engineTotal || list.length) + ' نتيجة' +
+    const nst = new Set(vis.map(x => x.s)).size;
+    gc.textContent = 'معروض ' + ar(vis.length) + ' من ' + money(engineTotal || list.length) + ' نتيجة' +
       (nst ? ' · ' + ar(nst) + ' متجر' : '');
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const where = activeCat !== 'all' ? 'في القسم' : 'عند المتجر';
-    gc.textContent = 'معروض ' + ar(list.length) + ' من ' + money(brTotal || list.length) + ' ' + where;
+    gc.textContent = 'معروض ' + ar(vis.length) + ' من ' + money(brTotal || list.length) + ' ' + where;
   } else {
-    gc.textContent = ar(list.length) + ' عرض';
+    gc.textContent = ar(vis.length) + ' عرض';
   }
   grid.querySelectorAll('img').forEach(img => {
     if (img.complete) img.classList.add('rd');
