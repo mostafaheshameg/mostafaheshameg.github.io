@@ -492,7 +492,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210c1"></script>
+<script src="search.js?v=20261210c2"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -707,7 +707,7 @@ function runEngine(q){
     };
     /* the type filter can eat most of a page: keep pulling slots until 40 survive */
     const deeper = (from, list) => {
-      if (list.length >= 40 || from >= slots.length || from >= 600) { finish(list); return; }
+      if (list.length >= 40 || from >= slots.length || from >= 2000) { finish(list); return; }
       const chunk = slots.slice(from, from + 60);
       if (!chunk.length) { finish(list); return; }
       LQ.load(chunk, () => {
@@ -1105,14 +1105,21 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
 
 document.getElementById('loadmore').addEventListener('click', () => {
   if (query && engineAll.length > engineLoaded) {
-    const next = engineAll.slice(engineLoaded, engineLoaded + 60);
-    engineLoaded += next.length;
-    LQ.load(next, () => {
-      if (!query) return;
-      engineItems = accFilter(engineCollect(engineAll.slice(0, engineLoaded)), query);
-      shown += 40;
-      render();
-    });
+    /* a type filter can eat a whole chunk, so "more" keeps pulling slots until 40 new
+       cards survive, up to the 2000-slot ceiling the first page uses */
+    const want = engineItems.length + 40, cap = Math.min(engineAll.length, 2000);
+    const step = () => {
+      const next = engineAll.slice(engineLoaded, Math.min(engineLoaded + 60, cap));
+      if (!next.length) { shown = engineItems.length; render(); return; }
+      engineLoaded += next.length;
+      LQ.load(next, () => {
+        if (!query) return;
+        engineItems = accFilter(engineCollect(engineAll.slice(0, engineLoaded)), query);
+        if (engineItems.length < want && engineLoaded < cap) { step(); return; }
+        shown = engineItems.length; syncPlan(engineItems); render();
+      });
+    };
+    step();
     return;
   }
   shown += 40; renderAll();
