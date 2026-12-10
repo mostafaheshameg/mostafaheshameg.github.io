@@ -75,7 +75,7 @@ self.addEventListener("fetch", (e) => {
   }
   const sameOrigin = new URL(req.url).origin === self.location.origin;
   // data (chunks, /mp/ shards and cards, json) and the app bundle: always network first
-  if (sameOrigin && (isData(req.url) || /\/app\.[0-9a-f]{6,12}\.js(\?|$)/.test(req.url))) {
+  if (sameOrigin && (isData(req.url) || /\/app\.[0-9a-f]{6,12}\.js(\?|$)/.test(req.url) || /\/search\.js(\?|$)/.test(req.url))) {
     e.respondWith(fresh(req).then((res) => put(req, res)).catch(() => caches.match(keyFor(req))));
     return;
   }
