@@ -82,7 +82,7 @@ var QGENERIC = {tv:1,television:1,screen:1,device:1,gadget:1,appliance:1};
 
 /* the same accessory idea, but as words we can test against the title index */
 var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","قطع غيار","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock"];
-var QACC = /(جراب|جرابات|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote)/;
+var QACC = /(جراب|جرابات|كفر|كفرات|حامل|هولدر|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote)/;
 function QNum(q) {
   /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
   q = String(q == null ? "" : q).replace(/([0-9\u0660-\u0669\u06F0-\u06F9])\s*[-\u2013\u2014]\s*([0-9\u0660-\u0669\u06F0-\u06F9])/g, "$1 ل $2");
@@ -244,7 +244,7 @@ function QSort(list, p, mode) {
   return list;
 }
 function QAcc(list, q) {
-  var s = j(Aq(q || "")), out = [], i, a, k;
+  var s = j(Aq(q || "")), out = [], i, a, k, orig = list;
   try { window.__lqAccNote = null; if (Sh.plan && !Sh.plan.znote) Sh.plan.note = null; } catch (e) {}
   var tk0 = QTokens(QNum(q)), tw0 = [], bw0 = [];
   for (k = 0; k < tk0.length; k++) {
@@ -258,9 +258,9 @@ function QAcc(list, q) {
   var hasNumTok = 0, hn2;
   for (hn2 = 0; hn2 < tk0.length; hn2++) if (/^\d+$/.test(tk0[hn2])) { hasNumTok = 1; break; }
   if (list.length >= 4 && tw0.length && tk0.length > 1 && !hasNumTok) {
-    var tHit = [], tMiss = [], twi, twj, tn0, tyes;
+    var b1 = [], b2 = [], b3 = [], b4 = [], twi, twj, tn0, tyes, byes, wb;
     for (twi = 0; twi < list.length; twi++) {
-      tn0 = j(list[twi].t || ""); tyes = 0;
+      tn0 = j(list[twi].t || ""); tyes = 0; byes = 0;
       for (twj = 0; twj < tw0.length; twj++) {
         var wx = tn0.indexOf(tw0[twj]);
         while (wx > -1) {
@@ -269,9 +269,13 @@ function QAcc(list, q) {
         }
         if (tyes) break;
       }
-      if (tyes) tHit.push(list[twi]); else tMiss.push(list[twi]);
+      for (twj = 0; twj < bw0.length; twj++) if (tn0.indexOf(bw0[twj]) > -1) { byes = 1; break; }
+      if (tyes && byes) b1.push(list[twi]);
+      else if (tyes) b2.push(list[twi]);
+      else if (byes) b3.push(list[twi]);
+      else b4.push(list[twi]);
     }
-    if (tHit.length && tMiss.length) list = tHit.concat(tMiss);
+    if (b1.length || b2.length || b3.length) list = b1.concat(b2, b3, b4);
   }
   if (QDEV.test(s) && !QACC.test(s)) {
     /* a real watch is titled "ساعة ... سوار ستانلس": an accessory word only disqualifies a
@@ -303,6 +307,8 @@ function QAcc(list, q) {
       }
       if (hasType) out.push(list[i]);
     }
+    /* keep only the real products; when that leaves almost nothing the page loads deeper
+       and the tail restore below brings the nearest results back */
     if (out.length) list = out;
     else { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan && !Sh.plan.znote) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
   }
@@ -382,6 +388,7 @@ function QAcc(list, q) {
     for (i = 0; i < list.length; i++) if (/(\d{2,4}\s?gb|\d\s?tb|5g|dual sim|دوال سيم|جيجا|ذاكره)/.test(j(list[i].t || ""))) out.push(list[i]);
     if (out.length) list = out;
   }
+
   return list;
 }
 /* the loaded deals path: the local scan hands over real products */
@@ -468,8 +475,8 @@ function ShQ(q, mode) {
     after = Object.keys(tst).length;
     if (after >= 30 && after < before) st = tst;
   }
-  var cand = [], s, r;
-  for (s in st) { r = ShRec(+s); cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat]); }
+  var cand = [], s, r, qrank = Object.create(null);
+  for (s in st) { r = ShRec(+s); cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat]); qrank[+s] = 2; }
   /* an unambiguous grocery word must not answer with a t-shirt printed with "coffee" */
   var qcat = -1, ci, cw;
   for (ci = 0; ci < g.tk.length; ci++) { cw = QCAT[g.tk[ci]]; if (cw) { qcat = (Sh.pmap && Sh.pmap.cats) ? Sh.pmap.cats.indexOf(cw) : -1; break; } }
@@ -480,7 +487,8 @@ function ShQ(q, mode) {
   }
   var band = cand.length ? QBand(cand, p) : { list: [], band: [p.min, p.max], widened: 0 };
   plan.band = band.band; plan.widened = band.widened;
-  var list = band.list, i2;
+  var list = band.list, i2, tgi = -1, tgn;
+  for (tgn = 0; tgn < g.tk.length; tgn++) if (QTYPE[g.tk[tgn]] || QDEV.test(g.tk[tgn] || "")) { tgi = tgn; break; }
   if (list.length < 4 && groups.length > 1) {
     var seen = {};
     for (i2 = 0; i2 < list.length; i2++) seen[list[i2][1]] = 1;
@@ -489,7 +497,15 @@ function ShQ(q, mode) {
     for (gi = 0; gi < groups.length; gi++) { stg = QMatch([groups[gi]]); gcnt[gi] = stg ? Object.keys(stg).length : 0; }
     var gorder = [], oi;
     for (gi = 0; gi < groups.length; gi++) gorder.push(gi);
-    gorder.sort(function (a, b) { return gcnt[b] - gcnt[a]; });
+    /* drop a modifier before a brand and a brand before a type: "راوتر فايبر" must widen
+       to routers, not to polyester bedding, and "منظف تركي" to cleaners, not to coffee */
+    var grank = function (gi2) {
+      var pw2 = g.tk[gi2] || "";
+      if (QTYPE[pw2] || QDEV.test(pw2)) return 2;
+      if (QBRAND[pw2]) return 1;
+      return 0;
+    };
+    gorder.sort(function (a, b) { var ra = grank(a), rb = grank(b); if (ra !== rb) return ra - rb; return gcnt[b] - gcnt[a]; });
     /* a number or a loose word is a refinement and may go first; a type or a brand is what
        the query is about, so it only goes in the second round */
     /* only a bare number may be dropped first: a model ("A55"), a brand ("كاسيو") or a type
@@ -516,7 +532,7 @@ function ShQ(q, mode) {
       }
       if (list.length >= 8) break;
     }
-    for (oi = 0; list.length < 8 && oi < gorder.length; oi++) {
+    for (oi = 0; list.length < 60 && oi < gorder.length; oi++) {
       var d3 = gorder[oi];
       if (!prot[d3]) continue;
       var g3 = [];
@@ -529,15 +545,42 @@ function ShQ(q, mode) {
       var b3 = QBand(c3, p), it3;
       for (i2 = 0; i2 < b3.list.length; i2++) {
         it3 = b3.list[i2];
-        if (!seen[it3[1]]) { seen[it3[1]] = 1; list.push(it3); }
+        if (!seen[it3[1]]) { seen[it3[1]] = 1; if (qrank[it3[1]] === undefined) qrank[it3[1]] = (d3 === tgi) ? 1 : 0; list.push(it3); }
       }
     }
     if (list.length) plan.near = 1;
+  }
+  /* the type the user asked for always contributes, even when the brand already filled
+     the page: "تكييف شارب" must be able to show air conditioners, not only Sharp's
+     microwaves and cables */
+  if (tgi >= 0 && groups.length > 1) {
+    var stT = QMatch([groups[tgi]]), tk2, rT, seenT = Object.create(null), tcnt = 0;
+    if (stT) {
+      for (tk2 = 0; tk2 < list.length; tk2++) seenT[list[tk2][1]] = 1;
+      var cT = [];
+      for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s); cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat]); }
+      var bT = QBand(cT, p), itT;
+      for (tk2 = 0; tk2 < bT.list.length && tcnt < 200; tk2++) {
+        itT = bT.list[tk2];
+        if (seenT[itT[1]]) continue;
+        seenT[itT[1]] = 1; qrank[itT[1]] = 1; list.push(itT); tcnt++;
+      }
+    }
   }
   /* a hard price range that leaves nothing: say so, and drop the "حول" line that would
      otherwise claim a price the page cannot show */
   if (!list.length && (p.min || p.max)) { plan.note = "مفيش في النطاق ده — جرّب من غير السعر"; plan.znote = 1; plan.t = null; }
   list = QSort(list, p, mode);
+  /* the discount order must not bury the type: "تكييف شارب" leads with air conditioners
+     and only then with the other things Sharp makes */
+  if (tgi >= 0) {
+    var r2 = [], r1 = [], r0 = [], rk, rl = [];
+    for (rk = 0; rk < list.length; rk++) {
+      var rq = qrank[list[rk][1]];
+      if (rq === 2) r2.push(list[rk]); else if (rq === 1) r1.push(list[rk]); else r0.push(list[rk]);
+    }
+    list = r2.concat(r1, r0);
+  }
   plan.n = list.length;
   var out = [];
   for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][1]);
