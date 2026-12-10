@@ -235,6 +235,7 @@ function QSort(list, p, mode) {
 }
 function QAcc(list, q) {
   var s = j(Aq(q || "")), out = [], i, a, k;
+  try { window.__lqAccNote = null; if (Sh.plan) Sh.plan.note = null; } catch (e) {}
   var tk0 = QTokens(QNum(q)), tw0 = [], bw0 = [];
   for (k = 0; k < tk0.length; k++) {
     if (QTYPE[tk0[k]]) tw0 = tw0.concat(QExpand(tk0[k]));
@@ -244,12 +245,29 @@ function QAcc(list, q) {
     /* a real watch is titled "ساعة ... سوار ستانلس": an accessory word only disqualifies a
        card that does not also name the type the user asked for */
     for (i = 0; i < list.length; i++) {
-      var t0 = j(list[i].t || ""), am = t0.match(QACC), hasType = 0, ta;
-      if (am) {
-        ta = t0.indexOf(am[0]);
-        for (a = 0; a < tw0.length; a++) { var ti = t0.indexOf(tw0[a]); if (ti > -1 && ti < ta) { hasType = 1; break; } }
+      var t0 = j(list[i].t || ""), hasType = 0, am = null, ta = -1, mm, rx = new RegExp(QACC.source, "g");
+      /* only a whole word counts as the accessory word: "standing fan" is a fan */
+      while ((mm = rx.exec(t0))) {
+        var s0 = mm.index, e0 = s0 + mm[0].length;
+        var b1 = s0 === 0 || !/[a-z\u0600-\u06ff]/.test(t0.charAt(s0 - 1));
+        var b2 = e0 >= t0.length || !/[a-z\u0600-\u06ff]/.test(t0.charAt(e0));
+        if (b1 && b2) { am = mm; ta = s0; break; }
       }
-      if (!am || hasType) out.push(list[i]);
+      if (!am) { out.push(list[i]); continue; }
+      /* an English accessory word is the head noun ("phone case" is a case), so a type
+         word before it never saves the card; an Arabic one is the modifier, so
+         "مروحة ستاند" and "ساعة سامسونج سوار ستانلس" stay */
+      var latin = /^[a-z]/.test(am[0]), pre = t0.slice(Math.max(0, ta - 60), ta);
+      if (latin && !/(\bwith\b|\bin\b|&|,)[^,]*$/.test(pre)) continue;
+      for (a = 0; a < tw0.length && !hasType; a++) {
+        var w = tw0[a], ti = t0.indexOf(w);
+        while (ti > -1) {
+          var aw = ti === 0 || !/[a-z\u0600-\u06ff]/.test(t0.charAt(ti - 1));
+          if (aw && ti < ta) { hasType = 1; break; }
+          ti = t0.indexOf(w, ti + 1);
+        }
+      }
+      if (hasType) out.push(list[i]);
     }
     if (out.length) list = out;
     else { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
