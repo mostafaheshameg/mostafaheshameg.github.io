@@ -2890,8 +2890,41 @@ def history_round(chunks, rebased=None):
     return added, changed_pts
 
 
+
+def publish_guard(prev_total, prev_stores, new_total, new_stores, processed_stores, elapsed):
+    """Return the reasons this round must not publish, or [] when it looks like a real round.
+
+    A price round that reads a slice of the catalogue and publishes anyway is worse than a
+    failed round: the app drops every store the slice did not cover. On 2026-12-10 a
+    70-second round wrote a manifest with 5,786 rows over 20 stores and the live catalogue
+    lost 341,818 rows until the commit was reverted. So the shape of the result is checked
+    against the manifest already on disk before that manifest is replaced."""
+    out = []
+    if prev_total and prev_total > 1000:
+        if not new_total:
+            out.append('no rows at all (previous manifest had %d)' % prev_total)
+        elif new_total < prev_total * 0.90:
+            out.append('rows %d -> %d (-%.1f%%)' % (
+                prev_total, new_total, 100.0 * (prev_total - new_total) / prev_total))
+    if prev_stores:
+        if len(new_stores) < len(prev_stores) * 0.90:
+            out.append('stores %d -> %d (%d gone)' % (
+                len(prev_stores), len(new_stores), len(prev_stores - new_stores)))
+        if processed_stores is not None and len(new_stores) and processed_stores < len(new_stores) * 0.90:
+            out.append('only %d of %d stores were read' % (processed_stores, len(new_stores)))
+    if prev_total and elapsed is not None and elapsed < 300 and new_total < prev_total:
+        out.append('round finished in %.0fs and lost rows' % elapsed)
+    return out
+
+
 def main():
     man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
+    # what the live manifest says before this round touches anything: the publish gate
+    # below refuses a result that looks like a slice of the catalogue instead of all of it
+    _prev_total = man.get('total') or 0
+    _prev_stores = {x['id'] for x in (man.get('stores') or [])
+                    if isinstance(x, dict) and x.get('id')}
+    _round_t0 = time.time()
     chunks = {}
     rows = {}
     for c in man['chunks']:
@@ -4992,9 +5025,17 @@ def main():
             store_expect[nm] = len(part)
             store_files += 1
         store_pool[s_] = ['store/%s.json' % nm for nm in names]
+    # only a store this round actually rebuilt may lose its file: a round that reads a
+    # handful of stores must not delete the store files of the other nine hundred
     keep = {nm + '.json' for nm in store_bytes}
+    _touched = set(store_rows)
     for fn in os.listdir(store_dir):
-        if fn.endswith('.json') and fn not in keep:
+        if not fn.endswith('.json') or fn in keep:
+            continue
+        _base = fn[:-5]
+        _head, _, _tail = _base.rpartition('-')
+        _sid = _head if (_head and _tail.isdigit()) else _base
+        if _sid in _touched:
             os.remove(os.path.join(store_dir, fn))
     # A manifest that announces a store file the build never wrote is worse than no file at
     # all: the app 404s and the store looks empty. Check every announced path on disk, with
@@ -5052,6 +5093,31 @@ def main():
     _oos.sort(key=lambda x: x['id'])
     man['oos'] = _oos[:400]
     print('out of stock rows in the manifest:', len(man['oos']), 'of', len(_oos))
+
+    # ---- publish gate ---------------------------------------------------------------
+    # nothing is written over the live manifest until the round proves it read the catalogue
+    _new_stores = {x['id'] for x in (man.get('stores') or []) if isinstance(x, dict) and x.get('id')}
+    _problems = publish_guard(_prev_total, _prev_stores, man['total'], _new_stores,
+                              len(store_rows), time.time() - _round_t0)
+    if _problems:
+        try:
+            json.dump(man, open(os.path.join(CH, 'manifest.rejected.json'), 'w', encoding='utf-8'),
+                      ensure_ascii=False, separators=(',', ':'))
+        except Exception as _e:
+            print('could not write manifest.rejected.json:', _e)
+        print('REFUSING TO PUBLISH:', '; '.join(_problems))
+        print('the live manifest is untouched; the rejected one is chunks/manifest.rejected.json')
+        sys.exit(1)
+    # keep the last good manifest, so undoing a bad publish is one copy away
+    try:
+        _live = os.path.join(CH, 'manifest.json')
+        if os.path.exists(_live):
+            json.dump(json.load(open(_live, encoding='utf-8')),
+                      open(os.path.join(CH, 'manifest.prev.json'), 'w', encoding='utf-8'),
+                      ensure_ascii=False, separators=(',', ':'))
+    except Exception as _e:
+        print('could not keep manifest.prev.json:', _e)
+
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     dump_boot(man)
