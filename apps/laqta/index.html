@@ -513,7 +513,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e54"></script>
+<script src="search.js?v=20261210e55"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1632,7 +1632,10 @@ function openProduct(id){
     sb.textContent = 'شارك العرض';
     sb.onclick = function () {
       const id = curId || (curItem && curItem.id) || '';
-      const u = 'https://mostafaheshameg.github.io/apps/laqta/p/' + id + '/';
+      /* ?p= is the one shape that works for every id in the catalogue: the static
+         /p/<id>/ pages exist for a few thousand products only, so sharing one of those
+         hands the user a 404 for every product that was never generated */
+      const u = 'https://mostafaheshameg.github.io/apps/laqta/?p=' + encodeURIComponent(id);
       const t = curItem ? (curItem.t || 'عرض') : 'عرض';
       const txt = curItem && curItem.o ? (money(curItem.p) + ' ج.م بدل ' + money(curItem.o) + ' ج.م') : '';
       if (navigator.share) { try { navigator.share({ title: t + ' — لقطة', text: txt, url: u }).catch(function () {}); } catch (e) {} return; }
@@ -2019,7 +2022,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e54"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e55"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
