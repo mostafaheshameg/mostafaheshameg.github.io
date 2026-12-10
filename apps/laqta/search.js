@@ -252,7 +252,7 @@ function QAcc(list, q) {
       if (!am || hasType) out.push(list[i]);
     }
     if (out.length) list = out;
-    else { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; } catch (e) {} }
+    else { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
   }
   /* a number the query ties to a unit ("55 بوصة", "500 مل") has to sit next to that unit
      in the title: a 500 ml kitchen spray is not a 500 ml iron */
@@ -332,6 +332,7 @@ function QDeals(list, q, mode) {
 function ShQ(q, mode) {
   var g = QGroups(q), p = g.p, groups = g.groups, plan = { q: q, t: p.t, min: p.min, max: p.max, hard: p.hard, band: null, orig: null !== p.t ? [p.t - 100, p.t + 100] : [p.min, p.max], widened: 0, near: 0, n: 0, tk: g.tk, mode: mode || "", src: "slots" };
   Sh.plan = plan;
+  try { window.__lqAccNote = null; plan.note = null; } catch (e) {}
   if (!groups.length) return [];
   var st = QMatch(groups);
   if (st === null) return null;

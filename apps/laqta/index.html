@@ -361,7 +361,7 @@ a{color:inherit;text-decoration:none}
     <div class="sec-h">
       <h2 id="hometitle">أقوى الخصومات</h2>
       <span class="sub" id="gridcount"></span>
-      <a class="more" href="#">الكل
+      <a class="more" href="#" id="homeall">الكل
         <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
       </a>
     </div>
@@ -488,7 +488,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210j"></script>
+<script src="search.js?v=20261210k"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -613,6 +613,7 @@ function planNote(q){
   if (p.widened && p.band) parts.push('مفيش نتايج كفاية في النطاق ده · وسّعنا لـ' + money(Math.round(p.band[0])) + '–' + money(Math.round(p.band[1])) + ' ج');
   else if (p.t) parts.push('حول ' + money(Math.round(p.t)) + ' ج');
   if (p.near) parts.push('وفيه نتايج قريبة من كلامك');
+  if (p.note) parts.push(p.note);
   el.textContent = parts.join(' · ');
   el.hidden = !parts.length;
 }
@@ -1106,13 +1107,17 @@ function storeOfferCount(id){
   const c = (DATA.storeCounts && DATA.storeCounts[id]) || 0;
   return c;
 }
-let allShown = 40, allQ = '';
+let allShown = 40, allQ = '', allBand = 'all';
+const SBANDS = [['all','كل الأسعار',0,1e9],['s1','حتى ٢٥٠',0,250],['s2','٢٥٠–٥٠٠',250,500],
+                ['s3','٥٠٠–١٠٠٠',500,1000],['s4','١٠٠٠–٢٠٠٠',1000,2000],['s5','٢٠٠٠+',2000,1e9]];
 function openStores(){
   allShown = 40; allQ = '';
   renderStoresSheet();
 }
 function renderStoresSheet(){
-  const list = STTOP.filter(x => !allQ || (STORE_BY_ID[x.s] ? STORE_BY_ID[x.s].sn : x.s).toLowerCase().indexOf(allQ) > -1);
+  const band = (SBANDS.find(b => b[0] === allBand) || SBANDS[0]);
+  const list = STTOP.filter(x => (!allQ || (STORE_BY_ID[x.s] ? STORE_BY_ID[x.s].sn : x.s).toLowerCase().indexOf(allQ) > -1)
+    && x.p >= band[2] && x.p < band[3]);
   const rows = list.slice(0, allShown).map(x => {
     const nm = STORE_BY_ID[x.s] ? STORE_BY_ID[x.s].sn : x.s;
     const cnt = storeOfferCount(x.s);
@@ -1120,8 +1125,10 @@ function renderStoresSheet(){
       (cnt ? money(cnt) + ' عرض' : x.t || '') + '</div></div>' +
       '<button class="gbtn" style="width:auto;margin:0" data-store="' + x.s + '">شوف</button></div>';
   }).join('');
+  const bandChips = SBANDS.map(b => '<button class="srt' + (b[0] === allBand ? ' on' : '') + '" data-band2="' + b[0] + '">' + b[1] + '</button>').join('');
   openSheet('كل المتاجر (' + ar(list.length) + ')',
-    '<input class="gsearch" id="allq" placeholder="دوّر على متجر بالاسم" value="' + allQ + '">' + rows +
+    '<input class="gsearch" id="allq" placeholder="دوّر على متجر بالاسم" value="' + allQ + '">' +
+    '<div class="sortrow" style="margin-bottom:10px">' + bandChips + '</div>' + rows +
     (list.length > allShown ? '<button class="gbtn" id="allmore">عرض المزيد</button>' : ''));
 }
 gbody.addEventListener('click', e => {
@@ -1129,6 +1136,8 @@ gbody.addEventListener('click', e => {
   if (u) { const id = u.dataset.unsave; const list = savedList().filter(x => x.id !== id); try { localStorage.setItem(SKEY, JSON.stringify(list)); } catch (err) {} openSaved(); return; }
   const st = e.target.closest('[data-store]');
   if (st) { closeSheet(); activeStore = st.dataset.store; activeCat = 'all'; setView('home', true); renderAll(); return; }
+  const bd = e.target.closest('[data-band2]');
+  if (bd) { allBand = bd.dataset.band2; allShown = 40; renderStoresSheet(); return; }
   if (e.target.id === 'allmore') { allShown += 40; renderStoresSheet(); return; }
   if (e.target.id === 'acc-saved') { openSaved(); return; }
   if (e.target.id === 'acc-notif') { try { if (window.LQ && LQ.notify) LQ.notify(); } catch (err) {} gbody.insertAdjacentHTML('afterbegin', '<div class="grow"><div class="sm">الإشعارات بتتفعّل من إعدادات المتصفح لو مش مفعّلة.</div></div>'); return; }
@@ -1139,6 +1148,8 @@ gbody.addEventListener('input', e => {
   if (e.target.id === 'allq') { allQ = e.target.value.trim().toLowerCase(); allShown = 40; renderStoresSheet(); const i = document.getElementById('allq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 });
 document.getElementById('sttopall').addEventListener('click', e => { e.preventDefault(); openStores(); });
+const homeAll = document.getElementById('homeall');
+if (homeAll) homeAll.addEventListener('click', e => { e.preventDefault(); openStores(); });
 
 document.querySelectorAll('.tabbar .tab').forEach(t => {
   t.addEventListener('click', e => {
