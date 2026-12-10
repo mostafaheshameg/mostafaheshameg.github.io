@@ -1112,6 +1112,10 @@ var LQ = {
   load: function(slots, cb){ try{ ShLoad(slots, cb); }catch(e){ cb(); } },
   loadDeep: function(slots, opts, cb){ try{ ShLoadDeep(slots, opts, cb); }catch(e){ try{cb&&cb()}catch(e2){} } },
   deal: function(slot){ var id=_t[slot]; return id===undefined?null:(h[id]||null); },
+  /* the page links to a product by its id (?p=<id>), while deal() takes a row number: this is
+     the one conversion the page needs. It can only answer for rows whose card page is already
+     in memory, which is every card the page has drawn */
+  slotOf: function(id){ var i = _t ? _t.indexOf(id) : -1; return i; },
   cats: function(){ return (Sh.pmap&&Sh.pmap.cats)||{}; },
   pend: function(){ return Object.keys(Sh.pend||{}).length; },
   resetPending: function(){ try{ for(var k in Sh.pend) delete Sh.pend[k]; for(var w in Sh.words) if(Sh.words[w]===null) delete Sh.words[w]; }catch(e){} }
