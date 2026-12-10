@@ -269,7 +269,7 @@ var QMIN = {تلفزيون:1000,تلفاز:1000,شاشه:800,لابتوب:2500,�
 var QGENERIC = {tv:1,television:1,screen:1,device:1,gadget:1,appliance:1};
 
 /* the same accessory idea, but as words we can test against the title index */
-var QACCW = ["وحده","ترابيزه","طاوله","ستاند","شاحن","كابل","كفر","جراب","بطاريه","عدسه","شنطه","غطاء","حامل","ريموت","حمايه","مسند","كيس","case","cover","charger","cable","bumper"];
+var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock"];
 var QACC = /(جراب|جرابات|كفر|كفرات|حامل|هولدر|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote)/;
 function QNum(q) {
   /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
@@ -790,7 +790,6 @@ function ShQ(q, mode, store) {
     accRow = Object.create(null);
     for (aq = 0; aq < QACCW.length; aq++) {
       al = ShWord(j(QACCW[aq]));
-      if (al === null) { accReady = 0; continue; }
       if (!al || !al.length) continue;
       for (var ai2 = 0; ai2 < al.length; ai2++) accRow[(al[ai2] / 3) | 0] = 1;
     }
