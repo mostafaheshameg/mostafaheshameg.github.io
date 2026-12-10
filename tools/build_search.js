@@ -298,7 +298,21 @@ if(process.argv.includes('--write')){
   const _cards = process.argv.includes('--nocards') ? null : buildCards(deals,slotOf,slotStore,nSlots);
   if(!process.argv.includes('--noshards'))writeShards(enc,rows,nSlots,_cards&&_cards.pageOf,_cards&&_cards.posOf);
   if(newSlots.length){fs.mkdirSync(path.join(UP,'mp'),{recursive:true});fs.appendFileSync(SLOT_FILE,newSlots.map(s=>slotIds[s]+'\t'+slotStore[s]).join('\n')+'\n');console.log('slots.txt appended',newSlots.length);}
-  if(!process.argv.includes('--nostamp')){man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
-  fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));}
+  if(!process.argv.includes('--nostamp')){
+    man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
+    /* the category counts are what the section bar prints and what a section's own counter
+       counts, so they are counted here, from the same live rows this build just wrote: a count
+       computed by some other tool at some other time drifts, and the page then shows one number
+       on the bar and another inside the section */
+    const catCount={}; catIds.forEach(c=>{catCount[c]=0;});
+    deals.forEach(d=>{ const c=String(d.c||''); catCount[c]=(catCount[c]||0)+1; });
+    man.counts.cat=catCount;
+    man.total=deals.length;
+    /* the stamp is the build's own clock, in Cairo time, so «آخر تحديث» is never a day old */
+    const now=new Date(Date.now()+2*3600*1000).toISOString().slice(0,16);
+    man.updated=now+'+02:00';
+    fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));
+    console.log('manifest counts.cat stamped', JSON.stringify(catCount), 'total', man.total, 'updated', man.updated);
+  }
   console.log('written',tag,'manifest counts.search stamped');
 }
