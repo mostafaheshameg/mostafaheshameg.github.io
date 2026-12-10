@@ -489,14 +489,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210t"></script>
+<script src="search.js?v=20261210u"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v32';
+const APPV = 'v33';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -640,17 +640,18 @@ function runEngine(q){
   if (!window.LQ) return;
   engineBoot();
   engineQ = q;
-  if (engineDeadlineQ !== q) {
-    engineDeadlineQ = q;
-    engineGaveUp = false;
-    clearTimeout(engineGiveUpT);
-    engineGiveUpT = setTimeout(() => { if (query === q && !engineItems.length) { engineGaveUp = true; render(); } }, 3000);
-  }
+  engineGaveUp = false;
   /* typing before the index finishes gives a one-result page; wait for it instead */
   if (window.LQ.state && !LQ.state().ready) {
     engineBusy = true;
     if (engineTries++ < 150) setTimeout(() => { if (query === q) runEngine(q); }, 200);
     return;
+  }
+  /* the 3s "no results" deadline only starts once the index is ready */
+  if (engineDeadlineQ !== q) {
+    engineDeadlineQ = q;
+    clearTimeout(engineGiveUpT);
+    engineGiveUpT = setTimeout(() => { if (query === q && !engineItems.length) { engineGaveUp = true; render(); } }, 3000);
   }
   const slots = LQ.search(q, SORTMODE[sortKey] || '');
   if (slots === null) {
