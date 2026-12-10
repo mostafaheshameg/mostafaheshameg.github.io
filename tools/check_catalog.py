@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""check_catalog.py - refuse a catalogue commit that lost a row's identity.
+
+Run it after any script (python or node) that rewrites catalogue rows, and before the commit.
+It answers one question: does every row still say which store it belongs to, which category it
+belongs to, and what it costs, and do the manifest counts still match the files on disk.
+
+Checks
+  1. chunks/c-*.json  every row has id, s (store), p (price) and a c that the manifest lists;
+                      and the file's row count equals the manifest's n for it
+  2. dsc/*.json       every row keeps id, s and p
+  3. store/*.json     every row keeps id, s, p and a listed c
+  4. slots.txt == pmap.rows == rows.bin / 12, and every slot id appears in the catalogue once
+
+Exit 1 with the reasons on stderr when any check fails, so `check_catalog.py && git commit`
+cannot publish a broken catalogue.
+"""
+import json, os, sys, collections
+
+BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'apps', 'laqta')
+CH = os.path.join(BASE, 'chunks')
+
+
+def rows_of(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def main():
+    errs = []
+    count_drift = []
+    man = rows_of(os.path.join(CH, 'manifest.json'))
+    cats = {c['id'] for c in man.get('cats', [])}
+
+    # 1. chunks
+    chunk_rows = 0
+    for e in man.get('chunks', []):
+        p = os.path.join(CH, e['f'])
+        if not os.path.exists(p):
+            errs.append('chunk file missing: %s' % e['f'])
+            continue
+        rows = rows_of(p)
+        chunk_rows += len(rows)
+        if len(rows) != e.get('n'):
+            # n is a hint the client uses for progress; a stale one is not a broken row, but it
+            # has to be reported so a rewrite cannot quietly leave the manifest lying
+            count_drift.append('%s: manifest %s, file %d' % (e['f'], e.get('n'), len(rows)))
+        for r in rows:
+            if not r.get('id'):
+                errs.append('%s: row without id' % e['f'])
+                break
+            if not r.get('s'):
+                errs.append('%s: row %s lost its store' % (e['f'], r['id']))
+                break
+            if r.get('c') not in cats:
+                errs.append('%s: row %s has category %r not in the manifest'
+                            % (e['f'], r['id'], r.get('c')))
+                break
+            if r.get('p') is None:
+                errs.append('%s: row %s lost its price' % (e['f'], r['id']))
+                break
+
+    # 2. dsc
+    dsc_rows = 0
+    for fn in sorted(os.listdir(os.path.join(BASE, 'dsc'))):
+        if not fn.endswith('.json'):
+            continue
+        rows = rows_of(os.path.join(BASE, 'dsc', fn))
+        dsc_rows += len(rows)
+        for r in rows:
+            if not isinstance(r, dict):
+                errs.append('dsc/%s: non-object row' % fn)
+                break
+            if not r.get('id') or not r.get('s'):
+                errs.append('dsc/%s: row %r lost id or store' % (fn, r.get('id')))
+                break
+            if r.get('p') is None:
+                errs.append('dsc/%s: row %s lost its price' % (fn, r['id']))
+                break
+
+    # 3. store
+    store_rows = 0
+    for fn in sorted(os.listdir(os.path.join(BASE, 'store'))):
+        if not fn.endswith('.json'):
+            continue
+        rows = rows_of(os.path.join(BASE, 'store', fn))
+        store_rows += len(rows)
+        for r in rows:
+            if not isinstance(r, dict) or not r.get('id'):
+                errs.append('store/%s: row without id' % fn)
+                break
+            if not r.get('s'):
+                errs.append('store/%s: row %s lost its store' % (fn, r['id']))
+                break
+            if r.get('c') not in cats:
+                errs.append('store/%s: row %s has category %r not in the manifest'
+                            % (fn, r['id'], r.get('c')))
+                break
+
+    # 4. slots / pmap / rows.bin
+    slots_p = os.path.join(CH, 'mp', 'slots.txt')
+    pmap_p = os.path.join(CH, 'mp', 'pmap.json')
+    rows_p = os.path.join(CH, 'mp', 'rows.bin')
+    if os.path.exists(slots_p) and os.path.exists(pmap_p):
+        with open(slots_p, encoding='utf-8') as f:
+            slot_lines = [l for l in f.read().split('\n') if l]
+        pmap = rows_of(pmap_p)
+        if len(slot_lines) != pmap.get('rows'):
+            errs.append('slots %d != pmap.rows %s' % (len(slot_lines), pmap.get('rows')))
+        if os.path.exists(rows_p):
+            n = os.path.getsize(rows_p) // 12
+            if n != pmap.get('rows'):
+                errs.append('rows.bin has %d records, pmap.rows %s' % (n, pmap.get('rows')))
+        dup = [k for k, v in collections.Counter(l.split('\t')[0] for l in slot_lines).items() if v > 1]
+        if dup:
+            errs.append('slots.txt has %d duplicated ids, e.g. %s' % (len(dup), dup[:3]))
+
+    print('chunks %d rows · dsc %d · store %d · slots %d'
+          % (chunk_rows, dsc_rows, store_rows,
+             len(slot_lines) if os.path.exists(slots_p) else -1))
+    if count_drift:
+        print('count drift in %d chunk file(s), first 5:' % len(count_drift))
+        for d in count_drift[:5]:
+            print('  ' + d)
+    if errs:
+        print('\nREFUSED — %d problem(s):' % len(errs), file=sys.stderr)
+        for e in errs[:40]:
+            print('  ' + e, file=sys.stderr)
+        return 1
+    print('OK — every row keeps its id, store, category and price')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

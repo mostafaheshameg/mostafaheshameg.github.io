@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e30"></script>
+<script src="search.js?v=20261210e31"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1329,7 +1329,7 @@ function render(){
   /* «مفيش نتايج» tells the user the product does not exist. Showing it while the search is
      still running made people close the app, so until the search has settled and come back
      empty the screen says it is still working */
-  const stillWorking = query && !engineGaveUp && (engineBusy || (engineLoaded < engineAll.length && engineLoaded < 2000));
+  const stillWorking = query && !engineGaveUp && !list.length && (engineBusy || (engineLoaded < engineAll.length && engineLoaded < 2000));
   if (stillWorking) { emptyEl.textContent = 'بنجهّز البحث…'; emptyEl.hidden = false; grid.innerHTML = ''; }
   else {
   emptyEl.textContent = activeStore !== 'all'
