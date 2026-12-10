@@ -240,7 +240,11 @@ function QAcc(list, q) {
   var dev = dm ? dm[1] : null;
   for (i = 0; i < list.length; i++) {
     t = j(list[i].t || "");
-    if (QACC.test(t) && !(dev && t.indexOf(dev) >= 0)) continue;
+    var ai = t.search(QACC), di = dev ? t.indexOf(dev) : -1;
+    /* an accessory names its device after itself («جراب لهاتف ايفون»), a real device
+       names itself first («تلفزيون سامسونج ... ستاند»): drop only when the accessory
+       word comes before the device word */
+    if (ai >= 0 && !(di >= 0 && di < ai)) continue;
     out.push(list[i]);
   }
   return out;
