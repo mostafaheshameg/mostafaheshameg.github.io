@@ -492,14 +492,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210a6"></script>
+<script src="search.js?v=20261210a7"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v44';
+const APPV = 'v45';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -642,6 +642,15 @@ function engineCollect(ids){
   for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
   return out;
 }
+function syncPlan(list){
+  const pl = (window.LQ && LQ.plan) ? LQ.plan() : null;
+  engineExactN = (list && pl && pl.exactEnd) ? pl.exactEnd : 0;
+  engineExactSet = null;
+  if (engineExactN > 0 && list.length) {
+    engineExactSet = Object.create(null);
+    for (let ex = 0; ex < engineExactN && ex < list.length; ex++) engineExactSet[list[ex].id] = 1;
+  }
+}
 function runEngine(q){
   if (!window.LQ) return;
   engineBoot();
@@ -669,14 +678,8 @@ function runEngine(q){
     return;
   }
   engineTries = 0;
-  const pl = (window.LQ && LQ.plan) ? LQ.plan() : null;
-  engineExactN = (pl && pl.exactEnd) ? pl.exactEnd : 0;
-  engineExactSet = null;
-  if (engineExactN > 0 && slots.length) {
-    engineExactSet = Object.create(null);
-    for (let ex = 0; ex < engineExactN && ex < slots.length; ex++) engineExactSet[slots[ex]] = 1;
-  }
-  engineTotal = (pl && pl.n) ? pl.n : Math.max(engineTotal || 0, slots.length);
+  engineTotal = Math.max(engineTotal || 0, slots.length);
+  syncPlan(null);
   const ids = slots.slice(0, 60);
   engineAll = slots; engineLoaded = ids.length;
   engineBusy = true;
@@ -684,7 +687,7 @@ function runEngine(q){
   const tick = setInterval(() => {
     if (query !== q) { clearInterval(tick); return; }
     const part = accFilter(engineCollect(ids), q);
-    if (part.length !== engineItems.length) { engineItems = part; render(); }
+    if (part.length !== engineItems.length) { engineItems = part; syncPlan(part); render(); }
   }, 150);
   LQ.load(ids, () => {
     clearInterval(tick);
@@ -692,7 +695,7 @@ function runEngine(q){
     let out = accFilter(engineCollect(ids), q);
     const finish = list => {
       engineItems = list; engineBusy = false;
-      try { const fin = LQ.search(q, sortSet ? (SORTMODE[sortKey] || '') : ''); const pl2 = (window.LQ && LQ.plan) ? LQ.plan() : null; engineTotal = (pl2 && pl2.n) ? pl2.n : (fin && fin.length ? fin.length : engineTotal); } catch (e) {}
+      syncPlan(list);
       planNote(q); render();
     };
     /* the type filter can eat most of a page: keep pulling slots until 40 survive */
@@ -705,7 +708,7 @@ function runEngine(q){
         const got = from + chunk.length;
         engineLoaded = got;
         const nxt = accFilter(engineCollect(slots.slice(0, got)), q);
-        engineItems = nxt; render();
+        engineItems = nxt; syncPlan(nxt); render();
         deeper(got, nxt);
       });
     };
@@ -967,7 +970,9 @@ function render(){
   if (query && engineBusy) { if (!gc.textContent) gc.textContent = 'بندوّر…'; }
   else if (query) {
     const nst = new Set(vis.map(x => x.s)).size;
-    gc.textContent = 'معروض ' + ar(vis.length) + ' من ' + money(engineTotal || list.length) + ' نتيجة' +
+    gc.textContent = (vis.length >= list.length
+        ? ar(list.length) + ' نتيجة'
+        : 'معروض ' + ar(vis.length) + ' من ' + money(list.length) + ' نتيجة') +
       (nst ? ' · ' + ar(nst) + ' متجر' : '');
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const where = activeCat !== 'all' ? 'في القسم' : 'عند المتجر';
