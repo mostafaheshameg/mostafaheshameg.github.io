@@ -769,6 +769,14 @@ document.getElementById('footupd').textContent = dateAr(DATA.updated);
 
 const pv = document.getElementById('pview');
 const cta = document.getElementById('pcta');
+/* never show a row with no value: an empty line reads as a missing feature */
+function hideEmptyRows(){
+  document.querySelectorAll('#pview .prow-i').forEach(r => {
+    const b = r.querySelector('b');
+    const t = b ? b.textContent.trim() : '';
+    if (!t || t === '—') r.hidden = true;
+  });
+}
 function openProduct(id){
   const it = DATA.items.find(x => x.id === id) || (CHEAP.items || []).find(x => x.id === id) || engineItems.find(x => x.id === id); if (!it) return;
   const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
@@ -807,6 +815,7 @@ function openProduct(id){
   const buyUrl = it.u || (STORE_BY_NAME[it.sn] || {}).u || '';
   document.querySelectorAll('.js-buy').forEach(a => { a.href = buyUrl || '#'; a.style.display = buyUrl ? '' : 'none'; });
   document.querySelectorAll('.js-buytx').forEach(s => { s.textContent = 'اشتري من ' + it.sn; });
+  hideEmptyRows(); setTimeout(hideEmptyRows, 60); setTimeout(hideEmptyRows, 400);
   pv.classList.add('open'); pv.setAttribute('aria-hidden','false');
   requestAnimationFrame(() => cta.classList.add('show'));
   pv.scrollTop = 0;
