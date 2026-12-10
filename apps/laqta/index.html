@@ -190,9 +190,6 @@ a{color:inherit;text-decoration:none}
 .pinfo{padding:0 var(--gutter)}
 .plannote{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px}
 .buynote{font-size:11.5px;color:var(--ink-3);padding:6px 0 0}
-.card.sk{opacity:.55}
-.skl{height:11px;border-radius:4px;background:#E7ECF5;margin:6px 0}
-.skl.sm{width:60%}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
 .chip.deal{background:var(--deal-soft);border-color:#F3CBD9;color:var(--deal)}
@@ -460,7 +457,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210j"></script>
+<script src="search.js?v=20261210e"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -543,7 +540,7 @@ storebar.addEventListener('click', e => {
 /* ---- real catalogue search: the shard engine from the beta bundle ---- */
 const STORE_BY_NAME = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_NAME[st.sn || st.n || st.id] = {id: st.id, c: st.c || '#334155', u: st.u || ''}; });
-let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0, engineAccOnly = false;
+let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0;
 function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} if (!LQ.ready()) LQ.init(); } }
 try { if (window.LQ) LQ.root('chunks'); } catch (e) {}
 function toCard(d){
@@ -585,8 +582,6 @@ function planNote(q){
   if (p.widened && p.band) parts.push('مفيش نتايج كفاية في النطاق ده · وسّعنا لـ' + money(Math.round(p.band[0])) + '–' + money(Math.round(p.band[1])) + ' ج');
   else if (p.t) parts.push('حول ' + money(Math.round(p.t)) + ' ج');
   if (p.near) parts.push('وفيه نتايج قريبة من كلامك');
-  if (p.thin) parts.push('نتايج قليلة');
-  if (engineAccOnly) parts.push('كل اللي لقيناه إكسسوارات');
   el.textContent = parts.join(' · ');
   el.hidden = !parts.length;
 }
@@ -602,7 +597,6 @@ function accFilter(list, q){
   const out = list.filter(it => !ACCRE.test(normAr(it.t)));
   return out.length >= 4 ? out : list;
 }
-let engineSlots = [], engineIds = [];
 function engineCollect(ids){
   const out = [];
   for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
@@ -612,11 +606,9 @@ function runEngine(q){
   if (!window.LQ) return;
   engineBoot();
   engineQ = q;
-  engineItems = []; engineIds = []; engineSlots = []; engineAccOnly = false;
   const slots = LQ.search(q, SORTMODE[sortKey] || '');
   if (slots === null) {
     engineBusy = true;
-    engineItems = []; engineTotal = 0; render();
     engineTries++;
     if (engineTries === 40 && window.LQ && LQ.resetPending) LQ.resetPending();
     if (engineTries >= 60) { engineBusy = false; engineItems = []; engineTotal = 0; render(); return; }
@@ -625,8 +617,7 @@ function runEngine(q){
   }
   engineTries = 0;
   engineTotal = slots.length;
-  const ids = slots.slice(0, 24);
-  engineSlots = slots; engineIds = ids.slice();
+  const ids = slots.slice(0, 60);
   engineBusy = true;
   /* paint whatever has landed so far instead of waiting for all 60 pages */
   const tick = setInterval(() => {
@@ -638,25 +629,16 @@ function runEngine(q){
     clearInterval(tick);
     if (query !== q) return;
     let out = accFilter(engineCollect(ids), q);
+    const more = slots.slice(60, 180);
     const finish = list => { engineItems = list; engineBusy = false; planNote(q); render(); };
-    let rounds = 0;
-    function step() {
-      if (out.length || rounds >= 3) {
-        engineAccOnly = !out.length;
-        finish(out.length ? out : engineCollect(engineIds));
-        return;
-      }
-      const next = slots.slice(engineIds.length, engineIds.length + 24);
-      if (!next.length) { engineAccOnly = true; finish(engineCollect(engineIds)); return; }
-      rounds++;
-      engineIds = engineIds.concat(next);
-      LQ.load(next, () => {
+    if (out.length < 8 && more.length) {
+      LQ.load(more, () => {
         if (query !== q) return;
-        out = accFilter(engineCollect(engineIds), q);
-        step();
+        finish(accFilter(engineCollect(ids.concat(more)), q));
       });
+      return;
     }
-    step();
+    finish(out);
   });
 }
 
@@ -790,7 +772,6 @@ document.getElementById('q').addEventListener('pointerdown', engineBoot);
 document.getElementById('searchwrap') && document.getElementById('searchwrap').addEventListener('pointerdown', engineBoot);
 document.getElementById('q').addEventListener('input', e => { query = e.target.value.trim(); shown = 40; renderAll(); });
 
-const SKEL = '<div class="card sk" aria-hidden="true"><div class="thumb"></div><div class="cbody"><div class="ctitle skl"></div><div class="skl sm"></div><div class="prow"><div class="price">…</div></div></div></div>';
 function cardHTML(it){
   const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
   return '<button class="card" data-id="' + it.id + '">' +
@@ -826,7 +807,6 @@ function render(){
   if (query) {
     if (engineQ !== query) runEngine(query);
     list = applySort(engineItems.filter(it => activeStore === 'all' || it.s === activeStore));
-    { const seen = new Set(); list = list.filter(it => { const k = (it.t || '') + '|' + (it.s || ''); if (seen.has(k)) return false; seen.add(k); return true; }); }
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const key = activeCat + '|' + activeStore + '|' + sortKey;
     if (brKey !== key) runBrowse();
@@ -851,18 +831,16 @@ function render(){
     return;
   }
   if (!query) { const pn = document.getElementById('plannote'); if (pn) { pn.hidden = true; pn.textContent = ''; } }
-  const room = (query && engineBusy) ? Math.max(0, 12 - list.length) : 0;
-  grid.innerHTML = list.slice(0, query ? 240 : shown).map(cardHTML).join('') + (room ? SKEL.repeat(room) : '');
+  grid.innerHTML = list.slice(0, shown).map(cardHTML).join('');
   const mw = document.getElementById('morewrap');
-  if (mw) mw.hidden = query ? (engineSlots.length <= engineIds.length) : (list.length <= shown);
+  if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
   const gc = document.getElementById('gridcount');
   if (query && engineBusy) { if (!gc.textContent) gc.textContent = 'بندوّر…'; }
   else if (query) {
     const nst = new Set(list.map(x => x.s)).size;
-    gc.textContent = ar(list.length) + ' نتيجة' +
-      (engineTotal > list.length ? ' · الفهرس فيه ' + money(engineTotal) : '') +
+    gc.textContent = 'معروض ' + ar(list.length) + ' من ' + money(engineTotal || list.length) + ' نتيجة' +
       (nst ? ' · ' + ar(nst) + ' متجر' : '');
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const where = activeCat !== 'all' ? 'في القسم' : 'عند المتجر';
@@ -969,20 +947,7 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
   document.querySelectorAll('.js-save').forEach(x => x.classList.toggle('on', on));
 }));
 
-function loadMoreSearch(){
-  const next = engineSlots.slice(engineIds.length, engineIds.length + 36);
-  if (!next.length) return;
-  engineIds = engineIds.concat(next);
-  LQ.load(next, () => {
-    if (!query) return;
-    engineItems = accFilter(engineCollect(engineIds), engineQ);
-    render();
-  });
-}
-document.getElementById('loadmore').addEventListener('click', () => {
-  if (query && engineSlots.length > engineIds.length) { loadMoreSearch(); return; }
-  shown += 40; renderAll();
-});
+document.getElementById('loadmore').addEventListener('click', () => { shown += 40; renderAll(); });
 document.querySelectorAll('.tabbar .tab').forEach(t => {
   t.addEventListener('click', e => {
     e.preventDefault();

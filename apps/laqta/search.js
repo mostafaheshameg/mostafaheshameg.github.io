@@ -14,19 +14,19 @@ function ShInit(){
   if(!_t)_t=[];if(!Bt)Bt=[];
   Sh.loading=1;
   try{if(!$n)$n=ShBuild}catch(e){}
-  var a=fetch(ShV("pmap.json"),{cache:"force-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
-  var b=fetch(ShV("rows.bin"),{cache:"force-cache"}).then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null});
+  var a=fetch(ShV("pmap.json")).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  var b=fetch(ShV("rows.bin")).then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null});
   Promise.all([a,b]).then(function(x){
     var pm=x[0],rb=x[1];
-    if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores||!rb||rb.byteLength<pm.rows*(pm.stride||12))throw 0;
-    Sh.pmap=pm;Sh.stride=pm.stride||12;Sh.rb=rb;Sh.dv=new DataView(rb);Sh.ready=1;Sh.loading=0;
+    if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores||!rb||rb.byteLength<pm.rows*12)throw 0;
+    Sh.pmap=pm;Sh.rb=rb;Sh.dv=new DataView(rb);Sh.ready=1;Sh.loading=0;
     Ft=0;Nt=0;try{Ur=0}catch(e){}   /* the old index was never needed; clear the flags that pin the preview and the near-match mode */
     try{ga()}catch(e){}
   }).catch(function(){Sh.loading=0;Sh.tries=(Sh.tries||0)+1;Sh.fail=Sh.tries>2?1:0});
 }
 function ShRec(s){
-  var st=Sh.stride||12,o=st*(s/3|0),d=Sh.dv;
-  return {pct:d.getUint8(o),store:d.getUint16(o+1,true),cat:d.getUint8(o+3),price:d.getUint32(o+4,true),page:d.getUint16(o+8,true),pos:d.getUint8(o+10)};
+  var o=12*(s/3|0),d=Sh.dv;
+  return {pct:d.getUint8(o),store:d.getUint16(o+1,true),cat:d.getUint8(o+3),aud:d.getUint8(o+4),price:d.getUint32(o+5,true),page:d.getUint16(o+9,true),pos:d.getUint8(o+11)};
 }
 function ShDecode(a){
   var n=a.length,o=new Array(n),prev=0;
@@ -42,7 +42,7 @@ function ShWord(w){
   if(!Sh.pend[k]){
     Sh.pend[k]=1;
     (Sh.wq[k]=Sh.wq[k]||[]).push(w);
-    fetch(ShV(sh.f),{cache:"force-cache"}).then(function(r){return r.ok?r.json():null}).then(function(o){
+    fetch(ShV(sh.f)).then(function(r){return r.ok?r.json():null}).then(function(o){
       var obj=o||{},ww,i,q=Sh.wq[k]||[];
       for(ww in obj)Sh.words[ww]=ShDecode(obj[ww]);
       /* a word this shard does not carry is empty, never pending for ever */
@@ -117,23 +117,8 @@ function QTokens(p) {
   return core;
 }
 function QGroups(q) {
-  var p = QNum(q), tk = QTokens(p), g = [], i, k;
+  var p = QNum(q), tk = QTokens(p), g = [], i;
   for (i = 0; i < tk.length; i++) g.push(QExpand(tk[i]));
-  /* a number the query ties to a unit ("55 بوصة", "16 جيجا", "500 مل") has to keep
-     that unit in the title: 55 litres is not a 55 inch screen */
-  var raw = p.q ? p.q.split(" ") : [], n, u, alt;
-  for (i = 0; i < raw.length - 1; i++) {
-    n = j(raw[i]); u = j(raw[i + 1]);
-    if (!/^\d+$/.test(n) || !QUNIT[u]) continue;
-    alt = [n + " " + u, n + u];
-    if (u === "بوصه") alt.push(n + " انش", n + " inch", n + '"');
-    else if (u === "جيجا") alt.push(n + "gb", n + " gb");
-    else if (u === "مل") alt.push(n + "ml", n + " ml");
-    else if (u === "لتر") alt.push(n + "l", n + " l");
-    else if (u === "وات") alt.push(n + "w", n + " w");
-    else if (u === "كيلو" || u === "كيلوجرام" || u === "كجم") alt.push(n + "kg", n + " kg");
-    for (k = 0; k < g.length; k++) if (g[k][0] === n) g[k] = alt;
-  }
   return { p: p, tk: tk, groups: g };
 }
 function QHit(tt, groups) {
@@ -248,21 +233,10 @@ function QSort(list, p, mode) {
   return list;
 }
 function QAcc(list, q) {
-  var s = j(Aq(q || "")), out = [], i, t, dm = QDEV.exec(s);
+  var s = j(Aq(q || "")), out = [], i;
   if (!QDEV.test(s) || QACC.test(s)) return list;
-  /* the device the user named always wins: a TV is not a TV stand just because the
-     title also says «ستاند» or «قاعدة» */
-  var dev = dm ? dm[1] : null;
-  for (i = 0; i < list.length; i++) {
-    t = j(list[i].t || "");
-    var ai = t.search(QACC), di = dev ? t.indexOf(dev) : -1;
-    /* an accessory names its device after itself («جراب لهاتف ايفون»), a real device
-       names itself first («تلفزيون سامسونج ... ستاند»): drop only when the accessory
-       word comes before the device word */
-    if (ai >= 0 && !(di >= 0 && di < ai)) continue;
-    out.push(list[i]);
-  }
-  return out;
+  for (i = 0; i < list.length; i++) if (!QACC.test(j(list[i].t || ""))) out.push(list[i]);
+  return out.length ? out : list;
 }
 /* the loaded deals path: the local scan hands over real products */
 function QDeals(list, q, mode) {
@@ -310,54 +284,32 @@ function ShQ(q, mode) {
   var band = cand.length ? QBand(cand, p) : { list: [], band: [p.min, p.max], widened: 0 };
   plan.band = band.band; plan.widened = band.widened;
   var list = band.list, i2;
-  plan.thin = 0;
-  if (list.length < 4) {
+  if (list.length < 4 && groups.length > 1) {
     var seen = {};
     for (i2 = 0; i2 < list.length; i2++) seen[list[i2][1]] = 1;
-    /* 1) widen the price only, keeping every word the user typed */
-    var wf = [2, 3.5, 6], wj, pw, bw, cw, stw, sw, rw;
-    for (wj = 0; wj < wf.length && list.length < 4; wj++) {
-      pw = { t: p.t, min: p.min, max: p.max, hard: p.hard };
-      if (null !== p.t) { pw.min = Math.round(p.t / wf[wj]); pw.max = Math.round(p.t * wf[wj]); }
-      else if (null !== p.max) pw.max = Math.round(p.max * (1.2 + 0.3 * wj));
-      else if (null !== p.min) pw.min = Math.round(p.min / (1.2 + 0.3 * wj));
-      else break;
-      stw = QMatch(groups);
-      if (!stw) continue;
-      cw = [];
-      for (sw in stw) { rw = ShRec(+sw); cw.push([stw[sw], +sw, (rw.price || 0) / 100, rw.pct, rw.cat]); }
-      if (!cw.length) continue;
-      bw = QBand(cw, pw);
-      for (i2 = 0; i2 < bw.list.length; i2++) if (!seen[bw.list[i2][1]]) { seen[bw.list[i2][1]] = 1; list.push(bw.list[i2]); }
-      if (list.length) { plan.widened = 1; plan.band = bw.band; plan.near = 1; }
-    }
-    /* 2) only then drop a word - the commonest first, and the brand never goes */
-    if (!list.length && groups.length > 1) {
-      var gcnt = [], gi, stg;
-      for (gi = 0; gi < groups.length; gi++) { stg = QMatch([groups[gi]]); gcnt[gi] = stg ? Object.keys(stg).length : 0; }
-      var gorder = [], oi;
-      for (gi = 0; gi < groups.length; gi++) gorder.push(gi);
-      gorder.sort(function (a, b) { return gcnt[b] - gcnt[a]; });
-      for (oi = 0; oi < gorder.length && list.length < 4; oi++) {
-        var d = gorder[oi];
-        if (QBRAND[groups[d][0]] !== undefined) continue;
-        var g2 = [];
-        for (gi = 0; gi < groups.length; gi++) if (gi !== d) g2.push(groups[gi]);
-        var st2 = QMatch(g2);
-        if (!st2) continue;
-        var c2 = [], r2;
-        for (s in st2) { r2 = ShRec(+s); c2.push([st2[s], +s, (r2.price || 0) / 100, r2.pct, r2.cat]); }
-        if (!c2.length) continue;
-        var b2 = QBand(c2, p), it2;
-        for (i2 = 0; i2 < b2.list.length; i2++) {
-          it2 = b2.list[i2];
-          if (!seen[it2[1]]) { seen[it2[1]] = 1; list.push(it2); }
-        }
-        if (list.length) plan.near = 1;
+    /* drop the commonest word first, so a brand or a model is the last thing to go */
+    var gcnt = [], gi, stg;
+    for (gi = 0; gi < groups.length; gi++) { stg = QMatch([groups[gi]]); gcnt[gi] = stg ? Object.keys(stg).length : 0; }
+    var gorder = [], oi;
+    for (gi = 0; gi < groups.length; gi++) gorder.push(gi);
+    gorder.sort(function (a, b) { return gcnt[b] - gcnt[a]; });
+    for (oi = 0; oi < gorder.length; oi++) {
+      var d = gorder[oi];
+      var g2 = [];
+      for (gi = 0; gi < groups.length; gi++) if (gi !== d) g2.push(groups[gi]);
+      var st2 = QMatch(g2);
+      if (!st2) continue;
+      var c2 = [], r2;
+      for (s in st2) { r2 = ShRec(+s); c2.push([st2[s], +s, (r2.price || 0) / 100, r2.pct, r2.cat]); }
+      if (!c2.length) continue;
+      var b2 = QBand(c2, p), it2;
+      for (i2 = 0; i2 < b2.list.length; i2++) {
+        it2 = b2.list[i2];
+        if (!seen[it2[1]]) { seen[it2[1]] = 1; list.push(it2); }
       }
+      if (list.length >= 8) break;
     }
-    /* 3) a few right results beat many wrong ones - say so instead of padding */
-    if (list.length && list.length < 4) plan.thin = 1;
+    if (list.length) plan.near = 1;
   }
   list = QSort(list, p, mode);
   plan.n = list.length;
@@ -397,7 +349,7 @@ function ShLoad(slots,cb){
     };
     var hit=Sh.pages[key];
     if(hit)return finish(hit);
-    fetch(ShV("cp/cp-"+key+".json"),{cache:"force-cache"}).then(function(r){return r.ok?r.json():null}).then(function(o){Sh.pages[key]=o||[];finish(o||[]);}).catch(function(){Sh.pages[key]=[];finish([]);});
+    fetch(ShV("cp/cp-"+key+".json")).then(function(r){return r.ok?r.json():null}).then(function(o){Sh.pages[key]=o||[];finish(o||[]);}).catch(function(){Sh.pages[key]=[];finish([]);});
   });
 }
 function Aq(x){var t=j(x||'');t=t.replace(/(^|\s)(جنيه|جنيهات|جنينه|ج م|egp|le|فقط|سعر|بسعر|بحد|اقصي|اقصي)(\s|$)/g,' ');return t.replace(/\s+/g,' ').trim();}
