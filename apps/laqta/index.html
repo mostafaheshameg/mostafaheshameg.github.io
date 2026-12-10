@@ -366,6 +366,18 @@ a{color:inherit;text-decoration:none}
     <div class="ftx"><div class="ftt">نسّق لي طقم</div><div class="fss">اختار النوع والميزانية والمناسبة ونجهّزلك طقم كامل</div></div>
     <span class="fgo">‹</span>
   </button>
+  <section class="sec" id="sttop" hidden>
+    <div class="sec-h">
+      <h2>أقوى عرض في كل متجر</h2>
+      <span class="sub" id="sttopcount"></span>
+      <a class="more" href="#" id="sttopall">كل المتاجر</a>
+    </div>
+    <p class="cheapnote">عرض واحد بس من كل متجر — أعلى خصم عنده، مش كل منتجاته.</p>
+    <div class="sortrow" id="sttopcats" role="group" aria-label="المواضيع"></div>
+    <div class="grid" id="sttopgrid"></div>
+    <div class="more-wrap" id="sttopmorewrap" hidden><button id="sttopmore" type="button">عرض المزيد</button></div>
+  </section>
+
   <section class="sec" id="homesec">
     <div class="sec-h">
       <h2 id="hometitle">أقوى الخصومات</h2>
@@ -381,17 +393,7 @@ a{color:inherit;text-decoration:none}
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
   </section>
 
-  <section class="sec" id="sttop" hidden>
-    <div class="sec-h">
-      <h2>أقوى عرض في كل متجر</h2>
-      <span class="sub" id="sttopcount"></span>
-      <a class="more" href="#" id="sttopall">كل المتاجر</a>
-    </div>
-    <p class="cheapnote">عرض واحد بس من كل متجر — أعلى خصم عنده، مش كل منتجاته.</p>
-    <div class="sortrow" id="sttopcats" role="group" aria-label="المواضيع"></div>
-    <div class="grid" id="sttopgrid"></div>
-    <div class="more-wrap" id="sttopmorewrap" hidden><button id="sttopmore" type="button">عرض المزيد</button></div>
-  </section>
+
 
   <section class="sec cheapsec" id="cheapsec" hidden>
     <div class="sec-h">
@@ -500,14 +502,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e3"></script>
+<script src="search.js?v=20261210e4"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v81';
+const APPV = 'v82';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1574,12 +1576,20 @@ document.getElementById('sttopgrid').addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b) return;
   openProduct(b.dataset.id);
 });
+function storeTopFailed(){
+  const sec = document.getElementById('sttop'); if (!sec) return;
+  sec.hidden = !!query;
+  const note = sec.querySelector('.cheapnote'); if (note) note.hidden = true;
+  ['sttopcats', 'sttopgrid', 'sttopmorewrap'].forEach(id => { const e = document.getElementById(id); if (e) e.hidden = true; });
+  const c = document.getElementById('sttopcount');
+  if (c) c.textContent = 'مش قادرين نحمّل عروض المتاجر';
+}
 function loadStoreTop(){
   if (storeTopAsked) return; storeTopAsked = 1;
   fetch('stores-top.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
-    if (!d || !d.items || !d.items.length) return;
+    if (!d || !d.items || !d.items.length) { storeTopFailed(); return; }
     STTOP = d.items; renderStoreTop();
-  }).catch(() => {});
+  }).catch(storeTopFailed);
 }
 let storeTopAsked = 0;
 /* ---- first-paint priority: the search index goes first, the home extras queue behind ---- */
@@ -1766,6 +1776,9 @@ if (URLP.get('p')) {
    for a keystroke, and hold the home extras (promo, stores-top) until it has answered */
 startSearchEarly();
 deferHomeExtras();
+/* the store offers sit in the first screen: fetch them at first paint instead of waiting for
+   the search index to finish (203 KB is not a reason to leave the home page without them) */
+loadStoreTop();
 }
 
 /* ---- real catalogue: manifest + feed ---- */
