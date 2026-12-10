@@ -458,7 +458,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210h"></script>
+<script src="search.js?v=20261210i"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -659,7 +659,7 @@ let engineAll = [], engineLoaded = 0;   /* every slot for this query, and how ma
 /* ---- one sort + filter state for every screen ---- */
 const SORTS = [
   {k:'value', n:'أفضل قيمة', f:(a,b)=>(b.v||0)-(a.v||0)},
-  {k:'disc',  n:'أكبر خصم', f:(a,b)=>(1-a.p/a.o)-(1-b.p/b.o)},
+  {k:'disc',  n:'أكبر خصم', f:(a,b)=>((b.o ? 1-b.p/b.o : 0)-(a.o ? 1-a.p/a.o : 0))},
   {k:'cheap', n:'الأرخص',   f:(a,b)=>a.p-b.p},
   {k:'high',  n:'الأغلى',   f:(a,b)=>b.p-a.p}
 ];
