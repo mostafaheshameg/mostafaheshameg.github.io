@@ -172,9 +172,15 @@ function QMatch(groups) {
       L = ShWord(alt);
       if (L === null) { loading = 1; continue; }
       any = 1;
+      /* a word's postings carry the row number in the high bits and where the word sat in the
+         title in the low two, so "nike" and "حذاء" never matched each other on the same
+         product even when both are in its title: a two-word query intersects on the row.
+         A single word keeps the position in the key — that is what the counter counts, and
+         collapsing it would shrink every ordinary query by a fifth */
       for (s = 0; s < L.length; s++) {
         sc = ShW(L[s] % 3, i);
-        if (m[L[s]] === undefined || sc > m[L[s]]) m[L[s]] = sc;
+        var kv = groups.length > 1 ? ((L[s] / 3) | 0) : L[s];
+        if (m[kv] === undefined || sc > m[kv]) m[kv] = sc;
       }
     }
     if (!any) { if (loading) return null; return Object.create(null); }
@@ -187,7 +193,11 @@ function QMatch(groups) {
     }
   }
   if (loading && cur && !Object.keys(cur).length) return null;
-  return cur || Object.create(null);
+  if (!cur) return Object.create(null);
+  if (groups.length <= 1) return cur;
+  var outM = Object.create(null);
+  for (var rk2 in cur) outM[(rk2 | 0) * 3] = cur[rk2];
+  return outM;
 }
 function QPrice(s) { return (ShRec(s).price || 0) / 100; }
 /* cand rows are [score, key, price, pct, cat] so one band and one sort serve
@@ -400,14 +410,27 @@ function QAcc(list, q) {
       for (bj2 = 0; bj2 < bw.length; bj2++) if (bt2.indexOf(bw[bj2]) > -1) { bok = 1; break; }
       (bok ? bm : bn).push(list[bi2]);
     }
-    /* a brand the user named belongs on the first page: while fewer than four cards of it
-       survive, answer short so index.html keeps pulling slots (it does that while under 40
-       cards, up to 600), then fill the gap with the nearest results. "حذاء نايك" answers
-       with Nike instead of the ZARA shoes that happen to be titled "حذاء" */
-    if (bm.length < 4 && list.length >= 8) list = bm.concat(bn.slice(0, 8 - bm.length));
+    /* the cards that really are the brand the user asked for go first and are marked
+       (ex = 1), then the nearest results of the same type fill the page up to 40 so it is
+       never a page of seven cards. exactEnd says where the brand's own cards stop, so the
+       page can put its "the rest are not <brand>" line in the right place */
+    if (bm.length) {
+      for (bi2 = 0; bi2 < bm.length; bi2++) bm[bi2].ex = 1;
+      /* the page drops duplicates after this (the same product in several stores), so it
+         needs more than 40 to keep 40 on screen: 70 once enough slots are in, and fewer
+         than 40 while they are not, so the page keeps pulling instead of stopping early.
+         The brand front stops at 480 of the page's 600 slots so the rest of the page still
+         carries the nearest results to fill with */
+      var cap3 = orig.length >= 200 ? 70 : 39, need3 = cap3 - bm.length;
+      list = bm.length >= cap3 ? bm.slice(0, cap3) : bm.concat(need3 > 0 ? bn.slice(0, need3) : []);
+      try { list.exactEnd = Math.min(bm.length, list.length); if (Sh.plan) { Sh.plan.exactEnd = list.exactEnd; Sh.plan.n = list.length; } } catch (e) {}
+    }
   }
   /* a card with no picture looks broken next to one that has it: keep the real pictures
      on top, but never empty the page for it (a catalogue with no pictures stays as is) */
+  /* n is what the page can actually show for this query; total (set in ShQ) is the index's
+     own count and stays the same however the page loads */
+  try { if (Sh.plan) Sh.plan.n = list.length; } catch (e) {}
   var wi = [], ni = [], ii2;
   for (ii2 = 0; ii2 < list.length; ii2++) (String(list[ii2].img || "").trim() ? wi : ni).push(list[ii2]);
   if (wi.length >= 4) list = wi.concat(ni);
@@ -460,7 +483,7 @@ function ShQ(q, mode) {
   for (pi = 0; pi < groups.length; pi++) for (pj = 0; pj < groups[pi].length; pj++) ptx.push(groups[pi][pj]);
   for (pi = 0; pi < ptx.length; pi++) { if (ShWord(ptx[pi]) === null) { pq = 1; break; } }
   if (pq) { plan.pending = 1; return null; }
-  var brandGroup = [], bgi2, bgi3;
+  var brandGroup = [], bgi2, bgi3, tCat = -1;
   for (bgi2 = 0; bgi2 < (g.tk || []).length; bgi2++) if (QBRAND[g.tk[bgi2]]) { brandGroup = brandGroup.concat(QExpand(g.tk[bgi2]), [QBRAND[g.tk[bgi2]]]); break; }
   var st = QMatch(groups);
   if (st === null) return null;
@@ -591,6 +614,7 @@ function ShQ(q, mode) {
       var cT = [];
       for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s); cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat]); }
       var bT = QBand(cT, p), itT;
+
       /* a brand the user named must keep its own items on the first page, so the type only
          gets a small dose then ("حذاء نايك" must not answer with ZARA shoes). Without a
          brand the type is what the user asked for, so it takes the full dose */
@@ -617,33 +641,31 @@ function ShQ(q, mode) {
     }
     list = r2.concat(r1, r0);
   }
-  /* the brand the user named and the type they asked for never sit on the same item in the
-     word index ("حذاء" and "نايك" postings never intersect, though Nike shoes fill the
-     catalogue), so the brand's own postings go to the front of the slot list and the card
-     filter keeps the ones that really are the type asked for. "حذاء نايك" then answers with
-     Nike shoes instead of the ZARA shoes that happen to be titled "حذاء" */
-  var hasTypeTok = 0, htt3;
-  for (htt3 = 0; htt3 < (g.tk || []).length; htt3++) if (QTYPE[g.tk[htt3]]) { hasTypeTok = 1; break; }
-  /* only when the user named a type of their own: "ايفون 15" is the brand itself, and its
-     postings are full of cases and screen protectors */
-  if (brandGroup.length && hasTypeTok) {
-    var bs = QMatch([brandGroup]), bpl = [], rB2;
-    if (bs) for (s in bs) {
-      if (qrank[+s] === 2) continue;
-      rB2 = ShRec(+s); bpl.push([bs[s], +s, (rB2.price || 0) / 100, rB2.pct, rB2.cat]);
-    }
-    if (bpl.length) {
-      var bl = QBand(bpl, p).list.slice(), bfront = [], bset = Object.create(null), bi3, kept = [];
-      for (bi3 = 0; bi3 < bl.length && bfront.length < 600; bi3++) {
-        if (bset[bl[bi3][1]]) continue;
-        bset[bl[bi3][1]] = 1;
-        if (qrank[bl[bi3][1]] === undefined) qrank[bl[bi3][1]] = 1;
-        bfront.push(bl[bi3]);
+  /* a brand + type query can be small ("حذاء نايك" is 69 products in the whole catalogue).
+     The exact matches stay on top, and the type's own pool follows so the page has nearest
+     results to fill the page with and print its "the rest are not <brand>" line */
+  /* the index's own count for the query, before any filler is added */
+  var idxTotal = list.length;
+  var hasTypeTok = 0, htt4;
+  for (htt4 = 0; htt4 < (g.tk || []).length; htt4++) if (QTYPE[g.tk[htt4]]) { hasTypeTok = 1; break; }
+  if (brandGroup.length && hasTypeTok && list.length < 400) {
+    var fillM = QMatch([groups[tgi]]), fadd = 0, fkey;
+    if (fillM) {
+      var fseen = Object.create(null), fi3, flist = [];
+      for (fi3 = 0; fi3 < list.length; fi3++) fseen[list[fi3][1]] = 1;
+      for (fkey in fillM) {
+        if (fseen[+fkey]) continue;
+        var rF3 = ShRec(+fkey);
+        flist.push([fillM[fkey], +fkey, (rF3.price || 0) / 100, rF3.pct, rF3.cat]);
       }
-      for (bi3 = 0; bi3 < list.length; bi3++) if (!bset[list[bi3][1]]) kept.push(list[bi3]);
-      list = bfront.concat(kept);
+      var fb = QBand(flist, p).list;
+      for (fi3 = 0; fi3 < fb.length && list.length + fadd < 600; fi3++) {
+        if (qrank[fb[fi3][1]] === undefined) qrank[fb[fi3][1]] = 0;
+        list.push(fb[fi3]); fadd++;
+      }
     }
   }
+  plan.total = idxTotal;
   plan.n = list.length;
   var out = [];
   for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][1]);
