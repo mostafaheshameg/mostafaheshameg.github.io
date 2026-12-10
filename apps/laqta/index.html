@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dj"></script>
+<script src="search.js?v=20261210dk"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v62';
+const APPV = 'v63';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -608,7 +608,7 @@ function toCard(d){
 const SORTMODE = {disc:'pct', cheap:'cheap', high:'exp', value:''};
 /* a category or a store is a browse, not a text search: read every row of it from the
    same record table the engine uses, then load the first cards */
-let brItems = [], brTotal = 0, brBusy = false, brKey = '', brTries = 0;
+let brItems = [], brSlots = [], brTotal = 0, brBusy = false, brKey = '', brTries = 0, engineFailed = false;
 function runBrowse(){
   if (!window.LQ) return;
   engineBoot();
@@ -618,10 +618,15 @@ function runBrowse(){
   try { slots = cat !== 'all' ? LQ.cat(cat, mode) : (st !== 'all' ? LQ.store(st, mode) : null); } catch (e) { slots = null; }
   if (!slots) {
     /* the record table may still be downloading: wait for it instead of showing an empty section */
-    if (brTries++ < 60) setTimeout(() => { if (brKey !== key || true) runBrowse(); }, 250);
+    if (brTries++ < 60) { setTimeout(() => { if (brKey !== key || true) runBrowse(); }, 250); return; }
+    brTries = 0; brBusy = false; brKey = key; brItems = []; brSlots = []; brTotal = 0;
+    engineFailed = true; render();
     return;
   }
+  engineFailed = false;
   brTries = 0;
+  if (brKey !== key) brItems = [];
+  brSlots = slots;
   brTotal = slots.length; brBusy = true; brKey = key;
   const ids = slots.slice(0, 60);
   LQ.load(ids, () => {
@@ -1106,8 +1111,16 @@ function render(){
   const mw = document.getElementById('morewrap');
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
      cards on screen with what the query can still give, not with what is loaded */
-  if (mw) mw.hidden = query ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000))) : (list.length <= shown);
+  if (mw) mw.hidden = query
+    ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000)))
+    : (list.length <= shown && brItems.length >= Math.min(brSlots.length, 2000));
   /* the empty line has to name the cause: «بالاسم ده» on a screen where nothing was typed reads broken */
+  if (engineFailed) {
+    emptyEl.innerHTML = 'مش عارف أحسب النتايج دلوقتي — جرّب تاني<div style="margin-top:10px"><button type="button" id="lqretry" style="background:#1b2027;color:#f2efe6;border:1px solid #2a3038;border-radius:10px;padding:9px 16px;font:600 13px system-ui">جرّب تاني</button></div>';
+    emptyEl.hidden = list.length > 0;
+    const rb = document.getElementById('lqretry');
+    if (rb) rb.onclick = () => { engineFailed = false; brKey = ''; engineQ = ''; engineTries = 0; renderAll(); };
+  } else {
   emptyEl.textContent = activeStore !== 'all'
     ? (activeCat !== 'all'
       ? ('مفيش نتايج عند ' + storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»')
@@ -1115,6 +1128,7 @@ function render(){
     : (query ? (activeCat !== 'all' ? 'مفيش نتايج في القسم ده' : 'مفيش نتايج بالاسم ده')
       : (activeCat !== 'all' ? 'مفيش حاجة في القسم ده دلوقتي' : 'مفيش حاجة هنا دلوقتي'));
   emptyEl.hidden = list.length > 0;
+  }
   const gc = document.getElementById('gridcount');
   if (query && engineBusy && !engineTotal) { gc.textContent = 'بنجهّز البحث…'; }
   else if (query) {
@@ -1340,6 +1354,21 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
 }));
 
 document.getElementById('loadmore').addEventListener('click', () => {
+  /* a section or a store is not 60 products: keep pulling the next batch of slots */
+  if (!query && brSlots.length > brItems.length) {
+    const from = brItems.length, next = brSlots.slice(from, Math.min(from + 60, 2000));
+    if (!next.length) { shown += 40; renderAll(); return; }
+    brBusy = true;
+    LQ.load(next, () => {
+      const add = [];
+      for (let i = 0; i < next.length; i++) { const d = LQ.deal(next[i]); if (d) add.push(toCard(d)); }
+      brItems = brItems.concat(add);
+      brBusy = false;
+      shown = Math.min(brItems.length, shown + 40);
+      renderAll();
+    });
+    return;
+  }
   if (query && engineAll.length > engineLoaded) {
     /* a type filter can eat a whole chunk, so "more" keeps pulling slots until 40 new
        cards survive, up to the 2000-slot ceiling the first page uses */
