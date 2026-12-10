@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dm"></script>
+<script src="search.js?v=20261210dn"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v65';
+const APPV = 'v66';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -572,8 +572,9 @@ function readStorePref(){
       try { localStorage.setItem('laqta.store', fromUrl); } catch (e) {}
       return fromUrl;
     }
-    const saved = localStorage.getItem('laqta.store');
-    if (saved && STORES.some(s => s.id === saved)) return saved;
+    /* a filter saved weeks ago is not a choice the user remembers making: a link that
+       names a store still wins, but a plain visit starts clean */
+    try { localStorage.removeItem('laqta.store'); } catch (e) {}
   } catch (e) {}
   return 'all';
 }
@@ -1115,6 +1116,18 @@ function render(){
     ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000)))
     : (list.length <= shown && brItems.length >= Math.min(brSlots.length, 2000));
   /* the empty line has to name the cause: «بالاسم ده» on a screen where nothing was typed reads broken */
+  if (!engineFailed && !list.length && activeStore !== 'all') {
+    emptyEl.innerHTML = 'مفيش نتايج عند ' + (activeCat !== 'all' ? (storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»') : 'المتجر ده')
+      + '<div style="margin-top:10px"><button type="button" id="lqclearstore" style="background:#1b2027;color:#f2efe6;border:1px solid #2a3038;border-radius:10px;padding:9px 16px;font:600 13px system-ui">امسح الفلتر</button></div>';
+    emptyEl.hidden = false;
+    const cb = document.getElementById('lqclearstore');
+    if (cb) cb.onclick = () => clearStoreFilter();
+    grid.innerHTML = '';
+    const gc0 = document.getElementById('gridcount');
+    if (gc0) gc0.textContent = 'معروض ٠ نتيجة' + (activeCat !== 'all' ? ' في ' + (CATNAME[activeCat] || 'القسم') : ' عند ' + storeName(activeStore));
+    const mw0 = document.getElementById('morewrap'); if (mw0) mw0.hidden = true;
+    return;
+  }
   if (engineFailed) {
     emptyEl.innerHTML = 'مش عارف أحسب النتايج دلوقتي — جرّب تاني<div style="margin-top:10px"><button type="button" id="lqretry" style="background:#1b2027;color:#f2efe6;border:1px solid #2a3038;border-radius:10px;padding:9px 16px;font:600 13px system-ui">جرّب تاني</button></div>';
     emptyEl.hidden = list.length > 0;
