@@ -797,7 +797,7 @@ grid.addEventListener('click', e => {
 });
 
 document.getElementById('meta').innerHTML =
-  '<b>' + money(TOTAL) + '</b> عرض في الكتالوج · آخر تحديث ' + dateAr(DATA.updated);
+  '<b>' + money(TOTAL) + '</b> عرض · <b>' + money(DATA.storeCount || 0) + '</b> متجر في الكتالوج · آخر تحديث ' + dateAr(DATA.updated);
 document.getElementById('footupd').textContent = dateAr(DATA.updated);
 
 const pv = document.getElementById('pview');
@@ -899,6 +899,7 @@ function loadCatalogue(){
     DATA.stores = man.stores || [];
     DATA.total = man.total || 0;
     DATA.catCounts = (man.counts && man.counts.cat) || man.counts || {};
+    DATA.storeCount = Object.keys((man.counts && man.counts.store) || {}).length || (DATA.stores || []).length;
     DATA.updated = man.updated;
     DATA.items = feed.items || [];
     if (cheap && cheap.items) CHEAP = cheap;
