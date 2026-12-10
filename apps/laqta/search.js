@@ -23,7 +23,6 @@ function ShInit(){
     if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores)throw 0;
     Sh.pmap=pm;
     Sh.slices=(pm.slices&&pm.slices.block)?pm.slices:null;
-    AccLoad();
   }).then(function(){ return spP; }).then(function(){
     /* the split tree ships 12 byte record blocks next to every shard, so once the list is there
        the 4 MB row table is not part of a cold search; without the list nothing changed */
@@ -270,7 +269,7 @@ var QMIN = {تلفزيون:1000,تلفاز:1000,شاشه:800,لابتوب:2500,�
 var QGENERIC = {tv:1,television:1,screen:1,device:1,gadget:1,appliance:1};
 
 /* the same accessory idea, but as words we can test against the title index */
-var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock","ميكروفون","microphone","mic","clip","هيدفون","headphone","grip"];
+var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock"];
 var QACC = /(جراب|جرابات|كفر|كفرات|حامل|هولدر|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote)/;
 function QNum(q) {
   /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
@@ -458,15 +457,6 @@ function QBand(cand, p) {
   return res;
 }
 var QAccVote = null;
-/* a discounts app must not open with "0%": the cards with no discount go behind the discounted
-   ones, and only when enough discounted cards exist to fill the first page. Nothing is dropped */
-function QZeroSink(list) {
-  var d1 = [], d0 = [], i, z;
-  for (i = 0; i < list.length; i++) { z = list[i][3]; if (z && z !== 255) d1.push(list[i]); else d0.push(list[i]); }
-  if (d1.length >= 10) return d1.concat(d0);
-  return list;
-}
-
 function QSort(list, p, mode) {
   if ("pct" === mode) return list.sort(function (a, b) { return (b[3] - a[3]) || (a[2] - b[2]); }), list;
   if ("cheap" === mode) return list.sort(function (a, b) { return a[2] - b[2]; }), list;
@@ -736,7 +726,7 @@ function ShQ(q, mode, store) {
   if (!pq && !Sh.dv) { for (pi = 0; pi < ptx.length; pi++) { if (!ShWordRecs(ptx[pi])) pq = 1; } }
   /* the accessory filter reads a fixed word list, so its postings have to be in before the
      count is published: otherwise the first call answers with a bigger set than the second */
-  if (!pq && !AccBits && QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
+  if (!pq && QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
     for (pi = 0; pi < QACCW.length; pi++) { if (ShWord(j(QACCW[pi])) === null) pq = 1; }
   }
   if (pq) { plan.pending = 1; return null; }
@@ -801,21 +791,13 @@ function ShQ(q, mode, store) {
   var accRow = null;
   if (QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
     var ak, al, aq, accReady = 1;
-    /* one file is on the wire: say "not ready" like any other wait instead of fetching 43 shards */
-    if (AccState === 1) { plan.pending = 1; return null; }
-    /* the file is there: the bitset answers for every row, and the 43 word lookups never run */
-    if (AccBits) {
-      QAccVote = function (sl) { return !!AccRow((sl / 3) | 0); };
-    } else {
-      accRow = Object.create(null);
-      for (aq = 0; aq < QACCW.length; aq++) {
-        al = ShWord(j(QACCW[aq]));
-        if (al === null) { accReady = 0; continue; }
-        if (!al || !al.length) continue;
-        for (var ai2 = 0; ai2 < al.length; ai2++) accRow[(al[ai2] / 3) | 0] = 1;
-      }
-      QAccVote = function (sl) { return !!(accRow && accRow[(sl / 3) | 0]); };
+    accRow = Object.create(null);
+    for (aq = 0; aq < QACCW.length; aq++) {
+      al = ShWord(j(QACCW[aq]));
+      if (!al || !al.length) continue;
+      for (var ai2 = 0; ai2 < al.length; ai2++) accRow[(al[ai2] / 3) | 0] = 1;
     }
+    QAccVote = function (sl) { return !!(accRow && accRow[(sl / 3) | 0]); };
     /* the same query must not answer twice with two different lists */
     if (!accReady) { plan.pending = 1; return null; }
   }
@@ -969,12 +951,10 @@ function ShQ(q, mode, store) {
      the top removed ("لابتوب ايسر" filled its page with laptop chargers): the finished list is
      cleaned once more, and only when enough real products are left to show. The counter keeps
      the index's own count, so the number the page prints never moves */
-  if ((AccBits || accRow) && list.length) {
+  if (accRow && list.length) {
     var lk = [], lx = [], lfi;
-    for (lfi = 0; lfi < list.length; lfi++) (((AccBits ? AccRow((list[lfi][1] / 3) | 0) : accRow[(list[lfi][1] / 3) | 0])) ? lx : lk).push(list[lfi]);
-    if (lk.length >= 4 && lx.length) list = QZeroSink(lk).concat(QZeroSink(lx));
-  } else {
-    list = QZeroSink(list);
+    for (lfi = 0; lfi < list.length; lfi++) (accRow[(list[lfi][1] / 3) | 0] ? lx : lk).push(list[lfi]);
+    if (lk.length >= 4 && lx.length) list = lk.concat(lx);
   }
   /* the page calls search() again to settle its counter, which rebuilds this plan:
      carry the brand front forward so exactEnd is readable at that point too */
@@ -1124,29 +1104,6 @@ function ShLoadDeep(slots, opts, cb){
     if (!list.length) end();
   }
   pump();
-}
-/* the accessory rows for every device query live in one small file beside pmap.json:
-   reading them word by word cost 43 shard requests on a cold first search. mp/acc.bin is a
-   bitset over the index rows; when it is missing the word lookups below still do the same job */
-var AccBits = null, AccState = 0;
-function AccLoad(){
-  if (AccState) return;
-  AccState = 1;
-  try {
-    fetch(ShV("acc.bin")).then(function(r){ return r.ok ? r.arrayBuffer() : null; }).then(function(b){
-      if (!b || b.byteLength < 9) { AccState = 3; return; }
-      var dv = new DataView(b);
-      var magic = String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3));
-      if (magic !== "LQC1" || dv.getUint32(4, true) !== (Sh.pmap.rows | 0)) { AccState = 3; return; }
-      AccBits = new Uint8Array(b, 8);
-      AccState = 2;
-    }).catch(function(){ AccState = 3; });
-  } catch (e) { AccState = 3; }
-  setTimeout(function(){ if (AccState === 1) AccState = 3; }, 4000);
-}
-function AccRow(row){
-  if (AccBits) return (AccBits[row >> 3] >> (row & 7)) & 1;
-  return 0;
 }
 var LQ = {
   root: function(r){ zn = r; },
