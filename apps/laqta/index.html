@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dz"></script>
+<script src="search.js?v=20261210e1"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v78';
+const APPV = 'v79';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1149,7 +1149,9 @@ function lqColdCard(id){
         var d = new DataView(ab);
         var store = d.getUint16(1, true), price = d.getUint32(5, true);
         var page = d.getUint16(9, true), pos = d.getUint8(11);
-        var st = (window.__shState && window.__shState.pmap && window.__shState.pmap.stores) || [];
+        return fetch('chunks/mp/pmap.json').then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (pm) {
+        var st = (pm && pm.stores) || [];
         var nm = st[store] || '';
         if (!nm) return null;
         return fetch('chunks/mp/cp/cp-' + nm + '-' + page + '.json')
@@ -1161,6 +1163,7 @@ function lqColdCard(id){
             return toCard({ id: rec.id, t: rec.t || '', p: price / 100, o: rec.o || null,
                             img: rec.m || '', s: nm });
           });
+        });
       });
   }).catch(function () { return null; });
 }
