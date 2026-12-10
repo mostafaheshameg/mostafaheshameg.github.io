@@ -413,6 +413,9 @@ function QAcc(list, q) {
   }
   /* a card with no picture looks broken next to one that has it: keep the real pictures
      on top, but never empty the page for it (a catalogue with no pictures stays as is) */
+  /* n is what the page can actually show for this query; total (set in ShQ) is the index's
+     own count and stays the same however the page loads */
+  try { if (Sh.plan) Sh.plan.n = list.length; } catch (e) {}
   var wi = [], ni = [], ii2;
   for (ii2 = 0; ii2 < list.length; ii2++) (String(list[ii2].img || "").trim() ? wi : ni).push(list[ii2]);
   if (wi.length >= 4) list = wi.concat(ni);
@@ -628,6 +631,9 @@ function ShQ(q, mode) {
      catalogue), so the brand's own postings go to the front of the slot list and the card
      filter keeps the ones that really are the type asked for. "حذاء نايك" then answers with
      Nike shoes instead of the ZARA shoes that happen to be titled "حذاء" */
+  /* the index's own count for this query, before the brand front adds or moves anything:
+     the page prints it as the total ("تلفزيون" = 2,119) while n is what it can show */
+  var idxTotal = list.length;
   var hasTypeTok = 0, htt3;
   for (htt3 = 0; htt3 < (g.tk || []).length; htt3++) if (QTYPE[g.tk[htt3]]) { hasTypeTok = 1; break; }
   /* the category the type mostly lives in ("حذاء" is fashion): the brand's own items in
@@ -677,6 +683,7 @@ function ShQ(q, mode) {
       list = bfront.concat(kept);
     }
   }
+  plan.total = idxTotal;
   plan.n = list.length;
   var out = [];
   for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][1]);
