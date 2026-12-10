@@ -112,6 +112,7 @@ a{color:inherit;text-decoration:none}
 .thumb{position:relative;aspect-ratio:1/1;background:#F1F3F7;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:contain;padding:7px;opacity:0;transition:opacity .3s var(--ease)}
 .thumb img.rd{opacity:1}
+#grid .card .thumb img{object-fit:cover;background:#fff;padding:0}
 .thumb.noimg::after{
   content:attr(data-sn);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:12px;font-weight:700;color:#7b8698;text-align:center;padding:0 10px;
@@ -503,7 +504,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e12"></script>
+<script src="search.js?v=20261210e13"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -613,6 +614,15 @@ const SORTMODE = {disc:'pct', cheap:'cheap', high:'exp', value:''};
 /* a category or a store is a browse, not a text search: read every row of it from the
    same record table the engine uses, then load the first cards */
 let brItems = [], brSlots = [], brTotal = 0, brBusy = false, brKey = '', brTries = 0, engineFailed = false;
+/* a section must not look like one shop: inside a category, walk the slot list with a stride
+   so the first cards come from different stores instead of 25 Defacto rows in a row */
+function stride(slots, cap){
+  const k = Math.max(1, Math.floor(slots.length / cap));
+  if (k <= 1) return slots;
+  const out = [];
+  for (let i = 0; i < slots.length; i += k) out.push(slots[i]);
+  return out;
+}
 function runBrowse(){
   if (!window.LQ) return;
   engineBoot();
@@ -630,9 +640,10 @@ function runBrowse(){
   engineFailed = false;
   brTries = 0;
   if (brKey !== key) brItems = [];
-  brSlots = slots;
-  brTotal = slots.length; brBusy = true; brKey = key;
-  const ids = slots.slice(0, 60);
+  const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 2000) : slots;
+  brSlots = ordered;
+  brTotal = ordered.length; brBusy = true; brKey = key;
+  const ids = ordered.slice(0, 60);
   LQ.load(ids, () => {
     if (brKey !== key) return;
     const out = [];
