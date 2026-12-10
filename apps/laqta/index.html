@@ -492,7 +492,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210c2"></script>
+<script src="search.js?v=20261210c3"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -972,7 +972,7 @@ function render(){
   const mw = document.getElementById('morewrap');
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
      cards on screen with what the query can still give, not with what is loaded */
-  if (mw) mw.hidden = query ? !(vis.length < (engineTotal || list.length)) : (list.length <= shown);
+  if (mw) mw.hidden = query ? !(vis.length < (engineTotal || list.length) && engineLoaded < Math.min(engineAll.length, 2000)) : (list.length <= shown);
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
   const gc = document.getElementById('gridcount');
