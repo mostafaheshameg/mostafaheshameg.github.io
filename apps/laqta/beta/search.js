@@ -18,15 +18,15 @@ function ShInit(){
   var b=fetch(ShV("rows.bin"),{cache:"force-cache"}).then(function(r){return r.ok?r.arrayBuffer():null}).catch(function(){return null});
   Promise.all([a,b]).then(function(x){
     var pm=x[0],rb=x[1];
-    if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores||!rb||rb.byteLength<pm.rows*12)throw 0;
-    Sh.pmap=pm;Sh.rb=rb;Sh.dv=new DataView(rb);Sh.ready=1;Sh.loading=0;
+    if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores||!rb||rb.byteLength<pm.rows*(pm.stride||12))throw 0;
+    Sh.pmap=pm;Sh.stride=pm.stride||12;Sh.rb=rb;Sh.dv=new DataView(rb);Sh.ready=1;Sh.loading=0;
     Ft=0;Nt=0;try{Ur=0}catch(e){}   /* the old index was never needed; clear the flags that pin the preview and the near-match mode */
     try{ga()}catch(e){}
   }).catch(function(){Sh.loading=0;Sh.tries=(Sh.tries||0)+1;Sh.fail=Sh.tries>2?1:0});
 }
 function ShRec(s){
-  var o=12*(s/3|0),d=Sh.dv;
-  return {pct:d.getUint8(o),store:d.getUint16(o+1,true),cat:d.getUint8(o+3),aud:d.getUint8(o+4),price:d.getUint32(o+5,true),page:d.getUint16(o+9,true),pos:d.getUint8(o+11)};
+  var st=Sh.stride||12,o=st*(s/3|0),d=Sh.dv;
+  return {pct:d.getUint8(o),store:d.getUint16(o+1,true),cat:d.getUint8(o+3),price:d.getUint32(o+4,true),page:d.getUint16(o+8,true),pos:d.getUint8(o+10)};
 }
 function ShDecode(a){
   var n=a.length,o=new Array(n),prev=0;

@@ -190,6 +190,9 @@ a{color:inherit;text-decoration:none}
 .pinfo{padding:0 var(--gutter)}
 .plannote{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px}
 .buynote{font-size:11.5px;color:var(--ink-3);padding:6px 0 0}
+.card.sk{opacity:.55}
+.skl{height:11px;border-radius:4px;background:#E7ECF5;margin:6px 0}
+.skl.sm{width:60%}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
 .chip.deal{background:var(--deal-soft);border-color:#F3CBD9;color:var(--deal)}
@@ -457,7 +460,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210f"></script>
+<script src="search.js?v=20261210g"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -618,7 +621,7 @@ function runEngine(q){
   }
   engineTries = 0;
   engineTotal = slots.length;
-  const ids = slots.slice(0, 24);
+  const ids = slots.slice(0, 12);
   engineSlots = slots; engineIds = ids.slice();
   engineBusy = true;
   /* paint whatever has landed so far instead of waiting for all 60 pages */
@@ -631,7 +634,7 @@ function runEngine(q){
     clearInterval(tick);
     if (query !== q) return;
     let out = accFilter(engineCollect(ids), q);
-    const more = slots.slice(24, 96);
+    const more = slots.slice(12, 72);
     const finish = list => { engineItems = list; engineBusy = false; planNote(q); render(); };
     if (out.length < 8 && more.length) {
       LQ.load(more, () => {
@@ -775,6 +778,7 @@ document.getElementById('q').addEventListener('pointerdown', engineBoot);
 document.getElementById('searchwrap') && document.getElementById('searchwrap').addEventListener('pointerdown', engineBoot);
 document.getElementById('q').addEventListener('input', e => { query = e.target.value.trim(); shown = 40; renderAll(); });
 
+const SKEL = '<div class="card sk" aria-hidden="true"><div class="thumb"></div><div class="cbody"><div class="ctitle skl"></div><div class="skl sm"></div><div class="prow"><div class="price">…</div></div></div></div>';
 function cardHTML(it){
   const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
   return '<button class="card" data-id="' + it.id + '">' +
@@ -834,7 +838,8 @@ function render(){
     return;
   }
   if (!query) { const pn = document.getElementById('plannote'); if (pn) { pn.hidden = true; pn.textContent = ''; } }
-  grid.innerHTML = list.slice(0, query ? 240 : shown).map(cardHTML).join('');
+  const room = (query && engineBusy) ? Math.max(0, 12 - list.length) : 0;
+  grid.innerHTML = list.slice(0, query ? 240 : shown).map(cardHTML).join('') + (room ? SKEL.repeat(room) : '');
   const mw = document.getElementById('morewrap');
   if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
@@ -951,7 +956,7 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
 }));
 
 function loadMoreSearch(){
-  const next = engineSlots.slice(engineIds.length, engineIds.length + 24);
+  const next = engineSlots.slice(engineIds.length, engineIds.length + 12);
   if (!next.length) return;
   engineIds = engineIds.concat(next);
   LQ.load(next, () => {
