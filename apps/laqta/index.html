@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e31"></script>
+<script src="search.js?v=20261210e32"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -701,7 +701,9 @@ function accFilter(list, q){
   /* the section the user picked is a hard filter: a lit chip over another section's results
      is worse than no filter at all */
   const src = activeCat === 'all' ? list : list.filter(it => it && it.c === activeCat);
-  if (window.LQ && LQ.acc) { try { return LQ.acc(src, q); } catch (e) {} }
+  /* a precision filter may narrow the answer, never erase it: an empty filtered list next to a
+     non-empty counter is the one state the user must never see */
+  if (window.LQ && LQ.acc) { try { const o = LQ.acc(src, q); if (o && o.length) return o; } catch (e) {} }
   const nq = normAr(q);
   if (!DEVRE.test(nq) || ACCRE.test(nq)) return src;
   const out = src.filter(it => !ACCRE.test(normAr(it.t)));
