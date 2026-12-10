@@ -327,7 +327,12 @@ a{color:inherit;text-decoration:none}
 .srt{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
 .srt.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .pill .from{opacity:.55;font-size:10px;margin-inline-start:4px;white-space:nowrap}
-#bandrow{padding-top:0}
+#bandrow{padding-top:0;align-items:center;row-gap:8px}
+#bandrow .rnglbl{font:600 12px system-ui;color:var(--ink-3);flex:none}
+#bandrow .rngin{width:76px;min-width:0;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 6px;font:700 13px system-ui;text-align:center;flex:none}
+#bandrow .rngin:focus{outline:none;border-color:var(--brand)}
+#bandrow .rngsum{font:600 11px system-ui;color:var(--ink-3);flex:1 1 100%}
+#bandrow #rngclear{flex:none}
 .cheapnote{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0 0 10px}
 .cheaphero{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer}
 .cheaphero .ph{width:104px;height:104px;flex:none;border-radius:var(--r-md);background:#EDF1F9;overflow:hidden;display:block}
@@ -526,7 +531,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e69"></script>
+<script src="search.js?v=20261210e70"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -713,7 +718,7 @@ function runBrowse(){
     try { setBandsFrom(head); } catch (e) {}
     /* with a price band on, the filter runs over the cards already drawn, so a narrow band
        can look empty on a section that has plenty: load a wider window before filtering */
-    const ids = brSlots.slice(0, band === 'all' ? 60 : 260);
+    const ids = brSlots.slice(0, rangeActive() ? 260 : 60);
     LQ.load(ids, () => {
       if (brKey !== key) return;
       const out = [];
@@ -891,7 +896,23 @@ const SORTS = [
   {k:'cheap', n:'الأرخص',   f:(a,b)=>a.p-b.p},
   {k:'high',  n:'الأغلى',   f:(a,b)=>b.p-a.p}
 ];
-let BANDS = [['all','كل الأسعار',0,1e9],['b1','حتى ٥٠',0,50],['b2','٥٠–١٥٠',50,150],['b3','١٥٠–٣٠٠',150,300],['b4','٣٠٠+',300,1e9]];
+let BANDS = [['all','كل الأسعار',0,1e9]];
+/* the price row is the user's own range: he types «من / إلى» and every view filters on those
+   two numbers. four fixed cuts (٥٠ · ١٥٠ · ٣٠٠) were right for groceries and empty in a
+   section whose cheapest card is 5,750 */
+let bandMin = null, bandMax = null, listTotal = 0, rngT = 0;
+const ARD = '٠١٢٣٤٥٦٧٨٩';
+const arToEn = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => String(ARD.indexOf(d))).replace(/[^0-9.]/g, '');
+const rangeActive = () => bandMin !== null || bandMax !== null;
+const rangeLo = () => (bandMin === null ? 0 : bandMin);
+const rangeHi = () => (bandMax === null ? Infinity : bandMax);
+function inRange(p){ const v = Number(p); return isFinite(v) && v >= rangeLo() && v <= rangeHi(); }
+function readRangeUrl(){
+  const lo = arToEn(URLP.get('pmin')), hi = arToEn(URLP.get('pmax'));
+  if (lo !== '' && isFinite(parseFloat(lo))) bandMin = Math.max(0, parseFloat(lo));
+  if (hi !== '' && isFinite(parseFloat(hi))) bandMax = Math.max(0, parseFloat(hi));
+  if (bandMin !== null && bandMax !== null && bandMax < bandMin) { const t = bandMin; bandMin = bandMax; bandMax = t; }
+}
 const URLP = new URLSearchParams(location.search);
 let sortKey = SORTS.some(x => x.k === URLP.get('sort')) ? URLP.get('sort') : 'save';
 let sortSet = !!URLP.get('sort');
@@ -913,7 +934,9 @@ function syncUrl(){
     set('sort', sortSet ? sortKey : '');
     set('cat', activeCat === 'all' ? '' : activeCat);
     set('store', activeStore === 'all' ? '' : activeStore);
-    set('band', (view === 'cheap' && band !== 'all') ? band : '');
+    set('band', '');
+    set('pmin', bandMin !== null ? String(bandMin) : '');
+    set('pmax', bandMax !== null ? String(bandMax) : '');
     history.replaceState(null, '', u);
   }catch(e){}
 }
@@ -925,17 +948,56 @@ function paintSort(){
   const onKey = sortKey;
   if (sortrow) sortrow.innerHTML = SORTS.map(s =>
     '<button class="srt' + (s.k === onKey ? ' on' : '') + '" data-sort="' + s.k + '">' + s.n + '</button>').join('');
-  if (bandrow) bandrow.innerHTML = BANDS.map(b =>
-    '<button class="srt' + (b[0] === band ? ' on' : '') + '" data-band="' + b[0] + '">' + b[1] + '</button>').join('');
+  if (bandrow && !bandrow.querySelector('.rngin')) paintRange();
+  else paintRangeLabel();
+}
+/* two numbers the user writes himself, in the same shape as the outfit budget (٣٠٠–٩٠٠) */
+function paintRange(){
+  if (!bandrow) return;
+  bandrow.innerHTML =
+    '<span class="rnglbl">من</span>' +
+    '<input class="rngin" id="rngmin" type="text" inputmode="numeric" autocomplete="off" aria-label="أقل سعر بالجنيه" placeholder="٠" value="' + (bandMin === null ? '' : ar(bandMin)) + '">' +
+    '<span class="rnglbl">إلى</span>' +
+    '<input class="rngin" id="rngmax" type="text" inputmode="numeric" autocomplete="off" aria-label="أعلى سعر بالجنيه" placeholder="بلا حد" value="' + (bandMax === null ? '' : ar(bandMax)) + '">' +
+    '<button class="srt" id="rngclear"' + (rangeActive() ? '' : ' hidden') + '>مسح المدى</button>' +
+    '<span class="rngsum" id="rngsum"></span>';
+  paintRangeLabel();
+}
+function paintRangeLabel(){
+  const sum = document.getElementById('rngsum');
+  const clr = document.getElementById('rngclear');
+  if (clr) clr.hidden = !rangeActive();
+  if (!sum) return;
+  sum.textContent = rangeActive()
+    ? ('المدى: من ' + money(rangeLo()) + ' لـ' + (bandMax === null ? 'ما فوق' : money(bandMax)) + ' ج.م')
+    : 'اكتب المدى اللي يناسبك';
+}
+function readRange(){
+  const a = document.getElementById('rngmin'), b = document.getElementById('rngmax');
+  const lo = a ? arToEn(a.value) : '', hi = b ? arToEn(b.value) : '';
+  const nlo = lo === '' ? null : parseFloat(lo), nhi = hi === '' ? null : parseFloat(hi);
+  bandMin = (nlo !== null && isFinite(nlo)) ? Math.max(0, nlo) : null;
+  bandMax = (nhi !== null && isFinite(nhi)) ? Math.max(0, nhi) : null;
+  if (bandMin !== null && bandMax !== null && bandMax < bandMin) { const t = bandMin; bandMin = bandMax; bandMax = t; }
+}
+function applyRange(){
+  readRange(); brKey = ''; syncUrl(); paintRangeLabel(); renderAll();
 }
 if (sortrow) sortrow.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !b.dataset.sort) return;
   sortKey = b.dataset.sort; sortSet = true; paintSort(); syncUrl(); if (query) { engineQ = ''; engineTries = 0; } renderAll();
 });
-if (bandrow) bandrow.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !b.dataset.band) return;
-  band = b.dataset.band; brKey = ''; paintSort(); syncUrl(); renderAll();
+if (bandrow) bandrow.addEventListener('input', e => {
+  const t = e.target; if (!t || !t.classList || !t.classList.contains('rngin')) return;
+  clearTimeout(rngT); rngT = setTimeout(applyRange, 220);
 });
+if (bandrow) bandrow.addEventListener('click', e => {
+  if (!e.target || e.target.id !== 'rngclear') return;
+  bandMin = null; bandMax = null;
+  ['rngmin', 'rngmax'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  applyRange();
+});
+try { readRangeUrl(); } catch (e) {}
 /* the price chips are the section's own prices, not numbers that were right for one section:
    four cuts at the quintiles, rounded to something a person reads, so every chip a user taps
    has cards behind it. Fixed 50/150/300 left four of five chips empty in a section whose
@@ -1012,12 +1074,11 @@ let cheapShown = 30;
 function cheapSource(){
   const src = (CHEAP.items && CHEAP.items.length) ? CHEAP.items :
     DATA.items.map(it => ({id:it.id,t:it.t,p:it.p,o:it.o,s:it.s,sn:it.sn,sc:it.sc,img:it.img,c:it.c,u:it.u,m:[]}));
-  const b = BANDS.find(x => x[0] === band) || BANDS[0];
   return applySort(src.filter(it =>
     (activeCat === 'all' || it.c === activeCat) &&
     (activeStore === 'all' || it.s === activeStore) &&
     (!query || String(it.t).toLowerCase().includes(query.toLowerCase())) &&
-    it.p >= b[2] && it.p <= b[3]
+    inRange(it.p)
   ));
 }
 function cheapRow(it, i){
@@ -1384,11 +1445,9 @@ function render(){
     /* the first three stay the biggest savings; after them the shops take turns */
     list = list.slice(0, 3).concat(interleaveByStore(list.slice(3)));
   }
-  /* a chip the user can press must change the screen: the band filters every view */
-  if (band !== 'all') {
-    const bb = BANDS.find(x => x[0] === band);
-    if (bb) list = list.filter(it => Number(it.p) >= bb[2] && Number(it.p) < bb[3]);
-  }
+  /* the range the user wrote filters every view: home, a section, a search result, «الأرخص» */
+  if (rangeActive()) list = list.filter(it => inRange(it.p));
+  listTotal = list.length;
   const ht = document.getElementById('hometitle');
   /* the heading has to name what the grid actually holds: a section browse is not «أقوى الخصومات» */
   if (ht) ht.textContent = query ? ('نتايج «' + query + '»' + (activeCat !== 'all' ? ' في ' + (CATNAME[activeCat] || 'القسم') : ''))
@@ -1456,7 +1515,9 @@ function render(){
     if (!grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
   }
   else {
-  emptyEl.textContent = activeStore !== 'all'
+  emptyEl.textContent = rangeActive()
+    ? ('مفيش حاجة في المدى ده · جرّب مدى أوسع')
+    : activeStore !== 'all'
     ? (activeCat !== 'all'
       ? ('مفيش نتايج عند ' + storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»')
       : 'مفيش نتايج عند المتجر ده')
@@ -1466,7 +1527,8 @@ function render(){
   emptyEl.hidden = list.length > 0;
   }
   const gc = document.getElementById('gridcount');
-  if (query && engineBusy && !engineTotal) { gc.textContent = 'بنجهّز البحث…'; }
+  if (rangeActive() && listTotal) { gc.textContent = 'معروض ' + ar(drawnCards) + ' من ' + money(listTotal) + ' عرض في المدى ده'; }
+  else if (query && engineBusy && !engineTotal) { gc.textContent = 'بنجهّز البحث…'; }
   else if (query) {
     const nst = new Set(vis.map(x => x.s)).size;
     /* the big number is only honest while more cards can still arrive: once every slot is
@@ -2051,7 +2113,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e69"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e70"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
