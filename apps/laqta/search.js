@@ -119,25 +119,6 @@ function QTokens(p) {
 function QGroups(q) {
   var p = QNum(q), tk = QTokens(p), g = [], i;
   for (i = 0; i < tk.length; i++) g.push(QExpand(tk[i]));
-  /* a number the query ties to a unit ("55 بوصة", "16 جيجا", "500 مل") has to bring that
-     unit with it, or a 55 litre heater answers a 55 inch screen. The number keeps its own
-     group; the unit is added as one more required group with its synonyms. */
-  var raw = p.q ? p.q.split(" ") : [], n, u, alt;
-  for (i = 0; i < raw.length - 1; i++) {
-    n = j(raw[i]); u = j(raw[i + 1]);
-    if (!/^\d+$/.test(n) || !QUNIT[u]) continue;
-    if (u === "بوصه" || u === "انش") alt = ["بوصه", "انش", "بوصات", "inch"];
-    else if (u === "جيجا") alt = ["جيجا", "جيجابايت", "gb"];
-    else if (u === "مل") alt = ["مل", "ml"];
-    else if (u === "لتر") alt = ["لتر", "لترات", "liter", "litre"];
-    else if (u === "وات") alt = ["وات", "watt", "w"];
-    else if (u === "كيلو" || u === "كيلوجرام" || u === "كجم") alt = ["كيلو", "كجم", "كيلوجرام", "kg"];
-    else if (u === "امبير") alt = ["امبير", "ampere", "amp"];
-    else if (u === "حصان") alt = ["حصان", "hp"];
-    else if (u === "بكسل") alt = ["بكسل", "mp", "ميجابكسل"];
-    else alt = [u];
-    g.push(alt);
-  }
   return { p: p, tk: tk, groups: g };
 }
 function QHit(tt, groups) {
@@ -257,6 +238,28 @@ function QAcc(list, q) {
     for (i = 0; i < list.length; i++) if (!QACC.test(j(list[i].t || ""))) out.push(list[i]);
     if (out.length) list = out;
   }
+  /* a number the query ties to a unit ("55 بوصة", "500 مل") has to sit next to that unit
+     in the title: a 500 ml kitchen spray is not a 500 ml iron */
+  var rawq = String(QNum(q).q || "").split(" "), ui, un, uu, ualts;
+  for (ui = 0; ui < rawq.length - 1; ui++) {
+    un = j(rawq[ui]); uu = j(rawq[ui + 1]);
+    if (!/^\d+$/.test(un) || !QUNIT[uu]) continue;
+    if (uu === "بوصه" || uu === "انش") ualts = ["بوصه", "انش", "بوصات", "inch", "\""];
+    else if (uu === "جيجا") ualts = ["جيجا", "جيجابايت", "gb"];
+    else if (uu === "مل") ualts = ["مل", "ml"];
+    else if (uu === "لتر") ualts = ["لتر", "liter", "litre", "l "];
+    else if (uu === "وات") ualts = ["وات", "watt", "w "];
+    else if (uu === "كيلو" || uu === "كيلوجرام" || uu === "كجم") ualts = ["كيلو", "كجم", "كيلوجرام", "kg"];
+    else ualts = [uu];
+    out = [];
+    for (i = 0; i < list.length; i++) {
+      var ut = j(list[i].t || ""), uh = 0, ua;
+      if (ut.indexOf(un) < 0) continue;
+      for (ua = 0; ua < ualts.length; ua++) if (ut.indexOf(ualts[ua]) > -1) { uh = 1; break; }
+      if (uh) out.push(list[i]);
+    }
+    if (out.length >= 4) list = out;
+  }
   /* the type the user asked for has to be in the title: "حذاء نايك" must not answer with
      Nike t-shirts, leggings and books just because the brand matched */
   var tk = QTokens(QNum(q)), tw = [], bw = [], k;
@@ -264,9 +267,7 @@ function QAcc(list, q) {
     if (QTYPE[tk[k]]) tw = tw.concat(QExpand(tk[k]));
     if (QBRAND[tk[k]]) bw = bw.concat(QExpand(tk[k]));
   }
-  /* only when the query names a brand too: "حذاء نايك" is the case that goes wrong, and a
-     plain "مكواة" must keep its English-titled products */
-  if (tw.length && bw.length) {
+  if (tw.length) {
     out = [];
     for (i = 0; i < list.length; i++) {
       var t = j(list[i].t || ""), hit = 0;
@@ -332,8 +333,18 @@ function ShQ(q, mode) {
     var gorder = [], oi;
     for (gi = 0; gi < groups.length; gi++) gorder.push(gi);
     gorder.sort(function (a, b) { return gcnt[b] - gcnt[a]; });
+    /* a number or a loose word is a refinement and may go first; a type or a brand is what
+       the query is about, so it only goes in the second round */
+    /* only a bare number may be dropped first: a model ("A55"), a brand ("كاسيو") or a type
+       is what the query is about */
+    var prot = [];
+    for (gi = 0; gi < groups.length; gi++) {
+      var pw = (gi < g.tk.length) ? g.tk[gi] : "";
+      prot[gi] = !/^\d+$/.test(pw);
+    }
     for (oi = 0; oi < gorder.length; oi++) {
       var d = gorder[oi];
+      if (prot[d]) continue;
       var g2 = [];
       for (gi = 0; gi < groups.length; gi++) if (gi !== d) g2.push(groups[gi]);
       var st2 = QMatch(g2);
@@ -347,6 +358,22 @@ function ShQ(q, mode) {
         if (!seen[it2[1]]) { seen[it2[1]] = 1; list.push(it2); }
       }
       if (list.length >= 8) break;
+    }
+    for (oi = 0; list.length < 8 && oi < gorder.length; oi++) {
+      var d3 = gorder[oi];
+      if (!prot[d3]) continue;
+      var g3 = [];
+      for (gi = 0; gi < groups.length; gi++) if (gi !== d3) g3.push(groups[gi]);
+      var st3 = QMatch(g3);
+      if (!st3) continue;
+      var c3 = [], r3;
+      for (s in st3) { r3 = ShRec(+s); c3.push([st3[s], +s, (r3.price || 0) / 100, r3.pct, r3.cat]); }
+      if (!c3.length) continue;
+      var b3 = QBand(c3, p), it3;
+      for (i2 = 0; i2 < b3.list.length; i2++) {
+        it3 = b3.list[i2];
+        if (!seen[it3[1]]) { seen[it3[1]] = 1; list.push(it3); }
+      }
     }
     if (list.length) plan.near = 1;
   }
