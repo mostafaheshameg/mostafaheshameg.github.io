@@ -400,14 +400,27 @@ function QAcc(list, q) {
       for (bj2 = 0; bj2 < bw.length; bj2++) if (bt2.indexOf(bw[bj2]) > -1) { bok = 1; break; }
       (bok ? bm : bn).push(list[bi2]);
     }
-    /* a brand the user named belongs on the first page: while fewer than four cards of it
-       survive, answer short so index.html keeps pulling slots (it does that while under 40
-       cards, up to 600), then fill the gap with the nearest results. "حذاء نايك" answers
-       with Nike instead of the ZARA shoes that happen to be titled "حذاء" */
-    if (bm.length < 4 && list.length >= 8) list = bm.concat(bn.slice(0, 8 - bm.length));
+    /* the cards that really are the brand the user asked for go first and are marked
+       (ex = 1), then the nearest results of the same type fill the page up to 40 so it is
+       never a page of seven cards. exactEnd says where the brand's own cards stop, so the
+       page can put its "the rest are not <brand>" line in the right place */
+    if (bm.length) {
+      for (bi2 = 0; bi2 < bm.length; bi2++) bm[bi2].ex = 1;
+      /* the page drops duplicates after this (the same product in several stores), so it
+         needs more than 40 to keep 40 on screen: 70 once enough slots are in, and fewer
+         than 40 while they are not, so the page keeps pulling instead of stopping early.
+         The brand front stops at 480 of the page's 600 slots so the rest of the page still
+         carries the nearest results to fill with */
+      var cap3 = orig.length >= 400 ? 70 : 39, need3 = cap3 - bm.length;
+      list = bm.length >= cap3 ? bm.slice(0, cap3) : bm.concat(need3 > 0 ? bn.slice(0, need3) : []);
+      try { list.exactEnd = Math.min(bm.length, list.length); if (Sh.plan) { Sh.plan.exactEnd = list.exactEnd; Sh.plan.n = list.length; } } catch (e) {}
+    }
   }
   /* a card with no picture looks broken next to one that has it: keep the real pictures
      on top, but never empty the page for it (a catalogue with no pictures stays as is) */
+  /* n is what the page can actually show for this query; total (set in ShQ) is the index's
+     own count and stays the same however the page loads */
+  try { if (Sh.plan) Sh.plan.n = list.length; } catch (e) {}
   var wi = [], ni = [], ii2;
   for (ii2 = 0; ii2 < list.length; ii2++) (String(list[ii2].img || "").trim() ? wi : ni).push(list[ii2]);
   if (wi.length >= 4) list = wi.concat(ni);
@@ -460,7 +473,7 @@ function ShQ(q, mode) {
   for (pi = 0; pi < groups.length; pi++) for (pj = 0; pj < groups[pi].length; pj++) ptx.push(groups[pi][pj]);
   for (pi = 0; pi < ptx.length; pi++) { if (ShWord(ptx[pi]) === null) { pq = 1; break; } }
   if (pq) { plan.pending = 1; return null; }
-  var brandGroup = [], bgi2, bgi3;
+  var brandGroup = [], bgi2, bgi3, tCat = -1;
   for (bgi2 = 0; bgi2 < (g.tk || []).length; bgi2++) if (QBRAND[g.tk[bgi2]]) { brandGroup = brandGroup.concat(QExpand(g.tk[bgi2]), [QBRAND[g.tk[bgi2]]]); break; }
   var st = QMatch(groups);
   if (st === null) return null;
@@ -591,6 +604,7 @@ function ShQ(q, mode) {
       var cT = [];
       for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s); cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat]); }
       var bT = QBand(cT, p), itT;
+
       /* a brand the user named must keep its own items on the first page, so the type only
          gets a small dose then ("حذاء نايك" must not answer with ZARA shoes). Without a
          brand the type is what the user asked for, so it takes the full dose */
@@ -622,8 +636,26 @@ function ShQ(q, mode) {
      catalogue), so the brand's own postings go to the front of the slot list and the card
      filter keeps the ones that really are the type asked for. "حذاء نايك" then answers with
      Nike shoes instead of the ZARA shoes that happen to be titled "حذاء" */
+  /* the index's own count for this query, before the brand front adds or moves anything:
+     the page prints it as the total ("تلفزيون" = 2,119) while n is what it can show */
+  var idxTotal = list.length;
   var hasTypeTok = 0, htt3;
   for (htt3 = 0; htt3 < (g.tk || []).length; htt3++) if (QTYPE[g.tk[htt3]]) { hasTypeTok = 1; break; }
+  /* the category the type mostly lives in ("حذاء" is fashion): the brand's own items in
+     that category are the ones worth loading first */
+  if (hasTypeTok) {
+    var catN = Object.create(null), cbest = -1, cbestN = 0, ci3, ci4, cw3, cps3;
+    for (ci3 = 0; ci3 < g.tk.length; ci3++) {
+      if (!QTYPE[g.tk[ci3]]) continue;
+      /* the word the user typed, not its English synonyms: the "phone" postings are mostly
+         cases and covers and would drag the category to fashion */
+      cw3 = QExpand(g.tk[ci3]);
+      cps3 = ShWord(cw3[0]) || ShWord(g.tk[ci3]) || [];
+      for (var ci5 = 0; ci5 < cps3.length; ci5++) { var cc4 = ShRec(cps3[ci5]).cat; catN[cc4] = (catN[cc4] || 0) + 1; if (catN[cc4] > cbestN) { cbestN = catN[cc4]; cbest = cc4; } }
+      break;
+    }
+    if (cbest >= 0) tCat = cbest;
+  }
   /* only when the user named a type of their own: "ايفون 15" is the brand itself, and its
      postings are full of cases and screen protectors */
   if (brandGroup.length && hasTypeTok) {
@@ -633,8 +665,20 @@ function ShQ(q, mode) {
       rB2 = ShRec(+s); bpl.push([bs[s], +s, (rB2.price || 0) / 100, rB2.pct, rB2.cat]);
     }
     if (bpl.length) {
-      var bl = QBand(bpl, p).list.slice(), bfront = [], bset = Object.create(null), bi3, kept = [];
-      for (bi3 = 0; bi3 < bl.length && bfront.length < 600; bi3++) {
+      /* keep the brand postings' own order (QMatch score) and only apply the price band:
+         QBand's re-sort buried the shoes under the brand's t-shirts and caps */
+      var bl = [], bi3, bfront = [], bset = Object.create(null), kept = [];
+      for (bi3 = 0; bi3 < bpl.length; bi3++) {
+        var pr3 = bpl[bi3][2];
+        if (p.min && pr3 < p.min) continue;
+        if (p.max && pr3 > p.max) continue;
+        bl.push(bpl[bi3]);
+      }
+      /* stable: the brand's items in the type's category keep the order the band gave them,
+         the rest follow. Sorting by discount inside the category buried the phones under
+         headphones (both live in the phones category) */
+      if (tCat >= 0) { var cin = [], cout = [], ck3; for (ck3 = 0; ck3 < bl.length; ck3++) (bl[ck3][4] === tCat ? cin : cout).push(bl[ck3]); bl = cin.concat(cout); }
+      for (bi3 = 0; bi3 < bl.length && bfront.length < 480; bi3++) {
         if (bset[bl[bi3][1]]) continue;
         bset[bl[bi3][1]] = 1;
         if (qrank[bl[bi3][1]] === undefined) qrank[bl[bi3][1]] = 1;
@@ -644,6 +688,7 @@ function ShQ(q, mode) {
       list = bfront.concat(kept);
     }
   }
+  plan.total = idxTotal;
   plan.n = list.length;
   var out = [];
   for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][1]);
