@@ -279,8 +279,8 @@ var QMIN = {تلفزيون:1000,تلفاز:1000,شاشه:800,لابتوب:2500,�
 var QGENERIC = {tv:1,television:1,screen:1,device:1,gadget:1,appliance:1};
 
 /* the same accessory idea, but as words we can test against the title index */
-var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock","ميكروفون","microphone","mic","clip","هيدفون","headphone","grip"];
-var QACC = /(جراب|جرابات|كفر|كفرات|حامل|هولدر|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote)/;
+var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock","ميكروفون","microphone","mic","clip","هيدفون","headphone","grip","gimbal","gimbals","stabilizer","stabiliser","custodia","wallet","pouch","holster","tripod"];
+var QACC = /(جراب|جرابات|كفر|كفرات|حامل|هولدر|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote|gimbal|gimbals|stabilizer|stabiliser|custodia|wallet|pouch|holster|tripod)/;
 function QNum(q) {
   /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
   q = String(q == null ? "" : q).replace(/([0-9\u0660-\u0669\u06F0-\u06F9])\s*[-\u2013\u2014]\s*([0-9\u0660-\u0669\u06F0-\u06F9])/g, "$1 ل $2");
@@ -476,8 +476,39 @@ function QZeroSink(list) {
   return list;
 }
 
+/* what a card saves in money, not in percent: a 25% television saves four thousand pounds, a
+   93% tube of toothpaste saves a hundred. pct 0 or 255 means no discount at all */
+function QSave(price, pct) {
+  if (!pct || pct >= 100 || pct === 255) return 0;
+  return (price || 0) * pct / (100 - pct);
+}
+/* the ceiling the default order respects: a 200,000 phone that "saves" 82,000 is an ad, not
+   an offer. Rows above it are not dropped — they keep their order at the end of the list */
+var QCAP = 20000;
+function QAfford(price) { return (price || 0) <= QCAP ? 1 : 0; }
+/* a gimbal that "saves" 7,000 is not what someone typing ايفون is looking for: in the save
+   order the devices come first and the accessories behind them, the same rule the section
+   vote already follows. Nothing is dropped */
+function QAud(e) { return e[5] ? 1 : 0; }
+/* the row flag alone misses "DJI Osmo Gimbal Stabilizer for iPhone": the same accessory regex
+   the page already trusts marks the card too, so the save order keeps its devices on top */
+function QAudDeco(list) {
+  var i, tt;
+  for (i = 0; i < list.length; i++) {
+    if (list[i][5]) continue;
+    tt = list[i][1] && list[i][1].t;
+    if (tt && QACC.test(j(tt))) list[i][5] = 2;
+  }
+}        /* prices in pounds */
+function QAffordC(price) { return (price || 0) <= QCAP * 100 ? 1 : 0; } /* prices in piastres */
 function QSort(list, p, mode) {
   if ("pct" === mode) return list.sort(function (a, b) { return (b[3] - a[3]) || (a[2] - b[2]); }), list;
+  /* the money saved, not the percentage: the home feed opens with a 25% television, not a 93%
+     toothpaste whose "old price" nobody believes — and only among what people buy today, so a
+     200,000 phone does not lead with a "82,000 saved" that nobody can act on */
+  if ("save" === mode) { QAudDeco(list); return list.sort(function (a, b) { return (QAud(a) - QAud(b)) || (QAfford(b[2]) - QAfford(a[2])) || (QSave(b[2], b[3]) - QSave(a[2], a[3])) || (b[3] - a[3]) || (a[2] - b[2]); }), list; }
+  /* the same order with no ceiling, for whoever asks for it by name */
+  if ("saveall" === mode) { QAudDeco(list); return list.sort(function (a, b) { return (QAud(a) - QAud(b)) || (QSave(b[2], b[3]) - QSave(a[2], a[3])) || (b[3] - a[3]) || (a[2] - b[2]); }), list; }
   if ("cheap" === mode) return list.sort(function (a, b) { return a[2] - b[2]; }), list;
   if ("exp" === mode) return list.sort(function (a, b) { return b[2] - a[2]; }), list;
   var c = {}, dom = null, top = 0, i, k;
@@ -683,7 +714,7 @@ function QDeals(list, q, mode) {
   var cand = [], i, d;
   for (i = 0; i < list.length; i++) {
     d = list[i];
-    if (d) cand.push([QScore(QNorm(d), g.groups), d, Number(d.p) || 0, Number(d.pct) || 0, d.c]);
+    if (d) cand.push([QScore(QNorm(d), g.groups), d, Number(d.p) || 0, Number(d.pct) || 0, d.c, d.aud ? 1 : 0]);
   }
   if (!cand.length) return [];
   if (Sh._qnear) { plan.near = 1; Sh._qnear = 0; }
@@ -697,7 +728,7 @@ function QDeals(list, q, mode) {
       var g2 = g.groups.slice(0, dd).concat(g.groups.slice(dd + 1));
       for (i = 0; i < list.length; i++) {
         d = list[i];
-        if (d && !seen[d.id] && QHit(QNorm(d), g2)) { seen[d.id] = 1; out.push([1, d, Number(d.p) || 0, Number(d.pct) || 0, d.c]); }
+        if (d && !seen[d.id] && QHit(QNorm(d), g2)) { seen[d.id] = 1; out.push([1, d, Number(d.p) || 0, Number(d.pct) || 0, d.c, d.aud ? 1 : 0]); }
       }
       if (out.length >= 8) break;
     }
@@ -832,7 +863,7 @@ function ShQ(q, mode, store) {
     if (!accReady) { plan.pending = 1; return null; }
   }
   var cand = [], s, r, qrank = Object.create(null);
-  for (s in st) { r = ShRec(+s)||{}; cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat]); qrank[+s] = 2; }
+  for (s in st) { r = ShRec(+s)||{}; cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat, (AccBits && AccRow(((+s) / 3) | 0)) ? 1 : 0]); qrank[+s] = 2; }
   /* an unambiguous grocery word must not answer with a t-shirt printed with "coffee" */
   var qcat = -1, ci, cw;
   for (ci = 0; ci < g.tk.length; ci++) { cw = QCAT[g.tk[ci]]; if (cw) { qcat = (Sh.pmap && Sh.pmap.cats) ? Sh.pmap.cats.indexOf(cw) : -1; break; } }
@@ -914,7 +945,7 @@ function ShQ(q, mode, store) {
     if (stT) {
       for (tk2 = 0; tk2 < list.length; tk2++) seenT[list[tk2][1]] = 1;
       var cT = [];
-      for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s)||{}; cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat]); }
+      for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s)||{}; cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat, (AccBits && AccRow(((+s) / 3) | 0)) ? 1 : 0]); }
       var bT = QBand(cT, p), itT;
 
       /* a brand the user named must keep its own items on the first page, so the type only
@@ -966,7 +997,7 @@ function ShQ(q, mode, store) {
       for (fkey in fillM) {
         if (fseen[+fkey]) continue;
         var rF3 = ShRec(+fkey) || {};
-        flist.push([fillM[fkey], +fkey, (rF3.price || 0) / 100, rF3.pct, rF3.cat]);
+        flist.push([fillM[fkey], +fkey, (rF3.price || 0) / 100, rF3.pct, rF3.cat, (AccBits && AccRow(((+fkey) / 3) | 0)) ? 1 : 0]);
       }
       var fb = QBand(flist, p).list;
       for (fi3 = 0; fi3 < fb.length && list.length + fadd < 600; fi3++) {
@@ -1064,7 +1095,7 @@ function ShLoad(slots,cb){
         if(typeof rc==='string'){try{rc=JSON.parse(rc);}catch(e){rc=null;}}
         if(!rc||!rc.id)continue;
         _t[g[j].slot]=rc.id;
-        deals.push({id:rc.id,t:rc.t,o:rc.o||null,p:(g[j].rec.price||0)/100,img:rc.m||"",s:g[j].store,c:(Sh.pmap.cats&&Sh.pmap.cats[g[j].rec.cat])||"",pp:rc.pp,pc:rc.pc,nv:rc.nv});
+        deals.push({id:rc.id,t:rc.t,o:rc.o||null,p:(g[j].rec.price||0)/100,img:rc.m||"",s:g[j].store,c:(Sh.pmap.cats&&Sh.pmap.cats[g[j].rec.cat])||"",pp:rc.pp,pc:rc.pc,nv:rc.nv,aud:(AccBits&&AccRow((g[j].slot/3)|0))?1:0});
       }
       if(--left===0){if(deals.length){try{Xn(deals)}catch(e){}}cb();}
     };
@@ -1086,11 +1117,13 @@ function ShPick(pred, order) {
     r = ShRec(s);
     if (r.pct === 255) continue;
     if (!pred(r)) continue;
-    list.push([r.price || 0, r.pct || 0, s]);
+    list.push([r.price || 0, r.pct || 0, s, (AccBits && AccRow((s / 3) | 0)) ? 1 : 0]);
   }
   if (order === 'cheap') list.sort(function (a, b) { return (a[0] - b[0]) || (b[1] - a[1]); });
   else if (order === 'exp') list.sort(function (a, b) { return (b[0] - a[0]) || (b[1] - a[1]); });
   else if (order === 'pct') list.sort(function (a, b) { return (b[1] - a[1]) || (a[0] - b[0]); });
+  else if (order === 'save') list.sort(function (a, b) { return (a[3] - b[3]) || (QAffordC(b[0]) - QAffordC(a[0])) || (QSave(b[0], b[1]) - QSave(a[0], a[1])) || (b[1] - a[1]) || (a[0] - b[0]); });
+  else if (order === 'saveall') list.sort(function (a, b) { return (a[3] - b[3]) || (QSave(b[0], b[1]) - QSave(a[0], a[1])) || (b[1] - a[1]); });
   else list.sort(function (a, b) { return (b[1] - a[1]) || (a[0] - b[0]); });
   var out = [], i2;
   for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][2]);
