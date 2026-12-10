@@ -503,7 +503,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e9"></script>
+<script src="search.js?v=20261210e10"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -882,7 +882,7 @@ function cheapSource(){
   ));
 }
 function cheapRow(it, i){
-  const off = it.o > it.p ? Math.min(99, Math.round((1 - it.p/it.o) * 100)) : 0;
+  const off = dealOff(it);
   const multi = (it.m && it.m.length > 1) ? '<span class="cmp">في ' + ar(it.m.length) + ' متاجر — أرخصها ' + it.m[0].sn + '</span>' : '';
   return '<button class="crow" data-id="' + it.id + '">' +
     '<span class="rk">' + ar(i+1) + '</span>' +
@@ -980,8 +980,17 @@ function revealImgs(root, eagerN){
     else img.addEventListener('load', () => img.classList.add('rd'), {once: true});
   }
 }
+/* a discount is only shown when the old price is plausible. An "old" price more than five
+   times the new one, or a claim of 85%+ off, is a bad number rather than a bargain. */
+function dealOff(it){
+  const p = +it.p, o = +it.o;
+  if (!(o > p) || !isFinite(o) || !isFinite(p)) return 0;
+  const off = Math.min(99, Math.round((1 - p/o) * 100));
+  if (off >= 85 || o > p * 5) return 0;
+  return off;
+}
 function cardHTML(it){
-  const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
+  const off = dealOff(it);
   return '<button class="card" data-id="' + it.id + '">' +
     '<div class="thumb" data-sn="' + (it.sn || '') + '">' +
       (off ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
@@ -993,7 +1002,7 @@ function cardHTML(it){
       '<div class="ctitle">' + it.t + '</div>' +
       '<div class="prow">' +
         '<div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
-        (it.o ? '<div class="old">' + money(it.o) + '</div>' : '') +
+        (off ? '<div class="old">' + money(it.o) + '</div>' : '') +
       '</div>' +
       promoLine(it) +
       '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i>' + it.sn + '</div>' +
@@ -1373,7 +1382,7 @@ function openProduct(id){
   curItem = it; curId = it.id;
   loadTryOn();
   document.querySelectorAll('.js-save').forEach(x => x.classList.toggle('on', savedHas(id)));
-  const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
+  const off = dealOff(it);
   const pi = document.getElementById('pimg');
   pi.parentElement.classList.remove('noimg');
   pi.onerror = () => { pi.parentElement.classList.add('noimg'); pi.removeAttribute('src'); };
