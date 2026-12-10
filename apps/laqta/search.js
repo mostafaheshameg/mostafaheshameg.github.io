@@ -172,9 +172,14 @@ function QMatch(groups) {
       L = ShWord(alt);
       if (L === null) { loading = 1; continue; }
       any = 1;
+      /* a word's postings carry the row number in the high bits and where the word sat in the
+         title in the low two, so "nike" and "حذاء" never matched each other on the same
+         product even when both are in its title. Intersect on the row and keep the best
+         position weight, then hand back row*3 so the rest of the pipeline still sees a slot */
       for (s = 0; s < L.length; s++) {
+        var rowv = (L[s] / 3) | 0;
         sc = ShW(L[s] % 3, i);
-        if (m[L[s]] === undefined || sc > m[L[s]]) m[L[s]] = sc;
+        if (m[rowv] === undefined || sc > m[rowv]) m[rowv] = sc;
       }
     }
     if (!any) { if (loading) return null; return Object.create(null); }
@@ -187,7 +192,10 @@ function QMatch(groups) {
     }
   }
   if (loading && cur && !Object.keys(cur).length) return null;
-  return cur || Object.create(null);
+  if (!cur) return Object.create(null);
+  var outM = Object.create(null);
+  for (var rk2 in cur) outM[(rk2 | 0) * 3] = cur[rk2];
+  return outM;
 }
 function QPrice(s) { return (ShRec(s).price || 0) / 100; }
 /* cand rows are [score, key, price, pct, cat] so one band and one sort serve
@@ -411,7 +419,7 @@ function QAcc(list, q) {
          than 40 while they are not, so the page keeps pulling instead of stopping early.
          The brand front stops at 480 of the page's 600 slots so the rest of the page still
          carries the nearest results to fill with */
-      var cap3 = orig.length >= 400 ? 70 : 39, need3 = cap3 - bm.length;
+      var cap3 = orig.length >= 200 ? 70 : 39, need3 = cap3 - bm.length;
       list = bm.length >= cap3 ? bm.slice(0, cap3) : bm.concat(need3 > 0 ? bn.slice(0, need3) : []);
       try { list.exactEnd = Math.min(bm.length, list.length); if (Sh.plan) { Sh.plan.exactEnd = list.exactEnd; Sh.plan.n = list.length; } } catch (e) {}
     }
@@ -631,61 +639,28 @@ function ShQ(q, mode) {
     }
     list = r2.concat(r1, r0);
   }
-  /* the brand the user named and the type they asked for never sit on the same item in the
-     word index ("حذاء" and "نايك" postings never intersect, though Nike shoes fill the
-     catalogue), so the brand's own postings go to the front of the slot list and the card
-     filter keeps the ones that really are the type asked for. "حذاء نايك" then answers with
-     Nike shoes instead of the ZARA shoes that happen to be titled "حذاء" */
-  /* the index's own count for this query, before the brand front adds or moves anything:
-     the page prints it as the total ("تلفزيون" = 2,119) while n is what it can show */
+  /* a brand + type query can be small ("حذاء نايك" is 69 products in the whole catalogue).
+     The exact matches stay on top, and the type's own pool follows so the page has nearest
+     results to fill the page with and print its "the rest are not <brand>" line */
+  /* the index's own count for the query, before any filler is added */
   var idxTotal = list.length;
-  var hasTypeTok = 0, htt3;
-  for (htt3 = 0; htt3 < (g.tk || []).length; htt3++) if (QTYPE[g.tk[htt3]]) { hasTypeTok = 1; break; }
-  /* the category the type mostly lives in ("حذاء" is fashion): the brand's own items in
-     that category are the ones worth loading first */
-  if (hasTypeTok) {
-    var catN = Object.create(null), cbest = -1, cbestN = 0, ci3, ci4, cw3, cps3;
-    for (ci3 = 0; ci3 < g.tk.length; ci3++) {
-      if (!QTYPE[g.tk[ci3]]) continue;
-      /* the word the user typed, not its English synonyms: the "phone" postings are mostly
-         cases and covers and would drag the category to fashion */
-      cw3 = QExpand(g.tk[ci3]);
-      cps3 = ShWord(cw3[0]) || ShWord(g.tk[ci3]) || [];
-      for (var ci5 = 0; ci5 < cps3.length; ci5++) { var cc4 = ShRec(cps3[ci5]).cat; catN[cc4] = (catN[cc4] || 0) + 1; if (catN[cc4] > cbestN) { cbestN = catN[cc4]; cbest = cc4; } }
-      break;
-    }
-    if (cbest >= 0) tCat = cbest;
-  }
-  /* only when the user named a type of their own: "ايفون 15" is the brand itself, and its
-     postings are full of cases and screen protectors */
-  if (brandGroup.length && hasTypeTok) {
-    var bs = QMatch([brandGroup]), bpl = [], rB2;
-    if (bs) for (s in bs) {
-      if (qrank[+s] === 2) continue;
-      rB2 = ShRec(+s); bpl.push([bs[s], +s, (rB2.price || 0) / 100, rB2.pct, rB2.cat]);
-    }
-    if (bpl.length) {
-      /* keep the brand postings' own order (QMatch score) and only apply the price band:
-         QBand's re-sort buried the shoes under the brand's t-shirts and caps */
-      var bl = [], bi3, bfront = [], bset = Object.create(null), kept = [];
-      for (bi3 = 0; bi3 < bpl.length; bi3++) {
-        var pr3 = bpl[bi3][2];
-        if (p.min && pr3 < p.min) continue;
-        if (p.max && pr3 > p.max) continue;
-        bl.push(bpl[bi3]);
+  var hasTypeTok = 0, htt4;
+  for (htt4 = 0; htt4 < (g.tk || []).length; htt4++) if (QTYPE[g.tk[htt4]]) { hasTypeTok = 1; break; }
+  if (brandGroup.length && hasTypeTok && list.length < 400) {
+    var fillM = QMatch([groups[tgi]]), fadd = 0, fkey;
+    if (fillM) {
+      var fseen = Object.create(null), fi3, flist = [];
+      for (fi3 = 0; fi3 < list.length; fi3++) fseen[list[fi3][1]] = 1;
+      for (fkey in fillM) {
+        if (fseen[+fkey]) continue;
+        var rF3 = ShRec(+fkey);
+        flist.push([fillM[fkey], +fkey, (rF3.price || 0) / 100, rF3.pct, rF3.cat]);
       }
-      /* stable: the brand's items in the type's category keep the order the band gave them,
-         the rest follow. Sorting by discount inside the category buried the phones under
-         headphones (both live in the phones category) */
-      if (tCat >= 0) { var cin = [], cout = [], ck3; for (ck3 = 0; ck3 < bl.length; ck3++) (bl[ck3][4] === tCat ? cin : cout).push(bl[ck3]); bl = cin.concat(cout); }
-      for (bi3 = 0; bi3 < bl.length && bfront.length < 480; bi3++) {
-        if (bset[bl[bi3][1]]) continue;
-        bset[bl[bi3][1]] = 1;
-        if (qrank[bl[bi3][1]] === undefined) qrank[bl[bi3][1]] = 1;
-        bfront.push(bl[bi3]);
+      var fb = QBand(flist, p).list;
+      for (fi3 = 0; fi3 < fb.length && list.length + fadd < 600; fi3++) {
+        if (qrank[fb[fi3][1]] === undefined) qrank[fb[fi3][1]] = 0;
+        list.push(fb[fi3]); fadd++;
       }
-      for (bi3 = 0; bi3 < list.length; bi3++) if (!bset[list[bi3][1]]) kept.push(list[bi3]);
-      list = bfront.concat(kept);
     }
   }
   plan.total = idxTotal;
