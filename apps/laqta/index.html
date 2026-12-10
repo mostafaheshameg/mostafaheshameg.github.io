@@ -1407,6 +1407,7 @@ paintSort();
 setView(view, true);
 render();
 if (URLP.get('p')) setTimeout(() => openProduct(URLP.get('p')), 60);
+loadPromo();
 }
 
 /* ---- real catalogue: manifest + feed ---- */
@@ -1430,7 +1431,6 @@ function loadCatalogue(){
     DATA.items = feed.items || [];
     if (cheap && cheap.items) CHEAP = cheap;
     boot();
-    loadPromo();
   });
 }
 loadCatalogue().catch(err => {
