@@ -31,3 +31,15 @@ data directory there.
 - A banner at the top naming the bundle and the data timestamp.
 
 The live `index.html` is never edited for a beta test.
+
+## 2026-12-10: the new design (redesign merge)
+
+`index.html` is now the new design (header + cat pills + card grid + product
+panel + bottom bar), reading the **live** catalogue through `../chunks/manifest.json`
+and a small `feed.json` built from the real chunks (top offers per category,
+1,341 items). `tryon.html` is the new «نسّق لي طقم» screen, opened inside the app
+from the banner on the home screen.
+
+The old staging page for candidate bundles is still here as `bundletest.html`
+(same `?src=` behaviour, same bundle banner). Use it to preview a bundle; use
+`index.html` to preview the design.
