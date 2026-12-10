@@ -498,14 +498,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210db"></script>
+<script src="search.js?v=20261210dc"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v54';
+const APPV = 'v55';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -526,6 +526,8 @@ const CATORDER = DATA.cats.map(c => c.id);
 const TOTAL = DATA.total || Object.values(DATA.catCounts).reduce((a,b)=>a+b,0);
 
 let activeCat = 'all';
+/* a link to a section has to open that section: ?cat=fashion is how a share or a check works */
+try { const uc = new URLSearchParams(location.search).get('cat'); if (uc && CATORDER.indexOf(uc) > -1) activeCat = uc; } catch (e) {}
 const catbar = document.getElementById('catbar');
 const pills = [{id:'all', n:'الكل', c:TOTAL}].concat(CATORDER.map(id => ({id, n:CATNAME[id], c:DATA.catCounts[id]})));
 catbar.innerHTML = pills.map(p =>
@@ -535,6 +537,8 @@ catbar.addEventListener('click', e => {
   const b = e.target.closest('.pill'); if (!b) return;
   activeCat = b.dataset.cat; shown = 40;
   dropStoreOnBrowse();
+  /* the results on screen were collected for the previous section: collect again */
+  if (query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = true; }
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
   syncUrl(); renderAll();
 });
@@ -549,6 +553,7 @@ document.getElementById('catgrid').addEventListener('click', e => {
   const b = e.target.closest('.cat'); if (!b) return;
   activeCat = b.dataset.cat; shown = 40;
   dropStoreOnBrowse();
+  if (query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = true; }
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
   setView('home', true); syncUrl(); renderAll();
   document.getElementById('homesec').scrollIntoView({behavior:'smooth', block:'start'});
@@ -642,11 +647,14 @@ function normAr(x){ return String(x||'').toLowerCase().replace(/[\u064B-\u0652\u
 /* a phone search must not answer with phone cases: drop accessory titles when the
    query names a device, and only if enough real products are left (same rule as the bundle) */
 function accFilter(list, q){
-  if (window.LQ && LQ.acc) { try { return LQ.acc(list, q); } catch (e) {} }
+  /* the section the user picked is a hard filter: a lit chip over another section's results
+     is worse than no filter at all */
+  const src = activeCat === 'all' ? list : list.filter(it => it && it.c === activeCat);
+  if (window.LQ && LQ.acc) { try { return LQ.acc(src, q); } catch (e) {} }
   const nq = normAr(q);
-  if (!DEVRE.test(nq) || ACCRE.test(nq)) return list;
-  const out = list.filter(it => !ACCRE.test(normAr(it.t)));
-  return out.length >= 4 ? out : list;
+  if (!DEVRE.test(nq) || ACCRE.test(nq)) return src;
+  const out = src.filter(it => !ACCRE.test(normAr(it.t)));
+  return out.length >= 4 ? out : src;
 }
 function engineCollect(ids){
   const out = [];
@@ -1028,7 +1036,7 @@ function render(){
   let list;
   if (query) {
     if (engineQ !== query) runEngine(query);
-    const f = engineItems.filter(it => activeStore === 'all' || it.s === activeStore);
+    const f = engineItems.filter(it => (activeCat === 'all' || it.c === activeCat) && (activeStore === 'all' || it.s === activeStore));
     list = sortSet ? applySort(f) : f;
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const key = activeCat + '|' + activeStore + '|' + sortKey;
@@ -1043,7 +1051,7 @@ function render(){
   list = dedupe(list);
   const ht = document.getElementById('hometitle');
   /* the heading has to name what the grid actually holds: a section browse is not «أقوى الخصومات» */
-  if (ht) ht.textContent = query ? ('نتايج «' + query + '»')
+  if (ht) ht.textContent = query ? ('نتايج «' + query + '»' + (activeCat !== 'all' ? ' في ' + (CATNAME[activeCat] || 'القسم') : ''))
     : (activeCat !== 'all' ? (CATNAME[activeCat] || 'القسم')
       : (activeStore !== 'all' ? ('عند ' + storeName(activeStore))
         : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً' : 'أقوى الخصومات'))));
@@ -1071,7 +1079,7 @@ function render(){
   /* the empty line has to name the cause: «بالاسم ده» on a screen where nothing was typed reads broken */
   emptyEl.textContent = activeStore !== 'all'
     ? 'مفيش نتايج عند المتجر ده'
-    : (query ? 'مفيش نتايج بالاسم ده'
+    : (query ? (activeCat !== 'all' ? 'مفيش نتايج في القسم ده' : 'مفيش نتايج بالاسم ده')
       : (activeCat !== 'all' ? 'مفيش حاجة في القسم ده دلوقتي' : 'مفيش حاجة هنا دلوقتي'));
   emptyEl.hidden = list.length > 0;
   const gc = document.getElementById('gridcount');
@@ -1092,8 +1100,11 @@ function render(){
     gc.textContent = activeStore !== 'all'
       ? (list.length ? ('معروض ' + ar(vis.length) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
         : ('معروض ٠ نتيجة عند ' + storeName(activeStore)))
-      : (list.length ? ('معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة'))
-        : 'معروض ٠ نتيجة');
+      : activeCat !== 'all'
+        ? (list.length ? ('معروض ' + ar(vis.length) + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم'))
+          : ('معروض ٠ نتيجة في ' + (CATNAME[activeCat] || 'القسم')))
+        : (list.length ? ('معروض ' + ar(vis.length) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' نتيجة' : ' نتيجة'))
+          : 'معروض ٠ نتيجة');
     /* a button that can only do nothing is worse than no button: once the search has no
        pages left, every «عرض المزيد» on the screen goes away */
     if (!morePossible) ['morewrap', 'sttopmorewrap', 'cheapmorewrap'].forEach(id => {
