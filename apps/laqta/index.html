@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dp"></script>
+<script src="search.js?v=20261210dq"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v68';
+const APPV = 'v69';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1308,7 +1308,9 @@ function openProduct(id){
   const setBuy = (u, pending) => {
     const ok = !!(u && u !== '#');
     buyEls.forEach(a => { a.href = ok ? u : '#'; a.style.display = (ok || pending) ? '' : 'none'; });
-    document.querySelectorAll('.js-buytx').forEach(x => { x.textContent = ok ? ('اشتري من ' + it.sn) : (pending ? 'بنجيب لينك الشراء…' : 'اشتري من ' + it.sn); });
+    /* one store, one name: the raw store field can be the latin id, so prefer the Arabic label */
+    const snLabel = (it.sn && /[\u0600-\u06FF]/.test(it.sn)) ? it.sn : (storeName(it.s) || it.sn || 'المتجر');
+    document.querySelectorAll('.js-buytx').forEach(x => { x.textContent = ok ? ('اشتري من ' + snLabel) : (pending ? 'بنجيب لينك الشراء…' : 'اشتري من ' + snLabel); });
     const nb = document.getElementById('pbuynote');
     if (nb) { nb.hidden = ok || !!pending; nb.textContent = (ok || pending) ? '' : 'مفيش لينك مباشر للعرض ده عند المتجر'; }
   };
@@ -1595,7 +1597,11 @@ if (URLP.get('p')) {
   const openWhenReady = () => {
     openProduct(pid);
     if (curId === pid) return;
-    if (ptries++ < 80) setTimeout(openWhenReady, 250);
+    if (ptries++ < 40) { setTimeout(openWhenReady, 250); return; }
+    /* the row may simply never have been read: fetch that one record, then open it */
+    if (window.LQ && LQ.load) {
+      try { LQ.load([pid], () => { if (curId !== pid) openProduct(pid); }); } catch (e) {}
+    }
   };
   setTimeout(openWhenReady, 60);
 }
