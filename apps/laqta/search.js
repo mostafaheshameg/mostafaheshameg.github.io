@@ -389,6 +389,24 @@ function QAcc(list, q) {
     if (out.length) list = out;
   }
 
+  if (bw.length && list.length) {
+    var bm = [], bn = [], bi2, bj2, bt2, bok;
+    for (bi2 = 0; bi2 < list.length; bi2++) {
+      bt2 = j(list[bi2].t || ""); bok = 0;
+      for (bj2 = 0; bj2 < bw.length; bj2++) if (bt2.indexOf(bw[bj2]) > -1) { bok = 1; break; }
+      (bok ? bm : bn).push(list[bi2]);
+    }
+    /* a brand the user named belongs on the first page: while fewer than four cards of it
+       survive, answer short so index.html keeps pulling slots (it does that while under 40
+       cards, up to 600), then fill the gap with the nearest results. "حذاء نايك" answers
+       with Nike instead of the ZARA shoes that happen to be titled "حذاء" */
+    if (bm.length && bm.length < 4 && list.length >= 8) list = bm.concat(bn.slice(0, 8 - bm.length));
+  }
+  /* a card with no picture looks broken next to one that has it: keep the real pictures
+     on top, but never empty the page for it (a catalogue with no pictures stays as is) */
+  var wi = [], ni = [], ii2;
+  for (ii2 = 0; ii2 < list.length; ii2++) (String(list[ii2].img || "").trim() ? wi : ni).push(list[ii2]);
+  if (wi.length >= 4) list = wi.concat(ni);
   return list;
 }
 /* the loaded deals path: the local scan hands over real products */
@@ -431,6 +449,13 @@ function ShQ(q, mode) {
   Sh.plan = plan;
   try { window.__lqAccNote = null; plan.note = null; } catch (e) {}
   if (!groups.length) return [];
+  /* the same query must answer with the same count on the same index: while a word shard
+     is still on the wire the postings are partial, so say "not ready" and let the page ask
+     again instead of painting a smaller count first (2350 then 2119 for the same word) */
+  var pq = 0, pi, pj, ptx = (g.tk || []).slice();
+  for (pi = 0; pi < groups.length; pi++) for (pj = 0; pj < groups[pi].length; pj++) ptx.push(groups[pi][pj]);
+  for (pi = 0; pi < ptx.length; pi++) { if (ShWord(ptx[pi]) === null) { pq = 1; break; } }
+  if (pq) { plan.pending = 1; return null; }
   var st = QMatch(groups);
   if (st === null) return null;
   /* the Arabic word the user typed beats its synonyms: when it alone fills the page,
@@ -560,7 +585,9 @@ function ShQ(q, mode) {
       var cT = [];
       for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s); cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat]); }
       var bT = QBand(cT, p), itT;
-      for (tk2 = 0; tk2 < bT.list.length && tcnt < 200; tk2++) {
+      /* a small dose: enough for the type to show, small enough that the brand's own items
+         still make the first page ("حذاء نايك" must not answer with ZARA shoes) */
+      for (tk2 = 0; tk2 < bT.list.length && tcnt < 30; tk2++) {
         itT = bT.list[tk2];
         if (seenT[itT[1]]) continue;
         seenT[itT[1]] = 1; qrank[itT[1]] = 1; list.push(itT); tcnt++;
