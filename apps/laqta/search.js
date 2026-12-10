@@ -66,13 +66,23 @@ function ShWord(w){
 }
 function ShW(p,k){return p===0?(k?3:4.2):p===1?(k?1.5:2):(k?0.75:1);}
 var QBRAND = {اديداس:"adidas",نايك:"nike",بوما:"puma",ريبوك:"reebok",سكتشرز:"skechers",فيلا:"fila",اسيكس:"asics",كونفرس:"converse",كروكس:"crocs",زارا:"zara",مانجو:"mango",ديفاكتو:"defacto",تومي:"tommy",كالفين:"calvin klein",ليفايس:"levi",جاب:"gap",سامسونج:"samsung",شاومي:"xiaomi",ابل:"apple",ايفون:"iphone",هواوي:"huawei",هونر:"honor",ريلمي:"realme",اوبو:"oppo",فيفو:"vivo",لينوفو:"lenovo",ديل:"dell",اسوس:"asus",توشيبا:"toshiba",شارب:"sharp",بوش:"bosch",فيليبس:"philips",براون:"braun",كينوود:"kenwood",مولينكس:"moulinex",تيفال:"tefal",زانوسي:"zanussi",اريستون:"ariston",فريش:"fresh",تورنيدو:"tornado",يونيفرسال:"universal",لوريال:"loreal",نيفيا:"nivea",دوف:"dove",جارنيه:"garnier",مايبيلين:"maybelline",اولكر:"ulker",نستله:"nestle",جهينه:"juhayna",المراعي:"almarai",دومتي:"domty",شيبسي:"chipsy",كادبوري:"cadbury",هاينز:"heinz",كلوروكس:"clorox",بريل:"pril",فيري:"fairy",اريال:"ariel",برسيل:"persil",ديتول:"dettol",كوميت:"comet",فاين:"fine",بامبرز:"pampers",مولفيكس:"molfix",سيميلاك:"similac",سبينس:"spinneys",كارفور:"carrefour",هايبروان:"hyperone",بيتك:"btech",رايه:"raya"};
-var QTYPE = {حذاء:["shoes","sneaker","trainers","حذاء"],كوتشي:["shoes","sneaker","حذاء"],جزمه:["shoes","boot","حذاء"],شبشب:["slipper","sandal","شبشب"],صندل:["sandal","صندل"],تيشيرت:["t-shirt","tshirt","تيشيرت"],قميص:["shirt","قميص"],بنطلون:["pants","trousers","بنطلون","jeans"],جاكيت:["jacket","جاكيت"],فستان:["dress","فستان"],عبايه:["abaya","عباية"],حجاب:["hijab","طرحة"],شنطه:["bag","شنطة","backpack"],ساعه:["watch","ساعة"],نظاره:["sunglasses","glasses","نظارة"],موبايل:["mobile","phone","موبايل","smartphone"],تليفون:["phone","mobile","تليفون"],لابتوب:["laptop","لابتوب","notebook"],تابلت:["tablet","تابلت"],تلفزيون:["tv","television","تلفزيون"],شاشه:["screen","tv","شاشة"],سماعه:["headphone","earbuds","headset","سماعة"],سماعات:["headphones","earbuds","سماعات"],غساله:["washing machine","غسالة","washer"],ثلاجه:["refrigerator","fridge","ثلاجة"],تكييف:["air conditioner","تكييف"],مكيف:["air conditioner","مكيف"],بوتاجاز:["cooker","بوتاجاز","stove"],فرن:["oven","فرن"],ميكروويف:["microwave","ميكروويف"],خلاط:["blender","خلاط"],مكواه:["iron","مكواة"],مكنسه:["vacuum","مكنسة"],سخان:["water heater","سخان","heater"],مروحه:["fan","مروحة"],راوتر:["router","راوتر"],طابعه:["printer","طابعة"],كاميرا:["camera","كاميرا"],سرير:["bed","سرير"],مرتبه:["mattress","مرتبة"],كنبه:["sofa","كنبة"],سجاده:["carpet","rug","سجادة"],ستاره:["curtain","ستارة"],عطر:["perfume","fragrance","عطر"],كريم:["cream","كريم"],شامبو:["shampoo","شامبو"],حفاضات:["diapers","حفاضات"],ارز:["rice","أرز"],سكر:["sugar","سكر"],زيت:["oil","زيت"],شاي:["tea","شاي"],قهوه:["coffee","قهوة"],مكرونه:["pasta","مكرونة"],جبنه:["cheese","جبنة"],لبن:["milk","لبن","حليب"],بيض:["eggs","بيض"],دقيق:["flour","دقيق"],صابون:["soap","صابون"],منظف:["cleaner","منظف"],مسحوق:["powder","مسحوق"],كتاب:["book","كتاب"],لعبه:["toy","لعبة"],دراجه:["bike","bicycle","دراجة"]};
+var QTYPE = {حذاء:["shoes","sneaker","trainers","حذاء"],كوتشي:["shoes","sneaker","حذاء"],جزمه:["shoes","boot","حذاء"],شبشب:["slipper","sandal","شبشب"],صندل:["sandal","صندل"],تيشيرت:["t-shirt","tshirt","تيشيرت"],قميص:["shirt","قميص"],بنطلون:["pants","trousers","بنطلون","jeans"],جاكيت:["jacket","جاكيت"],فستان:["dress","فستان"],عبايه:["abaya","عباية"],حجاب:["hijab","طرحة"],شنطه:["bag","شنطة","backpack"],ساعه:["watch","ساعة"],نظاره:["sunglasses","glasses","نظارة"],موبايل:["mobile","phone","موبايل","smartphone"],تليفون:["phone","mobile","تليفون"],لابتوب:["laptop","لابتوب","notebook"],تابلت:["tablet","تابلت"],تلفزيون:["tv","television","تلفزيون"],تليفزيون:["tv","television","تلفزيون"],تلفاز:["tv","television","تلفاز"],شاشه:["screen","tv","شاشة"],سماعه:["headphone","earbuds","headset","سماعة"],سماعات:["headphones","earbuds","سماعات"],غساله:["washing machine","غسالة","washer"],ثلاجه:["refrigerator","fridge","ثلاجة"],تكييف:["air conditioner","تكييف"],مكيف:["air conditioner","مكيف"],بوتاجاز:["cooker","بوتاجاز","stove"],فرن:["oven","فرن"],ميكروويف:["microwave","ميكروويف"],خلاط:["blender","خلاط"],مكواه:["iron","مكواة"],مكنسه:["vacuum","مكنسة"],سخان:["water heater","سخان","heater"],مروحه:["fan","مروحة"],راوتر:["router","راوتر"],طابعه:["printer","طابعة"],كاميرا:["camera","كاميرا"],سرير:["bed","سرير"],مرتبه:["mattress","مرتبة"],كنبه:["sofa","كنبة"],سجاده:["carpet","rug","سجادة"],ستاره:["curtain","ستارة"],عطر:["perfume","fragrance","عطر"],كريم:["cream","كريم"],شامبو:["shampoo","شامبو"],حفاضات:["diapers","حفاضات"],ارز:["rice","أرز"],سكر:["sugar","سكر"],زيت:["oil","زيت"],شاي:["tea","شاي"],قهوه:["coffee","قهوة"],مكرونه:["pasta","مكرونة"],جبنه:["cheese","جبنة"],لبن:["milk","لبن","حليب"],بيض:["eggs","بيض"],دقيق:["flour","دقيق"],صابون:["soap","صابون"],منظف:["cleaner","منظف"],مسحوق:["powder","مسحوق"],كتاب:["book","كتاب"],لعبه:["toy","لعبة"],دراجه:["bike","bicycle","دراجة"]};
 var QSTOP = {من:1,في:1,علي:1,عن:1,مع:1,الي:1,او:1,و:1,ب:1,ل:1,ك:1,ده:1,دي:1,اللي:1,عايز:1,محتاج:1,اريد:1,ابغا:1,بسعر:1,سعر:1,جنيه:1,جنينه:1,فقط:1,حوالي:1,تقريبا:1,حدود:1,اقصي:1,اقل:1,اكتر:1,تحت:1,فوق:1,لحد:1,لغايه:1,بحد:1,الف:1,مقاس:1,بوصه:1,انش:1,جيجا:1,كيلو:1,كيلوجرام:1,كجم:1,لتر:1,مل:1,وات:1,امبير:1,حصان:1,بكسل:1,ميجا:1,قطعه:1,حبه:1,شريحه:1,رام:1,ذاكره:1,اصلي:1,اصليه:1,جديد:1,جديده:1};
 var QUNIT = {بوصه:1,انش:1,جيجا:1,كيلو:1,كيلوجرام:1,كجم:1,لتر:1,مل:1,وات:1,امبير:1,حصان:1,بكسل:1,ميجا:1,رام:1,قطعه:1,حبه:1,شريحه:1};
 var QPRICE = /(جنيه|جنينه|ج م|egp|سعر|بسعر|حوالي|تقريبا|حدود|ميزانيه|بحد|اقصي|اقل|اكتر|تحت|فوق|لحد)/;
 var QCAT = {قهوه:"grocery",شاي:"grocery",ارز:"grocery",سكر:"grocery",زيت:"grocery",جبنه:"grocery",لبن:"grocery",بيض:"grocery",دقيق:"grocery",مكرونه:"grocery",شيبسي:"grocery",نسكافيه:"grocery",شوكولاته:"grocery",بسكويت:"grocery",عصير:"grocery",مياه:"grocery"};
 var QDEV = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
-var QACC = /(جراب|جرابات|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper)/;
+
+/* what a real one of these costs: a 250 EGP "تلفزيون" is a wall mount, a 58 EGP
+   "ايفون" is a case. Only used to keep the junk out of the first page. */
+var QMIN = {تلفزيون:1000,تلفاز:1000,شاشه:800,لابتوب:2500,لاب:2500,غساله:1200,ثلاجه:1500,تكييف:3000,ايفون:1500,ابل:1500,iphone:1500,apple:1500,موبايل:700,تليفون:700,هاتف:700,تابلت:800,بوتاجاز:1500,ميكروويف:800,سخان:700,فريزر:1500,مكنسه:600,كاميرا:800,طابعه:600,راوتر:200,بلايستيشن:2000,ساعه:120};
+
+/* synonyms that mean "a thing with a screen", not a product: these drag in books and toys */
+var QGENERIC = {tv:1,television:1,screen:1,device:1,gadget:1,appliance:1};
+
+/* the same accessory idea, but as words we can test against the title index */
+var QACCW = ["جراب","كفر","حامل","شاحن","كابل","ستاند","غطاء","سوار","استيكر","لاصقه","حمايه","وحده","طاوله","ترابيزه","ريموت","فلتر","كيس","شنطه","بطاريه","لمبه","عدسه","مسند","سكرين","حافظه","قطع غيار","case","cover","holder","stand","charger","cable","adapter","unit","units","sleeve","bumper","bag","backpack","tote","protector","filter","strap","mount","dock"];
+var QACC = /(جراب|جرابات|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|جهاز تحكم|وحده|طاوله|ترابيزه|باور بنك|باوربنك|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter|unit|units|sleeve|bumper|bag|bags|backpack|tote)/;
 function QNum(q) {
   /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
   q = String(q == null ? "" : q).replace(/([0-9\u0660-\u0669\u06F0-\u06F9])\s*[-\u2013\u2014]\s*([0-9\u0660-\u0669\u06F0-\u06F9])/g, "$1 ل $2");
@@ -288,13 +298,21 @@ function QAcc(list, q) {
     else if (uu === "كيلو" || uu === "كيلوجرام" || uu === "كجم") ualts = ["كيلو", "كجم", "كيلوجرام", "kg"];
     else ualts = [uu];
     out = [];
+    var ure = new RegExp("(^|[^0-9])" + un + "\\s*-?\\s*(" + ualts.join("|") + ")", "i");
     for (i = 0; i < list.length; i++) {
-      var ut = j(list[i].t || ""), uh = 0, ua;
-      if (ut.indexOf(un) < 0) continue;
-      for (ua = 0; ua < ualts.length; ua++) if (ut.indexOf(ualts[ua]) > -1) { uh = 1; break; }
-      if (uh) out.push(list[i]);
+      if (ure.test(j(list[i].t || ""))) out.push(list[i]);
     }
-    if (out.length >= 4) list = out;
+    /* the unit is a condition, not a hint: a laptop with 32 GB and a 14" screen is not a 32" */
+    if (out.length) list = out;
+    else {
+      /* nothing carries that exact size: at least keep the things measured in that unit first */
+      var uy = [], un2 = [], ux;
+      for (i = 0; i < list.length; i++) {
+        ux = j(list[i].t || "");
+        if (ualts.some(function (z) { return ux.indexOf(z) > -1; })) uy.push(list[i]); else un2.push(list[i]);
+      }
+      if (uy.length >= 8) list = uy; else if (uy.length) list = uy.concat(un2);
+    }
   }
   /* the type the user asked for has to be in the title: "حذاء نايك" must not answer with
      Nike t-shirts, leggings and books just because the brand matched */
@@ -311,6 +329,7 @@ function QAcc(list, q) {
       if (hit) out.push(list[i]);
     }
     if (out.length >= 4) list = out;
+    else if (list.length) { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; if (Sh.plan) Sh.plan.note = window.__lqAccNote; } catch (e) {} }
   }
   /* what the user actually typed beats the synonyms: a card whose title carries the Arabic
      word they wrote comes before one that only matched "tv"/"television" */
@@ -325,10 +344,12 @@ function QAcc(list, q) {
     if (lit.length) list = lit.concat(rest);
   }
   /* "ايفون" alone means the phone, not the case: the card has to carry a phone spec */
-  if (!tw0.length && /^(ايفون|ابل|iphone|apple)/.test(s)) {
+  var isPhone = /^(ايفون|ابل|iphone|apple|جوال|موبايل)/.test(s);
+  if (!isPhone && tw0.length) for (a = 0; a < tw0.length; a++) if (/^(موبايل|mobile|phone|smartphone|تليفون|هاتف)$/.test(tw0[a])) { isPhone = 1; break; }
+  if (isPhone) {
     out = [];
     for (i = 0; i < list.length; i++) if (/(\d{2,4}\s?gb|\d\s?tb|5g|dual sim|دوال سيم|جيجا|ذاكره)/.test(j(list[i].t || ""))) out.push(list[i]);
-    if (out.length >= 4) list = out;
+    if (out.length) list = out;
   }
   return list;
 }
@@ -374,6 +395,48 @@ function ShQ(q, mode) {
   if (!groups.length) return [];
   var st = QMatch(groups);
   if (st === null) return null;
+  /* the Arabic word the user typed beats its synonyms: when it alone fills the page,
+     "تلفزيون" stops answering with "Television" figurines and "TV Tie-In" books */
+  var hasAlt = 0, gi;
+  for (gi = 0; gi < groups.length; gi++) if (groups[gi].length > 1) { hasAlt = 1; break; }
+  if (hasAlt) {
+    var litG = [], stLit, nl = 0, kk;
+    for (gi = 0; gi < groups.length; gi++) litG.push([groups[gi][0]]);
+    stLit = QMatch(litG);
+    if (stLit) nl = Object.keys(stLit).length;
+    /* only when the Arabic word really carries the catalogue: "قميص" is mostly titled
+       "shirt", and dropping those would empty the page */
+    /* only when the synonym is a generic word ("tv", "television", "screen") that drags in
+       other products: "قميص"/"shirt" and "عطر"/"perfume" are the same thing and both stay */
+    var gen = 0, ga;
+    for (gi = 0; gi < groups.length; gi++) for (ga = 1; ga < groups[gi].length; ga++) if (QGENERIC[groups[gi][ga]]) { gen = 1; break; }
+    if (gen && stLit && nl >= 150) { st = stLit; groups = litG; }
+  }
+  /* a real TV is not 250 EGP: keep the wall mounts and cases out of the first page */
+  if (!p.min && !p.max) {
+    var fl = 0, fk, fst, fk2;
+    for (fk = 0; fk < g.tk.length; fk++) if (QMIN[g.tk[fk]]) { fl = QMIN[g.tk[fk]]; break; }
+    if (fl > 0) {
+      fst = Object.create(null);
+      var fc = 0;
+      for (fk2 in st) if ((ShRec(+fk2).price || 0) / 100 >= fl) { fst[fk2] = st[fk2]; fc++; }
+      if (fc >= 30) st = fst;
+    }
+  }
+  /* the accessories carry the device word in their titles too ("ريموت … تلفزيون"): drop
+     them at the index level so the first page is real products, not mounts and cases */
+  if (QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
+    var ak, aw2, al, aq, before = Object.keys(st).length, after, tst;
+    tst = Object.create(null);
+    for (ak in st) tst[ak] = st[ak];
+    for (aq = 0; aq < QACCW.length; aq++) {
+      al = ShWord(j(QACCW[aq]));
+      if (!al || !al.length) continue;
+      for (var ai2 = 0; ai2 < al.length; ai2++) { var sk2 = String(al[ai2]); if (tst[sk2] !== undefined) delete tst[sk2]; }
+    }
+    after = Object.keys(tst).length;
+    if (after >= 30 && after < before) st = tst;
+  }
   var cand = [], s, r;
   for (s in st) { r = ShRec(+s); cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat]); }
   /* an unambiguous grocery word must not answer with a t-shirt printed with "coffee" */
