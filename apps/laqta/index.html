@@ -500,14 +500,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dv"></script>
+<script src="search.js?v=20261210dw"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v74';
+const APPV = 'v75';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -1106,7 +1106,9 @@ function render(){
     grid.innerHTML = '';
     emptyEl.hidden = false;
     emptyEl.textContent = query ? 'بنجهّز البحث… أول مرة بس — النتايج هتظهر لوحدها' : 'بنجهّز البحث… أول مرة بس';
-    document.getElementById('gridcount').textContent = 'بنجهّز البحث…';
+    /* the count is settled the moment the engine answers, seconds before the first card:
+       showing it here is the difference between "still working" and "2,534 results coming" */
+    document.getElementById('gridcount').textContent = engineTotal ? ('معروض ' + money(engineTotal) + ' نتيجة') : 'بنجهّز البحث…';
     const mw0 = document.getElementById('morewrap'); if (mw0) mw0.hidden = true;
     return;
   }

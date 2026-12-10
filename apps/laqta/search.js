@@ -456,12 +456,16 @@ function QBand(cand, p) {
   res.list = cand;
   return res;
 }
+var QAccVote = null;
 function QSort(list, p, mode) {
   if ("pct" === mode) return list.sort(function (a, b) { return (b[3] - a[3]) || (a[2] - b[2]); }), list;
   if ("cheap" === mode) return list.sort(function (a, b) { return a[2] - b[2]; }), list;
   if ("exp" === mode) return list.sort(function (a, b) { return b[2] - a[2]; }), list;
   var c = {}, dom = null, top = 0, i, k;
-  for (i = 0; i < list.length; i++) { k = list[i][4]; c[k] = (c[k] || 0) + 1; if (c[k] > top) { top = c[k]; dom = k; } }
+  /* the accessories do not vote for the dominant section: a furniture row for every television
+     used to outvote the televisions themselves, and the page opened on the cheapest "home"
+     items instead of the TVs */
+  for (i = 0; i < list.length; i++) { if (QAccVote && QAccVote(list[i][1])) continue; k = list[i][4]; c[k] = (c[k] || 0) + 1; if (c[k] > top) { top = c[k]; dom = k; } }
   list.sort(function (a, b) {
     if (null !== p.t) { var da = Math.abs(a[2] - p.t), db = Math.abs(b[2] - p.t); if (da !== db) return da - db; }
     var ra = a[4] === dom ? 0 : 1, rb = b[4] === dom ? 0 : 1;
@@ -793,6 +797,7 @@ function ShQ(q, mode, store) {
       if (!al || !al.length) continue;
       for (var ai2 = 0; ai2 < al.length; ai2++) accRow[(al[ai2] / 3) | 0] = 1;
     }
+    QAccVote = function (sl) { return !!(accRow && accRow[(sl / 3) | 0]); };
     /* the same query must not answer twice with two different lists */
     if (!accReady) { plan.pending = 1; return null; }
   }
@@ -898,6 +903,7 @@ function ShQ(q, mode, store) {
      otherwise claim a price the page cannot show */
   if (!list.length && (p.min || p.max)) { plan.note = "مفيش في النطاق ده — جرّب من غير السعر"; plan.znote = 1; plan.t = null; }
   list = QSort(list, p, mode);
+  QAccVote = null;
   /* the discount order must not bury the type: "تكييف شارب" leads with air conditioners
      and only then with the other things Sharp makes */
   if (tgi >= 0) {
