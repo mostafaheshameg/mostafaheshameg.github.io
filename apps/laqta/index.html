@@ -457,7 +457,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210d"></script>
+<script src="search.js?v=20261210e"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -551,7 +551,7 @@ function toCard(d){
 const SORTMODE = {disc:'pct', cheap:'cheap', high:'exp', value:''};
 /* a category or a store is a browse, not a text search: read every row of it from the
    same record table the engine uses, then load the first cards */
-let brItems = [], brTotal = 0, brBusy = false, brKey = '';
+let brItems = [], brTotal = 0, brBusy = false, brKey = '', brTries = 0;
 function runBrowse(){
   if (!window.LQ) return;
   engineBoot();
@@ -559,7 +559,12 @@ function runBrowse(){
   const mode = SORTMODE[sortKey] || '';
   let slots = null;
   try { slots = cat !== 'all' ? LQ.cat(cat, mode) : (st !== 'all' ? LQ.store(st, mode) : null); } catch (e) { slots = null; }
-  if (!slots) return;
+  if (!slots) {
+    /* the record table may still be downloading: wait for it instead of showing an empty section */
+    if (brTries++ < 60) setTimeout(() => { if (brKey !== key || true) runBrowse(); }, 250);
+    return;
+  }
+  brTries = 0;
   brTotal = slots.length; brBusy = true; brKey = key;
   const ids = slots.slice(0, 60);
   LQ.load(ids, () => {
