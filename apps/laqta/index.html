@@ -526,7 +526,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e68"></script>
+<script src="search.js?v=20261210e69"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -552,6 +552,12 @@ const CATNAME = Object.fromEntries(DATA.cats.map(c => [c.id, c.n]));
 const CATICON = {"grocery": "<path d=\"M3 4h2.2l2.1 9.6h10.2l1.9-7.1H6.2\"/><circle cx=\"9.5\" cy=\"18.5\" r=\"1.3\"/><circle cx=\"16.5\" cy=\"18.5\" r=\"1.3\"/>", "phones": "<rect x=\"7\" y=\"2.8\" width=\"10\" height=\"18.4\" rx=\"2.4\"/><path d=\"M10.8 18.4h2.4\"/>", "home": "<path d=\"M3.5 10.6 12 3.5l8.5 7.1\"/><path d=\"M5.8 9.6V20h12.4V9.6\"/><path d=\"M10 20v-4.6h4V20\"/>", "fashion": "<path d=\"M8.4 3.5 5 5.2 3.2 9l2.8 1.4V20h12v-9.6L20.8 9 19 5.2l-3.4-1.7a3.6 3.6 0 0 1-7.2 0z\"/>", "beauty": "<path d=\"M9.5 2.8h5v3.4h-5z\"/><path d=\"M7.5 9.4c0-1.2 1-2 2-2h5c1 0 2 .8 2 2V19a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z\"/><path d=\"M9.8 13h4.4\"/>", "kids": "<path d=\"M12 3.4l2.3 4.9 5.3.7-3.9 3.7 1 5.3L12 15.5l-4.7 2.5 1-5.3L4.4 9l5.3-.7z\"/>", "sports": "<path d=\"M4 9.5v5M20 9.5v5\"/><path d=\"M7 12h10\"/><path d=\"M7 8.2v7.6M17 8.2v7.6\"/>", "books": "<path d=\"M4.5 4.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2h-6z\"/><path d=\"M19.5 4.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6z\"/>"};
 const CATORDER = DATA.cats.map(c => c.id);
 const TOTAL = DATA.total || Object.values(DATA.catCounts).reduce((a,b)=>a+b,0);
+/* the page parses before manifest.json lands, so a const read at parse time is zero: the
+   home counter asks for the total when it paints, not when the file loads */
+function catTotal(){
+  const t = DATA.total || Object.values(DATA.catCounts || {}).reduce((a, b) => a + (b || 0), 0);
+  return t || TOTAL || 0;
+}
 
 let activeCat = 'all';
 /* a link to a section has to open that section: ?cat=fashion is how a share or a check works */
@@ -1501,7 +1507,9 @@ function render(){
       ? ('معروض ' + ar(drawnCards) + ' من ' + money(brTotal || list.length) + ' ' + where)
       : (brBusy ? ('بنجهّز ' + where + '…') : ('معروض ٠ نتيجة ' + where));
   } else {
-    gc.textContent = ar(drawnCards) + ' عرض';
+    /* «٤٠ عرض» on the home page read as a catalogue of forty products while the header
+       said ٣٤٧٬٣٣٠: the drawn number always names what it is out of */
+    gc.textContent = 'معروض ' + ar(drawnCards) + ' من ' + money(catTotal()) + ' عرض';
   }
   revealImgs(grid, 4);
   demoteNoImg(grid);
@@ -1840,7 +1848,11 @@ function storeTopFailed(){
 }
 function loadStoreTop(){
   if (storeTopAsked) return; storeTopAsked = 1;
-  fetch('stores-top.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
+  /* the CDN caches this for ten minutes, so it needs the same build stamp as the chunks:
+     without it every publish showed yesterday's store strip */
+  let stUrl = 'stores-top.json';
+  try { stUrl = catV(stUrl); } catch (e) { /* catV is initialised after this runs */ }
+  fetch(stUrl, {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !d.items || !d.items.length) { storeTopFailed(); return; }
     STTOP = d.items; renderStoreTop();
   }).catch(storeTopFailed);
@@ -2039,7 +2051,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e68"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e69"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
