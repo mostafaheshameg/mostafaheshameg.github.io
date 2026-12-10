@@ -275,6 +275,39 @@ a{color:inherit;text-decoration:none}
 #fit .pbar{position:static;flex:none}
 #fit .fitwrap{flex:1;min-height:0;position:relative}
 #fit iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+/* ---- shared sort row + tab «الأرخص» ---- */
+.sortrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0;padding:0 0 8px}
+#sortrow{padding:0 16px 8px}
+.fitbanner[hidden]{display:none!important}
+.sortrow::-webkit-scrollbar{display:none}
+.srt{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.srt.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pill .from{opacity:.55;font-size:10px;margin-inline-start:4px;white-space:nowrap}
+#bandrow{padding-top:0}
+.cheapnote{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0 0 10px}
+.cheaphero{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer}
+.cheaphero .ph{width:104px;height:104px;flex:none;border-radius:var(--r-md);background:#EDF1F9;overflow:hidden;display:block}
+.cheaphero .ph img{width:100%;height:100%;object-fit:contain;padding:6px}
+.cheaphero .hx{min-width:0;flex:1;display:block}
+.cheaphero .tag{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:var(--deal);border-radius:6px;padding:2px 7px;margin-bottom:5px}
+.cheaphero .ht{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;font-weight:700;line-height:1.5}
+.cheaphero .hp{display:block;font-size:22px;font-weight:900;letter-spacing:-.4px;margin-top:5px}
+.cheaphero .hp small{font-size:11px;font-weight:700;color:var(--ink-2);margin-inline-start:2px}
+.cheaphero .hs{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}
+.crow{display:flex;gap:9px;align-items:center;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:9px 10px;margin:0 0 7px;font:inherit;color:inherit;cursor:pointer}
+.crow .rk{width:18px;flex:none;font-size:10.5px;font-weight:800;color:var(--ink-3);text-align:center}
+.crow .ph{width:56px;height:56px;flex:none;border-radius:var(--r-sm);background:#EDF1F9;overflow:hidden;position:relative;display:block}
+.crow .ph img{width:100%;height:100%;object-fit:contain;padding:3px}
+.crow .cx{min-width:0;flex:1;display:block}
+.crow .ct{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:600;line-height:1.45}
+.crow .cp{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin-top:3px}
+.crow .cp .p{font-size:15px;font-weight:900}
+.crow .cp .p small{font-size:9.5px;font-weight:700;color:var(--ink-2)}
+.crow .cp .o{font-size:10.5px;color:var(--ink-3);text-decoration:line-through}
+.crow .cp .pc{font-size:9.5px;font-weight:800;color:#fff;background:var(--deal);border-radius:5px;padding:1px 5px}
+.crow .cs{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink-2);margin-top:2px}
+.crow .cmp{display:block;font-size:9.5px;font-weight:700;color:var(--ok);margin-top:2px}
+.crow .ph.noimg::after{content:"";position:absolute;inset:0;background:no-repeat center/58% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A93A3' stroke-width='1.6'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 16l5-5 4 4 3-3 6 6'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -304,6 +337,7 @@ a{color:inherit;text-decoration:none}
 <nav class="catbar" id="catbar" aria-label="الأقسام"></nav>
 <nav class="catbar" id="storebar" aria-label="المتاجر"></nav>
 <div class="meta-line"><span id="meta"></span></div>
+<div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
 
 <main class="wrap">
   <button class="fitbanner" id="fitopen" type="button">
@@ -311,9 +345,9 @@ a{color:inherit;text-decoration:none}
     <div class="ftx"><div class="ftt">نسّق لي طقم</div><div class="fss">اختار النوع والميزانية والمناسبة ونجهّزلك طقم كامل</div></div>
     <span class="fgo">‹</span>
   </button>
-  <section class="sec">
+  <section class="sec" id="homesec">
     <div class="sec-h">
-      <h2>أقوى الخصومات</h2>
+      <h2 id="hometitle">أقوى الخصومات</h2>
       <span class="sub" id="gridcount"></span>
       <a class="more" href="#">الكل
         <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
@@ -322,6 +356,19 @@ a{color:inherit;text-decoration:none}
     <div class="grid" id="grid"></div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
+  </section>
+
+  <section class="sec cheapsec" id="cheapsec" hidden>
+    <div class="sec-h">
+      <h2 id="cheaptitle">الأرخص دلوقتي</h2>
+      <span class="sub" id="cheapcount"></span>
+    </div>
+    <p class="cheapnote">مرتّب بالقيمة: خصم حقيقي + سعر معقول — مش أرخص سعر مطلق (مفيش قطع غيار ولا حاجات بـ١٠ جنيه)، ومش نسبة الخصم لوحدها. عايز أرخص سعر مطلق؟ غيّر الترتيب لـ«الأرخص».</p>
+    <div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر"></div>
+    <div id="cheaphero"></div>
+    <div id="cheaprows"></div>
+    <div class="more-wrap" id="cheapmorewrap" hidden><button id="cheapmore" type="button">عرض المزيد</button></div>
+    <div class="empty" id="cheapempty" hidden>مفيش عروض في النطاق ده</div>
   </section>
 
 <div class="cta cta-fixed" id="pcta">
@@ -344,9 +391,10 @@ a{color:inherit;text-decoration:none}
 
 <nav class="tabbar" aria-label="التنقل">
   <div class="in">
-    <a class="tab on" href="#"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg><span>الرئيسية</span></a>
-    <a class="tab" href="#cats"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>الأقسام</span></a>
-    <a class="tab" href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><span>بحث</span></a>
+    <a class="tab on" href="#" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg><span>الرئيسية</span></a>
+    <a class="tab" href="#cats" data-view="cats"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>الأقسام</span></a>
+    <a class="tab" href="#" data-view="cheap"><svg viewBox="0 0 24 24"><path d="M12 3.5v13"/><path d="M7.5 12l4.5 4.5 4.5-4.5"/><path d="M4.5 20.5h15"/></svg><span>الأرخص</span></a>
+    <a class="tab" href="#" data-view="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><span>بحث</span></a>
     <a class="tab" href="#"><svg viewBox="0 0 24 24"><path d="M6.5 4.5h11l1.5 15h-14z"/><path d="M9.5 4.5a2.5 2.5 0 0 1 5 0"/></svg><span>محفوظاتي</span></a>
     <a class="tab" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.7-3.6 3.5-5.6 7-5.6s6.3 2 7 5.6"/></svg><span>حسابي</span></a>
   </div>
@@ -382,6 +430,7 @@ a{color:inherit;text-decoration:none}
       </div>
       <div class="prows">
         <div class="prow-i"><span>القسم</span><b id="pcat"></b></div>
+        <div class="prow-i" id="pcmprow" hidden><span>أرخص في المتاجر</span><b id="pcmp"></b></div>
         <div class="prow-i"><span>السعر قبل الخصم</span><b id="pwas"></b></div>
         <div class="prow-i"><span>آخر تحديث للسعر</span><b id="pupd"></b></div>
       </div>
@@ -408,10 +457,12 @@ a{color:inherit;text-decoration:none}
 <script src="search.js"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
+let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
+  if (typeof n !== 'number' || !isFinite(n)) return '—';
   const v = Math.round(n*100)/100;
   const parts = String(v).split('.');
   const int = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
@@ -438,21 +489,21 @@ catbar.addEventListener('click', e => {
   const b = e.target.closest('.pill'); if (!b) return;
   activeCat = b.dataset.cat; shown = 40;
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
-  render();
+  syncUrl(); renderAll();
 });
 
 document.getElementById('catgrid').innerHTML = CATORDER.map(id =>
   '<button class="cat" data-cat="' + id + '">' +
      '<div class="ic"><svg viewBox="0 0 24 24">' + (CATICON[id]||'') + '</svg></div>' +
-     '<div class="tx"><div class="nm">' + CATNAME[id] + '</div><div class="cn">' + money(DATA.catCounts[id]) + ' منتج</div></div>' +
+     '<div class="tx"><div class="nm">' + CATNAME[id] + '</div><div class="cn">' + money(DATA.catCounts[id]) + ' منتج' + (catMin(id) ? ' · من ' + money(catMin(id)) + ' ج.م' : '') + '</div></div>' +
    '</button>'
 ).join('');
 document.getElementById('catgrid').addEventListener('click', e => {
   const b = e.target.closest('.cat'); if (!b) return;
   activeCat = b.dataset.cat; shown = 40;
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
-  render();
-  document.querySelector('.sec').scrollIntoView({behavior:'smooth', block:'start'});
+  setView('home', true); syncUrl(); renderAll();
+  document.getElementById('homesec').scrollIntoView({behavior:'smooth', block:'start'});
 });
 
 /* ---- store row: «كل المتاجر» first and default ---- */
@@ -472,25 +523,20 @@ let activeStore = readStorePref();
 function paintStores(){
   storebar.innerHTML =
     '<button class="pill' + (activeStore === 'all' ? ' on' : '') + '" data-store="all">كل المتاجر<span class="n">' + money(TOTAL) + '</span></button>' +
-    STORES.map(s => '<button class="pill' + (activeStore === s.id ? ' on' : '') + '" data-store="' + s.id + '">' + (s.sn || s.n || s.id) + '<span class="n">' + money(s.count || 0) + '</span></button>').join('');
+    STORES.map(s => '<button class="pill' + (activeStore === s.id ? ' on' : '') + '" data-store="' + s.id + '">' + (s.sn || s.n || s.id) + '<span class="n">' + money(s.count || 0) + '</span>' + (minOf(s.id) ? '<span class="from">من ' + money(minOf(s.id)) + ' ج.م</span>' : '') + '</button>').join('');
 }
 paintStores();
 storebar.addEventListener('click', e => {
   const b = e.target.closest('.pill'); if (!b) return;
   activeStore = b.dataset.store; shown = 40;
   try { localStorage.setItem('laqta.store', activeStore); } catch (err) {}
-  try {
-    const u = new URL(location.href);
-    if (activeStore === 'all') u.searchParams.delete('store'); else u.searchParams.set('store', activeStore);
-    history.replaceState(null, '', u);
-  } catch (err) {}
-  paintStores(); render();
+  paintStores(); syncUrl(); renderAll();
 });
 
 /* ---- real catalogue search: the shard engine from the beta bundle ---- */
 const STORE_BY_NAME = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_NAME[st.sn || st.n || st.id] = {id: st.id, c: st.c || '#334155', u: st.u || ''}; });
-let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0;
+let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0;
 function engineBoot(){ if (window.LQ && !LQ.ready()) { LQ.root('chunks'); LQ.init(); } }
 function toCard(d){
   const st = STORE_BY_NAME[d.s] || {};
@@ -507,6 +553,7 @@ function runEngine(q){
     return;
   }
   engineTries = 0;
+  engineTotal = slots.length;
   const ids = slots.slice(0, 120);
   LQ.load(ids, () => {
     if (query !== q) return;
@@ -519,8 +566,129 @@ function runEngine(q){
 const grid = document.getElementById('grid');
 let query = '';
 let shown = 40;
+
+/* ---- one sort + filter state for every screen ---- */
+const SORTS = [
+  {k:'value', n:'أفضل قيمة', f:(a,b)=>(b.v||0)-(a.v||0)},
+  {k:'disc',  n:'أكبر خصم', f:(a,b)=>(1-a.p/a.o)-(1-b.p/b.o)},
+  {k:'cheap', n:'الأرخص',   f:(a,b)=>a.p-b.p},
+  {k:'high',  n:'الأغلى',   f:(a,b)=>b.p-a.p}
+];
+const BANDS = [['all','كل الأسعار',0,1e9],['b1','حتى ٥٠',0,50],['b2','٥٠–١٥٠',50,150],['b3','١٥٠–٣٠٠',150,300],['b4','٣٠٠+',300,1e9]];
+const URLP = new URLSearchParams(location.search);
+let sortKey = SORTS.some(x => x.k === URLP.get('sort')) ? URLP.get('sort') : 'disc';
+let sortSet = !!URLP.get('sort');
+let view = URLP.get('view') === 'cheap' ? 'cheap' : 'home';
+if (view === 'cheap' && !sortSet) sortKey = 'value';
+let band = BANDS.some(b => b[0] === URLP.get('band')) ? URLP.get('band') : 'all';
+function applySort(list){
+  const s = SORTS.find(x => x.k === sortKey) || SORTS[0];
+  return list.slice().sort(s.f);
+}
+function syncUrl(){
+  try{
+    const u = new URL(location.href);
+    const set = (k, v) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); };
+    set('view', view === 'cheap' ? 'cheap' : '');
+    set('sort', sortKey === 'disc' ? '' : sortKey);
+    set('cat', activeCat === 'all' ? '' : activeCat);
+    set('store', activeStore === 'all' ? '' : activeStore);
+    set('band', (view === 'cheap' && band !== 'all') ? band : '');
+    history.replaceState(null, '', u);
+  }catch(e){}
+}
+const sortrow = document.getElementById('sortrow');
+const bandrow = document.getElementById('bandrow');
+function paintSort(){
+  if (sortrow) sortrow.innerHTML = SORTS.map(s =>
+    '<button class="srt' + (s.k === sortKey ? ' on' : '') + '" data-sort="' + s.k + '">' + s.n + '</button>').join('');
+  if (bandrow) bandrow.innerHTML = BANDS.map(b =>
+    '<button class="srt' + (b[0] === band ? ' on' : '') + '" data-band="' + b[0] + '">' + b[1] + '</button>').join('');
+}
+if (sortrow) sortrow.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !b.dataset.sort) return;
+  sortKey = b.dataset.sort; sortSet = true; paintSort(); syncUrl(); renderAll();
+});
+if (bandrow) bandrow.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !b.dataset.band) return;
+  band = b.dataset.band; paintSort(); syncUrl(); renderAll();
+});
+function minOf(id){ const s = CHEAP.stores && CHEAP.stores[id]; return (s && s.min) ? s.min : null; }
+function catMin(id){ const c = CHEAP.cats && CHEAP.cats[id]; return (c && c.min) ? c.min : null; }
+function renderAll(){ render(); if (view === 'cheap') renderCheap(); }
+
+/* ---- tab «الأرخص» ---- */
+const cheapsec = document.getElementById('cheapsec');
+const cheaprows = document.getElementById('cheaprows');
+const cheaphero = document.getElementById('cheaphero');
+let cheapShown = 30;
+function cheapSource(){
+  const src = (CHEAP.items && CHEAP.items.length) ? CHEAP.items :
+    DATA.items.map(it => ({id:it.id,t:it.t,p:it.p,o:it.o,s:it.s,sn:it.sn,sc:it.sc,img:it.img,c:it.c,u:it.u,m:[]}));
+  const b = BANDS.find(x => x[0] === band) || BANDS[0];
+  return applySort(src.filter(it =>
+    (activeCat === 'all' || it.c === activeCat) &&
+    (activeStore === 'all' || it.s === activeStore) &&
+    (!query || String(it.t).toLowerCase().includes(query.toLowerCase())) &&
+    it.p >= b[2] && it.p <= b[3]
+  ));
+}
+function cheapRow(it, i){
+  const off = it.o > it.p ? Math.min(99, Math.round((1 - it.p/it.o) * 100)) : 0;
+  const multi = (it.m && it.m.length > 1) ? '<span class="cmp">في ' + ar(it.m.length) + ' متاجر — أرخصها ' + it.m[0].sn + '</span>' : '';
+  return '<button class="crow" data-id="' + it.id + '">' +
+    '<span class="rk">' + ar(i+1) + '</span>' +
+    '<span class="ph"><img src="' + it.img + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest(\'.ph\').classList.add(\'noimg\');this.style.visibility=\'hidden\'"></span>' +
+    '<span class="cx"><span class="ct">' + it.t + '</span>' +
+      '<span class="cp"><span class="p">' + money(it.p) + '<small>ج.م</small></span>' +
+      (off ? '<span class="o">' + money(it.o) + '</span><span class="pc">' + ar(off) + '٪</span>' : '') +
+      '</span>' +
+      '<span class="cs"><i class="sdot" style="background:' + (it.sc || '#334155') + '"></i>' + it.sn + '</span>' + multi +
+    '</span></button>';
+}
+function renderCheap(){
+  if (!cheapsec) return;
+  const list = cheapSource();
+  const hero = list[0];
+  cheaphero.innerHTML = hero ? ('<button class="cheaphero" data-id="' + hero.id + '">' +
+    '<span class="ph"><img src="' + hero.img + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>' +
+    '<span class="hx"><span class="tag">أرخص سعر دلوقتي</span>' +
+    '<span class="ht">' + hero.t + '</span>' +
+    '<span class="hp">' + money(hero.p) + '<small>ج.م</small></span>' +
+    '<span class="hs">' + hero.sn + ((hero.m && hero.m.length > 1) ? ' · في ' + ar(hero.m.length) + ' متاجر' : '') + '</span></span></button>') : '';
+  cheaprows.innerHTML = list.slice(0, cheapShown).map(cheapRow).join('');
+  document.getElementById('cheapcount').textContent = ar(list.length) + ' عرض';
+  document.getElementById('cheapempty').hidden = list.length > 0;
+  document.getElementById('cheapmorewrap').hidden = list.length <= cheapShown;
+  const ct = document.getElementById('cheaptitle');
+  if (ct) ct.textContent = sortKey === 'value' ? 'أرخص العروض اللي تستاهل'
+      : sortKey === 'cheap' ? 'الأرخص سعراً'
+      : sortKey === 'high' ? 'الأغلى سعراً' : 'أكبر خصم';
+  cheaprows.querySelectorAll('img').forEach(img => {
+    if (img.complete) img.classList.add('rd');
+    else img.addEventListener('load', () => img.classList.add('rd'), {once:true});
+  });
+}
+if (cheaprows) cheaprows.addEventListener('click', e => { const b = e.target.closest('.crow'); if (b) openProduct(b.dataset.id); });
+if (cheaphero) cheaphero.addEventListener('click', e => { const b = e.target.closest('.cheaphero'); if (b) openProduct(b.dataset.id); });
+const cheapMore = document.getElementById('cheapmore');
+if (cheapMore) cheapMore.addEventListener('click', () => { cheapShown += 30; renderCheap(); });
+function setView(v, silent){
+  view = v;
+  const home = document.getElementById('homesec');
+  if (home) home.hidden = (v === 'cheap');
+  if (cheapsec) cheapsec.hidden = (v !== 'cheap');
+  const fit = document.getElementById('fitopen');
+  if (fit) fit.hidden = (v === 'cheap');
+  document.querySelectorAll('.tabbar .tab').forEach(t =>
+    t.classList.toggle('on', t.dataset.view === (v === 'cheap' ? 'cheap' : 'home')));
+  if (v === 'cheap' && !sortSet) sortKey = 'value';
+  paintSort(); syncUrl();
+  if (v === 'cheap') renderCheap(); else render();
+  if (!silent) window.scrollTo(0, 0);
+}
 document.getElementById('q').addEventListener('focus', engineBoot);
-document.getElementById('q').addEventListener('input', e => { query = e.target.value.trim(); shown = 40; render(); });
+document.getElementById('q').addEventListener('input', e => { query = e.target.value.trim(); shown = 40; renderAll(); });
 
 function cardHTML(it){
   const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
@@ -544,20 +712,23 @@ function render(){
   let list;
   if (query) {
     if (engineQ !== query) runEngine(query);
-    list = engineItems.filter(it => activeStore === 'all' || it.s === activeStore);
+    list = applySort(engineItems.filter(it => activeStore === 'all' || it.s === activeStore));
   } else {
-    list = DATA.items.filter(it =>
+    list = applySort(DATA.items.filter(it =>
       (activeCat === 'all' || it.c === activeCat) &&
       (activeStore === 'all' || it.s === activeStore)
-    ).sort((a,b) => (1-a.p/a.o) - (1-b.p/b.o));
+    ));
   }
+  const ht = document.getElementById('hometitle');
+  if (ht) ht.textContent = query ? ('نتايج «' + query + '»')
+    : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً' : 'أقوى الخصومات'));
   const emptyEl = document.getElementById('empty');
   if (query && engineBusy && !list.length) {
     grid.innerHTML = '';
     emptyEl.hidden = false;
     emptyEl.textContent = 'بندوّر في الكتالوج…';
     document.getElementById('gridcount').textContent = '';
-    document.getElementById('morewrap').hidden = true;
+    const mw0 = document.getElementById('morewrap'); if (mw0) mw0.hidden = true;
     return;
   }
   grid.innerHTML = list.slice(0, shown).map(cardHTML).join('');
@@ -565,7 +736,7 @@ function render(){
   if (mw) mw.hidden = list.length <= shown;
   emptyEl.textContent = 'مفيش نتايج بالاسم ده';
   emptyEl.hidden = list.length > 0;
-  document.getElementById('gridcount').textContent = ar(list.length) + ' عرض';
+  document.getElementById('gridcount').textContent = ar(query ? (engineTotal || list.length) : list.length) + ' عرض';
   grid.querySelectorAll('img').forEach(img => {
     if (img.complete) img.classList.add('rd');
     else img.addEventListener('load', () => img.classList.add('rd'), {once:true});
@@ -583,7 +754,7 @@ document.getElementById('footupd').textContent = dateAr(DATA.updated);
 const pv = document.getElementById('pview');
 const cta = document.getElementById('pcta');
 function openProduct(id){
-  const it = DATA.items.find(x => x.id === id) || engineItems.find(x => x.id === id); if (!it) return;
+  const it = DATA.items.find(x => x.id === id) || (CHEAP.items || []).find(x => x.id === id) || engineItems.find(x => x.id === id); if (!it) return;
   const off = it.o ? Math.round((1 - it.p/it.o) * 100) : 0;
   const pi = document.getElementById('pimg');
   pi.parentElement.classList.remove('noimg');
@@ -607,6 +778,15 @@ function openProduct(id){
   document.getElementById('pwas').textContent = it.o ? money(it.o) + ' ج.م' : '—';
   document.querySelector('#psaveamt span').textContent = it.o ? 'توفير ' + money(it.o - it.p) + ' ج.م' : '';
   document.getElementById('pcat').textContent = CATNAME[it.c] || it.c;
+  const cm = ((CHEAP.items || []).find(x => x.id === it.id) || {}).m || [];
+  const cmpB = document.getElementById('pcmp');
+  const cmpR = document.getElementById('pcmprow');
+  if (cmpB && cmpR) {
+    if (cm.length > 1) {
+      cmpB.textContent = cm.map(x => x.sn + ' ' + money(x.p) + ' ج.م').join(' · ');
+      cmpR.hidden = false;
+    } else { cmpB.textContent = ''; cmpR.hidden = true; }
+  }
   document.getElementById('pupd').textContent = dateAr(DATA.updated);
   const buyUrl = it.u || (STORE_BY_NAME[it.sn] || {}).u || '';
   document.querySelectorAll('.js-buy').forEach(a => { a.href = buyUrl || '#'; a.style.display = buyUrl ? '' : 'none'; });
@@ -628,13 +808,22 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
   document.querySelectorAll('.js-save').forEach(x => x.classList.toggle('on', on));
 }));
 
-document.getElementById('loadmore').addEventListener('click', () => { shown += 40; render(); });
-const searchTab = document.querySelectorAll('.tabbar .tab')[2];
-if (searchTab) searchTab.addEventListener('click', e => { e.preventDefault(); document.getElementById('q').focus(); });
+document.getElementById('loadmore').addEventListener('click', () => { shown += 40; renderAll(); });
+document.querySelectorAll('.tabbar .tab').forEach(t => {
+  t.addEventListener('click', e => {
+    e.preventDefault();
+    const v = t.dataset.view;
+    if (v === 'cheap') setView('cheap');
+    else if (v === 'home') setView('home');
+    else if (v === 'cats') { setView('home', true); const c = document.getElementById('cats'); if (c) c.scrollIntoView({behavior:'smooth', block:'start'}); }
+    else if (v === 'search') { const q = document.getElementById('q'); if (q) q.focus(); }
+  });
+});
 
+paintSort();
+setView(view, true);
 render();
-const qp = new URLSearchParams(location.search);
-if (qp.get('p')) setTimeout(() => openProduct(qp.get('p')), 60);
+if (URLP.get('p')) setTimeout(() => openProduct(URLP.get('p')), 60);
 }
 
 /* ---- real catalogue: manifest + feed ---- */
@@ -642,8 +831,9 @@ const CATBASE = 'chunks/';
 function loadCatalogue(){
   return Promise.all([
     fetch(CATBASE + 'manifest.json', {cache: 'default'}).then(r => r.ok ? r.json() : null),
-    fetch('feed.json', {cache: 'default'}).then(r => r.ok ? r.json() : null)
-  ]).then(([man, feed]) => {
+    fetch('feed.json', {cache: 'default'}).then(r => r.ok ? r.json() : null),
+    fetch('cheap.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(([man, feed, cheap]) => {
     if (!man || !feed) throw new Error('catalogue unavailable');
     DATA.cats = man.cats || [];
     DATA.stores = man.stores || [];
@@ -651,6 +841,7 @@ function loadCatalogue(){
     DATA.catCounts = (man.counts && man.counts.cat) || man.counts || {};
     DATA.updated = man.updated;
     DATA.items = feed.items || [];
+    if (cheap && cheap.items) CHEAP = cheap;
     boot();
   });
 }
