@@ -65,7 +65,7 @@ function ShWord(w){
   return null;
 }
 function ShW(p,k){return p===0?(k?3:4.2):p===1?(k?1.5:2):(k?0.75:1);}
-var QBRAND = {اديداس:"adidas",نايك:"nike",بوما:"puma",ريبوك:"reebok",سكتشرز:"skechers",فيلا:"fila",اسيكس:"asics",كونفرس:"converse",كروكس:"crocs",زارا:"zara",مانجو:"mango",ديفاكتو:"defacto",تومي:"tommy",كالفين:"calvin klein",ليفايس:"levi",جاب:"gap",سامسونج:"samsung",شاومي:"xiaomi",ابل:"apple",ايفون:"iphone",هواوي:"huawei",هونر:"honor",ريلمي:"realme",اوبو:"oppo",فيفو:"vivo",لينوفو:"lenovo",ديل:"dell",اسوس:"asus",توشيبا:"toshiba",شارب:"sharp",بوش:"bosch",فيليبس:"philips",براون:"braun",كينوود:"kenwood",مولينكس:"moulinex",تيفال:"tefal",زانوسي:"zanussi",اريستون:"ariston",فريش:"fresh",تورنيدو:"tornado",يونيفرسال:"universal",لوريال:"loreal",نيفيا:"nivea",دوف:"dove",جارنيه:"garnier",مايبيلين:"maybelline",اولكر:"ulker",نستله:"nestle",جهينه:"juhayna",المراعي:"almarai",دومتي:"domty",شيبسي:"chipsy",كادبوري:"cadbury",هاينز:"heinz",كلوروكس:"clorox",بريل:"pril",فيري:"fairy",اريال:"ariel",برسيل:"persil",ديتول:"dettol",كوميت:"comet",فاين:"fine",بامبرز:"pampers",مولفيكس:"molfix",سيميلاك:"similac",سبينس:"spinneys",كارفور:"carrefour",هايبروان:"hyperone",بيتك:"btech",رايه:"raya"};
+var QBRAND = {اديداس:"adidas",نايك:"nike",بوما:"puma",ريبوك:"reebok",سكتشرز:"skechers",فيلا:"fila",اسيكس:"asics",كونفرس:"converse",كروكس:"crocs",زارا:"zara",مانجو:"mango",ديفاكتو:"defacto",تومي:"tommy",كالفن:"calvin klein",كلاين:"calvin klein",كالفين:"calvin klein",ليفايس:"levi",جاب:"gap",سامسونج:"samsung",شاومي:"xiaomi",ابل:"apple",ايفون:"iphone",هواوي:"huawei",هونر:"honor",ريلمي:"realme",اوبو:"oppo",فيفو:"vivo",لينوفو:"lenovo",ديل:"dell",اسوس:"asus",توشيبا:"toshiba",شارب:"sharp",بوش:"bosch",فيليبس:"philips",براون:"braun",كينوود:"kenwood",مولينكس:"moulinex",تيفال:"tefal",زانوسي:"zanussi",اريستون:"ariston",فريش:"fresh",تورنيدو:"tornado",يونيفرسال:"universal",لوريال:"loreal",نيفيا:"nivea",دوف:"dove",جارنيه:"garnier",مايبيلين:"maybelline",اولكر:"ulker",نستله:"nestle",جهينه:"juhayna",المراعي:"almarai",دومتي:"domty",شيبسي:"chipsy",كادبوري:"cadbury",هاينز:"heinz",كلوروكس:"clorox",بريل:"pril",فيري:"fairy",اريال:"ariel",برسيل:"persil",ديتول:"dettol",كوميت:"comet",فاين:"fine",بامبرز:"pampers",مولفيكس:"molfix",سيميلاك:"similac",سبينس:"spinneys",كارفور:"carrefour",هايبروان:"hyperone",بيتك:"btech",رايه:"raya"};
 var QTYPE = {حذاء:["shoes","sneaker","trainers","حذاء"],كوتشي:["shoes","sneaker","حذاء"],جزمه:["shoes","boot","حذاء"],شبشب:["slipper","sandal","شبشب"],صندل:["sandal","صندل"],تيشيرت:["t-shirt","tshirt","تيشيرت"],قميص:["shirt","قميص"],بنطلون:["pants","trousers","بنطلون","jeans"],جاكيت:["jacket","جاكيت"],فستان:["dress","فستان"],عبايه:["abaya","عباية"],حجاب:["hijab","طرحة"],شنطه:["bag","شنطة","backpack"],ساعه:["watch","ساعة"],نظاره:["sunglasses","glasses","نظارة"],موبايل:["mobile","phone","موبايل","smartphone"],تليفون:["phone","mobile","تليفون"],لابتوب:["laptop","لابتوب","notebook"],تابلت:["tablet","تابلت"],تلفزيون:["tv","television","تلفزيون"],تليفزيون:["tv","television","تلفزيون"],تلفاز:["tv","television","تلفاز"],شاشه:["screen","tv","شاشة"],سماعه:["headphone","earbuds","headset","سماعة"],سماعات:["headphones","earbuds","سماعات"],غساله:["washing machine","غسالة","washer"],ثلاجه:["refrigerator","fridge","ثلاجة"],تكييف:["air conditioner","تكييف"],مكيف:["air conditioner","مكيف"],بوتاجاز:["cooker","بوتاجاز","stove"],فرن:["oven","فرن"],ميكروويف:["microwave","ميكروويف"],خلاط:["blender","خلاط"],مكواه:["iron","مكواة"],مكنسه:["vacuum","مكنسة"],سخان:["water heater","سخان","heater"],مروحه:["fan","مروحة"],راوتر:["router","راوتر"],طابعه:["printer","طابعة"],كاميرا:["camera","كاميرا"],سرير:["bed","سرير"],مرتبه:["mattress","مرتبة"],كنبه:["sofa","كنبة"],سجاده:["carpet","rug","سجادة"],ستاره:["curtain","ستارة"],عطر:["perfume","fragrance","عطر"],كريم:["cream","كريم"],شامبو:["shampoo","شامبو"],حفاضات:["diapers","حفاضات"],ارز:["rice","أرز"],سكر:["sugar","سكر"],زيت:["oil","زيت"],شاي:["tea","شاي"],قهوه:["coffee","قهوة"],مكرونه:["pasta","مكرونة"],جبنه:["cheese","جبنة"],لبن:["milk","لبن","حليب"],بيض:["eggs","بيض"],دقيق:["flour","دقيق"],صابون:["soap","صابون"],منظف:["cleaner","منظف"],مسحوق:["powder","مسحوق"],كتاب:["book","كتاب"],لعبه:["toy","لعبة"],دراجه:["bike","bicycle","دراجة"]};
 var QSTOP = {من:1,في:1,علي:1,عن:1,مع:1,الي:1,او:1,و:1,ب:1,ل:1,ك:1,ده:1,دي:1,اللي:1,عايز:1,محتاج:1,اريد:1,ابغا:1,بسعر:1,سعر:1,جنيه:1,جنينه:1,فقط:1,حوالي:1,تقريبا:1,حدود:1,اقصي:1,اقل:1,اكتر:1,تحت:1,فوق:1,لحد:1,لغايه:1,بحد:1,الف:1,مقاس:1,بوصه:1,انش:1,جيجا:1,كيلو:1,كيلوجرام:1,كجم:1,لتر:1,مل:1,وات:1,امبير:1,حصان:1,بكسل:1,ميجا:1,قطعه:1,حبه:1,شريحه:1,رام:1,ذاكره:1,اصلي:1,اصليه:1,جديد:1,جديده:1};
 var QUNIT = {بوصه:1,انش:1,جيجا:1,كيلو:1,كيلوجرام:1,كجم:1,لتر:1,مل:1,وات:1,امبير:1,حصان:1,بكسل:1,ميجا:1,رام:1,قطعه:1,حبه:1,شريحه:1};
@@ -249,7 +249,7 @@ function QAcc(list, q) {
   var tk0 = QTokens(QNum(q)), tw0 = [], bw0 = [];
   for (k = 0; k < tk0.length; k++) {
     if (QTYPE[tk0[k]]) tw0 = tw0.concat(QExpand(tk0[k]));
-    if (QBRAND[tk0[k]]) bw0 = bw0.concat(QExpand(tk0[k]));
+    if (QBRAND[tk0[k]]) bw0 = bw0.concat(QExpand(tk0[k]), [QBRAND[tk0[k]]]);
   }
   /* the shard index cannot intersect reliably ("حذاء" and "نايك" are never on the same
      item, though Nike shoes fill the catalogue), so the widening answers with items of
@@ -356,7 +356,7 @@ function QAcc(list, q) {
   var tk = QTokens(QNum(q)), tw = [], bw = [], k;
   for (k = 0; k < tk.length; k++) {
     if (QTYPE[tk[k]]) tw = tw.concat(QExpand(tk[k]));
-    if (QBRAND[tk[k]]) bw = bw.concat(QExpand(tk[k]));
+    if (QBRAND[tk[k]]) bw = bw.concat(QExpand(tk[k]), [QBRAND[tk[k]]]);
   }
   if (tw.length) {
     out = [];
@@ -585,9 +585,12 @@ function ShQ(q, mode) {
       var cT = [];
       for (s in stT) { if (seenT[+s]) continue; rT = ShRec(+s); cT.push([stT[s], +s, (rT.price || 0) / 100, rT.pct, rT.cat]); }
       var bT = QBand(cT, p), itT;
-      /* a small dose: enough for the type to show, small enough that the brand's own items
-         still make the first page ("حذاء نايك" must not answer with ZARA shoes) */
-      for (tk2 = 0; tk2 < bT.list.length && tcnt < 30; tk2++) {
+      /* a brand the user named must keep its own items on the first page, so the type only
+         gets a small dose then ("حذاء نايك" must not answer with ZARA shoes). Without a
+         brand the type is what the user asked for, so it takes the full dose */
+      var tDose = 200, td3;
+      for (td3 = 0; td3 < (g.tk || []).length; td3++) if (QBRAND[g.tk[td3]]) { tDose = 30; break; }
+      for (tk2 = 0; tk2 < bT.list.length && tcnt < tDose; tk2++) {
         itT = bT.list[tk2];
         if (seenT[itT[1]]) continue;
         seenT[itT[1]] = 1; qrank[itT[1]] = 1; list.push(itT); tcnt++;
