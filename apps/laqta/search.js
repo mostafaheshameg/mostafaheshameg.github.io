@@ -70,8 +70,9 @@ var QTYPE = {حذاء:["shoes","sneaker","trainers","حذاء"],كوتشي:["sho
 var QSTOP = {من:1,في:1,علي:1,عن:1,مع:1,الي:1,او:1,و:1,ب:1,ل:1,ك:1,ده:1,دي:1,اللي:1,عايز:1,محتاج:1,اريد:1,ابغا:1,بسعر:1,سعر:1,جنيه:1,جنينه:1,فقط:1,حوالي:1,تقريبا:1,حدود:1,اقصي:1,اقل:1,اكتر:1,تحت:1,فوق:1,لحد:1,لغايه:1,بحد:1,الف:1,مقاس:1,بوصه:1,انش:1,جيجا:1,كيلو:1,كيلوجرام:1,كجم:1,لتر:1,مل:1,وات:1,امبير:1,حصان:1,بكسل:1,ميجا:1,قطعه:1,حبه:1,شريحه:1,رام:1,ذاكره:1,اصلي:1,اصليه:1,جديد:1,جديده:1};
 var QUNIT = {بوصه:1,انش:1,جيجا:1,كيلو:1,كيلوجرام:1,كجم:1,لتر:1,مل:1,وات:1,امبير:1,حصان:1,بكسل:1,ميجا:1,رام:1,قطعه:1,حبه:1,شريحه:1};
 var QPRICE = /(جنيه|جنينه|ج م|egp|سعر|بسعر|حوالي|تقريبا|حدود|ميزانيه|بحد|اقصي|اقل|اكتر|تحت|فوق|لحد)/;
+var QCAT = {قهوه:"grocery",شاي:"grocery",ارز:"grocery",سكر:"grocery",زيت:"grocery",جبنه:"grocery",لبن:"grocery",بيض:"grocery",دقيق:"grocery",مكرونه:"grocery",شيبسي:"grocery",نسكافيه:"grocery",شوكولاته:"grocery",بسكويت:"grocery",عصير:"grocery",مياه:"grocery"};
 var QDEV = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
-var QACC = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter)/;
+var QACC = /(جراب|جرابات|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|سوار|اساور|اطار|استيكر|لاصقه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|شاشه حمايه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|سكرين|protector|case|cover|holder|stand|charger|cable|adapter|for iphone|for ipad|for samsung|compatible|حنفيه|حنفية|ليفون|خرطوم|خراطيم|شلنك|شلنك|شمعه|شمعة|كاوتش|سير|بلف|طبه|طبة|مسمار|صاموله|صامولة|فوهه|فوهة|هوز|فلتره|فلترة|خرطوش|اكسسوار|اكسسوارات|قطعه|قطعة|سبير|spare|replacement|cartridge|membrane|pump|valve|o-ring|seal|gasket|faucet|hose|nozzle|filter)/;
 function QNum(q) {
   /* «1500-2000» loses its dash when the text is normalised, so turn it into «ل» first */
   q = String(q == null ? "" : q).replace(/([0-9\u0660-\u0669\u06F0-\u06F9])\s*[-\u2013\u2014]\s*([0-9\u0660-\u0669\u06F0-\u06F9])/g, "$1 ل $2");
@@ -233,10 +234,25 @@ function QSort(list, p, mode) {
   return list;
 }
 function QAcc(list, q) {
-  var s = j(Aq(q || "")), out = [], i, a;
+  var s = j(Aq(q || "")), out = [], i, a, k;
+  var tk0 = QTokens(QNum(q)), tw0 = [], bw0 = [];
+  for (k = 0; k < tk0.length; k++) {
+    if (QTYPE[tk0[k]]) tw0 = tw0.concat(QExpand(tk0[k]));
+    if (QBRAND[tk0[k]]) bw0 = bw0.concat(QExpand(tk0[k]));
+  }
   if (QDEV.test(s) && !QACC.test(s)) {
-    for (i = 0; i < list.length; i++) if (!QACC.test(j(list[i].t || ""))) out.push(list[i]);
+    /* a real watch is titled "ساعة ... سوار ستانلس": an accessory word only disqualifies a
+       card that does not also name the type the user asked for */
+    for (i = 0; i < list.length; i++) {
+      var t0 = j(list[i].t || ""), am = t0.match(QACC), hasType = 0, ta;
+      if (am) {
+        ta = t0.indexOf(am[0]);
+        for (a = 0; a < tw0.length; a++) { var ti = t0.indexOf(tw0[a]); if (ti > -1 && ti < ta) { hasType = 1; break; } }
+      }
+      if (!am || hasType) out.push(list[i]);
+    }
     if (out.length) list = out;
+    else { try { window.__lqAccNote = 'مفيش نتايج مطابقة — دي أقرب نتايج'; } catch (e) {} }
   }
   /* a number the query ties to a unit ("55 بوصة", "500 مل") has to sit next to that unit
      in the title: a 500 ml kitchen spray is not a 500 ml iron */
@@ -321,6 +337,14 @@ function ShQ(q, mode) {
   if (st === null) return null;
   var cand = [], s, r;
   for (s in st) { r = ShRec(+s); cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat]); }
+  /* an unambiguous grocery word must not answer with a t-shirt printed with "coffee" */
+  var qcat = -1, ci, cw;
+  for (ci = 0; ci < g.tk.length; ci++) { cw = QCAT[g.tk[ci]]; if (cw) { qcat = (Sh.pmap && Sh.pmap.cats) ? Sh.pmap.cats.indexOf(cw) : -1; break; } }
+  if (qcat >= 0) {
+    var cc = [];
+    for (i2 = 0; i2 < cand.length; i2++) if (cand[i2][4] === qcat) cc.push(cand[i2]);
+    if (cc.length >= 4) cand = cc;
+  }
   var band = cand.length ? QBand(cand, p) : { list: [], band: [p.min, p.max], widened: 0 };
   plan.band = band.band; plan.widened = band.widened;
   var list = band.list, i2;
