@@ -392,7 +392,7 @@ a{color:inherit;text-decoration:none}
     </div>
     <div class="plannote" id="plannote" hidden></div>
     <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><button type="button" id="storechipclear">امسح الفلتر</button></div>
-<div class="grid" id="grid"></div>
+<div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
   </section>
@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e44"></script>
+<script src="search.js?v=20261210e45"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1739,7 +1739,21 @@ function renderStoreTop(){
     '<button class="srt' + (c === sttopCat ? ' on' : '') + '" data-stcat="' + c + '">' +
     (c === 'all' ? 'كل المتاجر' : (CATNAME[c] || c)) + '</button>').join('');
   const pick = STTOP.filter(x => sttopCat === 'all' || x.c === sttopCat);
-  const list = pick.filter(x => x.img);
+  /* the strip promises one offer per store, so it must show one: two shop ids can share a
+     display name, and the same product can sit in two shops' best offers. keep the first
+     (stores-top.json already sorts by the strongest saving) and drop the rest */
+  const list = (function () {
+    const seenShop = Object.create(null), seenProd = Object.create(null), out = [];
+    for (const x of pick) {
+      if (!x.img) continue;
+      const c = sttopCard(x);
+      const shop = (c.sn || c.s || '').trim();
+      const prod = (c.t || '').trim().replace(/\s+/g, ' ').toLowerCase() + '|' + Math.floor(Number(c.p) || 0);
+      if (seenShop[shop] || seenProd[prod]) continue;
+      seenShop[shop] = 1; seenProd[prod] = 1; out.push(x);
+    }
+    return out;
+  })();
   document.getElementById('sttopcount').textContent = ar(list.length) + ' متجر';
   const sg = document.getElementById('sttopgrid');
   sg.innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join('');
@@ -1964,7 +1978,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e44"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e45"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
@@ -1987,6 +2001,9 @@ function loadCatalogue(){
     boot();
   });
 }
+/* the grid is empty until the catalogue lands, and an empty grid on a slow connection reads as
+   a broken app: draw the loading state now, not when the data arrives */
+try { render(); } catch (e) {}
 loadCatalogue().catch(err => {
   const g = document.getElementById('grid');
   if (g) g.innerHTML = '';
