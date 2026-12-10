@@ -189,6 +189,7 @@ a{color:inherit;text-decoration:none}
 .pimg{position:relative}
 .pinfo{padding:0 var(--gutter)}
 .plannote{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px}
+.buynote{font-size:11.5px;color:var(--ink-3);padding:6px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
 .chip.deal{background:var(--deal-soft);border-color:#F3CBD9;color:var(--deal)}
@@ -874,8 +875,26 @@ function openProduct(id){
     } else { cmpB.textContent = ''; cmpR.hidden = true; }
   }
   document.getElementById('pupd').textContent = dateAr(DATA.updated);
-  const buyUrl = it.u || (STORE_BY_NAME[it.sn] || {}).u || '';
-  document.querySelectorAll('.js-buy').forEach(a => { a.href = buyUrl || '#'; a.style.display = buyUrl ? '' : 'none'; });
+  /* the button only ever points at the product itself; a store home page is not a buy link */
+  if (!document.getElementById('pbuynote')) {
+    const nb = document.createElement('div'); nb.id = 'pbuynote'; nb.className = 'buynote'; nb.hidden = true;
+    const host = document.querySelector('#pview .js-buy') || document.querySelector('.js-buy');
+    if (host && host.parentElement) host.parentElement.appendChild(nb);
+  }
+  const buyEls = document.querySelectorAll('.js-buy');
+  const setBuy = u => {
+    const ok = !!(u && u !== '#');
+    buyEls.forEach(a => { a.href = ok ? u : '#'; a.style.display = ok ? '' : 'none'; });
+    const nb = document.getElementById('pbuynote');
+    if (nb) { nb.hidden = ok; nb.textContent = ok ? '' : 'مفيش لينك مباشر للعرض ده عند المتجر'; }
+  };
+  setBuy(it.u || '');
+  if (!it.u) {
+    fetch('links/u' + String(it.id).slice(0, 2) + '.json', {cache: 'default'})
+      .then(r => r.ok ? r.json() : null)
+      .then(map => { const u = map && map[it.id]; if (u) setBuy(u); })
+      .catch(() => {});
+  }
   document.querySelectorAll('.js-buytx').forEach(s => { s.textContent = 'اشتري من ' + it.sn; });
   hideEmptyRows(); setTimeout(hideEmptyRows, 60); setTimeout(hideEmptyRows, 400);
   pv.classList.add('open'); pv.setAttribute('aria-hidden','false');
