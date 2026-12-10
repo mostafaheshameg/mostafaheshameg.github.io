@@ -430,7 +430,7 @@ function QAcc(list, q) {
      on top, but never empty the page for it (a catalogue with no pictures stays as is) */
   /* n is what the page can actually show for this query; total (set in ShQ) is the index's
      own count and stays the same however the page loads */
-  try { if (Sh.plan) Sh.plan.n = list.length; } catch (e) {}
+  try { if (Sh.plan) { Sh.plan.n = list.length; Sh.plan.exactEnd = list.exactEnd | 0; Sh.exQ = Sh.plan.q; Sh.exN = Sh.plan.exactEnd; } } catch (e) {}
   var wi = [], ni = [], ii2;
   for (ii2 = 0; ii2 < list.length; ii2++) (String(list[ii2].img || "").trim() ? wi : ni).push(list[ii2]);
   if (wi.length >= 4) list = wi.concat(ni);
@@ -667,6 +667,9 @@ function ShQ(q, mode) {
   }
   plan.total = idxTotal;
   plan.n = list.length;
+  /* the page calls search() again to settle its counter, which rebuilds this plan:
+     carry the brand front forward so exactEnd is readable at that point too */
+  if (Sh.exQ !== undefined && plan.q === Sh.exQ) { plan.exactEnd = Sh.exN | 0; }
   var out = [];
   for (i2 = 0; i2 < list.length; i2++) out.push(list[i2][1]);
   try { window.__shLast = { q: q, w: g.tk.join("|"), words: g.tk.length, n: out.length, band: plan.band, widened: plan.widened }; } catch (e) {}
