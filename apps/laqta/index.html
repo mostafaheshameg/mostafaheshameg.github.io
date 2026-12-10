@@ -498,14 +498,14 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" src="tryon.html" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210dc"></script>
+<script src="search.js?v=20261210dd"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 let CHEAP={items:[],stores:{},cats:{},total:0};
 function boot(){
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = 'v55';
+const APPV = 'v56';
 const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
@@ -676,6 +676,16 @@ function syncPlan(list){
     for (let ex = 0; ex < engineExactN; ex++) engineExactSet[list[ex].id] = 1;
   }
 }
+/* one quiet slice ahead of the user, on idle, never in front of a load that matters */
+function prefetchSlots(from, to){
+  if (!window.LQ || !LQ.load || !engineAll || !engineAll.length) return;
+  const cap = Math.min(engineAll.length, 2000);
+  if (from >= cap) return;
+  const ids = engineAll.slice(from, Math.min(to, cap));
+  if (!ids.length) return;
+  const go = () => { if (query !== engineQ || !query) return; try { LQ.load(ids, () => {}); } catch (e) {} };
+  if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 5000 }); else setTimeout(go, 2000);
+}
 function runEngine(q){
   if (!window.LQ) return;
   engineBoot();
@@ -744,6 +754,9 @@ function runEngine(q){
       syncPlan(list);
       planNote(q); render();
       searchFirstDone = true; startHomeExtras();
+      /* the first press of «عرض المزيد» should not wait on the wire: pull the next slice
+         while the browser is idle, after the first results are already on screen */
+      prefetchSlots(engineLoaded, engineLoaded + 60);
     };
     /* the type filter can eat most of a page: pull deeper in parallel batches until 40
        cards survive, up to 2000 slots. a normal query stops inside the first batch */
@@ -1078,7 +1091,9 @@ function render(){
   if (mw) mw.hidden = query ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000))) : (list.length <= shown);
   /* the empty line has to name the cause: «بالاسم ده» on a screen where nothing was typed reads broken */
   emptyEl.textContent = activeStore !== 'all'
-    ? 'مفيش نتايج عند المتجر ده'
+    ? (activeCat !== 'all'
+      ? ('مفيش نتايج عند ' + storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»')
+      : 'مفيش نتايج عند المتجر ده')
     : (query ? (activeCat !== 'all' ? 'مفيش نتايج في القسم ده' : 'مفيش نتايج بالاسم ده')
       : (activeCat !== 'all' ? 'مفيش حاجة في القسم ده دلوقتي' : 'مفيش حاجة هنا دلوقتي'));
   emptyEl.hidden = list.length > 0;
@@ -1271,7 +1286,7 @@ document.getElementById('loadmore').addEventListener('click', () => {
     /* a type filter can eat a whole chunk, so "more" keeps pulling slots until 40 new
        cards survive, up to the 2000-slot ceiling the first page uses */
     const want = engineItems.length + 40, cap = Math.min(engineAll.length, 2000);
-    const done = () => { shown = Math.min(engineItems.length, shown + 40); syncPlan(engineItems); render(); };
+    const done = () => { shown = Math.min(engineItems.length, shown + 40); syncPlan(engineItems); render(); prefetchSlots(engineLoaded, engineLoaded + 60); };
     const step = () => {
       const next = engineAll.slice(engineLoaded, Math.min(engineLoaded + 60, cap));
       if (!next.length) { done(); return; }
