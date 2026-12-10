@@ -505,7 +505,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e26"></script>
+<script src="search.js?v=20261210e27"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1059,7 +1059,9 @@ function dedupe(list){
     const UNIT = /^\d+(GB|TB|MB|ML|L|KG|G|W|MAH|HZ|P|IN)$/i;
     const cand = title.match(/\b[A-Za-z]{1,5}\d{2,}[A-Za-z0-9]{1,10}\b|\b\d{2,}[A-Za-z]{1,6}[A-Za-z0-9]{0,10}\b/g) || [];
     const mm = cand.find(x => !UNIT.test(x)) || null;
-    const k = (mm ? 'm:' + mm.toUpperCase() : 't:' + title);
+    /* the store and the price belong in the key: two shops selling the same model at
+       35,999 and 43,799 are two offers, and collapsing them hid the cheaper one */
+    const k = (it.s || '') + '|' + (mm ? 'm:' + mm.toUpperCase() : 't:' + title) + '|' + Math.floor(it.p || 0);
     if (seen[k]) continue;
     seen[k] = 1;
     out.push(it);
