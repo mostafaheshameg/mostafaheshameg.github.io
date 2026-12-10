@@ -1042,6 +1042,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFit(); 
 
 
 
+<script>
+/* a browser that still holds an older service worker must not keep running an old engine:
+   when the new worker takes control, reload once so the page picks up the current files */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    try { if (sessionStorage.getItem('sw-reload') === '1') return; sessionStorage.setItem('sw-reload', '1'); } catch (e) {}
+    location.reload();
+  });
+}
+</script>
 <script src="laqta-fixes.js" defer></script>
 </body>
 </html>
