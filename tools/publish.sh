@@ -14,5 +14,6 @@ python3 tools/build_idmap.py --slots apps/laqta/chunks/mp/slots.txt --out apps/l
 python3 tools/mkog.py
 python3 tools/mk_lite.py
 python3 tools/mk_low.py
+python3 tools/bump_tag.py
 python3 tools/check_catalog.py > /tmp/check.log 2>&1 || { cat /tmp/check.log; echo "REFUSED — not pushing"; exit 1; }
 tail -3 /tmp/check.log

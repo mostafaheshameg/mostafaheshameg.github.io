@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e148">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1518">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e148">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1518">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -588,7 +588,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e148"></script>
+<script src="search.js?v=20261211e1518"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1339,11 +1339,14 @@ function setBandsFromEdges(cat){
   const info = src[cat]; if (!info || !info.edges || info.edges.length < 2) return false;
   const next = [['all', 'كل الأسعار', 0, 1e9]];
   let lo = 0;
+  /* a chip whose band holds nothing is a trap: tapping it can only answer «مفيش نتايج» */
+  const cc = info.counts || [];
   info.edges.forEach((hi, i) => {
+    if (cc[i] === 0) { lo = hi; return; }
     next.push(['b' + (i + 1), (lo ? money(lo) + '–' + money(hi) : 'حتى ' + money(hi)), lo, hi]);
     lo = hi;
   });
-  next.push(['b' + (info.edges.length + 1), 'أكتر من ' + money(lo), lo, 1e9]);
+  if (cc[info.edges.length] !== 0) next.push(['b' + (info.edges.length + 1), 'أكتر من ' + money(lo), lo, 1e9]);
   const sig = next.map(b => b[1]).join('|');
   if (BANDS.map(b => b[1]).join('|') === sig) return true;
   BANDS = next;
@@ -1857,9 +1860,15 @@ function render(){
     const vk = activeCat + '|' + activeStore + '|' + (query || '');
     /* only once the grid holds enough prices to describe the section: an empty list on the
        first frame used to consume the key, and the chips stayed the home screen's for good */
-    if (bandLo === null && bandHi === null && list.length >= 40 && vk !== window.__bandKey) {
-      window.__bandKey = vk;
-      if (!(activeCat !== 'all' && setBandsFromEdges(activeCat))) setBandsFromPrices(list.map(x => x.p));
+    if (vk !== window.__bandKey) {
+      /* the section's edges arrive with the manifest, so they are ready before a single card is
+         loaded: waiting for forty cards (and for no chip to be lit) left رياضة wearing أزياء's
+         chips — ١٠٠/٢٠٠/٣٠٠/٥٥٠ — and every tap inside them came back empty */
+      if (activeCat !== 'all' && setBandsFromEdges(activeCat)) window.__bandKey = vk;
+      else if (!query && bandLo === null && bandHi === null && list.length >= 40) {
+        window.__bandKey = vk;
+        setBandsFromPrices(list.map(x => x.p));
+      }
     }
   } catch (e) {}
   /* the «من/إلى» hint names the market in front of the user before he types a number:
@@ -2853,7 +2862,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e148"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1518"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
