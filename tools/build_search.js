@@ -574,6 +574,9 @@ if(process.argv.includes('--write')){
        path gets a 404 on c-x-0.json, so say it plainly and give the packed name too */
     man.compressed='br';
     (man.chunks||[]).forEach(function(e){ e.fbr=String(e.f||'').replace(/\.json$/,'.json.br'); });
+    /* `f` is the logical name; the file that exists on disk and on the web is the brotli one.
+       Anyone reading this manifest must know that without asking for f first and getting a 404 */
+    man.chunksNote="chunk files ship brotli-packed: read `fbr`, `f` does not exist on disk or on the web";
     fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));
     console.log('manifest counts.cat stamped', JSON.stringify(catCount), 'total', man.total, 'updated', man.updated);
   }

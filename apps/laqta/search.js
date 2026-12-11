@@ -1111,9 +1111,14 @@ function ShLoad(slots,cb,onTick){
   }
   var keys=Object.keys(byPage);
   if(!keys.length){cb();return;}
-  var left=keys.length,deals=[];
+  var left=keys.length,deals=[],done=0;
+  /* one page that never answers used to hold the whole browse: cb() only ran when the last
+     page finished, so a single stalled request left the grid empty under «بنجهّز…» for ever.
+     The guard hands over whatever arrived and lets the screen move on. */
+  var guard=setTimeout(function(){ if(done)return; done=1; if(deals.length){try{Xn(deals)}catch(e){}} cb(); }, 8000);
   keys.forEach(function(key){
     var finish=function(recs){
+      if(done)return;
       var g=byPage[key];
       for(var j=0;j<g.length;j++){
         var rc=recs&&recs[g[j].pos];
@@ -1124,7 +1129,7 @@ function ShLoad(slots,cb,onTick){
       }
       /* the cards of one product page are ready the moment that page lands: hand them over
          instead of making the screen wait for the last of nineteen pages */
-      if(--left===0){if(deals.length){try{Xn(deals)}catch(e){}}cb();}
+      if(--left===0){ if(done)return; done=1; clearTimeout(guard); if(deals.length){try{Xn(deals)}catch(e){}}cb(); }
       else if(onTick){ try{ if(deals.length)Xn(deals); }catch(e){} try{ onTick(deals,left); }catch(e){} }
     };
     var hit=Sh.pages[key];

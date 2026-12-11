@@ -1258,7 +1258,9 @@ function runEngine(q){
           if (query !== q) return 0;
           const nxt = accFilter(engineCollect(slots.slice(0, at)), q);
           engineLoaded = at; engineItems = nxt; syncPlan(nxt); render();
-          return nxt.length >= 40 ? 0 : 1;
+          /* the deep load stops on the cards on the screen: sixty rows can collapse to
+             thirty-nine products after the dedupe, and counting rows ended the search short */
+          return drawnCards >= 40 ? 0 : 1;
         } }, () => {
           if (query !== q) return;
           finish(accFilter(engineCollect(slots.slice(0, engineLoaded)), q));
