@@ -190,7 +190,7 @@ function writeShards(enc, rows, nRows, pageOf, posOf) {
     byChar.get(k)[w] = enc[w];
   }
   const keep = new Set();
-  const pmap = { v: 3, stride: SHARD_STRIDE, rows: nRows, stores: stores, cats: catIds, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' }, slices: { v: 1, block: SLICE_BLOCK, pre: 'sb-' } };
+  const pmap = { v: 3, stride: SHARD_STRIDE, rows: nRows, live: deals.length, tombstones: nRows - deals.length, stores: stores, cats: catIds, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' }, slices: { v: 1, block: SLICE_BLOCK, pre: 'sb-' } };
   let shardBytes = 0, biggest = ['', 0];
   for (const [k, obj] of byChar) {
     const name = 'm-' + k + '.json';
@@ -370,6 +370,16 @@ if(process.argv.includes('--write')){
     deals.forEach(d=>{ const c=String(d.c||''); catCount[c]=(catCount[c]||0)+1; });
     man.counts.cat=catCount;
     man.total=deals.length;
+    /* three different counts were being read as one number: the rows the chunk files hold
+       (a few are out of stock and never reach the index), the rows the index can show, and
+       the slots the index addresses (live rows plus the tombstones of removed ones). Write
+       all three, from this same pass, so nothing has to be inferred. */
+    man.counts = man.counts || {};
+    man.counts.chunkRows = (man.chunks || []).reduce(function(a, e){ return a + (e.n || 0); }, 0);
+    man.counts.indexRows = deals.length;
+    man.counts.slotRows = nSlots;
+    man.counts.tombstones = nSlots - deals.length;
+    man.counts.chunkNotIndexed = man.counts.chunkRows - deals.length;
     /* the per-file row counts are read off the files themselves, not carried from an older
        run: a chunk that lost rows has to lose them in the manifest in the same breath */
     let drift=0;

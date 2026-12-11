@@ -158,12 +158,15 @@ a{color:inherit;text-decoration:none}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   min-height:2.9em;
 }
-.prow{display:flex;align-items:baseline;gap:2px 6px;margin-top:auto;flex-wrap:wrap}
+/* two lines, each a complete price: «٢١٠ ج.م» then «٤١٥ ج.م» struck. The currency never
+   travels on its own, so it cannot land on the other line */
+.prow{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-top:auto}
 /* the price box used to shrink when the old price appeared next to it, and «ج.م» wrapped
    onto the struck number: the new price never shrinks, the old price moves to its own line */
 .price{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .price small{font-size:10.5px;font-weight:600;color:var(--ink-2);margin-inline-start:2px}
 .old{font-size:11.5px;color:var(--ink-3);text-decoration:line-through;font-weight:500;white-space:nowrap;flex:0 0 auto}
+.old small{font-size:9.5px;font-weight:600;margin-inline-start:2px}
 .storeline{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden}
 .sdot{width:6px;height:6px;border-radius:2px;flex:none}
 
@@ -533,7 +536,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e74"></script>
+<script src="search.js?v=20261210e75"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1223,7 +1226,7 @@ function cardHTML(it){
       '<div class="ctitle">' + it.t + '</div>' +
       '<div class="prow">' +
         '<div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
-        (off && !hideBadge ? '<div class="old">' + money(it.o) + '</div>' : '') +
+        (off && !hideBadge ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
       '</div>' +
       promoLine(it) +
       '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i>' + it.sn + '</div>' +
@@ -2133,7 +2136,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e74"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e75"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([

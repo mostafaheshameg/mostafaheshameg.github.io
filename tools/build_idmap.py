@@ -86,6 +86,7 @@ def main():
     ap.add_argument('--slots', default='apps/laqta/chunks/mp/slots.txt')
     ap.add_argument('--out', default='apps/laqta/chunks/p')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--live', default=None, help='live row count, so split.json carries it next to the slot count')
     args = ap.parse_args()
 
     ids = []
@@ -147,7 +148,8 @@ def main():
         with open(p, 'wb') as f:
             f.write(body)
         written += 1
-    sj = json.dumps({'split': sorted(split), 'rows': len(ids)}, ensure_ascii=False,
+    sj = json.dumps({'split': sorted(split), 'rows': len(ids), 'slots': len(ids),
+                   'live': int(args.live) if getattr(args, 'live', None) else None}, ensure_ascii=False,
                     separators=(',', ':')).encode('utf-8')
     sp = os.path.join(args.out, 'split.json')
     if not (os.path.exists(sp) and open(sp, 'rb').read() == sj):
