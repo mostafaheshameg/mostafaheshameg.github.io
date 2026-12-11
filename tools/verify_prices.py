@@ -3040,7 +3040,8 @@ def history_round(chunks, rebased=None):
 
 
 def publish_guard(prev_total, prev_stores, new_total, new_stores, processed_stores, elapsed,
-                  declared_shrink=None, sum_n=None, store_ids=None):
+                  declared_shrink=None, sum_n=None, store_ids=None, prev_sum_n=None,
+                  shrink_reason=''):
     """Return the reasons this round must not publish, or [] when it looks like a real round.
 
     A price round that reads a slice of the catalogue and publishes anyway is worse than a
@@ -3061,16 +3062,17 @@ def publish_guard(prev_total, prev_stores, new_total, new_stores, processed_stor
                 len(prev_stores), len(new_stores), len(prev_stores - new_stores)))
         if processed_stores is not None and len(new_stores) and processed_stores < len(new_stores) * 0.90:
             out.append('only %d of %d stores were read' % (processed_stores, len(new_stores)))
-    if prev_total and elapsed is not None and elapsed < 300 and new_total < prev_total:
-        # a shrink that was declared in the manifest before the round (shrink:{rows,reason}) is
-        # the one case a fast round may end with fewer rows: the operator said how many rows are
-        # going and why. Anything bigger than the declared number is still refused.
-        drop = prev_total - new_total
+    # rows leaving the catalogue are counted in shard rows: the sum of the chunk counts is what
+    # a shrink is declared against, and both the declared and the actual number are printed so a
+    # declaration that does not match cannot hide under one number
+    if prev_sum_n and sum_n is not None and sum_n < prev_sum_n:
+        drop = prev_sum_n - sum_n
         if declared_shrink and drop <= declared_shrink:
-            print('declared shrink: %d rows gone, %d declared' % (drop, declared_shrink))
+            print('declared shrink: shard rows %d -> %d (drop %d, declared %d, reason %r)'
+                  % (prev_sum_n, sum_n, drop, declared_shrink, shrink_reason))
         else:
-            out.append('round finished in %.0fs and lost rows (%d gone, %s declared)'
-                       % (elapsed, drop, declared_shrink or 'none'))
+            out.append('shard rows %d -> %d (drop %d, %s declared)'
+                       % (prev_sum_n, sum_n, drop, declared_shrink or 'none'))
     # two invariants that must hold in every manifest, not just this round: the total is the sum
     # of the chunk counts it ships, and a merged-away store id never comes back in the list
     if sum_n is not None and new_total is not None and new_total != sum_n:
@@ -3183,6 +3185,9 @@ def main():
     _prev_total = man.get('total') or 0
     # a round that is meant to lose rows says so here before it runs: shrink:{rows:N,reason:'…'}
     _declared_shrink = int((man.get('shrink') or {}).get('rows') or 0)
+    # the declaration is counted in shard rows (sum of the chunk counts), which is the number
+    # that actually leaves the catalogue; `total` and sum_n are kept equal by the gate below
+    _prev_sum_n = sum(int(c.get('n') or 0) for c in man.get('chunks') or [])
     _prev_stores = {x['id'] for x in (man.get('stores') or [])
                     if isinstance(x, dict) and x.get('id')}
     _round_t0 = time.time()
@@ -5405,7 +5410,8 @@ def main():
                               len(store_rows), time.time() - _round_t0,
                               declared_shrink=_declared_shrink,
                               sum_n=sum(c['n'] for c in man['chunks']),
-                              store_ids=_new_stores)
+                              store_ids=_new_stores, prev_sum_n=_prev_sum_n,
+                              shrink_reason=(man.get('shrink') or {}).get('reason') or '')
     if _problems:
         try:
             json.dump(man, open(os.path.join(CH, 'manifest.rejected.json'), 'w', encoding='utf-8'),
