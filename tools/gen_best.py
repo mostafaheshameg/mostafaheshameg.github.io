@@ -91,13 +91,14 @@ for path in sorted(glob.glob(os.path.join(CH, 'c-*.json.br'))):
         if off and k not in seen_d[cid]:
             seen_d[cid].add(k)
             deals[cid].append((off, r))
+    # the pool is not cut down to the cheapest few hundred while reading: that left the
+    # electronics section holding nothing but five-pound parts, so the floor filter found
+    # nothing above it and fell back to the parts
     for cid, _ in cats:
-        if len(cheap[cid]) > POOL * 4:
-            cheap[cid].sort(key=lambda x: x[0])
-            cheap[cid] = cheap[cid][:POOL]
-        if len(deals[cid]) > POOL * 4:
-            deals[cid].sort(key=lambda x: -x[0])
-            deals[cid] = deals[cid][:POOL]
+        if len(cheap[cid]) > 200000:
+            cheap[cid] = cheap[cid][:200000]
+        if len(deals[cid]) > 200000:
+            deals[cid] = deals[cid][:200000]
 
 # a section's «cheapest» must still be something a reader would buy: the electronics floor was
 # five-pound spacers and potentiometers. The floor is a tenth of the section's median price.
@@ -105,7 +106,9 @@ floor = {}
 for cid, _ in cats:
     ps = sorted(x[0] for x in cheap[cid])
     if ps:
-        floor[cid] = max(5.0, statistics.median(ps) * 0.1)
+        # five-pound spacers are not a page that brings visitors: the floor is the larger of a
+        # tenth of the section's median and fifty pounds
+        floor[cid] = max(50.0, statistics.median(ps) * 0.1)
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -127,6 +130,7 @@ li a{color:#0f3f5c;text-decoration:none;font-weight:600;font-size:14px;flex:1 1 
 .was{color:#8b959d;text-decoration:line-through;font-size:12px}
 .pc{background:#0f7a54;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700}
 .st{font-size:12px;color:#6b7680;flex-basis:100%%}
+.st .go{color:#6b7680;text-decoration:underline}
 .xlink{display:inline-block;margin-top:14px;font-size:13px;color:#0f3f5c}
 .back{display:inline-block;margin-top:16px;background:#0f3f5c;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px}
 .allnav{margin-top:26px;border-top:1px solid #e6e8ea;padding-top:16px}
@@ -164,9 +168,11 @@ def write_page(cid, cname, slug, title, desc, items, price_html, other_slug, oth
     li, ld = [], []
     for i, (row, p, o, off) in enumerate(items, 1):
         sname = store_name.get(row.get('s'), row.get('s') or '')
-        li.append('<li><a href="%s" target="_blank" rel="nofollow sponsored noopener">%s</a>%s'
-                  '<span class="st">%s</span></li>'
-                  % (esc(row['u']), esc(row['t']), price_html(p, o, off), esc(sname)))
+        # the entry link goes into the app, not to the shop: the visitor has to land in the app,
+        # and the shop stays a small line under the price
+        li.append('<li><a href="%s/?p=%s">%s</a>%s'
+                  '<span class="st">%s · <a class="go" href="%s" target="_blank" rel="nofollow sponsored noopener">أو شوفه في المتجر</a></span></li>'
+                  % (SITE, esc(row['id']), esc(row['t']), price_html(p, o, off), esc(sname), esc(row['u'])))
         offer = {'@type': 'Offer', 'price': money(p), 'priceCurrency': 'EGP',
                  'availability': 'https://schema.org/InStock', 'url': str(row['u'])}
         item = {'@type': 'Product', 'name': str(row['t']), 'url': str(row['u']),
@@ -202,7 +208,9 @@ for cid, cname in cats:
     fl = floor.get(cid, 0)
     cl = sorted([x for x in cheap[cid] if x[0] >= fl], key=lambda x: x[0])[:N]
     if not cl:
-        cl = sorted(cheap[cid], key=lambda x: x[0])[:N]
+        # nothing above the floor: take the dearest of what the section holds rather than the
+        # five-pound parts the floor exists to keep out
+        cl = sorted(cheap[cid], key=lambda x: -x[0])[:N]
     if cl:
         plan.append((cid, cname, cid, 'cheap', cl, None))
     dl = sorted(deals[cid], key=lambda x: (-x[0], x[1].get('p') or 0))[:N]

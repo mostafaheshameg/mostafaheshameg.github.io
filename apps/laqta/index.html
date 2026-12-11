@@ -712,7 +712,19 @@ function checkStoreParam(){
       const u = new URL(location.href);
       if (u.searchParams.has('store')) { u.searchParams.delete('store'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
     } catch (e) {}
+    /* the three-second toast was gone before a reader looked up: a store link that does not
+       exist keeps a line on the screen for a few seconds so the message is actually read */
     noteLine('المتجر ده مش موجود — بنعرض كل المتاجر');
+    try {
+      if (!document.getElementById('stMissing')) {
+        const b = document.createElement('div');
+        b.id = 'stMissing';
+        b.textContent = 'المتجر ده مش موجود — بنعرض كل المتاجر';
+        b.setAttribute('style', 'position:fixed;left:0;right:0;top:0;z-index:90;background:#7f1d1d;color:#fff;padding:10px 14px;font:700 13px/1.5 system-ui,-apple-system,sans-serif;text-align:center;direction:rtl');
+        document.body.appendChild(b);
+        setTimeout(() => { try { b.remove(); } catch (e) {} }, 9000);
+      }
+    } catch (e) {}
   } catch (e) { console.error('laqta: checkStoreParam', e); }
 }
 function readStorePref(){
