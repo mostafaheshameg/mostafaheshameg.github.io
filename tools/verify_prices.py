@@ -15,6 +15,7 @@ Rules that must not be relaxed:
   data network-first, so a price shows up without a cache bump; bump_request.json is
   written for diagnostics only and is NOT a signal the builder has to act on.
 """
+import glob
 import json, os, re, subprocess, sys, time, collections, tempfile, threading, concurrent.futures, hashlib, html
 import urllib.parse
 from datetime import datetime, timezone, timedelta
@@ -2957,6 +2958,53 @@ def _hist_write_gz(path, obj):
     return True
 
 
+HIST_PART_LIMIT = 60 * 1024
+
+
+def _hist_part(rid, n):
+    try:
+        return int(str(rid)[-2:], 16) % n
+    except ValueError:
+        return 0
+
+
+def _hist_write_prefix(pre, data):
+    """One prefix: a single gzip shard, or parts behind a {"_parts":N} marker when it is big.
+
+    hist/sh.jz reached 1.9 MB on one product prefix; a page that opens one product must never
+    pull that. The id's last two hex digits pick the part, so it is one file per product.
+    """
+    body = _hist_pack(data)
+    base = os.path.join(HIST_DIR, pre)
+    one = gzip.compress(json.dumps(body, ensure_ascii=False, separators=(',', ':')).encode('utf-8'),
+                        compresslevel=9, mtime=0)
+    if len(one) <= HIST_PART_LIMIT:
+        n_written = 1 if _hist_write_gz(base + '.jz', body) else 0
+        for f_ in glob.glob(base + '-*.jz'):
+            os.remove(f_)
+        return n_written
+    for n in (2, 4, 8, 16, 32, 64, 128):
+        parts = {}
+        for rid, pts in body.items():
+            parts.setdefault(_hist_part(rid, n), {})[rid] = pts
+        blobs = {i: gzip.compress(json.dumps(p_, ensure_ascii=False, separators=(',', ':')).encode('utf-8'),
+                                  compresslevel=9, mtime=0) for i, p_ in parts.items()}
+        if max(len(b_) for b_ in blobs.values()) <= HIST_PART_LIMIT:
+            n_written = 0
+            for i, p_ in parts.items():
+                n_written += 1 if _hist_write_gz('%s-%d.jz' % (base, i), p_) else 0
+            n_written += 1 if _hist_write_gz(base + '.jz', {'_parts': n}) else 0
+            for f_ in glob.glob(base + '-*.jz'):
+                try:
+                    i_ = int(f_.rsplit('-', 1)[1][:-3])
+                except (IndexError, ValueError):
+                    continue
+                if i_ not in parts:
+                    os.remove(f_)
+            return n_written
+    return 1 if _hist_write_gz(base + '.jz', body) else 0
+
+
 def hist_stats(pts, now):
     """[min30, max30, avg30, is_low, span_days] for one product, or None.
 
@@ -3017,7 +3065,16 @@ def history_round(chunks, rebased=None):
         path_ = os.path.join(HIST_DIR, fn_)
         if fn_.endswith('.jz') and len(fn_) == 5:
             try:
-                sh[fn_[:2]] = _hist_unpack(json.loads(gzip.decompress(open(path_, 'rb').read()).decode('utf-8')))
+                obj_ = json.loads(gzip.decompress(open(path_, 'rb').read()).decode('utf-8'))
+                if isinstance(obj_, dict) and '_parts' in obj_:
+                    merged = {}
+                    for f2 in glob.glob(os.path.join(HIST_DIR, fn_[:2] + '-*.jz')):
+                        try:
+                            merged.update(json.loads(gzip.decompress(open(f2, 'rb').read()).decode('utf-8')))
+                        except (OSError, ValueError):
+                            pass
+                    obj_ = merged
+                sh[fn_[:2]] = _hist_unpack(obj_)
             except (OSError, ValueError):
                 sh[fn_[:2]] = {}
         elif fn_.endswith('.json') and len(fn_) == 7 and fn_ != 'lowest30.json':
@@ -3105,7 +3162,7 @@ def history_round(chunks, rebased=None):
                 del d_[rid]; dirty.add(pre)
     shards_written = 0
     for pre in sorted(dirty | legacy_shards):
-        shards_written += 1 if _hist_write_gz(os.path.join(HIST_DIR, pre + '.jz'), _hist_pack(sh.get(pre, {}))) else 0
+        shards_written += _hist_write_prefix(pre, sh.get(pre, {}))
         plain = os.path.join(HIST_DIR, pre + '.json')
         if os.path.exists(plain):
             os.remove(plain)
