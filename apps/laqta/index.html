@@ -1347,8 +1347,11 @@ let bandBusy = false;   /* the band's true count is still being measured */
 let bandPending = false; /* a chip was just tapped and its rows are not in yet */
 function applySort(list){
   const s = SORTS.find(x => x.k === sortKey) || SORTS[0];
-  /* «أكبر توفير» is a claim about a saving: a row without a printable old price has none */
-  if (s.k === 'save') list = list.filter(it => saveOf(it) > 0);
+  /* «أكبر توفير» is a claim about a saving: a row without a printable old price has none.
+     A shop whose rows carry no old price at all (kenzz: 10,457 rows, zero discounts) was
+     emptied by this filter and the page said «٠ نتيجة عند كنز» while the counter said
+     10,457. When the saving sort would leave nothing, the list stays whole. */
+  if (s.k === 'save') { const withSave = list.filter(it => saveOf(it) > 0); if (withSave.length) list = withSave; }
   /* a card with no picture never leads: it sorts after every card that has one */
   return list.slice().sort((a, b) => ((a.img ? 0 : 1) - (b.img ? 0 : 1)) || s.f(a, b));
 }

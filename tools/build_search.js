@@ -185,6 +185,18 @@ deals.forEach((d,ix)=>{
      and the token X1504MA alone never answers that. The digit run is indexed as a weak word
      so it ranks below a real word match. */
   tw.forEach(w=>{ if(!/[0-9]/.test(w)||!/[a-z]/.test(w)) return; (w.match(/\d{3,}/g)||[]).forEach(r=>{ if(!pos.has(r)||pos.get(r)>2) pos.set(r,2); }); });
+  /* a hyphenated code is one token to the reader and two to the tokenizer: "SM-A155F" arrives
+     as "sm a155f" and "X1504MA-BQ853W" as "x1504ma bq853w", so a reader who types the part
+     after the dash got nothing. Index every part, and the code with its dash removed, as weak
+     words. */
+  String(d.t||"").split(/\s+/).forEach(w=>{
+    if(!/[-\u2013]/.test(w)) return;
+    const parts=w.split(/[-\u2013]/).filter(Boolean);
+    if(parts.length<2 || !/\d/.test(w) || !/[A-Za-z]/.test(w)) return;
+    parts.map(x=>norm(x)).filter(Boolean).forEach(part=>{ if(!pos.has(part)||pos.get(part)>2) pos.set(part,2); });
+    const joined=norm(parts.join(""));
+    if(joined && joined.indexOf(" ")<0){ if(!pos.has(joined)||pos.get(joined)>2) pos.set(joined,2); }
+  });
   pos.forEach((p,w)=>{(match[w]||(match[w]=[])).push(slotOf[ix]*3+p);(matchBig[w]||(matchBig[w]=[])).push(ix*3+p);});
   // aud: 0 men, 1 women, 2 kids, 3 not known. The category and store pages filter the
   // index by it, so it has to travel with the row and not only in the chunk files.
