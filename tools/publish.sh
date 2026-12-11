@@ -3,6 +3,9 @@
 # pipeline's, not tail's, so a refusal stops the round instead of printing and moving on.
 set -e
 export LAQTA_UP=apps/laqta/chunks LAQTA_DSC=apps/laqta/dsc
+# build inputs ship packed: a writer that emitted plain JSON gets packed before the build
+python3 tools/pack_chunks.py
+python3 tools/pack_dsc.py
 node tools/build_search.js --write
 node tools/mkacc.mjs --root apps/laqta/chunks --engine apps/laqta/search.js --out apps/laqta/chunks/mp/acc.bin
 python3 tools/stamp_index.py

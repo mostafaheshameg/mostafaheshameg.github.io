@@ -16,7 +16,9 @@ of stock, blocked, or shows no single unambiguous price is left alone and counte
 
 Usage: python3 amazon_trickle.py [--limit 20] [--delay-min 15] [--delay-max 25]
 """
-import json, os, random, re, sys, time, datetime, collections, urllib.request, urllib.error
+import json, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))
+import jsonbr, os, random, re, sys, time, datetime, collections, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 APP = os.path.join(ROOT, 'apps', 'laqta')
@@ -79,7 +81,7 @@ oos_state = state.setdefault('oos', {})
 man = json.load(open(os.path.join(UP, 'manifest.json'), encoding='utf-8'))
 cand = []
 for c in man['chunks']:
-    for r in json.load(open(os.path.join(UP, c['f']), encoding='utf-8')):
+    for r in jsonbr.load(os.path.join(UP, c['f'])):
         if r.get('s') != 'amazon':
             continue
         last = max(epoch(r.get('v')), epoch(seen.get(r['id'])))

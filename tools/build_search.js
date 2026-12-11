@@ -4,6 +4,13 @@ const {norm}=require('./search_core.js');
 const UP=process.env.LAQTA_UP||'/downloads/deals/up';
 const DSD=process.env.LAQTA_DSC||(UP+'/dsc');
 const man=JSON.parse(fs.readFileSync(UP+'/manifest.json','utf8'));
+// catalogue chunks and dsc shards ship brotli-packed (build input only: the app fetches
+// sb-* slices, rows.bin, pmap.json and manifest.json, never these)
+function readJsonAny(p){
+  if(fs.existsSync(p+'.br'))return JSON.parse(zlib.brotliDecompressSync(fs.readFileSync(p+'.br')).toString('utf8'));
+  if(fs.existsSync(p+'.gz'))return JSON.parse(zlib.gunzipSync(fs.readFileSync(p+'.gz')).toString('utf8'));
+  return JSON.parse(fs.readFileSync(p,'utf8'));
+}
 // dsc shards ship brotli-packed (build input only, nothing on the site fetches them)
 function readShard(n){
   const b=DSD+'/'+n;
@@ -59,7 +66,7 @@ function storeNameFromHost(h){
   return h ? String(h).replace(/^www\./,'').replace(/\.(com|net|org|eg|store|shop|co|io|me|info|online)(\.[a-z]{2})?$/i,'') : '';
 }
 (man.chunks||[]).forEach(c=>{
-  JSON.parse(fs.readFileSync(path.join(UP,c.f),'utf8')).forEach(r=>{
+  readJsonAny(path.join(UP,c.f)).forEach(r=>{
     if(r&&r.s&&r.u&&!hostByStore.has(String(r.s))){ try{ hostByStore.set(String(r.s),new URL(String(r.u)).hostname) }catch(e){} }
     if(!r||!r.id||have.has(r.id))return;
     if(r.nv)return;

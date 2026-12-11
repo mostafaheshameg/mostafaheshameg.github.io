@@ -16,6 +16,8 @@ Usage:
 """
 import json, os, sys, hashlib, collections, subprocess
 import brotli
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jsonbr
 from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -40,7 +42,7 @@ if _add:
 
 chunks = {}
 for c in man['chunks']:
-    chunks[c['f']] = json.load(open(os.path.join(CH, c['f']), encoding='utf-8'))
+    chunks[c['f']] = jsonbr.load(os.path.join(CH, c['f']))
 
 cats = {c['id'] for c in man['cats']}
 have_url, have_id = set(), set()

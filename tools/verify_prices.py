@@ -3099,7 +3099,7 @@ def main():
     chunks = {}
     rows = {}
     for c in man['chunks']:
-        d = json.load(open(os.path.join(CH, c['f']), encoding='utf-8'))
+        d = jsonbr.load(os.path.join(CH, c['f']))
         chunks[c['f']] = d
         for r in d:
             rows[r['id']] = (c['f'], r)
@@ -4463,8 +4463,7 @@ def main():
     touched |= incoming_files
     touched |= stray_files
     for fn in touched:
-        json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
-                  ensure_ascii=False, separators=(',', ':'))
+        jsonbr.dump(os.path.join(CH, fn), chunks[fn])
     # the small id -> shard files the product page reads, rebuilt with the shards they describe
     lite_b, lite_k = write_index_lite(chunks, CH)
     man['counts']['lite'] = {'ids': sum(lite_b.values()), 'shards': lite_k, 'buckets': lite_b}
@@ -4575,8 +4574,7 @@ def main():
         # the chunk files were written before the counters ran, so the rows that just got their
         # age stamped are written once more here; only amazon chunks ever land in this set
         for fn in sorted(amz_touched):
-            json.dump(chunks[fn], open(os.path.join(CH, fn), 'w', encoding='utf-8'),
-                      ensure_ascii=False, separators=(',', ':'))
+            jsonbr.dump(os.path.join(CH, fn), chunks[fn])
         print('amazon rows stamped with price age:', len(amz_touched), 'chunk files')
     man['total'] = total
     # the app shows this string as Cairo time; the runner is UTC, so build it from UTC+2

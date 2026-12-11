@@ -10,6 +10,8 @@ usage: python3 tools/mkog.py [--chunks apps/laqta/chunks] [--out apps/laqta/og.j
 prints one JSON line: {"offers":…,"stores":…,"maxPct":…,"bytes":…,"md5":…}
 """
 import argparse, hashlib, json, os, re, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jsonbr
 from PIL import Image
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +39,7 @@ def max_pct(chunks):
     man = json.load(open(os.path.join(chunks, 'manifest.json'), encoding='utf-8'))
     best = 0
     for e in man['chunks']:
-        for r in json.load(open(os.path.join(chunks, e['f']), encoding='utf-8')):
+        for r in jsonbr.load(os.path.join(chunks, e['f'])):
             if r.get('c') == 'other' or r.get('price_unverified'):
                 continue
             p, o = r.get('p'), r.get('o')

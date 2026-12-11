@@ -23,7 +23,11 @@ CH = os.path.join(BASE, 'chunks')
 
 
 def rows_of(path):
-    """dsc shards ship brotli-packed (.json.br); gz and plain json still work."""
+    """dsc shards and catalogue chunks ship brotli-packed (.json.br); gz and plain still work."""
+    for _suf in ('.br', '.gz'):
+        if not os.path.exists(path) and os.path.exists(path + _suf):
+            path = path + _suf
+            break
     if path.endswith('.br'):
         return json.loads(brotli.decompress(open(path, 'rb').read()).decode('utf-8'))
     if path.endswith('.gz'):
@@ -53,6 +57,10 @@ def main():
     chunk_rows = 0
     for e in man.get('chunks', []):
         p = os.path.join(CH, e['f'])
+        for _suf in ('.br', '.gz'):
+            if not os.path.exists(p) and os.path.exists(p + _suf):
+                p = p + _suf
+                break
         if not os.path.exists(p):
             errs.append('chunk file missing: %s' % e['f'])
             continue
@@ -76,6 +84,15 @@ def main():
             if r.get('p') is None:
                 errs.append('%s: row %s lost its price' % (e['f'], r['id']))
                 break
+
+    # 1b. a chunk must not exist in two forms: a plain file next to a packed one shadows it,
+    # so a rewrite could land in the plain file while every reader still sees the old .br
+    both = []
+    for fn in os.listdir(CH):
+        if fn.endswith('.json') and os.path.exists(os.path.join(CH, fn + '.br')):
+            both.append(fn)
+    if both:
+        errs.append('chunk exists both plain and packed (%d): %s' % (len(both), both[:3]))
 
     # 2. dsc
     dsc_rows = 0
