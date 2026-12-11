@@ -55,7 +55,7 @@ function regSearch(id){
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
-stores.forEach(s=>man.counts.storeDiscShards[s].forEach(n=>{
+stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
   readShard(n).forEach(r=>{if(!r.nv)deals.push(r);});
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
@@ -99,6 +99,18 @@ console.log('plain rows added',plainAdded);
   const add=Array.from(extra).sort();
   add.forEach(s=>stores.push(s));
   if(add.length)console.log('stores appended',add.join(','));
+  /* a store id that no row carries any more (merged away, or a crawl that used a fragment of
+     the domain) must not reach the index: pmap.stores, the store filter and the directory all
+     read this array, and a dead id in it put the same shop in the strip twice. */
+  const rowStores=new Set(Object.keys(man.counts.store||{}));
+  if(rowStores.size){
+    const gone=stores.filter(s=>!rowStores.has(String(s)));
+    if(gone.length){
+      console.log('stores dropped (no rows this round):', gone.join(','));
+      const kept=stores.filter(s=>rowStores.has(String(s)));
+      stores.length=0; kept.forEach(s=>stores.push(s));
+    }
+  }
 })();
 const sIdx={};stores.forEach((s,i)=>sIdx[s]=i);
 const AUD_CODE={men:0,women:1,kids:2};
@@ -439,7 +451,11 @@ if(process.argv.includes('--write')){
        a previous run already knew is kept. */
     const prevStores=Array.isArray(man.stores)?man.stores:[];
     const prevById=new Map(prevStores.map(x=>[String(x.id),x]));
-    man.stores=stores.map((s,idx)=>{
+    /* the directory the app's strip and filters read lists the stores the shards actually
+       hold this round: a merged-away id has no rows left, and carrying it in from the
+       previous manifest put the same shop in the strip twice. */
+    const rowStores=new Set(Object.keys(man.counts.store||{}));
+    man.stores=stores.filter(s=>!rowStores.size||rowStores.has(String(s))).map((s,idx)=>{
       const o=prevById.get(String(s))||{};
       /* a store with no real name shows a readable placeholder, never its id and never a
          host: the host labels («zandesigneg») read like broken data on screen. the real
@@ -463,7 +479,10 @@ if(process.argv.includes('--write')){
       const desc=String((storeReg[String(s)]||{}).desc_ar||'').trim();
       return {id:s,n:nm,sn:nm,desc:desc,srch:regSearch(s)||nm,u:o.u||storeLinks[String(s)]||'',c:o.c||'#334155',count:storeCount[s]||0};
     });
-    man.total=deals.length;
+    /* `total` is the number of rows the chunk files hold, written by verify_prices from the rows
+       themselves. The index row count is a different number (a few rows are out of stock and
+       never reach the index) and is recorded in counts.indexRows; writing it over total made
+       the manifest's total disagree with the sum of its own chunks. */
     /* three different counts were being read as one number: the rows the chunk files hold
        (a few are out of stock and never reach the index), the rows the index can show, and
        the slots the index addresses (live rows plus the tombstones of removed ones). Write

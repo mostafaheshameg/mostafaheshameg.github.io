@@ -25,10 +25,14 @@
 */
 import fs from 'fs';
 import crypto from 'crypto';
+import path from 'path';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const root = opt('root'), engine = opt('engine'), out = opt('out'), only = opt('only');
+/* the id list and round this file was built on: verify_prices hands both in and refuses to
+   publish when the echo disagrees with the index it just wrote */
+const idmd5 = opt('idmd5', ''), round = opt('round', '');
 if (!root || !engine || !out) {
   console.error('usage: mkacc.mjs --root <chunks dir|url> --engine <search.js> --out <acc.bin> [--only w1,w2]');
   process.exit(2);
@@ -69,16 +73,23 @@ const rows = pm.rows | 0;
 const bits = new Uint8Array(Math.ceil(rows / 8));
 const pend = () => Object.values(api.Sh.pend || {}).filter(Boolean).length;
 const words = only ? only.split(',').map(s => s.trim()).filter(Boolean) : api.QACCW.slice();
-const empty = [], stuck = [];
+const empty = [], stuck = [], gone = [], broken = [];
 
 for (const w of words) {
   let al = null;
   for (let i = 0; i < 800; i++) { al = api.ShWord(api.j(w)); if (al !== null && pend() === 0) break; await sleep(10); }
   if (al === null) { stuck.push(w); continue; }
-  if (!al.length) { empty.push(w); continue; }
+  /* a word no row carries has no postings: it is not part of this round's list at all */
+  if (!al.length) { gone.push(w); continue; }
   for (const x of al) { const r = (x / 3) | 0; if (r < rows) bits[r >> 3] |= (1 << (r & 7)); }
 }
-if (stuck.length) { console.error('words never resolved (missing shard?):', stuck.join(',')); process.exit(1); }
+/* the word list is built from the rows this round holds, not inherited from a round that still
+   had them: a word no remaining row carries has no shard, and keeping it leaves the engine
+   probing a dead word. A word the index DOES hold and still cannot resolve is a broken shard,
+   and that stays fatal. */
+for (const w of stuck) { const c = api.Sh.words && api.Sh.words[api.j(w)]; (c && c.length ? broken : gone).push(w); }
+if (broken.length) { console.error('words never resolved (missing shard?):', broken.join(',')); process.exit(1); }
+if (gone.length) console.error('words dropped (no row carries them this round):', gone.join(','));
 
 let accRows = 0;
 for (let i = 0; i < bits.length; i++) { let b = bits[i]; while (b) { accRows += b & 1; b >>= 1; } }
@@ -87,7 +98,14 @@ hdr.write('LQC1', 0, 'ascii');
 hdr.writeUInt32LE(rows, 4);
 const body = Buffer.concat([hdr, Buffer.from(bits)]);
 fs.writeFileSync(out, body);
-console.log(JSON.stringify({
+const status = {
   rows, accRows, pct: (accRows / rows * 100).toFixed(1) + '%', bytes: body.length,
-  md5: crypto.createHash('md5').update(body).digest('hex'), words: words.length, empty
-}));
+  md5: crypto.createHash('md5').update(body).digest('hex'), words: words.length - gone.length, empty,
+  idMd5: idmd5, round: round === '' ? 0 : parseInt(round, 10)
+};
+/* the sidecar carries the same facts next to the file, so a round can read back what the acc
+   was built on without parsing the binary */
+try {
+  fs.writeFileSync(path.join(path.dirname(out), 'acc.json'), JSON.stringify(status) + '\n');
+} catch (e) { console.error('acc.json sidecar not written:', e.message); }
+console.log(JSON.stringify(status));

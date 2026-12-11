@@ -102,6 +102,12 @@ if STALE_ALL_DAYS > 0:
 # el72ha) is not a price read from the store itself, so it does not keep an amazon row in the
 # catalogue either: every amazon row leaves, whichever src it carries.
 BLOCKED_STORES = ('amazon',)
+# store ids that were merged into another id (the domain had two entries, or a crawl used a
+# fragment of the domain as the id). No row may carry one of these: a surviving row would put
+# the store back in the list and the app would show the same shop twice.
+RETIRED_STORES = ('alshar', 'andia', 'anu', 'ar', 'ase', 'ave', 'clara',
+                  'com', 'dream2', 'eg', 'glo', 'inyour', 'jws', 'kaz',
+                  'lif', 'lit', 'shop')
 # the aggregators permitted to carry an amazon row: each publishes an amazon.eg link and the
 # price it advertises, so its rows come in marked price_unverified and show «سعر معلن»
 AGG_SRCS = ('forsadeals', 'el72ha')
@@ -2279,6 +2285,44 @@ def relocate_stray(man, chunks, rows):
     return files, moved
 
 
+def dedupe_ids(man, chunks, rows):
+    """One id, one row.
+
+    The same product can sit in two shard files: a store id that changed (andia -> andiam,
+    lit -> little) is crawled again under the new id while the old rows stay behind, and a
+    shard written twice carries two copies of one id. `rows` is keyed by id, so only one copy
+    is visible to every count - but the other copy still ships inside its shard file, which is
+    how the manifest total and the sum of the shard counts drift apart. The copy `rows` does
+    not point at is dropped here, keeping the one whose v is newest, and its file is marked so
+    the shard is rewritten without it. Nothing is removed from the catalogue: the id keeps one
+    row, and a product that only ever had one copy is not touched.
+    """
+    files = set()
+    dropped = 0
+    # pass 1: the winner for an id is the copy whose v is newest
+    for fn_ in list(chunks):
+        for r_ in chunks[fn_]:
+            rid_ = r_.get('id')
+            w_ = rows.get(rid_)
+            if w_ is None:
+                rows[rid_] = (fn_, r_)
+                continue
+            if w_[1] is r_:
+                continue
+            t_new = parse_ts(r_.get('v'))
+            t_cur = parse_ts(w_[1].get('v'))
+            if t_new is not None and (t_cur is None or t_new > t_cur):
+                rows[rid_] = (fn_, r_)
+    # pass 2: every copy that is not the winner leaves its file
+    for fn_ in list(chunks):
+        keep = [r_ for r_ in chunks[fn_] if rows.get(r_.get('id'), (None, None))[1] is r_]
+        if len(keep) != len(chunks[fn_]):
+            dropped += len(chunks[fn_]) - len(keep)
+            chunks[fn_] = keep
+            files.add(fn_)
+    return files, dropped
+
+
 def ingest_incoming(man, chunks, rows):
     """Rows another reader produced for us land in apps/laqta/incoming/*.json.
 
@@ -2995,7 +3039,8 @@ def history_round(chunks, rebased=None):
 
 
 
-def publish_guard(prev_total, prev_stores, new_total, new_stores, processed_stores, elapsed):
+def publish_guard(prev_total, prev_stores, new_total, new_stores, processed_stores, elapsed,
+                  declared_shrink=None, sum_n=None, store_ids=None):
     """Return the reasons this round must not publish, or [] when it looks like a real round.
 
     A price round that reads a slice of the catalogue and publishes anyway is worse than a
@@ -3017,7 +3062,23 @@ def publish_guard(prev_total, prev_stores, new_total, new_stores, processed_stor
         if processed_stores is not None and len(new_stores) and processed_stores < len(new_stores) * 0.90:
             out.append('only %d of %d stores were read' % (processed_stores, len(new_stores)))
     if prev_total and elapsed is not None and elapsed < 300 and new_total < prev_total:
-        out.append('round finished in %.0fs and lost rows' % elapsed)
+        # a shrink that was declared in the manifest before the round (shrink:{rows,reason}) is
+        # the one case a fast round may end with fewer rows: the operator said how many rows are
+        # going and why. Anything bigger than the declared number is still refused.
+        drop = prev_total - new_total
+        if declared_shrink and drop <= declared_shrink:
+            print('declared shrink: %d rows gone, %d declared' % (drop, declared_shrink))
+        else:
+            out.append('round finished in %.0fs and lost rows (%d gone, %s declared)'
+                       % (elapsed, drop, declared_shrink or 'none'))
+    # two invariants that must hold in every manifest, not just this round: the total is the sum
+    # of the chunk counts it ships, and a merged-away store id never comes back in the list
+    if sum_n is not None and new_total is not None and new_total != sum_n:
+        out.append('total %s != sum of chunk counts %s' % (new_total, sum_n))
+    if store_ids:
+        bad = sorted(set(store_ids) & set(RETIRED_STORES))
+        if bad:
+            out.append('retired store ids in the store list: %s' % ','.join(bad))
     return out
 
 
@@ -3025,7 +3086,7 @@ class IndexTreeError(RuntimeError):
     """the id -> row tree could not be built from the index this round wrote."""
 
 
-def build_id_tree(env):
+def build_id_tree(env, round_no=0):
     """Regenerate apps/laqta/chunks/p from the slots.txt the index just wrote.
 
     The tree maps a product id to its index row, so it is only valid for the catalogue rows.bin
@@ -3057,13 +3118,27 @@ def build_id_tree(env):
     if not idx_rows or tree_rows != idx_rows:
         raise IndexTreeError('id tree built on %s rows, index has %s' % (tree_rows, idx_rows))
     print('id tree rows %d = index rows %d' % (tree_rows, idx_rows))
+    # the id list the index was built from, in index order. acc.bin marks row positions, so it
+    # is only valid for this list: its md5 is handed to mkacc.mjs, echoed back, and compared
+    # with what the index really holds before anything is published.
+    try:
+        with open(slots, encoding='utf-8') as f:
+            _acc_ids = [ln.strip() for ln in f if ln.strip()]
+    except Exception as e:
+        raise IndexTreeError('cannot read the index id list back: %s' % e)
+    acc_ids_md5 = hashlib.md5('\n'.join(_acc_ids).encode('utf-8')).hexdigest()
+    if len(_acc_ids) != idx_rows:
+        # not a gate: slots.txt is the index's own file and its shape is the index builder's
+        # business. The gate below is the md5 the acc echoes back, which needs no format guess.
+        print('note: index id list has %d lines, pmap has %d rows' % (len(_acc_ids), idx_rows))
     # acc.bin: the accessory bitset the engine reads for device queries. Same rule as the tree -
     # built from the rows this round wrote, and its word list comes from the shipped search.js,
     # so a word that lost its shard exits 1 instead of writing a file that says "no rows".
     try:
         ar = subprocess.run(['node', os.path.join(ROOT, 'tools', 'mkacc.mjs'),
                              '--root', ch, '--engine', os.path.join(APP, 'search.js'),
-                             '--out', os.path.join(ch, 'mp', 'acc.bin')],
+                             '--out', os.path.join(ch, 'mp', 'acc.bin'),
+                             '--idmd5', acc_ids_md5, '--round', str(round_no)],
                             capture_output=True, text=True, timeout=INDEX_TIMEOUT_S, env=env)
     except Exception as e:
         raise IndexTreeError('mkacc.mjs did not run: %s' % e)
@@ -3079,20 +3154,35 @@ def build_id_tree(env):
     if int(st.get('rows') or 0) != idx_rows:
         raise IndexTreeError('acc.bin built on %s rows, index has %s'
                              % (st.get('rows'), idx_rows))
+    if str(st.get('idMd5') or '') != acc_ids_md5:
+        raise IndexTreeError('acc.bin was built on another id list (acc %s, index %s)'
+                             % (st.get('idMd5'), acc_ids_md5))
+    if int(st.get('round') or -1) != int(round_no):
+        raise IndexTreeError('acc.bin says round %s, this round is %s'
+                             % (st.get('round'), round_no))
     if st.get('empty'):
         raise IndexTreeError('acc.bin: words with no shard: %s' % st.get('empty'))
     if not int(st.get('accRows') or 0):
         raise IndexTreeError('acc.bin marked no rows')
-    print('acc rows %s (%s) words %s md5 %s' % (st.get('accRows'), st.get('pct'),
-                                                st.get('words'), st.get('md5')))
-    return True
+    print('acc rows %s (%s) words %s md5 %s ids md5 %s round %s'
+          % (st.get('accRows'), st.get('pct'), st.get('words'), st.get('md5'),
+             acc_ids_md5, round_no))
+    return {'rows': int(st.get('rows') or 0), 'accRows': int(st.get('accRows') or 0),
+            'md5': st.get('md5'), 'idMd5': acc_ids_md5, 'round': int(round_no),
+            'words': st.get('words')}
 
 
 def main():
     man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
+    # the round number: one more than the manifest we are replacing. It is stamped into the
+    # manifest and into the acc sidecar so an acc built by another round can be told apart
+    # from this one even when its row count happens to match.
+    man['round'] = int(man.get('round') or 0) + 1
     # what the live manifest says before this round touches anything: the publish gate
     # below refuses a result that looks like a slice of the catalogue instead of all of it
     _prev_total = man.get('total') or 0
+    # a round that is meant to lose rows says so here before it runs: shrink:{rows:N,reason:'…'}
+    _declared_shrink = int((man.get('shrink') or {}).get('rows') or 0)
     _prev_stores = {x['id'] for x in (man.get('stores') or [])
                     if isinstance(x, dict) and x.get('id')}
     _round_t0 = time.time()
@@ -3172,6 +3262,21 @@ def main():
     if stray_moved:
         print('category shards repaired: %d rows moved across %d files'
               % (stray_moved, len(stray_files)))
+    # a row a shard file ships but `rows` does not point at is invisible to every count while
+    # still being published: drop it so the shard total and the manifest total agree
+    dupe_files, dupe_dropped = dedupe_ids(man, chunks, rows)
+    if dupe_dropped:
+        print('duplicate rows dropped: %d across %d files' % (dupe_dropped, len(dupe_files)))
+    # a merged-away store id must not survive on a row: if one does, the store comes back in the
+    # list and the phone shows the same shop twice. Fail the round here rather than publish it.
+    _retired = {}
+    for _rid, (_fn, _r) in rows.items():
+        _s_ = str(_r.get('s') or '')
+        if _s_ in RETIRED_STORES:
+            _retired.setdefault(_s_, []).append(_rid)
+    if _retired:
+        raise RuntimeError('retired store ids still on rows: %s'
+                           % {k: len(v) for k, v in sorted(_retired.items())})
     loaded = len(rows)
     # a code-gated price is not a price anyone sees: rows of a store in PROMO_CODES move their
     # code price into promo_price and keep the store's normal price in p, with no discount claim
@@ -4150,7 +4255,10 @@ def main():
             # built from an older catalogue sends a product link to the wrong row, so this is not
             # a deferral: if it cannot be built on the rows this round wrote, the round fails and
             # nothing is published.
-            return build_id_tree(env2)
+            _acc_ = build_id_tree(env2, man.get('round') or 0)
+            if isinstance(_acc_, dict):
+                man['acc'] = _acc_
+            return _acc_
         except IndexTreeError:
             raise
         except Exception as e:
@@ -4462,6 +4570,7 @@ def main():
     touched |= lv_touched
     touched |= incoming_files
     touched |= stray_files
+    touched |= dupe_files
     for fn in touched:
         jsonbr.dump(os.path.join(CH, fn), chunks[fn])
     # the small id -> shard files the product page reads, rebuilt with the shards they describe
@@ -4830,6 +4939,7 @@ def main():
              'joryko': ('JORYKO', 'https://joryko.com', '#9a871d'),
              'juveni': ('Blanks', 'https://juvenileblanks.com', '#1d899a'),
              'jwanas': ('Jwana', 'https://jwanastore.com', '#9a1d65'),
+             'dockland': ('Dockland', 'https://ar.dockland.com.eg', '#1d5f9a'),
              'jws': ('Jws', 'https://jwshops.com', '#409a1d'),
              'kafwea': ('KAF WEAR', 'https://kafwear.com', '#1f1d9a'),
              'kaiaeg': ('Homepage', 'https://kaiaeg.com', '#9a431d'),
@@ -5292,7 +5402,10 @@ def main():
     # nothing is written over the live manifest until the round proves it read the catalogue
     _new_stores = {x['id'] for x in (man.get('stores') or []) if isinstance(x, dict) and x.get('id')}
     _problems = publish_guard(_prev_total, _prev_stores, man['total'], _new_stores,
-                              len(store_rows), time.time() - _round_t0)
+                              len(store_rows), time.time() - _round_t0,
+                              declared_shrink=_declared_shrink,
+                              sum_n=sum(c['n'] for c in man['chunks']),
+                              store_ids=_new_stores)
     if _problems:
         try:
             json.dump(man, open(os.path.join(CH, 'manifest.rejected.json'), 'w', encoding='utf-8'),
@@ -5312,6 +5425,7 @@ def main():
     except Exception as _e:
         print('could not keep manifest.prev.json:', _e)
 
+    man.pop('shrink', None)          # the declaration covers one round, never the next
     json.dump(man, open(os.path.join(CH, 'manifest.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     dump_boot(man)
