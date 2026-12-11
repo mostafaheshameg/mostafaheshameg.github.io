@@ -67,7 +67,7 @@ stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
      the manifest's store count merges them: the store page asked for card pages that only
      existed under the other id. The row's own store id is the one that must be canonical, so
      the alias is applied here and slots, card pages and counts all speak the same id. */
-  readShard(n).forEach(r=>{ if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(r); });
+  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(r); });
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
@@ -87,6 +87,7 @@ function storeNameFromHost(h){
 (man.chunks||[]).forEach(c=>{
   readJsonAny(path.join(UP,c.f)).forEach(r=>{
     if(r&&CANON[r.s]) r.s=CANON[r.s];
+    if(r&&(r.av===0||r.av===false)) return;
     if(r&&r.s&&r.u&&!hostByStore.has(String(r.s))){ try{ hostByStore.set(String(r.s),new URL(String(r.u)).hostname) }catch(e){} }
     if(!r||!r.id||have.has(r.id))return;
     if(String(r.ty||'')==='bank')return;
