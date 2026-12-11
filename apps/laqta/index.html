@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1719">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1741">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1719">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1741">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -593,7 +593,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e1719"></script>
+<script src="search.js?v=20261211e1741"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -844,14 +844,12 @@ function runBrowse(){
          row at all: a 4000-id window meant sixty-seven batches of sixty, each one waiting out its
          guard, and the chip sat on «بنجهّز العدّ…» for minutes. Keep the window small enough that
          every batch is spent in seconds, and let the walk stop when the screen holds forty. */
-      const take = Math.min(span + 120, 900);
-      const runs = Math.min(6, Math.max(1, Math.ceil(take / 150)));
-      const per = Math.ceil(take / runs);
+      /* the walk is bounded by cards collected, not by ids spent: it stops when forty cards are
+         on the screen or the section has no more ids, with eight seconds as the safety net so a
+         section of dead ids shows what it has instead of hanging on «بنجهّز العدّ…» */
+      const deadline = Date.now() + 8000;
       const walk = [];
-      for (let r = 0; r < runs; r++) {
-        const s0 = i0 + Math.floor(r * span / runs);
-        for (let k = 0; k < per; k++) { const id = slots[s0 + k]; if (id != null) walk.push(id); }
-      }
+      for (let i = i0; i < slots.length && walk.length < 6000; i++) { const id = slots[i]; if (id != null) walk.push(id); }
       brSlots = walk;
       if (!walk.length) { brBusy = true; bandBusy = true; render(); if (brTries++ < 40) { setTimeout(() => runBrowse(), 300); } return; }
       /* one LQ.load for the whole walk resolves nothing: the row loader gives up on a batch
@@ -884,13 +882,13 @@ function runBrowse(){
           /* a batch that comes back empty is a cold row table, not an empty band: asking for the
              same ids once more is exactly what «عرض المزيد» did, and it is why the second tap
              filled the grid while the first one left it blank with «٠ من ٢٢٬٦٦٧» on the counter */
-          if (!got && dryTries < 4) { dryTries++; brBusy = true; bandBusy = true; render(); setTimeout(() => takeMore(from), 350); return; }
+          if (!got && dryTries < 4 && Date.now() < deadline) { dryTries++; brBusy = true; bandBusy = true; render(); setTimeout(() => takeMore(from), 350); return; }
           dryTries = 0;
           /* the loader answers before every id in the batch is readable — asking for three
              sports rows returned one price and two nulls — so a batch is not sixty cards and a
              fixed number of ids is not a screenful. Walk the whole window until forty cards are
              up; the window is what bounds the work, not a count of ids spent. */
-          const more = picked.length < 40 && from + 60 < brSlots.length;
+          const more = picked.length < 40 && from + 60 < brSlots.length && Date.now() < deadline;
           /* while the walk is still going the screen says it is preparing, never «مفيش حاجة» */
           brBusy = more; bandBusy = more;
           render();
@@ -3140,7 +3138,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1719"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1741"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
