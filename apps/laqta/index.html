@@ -742,6 +742,16 @@ function readStorePref(){
 }
 let activeStore = readStorePref();
 try { checkStoreParam(); } catch (e) { console.error('laqta: store param', e); }
+/* a search the page can be opened on: /apps/laqta/?q=ايفون. It gives the static pages a link
+   that lands on real results, and it gives the publish gate a way to run the search paths
+   without a browser driver. */
+try {
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) setTimeout(() => {
+    const inp = document.getElementById('q');
+    if (inp) { inp.value = q0; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  }, 60);
+} catch (e) {}
 function paintStores(){
   storebar.innerHTML =
     '<button class="pill' + (activeStore === 'all' ? ' on' : '') + '" data-store="all">كل المتاجر<span class="n">' + money(TOTAL) + '</span></button>' +

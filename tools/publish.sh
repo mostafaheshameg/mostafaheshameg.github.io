@@ -21,3 +21,6 @@ python3 tools/bump_tag.py
 python3 tools/bump_sw.py
 python3 tools/check_catalog.py > /tmp/check.log 2>&1 || { cat /tmp/check.log; echo "REFUSED — not pushing"; exit 1; }
 tail -3 /tmp/check.log
+# the gate: the real page in a real browser, because a script that parses can still throw on the
+# first render. Six screens, 40 cards each, zero console errors. A failure stops the round here.
+node tools/gate.mjs || { echo "REFUSED — the gate failed, not pushing"; exit 1; }
