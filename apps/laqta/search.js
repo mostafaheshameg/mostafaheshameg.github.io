@@ -1227,6 +1227,9 @@ var LQ = {
   root: function(r){ zn = r; },
   init: function(){ try{ ShInit(); }catch(e){} return !!(Sh.ready||Sh.loading); },
   ready: function(){ return !!Sh.ready; },
+  /* the row table is what a store browse reads before it can show a card: a page that asks
+     before it lands gets nothing back and must wait for this, not guess from an empty answer */
+  rowsReady: function(){ return !!(Sh.rb); },
   state: function(){ var mw=0,kw; try{ for(kw in (Sh.miss||{})) mw++; }catch(e){} return {ready:!!Sh.ready, loading:!!Sh.loading, fail:!!Sh.fail, tries:Sh.tries||0, fails:Sh.fails||0, missWords:mw}; },
   search: function(q, mode, store){ try{ return ShQ(q, mode||'', store); }catch(e){ return null; } },
   plan: function(){ return Sh.plan || null; },
