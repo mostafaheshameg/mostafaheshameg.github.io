@@ -693,6 +693,12 @@ function checkStoreParam(){
     if ((STORES || []).some(s => s.id === fromUrl)) return;
     try { localStorage.removeItem('laqta.store'); } catch (e) { console.error('laqta: store pref', e); }
     activeStore = 'all';
+    /* the toast lasts three seconds and the URL kept saying ?store=kenzae, so a reload put the
+       whole catalogue back under a shop that does not exist. Drop the param with the toast. */
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has('store')) { u.searchParams.delete('store'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
+    } catch (e) {}
     noteLine('المتجر ده مش موجود — بنعرض كل المتاجر');
   } catch (e) { console.error('laqta: checkStoreParam', e); }
 }
@@ -749,6 +755,8 @@ const SORTMODE = {save:'save', disc:'pct', cheap:'cheap', high:'exp', value:''};
 /* a category or a store is a browse, not a text search: read every row of it from the
    same record table the engine uses, then load the first cards */
 let brItems = [], brSlots = [], brTotal = 0, brBusy = false, brKey = '', brTries = 0, engineFailed = false;
+/* one direct read per browse key: the fallback below must not reload the shop on every render */
+const storeFallback = Object.create(null);
 /* a section must not look like one shop: inside a category, walk the slot list with a stride
    so the first cards come from different stores instead of 25 Defacto rows in a row */
 function stride(slots, cap){
@@ -2056,6 +2064,28 @@ function render(){
       (activeCat === 'all' || it.c === activeCat) &&
       (activeStore === 'all' || it.s === activeStore)
     ));
+    /* the shop's own rows are the source of truth: when the walk comes back with nothing while
+       the store holds thousands (kenzz: 10,457 rows, no discounts), read the shop's slot list
+       and draw it directly instead of telling the reader the shop is empty */
+    if (!list.length && !brBusy && !query) {
+      try {
+        const sl = (window.LQ && LQ.store) ? (LQ.store(activeStore, '') || []) : [];
+        if (sl.length) {
+          brTotal = sl.length;
+          if (brSlots.length !== sl.length) brSlots = sl;
+          if (!storeFallback[key]) {
+            storeFallback[key] = 1;
+            const first = sl.slice(0, 60);
+            LQ.load(first, () => {
+              const got = [];
+              for (let i = 0; i < first.length; i++) { const d = LQ.deal(first[i]); if (d) got.push(toCard(d)); }
+              if (got.length) { brItems = got; render(); }
+            });
+          }
+        }
+      } catch (e) {}
+    }
+    try { window.__lqStoreDebug = { key, brKey, store: activeStore, items: brItems.length, slots: brSlots.length, total: brTotal, busy: brBusy, list: list.length, firstS: brItems[0] && brItems[0].s }; } catch (e) {}
   } else {
     list = applySort(DATA.items.filter(it => true));
     /* the home grid reads its own prices: the grocery bands (حتى ٥٠ · ٥٠–١٥٠) belong to food */
