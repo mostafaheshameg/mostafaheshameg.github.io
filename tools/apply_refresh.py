@@ -77,8 +77,14 @@ def merge(rows):
 
 touched_ids = set()
 files_changed = 0
-for f in sorted(glob.glob(os.path.join(CH, 'c-*.json'))):
-    rows = json.load(open(f, encoding='utf-8'))
+# the chunks ship brotli-packed (c-*.json.br): a plain-only glob matched nothing and a whole
+# refresh round was written to dsc alone while the catalogue kept the old price
+for f in sorted(glob.glob(os.path.join(CH, 'c-*.json')) + glob.glob(os.path.join(CH, 'c-*.json.br'))):
+    packed = f.endswith('.br')
+    if packed:
+        rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
+    else:
+        rows = json.load(open(f, encoding='utf-8'))
     hit = sum(1 for r in rows if isinstance(r, dict) and r.get('id') in patch)
     if not hit:
         continue
@@ -86,8 +92,11 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json'))):
     if n:
         files_changed += 1
         if not DRY:
-            with open(f, 'w', encoding='utf-8') as fh:
-                json.dump(rows, fh, ensure_ascii=False, separators=(',', ':'))
+            blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+            if packed:
+                open(f, 'wb').write(brotli.compress(blob, quality=9, lgwin=24))
+            else:
+                open(f, 'w', encoding='utf-8').write(blob.decode('utf-8'))
     print('  %s rows %d changed %d' % (os.path.basename(f), hit, n))
 
 dsc_changed = 0
