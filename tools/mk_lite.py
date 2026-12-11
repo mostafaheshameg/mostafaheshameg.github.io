@@ -28,6 +28,61 @@ lite = {
 out_man = os.path.join(CH, 'manifest-lite.json')
 json.dump(lite, open(out_man, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
+# --- band counts, computed here so the page never has to count at tap time ---------------
+# The chips are the quintile edges of a section's prices, rounded the same way the page rounds
+# them (niceEdge). Counting how many rows sit in each band takes one pass over the catalogue and
+# saves the page a 48-request binary search on every tap.
+import glob, brotli
+
+def nice_edge(v):
+    if not (v > 0):
+        return 0
+    if v < 100:
+        return int(-(-v // 10) * 10)
+    if v < 1000:
+        return int(-(-v // 50) * 50)
+    if v < 10000:
+        return int(-(-v // 500) * 500)
+    return int(-(-v // 5000) * 5000)
+
+by_cat = {}
+for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br'))):
+    try:
+        rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
+    except Exception:
+        continue
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        c = r.get('c')
+        p = r.get('p')
+        if not c or not isinstance(p, (int, float)) or p <= 0:
+            continue
+        by_cat.setdefault(c, []).append(float(p))
+
+bands = {}
+for c, ps in by_cat.items():
+    ps.sort()
+    n = len(ps)
+    if n < 200:
+        continue
+    q = lambda f: ps[min(n - 1, max(0, int(round((n - 1) * f))))]
+    edges = sorted(set(nice_edge(q(f)) for f in (0.2, 0.4, 0.6, 0.8)))
+    edges = [e for e in edges if e > 0]
+    if len(edges) < 2:
+        continue
+    counts = []
+    prev = 0
+    for e in edges:
+        counts.append(sum(1 for v in ps if prev <= v < e))
+        prev = e
+    counts.append(sum(1 for v in ps if v >= prev))
+    bands[c] = {'edges': edges, 'counts': counts}
+lite['bands'] = bands
+# the manifest was already written above, before the bands existed: write it again with them
+json.dump(lite, open(out_man, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('bands:', ', '.join('%s %d bands %s' % (c, len(bands[c]['edges']) + 1, bands[c]['counts']) for c in sorted(bands))[:300])
+
 feed = json.load(open(os.path.join(APP, 'feed.json'), encoding='utf-8'))
 items = (feed.get('items') or [])[:240]
 fl = {'updated': feed.get('updated'), 'total': feed.get('total'), 'items': items}
