@@ -135,10 +135,10 @@ const match=Object.create(null);
 // only rewrites the shards and card pages of the rows that actually changed.
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
 const slotIds=[],slotStore=[],slotMap=new Map();
-try{fs.readFileSync(SLOT_FILE,'utf8').split('\n').forEach(line=>{if(!line)return;const t=line.indexOf('\t');const id=t<0?line:line.slice(0,t),st=t<0?'':line.slice(t+1);slotMap.set(id,slotIds.length);slotIds.push(id);slotStore.push(st);});}catch(e){}
+try{fs.readFileSync(SLOT_FILE,'utf8').split('\n').forEach(line=>{if(!line)return;const t=line.indexOf('\t');const id=t<0?line:line.slice(0,t);let st=t<0?'':line.slice(t+1);if(CANON[st])st=CANON[st];slotMap.set(id,slotIds.length);slotIds.push(id);slotStore.push(st);});}catch(e){}
 const newSlots=[];
 const slotOf=new Array(deals.length);
-deals.forEach((d,i)=>{let s=slotMap.get(d.id);if(s===undefined){s=slotIds.length;slotMap.set(d.id,s);slotIds.push(d.id);slotStore.push(String(d.s||''));newSlots.push(s);}slotOf[i]=s;});
+deals.forEach((d,i)=>{if(d&&CANON[d.s])d.s=CANON[d.s];let s=slotMap.get(d.id);if(s===undefined){s=slotIds.length;slotMap.set(d.id,s);slotIds.push(d.id);slotStore.push(String(d.s||''));newSlots.push(s);}slotOf[i]=s;});
 const nSlots=slotIds.length;
 console.log('slots',nSlots,'live',deals.length,'new',newSlots.length,'tombstones',nSlots-deals.length);
 const rows=new Array(nSlots);
@@ -463,8 +463,11 @@ if(process.argv.includes('--write')){
        store-filtered counter, so they are counted from the same live rows in this pass: the
        map that used to sit in the manifest was built before the last 65,048 rows and their
        287 new stores landed, so it named 921 stores and missed every new row */
+    /* the count a store shows has to be what its card pages can serve: counting `deals` gave
+       feel22 1,463 rows while only 577 owned a slot (the rest share an id that another store
+       claimed first), so the page asked for pages that were never written. Count the slots. */
     const storeCount={};
-    deals.forEach(d=>{ const s=String(d.s||''); if(s) storeCount[s]=(storeCount[s]||0)+1; });
+    slotStore.forEach(st=>{ const s=String(st||''); if(s) storeCount[s]=(storeCount[s]||0)+1; });
     man.counts.store=storeCount;
     /* the store directory (names, urls, colours, counts) is what the stores sheet and the
        filters read, and it is now rebuilt here, from the same `stores` array this pass hands to

@@ -313,7 +313,22 @@ def main():
         json.dump({'dirs': now, 'total': total}, open(base, 'w', encoding='utf-8'))
     except Exception:
         pass
+    # a store the manifest counts higher than its card pages can serve: the page asks for
+    # cp-<store>-<n>.json files that were never written and the store is cut off silently
+    # (dream2000: 6,306 rows against 54 pages, because its rows were split over two ids)
+    short = []
+    for sid, n in (man.get('counts', {}).get('store') or {}).items():
+        pages = len(glob.glob(os.path.join(CH, "mp", "cp", "cp-%s-*.json" % sid)))
+        if pages * 50 < n:
+            short.append((n - pages * 50, sid, n, pages))
+    if short:
+        short.sort(reverse=True)
+        print('\nREFUSED — %d store(s) have more rows than card pages:' % len(short), file=sys.stderr)
+        for d, sid, n, pages in short[:10]:
+            print('  %s: %d rows, %d pages (%d short)' % (sid, n, pages, d), file=sys.stderr)
+        return 1
     print('OK — every row keeps its id, store, category and price')
+    print('OK — every store fits its card pages (%d stores)' % len((man.get('counts', {}).get('store') or {})))
     return 0
 
 
