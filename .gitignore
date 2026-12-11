@@ -1,0 +1,4 @@
+apps/laqta/chunks/match-*.json
+apps/laqta/chunks/rows-*.json
+apps/laqta/match-*.json
+apps/laqta/rows-*.json
