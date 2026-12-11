@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e2051">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e2126">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e2051">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e2126">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -597,7 +597,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e2051"></script>
+<script src="search.js?v=20261211e2126"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1758,12 +1758,25 @@ function dedupe(list){
     /* two shops often list the same product under a title that only differs in a trailing
        colour or size («… sneakers» / «… sneakers - brown»), so without a model code the key
        is the first seven words of the title, not the whole of it. the price stays in the key */
-    const k = (mm ? 'm:' + mm.toUpperCase() : 't:' + title.split(' ').slice(0, 7).join(' ')) + '|' + Math.floor(it.p || 0);
-    if (seen[k]) continue;
-    seen[k] = 1;
-    out.push(it);
+    /* one card per product, at the cheapest shop: the price used to sit in the key, so the same
+       product at 1,299 in one shop and 1,225 in another was two cards and the list could show
+       the dearer one first. The key is the model code when the title carries one, else the whole
+       title; the card keeps the cheapest row and remembers the others for the product sheet */
+    const k = mm ? 'm:' + mm.toUpperCase() : 't:' + title;
+    const prev = seen[k];
+    if (!prev) { seen[k] = { row: it, offers: [it] }; out.push(k); continue; }
+    prev.offers.push(it);
+    if ((it.p || 0) < (prev.row.p || 0)) prev.row = it;
   }
-  return out;
+  return out.map(k => {
+    const g = seen[k];
+    if (g.offers.length > 1 && !(g.row.m && g.row.m.length)) {
+      g.row = Object.assign({}, g.row);
+      g.row.m = g.offers.slice().sort((x, y) => (x.p || 0) - (y.p || 0))
+        .map(o => ({ id: o.id, sn: o.sn, s: o.s, p: o.p, u: o.u }));
+    }
+    return g.row;
+  });
 }
 /* the brand the user named comes first; say where the rest stops being it */
 let EAGER_LEFT = 6;   /* the first six cards of a render load eagerly, the rest stay lazy */
@@ -3208,7 +3221,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e2051"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e2126"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
