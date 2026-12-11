@@ -4,12 +4,19 @@ const {norm}=require('./search_core.js');
 const UP=process.env.LAQTA_UP||'/downloads/deals/up';
 const DSD=process.env.LAQTA_DSC||(UP+'/dsc');
 const man=JSON.parse(fs.readFileSync(UP+'/manifest.json','utf8'));
+// dsc shards ship brotli-packed (build input only, nothing on the site fetches them)
+function readShard(n){
+  const b=DSD+'/'+n;
+  if(fs.existsSync(b+'.json.br'))return JSON.parse(zlib.brotliDecompressSync(fs.readFileSync(b+'.json.br')).toString('utf8'));
+  if(fs.existsSync(b+'.json.gz'))return JSON.parse(zlib.gunzipSync(fs.readFileSync(b+'.json.gz')).toString('utf8'));
+  return JSON.parse(fs.readFileSync(b+'.json','utf8'));
+}
 const catName={};man.cats.forEach(c=>catName[c.id]=c.n);
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
 stores.forEach(s=>man.counts.storeDiscShards[s].forEach(n=>{
-  JSON.parse(fs.readFileSync(DSD+'/'+n+'.json','utf8')).forEach(r=>{if(!r.nv)deals.push(r);});
+  readShard(n).forEach(r=>{if(!r.nv)deals.push(r);});
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
@@ -378,6 +385,16 @@ if(process.argv.includes('--write')){
     const storeCount={};
     deals.forEach(d=>{ const s=String(d.s||''); if(s) storeCount[s]=(storeCount[s]||0)+1; });
     man.counts.store=storeCount;
+    /* the store directory (names, urls, colours, counts) is what the stores sheet and the
+       filters read, and it is now rebuilt here, from the same `stores` array this pass hands to
+       pmap.stores: one list cannot name a store the other one is missing. a name, url or colour
+       a previous run already knew is kept. */
+    const prevStores=Array.isArray(man.stores)?man.stores:[];
+    const prevById=new Map(prevStores.map(x=>[String(x.id),x]));
+    man.stores=stores.map(s=>{
+      const o=prevById.get(String(s))||{};
+      return {id:s,n:o.n||s,sn:o.sn||o.n||s,u:o.u||'',c:o.c||'#334155',count:storeCount[s]||0};
+    });
     man.total=deals.length;
     /* three different counts were being read as one number: the rows the chunk files hold
        (a few are out of stock and never reach the index), the rows the index can show, and

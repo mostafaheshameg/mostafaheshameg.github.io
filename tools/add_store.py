@@ -15,6 +15,7 @@ Usage:
       --add-cat "books:كتب:📚" --rows rows.json
 """
 import json, os, sys, hashlib, collections, subprocess
+import brotli
 from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -168,12 +169,13 @@ for s_ in sorted(per_store):
     for i in range(0, len(rs), SIZE):
         name = '%s-%d' % (s_, i // SIZE)
         ids.append(name)
-        json.dump(rs[i:i + SIZE], open(os.path.join(DSC, name + '.json'), 'w', encoding='utf-8'),
-                  ensure_ascii=False, separators=(',', ':'))
+        blob = json.dumps(rs[i:i + SIZE], ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        with open(os.path.join(DSC, name + '.json.br'), 'wb') as fh:
+            fh.write(brotli.compress(blob, quality=9, lgwin=24))
     shards[s_] = ids; disc_totals[s_] = len(rs)
-keep = {n + '.json' for v in shards.values() for n in v}
+keep = {n + '.json.br' for v in shards.values() for n in v}
 for fn in os.listdir(DSC):
-    if fn.endswith('.json') and fn not in keep:
+    if fn.endswith(('.json', '.json.gz')) or (fn.endswith('.json.br') and fn not in keep):
         os.remove(os.path.join(DSC, fn))
 man['counts']['storeDiscShards'] = shards
 man['counts']['storeDiscTotal'] = disc_totals

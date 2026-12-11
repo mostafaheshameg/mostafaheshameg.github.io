@@ -15,13 +15,19 @@ Checks
 Exit 1 with the reasons on stderr when any check fails, so `check_catalog.py && git commit`
 cannot publish a broken catalogue.
 """
-import json, os, sys, collections, hashlib, struct
+import json, os, sys, collections, hashlib, struct, gzip
+import brotli
 
 BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'apps', 'laqta')
 CH = os.path.join(BASE, 'chunks')
 
 
 def rows_of(path):
+    """dsc shards ship brotli-packed (.json.br); gz and plain json still work."""
+    if path.endswith('.br'):
+        return json.loads(brotli.decompress(open(path, 'rb').read()).decode('utf-8'))
+    if path.endswith('.gz'):
+        return json.loads(gzip.decompress(open(path, 'rb').read()).decode('utf-8'))
     with open(path, encoding='utf-8') as f:
         return json.load(f)
 
@@ -62,9 +68,15 @@ def main():
 
     # 2. dsc
     dsc_rows = 0
+    dsc_seen = {}
     for fn in sorted(os.listdir(os.path.join(BASE, 'dsc'))):
-        if not fn.endswith('.json'):
+        if not (fn.endswith('.json') or fn.endswith('.json.gz') or fn.endswith('.json.br')):
             continue
+        base = fn[:-3] if fn.endswith('.gz') else (fn[:-3] if fn.endswith('.br') else fn)
+        rank = 0 if fn.endswith('.br') else (1 if fn.endswith('.gz') else 2)
+        if base not in dsc_seen or rank < dsc_seen[base][0]:
+            dsc_seen[base] = (rank, fn)
+    for base, (_r, fn) in sorted(dsc_seen.items()):
         rows = rows_of(os.path.join(BASE, 'dsc', fn))
         dsc_rows += len(rows)
         for r in rows:
@@ -111,6 +123,19 @@ def main():
             n = os.path.getsize(rows_p) // 12
             if n != pmap.get('rows'):
                 errs.append('rows.bin has %d records, pmap.rows %s' % (n, pmap.get('rows')))
+        # the store directory and the store index are written in the same pass from the same
+        # array. when they drifted, 287 stores (65,048 rows) were searchable but missing from the
+        # stores sheet and the filters. refuse the publish unless the two name the same stores.
+        man_stores = [str(x.get('id')) for x in (man.get('stores') or []) if isinstance(x, dict)]
+        pmap_stores = [str(x) for x in (pmap.get('stores') or [])]
+        if set(man_stores) != set(pmap_stores):
+            only_pmap = sorted(set(pmap_stores) - set(man_stores))
+            only_man = sorted(set(man_stores) - set(pmap_stores))
+            errs.append('manifest.stores %d != pmap.stores %d (only pmap %d e.g. %s; only manifest %d e.g. %s)'
+                        % (len(man_stores), len(pmap_stores), len(only_pmap), only_pmap[:5],
+                           len(only_man), only_man[:5]))
+        elif len(man_stores) != len(set(man_stores)):
+            errs.append('manifest.stores repeats a store id')
         dup = [k for k, v in collections.Counter(l.split('\t')[0] for l in slot_lines).items() if v > 1]
         if dup:
             errs.append('slots.txt has %d duplicated ids, e.g. %s' % (len(dup), dup[:3]))
