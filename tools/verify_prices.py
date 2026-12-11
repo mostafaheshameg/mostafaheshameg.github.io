@@ -2843,6 +2843,9 @@ STAT_DIR = os.path.join(HIST_DIR, 'stat')
 HIST_KEEP_DAYS = float(os.environ.get('LAQTA_HIST_KEEP_DAYS', '120'))
 HIST_WINDOW_DAYS = 30.0
 HIST_REAL_MIN_SPAN = float(os.environ.get('LAQTA_HIST_REAL_MIN_SPAN', '14'))
+# how many points one product may keep. A daily reading is what makes «انخفض السعر» and
+# the 30-day low computable; the cap is what stops the file growing forever.
+HIST_MAX_POINTS = int(os.environ.get('LAQTA_HIST_MAX_POINTS', '30'))
 CAIRO = timezone(timedelta(hours=2))
 
 
@@ -2851,7 +2854,16 @@ def _hist_t(t):
 
 
 def _hist_day(t):
-    return _hist_t(t).astimezone(CAIRO).date().isoformat()
+    # points are written with a trailing Z, but a row's last_verified may carry a +02:00 offset
+    s_ = str(t or '')
+    try:
+        return _hist_t(s_).astimezone(CAIRO).date().isoformat()
+    except ValueError:
+        try:
+            return (datetime.fromisoformat(s_.replace('Z', '+00:00'))
+                    .astimezone(CAIRO).date().isoformat())
+        except ValueError:
+            return s_[:10]
 
 
 def _hist_point(ts, p, o):
@@ -2945,7 +2957,7 @@ def history_round(chunks, rebased=None):
                 dirty.add(rid[:2])
         legacy_used = True
     live = {}
-    added = changed_pts = 0
+    added = changed_pts = daily_pts = capped = 0
     for fn_ in chunks:
         for r in chunks[fn_]:
             rid = r.get('id')
@@ -2967,6 +2979,8 @@ def history_round(chunks, rebased=None):
                     last.pop('o', None)
                     dirty.add(rid[:2])
                 continue
+            lv = str(r.get('last_verified') or r.get('v') or '')
+            verified_today = bool(lv) and _hist_day(lv) == today
             if last is None:
                 pts.append(_hist_point(ts, p, o)); added += 1
             else:
@@ -2974,6 +2988,11 @@ def history_round(chunks, rebased=None):
                 if not moved and 'o' in last and abs(float(last.get('o') or 0) - (o or 0)) > 0.001:
                     moved = True
                 if not moved:
+                    # a price that stood still is still a reading: one point per Cairo day for a
+                    # row verified that day, so the series has a baseline to compare against
+                    if verified_today and _hist_day(last['t']) != today:
+                        pts.append(_hist_point(ts, p, o)); daily_pts += 1
+                        dirty.add(rid[:2])
                     continue
                 if _hist_day(last['t']) == today:
                     pts[-1] = _hist_point(ts, p, o)
@@ -2981,6 +3000,13 @@ def history_round(chunks, rebased=None):
                     pts.append(_hist_point(ts, p, o))
                 changed_pts += 1
             dirty.add(rid[:2])
+    if HIST_MAX_POINTS > 0:
+        for pre, d_ in sh.items():
+            for rid, pts in d_.items():
+                if len(pts) > HIST_MAX_POINTS:
+                    del pts[:len(pts) - HIST_MAX_POINTS]
+                    capped += 1
+                    dirty.add(pre)
     cut = now - timedelta(days=HIST_KEEP_DAYS)
     pruned = 0
     for pre, d_ in sh.items():
@@ -3032,9 +3058,13 @@ def history_round(chunks, rebased=None):
         _hist_write(os.path.join(HIST_DIR, 'lowest30.json'),
                     {'asOf': ts, 'ids': sorted(low_ids)})
         _hist_write(marker, {'d': today})
-    print('history: %d new first points, %d price moves, %d pruned, %d shards written, '
-          '%d stat shards written, %d real-low ids'
-          % (added, changed_pts, pruned, len(dirty), wrote, len(low_ids)))
+    multi = sum(1 for d_ in sh.values() for pts in d_.values() if len(pts) > 1)
+    allpts = sum(len(pts) for d_ in sh.values() for pts in d_.values())
+    print('history: %d first points, %d price moves, %d daily readings, %d pruned, %d capped, '
+          '%d shards written, %d stat shards written, %d real-low ids · %d ids with 2+ points '
+          'of %d · %d points total'
+          % (added, changed_pts, daily_pts, pruned, capped, len(dirty), wrote, len(low_ids),
+             multi, sum(1 for d_ in sh.values() for _ in d_), allpts))
     return added, changed_pts
 
 
