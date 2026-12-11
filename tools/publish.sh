@@ -14,6 +14,9 @@ python3 tools/build_idmap.py --slots apps/laqta/chunks/mp/slots.txt --out apps/l
 python3 tools/mkog.py
 python3 tools/mk_lite.py
 python3 tools/mk_low.py
+# static «أرخص ٢٠» pages per section, plain HTML for the search engines: rebuilt every publish
+# so their content is the current cheapest twenty and Google sees them change day to day
+python3 tools/gen_best.py
 python3 tools/bump_tag.py
 python3 tools/bump_sw.py
 python3 tools/check_catalog.py > /tmp/check.log 2>&1 || { cat /tmp/check.log; echo "REFUSED — not pushing"; exit 1; }
