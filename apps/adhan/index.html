@@ -207,7 +207,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   <section class="view" id="v-settings">
     <div class="card">
       <h2>المدينة وطريقة الحساب</h2>
-      <button class="btn sec sm" id="pickCity"><svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg> المدينة: <span id="cityName2">-</span></button>
+      <button class="btn sec sm" id="pickCity"><svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg> المكان: <span id="cityName2">-</span></button>
       <button class="btn sec sm" id="gpsBtn" style="margin-top:8px">استخدم موقعي الحالي</button>
       <div class="tiny" id="gpsMsg" style="margin-top:4px"></div>
       <label class="field" for="method">طريقة الحساب</label>
@@ -260,7 +260,7 @@ footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
   <button data-v="settings"><i><svg width="22" height="22" aria-hidden="true"><use href="#i-gear"/></svg></i>الإعدادات</button>
 </nav>
 
-<dialog id="cityDlg"><div class="dh">اختار المدينة</div><div class="db" id="cityList"></div><div style="padding:8px"><button class="btn sec sm" id="cityClose">إغلاق</button></div></dialog>
+<dialog id="cityDlg"><div class="dh">اختار المحافظة أو المدينة</div><div class="db" id="cityList"></div><div style="padding:8px"><button class="btn sec sm" id="cityClose">إغلاق</button></div></dialog>
 
 <script>
 "use strict";
@@ -276,6 +276,34 @@ const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
 
 /* ===== data ===== */
 const CITIES=[
+ // المحافظات الـ٢٧ — كل واحدة على إحداثيات عاصمتها
+ {id:'gov-cairo',n:'محافظة القاهرة',g:'المحافظات',lat:30.0444,lon:31.2357},
+ {id:'gov-giza',n:'محافظة الجيزة',g:'المحافظات',lat:30.0131,lon:31.2089},
+ {id:'gov-alex',n:'محافظة الإسكندرية',g:'المحافظات',lat:31.2001,lon:29.9187},
+ {id:'gov-banha',n:'محافظة القليوبية',g:'المحافظات',lat:30.4659,lon:31.1848},
+ {id:'gov-zagazig',n:'محافظة الشرقية',g:'المحافظات',lat:30.5877,lon:31.502},
+ {id:'gov-mansoura',n:'محافظة الدقهلية',g:'المحافظات',lat:31.0409,lon:31.3785},
+ {id:'gov-tanta',n:'محافظة الغربية',g:'المحافظات',lat:30.7865,lon:31.0004},
+ {id:'gov-shibin',n:'محافظة المنوفية',g:'المحافظات',lat:30.5595,lon:31.0107},
+ {id:'gov-damanhur',n:'محافظة البحيرة',g:'المحافظات',lat:31.0341,lon:30.4682},
+ {id:'gov-kafr',n:'محافظة كفر الشيخ',g:'المحافظات',lat:31.1107,lon:30.9388},
+ {id:'gov-damietta',n:'محافظة دمياط',g:'المحافظات',lat:31.4165,lon:31.8133},
+ {id:'gov-portsaid',n:'محافظة بورسعيد',g:'المحافظات',lat:31.2653,lon:32.3019},
+ {id:'gov-ismailia',n:'محافظة الإسماعيلية',g:'المحافظات',lat:30.5965,lon:32.2715},
+ {id:'gov-suez',n:'محافظة السويس',g:'المحافظات',lat:29.9668,lon:32.5498},
+ {id:'gov-arish',n:'محافظة شمال سيناء',g:'المحافظات',lat:31.1316,lon:33.7984},
+ {id:'gov-tor',n:'محافظة جنوب سيناء (الطور)',g:'المحافظات',lat:28.2410,lon:33.6222},
+ {id:'gov-fayoum',n:'محافظة الفيوم',g:'المحافظات',lat:29.3084,lon:30.8428},
+ {id:'gov-benisuef',n:'محافظة بني سويف',g:'المحافظات',lat:29.0661,lon:31.0994},
+ {id:'gov-minya',n:'محافظة المنيا',g:'المحافظات',lat:28.1099,lon:30.753},
+ {id:'gov-asyut',n:'محافظة أسيوط',g:'المحافظات',lat:27.1783,lon:31.1859},
+ {id:'gov-sohag',n:'محافظة سوهاج',g:'المحافظات',lat:26.5591,lon:31.6957},
+ {id:'gov-qena',n:'محافظة قنا',g:'المحافظات',lat:26.1551,lon:32.716},
+ {id:'gov-luxor',n:'محافظة الأقصر',g:'المحافظات',lat:25.6872,lon:32.6396},
+ {id:'gov-aswan',n:'محافظة أسوان',g:'المحافظات',lat:24.0889,lon:32.8998},
+ {id:'gov-hurghada',n:'محافظة البحر الأحمر',g:'المحافظات',lat:27.2579,lon:33.8116},
+ {id:'gov-kharga',n:'محافظة الوادي الجديد',g:'المحافظات',lat:25.4514,lon:30.5464},
+ {id:'gov-matrouh',n:'محافظة مطروح',g:'المحافظات',lat:31.3543,lon:27.2373},
  {id:'mahalla',n:'المحلة الكبرى',g:'الدلتا',lat:30.9697,lon:31.1681},
  {id:'tanta',n:'طنطا',g:'الدلتا',lat:30.7865,lon:31.0004},
  {id:'mansoura',n:'المنصورة',g:'الدلتا',lat:31.0409,lon:31.3785},
