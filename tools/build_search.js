@@ -120,7 +120,10 @@ console.log('plain rows added',plainAdded);
   /* a store id that no row carries any more (merged away, or a crawl that used a fragment of
      the domain) must not reach the index: pmap.stores, the store filter and the directory all
      read this array, and a dead id in it put the same shop in the strip twice. */
-  const rowStores=new Set(Object.keys(man.counts.store||{}));
+  /* the row store set comes from the rows this build actually holds, never from the previous
+     manifest's card count: a shop whose rows never got a card page was dropped from the
+     directory and its products became unreachable (dockland: 139 rows, no entry at all). */
+  const rowStores=new Set(deals.map(d=>String(d.s||'')).filter(Boolean));
   if(rowStores.size){
     const gone=stores.filter(s=>!rowStores.has(String(s)));
     if(gone.length){
@@ -518,6 +521,15 @@ if(process.argv.includes('--write')){
     /* the directory lists exactly the stores pmap holds, so the two lists can never disagree:
        a shop whose every row was pulled as out of stock keeps its entry with a count of zero
        instead of vanishing from one list and staying in the other */
+    /* what a store shows on screen is the number of cards its pages can draw (products, not
+       rows): two shops listing the same model are one card. `rows` stays for the build's own
+       checks and is never printed on a screen. A store with rows but no card page is named in
+       the log instead of disappearing: its rows are reachable through whichever store owns the
+       shared id, and its count stays honest. */
+    const rowCount={};
+    deals.forEach(d=>{const s=String(d.s||''); if(s) rowCount[s]=(rowCount[s]||0)+1;});
+    const noCards=stores.filter(s=>(rowCount[s]||0)>0 && !(storeCount[s]||0));
+    if(noCards.length) console.log('stores with rows but no card page:', noCards.map(s=>s+':'+rowCount[s]).join(','));
     man.stores=stores.map((s,idx)=>{
       const o=prevById.get(String(s))||{};
       /* a store with no real name shows a readable placeholder, never its id and never a
@@ -540,7 +552,7 @@ if(process.argv.includes('--write')){
       if(GENERIC.test(nm0)) nm0=tag();
       const nm=nm0;
       const desc=String((storeReg[String(s)]||{}).desc_ar||'').trim();
-      return {id:s,n:nm,sn:nm,desc:desc,srch:regSearch(s)||nm,u:o.u||storeLinks[String(s)]||'',c:o.c||'#334155',count:storeCount[s]||0};
+      return {id:s,n:nm,sn:nm,desc:desc,srch:regSearch(s)||nm,u:o.u||storeLinks[String(s)]||'',c:o.c||'#334155',count:storeCount[s]||0,rows:rowCount[s]||0};
     });
     /* `total` is the number of rows the chunk files hold, written by verify_prices from the rows
        themselves. The index row count is a different number (a few rows are out of stock and
