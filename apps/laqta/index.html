@@ -2296,8 +2296,10 @@ function render(){
             /* a pasted query skips the per-keystroke renders, so this branch could be the last one
                drawn: it has to state both numbers itself, never the total alone next to a
                «عرض المزيد» button */
-            ? ('معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : engineTotal) + (discOnly ? ' عرض عليه خصم' : ' عرض'))
-            : ('معروض ' + ar(drawnCards) + (morePossible ? ' من ' + money((discOnly ? list.length : engineTotal) || list.length) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة'))));
+            ? ('معروض ' + ar(Math.min(drawnCards, list.length)) + ' من ' + money(list.length) + (discOnly ? ' عرض عليه خصم' : ' عرض'))
+            /* the counter states the cards, not the index rows: «X1504MA» said ٥ over a grid of
+               ٧ because the row count and the card count are two different numbers */
+            : ('معروض ' + ar(Math.min(drawnCards, list.length)) + (morePossible ? ' من ' + money(list.length) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة'))));
     /* a device word with no device in the range: say that plainly, and let the accessories the
        range does hold stay on the screen under the line instead of vanishing */
     try {

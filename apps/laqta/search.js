@@ -287,6 +287,10 @@ var QSTOP = {من:1,في:1,علي:1,عن:1,مع:1,الي:1,او:1,و:1,ب:1,ل:1
 var QUNIT = {بوصه:1,انش:1,جيجا:1,كيلو:1,كيلوجرام:1,كجم:1,لتر:1,مل:1,وات:1,امبير:1,حصان:1,بكسل:1,ميجا:1,رام:1,قطعه:1,حبه:1,شريحه:1};
 var QPRICE = /(جنيه|جنينه|ج م|egp|سعر|بسعر|حوالي|تقريبا|حدود|ميزانيه|بحد|اقصي|اقل|اكتر|تحت|فوق|لحد)/;
 var QCAT = {قهوه:"grocery",شاي:"grocery",ارز:"grocery",سكر:"grocery",زيت:"grocery",جبنه:"grocery",لبن:"grocery",بيض:"grocery",دقيق:"grocery",مكرونه:"grocery",شيبسي:"grocery",نسكافيه:"grocery",شوكولاته:"grocery",بسكويت:"grocery",عصير:"grocery",مياه:"grocery"};
+/* the floor a row has to clear to count as the device the reader named: a laptop under 8,000
+   pounds does not exist, so a cooling pad with «لابتوب» in its title never passes as one */
+var QFLOOR = {"لابتوب":8000,"لاب توب":8000,"laptop":8000,"موبايل":2000,"هاتف":2000,"تليفون":2000,"ايفون":2000,"iphone":2000,"تلفزيون":3000,"تليفزيون":3000,"شاشه":3000,"تابلت":3000,"ايباد":3000,"ساعه":800};
+function QDevFloor(w){ var k; w = String(w || ""); for (k in QFLOOR) if (w.indexOf(k) > -1) return QFLOOR[k]; return 0; }
 var QDEV = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
 
 /* what a real one of these costs: a 250 EGP "تلفزيون" is a wall mount, a 58 EGP
@@ -928,13 +932,19 @@ function ShQ(q, mode, store) {
   var band = cand.length ? QBand(cand, p) : { list: [], band: [p.min, p.max], widened: 0 };
   plan.band = band.band; plan.widened = band.widened;
   var list = band.list, i2, tgi = -1, tgn;
-  /* «لابتوب 1500»: every row the range holds is a bag that carries the word «لابتوب» in its
-     title. The page says there is no laptop under 1,500 and points at the accessories; it does
-     not fill the grid with them. «ايفون» keeps its cases because phones match too. */
-  if (QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
+  /* A device word carries a price floor instead of an ever-growing list of accessory words:
+     nothing under 8,000 pounds is a laptop, and a 300-pound cooling pad or a toy laptop cannot
+     pass as one however its title reads. A range that holds no device says so. */
+  var devFloor = QDevFloor(j(Aq(q || "")));
+  if (devFloor > 0 && list.length) {
     var devN = 0, di;
-    for (di = 0; di < list.length; di++) { try { if (!QAccVote(list[di][1])) devN++; } catch (e) { devN++; } }
-    if (!devN && list.length) { plan.typeEmpty = 1; plan.accN = list.length; list = []; band.list = []; }
+    for (di = 0; di < list.length; di++) if ((list[di][2] || 0) >= devFloor) devN++;
+    if (!devN) { plan.typeEmpty = 1; plan.accN = list.length; plan.floor = devFloor; list = []; band.list = []; }
+    else if (devN < list.length) {
+      /* devices first, the accessories that carry the word after them */
+      list.sort(function (a, b) { return (((b[2] || 0) >= devFloor) ? 1 : 0) - (((a[2] || 0) >= devFloor) ? 1 : 0); });
+      band.list = list;
+    }
   }
   for (tgn = 0; tgn < g.tk.length; tgn++) if (QTYPE[g.tk[tgn]] || QDEV.test(g.tk[tgn] || "")) { tgi = tgn; break; }
   if (list.length < 4 && groups.length > 1) {
