@@ -88,4 +88,27 @@ if not DRY:
         else:
             man['oos'] = {'files': meta, 'ids': len(gone)}
         json.dump(man, open(MAN, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# the manifest counts each chunk file: recount every touched file here so the gate never sees drift
+if not DRY:
+    try:
+        man2 = json.load(open(MAN, encoding='utf-8'))
+        tot = 0
+        for e in man2.get('chunks') or []:
+            if not isinstance(e, dict):
+                continue
+            nm = e.get('fbr') or e.get('f') or ''
+            p_ = os.path.join(CH, nm) if nm else ''
+            if not nm or not os.path.exists(p_):
+                continue
+            if p_.endswith('.br'):
+                rows2 = json.loads(brotli.decompress(open(p_, 'rb').read()).decode('utf-8'))
+            else:
+                rows2 = json.load(open(p_, encoding='utf-8'))
+            e['n'] = len(rows2)
+            tot += len(rows2)
+        man2['total'] = tot
+        json.dump(man2, open(MAN, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        print('manifest recounted: %d rows over %d chunk files' % (tot, len(man2.get('chunks') or [])))
+    except Exception as exc:
+        print('manifest recount skipped: %r' % (exc,))
 print('removed %d rows from %d chunk file(s) and %d dsc shard(s)' % (removed, ch_files, dsc_files))
