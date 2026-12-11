@@ -649,6 +649,25 @@ applyTheme();renderAdj();renderVoices();renderPerm();
 const h=(location.hash||'').slice(1);if(['voices','settings'].includes(h))go(h);
 tick();setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(previewing)stopAudio()}else tick()});
+/* ===== خطة الأذان للإشعارات الأصلية في الـAPK ===== */
+window.__mhAdhanPlan=function(){
+  try{
+    const out=[],now=Date.now(),pre=(+S.pre||0)*60000;
+    for(let d=0;d<3;d++){
+      const day=new Date();day.setDate(day.getDate()+d);
+      const t=timesFor(day);
+      for(const p of PRAYERS){
+        if(p.k==='sunrise'||!S.on[p.k])continue;
+        const at=t[p.k]?t[p.k].getTime():0;
+        if(!at||at<now+30000)continue;
+        out.push({id:'ad-'+p.k+'-'+at,at,title:'أذان '+p.n,body:fmtTime(t[p.k]),sound:(+S.sound?'adhan':'')});
+        if(pre&&at-pre>now+30000)out.push({id:'pre-'+p.k+'-'+at,at:at-pre,title:'باقي '+ar(+S.pre)+' دقيقة على '+p.n,body:fmtTime(t[p.k])});
+      }
+    }
+    out.sort((a,b)=>a.at-b.at);
+    return out.slice(0,40);
+  }catch(e){return []}
+};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 
