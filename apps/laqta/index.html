@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e132">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e133">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e132">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e133">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -579,7 +579,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e132"></script>
+<script src="search.js?v=20261211e133"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -797,6 +797,7 @@ function runBrowse(){
     const hi = (bandHi === null ? Infinity : bandHi);
     const draw = (i0, i1) => {
       if (brKey !== key) return;
+      bandBusy = false;
       const span = Math.max(0, i1 - i0);
       brTotal = span;                       /* the section's own count inside the band */
       /* sample the whole band, not its cheapest corner: the ascending list is ordered by
@@ -805,7 +806,10 @@ function runBrowse(){
       const walk = [];
       for (let k = 0; k < cap; k++) walk.push(slots[i0 + Math.floor(k * span / cap)]);
       brSlots = walk;
-      const head = walk.slice(0, 200);
+      /* the first screen has to be spread across the whole band, not its cheapest corner:
+         the walk is price-ordered, so its first two hundred rows are one price cluster */
+      const head = stride(walk, 200);
+      const seenHead = new Set(head);
       LQ.load(head, () => {
         if (brKey !== key) return;
         const byS = new Map();
@@ -817,7 +821,7 @@ function runBrowse(){
         }
         const rr = [];
         { let go = true; while (go) { go = false; for (const a of byS.values()) if (a.length) { rr.push(a.shift()); go = true; } } }
-        if (rr.length) brSlots = rr.concat(walk.slice(200));
+        if (rr.length) brSlots = rr.concat(walk.filter(x => !seenHead.has(x)));
         const ids = brSlots.slice(0, 60);
         LQ.load(ids, () => {
           if (brKey !== key) return;
@@ -827,6 +831,7 @@ function runBrowse(){
         });
       });
     };
+    bandBusy = true;
     const ck = cat + '|' + lo + '|' + hi;
     const hit = BANDRANGE[ck];
     if (hit) { draw(hit[0], hit[1]); return; }
@@ -837,7 +842,7 @@ function runBrowse(){
       const r = [i0, Math.max(i0, i1)];
       BANDRANGE[ck] = r;
       draw(r[0], r[1]);
-    })().catch(() => { brBusy = false; render(); });
+    })().catch(() => { bandBusy = false; brBusy = false; render(); });
     return;
   }
   const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 2000) : slots;
@@ -1102,6 +1107,7 @@ let band = 'all';
 /* a chip is a pair of numbers, not a slot number: the chips are rebuilt from whatever section
    the user opened, so «b1» meant «حتى ١٥٠» on the home screen and «حتى ٣٠٠٠» in أزياء */
 let bandLo = null, bandHi = null;
+let bandBusy = false;   /* the band's true count is still being measured */
 function applySort(list){
   const s = SORTS.find(x => x.k === sortKey) || SORTS[0];
   /* a card with no picture never leads: it sorts after every card that has one */
@@ -1865,10 +1871,13 @@ function render(){
     /* a chip asks a question about the section, not about the rows loaded so far: the
        denominator is the section's own count inside the band (brTotal), and it no longer
        moves as «عرض المزيد» pulls more rows in */
+    if (bandBusy && activeCat !== 'all') { gc.textContent = 'بنجهّز المدى…'; }
+    else {
     const bt = (activeCat !== 'all' && (bandLo !== null || bandHi !== null) && brTotal) ? brTotal : listTotal;
     gc.textContent = bt
       ? ('معروض ' + ar(drawnCards) + ' من ' + money(bt) + ' عرض في المدى ده')
       : 'مفيش نتايج في المدى ده';
+    }
   }
   else if (query && engineBusy && !engineTotal) { gc.textContent = 'بنجهّز البحث…'; }
   else if (query) {
@@ -2708,7 +2717,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e132"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e133"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
