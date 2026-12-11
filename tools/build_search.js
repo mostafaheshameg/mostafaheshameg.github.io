@@ -287,6 +287,67 @@ function buildCards(deals, slotOf, slotStore, nRows) {
   return { pageOf, posOf };
 }
 
+// ---- «أقوى عرض في كل متجر» ----------------------------------------------------------------
+// The strip used to be a file someone had to regenerate by hand, so it froze: the same offers
+// sat there for days while the catalogue under it moved. It is now written by every build.
+// One offer per store (highest discount, >=25%, >=50 EGP, with a picture). A store whose top
+// offer is the one the strip already showed steps down to its next offer, so the strip is new
+// every day; the last five picks per store are remembered so it does not just flip A/B/A/B.
+// The order puts the offers that actually moved since the last build first, then the strongest
+// discount, and «updated» is the real generation time.
+const TOP_MIN_PCT = 25, TOP_MIN_PRICE = 50, TOP_MEMORY = 5, TOP_STRONG_PCT = 50;
+function writeStoresTop(deals, nowMs){
+  const out = path.join(UP, '..', 'stores-top.json');
+  let prev = null;
+  try { prev = JSON.parse(fs.readFileSync(out, 'utf8')); } catch (e) { prev = null; }
+  const prevBy = Object.create(null), recent = Object.create(null);
+  if (prev && Array.isArray(prev.items)) prev.items.forEach(x => { if (x && x.s) prevBy[x.s] = x; });
+  if (prev && prev.recent && typeof prev.recent === 'object') {
+    Object.keys(prev.recent).forEach(s => { if (Array.isArray(prev.recent[s])) recent[s] = prev.recent[s].slice(0, TOP_MEMORY); });
+  }
+  // a file written before «recent» existed still carries yesterday's pick: start the memory with it
+  Object.keys(prevBy).forEach(s => { if (!recent[s]) recent[s] = [prevBy[s].id]; });
+  const cand = Object.create(null);
+  for (const d of deals) {
+    if (!d || !d.id || !d.s || !d.img) continue;
+    const p = Number(d.p), o = Number(d.o);
+    if (!isFinite(p) || p < TOP_MIN_PRICE) continue;
+    const pct = (d.pct && d.pct > 0) ? Math.round(d.pct) : (o > p ? Math.round((1 - p / o) * 100) : 0);
+    if (!(pct >= TOP_MIN_PCT)) continue;
+    (cand[d.s] = cand[d.s] || []).push({ pct: pct, p: p, d: d });
+  }
+  const items = [];
+  const nextRecent = Object.create(null);
+  Object.keys(cand).forEach(s => {
+    const list = cand[s].sort((a, b) => (b.pct - a.pct) || (b.p - a.p));
+    const seen = recent[s] || [];
+    const prevId = prevBy[s] ? String(prevBy[s].id) : '';
+    // a strong offer that is still live keeps its place: only an offer that ended or whose
+    // discount fell is replaced, and then by the next best this store has not shown yet
+    const prevLive = prevId ? list.find(x => String(x.d.id) === prevId) : null;
+    let pick = (prevLive && prevLive.pct >= TOP_STRONG_PCT) ? prevLive : list.find(x => seen.indexOf(String(x.d.id)) < 0);
+    // every offer this store has was already on the strip: show the strongest again and let the
+    // memory start over, so the next build can move on
+    if (!pick) { pick = list[0]; nextRecent[s] = []; }
+    else nextRecent[s] = [String(pick.d.id)].concat(seen.filter(id => id !== String(pick.d.id))).slice(0, TOP_MEMORY);
+    const d = pick.d, pv = prevBy[s];
+    const chg = (!pv || String(pv.id) !== String(d.id) || Math.abs(Number(pv.p) - pick.p) > 0.001
+      || Number(pv.pct) !== pick.pct) ? 1 : 0;
+    items.push({ s: s, id: d.id, t: d.t, p: Math.round(pick.p * 100) / 100, o: Number(d.o) || 0,
+                 pct: pick.pct, img: d.img, c: d.c || '', u: d.u || '', v: d.v || '', chg: chg });
+  });
+  items.sort((a, b) => (b.chg - a.chg) || (b.pct - a.pct) || (a.p - b.p));
+  const body = { updated: new Date(nowMs).toISOString(), built_ms: nowMs, stores: items.length,
+                 changed: items.filter(x => x.chg).length, recent: nextRecent, items: items };
+  const txt = JSON.stringify(body);
+  let same = false;
+  try { same = fs.readFileSync(out, 'utf8') === txt; } catch (e) { same = false; }
+  if (!same) fs.writeFileSync(out, txt);
+  console.log('stores-top', items.length, 'stores;', body.changed, 'new since the last build;',
+              same ? 'file unchanged' : 'file rewritten', '->', out);
+  return body;
+}
+
 if(process.argv.includes('--write')){
   const keep=new Set(['match-'+tag+'.json','rows-'+tag+'.json']);
   const prev=man.counts.search||{};
@@ -297,6 +358,7 @@ if(process.argv.includes('--write')){
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
   const _cards = process.argv.includes('--nocards') ? null : buildCards(deals,slotOf,slotStore,nSlots);
   if(!process.argv.includes('--noshards'))writeShards(enc,rows,nSlots,_cards&&_cards.pageOf,_cards&&_cards.posOf);
+  writeStoresTop(deals, nowMs);
   if(newSlots.length){fs.mkdirSync(path.join(UP,'mp'),{recursive:true});fs.appendFileSync(SLOT_FILE,newSlots.map(s=>slotIds[s]+'\t'+slotStore[s]).join('\n')+'\n');console.log('slots.txt appended',newSlots.length);}
   if(!process.argv.includes('--nostamp')){
     man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
