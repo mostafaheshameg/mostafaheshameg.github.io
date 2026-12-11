@@ -2819,7 +2819,12 @@ function loadCatalogue(){
     DATA.stores = man.stores || [];
     DATA.total = man.total || 0;
     DATA.catCounts = (man.counts && man.counts.cat) || man.counts || {};
-    try { window.__LQBANDS = man.bands || Object.create(null); BANDSINFO = window.__LQBANDS; } catch (e) {}
+    try {
+      window.__LQBANDS = man.bands || Object.create(null); BANDSINFO = window.__LQBANDS;
+      /* the chips may have been drawn from the first frame's prices before this file landed:
+         drop the memo key so the next render rebuilds them from the published edges */
+      window.__bandKey = null;
+    } catch (e) {}
     DATA.storeCounts = (man.counts && man.counts.store) || {};
     DATA.storeCount = Object.keys((man.counts && man.counts.store) || {}).length || (DATA.stores || []).length;
     DATA.updated = man.updated;
