@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1816">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1846">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1816">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1846">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -593,7 +593,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e1816"></script>
+<script src="search.js?v=20261211e1846"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -847,7 +847,12 @@ function runBrowse(){
       /* the walk is bounded by cards collected, not by ids spent: it stops when forty cards are
          on the screen or the section has no more ids, with eight seconds as the safety net so a
          section of dead ids shows what it has instead of hanging on «بنجهّز العدّ…» */
-      const deadline = Date.now() + 8000;
+      /* eight seconds was the whole budget, and a slow row loader spends 2.5 of them on one
+         batch: fashion's «حتى ٥٥٠» stopped at 15 cards of 25,047 while sports reached 35 with
+         the same code, because sports answers in a fraction of a second. The walk now keeps
+         going to forty cards with a longer safety net, and the first batch renders as soon as
+         it lands, so the screen fills in under three seconds and the rest arrives on its own */
+      const deadline = Date.now() + 20000;
       const walk = [];
       for (let i = i0; i < slots.length && walk.length < 6000; i++) { const id = slots[i]; if (id != null) walk.push(id); }
       brSlots = walk;
@@ -866,7 +871,7 @@ function runBrowse(){
            on «بنجهّز العدّ…» for fifty seconds and then said «جرّب تاني». Ask, then take whatever
            resolved within two and a half seconds and move on. */
         let answered = false;
-        const guard = setTimeout(() => { if (!answered) { answered = true; settle(ids, from); } }, 2500);
+        const guard = setTimeout(() => { if (!answered) { answered = true; settle(ids, from); } }, 1200);
         LQ.load(ids, () => {
           if (brKey !== key) return;
           if (answered) return;
@@ -2022,7 +2027,10 @@ function render(){
   const rangeKnown = rangeActive() && (DATA.items.length || brItems.length || engineItems.length);
   const stillWorking = !list.length && !rangeKnown && (query
     ? (!engineGaveUp && (engineBusy || (engineLoaded < engineAll.length && engineLoaded < 2000)))
-    : (brBusy || !brKey));
+    /* a band chip tapped before the section finished loading left the grid empty with
+       «مفيش حاجة» and «معروض ٠ من ٥٦٤» while the walk was still running: the pending flag
+       has to count as work in progress, or the first tap on a cold section reads as empty */
+    : (brBusy || bandBusy || bandPending || !brKey));
   if (stillWorking) {
     /* the line explains the wait and the skeleton fills the screen: an empty grid for forty
        seconds on a cold browser is what made the app look dead */
@@ -3138,7 +3146,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1816"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1846"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

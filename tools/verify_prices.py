@@ -20,6 +20,8 @@ import json, os, re, subprocess, sys, time, collections, tempfile, threading, co
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 import gzip
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jsonbr  # the chunk reader: used to load and rewrite chunks/c-*.json.br
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 APP = os.path.join(ROOT, 'apps', 'laqta')
