@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e89">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e90">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e89">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e90">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -337,6 +337,10 @@ a{color:inherit;text-decoration:none}
 #sttopq::-webkit-search-cancel-button,#sttopq::-webkit-search-decoration{-webkit-appearance:none;display:none}
 #sttopqx{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;background:transparent;color:#9fb0c3;font-size:20px;line-height:1;cursor:pointer;display:none;padding:0}
 #sttopqx.on{display:block}
+.stile{align-items:center;justify-content:center;gap:6px;padding:14px 8px;text-align:center;min-height:120px;display:flex;flex-direction:column}
+.stile .stic{width:34px;height:34px;border-radius:10px;color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.stile .stnm{font-size:13px;font-weight:700;line-height:1.4;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.stile .stct{font-size:11px;font-weight:600;color:var(--ink-3)}
 #sttopempty{padding:14px 4px;color:#9fb0c3;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #sttopempty[hidden]{display:none}
 #sttopempty button{border:1px solid #2a3644;background:#131c26;color:#e8eef6;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
@@ -554,7 +558,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e89"></script>
+<script src="search.js?v=20261211e90"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1904,6 +1908,21 @@ function promoLine(it){
 let STTOP = [], sttopShown = 12, sttopCat = 'all', sttopQ = '';
 const STORE_BY_ID = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_ID[st.id] = {sn: st.sn || st.n || st.id, c: st.c || '#334155', srch: st.srch || st.sn || st.n || st.id}; });
+/* every store in the catalogue, not only the ones with a best-offer card: a store with no card
+   in the strip is still searchable, and its result is a tile that opens its products */
+let STORES_ALL = [];
+function buildStoresAll(){
+  STORES_ALL = (DATA.stores || []).map(st => {
+    const nm = st.sn || st.n || st.id, srch = st.srch || nm;
+    return {id: st.id, sn: nm, n: st.count || 0, c: st.c || '#334155', snN: snNorm(srch), snW: snNormW(srch)};
+  });
+}
+function storeTile(s){
+  return '<button class="card stile" data-store="' + s.id + '" data-sname="' + (s.sn || '').replace(/"/g, '&quot;') + '">' +
+    '<span class="stic" style="background:' + s.c + '">' + (s.sn || '?').trim().charAt(0) + '</span>' +
+    '<span class="stnm">' + s.sn + '</span>' +
+    '<span class="stct">' + ar(s.n) + ' عرض</span></button>';
+}
 /* store names are matched the way people type them: same letters whatever the diacritics,
    alef/yeh/teh-marbuta spelling or spacing and punctuation. normalised once at load, so
    typing stays instant and nothing goes to the network. */
@@ -1940,8 +1959,8 @@ function renderStoreTop(){
   const q = snNorm(sttopQ);
   /* from the first letter of the name or of any word in it, never from the middle: «zara»
      must not answer «Desi Bazar Agro» */
-  const pick = STTOP.filter(x => (sttopCat === 'all' || x.c === sttopCat) &&
-    (!q || String(x.snN || '').indexOf(q) === 0 || (' ' + String(x.snW || '')).indexOf(' ' + q) >= 0));
+  const hit = (x) => !q || String(x.snN || '').indexOf(q) === 0 || (' ' + String(x.snW || '')).indexOf(' ' + q) >= 0;
+  const pick = STTOP.filter(x => (sttopCat === 'all' || x.c === sttopCat) && hit(x));
   /* the strip promises one offer per store, so it must show one: two shop ids can share a
      display name, and the same product can sit in two shops' best offers. keep the first
      (stores-top.json already sorts by the strongest saving) and drop the rest */
@@ -1959,14 +1978,26 @@ function renderStoreTop(){
   })();
   /* one card per store is applied above, before this counter, so «N متجر» is exactly the
      number of cards the strip would show with everything expanded */
-  document.getElementById('sttopcount').textContent = ar(list.length) + ' متجر';
+  /* stores the strip has no offer card for: tiles only while searching, so the search reaches
+     all 1,208 stores instead of the 905 that hold a best offer */
+  let tiles = [];
+  if (q) {
+    const seen = Object.create(null);
+    list.forEach(x => { seen[x.s] = 1; });
+    tiles = STORES_ALL.filter(t => !seen[t.id] && (sttopCat === 'all' || t.c === sttopCat) && hit(t));
+  }
+  const total = list.length + tiles.length;
+  document.getElementById('sttopcount').textContent = ar(total) + ' متجر';
   const sg = document.getElementById('sttopgrid');
-  sg.innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join('');
+  const offersShown = Math.min(list.length, sttopShown);
+  const tilesShown = Math.max(0, Math.min(tiles.length, sttopShown - offersShown));
+  sg.innerHTML = list.slice(0, offersShown).map(x => cardHTML(sttopCard(x))).join('') +
+                 tiles.slice(0, tilesShown).map(storeTile).join('');
   revealImgs(sg, 4);
-  const empty = !list.length;
+  const empty = !total;
   const emp = document.getElementById('sttopempty'); if (emp) emp.hidden = !empty;
   sg.hidden = empty;
-  document.getElementById('sttopmorewrap').hidden = empty || list.length <= sttopShown;
+  document.getElementById('sttopmorewrap').hidden = empty || total <= sttopShown;
   const qx = document.getElementById('sttopqx'); if (qx) qx.classList.toggle('on', !!sttopQ);
 }
 document.addEventListener('click', e => {
@@ -1998,6 +2029,18 @@ function clearSttopQ(){
   const ec = document.getElementById('sttopemptyclear'); if (ec) ec.addEventListener('click', clearSttopQ);
 })();
 document.getElementById('sttopgrid').addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('.stile');
+  if (t) {
+    const nm = t.getAttribute('data-sname') || '';
+    const q2 = document.getElementById('q');
+    if (q2 && nm) {
+      q2.focus(); q2.value = nm;
+      q2.dispatchEvent(new Event('input', {bubbles: true}));
+      q2.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', keyCode: 13, which: 13, bubbles: true}));
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+    return;
+  }
   const b = e.target.closest('.card'); if (!b) return;
   openProduct(b.dataset.id);
 });
@@ -2017,6 +2060,7 @@ function loadStoreTop(){
   try { stUrl = catV(stUrl); } catch (e) { /* catV is initialised after this runs */ }
   fetch(stUrl, {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !d.items || !d.items.length) { storeTopFailed(); return; }
+    buildStoresAll();
     STTOP = d.items;
     /* snN is the normalised store name, computed once here so the filter is a plain substring */
     STTOP.forEach(it => { const st = STORE_BY_ID[it.s] || {}; const nm = st.srch || st.sn || it.s || ''; it.snN = snNorm(nm); it.snW = snNormW(nm); });
@@ -2217,7 +2261,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e89"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e90"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
