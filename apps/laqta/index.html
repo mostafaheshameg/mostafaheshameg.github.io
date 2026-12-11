@@ -1110,7 +1110,7 @@ function setBandsFromPrices(ps){
   if (ps.length < 40) return;
   const q = f => ps[Math.min(ps.length - 1, Math.max(0, Math.round((ps.length - 1) * f)))];
   const uniq = [...new Set([niceEdge(q(0.2)), niceEdge(q(0.4)), niceEdge(q(0.6)), niceEdge(q(0.8))])].filter(x => x > 0);
-  if (uniq.length < 3) return;
+  if (uniq.length < 2) return;
   const next = [['all', 'كل الأسعار', 0, 1e9]];
   let lo = 0;
   uniq.forEach((hi, i) => {
@@ -1599,7 +1599,9 @@ function render(){
   } else {
     list = applySort(DATA.items.filter(it => true));
     /* the home grid reads its own prices: the grocery bands (حتى ٥٠ · ٥٠–١٥٠) belong to food */
-    if (!query) { try { setBandsFromPrices(DATA.items.map(x => x.p)); } catch (e) {} }
+    /* the chips need a price spread: the first feed page is 40 cards, and its quintiles can
+       collapse to one edge. Read the cheap list too, which carries every section's floor. */
+    if (!query) { try { setBandsFromPrices((DATA.items || []).map(x => x.p).concat((CHEAP.items || []).map(x => x.p))); } catch (e) {} }
   }
   list = dedupe(list);
   /* a chosen price chip is a filter like any other: it narrows every view, and it stays lit */
