@@ -1018,6 +1018,13 @@ function paintSort(){
   else paintRangeLabel();
 }
 /* two numbers the user writes himself, in the same shape as the outfit budget (٣٠٠–٩٠٠) */
+function paintChips(){
+  if (!bandrow) return;
+  bandrow.querySelectorAll('[data-band]').forEach(b => b.remove());
+  const html = (BANDS || []).map(b =>
+    '<button class="srt' + (b[0] === band ? ' on' : '') + '" data-band="' + b[0] + '">' + b[1] + '</button>').join('');
+  if (html) bandrow.insertAdjacentHTML('afterbegin', html);
+}
 function paintRange(){
   if (!bandrow) return;
   /* the chips and the two numbers share one row: the chips are the fast path, «من/إلى» is
@@ -1122,7 +1129,7 @@ function setBandsFromPrices(ps){
   if (BANDS.map(b => b[1]).join('|') === sig) return;
   BANDS = next;
   if (!BANDS.some(b => b[0] === band)) band = 'all';
-  paintSort();
+  paintChips();
 }
 function minOf(id){ const s = CHEAP.stores && CHEAP.stores[id]; return (s && s.min) ? s.min : null; }
 function catMin(id){ const c = CHEAP.cats && CHEAP.cats[id]; return (c && c.min) ? c.min : null; }
