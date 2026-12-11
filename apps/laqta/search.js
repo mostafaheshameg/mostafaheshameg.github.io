@@ -1096,7 +1096,7 @@ function ShQ(q, mode, store) {
   return out;
 }
 var ShSTOP={"الشتا":1,"القشره":1,"بسعر":1,"تحت":1,"شتا":1,"شتاء":1,"شتوي":1,"صيف":1,"صيفي":1,"ضد":1,"فوق":1,"قشره":1,"لحد":1,"لغايه":1,"للشتا":1};
-function ShLoad(slots,cb){
+function ShLoad(slots,cb,onTick){
   if(!ShMode()){cb();return;}
   var byPage=Object.create(null),i;
   for(i=0;i<slots.length;i++){
@@ -1122,7 +1122,10 @@ function ShLoad(slots,cb){
         _t[g[j].slot]=rc.id;
         deals.push({id:rc.id,t:rc.t,o:rc.o||null,p:(g[j].rec.price||0)/100,img:rc.m||"",s:g[j].store,c:(Sh.pmap.cats&&Sh.pmap.cats[g[j].rec.cat])||"",pp:rc.pp,pc:rc.pc,nv:rc.nv,aud:(AccBits&&AccRow((g[j].slot/3)|0))?1:0});
       }
+      /* the cards of one product page are ready the moment that page lands: hand them over
+         instead of making the screen wait for the last of nineteen pages */
       if(--left===0){if(deals.length){try{Xn(deals)}catch(e){}}cb();}
+      else if(onTick){ try{ if(deals.length)Xn(deals); }catch(e){} try{ onTick(deals,left); }catch(e){} }
     };
     var hit=Sh.pages[key];
     if(hit)return finish(hit);
@@ -1228,7 +1231,7 @@ var LQ = {
   acc: function(list, q){ try { return QAcc(list, q); } catch(e) { return list; } },
   cat: function(name, order){ try { return ShCat(name, order); }catch(e){ return null; } },
   store: function(name, order){ try { return ShStore(name, order); }catch(e){ return null; } },
-  load: function(slots, cb){ try{ ShLoad(slots, cb); }catch(e){ cb(); } },
+  load: function(slots, cb, onTick){ try{ ShLoad(slots, cb, onTick); }catch(e){ cb(); } },
   loadDeep: function(slots, opts, cb){ try{ ShLoadDeep(slots, opts, cb); }catch(e){ try{cb&&cb()}catch(e2){} } },
   deal: function(slot){ var id=_t[slot]; return id===undefined?null:(h[id]||null); },
   /* the page links to a product by its id (?p=<id>), while deal() takes a row number: this is
