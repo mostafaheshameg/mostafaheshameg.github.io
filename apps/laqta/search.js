@@ -1161,13 +1161,15 @@ function ShCat(name, order) {
   var cats = (Sh.pmap && Sh.pmap.cats) || [], idx = -1, i;
   for (i = 0; i < cats.length; i++) if (cats[i] === name) { idx = i; break; }
   if (idx < 0) return null;
-  return ShPick(function (r) { return r.cat === idx; }, order);
+  /* a removed row keeps its slot and its category byte: pct 255 is the tombstone marker, and
+     a list that includes it spends the page's id budget on ids that resolve to no row at all */
+  return ShPick(function (r) { return r.pct !== 255 && r.cat === idx; }, order);
 }
 function ShStore(name, order) {
   var st = (Sh.pmap && Sh.pmap.stores) || [], idx = -1, i;
   for (i = 0; i < st.length; i++) if (st[i] === name) { idx = i; break; }
   if (idx < 0) return null;
-  return ShPick(function (r) { return r.store === idx; }, order);
+  return ShPick(function (r) { return r.pct !== 255 && r.store === idx; }, order);
 }
 /* deeper loading: the page pulls slots in 60-card chunks and waits for each chunk before
    asking for the next, so a query whose cards mostly get filtered out pays one network

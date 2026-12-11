@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1647">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1708">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1647">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1708">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -380,7 +380,9 @@ a{color:inherit;text-decoration:none}
 .meta-line{min-height:22px}
 #sortrow{min-height:78px}
 #bandrow{min-height:101px}
-@media (min-width:700px){#storebar{min-height:0}#sortrow{min-height:0}#bandrow{min-height:0}}
+/* the bar's own chips are taller than its 10px line on a wide screen too: leaving it at zero
+   here put the 34px jump back on every desktop visit (measured 10px → 44px at ~1000ms) */
+@media (min-width:700px){#storebar{min-height:44px}#sortrow{min-height:0}#bandrow{min-height:0}}
 #bandrow .rnglbl{font:600 12px system-ui;color:var(--ink-3);flex:none}
 #bandrow .rngin{width:76px;min-width:0;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 6px;font:700 13px system-ui;text-align:center;flex:none}
 #bandrow .rngin:focus{outline:none;border-color:var(--brand)}
@@ -591,7 +593,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e1647"></script>
+<script src="search.js?v=20261211e1708"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -716,7 +718,11 @@ function toCard(d){
   const st = STORE_BY_NAME[d.s] || {};
   return {id: d.id, t: d.t || '', p: d.p, o: d.o || null, img: d.img || '',
           s: d.s, sn: reg.sn || st.sn || d.s, sc: reg.c || st.c || '#334155', c: d.c || '',
-          u: reg.u || st.u || '', lv: d.last_verified || d.v || ''};
+          /* the row's own product link only. This used to fall back to the shop's front page,
+             and every «اشتري من المتجر» for a row without a link then opened the store's home
+             instead of the product — the exact complaint that came back twice. No link means no
+             button, not a wrong button. */
+          u: d.u || '', lv: d.last_verified || d.v || ''};
 }
 const SORTMODE = {save:'save', disc:'pct', cheap:'cheap', high:'exp', value:''};
 /* a category or a store is a browse, not a text search: read every row of it from the
@@ -2388,6 +2394,143 @@ function openProduct(id){
     const host0 = document.querySelector('#pview .js-buy') || document.querySelector('.js-buy');
     if (host0 && host0.parentElement) host0.parentElement.appendChild(sb);
   }
+  /* «حمّل صورة العرض»: a 1080×1350 PNG a shop can post. Pinterest and the WhatsApp groups
+     want a picture, not a link, and a screenshot of the app carries the chrome of a phone.
+     The card is drawn from the same fields the sheet shows, so the number on the picture is
+     the number the user saw. */
+  if (!document.getElementById('pimgdl')) {
+    const ib = document.createElement('button');
+    ib.id = 'pimgdl'; ib.type = 'button'; ib.className = 'btn alt';
+    ib.textContent = 'حمّل صورة العرض';
+    ib.onclick = function () { try { drawOfferCard(); } catch (e) { noteLine('مش عارف أرسم الصورة دلوقتي'); } };
+    const host1 = document.querySelector('#pview .js-buy') || document.querySelector('.js-buy');
+    if (host1 && host1.parentElement) host1.parentElement.appendChild(ib);
+  }
+  if (!document.getElementById('pimgbox')) {
+    const bx = document.createElement('div');
+    bx.id = 'pimgbox';
+    bx.setAttribute('style', 'position:fixed;inset:0;background:#0b0f14ee;z-index:80;display:none;align-items:center;justify-content:center;padding:16px');
+    bx.innerHTML = '<div style="max-width:min(92vw,420px);text-align:center">'
+      + '<img id="pimgprev" alt="صورة العرض" style="width:100%;border-radius:14px;display:block">'
+      + '<div style="display:flex;gap:8px;margin-top:10px">'
+      + '<a id="pimgget" download="laqta-offer.png" style="flex:1;background:#16233f;color:#fff;border-radius:12px;padding:12px;font:800 14px system-ui;text-decoration:none">حمّل الصورة</a>'
+      + '<button type="button" id="pimgclose" style="flex:0 0 auto;background:#1b2027;color:#f2efe6;border:1px solid #2a3038;border-radius:12px;padding:12px 16px;font:700 14px system-ui">إغلاق</button>'
+      + '</div><div style="color:#9fb0c3;font:600 12px/1.7 system-ui;margin-top:8px;direction:rtl">على الموبايل: اضغط مطوّلاً على الصورة ← «حفظ في الصور» لو التحميل ما اشتغلش.</div></div>';
+    document.body.appendChild(bx);
+    bx.querySelector('#pimgclose').onclick = () => { bx.style.display = 'none'; };
+    bx.addEventListener('click', (e) => { if (e.target === bx) bx.style.display = 'none'; });
+  }
+  const drawOfferCard = () => {
+    const it = curItem || {};
+    const W = 1080, H = 1350;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const RTL = 'system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
+    const price = +it.p || 0, old = +it.o || 0;
+    const pct = (old > price && old > 0) ? Math.round((old - price) / old * 100) : 0;
+    const store = (it.sn && /[\u0600-\u06FF]/.test(it.sn)) ? it.sn : (storeName(it.s) || it.sn || it.s || 'المتجر');
+    const url = 'https://mostafaheshameg.github.io/apps/laqta/?p=' + encodeURIComponent(it.id || '');
+    /* a shop prefixes its titles with shelf words, not brand names: «OUTDATED polo shirt»
+       is a polo shirt, and the word on the picture has to be the product */
+    const cleanTitle = (t) => {
+      let out = String(t || 'عرض').replace(/\s+/g, ' ').trim();
+      const junk = /^(outdated|sale|new|hot|offer|deal|promo|bestseller|best seller|limited|free shipping|clearance)\b[\s:·\-–—]*/i;
+      for (let i = 0; i < 4 && junk.test(out); i++) out = out.replace(junk, '');
+      return out.trim() || String(t || 'عرض');
+    };
+    c.fillStyle = '#f5f3ef'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#16233f'; c.fillRect(0, 0, W, 170);
+    c.textAlign = 'right';
+    c.fillStyle = '#ffffff'; c.font = '800 62px ' + RTL;
+    c.fillText('لقطة', W - 56, 106);
+    c.font = '600 26px ' + RTL; c.fillStyle = '#c8d3e6';
+    c.fillText('عروض وتخفيضات مصر', W - 56, 146);
+    const finish = () => {
+      /* the badge is the thing that stops a thumb: a filled circle with the percentage, not a
+         line of small red text under the price */
+      if (pct > 0) {
+        const cx = W - 150, cy = 250, r = 92;
+        c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+        c.fillStyle = '#b42318'; c.fill();
+        c.textAlign = 'center'; c.fillStyle = '#ffffff'; c.font = '800 54px ' + RTL;
+        c.fillText(pct + '%', cx, cy + 18);
+        c.textAlign = 'right';
+      }
+      const title = cleanTitle(it.t).slice(0, 90);
+      c.fillStyle = '#121615'; c.font = '800 42px ' + RTL;
+      /* the title's height is measured before anything is drawn under it: two lines fit the
+         space between the picture and the price, and the price moves down instead of the
+         second line being clipped at the bottom */
+      const maxW2 = W - 112;
+      const words = title.split(' ');
+      const rows = []; let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (c.measureText(test).width > maxW2 && line) { rows.push(line); line = w; if (rows.length === 2) break; }
+        else line = test;
+      }
+      if (line && rows.length < 2) rows.push(line);
+      const lineH = 56, top2 = 948;
+      rows.forEach((r, i) => c.fillText(r, W - 56, top2 + i * lineH));
+      const titleEnd = top2 + Math.max(1, rows.length) * lineH;
+      const py = Math.max(titleEnd + 150, 1130);
+      c.fillStyle = '#067647'; c.font = '800 84px ' + RTL;
+      c.fillText(money(price) + ' ج.م', W - 56, py);
+      if (old > price) {
+        c.fillStyle = '#8a8f98'; c.font = '600 40px ' + RTL;
+        const px = c.measureText(money(price) + ' ج.م').width;
+        const ox = W - 56 - px - 34, oy = py - 6;
+        c.fillText(money(old) + ' ج.م', ox, oy);
+        const ow = c.measureText(money(old) + ' ج.م').width;
+        c.strokeStyle = '#8a8f98'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(ox - ow, oy - 13); c.lineTo(ox, oy - 13); c.stroke();
+      }
+      c.fillStyle = '#6b7280'; c.font = '700 32px ' + RTL;
+      c.fillText(store, W - 56, Math.min(py + 100, 1270));
+      const qr = new Image(); qr.crossOrigin = 'anonymous';
+      const done = () => {
+        try {
+          cv.toBlob(function (blob) {
+            if (!blob) { noteLine('مش عارف أحفظ الصورة'); return; }
+            const u = URL.createObjectURL(blob);
+            const box = document.getElementById('pimgbox');
+            const prev = document.getElementById('pimgprev');
+            const get = document.getElementById('pimgget');
+            if (prev) prev.src = u;
+            if (get) get.href = u;
+            if (box) box.style.display = 'flex';
+          }, 'image/png');
+        } catch (e) { noteLine('مش عارف أحفظ الصورة'); }
+      };
+      qr.onload = () => { try { c.drawImage(qr, 56, Math.min(py + 20, 1140), 190, 190); } catch (e) {} done(); };
+      qr.onerror = () => {
+        c.fillStyle = '#6b7280'; c.font = '600 22px ' + RTL; c.textAlign = 'left';
+        c.fillText('laqta', 56, 1250); c.textAlign = 'right';
+        done();
+      };
+      qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(url);
+      setTimeout(() => { if (!qr.complete) { try { qr.onerror(); } catch (e) {} } }, 4000);
+    };
+    /* the frame hugs the picture: a 4:5 box filled edge to edge beats a wide box with white
+       bars on both sides, because the product is the only thing on the card worth looking at */
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    /* ٣٢px at least between the picture and the title, which is why the frame stops short */
+    const maxW = W - 112, maxH = 700, top = 200;
+    im.onload = () => {
+      const r = Math.min(maxW / im.width, maxH / im.height);
+      const w = Math.round(im.width * r), h = Math.round(im.height * r);
+      const x = Math.round((W - w) / 2), y = top + Math.round((maxH - h) / 2);
+      c.fillStyle = '#ffffff'; c.fillRect(x, y, w, h);
+      c.drawImage(im, x, y, w, h);
+      finish();
+    };
+    const direct = it.img || '';
+    im.onerror = () => {
+      if (im.src && im.src.indexOf('/img?u=') >= 0 && direct) { im.onerror = null; im.src = direct; return; }
+      c.fillStyle = '#e7e3dc'; c.fillRect(56, top, maxW, maxH); finish();
+    };
+    im.src = direct ? ('https://laqta-push.mostafaheshameg.workers.dev/img?u=' + encodeURIComponent(direct)) : '';
+  };
   if (!document.getElementById('pbuynote')) {
     const nb = document.createElement('div'); nb.id = 'pbuynote'; nb.className = 'buynote'; nb.hidden = true;
     const host = document.querySelector('#pview .js-buy') || document.querySelector('.js-buy');
@@ -2395,7 +2538,9 @@ function openProduct(id){
   }
   const buyEls = document.querySelectorAll('.js-buy');
   const setBuy = (u, pending) => {
-    const ok = !!(u && u !== '#');
+    /* a bare domain is the shop's front page, not a product: it counts as no link */
+    const isProduct = (x) => /^https?:\/\/[^\/?#]+\/.+/.test(String(x || ''));
+    const ok = !!(u && u !== '#' && isProduct(u));
     buyEls.forEach(a => { a.href = ok ? u : '#'; a.style.display = (ok || pending) ? '' : 'none'; });
     /* one store, one name: the raw store field can be the latin id, so prefer the Arabic label */
     const snLabel = (it.sn && /[\u0600-\u06FF]/.test(it.sn)) ? it.sn : (storeName(it.s) || it.sn || 'المتجر');
@@ -2875,12 +3020,20 @@ if (URLP.get('p')) {
     };
     fetch('tombs.jz' + v).then(unzip).then(map => {
       const sid = map && map[id];
-      if (!sid || typeof LQ === 'undefined' || !LQ.store) return;
+      if (!sid) return;
+      window.__lqLastStore = sid;
+      const btn0 = document.querySelector('#pnotfound button');
+      if (btn0 && storeName(sid)) btn0.textContent = 'شوف المتوفر من ' + storeName(sid);
+      if (typeof LQ === 'undefined' || !LQ.store) return;
       let slots = [];
       try { slots = LQ.store(sid) || []; } catch (e) { slots = []; }
       if (!slots.length) return;
       const pick = slots.slice(0, 90);
-      LQ.load(pick, () => {
+      let settledAlt = false;
+      const paint = () => {
+        if (settledAlt) return;
+        settledAlt = true;
+        try {
         const out = [];
         for (const sl of pick) {
           let d = null; try { d = LQ.deal(sl); } catch (e) { d = null; }
@@ -2902,7 +3055,12 @@ if (URLP.get('p')) {
         btn.onclick = () => { try { openStoreFilter(sid); } catch (e) {} };
         box.appendChild(btn);
         host.appendChild(box);
-      });
+        } catch (e) {}
+      };
+      /* the row loader has no failure path: without this guard a batch it never answers leaves
+         the «بدائل متوفرة» strip blank on the one page that needs it */
+      setTimeout(paint, 2500);
+      try { LQ.load(pick, paint); } catch (e) { paint(); }
     }).catch(() => {});
   };
   const sayMissing = () => {
@@ -2913,7 +3071,21 @@ if (URLP.get('p')) {
     const b = document.createElement('div');
     b.id = 'pnotfound';
     b.setAttribute('style', 'grid-column:1/-1;background:#1b2027;border:1px solid #2a3038;border-radius:12px;padding:12px 14px;font:600 13px/1.6 system-ui,-apple-system,sans-serif;color:#f2efe6;direction:rtl;text-align:center');
-    b.textContent = 'المنتج اللي في اللينك ده مش موجود دلوقتي — ممكن يكون خلص من المتجر. دي باقي النتايج.';
+    /* the block used to promise «دي باقي النتايج» and then hold no cards at all, while the grid
+       under it was the home feed: a promise the screen does not keep is worse than a plain
+       sentence, so the text says only what is true and the button does something that works */
+    b.textContent = 'المنتج اللي في اللينك ده مش موجود دلوقتي — ممكن يكون خلص من المتجر.';
+    const st = document.createElement('button');
+    st.type = 'button';
+    st.setAttribute('style', 'display:block;margin:10px auto 0;background:#16233f;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:800 13px system-ui');
+    st.textContent = 'شوف المنتجات المتوفرة من نفس المتجر';
+    st.onclick = function () {
+      try {
+        const sid = window.__lqLastStore;
+        if (sid) openStoreFilter(sid);
+      } catch (e) {}
+    };
+    b.appendChild(st);
     g.prepend(b);
     try { showAlternatives(pid); } catch (e) {}
   };
@@ -2965,7 +3137,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1647"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1708"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
