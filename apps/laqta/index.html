@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e134">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e135">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e134">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e135">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,6 +151,7 @@ a{color:inherit;text-decoration:none}
   padding:3px 7px;border-radius:6px;line-height:1.35;letter-spacing:.2px;
 }
 .badge2{position:absolute;top:8px;inset-inline-end:8px;background:#0f766e;color:#fff;font-size:10px;font-weight:700;padding:3px 6px;border-radius:6px;line-height:1.35;white-space:nowrap}
+.badge3{position:absolute;inset-inline-start:6px;bottom:6px;background:#0d3b2e;color:#7ef0c0;border:1px solid #1f6b52;border-radius:8px;padding:2px 6px;font:700 10px system-ui;direction:rtl;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gbody{padding:14px 14px 90px;overflow:auto;height:calc(100% - 56px)}
 .grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--surface)}
 .grow b{font-size:13px}
@@ -579,7 +580,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e134"></script>
+<script src="search.js?v=20261211e135"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1495,6 +1496,7 @@ function cardHTML(it){
     '<div class="thumb" data-sn="' + (it.sn || '') + '">' +
       (off && !hideBadge ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
       (PROMO[it.id] ? '<span class="badge2">خصم إضافي</span>' : '') +
+      (LOW[it.id] && LOWTEXT ? '<span class="badge3">' + LOWTEXT + '</span>' : '') +
       imgHTML(it.img, {w:400, sizes:'170px', onerr:"this.closest('.thumb').classList.add('noimg');this.style.visibility='hidden'"}) +
     '</div>' +
     '<div class="cbody">' +
@@ -2320,6 +2322,25 @@ document.getElementById('loadmore').addEventListener('click', () => {
 /* a checkout price the store itself publishes: kenzz gives promo_price + a code,
    jumia and rayashop give an extra-percent label. Never a number we compute. */
 let PROMO = Object.create(null), promoAsked = 0;
+/* the products sitting at the lowest price we have ever recorded, and how long that record is:
+   the badge prints the window it was given, so a four-day record says four days and the same
+   code says «٣٠ يوم» the day the record is thirty days old */
+let LOW = Object.create(null), LOWDAYS = 0, LOWTEXT = '', lowAsked = 0;
+function lowText(days){
+  if (days >= 30) return 'أقل سعر في ٣٠ يوم';
+  if (days >= 2) return 'أقل سعر في آخر ' + ar(days) + ' يوم';
+  return 'أقل سعر سجّلناه';
+}
+function loadLow(){
+  if (lowAsked) return; lowAsked = 1;
+  fetch(catV('hist/low.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.ids || !d.ids.length) return;
+    for (const id of d.ids) LOW[id] = 1;
+    LOWDAYS = +d.days || 0;
+    LOWTEXT = lowText(LOWDAYS);
+    try { render(); renderCheap(); } catch (e) {}
+  }).catch(() => {});
+}
 function loadPromo(){
   if (promoAsked) return; promoAsked = 1;
   fetch('promo.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
@@ -2528,7 +2549,7 @@ let storeTopAsked = 0;
 let searchFirstDone = false, homeExtrasStarted = false;
 function startHomeExtras(){
   if (homeExtrasStarted) return; homeExtrasStarted = true;
-  loadPromo(); loadStoreTop();
+  loadPromo(); loadStoreTop(); loadLow();
 }
 function deferHomeExtras(){
   let n = 0;
@@ -2717,7 +2738,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e134"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e135"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
