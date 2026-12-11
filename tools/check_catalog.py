@@ -147,6 +147,40 @@ def main():
                            len(only_man), only_man[:5]))
         elif len(man_stores) != len(set(man_stores)):
             errs.append('manifest.stores repeats a store id')
+        # a store must show a name a person can read: never empty, never a domain, never a path.
+        # a store whose name is still its id is refused when the registry never named it; when the
+        # registry's own name_lat IS the id (847 of 1208 entries today) that is a registry gap, so
+        # the build warns loudly instead of blocking a price round on data it cannot invent.
+        reg = {}
+        try:
+            rp = os.path.join(BASE, 'store_names.json')
+            if os.path.exists(rp):
+                raw = rows_of(rp)
+                for r in (raw if isinstance(raw, list) else (raw.get('stores') or raw.get('rows') or [])):
+                    if r.get('id'):
+                        reg[str(r['id'])] = r
+        except Exception:
+            reg = {}
+        bad_names, id_from_reg = [], []
+        for x in (man.get('stores') or []):
+            if not isinstance(x, dict):
+                continue
+            sid = str(x.get('id'))
+            nm = str(x.get('sn') or x.get('n') or '').strip()
+            if (not nm) or '.' in nm or '/' in nm:
+                bad_names.append(sid + '=' + nm)
+            elif nm == sid:
+                r = reg.get(sid) or {}
+                reg_nm = str(r.get('name_ar') or r.get('name_lat') or '').strip()
+                if reg_nm == sid or not reg_nm:
+                    id_from_reg.append(sid)
+                else:
+                    bad_names.append(sid + '=' + nm)
+        if bad_names:
+            errs.append('stores without a readable name (%d): %s' % (len(bad_names), bad_names[:5]))
+        if id_from_reg:
+            print('WARNING: %d stores show their id because the registry has no better name for them,'
+                  ' e.g. %s' % (len(id_from_reg), id_from_reg[:6]))
         dup = [k for k, v in collections.Counter(l.split('\t')[0] for l in slot_lines).items() if v > 1]
         if dup:
             errs.append('slots.txt has %d duplicated ids, e.g. %s' % (len(dup), dup[:3]))

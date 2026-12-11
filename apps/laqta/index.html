@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e85">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e86">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e85">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e86">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -550,7 +550,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e85"></script>
+<script src="search.js?v=20261211e86"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1899,7 +1899,7 @@ function promoLine(it){
 /* ---- «أقوى عرض في كل متجر»: one strongest offer per store, from stores-top.json ---- */
 let STTOP = [], sttopShown = 12, sttopCat = 'all', sttopQ = '';
 const STORE_BY_ID = Object.create(null);
-(DATA.stores || []).forEach(st => { STORE_BY_ID[st.id] = {sn: st.sn || st.n || st.id, c: st.c || '#334155'}; });
+(DATA.stores || []).forEach(st => { STORE_BY_ID[st.id] = {sn: st.sn || st.n || st.id, c: st.c || '#334155', srch: st.srch || st.sn || st.n || st.id}; });
 /* store names are matched the way people type them: same letters whatever the diacritics,
    alef/yeh/teh-marbuta spelling or spacing and punctuation. normalised once at load, so
    typing stays instant and nothing goes to the network. */
@@ -1910,6 +1910,15 @@ function snNorm(v){
     .replace(/\u0649/g, '\u064A')
     .replace(/\u0629/g, '\u0647')
     .replace(/[^\p{L}\p{N}]+/gu, '');
+}
+function snNormW(v){
+  return String(v == null ? '' : v).toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 }
 function sttopCard(it){
   const st = STORE_BY_ID[it.s] || {};
@@ -1925,8 +1934,10 @@ function renderStoreTop(){
     '<button class="srt' + (c === sttopCat ? ' on' : '') + '" data-stcat="' + c + '">' +
     (c === 'all' ? 'كل المتاجر' : (CATNAME[c] || c)) + '</button>').join('');
   const q = snNorm(sttopQ);
+  /* from the first letter of the name or of any word in it, never from the middle: «zara»
+     must not answer «Desi Bazar Agro» */
   const pick = STTOP.filter(x => (sttopCat === 'all' || x.c === sttopCat) &&
-    (!q || String(x.snN || '').indexOf(q) >= 0));
+    (!q || String(x.snN || '').indexOf(q) === 0 || (' ' + String(x.snW || '')).indexOf(' ' + q) >= 0));
   /* the strip promises one offer per store, so it must show one: two shop ids can share a
      display name, and the same product can sit in two shops' best offers. keep the first
      (stores-top.json already sorts by the strongest saving) and drop the rest */
@@ -2004,7 +2015,7 @@ function loadStoreTop(){
     if (!d || !d.items || !d.items.length) { storeTopFailed(); return; }
     STTOP = d.items;
     /* snN is the normalised store name, computed once here so the filter is a plain substring */
-    STTOP.forEach(it => { const st = STORE_BY_ID[it.s] || {}; it.snN = snNorm(st.sn || it.s || ''); });
+    STTOP.forEach(it => { const st = STORE_BY_ID[it.s] || {}; const nm = st.srch || st.sn || it.s || ''; it.snN = snNorm(nm); it.snW = snNormW(nm); });
     renderStoreTop();
   }).catch(storeTopFailed);
 }
@@ -2202,7 +2213,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e85"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e86"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([

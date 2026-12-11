@@ -12,6 +12,21 @@ function readShard(n){
   return JSON.parse(fs.readFileSync(b+'.json','utf8'));
 }
 const catName={};man.cats.forEach(c=>catName[c.id]=c.n);
+/* the store registry (id -> name_ar / name_lat / domain / search) is the only source of the name
+   a store shows. without it the manifest carried ids and host slugs on screen. */
+const storeReg={};
+try{
+  const raw=JSON.parse(fs.readFileSync(path.join(__dirname,'..','apps','laqta','store_names.json'),'utf8'));
+  (Array.isArray(raw)?raw:(raw.stores||raw.rows||[])).forEach(r=>{if(r&&r.id)storeReg[String(r.id)]=r;});
+}catch(e){}
+function regName(id){
+  const r=storeReg[String(id)];if(!r)return '';
+  return String(r.name_ar||'').trim()||String(r.name_lat||'').trim();
+}
+function regSearch(id){
+  const r=storeReg[String(id)];if(!r)return '';
+  return String(r.search||'').trim()||regName(id);
+}
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
@@ -399,11 +414,15 @@ if(process.argv.includes('--write')){
        a previous run already knew is kept. */
     const prevStores=Array.isArray(man.stores)?man.stores:[];
     const prevById=new Map(prevStores.map(x=>[String(x.id),x]));
-    man.stores=stores.map(s=>{
+    man.stores=stores.map((s,idx)=>{
       const o=prevById.get(String(s))||{};
-      const known=o.n&&o.n!==s?o.n:'';
-      const nm=known||storeNameFromHost(hostByStore.get(String(s)))||s;
-      return {id:s,n:nm,sn:(o.sn&&o.sn!==s)?o.sn:nm,u:o.u||'',c:o.c||'#334155',count:storeCount[s]||0};
+      /* a store with no real name shows a readable placeholder, never its id and never a
+         host: the host labels («zandesigneg») read like broken data on screen. the real
+         names come from the store registry; until it lands this is the honest fallback. */
+      const hostLabel=storeNameFromHost(hostByStore.get(String(s)));
+      const known=(o.n&&o.n!==s&&o.n!==hostLabel&&!o.n.includes('.'))?o.n:'';
+      const nm=regName(s)||known||('متجر '+(idx+1));
+      return {id:s,n:nm,sn:nm,srch:regSearch(s)||nm,u:o.u||'',c:o.c||'#334155',count:storeCount[s]||0};
     });
     man.total=deals.length;
     /* three different counts were being read as one number: the rows the chunk files hold
