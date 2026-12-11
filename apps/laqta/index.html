@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e135">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e136">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e135">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e136">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -580,7 +580,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e135"></script>
+<script src="search.js?v=20261211e136"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -632,7 +632,7 @@ catbar.addEventListener('click', e => {
   activeCat = b.dataset.cat; shown = 40;
   /* a price chip belongs to the section it was tapped in: «حتى ١٥٠» in أزياء is not a
      statement about كتب, and carrying it over emptied the next section */
-  band = 'all'; bandLo = null; bandHi = null;
+  band = 'all'; bandLo = null; bandHi = null; bandPending = false;
   dropStoreOnBrowse();
   /* the results on screen were collected for the previous section: collect again */
   if (query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = true; }
@@ -651,7 +651,7 @@ document.getElementById('catgrid').addEventListener('click', e => {
   activeCat = b.dataset.cat; shown = 40;
   /* a price chip belongs to the section it was tapped in: «حتى ١٥٠» in أزياء is not a
      statement about كتب, and carrying it over emptied the next section */
-  band = 'all'; bandLo = null; bandHi = null;
+  band = 'all'; bandLo = null; bandHi = null; bandPending = false;
   dropStoreOnBrowse();
   if (query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = true; }
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
@@ -789,7 +789,9 @@ function runBrowse(){
   }
   engineFailed = false;
   brTries = 0;
-  if (brKey !== key) brItems = [];
+  /* a chip tap must not empty the screen: the old cards stay until the band's own rows land,
+     because forty seconds of empty grid reads worse than a number that is one tap behind */
+  if (brKey !== key && !priceWalk) brItems = [];
   /* cap is the target count, not the step: 2000 keeps a big category walkable while still
      mixing shops. The counter shows the true size of the section, not the walked subset */
   brTotal = slots.length; brBusy = true; brKey = key;
@@ -843,7 +845,7 @@ function runBrowse(){
       const r = [i0, Math.max(i0, i1)];
       BANDRANGE[ck] = r;
       draw(r[0], r[1]);
-    })().catch(() => { bandBusy = false; brBusy = false; render(); });
+    })().catch(() => { bandBusy = false; bandPending = false; brBusy = false; render(); });
     return;
   }
   const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 2000) : slots;
@@ -886,7 +888,7 @@ function runBrowse(){
       LQ.load(batch, () => {
         if (brKey !== key) return;
         for (let i = 0; i < batch.length; i++) { const d = LQ.deal(batch[i]); if (d) out.push(toCard(d)); }
-        brBusy = false; brItems = out.slice(); render();
+        brBusy = false; bandPending = false; brItems = out.slice(); render();
         const hit = bandOn() ? out.filter(matches).length : 0;
         if (bandOn() && hit < 40 && cursor < brSlots.length && cursor < cap) { brBusy = true; pump(); }
       });
@@ -1109,6 +1111,7 @@ let band = 'all';
    the user opened, so «b1» meant «حتى ١٥٠» on the home screen and «حتى ٣٠٠٠» in أزياء */
 let bandLo = null, bandHi = null;
 let bandBusy = false;   /* the band's true count is still being measured */
+let bandPending = false; /* a chip was just tapped and its rows are not in yet */
 function applySort(list){
   const s = SORTS.find(x => x.k === sortKey) || SORTS[0];
   /* a card with no picture never leads: it sorts after every card that has one */
@@ -1200,9 +1203,10 @@ if (bandrow) bandrow.addEventListener('click', e => {
   const cb = e.target && e.target.closest ? e.target.closest('[data-band]') : null;
   if (cb && cb.dataset.band) {
     band = cb.dataset.band;
+    bandPending = true;
     bandLo = cb.dataset.lo === undefined ? null : (+cb.dataset.lo || 0);
     bandHi = (cb.dataset.hi === undefined || !isFinite(+cb.dataset.hi)) ? null : +cb.dataset.hi;
-    if (band === 'all') { bandLo = null; bandHi = null; }
+    if (band === 'all') { bandLo = null; bandHi = null; bandPending = false; }
     brKey = ''; syncUrl(); paintRange(); renderAll(); return;
   }
   if (!e.target || e.target.id !== 'rngclear') return;
@@ -1764,7 +1768,7 @@ function render(){
     paintRangeLabel();
   } catch (e) {}
   /* a chosen price chip is a filter like any other: it narrows every view, and it stays lit */
-  if (bandLo !== null || bandHi !== null) {
+  if ((bandLo !== null || bandHi !== null) && !bandPending) {
     list = list.filter(it => {
       const v = +it.p;
       return v >= (bandLo === null ? 0 : bandLo) && (bandHi === null || v < bandHi);
@@ -1873,7 +1877,7 @@ function render(){
     /* a chip asks a question about the section, not about the rows loaded so far: the
        denominator is the section's own count inside the band (brTotal), and it no longer
        moves as «عرض المزيد» pulls more rows in */
-    if (bandBusy && activeCat !== 'all') { gc.textContent = 'بنجهّز المدى…'; }
+    if ((bandBusy || bandPending) && activeCat !== 'all') { gc.textContent = 'بنجهّز العدّ…'; }
     else {
     const bt = (activeCat !== 'all' && (bandLo !== null || bandHi !== null) && brTotal) ? brTotal : listTotal;
     gc.textContent = bt
@@ -2738,7 +2742,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e135"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e136"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
