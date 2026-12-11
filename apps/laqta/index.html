@@ -169,6 +169,7 @@ a{color:inherit;text-decoration:none}
 /* two lines, each a complete price: «٢١٠ ج.م» then «٤١٥ ج.م» struck. The currency never
    travels on its own, so it cannot land on the other line */
 .prow{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-top:auto}
+.nvtag{font-size:10px;font-weight:700;color:var(--ink-3);border:1px solid var(--line);border-radius:6px;padding:1px 5px;margin-top:2px}
 /* the price box used to shrink when the old price appeared next to it, and «ج.م» wrapped
    onto the struck number: the new price never shrinks, the old price moves to its own line */
 .price{font-size:20px;font-weight:800;letter-spacing:0;color:var(--ink);white-space:nowrap;flex:0 0 auto;line-height:1.25}
@@ -743,7 +744,7 @@ function toCard(d){
      under it said «cairosales». the registry name wins, and the id is never shown. */
   const reg = STORE_BY_ID[d.s] || {};
   const st = STORE_BY_NAME[d.s] || {};
-  return {id: d.id, t: d.t || '', p: d.p, o: d.o || null, img: d.img || '',
+  return {id: d.id, t: d.t || '', p: d.p, o: d.o || null, img: d.img || '', nv: d.nv ? 1 : 0,
           s: d.s, sn: reg.sn || st.sn || d.s, sc: reg.c || st.c || '#334155', c: d.c || '',
           /* the row's own product link only. This used to fall back to the shop's front page,
              and every «اشتري من المتجر» for a row without a link then opened the store's home
@@ -1298,6 +1299,7 @@ let engineThin = false;
    it must not rank in «أكبر توفير» either — eighteen cards with no badge and no old price
    owned the top of that page because their raw difference was counted */
 function saveOf(it){
+  if (it && it.nv) return 0;   /* no saving to claim from an unconfirmed price */
   const o = +it.o, p = +it.p;
   if (!(o > 0) || !(p > 0) || o <= p) return 0;
   if (o > p * 5) return 0;
@@ -1684,6 +1686,9 @@ function dealSave(it){
   return (+it.o) - (+it.p);
 }
 function dealOff(it){
+  /* a discount computed from a price the shop has not confirmed is a claim we cannot back:
+     an unverified row shows its price alone, with the «سعر معلن» tag and nothing else */
+  if (it && it.nv) return 0;
   const p = +it.p, o = +it.o;
   if (!(o > p) || !isFinite(o) || !isFinite(p)) return 0;
   const off = Math.min(99, Math.round((1 - p/o) * 100));
@@ -1779,6 +1784,7 @@ function cardHTML(it){
       '<div class="ctitle">' + it.t + '</div>' +
       '<div class="prow">' +
         '<div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
+        (it.nv ? '<span class="nvtag">سعر معلن</span>' : '') +
         (off && !hideBadge ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
       '</div>' +
       promoLine(it) +
@@ -2572,8 +2578,10 @@ function openProduct(id){
       }
     } catch (e) {}
     const old = ageH > 24;
-    el.textContent = 'السعر ده اتأكد ' + when + (old ? ' · ممكن يكون اتغير من ساعتها' : '');
-    el.className = 'pupdnote' + (old ? ' warn' : '');
+    el.textContent = (it && it.nv)
+      ? 'السعر معلن من المتجر، راجع الصفحة قبل الشراء'
+      : ('السعر ده اتأكد ' + when + (old ? ' · ممكن يكون اتغير من ساعتها' : ''));
+    el.className = 'pupdnote' + ((old || (it && it.nv)) ? ' warn' : '');
   })();
   /* the button only ever points at the product itself; a store home page is not a buy link */
   /* every post should land on a page in the app: the share sheet carries the product's own
