@@ -1,0 +1,13 @@
+#!/bin/sh
+# One publish round. The catalogue check gates the push for real: its exit status is the
+# pipeline's, not tail's, so a refusal stops the round instead of printing and moving on.
+set -e
+export LAQTA_UP=apps/laqta/chunks LAQTA_DSC=apps/laqta/dsc
+node tools/build_search.js --write
+node tools/mkacc.mjs --root apps/laqta/chunks --engine apps/laqta/search.js --out apps/laqta/chunks/mp/acc.bin
+python3 tools/stamp_index.py
+python3 apps/laqta/tools/build_search_v2.py
+python3 tools/build_idmap.py --slots apps/laqta/chunks/mp/slots.txt --out apps/laqta/chunks/p --live "${LIVE_ROWS:-409477}"
+python3 tools/mkog.py
+python3 tools/check_catalog.py > /tmp/check.log 2>&1 || { cat /tmp/check.log; echo "REFUSED — not pushing"; exit 1; }
+tail -3 /tmp/check.log
