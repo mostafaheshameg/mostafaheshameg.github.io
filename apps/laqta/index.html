@@ -2569,18 +2569,22 @@ function openProduct(id){
   (function(){
     const el = document.getElementById('pupdnote'); if (!el) return;
     const raw = (it && it.lv) || DATA.updated || '';
-    let when = raw, ageH = 0;
+    let when = raw, ageH = 0, dated = false;
     try {
       const dt = new Date(raw.length <= 10 ? raw + 'T00:00:00+02:00' : raw);
       if (!isNaN(dt.getTime())) {
         ageH = (Date.now() - dt.getTime()) / 36e5;
         when = dateAr(raw.slice(0, 10));
+        dated = true;
       }
     } catch (e) {}
-    const old = ageH > 24;
+    /* a stamp the page cannot read is not a fresh price: a row stamped «13:60» used to look
+       like it was verified a moment ago. An unreadable date counts as old. */
+    const old = !dated || ageH > 24;
     el.textContent = (it && it.nv)
       ? 'السعر معلن من المتجر، راجع الصفحة قبل الشراء'
-      : ('السعر ده اتأكد ' + when + (old ? ' · ممكن يكون اتغير من ساعتها' : ''));
+      : (!dated ? 'تاريخ آخر تأكيد للسعر مش واضح — راجع الصفحة قبل الشراء'
+        : ('السعر ده اتأكد ' + when + (old ? ' · ممكن يكون اتغير من ساعتها' : '')));
     el.className = 'pupdnote' + ((old || (it && it.nv)) ? ' warn' : '');
   })();
   /* the button only ever points at the product itself; a store home page is not a buy link */
