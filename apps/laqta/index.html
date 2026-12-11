@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e83">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e84">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e83">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e84">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -327,6 +327,15 @@ a{color:inherit;text-decoration:none}
 .sortrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0;padding:0 0 8px}
 #sortrow{padding:0 16px 8px;display:flex;flex-wrap:wrap;gap:6px}
 #bandrow,#sttopcats{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#sttopqwrap{position:relative;margin:6px 0 10px}
+#sttopq{width:100%;height:44px;box-sizing:border-box;border:1px solid #2a3644;background:#0f1720;color:#e8eef6;border-radius:12px;padding:0 12px 0 40px;font:inherit;font-size:15px;appearance:none;-webkit-appearance:none}
+#sttopq::placeholder{color:#7d8ea3}
+#sttopq::-webkit-search-cancel-button,#sttopq::-webkit-search-decoration{-webkit-appearance:none;display:none}
+#sttopqx{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;background:transparent;color:#9fb0c3;font-size:20px;line-height:1;cursor:pointer;display:none;padding:0}
+#sttopqx.on{display:block}
+#sttopempty{padding:14px 4px;color:#9fb0c3;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#sttopempty[hidden]{display:none}
+#sttopempty button{border:1px solid #2a3644;background:#131c26;color:#e8eef6;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
 .fitbanner[hidden]{display:none!important}
 .sortrow::-webkit-scrollbar{display:none}
 .srt{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
@@ -408,6 +417,11 @@ a{color:inherit;text-decoration:none}
       <a class="more" href="#" id="sttopall">كل المتاجر</a>
     </div>
     <p class="cheapnote">عرض واحد بس من كل متجر — أعلى خصم عنده، مش كل منتجاته.</p>
+    <div id="sttopqwrap">
+      <input type="search" id="sttopq" placeholder="دوّر على متجر بالاسم" dir="rtl" autocomplete="off" enterkeyhint="search" aria-label="دوّر على متجر بالاسم">
+      <button type="button" id="sttopqx" aria-label="امسح البحث">×</button>
+    </div>
+    <div id="sttopempty" hidden>مفيش متجر بالاسم ده<button type="button" id="sttopemptyclear">امسح البحث</button></div>
     <div class="sortrow" id="sttopcats" role="group" aria-label="المواضيع"></div>
     <div class="grid" id="sttopgrid"></div>
     <div class="more-wrap" id="sttopmorewrap" hidden><button id="sttopmore" type="button">عرض المزيد</button></div>
@@ -536,7 +550,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e83"></script>
+<script src="search.js?v=20261211e84"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1883,9 +1897,20 @@ function promoLine(it){
   return p[1] ? '<div class="promo">' + p[1] + ' عند الدفع</div>' : '';
 }
 /* ---- «أقوى عرض في كل متجر»: one strongest offer per store, from stores-top.json ---- */
-let STTOP = [], sttopShown = 12, sttopCat = 'all';
+let STTOP = [], sttopShown = 12, sttopCat = 'all', sttopQ = '';
 const STORE_BY_ID = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_ID[st.id] = {sn: st.sn || st.n || st.id, c: st.c || '#334155'}; });
+/* store names are matched the way people type them: same letters whatever the diacritics,
+   alef/yeh/teh-marbuta spelling or spacing and punctuation. normalised once at load, so
+   typing stays instant and nothing goes to the network. */
+function snNorm(v){
+  return String(v == null ? '' : v).toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+}
 function sttopCard(it){
   const st = STORE_BY_ID[it.s] || {};
   return {id: it.id, t: it.t || '', p: it.p, o: it.o || null, img: it.img || '',
@@ -1899,7 +1924,9 @@ function renderStoreTop(){
   document.getElementById('sttopcats').innerHTML = ['all'].concat(cats).map(c =>
     '<button class="srt' + (c === sttopCat ? ' on' : '') + '" data-stcat="' + c + '">' +
     (c === 'all' ? 'كل المتاجر' : (CATNAME[c] || c)) + '</button>').join('');
-  const pick = STTOP.filter(x => sttopCat === 'all' || x.c === sttopCat);
+  const q = snNorm(sttopQ);
+  const pick = STTOP.filter(x => (sttopCat === 'all' || x.c === sttopCat) &&
+    (!q || String(x.snN || '').indexOf(q) >= 0));
   /* the strip promises one offer per store, so it must show one: two shop ids can share a
      display name, and the same product can sit in two shops' best offers. keep the first
      (stores-top.json already sorts by the strongest saving) and drop the rest */
@@ -1915,17 +1942,46 @@ function renderStoreTop(){
     }
     return out;
   })();
+  /* one card per store is applied above, before this counter, so «N متجر» is exactly the
+     number of cards the strip would show with everything expanded */
   document.getElementById('sttopcount').textContent = ar(list.length) + ' متجر';
   const sg = document.getElementById('sttopgrid');
   sg.innerHTML = list.slice(0, sttopShown).map(x => cardHTML(sttopCard(x))).join('');
   revealImgs(sg, 4);
-  document.getElementById('sttopmorewrap').hidden = list.length <= sttopShown;
+  const empty = !list.length;
+  const emp = document.getElementById('sttopempty'); if (emp) emp.hidden = !empty;
+  sg.hidden = empty;
+  document.getElementById('sttopmorewrap').hidden = empty || list.length <= sttopShown;
+  const qx = document.getElementById('sttopqx'); if (qx) qx.classList.toggle('on', !!sttopQ);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-stcat]'); if (!b) return;
   sttopCat = b.getAttribute('data-stcat'); sttopShown = 12; renderStoreTop();
 });
 document.getElementById('sttopmore').addEventListener('click', () => { sttopShown += 12; renderStoreTop(); });
+/* store search inside the strip: in-memory, 120ms debounce, no request and no URL change,
+   and it never touches the main product search box */
+function clearSttopQ(){
+  const inp = document.getElementById('sttopq');
+  if (inp) { inp.value = ''; inp.focus(); }
+  sttopQ = ''; sttopShown = 12; renderStoreTop();
+}
+(function () {
+  const inp = document.getElementById('sttopq'); if (!inp) return;
+  let t = 0;
+  const apply = () => { sttopShown = 12; renderStoreTop(); };
+  inp.addEventListener('input', () => {
+    sttopQ = inp.value || '';
+    const qx = document.getElementById('sttopqx'); if (qx) qx.classList.toggle('on', !!sttopQ);
+    clearTimeout(t); t = setTimeout(apply, 120);
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); apply(); }
+    else if (e.key === 'Escape') { e.preventDefault(); clearTimeout(t); clearSttopQ(); }
+  });
+  const qx = document.getElementById('sttopqx'); if (qx) qx.addEventListener('click', clearSttopQ);
+  const ec = document.getElementById('sttopemptyclear'); if (ec) ec.addEventListener('click', clearSttopQ);
+})();
 document.getElementById('sttopgrid').addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b) return;
   openProduct(b.dataset.id);
@@ -1946,7 +2002,10 @@ function loadStoreTop(){
   try { stUrl = catV(stUrl); } catch (e) { /* catV is initialised after this runs */ }
   fetch(stUrl, {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
     if (!d || !d.items || !d.items.length) { storeTopFailed(); return; }
-    STTOP = d.items; renderStoreTop();
+    STTOP = d.items;
+    /* snN is the normalised store name, computed once here so the filter is a plain substring */
+    STTOP.forEach(it => { const st = STORE_BY_ID[it.s] || {}; it.snN = snNorm(st.sn || it.s || ''); });
+    renderStoreTop();
   }).catch(storeTopFailed);
 }
 let storeTopAsked = 0;
@@ -2143,7 +2202,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e83"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e84"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([

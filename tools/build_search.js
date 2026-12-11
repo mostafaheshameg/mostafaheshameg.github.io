@@ -26,8 +26,16 @@ const STALE_DAYS=Number(process.env.LAQTA_STALE_DAYS||14);
 const have=new Set(deals.map(d=>d.id));
 const nowMs=Date.now();
 let plainAdded=0;
+/* a store the manifest has never named still has to be readable on screen: «6901ca» is a shop
+   id, not a name. the rows carry the product url, so the host is the best name the data itself
+   can give, and a real name from an older manifest always wins over it. */
+const hostByStore=new Map();
+function storeNameFromHost(h){
+  return h ? String(h).replace(/^www\./,'').replace(/\.(com|net|org|eg|store|shop|co|io|me|info|online)(\.[a-z]{2})?$/i,'') : '';
+}
 (man.chunks||[]).forEach(c=>{
   JSON.parse(fs.readFileSync(path.join(UP,c.f),'utf8')).forEach(r=>{
+    if(r&&r.s&&r.u&&!hostByStore.has(String(r.s))){ try{ hostByStore.set(String(r.s),new URL(String(r.u)).hostname) }catch(e){} }
     if(!r||!r.id||have.has(r.id))return;
     if(r.nv)return;
     if(String(r.ty||'')==='bank')return;
@@ -393,7 +401,9 @@ if(process.argv.includes('--write')){
     const prevById=new Map(prevStores.map(x=>[String(x.id),x]));
     man.stores=stores.map(s=>{
       const o=prevById.get(String(s))||{};
-      return {id:s,n:o.n||s,sn:o.sn||o.n||s,u:o.u||'',c:o.c||'#334155',count:storeCount[s]||0};
+      const known=o.n&&o.n!==s?o.n:'';
+      const nm=known||storeNameFromHost(hostByStore.get(String(s)))||s;
+      return {id:s,n:nm,sn:(o.sn&&o.sn!==s)?o.sn:nm,u:o.u||'',c:o.c||'#334155',count:storeCount[s]||0};
     });
     man.total=deals.length;
     /* three different counts were being read as one number: the rows the chunk files hold
