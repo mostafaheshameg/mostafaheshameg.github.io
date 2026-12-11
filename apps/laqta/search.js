@@ -327,7 +327,7 @@ function QNum(q) {
       /* the whole query is one number: that is a code the user is looking up, not a cap -
          "1504" has to find the laptop called X1504MA, and "تحت 1500" still caps the price */
       if (only) { o.q = mn[1]; o.numOnly = 1; return o; }
-      if (null !== v && (priced || (v >= 300 && !QUNIT[after]))) { o.max = v; o.t = v; s = s.slice(0, b0) + " " + s.slice(e0); }
+      if (null !== v && (priced || (v >= 300 && !QUNIT[after]))) { o.max = v; o.t = v; o.hard = 1; s = s.slice(0, b0) + " " + s.slice(e0); }
       break;
     }
   }
@@ -792,7 +792,19 @@ function ShQ(q, mode, store) {
   var g = QGroups(q), p = g.p, groups = g.groups, plan = { q: q, t: p.t, min: p.min, max: p.max, hard: p.hard, band: null, orig: null !== p.t ? [p.t - 100, p.t + 100] : [p.min, p.max], widened: 0, near: 0, n: 0, tk: g.tk, mode: mode || "", src: "slots" };
   Sh.plan = plan;
   try { window.__lqAccNote = null; plan.note = null; } catch (e) {}
-  if (!groups.length) return [];
+  if (!groups.length) {
+    /* a query that is only a price («تحت 1500», «أقل من 2000») has no word to match: answer it
+       from the row table, cheapest first, inside the range the reader asked for, instead of
+       handing back an empty page for a request the catalogue can serve */
+    if (p.min !== null || p.max !== null) {
+      var lo0 = p.min === null ? 0 : p.min, hi0 = p.max === null ? 1e12 : p.max;
+      var pl0 = ShPick(function (r) { return r.price >= lo0 && r.price <= hi0; }, 'cheap');
+      if (pl0 === null) return null;
+      plan.n = pl0.length;
+      return pl0;
+    }
+    return [];
+  }
   /* the same query must answer with the same count on the same index: while a word shard
      is still on the wire the postings are partial, so say "not ready" and let the page ask
      again instead of painting a smaller count first (2350 then 2119 for the same word) */
