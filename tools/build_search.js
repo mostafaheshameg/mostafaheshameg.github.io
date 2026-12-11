@@ -134,6 +134,7 @@ console.log('plain rows added',plainAdded);
   }
 })();
 const sIdx={};stores.forEach((s,i)=>sIdx[s]=i);
+
 const AUD_CODE={men:0,women:1,kids:2};
 // bumped whenever the row shape changes, so the pipeline rebuilds an index built the old way
 const INDEX_REV='nv1';
@@ -150,6 +151,21 @@ const newSlots=[];
 const slotOf=new Array(deals.length);
 deals.forEach((d,i)=>{if(d&&CANON[d.s])d.s=CANON[d.s];let s=slotMap.get(d.id);if(s===undefined){s=slotIds.length;slotMap.set(d.id,s);slotIds.push(d.id);slotStore.push(String(d.s||''));newSlots.push(s);}slotOf[i]=s;});
 const nSlots=slotIds.length;
+/* a slot written by an older build can name a store this build has no entry for: an id parsed
+   out of a host fragment ('eg', 'com', 'ar'). Those slots were unreachable - feel22's 886
+   products sat under store 'eg', so its page could draw only 577 of its 1,463 rows, and
+   dockland's 139 sat under 'com' and 'ar' with no directory entry at all. When the slot's
+   store is not a real store this round, the row's own store wins. A product genuinely listed
+   by two live stores keeps the slot it already had, so the card count cannot drift. */
+let rehomed=0;
+deals.forEach((d,i)=>{
+  const s=slotOf[i], cur=slotStore[s], ns=String(d.s||'');
+  if(!ns||cur===ns) return;
+  if(sIdx[cur]!==undefined) return;
+  if(sIdx[ns]===undefined) return;
+  slotStore[s]=ns; rehomed++;
+});
+if(rehomed) console.log('slots re-homed to their row store',rehomed);
 console.log('slots',nSlots,'live',deals.length,'new',newSlots.length,'tombstones',nSlots-deals.length);
 const rows=new Array(nSlots);
 // the big match/rows files the live bundle still loads keep the old deal-order numbering until the
