@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Merge the data agent's price-refresh files into the catalogue.
+
+A refresh file is {"mode":"upsert","label":…,"rows":[{id,p,o,cat_path,last_verified}]}.
+Nothing used to read them, so a verified round was thrown away and the agent picked the same
+rows again next round. This applies every file it is given to the rows in chunks/c-*.json and
+the matching discount shards in dsc/, and records each merged file (name + md5 + rows) in the
+manifest so the publish can refuse a round that left one behind.
+
+usage: python3 tools/apply_refresh.py FILE [FILE…] [--dry-run]
+"""
+import glob, gzip, hashlib, json, os, sys
+from datetime import datetime
+import brotli
+
+CH = 'apps/laqta/chunks'
+DSC = 'apps/laqta/dsc'
+DRY = '--dry-run' in sys.argv
+files = [a for a in sys.argv[1:] if not a.startswith('--')]
+if not files:
+    sys.exit('give at least one refresh file')
+
+patch = {}
+for f in files:
+    d = json.load(open(f, encoding='utf-8'))
+    for r in (d.get('rows') or []):
+        if r.get('id'):
+            patch[r['id']] = r
+print('refresh rows', len(patch), 'from', len(files), 'file(s)')
+
+def newpct(o, p):
+    try:
+        o = float(o); p = float(p)
+        return int(round((o - p) / o * 100)) if o > 0 and p < o else 0
+    except Exception:
+        return None
+
+def _ts(v):
+    try:
+        return datetime.strptime(str(v), '%Y-%m-%dT%H:%M:%S%z')
+    except Exception:
+        try:
+            return datetime.strptime(str(v)[:19], '%Y-%m-%dT%H:%M:%S')
+        except Exception:
+            return None
+
+def merge(rows):
+    n = 0
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        u = patch.get(r.get('id'))
+        if not u:
+            continue
+        # an older round must never overwrite a fresher read: the files are applied oldest
+        # first, and a row already verified later than this file keeps what it has
+        cur, new = _ts(r.get('last_verified') or r.get('v')), _ts(u.get('last_verified'))
+        if cur and new and cur > new:
+            continue
+        before = (r.get('p'), r.get('o'), r.get('last_verified'))
+        if u.get('p') is not None:
+            r['p'] = u['p']
+        if u.get('o') is not None:
+            r['o'] = u['o']
+        if u.get('p') is not None and u.get('o') is not None:
+            pc = newpct(u['o'], u['p'])
+            if pc is not None:
+                r['pct'] = pc
+        if u.get('cat_path'):
+            r['cat_path'] = u['cat_path']
+        if u.get('last_verified'):
+            r['v'] = u['last_verified']
+            r['last_verified'] = u['last_verified']
+        if (r.get('p'), r.get('o'), r.get('last_verified')) != before:
+            n += 1
+    return n
+
+touched_ids = set()
+files_changed = 0
+for f in sorted(glob.glob(os.path.join(CH, 'c-*.json'))):
+    rows = json.load(open(f, encoding='utf-8'))
+    hit = sum(1 for r in rows if isinstance(r, dict) and r.get('id') in patch)
+    if not hit:
+        continue
+    n = merge(rows)
+    if n:
+        files_changed += 1
+        if not DRY:
+            with open(f, 'w', encoding='utf-8') as fh:
+                json.dump(rows, fh, ensure_ascii=False, separators=(',', ':'))
+    print('  %s rows %d changed %d' % (os.path.basename(f), hit, n))
+
+dsc_changed = 0
+for f in sorted(glob.glob(os.path.join(DSC, '*.json.br'))):
+    rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
+    hit = sum(1 for r in rows if isinstance(r, dict) and r.get('id') in patch)
+    if not hit:
+        continue
+    n = merge(rows)
+    if n:
+        dsc_changed += 1
+        if not DRY:
+            blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+            with open(f, 'wb') as fh:
+                fh.write(brotli.compress(blob, quality=9, lgwin=24))
+print('chunks files changed', files_changed, '· dsc shards changed', dsc_changed)
+
+if DRY:
+    sys.exit(0)
+man_p = os.path.join(CH, 'manifest.json')
+man = json.load(open(man_p, encoding='utf-8'))
+rec = man.get('refresh') or {'files': []}
+have = {x.get('md5') for x in rec['files']}
+for f in files:
+    md5 = hashlib.md5(open(f, 'rb').read()).hexdigest()
+    if md5 in have:
+        continue
+    rec['files'].append({'f': os.path.basename(f), 'md5': md5,
+                         'rows': len((json.load(open(f, encoding='utf-8')).get('rows') or [])),
+                         'at': json.load(open(f, encoding='utf-8')).get('label') or ''})
+rec['files'] = rec['files'][-40:]
+man['refresh'] = rec
+with open(man_p, 'w', encoding='utf-8') as fh:
+    json.dump(man, fh, ensure_ascii=False, separators=(',', ':'))
+print('manifest refresh files', len(rec['files']))

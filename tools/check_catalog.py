@@ -15,7 +15,7 @@ Checks
 Exit 1 with the reasons on stderr when any check fails, so `check_catalog.py && git commit`
 cannot publish a broken catalogue.
 """
-import json, os, sys, collections, hashlib, struct, gzip
+import json, os, sys, collections, hashlib, struct, gzip, glob
 import brotli
 
 BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'apps', 'laqta')
@@ -36,6 +36,17 @@ def main():
     errs = []
     count_drift = []
     man = rows_of(os.path.join(CH, 'manifest.json'))
+    # a price-refresh file the data agent dropped and nobody merged is a wasted round: the agent
+    # picks the same rows again next time. refuse the publish and name the file.
+    try:
+        merged = {x.get('md5') for x in ((man.get('refresh') or {}).get('files') or [])}
+        for rf in sorted(glob.glob('/downloads/laqta-refresh-*.json')):
+            m5 = hashlib.md5(open(rf, 'rb').read()).hexdigest()
+            if m5 not in merged:
+                errs.append('unmerged refresh file %s (md5 %s) - run tools/apply_refresh.py first'
+                            % (os.path.basename(rf), m5[:8]))
+    except Exception:
+        pass
     cats = {c['id'] for c in man.get('cats', [])}
 
     # 1. chunks
