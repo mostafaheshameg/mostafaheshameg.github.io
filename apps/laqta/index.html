@@ -2185,7 +2185,9 @@ function promoLine(it){
   return p[1] ? '<div class="promo">' + p[1] + ' عند الدفع</div>' : '';
 }
 /* ---- «أقوى عرض في كل متجر»: one strongest offer per store, from stores-top.json ---- */
-let STTOP = [], sttopShown = 12, sttopCat = 'all', sttopQ = '';
+/* two rows of tiles, then «عرض المزيد»: the strip sits above the grid, so every extra row it
+   grows by after the first paint moves the grid down under the reader (that was the 0.27 CLS) */
+let STTOP = [], sttopShown = 4, sttopCat = 'all', sttopQ = '';
 const STORE_BY_ID = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_ID[st.id] = {sn: st.sn || st.n || st.id, c: st.c || '#334155', srch: st.srch || st.sn || st.n || st.id, u: st.u || ''}; });
 /* every store in the catalogue, not only the ones with a best-offer card: a store with no card
@@ -2297,9 +2299,9 @@ function renderStoreTop(){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-stcat]'); if (!b) return;
-  sttopCat = b.getAttribute('data-stcat'); sttopShown = 12; renderStoreTop();
+  sttopCat = b.getAttribute('data-stcat'); sttopShown = 4; renderStoreTop();
 });
-document.getElementById('sttopmore').addEventListener('click', () => { sttopShown += 12; renderStoreTop(); });
+document.getElementById('sttopmore').addEventListener('click', () => { sttopShown += 8; renderStoreTop(); });
 /* store search inside the strip: in-memory, 120ms debounce, no request and no URL change,
    and it never touches the main product search box */
 function clearSttopQ(){
