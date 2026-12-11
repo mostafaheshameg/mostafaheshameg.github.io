@@ -5,6 +5,11 @@
  "why": "permanent guards so today's fixes cannot regress on a rebuild or a new batch",
  "must_exclude": [
   {
+   "name": "petal is not a pet",
+   "pattern": "petals?",
+   "why": "'petal' contains 'pet': four fashion rows (bags, footwear, linen pants, laptop sleeve) were filed under حيوانات أليفة and had to be moved back by hand"
+  },
+  {
    "name": "pet food brands",
    "pattern": "science plan|hairball|royal canin|hill'?s|purina|whiskas|felix|pedigree|cat food|dog food",
    "why": "'coat' inside 'Perfect Coat' (pet food) matched a garment rule and would have moved cat food to fashion"
