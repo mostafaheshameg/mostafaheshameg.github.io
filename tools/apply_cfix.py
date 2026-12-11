@@ -34,15 +34,16 @@ def apply(rows):
     return n
 
 files_changed = 0
-for f in sorted(glob.glob(os.path.join(CH, 'c-*.json'))):
-    rows = json.load(open(f, encoding='utf-8'))
+for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br'))):
+    rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
     if not any(isinstance(r, dict) and r.get('id') in patch for r in rows):
         continue
     n = apply(rows)
     if n:
         files_changed += 1
-        with open(f, 'w', encoding='utf-8') as fh:
-            json.dump(rows, fh, ensure_ascii=False, separators=(',', ':'))
+        blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        with open(f, 'wb') as fh:
+            fh.write(brotli.compress(blob, quality=9, lgwin=24))
 dsc_changed = 0
 for f in sorted(glob.glob(os.path.join(DSC, '*.json.br'))):
     rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
