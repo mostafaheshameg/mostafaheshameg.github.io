@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1618">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1643">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1618">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1643">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -591,7 +591,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e1618"></script>
+<script src="search.js?v=20261211e1643"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2858,6 +2858,49 @@ if (URLP.get('p')) {
   const pid = URLP.get('p'); let ptries = 0; const info = { tried: 0 };
   /* a link that opens nothing and says nothing is worse than an error: after the index
      has had its chance, say on the page that this product is not there */
+  /* a shared link to a product that left the catalogue is the one screen where «مفيش» is the
+     whole answer: the row is gone, so its store and its neighbours are gone with it. tombs.jz
+     keeps the id → store of every row a sold-out round pulled, so the page can offer three
+     products that are still on sale from the same shop instead of a dead end. */
+  const showAlternatives = (id) => {
+    const v = PAGEV ? ('?v=' + PAGEV) : '';
+    const unzip = r => {
+      if (!r || !r.ok || !r.body || typeof DecompressionStream === 'undefined') return null;
+      try { return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text().then(t => JSON.parse(t)).catch(() => null); }
+      catch (e) { return null; }
+    };
+    fetch('tombs.jz' + v).then(unzip).then(map => {
+      const sid = map && map[id];
+      if (!sid || typeof LQ === 'undefined' || !LQ.store) return;
+      let slots = [];
+      try { slots = LQ.store(sid) || []; } catch (e) { slots = []; }
+      if (!slots.length) return;
+      const pick = slots.slice(0, 90);
+      LQ.load(pick, () => {
+        const out = [];
+        for (const sl of pick) {
+          let d = null; try { d = LQ.deal(sl); } catch (e) { d = null; }
+          if (!d || !(+d.p > 0)) continue;
+          if (d.av === false || d.av === 0) continue;
+          out.push(toCard(d));
+          if (out.length >= 3) break;
+        }
+        if (!out.length) return;
+        const host = document.getElementById('pnotfound');
+        if (!host) return;
+        const box = document.createElement('div');
+        box.setAttribute('style', 'margin-top:12px;text-align:right');
+        box.innerHTML = '<div style="font:800 13px system-ui;margin-bottom:8px">بدائل متوفرة من ' + (storeName(sid) || 'نفس المتجر') + '</div>'
+          + '<div class="altgrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + cardsHTML(out) + '</div>';
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'btn alt'; btn.textContent = 'شوف المتوفر';
+        btn.style.marginTop = '10px';
+        btn.onclick = () => { try { openStoreFilter(sid); } catch (e) {} };
+        box.appendChild(btn);
+        host.appendChild(box);
+      });
+    }).catch(() => {});
+  };
   const sayMissing = () => {
     if (curId === pid || document.getElementById('pnotfound')) return;
     noteLine('المنتج ده مش موجود دلوقتي');
@@ -2868,6 +2911,7 @@ if (URLP.get('p')) {
     b.setAttribute('style', 'grid-column:1/-1;background:#1b2027;border:1px solid #2a3038;border-radius:12px;padding:12px 14px;font:600 13px/1.6 system-ui,-apple-system,sans-serif;color:#f2efe6;direction:rtl;text-align:center');
     b.textContent = 'المنتج اللي في اللينك ده مش موجود دلوقتي — ممكن يكون خلص من المتجر. دي باقي النتايج.';
     g.prepend(b);
+    try { showAlternatives(pid); } catch (e) {}
   };
   const openWhenReady = () => {
     if (curId === pid) return;
@@ -2917,7 +2961,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1618"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1643"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

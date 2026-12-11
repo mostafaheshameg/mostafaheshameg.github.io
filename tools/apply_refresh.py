@@ -10,7 +10,7 @@ manifest so the publish can refuse a round that left one behind.
 usage: python3 tools/apply_refresh.py FILE [FILE…] [--dry-run]
 """
 import glob, gzip, hashlib, json, os, sys
-from datetime import datetime
+from datetime import datetime, timezone
 import brotli
 
 CH = 'apps/laqta/chunks'
@@ -36,13 +36,20 @@ def newpct(o, p):
         return None
 
 def _ts(v):
+    # a file can mix stamps with an offset and stamps without one; comparing the two raised
+    # «can't compare offset-naive and offset-aware datetimes» and the whole round was lost.
+    # A stamp with no offset is read as UTC so every comparison happens on the same clock.
+    d = None
     try:
-        return datetime.strptime(str(v), '%Y-%m-%dT%H:%M:%S%z')
+        d = datetime.strptime(str(v), '%Y-%m-%dT%H:%M:%S%z')
     except Exception:
         try:
-            return datetime.strptime(str(v)[:19], '%Y-%m-%dT%H:%M:%S')
+            d = datetime.strptime(str(v)[:19], '%Y-%m-%dT%H:%M:%S')
         except Exception:
             return None
+    if d is not None and d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d
 
 def merge(rows):
     n = 0
