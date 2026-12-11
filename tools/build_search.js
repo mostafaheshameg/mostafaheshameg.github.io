@@ -371,6 +371,13 @@ if(process.argv.includes('--write')){
     const catCount={}; catIds.forEach(c=>{catCount[c]=0;});
     deals.forEach(d=>{ const c=String(d.c||''); catCount[c]=(catCount[c]||0)+1; });
     man.counts.cat=catCount;
+    /* the per-store counts drive the catalogue's «X متجر» line, the stores sheet and the
+       store-filtered counter, so they are counted from the same live rows in this pass: the
+       map that used to sit in the manifest was built before the last 65,048 rows and their
+       287 new stores landed, so it named 921 stores and missed every new row */
+    const storeCount={};
+    deals.forEach(d=>{ const s=String(d.s||''); if(s) storeCount[s]=(storeCount[s]||0)+1; });
+    man.counts.store=storeCount;
     man.total=deals.length;
     /* three different counts were being read as one number: the rows the chunk files hold
        (a few are out of stock and never reach the index), the rows the index can show, and
