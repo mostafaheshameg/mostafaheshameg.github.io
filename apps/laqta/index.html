@@ -2298,6 +2298,14 @@ function render(){
                «عرض المزيد» button */
             ? ('معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : engineTotal) + (discOnly ? ' عرض عليه خصم' : ' عرض'))
             : ('معروض ' + ar(drawnCards) + (morePossible ? ' من ' + money((discOnly ? list.length : engineTotal) || list.length) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة'))));
+    /* a device word with no device in the range: say that plainly, and let the accessories the
+       range does hold stay on the screen under the line instead of vanishing */
+    try {
+      if (window.LQ && LQ.plan && LQ.plan.typeEmpty && query) {
+        const w0 = String(query).trim().split(/\s+/)[0];
+        paintCountEl(gc, 'مفيش ' + w0 + ' في الحد ده · فيه إكسسوارات في الحد ده');
+      }
+    } catch (e) {}
     /* a button that can only do nothing is worse than no button: once the search has no
        pages left, every «عرض المزيد» on the screen goes away */
     if (!morePossible) ['morewrap', 'sttopmorewrap', 'cheapmorewrap'].forEach(id => {

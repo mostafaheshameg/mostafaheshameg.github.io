@@ -916,14 +916,14 @@ function ShQ(q, mode, store) {
   }
   var cand = [], s, r, qrank = Object.create(null);
   for (s in st) { r = ShRec(+s)||{}; cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat, (AccBits && AccRow(((+s) / 3) | 0)) ? 1 : 0]); qrank[+s] = 2; }
-  /* «لابتوب 1500» answered with 37 laptop bags: the accessory rows carry the device word in
-     their titles. A device word asks for the device, so accessories are dropped, and a section
-     that holds none says so instead of filling the grid with bags. */
+  /* «لابتوب 1500» answered with 37 laptop bags, and dropping the accessories then took 34% of
+     «ايفون» away — a reader looking for a case wants those rows too. So they are ordered, never
+     removed: devices first, accessories after them. When the range holds no device at all the
+     page says so and still lists the accessories under that line. */
   if (QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
-    var nonAcc = [], ni;
-    for (ni = 0; ni < cand.length; ni++) { try { if (!QAccVote(cand[ni][1])) nonAcc.push(cand[ni]); } catch (e) { nonAcc.push(cand[ni]); } }
-    if (nonAcc.length) cand = nonAcc;
-    else { cand = []; plan.typeEmpty = 1; }
+    var nonAcc = 0, ni;
+    for (ni = 0; ni < cand.length; ni++) { try { if (!QAccVote(cand[ni][1])) nonAcc++; } catch (e) { nonAcc++; } }
+    if (!nonAcc && cand.length) plan.typeEmpty = 1;
   }
   /* an unambiguous grocery word must not answer with a t-shirt printed with "coffee" */
   var qcat = -1, ci, cw;
