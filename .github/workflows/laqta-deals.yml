@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install brotli (chunks ship packed)
+        run: pip install brotli
       - name: Re-verify prices and commit
         run: |
           set -u
