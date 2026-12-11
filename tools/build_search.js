@@ -468,6 +468,9 @@ if(process.argv.includes('--write')){
        feel22 1,463 rows while only 577 owned a slot (the rest share an id that another store
        claimed first), so the page asked for pages that were never written. Count the slots. */
     const storeCount={};
+    /* the count a store shows must be what its card pages can serve: a page is written per
+       fifty SLOTS, and a row that shares an id another store claimed first owns no slot, so
+       counting live rows asked for pages that were never written. Count the slots. */
     slotStore.forEach(st=>{ const s=String(st||''); if(s) storeCount[s]=(storeCount[s]||0)+1; });
     man.counts.store=storeCount;
     /* the store directory (names, urls, colours, counts) is what the stores sheet and the
