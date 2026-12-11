@@ -15,7 +15,7 @@ Checks
 Exit 1 with the reasons on stderr when any check fails, so `check_catalog.py && git commit`
 cannot publish a broken catalogue.
 """
-import json, os, sys, collections
+import json, os, sys, collections, hashlib, struct
 
 BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'apps', 'laqta')
 CH = os.path.join(BASE, 'chunks')
@@ -114,6 +114,48 @@ def main():
         dup = [k for k, v in collections.Counter(l.split('\t')[0] for l in slot_lines).items() if v > 1]
         if dup:
             errs.append('slots.txt has %d duplicated ids, e.g. %s' % (len(dup), dup[:3]))
+
+    # acc.bin is a bitset over rows.bin's records, and the two are written by different tools.
+    # a stale pair keeps the same row count, so the header check passes while every bit marks a
+    # different product: the accessory flag goes wrong in silence. the manifest carries the md5 of
+    # the rows.bin acc.bin was built on; a mismatch refuses the publish.
+    acc_p = os.path.join(CH, 'mp', 'acc.bin')
+    man_p = os.path.join(CH, 'manifest.json')
+    if os.path.exists(acc_p) and os.path.exists(man_p):
+        try:
+            man = rows_of(man_p)
+            cnt = man.get('counts') or {}
+            rows_p = os.path.join(CH, 'mp', 'rows.bin')
+            got = ''
+            if os.path.exists(rows_p):
+                h = hashlib.md5()
+                with open(rows_p, 'rb') as f:
+                    for b in iter(lambda: f.read(1 << 20), b''):
+                        h.update(b)
+                got = h.hexdigest()
+            if os.path.exists(acc_p):
+                h = hashlib.md5()
+                with open(acc_p, 'rb') as f:
+                    for b in iter(lambda: f.read(1 << 20), b''):
+                        h.update(b)
+                acc_md5 = h.hexdigest()
+                with open(acc_p, 'rb') as f:
+                    head = f.read(16)
+                acc_rows = struct.unpack('<4I', head)[1] if len(head) == 16 and head[:4] == b'LQC1' else -1
+                if not cnt.get('rowsMd5'):
+                    errs.append('manifest has no counts.rowsMd5 - run tools/stamp_index.py after tools/mkacc.mjs')
+                elif cnt['rowsMd5'] != got:
+                    errs.append('acc.bin was built on rows.bin %s but the tree holds %s - rebuild acc.bin (tools/mkacc.mjs) then stamp_index.py'
+                                % (cnt['rowsMd5'][:8], got[:8]))
+                if cnt.get('accMd5') and cnt['accMd5'] != acc_md5:
+                    errs.append('acc.bin md5 %s is not the file the manifest names (%s)' % (acc_md5[:8], cnt['accMd5'][:8]))
+                try:
+                    if acc_rows != pmap.get('rows'):
+                        errs.append('acc.bin header says %s rows, pmap.rows %s' % (acc_rows, pmap.get('rows')))
+                except NameError:
+                    pass
+        except Exception as e:
+            errs.append('acc.bin / manifest check failed: %r' % (e,))
 
     print('chunks %d rows · dsc %d · store %d · slots %d'
           % (chunk_rows, dsc_rows, store_rows,
