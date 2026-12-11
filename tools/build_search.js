@@ -488,6 +488,23 @@ if(process.argv.includes('--write')){
        were wrong (one too high after a purge, one too low when ids are shared) */
     const storeCount = (_cards && _cards.cardCount) ? Object.assign({}, _cards.cardCount) : {};
     man.counts.store=storeCount;
+    /* the grid draws one card per product, so the number under a shop has to count products,
+       not rows: two shops listing the same model are one card, and a counter that says 3,587
+       over a grid of 3,000 products is a lie the user can check. The key is the page's own
+       dedupe key: the model code when the title carries one, else the whole normalised title */
+    try {
+      const UNIT=/^\d+(GB|TB|MB|ML|L|KG|G|W|MAH|HZ|P|IN)$/i;
+      const normAr=x=>String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+      const keyOf=d=>{ const t=normAr(d.t||'').trim().replace(/\s+/g,' ');
+        const cand=(t.match(/\b[a-z]{1,5}\d{2,}[a-z0-9]{1,10}\b|\b\d{2,}[a-z]{1,6}[a-z0-9]{0,10}\b/g)||[]);
+        const mm=cand.find(x=>!UNIT.test(x)); return mm?('m:'+mm):('t:'+t); };
+      const seen={}, storeDis={}, catDis={};
+      deals.forEach(d=>{ const k=keyOf(d), st=String(d.s||''); const kk=st+'|'+k;
+        if(!seen[kk]){ seen[kk]=1; storeDis[st]=(storeDis[st]||0)+1; }
+        const ck=String(d.c||'')+'|'+k; if(!seen['c'+ck]){ seen['c'+ck]=1; catDis[String(d.c||'')]=(catDis[String(d.c||'')]||0)+1; } });
+      man.counts.storeDistinct=storeDis;
+      man.counts.catDistinct=catDis;
+    } catch (e) { console.error('distinct counts failed', e); }
     /* the store directory (names, urls, colours, counts) is what the stores sheet and the
        filters read, and it is now rebuilt here, from the same `stores` array this pass hands to
        pmap.stores: one list cannot name a store the other one is missing. a name, url or colour

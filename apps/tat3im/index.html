@@ -153,6 +153,10 @@ footer.f{font-size:11px;color:var(--ink3);text-align:center;line-height:1.8;padd
   <section class="scr" id="sc-table">
     <div class="card">
       <div class="chead"><h2>جدول التطعيمات</h2><span class="pill" id="tableChild"></span></div>
+      <div id="schedWarn" style="background:#7f1d1d;color:#fff;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-weight:800;line-height:1.6">
+        الجدول ده مش معتمد — راجع الوحدة الصحية قبل ما تعتمد عليه.
+        <div style="font-weight:600;font-size:13px;margin-top:6px;color:#ffe4e6">الجدول الافتراضي متوقف لحد ما تتم مراجعته. اللي إنت سجلته بنفسك محفوظ زي ما هو.</div>
+      </div>
       <div id="tableBody" style="display:flex;flex-direction:column;gap:14px"></div>
       <div class="note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9L2.4 17a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
@@ -394,6 +398,15 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 function renderHome(){
   var c=cur(), al=$('homeAlert'), nb=$('nextBox'), sm=$('homeSummary');
+  /* the home screen's next appointment, its countdown and the «فيه تطعيم فات موعده» alert are all
+     computed from the default schedule, which is off: a date computed from a wrong table is the
+     same medical error, one screen earlier */
+  if (c && window.LQ_TAT3IM_SCHEDULE_OFF !== false) {
+    al.innerHTML = '<div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg><span>الجدول ده مش معتمد — راجع الوحدة الصحية قبل ما تعتمد على أي موعد.</span></div>';
+    nb.innerHTML = '<div class="card"><div class="chead"><h2>المواعيد متوقفة مؤقتًا</h2></div><div class="muted" style="line-height:1.9">الجدول الافتراضي تحت المراجعة، فمفيش مواعيد محسوبة ولا عدّاد دلوقتي.<br>اللي سجلته بنفسك محفوظ زي ما هو.</div></div>';
+    sm.innerHTML = '';
+    return;
+  }
   if(!c){
     al.innerHTML='';
     nb.innerHTML='<div class="card"><div class="chead"><h2>ابدأ بإضافة طفل</h2></div><div class="muted">اكتب اسم الطفل وتاريخ ميلاده، والتطبيق يحسب كل مواعيد التطعيمات من تاريخ الميلاد.</div><button class="btn primary wide" id="goKids">إضافة طفل</button></div>';
@@ -465,8 +478,19 @@ function tickCountdown(d){
 function renderTable(){
   var c=cur(), body=$('tableBody'), pill=$('tableChild');
   body.innerHTML='';
+  /* the default schedule is off: the live table dropped the 12-month visit (MMR and oral polio)
+     and the hepatitis B dose at birth, and a wrong date here is a medical error, not a design
+     bug. Nothing computed is shown until the schedule is checked against the health unit; the
+     doses the parent marked stay in storage untouched. */
   if(!c){pill.textContent='';body.innerHTML='<div class="muted">ضيف طفل الأول.</div>';return;}
   pill.textContent=c.name;
+  if (window.LQ_TAT3IM_SCHEDULE_OFF !== false) {
+    var marked = (c.doses || []).filter(function(d){ return d && d.doneDate; });
+    body.innerHTML = '<div class="muted" style="line-height:1.9">الجدول الافتراضي متوقف لحد ما يتم التأكد منه من الوحدة الصحية.<br>' +
+      'المسجّل عندك: <b>' + ar(marked.length) + '</b> جرعة.<br>' +
+      'لو حابب تسجّل جرعة، استخدم «تعديل الجرعات» — بياناتك كلها محفوظة.</div>';
+    return;
+  }
   var ds=dosesOf(c);
   var groups={};
   ds.forEach(function(d){ (groups[d.grp]=groups[d.grp]||[]).push(d); });
