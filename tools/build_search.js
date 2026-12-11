@@ -448,13 +448,20 @@ if(process.argv.includes('--write')){
       const known=(o.n&&o.n!==s&&o.n!==hostLabel&&!o.n.includes('.'))?o.n:'';
       const rreg=storeReg[String(s)]||{};
       const regClean=String(rreg.name_ar||'').trim()||((String(rreg.name_lat||'').trim()!==String(s))?String(rreg.name_lat||'').trim():'');
-      /* «Store unavailable» came through as a name on a shop with 8 offers: a placeholder the
-         shop's own site served, not a brand. a name that is really a status is not a name. */
-      const junkName=(v)=>!v||/^(store\s*)?unavailable$|^n\/?a$|^undefined$|^null$|^store$|^no\s*store$/i.test(String(v).trim());
-      let nm0=regClean||prettyDomain(rreg.domain||hostByStore.get(String(s)))||known||('متجر '+(idx+1));
-      const nm=junkName(nm0)?(prettyDomain(rreg.domain||hostByStore.get(String(s)))||known||('متجر '+(idx+1))):nm0;
-      if(junkName(nm)){console.log('store name still a status:',s);}
-      return {id:s,n:nm,sn:nm,srch:regSearch(s)||nm,u:o.u||storeLinks[String(s)]||'',c:o.c||'#334155',count:storeCount[s]||0};
+      /* «Store unavailable», «My Store», «Shop», «Home» are placeholders a shop's own platform
+         prints, not names: three shops called «My Store» with 4, 27 and 53 offers are three
+         shops nobody can tell apart. such a name becomes the readable domain, and a generic
+         domain becomes «متجر + first four letters of the domain» so the names stay distinct. */
+      const GENERIC=/^(store\s*unavailable|my\s*store|online\s*store|home|shop|store|no\s*store|undefined|null|n\/?a|none|default)$/i;
+      const host=String(rreg.domain||hostByStore.get(String(s))||'').trim();
+      const readableDomain=()=>{ const d=prettyDomain(host); return (d && !GENERIC.test(d))?d:''; };
+      const tag=()=>{ const lab=(host.replace(/^https?:\/\//,'').replace(/^www\./,'').split(/[.\/]/)[0]||String(s)).replace(/[^A-Za-z0-9]/g,'').slice(0,4).toUpperCase(); return 'متجر '+(lab||String(s).slice(0,4).toUpperCase()); };
+      let nm0=regClean||prettyDomain(host)||known||'';
+      if(!nm0||GENERIC.test(nm0)) nm0=readableDomain()||known||tag();
+      if(GENERIC.test(nm0)) nm0=tag();
+      const nm=nm0;
+      const desc=String((storeReg[String(s)]||{}).desc_ar||'').trim();
+      return {id:s,n:nm,sn:nm,desc:desc,srch:regSearch(s)||nm,u:o.u||storeLinks[String(s)]||'',c:o.c||'#334155',count:storeCount[s]||0};
     });
     man.total=deals.length;
     /* three different counts were being read as one number: the rows the chunk files hold
