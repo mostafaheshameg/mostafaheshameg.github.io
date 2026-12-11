@@ -5536,6 +5536,20 @@ def main():
                 sys.exit(1)
         if idx_ok:
             vstate.pop('_index_pending', None)
+            # the index the app browses and the pmap the product page resolves slots from are
+            # the same catalogue: a row with a card but no slot opens an empty product page,
+            # which is worse than not having the row at all
+            try:
+                _pm = json.load(open(os.path.join(CH, 'mp', 'pmap.json'), encoding='utf-8'))
+                _live = int(_pm.get('live') or 0)
+                if _live != sum(c['n'] for c in man['chunks']):
+                    raise IndexTreeError('pmap live %d != chunk rows %d'
+                                         % (_live, sum(c['n'] for c in man['chunks'])))
+                print('pmap live rows %d = chunk rows' % _live)
+            except IndexTreeError:
+                raise
+            except Exception as _e:
+                print('pmap check skipped:', _e)
         else:
             # the next round rebuilds it even if no price moves again, so search can never
             # stay on stale prices just because a round ran out of clock

@@ -56,7 +56,10 @@ const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
 stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
-  readShard(n).forEach(r=>{if(!r.nv)deals.push(r);});
+  /* every row a card can show must have a slot: a row kept out of the index here was still
+     browsable from the chunk files, and its product page opened on a slot that did not
+     exist. nv stays on the row, so the price is still marked as unverified. */
+  readShard(n).forEach(r=>{deals.push(r);});
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
@@ -77,7 +80,6 @@ function storeNameFromHost(h){
   readJsonAny(path.join(UP,c.f)).forEach(r=>{
     if(r&&r.s&&r.u&&!hostByStore.has(String(r.s))){ try{ hostByStore.set(String(r.s),new URL(String(r.u)).hostname) }catch(e){} }
     if(!r||!r.id||have.has(r.id))return;
-    if(r.nv)return;
     if(String(r.ty||'')==='bank')return;
     if(!r.p)return;
     const v=Date.parse(r.v||'');
