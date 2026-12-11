@@ -1785,8 +1785,42 @@ function dedupe(list){
     /* 256GB is a capacity, not a model: collapsing every 256GB phone into one card would hide
        real products, so a unit-shaped token is skipped and the next candidate is used */
     const UNIT = /^\d+(GB|TB|MB|ML|L|KG|G|W|MAH|HZ|P|IN)$/i;
-    const cand = title.match(/\b[A-Za-z]{1,5}\d{2,}[A-Za-z0-9]{1,10}\b|\b\d{2,}[A-Za-z]{1,6}[A-Za-z0-9]{0,10}\b/g) || [];
-    const mm = cand.find(x => !UNIT.test(x)) || null;
+    /* a code that names a component is not a model: collapsing on one of these merged five
+       different Vivobooks into a card called X1504MA and a Latitude 3450 with a 5440 on
+       «1335U». The real product code is the whole hyphenated SKU, X1504MA-BQ853W. */
+    const SPECW = /^(i[3579]|ryzen|coreultra|core|ultra|snapdragon|celeron|pentium|athlon|gtx|rtx|rx|radeon|arc|iris|uhd|fhd|qhd|oled|qled|lcd|ips|touch|5g|4g|lte|wifi|bluetooth|x360|yoga|ideapad|thinkpad|vivobook|pavilion|envy|latitude|inspiron|macbook|galaxy|redmi|pro|plus|max|air|se|gen)$/;
+    const modelKey = t => {
+      /* 1. a hyphenated code is the SKU: X1504MA-BQ853W, SM-A155F, i5-1335U */
+      const skus = t.match(/\b[A-Za-z]{1,6}\d{2,}[A-Za-z0-9]*[-\u2013][A-Za-z0-9]{2,}\b/g) || [];
+      for (const s of skus) {
+        const parts = s.split(/[-\u2013]/);
+        const head = parts[0].toLowerCase();
+        /* a CPU part number wears a hyphen too: i5-1335U, i7-10310U */
+        if (/^i[3579]$/.test(head)) continue;
+        if (parts.every(p => p.length >= 2 && !SPECW.test(p.toLowerCase()))) return 'sku:' + s.toUpperCase();
+      }
+      /* 2. one token, minus units, families and part numbers */
+      const cand = t.match(/\b[A-Za-z]{1,5}\d{2,}[A-Za-z0-9]{1,10}\b|\b\d{2,}[A-Za-z]{1,6}[A-Za-z0-9]{0,10}\b/g) || [];
+      for (const x of cand) {
+        const lx = x.toLowerCase();
+        if (UNIT.test(x) || SPECW.test(lx)) continue;
+        if (/^i[3579]/.test(lx)) continue;          /* i5, i7-… */
+        if (/^(gtx|rtx|rx)\d/.test(lx)) continue;   /* a graphics card */
+        if (/^\d{2,}[a-z]$/.test(lx)) continue;     /* 1335U, 10310U: a CPU suffix, not a model */
+        if (/^\d{3,}[a-z]\d{0,2}$/.test(lx)) continue; /* 1135G7, 1255U: an Intel part number */
+        return 'm:' + x.toUpperCase();
+      }
+      return null;
+    };
+    const normT = t => String(t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim().replace(/\s+/g, ' ');
+    const nearSame = (a, b) => {
+      if (a === b) return true;
+      const A = new Set(a.split(' ')), B = new Set(b.split(' '));
+      let inter = 0;
+      A.forEach(w => { if (B.has(w)) inter++; });
+      return inter / (Math.max(A.size, B.size) || 1) >= 0.95;
+    };
+    const mm = modelKey(title);
     /* the store and the price belong in the key: two shops selling the same model at
        35,999 and 43,799 are two offers, and collapsing them hid the cheaper one */
     /* the shop is not part of the key: the same product listed by two shops is one card.
@@ -1799,9 +1833,21 @@ function dedupe(list){
        product at 1,299 in one shop and 1,225 in another was two cards and the list could show
        the dearer one first. The key is the model code when the title carries one, else the whole
        title; the card keeps the cheapest row and remembers the others for the product sheet */
-    const k = mm ? 'm:' + mm.toUpperCase() : 't:' + title;
+    const k = mm || ('t:' + title);
     const prev = seen[k];
-    if (!prev) { seen[k] = { row: it, offers: [it] }; out.push(k); continue; }
+    if (!prev) { seen[k] = { row: it, offers: [it], t: normT(title) }; out.push(k); continue; }
+    /* two rows that carry the same code are not always the same product: a 32,800 Vivobook and a
+       43,899 one are two machines. Below the bar a merge is only allowed when the cleaned names
+       are all but identical, so an unsure merge never hides a product. */
+    const hi = Math.max(prev.row.p || 0, it.p || 0), lo = Math.min(prev.row.p || 0, it.p || 0);
+    if (lo > 0 && hi > lo * 1.25 && !nearSame(prev.t, normT(title))) {
+      const k2 = k + '|' + Math.round(it.p || 0);
+      const p2 = seen[k2];
+      if (!p2) { seen[k2] = { row: it, offers: [it], t: normT(title) }; out.push(k2); continue; }
+      p2.offers.push(it);
+      if ((it.p || 0) < (p2.row.p || 0)) p2.row = it;
+      continue;
+    }
     prev.offers.push(it);
     if ((it.p || 0) < (prev.row.p || 0)) prev.row = it;
   }
