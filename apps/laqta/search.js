@@ -315,9 +315,21 @@ function QNum(q) {
   if (null === o.min && (m = /(?:اكتر من|فوق|over|above|more than)\s*(\d+(?:\.\d+)?)/.exec(s))) {
     o.min = num(m[1]); o.t = o.min; o.hard = 1; s = s.replace(m[0], " ");
   }
-  if (null === o.max && null === o.min && (m = /(\d{1,7}(?:\.\d+)?)/.exec(s))) {
-    var v = num(m[1]), after = s.slice(m.index + m[0].length).replace(/^\s+/, "").split(" ")[0];
-    if (null !== v && (priced || (v >= 300 && !QUNIT[after]))) { o.max = v; o.t = v; s = s.replace(m[0], " "); }
+  /* a digit run inside a product code is not a price: "X1504MA" was read as a 1,504 cap and the
+     digits were cut out of the query, so the code searched as "x ma" and answered with irons
+     called MA-8700. A number is a price only when it stands on its own. */
+  if (null === o.max && null === o.min) {
+    var rx = /(\d{1,7}(?:\.\d+)?)/g, mn, only = /^\s*\d+(?:\.\d+)?\s*$/.test(s);
+    while ((mn = rx.exec(s))) {
+      var b0 = mn.index, e0 = b0 + mn[0].length;
+      if (/[a-z0-9]/.test(b0 > 0 ? s.charAt(b0 - 1) : " ") || /[a-z0-9]/.test(s.charAt(e0))) continue;
+      var v = num(mn[1]), after = s.slice(e0).replace(/^\s+/, "").split(" ")[0];
+      /* the whole query is one number: that is a code the user is looking up, not a cap -
+         "1504" has to find the laptop called X1504MA, and "تحت 1500" still caps the price */
+      if (only) { o.q = mn[1]; o.numOnly = 1; return o; }
+      if (null !== v && (priced || (v >= 300 && !QUNIT[after]))) { o.max = v; o.t = v; s = s.slice(0, b0) + " " + s.slice(e0); }
+      break;
+    }
   }
   if (null !== o.max && null !== o.min && o.min > o.max) { mm = o.min; o.min = o.max; o.max = mm; }
   o.q = s.replace(/\s+/g, " ").trim();
