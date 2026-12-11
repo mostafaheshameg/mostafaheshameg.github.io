@@ -158,10 +158,12 @@ a{color:inherit;text-decoration:none}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   min-height:2.9em;
 }
-.prow{display:flex;align-items:baseline;gap:6px;margin-top:auto;flex-wrap:wrap}
-.price{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--ink);white-space:nowrap}
+.prow{display:flex;align-items:baseline;gap:2px 6px;margin-top:auto;flex-wrap:wrap}
+/* the price box used to shrink when the old price appeared next to it, and «ج.م» wrapped
+   onto the struck number: the new price never shrinks, the old price moves to its own line */
+.price{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .price small{font-size:10.5px;font-weight:600;color:var(--ink-2);margin-inline-start:2px}
-.old{font-size:11.5px;color:var(--ink-3);text-decoration:line-through;font-weight:500;white-space:nowrap}
+.old{font-size:11.5px;color:var(--ink-3);text-decoration:line-through;font-weight:500;white-space:nowrap;flex:0 0 auto}
 .storeline{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden}
 .sdot{width:6px;height:6px;border-radius:2px;flex:none}
 
@@ -531,7 +533,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261210e72"></script>
+<script src="search.js?v=20261210e73"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2125,7 +2127,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e72"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261210e73"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
