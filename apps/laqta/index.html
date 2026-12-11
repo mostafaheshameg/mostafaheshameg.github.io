@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e88">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e89">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e88">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e89">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,10 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
+@font-face{font-family:'Cairo';src:url('tools/fonts/Cairo-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Cairo';src:url('tools/fonts/Cairo-600.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Cairo';src:url('tools/fonts/Cairo-800.ttf') format('truetype');font-weight:800;font-style:normal;font-display:swap}
+
 body{
   background:var(--bg); color:var(--ink);
   font-family:'Cairo',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
@@ -156,16 +160,16 @@ a{color:inherit;text-decoration:none}
 .ctitle{
   font-size:12.5px;font-weight:600;line-height:1.55;color:var(--ink);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  min-height:2.9em;
+  overflow-wrap:break-word;word-break:normal;min-height:2.9em;
 }
 /* two lines, each a complete price: «٢١٠ ج.م» then «٤١٥ ج.م» struck. The currency never
    travels on its own, so it cannot land on the other line */
 .prow{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-top:auto}
 /* the price box used to shrink when the old price appeared next to it, and «ج.م» wrapped
    onto the struck number: the new price never shrinks, the old price moves to its own line */
-.price{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--ink);white-space:nowrap;flex:0 0 auto}
-.price small{font-size:10.5px;font-weight:600;color:var(--ink-2);margin-inline-start:2px}
-.old{font-size:11.5px;color:var(--ink-3);text-decoration:line-through;font-weight:500;white-space:nowrap;flex:0 0 auto}
+.price{font-size:20px;font-weight:800;letter-spacing:0;color:var(--ink);white-space:nowrap;flex:0 0 auto;line-height:1.25}
+.price small{font-size:11.5px;font-weight:600;color:var(--ink-2);margin-inline-start:3px}
+.old{font-size:12.5px;color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px;font-weight:600;white-space:nowrap;flex:0 0 auto}
 .old small{font-size:9.5px;font-weight:600;margin-inline-start:2px}
 .storeline{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden}
 .sdot{width:6px;height:6px;border-radius:2px;flex:none}
@@ -550,7 +554,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e88"></script>
+<script src="search.js?v=20261211e89"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2213,7 +2217,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e88"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e89"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
