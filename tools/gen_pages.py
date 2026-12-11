@@ -181,10 +181,21 @@ def main():
              money(p), ('<span class="old">%s ج.م</span>' % money(r['o'])) if off else '',
              sn, d or '', base, rid, r.get('u') or '', cn, tiles, sn, r.get('s') or '', sn)
         html = html.replace('<script type="application/ld+json">', '<script type="application/ld+json">')
-        ld = ('<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "%s", '
-              '"image": ["%s"], "offers": {"@type": "Offer", "price": "%.2f", "priceCurrency": "EGP", '
-              '"availability": "https://schema.org/InStock", "url": "%s", "priceValidUntil": "%s", '
-              '"seller": {"@type": "Organization", "name": "%s"}}}</script>'
+        # the availability the catalogue actually knows, never a blanket InStock: a page that
+        # claims InStock for a sold-out product sends people to a shop that has nothing, which
+        # is the same lie as a wrong price. No field at all when the row does not say.
+        _av = r.get('av', None)
+        if _av is True or _av == 1:
+            _avs = ', "availability": "https://schema.org/InStock"'
+        elif _av is False or _av == 0:
+            _avs = ', "availability": "https://schema.org/OutOfStock"'
+        else:
+            _avs = ''
+        ld = (('<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "%s", '
+               '"image": ["%s"], "offers": {"@type": "Offer", "price": "%.2f", "priceCurrency": "EGP"'
+               + _avs +
+               ', "url": "%s", "priceValidUntil": "%s", '
+               '"seller": {"@type": "Organization", "name": "%s"}}}</script>')
               % (title.replace('"', ' '), (r.get('img') or '').replace('"', ''), p, r.get('u') or '', pvu, sn))
         html = html.replace('</head>', ld + '\n</head>', 1)
         d_out = os.path.join(P, rid)
