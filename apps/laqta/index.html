@@ -1625,6 +1625,7 @@ function render(){
     let lo = Infinity, hi = 0;
     for (const it of list) { const v = +it.p; if (v > 0) { if (v < lo) lo = v; if (v > hi) hi = v; } }
     if (isFinite(lo) && hi > 0) { window.__lqMin = lo; window.__lqMax = hi; } else { window.__lqMin = null; window.__lqMax = null; }
+    paintRangeLabel();
   } catch (e) {}
   /* a chosen price chip is a filter like any other: it narrows every view, and it stays lit */
   if (band && band !== 'all') {
