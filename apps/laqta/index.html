@@ -791,7 +791,10 @@ function runBrowse(){
   const priceWalk = bandIdx > 0 && cat !== 'all';
   let slots = null;
   try { slots = cat !== 'all' ? LQ.cat(cat, priceWalk ? 'cheap' : mode) : (st !== 'all' ? LQ.store(st, mode) : null); } catch (e) { slots = null; }
-  if (!slots) {
+  /* an empty list is the record table still arriving, not an empty section: the price order is
+     built after the rows, so the first tap of a chip in a cold tab got [] and the walk had no
+     ids to load — that is the frame that showed «٠ من ٢٢٬٦٦٧» over an empty grid */
+  if (!slots || !slots.length) {
     /* the record table may still be downloading: wait for it instead of showing an empty section.
        brBusy has to be set before this branch, or the counter reads «٠ نتيجة» for the seconds
        the shop is still loading and the screen looks empty when it is not */
@@ -834,6 +837,7 @@ function runBrowse(){
         for (let k = 0; k < per; k++) { const id = slots[s0 + k]; if (id != null) walk.push(id); }
       }
       brSlots = walk;
+      if (!walk.length) { brBusy = true; bandBusy = true; render(); if (brTries++ < 40) { setTimeout(() => runBrowse(), 300); } return; }
       /* one LQ.load for the whole walk resolves nothing: the row loader gives up on a batch
          this size (400 ids → 0 rows after six seconds, 60 ids → 59 rows in one). Pull sixty at
          a time and render after each round until the screen holds forty */
@@ -870,7 +874,25 @@ function runBrowse(){
       for (let k = 0; k < bandIdx - 1; k++) start += info.counts[k] || 0;
       brTotal = info.counts[bandIdx - 1];
       bandPending = false; bandBusy = true;
-      draw(start, start + brTotal, brTotal);
+      /* the published count says how many rows the band holds, not where it starts: the count
+         was measured on the build's own ordering, and the client's price order carries a block
+         of rows at the edge price that the count does not see. In fashion the ٢٬٠٠٠–٤٬٠٠٠ chip
+         began at a row priced ١٬٩٩٩ and the next ١٬٥٠٠ rows were ١٬٩٩٩ too, so every one of them
+         was filtered out and the first frame said «٠ من ١٨٬١٤٧». The list is price-ascending,
+         so walk forward in strides until a row at or above the floor turns up, then draw. */
+      const seekFrom = (i0, want, done) => {
+        let i = i0, jumps = 0;
+        const step = () => {
+          if (i >= slots.length || jumps++ > 20) return done(Math.min(i, slots.length - 1));
+          LQ.load([slots[i]], () => {
+            const d = LQ.deal(slots[i]); const p = d ? +d.p : null;
+            if (p === null || !isFinite(p) || p >= want) return done(i);
+            i += 1000; step();
+          });
+        };
+        step();
+      };
+      seekFrom(start, (bandLo === null ? 0 : bandLo), (i0) => draw(i0, i0 + brTotal, brTotal));
       return;
     }
     bandBusy = true;
