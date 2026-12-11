@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0139">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0127">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0139">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0127">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -610,7 +610,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e0139"></script>
+<script src="search.js?v=20261212e0127"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1138,30 +1138,8 @@ function runBrowse(){
     pump();
   });
 }
-/* the empty screen says what the reader asked for: «مفيش لابتوب تحت ١٬٥٠٠» and a link that
-   drops the cap, instead of «مفيش نتايج بالاسم ده» next to «مفيش في النطاق ده» */
-function emptyByQuery(){
-  let p = null;
-  try { p = (window.LQ && LQ.plan) ? LQ.plan() : null; } catch (e) {}
-  const cap = (p && p.q === query) ? (p.max || p.t || null) : null;
-  const dev = (String(query || '').match(DEVRE) || [])[0];
-  if (cap && dev) {
-    let n = 0;
-    try { n = (LQ.search(dev, '', activeStore === 'all' ? '' : activeStore) || []).length; } catch (e) { n = 0; }
-    window.__lqNoteOff = 1;
-    const link = n
-      ? '<div style="margin-top:10px;font-weight:600"><a href="#" id="lqnocap" style="color:var(--accent)">فيه ' + money(n) + ' ' + dev + ' بسعر أعلى — شوفهم من غير السعر</a></div>'
-      : '';
-    return 'مفيش ' + dev + ' تحت ' + money(cap) + ' ج.م' + link;
-  }
-  window.__lqNoteOff = 0;
-  return 'مفيش نتايج بالاسم ده';
-}
 function planNote(q){
   const el = document.getElementById('plannote'); if (!el) return;
-  /* the page states the empty result in its own words when it can; two lines saying the same
-     thing in two different ways read as a broken screen */
-  if (window.__lqNoteOff) { el.hidden = true; el.textContent = ''; return; }
   let p = null; try { p = window.LQ && LQ.plan ? LQ.plan() : null; } catch (e) {}
   if (!p || p.q !== q) { el.hidden = true; el.textContent = ''; return; }
   const parts = [];
@@ -2278,7 +2256,7 @@ function render(){
     if (!grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
   }
   else {
-  const emptyMsg = rangeActive()
+  emptyEl.textContent = rangeActive()
     ? ('مفيش نتايج في المدى ده · جرّب مدى أوسع')
     : activeStore !== 'all'
     ? (brBusy
@@ -2286,13 +2264,11 @@ function render(){
       : (activeCat !== 'all'
         ? ('مفيش نتايج عند ' + storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»')
         : 'مفيش نتايج عند المتجر ده'))
-    : (query ? (activeCat !== 'all' ? 'مفيش نتايج في القسم ده' : emptyByQuery())
+    : (query ? (activeCat !== 'all' ? 'مفيش نتايج في القسم ده' : 'مفيش نتايج بالاسم ده')
       /* a band that holds rows is not an empty section: while its count is above zero and no card
          is up yet the screen is preparing, and «مفيش حاجة» waits for a real empty answer */
       : (activeCat !== 'all' ? (brTotal > 0 ? 'بنجهّز القسم…' : 'مفيش حاجة في القسم ده دلوقتي') : 'مفيش حاجة هنا دلوقتي'));
   }
-  if (String(emptyMsg).indexOf('<') > -1) emptyEl.innerHTML = emptyMsg;
-  else emptyEl.textContent = emptyMsg;
   emptyEl.hidden = list.length > 0;
   }
   const gc = document.getElementById('gridcount');
@@ -2899,14 +2875,9 @@ document.getElementById('loadmore').addEventListener('click', () => {
     const step = () => {
       const next = engineAll.slice(engineLoaded, Math.min(engineLoaded + 60, cap));
       if (!next.length) { done(); return; }
+      engineLoaded += next.length;
       LQ.load(next, () => {
         if (!query) return;
-        /* the walk moves by the slots that actually came back: advancing by the batch size
-           marked 982 slots as loaded while only 240 had a record, so the grid stopped at 74
-           and «عرض المزيد» hid itself over a page of results the reader could not reach */
-        let got = 0;
-        for (let t = 0; t < next.length; t++) { if (LQ.deal(next[t])) got++; }
-        engineLoaded += Math.max(1, got);
         engineItems = accFilter(engineCollect(engineAll.slice(0, engineLoaded)), query);
         if (engineItems.length < want && engineLoaded < cap) { step(); return; }
         done();
@@ -3065,14 +3036,6 @@ function renderStoreTop(){
   const qx = document.getElementById('sttopqx'); if (qx) qx.classList.toggle('on', !!sttopQ);
 }
 document.addEventListener('click', e => {
-  /* «فيه ٧٣١ لابتوب بسعر أعلى» clears the price the reader typed and searches the word alone */
-  if (e.target && e.target.id === 'lqnocap') {
-    e.preventDefault();
-    const dev = (String(query || '').match(DEVRE) || [])[0] || '';
-    const inp = document.getElementById('q');
-    if (inp && dev) { inp.value = dev; inp.dispatchEvent(new Event('input', { bubbles: true })); }
-    return;
-  }
   const b = e.target.closest && e.target.closest('[data-stcat]'); if (!b) return;
   sttopCat = b.getAttribute('data-stcat'); sttopShown = 4; renderStoreTop();
 });
@@ -3433,7 +3396,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e0139"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e0127"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

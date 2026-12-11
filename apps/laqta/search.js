@@ -1148,34 +1148,24 @@ function ShQ(q, mode, store) {
 var ShSTOP={"الشتا":1,"القشره":1,"بسعر":1,"تحت":1,"شتا":1,"شتاء":1,"شتوي":1,"صيف":1,"صيفي":1,"ضد":1,"فوق":1,"قشره":1,"لحد":1,"لغايه":1,"للشتا":1};
 function ShLoad(slots,cb,onTick){
   if(!ShMode()){cb();return;}
-  var byPage=Object.create(null),i,missing=[];
+  var byPage=Object.create(null),i;
   for(i=0;i<slots.length;i++){
     var s=slots[i];
     if(_t[s]!==undefined)continue;
     var r=ShRec(s);
-    /* a slot whose record is not in memory yet was dropped here without a word: «ايفون» holds
-       982 rows, the page resolved 240 and the rest vanished. Keep them and ask again once the
-       row table has landed, instead of losing them for the life of the query. */
-    if(!r){ missing.push(s); continue; }
-    if(r.pct===255)continue;
+    if(!r||r.pct===255)continue;
     var nm=(Sh.pmap.stores&&Sh.pmap.stores[r.store])||"";
     var key=nm+"-"+r.page;
     if(!byPage[key])byPage[key]=[];
     byPage[key].push({slot:s,pos:r.pos,rec:r,store:nm});
   }
   var keys=Object.keys(byPage);
-  var retryMissing=function(){
-    var n=(ShLoad._tries=(ShLoad._tries||0)+1);
-    if(!missing.length||n>8){ ShLoad._tries=0; cb(); return; }
-    if(!Sh.dv) try{ ShRows(); }catch(e){}
-    setTimeout(function(){ ShLoad(missing, cb, onTick); }, 350);
-  };
-  if(!keys.length){ retryMissing(); return; }
+  if(!keys.length){cb();return;}
   var left=keys.length,deals=[],done=0;
   /* one page that never answers used to hold the whole browse: cb() only ran when the last
      page finished, so a single stalled request left the grid empty under «بنجهّز…» for ever.
      The guard hands over whatever arrived and lets the screen move on. */
-  var guard=setTimeout(function(){ if(done)return; done=1; if(deals.length){try{Xn(deals)}catch(e){}} retryMissing(); }, 8000);
+  var guard=setTimeout(function(){ if(done)return; done=1; if(deals.length){try{Xn(deals)}catch(e){}} cb(); }, 8000);
   keys.forEach(function(key){
     var finish=function(recs){
       if(done)return;
@@ -1189,7 +1179,7 @@ function ShLoad(slots,cb,onTick){
       }
       /* the cards of one product page are ready the moment that page lands: hand them over
          instead of making the screen wait for the last of nineteen pages */
-      if(--left===0){ if(done)return; done=1; clearTimeout(guard); if(deals.length){try{Xn(deals)}catch(e){}} retryMissing(); }
+      if(--left===0){ if(done)return; done=1; clearTimeout(guard); if(deals.length){try{Xn(deals)}catch(e){}}cb(); }
       else if(onTick){ try{ if(deals.length)Xn(deals); }catch(e){} try{ onTick(deals,left); }catch(e){} }
     };
     var hit=Sh.pages[key];
