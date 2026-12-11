@@ -501,7 +501,7 @@ function renderTable(){
 
 function renderKidsList(){
   var box=$('kidsList'); box.innerHTML='';
-  $('kidsCount').textContent=st.children.length?ar(st.children.length):'';
+  var kc=$('kidsCount'); if(kc){ kc.textContent=st.children.length?ar(st.children.length):''; kc.style.display=st.children.length?'':'none'; }
   if(!st.children.length){box.innerHTML='<div class="muted">مفيش أطفال مسجلين لسه.</div>';return;}
   st.children.forEach(function(c){
     var ds=dosesOf(c), done=ds.filter(function(d){return !!d.doneDate;}).length;
