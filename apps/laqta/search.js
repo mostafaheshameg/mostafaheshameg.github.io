@@ -797,7 +797,10 @@ function ShQ(q, mode, store) {
        from the row table, cheapest first, inside the range the reader asked for, instead of
        handing back an empty page for a request the catalogue can serve */
     if (p.min !== null || p.max !== null) {
-      var lo0 = p.min === null ? 0 : p.min, hi0 = p.max === null ? 1e12 : p.max;
+      /* the row record keeps the price in piasters and the query is in pounds: comparing the
+         two directly answered «تحت 1500» with rows under 15 pounds and let the 1-pound junk
+         through */
+      var lo0 = (p.min === null ? 0 : p.min) * 100, hi0 = (p.max === null ? 1e12 : p.max) * 100;
       var pl0 = ShPick(function (r) { return r.price >= lo0 && r.price <= hi0; }, 'cheap');
       if (pl0 === null) return null;
       plan.n = pl0.length;
@@ -913,6 +916,15 @@ function ShQ(q, mode, store) {
   }
   var cand = [], s, r, qrank = Object.create(null);
   for (s in st) { r = ShRec(+s)||{}; cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat, (AccBits && AccRow(((+s) / 3) | 0)) ? 1 : 0]); qrank[+s] = 2; }
+  /* «لابتوب 1500» answered with 37 laptop bags: the accessory rows carry the device word in
+     their titles. A device word asks for the device, so accessories are dropped, and a section
+     that holds none says so instead of filling the grid with bags. */
+  if (QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
+    var nonAcc = [], ni;
+    for (ni = 0; ni < cand.length; ni++) { try { if (!QAccVote(cand[ni][1])) nonAcc.push(cand[ni]); } catch (e) { nonAcc.push(cand[ni]); } }
+    if (nonAcc.length) cand = nonAcc;
+    else { cand = []; plan.typeEmpty = 1; }
+  }
   /* an unambiguous grocery word must not answer with a t-shirt printed with "coffee" */
   var qcat = -1, ci, cw;
   for (ci = 0; ci < g.tk.length; ci++) { cw = QCAT[g.tk[ci]]; if (cw) { qcat = (Sh.pmap && Sh.pmap.cats) ? Sh.pmap.cats.indexOf(cw) : -1; break; } }

@@ -21,12 +21,21 @@ if not files:
     sys.exit('give at least one refresh file')
 
 patch = {}
+# a file whose mode is "remove" names rows the pipeline wants gone (a price under five pounds
+# is a broken row, not a product). It used to be read as an upsert with no fields, so the row
+# stayed and kept answering searches.
+remove_ids = set()
 for f in files:
     d = json.load(open(f, encoding='utf-8'))
+    mode = str(d.get('mode') or 'upsert').lower()
     for r in (d.get('rows') or []):
-        if r.get('id'):
+        if not r.get('id'):
+            continue
+        if mode == 'remove':
+            remove_ids.add(r['id'])
+        else:
             patch[r['id']] = r
-print('refresh rows', len(patch), 'from', len(files), 'file(s)')
+print('refresh rows', len(patch), '· remove rows', len(remove_ids), 'from', len(files), 'file(s)')
 
 def newpct(o, p):
     try:
@@ -101,6 +110,18 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json')) + glob.glob(os.path.join
         rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
     else:
         rows = json.load(open(f, encoding='utf-8'))
+    if remove_ids:
+        kept = [r for r in rows if not (isinstance(r, dict) and r.get('id') in remove_ids)]
+        if len(kept) != len(rows):
+            print('  %s removed %d' % (os.path.basename(f), len(rows) - len(kept)))
+            rows = kept
+            files_changed += 1
+            if not DRY:
+                blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+                if packed:
+                    open(f, 'wb').write(brotli.compress(blob, quality=9, lgwin=24))
+                else:
+                    open(f, 'w', encoding='utf-8').write(blob.decode('utf-8'))
     hit = sum(1 for r in rows if isinstance(r, dict) and r.get('id') in patch)
     if not hit:
         continue
@@ -118,6 +139,16 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json')) + glob.glob(os.path.join
 dsc_changed = 0
 for f in sorted(glob.glob(os.path.join(DSC, '*.json.br'))):
     rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
+    if remove_ids:
+        kept = [r for r in rows if not (isinstance(r, dict) and r.get('id') in remove_ids)]
+        if len(kept) != len(rows):
+            print('  %s removed %d' % (os.path.basename(f), len(rows) - len(kept)))
+            rows = kept
+            dsc_changed += 1
+            if not DRY:
+                blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+                with open(f, 'wb') as fh:
+                    fh.write(brotli.compress(blob, quality=9, lgwin=24))
     hit = sum(1 for r in rows if isinstance(r, dict) and r.get('id') in patch)
     if not hit:
         continue

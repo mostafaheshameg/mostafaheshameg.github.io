@@ -73,7 +73,9 @@ stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
      the manifest's store count merges them: the store page asked for card pages that only
      existed under the other id. The row's own store id is the one that must be canonical, so
      the alias is applied here and slots, card pages and counts all speak the same id. */
-  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
+  /* a row under five pounds is a broken price, not a product: «تحت 1500» filled its first page
+     with 0 and 1 pound rows. They never reach the index. */
+  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(!(Number(r&&r.p)>=5)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
@@ -98,6 +100,7 @@ function storeNameFromHost(h){
     if(!r||!r.id||have.has(r.id))return;
     if(String(r.ty||'')==='bank')return;
     if(!r.p)return;
+    if(!(Number(r.p)>=5))return;   /* a broken price, not a product */
     const v=Date.parse(r.v||'');
     if(isFinite(v)&&(nowMs-v)/86400000>STALE_DAYS)return;
     have.add(r.id);deals.push(catFix(r));plainAdded++;
