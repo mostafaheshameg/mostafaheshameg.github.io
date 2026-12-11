@@ -821,8 +821,12 @@ function runBrowse(){
       /* four short contiguous runs instead of one strided sample across the band: adjacent ids
          sit in the same row page, so they arrive together. A stride of 200 picks one id per page
          and the loader gave up after eight cards */
-      const take = Math.min(span, 400);
-      const runs = Math.min(4, Math.max(1, Math.ceil(take / 100)));
+      /* 400 was the whole window, and a section whose rows are sparse answered «حتى ٥٠٠» with
+         seventeen cards: most of the 400 ids resolve to nothing, so the walk ran out of ids
+         before the screen filled. The window is bigger now and it is walked until the screen
+         holds forty, not until a fixed number of ids has been spent. */
+      const take = Math.min(span, 1500);
+      const runs = Math.min(6, Math.max(1, Math.ceil(take / 150)));
       const per = Math.ceil(take / runs);
       const walk = [];
       for (let r = 0; r < runs; r++) {
@@ -834,15 +838,26 @@ function runBrowse(){
          this size (400 ids → 0 rows after six seconds, 60 ids → 59 rows in one). Pull sixty at
          a time and render after each round until the screen holds forty */
       const picked = [];
+      let dryTries = 0;
       const takeMore = (from) => {
         if (brKey !== key) return;
         const ids = brSlots.slice(from, from + 60);
-        if (!ids.length) { brItems = picked.slice(); brBusy = false; render(); return; }
+        if (!ids.length) { brItems = picked.slice(); brBusy = false; bandBusy = false; render(); return; }
         LQ.load(ids, () => {
           if (brKey !== key) return;
-          for (let i = 0; i < ids.length; i++) { let d = null; try { d = LQ.deal(ids[i]); } catch (e) { d = null; } if (d) picked.push(toCard(d)); }
-          brItems = picked.slice(); brBusy = false; render();
-          if (picked.length < 40 && from < 300) takeMore(from + 60);
+          let got = 0;
+          for (let i = 0; i < ids.length; i++) { let d = null; try { d = LQ.deal(ids[i]); } catch (e) { d = null; } if (d) { picked.push(toCard(d)); got++; } }
+          brItems = picked.slice();
+          /* a batch that comes back empty is a cold row table, not an empty band: asking for the
+             same ids once more is exactly what «عرض المزيد» did, and it is why the second tap
+             filled the grid while the first one left it blank with «٠ من ٢٢٬٦٦٧» on the counter */
+          if (!got && dryTries < 4) { dryTries++; brBusy = true; bandBusy = true; render(); setTimeout(() => takeMore(from), 350); return; }
+          dryTries = 0;
+          const more = picked.length < 40 && from + 60 < brSlots.length && from < 720;
+          /* while the walk is still going the screen says it is preparing, never «مفيش حاجة» */
+          brBusy = more; bandBusy = more;
+          render();
+          if (more) takeMore(from + 60);
         });
       };
       takeMore(0);
@@ -854,7 +869,7 @@ function runBrowse(){
       let start = 0;
       for (let k = 0; k < bandIdx - 1; k++) start += info.counts[k] || 0;
       brTotal = info.counts[bandIdx - 1];
-      bandPending = false; bandBusy = false;
+      bandPending = false; bandBusy = true;
       draw(start, start + brTotal, brTotal);
       return;
     }
