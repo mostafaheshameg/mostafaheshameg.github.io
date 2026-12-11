@@ -342,7 +342,12 @@ a{color:inherit;text-decoration:none}
 #sortrow{padding:0 16px 8px;display:flex;flex-wrap:wrap;gap:6px}
 #bandrow,#sttopcats{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 /* space held while the data loads: a section that appears later must not move what is below it */
+/* the strip's filled height on a phone is 883px (header 26 + note 20 + search 44 + topics 116 +
+   tiles 592 + more 56). Reserving 300 left 583px to appear after first paint, which is the shift
+   that moved the grid under the reader. The reserve is phone-only: on a wide screen the tiles
+   sit in one row and the same number would leave a hole. */
 #sttop{min-height:300px}
+@media (max-width:520px){#sttop{min-height:880px}#sttopgrid{max-height:600px;overflow:hidden}}
 #cheapsec{min-height:430px}
 #grid{min-height:320px}
 #sttopqwrap{position:relative;margin:6px 0 10px}
