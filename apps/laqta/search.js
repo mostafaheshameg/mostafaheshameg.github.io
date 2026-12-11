@@ -916,15 +916,7 @@ function ShQ(q, mode, store) {
   }
   var cand = [], s, r, qrank = Object.create(null);
   for (s in st) { r = ShRec(+s)||{}; cand.push([st[s], +s, (r.price || 0) / 100, r.pct, r.cat, (AccBits && AccRow(((+s) / 3) | 0)) ? 1 : 0]); qrank[+s] = 2; }
-  /* «لابتوب 1500» answered with 37 laptop bags, and dropping the accessories then took 34% of
-     «ايفون» away — a reader looking for a case wants those rows too. So they are ordered, never
-     removed: devices first, accessories after them. When the range holds no device at all the
-     page says so and still lists the accessories under that line. */
-  if (QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
-    var nonAcc = 0, ni;
-    for (ni = 0; ni < cand.length; ni++) { try { if (!QAccVote(cand[ni][1])) nonAcc++; } catch (e) { nonAcc++; } }
-    if (!nonAcc && cand.length) plan.typeEmpty = 1;
-  }
+
   /* an unambiguous grocery word must not answer with a t-shirt printed with "coffee" */
   var qcat = -1, ci, cw;
   for (ci = 0; ci < g.tk.length; ci++) { cw = QCAT[g.tk[ci]]; if (cw) { qcat = (Sh.pmap && Sh.pmap.cats) ? Sh.pmap.cats.indexOf(cw) : -1; break; } }
@@ -936,6 +928,14 @@ function ShQ(q, mode, store) {
   var band = cand.length ? QBand(cand, p) : { list: [], band: [p.min, p.max], widened: 0 };
   plan.band = band.band; plan.widened = band.widened;
   var list = band.list, i2, tgi = -1, tgn;
+  /* «لابتوب 1500»: every row the range holds is a bag that carries the word «لابتوب» in its
+     title. The page says there is no laptop under 1,500 and points at the accessories; it does
+     not fill the grid with them. «ايفون» keeps its cases because phones match too. */
+  if (QDEV.test(j(Aq(q || ""))) && !QACC.test(j(Aq(q || "")))) {
+    var devN = 0, di;
+    for (di = 0; di < list.length; di++) { try { if (!QAccVote(list[di][1])) devN++; } catch (e) { devN++; } }
+    if (!devN && list.length) { plan.typeEmpty = 1; plan.accN = list.length; list = []; band.list = []; }
+  }
   for (tgn = 0; tgn < g.tk.length; tgn++) if (QTYPE[g.tk[tgn]] || QDEV.test(g.tk[tgn] || "")) { tgi = tgn; break; }
   if (list.length < 4 && groups.length > 1) {
     var seen = {};
@@ -983,6 +983,10 @@ function ShQ(q, mode, store) {
     for (oi = 0; list.length < 60 && oi < gorder.length; oi++) {
       var d3 = gorder[oi];
       if (!prot[d3]) continue;
+      /* the word the reader asked about never falls out to fill the page: «لابتوب 1500»
+         answered with 1,113 bags because the range held no laptop and the query widened
+         instead of saying so */
+      if (QTYPE[g.tk[d3]] || QDEV.test(g.tk[d3] || "")) continue;
       var g3 = [];
       for (gi = 0; gi < groups.length; gi++) if (gi !== d3) g3.push(groups[gi]);
       var st3 = QMatch(g3);
