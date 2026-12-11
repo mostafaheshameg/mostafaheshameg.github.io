@@ -127,7 +127,7 @@ for f in files:
     rec['files'].append({'f': os.path.basename(f), 'md5': md5,
                          'rows': len((json.load(open(f, encoding='utf-8')).get('rows') or [])),
                          'at': json.load(open(f, encoding='utf-8')).get('label') or ''})
-rec['files'] = rec['files'][-40:]
+rec['files'] = rec['files'][-400:]
 man['refresh'] = rec
 with open(man_p, 'w', encoding='utf-8') as fh:
     json.dump(man, fh, ensure_ascii=False, separators=(',', ':'))
