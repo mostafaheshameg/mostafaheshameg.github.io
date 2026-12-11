@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e141">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e142">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e141">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e142">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -580,7 +580,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e141"></script>
+<script src="search.js?v=20261211e142"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -804,40 +804,45 @@ function runBrowse(){
   if (priceWalk) {
     const lo = (bandLo === null ? 0 : bandLo);
     const hi = (bandHi === null ? Infinity : bandHi);
-    const draw = (i0, i1) => {
+    const draw = (i0, i1, pub) => {
       if (brKey !== key) return;
       bandBusy = false;
       const span = Math.max(0, i1 - i0);
-      brTotal = span;                       /* the section's own count inside the band */
-      /* sample the whole band, not its cheapest corner: the ascending list is ordered by
-         price, so an unsampled walk is one shop's cheap end for the first forty cards */
-      const cap = Math.min(span, 6000);
+      /* the header keeps the published count; the window is what we can actually load */
+      brTotal = (typeof pub === 'number' && pub > 0) ? pub : span;
+      /* four short contiguous runs instead of one strided sample across the band: adjacent ids
+         sit in the same row page, so they arrive together. A stride of 200 picks one id per page
+         and the loader gave up after eight cards */
+      const take = Math.min(span, 400);
+      const runs = Math.min(4, Math.max(1, Math.ceil(take / 100)));
+      const per = Math.ceil(take / runs);
       const walk = [];
-      for (let k = 0; k < cap; k++) walk.push(slots[i0 + Math.floor(k * span / cap)]);
+      for (let r = 0; r < runs; r++) {
+        const s0 = i0 + Math.floor(r * span / runs);
+        for (let k = 0; k < per; k++) { const id = slots[s0 + k]; if (id != null) walk.push(id); }
+      }
       brSlots = walk;
-      /* the first screen has to be spread across the whole band, not its cheapest corner:
-         the walk is price-ordered, so its first two hundred rows are one price cluster */
-      const head = stride(walk, 200);
-      const seenHead = new Set(head);
-      LQ.load(head, () => {
+      LQ.load(walk, () => {
         if (brKey !== key) return;
         const byS = new Map();
-        for (const sl of head) {
+        const have = [];
+        for (const sl of walk) {
           let d = null; try { d = LQ.deal(sl); } catch (e) { d = null; }
-          const kk = (d && (d.sn || d.s)) || '';
+          if (!d) continue;
+          have.push(sl);
+          const kk = (d.sn || d.s) || '';
           if (!byS.has(kk)) byS.set(kk, []);
           byS.get(kk).push(sl);
         }
+        /* the shops take turns so the first screen is not one shop's cheap end */
         const rr = [];
         { let go = true; while (go) { go = false; for (const a of byS.values()) if (a.length) { rr.push(a.shift()); go = true; } } }
-        if (rr.length) brSlots = rr.concat(walk.filter(x => !seenHead.has(x)));
+        const seen = new Set(rr);
+        brSlots = rr.concat(have.filter(x => !seen.has(x)));
         const ids = brSlots.slice(0, 60);
-        LQ.load(ids, () => {
-          if (brKey !== key) return;
-          const out = [];
-          for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
-          brItems = out; brBusy = false; render();
-        });
+        const out = [];
+        for (let i = 0; i < ids.length; i++) { let d = null; try { d = LQ.deal(ids[i]); } catch (e) { d = null; } if (d) out.push(toCard(d)); }
+        brItems = out; brBusy = false; render();
       });
     };
     /* a published count answers the tap instantly: the bands partition the section, so the
@@ -848,7 +853,7 @@ function runBrowse(){
       for (let k = 0; k < bandIdx - 1; k++) start += info.counts[k] || 0;
       brTotal = info.counts[bandIdx - 1];
       bandPending = false; bandBusy = false;
-      draw(start, start + brTotal);
+      draw(start, start + brTotal, brTotal);
       return;
     }
     bandBusy = true;
@@ -2798,7 +2803,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e141"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e142"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
