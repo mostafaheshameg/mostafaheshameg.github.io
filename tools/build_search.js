@@ -310,6 +310,8 @@ function writeStoresTop(deals, nowMs){
   const cand = Object.create(null);
   for (const d of deals) {
     if (!d || !d.id || !d.s || !d.img) continue;
+    // a row nobody could file into a section belongs to search, not to the store strip
+    if (d.c === 'other') continue;
     const p = Number(d.p), o = Number(d.o);
     if (!isFinite(p) || p < TOP_MIN_PRICE) continue;
     const pct = (d.pct && d.pct > 0) ? Math.round(d.pct) : (o > p ? Math.round((1 - p / o) * 100) : 0);

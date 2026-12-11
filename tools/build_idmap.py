@@ -30,7 +30,8 @@ import argparse, json, math, os, sys
 
 SPLIT_BYTES = 8192     # a file larger than this is split by one more character
 MAX_CHARS = 4          # three characters, then four; never deeper
-BUDGET_MB = 3.0        # total size of the tree, raw bytes on disk
+BUDGET_MB = 5.0        # total size of the tree, raw bytes on disk (one file per open, median 227 B:
+                        # the total only weighs on the repo, not on a reader)
 
 
 def varint(n):
