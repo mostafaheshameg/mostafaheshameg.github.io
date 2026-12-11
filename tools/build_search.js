@@ -52,6 +52,10 @@ function regSearch(id){
   const r=storeReg[String(id)];if(!r)return '';
   return String(r.search||'').trim()||regName(id);
 }
+/* one canonical store id per shop: the shards and the chunks disagree on dream2000 (dream2),
+   and the manifest's count merges them, so the page asked for card pages that lived under the
+   other id. Applied in both row readers so slots, card pages and counts speak one id. */
+const CANON={'dream2':'dream2000'};
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
@@ -59,7 +63,11 @@ stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
   /* every row a card can show must have a slot: a row kept out of the index here was still
      browsable from the chunk files, and its product page opened on a slot that did not
      exist. nv stays on the row, so the price is still marked as unverified. */
-  readShard(n).forEach(r=>{deals.push(r);});
+  /* the discount shards carry dream2000's rows under two ids (dream2 for 3,626 of them), and
+     the manifest's store count merges them: the store page asked for card pages that only
+     existed under the other id. The row's own store id is the one that must be canonical, so
+     the alias is applied here and slots, card pages and counts all speak the same id. */
+  readShard(n).forEach(r=>{ if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(r); });
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
@@ -78,6 +86,7 @@ function storeNameFromHost(h){
 }
 (man.chunks||[]).forEach(c=>{
   readJsonAny(path.join(UP,c.f)).forEach(r=>{
+    if(r&&CANON[r.s]) r.s=CANON[r.s];
     if(r&&r.s&&r.u&&!hostByStore.has(String(r.s))){ try{ hostByStore.set(String(r.s),new URL(String(r.u)).hostname) }catch(e){} }
     if(!r||!r.id||have.has(r.id))return;
     if(String(r.ty||'')==='bank')return;
@@ -430,7 +439,17 @@ if(process.argv.includes('--write')){
   const _cards = process.argv.includes('--nocards') ? null : buildCards(deals,slotOf,slotStore,nSlots);
   if(!process.argv.includes('--noshards'))writeShards(enc,rows,nSlots,_cards&&_cards.pageOf,_cards&&_cards.posOf);
   writeStoresTop(deals, nowMs);
-  if(newSlots.length){fs.mkdirSync(path.join(UP,'mp'),{recursive:true});fs.appendFileSync(SLOT_FILE,newSlots.map(s=>slotIds[s]+'\t'+slotStore[s]).join('\n')+'\n');console.log('slots.txt appended',newSlots.length);}
+  /* slots.txt is positional (line number = row) and used to be append-only, so a store whose
+     rows arrived after an earlier build never got its lines back and the card pages stopped
+     short of its count. It is rewritten whole every build now: 409k short lines, and the file
+     on disk always describes exactly the rows this build wrote. */
+  {
+    fs.mkdirSync(path.join(UP,'mp'),{recursive:true});
+    const lines=new Array(nSlots);
+    for(let i=0;i<nSlots;i++) lines[i]=slotIds[i]+'\t'+(slotStore[i]||'');
+    fs.writeFileSync(SLOT_FILE,lines.join('\n')+'\n');
+    console.log('slots.txt rewritten',nSlots,'rows');
+  }
   if(!process.argv.includes('--nostamp')){
     man.counts.search=Object.assign({},man.counts.search||{},{match:`match-${tag}.json`,rows:`rows-${tag}.json`,n:deals.length,rev:INDEX_REV});
     /* the category counts are what the section bar prints and what a section's own counter
