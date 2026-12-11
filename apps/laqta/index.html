@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1917">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1948">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1917">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1948">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -593,7 +593,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e1917"></script>
+<script src="search.js?v=20261211e1948"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1264,6 +1264,7 @@ let band = 'all';
 /* a chip is a pair of numbers, not a slot number: the chips are rebuilt from whatever section
    the user opened, so «b1» meant «حتى ١٥٠» on the home screen and «حتى ٣٠٠٠» in أزياء */
 let bandLo = null, bandHi = null;
+let BOOT_CARDS = [];    /* the first screen's cards, painted before the catalogue and the row table */
 let bandBusy = false;   /* the band's true count is still being measured */
 let bandPending = false; /* a chip was just tapped and its rows are not in yet */
 function applySort(list){
@@ -1673,7 +1674,9 @@ function imgHTML(u, o){
   const w = o.w || 400, one = imgURL(u, w), two = imgURL(u, 2 * w);
   const set = (one !== String(u || '') || two !== String(u || '')) ?
     ' srcset="' + one + ' ' + w + 'w, ' + two + ' ' + (2 * w) + 'w" sizes="' + (o.sizes || '170px') + '"' : '';
-  return '<img src="' + one + '"' + set + ' alt="" loading="lazy" decoding="async" width="' + (o.iw || 170) + '" height="' + (o.ih || 170) + '"' +
+  /* the first cards on a screen are the ones the reader is looking at: lazy on all of them meant
+     the browser waited for layout to decide, and the top row arrived after the fold was drawn */
+  return '<img src="' + one + '"' + set + ' alt="" loading="' + (o.eager ? 'eager' : 'lazy') + '"' + (o.eager ? ' fetchpriority="high"' : '') + ' decoding="async" width="' + (o.iw || 170) + '" height="' + (o.ih || 170) + '"' +
     ' referrerpolicy="no-referrer" onerror="' + (o.onerr || "this.style.visibility='hidden'") + '">';
 }
 function cardHTML(it){
@@ -1683,7 +1686,7 @@ function cardHTML(it){
       (off && !hideBadge ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
       (PROMO[it.id] ? '<span class="badge2">خصم إضافي</span>' : '') +
       (LOW[it.id] && LOWTEXT ? '<span class="badge3">' + LOWTEXT + '</span>' : '') +
-      imgHTML(it.img, {w:400, sizes:'170px', onerr:"this.closest('.thumb').classList.add('noimg');this.style.visibility='hidden'"}) +
+      imgHTML(it.img, {w:400, sizes:'170px', eager: (EAGER_LEFT-- > 0), onerr:"this.closest('.thumb').classList.add('noimg');this.style.visibility='hidden'"}) +
     '</div>' +
     '<div class="cbody">' +
       '<div class="ctitle">' + it.t + '</div>' +
@@ -1730,7 +1733,9 @@ function dedupe(list){
   return out;
 }
 /* the brand the user named comes first; say where the rest stops being it */
+let EAGER_LEFT = 6;   /* the first six cards of a render load eagerly, the rest stay lazy */
 function cardsHTML(vis){
+  EAGER_LEFT = 6;
   /* every home row carries its old price from the feed, so the badge there is a claim we can
      back: the grid shows the discount again instead of the bare price */
   hideBadge = false;
@@ -1996,7 +2001,11 @@ function render(){
     return;
   }
   if (!query) { const pn = document.getElementById('plannote'); if (pn) { pn.hidden = true; pn.textContent = ''; } }
-  const vis = list.slice(0, shown);
+  /* a cold cache used to sit on an empty grid for ten seconds while the catalogue and the row
+     table came down. first.json carries ready-made cards, so the first twenty are on screen
+     from one 124 KB file and everything else fills in behind them */
+  const BOOT_SHOWN = (!list.length && !query && activeCat === 'all' && !rangeActive() && BOOT_CARDS.length) ? BOOT_CARDS : null;
+  const vis = BOOT_SHOWN ? BOOT_SHOWN : list.slice(0, shown);
   grid.innerHTML = cardsHTML(vis);
   /* the counter counts what is on the screen: a card the renderer drops is not "معروض" */
   drawnCards = grid.children.length;
@@ -2021,7 +2030,7 @@ function render(){
   }
   if (engineFailed) {
     emptyEl.innerHTML = 'مش عارف أحسب النتايج دلوقتي — جرّب تاني<div style="margin-top:10px"><button type="button" id="lqretry" style="background:#1b2027;color:#f2efe6;border:1px solid #2a3038;border-radius:10px;padding:9px 16px;font:600 13px system-ui">جرّب تاني</button></div>';
-    emptyEl.hidden = list.length > 0;
+    emptyEl.hidden = list.length > 0 || !!BOOT_SHOWN;
     const rb = document.getElementById('lqretry');
     if (rb) rb.onclick = () => { engineFailed = false; brKey = ''; engineQ = ''; engineTries = 0; renderAll(); };
   } else {
@@ -2033,7 +2042,7 @@ function render(){
   /* with a range on, an empty grid is the answer the user asked for, not a screen that is
      still loading: keeping the skeleton up told him the filter did nothing */
   const rangeKnown = rangeActive() && (DATA.items.length || brItems.length || engineItems.length);
-  const stillWorking = !list.length && !rangeKnown && (query
+  const stillWorking = !BOOT_SHOWN && !list.length && !rangeKnown && (query
     ? (!engineGaveUp && (engineBusy || (engineLoaded < engineAll.length && engineLoaded < 2000)))
     /* a band chip tapped before the section finished loading left the grid empty with
        «مفيش حاجة» and «معروض ٠ من ٥٦٤» while the walk was still running: the pending flag
@@ -2876,6 +2885,16 @@ function loadStoreTop(){
     /* the grid was already drawn with the feed's own names by the time the strip lands: draw it
        again, or the ids stay on screen next to a strip that knows the real names */
     try { render(); } catch (e) {}
+/* the first screen: two hundred finished cards ship in first.json, so the grid is filled from a
+   single small file instead of waiting for the manifest, the row table and the first store pages */
+try {
+  fetch(catV('chunks/first.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).then(list => {
+    if (!list || !list.length || BOOT_CARDS.length) return;
+    if (query || activeCat !== 'all') return;
+    BOOT_CARDS = list.slice(0, 20).map(toCard);
+    try { renderAll(); } catch (e) { try { render(); } catch (e2) {} }
+  }).catch(() => {});
+} catch (e) {}
     /* snN is the normalised store name, computed once here so the filter is a plain substring */
     /* match the registry search string AND the name shown on the card: a store whose registry
        search is only its id (furviv) must still answer the name a person reads (Furvive) */
@@ -3156,7 +3175,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1917"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1948"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
