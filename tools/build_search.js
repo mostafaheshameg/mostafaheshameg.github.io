@@ -56,6 +56,12 @@ function regSearch(id){
    and the manifest's count merges them, so the page asked for card pages that lived under the
    other id. Applied in both row readers so slots, card pages and counts speak one id. */
 const CANON={'dream2':'dream2000'};
+/* name-level category corrections, applied to every row that enters the build: a shop that
+   files its bras under «صحة وجمال» should not put underwear in beauty. First match wins. */
+let CATFIX=[];
+try{ CATFIX=(JSON.parse(fs.readFileSync(path.join(__dirname,'cat_fix.json'),'utf8')).rules||[])
+  .map(r=>({c:r.c,re:new RegExp(r.re,'i')})); }catch(e){ CATFIX=[]; }
+function catFix(r){ if(!r||!r.t)return r; const t=String(r.t); for(const x of CATFIX){ if(x.re.test(t)){ r.c=x.c; return r; } } return r; }
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
@@ -67,7 +73,7 @@ stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
      the manifest's store count merges them: the store page asked for card pages that only
      existed under the other id. The row's own store id is the one that must be canonical, so
      the alias is applied here and slots, card pages and counts all speak the same id. */
-  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(r); });
+  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
@@ -94,7 +100,7 @@ function storeNameFromHost(h){
     if(!r.p)return;
     const v=Date.parse(r.v||'');
     if(isFinite(v)&&(nowMs-v)/86400000>STALE_DAYS)return;
-    have.add(r.id);deals.push(r);plainAdded++;
+    have.add(r.id);deals.push(catFix(r));plainAdded++;
   });
 });
 console.log('plain rows added',plainAdded);
@@ -464,6 +470,12 @@ if(process.argv.includes('--write')){
     const catCount={}; catIds.forEach(c=>{catCount[c]=0;});
     deals.forEach(d=>{ const c=String(d.c||''); catCount[c]=(catCount[c]||0)+1; });
     man.counts.cat=catCount;
+    /* `total` and the category counts must come from the same rows: verify_prices counts every
+       row in the chunk files, and a chunk still holds rows this build refuses to render (an
+       out-of-stock row kept as a tombstone, an id another store claimed first). That made the
+       page say 348,256 while the sections added up to 348,209 and 47 rows belonged to no
+       section at all. The live list is the authority: stamp total from it. */
+    man.total=deals.length;
     /* the per-store counts drive the catalogue's «X متجر» line, the stores sheet and the
        store-filtered counter, so they are counted from the same live rows in this pass: the
        map that used to sit in the manifest was built before the last 65,048 rows and their

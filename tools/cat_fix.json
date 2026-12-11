@@ -1,0 +1,16 @@
+{
+ "why": "name-level corrections that hold on every rebuild: the section a row lands in was decided by the store's own breadcrumb, and a shop that files its bras under «صحة وجمال» put underwear in beauty. Each rule is a word-boundary pattern on the title; the first match wins and the row keeps its own category when nothing matches.",
+ "rules": [
+  {"c": "fashion", "re": "\\b(lingerie|bralette|bra|bras|panty|panties|thong|bodysuit|body ?suit|corset|nightgown|babydoll)\\b", "why": "underwear is clothing, not beauty"},
+  {"c": "fashion", "re": "(لانجيري|حمالة صدر|حمالات صدر|برا |كورسيه|قميص نوم|بادي سوت)", "why": "same in Arabic"},
+  {"c": "fashion", "re": "\\b(baseball|snapback|trucker|bucket|sun|sports) ?cap\\b|\\bcap\\b.*\\b(cream|black|white|navy|beige|pink|red|blue|green)\\b|\\bscript graphic cap\\b", "why": "caps are headwear"},
+  {"c": "fashion", "re": "(كاب |كاب\\b|طاقية|قبعة)", "why": "caps in Arabic"},
+  {"c": "home", "re": "\\bbed\\b|\\bbeds\\b|\\bheadboard\\b|\\bmattress\\b|\\bbedding\\b", "why": "furniture, not clothing"},
+  {"c": "home", "re": "(سرير|مرتبة|مراتب|لوح سرير)", "why": "same in Arabic"},
+  {"c": "kids", "re": "\\blego\\b|\\bduplo\\b|\\bplaymobil\\b|\\bplush\\b|\\bplushie\\b|\\btoy\\b|\\btoys\\b", "why": "toys belong to kids"},
+  {"c": "kids", "re": "(ليجو|لعبة|ألعاب|دمية|عرايس)", "why": "toys in Arabic"},
+  {"c": "kids", "re": "\\bbaby ?brezza\\b|\\bformula pro\\b|\\bbottle warmer\\b|\\bsterilizer\\b", "why": "baby feeding gear"},
+  {"c": "phones", "re": "\\b(keyboard|synthesizer|synth|digital piano|arranger|portable keyboard)\\b|\\bCT-S\\d+\\b|\\bPSR-[EF]\\d+", "why": "musical instruments are electronics"},
+  {"c": "phones", "re": "(أورج|اورج|كيبورد موسيقي|آلة موسيقية|بيانو)", "why": "instruments in Arabic"}
+ ]
+}
