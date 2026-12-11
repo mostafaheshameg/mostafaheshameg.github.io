@@ -336,9 +336,13 @@ function buildCards(deals, slotOf, slotStore, nRows) {
     const key = st + '-' + pageOf[s];
     if (!pages[key]) pages[key] = new Array(CARD_PAGE).fill(null);
   }
+  /* the cards a store really publishes: a page holds a null for every slot no live row owns,
+     so a count taken from the slots overstates what the shop can show */
+  const cardCount = Object.create(null);
   deals.forEach((d, i) => {
-    const s = slotOf[i], key = (slotStore[s] || '') + '-' + pageOf[s];
+    const s = slotOf[i], st = slotStore[s] || '', key = st + '-' + pageOf[s];
     pages[key][posOf[s]] = cardRecord(d);
+    cardCount[st] = (cardCount[st] || 0) + 1;
   });
   const keep = new Set();
   let wrote = 0, same = 0, bytes = 0, changedBytes = 0;
@@ -363,7 +367,7 @@ function buildCards(deals, slotOf, slotStore, nRows) {
   console.log('cards', deals.length, 'slots', nRows, 'pages', Object.keys(pages).length, 'size', CARD_PAGE,
               'total', bytes, 'bytes; wrote', wrote, 'kept', same, 'removed', gone,
               'changed', changedBytes, 'avg', Math.round(bytes / Math.max(1, deals.length)));
-  return { pageOf, posOf };
+  return { pageOf, posOf, cardCount };
 }
 
 // ---- «أقوى عرض في كل متجر» ----------------------------------------------------------------
@@ -467,11 +471,10 @@ if(process.argv.includes('--write')){
     /* the count a store shows has to be what its card pages can serve: counting `deals` gave
        feel22 1,463 rows while only 577 owned a slot (the rest share an id that another store
        claimed first), so the page asked for pages that were never written. Count the slots. */
-    const storeCount={};
-    /* the count a store shows must be what its card pages can serve: a page is written per
-       fifty SLOTS, and a row that shares an id another store claimed first owns no slot, so
-       counting live rows asked for pages that were never written. Count the slots. */
-    slotStore.forEach(st=>{ const s=String(st||''); if(s) storeCount[s]=(storeCount[s]||0)+1; });
+    /* the number a store shows is the number of cards it actually publishes: the page files
+       carry a null for every slot no live row owns, so both the slot count and the deal count
+       were wrong (one too high after a purge, one too low when ids are shared) */
+    const storeCount = (_cards && _cards.cardCount) ? Object.assign({}, _cards.cardCount) : {};
     man.counts.store=storeCount;
     /* the store directory (names, urls, colours, counts) is what the stores sheet and the
        filters read, and it is now rebuilt here, from the same `stores` array this pass hands to
@@ -483,7 +486,10 @@ if(process.argv.includes('--write')){
        hold this round: a merged-away id has no rows left, and carrying it in from the
        previous manifest put the same shop in the strip twice. */
     const rowStores=new Set(Object.keys(man.counts.store||{}));
-    man.stores=stores.filter(s=>!rowStores.size||rowStores.has(String(s))).map((s,idx)=>{
+    /* the directory lists exactly the stores pmap holds, so the two lists can never disagree:
+       a shop whose every row was pulled as out of stock keeps its entry with a count of zero
+       instead of vanishing from one list and staying in the other */
+    man.stores=stores.map((s,idx)=>{
       const o=prevById.get(String(s))||{};
       /* a store with no real name shows a readable placeholder, never its id and never a
          host: the host labels («zandesigneg») read like broken data on screen. the real
