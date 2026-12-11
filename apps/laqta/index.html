@@ -1138,8 +1138,30 @@ function runBrowse(){
     pump();
   });
 }
+/* the empty screen says what the reader asked for: «مفيش لابتوب تحت ١٬٥٠٠» and a link that
+   drops the cap, instead of «مفيش نتايج بالاسم ده» next to «مفيش في النطاق ده» */
+function emptyByQuery(){
+  let p = null;
+  try { p = (window.LQ && LQ.plan) ? LQ.plan() : null; } catch (e) {}
+  const cap = (p && p.q === query) ? (p.max || p.t || null) : null;
+  const dev = (String(query || '').match(DEVRE) || [])[0];
+  if (cap && dev) {
+    let n = 0;
+    try { n = (LQ.search(dev, '', activeStore === 'all' ? '' : activeStore) || []).length; } catch (e) { n = 0; }
+    window.__lqNoteOff = 1;
+    const link = n
+      ? '<div style="margin-top:10px;font-weight:600"><a href="#" id="lqnocap" style="color:var(--accent)">فيه ' + money(n) + ' ' + dev + ' بسعر أعلى — شوفهم من غير السعر</a></div>'
+      : '';
+    return 'مفيش ' + dev + ' تحت ' + money(cap) + ' ج.م' + link;
+  }
+  window.__lqNoteOff = 0;
+  return 'مفيش نتايج بالاسم ده';
+}
 function planNote(q){
   const el = document.getElementById('plannote'); if (!el) return;
+  /* the page states the empty result in its own words when it can; two lines saying the same
+     thing in two different ways read as a broken screen */
+  if (window.__lqNoteOff) { el.hidden = true; el.textContent = ''; return; }
   let p = null; try { p = window.LQ && LQ.plan ? LQ.plan() : null; } catch (e) {}
   if (!p || p.q !== q) { el.hidden = true; el.textContent = ''; return; }
   const parts = [];
@@ -2256,7 +2278,7 @@ function render(){
     if (!grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
   }
   else {
-  emptyEl.textContent = rangeActive()
+  const emptyMsg = rangeActive()
     ? ('مفيش نتايج في المدى ده · جرّب مدى أوسع')
     : activeStore !== 'all'
     ? (brBusy
@@ -2264,11 +2286,13 @@ function render(){
       : (activeCat !== 'all'
         ? ('مفيش نتايج عند ' + storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»')
         : 'مفيش نتايج عند المتجر ده'))
-    : (query ? (activeCat !== 'all' ? 'مفيش نتايج في القسم ده' : 'مفيش نتايج بالاسم ده')
+    : (query ? (activeCat !== 'all' ? 'مفيش نتايج في القسم ده' : emptyByQuery())
       /* a band that holds rows is not an empty section: while its count is above zero and no card
          is up yet the screen is preparing, and «مفيش حاجة» waits for a real empty answer */
       : (activeCat !== 'all' ? (brTotal > 0 ? 'بنجهّز القسم…' : 'مفيش حاجة في القسم ده دلوقتي') : 'مفيش حاجة هنا دلوقتي'));
   }
+  if (String(emptyMsg).indexOf('<') > -1) emptyEl.innerHTML = emptyMsg;
+  else emptyEl.textContent = emptyMsg;
   emptyEl.hidden = list.length > 0;
   }
   const gc = document.getElementById('gridcount');
@@ -3041,6 +3065,14 @@ function renderStoreTop(){
   const qx = document.getElementById('sttopqx'); if (qx) qx.classList.toggle('on', !!sttopQ);
 }
 document.addEventListener('click', e => {
+  /* «فيه ٧٣١ لابتوب بسعر أعلى» clears the price the reader typed and searches the word alone */
+  if (e.target && e.target.id === 'lqnocap') {
+    e.preventDefault();
+    const dev = (String(query || '').match(DEVRE) || [])[0] || '';
+    const inp = document.getElementById('q');
+    if (inp && dev) { inp.value = dev; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    return;
+  }
   const b = e.target.closest && e.target.closest('[data-stcat]'); if (!b) return;
   sttopCat = b.getAttribute('data-stcat'); sttopShown = 4; renderStoreTop();
 });
