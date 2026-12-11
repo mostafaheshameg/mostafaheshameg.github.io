@@ -18,6 +18,7 @@ Rules that must not be relaxed:
 import json, os, re, subprocess, sys, time, collections, tempfile, threading, concurrent.futures, hashlib, html
 import urllib.parse
 from datetime import datetime, timezone, timedelta
+import gzip
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 APP = os.path.join(ROOT, 'apps', 'laqta')
@@ -2845,7 +2846,7 @@ HIST_WINDOW_DAYS = 30.0
 HIST_REAL_MIN_SPAN = float(os.environ.get('LAQTA_HIST_REAL_MIN_SPAN', '14'))
 # how many points one product may keep. A daily reading is what makes «انخفض السعر» and
 # the 30-day low computable; the cap is what stops the file growing forever.
-HIST_MAX_POINTS = int(os.environ.get('LAQTA_HIST_MAX_POINTS', '30'))
+HIST_MAX_POINTS = int(os.environ.get('LAQTA_HIST_MAX_POINTS', '8'))
 CAIRO = timezone(timedelta(hours=2))
 
 
@@ -2885,6 +2886,77 @@ def _hist_write(path, obj):
     return True
 
 
+_EPOCH_DATE = datetime(1970, 1, 1, tzinfo=timezone.utc).date()
+
+
+def _daynum(ts):
+    """A point's Cairo day as a day number: the on-disk form of a timestamp."""
+    try:
+        d = datetime.fromisoformat(str(ts).replace('Z', '+00:00'))
+    except ValueError:
+        return 0
+    return (d.date() - _EPOCH_DATE).days
+
+
+def _dayts(n):
+    return (_EPOCH_DATE + timedelta(days=int(n))).isoformat() + 'T00:00:00Z'
+
+
+def _hist_pack(sh):
+    """id -> [[day, price(, old price)], …]. A point is 13 bytes on disk instead of 62."""
+    out = {}
+    for rid, pts in sh.items():
+        row = []
+        for pt in pts:
+            try:
+                p_ = round(float(pt.get('p')), 2)
+            except (TypeError, ValueError):
+                continue
+            a = [_daynum(pt.get('t')), p_]
+            try:
+                o_ = float(pt.get('o') or 0)
+            except (TypeError, ValueError):
+                o_ = 0.0
+            if o_:
+                a.append(round(o_, 2))
+            row.append(a)
+        out[rid] = row
+    return out
+
+
+def _hist_unpack(obj):
+    """Back to {'t','p'[,'o']} points; an older shard of dict points is taken as it is."""
+    out = {}
+    for rid, pts in (obj or {}).items():
+        row = []
+        for a in pts:
+            if isinstance(a, dict):
+                row.append(a)
+                continue
+            if not isinstance(a, list) or len(a) < 2:
+                continue
+            pt = {'t': _dayts(a[0]), 'p': float(a[1])}
+            if len(a) > 2 and a[2]:
+                pt['o'] = float(a[2])
+            row.append(pt)
+        out[rid] = row
+    return out
+
+
+def _hist_write_gz(path, obj):
+    """gzip shard, written only when the bytes change (mtime 0 keeps the bytes stable)."""
+    data = gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode('utf-8'),
+                         compresslevel=9, mtime=0)
+    try:
+        if open(path, 'rb').read() == data:
+            return False
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'wb').write(data)
+    return True
+
+
 def hist_stats(pts, now):
     """[min30, max30, avg30, is_low, span_days] for one product, or None.
 
@@ -2921,7 +2993,9 @@ def hist_stats(pts, now):
 def history_round(chunks, rebased=None):
     """One price point per product per Cairo day, change-only, kept out of the catalogue.
 
-    hist/<id[:2]>.json  id -> [{"t","p"[,"o"]}] ascending: the first reading is a point, then
+    hist/<id[:2]>.jz    gzip, id -> [[day, price(, old price)]] ascending: the first reading is a
+                        point, then a reading per Cairo day the row was verified (even when the
+                        price stood still), and every price change; at most HIST_MAX_POINTS kept.
                         only a changed price (a second change on the same day replaces that day's
                         point). Points older than HIST_KEEP_DAYS go, keeping the last one before
                         the cut so the chart still has a starting price.
@@ -2938,10 +3012,19 @@ def history_round(chunks, rebased=None):
     day0 = datetime.strptime(today, '%Y-%m-%d').replace(tzinfo=CAIRO).astimezone(timezone.utc)
     os.makedirs(HIST_DIR, exist_ok=True)
     sh = {}
+    legacy_shards = set()
     for fn_ in os.listdir(HIST_DIR):
-        if fn_.endswith('.json') and len(fn_) == 7:
+        path_ = os.path.join(HIST_DIR, fn_)
+        if fn_.endswith('.jz') and len(fn_) == 5:
             try:
-                sh[fn_[:2]] = json.load(open(os.path.join(HIST_DIR, fn_), encoding='utf-8'))
+                sh[fn_[:2]] = _hist_unpack(json.loads(gzip.decompress(open(path_, 'rb').read()).decode('utf-8')))
+            except (OSError, ValueError):
+                sh[fn_[:2]] = {}
+        elif fn_.endswith('.json') and len(fn_) == 7 and fn_ != 'lowest30.json':
+            # a plain shard from before the packed form: read it once, then it is rewritten as .jz
+            try:
+                sh[fn_[:2]] = _hist_unpack(json.load(open(path_, encoding='utf-8')))
+                legacy_shards.add(fn_[:2])
             except (OSError, ValueError):
                 sh[fn_[:2]] = {}
     legacy = os.path.join(APP, 'history.json')
@@ -3020,8 +3103,12 @@ def history_round(chunks, rebased=None):
                     del pts[:k]; pruned += k; dirty.add(pre)
             if rid not in live and pts and _hist_t(pts[-1]['t']) <= cut:
                 del d_[rid]; dirty.add(pre)
-    for pre in dirty:
-        _hist_write(os.path.join(HIST_DIR, pre + '.json'), sh[pre])
+    shards_written = 0
+    for pre in sorted(dirty | legacy_shards):
+        shards_written += 1 if _hist_write_gz(os.path.join(HIST_DIR, pre + '.jz'), _hist_pack(sh.get(pre, {}))) else 0
+        plain = os.path.join(HIST_DIR, pre + '.json')
+        if os.path.exists(plain):
+            os.remove(plain)
     if legacy_used and old:
         # the workflow stages this path by name and git add fails when it does not exist, so
         # the file is emptied, never deleted
@@ -3048,13 +3135,16 @@ def history_round(chunks, rebased=None):
                 if s_[3] and s_[1] > live[rid] + 0.001 and s_[4] >= HIST_REAL_MIN_SPAN:
                     low_ids.append(rid)
         os.makedirs(STAT_DIR, exist_ok=True)
-        for pre in sorted(set(stat) | {f_[:2] for f_ in os.listdir(STAT_DIR) if len(f_) == 7}):
+        for pre in sorted(set(stat) | {f_[:2] for f_ in os.listdir(STAT_DIR) if f_.endswith('.jz')}):
             body = {k: stat[pre][k] for k in sorted(stat.get(pre, {}))}
-            path = os.path.join(STAT_DIR, pre + '.json')
+            path = os.path.join(STAT_DIR, pre + '.jz')
             if body:
-                wrote += _hist_write(path, body)
+                wrote += _hist_write_gz(path, body)
             elif os.path.exists(path):
                 os.remove(path)
+            plain = os.path.join(STAT_DIR, pre + '.json')
+            if os.path.exists(plain):
+                os.remove(plain)
         _hist_write(os.path.join(HIST_DIR, 'lowest30.json'),
                     {'asOf': ts, 'ids': sorted(low_ids)})
         _hist_write(marker, {'d': today})
@@ -3063,7 +3153,7 @@ def history_round(chunks, rebased=None):
     print('history: %d first points, %d price moves, %d daily readings, %d pruned, %d capped, '
           '%d shards written, %d stat shards written, %d real-low ids · %d ids with 2+ points '
           'of %d · %d points total'
-          % (added, changed_pts, daily_pts, pruned, capped, len(dirty), wrote, len(low_ids),
+          % (added, changed_pts, daily_pts, pruned, capped, shards_written, wrote, len(low_ids),
              multi, sum(1 for d_ in sh.values() for _ in d_), allpts))
     return added, changed_pts
 
