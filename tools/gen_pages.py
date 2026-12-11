@@ -15,6 +15,7 @@ import jsonbr
 
 APP = 'apps/laqta'; CH = APP + '/chunks'; P = APP + '/p'
 APPLY = '--apply' in sys.argv
+SKIP_EXISTING = '--skip-existing' in sys.argv
 LIMIT = 5000
 for i, a in enumerate(sys.argv):
     if a == '--limit':
@@ -101,6 +102,20 @@ def main():
             continue
         scored.append((s, pct, rid))
     scored.sort(key=lambda x: (-x[0], -x[1]))
+    if SKIP_EXISTING:
+        # a page already on disk is left alone unless its row changed: the generator runs in
+        # batches, and every batch must move forward instead of rebuilding the same top ids
+        kept = []
+        for s_, pct_, rid_ in scored:
+            f_ = os.path.join(P, rid_, 'index.html')
+            if os.path.exists(f_):
+                r_ = rows.get(rid_) or {}
+                txt = open(f_, encoding='utf-8').read()
+                price_now = '%.2f' % float(r_.get('p') or 0)
+                if ('"price": "%s"' % price_now) in txt:
+                    continue
+            kept.append((s_, pct_, rid_))
+        scored = kept
     pick = scored[:LIMIT]
     print('candidates=%d picked=%d twins_known=%d' % (len(scored), len(pick), len(twins)))
     # one template: the head + stylesheet of a page that is already live, then the body here
