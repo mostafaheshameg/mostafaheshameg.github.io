@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e146">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e147">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e146">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e147">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -580,7 +580,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e146"></script>
+<script src="search.js?v=20261211e147"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -822,40 +822,22 @@ function runBrowse(){
         for (let k = 0; k < per; k++) { const id = slots[s0 + k]; if (id != null) walk.push(id); }
       }
       brSlots = walk;
-      LQ.load(walk, () => {
+      /* one LQ.load for the whole walk resolves nothing: the row loader gives up on a batch
+         this size (400 ids → 0 rows after six seconds, 60 ids → 59 rows in one). Pull sixty at
+         a time and render after each round until the screen holds forty */
+      const picked = [];
+      const takeMore = (from) => {
         if (brKey !== key) return;
-        const byS = new Map();
-        const have = [];
-        for (const sl of walk) {
-          let d = null; try { d = LQ.deal(sl); } catch (e) { d = null; }
-          if (!d) continue;
-          have.push(sl);
-          const kk = (d.sn || d.s) || '';
-          if (!byS.has(kk)) byS.set(kk, []);
-          byS.get(kk).push(sl);
-        }
-        /* the shops take turns so the first screen is not one shop's cheap end */
-        const rr = [];
-        { let go = true; while (go) { go = false; for (const a of byS.values()) if (a.length) { rr.push(a.shift()); go = true; } } }
-        const seen = new Set(rr);
-        brSlots = rr.concat(have.filter(x => !seen.has(x)));
-        /* a row page the loader has not fetched yet is not a card: the first sixty ids can come
-           back as eight on a phone connection. Keep pulling the next sixty until the screen
-           holds forty, rendering what landed after every round */
-        const picked = [];
-        const takeMore = (from) => {
+        const ids = brSlots.slice(from, from + 60);
+        if (!ids.length) { brItems = picked.slice(); brBusy = false; render(); return; }
+        LQ.load(ids, () => {
           if (brKey !== key) return;
-          const ids = brSlots.slice(from, from + 60);
-          if (!ids.length) { brItems = picked.slice(); brBusy = false; render(); return; }
-          LQ.load(ids, () => {
-            if (brKey !== key) return;
-            for (let i = 0; i < ids.length; i++) { let d = null; try { d = LQ.deal(ids[i]); } catch (e) { d = null; } if (d) picked.push(toCard(d)); }
-            brItems = picked.slice(); brBusy = false; render();
-            if (picked.length < 40 && from < 240) takeMore(from + 60);
-          });
-        };
-        takeMore(0);
-      });
+          for (let i = 0; i < ids.length; i++) { let d = null; try { d = LQ.deal(ids[i]); } catch (e) { d = null; } if (d) picked.push(toCard(d)); }
+          brItems = picked.slice(); brBusy = false; render();
+          if (picked.length < 40 && from < 300) takeMore(from + 60);
+        });
+      };
+      takeMore(0);
     };
     /* a published count answers the tap instantly: the bands partition the section, so the
        band's place in the price-ordered list is the sum of the counts before it */
@@ -2823,7 +2805,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e146"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e147"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
