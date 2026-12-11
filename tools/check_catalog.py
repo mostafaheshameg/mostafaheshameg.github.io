@@ -167,13 +167,18 @@ def main():
                 continue
             sid = str(x.get('id'))
             nm = str(x.get('sn') or x.get('n') or '').strip()
-            if (not nm) or '.' in nm or '/' in nm:
+            r0 = reg.get(sid) or {}
+            from_reg = nm and nm == (str(r0.get('name_ar') or '').strip() or str(r0.get('name_lat') or '').strip())
+            # a dot is allowed only when the registry itself names the store that way
+            # (جبنالك.كوم, Latige.eg); a dot in a name we derived is a domain leaking to screen
+            if (not nm) or '/' in nm or ('.' in nm and not from_reg):
                 bad_names.append(sid + '=' + nm)
             elif nm == sid:
                 r = reg.get(sid) or {}
                 reg_nm = str(r.get('name_ar') or r.get('name_lat') or '').strip()
                 if reg_nm == sid or not reg_nm:
                     id_from_reg.append(sid)
+                    continue
                 else:
                     bad_names.append(sid + '=' + nm)
         if bad_names:

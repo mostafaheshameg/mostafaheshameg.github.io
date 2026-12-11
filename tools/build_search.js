@@ -19,6 +19,16 @@ try{
   const raw=JSON.parse(fs.readFileSync(path.join(__dirname,'..','apps','laqta','store_names.json'),'utf8'));
   (Array.isArray(raw)?raw:(raw.stores||raw.rows||[])).forEach(r=>{if(r&&r.id)storeReg[String(r.id)]=r;});
 }catch(e){}
+/* a store the registry only knows by its domain still needs something readable on screen:
+   strip the TLD, turn separators into spaces, capitalise the words. this is not an invented
+   brand name, it is the domain written out. a real name always wins over it. */
+function prettyDomain(d){
+  let h=String(d||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
+  if(!h)return '';
+  h=h.replace(/\.(com|net|org|eg|store|shop|co|io|me|info|online|tech|site|app)(\.[a-z]{2})?$/,'');
+  return h.replace(/[-_.]+/g,' ').replace(/\s+/g,' ').trim()
+    .split(' ').map(w=>w?w.charAt(0).toUpperCase()+w.slice(1):w).join(' ');
+}
 function regName(id){
   const r=storeReg[String(id)];if(!r)return '';
   return String(r.name_ar||'').trim()||String(r.name_lat||'').trim();
@@ -421,7 +431,9 @@ if(process.argv.includes('--write')){
          names come from the store registry; until it lands this is the honest fallback. */
       const hostLabel=storeNameFromHost(hostByStore.get(String(s)));
       const known=(o.n&&o.n!==s&&o.n!==hostLabel&&!o.n.includes('.'))?o.n:'';
-      const nm=regName(s)||known||('متجر '+(idx+1));
+      const rreg=storeReg[String(s)]||{};
+      const regClean=String(rreg.name_ar||'').trim()||((String(rreg.name_lat||'').trim()!==String(s))?String(rreg.name_lat||'').trim():'');
+      const nm=regClean||prettyDomain(rreg.domain||hostByStore.get(String(s)))||known||('متجر '+(idx+1));
       return {id:s,n:nm,sn:nm,srch:regSearch(s)||nm,u:o.u||'',c:o.c||'#334155',count:storeCount[s]||0};
     });
     man.total=deals.length;
