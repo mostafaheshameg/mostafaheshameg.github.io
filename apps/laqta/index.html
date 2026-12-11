@@ -1315,6 +1315,9 @@ const SORTS = [
   {k:'high',  n:'الأغلى',   f:(a,b)=>b.p-a.p}
 ];
 let BANDS = [['all','كل الأسعار',0,1e9]];
+/* a visible filter, off by default: the order must never hide a product, so «discounted only»
+   is a choice the reader makes and can see, not something the default sort does quietly */
+let discOnly = false;
 /* the price row is the user's own range: he types «من / إلى» and every view filters on those
    two numbers. four fixed cuts (٥٠ · ١٥٠ · ٣٠٠) were right for groceries and empty in a
    section whose cheapest card is 5,750 */
@@ -1347,11 +1350,11 @@ let bandBusy = false;   /* the band's true count is still being measured */
 let bandPending = false; /* a chip was just tapped and its rows are not in yet */
 function applySort(list){
   const s = SORTS.find(x => x.k === sortKey) || SORTS[0];
-  /* «أكبر توفير» is a claim about a saving: a row without a printable old price has none.
-     A shop whose rows carry no old price at all (kenzz: 10,457 rows, zero discounts) was
-     emptied by this filter and the page said «٠ نتيجة عند كنز» while the counter said
-     10,457. When the saving sort would leave nothing, the list stays whole. */
-  if (s.k === 'save') { const withSave = list.filter(it => saveOf(it) > 0); if (withSave.length) list = withSave; }
+  /* a sort orders the rows, it never removes one: «أكبر توفير» used to drop every row without
+     a printable old price, which hid whole shops (kenzz: 10,457 rows, zero discounts, drawn as
+     «٠ نتيجة») and every undiscounted product under the default order. A saving is a position,
+     not a condition. The «عليه خصم بس» chip is the filter, and the user turns it on. */
+  if (discOnly) list = list.filter(it => saveOf(it) > 0);
   /* a card with no picture never leads: it sorts after every card that has one */
   return list.slice().sort((a, b) => ((a.img ? 0 : 1) - (b.img ? 0 : 1)) || s.f(a, b));
 }
@@ -1378,7 +1381,8 @@ function paintSort(){
      read as «nothing is selected», and every tap looked like it did nothing */
   const onKey = sortKey;
   if (sortrow) sortrow.innerHTML = SORTS.map(s =>
-    '<button class="srt' + (s.k === onKey ? ' on' : '') + '" data-sort="' + s.k + '">' + s.n + '</button>').join('');
+    '<button class="srt' + (s.k === onKey ? ' on' : '') + '" data-sort="' + s.k + '">' + s.n + '</button>').join('') +
+    '<button class="srt' + (discOnly ? ' on' : '') + '" data-disc="1" aria-pressed="' + (discOnly ? 'true' : 'false') + '">عليه خصم بس</button>';
   if (bandrow && !bandrow.querySelector('.rngin')) paintRange();
   else paintRangeLabel();
 }
@@ -1430,7 +1434,9 @@ function applyRange(){
   readRange(); brKey = ''; syncUrl(); paintRangeLabel(); renderAll();
 }
 if (sortrow) sortrow.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !b.dataset.sort) return;
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.disc) { discOnly = !discOnly; paintSort(); shown = 40; renderAll(); return; }
+  if (!b.dataset.sort) return;
   sortKey = b.dataset.sort; sortSet = true; paintSort(); syncUrl(); if (query) { engineQ = ''; engineTries = 0; } renderAll();
 });
 if (bandrow) bandrow.addEventListener('input', e => {
@@ -2097,6 +2103,9 @@ function render(){
     if (!query) { try { setBandsFromPrices((DATA.items || []).map(x => x.p).concat((CHEAP.items || []).map(x => x.p))); } catch (e) {} }
   }
   list = dedupe(list);
+  /* the «عليه خصم بس» chip filters every view, searches included: a sort must never be the
+     thing that hides a product, so the only filter is the one the reader can see and switch off */
+  if (discOnly) list = list.filter(it => saveOf(it) > 0);
   /* the chips must describe the section the user opened, not the home screen's prices: they were
      drawn from DATA.items (the home feed) and stayed there after a section browse */
   try {
@@ -2281,8 +2290,8 @@ function render(){
             /* a pasted query skips the per-keystroke renders, so this branch could be the last one
                drawn: it has to state both numbers itself, never the total alone next to a
                «عرض المزيد» button */
-            ? ('معروض ' + ar(drawnCards) + ' من ' + money(engineTotal) + ' عرض')
-            : ('معروض ' + ar(drawnCards) + (morePossible ? ' من ' + money(engineTotal || list.length) + ' عرض' : ' نتيجة'))));
+            ? ('معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : engineTotal) + (discOnly ? ' عرض عليه خصم' : ' عرض'))
+            : ('معروض ' + ar(drawnCards) + (morePossible ? ' من ' + money((discOnly ? list.length : engineTotal) || list.length) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة'))));
     /* a button that can only do nothing is worse than no button: once the search has no
        pages left, every «عرض المزيد» on the screen goes away */
     if (!morePossible) ['morewrap', 'sttopmorewrap', 'cheapmorewrap'].forEach(id => {
@@ -2302,7 +2311,9 @@ function render(){
   } else {
     /* «٤٠ عرض» on the home page read as a catalogue of forty products while the header
        said ٣٤٧٬٣٣٠: the drawn number always names what it is out of */
-    gc.textContent = 'معروض ' + ar(drawnCards) + ' من ' + money(catTotal()) + ' عرض';
+    /* the counter states what the grid can show: with «عليه خصم بس» on, the denominator is the
+       filtered count, never the catalogue's 346k over a grid of discounted rows */
+    gc.textContent = 'معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : catTotal()) + (discOnly ? ' عرض عليه خصم' : ' عرض');
   }
   revealImgs(grid, 4);
   demoteNoImg(grid);
