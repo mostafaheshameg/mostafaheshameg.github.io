@@ -17,6 +17,7 @@ cannot publish a broken catalogue.
 """
 import json, os, sys, collections, hashlib, struct, gzip, glob
 import brotli
+import subprocess
 
 BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'apps', 'laqta')
 CH = os.path.join(BASE, 'chunks')
@@ -34,6 +35,28 @@ def rows_of(path):
         return json.loads(gzip.decompress(open(path, 'rb').read()).decode('utf-8'))
     with open(path, encoding='utf-8') as f:
         return json.load(f)
+
+
+def size_by_dir(root):
+    """Bytes per top-level folder of the app, counted over the files git will publish (tracked
+    plus untracked-but-not-ignored), so the number is the repo tree and not local build inputs."""
+    out = {}
+    try:
+        raw = subprocess.run(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', root],
+                             capture_output=True).stdout
+    except Exception:
+        raw = b''
+    for chunk in raw.split(b'\0'):
+        if not chunk:
+            continue
+        path = chunk.decode('utf-8', 'replace')
+        rel = os.path.relpath(path, root)
+        key = rel.split(os.sep)[0] if os.sep in rel else '(root files)'
+        try:
+            out[key] = out.get(key, 0) + os.path.getsize(path)
+        except OSError:
+            pass
+    return out
 
 
 def main():
@@ -261,6 +284,35 @@ def main():
         for e in errs[:40]:
             print('  ' + e, file=sys.stderr)
         return 1
+    # the repo may not grow without a ceiling: the working tree of the app has a hard cap, and
+    # when it is crossed the round says which folder did it instead of just refusing.
+    cap_mb = 700.0
+    base = os.path.join('tools', 'size_baseline.json')
+    now = size_by_dir('apps/laqta')
+    total = sum(now.values())
+    prev = {}
+    try:
+        prev = json.load(open(base, encoding='utf-8')).get('dirs') or {}
+    except Exception:
+        prev = {}
+    top = sorted(now.items(), key=lambda kv: -kv[1])[:5]
+    print('tree %.1f MB (cap %.0f) · biggest: %s'
+          % (total / 1048576, cap_mb,
+             ' · '.join('%s %.1f' % (k, v / 1048576) for k, v in top)))
+    grew = sorted(((v - prev.get(k, v)) / 1048576, k) for k, v in now.items() if v - prev.get(k, v) > 1048576)
+    if grew:
+        print('grew this round: ' + ' · '.join('+%.1f %s' % (d, k) for d, k in reversed(grew[-5:])))
+    if total > cap_mb * 1048576:
+        print('\nREFUSED — apps/laqta is %.1f MB, over the %.0f MB cap. grew: %s'
+              % (total / 1048576, cap_mb,
+                 ' · '.join('%s +%.1f MB' % (k, (now[k] - prev.get(k, 0)) / 1048576)
+                            for k in sorted(now, key=lambda k: -(now[k] - prev.get(k, 0)))[:5])),
+              file=sys.stderr)
+        return 1
+    try:
+        json.dump({'dirs': now, 'total': total}, open(base, 'w', encoding='utf-8'))
+    except Exception:
+        pass
     print('OK — every row keeps its id, store, category and price')
     return 0
 
