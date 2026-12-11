@@ -43,8 +43,11 @@
         }
       }
     });
-    // No fill (blocked or empty inventory): remove the slot entirely.
-    setTimeout(function () { if (!shown) { box.remove(); if (hostEl) hostEl.style.display = 'none'; } }, 6000);
+    // No fill (blocked or empty inventory): remove the slot entirely. The frame checks for
+    // twelve seconds (24 x 500ms); a slow mobile connection can take longer than six to get a
+    // fill back, and removing at six threw away ads that were on their way. The box stays at
+    // height 0 and takes no space until «mh-ad-ok», so the longer wait costs no layout.
+    setTimeout(function () { if (!shown) { box.remove(); if (hostEl) hostEl.style.display = 'none'; } }, 12000);
     var host = C.target ? document.querySelector(C.target) : null;
     hostEl = host;
     if (host) { SHOW = SHOW.replace('margin:16px auto','margin:0 auto'); host.appendChild(box); host.style.contain = 'layout'; host.style.display = 'none'; }
