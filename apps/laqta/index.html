@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1708">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1719">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1708">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1719">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -593,7 +593,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e1708"></script>
+<script src="search.js?v=20261211e1719"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2473,17 +2473,20 @@ function openProduct(id){
       const lineH = 56, top2 = 948;
       rows.forEach((r, i) => c.fillText(r, W - 56, top2 + i * lineH));
       const titleEnd = top2 + Math.max(1, rows.length) * lineH;
-      const py = Math.max(titleEnd + 150, 1130);
+      const py = Math.max(titleEnd + 190, 1160);
       c.fillStyle = '#067647'; c.font = '800 84px ' + RTL;
       c.fillText(money(price) + ' ج.م', W - 56, py);
       if (old > price) {
+        /* the old price gets its own line above the new one: beside it the two numbers
+           overlapped on a real render, and a picture with a smudged price is worse than a
+           picture with one price */
         c.fillStyle = '#8a8f98'; c.font = '600 40px ' + RTL;
-        const px = c.measureText(money(price) + ' ج.م').width;
-        const ox = W - 56 - px - 34, oy = py - 6;
-        c.fillText(money(old) + ' ج.م', ox, oy);
-        const ow = c.measureText(money(old) + ' ج.م').width;
+        const oy = py - 92;
+        const otext = money(old) + ' ج.م';
+        c.fillText(otext, W - 56, oy);
+        const ow = c.measureText(otext).width;
         c.strokeStyle = '#8a8f98'; c.lineWidth = 3;
-        c.beginPath(); c.moveTo(ox - ow, oy - 13); c.lineTo(ox, oy - 13); c.stroke();
+        c.beginPath(); c.moveTo(W - 56 - ow, oy - 13); c.lineTo(W - 56, oy - 13); c.stroke();
       }
       c.fillStyle = '#6b7280'; c.font = '700 32px ' + RTL;
       c.fillText(store, W - 56, Math.min(py + 100, 1270));
@@ -3137,7 +3140,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1708"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1719"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
