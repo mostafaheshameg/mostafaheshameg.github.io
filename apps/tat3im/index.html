@@ -156,7 +156,8 @@ footer.f{font-size:11px;color:var(--ink3);text-align:center;line-height:1.8;padd
       <div id="tableBody" style="display:flex;flex-direction:column;gap:14px"></div>
       <div class="note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9L2.4 17a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
-        <span>الجدول استرشادي — راجع كراسة التطعيمات والوحدة الصحية</span>
+        <span>الجدول استرشادي — راجع كراسة التطعيمات والوحدة الصحية<br>
+        المصدر: <a href="https://www.cairo.gov.eg/ar/governorate-entities/directorates/health-affairs/tasks/" target="_blank" rel="noopener">مديرية الشؤون الصحية بالقاهرة</a> — صفحة محدّثة ٢٠٢٦، والبنود منقولة زي ما هي بدون دمج مع أي جدول تاني.</span>
       </div>
       <div class="row">
         <button class="btn ghost" id="editDoses">تعديل الجرعات</button>
@@ -200,8 +201,8 @@ footer.f{font-size:11px;color:var(--ink3);text-align:center;line-height:1.8;padd
     <div class="card">
       <div class="sw">
         <div>
-          <div class="lb">تذكير قبل الموعد بيوم</div>
-          <div class="hint">إشعار على الموبايل قبل التطعيم بيوم، وسطر تنبيه أول ما تفتح التطبيق</div>
+          <div class="lb">تنبيه داخل التطبيق</div>
+          <div class="hint">سطر تنبيه أول ما تفتح التطبيق عن أي تطعيم فات أو جاي بكرة. المتصفح مبيسمحش بإشعار والتطبيق مقفول — ده بيشتغل في نسخة أندرويد بس.</div>
         </div>
         <button class="toggle" id="remToggle" aria-label="تذكير قبل الموعد بيوم"></button>
       </div>
@@ -218,8 +219,7 @@ footer.f{font-size:11px;color:var(--ink3);text-align:center;line-height:1.8;padd
     <div class="card">
       <div class="chead"><h2>عن التطبيق</h2></div>
       <div class="muted">
-        جدول التطعيمات الإجبارية في مصر من الولادة حتى ١٨ شهر، حسب وزارة الصحة والسكان ومديرية الشؤون الصحية.
-        المواعيد محسوبة من تاريخ ميلاد الطفل.
+        جدول التطعيمات من الولادة حتى ١٨ شهر، منقول بند بند من صفحة <b>مديرية الشؤون الصحية بالقاهرة</b> (محدّثة ٢٠٢٦) — مصدر واحد بدون دمج. المواعيد محسوبة من تاريخ ميلاد الطفل.
       </div>
       <div class="note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9L2.4 17a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
@@ -284,41 +284,37 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');cle
 
 /* ---------- schedule (وزارة الصحة المصرية) ---------- */
 var SCHEDULE=[
+ /* المصدر الوحيد: مديرية الشؤون الصحية بالقاهرة (صفحة محدّثة ٢٠٢٦)
+    https://www.cairo.gov.eg/ar/governorate-entities/directorates/health-affairs/tasks/
+    البنود مكتوبة زي ما المصدر بيقول بالحرف، من غير دمج مع أي جدول تاني. */
  {age:0, lbl:'أول ٢٤ ساعة', items:[
-   {k:'hepb0', n:'كبدي ب — جرعة صفرية', note:'خلال أول ٢٤ ساعة من الولادة'},
-   {k:'opv0',  n:'شلل أطفال فموي — جرعة صفرية', note:'نقطتين على اللسان'}
- ]},
- {age:1, lbl:'أول شهر', items:[
-   {k:'bcg', n:'الدرن (BCG)', note:'حقن داخل الجلد أعلى الذراع الأيسر، خلال أول ٣ شهور'}
+   {k:'bcg', n:'الدرن (BCG)', note:'حقن داخل الجلد أعلى الذراع الأيسر، من اليوم الأول للميلاد'}
  ]},
  {age:2, lbl:'شهرين', items:[
-   {k:'opv1', n:'شلل أطفال فموي ١'},
-   {k:'pent1', n:'التطعيم الخماسي ١', note:'دفتيريا وسعال ديكي وتيتانوس وكبدي ب ومستدمية نزلية'},
-   {k:'ipv1', n:'شلل أطفال بالحقن ١'}
+   {k:'opv1', n:'شلل أطفال فموي — جرعة أولى', note:'نقطتان على اللسان'},
+   {k:'dpt1', n:'الثلاثي البكتيري — جرعة أولى', note:'دفتيريا وسعال ديكي وتيتانوس'},
+   {k:'hepb1', n:'الالتهاب الكبدي ب — جرعة أولى'}
  ]},
  {age:4, lbl:'٤ شهور', items:[
-   {k:'opv2', n:'شلل أطفال فموي ٢'},
-   {k:'pent2', n:'التطعيم الخماسي ٢'},
-   {k:'ipv2', n:'شلل أطفال بالحقن ٢'}
+   {k:'opv2', n:'شلل أطفال فموي — جرعة ثانية'},
+   {k:'dpt2', n:'الثلاثي البكتيري — جرعة ثانية'},
+   {k:'hepb2', n:'الالتهاب الكبدي ب — جرعة ثانية'}
  ]},
  {age:6, lbl:'٦ شهور', items:[
-   {k:'opv3', n:'شلل أطفال فموي ٣'},
-   {k:'pent3', n:'التطعيم الخماسي ٣'},
-   {k:'ipv3', n:'شلل أطفال بالحقن ٣'}
+   {k:'opv3', n:'شلل أطفال فموي — جرعة ثالثة'},
+   {k:'dpt3', n:'الثلاثي البكتيري — جرعة ثالثة'},
+   {k:'hepb3', n:'الالتهاب الكبدي ب — جرعة ثالثة'}
  ]},
  {age:9, lbl:'٩ شهور', items:[
-   {k:'opv4', n:'شلل أطفال فموي ٤'},
+   {k:'measles', n:'الحصبة'},
+   {k:'opv4', n:'شلل أطفال فموي — جرعة رابعة'},
    {k:'vita1', n:'كبسولة فيتامين أ'}
  ]},
- {age:12, lbl:'١٢ شهر', items:[
-   {k:'opv5', n:'شلل أطفال فموي ٥'},
-   {k:'mmr1', n:'MMR — جرعة أولى', note:'حصبة ونكاف وحصبة ألماني'}
- ]},
  {age:18, lbl:'١٨ شهر', items:[
-   {k:'opvB', n:'شلل أطفال فموي — منشطة'},
-   {k:'dptB', n:'الثلاثي البكتيري — منشطة'},
-   {k:'mmr2', n:'MMR — جرعة ثانية'},
-   {k:'vita2', n:'فيتامين أ — كبسولتين'}
+   {k:'opvB', n:'شلل أطفال فموي — جرعة منشطة'},
+   {k:'dptB', n:'الثلاثي البكتيري — جرعة منشطة'},
+   {k:'mmr', n:'الحصبة والنكاف والحصبة الألماني (MMR)'},
+   {k:'vita2', n:'فيتامين أ — ٢ كبسولة'}
  ]}
 ];
 
@@ -541,11 +537,11 @@ function renderCert(){
 }
 function certHTML(c,rows){
   return '<div class="cert">'+
-    '<h2>شهادة تطعيم</h2>'+
-    '<div class="sub">جمهورية مصر العربية · جدول التطعيمات الإجبارية حتى ١٨ شهر</div>'+
+    '<h2>سجل تطعيمات — غير رسمي</h2>'+
+    '<div class="sub">من إدخال ولي الأمر على تطبيق «تطعيمات الطفل» · مش وثيقة رسمية</div>'+
     '<div class="who">اسم الطفل: '+esc(c.name)+'<br>تاريخ الميلاد: '+fmtDate(parseISO(c.dob))+' ('+ageText(parseISO(c.dob))+')<br>تاريخ الشهادة: '+fmtDate(today0())+'</div>'+
     '<table><thead><tr><th>التطعيم</th><th>العمر</th><th>تاريخ الإعطاء</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-    '<div class="sig"><span>توقيع ولي الأمر: ....................</span><span>ختم الوحدة الصحية: ....................</span></div>'+
+    '<div class="sig"><span>توقيع ولي الأمر: ....................</span><span>التاريخ: '+fmtShort(today0())+'</span></div>'+
     '<div class="src">الجدول استرشادي — راجع كراسة التطعيمات والوحدة الصحية. البيانات دي مسجّلة بمعرفة ولي الأمر على التطبيق ومش بديل عن الكراسة الرسمية.</div>'+
   '</div>';
 }
@@ -649,9 +645,9 @@ function certImage(){
   x.fillStyle='#0f766e'; x.fillRect(28,28,W-56,10);
   x.textAlign='center'; x.direction='rtl';
   x.fillStyle='#12211f'; x.font='800 52px Cairo, Tahoma, sans-serif';
-  x.fillText('شهادة تطعيم',W/2,150);
+  x.fillText('سجل تطعيمات — غير رسمي',W/2,150);
   x.fillStyle='#5b6d69'; x.font='700 26px Cairo, Tahoma, sans-serif';
-  x.fillText('جمهورية مصر العربية · جدول التطعيمات الإجبارية حتى ١٨ شهر',W/2,200);
+  x.fillText('من إدخال ولي الأمر على تطبيق «تطعيمات الطفل» · مش وثيقة رسمية',W/2,200);
   x.textAlign='right'; x.fillStyle='#12211f'; x.font='800 30px Cairo, Tahoma, sans-serif';
   var y=290;
   x.fillText('اسم الطفل: '+c.name, W-pad, y); y+=46;
@@ -685,7 +681,7 @@ function certImage(){
   });
   x.textAlign='right'; x.fillStyle='#5b6d69'; x.font='700 24px Cairo, Tahoma, sans-serif';
   x.fillText('توقيع ولي الأمر: ....................', W-pad, H-160);
-  x.fillText('ختم الوحدة الصحية: ....................', W/2, H-160);
+  
   x.fillStyle='#8d9c98'; x.font='700 19px Cairo, Tahoma, sans-serif';
   wrapText(x,'الجدول استرشادي — راجع كراسة التطعيمات والوحدة الصحية. البيانات دي مسجّلة بمعرفة ولي الأمر على التطبيق ومش بديل عن الكراسة الرسمية.', W-pad, H-110, W-pad*2, 28);
 
@@ -841,7 +837,5 @@ setTimeout(function(){ checkReminder(false); }, 1200);
 if('serviceWorker' in navigator) addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 })();
 </script>
-<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script>
-<script src="../mh-ads.js" defer></script>
 </body>
 </html>

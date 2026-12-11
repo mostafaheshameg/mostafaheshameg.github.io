@@ -370,6 +370,14 @@ a{color:inherit;text-decoration:none}
 .srt.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .pill .from{opacity:.55;font-size:10px;margin-inline-start:4px;white-space:nowrap}
 #bandrow{padding-top:0;align-items:center;row-gap:8px}
+/* the four rows below arrive empty and take their height in one jump 840ms after first paint:
+   measured CLS 0.2627 on 384, all of it from #storebar 0→44, .meta-line 4→22, #sortrow 8→78
+   and #bandrow 8→101. Reserving the settled height costs nothing when the data lands. */
+#storebar{min-height:44px}
+.meta-line{min-height:22px}
+#sortrow{min-height:78px}
+#bandrow{min-height:101px}
+@media (min-width:700px){#storebar{min-height:0}#sortrow{min-height:0}#bandrow{min-height:0}}
 #bandrow .rnglbl{font:600 12px system-ui;color:var(--ink-3);flex:none}
 #bandrow .rngin{width:76px;min-width:0;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 6px;font:700 13px system-ui;text-align:center;flex:none}
 #bandrow .rngin:focus{outline:none;border-color:var(--brand)}
