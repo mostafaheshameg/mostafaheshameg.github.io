@@ -468,6 +468,10 @@ if(process.argv.includes('--write')){
     /* the stamp is the build's own clock, in Cairo time, so «آخر تحديث» is never a day old */
     const now=new Date(Date.now()+2*3600*1000).toISOString().slice(0,16);
     man.updated=now+'+02:00';
+    /* every chunk and shard ships brotli-packed: a reader outside this repo that takes f as a
+       path gets a 404 on c-x-0.json, so say it plainly and give the packed name too */
+    man.compressed='br';
+    (man.chunks||[]).forEach(function(e){ e.fbr=String(e.f||'').replace(/\.json$/,'.json.br'); });
     fs.writeFileSync(UP+'/manifest.json',JSON.stringify(man));
     console.log('manifest counts.cat stamped', JSON.stringify(catCount), 'total', man.total, 'updated', man.updated);
   }
