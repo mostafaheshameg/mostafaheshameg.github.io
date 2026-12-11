@@ -2875,9 +2875,14 @@ document.getElementById('loadmore').addEventListener('click', () => {
     const step = () => {
       const next = engineAll.slice(engineLoaded, Math.min(engineLoaded + 60, cap));
       if (!next.length) { done(); return; }
-      engineLoaded += next.length;
       LQ.load(next, () => {
         if (!query) return;
+        /* the walk moves by the slots that actually came back: advancing by the batch size
+           marked 982 slots as loaded while only 240 had a record, so the grid stopped at 74
+           and «عرض المزيد» hid itself over a page of results the reader could not reach */
+        let got = 0;
+        for (let t = 0; t < next.length; t++) { if (LQ.deal(next[t])) got++; }
+        engineLoaded += Math.max(1, got);
         engineItems = accFilter(engineCollect(engineAll.slice(0, engineLoaded)), query);
         if (engineItems.length < want && engineLoaded < cap) { step(); return; }
         done();
