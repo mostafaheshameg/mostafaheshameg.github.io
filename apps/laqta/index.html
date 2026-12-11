@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1948">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e2018">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1948">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e2018">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -451,6 +451,25 @@ a{color:inherit;text-decoration:none}
     <div class="ftx"><div class="ftt">نسّق لي طقم</div><div class="fss">اختار النوع والميزانية والمناسبة ونجهّزلك طقم كامل</div></div>
     <span class="fgo">‹</span>
   </button>
+
+
+  <section class="sec" id="homesec">
+    <div class="sec-h">
+      <h2 id="hometitle">أقوى الخصومات</h2>
+      <span class="sub" id="gridcount"></span>
+      <a class="more" href="#" id="homeall">الكل
+        <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+      </a>
+    </div>
+    <div class="plannote" id="plannote" hidden></div>
+    <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
+<div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
+    <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
+    <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
+  </section>
+
+  <!-- the store strip used to sit above the grid and pushed the first product past the fold on
+       a 384 px screen: it now follows the offers, where it is a second way in, not the doorway -->
   <section class="sec" id="sttop">
     <div class="sec-h">
       <h2>أقوى عرض في كل متجر</h2>
@@ -466,21 +485,6 @@ a{color:inherit;text-decoration:none}
     <div class="sortrow" id="sttopcats" role="group" aria-label="المواضيع"></div>
     <div class="grid" id="sttopgrid"></div>
     <div class="more-wrap" id="sttopmorewrap" hidden><button id="sttopmore" type="button">عرض المزيد</button></div>
-  </section>
-
-  <section class="sec" id="homesec">
-    <div class="sec-h">
-      <h2 id="hometitle">أقوى الخصومات</h2>
-      <span class="sub" id="gridcount"></span>
-      <a class="more" href="#" id="homeall">الكل
-        <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
-      </a>
-    </div>
-    <div class="plannote" id="plannote" hidden></div>
-    <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
-<div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
-    <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
-    <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
   </section>
 
 
@@ -593,7 +597,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e1948"></script>
+<script src="search.js?v=20261211e2018"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -815,6 +819,7 @@ function runBrowse(){
   }
   engineFailed = false;
   brTries = 0;
+  BR_RESTART = 0;
   /* a chip tap must not empty the screen: the old cards stay until the band's own rows land,
      because forty seconds of empty grid reads worse than a number that is one tap behind */
   if (brKey !== key && !priceWalk) brItems = [];
@@ -865,6 +870,14 @@ function runBrowse(){
       let dryTries = 0;
       const takeMore = (from) => {
         if (brKey !== key) return;
+        /* six thousand ids is a window, not the end of the section: when they are spent and the
+           screen still holds fewer than forty cards, walk the next window instead of stopping
+           short — the ids nearest the front are the ones most likely to be tombstones */
+        if (from + 60 >= brSlots.length && brSlots.length < (slots.length - i0) && Date.now() < deadline) {
+          const ext = [];
+          for (let i = i0 + brSlots.length; i < slots.length && ext.length < 6000; i++) { const id2 = slots[i]; if (id2 != null) ext.push(id2); }
+          if (ext.length) brSlots = brSlots.concat(ext);
+        }
         const ids = brSlots.slice(from, from + 60);
         if (!ids.length) { brItems = picked.slice(); brBusy = false; bandBusy = false; render(); return; }
         /* the loader has no failure path of its own: one shard that never answers leaves its
@@ -897,6 +910,10 @@ function runBrowse(){
           const more = picked.length < 40 && from + 60 < brSlots.length && Date.now() < deadline;
           /* while the walk is still going the screen says it is preparing, never «مفيش حاجة» */
           brBusy = more; bandBusy = more;
+          /* a temporary trace for the band chip: the reviewer's screen said «معروض ١٥ من ٢٥٬٠٤٧»
+             while the grid held forty cards, and nothing in the code explains a 15. One line per
+             walk, console only, so the next report carries the numbers instead of a guess */
+          try { if (!more) console.info('lq band walk', { band: band, i0: i0, i1: i1, pub: pub, window: brSlots.length, picked: picked.length, drawn: drawnCards, total: brTotal, attempt: attempt, ms: Date.now() - (deadline - 20000) }); } catch (e) {}
           render();
           if (more) takeMore(from + 60);
           /* nothing at all came back and the band says it holds rows: that is a cold row table,
@@ -904,7 +921,18 @@ function runBrowse(){
              instead of falling to «مفيش حاجة» with «٠ من ٥٦٤» over an empty grid */
           else if (!picked.length && brTotal > 0 && attempt < 30) {
             brBusy = true; bandBusy = true; render();
-            setTimeout(() => { if (brKey === key && !picked.length) draw(i0, i1, pub, attempt + 1); }, 700);
+            /* the window was measured while the section's slots were not there yet: calling draw()
+               again with the same i0/i1 re-walks an empty window, thirty times, and the chip spins
+               for a minute. Rebuild the browse instead, which re-reads LQ.cat() and picks up the
+               slots that have arrived since the tap */
+            setTimeout(() => {
+              if (brKey !== key || picked.length) return;
+              if (!brSlots.length || !slots.length || i0 >= slots.length) {
+                if (++BR_RESTART > 20) { plainPass(); return; }
+                runBrowse(); return;
+              }
+              draw(i0, i1, pub, attempt + 1);
+            }, 700);
           }
           else if (!picked.length) plainPass();
       };
@@ -1264,6 +1292,7 @@ let band = 'all';
 /* a chip is a pair of numbers, not a slot number: the chips are rebuilt from whatever section
    the user opened, so «b1» meant «حتى ١٥٠» on the home screen and «حتى ٣٠٠٠» in أزياء */
 let bandLo = null, bandHi = null;
+let BR_RESTART = 0;     /* how many times a band tap has rebuilt the browse waiting for slots */
 let BOOT_CARDS = [];    /* the first screen's cards, painted before the catalogue and the row table */
 let bandBusy = false;   /* the band's true count is still being measured */
 let bandPending = false; /* a chip was just tapped and its rows are not in yet */
@@ -3175,7 +3204,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1948"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e2018"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

@@ -1,1 +1,0 @@
-{"file": "app.beta.js (search plan)", "md5": "abb95a8e9f4041dc8530bd662f1d6427", "added": "2026-12-10 03:15", "note": "query plan: type+brand+budget, price band +-50/+-100 with widening, sort (relevance / biggest discount / cheapest), accessory filter, shard row fix (slot = row*3+pos)"}
