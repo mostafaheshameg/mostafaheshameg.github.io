@@ -209,6 +209,10 @@ a{color:inherit;text-decoration:none}
 .tab.on span{font-weight:700}
 
 /* ---------- footer ---------- */
+.footnav{margin-top:10px}
+.fnh{font-weight:700;font-size:11px;color:var(--ink-2);margin-top:6px}
+.fnl{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fnl a{font-size:11px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:3px 8px}
 .foot{margin:26px 0 8px;padding:0 var(--gutter);font-size:11px;color:var(--ink-3);line-height:1.8;text-align:center}
 
 /* ---------- product view ---------- */
@@ -517,6 +521,14 @@ a{color:inherit;text-decoration:none}
 
   <div class="foot">
     لقطة — البيانات من كتالوج لقطة الحقيقي، آخر تحديث <span id="footupd"></span>
+    <!-- plain links to the static pages: the search engines cannot fetch this domain's sitemaps
+         yet, so the only route a crawler has into the catalogue is a link it can follow -->
+    <nav class="footnav" aria-label="صفحات الأقسام">
+      <div class="fnh">أرخص الأقسام</div>
+      <div class="fnl"><a href="best/grocery/">سوبرماركت</a><a href="best/phones/">إلكترونيات</a><a href="best/home/">أجهزة منزلية</a><a href="best/fashion/">أزياء</a><a href="best/beauty/">صحة وجمال</a><a href="best/kids/">أطفال</a><a href="best/sports/">رياضة</a><a href="best/books/">كتب</a><a href="best/auto/">سيارات</a><a href="best/pets/">حيوانات أليفة</a><a href="best/other/">أخرى</a></div>
+      <div class="fnh">أكبر الخصومات</div>
+      <div class="fnl"><a href="best/grocery-deals/">سوبرماركت</a><a href="best/phones-deals/">إلكترونيات</a><a href="best/home-deals/">أجهزة منزلية</a><a href="best/fashion-deals/">أزياء</a><a href="best/beauty-deals/">صحة وجمال</a><a href="best/kids-deals/">أطفال</a><a href="best/sports-deals/">رياضة</a><a href="best/books-deals/">كتب</a><a href="best/auto-deals/">سيارات</a><a href="best/pets-deals/">حيوانات أليفة</a><a href="best/other-deals/">أخرى</a></div>
+    </nav>
   </div>
 </main>
 

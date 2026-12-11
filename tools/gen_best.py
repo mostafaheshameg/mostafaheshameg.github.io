@@ -129,6 +129,11 @@ li a{color:#0f3f5c;text-decoration:none;font-weight:600;font-size:14px;flex:1 1 
 .st{font-size:12px;color:#6b7680;flex-basis:100%%}
 .xlink{display:inline-block;margin-top:14px;font-size:13px;color:#0f3f5c}
 .back{display:inline-block;margin-top:16px;background:#0f3f5c;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px}
+.allnav{margin-top:26px;border-top:1px solid #e6e8ea;padding-top:16px}
+.allnav h2{font-size:14px;margin:14px 0 8px}
+.allnav ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.allnav li{margin:0;padding:0;background:none;border:0;display:block}
+.allnav a{font-size:13px;color:#0f3f5c;text-decoration:none;background:#fff;border:1px solid #e6e8ea;border-radius:8px;padding:5px 10px;display:inline-block}
 footer{margin-top:22px;font-size:12px;color:#6b7680}
 </style>
 </head>
@@ -141,6 +146,7 @@ footer{margin-top:22px;font-size:12px;color:#6b7680}
 </ol>
 <a class="xlink" href="%(other_href)s">شوف كمان: %(other_text)s</a><br>
 <a class="back" href="%(site)s/?cat=%(cid)s">شوف كل عروض %(cname)s في التطبيق</a>
+<nav class="allnav">%(nav)s</nav>
 <footer>الأسعار من المتاجر نفسها وبتتغير — راجع صفحة المتجر قبل الشراء. آخر تحديث: %(stamp)s.</footer>
 </div>
 <script type="application/ld+json">
@@ -169,7 +175,7 @@ def write_page(cid, cname, slug, title, desc, items, price_html, other_slug, oth
     page = TEMPLATE % dict(
         title=esc(title), desc=esc(desc), items='\n'.join(li), site=SITE, cid=cid, slug=slug,
         cname=esc(cname), stamp=esc(stamp), other_href='%s/best/%s/' % (SITE, other_slug),
-        other_text=esc(other_text),
+        other_text=esc(other_text), nav=NAV,
         ld=json.dumps({'@context': 'https://schema.org', '@type': 'ItemList', 'name': title,
                        'numberOfItems': len(items), 'itemListElement': ld}, ensure_ascii=False))
     d = os.path.join(OUT, slug)
@@ -188,12 +194,30 @@ def price_deal(p, o, off):
             '<span class="pc">%s٪</span>' % (money(p), money(o), ar_num(off)))
 
 
+# the pages are built in two passes: the navigation block has to name every page, so all of
+# them have to exist before any of them is written. Google cannot fetch the sitemaps on this
+# domain yet, so internal links are the only route a crawler has.
+plan = []
 for cid, cname in cats:
     fl = floor.get(cid, 0)
     cl = sorted([x for x in cheap[cid] if x[0] >= fl], key=lambda x: x[0])[:N]
     if not cl:
         cl = sorted(cheap[cid], key=lambda x: x[0])[:N]
     if cl:
+        plan.append((cid, cname, cid, 'cheap', cl, None))
+    dl = sorted(deals[cid], key=lambda x: (-x[0], x[1].get('p') or 0))[:N]
+    if dl:
+        plan.append((cid, cname, cid + '-deals', 'deals', None, dl))
+
+nav_cheap = ''.join('<li><a href="%s/best/%s/">أرخص %s</a></li>' % (SITE, cid, esc(cname))
+                    for cid, cname, slug, kind, cl, dl in plan if kind == 'cheap')
+nav_deals = ''.join('<li><a href="%s/best/%s/">أكبر خصومات %s</a></li>' % (SITE, slug, esc(cname))
+                    for cid, cname, slug, kind, cl, dl in plan if kind == 'deals')
+NAV = ('<h2>أرخص الأقسام</h2><ul>%s</ul><h2>أكبر الخصومات</h2><ul>%s</ul>'
+       % (nav_cheap, nav_deals))
+
+for cid, cname, slug, kind, cl, dl in plan:
+    if kind == 'cheap':
         title = 'أرخص %s %s في مصر %s — لقطة' % (ar_num(len(cl)), cname, year)
         desc = ('أرخص %s %s في مصر دلوقتي، بأسعار من المتاجر نفسها ومحدّثة %s. '
                 'قايمة مفتوحة على الموقع من غير تحميل، وكل منتج بلينك المتجر اللي بيبيعه.'
@@ -201,12 +225,11 @@ for cid, cname in cats:
         write_page(cid, cname, cid, title, desc,
                    [(r, p, float(r.get('o') or 0), 0) for p, r in cl], price_plain,
                    cid + '-deals', 'أكبر خصومات ' + cname)
-    dl = sorted(deals[cid], key=lambda x: (-x[0], x[1].get('p') or 0))[:N]
-    if dl:
+    else:
         title = 'أكبر خصومات %s النهاردة %s — لقطة' % (cname, year)
         desc = ('أكبر %s خصم على %s في مصر النهاردة: السعر القديم والسعر الجديد والنسبة، '
                 'من المتاجر نفسها ومحدّثة %s.' % (ar_num(len(dl)), cname, stamp))
-        write_page(cid, cname, cid + '-deals', title, desc,
+        write_page(cid, cname, slug, title, desc,
                    [(r, float(r.get('p') or 0), float(r.get('o') or 0), off) for off, r in dl],
                    price_deal, cid, 'أرخص ' + cname)
 
