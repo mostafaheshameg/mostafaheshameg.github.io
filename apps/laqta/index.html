@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e131">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e132">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e131">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e132">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -579,7 +579,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e131"></script>
+<script src="search.js?v=20261211e132"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -734,6 +734,36 @@ function interleaveByStore(list){
   while (go) { go = false; for (const a of by.values()) if (a.length) { out.push(a.shift()); go = true; } }
   return out.length ? out : list;
 }
+/* A band in a section is a question about the whole section, not about the sixty rows the
+   grid happens to hold: the slot list is price-ascending, so the band's edges are found by
+   probing a few evenly spaced slots per round and narrowing. Twelve probes answer «how many
+   items sit between 3,000 and 5,000 in أزياء» without loading 153k rows. */
+const BANDRANGE = Object.create(null);
+function probePrices(ids){
+  return new Promise(res => {
+    const out = new Array(ids.length).fill(null);
+    const done = () => res(out);
+    try {
+      LQ.load(ids, () => {
+        for (let i = 0; i < ids.length; i++) { let d = null; try { d = LQ.deal(ids[i]); } catch (e) {} out[i] = (d && +d.p > 0) ? +d.p : null; }
+        done();
+      });
+    } catch (e) { done(); }
+  });
+}
+async function firstAtLeast(slots, target){
+  let a = 0, b = slots.length;               /* the answer sits in [a, b) */
+  while (b - a > 1) {
+    const n = Math.min(8, b - a - 1) || 1;
+    const idx = [];
+    for (let k = 0; k < n; k++) idx.push(a + Math.floor((b - a) * (k + 1) / (n + 1)));
+    const ps = await probePrices(idx.map(i => slots[i]));
+    let cut = false;
+    for (let k = 0; k < n; k++) { if (ps[k] !== null && ps[k] >= target) { b = idx[k]; cut = true; break; } }
+    if (!cut) a = idx[n - 1];
+  }
+  return b;
+}
 function runBrowse(){
   if (!window.LQ) return;
   engineBoot();
@@ -763,36 +793,51 @@ function runBrowse(){
      mixing shops. The counter shows the true size of the section, not the walked subset */
   brTotal = slots.length; brBusy = true; brKey = key;
   if (priceWalk) {
-    brSlots = slots;   /* the "more" line measures the walk against the same list */
-    /* each chip covers a fifth of the section, and the list is price-ascending: start where
-       that fifth starts and stop once a batch is already past the chip's ceiling */
-    /* the chip edges are quintiles of a small sample, not of the whole section, so the fifth
-       is only a starting guess: begin a tenth earlier so a band that really sits lower in the
-       price order is not stepped over */
-    const fifth = Math.max(0, bandIdx - 1);
-    let cursor = Math.floor(slots.length * Math.max(0, (fifth / 5) - 0.1));
-    const ceil = (bandHi === null ? Infinity : bandHi);
     const lo = (bandLo === null ? 0 : bandLo);
-    const out = [];
-    const step = () => {
+    const hi = (bandHi === null ? Infinity : bandHi);
+    const draw = (i0, i1) => {
       if (brKey !== key) return;
-      const batch = slots.slice(cursor, cursor + 60); cursor += batch.length;
-      if (!batch.length) { brBusy = false; brItems = out.slice(); render(); return; }
-      LQ.load(batch, () => {
+      const span = Math.max(0, i1 - i0);
+      brTotal = span;                       /* the section's own count inside the band */
+      /* sample the whole band, not its cheapest corner: the ascending list is ordered by
+         price, so an unsampled walk is one shop's cheap end for the first forty cards */
+      const cap = Math.min(span, 6000);
+      const walk = [];
+      for (let k = 0; k < cap; k++) walk.push(slots[i0 + Math.floor(k * span / cap)]);
+      brSlots = walk;
+      const head = walk.slice(0, 200);
+      LQ.load(head, () => {
         if (brKey !== key) return;
-        let low = Infinity;
-        for (let i = 0; i < batch.length; i++) {
-          const d = LQ.deal(batch[i]); if (!d) continue;
-          const v = +d.p; if (v < low) low = v;
-          out.push(toCard(d));
+        const byS = new Map();
+        for (const sl of head) {
+          let d = null; try { d = LQ.deal(sl); } catch (e) { d = null; }
+          const kk = (d && (d.sn || d.s)) || '';
+          if (!byS.has(kk)) byS.set(kk, []);
+          byS.get(kk).push(sl);
         }
-        brBusy = false; brItems = out.slice(); render();
-        const hit = out.filter(it => { const v = +it.p; return v >= lo && v < ceil; }).length;
-        if (hit < 40 && low <= ceil && cursor < slots.length && out.length < 900) step();
+        const rr = [];
+        { let go = true; while (go) { go = false; for (const a of byS.values()) if (a.length) { rr.push(a.shift()); go = true; } } }
+        if (rr.length) brSlots = rr.concat(walk.slice(200));
+        const ids = brSlots.slice(0, 60);
+        LQ.load(ids, () => {
+          if (brKey !== key) return;
+          const out = [];
+          for (let i = 0; i < ids.length; i++) { const d = LQ.deal(ids[i]); if (d) out.push(toCard(d)); }
+          brItems = out; brBusy = false; render();
+        });
       });
     };
+    const ck = cat + '|' + lo + '|' + hi;
+    const hit = BANDRANGE[ck];
+    if (hit) { draw(hit[0], hit[1]); return; }
     render();
-    step();
+    (async () => {
+      const i0 = lo > 0 ? await firstAtLeast(slots, lo) : 0;
+      const i1 = isFinite(hi) ? await firstAtLeast(slots, hi) : slots.length;
+      const r = [i0, Math.max(i0, i1)];
+      BANDRANGE[ck] = r;
+      draw(r[0], r[1]);
+    })().catch(() => { brBusy = false; render(); });
     return;
   }
   const ordered = (cat !== 'all' && st === 'all') ? stride(slots, 2000) : slots;
@@ -1760,7 +1805,7 @@ function render(){
      cards on screen with what the query can still give, not with what is loaded */
   if (mw) mw.hidden = query
     ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000)))
-    : (list.length <= shown && brItems.length >= Math.min(brSlots.length, 2000));
+    : (list.length <= shown && brItems.length >= brSlots.length);
   /* the empty line has to name the cause: «بالاسم ده» on a screen where nothing was typed reads broken */
   if (!engineFailed && !list.length && activeStore !== 'all') {
     emptyEl.innerHTML = 'مفيش نتايج عند ' + (activeCat !== 'all' ? (storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»') : 'المتجر ده')
@@ -1816,9 +1861,15 @@ function render(){
   /* a price chip narrows the grid exactly like «من/إلى» does: leaving it in the general
      branch printed the whole catalogue («معروض ٤٠ من ٤٠٧٬٧٠٠») over a grid that was all
      under 150 */
-  else if (rangeActive() || bandLo !== null || bandHi !== null) { gc.textContent = listTotal
-    ? ('معروض ' + ar(drawnCards) + ' من ' + money(listTotal) + ' عرض في المدى ده')
-    : 'مفيش نتايج في المدى ده'; }
+  else if (rangeActive() || bandLo !== null || bandHi !== null) {
+    /* a chip asks a question about the section, not about the rows loaded so far: the
+       denominator is the section's own count inside the band (brTotal), and it no longer
+       moves as «عرض المزيد» pulls more rows in */
+    const bt = (activeCat !== 'all' && (bandLo !== null || bandHi !== null) && brTotal) ? brTotal : listTotal;
+    gc.textContent = bt
+      ? ('معروض ' + ar(drawnCards) + ' من ' + money(bt) + ' عرض في المدى ده')
+      : 'مفيش نتايج في المدى ده';
+  }
   else if (query && engineBusy && !engineTotal) { gc.textContent = 'بنجهّز البحث…'; }
   else if (query) {
     const nst = new Set(vis.map(x => x.s)).size;
@@ -2223,7 +2274,7 @@ document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', (
 document.getElementById('loadmore').addEventListener('click', () => {
   /* a section or a store is not 60 products: keep pulling the next batch of slots */
   if (!query && brSlots.length > brItems.length) {
-    const from = brItems.length, next = brSlots.slice(from, Math.min(from + 60, 2000));
+    const from = brItems.length, next = brSlots.slice(from, from + 60);
     if (!next.length) { shown += 40; renderAll(); return; }
     brBusy = true;
     LQ.load(next, () => {
@@ -2657,7 +2708,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e131"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e132"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
