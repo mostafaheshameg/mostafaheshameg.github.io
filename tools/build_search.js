@@ -26,6 +26,14 @@ try{
   const raw=JSON.parse(fs.readFileSync(path.join(__dirname,'..','apps','laqta','store_names.json'),'utf8'));
   (Array.isArray(raw)?raw:(raw.stores||raw.rows||[])).forEach(r=>{if(r&&r.id)storeReg[String(r.id)]=r;});
 }catch(e){}
+/* store pages: the manifest's u was empty for 912 shops. the data agent resolved their sites
+   and every one of a random 40 answered 200, so an empty u is filled from that list, never
+   invented here. */
+const storeLinks={};
+try{
+  const raw=JSON.parse(fs.readFileSync(path.join(__dirname,'..','apps','laqta','store_links.json'),'utf8'));
+  (Array.isArray(raw)?raw:(raw.rows||raw.stores||[])).forEach(r=>{if(r&&r.id&&r.u)storeLinks[String(r.id)]=String(r.u).trim();});
+}catch(e){}
 /* a store the registry only knows by its domain still needs something readable on screen:
    strip the TLD, turn separators into spaces, capitalise the words. this is not an invented
    brand name, it is the domain written out. a real name always wins over it. */
@@ -440,8 +448,13 @@ if(process.argv.includes('--write')){
       const known=(o.n&&o.n!==s&&o.n!==hostLabel&&!o.n.includes('.'))?o.n:'';
       const rreg=storeReg[String(s)]||{};
       const regClean=String(rreg.name_ar||'').trim()||((String(rreg.name_lat||'').trim()!==String(s))?String(rreg.name_lat||'').trim():'');
-      const nm=regClean||prettyDomain(rreg.domain||hostByStore.get(String(s)))||known||('متجر '+(idx+1));
-      return {id:s,n:nm,sn:nm,srch:regSearch(s)||nm,u:o.u||'',c:o.c||'#334155',count:storeCount[s]||0};
+      /* «Store unavailable» came through as a name on a shop with 8 offers: a placeholder the
+         shop's own site served, not a brand. a name that is really a status is not a name. */
+      const junkName=(v)=>!v||/^(store\s*)?unavailable$|^n\/?a$|^undefined$|^null$|^store$|^no\s*store$/i.test(String(v).trim());
+      let nm0=regClean||prettyDomain(rreg.domain||hostByStore.get(String(s)))||known||('متجر '+(idx+1));
+      const nm=junkName(nm0)?(prettyDomain(rreg.domain||hostByStore.get(String(s)))||known||('متجر '+(idx+1))):nm0;
+      if(junkName(nm)){console.log('store name still a status:',s);}
+      return {id:s,n:nm,sn:nm,srch:regSearch(s)||nm,u:o.u||storeLinks[String(s)]||'',c:o.c||'#334155',count:storeCount[s]||0};
     });
     man.total=deals.length;
     /* three different counts were being read as one number: the rows the chunk files hold

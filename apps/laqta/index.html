@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e96">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e97">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e96">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e97">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -113,7 +113,10 @@ a{color:inherit;text-decoration:none}
 .storechip{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font:600 11.5px 'Cairo',sans-serif;color:var(--ink-2);direction:rtl}
 .storechip b{font-weight:800;color:var(--ink)}
 .storechip[hidden]{display:none}
-.storechip button{margin-inline-start:auto;border:0;background:var(--surface);color:var(--brand);font:800 11px 'Cairo',sans-serif;padding:5px 10px;border-radius:9px;cursor:pointer}
+.stlink{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:2px}
+.storechip .stvisit{margin-inline-start:auto;background:var(--brand);color:#fff;font:800 11px 'Cairo',sans-serif;padding:5px 10px;border-radius:9px;text-decoration:none}
+.storechip .stvisit[hidden]{display:none}
+.storechip button{margin-inline-start:8px;border:0;background:var(--surface);color:var(--brand);font:800 11px 'Cairo',sans-serif;padding:5px 10px;border-radius:9px;cursor:pointer}
 #newver{position:fixed;inset-inline:12px;bottom:70px;z-index:70;display:flex;align-items:center;justify-content:center;padding:11px 14px;border-radius:14px;border:0;background:var(--brand);color:#fff;font:800 12.5px 'Cairo',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);direction:rtl;width:calc(100% - 24px);cursor:pointer}
 .sec-h .more{margin-inline-start:auto;font-size:12.5px;font-weight:700;color:var(--brand);display:inline-flex;align-items:center;gap:3px}
 .sec-h .more svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -444,7 +447,7 @@ a{color:inherit;text-decoration:none}
       </a>
     </div>
     <div class="plannote" id="plannote" hidden></div>
-    <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><button type="button" id="storechipclear">امسح الفلتر</button></div>
+    <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
@@ -558,7 +561,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e96"></script>
+<script src="search.js?v=20261211e97"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -669,10 +672,13 @@ let engineExactN = 0, engineExactSet = null;
 function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} if (!LQ.ready()) LQ.init(); } }
 try { if (window.LQ) LQ.root('chunks'); } catch (e) {}
 function toCard(d){
+  /* the shop name on a card was the store id: the tile above said «قاهرسيلز» and every card
+     under it said «cairosales». the registry name wins, and the id is never shown. */
+  const reg = STORE_BY_ID[d.s] || {};
   const st = STORE_BY_NAME[d.s] || {};
   return {id: d.id, t: d.t || '', p: d.p, o: d.o || null, img: d.img || '',
-          s: st.id || d.s, sn: d.s || '', sc: st.c || '#334155', c: d.c || '', u: st.u || '',
-          lv: d.last_verified || d.v || ''};
+          s: d.s, sn: reg.sn || st.sn || d.s, sc: reg.c || st.c || '#334155', c: d.c || '',
+          u: reg.u || st.u || '', lv: d.last_verified || d.v || ''};
 }
 const SORTMODE = {save:'save', disc:'pct', cheap:'cheap', high:'exp', value:''};
 /* a category or a store is a browse, not a text search: read every row of it from the
@@ -1258,7 +1264,7 @@ function cardHTML(it){
         (off && !hideBadge ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
       '</div>' +
       promoLine(it) +
-      '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i>' + it.sn + '</div>' +
+      '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i><span class="stlink" data-store="' + (it.s || '') + '">' + it.sn + '</span></div>' +
     '</div>' +
   '</button>';
 }
@@ -1335,6 +1341,11 @@ function paintStoreChip(){
   if (!on) return;
   const sub = document.getElementById('storechipsub');
   if (sub) sub.innerHTML = 'بتشوف نتايج <b>' + storeName(activeStore) + '</b> بس' + (query ? ' في «' + query + '»' : '');
+  const vi = document.getElementById('storechipvisit');
+  if (vi) {
+    const u = (STORE_BY_ID[activeStore] || {}).u || '';
+    if (u) { vi.href = u; vi.hidden = false; } else { vi.removeAttribute('href'); vi.hidden = true; }
+  }
 }
 function clearStoreFilter(){
   activeStore = 'all'; shown = 40;
@@ -1635,7 +1646,27 @@ function render(){
   setTimeout(() => demoteNoImg(grid), 6000);
   window.addEventListener('load', () => demoteNoImg(grid), { once: true });
 }
+/* the shop name on a card is its own control: the card still opens the product, the name opens
+   every offer from that shop. one function, so the store tile and the card name cannot drift. */
+function openStoreFilter(id){
+  if (!id) return;
+  const q2 = document.getElementById('q');
+  if (q2 && q2.value) {
+    q2.value = '';
+    query = ''; shown = 40;
+    engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = false;
+    engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false;
+  }
+  activeStore = id; shown = 40;
+  try { localStorage.setItem('laqta.store', id); } catch (err) {}
+  try { if (typeof setView === 'function') setView('home', true); } catch (err) {}
+  paintStores(); paintStoreChip(); syncUrl(); renderAll();
+  const g = document.getElementById('grid');
+  if (g && g.scrollIntoView) g.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
 grid.addEventListener('click', e => {
+  const sl = e.target.closest('.stlink');
+  if (sl) { e.preventDefault(); e.stopPropagation(); openStoreFilter(sl.getAttribute('data-store')); return; }
   const b = e.target.closest('.card'); if (!b) return;
   openProduct(b.dataset.id);
 });
@@ -1909,7 +1940,7 @@ function promoLine(it){
 /* ---- «أقوى عرض في كل متجر»: one strongest offer per store, from stores-top.json ---- */
 let STTOP = [], sttopShown = 12, sttopCat = 'all', sttopQ = '';
 const STORE_BY_ID = Object.create(null);
-(DATA.stores || []).forEach(st => { STORE_BY_ID[st.id] = {sn: st.sn || st.n || st.id, c: st.c || '#334155', srch: st.srch || st.sn || st.n || st.id}; });
+(DATA.stores || []).forEach(st => { STORE_BY_ID[st.id] = {sn: st.sn || st.n || st.id, c: st.c || '#334155', srch: st.srch || st.sn || st.n || st.id, u: st.u || ''}; });
 /* every store in the catalogue, not only the ones with a best-offer card: a store with no card
    in the strip is still searchable, and its result is a tile that opens its products */
 let STORES_ALL = [];
@@ -1991,10 +2022,12 @@ function renderStoreTop(){
   const total = list.length + tiles.length;
   document.getElementById('sttopcount').textContent = ar(total) + ' متجر';
   const sg = document.getElementById('sttopgrid');
-  const offersShown = Math.min(list.length, sttopShown);
-  const tilesShown = Math.max(0, Math.min(tiles.length, sttopShown - offersShown));
-  sg.innerHTML = list.slice(0, offersShown).map(x => cardHTML(sttopCard(x))).join('') +
-                 tiles.slice(0, tilesShown).map(storeTile).join('');
+  /* someone typing a shop name is looking for the shop, not for its offers: the tiles come
+     first, and the offer cards fill what is left of the page */
+  const tilesShown = Math.max(0, Math.min(tiles.length, sttopShown));
+  const offersShown = Math.max(0, Math.min(list.length, sttopShown - tilesShown));
+  sg.innerHTML = tiles.slice(0, tilesShown).map(storeTile).join('') +
+                 list.slice(0, offersShown).map(x => cardHTML(sttopCard(x))).join('');
   revealImgs(sg, 4);
   const empty = !total;
   const emp = document.getElementById('sttopempty'); if (emp) emp.hidden = !empty;
@@ -2036,20 +2069,7 @@ document.getElementById('sttopgrid').addEventListener('click', e => {
     /* a store card promises that store's own offers, so it filters by the store id. Typing the
        name into the product search was wrong: the index holds product titles, not store names,
        so «Furvive» searched to «٠ نتيجة» while its card claimed ٢٬٠١٦ عرض. */
-    const id = t.getAttribute('data-store');
-    if (!id) return;
-    const q2 = document.getElementById('q');
-    if (q2 && q2.value) {
-      q2.value = '';
-      query = ''; shown = 40;
-      engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = false;
-      engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false;
-    }
-    activeStore = id; shown = 40;
-    try { localStorage.setItem('laqta.store', id); } catch (err) {}
-    paintStores(); paintStoreChip(); syncUrl(); renderAll();
-    const g = document.getElementById('grid');
-    if (g && g.scrollIntoView) g.scrollIntoView({behavior: 'smooth', block: 'start'});
+    openStoreFilter(t.getAttribute('data-store'));
     return;
   }
   const b = e.target.closest('.card'); if (!b) return;
@@ -2274,7 +2294,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e96"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e97"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   return Promise.all([
