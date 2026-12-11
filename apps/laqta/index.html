@@ -2694,14 +2694,22 @@ function openStores(){
   allShown = 40; allQ = ''; allDisc = false;
   renderStoresSheet();
 }
+/* the store sheet printed the pct the data carried, and that number drifts from the two prices
+   the card shows: a shop's «أعلى خصم» read 49% while its own product was further off. Always
+   compute it from o and p, the same pair every badge on the page uses */
+function offOf(it){
+  const o = +it.o, p = +it.p;
+  if (!(o > 0) || !(p > 0) || o <= p) return 0;
+  return Math.min(99, Math.round((1 - p / o) * 100));
+}
 function renderStoresSheet(){
   const band = (SBANDS.find(b => b[0] === allBand) || SBANDS[0]);
   const list = STTOP.filter(x => (!allQ || (STORE_BY_ID[x.s] ? STORE_BY_ID[x.s].sn : x.s).toLowerCase().indexOf(allQ) > -1)
-    && x.p >= band[2] && x.p < band[3] && (!allDisc || x.pct >= 20));
+    && x.p >= band[2] && x.p < band[3] && (!allDisc || offOf(x) >= 20));
   const rows = list.slice(0, allShown).map(x => {
     const nm = STORE_BY_ID[x.s] ? STORE_BY_ID[x.s].sn : x.s;
     const cnt = storeOfferCount(x.s);
-    return '<div class="grow"><div><b>' + nm + '</b><div class="sm">أعلى خصم ' + ar(x.pct) + '٪ · ' +
+    return '<div class="grow"><div><b>' + nm + '</b><div class="sm">أعلى خصم ' + ar(offOf(x)) + '٪ · ' +
       (cnt ? money(cnt) + ' عرض' : x.t || '') + '</div></div>' +
       '<button class="gbtn" style="width:auto;margin:0" data-store="' + x.s + '">شوف</button></div>';
   }).join('');
