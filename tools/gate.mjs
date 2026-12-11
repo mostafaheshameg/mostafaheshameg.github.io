@@ -22,15 +22,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8731;
 const CDP_PORT = 9333;
 const CHROME = process.env.CHROME_BIN || 'google-chrome';
-const PAGE_TIMEOUT = Number(process.env.GATE_TIMEOUT || 15000);
+const PAGE_TIMEOUT = Number(process.env.GATE_TIMEOUT || 22000);
 
 const SCENARIOS = [
   { name: 'الرئيسية', q: null, minCards: 20 },
-  { name: 'ايفون', q: 'ايفون', wantDrawn: 40, needTotal: true },
-  { name: 'لابتوب', q: 'لابتوب', wantDrawn: 40, needTotal: true },
-  { name: 'تلفزيون', q: 'تلفزيون', wantDrawn: 40, needTotal: true },
-  { name: 'موبايل', q: 'موبايل', wantDrawn: 40, needTotal: true },
-  { name: 'لابتوب 1500', q: 'لابتوب 1500', wantDrawn: 0, needEmpty: true },
+  { name: 'ايفون', q: 'ايفون', wantDrawn: 40, needTotal: true, expectQuery: true },
+  { name: 'لابتوب', q: 'لابتوب', wantDrawn: 40, needTotal: true, expectQuery: true },
+  { name: 'تلفزيون', q: 'تلفزيون', wantDrawn: 40, needTotal: true, expectQuery: true },
+  { name: 'موبايل', q: 'موبايل', wantDrawn: 40, needTotal: true, expectQuery: true },
+  { name: 'لابتوب 1500', q: 'لابتوب 1500', wantDrawn: 0, needEmpty: true, needAlt: true },
 ];
 
 const fails = [];
@@ -107,8 +107,11 @@ const READ = `(() => {
   const gc = document.getElementById('gridcount');
   const empty = document.getElementById('empty');
   const emptyVis = !!(empty && (empty.offsetParent !== null || getComputedStyle(empty).display !== 'none') && empty.innerText.trim());
+  const ct = gc ? gc.textContent.replace(/\\s+/g,' ').trim() : '';
+  const dm = ct.match(/من\\s*([0-9٠-٩٬,]+)/);
   return {
-    counter: gc ? gc.textContent.replace(/\\s+/g,' ').trim() : '',
+    counter: ct,
+    denom: dm ? dm[1] : '',
     cards: document.querySelectorAll('.card').length,
     empty: emptyVis ? empty.innerText.replace(/\\s+/g,' ').trim().slice(0,240) : ''
   };
@@ -127,7 +130,7 @@ function counterNum(t) {
   return d ? parseInt(d, 10) : NaN;
 }
 
-async function scenario(cdp, sc) {
+async function scenario(cdp, sc, totalRef) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const errs = [];
@@ -154,6 +157,7 @@ async function scenario(cdp, sc) {
 
   const deadline = Date.now() + PAGE_TIMEOUT;
   let state = { counter: '', cards: 0, empty: '' };
+  let good = null;              // the counter flickers back to «…» while the walk re-reads its total
   let settledAt = 0;
   while (Date.now() < deadline) {
     await sleep(400);
@@ -162,13 +166,19 @@ async function scenario(cdp, sc) {
       state = r.result.value || state;
     } catch (e) {}
     const hasNum = /[0-9٠-٩]/.test(state.counter);          // «…» while the engine is still loading
-    const ready = hasNum && (state.cards >= 20 || state.empty);
+    if (hasNum) good = state;
+    /* a query screen is not ready while the counter still carries the catalogue's own total:
+       that is the home screen's answer, and latching onto it hid the query's real one */
+    const denomNum = counterNum(state.denom || '');
+    const queryAnswered = !sc.expectQuery || (denomNum && denomNum !== totalRef);
+    const ready = hasNum && (state.cards >= 20 || state.empty) && queryAnswered;
     if (ready && !settledAt) settledAt = Date.now();
     if (settledAt && Date.now() - settledAt > 1500) break;   // hold still for a moment before reading
   }
+  if (good) state = good;
   cdp.onEvent = prev;
   await cdp.send('Target.closeTarget', { targetId });
-  return { sc, ...state, drawn: counterNum(state.counter), errs };
+  return { sc, ...state, drawn: counterNum(state.counter), errs, settled: !!settledAt };
 }
 
 (async () => {
@@ -197,8 +207,10 @@ async function scenario(cdp, sc) {
     ws = new WebSocket(wsUrl);
     await new Promise((res, rej) => { ws.addEventListener('open', res); ws.addEventListener('error', () => rej(new Error('ws failed'))); });
     const cdp = new CDP(ws);
+    let totalRef = 0;
     for (const sc of SCENARIOS) {
-      const r = await scenario(cdp, sc);
+      const r = await scenario(cdp, sc, totalRef);
+      if (!sc.q && !totalRef) totalRef = counterNum(r.denom || '');
       console.log('  ' + sc.name + ': ' + (r.counter || '(no counter)') + ' · cards=' + r.cards +
         (r.empty ? ' · «' + r.empty.slice(0, 50) + '»' : '') + (r.errs.length ? ' · ERRORS' : ''));
       if (r.errs.length) abort(sc.name + ' — ' + r.errs[0]);
@@ -206,7 +218,16 @@ async function scenario(cdp, sc) {
       if (sc.minCards && r.cards < sc.minCards) abort(sc.name + ' drew ' + r.cards + ' cards, wanted ' + sc.minCards);
       if (sc.wantDrawn !== undefined && r.drawn !== sc.wantDrawn) abort(sc.name + ' drew ' + r.drawn + ', wanted ' + sc.wantDrawn);
       if (sc.needTotal && !/من/.test(r.counter)) abort(sc.name + ' counter has no total: «' + r.counter + '»');
+      if (sc.expectQuery) {
+        const dn = counterNum(r.denom || '');
+        if (!dn) abort(sc.name + ' states no total for the query: «' + r.counter + '»');
+        else if (dn === totalRef) abort(sc.name + ' states the whole catalogue (' + dn + ') as the query total');
+      }
       if (sc.needEmpty && !/مفيش/.test(r.empty)) abort(sc.name + ' shows no empty message');
+      if (sc.needAlt && !/بسعر أعلى/.test(r.empty)) abort(sc.name + ' names no way out of the price cap');
+      /* a screen that never settled is the outage shape: stop here instead of waiting out the
+         clock on the other five */
+      if (!r.settled) { abort(sc.name + ' never finished rendering'); break; }
     }
   } catch (e) {
     abort('gate harness failed: ' + (e && e.message ? e.message : String(e)));

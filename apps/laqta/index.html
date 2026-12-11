@@ -1148,6 +1148,20 @@ function runBrowse(){
     pump();
   });
 }
+/* «لابتوب 1500» answered «مفيش نتايج بالاسم ده», which reads as if the shop has no laptops at
+   all. It has 731 of them and none under 1500. One line, built from the query itself: the device
+   it named, and a way to see the same thing with the price cap removed. */
+function capAlt(q){
+  const latin = String(q || '').trim().replace(/[\u0660-\u0669]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const m = latin.match(/^(.*?\S)\s+([0-9]{2,6})$/);
+  if (!m) return null;
+  const head = m[1].trim(), cap = Number(m[2]);
+  if (!head || !cap) return null;
+  let n = 0;
+  try { const r = LQ.search(head); n = r ? r.length : 0; } catch (e) { n = 0; }
+  return n > 0 ? { q: head, n: n, cap: cap } : null;
+}
+function escH(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function planNote(q){
   const el = document.getElementById('plannote'); if (!el) return;
   let p = null; try { p = window.LQ && LQ.plan ? LQ.plan() : null; } catch (e) {}
@@ -2266,6 +2280,18 @@ function render(){
     if (!grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
   }
   else {
+  const alt = (query && !rangeActive() && activeStore === 'all' && activeCat === 'all') ? capAlt(query) : null;
+  if (alt) {
+    emptyEl.innerHTML = 'مفيش ' + escH(alt.q) + ' في النطاق ده<div style="margin-top:10px">' +
+      '<a href="#" id="lqnocap" style="color:#1b2027;font:700 13px system-ui;text-decoration:underline">' +
+      'فيه ' + money(alt.n) + ' ' + escH(alt.q) + ' بسعر أعلى — شوفهم من غير السعر</a></div>';
+    const a = document.getElementById('lqnocap');
+    if (a) a.onclick = function (ev) {
+      ev.preventDefault();
+      const inp = document.getElementById('q');
+      if (inp) { inp.value = alt.q; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    };
+  } else
   emptyEl.textContent = rangeActive()
     ? ('مفيش نتايج في المدى ده · جرّب مدى أوسع')
     : activeStore !== 'all'
