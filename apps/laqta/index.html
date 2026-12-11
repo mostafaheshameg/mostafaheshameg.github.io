@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1518">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1530">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1518">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261211e1530">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -588,7 +588,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261211e1518"></script>
+<script src="search.js?v=20261211e1530"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -849,15 +849,33 @@ function runBrowse(){
         if (!ids.length) { brItems = picked.slice(); brBusy = false; bandBusy = false; render(); return; }
         LQ.load(ids, () => {
           if (brKey !== key) return;
-          let got = 0;
-          for (let i = 0; i < ids.length; i++) { let d = null; try { d = LQ.deal(ids[i]); } catch (e) { d = null; } if (d) { picked.push(toCard(d)); got++; } }
+          let got = 0, missed = [];
+          for (let i = 0; i < ids.length; i++) { let d = null; try { d = LQ.deal(ids[i]); } catch (e) { d = null; } if (d) { picked.push(toCard(d)); got++; } else missed.push(ids[i]); }
+          if (missed.length && dryTries < 2) {
+            /* one more ask for the ids the loader skipped: the second call finds the rows the
+               first one resolved the callback ahead of */
+            dryTries++;
+            LQ.load(missed, () => {
+              if (brKey !== key) return;
+              for (const id of missed) { let d = null; try { d = LQ.deal(id); } catch (e) { d = null; } if (d) { picked.push(toCard(d)); got++; } }
+              brItems = picked.slice();
+              const more2 = picked.length < 40 && from + 60 < brSlots.length;
+              brBusy = more2; bandBusy = more2; render();
+              if (more2) takeMore(from + 60);
+            });
+            return;
+          }
           brItems = picked.slice();
           /* a batch that comes back empty is a cold row table, not an empty band: asking for the
              same ids once more is exactly what «عرض المزيد» did, and it is why the second tap
              filled the grid while the first one left it blank with «٠ من ٢٢٬٦٦٧» on the counter */
           if (!got && dryTries < 4) { dryTries++; brBusy = true; bandBusy = true; render(); setTimeout(() => takeMore(from), 350); return; }
           dryTries = 0;
-          const more = picked.length < 40 && from + 60 < brSlots.length && from < 720;
+          /* the loader answers before every id in the batch is readable — asking for three
+             sports rows returned one price and two nulls — so a batch is not sixty cards and a
+             fixed number of ids is not a screenful. Walk the whole window until forty cards are
+             up; the window is what bounds the work, not a count of ids spent. */
+          const more = picked.length < 40 && from + 60 < brSlots.length;
           /* while the walk is still going the screen says it is preparing, never «مفيش حاجة» */
           brBusy = more; bandBusy = more;
           render();
@@ -2862,7 +2880,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1518"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261211e1530"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
