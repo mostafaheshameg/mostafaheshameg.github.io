@@ -606,7 +606,7 @@ function openEdit(){
   var old=document.getElementById('editCard');
   if(old) old.remove();
   box.id='editCard';
-  host.parentNode.insertBefore(box,host.nextSibling);
+  host.parentNode.insertBefore(box,host);
   box.querySelectorAll('button[data-k]').forEach(function(b){
     b.onclick=function(){
       var k=b.getAttribute('data-k');
