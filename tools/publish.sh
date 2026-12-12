@@ -2,24 +2,40 @@
 # One publish round. The catalogue check gates the push for real: its exit status is the
 # pipeline's, not tail's, so a refusal stops the round instead of printing and moving on.
 set -e
+T0=$(date +%s)
+step() { now=$(date +%s); echo "  [$((now - T0))s] $1"; T0=$now; }
 export LAQTA_UP=apps/laqta/chunks LAQTA_DSC=apps/laqta/dsc
 # build inputs ship packed: a writer that emitted plain JSON gets packed before the build
 python3 tools/pack_chunks.py
+step pack_chunks
 python3 tools/pack_dsc.py
+step pack_dsc
 node tools/build_search.js --write
+step build_search
 node tools/mkacc.mjs --root apps/laqta/chunks --engine apps/laqta/search.js --out apps/laqta/chunks/mp/acc.bin
+step mkacc
 python3 tools/stamp_index.py
+step stamp_index
 python3 apps/laqta/tools/build_search_v2.py
+step build_search_v2
 python3 tools/build_idmap.py --slots apps/laqta/chunks/mp/slots.txt --out apps/laqta/chunks/p --live "${LIVE_ROWS:-409477}"
+step build_idmap
 python3 tools/mkog.py
+step mkog
 python3 tools/mk_lite.py
+step mk_lite
 python3 tools/mk_low.py
+step mk_low
 # static «أرخص ٢٠» pages per section, plain HTML for the search engines: rebuilt every publish
 # so their content is the current cheapest twenty and Google sees them change day to day
 python3 tools/gen_best.py
+step gen_best
 python3 tools/bump_tag.py
+step bump_tag
 python3 tools/bump_sw.py
+step bump_sw
 python3 tools/check_catalog.py > /tmp/check.log 2>&1 || { cat /tmp/check.log; echo "REFUSED — not pushing"; exit 1; }
+step check_catalog
 tail -3 /tmp/check.log
 # THE ROUND IS NOT DONE WHEN THIS SCRIPT EXITS, and this script never pushes. It stamps the tree
 # it just built; tools/ship.sh refuses to run on any other tree, runs the gate on it, and only then
