@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "qada-v51-v202612121006";
+const VERSION = "qada-v51-v202612121022";
 const RUNTIME = "qada-rt-v24";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1", "../fonts/Almarai-ar.woff2", "../fonts/Almarai-700-ar.woff2", "../fonts/Amiri-ar.woff2", "../fonts/Amiri-700-ar.woff2"];
 
