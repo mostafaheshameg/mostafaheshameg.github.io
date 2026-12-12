@@ -1313,7 +1313,7 @@ function runEngine(q){
       searchFirstDone = true; startHomeExtras();
       /* the first press of «عرض المزيد» should not wait on the wire: pull the next slice
          while the browser is idle, after the first results are already on screen */
-      prefetchSlots(engineLoaded, engineLoaded + 60);
+      prefetchSlots(engineLoaded, engineLoaded + 20);
     };
     /* the type filter can eat most of a page: pull deeper in parallel batches until 40
        cards survive, up to 2000 slots. a normal query stops inside the first batch */
@@ -1325,7 +1325,7 @@ function runEngine(q){
         if (out.length) { engineItems = out; engineBusy = true; syncPlan(out); render(); }
         /* 400 slots is deep enough to fill the first screen after the type filter; 2000 was
            four times the wire cost for cards nobody scrolls to */
-        const deepGo = () => LQ.loadDeep(slots, { cap: 400, batch: 120, inflight: 3, onTick: at => {
+        const deepGo = () => LQ.loadDeep(slots, { cap: 400, batch: 48, inflight: 3, onTick: at => {
           if (query !== q) return 0;
           const nxt = accFilter(engineCollect(slots.slice(0, at)), q);
           engineLoaded = at; engineItems = nxt; syncPlan(nxt); render();
@@ -2931,7 +2931,7 @@ document.getElementById('loadmore').addEventListener('click', () => {
     /* a type filter can eat a whole chunk, so "more" keeps pulling slots until 40 new
        cards survive, up to the 2000-slot ceiling the first page uses */
     const want = engineItems.length + 40, cap = Math.min(engineAll.length, 2000);
-    const done = () => { shown = Math.min(engineItems.length, shown + 40); syncPlan(engineItems); render(); prefetchSlots(engineLoaded, engineLoaded + 60); };
+    const done = () => { shown = Math.min(engineItems.length, shown + 40); syncPlan(engineItems); render(); prefetchSlots(engineLoaded, engineLoaded + 20); };
     const step = () => {
       const next = engineAll.slice(engineLoaded, Math.min(engineLoaded + 60, cap));
       if (!next.length) { done(); return; }
