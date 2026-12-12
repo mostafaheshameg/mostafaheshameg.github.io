@@ -6,7 +6,7 @@ site has (40 products, zero scripts, indexed before). This writes the biggest st
 count and one /stores/ index that lists them all alphabetically, so a crawler reaches every
 store page from a link.
 
-usage: python3 tools/gen_store_pages.py [--limit 200] [--apply]
+usage: python3 tools/gen_store_pages.py [--min 10] [--apply]
 """
 import io, json, os, re, sys
 from datetime import datetime, timedelta, timezone
@@ -14,10 +14,10 @@ from datetime import datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'apps', 'laqta')
 SITE = 'https://mostafaheshameg.github.io/apps/laqta'
-LIMIT = 200
+MIN = 10
 for i, a in enumerate(sys.argv):
-    if a == '--limit':
-        LIMIT = int(sys.argv[i + 1])
+    if a == '--min':
+        MIN = int(sys.argv[i + 1])
 APPLY = '--apply' in sys.argv
 CAIRO = timezone(timedelta(hours=2))
 MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
@@ -106,7 +106,9 @@ def main():
         good.sort(key=lambda r: -(r.get('pct') or 0))
         best40[slug] = good[:40]
         del d, items, good
-    ranked = sorted(counts.items(), key=lambda kv: -kv[1])[:LIMIT]
+    # every store with at least MIN products gets a page: a store with one product adds nothing
+    # to a reader or a crawler, and «كل المتاجر» must not be a page that hides 85% of them
+    ranked = sorted(((k, v) for k, v in counts.items() if v >= MIN), key=lambda kv: -kv[1])
     made = 0
     made_slugs = []
     for slug, n_items in ranked:
@@ -149,7 +151,7 @@ def main():
     idx = page('كل متاجر لقطة — عروض وتخفيضات المتاجر المصرية',
                'كل المتاجر اللي لقطة بتجمع عروضها: %d متجر، بأحدث الأسعار ونسبة الخصم.' % len(items),
                '%s/stores/' % SITE, '<a href="%s/">لقطة</a> › كل المتاجر' % SITE, 'كل المتاجر',
-               '<p>%d متجر، ولكل متجر صفحة عروض مستقلة.</p><ul class="stl">%s</ul>' % (len(items), li))
+               '<p>%d متجر، لكل واحد صفحة عروض مستقلة. الصفحة دي بتضم كل متجر عنده ١٠ منتجات أو أكتر.</p><ul class="stl">%s</ul>' % (len(items), li))
     if APPLY:
         os.makedirs(os.path.join(APP, 'stores'), exist_ok=True)
         io.open(os.path.join(APP, 'stores', 'index.html'), 'w', encoding='utf-8').write(idx)
@@ -159,8 +161,8 @@ def main():
     sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>\n' % urls)
     if APPLY:
         io.open(os.path.join(APP, 'sitemaps', 'stores-1.xml'), 'w', encoding='utf-8').write(sm)
-    print('store pages %d (limit %d) · index %d stores · sitemap %d urls%s'
-          % (made, LIMIT, len(items), len(made_slugs) + 1, '' if APPLY else ' — dry run'))
+    print('store pages %d (min %d products) · index %d stores · sitemap %d urls%s'
+          % (made, MIN, len(items), len(made_slugs) + 1, '' if APPLY else ' — dry run'))
 
 
 if __name__ == '__main__':
