@@ -16,6 +16,7 @@
 import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -421,6 +422,53 @@ async function walkCheck(cdp, opts) {
     }
     console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
     if (wb.presses < 1) abort('فلتر الماركة — «عرض المزيد» مااشتغلش ولا مرة');
+    /* ---------- a section holds its own products ----------
+     * the classification was inherited from the shop, so a 43" Samsung TV sat in أجهزة منزلية,
+     * an Apple AirTag and Polo jeans in أزياء. Fifty rows from every section are read from the
+     * built catalogue: a row whose title carries a strong signal for another section, and none
+     * for its own, is a miscategorised row. The rate is the measure; 3% is the ceiling. */
+    (function purity() {
+      const fs2 = fs, pth = path;
+      const UP = ROOT + '/apps/laqta/chunks';
+      const man2 = JSON.parse(fs2.readFileSync(UP + '/manifest.json', 'utf8'));
+      const STRONG = [
+        ['auto', /(seat\s+toledo|spoiler|condenser|bumper|brake|clutch|فلتر\s*(زيت|هوا|هواء)|اكصدام|إكصدام)/i],
+        ['phones', /(\btv\b|تلفزيون|تليفزيون|شاشه|شاشة|لابتوب|لاب\s*توب|\bموبايل\b|هاتف|airtag|سماعه|سماعة|راوتر|\brouter\b|ايفون|iphone)/i],
+        ['fashion', /(\bjeans?\b|\bshirts?\b|\bdress(es)?\b|\bjackets?\b|بنطلون|قميص|فستان|جاكيت)/i],
+      ];
+      /* a row is allowed to carry another section's word when its own section has a word too:
+         a children's shirt is a shirt, and «Sports T-Shirt» is sportswear */
+      const OWN = {
+        kids: /(طفل|اطفال|أطفال|بيبي|بيبى|رضاع|baby|kids?|junior|children|toddler|infant|newborn|boy|girl|مدرس)/i,
+        sports: /(sport|رياض|جيم|gym|fitness|تمرين|كوره|كورة|yoga|دراج)/i,
+        home: /(منزل|منزلي|مطبخ|مروحة|خلاط|غسالة|ثلاجة|unit|furniture|كرسي|سرير|طقم|سجادة)/i,
+        beauty: /(عطر|parfum|perfume|مكياج|كريم|serum|shampoo|شامبو|ماسك|سيروم|لوشن)/i,
+        grocery: /(كيلو|جم|جرام|زيت|ارز|أرز|سكر|شاي|قهوة|لبن|جبن|مكرونة|معلب)/i,
+      };
+      const byCat = {};
+      for (const c of (man2.chunks || [])) {
+        let a;
+        try { a = JSON.parse(zlib.brotliDecompressSync(fs2.readFileSync(pth.join(UP, c.f + '.br'))).toString()); } catch (e) { continue; }
+        for (const r of a) { if (!r) continue; const k = String(r.c || ''); (byCat[k] = byCat[k] || []).push(String(r.t || '')); }
+      }
+      let total = 0, bad = 0; const worst = [];
+      for (const cat of Object.keys(byCat)) {
+        const rows = byCat[cat]; const step = Math.max(1, Math.floor(rows.length / 50));
+        let n = 0, b = 0, sample = '';
+        for (let i = 0; i < rows.length && n < 50; i += step, n++) {
+          const t = rows[i]; total++;
+          if (OWN[cat] && OWN[cat].test(t)) continue;
+          for (const pair of STRONG) {
+            if (pair[0] !== cat && pair[1].test(t)) { bad++; b++; if (!sample) sample = t.slice(0, 40); break; }
+          }
+        }
+        if (b) worst.push(cat + ' ' + b + '/50' + (sample ? ' «' + sample + '»' : ''));
+      }
+      const rate = total ? (bad / total) * 100 : 0;
+      if (rate > 3) abort('التصنيف: ' + rate.toFixed(1) + '% من 550 صف فيهم إشارة قسم تاني · ' + worst.slice(0, 4).join(' · '));
+      else console.log('  التصنيف: ' + rate.toFixed(1) + '% إشارة قسم غريب من ' + total + ' صف' + (worst.length ? ' · ' + worst.slice(0, 3).join(' · ') : ''));
+    })();
+
     /* the section bar inside the results */
     const ss = await sectionSwitchCheck(cdp);
     if (ss.first.pills < 2) abort('شريط الأقسام مش ظاهر في نتائج البحث');

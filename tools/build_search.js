@@ -249,6 +249,30 @@ const DEDUPE_STATS = {};
      `if (DUPES[it.id]) continue`): the file must describe the build that ships it. */
   fs.writeFileSync(path.join(UP, 'dupes.json'), JSON.stringify(DUPES_OUT));
 })();
+/* content first, shop second: a strong word in the title decides the section and the shop's own
+   category is only the fallback. «Front Wing Primed Seat Toledo» and «Condenser For Jetour X95»
+   sat in أزياء, a Samsung 43" TV in أجهزة منزلية, an Apple AirTag in أزياء, and Polo jeans in
+   أجهزة منزلية — every one of them because the shop's category was inherited by the row. */
+const STRONG=[
+  ['auto', /(seat\s+toledo|spoiler|condenser|bumper|brake|clutch|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام)/i],
+  ['phones', /(\btv\b|تلفزيون|تليفزيون|شاشه|شاشة|لابتوب|لاب\s*توب|\bموبايل\b|هاتف|airtag|سماعه|سماعة|راوتر|\brouter\b|ايفون|iphone)/i],
+  ['fashion', /(\bjeans?\b|\bshirts?\b|\bdress(es)?\b|\bjackets?\b|بنطلون|قميص|فستان|جاكيت)/i],
+];
+(function contentFirst(){
+  let moved=0; const byCat={};
+  for(const d of deals){
+    const t=String(d.t||'');
+    let win=null;
+    for(const pair of STRONG){ if(pair[1].test(t)){ win=pair[0]; break; } }
+    if(!win) continue;
+    const cur=String(d.c||'');
+    if(cur===win) continue;
+    /* a section already right by content is not second-guessed: kids keeps its own rule */
+    if(cur==='kids') continue;
+    d.c=win; moved++; byCat[cur+'->'+win]=(byCat[cur+'->'+win]||0)+1;
+  }
+  console.log('content first: moved '+moved+' · '+Object.keys(byCat).slice(0,6).map(k=>k+':'+byCat[k]).join(' '));
+})();
 /* «أطفال» is a section for children's products, not a copy of a shop's own filing. A shop
    that files its whole catalogue under kids put a 34-inch Xiaomi gaming monitor, a Lenovo
    Legion keyboard and a men's jacket in there. High precision, not coverage: a row stays in
