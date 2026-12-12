@@ -607,12 +607,27 @@ if(process.argv.includes('--write')){
     let drift=0;
     (man.chunks||[]).forEach(function(e){
       try {
-        const rows=JSON.parse(fs.readFileSync(path.join(UP,e.f),'utf8'));
-        const n=Array.isArray(rows)?rows.length:((rows.rows||rows.items||[]).length);
-        if(e.n!==n){e.n=n;drift++;}
+        /* the chunk files ship brotli-packed and the plain name is gone from disk: reading e.f
+           threw ENOENT, the catch swallowed it, and n kept a count from an older round — the
+           manifest said 346,347 rows over a catalogue of 349,543 */
+        const br=path.join(UP,String(e.f||'').replace(/\.json$/,'.json.br'));
+        const plain=path.join(UP,e.f);
+        let buf=null;
+        if(fs.existsSync(br)) buf=zlib.brotliDecompressSync(fs.readFileSync(br));
+        else if(fs.existsSync(plain)) buf=fs.readFileSync(plain);
+        if(buf){
+          const rows=JSON.parse(buf.toString('utf8'));
+          const n=Array.isArray(rows)?rows.length:((rows.rows||rows.items||[]).length);
+          if(e.n!==n){e.n=n;drift++;}
+        }
       } catch(err){}
     });
     if(drift) console.log('manifest chunks re-counted', drift, 'file(s)');
+    /* total is what the chunk files hold, recomputed from the same pass: a round that removes or
+       inserts rows moves it in the same breath, and any measurement taken on the manifest is
+       then measuring the catalogue */
+    man.total = (man.chunks||[]).reduce(function(a,e){ return a + (e.n||0); }, 0);
+    man.counts.chunkRows = man.total;
     /* the stamp is the build's own clock, in Cairo time, so «آخر تحديث» is never a day old */
     const now=new Date(Date.now()+2*3600*1000).toISOString().slice(0,16);
     man.updated=now+'+02:00';
