@@ -144,6 +144,13 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json')) + glob.glob(os.path.join
 # every day. But a row carrying only an id and a price is not a product: it has no name to show,
 # no picture, no link to buy from. Those are counted and named, never inserted half-built.
 NEED = ('t', 'u', 's', 'img')
+# a new row without a section would land in c-other and never show under the section a reader
+# browses: the section is required, and it has to be one the catalogue actually has
+CATS = set()
+for _f in glob.glob(os.path.join(CH, 'c-*.json.br')) + glob.glob(os.path.join(CH, 'c-*.json')):
+    _m = os.path.basename(_f).split('-')
+    if len(_m) > 2:
+        CATS.add(_m[1])
 new_ids = [i for i in patch if i not in found_ids]
 adds, thin = [], []
 for pid in new_ids:
@@ -152,16 +159,17 @@ for pid in new_ids:
         price = float(r.get('p') or 0)
     except Exception:
         price = 0
-    if price > 0 and all(str(r.get(k) or '').strip() for k in NEED):
+    cat_ok = str(r.get('c') or '').strip() in CATS
+    if price > 0 and cat_ok and all(str(r.get(k) or '').strip() for k in NEED):
         adds.append(r)
     else:
-        thin.append(pid)
+        thin.append(pid + ('' if cat_ok else '(no category)'))
 print('new products: %d complete, %d new without details (not added)' % (len(adds), len(thin)))
 if thin:
     print('  new without details:', ' '.join(sorted(thin)[:12]), '…' if len(thin) > 12 else '')
 by_cat = {}
 for r in adds:
-    by_cat.setdefault(str(r.get('c') or 'other'), []).append(r)
+    by_cat.setdefault(str(r.get('c')), []).append(r)
 for cat, rows_new in by_cat.items():
     f = os.path.join(CH, 'c-%s-0.json.br' % cat)
     existing = []
