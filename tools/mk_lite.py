@@ -23,7 +23,9 @@ lite = {
     'total': man.get('total'),
     'cats': man.get('cats') or [],
     'stores': man.get('stores') or [],
-    'counts': {'cat': c.get('cat') or {}, 'store': c.get('store') or {}},
+    # storeDistinct: the denominator of a store's counter (products, not rows). It was missing here,
+    # so the app never saw it and every store counter said rows («2 من 76» over 24 cards)
+    'counts': {'cat': c.get('cat') or {}, 'store': c.get('store') or {}, 'storeDistinct': c.get('storeDistinct') or {}},
 }
 out_man = os.path.join(CH, 'manifest-lite.json')
 json.dump(lite, open(out_man, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
