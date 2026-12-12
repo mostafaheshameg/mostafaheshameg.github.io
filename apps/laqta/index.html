@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1638">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1713">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1638">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1713">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -353,8 +353,14 @@ a{color:inherit;text-decoration:none}
 .fitbanner .ftt{font-size:14.5px;font-weight:800;color:var(--ink)}
 .fitbanner .fss{font-size:11.5px;font-weight:600;color:var(--ink-3);margin-top:2px}
 .fitbanner .fgo{font-size:20px;color:var(--ink-3);line-height:1;flex:none}
-.more-wrap{display:flex;justify-content:center;padding:12px 0 0}
-.more-wrap[hidden]{display:none}
+.more-wrap{display:flex;justify-content:center;padding:12px 0 0;min-height:56px}
+.sec.ghost{visibility:hidden;pointer-events:none}
+/* the counter line and the strip below it hold their size: a line that changes width as the
+   number grows drags the page with it (CLS) */
+#gridcount{display:inline-block;min-width:150px;min-height:17px}
+/* the «عرض المزيد» row keeps its place when it has nothing to say: appearing and disappearing
+   moved the sections below it by 0.05 of the viewport on every search */
+#morewrap[hidden]{display:flex;visibility:hidden}
 .more-wrap button{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface);
   border:1px solid var(--line);border-radius:var(--r-md);padding:11px 24px;cursor:pointer}
 .more-wrap button:active{transform:scale(.98)}
@@ -758,7 +764,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1638"></script>
+<script src="search.js?v=20261212e1713"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1638,6 +1644,10 @@ function runEngine(q){
   syncPlan(null);
   const ids = slots.slice(0, 60);
   engineAll = slots; engineLoaded = ids.length;
+  /* the denominator of a query is decided once, from the index, before a single card is drawn:
+     a number that grows with the loading reads as «160 من 160» and then «200 من 218», and the
+     reader is told a different total on every press. */
+  engineDenom = slots.length;
   engineBusy = true;
   engineStartTs = Date.now();
   /* the count is settled the moment the engine answers, seconds before the cards land:
@@ -1720,6 +1730,7 @@ let query = '';
 let shown = 40;
 let drawnCards = 0;
 let engineAll = [], engineLoaded = 0;   /* every slot for this query, and how many are loaded */
+let engineDenom = 0;                     /* the query's total, decided once from the index */
 /* the index answers with fuzzy hits: a query can say 427 rows while only 34 titles really
    carry it. Once the deep load has run and fewer than 40 cards survived, the 427 is not a
    number of cards and must not be printed as one */
@@ -2093,7 +2104,7 @@ document.getElementById('searchwrap') && document.getElementById('searchwrap').a
 document.getElementById('q').addEventListener('input', e => {
   const nq = e.target.value.trim();
   /* a new query must not keep showing the previous query's cards or counter */
-  if (nq !== query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; ACC_SPLIT = false; ACC_LIST = []; }
+  if (nq !== query) { engineItems = []; engineTotal = 0; engineDenom = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; ACC_SPLIT = false; ACC_LIST = []; }
   /* an empty search box has no cards to filter, so the brand goes with the query: a brand kept
      behind an empty box would still narrow the engine while nothing on screen said so */
   if (!nq && activeBrand) { activeBrand = null; paintBrandChip(); syncUrl(); }
@@ -2728,7 +2739,11 @@ function render(){
        hides when that section holds no offer at all rather than borrowing one from outside */
     if (STTOP.length) {
       const secHas = activeCat === 'all' || STTOP.some(x => x && x.c === activeCat);
-      stSec.hidden = !!query || !secHas;
+      /* a running search hides the strip's content but keeps its reserved height: the space is
+         what the rest of the page was laid out against, and collapsing it moved everything
+         below by 0.37 of the viewport on every search */
+      if (query && secHas) { stSec.hidden = false; stSec.classList.add('ghost'); }
+      else { stSec.classList.remove('ghost'); stSec.hidden = !!query || !secHas; }
     }
   }
   /* the build tag lives in the console: a «v46» printed on the page reads as a bug to anyone
@@ -2866,7 +2881,7 @@ function render(){
     /* with a query the number is the engine's, taken once and held: the section counters move as
        rows land, and a denominator that grows with every press reads as a bug */
     const bt = query
-      ? engineTotal
+      ? (engineDenom || engineTotal)
       : ((activeCat !== 'all' && (bandLo !== null || bandHi !== null) && brTotal) ? brTotal : listTotal);
     /* with a price filter on a search there is no count anyone can stand behind: the engine's
        band answer disagrees with the cards, and the loaded count grows with every press. State
@@ -2911,7 +2926,7 @@ function render(){
             /* a pasted query skips the per-keystroke renders, so this branch could be the last one
                drawn: it has to state both numbers itself, never the total alone next to a
                «عرض المزيد» button */
-            ? ('معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : engineTotal) + (discOnly ? ' عرض عليه خصم' : ' عرض'))
+            ? ('معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : (engineDenom || engineTotal)) + (discOnly ? ' عرض عليه خصم' : ' عرض'))
             /* the denominator of a query is the index's own count, never the catalogue's: the
                fallback to list.length printed «معروض 40 من 345,922» over a mobile search that has
                492 rows, because the home screen's list is still what is in memory */
@@ -2921,7 +2936,7 @@ function render(){
                    (202 cards over «218»), and a total the button can no longer reach is the
                    lie the reader is left holding */
                 if (activeBrand && !morePossible) return 'معروض ' + ar(drawnCards) + ' نتيجة · ماركة ' + brandLabel(activeBrand);
-                const den = discOnly ? list.length : engineTotal;
+                const den = discOnly ? list.length : (engineDenom || engineTotal);
                 /* the total is the engine's, fixed at the first page: pressing «عرض المزيد»
                    adds cards and must not rewrite the number the reader already read. When the
                    walk has read every slot, the rest of that total are rows the filter drops
@@ -2933,7 +2948,10 @@ function render(){
                 /* the denominator must be reachable: when the walk has read every slot and a
                    few ids had no row to draw, the grid's own count is the honest number —
                    promising a page the button can no longer fetch is the counter lying */
-                const denOk = (engineWalked && den && drawnCards < den) ? drawnCards : den;
+                /* the denominator only steps aside when the walk is truly over: reading the
+                   loaded slots as «the end» turned «160 من 218» into «160 من 160» halfway
+                   through, and the reader was told a different total on every press */
+                const denOk = (!morePossible && den && drawnCards < den) ? drawnCards : den;
                 return 'معروض ' + ar(drawnCards) + (denOk ? ' من ' + money(denOk) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة');
               })()));
     /* a split result states the devices on the screen and the section's own total, never a
@@ -3623,7 +3641,7 @@ function sttopCard(it){
 }
 function renderStoreTop(){
   const sec = document.getElementById('sttop'); if (!sec || !STTOP.length) return;
-  sec.hidden = !!query || !STTOP.length;
+  if (query) { sec.hidden = false; sec.classList.add('ghost'); } else { sec.classList.remove('ghost'); sec.hidden = !STTOP.length; }
   const cats = [];
   STTOP.forEach(x => { if (x.c && cats.indexOf(x.c) < 0) cats.push(x.c); });
   /* the strip is a block inside a section, so it stays inside it: a grocery page may not
@@ -3732,10 +3750,10 @@ document.getElementById('sttopgrid').addEventListener('click', e => {
 });
 function storeTopFailed(){
   const sec = document.getElementById('sttop'); if (!sec) return;
-  sec.hidden = !!query;
+  if (query) { sec.hidden = false; sec.classList.add('ghost'); } else { sec.classList.remove('ghost'); sec.hidden = false; }
   /* the 880px on a phone is held for the tiles that are coming: if they never come the
      reader gets a big empty block and the grid a screen further down, so the reserve goes */
-  sec.style.minHeight = '0';
+  /* the reserve is the same in both states: zeroing it moved the page under the reader */
   const note = sec.querySelector('.cheapnote'); if (note) note.hidden = true;
   ['sttopcats', 'sttopgrid', 'sttopmorewrap'].forEach(id => { const e = document.getElementById(id); if (e) e.hidden = true; });
   const c = document.getElementById('sttopcount');
@@ -4049,7 +4067,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1638"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1713"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
