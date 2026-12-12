@@ -766,7 +766,7 @@ if(process.argv.includes('--write')){
       const normAr=x=>String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
       const keyOf=d=>{ const t=normAr(d.t||'').trim().replace(/\s+/g,' ');
         const cand=(t.match(/\b[a-z]{1,5}\d{2,}[a-z0-9]{1,10}\b|\b\d{2,}[a-z]{1,6}[a-z0-9]{0,10}\b/g)||[]);
-        const mm=cand.find(x=>!UNIT.test(x)); return mm?('m:'+mm):('t:'+t); };
+        const mm=cand.find(x=>!UNIT.test(x)); return mm?('m:'+mm):((t.split(' ').length<3)?('s:'+String(d.s||'')+'|'+String(d.u||d.id||'')+'|'+Math.round(d.p||0)+'|'+t):('t:'+t)); };
       const seen={}, storeDis={}, catDis={};
       deals.forEach(d=>{ const k=keyOf(d), st=String(d.s||''); const kk=st+'|'+k;
         if(!seen[kk]){ seen[kk]=1; storeDis[st]=(storeDis[st]||0)+1; }
