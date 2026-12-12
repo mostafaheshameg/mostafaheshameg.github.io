@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1101">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1109">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1101">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1109">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -405,10 +405,10 @@ a{color:inherit;text-decoration:none}
 /* the bar's own chips are taller than its 10px line on a wide screen too: leaving it at zero
    here put the 34px jump back on every desktop visit (measured 10px → 44px at ~1000ms) */
 @media (min-width:700px){#storebar{min-height:44px}#sortrow{min-height:0}#bandrow{min-height:0}}
-#bandrow .rnglbl{font:600 12px system-ui;color:var(--ink-3);flex:none}
-#bandrow .rngin{width:76px;min-width:0;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 6px;font:700 13px system-ui;text-align:center;flex:none}
+#bandrow .rnglbl{font:600 12px 'Cairo',system-ui;color:var(--ink-3);flex:none}
+#bandrow .rngin{width:76px;min-width:0;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 6px;font:700 13px 'Cairo',system-ui;text-align:center;flex:none}
 #bandrow .rngin:focus{outline:none;border-color:var(--brand)}
-#bandrow .rngsum{font:600 11px system-ui;color:var(--ink-3);flex:1 1 100%}
+#bandrow .rngsum{font:600 11px 'Cairo',system-ui;color:var(--ink-3);flex:1 1 100%}
 #bandrow #rngclear{flex:none}
 .cheapnote{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0 0 10px}
 .cheaphero{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer}
@@ -736,7 +736,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1101"></script>
+<script src="search.js?v=20261212e1109"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1303,13 +1303,15 @@ function armSettle(){
   clearTimeout(engineSettleT);
   if (!(rangeActive() || bandLo !== null || bandHi !== null)) return;
   engineSettleT = setTimeout(() => {
-    if (!query || engineItems.length) return;
+    if (query && engineItems.length) return;
     /* the engine answered and the cards are on their way: that is not an empty screen */
-    if (engineLoaded > 0) return;
+    if (query && engineLoaded > 0) return;
+    /* nothing is on the screen and nothing is coming: stop counting and say zero */
+    if (drawnCards > 0) return;
     engineBusy = false;
     bandBusy = false;
     bandPending = false;
-    render();
+    renderAll();
   }, 900);
 }
 function searchProgress(){
@@ -1702,7 +1704,7 @@ function readRange(){
 }
 function applyRange(){
   bandTotalFixed = 0;
-  readRange(); brKey = ''; syncUrl(); paintRangeLabel(); renderAll();
+  readRange(); brKey = ''; syncUrl(); paintRangeLabel(); renderAll(); armSettle();
 }
 if (sortrow) sortrow.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1725,7 +1727,7 @@ if (bandrow) bandrow.addEventListener('click', e => {
     bandLo = cb.dataset.lo === undefined ? null : (+cb.dataset.lo || 0);
     bandHi = (cb.dataset.hi === undefined || !isFinite(+cb.dataset.hi)) ? null : +cb.dataset.hi;
     if (band === 'all') { bandLo = null; bandHi = null; bandPending = false; }
-    brKey = ''; bandTotalFixed = 0; syncUrl(); paintRange(); renderAll();
+    brKey = ''; bandTotalFixed = 0; syncUrl(); paintRange(); renderAll(); armSettle();
     /* a chip is a price condition the engine has to answer: without asking it again the counter
        kept the unbanded total over a banded grid */
     if (query) { engineQ = ''; engineTries = 0; forceMode = engineModeUsed; runEngine(query); forceMode = null; }
@@ -3732,7 +3734,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1101"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1109"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
