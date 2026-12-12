@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0811">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0818">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0811">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0818">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -616,7 +616,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e0811"></script>
+<script src="search.js?v=20261212e0818"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1313,7 +1313,7 @@ function runEngine(q){
       searchFirstDone = true; startHomeExtras();
       /* the first press of «عرض المزيد» should not wait on the wire: pull the next slice
          while the browser is idle, after the first results are already on screen */
-      prefetchSlots(engineLoaded, engineLoaded + 60);
+      prefetchSlots(engineLoaded, engineLoaded + 20);
     };
     /* the type filter can eat most of a page: pull deeper in parallel batches until 40
        cards survive, up to 2000 slots. a normal query stops inside the first batch */
@@ -1325,7 +1325,7 @@ function runEngine(q){
         if (out.length) { engineItems = out; engineBusy = true; syncPlan(out); render(); }
         /* 400 slots is deep enough to fill the first screen after the type filter; 2000 was
            four times the wire cost for cards nobody scrolls to */
-        const deepGo = () => LQ.loadDeep(slots, { cap: 400, batch: 120, inflight: 3, onTick: at => {
+        const deepGo = () => LQ.loadDeep(slots, { cap: 400, batch: 48, inflight: 3, onTick: at => {
           if (query !== q) return 0;
           const nxt = accFilter(engineCollect(slots.slice(0, at)), q);
           engineLoaded = at; engineItems = nxt; syncPlan(nxt); render();
@@ -2931,7 +2931,7 @@ document.getElementById('loadmore').addEventListener('click', () => {
     /* a type filter can eat a whole chunk, so "more" keeps pulling slots until 40 new
        cards survive, up to the 2000-slot ceiling the first page uses */
     const want = engineItems.length + 40, cap = Math.min(engineAll.length, 2000);
-    const done = () => { shown = Math.min(engineItems.length, shown + 40); syncPlan(engineItems); render(); prefetchSlots(engineLoaded, engineLoaded + 60); };
+    const done = () => { shown = Math.min(engineItems.length, shown + 40); syncPlan(engineItems); render(); prefetchSlots(engineLoaded, engineLoaded + 20); };
     const step = () => {
       const next = engineAll.slice(engineLoaded, Math.min(engineLoaded + 60, cap));
       if (!next.length) { done(); return; }
@@ -3456,7 +3456,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e0811"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e0818"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
