@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1926">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1953">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1926">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1953">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -764,7 +764,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1926"></script>
+<script src="search.js?v=20261212e1953"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -872,10 +872,16 @@ function fillStores(){
    ReferenceError into an empty catch and the notice never appeared */
 function checkStoreParam(){
   try {
-    const fromUrl = storeFromUrl();
+    /* the param is dropped once the shop is refused, so a second pass has to remember what the
+       link asked for — that is what lets the alias file answer after it lands */
+    const fromUrl = storeFromUrl() || STORE_ASKED;
     if (!fromUrl) return;
     if (!(DATA.stores || []).length) return;
     if (storeExists(fromUrl)) return;
+    STORE_ASKED = fromUrl;
+    /* the alias file may not be here yet: an id that only the alias can resolve is not a
+       missing shop until the map has landed and still says no */
+    if (!Object.keys(STORE_ALIAS).length) return;
     try { localStorage.removeItem('laqta.store'); } catch (e) { console.error('laqta: store pref', e); }
     activeStore = 'all';
     /* the toast lasts three seconds and the URL kept saying ?store=kenzae, so a reload put the
@@ -919,8 +925,16 @@ let STORE_ALIAS = Object.create(null);
 /* the row on screen is the top 24 shops, so it is the wrong list to check a link against:
    a real shop with 589 products is not in it. Ask the whole catalogue. */
 let STORE_MISSING = false;
+let STORE_ASKED = '';   /* the id the link asked for, kept across the param being dropped */
 function showStoreMissing(id){
   STORE_MISSING = true;
+  /* the page itself goes away: closing the render path one at a time left 40 cards under the
+     message, because another path drew them. Nothing is visible but the message. */
+  try {
+    const main = document.querySelector('main.wrap');
+    if (main) main.style.display = 'none';
+    document.querySelectorAll('#homesec, #cheapsec, header .search, .catbar, #sortrow, #bandrow').forEach(el => { el.style.display = 'none'; });
+  } catch (e) { console.error('laqta: hide app', e); }
   const wrap = document.getElementById('grid');
   const empty = document.getElementById('empty');
   const gc = document.getElementById('gridcount');
@@ -946,8 +960,18 @@ function showStoreMissing(id){
 function storeExists(id){
   if (!id) return false;
   /* STORES_ALL is declared further down boot: asking for it before it exists throws */
-  try { if ((STORES_ALL || []).some(s => s.id === id)) return true; } catch (e) {}
-  return (DATA.stores || []).some(s => s.id === id);
+  let known = false;
+  try { if ((STORES_ALL || []).some(s => s.id === id)) known = true; } catch (e) {}
+  if (!known) known = (DATA.stores || []).some(s => s.id === id);
+  if (!known) return false;
+  /* a shop the catalogue lists with nothing in it is not a shop this app can open: the link
+     used to fall through to the whole catalogue under the shop's name */
+  const counts = DATA.storeCounts || {};
+  if (Object.keys(counts).length) {
+    const n = counts[id];
+    if (n === 0 || n === undefined) return false;
+  }
+  return true;
 }
 function readStorePref(){
   try {
@@ -1027,8 +1051,8 @@ let engineWalked = false;
 let engineTotalLocked = false;
 /* how many cards at the head of the engine list really are the brand the user named, and their ids */
 let engineExactN = 0, engineExactSet = null;
-function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} if (!LQ.ready()) LQ.init(); } loadBrands(); }
-try { if (window.LQ) LQ.root('chunks'); } catch (e) {}
+function engineBoot(){ if (window.LQ) { try { LQ.root(CATBASE); } catch (e) {} if (!LQ.ready()) LQ.init(); } loadBrands(); }
+try { if (window.LQ) LQ.root(CATBASE); } catch (e) {}
 function toCard(d){
   /* the shop name on a card was the store id: the tile above said «قاهرسيلز» and every card
      under it said «cairosales». the registry name wins, and the id is never shown. */
@@ -2099,7 +2123,8 @@ function setBandsFromPrices(ps){
 function minOf(id){ const s = CHEAP.stores && CHEAP.stores[id]; return (s && s.min) ? s.min : null; }
 function catMin(id){ const c = CHEAP.cats && CHEAP.cats[id]; return (c && c.min) ? c.min : null; }
 function renderAll(){
-  if (STORE_MISSING) { const g0 = document.getElementById('grid'); if (g0) g0.innerHTML = ''; const m0 = document.getElementById('morewrap'); if (m0) m0.hidden = true; return; } render(); if (view === 'cheap') renderCheap(); searchEndState(); }
+  const refused0 = storeRefused();
+  if (refused0) { try { showStoreMissing(refused0); } catch (e) { console.error('laqta: store missing', e); } return; } render(); if (view === 'cheap') renderCheap(); searchEndState(); }
 /* the section buttons belong to the home screen: during a search they point at nothing, and a
    button that only does nothing is worse than no button. This runs last so nothing re-shows them */
 let searchExhausted = false;
@@ -2711,7 +2736,28 @@ function noteLine(txt){
     setTimeout(() => { n.style.opacity = '0'; setTimeout(() => n.remove(), 250); }, 3200);
   } catch (e) {}
 }
+/* one question, asked the same way by every path: does the link name a shop we do not have?
+   «مش موجود» with 40 cards under it was two answers to the same question. */
+function storeRefused(){
+  const asked = storeFromUrl() || STORE_ASKED;
+  if (!asked) return '';
+  if (!(DATA.stores || []).length) return '';
+  const real = (STORE_ALIAS && STORE_ALIAS[asked]) || asked;
+  if (storeExists(real)) {
+    /* a shop in the list with no rows is a page with nothing on it: the reader gets the same
+       dead end as an unknown id, not the whole catalogue under a shop's name */
+    const n = DATA.storeCounts && DATA.storeCounts[real];
+    if (n === 0 || n === undefined) return asked;
+    return '';
+  }
+  if (!Object.keys(STORE_ALIAS || {}).length) return '';
+  return asked;
+}
 function render(){
+  /* one screen, one answer: while the shop is missing the grid is empty and the message is the
+     only thing on it — a render that slipped through here put 40 catalogue cards under it */
+  const refused = storeRefused();
+  if (refused) { try { showStoreMissing(refused); } catch (e) { console.error('laqta: store missing', e); } return; }
   /* a search result starts under the header: the tools banner and the «أرخص الأقسام» block are
      home furniture, and on a 384px screen they pushed the results and the empty message down */
   try {
@@ -4153,10 +4199,14 @@ loadStoreTop();
 }
 
 /* ---- real catalogue: manifest + feed ---- */
-const CATBASE = 'chunks/';
+/* the catalogue is 388 MB of slices, cards and history: it lives on the `data` branch of this
+   repository and is served by jsDelivr, so the site branch stays small enough to publish.
+   One constant, and the app reads every catalogue file from there. */
+const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@data/apps/laqta/chunks/';
+const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1926"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1953"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
@@ -4173,6 +4223,24 @@ function loadCatalogue(){
     fetch(catV('store_alias.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(([man, feed, cheap, dupes, aliasMap]) => {
     STORE_ALIAS = aliasMap || Object.create(null);
+    /* the alias file lands after the first store check: «?store=kenzae» was already refused by
+       then and the page stayed on «مش موجود» for a shop that exists under its new id */
+    try {
+      if (STORE_ASKED) {
+        const real = STORE_ALIAS[STORE_ASKED] || STORE_ASKED;
+        if (!storeExists(real)) {
+          /* the map has landed and still says no: now the shop really is missing */
+          if (!STORE_MISSING) { try { checkStoreParam(); } catch (e) { console.error('laqta: store recheck', e); } }
+        } else {
+          STORE_MISSING = false;
+          const b = document.getElementById('stMissingBox'); if (b) b.remove();
+          const gh = document.getElementById('gridcount'); if (gh) gh.hidden = false;
+          activeStore = real; STORE_ASKED = '';
+          try { const u = new URL(location.href); u.searchParams.set('store', real); history.replaceState(null, '', u); } catch (e) {}
+          paintStores(); paintStoreChip(); syncUrl(); renderAll();
+        }
+      }
+    } catch (e) { console.error('laqta: alias retry', e); }
     if (!man || !feed) throw new Error('catalogue unavailable');
     DUPES = dupes || {};
     DATA.cats = man.cats || [];
@@ -4186,6 +4254,10 @@ function loadCatalogue(){
       window.__bandKey = null;
     } catch (e) {}
     DATA.storeCounts = (man.counts && man.counts.store) || {};
+    /* the store in the link can only be judged once the registry is here: this is the moment
+       DATA.stores stops being empty, and without this call a dead store link was never checked
+       again and the page fell through to the whole catalogue */
+    try { checkStoreParam(); } catch (e) { console.error('laqta: store check', e); }
     DATA.storeDistinct = (man.counts && man.counts.storeDistinct) || {};
     DATA.storeCount = Object.keys((man.counts && man.counts.store) || {}).length || (DATA.stores || []).length;
     DATA.updated = man.updated;

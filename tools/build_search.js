@@ -76,6 +76,13 @@ function regSearch(id){
    and the manifest's count merges them, so the page asked for card pages that lived under the
    other id. Applied in both row readers so slots, card pages and counts speak one id. */
 const CANON={'dream2':'dream2000'};
+/* shops that may not be in the catalogue at all. elclan is a vape shop: its products are banned
+   under 18 and have no place in an offers app used by every age, and the word list alone missed
+   rows whose titles never say «vape». canvae is a byte-for-byte copy of ecadra's 7,042 handles —
+   a mirror, not a second shop. */
+const STORE_BLOCK = new Set(['elclan', 'canvae']);
+let STORE_BLOCKED = 0;
+let PRICE_CRAZY = 0;   /* 4,294,967,295 piastres is a uint32 overflow, not a price */
 /* name-level category corrections, applied to every row that enters the build: a shop that
    files its bras under «صحة وجمال» should not put underwear in beauty. First match wins. */
 let CATFIX=[];
@@ -127,7 +134,7 @@ stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
      the alias is applied here and slots, card pages and counts all speak the same id. */
   /* a row under five pounds is a broken price, not a product: «تحت 1500» filled its first page
      with 0 and 1 pound rows. They never reach the index. */
-  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(!(Number(r&&r.p)>=5)) return; if(isAdult(r)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
+  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(!(Number(r&&r.p)>=5)) return; if(Number(r&&r.p)>5000000){ PRICE_CRAZY++; return; } if(r&&STORE_BLOCK.has(String(r.s||''))){ STORE_BLOCKED++; return; } if(isAdult(r)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
@@ -670,7 +677,9 @@ function writeStoresTop(deals, nowMs){
   let same = false;
   try { same = fs.readFileSync(out, 'utf8') === txt; } catch (e) { same = false; }
   if (!same) fs.writeFileSync(out, txt);
-  console.log('adult rows blocked:', ADULT_BLOCKED, 'unique ids:', ADULT_IDS.size);
+  console.log('rows blocked from a blocked shop:', STORE_BLOCKED);
+console.log('rows dropped for an impossible price (> 5,000,000):', PRICE_CRAZY);
+console.log('adult rows blocked:', ADULT_BLOCKED, 'unique ids:', ADULT_IDS.size);
   console.log('stores-top', items.length, 'stores;', body.changed, 'new since the last build;',
               same ? 'file unchanged' : 'file rewritten', '->', out);
   return body;
