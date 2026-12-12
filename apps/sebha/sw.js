@@ -1,5 +1,5 @@
 /* Sebha shell - offline first. Bump VERSION on every deploy. */
-const VERSION = "sebha-v12-v202612120645";
+const VERSION = "sebha-v12-v202612120718";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "/auth.js?v=13", "/mh-notify.js?v=4", "/mh-digits.js?v=25", "/mh-share.js?v=2", "../fonts/Alexandria-ar.woff2"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f)))).catch(() => {}).then(() => self.skipWaiting()));
