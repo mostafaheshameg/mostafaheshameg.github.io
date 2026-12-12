@@ -130,7 +130,7 @@ def main():
                             ('<s>%s</s>' % money(old)) if old and float(old) > float(r.get('p') or 0) else ''))
         name = names.get(slug, slug)
         body = ('<p>أحدث عروض %s في مصر: %d عرض بسعر قبل وبعد ونسبة الخصم. آخر تحديث %s.</p>\n'
-                '<a class="btn" href="%s/#/s/%s">افتح عروض %s في التطبيق</a>\n'
+                '<a class="btn" href="%s/?store=%s">افتح عروض %s في التطبيق</a>\n'
                 '<h2>أقوى العروض</h2>\n<div class="grid">%s</div>'
                 % (esc(name), len(tiles), stamp(), SITE, esc(slug), esc(name), ''.join(tiles)))
         html = page('عروض %s النهاردة — أسعار وتخفيضات | لقطة' % name,

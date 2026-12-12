@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1130">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1154">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1130">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1154">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,6 +116,8 @@ a{color:inherit;text-decoration:none}
 .storechip b{font-weight:800;color:var(--ink)}
 .storechip[hidden]{display:none}
 .stlink{cursor:pointer;text-decoration:none}
+.bchip{align-self:flex-start;margin:6px 0 0;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;cursor:pointer}
+.bchip:active{background:var(--brand-soft);color:var(--brand)}
 .storechip .stvisit{margin-inline-start:auto;background:var(--brand);color:#fff;font:800 11px 'Cairo',sans-serif;padding:5px 10px;border-radius:9px;text-decoration:none}
 .storechip .stvisit[hidden]{display:none}
 .storechip button{margin-inline-start:8px;border:0;background:var(--surface);color:var(--brand);font:800 11px 'Cairo',sans-serif;padding:5px 10px;border-radius:9px;cursor:pointer}
@@ -478,6 +480,7 @@ a{color:inherit;text-decoration:none}
       </a>
     </div>
     <div id="lqprog" hidden aria-hidden="true"></div>
+    <div class="storechip" id="brandchip" hidden><span id="brandchipsub"></span><button type="button" id="brandchipclear">امسح الماركة</button></div>
     <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
@@ -740,7 +743,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1130"></script>
+<script src="search.js?v=20261212e1154"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -822,8 +825,16 @@ document.getElementById('catgrid').addEventListener('click', e => {
 
 /* ---- store row: «كل المتاجر» first and default ---- */
 const storebar = document.getElementById('storebar');
-const STORES = (DATA.stores || []).filter(s => (s.count || 0) > 0)
-  .sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 24);
+const STORES = [];
+/* the row was built at parse time from DATA.stores, which is empty until the manifest lands:
+   the row showed only «كل المتاجر» and every «?store=<id>» link was answered with «المتجر ده
+   مش موجود» for a shop that is in the catalogue. Fill it when the catalogue is here. */
+function fillStores(){
+  STORES.length = 0;
+  (DATA.stores || []).filter(s => (s.count || 0) > 0)
+    .sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 24)
+    .forEach(s => STORES.push(s));
+}
 
 /* a store link whose id is not in the registry used to fall through to «كل المتاجر» and print the
    whole catalogue under that shop's name: say the shop does not exist and put the reader back on
@@ -831,9 +842,10 @@ const STORES = (DATA.stores || []).filter(s => (s.count || 0) > 0)
    ReferenceError into an empty catch and the notice never appeared */
 function checkStoreParam(){
   try {
-    const fromUrl = new URLSearchParams(location.search).get('store');
+    const fromUrl = storeFromUrl();
     if (!fromUrl) return;
-    if ((STORES || []).some(s => s.id === fromUrl)) return;
+    if (!(DATA.stores || []).length) return;
+    if (storeExists(fromUrl)) return;
     try { localStorage.removeItem('laqta.store'); } catch (e) { console.error('laqta: store pref', e); }
     activeStore = 'all';
     /* the toast lasts three seconds and the URL kept saying ?store=kenzae, so a reload put the
@@ -859,10 +871,25 @@ function checkStoreParam(){
     } catch (e) {}
   } catch (e) { console.error('laqta: checkStoreParam', e); }
 }
+function storeFromUrl(){
+  /* a shared «?store=<id>» link and the «#/s/<id>» the 892 static store pages link to */
+  let id = '';
+  try { const m = /^#\/s\/([^\/?#]+)/.exec(location.hash || ''); if (m) id = decodeURIComponent(m[1]); } catch (e) {}
+  if (!id) { try { id = (new URLSearchParams(location.search).get('store') || '').trim(); } catch (e) {} }
+  return id;
+}
+/* the row on screen is the top 24 shops, so it is the wrong list to check a link against:
+   a real shop with 589 products is not in it. Ask the whole catalogue. */
+function storeExists(id){
+  if (!id) return false;
+  /* STORES_ALL is declared further down boot: asking for it before it exists throws */
+  try { if ((STORES_ALL || []).some(s => s.id === id)) return true; } catch (e) {}
+  return (DATA.stores || []).some(s => s.id === id);
+}
 function readStorePref(){
   try {
-    const fromUrl = new URLSearchParams(location.search).get('store');
-    if (fromUrl && STORES.some(s => s.id === fromUrl)) {
+    const fromUrl = storeFromUrl();
+    if (fromUrl && storeExists(fromUrl)) {
       try { localStorage.setItem('laqta.store', fromUrl); } catch (e) {}
       return fromUrl;
     }
@@ -872,8 +899,29 @@ function readStorePref(){
   } catch (e) {}
   return 'all';
 }
-let activeStore = readStorePref();
-try { checkStoreParam(); } catch (e) { console.error('laqta: store param', e); }
+let activeStore = 'all';
+/* the store in the link is read once the catalogue is here: asking at parse time found an
+   empty registry and told the reader a real shop does not exist */
+function applyStoreFromUrl(){
+  try {
+    fillStores();
+    activeStore = readStorePref();
+    checkStoreParam();
+    paintStores();
+  } catch (e) { console.error('laqta: store from url', e); }
+  /* the engine, the chip and the address bar are wired later in boot: finish once this turn is
+     over, when they exist */
+  setTimeout(() => {
+    try {
+      paintStoreChip(); syncUrl();
+      if (query) { engineQ = ''; engineTries = 0; runEngine(query); } else renderAll();
+    } catch (e) { console.error('laqta: store from url (late)', e); }
+  }, 0);
+}
+window.addEventListener('hashchange', () => {
+  const id = storeFromUrl();
+  if (id && storeExists(id) && id !== activeStore) { activeStore = id; paintStores(); paintStoreChip(); syncUrl(); renderAll(); }
+});
 /* a search the page can be opened on: /apps/laqta/?q=ايفون. It gives the static pages a link
    that lands on real results, and it gives the publish gate a way to run the search paths
    without a browser driver. */
@@ -890,6 +938,10 @@ function paintStores(){
     STORES.map(s => '<button class="pill' + (activeStore === s.id ? ' on' : '') + '" data-store="' + s.id + '">' + (s.sn || s.n || s.id) + '<span class="n">' + money(s.count || 0) + '</span>' + (minOf(s.id) ? '<span class="from">من ' + money(minOf(s.id)) + ' ج.م</span>' : '') + '</button>').join('');
 }
 paintStores();
+/* the shop named in the link (?store=<id> or #/s/<id>) is applied here, with the row and the
+   registry already built: asked any earlier it checked an empty list and called a real shop
+   «مش موجود» */
+try { applyStoreFromUrl(); } catch (e) { console.error('laqta: applyStoreFromUrl', e); }
 storebar.addEventListener('click', e => {
   const b = e.target.closest('.pill'); if (!b) return;
   activeStore = b.dataset.store; shown = 40;
@@ -911,7 +963,7 @@ let engineWalked = false;
 let engineTotalLocked = false;
 /* how many cards at the head of the engine list really are the brand the user named, and their ids */
 let engineExactN = 0, engineExactSet = null;
-function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} if (!LQ.ready()) LQ.init(); } }
+function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} if (!LQ.ready()) LQ.init(); } loadBrands(); }
 try { if (window.LQ) LQ.root('chunks'); } catch (e) {}
 function toCard(d){
   /* the shop name on a card was the store id: the tile above said «قاهرسيلز» and every card
@@ -1422,6 +1474,55 @@ let engBoundKind = 'none';
 let engineModeUsed = '', forceMode = null;
 /* the count a typed range is judged by, taken once when the filter lands */
 let bandTotalFixed = 0;
+/* ---- brand filter -------------------------------------------------------------------
+   the card's brand is read from its own title with apps/laqta/brands.json, and the filter is a
+   word added to the engine's query: «تلفزيون» + samsung answers 484 of 2,457, so the counter
+   stays the engine's own and «عرض المزيد» walks the same set. A card whose title names no brand
+   in the list carries no chip — a chip that guesses is worse than none. */
+let BRANDS = [], BRANDTOK = [], BRANDCACHE = new Map(), activeBrand = null, brandAsked = 0;
+function loadBrands(){
+  if (brandAsked) return; brandAsked = 1;
+  fetch('brands.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return;
+    const seen = new Set();
+    const add = (canon, token) => { if (!token || token.length < 3) return; BRANDTOK.push({canon, token: normAr(token).trim()}); };
+    (d.brands ? Object.keys(d.brands) : []).forEach(g => (d.brands[g] || []).forEach(b => {
+      if (seen.has(b)) return; seen.add(b);
+      add(b, b);
+    }));
+    Object.keys(d.aliases || {}).forEach(al => { const c = d.aliases[al]; if (seen.has(c)) add(c, al); else { seen.add(c); add(c, c); add(c, al); } });
+    BRANDS = BRANDTOK.slice();
+    try { paintBrandChip(); render(); } catch (e) {}
+  }).catch(() => {});
+}
+function brandOf(t){
+  if (!BRANDTOK.length || !t) return null;
+  const hit = BRANDCACHE.get(t);
+  if (hit !== undefined) return hit;
+  const n = ' ' + normAr(t).replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim() + ' ';
+  let out = null;
+  for (let i = 0; i < BRANDTOK.length; i++) {
+    if (n.indexOf(' ' + BRANDTOK[i].token + ' ') > -1) { out = BRANDTOK[i].canon; break; }
+  }
+  if (BRANDCACHE.size > 4000) BRANDCACHE.clear();
+  BRANDCACHE.set(t, out);
+  return out;
+}
+function brandLabel(b){ return b ? b.replace(/\b[a-z]/g, c => c.toUpperCase()) : ''; }
+function paintBrandChip(){
+  const el = document.getElementById('brandchip'); if (!el) return;
+  const on = !!activeBrand && !!query;
+  el.hidden = !on;
+  if (!on) return;
+  const sub = document.getElementById('brandchipsub');
+  if (sub) sub.textContent = 'الماركة: ' + brandLabel(activeBrand);
+}
+function setBrand(b){
+  activeBrand = b || null;
+  paintBrandChip(); syncUrl();
+  if (query) { engineQ = ''; engineTries = 0; runEngine(query); }
+  else renderAll();
+}
 function engQ(q){
   if (!q) return q;
   const lo = rangeActive() ? rangeLo() : (bandLo === null ? null : bandLo);
@@ -1430,6 +1531,7 @@ function engQ(q){
   /* the engine reads a two-sided range and «تحت» as conditions; a minimum on its own it does not
      apply (it answered «تلفزيون اكتر من 550» with 2,580 rows, more than the query), so the counter
      states no total in that case instead of stating a wrong one */
+  if (activeBrand) out += ' ' + activeBrand;
   engBoundKind = 'none';
   if (lo !== null && lo > 0 && hi !== null) { out += ' من ' + lo + ' ل ' + hi; engBoundKind = 'both'; }
   else if (lo !== null && lo > 0) { out += ' اكتر من ' + lo; engBoundKind = 'min'; }
@@ -1609,6 +1711,8 @@ function readRangeUrl(){
 }
 const URLP = new URLSearchParams(location.search);
 let sortKey = SORTS.some(x => x.k === URLP.get('sort')) ? URLP.get('sort') : 'save';
+/* a shared link carries the brand it was filtered by */
+try { activeBrand = (URLP.get('brand') || '').trim() || null; } catch (e) {}
 let sortSet = !!URLP.get('sort');
 let view = URLP.get('view') === 'cheap' ? 'cheap' : 'home';
 if (view === 'cheap' && !sortSet) sortKey = 'value';
@@ -1641,6 +1745,7 @@ function syncUrl(){
     set('sort', sortSet ? sortKey : '');
     set('cat', activeCat === 'all' ? '' : activeCat);
     set('store', activeStore === 'all' ? '' : activeStore);
+    set('brand', activeBrand || '');
     set('band', '');
     set('pmin', bandMin !== null ? String(bandMin) : '');
     set('pmax', bandMax !== null ? String(bandMax) : '');
@@ -1910,6 +2015,9 @@ document.getElementById('q').addEventListener('input', e => {
   const nq = e.target.value.trim();
   /* a new query must not keep showing the previous query's cards or counter */
   if (nq !== query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; }
+  /* an empty search box has no cards to filter, so the brand goes with the query: a brand kept
+     behind an empty box would still narrow the engine while nothing on screen said so */
+  if (!nq && activeBrand) { activeBrand = null; paintBrandChip(); syncUrl(); }
   query = nq; shown = 40; renderAll();
 });
 
@@ -2087,6 +2195,7 @@ function cardHTML(it){
         (off && !hideBadge ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
       '</div>' +
       promoLine(it) +
+      (query && brandOf(it.t) ? '<span class="bchip" role="button" tabindex="0" data-brand="' + escH(brandOf(it.t)) + '">' + escH(brandLabel(brandOf(it.t))) + '</span>' : '') +
       '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i><span class="stlink" data-store="' + (it.s || '') + '">' + it.sn + '</span></div>' +
     '</div>' +
   '</button>';
@@ -2746,6 +2855,8 @@ function openStoreFilter(id){
   if (g && g.scrollIntoView) g.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 grid.addEventListener('click', e => {
+  const bc = e.target.closest('.bchip');
+  if (bc) { e.preventDefault(); e.stopPropagation(); setBrand(bc.getAttribute('data-brand') === activeBrand ? null : bc.getAttribute('data-brand')); return; }
   const sl = e.target.closest('.stlink');
   if (sl) { e.preventDefault(); e.stopPropagation(); openStoreFilter(sl.getAttribute('data-store')); return; }
   const b = e.target.closest('.card'); if (!b) return;
@@ -3177,6 +3288,7 @@ function checkNewVer(){
   }).catch(() => {});
 }
 document.addEventListener('visibilitychange', checkNewVer);
+document.getElementById('brandchipclear').addEventListener('click', () => setBrand(null));
 document.getElementById('storechip').addEventListener('click', e => {
   if (e.target.closest('#storechipclear')) clearStoreFilter();
 });
@@ -3742,7 +3854,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1130"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1154"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
