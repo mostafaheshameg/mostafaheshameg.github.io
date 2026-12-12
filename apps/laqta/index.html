@@ -242,6 +242,8 @@ a{color:inherit;text-decoration:none}
 }
 .pimg{position:relative}
 .pinfo{padding:0 var(--gutter)}
+#lqprog{height:3px;border-radius:3px;margin:0 0 8px;background:linear-gradient(90deg,transparent,var(--ink-3),transparent) no-repeat;background-size:40% 100%;animation:lqrun 1.15s linear infinite}
+@keyframes lqrun{0%{background-position:-40% 0}100%{background-position:140% 0}}
 .plannote{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px}
 .buynote{font-size:11.5px;color:var(--ink-3);padding:6px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -359,6 +361,10 @@ a{color:inherit;text-decoration:none}
 @media (max-width:520px){#sttop{min-height:880px}#sttopgrid{max-height:600px;overflow:hidden}}
 #cheapsec{min-height:430px}
 #grid{min-height:320px}
+/* an empty grid must not hold 320px of blank above the line that explains the screen: the
+   message was landing 380px under the results header with nothing in between */
+#grid:empty{min-height:0}
+#grid:empty + #empty{padding-top:10px}
 #sttopqwrap{position:relative;margin:6px 0 10px}
 #sttopq{width:100%;height:44px;box-sizing:border-box;border:1px solid #2a3644;background:#0f1720;color:#e8eef6;border-radius:12px;padding:0 12px 0 40px;font:inherit;font-size:15px;appearance:none;-webkit-appearance:none}
 #sttopq::placeholder{color:#7d8ea3}
@@ -466,11 +472,11 @@ a{color:inherit;text-decoration:none}
         <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
       </a>
     </div>
-    <div class="plannote" id="plannote" hidden></div>
+    <div id="lqprog" hidden aria-hidden="true"></div>
     <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
-    <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
+    <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
   </section>
 
   <!-- the store strip used to sit above the grid and pushed the first product past the fold on
@@ -1160,6 +1166,10 @@ function capAlt(q){
   let n = 0;
   try { const r = LQ.search(head); n = r ? r.length : 0; } catch (e) { n = 0; }
   return n > 0 ? { q: head, n: n, cap: cap } : null;
+}
+/* «بنجهّز البحث…» alone reads as stuck on a slow connection: say how far it has got */
+function searchProgress(){
+  return engineAll.length ? ('بنجهّز البحث… ' + ar(engineLoaded) + ' من ' + ar(engineAll.length)) : 'بنجهّز البحث…';
 }
 function escH(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function planNote(q){
@@ -2276,7 +2286,7 @@ function render(){
   if (stillWorking) {
     /* the line explains the wait and the skeleton fills the screen: an empty grid for forty
        seconds on a cold browser is what made the app look dead */
-    emptyEl.textContent = query ? 'بنجهّز البحث…' : 'بنجهّز القسم…'; emptyEl.hidden = false;
+    emptyEl.textContent = query ? searchProgress() : 'بنجهّز القسم…'; emptyEl.hidden = false;
     if (!grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
   }
   else {
@@ -2307,6 +2317,10 @@ function render(){
   }
   emptyEl.hidden = list.length > 0;
   }
+  const pg = document.getElementById('lqprog');
+  /* the bar belongs to a search that is running: a query with no results has no total either,
+     and a bar that keeps moving over «مفيش» says the screen is still working when it is done */
+  if (pg) pg.hidden = !(query && engineBusy && !engineTotal && !engineGaveUp);
   const gc = document.getElementById('gridcount');
   if (query && engineThin) { paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' نتيجة'); }
   /* a price chip narrows the grid exactly like «من/إلى» does: leaving it in the general
@@ -2324,7 +2338,7 @@ function render(){
       : 'مفيش نتايج في المدى ده';
     }
   }
-  else if (query && engineBusy && !engineTotal) { gc.textContent = 'بنجهّز البحث…'; }
+  else if (query && engineBusy && !engineTotal) { gc.textContent = searchProgress(); }
   else if (query) {
     const nst = new Set(vis.map(x => x.s)).size;
     /* the big number is only honest while more cards can still arrive: once every slot is
