@@ -19,9 +19,10 @@ END = '<!-- crawl:end -->'
 # the eight sections that have a /c/ page
 CATS = [('grocery', 'سوبرماركت'), ('phones', 'إلكترونيات'), ('home', 'أجهزة منزلية'),
         ('fashion', 'أزياء'), ('beauty', 'صحة وجمال'), ('kids', 'أطفال'),
-        ('sports', 'رياضة'), ('books', 'كتب')]
+        ('sports', 'رياضة'), ('books', 'كتب'),
+        ('auto', 'سيارات'), ('pets', 'حيوانات أليفة'), ('other', 'أخرى')]
 # every /best/ pair, including the three sections that only have the static page
-BEST = CATS + [('auto', 'سيارات'), ('pets', 'حيوانات أليفة'), ('other', 'أخرى')]
+BEST = CATS
 
 
 def esc(s):
