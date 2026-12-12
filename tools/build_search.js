@@ -66,7 +66,7 @@ function catFix(r){ if(!r||!r.t)return r; const t=String(r.t); for(const x of CA
    opens in a home in Egypt: «Black Leather Bondage Adult Sexy Toys BDSM» was filed under
    أطفال, and that is not a category mistake, it is the thing that gets an app pulled. The
    row is dropped from the index, the cards, the store pages and the strip — not moved. */
-const ADULT = /(bondage|bdsm|\bsex ?toys?\b|\bsextoy|sex ?aids?\b|adult ?toys?\b|adult ?sexy|\bvibrator|\bdildo\b|\berotic|\bfetish\b|\bkink\b|strap[- ]?on|\bhandcuffs?\b|\bwhips?\b|\banal\b|\bpenis\b|\bvagina\b|masturbat|cock ?ring|عطر جنسي|عطور جنسيه|العاب جنسيه|لعبه جنسيه|منشط جنسي|مثير جنسي|ملابس جنسيه|شهوان|كلبشه جنسيه)/i;
+const ADULT = /(bondage|bdsm|sexy ?toys?|sex ?games?|flirt feather|(?<!uni[- ])\bsex\b|\bsex ?toys?\b|\bsextoy|sex ?aids?\b|adult ?toys?\b|adult ?sexy|\bvibrator|\bdildo\b|\berotic|\bfetish\b|\bkink\b|strap[- ]?on|\bhandcuffs?\b|\bwhips?\b|\banal\b|\bpenis\b|\bvagina\b|masturbat|cock ?ring|عطر جنسي|عطور جنسيه|العاب جنسيه|لعبه جنسيه|منشط جنسي|مثير جنسي|ملابس جنسيه|شهوان|كلبشه جنسيه)/i;
 let ADULT_BLOCKED = 0;
 const ADULT_IDS = new Set();
 function isAdult(r){ if (!r || !r.t) return false; if (!ADULT.test(String(r.t))) return false; ADULT_BLOCKED++; if (r.id) ADULT_IDS.add(String(r.id)); return true; }
