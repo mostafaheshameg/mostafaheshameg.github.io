@@ -205,7 +205,9 @@ async function readScreen(cdp, handle, totalRef) {
   const hasNum = /[0-9٠-٩]/.test(st.counter);            // «…» while the engine is still loading
   if (hasNum) handle.good = st;
   const denomNum = counterNum(st.denom || '');
-  const queryAnswered = !handle.sc.expectQuery || (denomNum && denomNum !== totalRef);
+  /* a device counter («معروض 40 جهاز») has no denominator by design: it has answered once it
+     states a number, and the split is what says so */
+  const queryAnswered = !handle.sc.expectQuery || (denomNum && denomNum !== totalRef) || /جهاز/.test(st.counter);
   const need = handle.sc.minDrawn || 0;
   /* the counter animates: a new value lands 800ms after it is queued, and the engine re-reads
      its total at 600/1800/4000ms. Judge only a value that has stopped moving. */
@@ -346,11 +348,13 @@ async function walkCheck(cdp) {
       if (sc.minCards && r.cards < sc.minCards) abort(sc.name + ' drew ' + r.cards + ' cards, wanted ' + sc.minCards);
       if (sc.minDrawn && !(r.drawn >= sc.minDrawn)) abort(sc.name + ' drew ' + r.drawn + ', wanted at least ' + sc.minDrawn);
       if (sc.wantDrawn !== undefined && r.drawn !== sc.wantDrawn) abort(sc.name + ' drew ' + r.drawn + ', wanted ' + sc.wantDrawn);
-      if (sc.needTotal && !/من/.test(r.counter)) abort(sc.name + ' counter has no total: «' + r.counter + '»');
+      /* a device query says «معروض 40 جهاز»: the denominator is gone on purpose, because adding
+         covers to phones is not a count of anything. Everything else still states a total. */
+      if (sc.needTotal && !/من|جهاز/.test(r.counter)) abort(sc.name + ' counter has no total: «' + r.counter + '»');
       if (sc.expectQuery) {
         const dn = counterNum(r.denom || '');
-        if (!dn) abort(sc.name + ' states no total for the query: «' + r.counter + '»');
-        else if (dn === totalRef) abort(sc.name + ' states the whole catalogue (' + dn + ') as the query total');
+        if (!dn && !/جهاز/.test(r.counter)) abort(sc.name + ' states no total for the query: «' + r.counter + '»');
+        else if (dn && dn === totalRef) abort(sc.name + ' states the whole catalogue (' + dn + ') as the query total');
       }
       if (sc.needEmpty && !/مفيش/.test(r.empty)) abort(sc.name + ' shows no empty message');
       if (sc.needAlt && !/من غير السعر/.test(r.empty)) abort(sc.name + ' names no way out of the price cap');

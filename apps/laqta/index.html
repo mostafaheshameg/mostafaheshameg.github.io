@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1255">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1338">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1255">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1338">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -490,6 +490,7 @@ a{color:inherit;text-decoration:none}
     <section id="accsec" hidden>
       <div class="sec-h"><h2>إكسسوارات وأغطية</h2><span class="sub" id="acccount"></span></div>
       <div class="grid" id="accgrid"></div>
+      <div class="more-wrap" id="accmorewrap" hidden><button id="accmore" type="button">عرض المزيد</button></div>
     </section>
   </section>
 
@@ -749,7 +750,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1255"></script>
+<script src="search.js?v=20261212e1338"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1401,7 +1402,7 @@ const ACCRE = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواح
 /* the split between a device and what sits under or around it: a «Tv Unit» and a «Duo Folio
    with Kickstand» both carry the type word, so the engine's own test keeps them as devices and
    the first screen answers «تلفزيون» with furniture */
-const ACCSPLIT = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|سكرين|ترابيزه|طاوله|رفوف|دولاب|مونت|protector|case|cover|holder|stand|kickstand|folio|charger|cable|adapter|compatible|mount|bracket|tv unit|tv stand|table)/;
+const ACCSPLIT = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|سكرين|ترابيزه|طاوله|رفوف|دولاب|مونت|ذراع|\barm\b|protector|case|cover|holder|stand|kickstand|folio|charger|cable|adapter|compatible|mount|bracket|tv unit|tv stand|table)/;
 const DEVRE = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
 function normAr(x){ return String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); }
 /* a phone search must not answer with phone cases: drop accessory titles when the
@@ -1409,22 +1410,28 @@ function normAr(x){ return String(x||'').toLowerCase().replace(/[\u064B-\u0652\u
 /* where the accessory block starts in the drawn list, or -1 when there is none */
 let accBoundary = -1;
 let ACC_LIST = [];
+/* true when this result was split into devices and a shelf of covers: the grid counter then
+   says «معروض 40 جهاز», because a denominator that adds cases to phones is not a count */
+let ACC_SPLIT = false;
 /* an explicit device word in a title beats an accessory word, but only the word that comes
    FIRST: «HP لابتوب EliteBook 835 مع شنطة» is a laptop, «شنطة لاب توب» is a bag, and
    «وحدة تخزين SSD» is a spec, not an accessory */
 const DEVW = /(لابتوب|لاب توب|لابتب|شاشه|تلفزيون|تليفزيون|موبايل|هاتف|تابلت|تابلوت|ساعه ذكيه|كاميرا|بلايستيشن|بلاي ستيشن|laptop|notebook|monitor|\btv\b|television|smartphone|\bphone\b|tablet|smart ?watch|camera|playstation)/;
+/* an accessory word anywhere makes it an accessory, UNLESS the first word of the title is a
+   device word: «لابتوب HP مع شنطة» is a laptop, «j5 Create JTS223 Laptop Stand» is a stand
+   (the device word is there, but «j5» is the first word), «شنطة لاب توب» is a bag */
 function isAccTitle(t){
-  const n = normAr(t);
-  const a = n.search(ACCSPLIT), d = n.search(DEVW);
-  if (a < 0) return false;
-  if (d < 0) return true;
-  return a < d;
+  const n = normAr(t).trim();
+  if (!ACCSPLIT.test(n)) return false;
+  const first = (n.split(/[^a-z0-9\u0600-\u06ff]+/).filter(Boolean)[0] || '');
+  return !DEVW.test(first);
 }
 function accFilter(list, q){
   accBoundary = -1; ACC_LIST = [];
   /* the section the user picked is a hard filter: a lit chip over another section's results
      is worse than no filter at all */
-  const src = activeCat === 'all' ? list : list.filter(it => it && it.c === activeCat);
+  const srcAll = activeCat === 'all' ? list : list.filter(it => it && it.c === activeCat);
+  const src = srcAll.slice();
   /* a precision filter may narrow the answer, never erase it: an empty filtered list next to a
      non-empty counter is the one state the user must never see */
   let kept = null;
@@ -1447,15 +1454,21 @@ function accFilter(list, q){
   for (let i = 0; i < kept.length; i++) {
     if (isAccTitle(kept[i].t)) acc.push(kept[i]); else dev.push(kept[i]);
   }
-  for (let i = 0; i < src.length; i++) {
-    const it = src[i];
+  /* every row the device filter threw out lands on the shelf: it used to be dropped only when
+     its title happened to carry an accessory word, and the rest vanished — «ايفون apple»
+     answered 218 rows and showed 70 devices + 12 covers, with 136 products on no screen at all */
+  for (let i = 0; i < srcAll.length; i++) {
+    const it = srcAll[i];
     if (!it || inKept[it.id]) continue;
-    if (isAccTitle(it.t)) acc.push(it);
+    acc.push(it);
   }
-  if (!dev.length || !acc.length) { ACC_LIST = []; return kept; }
-  /* the results grid holds results only: the counter counts what it holds, so a search for a
-     phone answers 40 cards and not «44». The covers and cases keep their own block below it. */
+  if (!dev.length) { ACC_LIST = acc; if (acc.length) ACC_SPLIT = true; return acc.length ? [] : kept; }
+  /* the results grid holds devices only, and its counter counts devices: the covers and cases
+     keep their own shelf below it, with their own count */
   ACC_LIST = acc;
+  /* once a query is split, it stays split: a half-finished render with no covers yet must not
+     flip the counter back to a denominator that adds cases to phones */
+  if (acc.length) ACC_SPLIT = true;
   accBoundary = -1;
   return dev;
 }
@@ -1548,7 +1561,7 @@ function setBrand(b){
   shown = 40;
   engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0;
   engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false;
-  engineTotalLocked = false;
+  engineTotalLocked = false; ACC_SPLIT = false; ACC_LIST = [];
   paintBrandChip(); syncUrl();
   if (query) { engineBusy = true; runEngine(query); }
   else renderAll();
@@ -2044,7 +2057,7 @@ document.getElementById('searchwrap') && document.getElementById('searchwrap').a
 document.getElementById('q').addEventListener('input', e => {
   const nq = e.target.value.trim();
   /* a new query must not keep showing the previous query's cards or counter */
-  if (nq !== query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; }
+  if (nq !== query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; ACC_SPLIT = false; ACC_LIST = []; }
   /* an empty search box has no cards to filter, so the brand goes with the query: a brand kept
      behind an empty box would still narrow the engine while nothing on screen said so */
   if (!nq && activeBrand) { activeBrand = null; paintBrandChip(); syncUrl(); }
@@ -2176,7 +2189,10 @@ function paintCountEl(el, t){
   t = String(t == null ? '' : t);
   const st = cntState.get(el) || { shown: '', pending: '', timer: null };
   cntState.set(el, st);
-  if (t === st.shown) return;
+  /* the line already on screen is the right one: drop whatever was queued behind it. Leaving
+     the old pending text armed made the counter flip back to it 800 ms later, so «معروض 70 جهاز»
+     and «معروض 70 من 218 عرض» took turns on the same screen */
+  if (t === st.shown) { clearTimeout(st.timer); st.timer = null; st.pending = ''; return; }
   const numeric = /[\u0660-\u0669\u06f0-\u06f9\d]/.test(t);
   if (!numeric) { clearTimeout(st.timer); st.pending = ''; st.shown = t; el.textContent = t; return; }
   if (t === st.pending) return;
@@ -2341,16 +2357,18 @@ function cardsHTML(vis){
   return _r;
 }
 /* the accessories block: one shelf under the results, its own count, never inside the grid */
+let accShown = 12;
 function paintAccSec(){
   const sec = document.getElementById('accsec'), sg = document.getElementById('accgrid');
   if (!sec || !sg) return;
   const list = (query && !sortSet) ? ACC_LIST : [];
-  const show = list.slice(0, 12);
-  sec.hidden = !show.length;
-  if (!show.length) { sg.innerHTML = ''; return; }
+  sec.hidden = !list.length;
+  if (!list.length) { sg.innerHTML = ''; accShown = 12; return; }
   const c = document.getElementById('acccount');
-  if (c) c.textContent = ar(list.length) + ' قطعة';
-  sg.innerHTML = show.map(cardHTML).join('');
+  if (c) c.textContent = ar(list.length) + ' إكسسوار وأغطية';
+  sg.innerHTML = list.slice(0, accShown).map(cardHTML).join('');
+  const mw = document.getElementById('accmorewrap');
+  if (mw) mw.hidden = list.length <= accShown;
   revealImgs(sg, 4);
 }
 function accSepHTML(){
@@ -2747,7 +2765,7 @@ function render(){
      and a bar that keeps moving over «مفيش» says the screen is still working when it is done */
   if (pg) pg.hidden = !(query && engineBusy && !engineTotal && !engineGaveUp);
   const gc = document.getElementById('gridcount');
-  if (query && engineThin) { paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' نتيجة'); }
+  if (query && engineThin && !ACC_SPLIT) { paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' نتيجة'); }
   /* a price chip narrows the grid exactly like «من/إلى» does: leaving it in the general
      branch printed the whole catalogue («معروض 40 من 407,700») over a grid that was all
      under 150 */
@@ -2822,6 +2840,7 @@ function render(){
                 return 'معروض ' + ar(drawnCards) + (den ? ' من ' + money(den) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة') +
                   (walked ? ' · الباقي مش نتايج مطابقة' : '');
               })()));
+    if (ACC_SPLIT) paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' جهاز');
     /* a device word with no device in the range: say that plainly, and let the accessories the
        range does hold stay on the screen under the line instead of vanishing */
     try {
@@ -2919,6 +2938,7 @@ grid.addEventListener('click', e => {
   openProduct(b.dataset.id);
 });
 
+document.getElementById('accmore').addEventListener('click', () => { accShown += 24; paintAccSec(); });
 document.getElementById('accgrid').addEventListener('click', e => {
   const bc = e.target.closest('.bchip');
   if (bc) { e.preventDefault(); e.stopPropagation(); setBrand(bc.getAttribute('data-brand') === activeBrand ? null : bc.getAttribute('data-brand')); return; }
@@ -3931,7 +3951,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1255"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1338"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

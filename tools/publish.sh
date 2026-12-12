@@ -10,8 +10,14 @@ python3 tools/pack_chunks.py
 step pack_chunks
 python3 tools/pack_dsc.py
 step pack_dsc
-node tools/build_search.js --write
-step build_search
+# build_search is the long step (75s of the round) and the shell kills a call at 120s, so a
+# round can run it on its own first and then ask for the rest: LAQTA_SKIP=build_search
+if [ "$LAQTA_SKIP" != "build_search" ]; then
+  node tools/build_search.js --write
+  step build_search
+else
+  echo "  [skip] build_search — already built by this round"
+fi
 node tools/mkacc.mjs --root apps/laqta/chunks --engine apps/laqta/search.js --out apps/laqta/chunks/mp/acc.bin
 step mkacc
 python3 tools/stamp_index.py
