@@ -353,7 +353,7 @@ async function walkCheck(cdp) {
         else if (dn === totalRef) abort(sc.name + ' states the whole catalogue (' + dn + ') as the query total');
       }
       if (sc.needEmpty && !/مفيش/.test(r.empty)) abort(sc.name + ' shows no empty message');
-      if (sc.needAlt && !/بسعر أعلى/.test(r.empty)) abort(sc.name + ' names no way out of the price cap');
+      if (sc.needAlt && !/من غير السعر/.test(r.empty)) abort(sc.name + ' names no way out of the price cap');
       if (!r.settled) abort(sc.name + ' never finished rendering');
       try { await cdp.send('Target.closeTarget', { targetId: h.targetId }); } catch (e) {}
     }
