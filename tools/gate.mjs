@@ -311,6 +311,16 @@ async function walkCheck(cdp, opts) {
     console.log('ABORT: no WebSocket in this node — the gate cannot read the page');
     process.exit(1);
   }
+  /* the catalogue's own arithmetic: the chunks' counts must add up to the total the home page
+     prints. They drifted by exactly the rows the adult block removed, and nothing noticed. */
+  try {
+    const man = JSON.parse(fs.readFileSync(ROOT + '/apps/laqta/chunks/manifest.json', 'utf8'));
+    const sum = (man.chunks || []).reduce((a, e) => a + (e.n || 0), 0);
+    if (sum !== man.total) abort('الكتالوج: مجموع n في الـchunks = ' + sum + ' والمانيفست total = ' + man.total);
+    else console.log('  الكتالوج: sum(n) = total = ' + man.total);
+  } catch (e) {
+    abort('ماقدرتش أقرا المانيفست: ' + (e && e.message));
+  }
   const jsCount = syntaxCheck();
   if (fails.length) {                       // a page whose script does not parse cannot render: stop here
     fails.forEach((f) => console.log('ABORT: ' + f));
@@ -455,13 +465,31 @@ async function walkCheck(cdp, opts) {
       }
     }
     /* the price chips: each one reads small→big and no two hold the same range */
+    /* measured on the screen, not in memory: the data was ascending and the pixels were not,
+       because an en dash between two numbers is bidi-neutral and an RTL paragraph drew «300–550»
+       as «550–300». Each chip's two numbers are located by their rectangles now. */
     const bands = (await cdp.send('Runtime.evaluate', { expression: `(() => {
-      return [...document.querySelectorAll('#bandrow [data-band]')].map(b => ({ lo: +b.dataset.lo, hi: +b.dataset.hi, t: b.textContent.trim() }));
+      const out = [];
+      for (const b of document.querySelectorAll('#bandrow [data-band]')) {
+        const t = b.textContent.trim();
+        const m = /([0-9][0-9,.]*)\s*[\u2013\u2014-]\s*([0-9][0-9,.]*)/.exec(t);
+        const rec = { lo: +b.dataset.lo, hi: +b.dataset.hi, t: t, ok: true };
+        if (m) {
+          const node = b.querySelector('bdi') || b;
+          const txt = node.firstChild;
+          const x = (i, n) => { try { const r = document.createRange(); r.setStart(txt, i); r.setEnd(txt, i + n); const q = r.getBoundingClientRect(); return q.left + q.width / 2; } catch (e) { return null; } };
+          const x1 = x(m.index, m[1].length), x2 = x(m.index + m[0].length - m[2].length, m[2].length);
+          if (x1 !== null && x2 !== null) rec.ok = x1 < x2;
+        }
+        out.push(rec);
+      }
+      return out;
     })()`, returnByValue: true }, ssess)).result.value;
     if (Array.isArray(bands) && bands.length) {
       const seen = new Set();
       for (const b of bands) {
         if (b.hi < 1e9 && !(b.lo < b.hi)) abort('شرائح السعر — شريحة مقلوبة أو فاضية: «' + b.t + '» (' + b.lo + '→' + b.hi + ')');
+        if (b.ok === false) abort('شرائح السعر — الرقم الصغير مرسوم على يمين الكبير: «' + b.t + '»');
         const k = b.lo + '-' + b.hi;
         if (seen.has(k)) abort('شرائح السعر — نفس النطاق مرتين: «' + b.t + '»');
         seen.add(k);

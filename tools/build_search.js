@@ -102,6 +102,18 @@ function isAdult(r){
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
+/* the flattened title: diacritics, punctuation, dash shapes, Arabic digits and spacing are what
+   a shop varies by accident. Computed here once per row so the browser never has to. */
+function normKeyJs(v){
+  return String(v == null ? '' : v)
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[\u0660-\u0669]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[\u06F0-\u06F9]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[\u2013\u2014\u2212\u2010\u2011]/g, '-')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .toLowerCase();
+}
 stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
   /* every row a card can show must have a slot: a row kept out of the index here was still
      browsable from the chunk files, and its product page opened on a slot that did not
@@ -184,6 +196,36 @@ const match=Object.create(null);
 // and every shard file changed (22 MB) on a rebuild that added a handful of rows. Slots are now
 // append-only: a row keeps its number for good and a removed row leaves a tombstone, so a rebuild
 // only rewrites the shards and card pages of the rows that actually changed.
+/* one offer, one card — decided here, once, at build time. The browser used to collapse these
+   while rendering, so the card count could change between two renders of the same screen and
+   the page never settled. A row that repeats an offer (same shop, same price, same flattened
+   title) is marked in dupes.json and never gets a slot. */
+const DUPES_OUT = Object.create(null);
+(function(){
+  /* the key is hashed, not kept: 350k title strings in a map is another 100 MB on a box that
+     already killed this build twice. Two 26-bit halves make a 52-bit key, so a collision is not
+     a thing that happens. */
+  const h32 = (str, seed) => {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h & 0x3ffffff;
+  };
+  const seen = new Set();
+  let cut = 0;
+  for (let i = deals.length - 1; i >= 0; i--) {
+    const d = deals[i];
+    const k = String(d.s || '') + '|' + Math.round(Number(d.p) || 0) + '|' + normKeyJs(d.t);
+    const hk = h32(k, 2166136261) * 67108864 + h32(k, 7);
+    if (seen.has(hk)) { DUPES_OUT[d.id] = 1; deals.splice(i, 1); cut++; continue; }
+    seen.add(hk);
+  }
+  console.log('duplicate offers folded at build:', cut);
+  try {
+    const prev = JSON.parse(fs.readFileSync(path.join(UP, 'dupes.json'), 'utf8'));
+    Object.keys(prev || {}).forEach(id => { if (!DUPES_OUT[id]) DUPES_OUT[id] = prev[id]; });
+  } catch (e) {}
+  fs.writeFileSync(path.join(UP, 'dupes.json'), JSON.stringify(DUPES_OUT));
+})();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
 const slotIds=[],slotStore=[],slotMap=new Map();
 try{fs.readFileSync(SLOT_FILE,'utf8').split('\n').forEach(line=>{if(!line)return;const t=line.indexOf('\t');const id=t<0?line:line.slice(0,t);let st=t<0?'':line.slice(t+1);if(CANON[st])st=CANON[st];slotMap.set(id,slotIds.length);slotIds.push(id);slotStore.push(st);});}catch(e){}
@@ -697,7 +739,10 @@ if(process.argv.includes('--write')){
     /* total is what the chunk files hold, recomputed from the same pass: a round that removes or
        inserts rows moves it in the same breath, and any measurement taken on the manifest is
        then measuring the catalogue */
-    man.total = (man.chunks||[]).reduce(function(a,e){ return a + (e.n||0); }, 0) - ADULT_IDS.size;
+    /* the chunk files no longer hold the blocked rows (they were filtered out of the catalogue
+       itself), so the total is exactly what the chunks add up to. Subtracting the block here as
+       well took the same rows off twice. */
+    man.total = (man.chunks||[]).reduce(function(a,e){ return a + (e.n||0); }, 0);
     man.counts.chunkRows = man.total;
     /* the stamp is the build's own clock, in Cairo time, so «آخر تحديث» is never a day old */
     const now=new Date(Date.now()+2*3600*1000).toISOString().slice(0,16);
