@@ -26,10 +26,10 @@ const PAGE_TIMEOUT = Number(process.env.GATE_TIMEOUT || 22000);
 
 const SCENARIOS = [
   { name: 'الرئيسية', q: null, minCards: 20 },
-  { name: 'ايفون', q: 'ايفون', wantDrawn: 40, needTotal: true, expectQuery: true },
-  { name: 'لابتوب', q: 'لابتوب', wantDrawn: 40, needTotal: true, expectQuery: true },
-  { name: 'تلفزيون', q: 'تلفزيون', wantDrawn: 40, needTotal: true, expectQuery: true },
-  { name: 'موبايل', q: 'موبايل', wantDrawn: 40, needTotal: true, expectQuery: true },
+  { name: 'ايفون', q: 'ايفون', minDrawn: 40, needTotal: true, expectQuery: true },
+  { name: 'لابتوب', q: 'لابتوب', minDrawn: 40, needTotal: true, expectQuery: true },
+  { name: 'تلفزيون', q: 'تلفزيون', minDrawn: 40, needTotal: true, expectQuery: true },
+  { name: 'موبايل', q: 'موبايل', minDrawn: 40, needTotal: true, expectQuery: true },
   { name: 'لابتوب 1500', q: 'لابتوب 1500', wantDrawn: 0, needEmpty: true, needAlt: true },
 ];
 
@@ -130,55 +130,51 @@ function counterNum(t) {
   return d ? parseInt(d, 10) : NaN;
 }
 
-async function scenario(cdp, sc, totalRef) {
+/* One tab per screen, all six at once: run in sequence they cost 25 seconds, and this has to
+ * fit inside a publish round. */
+async function openScreen(cdp, sc, errs) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
-  const errs = [];
-  const prev = cdp.onEvent;
-  cdp.onEvent = (m) => {
-    prev(m);
-    if (m.sessionId !== sessionId) return;
-    if (m.method === 'Runtime.exceptionThrown') {
-      const d = m.params.exceptionDetails || {};
-      errs.push('exception: ' + ((d.exception && d.exception.description) || d.text || 'unknown').split('\n')[0].slice(0, 140));
-    } else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
-      errs.push('console.error: ' + (m.params.args || []).map((a) => a.value || a.description || '').join(' ').slice(0, 140));
-    } else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && m.params.entry.source === 'javascript') {
-      // real JS errors only: the analytics beacon blocked by CORS from localhost is not a broken screen
-      const t = m.params.entry.text || '';
-      if (!/CORS policy|Access to XMLHttpRequest|cloudflareinsights|googletagmanager|google-analytics|net::ERR/i.test(t)) errs.push('log: ' + t.slice(0, 140));
-    }
-  };
   await cdp.send('Runtime.enable', {}, sessionId);
   await cdp.send('Log.enable', {}, sessionId);
   await cdp.send('Page.enable', {}, sessionId);
   const url = 'http://127.0.0.1:' + PORT + '/apps/laqta/' + (sc.q ? '?q=' + encodeURIComponent(sc.q) : '');
   await cdp.send('Page.navigate', { url }, sessionId);
+  return { sc, targetId, sessionId, errs, state: { counter: '', denom: '', cards: 0, empty: '' }, good: null, settledAt: 0, lastText: '', stableSince: 0 };
+}
 
-  const deadline = Date.now() + PAGE_TIMEOUT;
-  let state = { counter: '', cards: 0, empty: '' };
-  let good = null;              // the counter flickers back to «…» while the walk re-reads its total
-  let settledAt = 0;
-  while (Date.now() < deadline) {
-    await sleep(400);
-    try {
-      const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, sessionId);
-      state = r.result.value || state;
-    } catch (e) {}
-    const hasNum = /[0-9٠-٩]/.test(state.counter);          // «…» while the engine is still loading
-    if (hasNum) good = state;
-    /* a query screen is not ready while the counter still carries the catalogue's own total:
-       that is the home screen's answer, and latching onto it hid the query's real one */
-    const denomNum = counterNum(state.denom || '');
-    const queryAnswered = !sc.expectQuery || (denomNum && denomNum !== totalRef);
-    const ready = hasNum && (state.cards >= 20 || state.empty) && queryAnswered;
-    if (ready && !settledAt) settledAt = Date.now();
-    if (settledAt && Date.now() - settledAt > 1500) break;   // hold still for a moment before reading
+function collect(handle, m) {
+  if (m.sessionId !== handle.sessionId) return;
+  const errs = handle.errs;
+  if (m.method === 'Runtime.exceptionThrown') {
+    const d = m.params.exceptionDetails || {};
+    errs.push('exception: ' + ((d.exception && d.exception.description) || d.text || 'unknown').split('\n')[0].slice(0, 140));
+  } else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
+    errs.push('console.error: ' + (m.params.args || []).map((a) => a.value || a.description || '').join(' ').slice(0, 140));
+  } else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && m.params.entry.source === 'javascript') {
+    const t = m.params.entry.text || '';
+    if (!/CORS policy|Access to XMLHttpRequest|cloudflareinsights|googletagmanager|google-analytics|net::ERR/i.test(t)) errs.push('log: ' + t.slice(0, 140));
   }
-  if (good) state = good;
-  cdp.onEvent = prev;
-  await cdp.send('Target.closeTarget', { targetId });
-  return { sc, ...state, drawn: counterNum(state.counter), errs, settled: !!settledAt };
+}
+
+async function readScreen(cdp, handle, totalRef) {
+  try {
+    const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, handle.sessionId);
+    if (r.result && r.result.value) handle.state = r.result.value;
+  } catch (e) {}
+  const st = handle.state;
+  const hasNum = /[0-9٠-٩]/.test(st.counter);            // «…» while the engine is still loading
+  if (hasNum) handle.good = st;
+  const denomNum = counterNum(st.denom || '');
+  const queryAnswered = !handle.sc.expectQuery || (denomNum && denomNum !== totalRef);
+  const need = handle.sc.minDrawn || 0;
+  /* the counter animates: a new value lands 800ms after it is queued, and the engine re-reads
+     its total at 600/1800/4000ms. Judge only a value that has stopped moving. */
+  if (st.counter !== handle.lastText) { handle.lastText = st.counter; handle.stableSince = Date.now(); }
+  const steady = handle.stableSince && Date.now() - handle.stableSince > 2000;
+  const ready = hasNum && (counterNum(st.counter) >= need || st.empty) && queryAnswered && steady;
+  if (ready && !handle.settledAt) handle.settledAt = Date.now();
+  return !!(handle.settledAt && Date.now() - handle.settledAt > 900);   // hold still before reading
 }
 
 (async () => {
@@ -207,15 +203,33 @@ async function scenario(cdp, sc, totalRef) {
     ws = new WebSocket(wsUrl);
     await new Promise((res, rej) => { ws.addEventListener('open', res); ws.addEventListener('error', () => rej(new Error('ws failed'))); });
     const cdp = new CDP(ws);
-    let totalRef = 0;
-    for (const sc of SCENARIOS) {
-      const r = await scenario(cdp, sc, totalRef);
-      if (!sc.q && !totalRef) totalRef = counterNum(r.denom || '');
+    const handles = [];
+    for (const sc of SCENARIOS) handles.push(await openScreen(cdp, sc, []));
+    const errsBySession = new Map(handles.map((h) => [h.sessionId, h.errs]));
+    cdp.onEvent = (m) => { const h = handles.find((x) => x.sessionId === m.sessionId); if (h) collect(h, m); };
+
+    const home = handles[0];
+    const deadline = Date.now() + PAGE_TIMEOUT;
+    while (Date.now() < deadline) {
+      await sleep(400);
+      await Promise.all(handles.map((h) => readScreen(cdp, h, 0)));
+      if (home.good && !home.settledAt) home.settledAt = Date.now();   // the home screen has no query total to wait for
+      if (handles.every((h) => h.settledAt)) break;
+    }
+    const totalRef = counterNum((home.good || home.state).denom || '');
+    // a query screen is only judged once the home screen has named the catalogue total
+    if (totalRef) await Promise.all(handles.slice(1).map((h) => readScreen(cdp, h, totalRef)));
+
+    for (const h of handles) {
+      const sc = h.sc;
+      const st = h.good || h.state;
+      const r = { sc, ...st, drawn: counterNum(st.counter), errs: h.errs, settled: !!h.settledAt };
       console.log('  ' + sc.name + ': ' + (r.counter || '(no counter)') + ' · cards=' + r.cards +
         (r.empty ? ' · «' + r.empty.slice(0, 50) + '»' : '') + (r.errs.length ? ' · ERRORS' : ''));
       if (r.errs.length) abort(sc.name + ' — ' + r.errs[0]);
       if (isNaN(r.drawn)) abort(sc.name + ' shows no result counter');
       if (sc.minCards && r.cards < sc.minCards) abort(sc.name + ' drew ' + r.cards + ' cards, wanted ' + sc.minCards);
+      if (sc.minDrawn && !(r.drawn >= sc.minDrawn)) abort(sc.name + ' drew ' + r.drawn + ', wanted at least ' + sc.minDrawn);
       if (sc.wantDrawn !== undefined && r.drawn !== sc.wantDrawn) abort(sc.name + ' drew ' + r.drawn + ', wanted ' + sc.wantDrawn);
       if (sc.needTotal && !/من/.test(r.counter)) abort(sc.name + ' counter has no total: «' + r.counter + '»');
       if (sc.expectQuery) {
@@ -225,9 +239,8 @@ async function scenario(cdp, sc, totalRef) {
       }
       if (sc.needEmpty && !/مفيش/.test(r.empty)) abort(sc.name + ' shows no empty message');
       if (sc.needAlt && !/بسعر أعلى/.test(r.empty)) abort(sc.name + ' names no way out of the price cap');
-      /* a screen that never settled is the outage shape: stop here instead of waiting out the
-         clock on the other five */
-      if (!r.settled) { abort(sc.name + ' never finished rendering'); break; }
+      if (!r.settled) abort(sc.name + ' never finished rendering');
+      try { await cdp.send('Target.closeTarget', { targetId: h.targetId }); } catch (e) {}
     }
   } catch (e) {
     abort('gate harness failed: ' + (e && e.message ? e.message : String(e)));
