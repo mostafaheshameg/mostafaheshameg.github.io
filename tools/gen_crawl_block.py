@@ -39,6 +39,9 @@ def main():
         pass
     slugs = sorted(x for x in os.listdir(os.path.join(APP, 'store'))
                    if os.path.isdir(os.path.join(APP, 'store', x)))
+    # the home page carries a sample of them and one link to the full list: two hundred links on
+    # one page is noise, and /stores/ already lists every one of them
+    home_slugs = slugs[:58]
     parts = ['<nav class="crawl" aria-label="كل صفحات لقطة">',
              '<h2>كل أقسام لقطة</h2>', '<ul class="crl">']
     for slug, name in CATS:
@@ -46,7 +49,8 @@ def main():
     parts.append('</ul>')
     parts.append('<h2>كل المتاجر</h2>')
     parts.append('<ul class="crl">')
-    for slug in slugs:
+    parts.append('<li><a href="%sstores/">كل المتاجر في صفحة واحدة</a></li>' % SITE)
+    for slug in home_slugs:
         parts.append('<li><a href="%sstore/%s/">%s</a></li>' % (SITE, slug, esc(names.get(slug, slug))))
     parts.append('</ul>')
     parts.append('<h2>أرخص الأقسام وأكبر الخصومات</h2>')
@@ -69,7 +73,7 @@ def main():
     io.open(path, 'w', encoding='utf-8').write(s)
     links = block.count('<a href=')
     print('crawl block: %d links (%d categories, %d stores, %d best pages)'
-          % (links, len(CATS), len(slugs), 2 * len(BEST)))
+          % (links, len(CATS), len(home_slugs), 2 * len(BEST)))
 
 
 if __name__ == '__main__':
