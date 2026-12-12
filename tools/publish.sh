@@ -21,13 +21,11 @@ python3 tools/bump_tag.py
 python3 tools/bump_sw.py
 python3 tools/check_catalog.py > /tmp/check.log 2>&1 || { cat /tmp/check.log; echo "REFUSED — not pushing"; exit 1; }
 tail -3 /tmp/check.log
-# THE ROUND IS NOT DONE WHEN THIS SCRIPT EXITS. The gate is the next command, and nothing is
-# pushed until it passes: `node tools/gate.mjs`. It lives outside this script because the round
-# already takes ~100 seconds and the shell it runs in is capped at 120; inline, the gate was
-# being killed by that cap and the push went out ungated. GATE=1 runs it inline anyway, for
-# anywhere without the cap.
-if [ "${GATE:-0}" = "1" ]; then
-  node tools/gate.mjs || { echo "REFUSED — the gate failed, not pushing"; exit 1; }
-else
-  echo "built and stamped — NEXT: node tools/gate.mjs (nothing is pushed until it passes)"
-fi
+# THE ROUND IS NOT DONE WHEN THIS SCRIPT EXITS, and this script never pushes. It stamps the tree
+# it just built; tools/ship.sh refuses to run on any other tree, runs the gate on it, and only then
+# pushes. Two commands, each well under the shell's 120 second cap, and no path to a push that
+# skipped the gate.
+git add -A >/dev/null 2>&1 || true
+STAMP=$(git write-tree)
+printf '%s\n%s\n' "$STAMP" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .lq-stamp
+echo "STAMP $STAMP — built and stamped. Nothing is pushed without: sh tools/ship.sh"

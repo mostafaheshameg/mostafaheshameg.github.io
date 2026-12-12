@@ -5,3 +5,4 @@ apps/laqta/rows-*.json
 apps/laqta/dsc/*.json
 apps/laqta/dsc/*.json.gz
 apps/laqta/chunks/c-*.json
+.lq-stamp
