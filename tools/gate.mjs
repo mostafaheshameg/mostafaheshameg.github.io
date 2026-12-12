@@ -252,7 +252,8 @@ async function orderCheck(cdp) {
   return out;
 }
 
-async function walkCheck(cdp) {
+async function walkCheck(cdp, opts) {
+  opts = opts || {};
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const errs = [];
@@ -265,7 +266,7 @@ async function walkCheck(cdp) {
   cdp.onEvent = (m) => { prev(m); onEv(m); };
   await cdp.send('Runtime.enable', {}, sessionId);
   await cdp.send('Page.enable', {}, sessionId);
-  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?q=' + encodeURIComponent('ايفون') }, sessionId);
+  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?q=' + encodeURIComponent('ايفون') + (opts.brand ? '&brand=' + encodeURIComponent(String(opts.brand).toLowerCase()) : '') }, sessionId);
   const read = async () => {
     const r = await cdp.send('Runtime.evaluate', { expression: READ_WALK, returnByValue: true }, sessionId);
     return (r.result && r.result.value) || { counter: '', cards: 0, btn: false };
@@ -281,6 +282,13 @@ async function walkCheck(cdp) {
     }
     return read();
   };
+  /* a brand filter is the same path as a search, so it is walked the same way: the counter and
+     the grid must agree at every step, and the button must not go away while cards are missing */
+  if (opts.brand) {
+    await sleep(2500);
+    await cdp.send('Runtime.evaluate', { expression: "(function(){const b=[...document.querySelectorAll('#grid .bchip')].find(x=>x.textContent.trim()===" + JSON.stringify(opts.brand) + "); if(b) b.click(); return !!b;})()" }, sessionId);
+    await sleep(1500);
+  }
   const states = [await settle()];
   let presses = 0;
   for (let k = 0; k < 5; k++) {
@@ -380,6 +388,15 @@ async function walkCheck(cdp) {
 
     /* the walk: five presses on «ايفون», judging the line and the button after every one */
     const w = await walkCheck(cdp);
+    const wb = await walkCheck(cdp, { brand: 'Apple' });
+    for (const st of wb.states) {
+      const m = /معروض\s*([0-9٠-٩٬,]+)/.exec(st.counter);
+      const drawn = m ? counterNum(m[1]) : NaN;
+      if (!isNaN(drawn) && drawn > 0 && st.cards !== drawn) abort('فلتر الماركة — العدّاد «' + st.counter + '» والكروت ' + st.cards);
+      if (!st.btn && !isNaN(drawn) && st.cards < drawn) abort('فلتر الماركة — الزر اختفى وفي كروت ناقصة: «' + st.counter + '» / ' + st.cards);
+    }
+    console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
+    if (wb.presses < 1) abort('فلتر الماركة — «عرض المزيد» مااشتغلش ولا مرة');
     if (w.errs.length) abort('ايفون عرض المزيد — ' + w.errs[0]);
     if (!w.states.length) abort('ايفون عرض المزيد — the page never settled');
     const last = w.states[w.states.length - 1];

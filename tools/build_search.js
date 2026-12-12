@@ -4,6 +4,23 @@ const {norm}=require('./search_core.js');
 const UP=process.env.LAQTA_UP||'/downloads/deals/up';
 const DSD=process.env.LAQTA_DSC||(UP+'/dsc');
 const man=JSON.parse(fs.readFileSync(UP+'/manifest.json','utf8'));
+/* a publish round used to rebuild this index from the same shards every 30 minutes: 70 of the
+   80 seconds are spent reading and re-tokenising inputs that did not change. The build now
+   stamps a fingerprint of its inputs; when the inputs are the same as the last build, there is
+   nothing to rebuild and the round finishes in a second. */
+function inputsPrint(){
+  const parts = [];
+  for (const f of fs.readdirSync(UP).sort()) {
+    if (!/^(c-[a-z0-9-]+\.json|.*\.json\.br)$/.test(f)) continue;
+    try { const st = fs.statSync(UP + '/' + f); parts.push(f + ':' + st.size + ':' + Math.round(st.mtimeMs)); } catch (e) {}
+  }
+  return require('crypto').createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 16);
+}
+const INPUTS = inputsPrint();
+if (process.argv.includes('--write') && !process.argv.includes('--force') && man.buildInputs === INPUTS) {
+  console.log('inputs unchanged since the last build (' + INPUTS + ') — nothing to rebuild');
+  process.exit(0);
+}
 // catalogue chunks and dsc shards ship brotli-packed (build input only: the app fetches
 // sb-* slices, rows.bin, pmap.json and manifest.json, never these)
 function readJsonAny(p){
@@ -69,7 +86,19 @@ function catFix(r){ if(!r||!r.t)return r; const t=String(r.t); for(const x of CA
 const ADULT = /(bondage|bdsm|sexy ?toys?|sex ?games?|flirt feather|(?<!uni[- ])\bsex\b|\bsex ?toys?\b|\bsextoy|sex ?aids?\b|adult ?toys?\b|adult ?sexy|\bvibrator|\bdildo\b|\berotic|\bfetish\b|\bkink\b|strap[- ]?on|\bhandcuffs?\b|\bwhips?\b|\banal\b|\bpenis\b|\bvagina\b|masturbat|cock ?ring|عطر جنسي|عطور جنسيه|العاب جنسيه|لعبه جنسيه|منشط جنسي|مثير جنسي|ملابس جنسيه|شهوان|كلبشه جنسيه)/i;
 let ADULT_BLOCKED = 0;
 const ADULT_IDS = new Set();
-function isAdult(r){ if (!r || !r.t) return false; if (!ADULT.test(String(r.t))) return false; ADULT_BLOCKED++; if (r.id) ADULT_IDS.add(String(r.id)); return true; }
+const ADULT_CAT = [];
+function isAdult(r){
+  if (!r || !r.t) return false;
+  if (!ADULT.test(String(r.t))) return false;
+  ADULT_BLOCKED++;
+  /* one blocked product, one row out of the total: the same id is read from a shard and from a
+     chunk, and counting it twice took 449 off a total that only lost 227 */
+  const id = String(r.id || '');
+  if (id && ADULT_IDS.has(id)) return true;
+  if (id) ADULT_IDS.add(id);
+  if (r.c) ADULT_CAT.push(String(r.c));
+  return true;
+}
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
@@ -509,6 +538,10 @@ function writeStoresTop(deals, nowMs){
   return body;
 }
 
+/* where the 80 seconds go: the round runs this file every publish and the shell kills a call at
+   120s, so each phase says its own time and the slow one is visible in the log */
+const _T0 = Date.now(); let _TL = _T0;
+global.__phase = (name) => { const n = Date.now(); console.log('  phase', name, ((n - _TL) / 1000).toFixed(1) + 's'); _TL = n; };
 if(process.argv.includes('--write')){
   /* only this round's two dumps stay. They are build intermediates — nothing in the app reads
      counts.search.match, and keeping the previous round's pair cost 22 MB of every deploy
@@ -516,9 +549,14 @@ if(process.argv.includes('--write')){
   const keep=new Set(['match-'+tag+'.json','rows-'+tag+'.json']);
   fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
+  global.__phase('dumps');
+  global.__phase('rows+index');
   const _cards = process.argv.includes('--nocards') ? null : buildCards(deals,slotOf,slotStore,nSlots);
+  global.__phase('cards');
   if(!process.argv.includes('--noshards'))writeShards(enc,rows,nSlots,_cards&&_cards.pageOf,_cards&&_cards.posOf);
+  global.__phase('shards');
   writeStoresTop(deals, nowMs);
+  global.__phase('stores-top');
   /* slots.txt is positional (line number = row) and used to be append-only, so a store whose
      rows arrived after an earlier build never got its lines back and the card pages stopped
      short of its count. It is rewritten whole every build now: 409k short lines, and the file
@@ -545,6 +583,7 @@ if(process.argv.includes('--write')){
        page say 348,256 while the sections added up to 348,209 and 47 rows belonged to no
        section at all. The live list is the authority: stamp total from it. */
     man.total=deals.length;
+    man.buildInputs=INPUTS;
     /* the per-store counts drive the catalogue's «X متجر» line, the stores sheet and the
        store-filtered counter, so they are counted from the same live rows in this pass: the
        map that used to sit in the manifest was built before the last 65,048 rows and their
