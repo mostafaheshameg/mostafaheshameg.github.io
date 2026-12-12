@@ -162,6 +162,7 @@ footer{margin-top:22px;font-size:12px;color:#6b7680}
 
 os.makedirs(OUT, exist_ok=True)
 pages = []
+prods = {}          # every product a /best/ page shows gets its own static page
 
 
 def write_page(cid, cname, slug, title, desc, items, price_html, other_slug, other_text):
@@ -170,9 +171,13 @@ def write_page(cid, cname, slug, title, desc, items, price_html, other_slug, oth
         sname = store_name.get(row.get('s'), row.get('s') or '')
         # the entry link goes into the app, not to the shop: the visitor has to land in the app,
         # and the shop stays a small line under the price
-        li.append('<li><a href="%s/?p=%s">%s</a>%s'
+        # the entry is a real page now: «?p=<id>» needs JavaScript, and a crawler that only sees
+        # a link to an empty shell has no product to index
+        li.append('<li><a href="%s/best/p/%s/">%s</a>%s'
                   '<span class="st">%s · <a class="go" href="%s" target="_blank" rel="nofollow sponsored noopener">أو شوفه في المتجر</a></span></li>'
                   % (SITE, esc(row['id']), esc(row['t']), price_html(p, o, off), esc(sname), esc(row['u'])))
+        prods.setdefault(str(row['id']), {'row': row, 'p': p, 'o': o, 'off': off,
+                                          'cname': cname, 'slug': slug})
         offer = {'@type': 'Offer', 'price': money(p), 'priceCurrency': 'EGP',
                  'availability': 'https://schema.org/InStock', 'url': str(row['u'])}
         item = {'@type': 'Product', 'name': str(row['t']), 'url': str(row['u']),
@@ -241,14 +246,112 @@ for cid, cname, slug, kind, cl, dl in plan:
                    [(r, float(r.get('p') or 0), float(r.get('o') or 0), off) for off, r in dl],
                    price_deal, cid, 'أرخص ' + cname)
 
+# ---- one static page per product the section pages show -------------------------------------
+# «?p=<id>» opens the app on a product, but a link into a JavaScript shell is nothing a search
+# engine can index, and /apps/laqta/p/<id>/ answers 404. These pages carry the name, the price,
+# the picture and the shop's own link, and point back into the app for the live price.
+PROD = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%(title)s — %(price)s ج.م — لقطة</title>
+<meta name="description" content="%(desc)s">
+<link rel="canonical" href="%(site)s/best/p/%(id)s/">
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f7f7f5;color:#14181c;margin:0;line-height:1.8}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:21px;margin:0 0 12px;line-height:1.5}
+.img{background:#fff;border:1px solid #e6e8ea;border-radius:14px;padding:10px;text-align:center}
+.img img{max-width:100%%;height:240px;object-fit:contain}
+.price{margin:16px 0 4px;font-size:26px;font-weight:800}
+.was{color:#8b959d;text-decoration:line-through;font-size:15px;margin-inline-start:8px;font-weight:400}
+.pc{background:#0f7a54;color:#fff;border-radius:7px;padding:2px 8px;font-size:13px;font-weight:700;margin-inline-start:8px}
+.nv{background:#eef1f3;color:#4a5560;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700}
+.st{color:#6b7680;font-size:13px;margin:2px 0 18px}
+a.buy{display:block;text-align:center;background:#0f7a54;color:#fff;text-decoration:none;padding:13px;border-radius:12px;font-weight:800;font-size:15px}
+a.app{display:block;text-align:center;margin-top:10px;color:#0f3f5c;text-decoration:none;padding:11px;border-radius:12px;border:1px solid #dfe3e6;font-weight:700;font-size:14px;background:#fff}
+.back{display:inline-block;margin-top:18px;font-size:13px;color:#0f3f5c}
+footer{margin-top:22px;font-size:12px;color:#6b7680;border-top:1px solid #e6e8ea;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>%(title)s</h1>
+<div class="img"><img src="%(img)s" alt="%(title)s" loading="eager" referrerpolicy="no-referrer" onerror="this.parentNode.style.display='none'"></div>
+<div class="price">%(price)s ج.م%(price_extra)s</div>
+<div class="st">%(store)s · آخر تحديث %(stamp)s</div>
+<a class="buy" href="%(url)s" target="_blank" rel="nofollow sponsored noopener">اشتري من %(store)s</a>
+<a class="app" href="%(site)s/?p=%(id)s">شوفه في لقطة مع العروض المشابهة</a>
+<a class="back" href="%(site)s/best/%(slug)s/">رجوع: %(back)s</a>
+<footer>السعر من المتجر نفسه وبيتغير — راجع صفحة المتجر قبل الشراء. لقطة مش بتبيع، وكل عملية شراء بتتم على موقع المتجر.</footer>
+</div>
+<script type="application/ld+json">
+%(ld)s
+</script>
+</body>
+</html>
+"""
+PODIR = os.path.join(OUT, 'p')
+os.makedirs(PODIR, exist_ok=True)
+prod_written = 0
+prod_ids = []
+for pid, d in prods.items():
+    if not re.match(r'^[A-Za-z0-9_-]{1,40}$', pid):
+        continue
+    row, p, o, off = d['row'], d['p'], d['o'], d['off']
+    sname = store_name.get(row.get('s'), row.get('s') or '')
+    price_extra = ''
+    if off:
+        price_extra = '<span class="was">%s ج.م</span><span class="pc">%s٪</span>' % (money(o), ar_num(off))
+    elif not row.get('o'):
+        price_extra = '<span class="nv">سعر معلن</span>'
+    title = str(row['t'])[:110]
+    desc = ('%s بسعر %s ج.م من %s، محدّث %s. السعر القديم والمتجر واللينك المباشر، '
+            'مع مقارنة بباقي عروض %s على لقطة.' % (title, money(p), sname, stamp, d['cname']))
+    offer = {'@type': 'Offer', 'price': money(p), 'priceCurrency': 'EGP',
+             'availability': 'https://schema.org/InStock', 'url': str(row['u']),
+             'seller': {'@type': 'Organization', 'name': sname}}
+    ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': title,
+          'image': str(row.get('img') or ''), 'description': desc, 'offers': offer}
+    dd = os.path.join(PODIR, pid)
+    os.makedirs(dd, exist_ok=True)
+    with open(os.path.join(dd, 'index.html'), 'w', encoding='utf-8') as fh:
+        fh.write(PROD % dict(title=esc(title), desc=esc(desc), site=SITE, id=esc(pid),
+                             img=esc(row.get('img') or ''), price=money(p), price_extra=price_extra,
+                             store=esc(sname), stamp=esc(stamp), url=esc(row['u']),
+                             slug=d['slug'], back=esc(d['cname'] + (' — أكبر الخصومات' if d['off'] else ' — الأرخص')),
+                             ld=json.dumps(ld, ensure_ascii=False)))
+    prod_written += 1
+    prod_ids.append(pid)
+missing = [pid for pid in prod_ids if not os.path.exists(os.path.join(PODIR, pid, 'index.html'))]
+if missing:
+    raise SystemExit('product pages missing: %d (%s)' % (len(missing), missing[:3]))
+print('product pages', prod_written)
+
 os.makedirs(os.path.join(ROOT, 'sitemaps'), exist_ok=True)
 urls = ''.join('<url><loc>%s/best/%s/</loc><lastmod>%s</lastmod></url>' % (SITE, slug, stamp)
                for slug, _ in pages)
 open(os.path.join(ROOT, 'sitemaps', 'best-1.xml'), 'w', encoding='utf-8').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     + urls + '</urlset>')
+if prod_written:
+    purls = ''.join('<url><loc>%s/best/p/%s/</loc><lastmod>%s</lastmod></url>' % (SITE, esc(pid), stamp)
+                    for pid in prod_ids)
+    open(os.path.join(ROOT, 'sitemaps', 'best-p-1.xml'), 'w', encoding='utf-8').write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + purls + '</urlset>')
 idx_p = os.path.join(ROOT, 'sitemap.xml')
 idx = open(idx_p, encoding='utf-8').read()
+for sm, file in (('best-1', 'best-1.xml'), ('best-p-1', 'best-p-1.xml')):
+    if not os.path.exists(os.path.join(ROOT, 'sitemaps', file)):
+        continue
+    ent = '<sitemap><loc>%s/sitemaps/%s</loc><lastmod>%s</lastmod></sitemap>' % (SITE, file, stamp)
+    if 'sitemaps/' + file not in idx:
+        idx = idx.replace('</sitemapindex>', ent + '</sitemapindex>')
+    else:
+        idx = re.sub(r'<sitemap><loc>[^<]*/sitemaps/' + re.escape(file) + r'</loc><lastmod>[^<]*</lastmod></sitemap>',
+                     ent, idx)
 entry = '<sitemap><loc>%s/sitemaps/best-1.xml</loc><lastmod>%s</lastmod></sitemap>' % (SITE, stamp)
 if 'sitemaps/best-1.xml' not in idx:
     idx = idx.replace('</sitemapindex>', entry + '</sitemapindex>')
