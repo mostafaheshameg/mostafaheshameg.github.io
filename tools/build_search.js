@@ -360,10 +360,11 @@ const CARD_PAGE = 255;
 function cardRecord(d) {
   const rec = { id: d.id, t: d.t };
   if (d.o > d.p) rec.o = d.o;
-  if (d.img) rec.m = d.img;
-  if (d.promo_price) rec.pp = d.promo_price;
-  if (d.promo_code) rec.pc = d.promo_code;
-  if (d.extra) rec.x = d.extra;
+  /* the picture URL without its cache-busting query: «?v=1785817733» is fifteen bytes the CDN
+     does not need, repeated in every card page the client fetches */
+  if (d.img) rec.m = String(d.img).split('?')[0];
+  /* pp, pc and x were carried here and read by nothing: the grid never draws a promo price, a
+     promo code or an extra line, so they were bytes on every card page for no screen */
   if (d.nv) rec.nv = 1;
   return JSON.stringify(rec);
 }
