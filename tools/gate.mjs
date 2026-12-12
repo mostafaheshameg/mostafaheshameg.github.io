@@ -434,6 +434,21 @@ async function walkCheck(cdp) {
         console.log('  ' + label + ': ' + r.cards + ' كارت · «' + r.count + '» · شرائح مخفية');
       }
     }
+    /* the price chips: each one reads small→big and no two hold the same range */
+    const bands = (await cdp.send('Runtime.evaluate', { expression: `(() => {
+      return [...document.querySelectorAll('#bandrow [data-band]')].map(b => ({ lo: +b.dataset.lo, hi: +b.dataset.hi, t: b.textContent.trim() }));
+    })()`, returnByValue: true }, ssess)).result.value;
+    if (Array.isArray(bands) && bands.length) {
+      const seen = new Set();
+      for (const b of bands) {
+        if (b.hi < 1e9 && !(b.lo < b.hi)) abort('شرائح السعر — شريحة مقلوبة أو فاضية: «' + b.t + '» (' + b.lo + '→' + b.hi + ')');
+        const k = b.lo + '-' + b.hi;
+        if (seen.has(k)) abort('شرائح السعر — نفس النطاق مرتين: «' + b.t + '»');
+        seen.add(k);
+      }
+      console.log('  شرائح السعر: ' + bands.length + ' شريحة تصاعدية بلا تكرار');
+    }
+
   } catch (e) {
     abort('gate harness failed: ' + (e && e.message ? e.message : String(e)));
   } finally {
