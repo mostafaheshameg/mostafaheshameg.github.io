@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1154">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1234">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1154">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1234">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -485,6 +485,12 @@ a{color:inherit;text-decoration:none}
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
+    <!-- accessories are a second shelf, not part of the answer: inside the grid they made
+         «معروض 40» sit over 44 cards -->
+    <section id="accsec" hidden>
+      <div class="sec-h"><h2>إكسسوارات وأغطية</h2><span class="sub" id="acccount"></span></div>
+      <div class="grid" id="accgrid"></div>
+    </section>
   </section>
 
   <!-- the store strip used to sit above the grid and pushed the first product past the fold on
@@ -743,7 +749,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1154"></script>
+<script src="search.js?v=20261212e1234"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -801,6 +807,8 @@ catbar.addEventListener('click', e => {
   /* the results on screen were collected for the previous section: collect again */
   if (query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = true; }
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
+  /* the strip above the grid is a block inside this section: redraw it for the new section */
+  try { renderStoreTop(); } catch (err) { console.error('laqta: renderStoreTop', err); }
   syncUrl(); renderAll();
 });
 
@@ -819,6 +827,7 @@ document.getElementById('catgrid').addEventListener('click', e => {
   dropStoreOnBrowse();
   if (query) { engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0; engineBusy = true; }
   [...catbar.children].forEach(el => el.classList.toggle('on', el.dataset.cat === activeCat));
+  try { renderStoreTop(); } catch (err) { console.error('laqta: renderStoreTop', err); }
   setView('home', true); syncUrl(); renderAll();
   document.getElementById('homesec').scrollIntoView({behavior:'smooth', block:'start'});
 });
@@ -1399,8 +1408,9 @@ function normAr(x){ return String(x||'').toLowerCase().replace(/[\u064B-\u0652\u
    query names a device, and only if enough real products are left (same rule as the bundle) */
 /* where the accessory block starts in the drawn list, or -1 when there is none */
 let accBoundary = -1;
+let ACC_LIST = [];
 function accFilter(list, q){
-  accBoundary = -1;
+  accBoundary = -1; ACC_LIST = [];
   /* the section the user picked is a hard filter: a lit chip over another section's results
      is worse than no filter at all */
   const src = activeCat === 'all' ? list : list.filter(it => it && it.c === activeCat);
@@ -1431,9 +1441,12 @@ function accFilter(list, q){
     if (!it || inKept[it.id]) continue;
     if (ACCSPLIT.test(normAr(it.t))) acc.push(it);
   }
-  if (!dev.length || !acc.length) return kept;
-  accBoundary = dev.length;
-  return dev.concat(acc);
+  if (!dev.length || !acc.length) { ACC_LIST = []; return kept; }
+  /* the results grid holds results only: the counter counts what it holds, so a search for a
+     phone answers 40 cards and not «44». The covers and cases keep their own block below it. */
+  ACC_LIST = acc;
+  accBoundary = -1;
+  return dev;
 }
 function engineCollect(ids){
   const out = [];
@@ -1519,8 +1532,14 @@ function paintBrandChip(){
 }
 function setBrand(b){
   activeBrand = b || null;
+  /* a filter change redraws from the first page: keeping the grown list left «982» over the
+     70 cards of the brand the reader had just cleared */
+  shown = 40;
+  engineItems = []; engineTotal = 0; engineQ = ''; engineTries = 0;
+  engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false;
+  engineTotalLocked = false;
   paintBrandChip(); syncUrl();
-  if (query) { engineQ = ''; engineTries = 0; runEngine(query); }
+  if (query) { engineBusy = true; runEngine(query); }
   else renderAll();
 }
 function engQ(q){
@@ -2310,6 +2329,19 @@ function cardsHTML(vis){
   hideBadge = false;
   return _r;
 }
+/* the accessories block: one shelf under the results, its own count, never inside the grid */
+function paintAccSec(){
+  const sec = document.getElementById('accsec'), sg = document.getElementById('accgrid');
+  if (!sec || !sg) return;
+  const list = (query && !sortSet) ? ACC_LIST : [];
+  const show = list.slice(0, 12);
+  sec.hidden = !show.length;
+  if (!show.length) { sg.innerHTML = ''; return; }
+  const c = document.getElementById('acccount');
+  if (c) c.textContent = ar(list.length) + ' قطعة';
+  sg.innerHTML = show.map(cardHTML).join('');
+  revealImgs(sg, 4);
+}
 function accSepHTML(){
   return '<div class="sep accsep" style="grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:16px 2px 4px;font-size:11.5px;color:#9aa3ad;direction:rtl">' +
     '<span style="flex:1;height:1px;background:#2a3038"></span>' +
@@ -2592,7 +2624,12 @@ function render(){
   if (stSec) {
     /* while STTOP is still empty the section keeps its reserved height; collapsing it first and
        filling it later is what moved the grid down under the reader */
-    if (STTOP.length) stSec.hidden = !!query || activeCat !== 'all';
+    /* the strip is a block inside a section: it opens on the section the reader is in, and it
+       hides when that section holds no offer at all rather than borrowing one from outside */
+    if (STTOP.length) {
+      const secHas = activeCat === 'all' || STTOP.some(x => x && x.c === activeCat);
+      stSec.hidden = !!query || !secHas;
+    }
   }
   /* the build tag lives in the console: a «v46» printed on the page reads as a bug to anyone
      who sees it, and it told the user nothing */
@@ -2616,6 +2653,7 @@ function render(){
   grid.innerHTML = cardsHTML(vis);
   /* the counter counts what is on the screen: a card the renderer drops is not "معروض" */
   drawnCards = grid.querySelectorAll('.card').length;
+  paintAccSec();
   const mw = document.getElementById('morewrap');
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
      cards on screen with what the query can still give, not with what is loaded */
@@ -2764,7 +2802,14 @@ function render(){
                492 rows, because the home screen's list is still what is in memory */
             : (function () {
                 const den = discOnly ? list.length : engineTotal;
-                return 'معروض ' + ar(drawnCards) + (morePossible && den ? ' من ' + money(den) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة');
+                /* the total is the engine's, fixed at the first page: pressing «عرض المزيد»
+                   adds cards and must not rewrite the number the reader already read. When the
+                   walk has read every slot, the rest of that total are rows the filter drops
+                   (covers and cases under a phone search): say so instead of promising a button
+                   that is no longer there */
+                const walked = engineWalked && den && drawnCards < den;
+                return 'معروض ' + ar(drawnCards) + (den ? ' من ' + money(den) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة') +
+                  (walked ? ' · الباقي مش نتايج مطابقة' : '');
               })()));
     /* a device word with no device in the range: say that plainly, and let the accessories the
        range does hold stay on the screen under the line instead of vanishing */
@@ -2863,6 +2908,12 @@ grid.addEventListener('click', e => {
   openProduct(b.dataset.id);
 });
 
+document.getElementById('accgrid').addEventListener('click', e => {
+  const bc = e.target.closest('.bchip');
+  if (bc) { e.preventDefault(); e.stopPropagation(); setBrand(bc.getAttribute('data-brand') === activeBrand ? null : bc.getAttribute('data-brand')); return; }
+  const b = e.target.closest('.card'); if (!b) return;
+  openProduct(b.dataset.id);
+});
 document.getElementById('meta').innerHTML =
   '<b>' + money(TOTAL) + '</b> عرض · <b>' + money(DATA.storeCount || 0) + '</b> متجر في الكتالوج · آخر تحديث ' + dateAr(DATA.updated);
 document.getElementById('footupd').textContent = dateAr(DATA.updated);
@@ -3325,8 +3376,10 @@ document.getElementById('loadmore').addEventListener('click', () => {
          filter are drawn. The walk has just read the last slot, so the drawn cards are the
          answer — state that, and let the end of the list say it is the end */
       if (engineLoaded >= Math.min(engineAll.length, 2000)) {
+        /* the last slot has been read. The total stays the engine's: rewriting it to the drawn
+           count turned «معروض 70 من 982» into «معروض 70 من 70» the moment the reader pressed
+           «عرض المزيد», and the number they had just read was suddenly wrong */
         engineWalked = true;
-        engineTotal = Math.max(engineItems.length, 1);
       }
       syncPlan(engineItems); render(); prefetchSlots(engineLoaded, engineLoaded + 60);
     };
@@ -3444,6 +3497,14 @@ function renderStoreTop(){
   sec.hidden = !!query || !STTOP.length;
   const cats = [];
   STTOP.forEach(x => { if (x.c && cats.indexOf(x.c) < 0) cats.push(x.c); });
+  /* the strip is a block inside a section, so it stays inside it: a grocery page may not
+     recommend a shop's strongest offer when that offer is underwear. The section wins over the
+     strip's own chips; with no section chosen the chips still work. It is read first, before
+     anything below uses it. */
+  const secCat = activeCat && activeCat !== 'all' ? activeCat : '';
+  const cat = secCat || sttopCat;
+  const catsEl = document.getElementById('sttopcats');
+  if (catsEl) catsEl.hidden = !!secCat;
   document.getElementById('sttopcats').innerHTML = ['all'].concat(cats).map(c =>
     '<button class="srt' + (c === sttopCat ? ' on' : '') + '" data-stcat="' + c + '">' +
     (c === 'all' ? 'كل المتاجر' : (CATNAME[c] || c)) + '</button>').join('');
@@ -3451,7 +3512,7 @@ function renderStoreTop(){
   /* from the first letter of the name or of any word in it, never from the middle: «zara»
      must not answer «Desi Bazar Agro» */
   const hit = (x) => !q || String(x.snN || '').indexOf(q) === 0 || (' ' + String(x.snW || '')).indexOf(' ' + q) >= 0;
-  const pick = STTOP.filter(x => (sttopCat === 'all' || x.c === sttopCat) && hit(x));
+  const pick = STTOP.filter(x => (cat === 'all' || x.c === cat) && hit(x));
   /* the strip promises one offer per store, so it must show one: two shop ids can share a
      display name, and the same product can sit in two shops' best offers. keep the first
      (stores-top.json already sorts by the strongest saving) and drop the rest */
@@ -3475,7 +3536,7 @@ function renderStoreTop(){
   if (q) {
     const seen = Object.create(null);
     list.forEach(x => { seen[x.s] = 1; });
-    tiles = STORES_ALL.filter(t => !seen[t.id] && (sttopCat === 'all' || t.c === sttopCat) && hit(t));
+    tiles = STORES_ALL.filter(t => !seen[t.id] && (cat === 'all' || t.c === cat) && hit(t));
   }
   const total = list.length + tiles.length;
   paintCountEl(document.getElementById('sttopcount'), ar(total) + ' متجر');
@@ -3488,7 +3549,12 @@ function renderStoreTop(){
                  list.slice(0, offersShown).map(x => cardHTML(sttopCard(x))).join('');
   revealImgs(sg, 4);
   const empty = !total;
-  const emp = document.getElementById('sttopempty'); if (emp) emp.hidden = !empty;
+  const emp = document.getElementById('sttopempty');
+  if (emp) {
+    emp.hidden = !empty;
+    if (empty) emp.innerHTML = (secCat ? 'مفيش عروض في ' + (CATNAME[secCat] || secCat) + ' دلوقتي' : 'مفيش متجر بالاسم ده') +
+      (q ? '<button type="button" id="sttopemptyclear">امسح البحث</button>' : '');
+  }
   sg.hidden = empty;
   document.getElementById('sttopmorewrap').hidden = empty || total <= sttopShown;
   const qx = document.getElementById('sttopqx'); if (qx) qx.classList.toggle('on', !!sttopQ);
@@ -3854,7 +3920,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1154"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1234"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
