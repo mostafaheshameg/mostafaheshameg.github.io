@@ -41,6 +41,7 @@ try {
   cdp.on = (m) => {
     if (m.sessionId !== sessionId) return;
     if (m.method === 'Network.requestWillBeSent') req.set(m.params.requestId, { url: m.params.request.url, t: m.params.timestamp });
+    else if (m.method === 'Network.responseReceived') { const r = req.get(m.params.requestId); if (r) r.type = m.params.type, r.mime = m.params.response.mimeType; }
     else if (m.method === 'Network.loadingFinished') { const r = req.get(m.params.requestId); if (r) done.push({ ...r, bytes: m.params.encodedDataLength }); }
     else if (m.method === 'Network.loadingFailed') { const r = req.get(m.params.requestId); if (r) done.push({ ...r, bytes: 0, failed: true }); }
   };
@@ -51,9 +52,12 @@ try {
   await sleep(12000);
   await cdp.send('Runtime.evaluate', { expression: `(()=>{const i=document.getElementById('q');if(i){i.value='ايفون';i.dispatchEvent(new Event('input',{bubbles:true}));}return 1})()`, returnByValue: true }, sessionId);
   await sleep(12000);
-  const by = {};
+  const by = {}, byType = {};
   let total = 0;
   for (const d of done) {
+    const ty = d.type || 'Other';
+    byType[ty] = byType[ty] || { n: 0, bytes: 0 };
+    byType[ty].n++; byType[ty].bytes += d.bytes;
     const u = new URL(d.url);
     let k = u.host + u.pathname.replace(/\/[^/]*$/, '/');
     if (u.host.includes('mostafaheshameg')) {
@@ -68,7 +72,11 @@ try {
   }
   console.log('cold visit to', URL_);
   console.log('requests:', done.length, '· bytes:', (total / 1048576).toFixed(2), 'MB');
-  Object.entries(by).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 12)
+  console.log('by type:');
+  Object.entries(byType).sort((a, b) => b[1].bytes - a[1].bytes)
+    .forEach(([k, v]) => console.log('  ' + k.padEnd(10) + String(v.n).padStart(5) + ' req  ' + (v.bytes / 1048576).toFixed(2) + ' MB  ' + (100 * v.bytes / total).toFixed(0) + '%'));
+  console.log('by folder:');
+  Object.entries(by).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 8)
     .forEach(([k, v]) => console.log('  ' + k.padEnd(38) + String(v.n).padStart(5) + ' req  ' + (v.bytes / 1048576).toFixed(2) + ' MB'));
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
 } finally {
