@@ -238,6 +238,35 @@ const DEDUPE_STATS = {};
      `if (DUPES[it.id]) continue`): the file must describe the build that ships it. */
   fs.writeFileSync(path.join(UP, 'dupes.json'), JSON.stringify(DUPES_OUT));
 })();
+/* «أطفال» is a section for children's products, not a copy of a shop's own filing. A shop
+   that files its whole catalogue under kids put a 34-inch Xiaomi gaming monitor, a Lenovo
+   Legion keyboard and a men's jacket in there. High precision, not coverage: a row stays in
+   kids only when its own title says child (طفل · بيبي · baby · kids · junior · مدرسة · رضاعة ·
+   عربة أطفال) and says nothing adult (رجالي · نسائي · حريمي · men's · women's), or when the
+   shop itself is a children's shop (four rows in five are kids). Everything else goes back to
+   the section the shop files most of its other rows under. */
+const KIDS_SIG=/(طفل|اطفال|أطفال|بيبي|بيبى|رضاع|عربيه اطفال|عربة أطفال|مدرسه|مدرسة|حضانه|حضانة|baby|kids?|junior|children|toddler|infant|newborn)/i;
+const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حريمى|men'?s|women'?s|ladies|lady|gentlemen)/i;
+(function kidsStrict(){
+  const prof=new Map();
+  for(const d of deals){ const s=String(d.s||''); let o=prof.get(s);
+    if(!o){o={total:0,kids:0,cat:Object.create(null)};prof.set(s,o);} o.total++;
+    const c=String(d.c||''); o.cat[c]=(o.cat[c]||0)+1; if(c==='kids')o.kids++; }
+  let kept=0,moved=0,allKidsStores=0;
+  for(const d of deals){
+    if(String(d.c||'')!=='kids')continue;
+    const st=prof.get(String(d.s||''));
+    const shopIsKids = !!(st && st.total && st.kids/st.total>=0.8);
+    if(shopIsKids && !allKidsStores)allKidsStores=1;
+    const t=String(d.t||'');
+    const sig=KIDS_SIG.test(t), adult=ADULT_SIG.test(t);
+    if((sig&&!adult)||(shopIsKids&&!adult)){kept++;continue;}
+    let best='other',bn=0;
+    if(st) for(const k in st.cat){ if(k==='kids'||k===best&&false)continue; if(st.cat[k]>bn){bn=st.cat[k];best=k;} }
+    d.c=best; moved++;
+  }
+  console.log('kids strict: kept '+kept+' · moved out '+moved);
+})();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
 const slotIds=[],slotStore=[],slotMap=new Map();
 try{fs.readFileSync(SLOT_FILE,'utf8').split('\n').forEach(line=>{if(!line)return;const t=line.indexOf('\t');const id=t<0?line:line.slice(0,t);let st=t<0?'':line.slice(t+1);if(CANON[st])st=CANON[st];slotMap.set(id,slotIds.length);slotIds.push(id);slotStore.push(st);});}catch(e){}

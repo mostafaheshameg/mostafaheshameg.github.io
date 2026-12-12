@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1622">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1634">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1622">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1634">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -758,7 +758,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1622"></script>
+<script src="search.js?v=20261212e1634"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2927,9 +2927,14 @@ function render(){
                    walk has read every slot, the rest of that total are rows the filter drops
                    (covers and cases under a phone search): say so instead of promising a button
                    that is no longer there */
-                const walked = engineWalked && den && drawnCards < den;
-                return 'معروض ' + ar(drawnCards) + (den ? ' من ' + money(den) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة') +
-                  (walked ? ' · الباقي مش نتايج مطابقة' : '');
+                /* no label explaining what the rest of the number was: the denominator is
+                   the grid's own reachable count, so a line that promises more than the grid
+                   can draw never gets drawn in the first place */
+                /* the denominator must be reachable: when the walk has read every slot and a
+                   few ids had no row to draw, the grid's own count is the honest number —
+                   promising a page the button can no longer fetch is the counter lying */
+                const denOk = (engineWalked && den && drawnCards < den) ? drawnCards : den;
+                return 'معروض ' + ar(drawnCards) + (denOk ? ' من ' + money(denOk) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة');
               })()));
     /* a split result states the devices on the screen and the section's own total, never a
        denominator that adds covers to phones */
@@ -4044,7 +4049,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1622"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1634"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

@@ -411,6 +411,38 @@ async function walkCheck(cdp, opts) {
     }
     console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
     if (wb.presses < 1) abort('فلتر الماركة — «عرض المزيد» مااشتغلش ولا مرة');
+    /* the children's section, read from the screen the reader taps */
+const KID_ELECTRONICS = /(شاشه|شاشة|تلفزيون|تليفزيون|لابتوب|لاب توب|لابتب|موبايل|هاتف|تابلت|كاميرا|بلايستيشن|بلاي ستيشن|monitor|television|\btv\b|laptop|notebook|smartphone|tablet|camera|playstation|keyboard|كيبورد|لوحة مفاتيح)/i;
+const KID_ADULT = /(رجالي|رجالى|نسائي|نسائى|حريمي|حريمى|men'?s|women'?s|ladies)/i;
+    const kidTitles = await kidsCheck(cdp);
+    const kidBad = kidTitles.filter((t) => KID_ELECTRONICS.test(t) || KID_ADULT.test(t));
+    if (kidTitles.length < 20) abort('أطفال — القسم رجّع ' + kidTitles.length + ' عنوان بس');
+    if (kidBad.length) abort('أطفال — ' + kidBad.length + ' من ' + kidTitles.length + ' منتج مش بتاع أطفال: «' + kidBad[0] + '»');
+    console.log('  أطفال: ' + kidTitles.length + ' عنوان اتقروا · ' + kidBad.length + ' غريب');
+
+
+/* ---------- kids is a children's section, not a copy of a shop's filing ----------
+ * «أطفال» held a 34-inch gaming monitor, a Lenovo Legion keyboard and a men's jacket because
+ * the section inherited the shop's own category. Fifty random titles are read from the section
+ * itself: one electronic device or one adult garment in them fails the round. */
+async function kidsCheck(cdp) {
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  await cdp.send('Runtime.enable', {}, sessionId);
+  await cdp.send('Page.enable', {}, sessionId);
+  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cat=kids' }, sessionId);
+  let titles = [];
+  for (let i = 0; i < 40; i++) {
+    await sleep(500);
+    const r = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.querySelectorAll('#grid .card:not(.sk) .ctitle')].slice(0,50).map(e=>e.textContent.trim()))()", returnByValue: true }, sessionId);
+    const t = (r.result && r.result.value) || [];
+    if (t.length >= 20 && t.join('|') === titles.join('|')) { titles = t; break; }
+    titles = t;
+  }
+  try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+  return titles;
+}
+
     /* the brand's own count is 218: a walk that stops at 70 is the defect this check exists for */
     const wbLast = wb.states[wb.states.length - 1];
     if (!(wbLast.cards >= 200)) abort('فلتر الماركة — الوقفة عند ' + wbLast.cards + ' كارت من 218: «' + wbLast.counter + '»');
