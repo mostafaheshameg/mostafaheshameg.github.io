@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e2020">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e2034">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e2020">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e2034">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -764,7 +764,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e2020"></script>
+<script src="search.js?v=20261212e2034"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -912,7 +912,10 @@ function storeFromUrl(){
   if (!id) { try { id = (new URLSearchParams(location.search).get('store') || '').trim(); } catch (e) {} }
   /* a shop the catalogue renamed still answers to its old name: «kenzae» was «kanzae» until
      today, and every link shared before the rename has to keep landing on the shop */
-  if (id && STORE_ALIAS[id]) id = STORE_ALIAS[id];
+  /* the alias file is loaded by the catalogue loader, which has its own scope: the map has to
+     be read off window or «kenzae» stays a missing shop while the map sits right there */
+  const AL = (typeof STORE_ALIAS !== 'undefined' && STORE_ALIAS) || window.STORE_ALIAS || null;
+  if (id && AL && AL[id]) id = AL[id];
   return id;
 }
 let STORE_ALIAS = Object.create(null);
@@ -4161,15 +4164,28 @@ const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.gi
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e2020"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e2034"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
      every bookkeeping map the pipeline keeps: 2.3 MB decoded across the manifest and the feed,
      of which the page reads two keys. The lite files carry those two and fall back to the full
      ones if they are ever missing. */
-  const pick = (lite, full) => fetch(catV(lite), {cache: 'default'}).then(r => r.ok ? r.json() : null)
-    .then(d => d || fetch(catV(full), {cache: 'default'}).then(r => r.ok ? r.json() : null));
+  /* a failed CDN request used to leave a blank screen (2 of 8 fresh loads on the first CDN
+     round). Each file now gets: the CDN with one retry after a short wait and a 9 s cap, then
+     the same file from this site's own chunks/ (same data commit: the pin is the commit the
+     site tree was built from), and only then the retry button. */
+  const getJ = (u, withTimeout) => {
+    const c = window.AbortController ? new AbortController() : null;
+    const t = c ? setTimeout(() => { try { c.abort(); } catch (e) {} }, 9000) : 0;
+    return fetch(catV(u), {cache: 'default', signal: c ? c.signal : undefined})
+      .then(r => { clearTimeout(t); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })
+      .catch(err => { clearTimeout(t); throw err; });
+  };
+  const viaCdn = u => getJ(u).catch(err => { console.error('catalogue CDN try 1', err); return new Promise(ok => setTimeout(ok, 700)).then(() => getJ(u)); });
+  const fromOrigin = u => { const rel = u.indexOf(DATA_CDN) === 0 ? 'chunks/' + u.slice(DATA_CDN.length) : u; return getJ(rel); };
+  const get = u => (u.indexOf(DATA_CDN) === 0 ? viaCdn(u).catch(err => { console.error('catalogue CDN failed, using own copy', err); window.__lqFellBack = true; return fromOrigin(u); }) : getJ(u));
+  const pick = (lite, full) => get(lite).catch(() => get(full));
   return Promise.all([
     pick(CATBASE + 'manifest-lite.json', CATBASE + 'manifest.json'),
     pick('feed-lite.json', 'feed.json'),
@@ -4178,6 +4194,7 @@ function loadCatalogue(){
     fetch(catV('store_alias.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(([man, feed, cheap, dupes, aliasMap]) => {
     STORE_ALIAS = aliasMap || Object.create(null);
+    try { window.STORE_ALIAS = STORE_ALIAS; } catch (e) {}
     if (!man || !feed) throw new Error('catalogue unavailable');
     DUPES = dupes || {};
     DATA.cats = man.cats || [];
@@ -4214,13 +4231,22 @@ function whenIdle(fn){
 /* the engine reads its own index files, never the manifest: start it before the shell so a
    typed query does not wait behind a download it does not use */
 try { engineBoot(); } catch (e) {}
-loadCatalogue().catch(err => {
+function catalogueFailed(err){
   const g = document.getElementById('grid');
   if (g) g.innerHTML = '';
   const e = document.getElementById('empty');
-  if (e) { e.hidden = false; e.textContent = 'مش قادر أحمّل الكتالوج دلوقتي — جرّب تحديث الصفحة'; }
+  if (e) {
+    e.hidden = false;
+    e.innerHTML = '<div id="catfail">مش قادر أحمّل الكتالوج دلوقتي. اتأكد من النت وجرّب تاني.<br><button type="button" id="catretry" style="margin-top:10px;padding:10px 22px;border-radius:12px;border:0;background:#111;color:#fff;font:inherit;cursor:pointer">حاول تاني</button></div>';
+    const bt = document.getElementById('catretry');
+    if (bt) bt.addEventListener('click', () => {
+      bt.disabled = true; bt.textContent = 'بحمّل…';
+      loadCatalogue().then(() => { try { e.hidden = true; e.textContent = ''; } catch (x) {} }).catch(catalogueFailed);
+    });
+  }
   console.error(err);
-});
+}
+loadCatalogue().catch(catalogueFailed);
 
 /* ---- «نسّق لي طقم» screen ---- */
 const fitEl = document.getElementById('fit');

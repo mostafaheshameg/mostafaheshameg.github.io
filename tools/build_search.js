@@ -81,6 +81,8 @@ const CANON={'dream2':'dream2000'};
    rows whose titles never say «vape». canvae is a byte-for-byte copy of ecadra's 7,042 handles —
    a mirror, not a second shop. */
 const STORE_BLOCK = new Set(['elclan', 'canvae']);
+/* listings held out until their link and price are confirmed (hayati: data 185, link opens another book at 150) */
+const ITEM_BLOCK = new Set(['sh41a945ee']);
 let STORE_BLOCKED = 0;
 let PRICE_CRAZY = 0;   /* 4,294,967,295 piastres is a uint32 overflow, not a price */
 /* name-level category corrections, applied to every row that enters the build: a shop that
@@ -134,7 +136,7 @@ stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
      the alias is applied here and slots, card pages and counts all speak the same id. */
   /* a row under five pounds is a broken price, not a product: «تحت 1500» filled its first page
      with 0 and 1 pound rows. They never reach the index. */
-  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(!(Number(r&&r.p)>=5)) return; if(Number(r&&r.p)>5000000){ PRICE_CRAZY++; return; } if(r&&STORE_BLOCK.has(String(r.s||''))){ STORE_BLOCKED++; return; } if(isAdult(r)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
+  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(!(Number(r&&r.p)>=5)) return; if(Number(r&&r.p)>5000000){ PRICE_CRAZY++; return; } if(r&&STORE_BLOCK.has(String(r.s||''))){ STORE_BLOCKED++; return; } if(r&&ITEM_BLOCK.has(r.id)) return; if(isAdult(r)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
