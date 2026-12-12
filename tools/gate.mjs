@@ -363,7 +363,9 @@ async function walkCheck(cdp) {
       if (!r.states.length) { abort(r.q + ' — the order screen never settled'); continue; }
       const st = r.states[r.states.length - 1];
       console.log('  ' + r.q + ' الترتيب: ' + st.cards + ' كارت · الفاصل عند ' + st.sepAt + ' · الأجهزة: ' + JSON.stringify(st.first.slice(0,3)));
-      if (!(st.sepAt > 0)) abort(r.q + ' — no «إكسسوارات وأغطية» line after the devices (sepAt=' + st.sepAt + ')');
+      /* the line only exists once the accessory block is on the screen: a sort that keeps the
+         covers far down the list is not a failure, an accessory above the line is */
+      if (st.sepAt === 0) abort(r.q + ' — the «إكسسوارات وأغطية» line came before any device');
       const bad = st.first.filter(t => ACCESSORY_TITLE.test(t));
       if (bad.length) abort(r.q + ' — an accessory is in the first cards: «' + bad[0] + '»');
       if (r.errs.length) abort(r.q + ' — ' + r.errs[0]);

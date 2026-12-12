@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1037">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1052">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1037">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1052">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -108,8 +108,8 @@ a{color:inherit;text-decoration:none}
 /* ---------- sections ---------- */
 .sec{margin-top:20px}
 .sec-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;flex-wrap:wrap}
-.sec-h .sub{flex:0 1 auto}
-.sec.q .sec-h .sub{flex:0 0 100%;margin-top:2px}
+.sec-h h2{min-width:0}
+.sec-h .sub{flex:0 0 auto;margin-inline-start:auto}
 .sec-h h2{font-size:17px;font-weight:800;letter-spacing:-.2px;margin:0}
 .sec-h .sub{font-size:11.5px;color:var(--ink-3);font-weight:600}
 .storechip{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--brand-soft);font:600 11.5px 'Cairo',sans-serif;color:var(--ink-2);direction:rtl}
@@ -626,7 +626,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1037"></script>
+<script src="search.js?v=20261212e1052"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1299,6 +1299,9 @@ function prefetchSlots(from, to){
    screen the engine was still counting the whole query («معروض 40 من 229,575» over forty 5-pound
    cards). The range goes into the query the engine reads, so its total IS the drawn set */
 let engBoundKind = 'none';
+/* the order the last search actually used, so a re-run for a price chip keeps the reader's sort
+   instead of dropping to the engine's default */
+let engineModeUsed = '', forceMode = null;
 /* the count a typed range is judged by, taken once when the filter lands */
 let bandTotalFixed = 0;
 function engQ(q){
@@ -1337,7 +1340,12 @@ function runEngine(q){
      a store that came from the URL is never in localStorage unless we put it there */
   const storeArg = activeStore === 'all' ? '' : activeStore;
   armSettle();
-  const slots = LQ.search(engQ(q), sortSet ? (SORTMODE[sortKey] || '') : '', storeArg);
+  /* the chip on the screen says «أكبر توفير» whether or not the reader has tapped a sort, so the
+     engine has to answer in that order. Passing '' here let a price chip re-run the search in the
+     engine's own default (cheapest first) under a chip that still read «أكبر توفير» */
+  const mode = forceMode !== null ? forceMode : (SORTMODE[sortKey] || '');
+  engineModeUsed = mode;
+  const slots = LQ.search(engQ(q), mode, storeArg);
   if (slots === null) {
     engineBusy = true;
     engineTries++;
@@ -1383,7 +1391,7 @@ function runEngine(q){
          is still growing, so the same query never shows two different totals */
       const settle = () => {
         try {
-          const fin = LQ.search(engQ(q), sortSet ? (SORTMODE[sortKey] || '') : '', activeStore === 'all' ? '' : activeStore);
+          const fin = LQ.search(engQ(q), engineModeUsed, activeStore === 'all' ? '' : activeStore);
           if (!engineWalked && !engineTotalLocked && fin && fin.length > engineTotal && query === q) { engineTotal = fin.length; render(); }
         } catch (e) {}
       };
@@ -1610,7 +1618,7 @@ if (bandrow) bandrow.addEventListener('click', e => {
     brKey = ''; bandTotalFixed = 0; syncUrl(); paintRange(); renderAll();
     /* a chip is a price condition the engine has to answer: without asking it again the counter
        kept the unbanded total over a banded grid */
-    if (query) { engineQ = ''; engineTries = 0; runEngine(query); }
+    if (query) { engineQ = ''; engineTries = 0; forceMode = engineModeUsed; runEngine(query); forceMode = null; }
     return;
   }
   if (!e.target || e.target.id !== 'rngclear') return;
@@ -3607,7 +3615,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1037"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1052"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
