@@ -11,7 +11,7 @@ they are regenerated with every publish, so their content is current.
 
 usage: python3 tools/gen_best.py
 """
-import bisect, brotli, glob, html, json, math, os, re, statistics
+import bisect, brotli, glob, html, json, math, os, re, shutil, statistics
 from datetime import datetime
 
 ROOT = 'apps/laqta'
@@ -365,6 +365,16 @@ for pid, d in prods.items():
                              ld=json.dumps(ld, ensure_ascii=False)))
     prod_written += 1
     prod_ids.append(pid)
+# a product that fell out of the lists keeps no page: an indexed page still showing yesterday's
+# price is a broken promise, worse than no page at all. Removed in the same round it leaves.
+keep = set(prod_ids)
+stale = []
+for d in os.listdir(PODIR):
+    full = os.path.join(PODIR, d)
+    if os.path.isdir(full) and d not in keep:
+        shutil.rmtree(full, ignore_errors=True)
+        stale.append(d)
+print('stale product pages removed', len(stale), '· kept', len(keep))
 missing = [pid for pid in prod_ids if not os.path.exists(os.path.join(PODIR, pid, 'index.html'))]
 if missing:
     raise SystemExit('product pages missing: %d (%s)' % (len(missing), missing[:3]))

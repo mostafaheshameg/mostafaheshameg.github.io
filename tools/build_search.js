@@ -478,11 +478,10 @@ function writeStoresTop(deals, nowMs){
 }
 
 if(process.argv.includes('--write')){
+  /* only this round's two dumps stay. They are build intermediates — nothing in the app reads
+     counts.search.match, and keeping the previous round's pair cost 22 MB of every deploy
+     upload, which is what pushed a Pages deploy past its ten minute timeout. */
   const keep=new Set(['match-'+tag+'.json','rows-'+tag+'.json']);
-  const prev=man.counts.search||{};
-  if(!prev.match){const old=fs.readdirSync(UP).filter(f=>/^match-\d+\w*\.json$/.test(f)).sort();if(old.length)keep.add(old[old.length-1]);}
-  if(!prev.rows){const old=fs.readdirSync(UP).filter(f=>/^rows-\d+\w*\.json$/.test(f)).sort();if(old.length)keep.add(old[old.length-1]);}
-  [prev.match,prev.rows].forEach(f=>{if(f)keep.add(f);});
   fs.readdirSync(UP).filter(f=>/^(match|rows)-\d+\w*\.json$/.test(f)&&!keep.has(f)).forEach(f=>fs.unlinkSync(UP+'/'+f));
   fs.writeFileSync(UP+`/match-${tag}.json`,mj);fs.writeFileSync(UP+`/rows-${tag}.json`,rj);
   const _cards = process.argv.includes('--nocards') ? null : buildCards(deals,slotOf,slotStore,nSlots);
