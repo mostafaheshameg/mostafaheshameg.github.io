@@ -726,8 +726,10 @@ function checkStoreParam(){
         const b = document.createElement('div');
         b.id = 'stMissing';
         b.textContent = 'المتجر ده مش موجود — بنعرض كل المتاجر';
-        b.setAttribute('style', 'position:fixed;left:0;right:0;top:0;z-index:90;background:#7f1d1d;color:#fff;padding:10px 14px;font:700 13px/1.5 system-ui,-apple-system,sans-serif;text-align:center;direction:rtl');
-        document.body.appendChild(b);
+        /* a fixed bar sat on top of the header and covered the search box: a normal block at the
+           top of the page pushes the content down instead of hiding it */
+        b.setAttribute('style', 'background:#7f1d1d;color:#fff;padding:10px 14px;font:700 13px/1.5 system-ui,-apple-system,sans-serif;text-align:center;direction:rtl');
+        document.body.insertBefore(b, document.body.firstChild);
         setTimeout(() => { try { b.remove(); } catch (e) {} }, 9000);
       }
     } catch (e) {}
