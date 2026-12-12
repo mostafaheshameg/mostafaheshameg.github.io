@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "mayya-v48-v202612121907";
+const VERSION = "mayya-v48-v202612121926";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "/auth.js?v=13", "/mh-extras.js?v=12", "/mh-notify.js?v=3", "/mh-admin.js", "../fonts/Readex_Pro-ar.woff2"];
 const RUNTIME = "mayya-rt-v39";
 

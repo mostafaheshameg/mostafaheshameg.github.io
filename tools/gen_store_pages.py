@@ -159,7 +159,9 @@ def main():
     # a link that used to work keeps working: an id the catalogue renamed still resolves
     for old, new in (('kenzae', 'kanzae'), ('kenzo', 'kenzz'), ('dream2', 'dream2000')):
         alias.setdefault(old, new)
-    with open(os.path.join(APP, 'store_alias.json'), 'w', encoding='utf-8') as fh:
+    # the app reads it from the catalogue folder (catV() prefixes chunks/): a file at the app
+    # root answered 404 and every renamed shop stayed «مش موجود»
+    with open(os.path.join(APP, 'chunks', 'store_alias.json'), 'w', encoding='utf-8') as fh:
         json.dump({k: v for k, v in alias.items() if k != v}, fh, ensure_ascii=False, separators=(',', ':'))
     items = sorted(((names.get(slug, slug), slug, counts[slug]) for slug in made_slugs), key=lambda t: t[0])
     li = ''.join('<li><a href="%s/store/%s/">%s</a> <span class="n">%d عرض</span></li>' % (SITE, esc(slug), esc(nm), n)

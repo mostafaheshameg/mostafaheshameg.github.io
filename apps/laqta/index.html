@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1907">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1926">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1907">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1926">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -764,7 +764,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1907"></script>
+<script src="search.js?v=20261212e1926"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -918,12 +918,14 @@ function storeFromUrl(){
 let STORE_ALIAS = Object.create(null);
 /* the row on screen is the top 24 shops, so it is the wrong list to check a link against:
    a real shop with 589 products is not in it. Ask the whole catalogue. */
+let STORE_MISSING = false;
 function showStoreMissing(id){
+  STORE_MISSING = true;
   const wrap = document.getElementById('grid');
   const empty = document.getElementById('empty');
   const gc = document.getElementById('gridcount');
   const mw = document.getElementById('morewrap');
-  if (gc) gc.textContent = 'المتجر مش موجود';
+  if (gc) { gc.textContent = ''; gc.hidden = true; }
   if (mw) mw.hidden = true;
   const box = document.getElementById('stMissingBox') || (() => {
     const b = document.createElement('div');
@@ -1454,7 +1456,14 @@ const ACCRE = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواح
 /* the split between a device and what sits under or around it: a «Tv Unit» and a «Duo Folio
    with Kickstand» both carry the type word, so the engine's own test keeps them as devices and
    the first screen answers «تلفزيون» with furniture */
-const ACCSPLIT = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|سكرين|ترابيزه|طاوله|رفوف|دولاب|مونت|ذراع|\barm\b|protector|case|cover|holder|stand|kickstand|folio|charger|cable|adapter|compatible|mount|bracket|tv unit|tv stand|table)/;
+/* an accessory word only counts as a word: «cable» inside «Cable-Knit» made a Polo sweater an
+   accessory, and «sleeve» inside «Long Sleeve» did the same to a Tommy Hilfiger tee. The
+   English side is bounded; the Arabic side is the reliable one, so it stays as it is. */
+const ACCSPLIT = /(جراب|كفر|كفرات|حامل|حوامل|شاحن|شواحن|كابل|كيبل|ستاند|قاعده|حامي|واقي|غطاء|حافظه|هيدفون|سماعه|سماعات|ميكروفون|مايك|ماوس|ريموت|محول|ادابتر|باور بانك|شنطه|كيس|فلتر|فلاتر|عدسه|عدسات|لمبه|لمبات|بطاريه|حمايه|مسند|ظرف|قطع غيار|قطعه غيار|سكرين|ترابيزه|طاوله|رفوف|دولاب|مونت|ذراع|\barm\b|\bprotector\b|\bcases?\b|\bcovers?\b|\bholders?\b|\bstand\b|\bkickstand\b|\bfolio\b|\bchargers?\b|\bcables?\b|\badapters?\b|\bcompatible\b|\bmounts?\b|\bbracket\b|\btv unit\b|\btv stand\b|\btable\b|\bsleeves?\b|\bstraps?\b)/;
+/* a garment is never an accessory, whatever word its title borrows: in أزياء the Arabic list
+   is the only one trusted, because the English words for parts of a garment are the same words
+   an accessory uses */
+const GARMENT = /(knit|sweater|jumper|cardigan|shirt|t-?shirt|tee|jeans|trouser|pants|dress|skirt|jacket|coat|hoodie|sweatshirt|blouse|polo|بنطلون|قميص|تيشيرت|فستان|جاكيت|بلوفر|سويت)/i;
 const DEVRE = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
 function normAr(x){ return String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); }
 /* a phone search must not answer with phone cases: drop accessory titles when the
@@ -1475,6 +1484,9 @@ const DEVW = /(لابتوب|لاب توب|لابتب|شاشه|تلفزيون|ت�
 function isAccTitle(t){
   const n = normAr(t).trim();
   if (!ACCSPLIT.test(n)) return false;
+  /* a garment is not an accessory: a fashion row keeps its English accessory words out of the
+     decision, and only the Arabic ones («جراب · كفر · شاحن · حزام · شنطة») can mark it */
+  if (activeCat === 'fashion' && GARMENT.test(n)) return false;
   const first = (n.split(/[^a-z0-9\u0600-\u06ff]+/).filter(Boolean)[0] || '');
   return !DEVW.test(first);
 }
@@ -2086,7 +2098,8 @@ function setBandsFromPrices(ps){
 }
 function minOf(id){ const s = CHEAP.stores && CHEAP.stores[id]; return (s && s.min) ? s.min : null; }
 function catMin(id){ const c = CHEAP.cats && CHEAP.cats[id]; return (c && c.min) ? c.min : null; }
-function renderAll(){ render(); if (view === 'cheap') renderCheap(); searchEndState(); }
+function renderAll(){
+  if (STORE_MISSING) { const g0 = document.getElementById('grid'); if (g0) g0.innerHTML = ''; const m0 = document.getElementById('morewrap'); if (m0) m0.hidden = true; return; } render(); if (view === 'cheap') renderCheap(); searchEndState(); }
 /* the section buttons belong to the home screen: during a search they point at nothing, and a
    button that only does nothing is worse than no button. This runs last so nothing re-shows them */
 let searchExhausted = false;
@@ -4143,7 +4156,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1907"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1926"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

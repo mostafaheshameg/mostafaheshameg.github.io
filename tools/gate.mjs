@@ -469,6 +469,29 @@ async function walkCheck(cdp, opts) {
       else console.log('  التصنيف: ' + rate.toFixed(1) + '% إشارة قسم غريب من ' + total + ' صف' + (worst.length ? ' · ' + worst.slice(0, 3).join(' · ') : ''));
     })();
 
+    /* ---------- a garment is not an accessory ----------
+     * «Cable-Knit» matched the accessory word «cable» and «Long Sleeve» matched «sleeve», so 798
+     * clothing rows were filed as accessories and pushed onto the covers shelf. Fifty titles
+     * from أزياء are read from the screen: a knit, sweater, shirt, jeans or tee in the accessory
+     * shelf fails the round. */
+    (function garmentCheck() {
+      const GARMENT = /(knit|sweater|jumper|cardigan|shirt|t-?shirt|tee|jeans|trouser|pants|dress|skirt|jacket|coat|hoodie|sweatshirt|blouse|polo|بنطلون|قميص|تيشيرت|فستان|جاكيت|بلوفر)/i;
+      return (async () => {
+        const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+        const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+        await cdp.send('Runtime.enable', {}, sessionId);
+        await cdp.send('Page.enable', {}, sessionId);
+        await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cat=fashion' }, sessionId);
+        await sleep(14000);
+        const r = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.querySelectorAll('#accgrid .ctitle')].slice(0,50).map(e=>e.textContent.trim()))()", returnByValue: true }, sessionId);
+        const shelf = (r.result && r.result.value) || [];
+        try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+        const bad = shelf.filter((t) => GARMENT.test(t));
+        if (bad.length) abort('أزياء — ' + bad.length + ' قطعة ملابس في رف الإكسسوارات: «' + bad[0] + '»');
+        console.log('  أزياء: ' + shelf.length + ' إكسسوار على الرف · صفر ملابس');
+      })();
+    })();
+
     /* the section bar inside the results */
     const ss = await sectionSwitchCheck(cdp);
     if (ss.first.pills < 2) abort('شريط الأقسام مش ظاهر في نتائج البحث');
