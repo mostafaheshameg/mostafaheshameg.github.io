@@ -10,6 +10,9 @@ const man=JSON.parse(fs.readFileSync(UP+'/manifest.json','utf8'));
    nothing to rebuild and the round finishes in a second. */
 function inputsPrint(){
   const parts = [];
+  /* the build's own code is an input too: a rule change must rebuild even when the feeds did
+     not move, or the round ships yesterday's index with today's rules in it. */
+  try { parts.push('code:' + require('crypto').createHash('sha1').update(fs.readFileSync(__filename)).digest('hex').slice(0, 12)); } catch (e) {}
   for (const f of fs.readdirSync(UP).sort()) {
     if (!/^(c-[a-z0-9-]+\.json|.*\.json\.br)$/.test(f)) continue;
     try { const st = fs.statSync(UP + '/' + f); parts.push(f + ':' + st.size + ':' + Math.round(st.mtimeMs)); } catch (e) {}
@@ -201,6 +204,8 @@ const match=Object.create(null);
    the page never settled. A row that repeats an offer (same shop, same price, same flattened
    title) is marked in dupes.json and never gets a slot. */
 const DUPES_OUT = Object.create(null);
+/* the one number the round reports and the gate checks: rows in, rows removed, rows left */
+const DEDUPE_STATS = {};
 (function(){
   /* the key is hashed, not kept: 350k title strings in a map is another 100 MB on a box that
      already killed this build twice. Two 26-bit halves make a 52-bit key, so a collision is not
@@ -211,19 +216,26 @@ const DUPES_OUT = Object.create(null);
     return h & 0x3ffffff;
   };
   const seen = new Set();
-  let cut = 0;
+  const before = deals.length;
+  let cut = 0, shortKept = 0;
   for (let i = deals.length - 1; i >= 0; i--) {
     const d = deals[i];
-    const k = String(d.s || '') + '|' + Math.round(Number(d.p) || 0) + '|' + normKeyJs(d.t);
+    const nt = normKeyJs(d.t);
+    /* a brand name is not a product title. «Guess» at 1920 sat twice in one shop with two
+       different product links, and folding them deleted a real offer: under three words a row
+       is never a dedupe candidate and stays exactly as the shop listed it. */
+    if (nt.split(' ').filter(Boolean).length < 3) { shortKept++; continue; }
+    const k = String(d.s || '') + '|' + Math.round(Number(d.p) || 0) + '|' + nt;
     const hk = h32(k, 2166136261) * 67108864 + h32(k, 7);
     if (seen.has(hk)) { DUPES_OUT[d.id] = 1; deals.splice(i, 1); cut++; continue; }
     seen.add(hk);
   }
-  console.log('duplicate offers folded at build:', cut);
-  try {
-    const prev = JSON.parse(fs.readFileSync(path.join(UP, 'dupes.json'), 'utf8'));
-    Object.keys(prev || {}).forEach(id => { if (!DUPES_OUT[id]) DUPES_OUT[id] = prev[id]; });
-  } catch (e) {}
+  DEDUPE_STATS.before = before; DEDUPE_STATS.removed = cut; DEDUPE_STATS.after = deals.length; DEDUPE_STATS.shortKept = shortKept;
+  /* one number, one place: this line is what the gate checks against before - after */
+  console.log('dedupe: before ' + before + ' · removed ' + cut + ' · after ' + deals.length + ' · titles under 3 words kept ' + shortKept);
+  /* written from this build only. The old file used to be merged forward, so a row restored by
+     a rule change stayed flagged as a duplicate and the page skipped it (index.html does
+     `if (DUPES[it.id]) continue`): the file must describe the build that ships it. */
   fs.writeFileSync(path.join(UP, 'dupes.json'), JSON.stringify(DUPES_OUT));
 })();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
@@ -625,6 +637,7 @@ if(process.argv.includes('--write')){
        page say 348,256 while the sections added up to 348,209 and 47 rows belonged to no
        section at all. The live list is the authority: stamp total from it. */
     man.total=deals.length;
+    man.counts.dedupe=DEDUPE_STATS;
     man.buildInputs=INPUTS;
     /* the per-store counts drive the catalogue's «X متجر» line, the stores sheet and the
        store-filtered counter, so they are counted from the same live rows in this pass: the

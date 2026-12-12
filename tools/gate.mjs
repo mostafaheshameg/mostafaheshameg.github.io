@@ -284,11 +284,9 @@ async function walkCheck(cdp, opts) {
   };
   /* a brand filter is the same path as a search, so it is walked the same way: the counter and
      the grid must agree at every step, and the button must not go away while cards are missing */
-  if (opts.brand) {
-    await sleep(2500);
-    await cdp.send('Runtime.evaluate', { expression: "(function(){const b=[...document.querySelectorAll('#grid .bchip')].find(x=>x.textContent.trim()===" + JSON.stringify(opts.brand) + "); if(b) b.click(); return !!b;})()" }, sessionId);
-    await sleep(1500);
-  }
+  /* the brand travels in the link (`?q=&brand=`), which is the path the app reads: clicking the
+     chip here toggled it OFF, and the walk then measured the plain query's device split */
+  if (opts.brand) await sleep(2500);
   const states = [await settle()];
   let presses = 0;
   for (let k = 0; k < 5; k++) {
@@ -404,9 +402,19 @@ async function walkCheck(cdp, opts) {
       const drawn = m ? counterNum(m[1]) : NaN;
       if (!isNaN(drawn) && drawn > 0 && st.cards !== drawn) abort('فلتر الماركة — العدّاد «' + st.counter + '» والكروت ' + st.cards);
       if (!st.btn && !isNaN(drawn) && st.cards < drawn) abort('فلتر الماركة — الزر اختفى وفي كروت ناقصة: «' + st.counter + '» / ' + st.cards);
+      /* the number the screen promises, wherever it sits on the line: «القسم فيه 218» is a
+         promise of 218 cards, and the button may not leave while 148 of them are missing */
+      const nums = (String(st.counter).match(/[0-9٠-٩][0-9٠-٩٬,]*/g) || []).map(counterNum).filter((x) => !isNaN(x));
+      const promised = nums.length ? Math.max.apply(null, nums) : NaN;
+      if (!st.btn && promised > st.cards && !/الباقي مش/.test(st.counter)) abort('فلتر الماركة — الزر اختفى والعدّاد يوعد بـ' + promised + ' والكروت ' + st.cards + ': «' + st.counter + '»');
+      if (/القسم فيه/.test(st.counter)) abort('فلتر الماركة — رجع مسار القسم المنفصل: «' + st.counter + '»');
     }
     console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
     if (wb.presses < 1) abort('فلتر الماركة — «عرض المزيد» مااشتغلش ولا مرة');
+    /* the brand's own count is 218: a walk that stops at 70 is the defect this check exists for */
+    const wbLast = wb.states[wb.states.length - 1];
+    if (!(wbLast.cards >= 200)) abort('فلتر الماركة — الوقفة عند ' + wbLast.cards + ' كارت من 218: «' + wbLast.counter + '»');
+    if (wbLast.btn) abort('فلتر الماركة — الزر لسه ظاهر بعد آخر صف: «' + wbLast.counter + '»');
     if (w.errs.length) abort('ايفون عرض المزيد — ' + w.errs[0]);
     if (!w.states.length) abort('ايفون عرض المزيد — the page never settled');
     const last = w.states[w.states.length - 1];
