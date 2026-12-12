@@ -1,0 +1,15 @@
+{
+  "name": "قارن الكيلو",
+  "short_name": "قارن الكيلو",
+  "description": "قارن سعر الكيلو أو اللتر بين عرضين واعرف أنهي أرخص بقد إيه.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f9f8",
+  "theme_color": "#0f766e",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
