@@ -383,39 +383,51 @@ function buildCards(deals, slotOf, slotStore, nRows) {
   // list order, so adding a product only touches that store's last page
   const seen = Object.create(null);
   const pageOf = new Int32Array(nRows), posOf = new Uint8Array(nRows);
-  const pages = Object.create(null);
+  /* the last slot each store owns: once it is filled, that store's pages can be written and
+     dropped. Holding all 2,555 pages at once is what pushed the build past the box's memory
+     (925 MB) and got it killed twice — one shop at a time is a few hundred kilobytes. */
+  const storeEnd = Object.create(null);
   for (let s = 0; s < nRows; s++) {
     const st = slotStore[s] || '';
     const n = seen[st] = seen[st] || 0;
     pageOf[s] = (n / CARD_PAGE) | 0;
     posOf[s] = n % CARD_PAGE;
     seen[st] = n + 1;
-    const key = st + '-' + pageOf[s];
-    if (!pages[key]) pages[key] = new Array(CARD_PAGE).fill(null);
+    storeEnd[st] = s;
   }
-  /* the cards a store really publishes: a page holds a null for every slot no live row owns,
-     so a count taken from the slots overstates what the shop can show */
+  const pages = Object.create(null);
   const cardCount = Object.create(null);
-  deals.forEach((d, i) => {
-    const s = slotOf[i], st = slotStore[s] || '', key = st + '-' + pageOf[s];
-    pages[key][posOf[s]] = cardRecord(d);
-    cardCount[st] = (cardCount[st] || 0) + 1;
-  });
   const keep = new Set();
   let wrote = 0, same = 0, bytes = 0, changedBytes = 0;
-  for (const key in pages) {
+  const writePage = (key, arr) => {
     const name = 'cp-' + key + '.json';
-    const body = JSON.stringify(pages[key]);
+    const body = JSON.stringify(arr);
     keep.add(name);
     bytes += Buffer.byteLength(body);
     const fp = path.join(dir, name);
     let old = null;
     try { old = fs.readFileSync(fp, 'utf8'); } catch (e) { old = null; }
-    if (old === body) { same++; continue; }
+    if (old === body) { same++; return; }
     fs.writeFileSync(fp, body);
     wrote++;
     changedBytes += Buffer.byteLength(body);
-  }
+  };
+  const flushStore = (st) => {
+    const ps = pages[st]; if (!ps) return;
+    for (const k in ps) writePage(k, ps[k]);
+    delete pages[st];
+  };
+  /* the cards a store really publishes: a page holds a null for every slot no live row owns,
+     so a count taken from the slots overstates what the shop can show */
+  deals.forEach((d, i) => {
+    const s = slotOf[i], st = slotStore[s] || '', key = st + '-' + pageOf[s];
+    const ps = pages[st] = pages[st] || Object.create(null);
+    if (!ps[key]) ps[key] = new Array(CARD_PAGE).fill(null);
+    ps[key][posOf[s]] = cardRecord(d);
+    cardCount[st] = (cardCount[st] || 0) + 1;
+    if (s === storeEnd[st]) flushStore(st);
+  });
+  for (const st in pages) flushStore(st);
   let gone = 0;
   fs.readdirSync(dir).filter(f => /^cp-.+\.json$/.test(f) && !keep.has(f)).forEach(f => {
     fs.unlinkSync(path.join(dir, f));

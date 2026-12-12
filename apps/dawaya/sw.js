@@ -1,5 +1,5 @@
 /* Dawaya shell - offline first. Bump VERSION on every deploy. */
-const VERSION = "dawaya-v9-v202612121405";
+const VERSION = "dawaya-v9-v202612121411";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "/auth.js?v=13", "../fonts/Alexandria-ar.woff2"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => Promise.allSettled(SHELL.map((f) => c.add(f)))).catch(() => {}).then(() => self.skipWaiting()));
