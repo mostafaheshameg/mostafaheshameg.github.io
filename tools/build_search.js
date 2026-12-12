@@ -66,9 +66,10 @@ function catFix(r){ if(!r||!r.t)return r; const t=String(r.t); for(const x of CA
    opens in a home in Egypt: «Black Leather Bondage Adult Sexy Toys BDSM» was filed under
    أطفال, and that is not a category mistake, it is the thing that gets an app pulled. The
    row is dropped from the index, the cards, the store pages and the strip — not moved. */
-const ADULT = /(bondage|bdsm|\bsex ?toys?\b|\bsextoy|adult ?toys?\b|\bvibrator|\bdildo\b|\berotic|\bfetish\b|\banal\b|\bpenis\b|\bvagina\b|masturbat|cock ?ring|\blingerie\b|لانجيري|عطر جنسي|عطور جنسيه|العاب جنسيه|لعبه جنسيه|منشط جنسي|مثير جنسي|ملابس جنسيه|شهوان)/i;
+const ADULT = /(bondage|bdsm|\bsex ?toys?\b|\bsextoy|sex ?aids?\b|adult ?toys?\b|adult ?sexy|\bvibrator|\bdildo\b|\berotic|\bfetish\b|\bkink\b|strap[- ]?on|\bhandcuffs?\b|\bwhips?\b|\banal\b|\bpenis\b|\bvagina\b|masturbat|cock ?ring|عطر جنسي|عطور جنسيه|العاب جنسيه|لعبه جنسيه|منشط جنسي|مثير جنسي|ملابس جنسيه|شهوان|كلبشه جنسيه)/i;
 let ADULT_BLOCKED = 0;
-function isAdult(t){ if (!t) return false; const v = String(t); if (!ADULT.test(v)) return false; ADULT_BLOCKED++; return true; }
+const ADULT_IDS = new Set();
+function isAdult(r){ if (!r || !r.t) return false; if (!ADULT.test(String(r.t))) return false; ADULT_BLOCKED++; if (r.id) ADULT_IDS.add(String(r.id)); return true; }
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
@@ -82,7 +83,7 @@ stores.forEach(s=>(man.counts.storeDiscShards[s]||[]).forEach(n=>{
      the alias is applied here and slots, card pages and counts all speak the same id. */
   /* a row under five pounds is a broken price, not a product: «تحت 1500» filled its first page
      with 0 and 1 pound rows. They never reach the index. */
-  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(!(Number(r&&r.p)>=5)) return; if(isAdult(r&&r.t)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
+  readShard(n).forEach(r=>{ if(r&&(r.av===0||r.av===false)) return; if(!(Number(r&&r.p)>=5)) return; if(isAdult(r)) return; if(r&&CANON[r.s]) r.s=CANON[r.s]; deals.push(catFix(r)); });
 }));
 // every product the catalogue shows has to be findable: the discount shards hold only rows
 // with a real discount (o > p), so a store page could list a product that search answered
@@ -110,7 +111,7 @@ function storeNameFromHost(h){
     if(!(Number(r.p)>=5))return;   /* a broken price, not a product */
     const v=Date.parse(r.v||'');
     if(isFinite(v)&&(nowMs-v)/86400000>STALE_DAYS)return;
-    if(isAdult(r&&r.t)) return; have.add(r.id);deals.push(catFix(r));plainAdded++;
+    if(isAdult(r)) return; have.add(r.id);deals.push(catFix(r));plainAdded++;
   });
 });
 console.log('plain rows added',plainAdded);
@@ -490,7 +491,7 @@ function writeStoresTop(deals, nowMs){
   let same = false;
   try { same = fs.readFileSync(out, 'utf8') === txt; } catch (e) { same = false; }
   if (!same) fs.writeFileSync(out, txt);
-  console.log('adult rows blocked:', ADULT_BLOCKED);
+  console.log('adult rows blocked:', ADULT_BLOCKED, 'unique ids:', ADULT_IDS.size);
   console.log('stores-top', items.length, 'stores;', body.changed, 'new since the last build;',
               same ? 'file unchanged' : 'file rewritten', '->', out);
   return body;
@@ -645,7 +646,7 @@ if(process.argv.includes('--write')){
     /* total is what the chunk files hold, recomputed from the same pass: a round that removes or
        inserts rows moves it in the same breath, and any measurement taken on the manifest is
        then measuring the catalogue */
-    man.total = (man.chunks||[]).reduce(function(a,e){ return a + (e.n||0); }, 0);
+    man.total = (man.chunks||[]).reduce(function(a,e){ return a + (e.n||0); }, 0) - ADULT_IDS.size;
     man.counts.chunkRows = man.total;
     /* the stamp is the build's own clock, in Cairo time, so «آخر تحديث» is never a day old */
     const now=new Date(Date.now()+2*3600*1000).toISOString().slice(0,16);
