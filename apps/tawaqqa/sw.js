@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "tawaqqa-v187-v202612120413";
+const VERSION = "tawaqqa-v187-v202612120416";
 const RUNTIME = "tawaqqa-rt-v139";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png"];
 
