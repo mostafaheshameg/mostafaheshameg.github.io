@@ -11,7 +11,7 @@ they are regenerated with every publish, so their content is current.
 
 usage: python3 tools/gen_best.py
 """
-import brotli, glob, html, json, os, re, statistics
+import bisect, brotli, glob, html, json, math, os, re, statistics
 from datetime import datetime
 
 ROOT = 'apps/laqta'
@@ -165,6 +165,47 @@ pages = []
 prods = {}          # every product a /best/ page shows gets its own static page
 
 
+
+def spread_pick(cands, n=20):
+    """Twenty products from twenty price levels, not the twenty cheapest rows.
+
+    A section's cheapest rows are almost all the same price — every «أرخص ٢٠» page was twenty
+    rows at 130 or 320 or 50, which reads as a duplicated page to a search engine and as a
+    useless list to a reader. The price range is split into n bands (logarithmic: a section that
+    runs from 50 to 4,573 would otherwise put nineteen of its twenty bands in the empty tail)
+    and each band gives its own cheapest product.
+    """
+    if not cands:
+        return []
+    cands = sorted(cands, key=lambda x: x[0])
+    # the top of a section's price list is not a price level, it is a data error or a bulk lot:
+    # a phone at 5,856,850 or a grocery item at 385,000. The bands run to the 99th percentile.
+    if len(cands) > 200:
+        cands = cands[:max(20, int(len(cands) * 0.99))]
+    prices = [p for p, _ in cands]
+    lo, hi = prices[0], prices[-1]
+    out = []
+    if hi > lo:
+        a, b = math.log(lo), math.log(hi + 1.0)
+        for i in range(n):
+            left = math.exp(a + (b - a) * i / n)
+            right = math.exp(a + (b - a) * (i + 1) / n)
+            idx = bisect.bisect_left(prices, left)
+            if idx < len(cands) and (prices[idx] < right or i == n - 1):
+                if not out or cands[idx][1].get('id') != out[-1][1].get('id'):
+                    out.append(cands[idx])
+    # top up to n with the cheapest products that add a price the page does not already have
+    have_id = {r.get('id') for _, r in out}
+    have_p = {round(p, 2) for p, _ in out}
+    for p, r in cands:
+        if len(out) >= n:
+            break
+        if r.get('id') in have_id or round(p, 2) in have_p:
+            continue
+        out.append((p, r)); have_id.add(r.get('id')); have_p.add(round(p, 2))
+    out.sort(key=lambda x: x[0])
+    return out
+
 def write_page(cid, cname, slug, title, desc, items, price_html, other_slug, other_text):
     li, ld = [], []
     for i, (row, p, o, off) in enumerate(items, 1):
@@ -211,7 +252,7 @@ def price_deal(p, o, off):
 plan = []
 for cid, cname in cats:
     fl = floor.get(cid, 0)
-    cl = sorted([x for x in cheap[cid] if x[0] >= fl], key=lambda x: x[0])[:N]
+    cl = spread_pick([x for x in cheap[cid] if x[0] >= fl], N)
     if not cl:
         # nothing above the floor: take the dearest of what the section holds rather than the
         # five-pound parts the floor exists to keep out
@@ -328,6 +369,13 @@ missing = [pid for pid in prod_ids if not os.path.exists(os.path.join(PODIR, pid
 if missing:
     raise SystemExit('product pages missing: %d (%s)' % (len(missing), missing[:3]))
 print('product pages', prod_written)
+spread = {}
+for cid, cname, slug, kind, cl, dl in plan:
+    if kind == 'cheap' and cl:
+        spread[slug] = len({round(p, 2) for p, _ in cl})
+print('distinct prices per «أرخص» page:', ', '.join('%s:%d' % (k, v) for k, v in spread.items()))
+if spread and min(spread.values()) < 20:
+    print('WARNING: a «أرخص» page carries fewer than 20 different prices')
 
 os.makedirs(os.path.join(ROOT, 'sitemaps'), exist_ok=True)
 urls = ''.join('<url><loc>%s/best/%s/</loc><lastmod>%s</lastmod></url>' % (SITE, slug, stamp)
