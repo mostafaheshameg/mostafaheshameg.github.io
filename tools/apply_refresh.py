@@ -101,6 +101,7 @@ def merge(rows):
     return n
 
 touched_ids = set()
+found_ids = set()          # every id the catalogue already holds, for the insert check
 files_changed = 0
 # the chunks ship brotli-packed (c-*.json.br): a plain-only glob matched nothing and a whole
 # refresh round was written to dsc alone while the catalogue kept the old price
@@ -122,6 +123,9 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json')) + glob.glob(os.path.join
                     open(f, 'wb').write(brotli.compress(blob, quality=9, lgwin=24))
                 else:
                     open(f, 'w', encoding='utf-8').write(blob.decode('utf-8'))
+    for r in rows:
+        if isinstance(r, dict) and r.get('id'):
+            found_ids.add(r['id'])
     hit = sum(1 for r in rows if isinstance(r, dict) and r.get('id') in patch)
     if not hit:
         continue
@@ -136,6 +140,47 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json')) + glob.glob(os.path.join
                 open(f, 'w', encoding='utf-8').write(blob.decode('utf-8'))
     print('  %s rows %d changed %d' % (os.path.basename(f), hit, n))
 
+# a product that is new in the shop has to enter the catalogue, or a deals site gets narrower
+# every day. But a row carrying only an id and a price is not a product: it has no name to show,
+# no picture, no link to buy from. Those are counted and named, never inserted half-built.
+NEED = ('t', 'u', 's', 'img')
+new_ids = [i for i in patch if i not in found_ids]
+adds, thin = [], []
+for pid in new_ids:
+    r = patch[pid]
+    try:
+        price = float(r.get('p') or 0)
+    except Exception:
+        price = 0
+    if price > 0 and all(str(r.get(k) or '').strip() for k in NEED):
+        adds.append(r)
+    else:
+        thin.append(pid)
+print('new products: %d complete, %d new without details (not added)' % (len(adds), len(thin)))
+if thin:
+    print('  new without details:', ' '.join(sorted(thin)[:12]), '…' if len(thin) > 12 else '')
+by_cat = {}
+for r in adds:
+    by_cat.setdefault(str(r.get('c') or 'other'), []).append(r)
+for cat, rows_new in by_cat.items():
+    f = os.path.join(CH, 'c-%s-0.json.br' % cat)
+    existing = []
+    if os.path.exists(f):
+        existing = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
+    for r in rows_new:
+        r['c'] = cat
+        if r.get('o') is not None:
+            pc = newpct(r.get('o'), r.get('p'))
+            r['pct'] = pc if pc is not None else 0
+        if r.get('last_verified'):
+            r['v'] = r['last_verified']
+    existing.extend(rows_new)
+    if not DRY:
+        blob = json.dumps(existing, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        open(f, 'wb').write(brotli.compress(blob, quality=9, lgwin=24))
+    print('  added %d to %s' % (len(rows_new), os.path.basename(f)))
+    files_changed += 1
+
 dsc_changed = 0
 for f in sorted(glob.glob(os.path.join(DSC, '*.json.br'))):
     rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
@@ -149,6 +194,9 @@ for f in sorted(glob.glob(os.path.join(DSC, '*.json.br'))):
                 blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
                 with open(f, 'wb') as fh:
                     fh.write(brotli.compress(blob, quality=9, lgwin=24))
+    for r in rows:
+        if isinstance(r, dict) and r.get('id'):
+            found_ids.add(r['id'])
     hit = sum(1 for r in rows if isinstance(r, dict) and r.get('id') in patch)
     if not hit:
         continue
