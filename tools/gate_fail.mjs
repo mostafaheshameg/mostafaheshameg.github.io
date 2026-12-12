@@ -1,0 +1,47 @@
+import { spawn } from 'child_process';
+const server=spawn('python3',['-m','http.server','8981','--bind','127.0.0.1'],{cwd:'/home/sandbox/repo',stdio:'ignore'});
+const CDP=9521, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+class C{constructor(w){this.w=w;this.i=0;this.p=new Map();w.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&this.p.has(m.id)){const{res,rej}=this.p.get(m.id);this.p.delete(m.id);m.error?rej(new Error(m.error.message)):res(m.result);}});}
+ send(m,p={},s){const id=++this.i;const o={id,method:m,params:p};if(s)o.sessionId=s;this.w.send(JSON.stringify(o));return new Promise((res,rej)=>this.p.set(id,{res,rej}));}}
+let FAILS=[];const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)FAILS.push(m)};
+const chrome=spawn('google-chrome',['--headless=new','--disable-gpu','--no-sandbox','--no-first-run','--remote-debugging-port='+CDP,'--user-data-dir=/tmp/brl-'+process.pid,'about:blank'],{stdio:'ignore'});
+let ws;
+const R=async(c,s,ex)=>{const r=await c.send('Runtime.evaluate',{expression:ex,returnByValue:true,awaitPromise:true,timeout:120000},s);return r.exceptionDetails?('EXC '+(r.exceptionDetails.exception&&r.exceptionDetails.exception.description||r.exceptionDetails.text)):r.result.value;};
+try{
+ let u=null;for(let i=0;i<80&&!u;i++){try{u=(await (await fetch('http://127.0.0.1:'+CDP+'/json/version')).json()).webSocketDebuggerUrl;}catch(e){await sleep(250);}}
+ ws=new WebSocket(u); await new Promise((r,j)=>{ws.addEventListener('open',r);ws.addEventListener('error',()=>j(new Error('ws')));});
+ const c=new C(ws); const {targetId}=await c.send('Target.createTarget',{url:'about:blank'});
+ const {sessionId}=await c.send('Target.attachToTarget',{targetId,flatten:true});
+ await c.send('Runtime.enable',{},sessionId); await c.send('Page.enable',{},sessionId);
+ await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},sessionId);
+
+ await c.send('Fetch.enable',{patterns:[{urlPattern:'*'}]},sessionId);
+ let blockCdn=true, blockOrigin=false, hits={cdn:0,origin:0};
+ ws.addEventListener('message',async e=>{const m=JSON.parse(e.data);if(m.method==='Fetch.requestPaused'){const u=m.params.request.url;const isCdn=u.includes('cdn.jsdelivr.net');const isMan=/\/chunks\/manifest(-lite)?\.json/.test(u)&&!isCdn;
+   if(isCdn&&blockCdn){hits.cdn++;await c.send('Fetch.failRequest',{requestId:m.params.requestId,errorReason:'ConnectionRefused'},sessionId);}
+   else if(isMan&&blockOrigin){hits.origin++;await c.send('Fetch.failRequest',{requestId:m.params.requestId,errorReason:'ConnectionRefused'},sessionId);}
+   else await c.send('Fetch.continueRequest',{requestId:m.params.requestId},sessionId);}});
+ const S=`(()=>{const g=document.getElementById('gridcount');const e=document.getElementById('empty');return {cards:document.querySelectorAll('#grid .card:not(.skel)').length,counter:g?g.textContent.trim().slice(0,40):null,emptyVisible:!!(e&&!e.hidden),retry:!!document.getElementById('catretry'),fell:!!window.__lqFellBack}})()`;
+ const SEARCH=`(()=>{const i=document.querySelector('input[type=search],#q,input[type=text]');i.value='ايفون';i.dispatchEvent(new Event('input',{bubbles:true}));return !!i})()`;
+ const nav=async()=>{await c.send('Page.navigate',{url:'http://127.0.0.1:8981/apps/laqta/?cb='+Date.now()},sessionId);};
+ await nav(); await sleep(16000);
+ {const o=await R(c,sessionId,S);ok(o.cards>=30&&/496|\d/.test(o.counter)&&o.fell,'CDN blocked: own copy draws cards+counter '+JSON.stringify(o));}
+ await R(c,sessionId,SEARCH); await sleep(5000);
+ {const o=await R(c,sessionId,S);ok(o.cards>=1&&/معروض/.test(o.counter),'CDN blocked: search answers '+JSON.stringify(o));}
+ blockOrigin=true; await nav(); await sleep(24000);
+ {const o=await R(c,sessionId,S);ok(o.retry&&o.emptyVisible,'both blocked: message + retry button '+JSON.stringify(o));}
+ blockCdn=false; blockOrigin=false;
+ await R(c,sessionId,`document.getElementById('catretry').click()`); await sleep(9000);
+ {const o=await R(c,sessionId,S);ok(o.cards>=30&&!o.retry&&/معروض/.test(o.counter),'retry button restores cards+counter '+JSON.stringify(o));}
+ await R(c,sessionId,SEARCH); await sleep(5000);
+ {const o=await R(c,sessionId,S);ok(o.cards>=1&&/معروض/.test(o.counter),'after retry: fresh search works '+JSON.stringify(o));}
+
+ {const crypto=await import('crypto');const fs=await import('fs');
+  const pin=/DATA_CDN\s*=\s*'([^']+)'/.exec(fs.readFileSync('/home/sandbox/repo/apps/laqta/index.html','utf8'))[1];
+  for(const f of ['manifest.json','idx.json','mp/rows.bin','mp/pmap.json','store_alias.json','cheap.json']){
+    const loc=crypto.createHash('md5').update(fs.readFileSync('/home/sandbox/repo/apps/laqta/chunks/'+f)).digest('hex');
+    let rem='none';try{const r=await fetch(pin+f);if(r.ok)rem=crypto.createHash('md5').update(Buffer.from(await r.arrayBuffer())).digest('hex');}catch(e){}
+    ok(loc===rem,'same data version on pin and own copy: '+f);}
+ }
+ if(FAILS.length){console.log('GATE_FAIL failed: '+FAILS.length);process.exitCode=1;}else{console.log('gate_fail OK');}
+}catch(e){console.log('ERR',e.message);process.exitCode=1;}finally{try{server.kill('SIGKILL');}catch(e){} try{ws&&ws.close();}catch(e){} try{chrome.kill('SIGKILL');}catch(e){}}

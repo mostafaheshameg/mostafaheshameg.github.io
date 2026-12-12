@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e2034">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e2128">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e2034">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e2128">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -764,7 +764,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e2034"></script>
+<script src="search.js?v=20261212e2128"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -914,8 +914,14 @@ function storeFromUrl(){
      today, and every link shared before the rename has to keep landing on the shop */
   /* the alias file is loaded by the catalogue loader, which has its own scope: the map has to
      be read off window or «kenzae» stays a missing shop while the map sits right there */
-  const AL = (typeof STORE_ALIAS !== 'undefined' && STORE_ALIAS) || window.STORE_ALIAS || null;
-  if (id && AL && AL[id]) id = AL[id];
+  /* the app's own STORE_ALIAS stays an empty map (truthy!) in this scope: `a || b` never reached
+     the window copy. Ask each map for the id instead. */
+  if (id) {
+    let to = '';
+    try { if (typeof STORE_ALIAS !== 'undefined' && STORE_ALIAS && STORE_ALIAS[id]) to = STORE_ALIAS[id]; } catch (e) {}
+    if (!to) { try { const W = window.STORE_ALIAS; if (W && W[id]) to = W[id]; } catch (e) {} }
+    if (to) id = to;
+  }
   return id;
 }
 let STORE_ALIAS = Object.create(null);
@@ -934,8 +940,12 @@ function showStoreMissing(id){
     const b = document.createElement('div');
     b.id = 'stMissingBox';
     b.setAttribute('style', 'grid-column:1/-1;text-align:center;direction:rtl;padding:26px 16px;font:600 14px/1.8 system-ui,-apple-system,sans-serif;color:#c9d1d9');
+    /* the message sits OUTSIDE the app container: the container is hidden below, and a link to a
+       shop that is not there must show one message and zero cards, whatever draws later */
+    const app = document.querySelector('main.wrap');
     const grid = document.getElementById('grid');
-    if (grid && grid.parentNode) grid.parentNode.insertBefore(b, grid);
+    if (app && app.parentNode) app.parentNode.insertBefore(b, app);
+    else if (grid && grid.parentNode) grid.parentNode.insertBefore(b, grid);
     return b;
   })();
   box.innerHTML = '<div style="font-size:15px;font-weight:800;margin-bottom:6px">المتجر مش موجود</div>' +
@@ -945,6 +955,7 @@ function showStoreMissing(id){
   box.hidden = false;
   if (wrap) wrap.innerHTML = '';
   if (empty) empty.hidden = true;
+  try { const app = document.querySelector('main.wrap'); if (app) app.style.display = 'none'; } catch (e) {}
 }
 function storeExists(id){
   if (!id) return false;
@@ -4160,11 +4171,11 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@193a768848/apps/laqta/chunks/';
+const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@472f5d46d5/apps/laqta/chunks/';
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e2034"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e2128"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

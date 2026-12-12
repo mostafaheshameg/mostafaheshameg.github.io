@@ -39,7 +39,11 @@ if [ "$TARGET" = "pages" ]; then
   SITE_MB=$(find "$WT" -type f -printf '%s\n' | awk '{s+=$1} END {printf "%.0f", s/1048576}')
   echo "ship: gate on the pages tree ($SITE_MB MB, built $WHEN)"
   GATE_ROOT="$WT" node tools/gate.mjs || { echo "ABORT: the gate failed — not pushing"; exit 1; }
-  if [ "$1" = "--dry" ]; then echo "DRY: would commit and push $SITE_MB MB to pages"; rm -rf "$WT"; git worktree prune; exit 0; fi
+  # store-link gate (own call, ~65 s): node tools/gate_links.mjs && head -1 .lq-stamp > /tmp/lq-links-ok
+if [ "$(cat /tmp/lq-links-ok 2>/dev/null)" != "$STAMP" ]; then
+  node tools/gate_links.mjs || { echo "ABORT: store-link gate failed — not pushing"; exit 1; }
+fi
+if [ "$1" = "--dry" ]; then echo "DRY: would commit and push $SITE_MB MB to pages"; rm -rf "$WT"; git worktree prune; exit 0; fi
   ( cd "$WT" && git add -A >/dev/null && \
     git -c user.name="Mostafa" -c user.email="mostafaheshameg@users.noreply.github.com" \
         commit -q -m "site $TAG" && \
@@ -56,6 +60,13 @@ if [ -n "$LQ_GATE_DONE" ] && [ "$LQ_GATE_DONE" = "$STAMP" ]; then
 else
   echo "ship: gate on the stamped tree $STAMP (built $WHEN)"
   node tools/gate.mjs || { echo "ABORT: the gate failed — not pushing"; exit 1; }
+fi
+# failure/rollback + data-version gate (its own call, ~65 s): run `node tools/gate_fail.mjs && head -1 .lq-stamp > /tmp/lq-fail-ok`
+if [ "$(cat /tmp/lq-fail-ok 2>/dev/null)" = "$STAMP" ]; then
+  echo "ship: failure-path gate already passed on this tree"
+else
+  echo "ship: failure-path gate"
+  node tools/gate_fail.mjs || { echo "ABORT: failure-path / data-version gate failed — not pushing"; exit 1; }
 fi
 if [ "$1" = "--dry" ]; then echo "DRY: would push to main"; exit 0; fi
 git -c user.name="Mostafa" -c user.email="mostafaheshameg@users.noreply.github.com" \

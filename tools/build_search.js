@@ -82,7 +82,7 @@ const CANON={'dream2':'dream2000'};
    a mirror, not a second shop. */
 const STORE_BLOCK = new Set(['elclan', 'canvae']);
 /* listings held out until their link and price are confirmed (hayati: data 185, link opens another book at 150) */
-const ITEM_BLOCK = new Set(['sh41a945ee']);
+const ITEM_BLOCK = new Set(['sh41a945ee','sh017504bc','b3123a97f']);
 let STORE_BLOCKED = 0;
 let PRICE_CRAZY = 0;   /* 4,294,967,295 piastres is a uint32 overflow, not a price */
 /* name-level category corrections, applied to every row that enters the build: a shop that
@@ -95,7 +95,8 @@ function catFix(r){ if(!r||!r.t)return r; const t=String(r.t); for(const x of CA
    opens in a home in Egypt: «Black Leather Bondage Adult Sexy Toys BDSM» was filed under
    أطفال, and that is not a category mistake, it is the thing that gets an app pulled. The
    row is dropped from the index, the cards, the store pages and the strip — not moved. */
-const ADULT = /(vape|vaping|\bفيب\b|فيب|سيجاره الكترونيه|سيجارة إلكترونية|\bبود\b|لايته|لايتة|nikotin|نيكوتين|e-?liquid|سحبه|سحبة|bondage|bdsm|sexy ?toys?|sex ?games?|flirt feather|(?<!uni[- ])\bsex\b|\bsex ?toys?\b|\bsextoy|sex ?aids?\b|adult ?toys?\b|adult ?sexy|\bvibrator|\bdildo\b|\berotic|\bfetish\b|\bkink\b|strap[- ]?on|\bhandcuffs?\b|\bwhips?\b|\banal\b|\bpenis\b|\bvagina\b|masturbat|cock ?ring|عطر جنسي|عطور جنسيه|العاب جنسيه|لعبه جنسيه|منشط جنسي|مثير جنسي|ملابس جنسيه|شهوان|كلبشه جنسيه)/i;
+/* tightened 2026-12-12: the bare «فيب» matched فيبر/فيبا/ميكروفيبر, e-liquid matched CORELIQUID, nikotin matched niacinamide-nicotinic hair care, cock ring matched Peacock Ring, strap-on matched Strap One, whip matched whip foam/lipstick */
+const ADULT = /(vape|vaping|(?<![\u0621-\u064A])فيب(?:ات|س)?(?![\u0621-\u064A])|سيجاره الكترونيه|سيجارة إلكترونية|\bبود\b|لايته|لايتة|nikotin|نيكوتين(?![اي])|(?<![a-z])e-?liquid|سحبه|سحبة|bondage|bdsm|sexy ?toys?|sex ?games?|flirt feather|(?<!uni[- ])\bsex\b|\bsex ?toys?\b|\bsextoy|sex ?aids?\b|adult ?toys?\b(?! and small)|adult ?sexy|\bvibrator|\bdildo\b|\berotic|\bfetish\b|\bkink\b|strap[- ]?on\b|\bhandcuffs?\b|\bwhips?\b(?! ?(?:foam|lipstick|mousse|curling|marshmallow|cream|blush|lip|collagen))|\banal\b|\bpenis\b|\bvagina\b|masturbat|(?<![a-z])cock ?ring|عطر جنسي|عطور جنسيه|العاب جنسيه|لعبه جنسيه|منشط جنسي|مثير جنسي|ملابس جنسيه|شهوان|كلبشه جنسيه)/i;
 let ADULT_BLOCKED = 0;
 const ADULT_IDS = new Set();
 const ADULT_CAT = [];
