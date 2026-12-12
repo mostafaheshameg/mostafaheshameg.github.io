@@ -61,7 +61,7 @@ async function shim(url) {
   }
 }
 
-const src = fs.readFileSync(engine, 'utf8') + ';return {LQ:LQ,Sh:Sh,ShWord:ShWord,j:j,QACCW:QACCW};';
+const src = fs.readFileSync(engine, 'utf8') + ';return {LQ:LQ,Sh:Sh,ShWord:ShWord,ShRec:ShRec,j:j,QACCW:QACCW};';
 const api = new Function('window', 'fetch', 'Date', 'performance', src)({}, shim, Date, { now: () => Date.now() });
 api.LQ.root(root.replace(/\/$/, ''));
 api.LQ.init();
@@ -90,6 +90,21 @@ for (const w of words) {
 for (const w of stuck) { const c = api.Sh.words && api.Sh.words[api.j(w)]; (c && c.length ? broken : gone).push(w); }
 if (broken.length) { console.error('words never resolved (missing shard?):', broken.join(',')); process.exit(1); }
 if (gone.length) console.error('words dropped (no row carries them this round):', gone.join(','));
+
+/* grocery is never an accessory: the same rule the engine applies when it reads these bits, so
+   the file and the engine cannot disagree about a supermarket shelf */
+let groceryCleared = 0;
+for (let r = 0; r < rows; r++) {
+  if (!((bits[r >> 3] >> (r & 7)) & 1)) continue;
+  try {
+    const rc = api.ShRec(r * 3) || {};
+    if (api.Sh.pmap && api.Sh.pmap.cats && api.Sh.pmap.cats[rc.cat] === 'grocery') {
+      bits[r >> 3] &= ~(1 << (r & 7));
+      groceryCleared++;
+    }
+  } catch (e) {}
+}
+if (groceryCleared) console.error('grocery rows cleared from acc.bin:', groceryCleared);
 
 let accRows = 0;
 for (let i = 0; i < bits.length; i++) { let b = bits[i]; while (b) { accRows += b & 1; b >>= 1; } }

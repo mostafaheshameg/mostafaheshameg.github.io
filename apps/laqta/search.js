@@ -1275,7 +1275,17 @@ function AccLoad(){
   setTimeout(function(){ if (AccState === 1) AccState = 3; }, 4000);
 }
 function AccRow(row){
-  if (AccBits) return (AccBits[row >> 3] >> (row & 7)) & 1;
+  if (AccBits) {
+    if (!((AccBits[row >> 3] >> (row & 7)) & 1)) return 0;
+    /* the grocery section is never an accessory, whatever its titles say: sleeve, case, bag and
+       pack are ordinary words in food names («capsules black sleeve», «pack of 6»), and this test
+       exists to separate phones from phone cases, not to sift a supermarket */
+    try {
+      var rc = ShRec(row * 3);
+      if (rc && Sh.pmap && Sh.pmap.cats && Sh.pmap.cats[rc.cat] === 'grocery') return 0;
+    } catch (e) {}
+    return 1;
+  }
   return 0;
 }
 var LQ = {
