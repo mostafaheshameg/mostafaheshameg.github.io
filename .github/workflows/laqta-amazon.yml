@@ -1,0 +1,93 @@
+name: laqta amazon refresh
+
+# Trickles a slice of the oldest-checked Amazon rows ONCE A DAY at 07:07 Cairo, one
+# request at a
+# time with a random 8-12 s gap, stopping at the first 429/503 so the next hour
+# continues where this one stopped. Rows are picked by oldest verification timestamp,
+# so no separate cursor is needed: a stamped row moves to the back of the queue.
+#
+# 2026-12-08: the hourly schedule measured 0 prices an hour at 83% blocked, so the job
+# is down to 10 rows a day - enough to keep the oldest rows from ageing out without
+# spending Actions minutes on robot pages.
+#
+# Sized at 10 rows with a 15-25 s gap: the 18:36 run on 2026-12-08 was answered with a robot
+# page on 29 of 35 rows and read no price at all, so the run is shorter, the gap is longer, and
+# the first 503, 429 or robot page now ends the run with stop: blocked. When that happens the
+# job waits 30 minutes and tries once more instead of spending the rest of the hour on robot
+# pages. It keeps its own concurrency group instead of queueing behind the price rounds; a
+# rejected push is retried after a rebase below.
+on:
+  schedule:
+    - cron: '7 5 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'rows to read this run'
+        required: false
+        default: '10'
+
+permissions:
+  contents: write
+
+# its own group: the run is short now, and the push retry below absorbs the race with a round
+concurrency:
+  group: laqta-amazon
+  cancel-in-progress: false
+
+jobs:
+  trickle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: read prices
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '10' }}
+        run: python3 apps/laqta/tools/amazon_trickle.py --limit "$LIMIT" --delay-min 15 --delay-max 25
+
+      # the status file says what amazon answered and where the run stopped, so a failed
+      # run explains itself in the repo instead of only in a log that needs a token
+      - name: show what was read
+        run: |
+          echo "--- amz_last.json"
+          cat apps/laqta/amz_last.json || echo "no status file"
+          echo "--- changes"
+          git status --short
+
+      - name: commit what was read
+        run: |
+          set -u
+          set -o pipefail
+          git config user.name "laqta-bot"
+          git config user.email "laqta-bot@users.noreply.github.com"
+          git add -A -- apps/laqta/amz_deltas.json apps/laqta/amz_state.json apps/laqta/amz_last.json
+          if git diff --cached --quiet; then
+            echo "no rows stamped this run"
+            exit 0
+          fi
+          git commit -m "chore(laqta): amazon trickle read"
+          echo "--- local commit"
+          git log --oneline -3
+          for attempt in 1 2 3; do
+            echo "--- push attempt $attempt"
+            if git push origin HEAD:main 2>&1 | sed 's/^/push: /'; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "push rejected on attempt $attempt - pulling and retrying"
+            if ! git pull --rebase origin main; then
+              git rebase --abort || true
+              echo "rebase conflicted; the next run rewrites this file"
+              exit 0
+            fi
+            echo "--- rebased onto"
+            git log --oneline -3
+            sleep 10
+          done
+          echo "push rejected 3 times - the next hourly run starts again"
+          exit 1

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>إرسال إشعار للكل</title><meta name="author" content="Mostafa Hesham"><meta name="copyright" content="© 2026 Mostafa Hesham, all rights reserved">
+<style>body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0f1a17;color:#eee;padding:16px}main{max-width:480px;margin:0 auto}h1{font-size:20px}label{display:block;margin:12px 0 4px;font-size:14px;opacity:.85}input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #345;background:#16241f;color:#fff;font:inherit}button{width:100%;margin-top:16px;min-height:48px;border:0;border-radius:12px;background:#f5c542;color:#111;font:700 16px inherit}button:disabled{opacity:.5}#log{margin-top:14px;font-size:13px;line-height:1.7;white-space:pre-wrap}.site-foot{margin-top:30px;font-size:12px;opacity:.6;text-align:center}.site-foot a{color:inherit}</style></head>
+<body><main>
+<h1>إرسال إشعار لكل المستخدمين</h1>
+<div id="who" style="font-size:13px;opacity:.8">...</div>
+<div id="box" style="display:none">
+<label>العنوان</label><input id="t" maxlength="120" placeholder="عنوان قصير">
+<label>النص</label><textarea id="b" rows="3" maxlength="300" placeholder="نص الإشعار"></textarea>
+<label>التطبيق (اختياري)</label><select id="a"><option value="">كل التطبيقات</option></select>
+<button id="go">إرسال</button><div id="log"></div></div>
+<button id="login" style="display:none">دخول بحساب جوجل</button>
+<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span> <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a></footer>
+</main>
+<div id="hold" style="display:none"></div>
+<script src="/auth.js?v=13"></script>
+<script>
+(function(){var W="https://mh-push.mostafaheshameg.workers.dev",$=function(i){return document.getElementById(i);};
+function tok(){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();return u?u.getIdToken():Promise.reject("noauth");}
+function call(p,b){return tok().then(function(t){return fetch(W+p,{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(b||{})}).then(function(r){return r.json().then(function(j){j._s=r.status;return j;});});});}
+function ui(){var u=window.MHAuth&&MHAuth.user&&MHAuth.user();
+ if(!u){$("who").textContent="سجّل دخولك بحساب المدير.";$("login").style.display="block";$("box").style.display="none";return;}
+ $("login").style.display="none";$("who").textContent=u.email||"";
+ call("/admin/stats").then(function(j){if(j._s!==200){$("who").textContent=(u.email||"")+" — مش مصرّح";return;}$("box").style.display="block";var s=$("a");while(s.options.length>1)s.remove(1);var tot=0;(j.apps||[]).forEach(function(x){tot+=x.n;var o=document.createElement("option");o.value=x.app;o.textContent=x.app+" ("+x.n+")";s.appendChild(o);});$("who").textContent=(u.email||"")+" · مشتركين: "+tot;}).catch(function(){});}
+$("login").onclick=function(){MHAuth.open();};
+$("go").onclick=function(){var t=$("t").value.trim(),b=$("b").value.trim();if(!t){$("log").textContent="اكتب العنوان";return;}
+ if(!confirm("تبعت الإشعار ده لكل المشتركين؟"))return;$("go").disabled=true;var sent=0,fail=0,rem=0;$("log").textContent="جاري الإرسال...";
+ (function loop(cur){call("/admin/broadcast",{title:t,body:b,app:$("a").value,cursor:cur||""}).then(function(j){if(!j.ok){$("log").textContent="خطأ: "+(j.error||j._s);$("go").disabled=false;return;}
+  sent+=j.sent;fail+=j.failed;rem+=j.removed;$("log").textContent="اتبعت: "+sent+" · فشل: "+fail+" · اشتراكات منتهية اتشالت: "+rem;
+  if(j.next)loop(j.next);else{$("log").textContent+="\nخلص.";$("go").disabled=false;}}).catch(function(e){$("log").textContent="خطأ اتصال";$("go").disabled=false;});})("");};
+function boot(){try{MHAuth.init({appId:"admin-push",getData:function(){return {};},applyData:function(){},container:$("hold")});if(MHAuth.onChange)MHAuth.onChange(function(){ui();});}catch(e){}ui();}
+if(window.MHAuth)boot();else window.addEventListener("load",boot);})();
+</script></body></html>

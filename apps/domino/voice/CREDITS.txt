@@ -1,0 +1,10 @@
+Voice clips for the commentator go in this folder and are listed in manifest.json (event name -> list of file names).
+Events: dbl (you play a double), pass (computer passes), big (heavy tile), last (your last tile),
+win (you win the match), rwin (you win a round), block (round blocked), wow (computer plays a double),
+tight (close score after a round).
+Planned lines: ضربة معلم, دبل -> dbl | اتسدّ عليه, الله ينور -> pass | يا سلام -> big | قفلها قفلها -> block |
+دومينو كامل -> rwin | إيه ده استنى -> wow | ماتش جامد -> tight | بطل الحارة -> win
+Only clips recorded with the speaker's consent, or with a verified open license, may be added.
+For each clip record: file, speaker/author, source, license.
+
+end.ogg: end of match line, recorded by the app owner, used with his permission.

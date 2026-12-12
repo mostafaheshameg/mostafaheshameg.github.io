@@ -1,0 +1,96 @@
+name: laqta verify prices
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: laqta-round
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install brotli (chunks ship packed)
+        run: pip install brotli
+      - name: Re-verify prices and commit
+        run: |
+          set -u
+          PATHS="apps/laqta/chunks apps/laqta/store apps/laqta/dsc apps/laqta/grp apps/laqta/hist apps/laqta/history.json apps/laqta/verify_state.json apps/laqta/bump_request.json apps/laqta/amz_deltas.json apps/laqta/seen.json apps/laqta/incoming"
+          git config user.name "laqta-bot"
+          git config user.email "actions@users.noreply.github.com"
+          # a static check runs first: a wrong tuple arity crashes the round in production
+          if ! python tools/arity.py tools/verify_prices.py; then
+            echo "STOP: tools/arity.py found a mismatch"
+            exit 1
+          fi
+          # a crash here must be red, not a silent green "no change"
+          if ! python tools/verify_prices.py; then
+            echo "STOP: tools/verify_prices.py failed"
+            exit 1
+          fi
+          git add -A -- $PATHS
+          # the store/ path must stay in PATHS: store files the round changed but git did not
+          # stage would publish a manifest pointing at 404s. Staged files are expected, so check
+          # unstaged changes and untracked files only.
+          if [ -n "$(git diff --name-only -- apps/laqta/store)" ] || [ -n "$(git ls-files --others --exclude-standard -- apps/laqta/store)" ]; then
+            echo "STOP: apps/laqta/store has changes that are not staged - check PATHS"
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          git commit -m "chore(laqta): scheduled price re-verify"
+          # the round takes minutes, so main has usually moved by now. Replay our commit on
+          # top of the newer main; if the files conflict, start again from main and rebuild
+          # the whole round instead of failing red.
+          attempts=0
+          rebuilds=0
+          while [ "$attempts" -lt 5 ]; do
+            attempts=$((attempts + 1))
+            if ! git fetch --quiet origin main; then
+              echo "fetch failed on attempt $attempts"; sleep $((attempts * 10)); continue
+            fi
+            if git rebase origin/main; then
+              if git push origin HEAD:main; then
+                echo "pushed on attempt $attempts"
+                exit 0
+              fi
+              echo "push rejected on attempt $attempts"
+              sleep $((attempts * 10))
+              continue
+            fi
+            echo "rebase conflict on attempt $attempts"
+            git rebase --abort || true
+            rebuilds=$((rebuilds + 1))
+            if [ "$rebuilds" -gt 2 ]; then
+              echo "STOP: still conflicting after $rebuilds rebuilds"
+              exit 1
+            fi
+            # main moved under us: throw our stale files away and recompute them on top of main
+            echo "rebuild $rebuilds from origin/main"
+            git reset --hard origin/main
+            if ! python tools/arity.py tools/verify_prices.py; then
+              echo "STOP: tools/arity.py found a mismatch after rebuild"
+              exit 1
+            fi
+            if ! python tools/verify_prices.py; then
+              echo "STOP: tools/verify_prices.py failed after rebuild"
+              exit 1
+            fi
+            git add -A -- $PATHS
+            if git diff --cached --quiet; then
+              echo "no change after rebuild"
+              exit 0
+            fi
+            git commit -m "chore(laqta): scheduled price re-verify"
+          done
+          echo "STOP: gave up after $attempts attempts"
+          exit 1

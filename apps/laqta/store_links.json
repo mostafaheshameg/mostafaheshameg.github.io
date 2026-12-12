@@ -1,0 +1,3654 @@
+{
+ "mode": "upsert",
+ "label": "store links",
+ "rows": [
+  {
+   "id": "1010sh",
+   "u": "https://1010-shop.com"
+  },
+  {
+   "id": "2000eg",
+   "u": "https://2000eg.com"
+  },
+  {
+   "id": "200bra",
+   "u": "https://200brands.com"
+  },
+  {
+   "id": "2oolam",
+   "u": "https://2oolameme.com"
+  },
+  {
+   "id": "2vbran",
+   "u": "https://2vbrand.com"
+  },
+  {
+   "id": "2x2clo",
+   "u": "https://2x2clothing.com"
+  },
+  {
+   "id": "3ainem",
+   "u": "https://3ainempire.com"
+  },
+  {
+   "id": "3alaba",
+   "u": "https://3alababak.com"
+  },
+  {
+   "id": "3aysh",
+   "u": "https://3aysh.com"
+  },
+  {
+   "id": "aboelg",
+   "u": "https://aboelgoukh.com.eg"
+  },
+  {
+   "id": "absolv",
+   "u": "https://absolve-eg.net"
+  },
+  {
+   "id": "adaane",
+   "u": "https://adaaneg.com"
+  },
+  {
+   "id": "adwatm",
+   "u": "https://adwatmisr.com"
+  },
+  {
+   "id": "agilee",
+   "u": "https://agileeg.com"
+  },
+  {
+   "id": "ahmadt",
+   "u": "https://ahmadtea.eg"
+  },
+  {
+   "id": "ahw",
+   "u": "https://ahw.store"
+  },
+  {
+   "id": "aidase",
+   "u": "https://aidaset.com"
+  },
+  {
+   "id": "airfit",
+   "u": "https://airfitathletics.com"
+  },
+  {
+   "id": "alarab",
+   "u": "https://alarabiya-computer.com"
+  },
+  {
+   "id": "alayae",
+   "u": "https://alayaeg.com"
+  },
+  {
+   "id": "aldosh",
+   "u": "https://aldoshoes.com.eg"
+  },
+  {
+   "id": "alelze",
+   "u": "https://alelzeer.com"
+  },
+  {
+   "id": "alfoua",
+   "u": "https://alfouadpharmacies.com"
+  },
+  {
+   "id": "alfren",
+   "u": "https://alfrensia.com"
+  },
+  {
+   "id": "aliaab",
+   "u": "https://aliaabaza.com"
+  },
+  {
+   "id": "alinam",
+   "u": "https://alinamodest.com"
+  },
+  {
+   "id": "almasr",
+   "u": "https://almasriahbookstores.com"
+  },
+  {
+   "id": "almass",
+   "u": "https://almassahh.com"
+  },
+  {
+   "id": "alphaw",
+   "u": "https://alphaweareg.com"
+  },
+  {
+   "id": "altalu",
+   "u": "https://altaluneworld.com"
+  },
+  {
+   "id": "alyass",
+   "u": "https://alyasserfashion.com"
+  },
+  {
+   "id": "amalia",
+   "u": "https://amaliaeg.com"
+  },
+  {
+   "id": "amedes",
+   "u": "https://amedesignseg.com"
+  },
+  {
+   "id": "amenaa",
+   "u": "https://amenaastore.com"
+  },
+  {
+   "id": "americ",
+   "u": "https://americantourister.com.eg"
+  },
+  {
+   "id": "amicis",
+   "u": "https://amici-scarves.com"
+  },
+  {
+   "id": "aminah",
+   "u": "https://aminahaus.com"
+  },
+  {
+   "id": "aminak",
+   "u": "https://aminak.net"
+  },
+  {
+   "id": "aminpe",
+   "u": "https://aminpetshop.com"
+  },
+  {
+   "id": "amzaeg",
+   "u": "https://amzaeg.com"
+  },
+  {
+   "id": "anamel",
+   "u": "https://anamelproducts.com"
+  },
+  {
+   "id": "anwar",
+   "u": "https://anwar.store"
+  },
+  {
+   "id": "arabes",
+   "u": "https://arabesqueboutique.shop"
+  },
+  {
+   "id": "arafai",
+   "u": "https://arafa-interiors.com"
+  },
+  {
+   "id": "arctic",
+   "u": "https://arctichunter-eg.com"
+  },
+  {
+   "id": "aromem",
+   "u": "https://aromemaisoneg.com"
+  },
+  {
+   "id": "artehu",
+   "u": "https://artehubb.com"
+  },
+  {
+   "id": "artsyd",
+   "u": "https://artsy-design.com"
+  },
+  {
+   "id": "artsys",
+   "u": "https://artsysilver.co"
+  },
+  {
+   "id": "assaf",
+   "u": "https://assaf.eg"
+  },
+  {
+   "id": "atelie",
+   "u": "https://atelierdelile.com"
+  },
+  {
+   "id": "athlet",
+   "u": "https://athletehome-eg.com"
+  },
+  {
+   "id": "athwab",
+   "u": "https://athwabfashion.com"
+  },
+  {
+   "id": "athze",
+   "u": "https://athze.com"
+  },
+  {
+   "id": "atstor",
+   "u": "https://atstoreeg.com"
+  },
+  {
+   "id": "attach",
+   "u": "https://attachawear.com"
+  },
+  {
+   "id": "audiot",
+   "u": "https://audioteceg.com"
+  },
+  {
+   "id": "auraho",
+   "u": "https://aurahomeeg.com"
+  },
+  {
+   "id": "aureoe",
+   "u": "https://aureoeg.com"
+  },
+  {
+   "id": "auseto",
+   "u": "https://ausetofficial.com"
+  },
+  {
+   "id": "averal",
+   "u": "https://averalingerie.com"
+  },
+  {
+   "id": "azalei",
+   "u": "https://azaleiathestudio.com"
+  },
+  {
+   "id": "aziraa",
+   "u": "https://aziraa.com"
+  },
+  {
+   "id": "azzamp",
+   "u": "https://azzampharmacy.com"
+  },
+  {
+   "id": "azzamw",
+   "u": "https://azzamwatches.com"
+  },
+  {
+   "id": "babasa",
+   "u": "https://babasaleh.com"
+  },
+  {
+   "id": "baitye",
+   "u": "https://baityegypt.com"
+  },
+  {
+   "id": "bardee",
+   "u": "https://bardees.co"
+  },
+  {
+   "id": "bayane",
+   "u": "https://bayan-eshop.com"
+  },
+  {
+   "id": "beauty",
+   "u": "https://beautycodeeg.com"
+  },
+  {
+   "id": "bedjan",
+   "u": "https://bedjanssen.com"
+  },
+  {
+   "id": "bednho",
+   "u": "https://bednhomestore.com"
+  },
+  {
+   "id": "beitou",
+   "u": "https://beitouti.store"
+  },
+  {
+   "id": "bellin",
+   "u": "https://bellinofootwear.com"
+  },
+  {
+   "id": "beseha",
+   "u": "https://beseha.com"
+  },
+  {
+   "id": "bestmu",
+   "u": "https://bestmums.com"
+  },
+  {
+   "id": "beurer",
+   "u": "https://beurer.eg"
+  },
+  {
+   "id": "beyoot",
+   "u": "https://beyootfurniture.com"
+  },
+  {
+   "id": "bijaar",
+   "u": "https://bijaar.com"
+  },
+  {
+   "id": "binoki",
+   "u": "https://binokids.com"
+  },
+  {
+   "id": "biostr",
+   "u": "https://biostream.bio"
+  },
+  {
+   "id": "bobana",
+   "u": "https://bobana-eg.com"
+  },
+  {
+   "id": "bonita",
+   "u": "https://bonita-co.com"
+  },
+  {
+   "id": "bookha",
+   "u": "https://bookhaveneg.com"
+  },
+  {
+   "id": "boomer",
+   "u": "https://boomerangaccessories.com"
+  },
+  {
+   "id": "boomwa",
+   "u": "https://boomwatcheg.com"
+  },
+  {
+   "id": "boulev",
+   "u": "https://boulevareg.com"
+  },
+  {
+   "id": "boxsit",
+   "u": "https://boxsito.com"
+  },
+  {
+   "id": "braes",
+   "u": "https://braes.co"
+  },
+  {
+   "id": "branda",
+   "u": "https://brandatak-eg.com"
+  },
+  {
+   "id": "brandb",
+   "u": "https://brandberg-eg.com"
+  },
+  {
+   "id": "brandh",
+   "u": "https://brandhouse-eg.com"
+  },
+  {
+   "id": "brownn",
+   "u": "https://brownnosecoffee.com"
+  },
+  {
+   "id": "bryza",
+   "u": "https://bryza.shop"
+  },
+  {
+   "id": "bubblz",
+   "u": "https://bubblzzeg.com"
+  },
+  {
+   "id": "bufand",
+   "u": "https://bufandanb.com"
+  },
+  {
+   "id": "bumble",
+   "u": "https://bumbletoys.com"
+  },
+  {
+   "id": "burgun",
+   "u": "https://burgundyeg.com"
+  },
+  {
+   "id": "buskin",
+   "u": "https://buskins-eg.com"
+  },
+  {
+   "id": "bycoco",
+   "u": "https://bycoco.store"
+  },
+  {
+   "id": "bykyov",
+   "u": "https://bykyova.com"
+  },
+  {
+   "id": "bymarw",
+   "u": "https://bymarwatarek.com"
+  },
+  {
+   "id": "bynaze",
+   "u": "https://bynazeeka.com"
+  },
+  {
+   "id": "byphar",
+   "u": "https://bypharaonic.com"
+  },
+  {
+   "id": "byrana",
+   "u": "https://byranaaeltayeeb.com"
+  },
+  {
+   "id": "byshir",
+   "u": "https://byshirienyoussef.com"
+  },
+  {
+   "id": "bysira",
+   "u": "https://bysiradesigns.com"
+  },
+  {
+   "id": "byyafa",
+   "u": "https://byyafa.com"
+  },
+  {
+   "id": "byyros",
+   "u": "https://byyrose.com"
+  },
+  {
+   "id": "bzoors",
+   "u": "https://bzoorstore.com"
+  },
+  {
+   "id": "cairoh",
+   "u": "https://cairoheaven.com"
+  },
+  {
+   "id": "cairos",
+   "u": "https://cairoshoes.com"
+  },
+  {
+   "id": "cairot",
+   "u": "https://cairotrading.com"
+  },
+  {
+   "id": "canlan",
+   "u": "https://canlan.shop"
+  },
+  {
+   "id": "catwad",
+   "u": "https://catwadeals.com"
+  },
+  {
+   "id": "caurel",
+   "u": "https://caurelwear.com"
+  },
+  {
+   "id": "cellin",
+   "u": "https://cellinieg.com"
+  },
+  {
+   "id": "ceyame",
+   "u": "https://ceyame.com"
+  },
+  {
+   "id": "chance",
+   "u": "https://chancestoreegy.com"
+  },
+  {
+   "id": "chandb",
+   "u": "https://chandbe.com"
+  },
+  {
+   "id": "chiceg",
+   "u": "https://chiceg.com"
+  },
+  {
+   "id": "chicho",
+   "u": "https://chichomz.com"
+  },
+  {
+   "id": "circle",
+   "u": "https://circlevstore.com"
+  },
+  {
+   "id": "cityto",
+   "u": "https://citytoysegy.com"
+  },
+  {
+   "id": "classy",
+   "u": "https://classycloseteg.com"
+  },
+  {
+   "id": "cldegy",
+   "u": "https://cld-egypt.com"
+  },
+  {
+   "id": "clearw",
+   "u": "https://clearwing.com.eg"
+  },
+  {
+   "id": "cleoca",
+   "u": "https://cleocasualwear.com"
+  },
+  {
+   "id": "cleola",
+   "u": "https://cleolaboratories.com"
+  },
+  {
+   "id": "clsceg",
+   "u": "https://clsceg.com"
+  },
+  {
+   "id": "cocyta",
+   "u": "https://cocyta.com"
+  },
+  {
+   "id": "coffee",
+   "u": "https://coffeeandcream.app"
+  },
+  {
+   "id": "cofits",
+   "u": "https://cofitsports0.com"
+  },
+  {
+   "id": "coldca",
+   "u": "https://coldcamelofficial.com"
+  },
+  {
+   "id": "com",
+   "u": "https://ar.dockland.com.eg"
+  },
+  {
+   "id": "comfie",
+   "u": "https://comfiee.com"
+  },
+  {
+   "id": "comfow",
+   "u": "https://comfowear.com"
+  },
+  {
+   "id": "common",
+   "u": "https://commonthebrand.com"
+  },
+  {
+   "id": "comput",
+   "u": "https://computecheg.com"
+  },
+  {
+   "id": "contou",
+   "u": "https://contourabasic.com"
+  },
+  {
+   "id": "corner",
+   "u": "https://cornerwatcesstore.com"
+  },
+  {
+   "id": "cosmar",
+   "u": "https://cosmare.com"
+  },
+  {
+   "id": "cosmos",
+   "u": "https://cosmoshop.eg"
+  },
+  {
+   "id": "cotchs",
+   "u": "https://cotchsize.com"
+  },
+  {
+   "id": "cottol",
+   "u": "https://cottolight.com"
+  },
+  {
+   "id": "cotton",
+   "u": "https://cottonilshop.com"
+  },
+  {
+   "id": "courir",
+   "u": "https://courir.eg"
+  },
+  {
+   "id": "covarw",
+   "u": "https://covarwear.com"
+  },
+  {
+   "id": "covere",
+   "u": "https://coverellestore.com"
+  },
+  {
+   "id": "coveri",
+   "u": "https://coverista-station.com"
+  },
+  {
+   "id": "coydes",
+   "u": "https://coy-designs.com"
+  },
+  {
+   "id": "cozede",
+   "u": "https://cozedeg.com"
+  },
+  {
+   "id": "cracke",
+   "u": "https://crackerseg.com"
+  },
+  {
+   "id": "craftf",
+   "u": "https://craftfurniture.store"
+  },
+  {
+   "id": "creati",
+   "u": "https://creations-boutique.com"
+  },
+  {
+   "id": "crests",
+   "u": "https://crestshoes.com"
+  },
+  {
+   "id": "croceg",
+   "u": "https://croceg.com"
+  },
+  {
+   "id": "crocod",
+   "u": "https://crocodice.net"
+  },
+  {
+   "id": "cubzwe",
+   "u": "https://cubzwear.com"
+  },
+  {
+   "id": "cudds",
+   "u": "https://cudds.shop"
+  },
+  {
+   "id": "curvys",
+   "u": "https://curvy-shapewear.com"
+  },
+  {
+   "id": "cushyt",
+   "u": "https://cushythreads.com"
+  },
+  {
+   "id": "czareg",
+   "u": "https://czar-eg.com"
+  },
+  {
+   "id": "daadge",
+   "u": "https://daadgeem.com"
+  },
+  {
+   "id": "daarda",
+   "u": "https://daardahlia.com"
+  },
+  {
+   "id": "dabssy",
+   "u": "https://dabssy.com"
+  },
+  {
+   "id": "dalias",
+   "u": "https://dalia-store.com"
+  },
+  {
+   "id": "dalydr",
+   "u": "https://dalydress.com"
+  },
+  {
+   "id": "danias",
+   "u": "https://dania-store.com"
+  },
+  {
+   "id": "dansto",
+   "u": "https://danstore-eg.com"
+  },
+  {
+   "id": "darbel",
+   "u": "https://darbelal.com"
+  },
+  {
+   "id": "darelc",
+   "u": "https://dar-elcomputer.com"
+  },
+  {
+   "id": "darins",
+   "u": "https://darin-store.com"
+  },
+  {
+   "id": "darnou",
+   "u": "https://darnourhan.com"
+  },
+  {
+   "id": "dausar",
+   "u": "https://dausar.com"
+  },
+  {
+   "id": "dawoud",
+   "u": "https://dawoudperfume.com"
+  },
+  {
+   "id": "dazye",
+   "u": "https://dazye.com"
+  },
+  {
+   "id": "dazzye",
+   "u": "https://dazzyeg.com"
+  },
+  {
+   "id": "deback",
+   "u": "https://de-backers.com"
+  },
+  {
+   "id": "decenc",
+   "u": "https://decencestore.com"
+  },
+  {
+   "id": "decifu",
+   "u": "https://deci-furniture.com"
+  },
+  {
+   "id": "decori",
+   "u": "https://decorifyeg.com"
+  },
+  {
+   "id": "deebde",
+   "u": "https://deebdesignseg.com"
+  },
+  {
+   "id": "dejade",
+   "u": "https://dejadesigns-eg.com"
+  },
+  {
+   "id": "dejavu",
+   "u": "https://dejavu.shoes"
+  },
+  {
+   "id": "dejour",
+   "u": "https://dejourstore.com"
+  },
+  {
+   "id": "delich",
+   "u": "https://deliche-eg.com"
+  },
+  {
+   "id": "delila",
+   "u": "https://delilahapparel.com"
+  },
+  {
+   "id": "dellaz",
+   "u": "https://dellazcloset.com"
+  },
+  {
+   "id": "delys",
+   "u": "https://de-lys.com"
+  },
+  {
+   "id": "demibo",
+   "u": "https://demiboutique.com"
+  },
+  {
+   "id": "denali",
+   "u": "https://denalistudios.net"
+  },
+  {
+   "id": "denime",
+   "u": "https://denimefashion.com"
+  },
+  {
+   "id": "denimo",
+   "u": "https://denimoraa.com"
+  },
+  {
+   "id": "depote",
+   "u": "https://depot-eg.com"
+  },
+  {
+   "id": "derhal",
+   "u": "https://derhali.com"
+  },
+  {
+   "id": "desert",
+   "u": "https://deserteg.com"
+  },
+  {
+   "id": "design",
+   "u": "https://designedbyducky.com"
+  },
+  {
+   "id": "detail",
+   "u": "https://detailsco1.com"
+  },
+  {
+   "id": "dethar",
+   "u": "https://dethar.shop"
+  },
+  {
+   "id": "deuxeg",
+   "u": "https://deux-eg.com"
+  },
+  {
+   "id": "diceun",
+   "u": "https://diceunderwear.com"
+  },
+  {
+   "id": "digast",
+   "u": "https://digastylishh.com"
+  },
+  {
+   "id": "digide",
+   "u": "https://digidentals.com"
+  },
+  {
+   "id": "dimalo",
+   "u": "https://dimalonwear.com"
+  },
+  {
+   "id": "dinamo",
+   "u": "https://dinamobrand.com"
+  },
+  {
+   "id": "discob",
+   "u": "https://discoboutique.net"
+  },
+  {
+   "id": "dissmi",
+   "u": "https://dissmiss-eg.com"
+  },
+  {
+   "id": "distii",
+   "u": "https://distiintoshop.com"
+  },
+  {
+   "id": "distin",
+   "u": "https://distingomusicstores.com"
+  },
+  {
+   "id": "divamo",
+   "u": "https://divamos.com"
+  },
+  {
+   "id": "divant",
+   "u": "https://divanty.com.eg"
+  },
+  {
+   "id": "divaro",
+   "u": "https://divarouj.com"
+  },
+  {
+   "id": "divast",
+   "u": "https://divastoreeg.com"
+  },
+  {
+   "id": "divers",
+   "u": "https://diversooutlet.com"
+  },
+  {
+   "id": "diwanf",
+   "u": "https://diwanfragrances.com"
+  },
+  {
+   "id": "djateg",
+   "u": "https://djateg.com"
+  },
+  {
+   "id": "dmaiso",
+   "u": "https://dmaison.net"
+  },
+  {
+   "id": "dodici",
+   "u": "https://dodicieg.com"
+  },
+  {
+   "id": "dolaae",
+   "u": "https://dolaa-eg.com"
+  },
+  {
+   "id": "dolabd",
+   "u": "https://dolabdesigns.com"
+  },
+  {
+   "id": "dondin",
+   "u": "https://dondineroeg.com"
+  },
+  {
+   "id": "doniah",
+   "u": "https://doniahues.com"
+  },
+  {
+   "id": "drahme",
+   "u": "https://drahmedelezaby.com"
+  },
+  {
+   "id": "dream2",
+   "u": "https://dream2000.com"
+  },
+  {
+   "id": "drmsho",
+   "u": "https://drmshoes.com"
+  },
+  {
+   "id": "drowzy",
+   "u": "https://drowzy.com"
+  },
+  {
+   "id": "duckha",
+   "u": "https://duckhandmade.com"
+  },
+  {
+   "id": "dukkan",
+   "u": "https://dukkank.com"
+  },
+  {
+   "id": "dumair",
+   "u": "https://dumaire.shop"
+  },
+  {
+   "id": "dutchl",
+   "u": "https://dutchline.net"
+  },
+  {
+   "id": "dxlreg",
+   "u": "https://dxlr-eg.com"
+  },
+  {
+   "id": "eatgoo",
+   "u": "https://eatgoodco.com"
+  },
+  {
+   "id": "efdesi",
+   "u": "https://ef-designs.com"
+  },
+  {
+   "id": "egcoup",
+   "u": "https://www.egcoupons.com"
+  },
+  {
+   "id": "egyfre",
+   "u": "https://egyfreeze.com"
+  },
+  {
+   "id": "ekitch",
+   "u": "https://ekitchen.com.eg"
+  },
+  {
+   "id": "elalfy",
+   "u": "https://elalfyeg.com"
+  },
+  {
+   "id": "eldaha",
+   "u": "https://eldahan.com.eg"
+  },
+  {
+   "id": "elefan",
+   "u": "https://elefanteeg.com"
+  },
+  {
+   "id": "elhaba",
+   "u": "https://elhabashycoffee.com"
+  },
+  {
+   "id": "emacro",
+   "u": "https://e-macro.com"
+  },
+  {
+   "id": "emadaf",
+   "u": "https://emadafandi.com"
+  },
+  {
+   "id": "enarat",
+   "u": "https://enarat.com"
+  },
+  {
+   "id": "ennap",
+   "u": "https://ennap.com"
+  },
+  {
+   "id": "enterc",
+   "u": "https://entercise.com"
+  },
+  {
+   "id": "escala",
+   "u": "https://escalaapparel.com"
+  },
+  {
+   "id": "esomee",
+   "u": "https://esome-eg.shop"
+  },
+  {
+   "id": "esoseg",
+   "u": "https://esos-eg.com"
+  },
+  {
+   "id": "essent",
+   "u": "https://essentialsegyptco.com"
+  },
+  {
+   "id": "etawre",
+   "u": "https://etawredat.com"
+  },
+  {
+   "id": "evotec",
+   "u": "https://evotecheg.com"
+  },
+  {
+   "id": "ezabil",
+   "u": "https://ezabilla.com"
+  },
+  {
+   "id": "farawl",
+   "u": "https://farawlaya.com"
+  },
+  {
+   "id": "fasate",
+   "u": "https://fasateen-elhawaneem.com"
+  },
+  {
+   "id": "fashor",
+   "u": "https://fashorigin.com"
+  },
+  {
+   "id": "feel22",
+   "u": "https://eg.feel22.com"
+  },
+  {
+   "id": "fengan",
+   "u": "https://fengany.com"
+  },
+  {
+   "id": "fidell",
+   "u": "https://fidelledesigns.com"
+  },
+  {
+   "id": "firebu",
+   "u": "https://firebusheg.com"
+  },
+  {
+   "id": "firewo",
+   "u": "https://firewoodegypt.com"
+  },
+  {
+   "id": "fitnes",
+   "u": "https://fitnesstechsupplements.com"
+  },
+  {
+   "id": "floreb",
+   "u": "https://floreboutique1.com"
+  },
+  {
+   "id": "fmfash",
+   "u": "https://fmfashion-eg.com"
+  },
+  {
+   "id": "fodash",
+   "u": "https://www.fodashop.com"
+  },
+  {
+   "id": "furviv",
+   "u": "https://furvive.com"
+  },
+  {
+   "id": "gangsh",
+   "u": "https://gang-shoes.com"
+  },
+  {
+   "id": "gcshop",
+   "u": "https://gcshopeg.com"
+  },
+  {
+   "id": "gebnal",
+   "u": "https://gebnalak.com"
+  },
+  {
+   "id": "geekss",
+   "u": "https://geeksstoreeg.com"
+  },
+  {
+   "id": "genera",
+   "u": "https://general.eg"
+  },
+  {
+   "id": "getkho",
+   "u": "https://getkhoos.com"
+  },
+  {
+   "id": "getrei",
+   "u": "https://getreindeer.com"
+  },
+  {
+   "id": "gofite",
+   "u": "https://gofit-eg.com"
+  },
+  {
+   "id": "gohary",
+   "u": "https://gohary-pharmacy.com"
+  },
+  {
+   "id": "gospor",
+   "u": "https://eg.gosportme.com"
+  },
+  {
+   "id": "guitar",
+   "u": "https://guitarshopegypt.com"
+  },
+  {
+   "id": "habita",
+   "u": "https://habitategy.com"
+  },
+  {
+   "id": "happet",
+   "u": "https://happet.net"
+  },
+  {
+   "id": "happin",
+   "u": "https://happinessfactorystore.com"
+  },
+  {
+   "id": "hawnwe",
+   "u": "https://hawn-wear.com"
+  },
+  {
+   "id": "hayahc",
+   "u": "https://hayahcloseteg.com"
+  },
+  {
+   "id": "haziet",
+   "u": "https://haziethelabel.com"
+  },
+  {
+   "id": "hdelec",
+   "u": "https://hdelectronicseg.com"
+  },
+  {
+   "id": "hedoom",
+   "u": "https://hedoomsamar.com"
+  },
+  {
+   "id": "heizas",
+   "u": "https://heizastudios.com"
+  },
+  {
+   "id": "hfbran",
+   "u": "https://hfbrand.store"
+  },
+  {
+   "id": "hijabf",
+   "u": "https://hijab-festival.com"
+  },
+  {
+   "id": "hijabi",
+   "u": "https://hijabipicks.com"
+  },
+  {
+   "id": "hijabs",
+   "u": "https://hijab-saraabdelsalam.com"
+  },
+  {
+   "id": "hvopti",
+   "u": "https://hvoptics.com"
+  },
+  {
+   "id": "hypert",
+   "u": "https://hypertechmall.com"
+  },
+  {
+   "id": "ideasg",
+   "u": "https://ideasgym.com"
+  },
+  {
+   "id": "ifiteg",
+   "u": "https://ifit-eg.com"
+  },
+  {
+   "id": "incred",
+   "u": "https://incredideals.co"
+  },
+  {
+   "id": "iravin",
+   "u": "https://shop.iravin.com"
+  },
+  {
+   "id": "itsyou",
+   "u": "https://itsyourbrandeg.com"
+  },
+  {
+   "id": "jacqua",
+   "u": "https://jacquardina.com"
+  },
+  {
+   "id": "janell",
+   "u": "https://janellafashion.com"
+  },
+  {
+   "id": "jasper",
+   "u": "https://jasper-eg.com"
+  },
+  {
+   "id": "jawhar",
+   "u": "https://jawharegy.com"
+  },
+  {
+   "id": "jaysto",
+   "u": "https://jay-stores.com"
+  },
+  {
+   "id": "jeansi",
+   "u": "https://jeansia.com"
+  },
+  {
+   "id": "jeanzy",
+   "u": "https://jeanzy.com"
+  },
+  {
+   "id": "jelika",
+   "u": "https://jelika-eg.com"
+  },
+  {
+   "id": "jeneg",
+   "u": "https://jen-eg.com"
+  },
+  {
+   "id": "jessyf",
+   "u": "https://jessyfahmydesigns.com"
+  },
+  {
+   "id": "jessys",
+   "u": "https://jessystore.shop"
+  },
+  {
+   "id": "jiggya",
+   "u": "https://jiggyandco.com"
+  },
+  {
+   "id": "jinjan",
+   "u": "https://jinjanstudio.com"
+  },
+  {
+   "id": "jlood",
+   "u": "https://jlood.com"
+  },
+  {
+   "id": "joesle",
+   "u": "https://joesleather.com"
+  },
+  {
+   "id": "jumiwo",
+   "u": "https://jumiworldwide.com"
+  },
+  {
+   "id": "juvell",
+   "u": "https://juvelle.shop"
+  },
+  {
+   "id": "karame",
+   "u": "https://karamellaya.com"
+  },
+  {
+   "id": "katerj",
+   "u": "https://katerjileather.com"
+  },
+  {
+   "id": "katoon",
+   "u": "https://katoonlineshop.com"
+  },
+  {
+   "id": "kaware",
+   "u": "https://kawarem-eg.com"
+  },
+  {
+   "id": "kayane",
+   "u": "https://kayanek.com"
+  },
+  {
+   "id": "kcssto",
+   "u": "https://kcsstore.com"
+  },
+  {
+   "id": "keyhub",
+   "u": "https://keyhubstore.com"
+  },
+  {
+   "id": "kh1lat",
+   "u": "https://kh1-latino.com"
+  },
+  {
+   "id": "kheyoo",
+   "u": "https://kheyooteg.com"
+  },
+  {
+   "id": "khiam",
+   "u": "https://khiam.store"
+  },
+  {
+   "id": "khotwh",
+   "u": "https://khotwh.com"
+  },
+  {
+   "id": "khyale",
+   "u": "https://khyal-eg.com"
+  },
+  {
+   "id": "kidzcl",
+   "u": "https://kidzcloudeg.com"
+  },
+  {
+   "id": "kimawe",
+   "u": "https://kima-wear.com"
+  },
+  {
+   "id": "kimost",
+   "u": "https://kimostore.net"
+  },
+  {
+   "id": "kiwiat",
+   "u": "https://kiwiattire.com"
+  },
+  {
+   "id": "kleank",
+   "u": "https://kleankuts.shop"
+  },
+  {
+   "id": "klothe",
+   "u": "https://klotheg.com"
+  },
+  {
+   "id": "kmreg",
+   "u": "https://kmreg.com"
+  },
+  {
+   "id": "knotve",
+   "u": "https://knotveloura.com"
+  },
+  {
+   "id": "koaysi",
+   "u": "https://koaysilver.com"
+  },
+  {
+   "id": "komfyk",
+   "u": "https://komfy-kids.com"
+  },
+  {
+   "id": "komula",
+   "u": "https://komulale.net"
+  },
+  {
+   "id": "kongae",
+   "u": "https://kongaeg.com"
+  },
+  {
+   "id": "konwea",
+   "u": "https://konwear.com"
+  },
+  {
+   "id": "kunieg",
+   "u": "https://kunieg.com"
+  },
+  {
+   "id": "kwekly",
+   "u": "https://kwekly-store.com"
+  },
+  {
+   "id": "ladies",
+   "u": "https://ladies-boutique.store"
+  },
+  {
+   "id": "ladora",
+   "u": "https://ladoraeg.com"
+  },
+  {
+   "id": "ladyeg",
+   "u": "https://ladyeg.com"
+  },
+  {
+   "id": "ladyta",
+   "u": "https://ladytabtab.com"
+  },
+  {
+   "id": "lafest",
+   "u": "https://lafestivaeg.com"
+  },
+  {
+   "id": "laholz",
+   "u": "https://laho-lz.com"
+  },
+  {
+   "id": "lapitt",
+   "u": "https://lapittura-eg.com"
+  },
+  {
+   "id": "larenf",
+   "u": "https://larenfashion.shop"
+  },
+  {
+   "id": "latoia",
+   "u": "https://latoia-scarf.com"
+  },
+  {
+   "id": "lavern",
+   "u": "https://laverne.eg"
+  },
+  {
+   "id": "lavezz",
+   "u": "https://lavezzieg.com"
+  },
+  {
+   "id": "lavwea",
+   "u": "https://lavwear.com"
+  },
+  {
+   "id": "lazybu",
+   "u": "https://lazybut.net"
+  },
+  {
+   "id": "leavan",
+   "u": "https://leavan.net"
+  },
+  {
+   "id": "leilah",
+   "u": "https://leilah-eg.com"
+  },
+  {
+   "id": "lemail",
+   "u": "https://lemaillot-eg.com"
+  },
+  {
+   "id": "lillyh",
+   "u": "https://eg.lilly-home.com"
+  },
+  {
+   "id": "lillyy",
+   "u": "https://lillyy.net"
+  },
+  {
+   "id": "linahf",
+   "u": "https://linahfarms.com"
+  },
+  {
+   "id": "lokale",
+   "u": "https://lokaleg.com"
+  },
+  {
+   "id": "loolia",
+   "u": "https://eg.looliacloset.com"
+  },
+  {
+   "id": "madars",
+   "u": "https://madarshop.net"
+  },
+  {
+   "id": "madesi",
+   "u": "https://madesignseg.com"
+  },
+  {
+   "id": "maison",
+   "u": "https://maisonfeona.com"
+  },
+  {
+   "id": "malak",
+   "u": "https://malak.eg"
+  },
+  {
+   "id": "manaeg",
+   "u": "https://mana-eg.com"
+  },
+  {
+   "id": "manzze",
+   "u": "https://manzzeli.com"
+  },
+  {
+   "id": "maramz",
+   "u": "https://maramzy.com"
+  },
+  {
+   "id": "marief",
+   "u": "https://mariefrance.eg"
+  },
+  {
+   "id": "maxmus",
+   "u": "https://maxmuscleelite.com"
+  },
+  {
+   "id": "melano",
+   "u": "https://melanopharma.store"
+  },
+  {
+   "id": "menscl",
+   "u": "https://mensclubcollection.com"
+  },
+  {
+   "id": "mfsupp",
+   "u": "https://mfsupps.com"
+  },
+  {
+   "id": "mighty",
+   "u": "https://mighty-foods.com"
+  },
+  {
+   "id": "mimiim",
+   "u": "https://mimiimagineplay.com"
+  },
+  {
+   "id": "mintra",
+   "u": "https://mintra.eg"
+  },
+  {
+   "id": "mixman",
+   "u": "https://mixmangastore.com"
+  },
+  {
+   "id": "mlameh",
+   "u": "https://mlameh.com"
+  },
+  {
+   "id": "mocker",
+   "u": "https://mockers.shop"
+  },
+  {
+   "id": "modapl",
+   "u": "https://modaplus.net"
+  },
+  {
+   "id": "modera",
+   "u": "https://moderaegy.com"
+  },
+  {
+   "id": "modest",
+   "u": "https://modestchiceg.com"
+  },
+  {
+   "id": "modish",
+   "u": "https://modish-flair.com"
+  },
+  {
+   "id": "mofker",
+   "u": "https://mofkera.com"
+  },
+  {
+   "id": "moleap",
+   "u": "https://moleapparel.com"
+  },
+  {
+   "id": "moleye",
+   "u": "https://moleyegy.com"
+  },
+  {
+   "id": "mommys",
+   "u": "https://mommystwin.com"
+  },
+  {
+   "id": "momode",
+   "u": "https://momodesigneg.com"
+  },
+  {
+   "id": "monarc",
+   "u": "https://monarch-cai.shop"
+  },
+  {
+   "id": "montre",
+   "u": "https://montreveboutique.com"
+  },
+  {
+   "id": "mooneg",
+   "u": "https://mooneg.com"
+  },
+  {
+   "id": "moraya",
+   "u": "https://morayakids.com"
+  },
+  {
+   "id": "moresh",
+   "u": "https://moreshopping.com"
+  },
+  {
+   "id": "morshe",
+   "u": "https://morshedy-eg.com"
+  },
+  {
+   "id": "motiva",
+   "u": "https://motiva-eg.com"
+  },
+  {
+   "id": "mourbo",
+   "u": "https://mourboutique.com"
+  },
+  {
+   "id": "mouski",
+   "u": "https://mouskilecaire.com"
+  },
+  {
+   "id": "mrjoe",
+   "u": "https://mr-joe.com"
+  },
+  {
+   "id": "mroujo",
+   "u": "https://mroujonline.com"
+  },
+  {
+   "id": "mumume",
+   "u": "https://mumumelon.shop"
+  },
+  {
+   "id": "mushop",
+   "u": "https://mushopeg.com"
+  },
+  {
+   "id": "muskmo",
+   "u": "https://muskmodestwear.com"
+  },
+  {
+   "id": "muzher",
+   "u": "https://muzhera.net"
+  },
+  {
+   "id": "myfitn",
+   "u": "https://myfitnessbag.com"
+  },
+  {
+   "id": "myxprs",
+   "u": "https://myxprs.com"
+  },
+  {
+   "id": "nadara",
+   "u": "https://nadaraty.com"
+  },
+  {
+   "id": "nadras",
+   "u": "https://nadrastory.com"
+  },
+  {
+   "id": "nagaho",
+   "u": "https://nagahomme.com"
+  },
+  {
+   "id": "nastre",
+   "u": "https://nastrends.com"
+  },
+  {
+   "id": "nautoe",
+   "u": "https://nautoexpress.com"
+  },
+  {
+   "id": "naziha",
+   "u": "https://naziha-eg.com"
+  },
+  {
+   "id": "nefere",
+   "u": "https://neferegy.com"
+  },
+  {
+   "id": "nellye",
+   "u": "https://nelly-eg.com"
+  },
+  {
+   "id": "neofla",
+   "u": "https://neoflamegypt.com"
+  },
+  {
+   "id": "nobaeg",
+   "u": "https://nobaeg.com"
+  },
+  {
+   "id": "nodika",
+   "u": "https://nodika-nd.com"
+  },
+  {
+   "id": "novenc",
+   "u": "https://novenccieg.com"
+  },
+  {
+   "id": "nowfoo",
+   "u": "https://nowfoodsegypt.com"
+  },
+  {
+   "id": "numai",
+   "u": "https://numai.shop"
+  },
+  {
+   "id": "nutbot",
+   "u": "https://nutbotanicals.com"
+  },
+  {
+   "id": "omarto",
+   "u": "https://omartoys.com"
+  },
+  {
+   "id": "oregyp",
+   "u": "https://or-egypt.com"
+  },
+  {
+   "id": "petsla",
+   "u": "https://petsland-egy.com"
+  },
+  {
+   "id": "pixish",
+   "u": "https://pixishoes.com"
+  },
+  {
+   "id": "plantc",
+   "u": "https://plantcultcairo.com"
+  },
+  {
+   "id": "powers",
+   "u": "https://powerstore-eg.com"
+  },
+  {
+   "id": "premiu",
+   "u": "https://premiumegy.com"
+  },
+  {
+   "id": "prince",
+   "u": "https://princesshijab.com"
+  },
+  {
+   "id": "prisky",
+   "u": "https://prisky.net"
+  },
+  {
+   "id": "projes",
+   "u": "https://projestablishment.com"
+  },
+  {
+   "id": "protei",
+   "u": "https://proteinhouseeg.com"
+  },
+  {
+   "id": "psycho",
+   "u": "https://psychonlinestore.com"
+  },
+  {
+   "id": "pukkas",
+   "u": "https://pukkastyle.com"
+  },
+  {
+   "id": "pulpeg",
+   "u": "https://pulpeg.com"
+  },
+  {
+   "id": "pumpki",
+   "u": "https://pumpkinu.com"
+  },
+  {
+   "id": "pyjama",
+   "u": "https://pyjamaland.net"
+  },
+  {
+   "id": "pyjays",
+   "u": "https://pyjays.com"
+  },
+  {
+   "id": "qabila",
+   "u": "https://qabilaeg.com"
+  },
+  {
+   "id": "qalboo",
+   "u": "https://qalboozastyle.com"
+  },
+  {
+   "id": "qamars",
+   "u": "https://qamarshopeg.com"
+  },
+  {
+   "id": "qayro",
+   "u": "https://qayro.com"
+  },
+  {
+   "id": "qayyim",
+   "u": "https://qayyim-eg.com"
+  },
+  {
+   "id": "qiblae",
+   "u": "https://qiblaeg.com"
+  },
+  {
+   "id": "queenf",
+   "u": "https://queenfootwear.com"
+  },
+  {
+   "id": "queenz",
+   "u": "https://queenzamodest.store"
+  },
+  {
+   "id": "quelqu",
+   "u": "https://quelquuneg.com"
+  },
+  {
+   "id": "raaneg",
+   "u": "https://raan-eg.com"
+  },
+  {
+   "id": "radwab",
+   "u": "https://radwaboutique.com"
+  },
+  {
+   "id": "raeent",
+   "u": "https://raeentries.com"
+  },
+  {
+   "id": "rafeya",
+   "u": "https://rafeyafashion.com"
+  },
+  {
+   "id": "rafifs",
+   "u": "https://rafifstores.com"
+  },
+  {
+   "id": "rafika",
+   "u": "https://rafika-eg.com"
+  },
+  {
+   "id": "rahaho",
+   "u": "https://rahahomewear.com"
+  },
+  {
+   "id": "rahala",
+   "u": "https://rahala-eg.com"
+  },
+  {
+   "id": "rainor",
+   "u": "https://rainorshineshop.com"
+  },
+  {
+   "id": "ramlas",
+   "u": "https://ramlastore.com"
+  },
+  {
+   "id": "ramspo",
+   "u": "https://ramsportswear.com"
+  },
+  {
+   "id": "raqyor",
+   "u": "https://raqyoriginals.com"
+  },
+  {
+   "id": "rarecl",
+   "u": "https://rare-clothing.shop"
+  },
+  {
+   "id": "rareeg",
+   "u": "https://rare-eg.com"
+  },
+  {
+   "id": "rashap",
+   "u": "https://rashapasha.com"
+  },
+  {
+   "id": "rawaah",
+   "u": "https://rawaaheg.com"
+  },
+  {
+   "id": "rawafr",
+   "u": "https://rawafrican.net"
+  },
+  {
+   "id": "rawdad",
+   "u": "https://rawdadress.com"
+  },
+  {
+   "id": "rawlea",
+   "u": "https://rawleathergear.com"
+  },
+  {
+   "id": "raye2",
+   "u": "https://raye2.com"
+  },
+  {
+   "id": "rayome",
+   "u": "https://rayomen.com"
+  },
+  {
+   "id": "rayore",
+   "u": "https://rayoreg.com"
+  },
+  {
+   "id": "raysby",
+   "u": "https://raysbyhanzada.com"
+  },
+  {
+   "id": "rayscl",
+   "u": "https://raysclothing.com"
+  },
+  {
+   "id": "razthe",
+   "u": "https://razthecharacter.com"
+  },
+  {
+   "id": "re3aya",
+   "u": "https://re3ayapharmacy.com"
+  },
+  {
+   "id": "rebelc",
+   "u": "https://rebelcairo.com"
+  },
+  {
+   "id": "rebell",
+   "u": "https://rebellegypt.com"
+  },
+  {
+   "id": "redcot",
+   "u": "https://redcotton.com"
+  },
+  {
+   "id": "reebel",
+   "u": "https://reebelle.com"
+  },
+  {
+   "id": "reefna",
+   "u": "https://reefnafood.com"
+  },
+  {
+   "id": "reform",
+   "u": "https://reformstudio.net"
+  },
+  {
+   "id": "rffash",
+   "u": "https://rf-fashion.com"
+  },
+  {
+   "id": "richma",
+   "u": "https://richmanegy.store"
+  },
+  {
+   "id": "ricrac",
+   "u": "https://ricracshop.com"
+  },
+  {
+   "id": "rigash",
+   "u": "https://rigash.com"
+  },
+  {
+   "id": "ritmoa",
+   "u": "https://ritmoapparel.com"
+  },
+  {
+   "id": "ritzye",
+   "u": "https://ritzy-egypt.com"
+  },
+  {
+   "id": "ritzys",
+   "u": "https://ritzyscarves.com"
+  },
+  {
+   "id": "rivaro",
+   "u": "https://rivaro-store.com"
+  },
+  {
+   "id": "rivvwe",
+   "u": "https://rivvwear.com"
+  },
+  {
+   "id": "rkfash",
+   "u": "https://rkfashionstores.com"
+  },
+  {
+   "id": "robane",
+   "u": "https://robaneg.com"
+  },
+  {
+   "id": "robins",
+   "u": "https://robinson-eg.com"
+  },
+  {
+   "id": "roqqei",
+   "u": "https://roqqeii.net"
+  },
+  {
+   "id": "runeg",
+   "u": "https://run-eg.store"
+  },
+  {
+   "id": "rustyl",
+   "u": "https://rustyleatherc.com"
+  },
+  {
+   "id": "samson",
+   "u": "https://samsonite.com.eg"
+  },
+  {
+   "id": "sarael",
+   "u": "https://saraelemary.com"
+  },
+  {
+   "id": "sarasa",
+   "u": "https://sarasalamadesigns.com"
+  },
+  {
+   "id": "scorpi",
+   "u": "https://scorpio-wear.com"
+  },
+  {
+   "id": "sector",
+   "u": "https://sector-10.com"
+  },
+  {
+   "id": "seelaz",
+   "u": "https://seelaz.com"
+  },
+  {
+   "id": "seemly",
+   "u": "https://seemlyessentials.com"
+  },
+  {
+   "id": "seenby",
+   "u": "https://seenbysa.com"
+  },
+  {
+   "id": "sekemo",
+   "u": "https://sekemonline.com"
+  },
+  {
+   "id": "sekose",
+   "u": "https://sekoseko-eg.com"
+  },
+  {
+   "id": "senaeg",
+   "u": "https://sena-eg.com"
+  },
+  {
+   "id": "sengab",
+   "u": "https://sengabjeans.com"
+  },
+  {
+   "id": "setaeg",
+   "u": "https://setaeg.com"
+  },
+  {
+   "id": "shamys",
+   "u": "https://shamystores.com"
+  },
+  {
+   "id": "shifts",
+   "u": "https://shiftstore-eg.com"
+  },
+  {
+   "id": "shopba",
+   "u": "https://shopbareeq.com"
+  },
+  {
+   "id": "shopbe",
+   "u": "https://shopbelong.com"
+  },
+  {
+   "id": "shoplo",
+   "u": "https://shoplocken.co"
+  },
+  {
+   "id": "shopou",
+   "u": "https://shop-ourkids.com"
+  },
+  {
+   "id": "shosha",
+   "u": "https://eg.shosharabia.com"
+  },
+  {
+   "id": "sigmaf",
+   "u": "https://sigmafiteg.com"
+  },
+  {
+   "id": "skzill",
+   "u": "https://skzilla.com"
+  },
+  {
+   "id": "sleeky",
+   "u": "https://sleekyeg.com"
+  },
+  {
+   "id": "smartk",
+   "u": "https://smartkoshk.com"
+  },
+  {
+   "id": "sn2stu",
+   "u": "https://sn2studios.co"
+  },
+  {
+   "id": "snacks",
+   "u": "https://snacks-roastery.com"
+  },
+  {
+   "id": "sofazo",
+   "u": "https://sofazoneeg.com"
+  },
+  {
+   "id": "solace",
+   "u": "https://solace-studios.com"
+  },
+  {
+   "id": "sonywo",
+   "u": "https://sonyworld.eg"
+  },
+  {
+   "id": "soulan",
+   "u": "https://soulandmore.co"
+  },
+  {
+   "id": "source",
+   "u": "https://sourcebeauty.com"
+  },
+  {
+   "id": "spaciv",
+   "u": "https://spaciva.eg"
+  },
+  {
+   "id": "sportc",
+   "u": "https://sportcastlewear.com"
+  },
+  {
+   "id": "tajsis",
+   "u": "https://tajsisters.com"
+  },
+  {
+   "id": "tankwa",
+   "u": "https://tankwaters.com"
+  },
+  {
+   "id": "techma",
+   "u": "https://techmartme.com"
+  },
+  {
+   "id": "techub",
+   "u": "https://techub.com.eg"
+  },
+  {
+   "id": "teeoro",
+   "u": "https://teeoro.com"
+  },
+  {
+   "id": "tekton",
+   "u": "https://tekton-house.com"
+  },
+  {
+   "id": "tempoe",
+   "u": "https://tempo-eg.com"
+  },
+  {
+   "id": "thebag",
+   "u": "https://thebagmakereg.com"
+  },
+  {
+   "id": "thebat",
+   "u": "https://thebathland.com"
+  },
+  {
+   "id": "thebla",
+   "u": "https://theblackcloset.co"
+  },
+  {
+   "id": "thebus",
+   "u": "https://thebusybabyeg.com"
+  },
+  {
+   "id": "thecof",
+   "u": "https://thecoffee-market.com"
+  },
+  {
+   "id": "thedre",
+   "u": "https://thedresseg.com"
+  },
+  {
+   "id": "thehai",
+   "u": "https://thehairaddict.net"
+  },
+  {
+   "id": "themon",
+   "u": "https://themonsterstable.com"
+  },
+  {
+   "id": "thetoy",
+   "u": "https://thetoygroundegypt.com"
+  },
+  {
+   "id": "threee",
+   "u": "https://three-egypt.com"
+  },
+  {
+   "id": "tiehou",
+   "u": "https://tie-house.com"
+  },
+  {
+   "id": "tiesho",
+   "u": "https://tieshop.com"
+  },
+  {
+   "id": "timber",
+   "u": "https://timberland.eg"
+  },
+  {
+   "id": "tmhome",
+   "u": "https://tm-home-eg.com"
+  },
+  {
+   "id": "torine",
+   "u": "https://torinese.eg"
+  },
+  {
+   "id": "toucan",
+   "u": "https://toucanweareg.com"
+  },
+  {
+   "id": "treest",
+   "u": "https://tree-stores.com"
+  },
+  {
+   "id": "tupper",
+   "u": "https://tupperware-egypt.com"
+  },
+  {
+   "id": "tutfas",
+   "u": "https://tut-fashions.com"
+  },
+  {
+   "id": "tuxcit",
+   "u": "https://tux-city.com"
+  },
+  {
+   "id": "twenty",
+   "u": "https://twentyseven-eg.com"
+  },
+  {
+   "id": "twigho",
+   "u": "https://twighouseeg.com"
+  },
+  {
+   "id": "unions",
+   "u": "https://unionsport.store"
+  },
+  {
+   "id": "upfuse",
+   "u": "https://up-fuse.com"
+  },
+  {
+   "id": "uptoda",
+   "u": "https://uptodate.store"
+  },
+  {
+   "id": "uptowe",
+   "u": "https://uptowels.com"
+  },
+  {
+   "id": "urbant",
+   "u": "https://urbanthrillco.com"
+  },
+  {
+   "id": "varnas",
+   "u": "https://varnashoe.com"
+  },
+  {
+   "id": "veilon",
+   "u": "https://veilonlinestore.com"
+  },
+  {
+   "id": "velorc",
+   "u": "https://velorcairo.com"
+  },
+  {
+   "id": "veloxe",
+   "u": "https://veloxeg.com"
+  },
+  {
+   "id": "venexy",
+   "u": "https://venexy.com"
+  },
+  {
+   "id": "venomt",
+   "u": "https://venomtecheg.com"
+  },
+  {
+   "id": "vesper",
+   "u": "https://vesperenco.com"
+  },
+  {
+   "id": "vigobr",
+   "u": "https://vigo-brand.shop"
+  },
+  {
+   "id": "vigoro",
+   "u": "https://vigoro-eg.com"
+  },
+  {
+   "id": "vinitt",
+   "u": "https://vinitto.com"
+  },
+  {
+   "id": "violle",
+   "u": "https://violletaboutique.com"
+  },
+  {
+   "id": "vionae",
+   "u": "https://viona-eg.com"
+  },
+  {
+   "id": "viscas",
+   "u": "https://visca-shoes.com"
+  },
+  {
+   "id": "viva19",
+   "u": "https://viva-1960.com"
+  },
+  {
+   "id": "vlanoi",
+   "u": "https://vlanoir.com"
+  },
+  {
+   "id": "vorixw",
+   "u": "https://vorixwear-eg.com"
+  },
+  {
+   "id": "voshe",
+   "u": "https://vosh-e.com"
+  },
+  {
+   "id": "vouewo",
+   "u": "https://vouewomenswear.com"
+  },
+  {
+   "id": "voycol",
+   "u": "https://voycollections.com"
+  },
+  {
+   "id": "wafaaw",
+   "u": "https://wafaawali.com"
+  },
+  {
+   "id": "wahmeg",
+   "u": "https://wahm-eg.com"
+  },
+  {
+   "id": "wajadf",
+   "u": "https://wajadfam.com"
+  },
+  {
+   "id": "wakoba",
+   "u": "https://wakobabes.com"
+  },
+  {
+   "id": "wander",
+   "u": "https://wanderlust-eg.com"
+  },
+  {
+   "id": "waterm",
+   "u": "https://watermln.com"
+  },
+  {
+   "id": "watson",
+   "u": "https://watson-eg.net"
+  },
+  {
+   "id": "wavesb",
+   "u": "https://wavesbyhala.com"
+  },
+  {
+   "id": "wavyeg",
+   "u": "https://wavyeg.com"
+  },
+  {
+   "id": "waymou",
+   "u": "https://waymoure.com"
+  },
+  {
+   "id": "wearar",
+   "u": "https://weararmk.com"
+  },
+  {
+   "id": "wennas",
+   "u": "https://wennasstuffs.com"
+  },
+  {
+   "id": "xoxoeg",
+   "u": "https://xoxo-eg.com"
+  },
+  {
+   "id": "yaroby",
+   "u": "https://yarobyyaraarkan.com"
+  },
+  {
+   "id": "yoloco",
+   "u": "https://yolo-cosmetics.com"
+  },
+  {
+   "id": "youlya",
+   "u": "https://youlya.com"
+  },
+  {
+   "id": "younis",
+   "u": "https://younisoriginal.store"
+  },
+  {
+   "id": "youshs",
+   "u": "https://youshstore.com"
+  },
+  {
+   "id": "yusrmo",
+   "u": "https://yusrmodest.com"
+  },
+  {
+   "id": "zacsho",
+   "u": "https://zacshop.com"
+  },
+  {
+   "id": "zadwea",
+   "u": "https://zadwear.com"
+  },
+  {
+   "id": "zahiaf",
+   "u": "https://zahiafashion.com"
+  },
+  {
+   "id": "zahiz",
+   "u": "https://zahiz.com"
+  },
+  {
+   "id": "zainab",
+   "u": "https://zainaboutfit.shop"
+  },
+  {
+   "id": "zainnu",
+   "u": "https://zainnuts.com"
+  },
+  {
+   "id": "zandes",
+   "u": "https://zandesigneg.com"
+  },
+  {
+   "id": "zashde",
+   "u": "https://zashdesigns.com"
+  },
+  {
+   "id": "zaylai",
+   "u": "https://zaylai.com"
+  },
+  {
+   "id": "zaytae",
+   "u": "https://zayta-eg.com"
+  },
+  {
+   "id": "zazzok",
+   "u": "https://zazzokids.com"
+  },
+  {
+   "id": "zdstor",
+   "u": "https://zd-store.net"
+  },
+  {
+   "id": "zecote",
+   "u": "https://zecotex-eg.com"
+  },
+  {
+   "id": "zeisto",
+   "u": "https://zeistores.com"
+  },
+  {
+   "id": "zelvia",
+   "u": "https://zelviaeg.com"
+  },
+  {
+   "id": "zenell",
+   "u": "https://zenellebali.com"
+  },
+  {
+   "id": "zerobi",
+   "u": "https://zerobigsize.com"
+  },
+  {
+   "id": "zeyyla",
+   "u": "https://zeyylan.com"
+  },
+  {
+   "id": "zezild",
+   "u": "https://zezildesign.com"
+  },
+  {
+   "id": "zezoya",
+   "u": "https://zezoyah.com"
+  },
+  {
+   "id": "ziggyp",
+   "u": "https://ziggypupps.com"
+  },
+  {
+   "id": "zimape",
+   "u": "https://zimapets.com"
+  },
+  {
+   "id": "zinoxe",
+   "u": "https://zinox-elzenouki.com"
+  },
+  {
+   "id": "zoka",
+   "u": "https://zoka.co"
+  },
+  {
+   "id": "zurica",
+   "u": "https://zuricairo.com"
+  },
+  {
+   "id": "zynah",
+   "u": "https://zynah.me"
+  },
+  {
+   "id": "6901ca",
+   "u": "https://6901cairo.com"
+  },
+  {
+   "id": "7skies",
+   "u": "https://7skiesgroups.com"
+  },
+  {
+   "id": "818eig",
+   "u": "https://818-eighteighteen.com"
+  },
+  {
+   "id": "99thre",
+   "u": "https://99threadseg.com"
+  },
+  {
+   "id": "abayol",
+   "u": "https://abayology.com"
+  },
+  {
+   "id": "abraca",
+   "u": "https://abracadabra.eg"
+  },
+  {
+   "id": "abwome",
+   "u": "https://abwomenwear.com"
+  },
+  {
+   "id": "aimwea",
+   "u": "https://aimwear.shop"
+  },
+  {
+   "id": "alamod",
+   "u": "https://alamode-btq.com"
+  },
+  {
+   "id": "albals",
+   "u": "https://al-balsam.com"
+  },
+  {
+   "id": "alielo",
+   "u": "https://alielofficial.com"
+  },
+  {
+   "id": "alkhan",
+   "u": "https://alkhanomofficial.com"
+  },
+  {
+   "id": "alnass",
+   "u": "https://alnasser.eg"
+  },
+  {
+   "id": "alshar",
+   "u": "https://alsharifbeaute.com"
+  },
+  {
+   "id": "aminag",
+   "u": "https://aminagalal.com"
+  },
+  {
+   "id": "andiam",
+   "u": "https://andiamofashion.com"
+  },
+  {
+   "id": "anubix",
+   "u": "https://anubix.store"
+  },
+  {
+   "id": "aprile",
+   "u": "https://april-egypt.com"
+  },
+  {
+   "id": "ar",
+   "u": "https://ar.dockland.com.eg"
+  },
+  {
+   "id": "areeja",
+   "u": "https://areejaromatherapy.com"
+  },
+  {
+   "id": "arenas",
+   "u": "https://arenasporteg.com"
+  },
+  {
+   "id": "arijba",
+   "u": "https://arijbags.com"
+  },
+  {
+   "id": "aruem",
+   "u": "https://aruem.com"
+  },
+  {
+   "id": "ascias",
+   "u": "https://asciastore.com"
+  },
+  {
+   "id": "aseele",
+   "u": "https://aseelegy.com"
+  },
+  {
+   "id": "asilie",
+   "u": "https://asilieg.com"
+  },
+  {
+   "id": "athena",
+   "u": "https://athenas-angels.com"
+  },
+  {
+   "id": "atkeg",
+   "u": "https://atkeg.store"
+  },
+  {
+   "id": "aucboo",
+   "u": "https://aucbookstores.com"
+  },
+  {
+   "id": "autent",
+   "u": "https://autenticoofficial.com"
+  },
+  {
+   "id": "avenue",
+   "u": "https://avenue88.store"
+  },
+  {
+   "id": "aynure",
+   "u": "https://aynureg.com"
+  },
+  {
+   "id": "bacano",
+   "u": "https://bacanofficial.com"
+  },
+  {
+   "id": "balosk",
+   "u": "https://baloska.com"
+  },
+  {
+   "id": "bashre",
+   "u": "https://bashrety.tv"
+  },
+  {
+   "id": "bazarz",
+   "u": "https://bazar-zahraa.com"
+  },
+  {
+   "id": "beliz",
+   "u": "https://beliz.store"
+  },
+  {
+   "id": "bfblan",
+   "u": "https://bfblanks.com"
+  },
+  {
+   "id": "biuvst",
+   "u": "https://biuv-store.com"
+  },
+  {
+   "id": "bluema",
+   "u": "https://bluemaxcotton.com"
+  },
+  {
+   "id": "braced",
+   "u": "https://bracedeg.com"
+  },
+  {
+   "id": "breath",
+   "u": "https://breatheeveryday.com"
+  },
+  {
+   "id": "bridal",
+   "u": "https://bridal-shoe.com"
+  },
+  {
+   "id": "bulga",
+   "u": "https://bulga.co"
+  },
+  {
+   "id": "buzzst",
+   "u": "https://buzzsteps.com"
+  },
+  {
+   "id": "bydsca",
+   "u": "https://bydscarves.com"
+  },
+  {
+   "id": "byfati",
+   "u": "https://byfatima.store"
+  },
+  {
+   "id": "byfedd",
+   "u": "https://byfedd.com"
+  },
+  {
+   "id": "byhadi",
+   "u": "https://byhadil.com"
+  },
+  {
+   "id": "bymari",
+   "u": "https://bymariamali.com"
+  },
+  {
+   "id": "bymenn",
+   "u": "https://bymennamuataz.com"
+  },
+  {
+   "id": "bynaji",
+   "u": "https://bynajibs.com"
+  },
+  {
+   "id": "bypavo",
+   "u": "https://bypavo.com"
+  },
+  {
+   "id": "caffee",
+   "u": "https://caffeeegy.com"
+  },
+  {
+   "id": "cairo8",
+   "u": "https://cairo86.com"
+  },
+  {
+   "id": "calibe",
+   "u": "https://calibernco.com"
+  },
+  {
+   "id": "candid",
+   "u": "https://candidofficial.com"
+  },
+  {
+   "id": "canvae",
+   "u": "https://canvaegypt.com"
+  },
+  {
+   "id": "capri7",
+   "u": "https://capri75.com"
+  },
+  {
+   "id": "carawy",
+   "u": "https://carawya.com"
+  },
+  {
+   "id": "cashme",
+   "u": "https://cashmereboutique.shop"
+  },
+  {
+   "id": "cench",
+   "u": "https://cench.shop"
+  },
+  {
+   "id": "chema",
+   "u": "https://chema.com.eg"
+  },
+  {
+   "id": "cherte",
+   "u": "https://chertexeg.com"
+  },
+  {
+   "id": "chinas",
+   "u": "https://chinasouq.eg"
+  },
+  {
+   "id": "chinoe",
+   "u": "https://chinoeg1.com"
+  },
+  {
+   "id": "chubst",
+   "u": "https://chubstore.com"
+  },
+  {
+   "id": "circui",
+   "u": "https://circuits-elec.com"
+  },
+  {
+   "id": "clarae",
+   "u": "https://claraeg.com"
+  },
+  {
+   "id": "clayan",
+   "u": "https://clayandcloud.com"
+  },
+  {
+   "id": "cloudc",
+   "u": "https://cloud-clothing.co"
+  },
+  {
+   "id": "clue",
+   "u": "https://clue.eg"
+  },
+  {
+   "id": "coache",
+   "u": "https://coachesdontplay.net"
+  },
+  {
+   "id": "cobras",
+   "u": "https://cobrasthreads.com"
+  },
+  {
+   "id": "coccin",
+   "u": "https://coccinellestudios.com"
+  },
+  {
+   "id": "coddiw",
+   "u": "https://coddiwmple.com"
+  },
+  {
+   "id": "coldcu",
+   "u": "https://coldcultt.com"
+  },
+  {
+   "id": "cordis",
+   "u": "https://cordisclub.com"
+  },
+  {
+   "id": "cubsgo",
+   "u": "https://cubsgoplaces.com"
+  },
+  {
+   "id": "cybele",
+   "u": "https://cybeleegypt.net"
+  },
+  {
+   "id": "dailya",
+   "u": "https://dailyanddeer.com"
+  },
+  {
+   "id": "daksto",
+   "u": "https://dakstores.com"
+  },
+  {
+   "id": "danaso",
+   "u": "https://danasocks.com"
+  },
+  {
+   "id": "danous",
+   "u": "https://danoushdesigns.com"
+  },
+  {
+   "id": "dapper",
+   "u": "https://dapperstore.net"
+  },
+  {
+   "id": "daralj",
+   "u": "https://daraljilani.com"
+  },
+  {
+   "id": "dareee",
+   "u": "https://daree-eg.com"
+  },
+  {
+   "id": "dazest",
+   "u": "https://dazestores.com"
+  },
+  {
+   "id": "debaze",
+   "u": "https://debazeg.com"
+  },
+  {
+   "id": "defram",
+   "u": "https://deframe.shop"
+  },
+  {
+   "id": "deligh",
+   "u": "https://delight.com.eg"
+  },
+  {
+   "id": "depixe",
+   "u": "https://depix-eg.com"
+  },
+  {
+   "id": "devees",
+   "u": "https://deveestore.com"
+  },
+  {
+   "id": "diccic",
+   "u": "https://dicci-cairo.com"
+  },
+  {
+   "id": "dimaje",
+   "u": "https://dimajewellery.com"
+  },
+  {
+   "id": "diviin",
+   "u": "https://diviinebrands.com"
+  },
+  {
+   "id": "divost",
+   "u": "https://divostore-eg.com"
+  },
+  {
+   "id": "djedsp",
+   "u": "https://djedsportswear.com"
+  },
+  {
+   "id": "dobama",
+   "u": "https://dobamagi.com"
+  },
+  {
+   "id": "dokanr",
+   "u": "https://dokanriman.shop"
+  },
+  {
+   "id": "doodle",
+   "u": "https://doodlefactory.co"
+  },
+  {
+   "id": "dorian",
+   "u": "https://dorianegypt.com"
+  },
+  {
+   "id": "dottje",
+   "u": "https://dottjeans.com"
+  },
+  {
+   "id": "drugst",
+   "u": "https://drug-station.co"
+  },
+  {
+   "id": "dstore",
+   "u": "https://dstoreegypt.com"
+  },
+  {
+   "id": "dualit",
+   "u": "https://duality-eg.com"
+  },
+  {
+   "id": "dukant",
+   "u": "https://dukantystore.com"
+  },
+  {
+   "id": "duvakb",
+   "u": "https://duvakboutique.com"
+  },
+  {
+   "id": "eagle",
+   "u": "https://eagle.com.eg"
+  },
+  {
+   "id": "ebroth",
+   "u": "https://ebrotherpharma.com"
+  },
+  {
+   "id": "ebteka",
+   "u": "https://ebtekarstore.com"
+  },
+  {
+   "id": "ederma",
+   "u": "https://e-dermaelle.com"
+  },
+  {
+   "id": "efteka",
+   "u": "https://eftekassat.com"
+  },
+  {
+   "id": "eg",
+   "u": "https://eg.feel22.com"
+  },
+  {
+   "id": "egyboo",
+   "u": "https://egybookstore.com"
+  },
+  {
+   "id": "egywat",
+   "u": "https://egywatch.com"
+  },
+  {
+   "id": "elbadr",
+   "u": "https://elbadrawihome.com"
+  },
+  {
+   "id": "elbeau",
+   "u": "https://elbeaute-eg.com"
+  },
+  {
+   "id": "elclan",
+   "u": "https://el-clan.com"
+  },
+  {
+   "id": "eldarw",
+   "u": "https://eldarweesh.com"
+  },
+  {
+   "id": "ellieh",
+   "u": "https://elliehome.com"
+  },
+  {
+   "id": "elsall",
+   "u": "https://elsallab.com"
+  },
+  {
+   "id": "elzeno",
+   "u": "https://elzenoukicookware.com"
+  },
+  {
+   "id": "emajes",
+   "u": "https://e-majestic.com"
+  },
+  {
+   "id": "emelie",
+   "u": "https://emeliegypt.com"
+  },
+  {
+   "id": "emood",
+   "u": "https://e-mood.shop"
+  },
+  {
+   "id": "englan",
+   "u": "https://englander-eg.com"
+  },
+  {
+   "id": "etaras",
+   "u": "https://etarashop.com"
+  },
+  {
+   "id": "exodia",
+   "u": "https://exodia1sports.com"
+  },
+  {
+   "id": "family",
+   "u": "https://family-bed.com"
+  },
+  {
+   "id": "farida",
+   "u": "https://faridakortam.com"
+  },
+  {
+   "id": "farsha",
+   "u": "https://farsha.store"
+  },
+  {
+   "id": "filiae",
+   "u": "https://filia-eg.com"
+  },
+  {
+   "id": "fimkae",
+   "u": "https://fimkaeg.com"
+  },
+  {
+   "id": "fitspo",
+   "u": "https://fitspot-eg.com"
+  },
+  {
+   "id": "fosous",
+   "u": "https://fosousss.com"
+  },
+  {
+   "id": "funfac",
+   "u": "https://funfactorystores.com"
+  },
+  {
+   "id": "gant",
+   "u": "https://gant.eg"
+  },
+  {
+   "id": "getpal",
+   "u": "https://getpalma.com"
+  },
+  {
+   "id": "gettap",
+   "u": "https://gettap.co"
+  },
+  {
+   "id": "giftop",
+   "u": "https://giftopiia.com"
+  },
+  {
+   "id": "glorys",
+   "u": "https://glorystoore.com"
+  },
+  {
+   "id": "gonati",
+   "u": "https://gonative.eg"
+  },
+  {
+   "id": "groweg",
+   "u": "https://groweg.org"
+  },
+  {
+   "id": "hajara",
+   "u": "https://hajarafa.com"
+  },
+  {
+   "id": "hammer",
+   "u": "https://hammerawl.com"
+  },
+  {
+   "id": "hanafy",
+   "u": "https://hanafy.com.eg"
+  },
+  {
+   "id": "hanker",
+   "u": "https://hankerz.com.eg"
+  },
+  {
+   "id": "hanso",
+   "u": "https://hanso.eg"
+  },
+  {
+   "id": "hanzoe",
+   "u": "https://hanzo-eg.com"
+  },
+  {
+   "id": "happyb",
+   "u": "https://happybufo.com"
+  },
+  {
+   "id": "hareer",
+   "u": "https://hareerxhareer.com"
+  },
+  {
+   "id": "hayaaf",
+   "u": "https://hayaafashioneg.com"
+  },
+  {
+   "id": "hayahl",
+   "u": "https://hayahlaboratories.com"
+  },
+  {
+   "id": "hbi",
+   "u": "https://hbi.eg"
+  },
+  {
+   "id": "hbshop",
+   "u": "https://hbshop.co"
+  },
+  {
+   "id": "heartt",
+   "u": "https://hearttoheart.store"
+  },
+  {
+   "id": "hebali",
+   "u": "https://hebalinens.com"
+  },
+  {
+   "id": "hejabi",
+   "u": "https://hejabiegypt.com"
+  },
+  {
+   "id": "hekaya",
+   "u": "https://hekayaaeg.myshopify.com"
+  },
+  {
+   "id": "helalg",
+   "u": "https://helalgroup.store"
+  },
+  {
+   "id": "hemens",
+   "u": "https://hemenswear.com"
+  },
+  {
+   "id": "hhegyp",
+   "u": "https://hh-egypt.com"
+  },
+  {
+   "id": "homepr",
+   "u": "https://homeproeg.com"
+  },
+  {
+   "id": "horrao",
+   "u": "https://horraofficial.com"
+  },
+  {
+   "id": "hshome",
+   "u": "https://hs-homedecor.com"
+  },
+  {
+   "id": "hsspar",
+   "u": "https://hs-sparkle.com"
+  },
+  {
+   "id": "impala",
+   "u": "https://impalaegypt.com"
+  },
+  {
+   "id": "incoto",
+   "u": "https://incotone.net"
+  },
+  {
+   "id": "infini",
+   "u": "https://infinityclinicpharma.com"
+  },
+  {
+   "id": "inseas",
+   "u": "https://inseason-brand.com"
+  },
+  {
+   "id": "inyour",
+   "u": "https://inyourshoe.com"
+  },
+  {
+   "id": "iqmobi",
+   "u": "https://iq-mobiles.com"
+  },
+  {
+   "id": "itech",
+   "u": "https://itech.eg"
+  },
+  {
+   "id": "itsmox",
+   "u": "https://itsmoxiecrew.com"
+  },
+  {
+   "id": "jaegyp",
+   "u": "https://ja-egypt.com"
+  },
+  {
+   "id": "janata",
+   "u": "https://janatan.net"
+  },
+  {
+   "id": "javasp",
+   "u": "https://javaspecialtycoffee.com"
+  },
+  {
+   "id": "javieg",
+   "u": "https://javieg.com"
+  },
+  {
+   "id": "jaydah",
+   "u": "https://jaydahany.com"
+  },
+  {
+   "id": "jellie",
+   "u": "https://jellieseg.com"
+  },
+  {
+   "id": "jil",
+   "u": "https://jil.com.eg"
+  },
+  {
+   "id": "jodimi",
+   "u": "https://jodiministore.com"
+  },
+  {
+   "id": "joliee",
+   "u": "https://jolie-echarpe.com"
+  },
+  {
+   "id": "jolivo",
+   "u": "https://jolivoileofficial.com"
+  },
+  {
+   "id": "joudfo",
+   "u": "https://joudfood.com"
+  },
+  {
+   "id": "jovial",
+   "u": "https://joviality-eg.com"
+  },
+  {
+   "id": "jozeeb",
+   "u": "https://jozeeboutique.com"
+  },
+  {
+   "id": "jthrif",
+   "u": "https://jthrifts.com"
+  },
+  {
+   "id": "just4w",
+   "u": "https://just4women-fashion.com"
+  },
+  {
+   "id": "justba",
+   "u": "https://justbasicclothes.com"
+  },
+  {
+   "id": "justis",
+   "u": "https://justis.shop"
+  },
+  {
+   "id": "jwshop",
+   "u": "https://jwshops.com"
+  },
+  {
+   "id": "kalovi",
+   "u": "https://kalovia.com"
+  },
+  {
+   "id": "kaysto",
+   "u": "https://kaystores.shop"
+  },
+  {
+   "id": "kazary",
+   "u": "https://kazary.net"
+  },
+  {
+   "id": "khanfo",
+   "u": "https://khanfokhar.com"
+  },
+  {
+   "id": "khediv",
+   "u": "https://khediv.com"
+  },
+  {
+   "id": "kiabi",
+   "u": "https://kiabi.eg"
+  },
+  {
+   "id": "kidozo",
+   "u": "https://kidozou.com"
+  },
+  {
+   "id": "kiliim",
+   "u": "https://kiliim.com"
+  },
+  {
+   "id": "kiosks",
+   "u": "https://kiosk-silver.com"
+  },
+  {
+   "id": "kishae",
+   "u": "https://kishaeg.com"
+  },
+  {
+   "id": "kkcook",
+   "u": "https://kk-cookware.com"
+  },
+  {
+   "id": "kkonce",
+   "u": "https://kkoncepteg.com"
+  },
+  {
+   "id": "klaram",
+   "u": "https://klaramodestdesigns.com"
+  },
+  {
+   "id": "kleanc",
+   "u": "https://kleancorpstore.com"
+  },
+  {
+   "id": "kmtapp",
+   "u": "https://kmtappareleg.com"
+  },
+  {
+   "id": "knitki",
+   "u": "https://knit-kin.com"
+  },
+  {
+   "id": "koaand",
+   "u": "https://koaandlots.com"
+  },
+  {
+   "id": "komaeg",
+   "u": "https://koma-eg.com"
+  },
+  {
+   "id": "konouz",
+   "u": "https://konouz.com.eg"
+  },
+  {
+   "id": "kua",
+   "u": "https://kua.store"
+  },
+  {
+   "id": "kuduho",
+   "u": "https://kuduhouse.com"
+  },
+  {
+   "id": "labdip",
+   "u": "https://labdips.com"
+  },
+  {
+   "id": "labell",
+   "u": "https://labelle.eg"
+  },
+  {
+   "id": "laboga",
+   "u": "https://laboga-global.com"
+  },
+  {
+   "id": "ladyfa",
+   "u": "https://ladyfashioneg.com"
+  },
+  {
+   "id": "lajstu",
+   "u": "https://lajstudio.com"
+  },
+  {
+   "id": "laleh",
+   "u": "https://laleh.shop"
+  },
+  {
+   "id": "lamsaa",
+   "u": "https://lamsaabaya.com"
+  },
+  {
+   "id": "lapsus",
+   "u": "https://lapsuseg.com"
+  },
+  {
+   "id": "lavera",
+   "u": "https://laveraofficial.com"
+  },
+  {
+   "id": "leilof",
+   "u": "https://leilofficial.shop"
+  },
+  {
+   "id": "lekeif",
+   "u": "https://lekeiffe.com"
+  },
+  {
+   "id": "lenzy",
+   "u": "https://lenzy.co"
+  },
+  {
+   "id": "lialin",
+   "u": "https://lia-lingerie.com"
+  },
+  {
+   "id": "libert",
+   "u": "https://libertejewels.com"
+  },
+  {
+   "id": "lifest",
+   "u": "https://lifestylisheg.com"
+  },
+  {
+   "id": "little",
+   "u": "https://littletoeseg.com"
+  },
+  {
+   "id": "mawlah",
+   "u": "https://mawlah.com"
+  },
+  {
+   "id": "mcrs",
+   "u": "https://mcrs.eg"
+  },
+  {
+   "id": "monaab",
+   "u": "https://monaabbadi.com"
+  },
+  {
+   "id": "moodfr",
+   "u": "https://moodfragrancesegypt.com"
+  },
+  {
+   "id": "moveeg",
+   "u": "https://move-eg.com"
+  },
+  {
+   "id": "mrbake",
+   "u": "https://mrbakeregypt.com"
+  },
+  {
+   "id": "muchac",
+   "u": "https://muchachasthelabel.com"
+  },
+  {
+   "id": "musteg",
+   "u": "https://must-eg.com"
+  },
+  {
+   "id": "mystic",
+   "u": "https://mysticevenings.com"
+  },
+  {
+   "id": "nadahe",
+   "u": "https://nadahejab.com"
+  },
+  {
+   "id": "nadyac",
+   "u": "https://nadyacollections.com"
+  },
+  {
+   "id": "naqifa",
+   "u": "https://naqi-farms.com"
+  },
+  {
+   "id": "naryar",
+   "u": "https://naryaref.com"
+  },
+  {
+   "id": "neferu",
+   "u": "https://neferu.store"
+  },
+  {
+   "id": "noogeg",
+   "u": "https://noogeg.com"
+  },
+  {
+   "id": "nunizc",
+   "u": "https://nuniz-cairo.com"
+  },
+  {
+   "id": "olympi",
+   "u": "https://olympic-electric.com"
+  },
+  {
+   "id": "orderc",
+   "u": "https://ordercafenajjareg.com"
+  },
+  {
+   "id": "pourel",
+   "u": "https://pourelle-egypt.com"
+  },
+  {
+   "id": "presti",
+   "u": "https://prestigeegypt1.com"
+  },
+  {
+   "id": "raia",
+   "u": "https://raia.shop"
+  },
+  {
+   "id": "rawiwe",
+   "u": "https://rawiweareg.com"
+  },
+  {
+   "id": "razstu",
+   "u": "https://razstudio.store"
+  },
+  {
+   "id": "realbe",
+   "u": "https://realbeautyegy.com"
+  },
+  {
+   "id": "romant",
+   "u": "https://romanticleather.com"
+  },
+  {
+   "id": "sal",
+   "u": "https://sal.com.eg"
+  },
+  {
+   "id": "sayare",
+   "u": "https://sayaresort.com"
+  },
+  {
+   "id": "sekeen",
+   "u": "https://sekeen.com"
+  },
+  {
+   "id": "shahee",
+   "u": "https://shaheencoffee.com"
+  },
+  {
+   "id": "shop",
+   "u": "https://shop.iravin.com"
+  },
+  {
+   "id": "snuggs",
+   "u": "https://snuggsegypt.com"
+  },
+  {
+   "id": "sokark",
+   "u": "https://sokarkids.com"
+  },
+  {
+   "id": "soleg",
+   "u": "https://sol-eg.net"
+  },
+  {
+   "id": "stabra",
+   "u": "https://stabraq.com"
+  },
+  {
+   "id": "store",
+   "u": "https://store.fut-electronics.com"
+  },
+  {
+   "id": "switch",
+   "u": "https://switchpluseg.com"
+  },
+  {
+   "id": "themob",
+   "u": "https://themobcollective.com"
+  },
+  {
+   "id": "thenes",
+   "u": "https://thenestegypt.com"
+  },
+  {
+   "id": "thepaw",
+   "u": "https://thepawpawworld.com"
+  },
+  {
+   "id": "thesah",
+   "u": "https://thesahara-collection.com"
+  },
+  {
+   "id": "tradel",
+   "u": "https://tradelinestores.com"
+  },
+  {
+   "id": "turban",
+   "u": "https://turband-eg.com"
+  },
+  {
+   "id": "tuyagr",
+   "u": "https://tuya-group.com"
+  },
+  {
+   "id": "versat",
+   "u": "https://versattirecollections.com"
+  },
+  {
+   "id": "vitrin",
+   "u": "https://vitrine-fashion.com"
+  },
+  {
+   "id": "vmodes",
+   "u": "https://vmodest.net"
+  },
+  {
+   "id": "volote",
+   "u": "https://volotexegypt.com"
+  },
+  {
+   "id": "vonawe",
+   "u": "https://vonawear.com"
+  },
+  {
+   "id": "vxwear",
+   "u": "https://vxwear.store"
+  },
+  {
+   "id": "wagseg",
+   "u": "https://wags-eg.com"
+  },
+  {
+   "id": "wallys",
+   "u": "https://wallyswallpaper.com"
+  },
+  {
+   "id": "waven",
+   "u": "https://waven.store"
+  },
+  {
+   "id": "wearle",
+   "u": "https://wearlevant.com"
+  },
+  {
+   "id": "youurr",
+   "u": "https://youurra.com"
+  },
+  {
+   "id": "zagh",
+   "u": "https://zagh.com"
+  },
+  {
+   "id": "zayaby",
+   "u": "https://zayabymalak.com"
+  },
+  {
+   "id": "zerowe",
+   "u": "https://zerowear.shop"
+  }
+ ]
+}

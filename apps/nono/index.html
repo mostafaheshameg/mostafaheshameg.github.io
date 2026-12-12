@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="/mh-digits.js?v=25"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نونو، سجل الرضاعة والنوم والحفاض</title>
+<meta name="description" content="سجّل رضاعة البيبي وحفاضه ونومه بضغطة، وشوف آخر مرة كان إمتى والملخص اليومي وآخر ٧ أيام، مع متابعة الوزن. يشتغل بدون نت.">
+<meta name="theme-color" content="#7e22ce">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نونو">
+<style>
+@font-face{font-family:Alexandria;src:url("../fonts/Alexandria-ar.woff2") format("woff2");font-display:swap;font-weight:100 900}
+:root{--bg:#faf7fd;--card:#fff;--ink:#221233;--ink2:#6b5b7d;--ink3:#9a8cab;--line:#ece3f4;--accent:#7e22ce;--soft:#f3e8ff;--ok:#0f766e;--oksoft:#e4f4f1;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;display:flex;flex-direction:column;padding:12px 14px 18px;gap:12px}
+header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand h1{font-size:19px;margin:0;font-weight:800}
+.brand p{font-size:11px;color:var(--ink3);margin:2px 0 0}
+.hbtns{display:flex;gap:8px}
+.ibtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.ibtn svg{width:19px;height:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.chead{display:flex;align-items:center;gap:8px}
+.chead h2{font-size:15px;margin:0;font-weight:800;flex:1}
+.pill{font-size:12px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.last{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lbox{border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;text-align:center}
+.lbox .ic{width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.lbox .ic svg{width:19px;height:19px}
+.lbox .lb{font-size:11px;color:var(--ink3);font-weight:700}
+.lbox .vl{font-size:12px;font-weight:800;color:var(--ink);line-height:1.5}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.act{min-height:64px;border-radius:15px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.act svg{width:22px;height:22px}
+.act.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.act.sleepon{background:var(--oksoft);border-color:#bfe6df;color:#0b5d55}
+.act.wide{grid-column:1 / -1}
+.today{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tbox{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.tbox b{display:block;font-size:23px;font-weight:800;line-height:1.2}
+.tbox span{font-size:11px;color:var(--ink3);font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:6px;height:96px;padding-top:4px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bbar{width:100%;border-radius:7px 7px 3px 3px;background:var(--soft);border:1px solid #e6d5fb;min-height:4px;position:relative}
+.bbar.on{background:var(--accent);border-color:var(--accent)}
+.bcol .bd{font-size:10px;color:var(--ink3);font-weight:700}
+.bcol .bn{font-size:11px;font-weight:800;color:var(--ink2)}
+.nrow{display:flex;gap:8px;margin-top:10px}
+.nrow input{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font-family:inherit;font-size:13px;background:#fff;color:var(--ink)}
+.goal{margin:0 0 10px}
+.goal .gl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);font-weight:700;margin:0 0 4px}
+.goal .gt{height:10px;border-radius:6px;background:var(--soft);overflow:hidden}
+.goal .gt i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.wk{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink2)}
+.wk .wr{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.wk .wr b{color:var(--ink);font-size:15px}
+.wrow{display:flex;gap:8px;align-items:center}
+.wrow .btn{flex:0 0 auto}
+.wrow input{flex:1 1 0;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink);text-align:center}
+.wrow input:focus{outline:2px solid var(--soft);border-color:var(--accent)}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--accent)}
+.wlast{display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--ink2)}
+.wlast b{font-size:17px;color:var(--ink)}
+.logs{display:flex;flex-direction:column;gap:7px}
+.log{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff}
+.log .lt{flex:1;font-size:13px;font-weight:700}
+.log .lh{font-size:11px;color:var(--ink3);font-weight:700}
+.log .x{border:0;background:transparent;color:var(--ink3);font-size:15px;cursor:pointer;padding:4px 2px;font-family:inherit}
+.empty{font-size:12px;color:var(--ink3);text-align:center;padding:8px 0;line-height:1.7}
+.hint{font-size:11px;color:var(--ink3);line-height:1.7}
+.toast{display:none;background:#221233;color:#fff;font-size:13px;font-weight:700;padding:10px 14px;border-radius:14px;margin:0 0 10px;text-align:center;line-height:1.7}
+.toast.on{display:block}
+.fever{display:none;background:#b91c1c;color:#fff;border-radius:14px;padding:11px 13px;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(185,28,28,.28);margin:0 0 10px;line-height:1.6}
+.fever.on{display:flex}
+.fever b{font-size:13px;font-weight:800}
+.fever span{font-size:11px;font-weight:700;opacity:.95}
+.fever button{border:0;background:#fff;color:#b91c1c;font-family:inherit;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer;touch-action:manipulation}
+.tbox .ic{width:26px;height:26px;border-radius:9px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 4px}
+.tbox .ic svg{width:15px;height:15px}
+.log.hot{border-color:#fecaca;background:#fef2f2}
+.log.hot .lt{color:#b91c1c}
+footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
+footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
+.mh-moreapps a{color:var(--accent);font-weight:800}
+/* footer-fix */
+footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
+footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
+.mh-moreapps{flex:0 0 auto;white-space:nowrap}
+.mh-moreapps a{white-space:nowrap}
+.babies{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.babies::-webkit-scrollbar{display:none}
+.bchip{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.bchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.bchip.add{color:var(--accent);border-style:dashed}
+.babyadd{display:flex;gap:8px;align-items:center;margin-top:6px}
+.babyadd[hidden]{display:none}
+.babyadd input{flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+@media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icon-192.png" alt="">
+    <div><h1>نونو</h1><p>سجل الرضاعة والحفاض والنوم</p></div>
+  </div>
+  <div class="hbtns">
+    <button class="ibtn" type="button" id="accBtn" aria-label="الحساب">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg>
+      <span id="accLb">دخول</span>
+    </button>
+  </div>
+</header>
+
+<div class="babies" id="babies"></div>
+<div class="babyadd" id="babyAdd" hidden><input id="babyName" maxlength="14" placeholder="اسم البيبي"><button class="btn" type="button" id="babySave">حفظ</button></div>
+
+<div class="card">
+  <div class="chead"><h2>آخر مرة</h2></div>
+  <div class="last">
+    <div class="lbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V9l2-3V3Z"/><path d="M7 13h10"/></svg></span><span class="lb">رضاعة</span><span class="vl" id="lastFeed">لسه مفيش</span></div>
+    <div class="lbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-1.2 14.2A2 2 0 0 1 14.8 20H9.2a2 2 0 0 1-2-1.8L6 4Z"/><path d="M5 8h14"/></svg></span><span class="lb">حفاض</span><span class="vl" id="lastDiaper">لسه مفيش</span></div>
+    <div class="lbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg></span><span class="lb">نوم</span><span class="vl" id="lastSleep">لسه مفيش</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>سجّل بضغطة</h2><span class="pill" id="clockPill">النهارده</span></div>
+  <div class="acts">
+    <button class="act pri" type="button" data-add="feed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V9l2-3V3Z"/><path d="M7 13h10"/></svg>
+      رضاعة
+    </button>
+    <button class="act" type="button" data-add="diaper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-1.2 14.2A2 2 0 0 1 14.8 20H9.2a2 2 0 0 1-2-1.8L6 4Z"/><path d="M5 8h14"/></svg>
+      حفاض
+    </button>
+    <button class="act wide" type="button" id="sleepBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg>
+      <span id="sleepLb">بدأ النوم</span>
+    </button>
+  </div>
+  <div class="nrow">
+    <input id="nNote" maxlength="40" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة">
+    <input id="nTemp" inputmode="decimal" placeholder="حرارة °م" aria-label="حرارة">
+  </div>
+  <button class="btn ghost" type="button" id="ntfBtn" style="width:100%">فعّل تذكير الرضعة بعد ٣ ساعات</button>
+  <div class="hint">كل ضغطة بتتسجل بوقتها، ومحفوظة على الجهاز، وبتترفع لحسابك لو مسجّل دخول.</div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>النهارده</h2><span class="pill" id="todayPill">٠</span></div>
+  <div class="today">
+    <div class="tbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V9l2-3V3Z"/><path d="M7 13h10"/></svg></span><b id="tFeed">٠</b><span>رضعة</span></div>
+    <div class="tbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12l-1.2 14.2A2 2 0 0 1 14.8 20H9.2a2 2 0 0 1-2-1.8L6 4Z"/><path d="M5 8h14"/></svg></span><b id="tDiaper">٠</b><span>حفاض</span></div>
+    <div class="tbox"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/></svg></span><b id="tSleep">٠</b><span id="tSleepLb">دقيقة نوم</span></div>
+  </div>
+  <button class="btn ghost" type="button" id="shareDay" style="width:100%;margin-top:10px">شارك ملخص اليوم كصورة</button>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>أهداف النهارده</h2><span class="pill" id="goalPill">لسه مفيش هدف</span></div>
+  <div id="goals"></div>
+  <div class="nrow">
+    <input id="gFeed" inputmode="numeric" placeholder="هدف رضعات" aria-label="هدف الرضعات">
+    <input id="gSleep" inputmode="decimal" placeholder="هدف ساعات نوم" aria-label="هدف ساعات النوم">
+    <button class="btn" type="button" id="gSave">حفظ</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>الأسبوع</h2><span class="pill">آخر ٧ أيام</span></div>
+  <div class="wk" id="weekBox"></div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>آخر ٧ أيام</h2><span class="pill" id="barsPill">رضعات</span></div>
+  <div class="bars" id="bars"></div>
+  <div class="hint" id="barsEmpty" hidden style="margin-top:6px">لسه مفيش رضعات مسجلة في آخر ٧ أيام. أول ما تسجّل هتلاقي الشرايط هنا.</div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>الوزن</h2></div>
+  <div class="wrow">
+    <input id="wKg" inputmode="decimal" placeholder="الوزن بالكيلو" aria-label="الوزن بالكيلو">
+    <button class="btn" type="button" id="wAdd">سجّل</button>
+  </div>
+  <div class="wlast" id="wLast"><span>لسه مفيش وزن مسجّل</span></div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>سجل النهارده</h2><span class="pill" id="logPill">٠</span></div>
+  <div class="logs" id="logs"></div>
+  <div class="empty" id="logsEmpty" hidden>لسه مفيش حاجة مسجلة النهارده. اضغط رضاعة أو حفاض أو نوم فوق.</div>
+</div>
+
+<div class="card">
+  <div class="chead"><h2>السجل والتصدير</h2></div>
+  <div class="hint">ملف CSV فيه الرضعات والحفاضات والنوم والوزن، ينفع تبعته للدكتور أو تفتحه في إكسل.</div>
+  <button class="btn ghost" type="button" id="csvBtn" style="width:100%;margin-top:10px">صدّر ملف CSV</button>
+  <button class="btn ghost" type="button" id="shareLog" style="width:100%;margin-top:8px">شارك السجل مع شريك</button>
+  <div class="hint" style="margin-top:6px">المشاركة بتبعت ملف السجل نفسه على واتساب أو أي تطبيق، والشريك يفتحه في إكسل أو يبعته للدكتور.</div>
+</div>
+
+<footer class="site-foot"><span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span><a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a><span>قد يعرض التطبيق إعلانات من طرف ثالث</span><div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="fever" id="fever" role="alert" aria-live="assertive"><b>حرارة عالية، كلم الدكتور</b><span id="feverV"></span><button type="button" id="feverX">تم</button></div>
+<script src="/mh-notify.js?v=4"></script>
+<script src="/auth.js?v=13"></script>
+<script>
+(function(){
+  var KEY='nono.v1';
+  var D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function ar(x){return String(x).replace(/[0-9]/g,function(c){return D[+c];});}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function pad(n){return (n<10?'0':'')+n;}
+  function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function hm(t){var d=new Date(t);return ar(pad(d.getHours()))+':'+ar(pad(d.getMinutes()));}
+
+  function load(){
+    try{
+      var o=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(o&&o.babies&&o.babies.length){
+        var b=o.babies.filter(function(x){return x.id===o.active;})[0]||o.babies[0];
+        return {babies:o.babies,active:b.id,logs:b.logs||[],weights:b.weights||[],sleepStart:b.sleepStart||0,goals:o.goals||{feed:0,sleep:0}};
+      }
+      if(o&&o.logs){
+        var b0={id:'b1',name:'البيبي',logs:o.logs,weights:o.weights||[],sleepStart:o.sleepStart||0};
+        return {babies:[b0],active:'b1',logs:o.logs,weights:o.weights||[],sleepStart:o.sleepStart||0,goals:o.goals||{feed:0,sleep:0}};
+      }
+    }catch(e){}
+    return {babies:[{id:'b1',name:'البيبي',logs:[],weights:[],sleepStart:0}],active:'b1',logs:[],weights:[],sleepStart:0,goals:{feed:0,sleep:0}};
+  }
+  var st=load();
+  function persist(){
+    try{
+      (st.babies||[]).forEach(function(b){ if(b.id===st.active){ b.logs=st.logs; b.weights=st.weights; b.sleepStart=st.sleepStart; } });
+      localStorage.setItem(KEY,JSON.stringify({babies:st.babies,active:st.active,goals:st.goals}));
+    }catch(e){}
+    try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}
+    try{if(window.MHN&&MHN.enabled()){ntfProv();if(MHN.check)MHN.check();}}catch(e){}
+  }
+  function curBaby(){ var a=null; (st.babies||[]).forEach(function(b){ if(b.id===st.active) a=b; }); return a||(st.babies||[])[0]; }
+  function babyName(){ var b=curBaby(); return b&&b.name?b.name:'البيبي'; }
+  function newBaby(name){
+    var b={id:'b'+Date.now().toString(36),name:(name||'بيبي').slice(0,14),logs:[],weights:[],sleepStart:0};
+    st.babies.push(b); st.active=b.id; st.logs=b.logs; st.weights=b.weights; st.sleepStart=0;
+    persist(); render(); toast('اتضاف '+b.name);
+  }
+  function switchBaby(id){
+    var b=null; (st.babies||[]).forEach(function(x){ if(x.id===id) b=x; });
+    if(!b||b.id===st.active) return;
+    st.active=b.id; st.logs=b.logs||[]; st.weights=b.weights||[]; st.sleepStart=b.sleepStart||0;
+    persist(); render(); toast('بقى '+b.name);
+  }
+
+  var lastCard=null;
+  document.addEventListener('click',function(ev){var c=ev.target&&ev.target.closest?ev.target.closest('.card'):null;if(c)lastCard=c;},true);
+  function placeInCard(el){var host=lastCard||document.querySelector('.card');if(host&&el.parentNode!==host)host.insertBefore(el,host.firstChild);}
+  function feverShow(v){
+    var f=document.getElementById('fever');if(!f)return;
+    var t=document.getElementById('toast');if(t)t.classList.remove('on');
+    document.getElementById('feverV').textContent='الحرارة المسجلة '+ar(String(v).replace('.','٫'))+'°م';
+    placeInCard(f);f.classList.add('on');clearTimeout(f._h);
+    f._h=setTimeout(function(){f.classList.remove('on');},15000);
+  }
+  document.getElementById('feverX').addEventListener('click',function(){document.getElementById('fever').classList.remove('on');});
+  function toast(m,undo){
+    var t=document.getElementById('toast');
+    t.innerHTML=esc(m)+(undo?' <button type="button" id="tUndo" style="margin-inline-start:10px;background:none;border:1px solid currentColor;border-radius:10px;padding:7px 14px;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation">تراجع</button>':'');
+    if(undo)t.classList.add('undo');else t.classList.remove('undo');
+    var fv=document.getElementById('fever');if(fv)fv.classList.remove('on');
+    placeInCard(t);
+    t.classList.add('on');clearTimeout(t._h);
+    t._h=setTimeout(function(){t.classList.remove('on');},undo?5000:1900);
+    if(undo){var b=t.querySelector('#tUndo');if(b)b.onclick=function(){t.classList.remove('on');clearTimeout(t._h);undo();};}
+  }
+
+  function ago(t){
+    if(!t)return 'لسه مفيش';
+    var m=Math.floor((Date.now()-t)/60000);
+    if(m<1)return 'دلوقتي';
+    if(m<60)return 'منذ '+mhPlural(m,'دقيقة واحدة','دقيقتين','دقايق','دقيقة');
+    var h=Math.floor(m/60);
+    if(h<24)return 'منذ '+mhPlural(h,'ساعة واحدة','ساعتين','ساعات','ساعة');
+    return 'منذ '+mhPlural(Math.floor(h/24),'يوم واحد','يومين','أيام','يوم');
+  }
+  function lastOf(k){var t=0;st.logs.forEach(function(e){if(e.k===k&&e.t>t)t=e.t;});return t;}
+
+  function render(){
+    var now=new Date(),today=dkey(now);
+    var bx=document.getElementById('babies');
+    if(bx){
+      bx.innerHTML=(st.babies||[]).map(function(b){
+        return '<button class="bchip'+(b.id===st.active?' on':'')+'" type="button" data-baby="'+b.id+'">'+esc(b.name)+'</button>';
+      }).join('')+'<button class="bchip add" type="button" data-babyadd="1">+ بيبي</button>';
+    }
+    var nb=document.getElementById('ntfBtn');
+    if(nb) nb.textContent=(window.MHN&&MHN.enabled())?'تذكير الرضعة مفعّل ✓':'فعّل تذكير الرضعة بعد ٣ ساعات';
+    document.getElementById('lastFeed').textContent=ago(lastOf('feed'));
+    document.getElementById('lastDiaper').textContent=ago(lastOf('diaper'));
+    var ls=document.getElementById('lastSleep');
+    if(st.sleepStart){ls.textContent='نايم '+ago(st.sleepStart).replace('منذ ','من ');}
+    else{var lastEnd=0;st.logs.forEach(function(e){if(e.k==='sleep'&&(e.t+(e.dur||0)*60000)>lastEnd)lastEnd=e.t+(e.dur||0)*60000;});ls.textContent=lastEnd?ago(lastEnd):'لسه مفيش';}
+
+    var sb=document.getElementById('sleepBtn'),sl=document.getElementById('sleepLb');
+    if(st.sleepStart){sb.classList.add('sleepon');sl.textContent='صحّى دلوقتي';}
+    else{sb.classList.remove('sleepon');sl.textContent='بدأ النوم';}
+
+    var tf=0,td=0,ts=0;
+    st.logs.forEach(function(e){
+      if(dkey(new Date(e.t))!==today)return;
+      if(e.k==='feed')tf++;
+      else if(e.k==='diaper')td++;
+      else if(e.k==='sleep')ts+=(e.dur||0);
+    });
+    if(st.sleepStart&&dkey(new Date(st.sleepStart))===today)ts+=Math.round((Date.now()-st.sleepStart)/60000);
+    document.getElementById('tFeed').textContent=tf?ar(tf):'-';
+    document.getElementById('tDiaper').textContent=td?ar(td):'-';
+    var tsl=document.getElementById('tSleepLb');
+    if(ts>=60){document.getElementById('tSleep').textContent=ar(String(Math.round(ts/6)/10).replace('.','٫'));tsl.textContent='ساعة نوم';}
+    else{document.getElementById('tSleep').textContent=ts?ar(Math.round(ts)):'-';tsl.textContent='دقيقة نوم';}
+    var todayN=st.logs.filter(function(e){return dkey(new Date(e.t))===today;}).length;
+    document.getElementById('todayPill').textContent=todayN?ar(todayN)+' تسجيل':'لسه مفيش تسجيل';
+
+    var days=[],max=1;
+    /* النهارده أول عمود: في RTL أول عنصر بيقع على اليمين، فالنهارده يبان يمين والتاريخ بيرجع لليسار */
+    for(var i=0;i<7;i++){
+      var d=new Date();d.setDate(d.getDate()-i);
+      var k=dkey(d),c=0;
+      st.logs.forEach(function(e){if(e.k==='feed'&&dkey(new Date(e.t))===k)c++;});
+      if(c>max)max=c;
+      days.push({k:k,c:c,lb:['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'][d.getDay()]});
+    }
+    var feedsWeek=days.reduce(function(a,x){return a+x.c;},0);
+    var be=document.getElementById('barsEmpty'); if(be) be.hidden=feedsWeek>0;
+    document.getElementById('bars').innerHTML=days.map(function(x){
+      var h=x.c?Math.max(8,Math.round(x.c/max*72)):4;
+      return '<div class="bcol"><span class="bn">'+(x.c?ar(x.c):'')+'</span><span class="bbar'+(x.c?' on':'')+'" style="height:'+h+'px"></span><span class="bd">'+x.lb+'</span></div>';
+    }).join('');
+
+    var g=st.goals||{feed:0,sleep:0};
+    var gb=document.getElementById('goals');
+    if(g.feed||g.sleep){
+      var sleepH=Math.round(ts/6)/10;
+      var gh='';
+      if(g.feed)gh+='<div class="goal"><div class="gl"><span>رضعات</span><span>'+ar(tf)+' من '+ar(g.feed)+'</span></div><div class="gt"><i style="width:'+Math.min(100,Math.round(tf/g.feed*100))+'%"></i></div></div>';
+      if(g.sleep)gh+='<div class="goal"><div class="gl"><span>نوم</span><span>'+ar(String(sleepH).replace('.','٫'))+' من '+ar(g.sleep)+' ساعة</span></div><div class="gt"><i style="width:'+Math.min(100,Math.round(sleepH/g.sleep*100))+'%"></i></div></div>';
+      gb.innerHTML=gh;
+      document.getElementById('goalPill').textContent=((g.feed&&tf>=g.feed)||(g.sleep&&sleepH>=g.sleep))?'الهدف اتحقق':'ماشي في السكة';
+    }else{gb.innerHTML='<div class="hint" style="margin:0 0 4px">حدّد هدف رضعات أو ساعات نوم، وهتشوف شريط بيقيس إنت فين النهارده.</div>';document.getElementById('goalPill').textContent='لسه مفيش هدف';}
+
+    var wsum={feed:0,diaper:0,sleep:0,days:0};
+    for(var wi=0;wi<7;wi++){
+      var wd=new Date();wd.setDate(wd.getDate()-wi);var wk=dkey(wd),had=false;
+      st.logs.forEach(function(e){
+        if(dkey(new Date(e.t))!==wk)return;had=true;
+        if(e.k==='feed')wsum.feed++;
+        else if(e.k==='diaper')wsum.diaper++;
+        else if(e.k==='sleep')wsum.sleep+=(e.dur||0);
+      });
+      if(had)wsum.days++;
+    }
+    document.getElementById('weekBox').innerHTML=wsum.days?(
+      '<div class="wr"><span>متوسط الرضعات في اليوم</span><b>'+ar(String(Math.round(wsum.feed/7*10)/10).replace('.','٫'))+'</b></div>'+
+      '<div class="wr"><span>متوسط الحفاضات في اليوم</span><b>'+ar(String(Math.round(wsum.diaper/7*10)/10).replace('.','٫'))+'</b></div>'+
+      '<div class="wr"><span>متوسط النوم في اليوم</span><b>'+ar(String(Math.round(wsum.sleep/7/6)/10).replace('.','٫'))+' ساعة</b></div>'+
+      '<div class="wr" style="border:0"><span>أيام فيها تسجيل</span><b>'+ar(wsum.days)+' من ٧</b></div>'
+    ):'<div class="hint" style="margin:0">لسه مفيش تسجيلات في آخر ٧ أيام. أول ما تسجّل هتلاقي المتوسطات هنا.</div>';
+
+    var wl=document.getElementById('wLast');
+    if(st.weights.length){
+      var w=st.weights[st.weights.length-1];
+      var prev=st.weights.length>1?st.weights[st.weights.length-2]:null;
+      var diff=prev?Math.round((w.kg-prev.kg)*1000)/1000:0;
+      wl.innerHTML='<b>'+ar(String(w.kg).replace('.','٫'))+'</b><span>كيلو، '+ago(w.t)+'</span>'+(prev?('<span>'+((diff>=0?'+':'−')+ar(String(Math.abs(diff)).replace('.','٫')))+' كيلو عن اللي قبله</span>'):'');
+    }else wl.innerHTML='<span>لسه مفيش وزن مسجّل</span>';
+
+    var todayLogs=st.logs.filter(function(e){return dkey(new Date(e.t))===today;}).sort(function(a,b){return b.t-a.t;});
+    var names={feed:'رضاعة',diaper:'حفاض',sleep:'نوم'};
+    var box=document.getElementById('logs');
+    box.innerHTML=todayLogs.map(function(e,i){
+      var extra='';
+      if(e.k==='sleep'&&e.dur){extra=' · '+(e.dur>=60?ar(String(Math.round(e.dur/6)/10).replace('.','٫'))+' ساعة':ar(e.dur)+' دقيقة');}
+      if(e.temp)extra+=' · '+ar(String(e.temp).replace('.','٫'))+'°';
+      if(e.note)extra+=' · '+esc(e.note);
+      return '<div class="log'+(e.temp&&e.temp>=38?' hot':'')+'"><span class="lt">'+names[e.k]+extra+'</span><span class="lh">'+hm(e.t)+'</span><button class="x" type="button" data-del="'+e.t+'" aria-label="شيل">✕</button></div>';
+    }).join('');
+    document.getElementById('logsEmpty').hidden=todayLogs.length>0;
+    document.getElementById('logPill').textContent=ar(todayLogs.length)+' تسجيل';
+  }
+
+  function takeMeta(){
+    var n=document.getElementById('nNote'),tp=document.getElementById('nTemp'),o={};
+    var note=(n.value||'').trim();if(note)o.note=note.slice(0,40);
+    var tv=String(tp.value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace('٫','.').replace(',','.');
+    var t2=parseFloat(tv);if(t2>30&&t2<45)o.temp=Math.round(t2*10)/10;
+    n.value='';tp.value='';
+    return o;
+  }
+  function undoable(entry,msg){
+    persist();render();
+    toast(msg,function(){
+      st.logs=st.logs.filter(function(x){return x!==entry;});
+      persist();render();toast('اتشال');
+    });
+  }
+  function add(k){
+    var e={t:Date.now(),k:k},meta=takeMeta();
+    for(var mk in meta)e[mk]=meta[mk];
+    st.logs.push(e);
+    if(meta.temp&&meta.temp>=38){persist();render();feverShow(meta.temp);return;}
+    undoable(e,k==='feed'?'اتسجلت رضاعة':'اتسجل حفاض');
+  }
+
+  document.querySelectorAll('[data-add]').forEach(function(b){
+    b.addEventListener('click',function(){add(b.getAttribute('data-add'));});
+  });
+
+  document.getElementById('sleepBtn').addEventListener('click',function(){
+    if(st.sleepStart){
+      var mins=Math.max(1,Math.round((Date.now()-st.sleepStart)/60000));
+      var startT=st.sleepStart,e2={t:startT,k:'sleep',dur:mins},meta2=takeMeta();
+      for(var mk2 in meta2)e2[mk2]=meta2[mk2];
+      st.sleepStart=0;st.logs.push(e2);
+      undoable(e2,'نوم '+mhPlural(mins,'دقيقة واحدة','دقيقتين','دقايق','دقيقة'));
+    }else{
+      st.sleepStart=Date.now();persist();render();toast('بدأنا نحسب النوم');
+    }
+  });
+
+  document.getElementById('logs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-del]');if(!b)return;
+    var t=+b.getAttribute('data-del');
+    st.logs=st.logs.filter(function(x){return x.t!==t;});
+    persist();render();toast('اتشال');
+  });
+
+  document.getElementById('wAdd').addEventListener('click',function(){
+    var inp=document.getElementById('wKg');
+    var v=String(inp.value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace('٫','.').replace(',','.');
+    var n=parseFloat(v);
+    if(!(n>0&&n<40)){toast('اكتب وزن بين ١ و٤٠ كيلو');return;}
+    st.weights.push({t:Date.now(),kg:Math.round(n*1000)/1000});
+    inp.value='';persist();render();toast('اتسجل الوزن');
+  });
+
+  document.getElementById('gSave').addEventListener('click',function(){
+    var gf=parseInt(String(document.getElementById('gFeed').value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}),10);
+    var gs=parseFloat(String(document.getElementById('gSleep').value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace('٫','.'));
+    st.goals={feed:(gf>0&&gf<30)?gf:0,sleep:(gs>0&&gs<24)?Math.round(gs*10)/10:0};
+    persist();render();
+    toast((st.goals.feed||st.goals.sleep)?'اتحفظ الهدف':'الهدف اتشال');
+  });
+
+  function buildCsv(){
+    var rows=[['النوع','التاريخ','الوقت','المدة بالدقايق','الحرارة','ملاحظة']];
+    st.logs.slice().sort(function(a,b){return a.t-b.t;}).forEach(function(e){
+      var d=new Date(e.t);
+      rows.push([e.k==='feed'?'رضاعة':e.k==='diaper'?'حفاض':'نوم',dkey(d),pad(d.getHours())+':'+pad(d.getMinutes()),e.dur||'',e.temp||'',String(e.note||'').replace(/[\r\n,]/g,' ')]);
+    });
+    rows.push(['']);
+    rows.push(['الوزن','التاريخ','','الكيلو','','']);
+    st.weights.forEach(function(w){var d=new Date(w.t);rows.push(['وزن',dkey(d),'',w.kg,'','']);});
+    return '\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
+  }
+  function saveFile(name,blob){
+    try{
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+      document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+      return true;
+    }catch(e){return false;}
+  }
+  function shareFile(name,blob,text){
+    var f=null;
+    try{f=new File([blob],name,{type:blob.type||'application/octet-stream'});}catch(e){f=null;}
+    if(f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],text:text||''}).then(function(){toast('اتبعت');},function(){});
+      return true;
+    }
+    return false;
+  }
+  function dayStats(){
+    var today=dkey(new Date()),tf=0,td=0,ts=0;
+    st.logs.forEach(function(e){
+      if(dkey(new Date(e.t))!==today)return;
+      if(e.k==='feed')tf++;
+      else if(e.k==='diaper')td++;
+      else if(e.k==='sleep')ts+=(e.dur||0);
+    });
+    if(st.sleepStart&&dkey(new Date(st.sleepStart))===today)ts+=Math.round((Date.now()-st.sleepStart)/60000);
+    return {feed:tf,diaper:td,sleep:ts};
+  }
+  function shareDay(){
+    var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var x=cv.getContext('2d'),s=dayStats();
+    function rr(px,py,pw,ph,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+pw,py,px+pw,py+ph,r);x.arcTo(px+pw,py+ph,px,py+ph,r);x.arcTo(px,py+ph,px,py,r);x.arcTo(px,py,px+pw,py,r);x.closePath();}
+    x.fillStyle='#faf7fd';x.fillRect(0,0,W,H);
+    x.fillStyle='#7e22ce';x.fillRect(0,0,W,190);
+    x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+    x.fillStyle='#ffffff';x.font='bold 64px Alexandria,Tahoma,Arial';x.fillText('نونو',W/2,96);
+    x.fillStyle='#221233';x.font='bold 54px Alexandria,Tahoma,Arial';x.fillText('ملخص النهارده',W/2,275);
+    x.fillStyle='#6b5b7d';x.font='bold 34px Alexandria,Tahoma,Arial';x.fillText(babyName()+' · '+ar(dkey(new Date())),W/2,340);
+    var stats=[[ar(s.feed),'رضعة'],[ar(s.diaper),'حفاض'],[s.sleep>=60?(ar(String(Math.round(s.sleep/6)/10).replace('.','٫'))+' ساعة'):(ar(s.sleep)+' دقيقة'),'نوم']];
+    stats.forEach(function(it,i){
+      var bw=300,gap=24,tot=bw*3+gap*2,left=(W-tot)/2,bx=left+i*(bw+gap);
+      x.fillStyle='#ffffff';rr(bx,400,bw,220,28);x.fill();
+      x.strokeStyle='#ece3f4';x.lineWidth=3;rr(bx,400,bw,220,28);x.stroke();
+      x.fillStyle='#7e22ce';x.font='bold 66px Alexandria,Tahoma,Arial';x.fillText(it[0],bx+bw/2,490);
+      x.fillStyle='#6b5b7d';x.font='bold 34px Alexandria,Tahoma,Arial';x.fillText(it[1],bx+bw/2,565);
+    });
+    x.fillStyle='#221233';x.font='bold 38px Alexandria,Tahoma,Arial';x.fillText('الرضعات في آخر ٧ أيام',W/2,720);
+    var days=[],max=1;
+    for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);var k=dkey(d),c=0;
+      st.logs.forEach(function(e){if(e.k==='feed'&&dkey(new Date(e.t))===k)c++;});
+      if(c>max)max=c;
+      days.push({c:c,lb:['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'][d.getDay()]});}
+    var areaX=90,areaW=W-180,base=1090,colW=areaW/7;
+    days.slice().reverse().forEach(function(d,i){
+      var cxp=areaX+colW*i+colW/2;
+      var h=d.c?Math.max(18,Math.round(d.c/max*230)):10;
+      x.fillStyle=d.c?'#7e22ce':'#ece3f4';
+      rr(cxp-colW*0.3,base-h,colW*0.6,h,14);x.fill();
+      x.fillStyle='#6b5b7d';x.font='bold 26px Alexandria,Tahoma,Arial';
+      x.fillText(d.lb,cxp,base+42);
+      if(d.c){x.fillStyle='#221233';x.font='bold 30px Alexandria,Tahoma,Arial';x.fillText(ar(d.c),cxp,base-h-30);}
+    });
+    x.fillStyle='#9a8cab';x.font='bold 28px Alexandria,Tahoma,Arial';
+    x.fillText('نونو · سجل الرضاعة والحفاض والنوم',W/2,1270);
+    cv.toBlob(function(blob){
+      if(shareFile('nono-day-'+dkey()+'.png',blob,'ملخص '+babyName()+' النهارده'))return;
+      if(saveFile('nono-day-'+dkey()+'.png',blob))toast('الصورة نزلت على جهازك');
+      else toast('مش قادر أعمل الصورة');
+    },'image/png');
+  }
+  function ntfProv(){
+    if(!window.MHN)return;
+    MHN.provider(function(){
+      var out=[],last=lastOf('feed');
+      if(last){
+        var at=last+3*3600*1000;
+        if(at>Date.now()){
+          out.push({id:'feed-'+last,at:at,title:'وقت الرضعة الجاية',body:'آخر رضعة كانت '+hm(last)+'، بقالها '+mhPlural(Math.floor((Date.now()-last)/60000),'دقيقة واحدة','دقيقتين','دقايق','دقيقة')});
+        }
+      }
+      return out;
+    });
+  }
+  document.getElementById('shareDay').addEventListener('click',shareDay);
+  document.getElementById('shareLog').addEventListener('click',function(){
+    var blob=new Blob([buildCsv()],{type:'text/csv;charset=utf-8'});
+    if(shareFile('nono-log-'+dkey()+'.csv',blob,'سجل '+babyName()))return;
+    if(saveFile('nono-log-'+dkey()+'.csv',blob))toast('المشاركة مش متاحة هنا، نزّلت الملف');
+    else toast('المشاركة مش متاحة هنا');
+  });
+  document.getElementById('ntfBtn').addEventListener('click',function(){
+    if(!window.MHN){toast('الإشعارات مش متاحة دلوقتي');return;}
+    if(MHN.enabled()){MHN.off();render();toast('التذكير اتقفل');return;}
+    MHN.ask(function(ok){if(ok){ntfProv();try{if(MHN.sync)MHN.sync(true);}catch(e){}render();toast('هنبهك بعد ٣ ساعات من آخر رضعة');}});
+  });
+  var renameMode=false;
+  function openBabyBox(rename){
+    renameMode=!!rename;
+    var box=document.getElementById('babyAdd'),inp=document.getElementById('babyName'),btn=document.getElementById('babySave');
+    inp.value=rename?babyName():'';
+    inp.placeholder=rename?'اسم البيبي الجديد':'اسم البيبي';
+    btn.textContent=rename?'حفظ الاسم':'حفظ';
+    box.hidden=false;
+    try{inp.focus();}catch(e){}
+  }
+  function closeBabyBox(){ document.getElementById('babyAdd').hidden=true; document.getElementById('babyName').value=''; }
+  document.getElementById('babies').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-baby]'):null;
+    if(b){
+      var id=b.getAttribute('data-baby');
+      if(id===st.active)openBabyBox(true);
+      else switchBaby(id);
+      return;
+    }
+    if(e.target.closest&&e.target.closest('[data-babyadd]'))openBabyBox(false);
+  });
+  document.getElementById('babySave').addEventListener('click',function(){
+    var v=(document.getElementById('babyName').value||'').trim();
+    var wasRename=renameMode;
+    closeBabyBox(); renameMode=false;
+    if(wasRename){
+      var cb=curBaby();
+      if(v&&cb&&v!==cb.name){ cb.name=v.slice(0,14); persist(); render(); toast('الاسم اتغيّر'); }
+      return;
+    }
+    newBaby(v||('بيبي '+ar((st.babies||[]).length+1)));
+  });
+  document.getElementById('csvBtn').addEventListener('click',function(){
+    var blob=new Blob([buildCsv()],{type:'text/csv;charset=utf-8'});
+    if(saveFile('nono-log-'+dkey()+'.csv',blob))toast('جهزت الملف، هينزل على جهازك');
+    else toast('التصدير مش متاح هنا');
+  });
+
+  function accLabel(u){
+    var el=document.getElementById('accLb');
+    if(u&&(u.email||u.displayName))el.textContent=(u.displayName||u.email).split('@')[0].slice(0,10);
+    else el.textContent='دخول';
+  }
+  document.getElementById('accBtn').addEventListener('click',function(){
+    var u=null;try{u=MHAuth.user&&MHAuth.user();}catch(e){}
+    if(u){toast('متسجل ب'+((u.email||u.displayName||'').split('@')[0]));return;}
+    try{MHAuth.open();}catch(e){toast('الدخول مش متاح دلوقتي');}
+  });
+
+  if(window.MHAuth){
+    try{
+      var sl=document.createElement('div');sl.style.display='none';document.body.appendChild(sl);
+      MHAuth.init({appId:'nono',getData:function(){return {v:1,logs:st.logs,weights:st.weights};},applyData:function(d){
+        if(!d||!d.logs)return;
+        st.logs=d.logs;st.weights=d.weights||[];
+        persist();render();
+      },container:sl});
+      MHAuth.onChange(function(u){accLabel(u||(MHAuth.user&&MHAuth.user()));});
+      accLabel(MHAuth.user&&MHAuth.user());
+    }catch(e){}
+  }
+
+  try{ntfProv();if(window.MHN&&MHN.enabled()&&MHN.check)MHN.check();}catch(e){}
+  render();
+  setInterval(function(){render();},60000);
+  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+})();
+</script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+</body>
+</html>

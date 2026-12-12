@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="كتابي">
+<rect width="512" height="512" rx="112" fill="#0f766e"/>
+<path d="M128 148c0-11 9-20 20-20h96c22 0 40 18 40 40v216c0-17-14-31-31-31h-105c-11 0-20-9-20-20V148z" fill="#e3f2ef" opacity=".95"/>
+<path d="M384 148c0-11-9-20-20-20h-96c-22 0-40 18-40 40v216c0-17 14-31 31-31h105c11 0 20-9 20-20V148z" fill="#ffffff" opacity=".82"/>
+<rect x="300" y="176" width="56" height="10" rx="5" fill="#0f766e" opacity=".55"/>
+<rect x="300" y="206" width="56" height="10" rx="5" fill="#0f766e" opacity=".55"/>
+<rect x="300" y="236" width="40" height="10" rx="5" fill="#0f766e" opacity=".4"/>
+</svg>

@@ -1,0 +1,52 @@
+/* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
+const VERSION = 'matchlab-v27';
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png"];
+const RUNTIME = "matchlab-rt-v15";
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL).then(() => c.add('../mh-ads.js').catch(() => {}))).catch(() => {}).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith("matchlab-") && k !== VERSION && k !== RUNTIME).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener("message", (e) => { if (e.data === "skip-waiting") self.skipWaiting(); });
+
+function put(req, res) {
+  if (!res || (res.status !== 200 && res.type !== "opaque")) return res;
+  const copy = res.clone();
+  caches.open(req.url.startsWith(self.location.origin) ? VERSION : RUNTIME).then((c) => c.put(req, copy)).catch(() => {});
+  return res;
+}
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+
+  // Pages: network first, cached copy when offline.
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(req).then((res) => put(req, res))
+        .catch(() => caches.match(req))
+        .then((hit) => hit || caches.match("./index.html"))
+        .then((hit) => hit || caches.match("./"))
+        .catch(() => Response.error())
+    );
+    return;
+  }
+
+  // Own files: cache first.
+  if (new URL(req.url).origin === self.location.origin) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res)).catch(() => hit)));
+    return;
+  }
+
+  // CDN (Firebase SDK etc.): stale-while-revalidate.
+  e.respondWith(caches.match(req).then((hit) => {
+    const net = fetch(req).then((res) => put(req, res)).catch(() => hit);
+    return hit || net;
+  }));
+});

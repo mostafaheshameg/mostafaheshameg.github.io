@@ -1,0 +1,26 @@
+{"release_date":"2026-12-02",
+  "name": "لودو القوافل",
+  "short_name": "لودو",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14122b",
+  "theme_color": "#14122b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved"
+}

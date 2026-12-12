@@ -1,0 +1,20 @@
+{"release_date":"2026-12-03",
+  "name": "ضغط وسكر",
+  "short_name": "ضغط وسكر",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f4f2",
+  "theme_color": "#1c1917",
+  "description": "سجّل قراءات الضغط والسكر وشوف متوسط الأسبوع وحالة كل قراءة. كل حاجة على موبايلك، من غير نت.",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

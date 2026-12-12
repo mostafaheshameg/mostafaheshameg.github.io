@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دوايا، منبّه الدوا وعدّاد العلبة</title>
+<meta name="description" content="منبّه دوا بمواعيد وجرعات، وعدّاد بيقول فاضل كام في العلبة، وتنبيه تجديد قبل ما تخلص. يشتغل بدون نت.">
+<meta name="theme-color" content="#1c6dd0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="دوايا">
+<style>
+@font-face{font-family:Alexandria;src:url("../fonts/Alexandria-ar.woff2") format("woff2");font-display:swap;font-weight:100 900}
+:root{--bg:#f4f6fa;--card:#fff;--ink:#101a2b;--ink2:#5a6b82;--line:#e3e8f0;--accent:#1c6dd0;--soft:#e9f1fd;--ok:#0f766e;--oksoft:#e4f4f1;--warn:#b45309;--warnsoft:#fdf1e0;--bad:#b42318;--badsoft:#fdecea;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;display:flex;flex-direction:column;padding:12px 14px 18px;gap:12px}
+header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand h1{font-size:19px;margin:0;font-weight:800}
+.hbtns{display:flex;gap:8px}
+.ibtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.ibtn svg{width:19px;height:19px}
+.ibtn.icononly{padding:0;width:42px;justify-content:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.chead{display:flex;align-items:center;gap:8px}
+.chead h2{font-size:15px;margin:0;font-weight:800;flex:1}
+.pill{font-size:12px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.pbar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s ease}
+.dose{display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.dose + .dose{margin-top:8px}
+.dose .top{display:flex;align-items:center;gap:9px}
+.dose .tm{font-size:13px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:10px;padding:6px 7px;min-width:56px;text-align:center;white-space:nowrap;flex:0 0 auto}
+.dose .mid{flex:1;min-width:0}
+.dose .nm{font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dose .sub{font-size:11.5px;color:var(--ink2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dose .acts{display:flex;gap:8px}
+.dose .acts button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--ink);cursor:pointer;padding:0 10px;white-space:nowrap}
+.dose .acts button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.dose .acts button.undo{flex:0 0 auto;min-width:96px;color:var(--ink2)}
+.dose.ok{background:var(--oksoft);border-color:#cfeae5}
+.dose.skip{opacity:.66}
+.dose.late{border-color:#f3cfa4;background:var(--warnsoft)}
+.st{flex:1;font-size:13.5px;font-weight:800;color:var(--ok);display:flex;align-items:center}
+.st.skip{color:var(--ink2)}
+.undo{border:1px solid var(--line);background:#fff;border-radius:11px;min-height:42px;padding:0 12px;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.empty{font-size:13.5px;color:var(--ink2);line-height:1.8;margin:2px 0}
+.empty .btn{margin-top:8px}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);cursor:pointer;padding:0 14px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:var(--soft);border-color:var(--soft);color:var(--accent)}
+.btn.sm{min-height:38px;font-size:13px;border-radius:10px;padding:0 12px}
+.btn:disabled{opacity:.5}
+.med{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.med + .med{margin-top:8px}
+.med .mtop{display:flex;align-items:center;gap:8px}
+.med .mname{font-size:15px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.med .mtimes{font-size:12.5px;color:var(--ink2)}
+.med .mbar{height:7px;border-radius:999px;background:var(--soft);overflow:hidden}
+.med .mbar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.med .mbar i.low{background:var(--warn)}
+.med .mrow{display:flex;flex-direction:column;gap:8px}
+.med .mbtns{display:flex;gap:8px}
+.med .mbtns .btn{flex:1}
+.med .left{font-size:12.5px;font-weight:800;color:var(--ink2)}
+.med .alert{display:flex;align-items:center;gap:8px;background:var(--warnsoft);border:1px solid #f3cfa4;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:800;color:var(--warn)}
+.med.off{opacity:.6}
+.hist{display:flex;gap:6px;align-items:flex-end;height:92px}
+.hcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.hbar{width:100%;height:64px;background:var(--soft);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
+.hbar i{display:block;width:100%;background:var(--accent);border-radius:8px}
+.hcol span{font-size:10px;color:var(--ink2);white-space:nowrap;overflow:hidden;max-width:100%}
+.modal{position:fixed;inset:0;background:rgba(16,26,43,.45);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:12px}
+.modal.on{display:flex}
+.sheet{background:#fff;border-radius:20px;width:100%;max-width:520px;max-height:88dvh;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.shead{display:flex;align-items:center;gap:8px}
+.shead h3{font-size:16px;margin:0;font-weight:800;flex:1}
+.xbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;line-height:1;color:var(--ink2);cursor:pointer}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:13px;color:var(--ink2);font-weight:800}
+.fld input,.fld select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.fld input[type="time"]{text-align:center}
+.two{display:flex;gap:10px}
+.two .fld{flex:1}
+.trow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.tbtn{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);cursor:pointer}
+.pkbox{background:var(--soft);border:1px solid #d6e4fb;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;margin:-2px 0 10px}
+.pkrow{display:flex;align-items:center;gap:8px}
+.pkrow>span{font-size:12px;font-weight:800;color:var(--ink2);width:44px;flex:0 0 auto}
+.pks{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.pk{min-width:38px;min-height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer;padding:0 8px}
+.pk.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.srow{display:flex;gap:10px}
+.srow .btn{flex:1}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.8}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#101a2b;color:#fff;font-size:13px;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
+footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
+.mh-moreapps a{color:var(--accent);font-weight:800}
+</style>
+<style>/* footer-fix */
+footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
+footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
+.mh-moreapps{flex:0 0 auto;white-space:nowrap}
+.mh-moreapps a{white-space:nowrap}
+@media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icon-192.png" alt=""><h1>دوايا</h1></div>
+  <div class="hbtns">
+    <button id="accBtn" class="ibtn" type="button" aria-label="الحساب">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20c1.2-3.5 4-5.3 7.4-5.3s6.2 1.8 7.4 5.3"/></svg>
+      <span id="accTxt">دخول</span>
+    </button>
+    <button id="setBtn" class="ibtn icononly" type="button" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h8M17 7h3M4 12h3M12 12h8M4 17h9M18 17h2"/><circle cx="15" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="chead"><h2>دوا النهارده</h2><span id="prog" class="pill">٠ من ٠</span></div>
+  <div class="pbar"><i id="pbar"></i></div>
+  <div id="doses"></div>
+  <div id="dEmpty" class="empty" hidden>
+    <p style="margin:0">لسه مفيش دوا متسجل. سجّل الدوا ومواعيده، وهنفضل نفكّرك بكل جرعة.</p>
+    <button class="btn pri" id="add2" type="button">سجّل أول دوا</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="chead"><h2>علب الدوا</h2><button class="btn sm ghost" id="addBtn" type="button">ضيف دوا</button></div>
+  <div id="meds"></div>
+  <p id="mEmpty" class="empty" hidden>لسه مفيش علب متسجلة.</p>
+</section>
+
+<section class="card" id="histCard" hidden>
+  <div class="chead"><h2>آخر ٧ أيام</h2><span class="pill" id="hRate">٠٪</span></div>
+  <div class="hist" id="hist"></div>
+  <p class="note" id="hNote"></p>
+</section>
+
+<footer class="site-foot">
+  <span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span>
+  <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a>
+  <span>قد يعرض التطبيق إعلانات من طرف ثالث</span>
+  <div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div>
+</footer>
+
+<div id="mb" class="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast"></div>
+
+<script src="/auth.js?v=13"></script>
+<script>
+(function(){
+  var KEY='dawaya.v1';
+  var D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  var DAYS=['أحد','اتنين','تلات','أربع','خميس','جمعة','سبت'];
+  var UNITS={
+    q:{one:'قرص',two:'قرصين',few:'أقراص',many:'قرص',box:'عدد الأقراص في العلبة'},
+    cap:{one:'كبسولة',two:'كبسولتين',few:'كبسولات',many:'كبسولة',box:'عدد الكبسولات في العلبة'},
+    drop:{one:'نقطة',two:'نقطتين',few:'نقط',many:'نقطة',box:'عدد النقط في العلبة'},
+    ml:{one:'مل',two:'مل',few:'مل',many:'مل',box:'الكمية في العلبة بالمل'},
+    puff:{one:'بخة',two:'بختين',few:'بخات',many:'بخة',box:'عدد البخات في العلبة'},
+    supp:{one:'لبوسة',two:'لبوستين',few:'لبوس',many:'لبوسة',box:'عدد اللبوس في العلبة'}
+  };
+
+  function ar(x){return String(x).replace(/[0-9]/g,function(c){return D[+c]});}
+  function pad(n){return (n<10?'0':'')+n;}
+  function en(v){return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);});}
+  function num(v,dflt){var n=parseInt(en(v),10);return isNaN(n)?dflt:n;}
+  function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function uid(){return 'm'+Date.now().toString(36)+Math.floor(Math.random()*900+100).toString(36);}
+  function plural(n,u){var k=UNITS[u]||UNITS.q;if(n===1)return k.one;if(n===2)return k.two;var m=n%100;if(m>=3&&m<=10)return k.few;return k.many;}
+  function doseText(m){var p=+m.perDose||1;return ar(p)+' '+plural(p,m.unit);}
+  function t12(t){
+    var a=String(t||'00:00').split(':'),h=+a[0]||0,mi=+a[1]||0;
+    var ap=h<12?'ص':'م',hh=h%12;if(hh===0)hh=12;
+    return ar(hh)+(mi?':'+ar(pad(mi)):'')+' '+ap;
+  }
+  function timeToday(t){var a=String(t).split(':');var d=new Date();d.setHours(+a[0]||0,+a[1]||0,0,0);return d.getTime();}
+  function nextAt(t){var at=timeToday(t);if(at<Date.now()-60000)at+=864e5;return at;}
+
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.meds)return {meds:o.meds,log:o.log||{},notif:+o.notif||0};}catch(e){}return {meds:[],log:{},notif:0};}
+  var st=load();
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function save(){persist();try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}}
+  function byId(id){for(var i=0;i<st.meds.length;i++)if(st.meds[i].id===id)return st.meds[i];return null;}
+
+  var tEl=null;
+  function toast(msg){var el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.add('on');if(tEl)clearTimeout(tEl);tEl=setTimeout(function(){el.classList.remove('on');},2200);}
+
+  function dosesFor(date){
+    var dk=dkey(date),out=[],t0=date.getTime();
+    st.meds.forEach(function(m){
+      if(!m.active)return;
+      if(m.start){var s=new Date(m.start+'T00:00:00').getTime();if(t0<s-43200000)return;if(+m.days>0&&t0>s+(+m.days*864e5))return;}
+      (m.times||[]).forEach(function(t){out.push({med:m,time:t,key:dk+'|'+m.id+'|'+t});});
+    });
+    out.sort(function(a,b){return a.time<b.time?-1:(a.time>b.time?1:0);});
+    return out;
+  }
+
+  function setDose(key,val){
+    var cur=st.log[key]||'';
+    if(cur===val)val='';
+    var parts=String(key).split('|'),med=byId(parts[1]),per=med?(+med.perDose||1):1;
+    if(cur==='taken'&&val!=='taken'&&med){med.left=Math.min(+med.box||0,(+med.left||0)+per);}
+    if(cur!=='taken'&&val==='taken'&&med){med.left=Math.max(0,(+med.left||0)-per);}
+    if(val)st.log[key]=val;else delete st.log[key];
+    save();render();scheduleApp();
+  }
+
+  function renderDoses(){
+    var now=new Date(),ds=dosesFor(now),taken=0,html='';
+    ds.forEach(function(x){
+      var v=st.log[x.key]||'';
+      if(v==='taken')taken++;
+      var late=!v&&timeToday(x.time)<Date.now()-20*60000;
+      var cls='dose'+(v==='taken'?' ok':(v==='skip'?' skip':(late?' late':'')));
+      var sub=doseText(x.med)+(+x.med.left>=0?' · فاضل '+ar(+x.med.left):'');
+      var acts;
+      if(v==='taken')acts='<span class="st">خدت الجرعة</span><button class="undo" type="button" data-k="'+x.key+'" data-v="taken">تراجع</button>';
+      else if(v==='skip')acts='<span class="st skip">فوّتها</span><button class="undo" type="button" data-k="'+x.key+'" data-v="skip">تراجع</button>';
+      else acts='<button class="yes" type="button" data-k="'+x.key+'" data-v="taken">خدت</button><button type="button" data-k="'+x.key+'" data-v="skip">فوّت</button>';
+      html+='<div class="'+cls+'"><div class="top"><div class="tm">'+t12(x.time)+'</div><div class="mid"><div class="nm">'+esc(x.med.name)+'</div><div class="sub">'+sub+'</div></div></div><div class="acts">'+acts+'</div></div>';
+    });
+    var box=document.getElementById('doses');
+    box.innerHTML=html;
+    document.getElementById('dEmpty').hidden=!!ds.length;
+    document.getElementById('prog').textContent=ar(taken)+' من '+ar(ds.length);
+    document.getElementById('pbar').style.width=(ds.length?Math.round(taken/ds.length*100):0)+'%';
+  }
+
+  function renderMeds(){
+    var box=document.getElementById('meds'),html='';
+    st.meds.forEach(function(m){
+      var left=+m.left||0,tot=+m.box||0,pct=tot?Math.max(0,Math.min(100,Math.round(left/tot*100))):0;
+      var low=left<=(+m.refill||0);
+      var times=(m.times||[]).map(t12).join(' · ');
+      html+='<div class="med'+(m.active?'':' off')+'">'
+        +'<div class="mtop"><div class="mname">'+esc(m.name)+'</div>'
+        +(m.active?'':'<span class="pill">موقوف</span>')
+        +'<button class="btn sm" type="button" data-edit="'+m.id+'">تعديل</button></div>'
+        +'<div class="mtimes">'+times+(m.note?' · '+esc(m.note):'')+'</div>'
+        +'<div class="mbar"><i class="'+(low?'low':'')+'" style="width:'+pct+'%"></i></div>'
+        +'<div class="mrow"><span class="left">فاضل '+ar(left)+' '+plural(left,m.unit)+' من '+ar(tot)+'</span>'
+        +'<div class="mbtns"><button class="btn sm ghost" type="button" data-refill="'+m.id+'">جدّد العلبة</button>'
+        +'<button class="btn sm" type="button" data-toggle="'+m.id+'">'+(m.active?'وقف':'شغّل')+'</button></div></div>'
+        +(low?'<div class="alert">قربت تخلص، جدّد العلبة قبل ما تفضى</div>':'')
+        +'</div>';
+    });
+    box.innerHTML=html;
+    document.getElementById('mEmpty').hidden=!!st.meds.length;
+  }
+
+  function renderHist(){
+    var card=document.getElementById('histCard');
+    if(!st.meds.length){card.hidden=true;return;}
+    card.hidden=false;
+    var html='',tot=0,tk=0;
+    for(var i=0;i<7;i++){
+      var d=new Date(Date.now()-i*864e5),ds=dosesFor(d),t=ds.length,k=0;
+      ds.forEach(function(x){if(st.log[x.key]==='taken')k++;});
+      tot+=t;tk+=k;
+      var pct=t?Math.round(k/t*100):0;
+      html+='<div class="hcol"><div class="hbar"><i style="height:'+pct+'%"></i></div><span>'+(i===0?'اليوم':DAYS[d.getDay()])+'</span></div>';
+    }
+    document.getElementById('hist').innerHTML=html;
+    document.getElementById('hRate').textContent=ar(tot?Math.round(tk/tot*100):0)+'٪';
+    document.getElementById('hNote').textContent=tot?('خدت '+mhPlural(tk,'جرعة واحدة','جرعتين','جرعات','جرعة')+' من '+ar(tot)+' في آخر ٧ أيام.'):'لسه مفيش جرعات متسجلة.';
+  }
+
+  function render(){renderDoses();renderMeds();renderHist();}
+
+  /* ---------- modal ---------- */
+  var draft=null;
+  function openModal(){document.getElementById('mb').classList.add('on');}
+  function closeModal(){document.getElementById('mb').classList.remove('on');draft=null;openPk=-1;}
+
+  var openPk=-1;
+  function h12(t){var a=String(t).split(':'),h=+a[0]||0,mi=+a[1]||0;var ap=h<12?'ص':'م',hh=h%12;if(hh===0)hh=12;return {h:hh,m:mi,ap:ap};}
+  function setPart(t,part,val){
+    var a=String(t).split(':'),h=+a[0]||0,mi=+a[1]||0;
+    var pm=h>=12;
+    if(part==='h'){h=(val%12)+(pm?12:0);}
+    else if(part==='m'){mi=val;}
+    else{pm=(val==='pm');h=(h%12)+(pm?12:0);}
+    return pad(h)+':'+pad(mi);
+  }
+  function paintTimes(){
+    var el=document.getElementById('tlist');if(!el)return;
+    var html='';
+    draft.times.forEach(function(t,i){
+      var c=h12(t);
+      html+='<div class="trow"><button class="tbtn" type="button" data-ti="'+i+'">'+t12(t)+'</button><button class="btn sm" type="button" data-rmt="'+i+'">مسح</button></div>';
+      if(openPk===i){
+        var hs='',ms='',aps='',k,mm;
+        for(k=1;k<=12;k++)hs+='<button class="pk'+(k===c.h?' on':'')+'" type="button" data-pi="'+i+'" data-ph="'+k+'">'+ar(k)+'</button>';
+        [0,15,30,45].forEach(function(mv){ms+='<button class="pk'+(mv===c.m?' on':'')+'" type="button" data-pi="'+i+'" data-pm="'+mv+'">'+ar(pad(mv))+'</button>';});
+        ['ص','م'].forEach(function(a){aps+='<button class="pk'+(a===c.ap?' on':'')+'" type="button" data-pi="'+i+'" data-pa="'+(a==='ص'?'am':'pm')+'">'+a+'</button>';});
+        html+='<div class="pkbox"><div class="pkrow"><span>الساعة</span><div class="pks">'+hs+'</div></div>'
+          +'<div class="pkrow"><span>الدقيقة</span><div class="pks">'+ms+'</div></div>'
+          +'<div class="pkrow"><span>الفترة</span><div class="pks">'+aps+'</div></div></div>';
+      }
+    });
+    el.innerHTML=html;
+  }
+
+  function openForm(id){
+    var m=id?byId(id):null;
+    if(m)draft=JSON.parse(JSON.stringify(m));
+    else draft={id:uid(),name:'',unit:'q',perDose:1,times:['08:00'],box:20,left:20,refill:5,note:'',active:true,days:0,start:dkey()};
+    if(!draft.times||!draft.times.length)draft.times=['08:00'];
+    openPk=-1;
+    var u=UNITS[draft.unit]||UNITS.q;
+    var opts='';
+    for(var k in UNITS){if(!UNITS.hasOwnProperty(k))continue;opts+='<option value="'+k+'"'+(k===draft.unit?' selected':'')+'>'+UNITS[k].one+'</option>';}
+    document.getElementById('sheet').innerHTML=
+      '<div class="shead"><h3>'+(m?'تعديل الدوا':'دوا جديد')+'</h3><button class="xbtn" type="button" data-x="1" aria-label="إغلاق">✕</button></div>'
+      +'<div class="fld"><label for="fname">اسم الدوا</label><input id="fname" type="text" value="'+esc(draft.name)+'" placeholder="مثال: بنادول" autocomplete="off"></div>'
+      +'<div class="two"><div class="fld"><label for="funit">الشكل</label><select id="funit">'+opts+'</select></div>'
+      +'<div class="fld"><label for="fper">الكمية في الجرعة</label><input id="fper" class="num" type="text" inputmode="numeric" autocomplete="off" value="'+ar(+draft.perDose||1)+'"></div></div>'
+      +'<div class="fld"><label>مواعيد الجرعات</label><div id="tlist"></div><button class="btn sm ghost" type="button" data-addtime="1">ضيف ميعاد</button></div>'
+      +'<div class="two"><div class="fld"><label for="fbox">'+u.box+'</label><input id="fbox" class="num" type="text" inputmode="numeric" autocomplete="off" value="'+ar(+draft.box||1)+'"></div>'
+      +'<div class="fld"><label for="fref">نبّهني قبل الخلاص بـ</label><input id="fref" class="num" type="text" inputmode="numeric" autocomplete="off" value="'+ar(+draft.refill||0)+'"></div></div>'
+      +'<div class="fld"><label for="fnote">ملاحظة (اختياري)</label><input id="fnote" type="text" value="'+esc(draft.note||'')+'" placeholder="مثال: بعد الأكل"></div>'
+      +'<div class="srow"><button class="btn pri" type="button" data-save="1">حفظ</button><button class="btn" type="button" data-x="1">إلغاء</button></div>'
+      +(m?'<button class="btn" type="button" data-del="'+m.id+'" style="color:var(--bad)">امسح الدوا</button>':'');
+    paintTimes();
+    openModal();
+  }
+
+  function readForm(){
+    draft.name=(document.getElementById('fname').value||'').trim();
+    draft.unit=document.getElementById('funit').value;
+    draft.perDose=Math.max(1,num(document.getElementById('fper').value,1));
+    draft.box=Math.max(1,num(document.getElementById('fbox').value,1));
+    draft.refill=Math.max(0,num(document.getElementById('fref').value,0));
+    draft.note=(document.getElementById('fnote').value||'').trim();
+    var seen={},out=[];
+    draft.times.forEach(function(t){if(/^[0-9]{2}:[0-9]{2}$/.test(t)&&!seen[t]){seen[t]=1;out.push(t);}});
+    draft.times=out.sort();
+    return draft.name&&draft.times.length;
+  }
+
+  function saveForm(){
+    if(!readForm()){toast(draft.name?'ضيف ميعاد واحد على الأقل':'اكتب اسم الدوا');return;}
+    var i=-1;for(var k=0;k<st.meds.length;k++)if(st.meds[k].id===draft.id){i=k;break;}
+    if(i<0){draft.left=Math.min(+draft.box||1,+draft.box||1);st.meds.push(draft);}
+    else{var old=st.meds[i];draft.left=Math.min(+old.left||0,+draft.box||1);st.meds[i]=draft;}
+    save();closeModal();render();scheduleApp();toast('اتحفظ');
+  }
+
+  function openSettings(){
+    var on=notifState();
+    var acc=null;try{acc=(window.MHAuth&&MHAuth.user)?MHAuth.user():null;}catch(e){}
+    document.getElementById('sheet').innerHTML=
+      '<div class="shead"><h3>الإعدادات</h3><button class="xbtn" type="button" data-x="1" aria-label="إغلاق">✕</button></div>'
+      +'<div class="fld"><label>التنبيهات</label><p class="note" id="nState">'+(on==='on'?'التنبيهات شغالة على الجهاز ده.':(on==='denied'?'التنبيهات مرفوضة من إعدادات الجهاز، افتح إعدادات المتصفح أو التطبيق واسمح بيها.':'التنبيهات مقفولة. فعّلها عشان توصلك الجرعة في ميعادها.'))+'</p>'
+      +'<div class="srow"><button class="btn pri" type="button" data-notif="1">فعّل التنبيهات</button><button class="btn" type="button" data-test="1">جرّب تنبيه</button></div>'
+      +(hasApp()?'':'<p class="note">على المتصفح التنبيه بيوصل والتطبيق مفتوح. نزّل نسخة الأندرويد من صفحة التطبيقات عشان يوصلك في أي وقت.</p>')+'</div>'
+      +'<div class="fld"><label>الحساب</label><p class="note">'+(acc?('داخل بحساب '+esc(acc.email||'حسابك')+'. بياناتك بتتزامن بين أجهزتك.'):'من غير حساب بياناتك محفوظة على الجهاز بس. لو دخلت، الدوا بيتزامن بين موبايلك وأي جهاز تاني.')+'</p>'
+      +'<div class="srow">'+(acc?'<button class="btn" type="button" data-signout="1">خروج</button>':'<button class="btn pri" type="button" data-signin="1">دخول أو حساب جديد</button>')+'</div></div>'
+      +'<div class="fld"><label>نسخة احتياطية</label><p class="note">نزّل ملف فيه كل الدوا والسجل، وتقدر ترجّعه على أي جهاز.</p>'
+      +'<div class="srow"><button class="btn" type="button" data-export="1">تنزيل نسخة</button><button class="btn" type="button" data-import="1">رجّع نسخة</button></div>'
+      +'<input id="impFile" type="file" accept="application/json,.json" hidden></div>';
+    openModal();
+  }
+
+  /* ---------- notifications ---------- */
+  function hasApp(){return !!(window.AndroidApp&&window.AndroidApp.schedule);}
+  function notifState(){
+    if(hasApp()){try{return AndroidApp.notifOk()?'on':'ask';}catch(e){}}
+    if(window.Notification&&Notification.permission==='granted')return 'on';
+    if(window.Notification&&Notification.permission==='denied')return 'denied';
+    return 'ask';
+  }
+  function scheduleApp(){
+    if(!hasApp())return;
+    var list=[];
+    st.meds.forEach(function(m){
+      if(!m.active)return;
+      (m.times||[]).forEach(function(t){
+        list.push({id:m.id+'-'+t,at:nextAt(t),title:'دوايا: '+m.name,body:'وقت '+doseText(m)+(m.note?' · '+m.note:''),repeat:'daily'});
+      });
+    });
+    try{AndroidApp.schedule(JSON.stringify(list));}catch(e){}
+  }
+  var webTimers=[];
+  function showN(t,b){
+    try{
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(r){
+          if(r.showNotification)r.showNotification(t,{body:b,icon:'icon-192.png',badge:'icon-192.png',tag:'dawaya',dir:'rtl',lang:'ar'});
+          else try{new Notification(t,{body:b,icon:'icon-192.png'});}catch(e){}
+        });
+        return;
+      }
+    }catch(e){}
+    try{new Notification(t,{body:b,icon:'icon-192.png'});}catch(e){}
+  }
+  function scheduleWeb(){
+    webTimers.forEach(function(x){clearTimeout(x);});webTimers=[];
+    if(hasApp())return;
+    if(!(window.Notification&&Notification.permission==='granted'))return;
+    var list=[];
+    st.meds.forEach(function(m){if(!m.active)return;(m.times||[]).forEach(function(t){list.push({m:m,t:t,at:nextAt(t)});});});
+    list.sort(function(a,b){return a.at-b.at;});
+    list.slice(0,8).forEach(function(x){
+      var d=x.at-Date.now();if(d<0)d=0;if(d>6*36e5)d=6*36e5;
+      webTimers.push(setTimeout(function(){
+        var k=dkey(new Date())+'|'+x.m.id+'|'+x.t;
+        if(!st.log[k])showN('دوايا: '+x.m.name,'وقت '+doseText(x.m)+(x.m.note?' · '+x.m.note:''));
+        render();scheduleWeb();
+      },d));
+    });
+  }
+  function enableNotif(){
+    if(hasApp()){
+      try{AndroidApp.askNotif();}catch(e){}
+      scheduleApp();toast('التنبيهات اتفعّلت');render();
+      return;
+    }
+    if(!window.Notification){toast('الجهاز ده مش بيدعم التنبيهات');return;}
+    Notification.requestPermission().then(function(p){
+      if(p==='granted'){scheduleWeb();toast('التنبيهات اتفعّلت');}
+      else toast('لازم تسمح بالتنبيهات من إعدادات المتصفح');
+      if(document.getElementById('mb').classList.contains('on'))openSettings();
+    }).catch(function(){toast('مش قادرين نفعّل التنبيهات');});
+  }
+
+  /* ---------- account ---------- */
+  function accLabel(u){
+    var el=document.getElementById('accTxt');if(!el)return;
+    el.textContent=u?'حسابي':'دخول';
+  }
+  function setupAuth(){
+    if(!window.MHAuth)return;
+    try{
+      var sl=document.createElement('div');sl.style.display='none';document.body.appendChild(sl);
+      MHAuth.init({appId:'dawaya',getData:function(){return {v:1,meds:st.meds,log:st.log};},applyData:function(d){
+        if(!d||!d.meds)return;
+        st.meds=d.meds;st.log=d.log||{};
+        persist();render();scheduleApp();
+      },container:sl});
+      MHAuth.onChange(function(u){accLabel(u||(MHAuth.user&&MHAuth.user()));});
+      accLabel(MHAuth.user&&MHAuth.user());
+    }catch(e){}
+  }
+
+  /* ---------- events ---------- */
+  document.getElementById('doses').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-k]');if(!b)return;
+    setDose(b.getAttribute('data-k'),b.getAttribute('data-v'));
+  });
+  document.getElementById('meds').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var id=b.getAttribute('data-edit');
+    if(id){openForm(id);return;}
+    id=b.getAttribute('data-refill');
+    if(id){var m=byId(id);if(m){m.left=+m.box||0;save();render();scheduleApp();toast('اتجددت العلبة');}return;}
+    id=b.getAttribute('data-toggle');
+    if(id){var m2=byId(id);if(m2){m2.active=!m2.active;save();render();scheduleApp();toast(m2.active?'شغّال تاني':'اتوقف');}return;}
+  });
+  document.getElementById('sheet').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-x')){closeModal();return;}
+    if(b.hasAttribute('data-save')){saveForm();return;}
+    if(b.hasAttribute('data-addtime')){readForm();if(!draft.name)draft.name=(document.getElementById('fname').value||'').trim();draft.times.push('12:00');openPk=draft.times.length-1;paintTimes();return;}
+    var ti=b.getAttribute('data-ti');
+    if(ti!=null){readForm();openPk=(openPk===+ti?-1:+ti);paintTimes();return;}
+    var pi=b.getAttribute('data-pi');
+    if(pi!=null){
+      var idx=+pi,part='h',val='';
+      if(b.hasAttribute('data-ph'))val=+b.getAttribute('data-ph');
+      else if(b.hasAttribute('data-pm')){part='m';val=+b.getAttribute('data-pm');}
+      else{part='ap';val=b.getAttribute('data-pa');}
+      readForm();
+      draft.times[idx]=setPart(draft.times[idx],part,val);
+      paintTimes();
+      return;
+    }
+    var r=b.getAttribute('data-rmt');
+    if(r!=null){readForm();draft.times.splice(+r,1);paintTimes();return;}
+    var del=b.getAttribute('data-del');
+    if(del){
+      if(!confirm('تمسح '+((byId(del)||{}).name||'الدوا')+'؟ السجل بتاعه هيفضل زي ما هو.'))return;
+      st.meds=st.meds.filter(function(x){return x.id!==del;});
+      save();closeModal();render();scheduleApp();toast('اتمسح');return;
+    }
+    if(b.hasAttribute('data-notif')){enableNotif();return;}
+    if(b.hasAttribute('data-test')){showN('دوايا: تنبيه تجريبي','ده شكل التنبيه اللي هيوصلك في ميعاد الجرعة.');toast('بعتناه، شوف الإشعارات');return;}
+    if(b.hasAttribute('data-signin')){try{MHAuth.open();closeModal();}catch(e){toast('الدخول مش متاح دلوقتي');}return;}
+    if(b.hasAttribute('data-signout')){try{MHAuth.signOut();}catch(e){}closeModal();toast('خرجت من الحساب');return;}
+    if(b.hasAttribute('data-export')){exportData();return;}
+    if(b.hasAttribute('data-import')){document.getElementById('impFile').click();return;}
+  });
+  document.getElementById('sheet').addEventListener('input',function(e){
+    var t=e.target;
+    if(t&&t.classList&&t.classList.contains('num')){
+      var raw=String(t.value),conv=raw.replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);}).replace(/[^0-9]/g,'');
+      var out=conv.replace(/[0-9]/g,function(c){return D[+c];});
+      if(out!==raw)t.value=out;
+    }
+  });
+  document.getElementById('sheet').addEventListener('change',function(e){
+    var t=e.target;
+    if(t.id==='funit'){
+      var keep=(document.getElementById('fbox').value||'');
+      var lbl=document.querySelector('label[for="fbox"]');
+      var u=UNITS[t.value]||UNITS.q;
+      if(lbl)lbl.textContent=u.box;
+      if(keep)document.getElementById('fbox').value=keep;
+      return;
+    }
+    if(t.id==='impFile'&&t.files&&t.files[0]){
+      var fr=new FileReader();
+      fr.onload=function(){
+        try{
+          var o=JSON.parse(String(fr.result));
+          if(!o||!o.meds)throw 0;
+          st.meds=o.meds;st.log=o.log||{};
+          persist();save();closeModal();render();scheduleApp();toast('اترجعت النسخة');
+        }catch(x){toast('الملف مش نسخة صالحة');}
+      };
+      fr.readAsText(t.files[0]);
+      return;
+    }
+  });
+  function exportData(){
+    try{
+      var blob=new Blob([JSON.stringify({v:1,at:new Date().toISOString(),meds:st.meds,log:st.log},null,1)],{type:'application/json'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='dawaya-backup.json';
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+      toast('النسخة اتنزلت');
+    }catch(e){toast('مش قادرين ننزّل النسخة');}
+  }
+  document.getElementById('addBtn').addEventListener('click',function(){openForm();});
+  document.getElementById('add2').addEventListener('click',function(){openForm();});
+  document.getElementById('setBtn').addEventListener('click',openSettings);
+  document.getElementById('accBtn').addEventListener('click',function(){
+    var u=null;try{u=MHAuth.user&&MHAuth.user();}catch(e){}
+    if(u){openSettings();return;}
+    try{MHAuth.open();}catch(e){toast('الدخول مش متاح دلوقتي');}
+  });
+  document.getElementById('mb').addEventListener('click',function(e){if(e.target.id==='mb')closeModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+  render();
+  setupAuth();
+  scheduleWeb();
+  scheduleApp();
+  setInterval(function(){render();},60000);
+  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+})();
+</script>
+<script src="/mh-digits.js?v=25" defer></script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script>
+<script src="../mh-ads.js" defer></script>
+</body>
+</html>

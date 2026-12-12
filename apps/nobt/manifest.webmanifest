@@ -1,0 +1,23 @@
+{
+  "name": "نوبتجية — جدول الشيفتات",
+  "short_name": "نوبتجية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "description": "دورة الشيفت بتاعتك على مدار الشهر: صباحي ومسائي وليلي وراحة مع مواعيد كل شيفت. يشتغل بدون نت.",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham"
+}

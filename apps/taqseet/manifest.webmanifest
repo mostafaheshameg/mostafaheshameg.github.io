@@ -1,0 +1,20 @@
+{"release_date":"2026-12-03",
+  "name": "حاسبة التقسيط",
+  "short_name": "حاسبة التقسيط",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#4d7c0f",
+  "description": "هتدفع كام فعلا لو اشتريت بالتقسيط، وزيادتها عن الكاش بالجنيه وبالنسبة، وقارن عرض المحل بعرض البنك. حساب بس، من غير نت.",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

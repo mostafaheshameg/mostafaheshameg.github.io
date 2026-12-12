@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نوبتجية — جدول الشيفتات على مدار الشهر</title>
+<meta name="description" content="اكتب دورة الشيفت بتاعتك مرة واحدة، والتطبيق يرسم لك الشهر كله: صباحي ومسائي وليلي وراحة، مع مواعيد كل شيفت وعدّاد الأيام. يشتغل بدون نت.">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© 2026 Mostafa Hesham">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نوبتجية">
+<style>
+@font-face{font-family:Alexandria;src:url("../fonts/Alexandria-ar.woff2") format("woff2");font-display:swap;font-weight:100 900}
+:root{--bg:#f4f6fb;--card:#fff;--ink:#131a2b;--ink2:#5d6884;--line:#e3e8f2;--accent:#1d4ed8;--soft:#e8eefc;
+--s:#0f766e;--ss:#e2f4f1;--m:#b45309;--ms:#fdf0dd;--n:#4338ca;--ns:#ecebfc;--r:#64748b;--rs:#eef1f6;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;display:flex;flex-direction:column;padding:12px 14px 18px;gap:12px}
+header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand h1{font-size:19px;margin:0;font-weight:800}
+.brand p{margin:1px 0 0;font-size:11px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px}
+.card h2{margin:0 0 9px;font-size:14px;font-weight:800}
+label{display:block;font-size:12px;color:var(--ink2);margin:0 0 5px;font-weight:700}
+input,select,button,textarea{font:inherit;color:inherit}
+input[type=date],input[type=text],input[type=time]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row>div{flex:1 1 130px;min-width:0}
+.btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:11px 15px;font-weight:800;font-size:14px;min-height:44px}
+.btn.ghost{background:var(--soft);color:var(--accent)}
+.cycle{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.cyc{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 11px;font-weight:800;font-size:14px;min-height:40px}
+.cyc.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.today{display:flex;align-items:center;gap:11px}
+.today .big{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none}
+.today .t1{font-size:15px;font-weight:800}
+.today .t2{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.calhead h2{margin:0;flex:1;font-size:14px}
+.nav{border:1px solid var(--line);background:var(--card);border-radius:11px;width:38px;height:38px;font-size:16px;font-weight:800;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{font-size:10.5px;color:var(--ink2);text-align:center;font-weight:800;padding-bottom:2px}
+.day{border:1px solid var(--line);border-radius:11px;background:var(--bg);min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;position:relative}
+.day .d{font-size:11px;color:var(--ink2);font-weight:700}
+.day .sh{font-size:15px;font-weight:900;line-height:1}
+.day.today{border-color:var(--accent);border-width:2px;background:var(--soft)}
+.day.off{opacity:.32}
+.day.s{background:var(--ss);border-color:#bfe3dc}.day.s .sh{color:var(--s)}
+.day.m{background:var(--ms);border-color:#f2d9b3}.day.m .sh{color:var(--m)}
+.day.n{background:var(--ns);border-color:#cdc9f7}.day.n .sh{color:var(--n)}
+.day.r{background:var(--rs);border-color:#d7dde7}.day.r .sh{color:var(--r)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:11px;font-size:11.5px;color:var(--ink2)}
+.legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:7px;margin-inline-end:5px;font-size:12px;color:#fff;vertical-align:-4px}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--ink2)}
+.chip b{color:var(--ink)}
+.week{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-top:9px}
+.wd{flex:none;width:64px;border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;background:var(--bg)}
+.wd .n{font-size:10.5px;color:var(--ink2);font-weight:700}
+.wd .s{font-size:13px;font-weight:900;margin-top:4px}
+footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
+footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
+.toast{position:fixed;inset-inline:14px;bottom:16px;background:#131a2b;color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:700;text-align:center;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:none}
+.legal{font-size:13px;line-height:1.9;color:var(--ink2)}
+.legal h2{color:var(--ink)}
+.back{font-size:13px;font-weight:800;color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="">
+    <div><h1>نوبتجية</h1><p>دورة الشيفت بتاعتك على مدار الشهر</p></div>
+  </div>
+</header>
+
+<main id="view"></main>
+<footer class="site-foot"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span><a href="#/terms">الشروط والخصوصية</a></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="nobt:v1";
+var TYPES=[{k:"ص",n:"صباحي",c:"s",t:["08:00","16:00"]},{k:"م",n:"مسائي",c:"m",t:["14:00","22:00"]},{k:"ن",n:"ليلي",c:"n",t:["22:00","06:00"]},{k:"ر",n:"راحة",c:"r",t:["",""]}];
+var DOW=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+function pad(n){return n<10?"0"+n:""+n}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parseISO(s){var p=String(s||"").split("-");if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d.getTime())?null:d}
+function dayDiff(a,b){var A=new Date(a.getFullYear(),a.getMonth(),a.getDate()),B=new Date(b.getFullYear(),b.getMonth(),b.getDate());return Math.round((B-A)/86400000)}
+function typeOf(k){for(var i=0;i<TYPES.length;i++)if(TYPES[i].k===k)return TYPES[i];return null}
+function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  var st={start:iso(new Date()),cycle:"صصممنر",times:{},acc:null};
+  TYPES.forEach(function(t){st.times[t.k]=t.t.slice()});
+  if(d&&typeof d==="object"){if(d.start)st.start=d.start;if(typeof d.cycle==="string"&&d.cycle)st.cycle=d.cycle;
+    if(d.times)for(var k in d.times)if(st.times[k]&&d.times[k])st.times[k]=d.times[k];}
+  st.cycle=st.cycle.split("").filter(function(c){return typeOf(c)}).join("")||"صصممنر";
+  return st;
+}
+var st=load(),cursor=new Date();
+cursor=new Date(cursor.getFullYear(),cursor.getMonth(),1);
+var $=function(s){return document.querySelector(s)};
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},1900)}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({start:st.start,cycle:st.cycle,times:st.times}))}catch(e){}}
+function save(){persist();try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}}
+function shiftOn(date){var s=parseISO(st.start);if(!s)return null;var off=dayDiff(s,date);if(off<0)return null;return st.cycle.charAt(off%st.cycle.length)}
+function fmtTime(hhmm){if(!hhmm)return "";var p=hhmm.split(":");var h=+p[0],m=p[1];var ap=h<12?"ص":"م";var h12=h%12;if(h12===0)h12=12;return h12+":"+m+" "+ap}
+function shiftLine(k){var t=typeOf(k);if(!t)return "";if(k==="ر")return "راحة";var a=st.times[k]||t.t,v=fmtTime(a[0]);if(a[1])v+=" – "+fmtTime(a[1]);return v}
+
+function renderHome(){
+  var now=new Date(),td=shiftOn(now),tt=typeOf(td);
+  var mStart=new Date(cursor.getFullYear(),cursor.getMonth(),1),mEnd=new Date(cursor.getFullYear(),cursor.getMonth()+1,0);
+  var firstDow=mStart.getDay(); // 0=Sunday
+  var cells="",dow="";
+  for(var i=0;i<7;i++)dow+='<div class="dow">'+DOW[i].replace("ال","")+'</div>';
+  for(var b=0;b<firstDow;b++)cells+='<div></div>';
+  var counts={};
+  for(var day=1;day<=mEnd.getDate();day++){
+    var dt=new Date(cursor.getFullYear(),cursor.getMonth(),day),k=shiftOn(dt),t=typeOf(k),cls="day";
+    if(k){cls+=" "+t.c;counts[k]=(counts[k]||0)+1}
+    if(iso(dt)===iso(now))cls+=" today";
+    cells+='<div class="'+cls+'"><span class="d">'+day+'</span><span class="sh">'+(k||"·")+'</span></div>';
+  }
+  var monthName=cursor.toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+  var chips=TYPES.map(function(t){return '<span class="chip"><b>'+t.n+'</b> '+(counts[t.k]||0)+'</span>'}).join("");
+  var week="";
+  for(var w=0;w<7;w++){var wd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+w),wk=shiftOn(wd);
+    week+='<div class="wd"><div class="n">'+(w===0?"النهاردة":DOW[wd.getDay()])+'</div><div class="s">'+(wk||"·")+'</div></div>'}
+  var cyc=st.cycle.split("").map(function(c,i){var t=typeOf(c);return '<span class="cyc on" style="background:'+({s:"#0f766e",m:"#b45309",n:"#4338ca",r:"#64748b"}[t.c])+';border-color:transparent">'+t.n+'</span>'}).join("");
+  var html=''
+  +'<section class="card"><div class="today"><div class="big" style="background:'+(tt?({s:"var(--ss)",m:"var(--ms)",n:"var(--ns)",r:"var(--rs)"}[tt.c]):"var(--soft)")+';color:'+(tt?({s:"var(--s)",m:"var(--m)",n:"var(--n)",r:"var(--r)"}[tt.c]):"var(--accent)")+'">'+(td||"—")+'</div>'
+  +'<div><div class="t1">النهاردة: '+(tt?tt.n:"مفيش شيفت مسجّل")+'</div><div class="t2">'+(td&&td!=="ر"?shiftLine(td):(td?"يوم راحة، استريح":"حدّد بداية الدورة تحت"))+'</div></div></div>'
+  +'<div class="week">'+week+'</div></section>'
+  +'<section class="card"><div class="calhead"><button class="nav" id="prev" aria-label="الشهر اللي فات">‹</button><h2>'+monthName+'</h2><button class="nav" id="next" aria-label="الشهر اللي جاي">›</button></div>'
+  +'<div class="grid">'+dow+cells+'</div>'
+  +'<div class="counts">'+chips+'</div>'
+  +'<div class="legend">'+TYPES.map(function(t){return '<span><b style="background:'+({s:"#0f766e",m:"#b45309",n:"#4338ca",r:"#64748b"}[t.c])+'">'+t.k+'</b>'+t.n+'</span>'}).join("")+'</div></section>'
+  +'<section class="card"><h2>دورة الشيفت</h2><div class="row"><div><label for="start">أول يوم في الدورة</label><input type="date" id="start" value="'+st.start+'"></div>'
+  +'<div><label for="cyc">الدورة (ص م ن ر)</label><input type="text" id="cyc" value="'+st.cycle+'" inputmode="text" maxlength="40" placeholder="صصممنر"></div></div>'
+  +'<div class="cycle">'+cyc+'</div>'
+  +'<p style="font-size:11.5px;color:var(--ink2);margin:9px 0 0">اكتب حروف بالترتيب: <b>ص</b> صباحي · <b>م</b> مسائي · <b>ن</b> ليلي · <b>ر</b> راحة. التطبيق يلف على الدورة دي ويكررها.</p>'
+  +'<div class="row" style="margin-top:11px">'
+  +TYPES.map(function(t){return '<div><label for="t'+t.k+'">'+t.n+(t.k==="ر"?" (مفيش مواعيد)":"")+'</label>'+(t.k==="ر"?'<input type="text" value="راحة" disabled>':'<div class="row"><div><input type="time" id="t'+t.k+'" value="'+st.times[t.k][0]+'"></div><div><input type="time" id="t'+t.k+'b" value="'+st.times[t.k][1]+'"></div></div>')+'</div>'}).join("")
+  +'</div>'
+  +'<div class="row" style="margin-top:12px"><button class="btn" id="share">انسخ جدول الأسبوع</button><button class="btn ghost" id="today">ارجع للنهاردة</button></div></section>';
+  $("#view").innerHTML=html;
+  $("#prev").onclick=function(){cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);renderHome()};
+  $("#next").onclick=function(){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);renderHome()};
+  $("#today").onclick=function(){var n=new Date();cursor=new Date(n.getFullYear(),n.getMonth(),1);renderHome()};
+  $("#start").onchange=function(){if(parseISO(this.value)){st.start=this.value;save();renderHome();toast("اتحفظ")}};
+  $("#cyc").oninput=function(){var v=this.value.split("").filter(function(c){return typeOf(c)}).join("");st.cycle=v||st.cycle;save()};
+  $("#cyc").onchange=function(){var v=this.value.split("").filter(function(c){return typeOf(c)}).join("");if(!v)v="صصممنر";st.cycle=v;save();renderHome();toast("الدورة اتحدّثت")};
+  TYPES.forEach(function(t){if(t.k==="ر")return;
+    var a=$("#t"+t.k),b=$("#t"+t.k+"b");
+    if(a)a.onchange=function(){st.times[t.k][0]=this.value;save();toast("المواعيد اتحدّثت")};
+    if(b)b.onchange=function(){st.times[t.k][1]=this.value;save();toast("المواعيد اتحدّثت")};
+  });
+  $("#share").onclick=function(){
+    var now2=new Date(),out=[];
+    for(var w=0;w<7;w++){var d=new Date(now2.getFullYear(),now2.getMonth(),now2.getDate()+w),k=shiftOn(d),t=typeOf(k);
+      out.push((w===0?"النهاردة":DOW[d.getDay()])+": "+(t?t.n:"—")+(k&&k!=="ر"&&k?" ("+shiftLine(k)+")":""))}
+    var txt="نوبتجيات الأسبوع:\n"+out.join("\n");
+    var done=function(){toast("اتنسخ، ابعته للي معاك")};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallbackCopy(txt,done)})}else fallbackCopy(txt,done);
+  };
+}
+function fallbackCopy(txt,done){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("مش قادر أنسخ، حدّد النص يدوي")}document.body.removeChild(ta)}
+
+function renderTerms(){
+  $("#view").innerHTML='<section class="card legal"><a class="back" href="#/">‹ رجوع</a><h2>الشروط والخصوصية</h2>'
+  +'<p><b>الحقوق:</b> © 2026 Mostafa Hesham، كل الحقوق محفوظة. التطبيق مجاني للاستخدام الشخصي، وممنوع نسخ التصميم أو الكود بدون إذن مكتوب.</p>'
+  +'<p><b>البيانات:</b> دورة الشيفت والمواعيد بتتخزن على جهازك بس (localStorage). لو سجّلت دخول بحسابك، النسخة بتتزامن مع حسابك عندك في Firebase عشان تلاقيها على أي جهاز. مفيش أي بيانات بتتبعت لسيرفراتنا.</p>'
+  +'<p><b>الحساب:</b> اختياري بالكامل. كل حاجة في التطبيق شغالة من غير تسجيل دخول.</p>'
+  +'<p><b>خدمات خارجية:</b> التطبيق بيستخدم خط الويب Alexandria، وخدمة الحساب من Firebase (لو سجلت دخول)، وملفات التطبيق نفسها من نفس الموقع. وقد يعرض التطبيق إعلانات من طرف ثالث.</p>'
+  +'<p><b>حذف بياناتك:</b> امسح بيانات الموقع من إعدادات المتصفح، أو من داخل حسابك. ده بيمسح كل حاجة نهائي.</p>'
+  +'<p><b>الشروط:</b> التطبيق أداة تنظيم شخصية، والمواعيد مجرد تذكير، وأنت المسؤول عن التأكد من جدول شغلك الرسمي. بيتم تقديمه كما هو بدون ضمانات.</p>'
+  +'<a class="back" href="#/">‹ رجوع للتطبيق</a></section>';
+}
+
+function route(){
+  var h=String(location.hash||"").replace(/^#\/?/,"");
+  if(h==="terms")renderTerms();else renderHome();
+}
+window.addEventListener("hashchange",route);
+route();
+
+if(window.MHAuth){
+  try{
+    MHAuth.init({appId:"nobt",getData:function(){return {v:1,start:st.start,cycle:st.cycle,times:st.times};},
+      applyData:function(d){if(!d||typeof d!=="object")return;if(d.start)st.start=d.start;if(d.cycle)st.cycle=String(d.cycle);if(d.times){for(var k in d.times)if(st.times[k]&&d.times[k])st.times[k]=d.times[k]}persist();route();},
+      onReady:function(){route();}});
+  }catch(e){}
+}
+window.addEventListener("online",function(){try{if(window.MHAuth&&MHAuth.save)MHAuth.save()}catch(e){}});
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}
+})();
+</script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+</body>
+</html>

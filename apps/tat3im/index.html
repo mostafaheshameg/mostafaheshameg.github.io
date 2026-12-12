@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="/mh-digits.js?v=25"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تطعيمات الطفل — تسجيل جرعاتك بنفسك (الجدول تحت المراجعة)</title>
+<meta name="description" content="تطبيق لتسجيل تطعيمات الطفل بنفسك. الجدول الافتراضي متوقف لحد ما تتم مراجعته من الوحدة الصحية، ومفيش مواعيد محسوبة دلوقتي.">
+<meta name="theme-color" content="#0f766e">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تطعيمات الطفل">
+<style>
+@font-face{font-family:Cairo;src:url("../fonts/cairo-arabic.woff2") format("woff2");font-display:swap;font-weight:200 900}
+:root{--bg:#f6f8f7;--card:#fff;--ink:#12211f;--ink2:#5b6d69;--ink3:#8d9c98;--line:#e3eae8;--accent:#0f766e;--soft:#e6f4f1;--red:#b42318;--redsoft:#fee4e2;--amber:#b45309;--ambersoft:#fef0d6;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;display:flex;flex-direction:column;padding:12px 14px 86px;gap:12px}
+header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand img{width:36px;height:36px;border-radius:11px}
+.brand h1{font-size:19px;margin:0;font-weight:800}
+.brand p{font-size:11px;color:var(--ink3);margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.chead{display:flex;align-items:center;gap:8px}
+.chead h2{font-size:15px;margin:0;font-weight:800;flex:1}
+.pill{font-size:12px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.muted{color:var(--ink2);font-size:13px;line-height:1.7}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 16px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.btn svg{width:18px;height:18px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:var(--soft);border-color:var(--soft);color:var(--accent)}
+.btn.danger{color:var(--red);border-color:var(--redsoft);background:var(--redsoft)}
+.btn.wide{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>.btn{flex:1 1 auto}
+/* alert */
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px;font-size:13px;font-weight:700;line-height:1.6}
+.alert.bad{background:var(--redsoft);color:var(--red);border:1px solid #fbc9c4}
+.alert.warn{background:var(--ambersoft);color:var(--amber);border:1px solid #f5d9a4}
+.alert.ok{background:var(--soft);color:var(--accent);border:1px solid #c7e7e1}
+.alert svg{width:20px;height:20px;flex:none;margin-top:1px}
+/* child switcher */
+.kids{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.kids::-webkit-scrollbar{display:none}
+.kchip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.kchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.kchip .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45}
+/* next dose */
+.next{border:1px solid #c7e7e1;background:linear-gradient(180deg,#f2fbf9,#fff);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.next.over{border-color:#fbc9c4;background:linear-gradient(180deg,#fff5f4,#fff)}
+.next .lbl{font-size:12px;font-weight:800;color:var(--ink3)}
+.next .nm{font-size:19px;font-weight:800;line-height:1.4}
+.next .dt{font-size:13px;font-weight:700;color:var(--ink2)}
+.count{display:flex;align-items:baseline;gap:6px;font-weight:800;color:var(--accent)}
+.count b{font-size:30px;line-height:1}
+.count span{font-size:13px;font-weight:700;color:var(--ink2)}
+.next.over .count{color:var(--red)}
+/* table */
+.agegroup{display:flex;flex-direction:column;gap:8px}
+.agehead{display:flex;align-items:center;gap:8px}
+.agehead h3{font-size:13px;margin:0;font-weight:800;color:var(--ink2);flex:1}
+.dose{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:#fff}
+.dose .info{flex:1;min-width:0}
+.dose .info .t{font-size:14px;font-weight:800;line-height:1.5}
+.dose .info .s{font-size:11.5px;font-weight:700;color:var(--ink3);margin-top:2px}
+.dose.done{border-color:#c7e7e1;background:#f6fbfa}
+.dose.done .info .t{color:var(--ink2)}
+.dose.over{border-color:#fbc9c4;background:#fff8f7}
+.chk{width:38px;height:38px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink3)}
+.chk svg{width:20px;height:20px}
+.dose.done .chk{background:var(--accent);border-color:var(--accent);color:#fff}
+.tag{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tag.g{background:var(--soft);color:var(--accent)}
+.tag.r{background:var(--redsoft);color:var(--red)}
+.tag.y{background:var(--ambersoft);color:var(--amber)}
+.tag.n{background:#f1f4f3;color:var(--ink2)}
+.note{font-size:12px;font-weight:800;color:var(--amber);background:var(--ambersoft);border-radius:12px;padding:10px 12px;line-height:1.7;display:flex;gap:8px}
+.note svg{width:18px;height:18px;flex:none;margin-top:2px}
+/* forms */
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink2)}
+input[type=text],input[type=date],input[type=number]{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:15px;font-weight:700;background:#fff;color:var(--ink);width:100%}
+input:focus{outline:2px solid var(--soft);border-color:var(--accent)}
+.sw{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sw .lb{font-size:13.5px;font-weight:800}
+.sw .hint{font-size:11.5px;color:var(--ink3);font-weight:700;margin-top:2px}
+.toggle{width:52px;height:30px;border-radius:999px;background:#d7e0de;border:none;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.toggle::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{transform:translateX(-22px)}
+/* tabs */
+nav.tabs{position:fixed;inset:auto 0 0 0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;font-family:inherit;font-size:10.5px;font-weight:800;color:var(--ink3);padding:6px 2px;cursor:pointer}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--accent)}
+section.scr{display:none;flex-direction:column;gap:12px}
+section.scr.on{display:flex}
+footer.f{font-size:11px;color:var(--ink3);text-align:center;line-height:1.8;padding:6px 4px 2px}
+.toast{position:fixed;inset:auto 14px 96px 14px;background:#12211f;color:#fff;font-size:13px;font-weight:800;padding:12px 14px;border-radius:13px;text-align:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:60}
+.toast.on{opacity:1;transform:none}
+/* certificate */
+.cert{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.cert h2{font-size:18px;margin:0 0 4px;text-align:center}
+.cert .sub{text-align:center;font-size:12px;color:var(--ink3);font-weight:700;margin-bottom:12px}
+.cert .who{font-size:13.5px;font-weight:800;line-height:1.9;margin-bottom:10px}
+.cert table{width:100%;border-collapse:collapse;font-size:12.5px}
+.cert th,.cert td{border:1px solid #dfe7e5;padding:7px 8px;text-align:right}
+.cert th{background:#f2f7f6;font-weight:800;font-size:12px}
+.cert .sig{margin-top:16px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);font-weight:700}
+.cert .src{margin-top:12px;font-size:10.5px;color:var(--ink3);line-height:1.7}
+#printArea{display:none}
+@media print{
+  body{background:#fff;padding:0;display:block}
+  header.top,nav.tabs,footer.f,main,#ads,#kids,section.scr,.toast{display:none!important}
+  #printArea{display:block!important;padding:0}
+  .cert{border:none;padding:0;border-radius:0}
+  .cert table{table-layout:fixed;width:100%}
+  .cert th,.cert td{word-break:break-word}
+  .cert th:nth-child(1),.cert td:nth-child(1){width:52%}
+  .cert th:nth-child(2),.cert td:nth-child(2){width:22%}
+  .cert th:nth-child(3),.cert td:nth-child(3){width:26%}
+  @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="">
+    <div>
+      <h1>تطعيمات الطفل</h1>
+      <p>الجدول المصري من الولادة لـ١٨ شهر</p>
+    </div>
+  </div>
+</header>
+
+<div id="kids" class="kids"></div>
+
+<main>
+  <!-- الرئيسية -->
+  <section class="scr on" id="sc-home">
+    <div id="homeAlert"></div>
+    <div id="nextBox"></div>
+    <div class="card" id="homeSummary"></div>
+  </section>
+
+  <!-- الجدول -->
+  <section class="scr" id="sc-table">
+    <div class="card">
+      <div class="chead"><h2>جدول التطعيمات</h2><span class="pill" id="tableChild"></span></div>
+      <div id="schedWarn" style="background:#7f1d1d;color:#fff;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-weight:800;line-height:1.6">
+        الجدول ده مش معتمد — راجع الوحدة الصحية قبل ما تعتمد عليه.
+        <div style="font-weight:600;font-size:13px;margin-top:6px;color:#ffe4e6">الجدول الافتراضي متوقف لحد ما تتم مراجعته. اللي إنت سجلته بنفسك محفوظ زي ما هو.</div>
+      </div>
+      <div id="tableBody" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9L2.4 17a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+        <span>الجدول متوقف لحد ما تتم مراجعته من الوحدة الصحية. مفيش مصدر معتمد في التطبيق دلوقتي، ومفيش مواعيد محسوبة.</span>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="editDoses">تعديل الجرعات</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- الأطفال -->
+  <section class="scr" id="sc-kids">
+    <div class="card">
+      <div class="chead"><h2>إضافة طفل</h2></div>
+      <label class="f">اسم الطفل
+        <input type="text" id="newName" placeholder="مثال: يوسف" autocomplete="off">
+      </label>
+      <label class="f">تاريخ الميلاد (يوم/شهر/سنة)
+        <input type="date" id="newDob">
+      </label>
+      <button class="btn primary wide" id="addChild">إضافة</button>
+    </div>
+    <div class="card">
+      <div class="chead"><h2>الأطفال المسجلين</h2><span class="pill" id="kidsCount"></span></div>
+      <div id="kidsList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </section>
+
+  <!-- الشهادة -->
+  <section class="scr" id="sc-cert">
+    <div class="card">
+      <div class="chead"><h2>شهادة التطعيم</h2></div>
+      <div id="certPreview"></div>
+      <div class="row">
+        <button class="btn primary" id="certPdf">حفظ PDF</button>
+        <button class="btn ghost" id="certImg">صورة تتشير</button>
+      </div>
+      <div class="muted" id="certHint"></div>
+    </div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section class="scr" id="sc-set">
+    <div class="card">
+      <div class="sw">
+        <div>
+          <div class="lb">تنبيه داخل التطبيق</div>
+          <div class="hint">سطر تنبيه أول ما تفتح التطبيق عن أي تطعيم فات أو جاي بكرة. المتصفح مبيسمحش بإشعار والتطبيق مقفول — ده بيشتغل في نسخة أندرويد بس.</div>
+        </div>
+        <button class="toggle" id="remToggle" aria-label="تذكير قبل الموعد بيوم"></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chead"><h2>البيانات</h2></div>
+      <div class="row">
+        <button class="btn ghost" id="expBtn">تصدير نسخة</button>
+        <button class="btn ghost" id="impBtn">استيراد نسخة</button>
+      </div>
+      <button class="btn danger wide" id="resetBtn">تصفير كل البيانات</button>
+      <div class="muted">البيانات محفوظة على الموبايل نفسه، مفيش سيرفر ومفيش حساب.</div>
+    </div>
+    <div class="card">
+      <div class="chead"><h2>عن التطبيق</h2></div>
+      <div class="muted">
+        الجدول الافتراضي متوقف لحد ما تتم مراجعته من الوحدة الصحية، ومفيش مصدر معتمد في التطبيق دلوقتي. اللي بتسجّله بنفسك محفوظ على الموبايل، وبيتبعت لك تنبيه قبل الميعاد اللي كتبته.
+      </div>
+      <div class="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9L2.4 17a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+        <span>الجدول متوقف — راجع كراسة التطعيمات والوحدة الصحية</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="f">© ٢٠٢٦ مصطفى هشام · يشتغل بدون نت · بياناتك على جهازك</footer>
+
+<nav class="tabs" id="tabs">
+  <button data-s="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>الرئيسية</button>
+  <button data-s="table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 4v17M15 4v17"/></svg>الجدول</button>
+  <button data-s="kids"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>الأطفال</button>
+  <button data-s="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>الشهادة</button>
+  <button data-s="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2 2 2 0 11-4 0 1.7 1.7 0 00-2.9-1.2l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 004 15a2 2 0 110-4 1.7 1.7 0 001.2-2.9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 0011 4a2 2 0 114 0 1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1A1.7 1.7 0 0020 11a2 2 0 110 4z"/></svg>الإعدادات</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<input type="file" id="impFile" accept="application/json,.json" style="display:none">
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+var AR='٠١٢٣٤٥٦٧٨٩';
+function ar(s){return String(s).replace(/[0-9]/g,function(c){return AR[+c];});}
+function p2(n){return (n<10?'0':'')+n;}
+function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function parseISO(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function today0(){var d=new Date();d.setHours(0,0,0,0);return d;}
+var DAY=86400000;
+function dayDiff(a,b){return Math.round((b-a)/DAY);}
+function addMonths(d0,m){
+  var d=new Date(d0.getTime()), day=d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth()+m);
+  var dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  d.setDate(Math.min(day,dim));
+  return d;
+}
+var MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function fmtDate(d){return ar(d.getDate())+' '+MN[d.getMonth()]+' '+ar(d.getFullYear());}
+function fmtShort(d){return ar(d.getDate())+'/'+ar(d.getMonth()+1)+'/'+ar(d.getFullYear());}
+function ageText(dob){
+  var n=new Date(), y=n.getFullYear()-dob.getFullYear(), m=n.getMonth()-dob.getMonth();
+  if(n.getDate()<dob.getDate()) m--;
+  if(m<0){y--;m+=12;}
+  var months=y*12+m;
+  if(months<1){var days=Math.max(0,dayDiff(dob,today0()));return ar(days)+(days===1?' يوم':' يوم');}
+  if(months<24){return ar(months)+' شهر';}
+  var yy=Math.floor(months/12), mm=months%12;
+  return ar(yy)+' سنة'+(mm?' و'+ar(mm)+' شهر':'');
+}
+function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function $(id){return document.getElementById(id);}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+var toastT=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2200);}
+
+/* ---------- schedule (وزارة الصحة المصرية) ---------- */
+var SCHEDULE=[
+ /* المصدر الوحيد: مديرية الشؤون الصحية بالقاهرة (صفحة محدّثة ٢٠٢٦)
+    https://www.cairo.gov.eg/ar/governorate-entities/directorates/health-affairs/tasks/
+    البنود مكتوبة زي ما المصدر بيقول بالحرف، من غير دمج مع أي جدول تاني. */
+ {age:0, lbl:'أول ٢٤ ساعة', items:[
+   {k:'bcg', n:'الدرن (BCG)', note:'حقن داخل الجلد أعلى الذراع الأيسر، من اليوم الأول للميلاد'}
+ ]},
+ {age:2, lbl:'شهرين', items:[
+   {k:'opv1', n:'شلل أطفال فموي — جرعة أولى', note:'نقطتان على اللسان'},
+   {k:'dpt1', n:'الثلاثي البكتيري — جرعة أولى', note:'دفتيريا وسعال ديكي وتيتانوس'},
+   {k:'hepb1', n:'الالتهاب الكبدي ب — جرعة أولى'}
+ ]},
+ {age:4, lbl:'٤ شهور', items:[
+   {k:'opv2', n:'شلل أطفال فموي — جرعة ثانية'},
+   {k:'dpt2', n:'الثلاثي البكتيري — جرعة ثانية'},
+   {k:'hepb2', n:'الالتهاب الكبدي ب — جرعة ثانية'}
+ ]},
+ {age:6, lbl:'٦ شهور', items:[
+   {k:'opv3', n:'شلل أطفال فموي — جرعة ثالثة'},
+   {k:'dpt3', n:'الثلاثي البكتيري — جرعة ثالثة'},
+   {k:'hepb3', n:'الالتهاب الكبدي ب — جرعة ثالثة'}
+ ]},
+ {age:9, lbl:'٩ شهور', items:[
+   {k:'measles', n:'الحصبة'},
+   {k:'opv4', n:'شلل أطفال فموي — جرعة رابعة'},
+   {k:'vita1', n:'كبسولة فيتامين أ'}
+ ]},
+ {age:18, lbl:'١٨ شهر', items:[
+   {k:'opvB', n:'شلل أطفال فموي — جرعة منشطة'},
+   {k:'dptB', n:'الثلاثي البكتيري — جرعة منشطة'},
+   {k:'mmr', n:'الحصبة والنكاف والحصبة الألماني (MMR)'},
+   {k:'vita2', n:'فيتامين أ — ٢ كبسولة'}
+ ]}
+];
+
+/* ---------- state ---------- */
+var KEY='tat3im.v1';
+var st={v:1,active:null,children:[],set:{remind:true}};
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      if(d&&typeof d==='object'){
+        st.children=Array.isArray(d.children)?d.children:[];
+        st.active=d.active||null;
+        st.set=d.set||{remind:true};
+      }
+    }
+  }catch(e){}
+  st.children.forEach(function(c){
+    c.done=c.done||{}; c.off=c.off||{}; c.custom=Array.isArray(c.custom)?c.custom:[];
+  });
+  if(st.children.length&&!child(st.active)) st.active=st.children[0].id;
+  if(!st.children.length) st.active=null;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function child(id){for(var i=0;i<st.children.length;i++)if(st.children[i].id===id)return st.children[i];return null;}
+function cur(){return child(st.active)||st.children[0]||null;}
+
+/* ---------- dose computation ---------- */
+function dosesOf(c){
+  if(!c) return [];
+  var dob=parseISO(c.dob), out=[];
+  SCHEDULE.forEach(function(g){
+    g.items.forEach(function(it){
+      if(c.off[it.k]) return;
+      out.push({k:it.k,n:it.n,note:it.note||'',age:g.age,grp:g.lbl,due:addMonths(dob,g.age)});
+    });
+  });
+  (c.custom||[]).forEach(function(it){
+    out.push({k:it.k,n:it.n,note:'جرعة مضافة',age:it.age,grp:'مضافة',due:addMonths(dob,it.age),custom:true});
+  });
+  out.forEach(function(d){
+    var dn=c.done[d.k];
+    d.doneDate=dn?parseISO(dn):null;
+    var td=dayDiff(today0(),d.due);
+    d.toDue=td;
+    d.late=!dn && td<0;
+    d.today=!dn && td===0;
+    d.soon=!dn && td>0 && td<=7;
+  });
+  out.sort(function(a,b){return a.due-b.due;});
+  return out;
+}
+function toDue(d){return dayDiff(today0(),d.due);}
+function statusOf(d){
+  if(d.doneDate) return {t:'تم',c:'g'};
+  var dd=toDue(d);
+  if(dd===0) return {t:'النهاردة',c:'y'};
+  if(dd<0) return {t:'متأخر '+ar(-dd)+' يوم',c:'r'};
+  return {t:'فاضل '+ar(dd)+' يوم',c:'n'};
+}
+
+/* ---------- render ---------- */
+function renderKidsBar(){
+  var box=$('kids'); box.innerHTML='';
+  if(!st.children.length) return;
+  st.children.forEach(function(c){
+    var b=el('button','kchip'+(c.id===st.active?' on':''),'<span class="dot"></span>'+esc(c.name));
+    b.onclick=function(){st.active=c.id;save();renderAll();};
+    box.appendChild(b);
+  });
+  var add=el('button','kchip','+ طفل');
+  add.onclick=function(){go('kids');setTimeout(function(){$('newName').focus();},120);};
+  box.appendChild(add);
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function renderHome(){
+  var c=cur(), al=$('homeAlert'), nb=$('nextBox'), sm=$('homeSummary');
+  /* the home screen's next appointment, its countdown and the «فيه تطعيم فات موعده» alert are all
+     computed from the default schedule, which is off: a date computed from a wrong table is the
+     same medical error, one screen earlier */
+  if (c && window.LQ_TAT3IM_SCHEDULE_OFF !== false) {
+    al.innerHTML = '<div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg><span>الجدول ده مش معتمد — راجع الوحدة الصحية قبل ما تعتمد على أي موعد.</span></div>';
+    nb.innerHTML = '<div class="card"><div class="chead"><h2>المواعيد متوقفة مؤقتًا</h2></div><div class="muted" style="line-height:1.9">الجدول الافتراضي تحت المراجعة، فمفيش مواعيد محسوبة ولا عدّاد دلوقتي.<br>اللي سجلته بنفسك محفوظ زي ما هو.</div></div>';
+    sm.innerHTML = '';
+    return;
+  }
+  if(!c){
+    al.innerHTML='';
+    nb.innerHTML='<div class="card"><div class="chead"><h2>ابدأ بإضافة طفل</h2></div><div class="muted">اكتب اسم الطفل وتاريخ ميلاده، والتطبيق يحسب كل مواعيد التطعيمات من تاريخ الميلاد.</div><button class="btn primary wide" id="goKids">إضافة طفل</button></div>';
+    var g=$('goKids'); if(g) g.onclick=function(){go('kids');};
+    sm.innerHTML=''; return;
+  }
+  var ds=dosesOf(c);
+  var over=ds.filter(function(d){return d.late;});
+  var dueSoon=ds.filter(function(d){return !d.doneDate;});
+
+  /* alert */
+  if(over.length){
+    al.innerHTML='<div class="alert bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg><span>فيه '+ar(over.length)+' تطعيم فات موعده: '+esc(over[0].n)+(over.length>1?' وغيره':'')+' — راجع الوحدة الصحية</span></div>';
+  }else if(dueSoon.length && dueSoon[0].toDue<=7){
+    al.innerHTML='<div class="alert warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5m0 3h.01"/><circle cx="12" cy="12" r="9"/></svg><span>التطعيم الجاي '+esc(dueSoon[0].n)+' يوم '+fmtDate(dueSoon[0].due)+'</span></div>';
+  }else{
+    al.innerHTML='<div class="alert ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>مفيش تطعيم متأخر. كله ماشي في موعده.</span></div>';
+  }
+
+  /* next dose box */
+  nb.innerHTML='';
+  var nd=null;
+  for(var i=0;i<ds.length;i++){ if(!ds[i].doneDate){ nd=ds[i]; break; } }
+  if(!nd){
+    nb.innerHTML='<div class="next"><div class="lbl">التطعيمات الأساسية</div><div class="nm">خلصت كل التطعيمات المسجلة ✓</div><div class="dt">لو الكراسة فيها جرعات تانية، ضيفها من «تعديل الجرعات»</div></div>';
+  }else{
+    var isOver=nd.late;
+    var box=el('div','next'+(isOver?' over':''));
+    box.innerHTML='<div class="lbl">'+(isOver?'تطعيم فات موعده':'التطعيم الجاي')+'</div>'+
+      '<div class="nm">'+esc(nd.n)+'</div>'+
+      '<div class="dt">'+fmtDate(nd.due)+' · '+esc(nd.grp)+'</div>'+
+      '<div class="count"><b id="cntNum">—</b><span id="cntUnit"></span></div>'+
+      '<button class="btn primary wide" id="markNext">تم ✓</button>';
+    nb.appendChild(box);
+    var mk=$('markNext');
+    if(mk) mk.onclick=function(){mark(c,nd);};
+    tickCountdown(nd);
+  }
+
+  /* summary */
+  var done=ds.filter(function(d){return !!d.doneDate;}).length;
+  var pct=ds.length?Math.round(done*100/ds.length):0;
+  sm.innerHTML='<div class="chead"><h2>'+esc(c.name)+'</h2><span class="pill">'+ageText(parseISO(c.dob))+'</span></div>'+
+    '<div class="muted">اتعمل '+ar(done)+' من '+ar(ds.length)+' تطعيم · '+ar(pct)+'٪</div>'+
+    '<div style="height:10px;background:#eef2f1;border-radius:999px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--accent)"></div></div>'+
+    '<div class="row"><button class="btn ghost" id="goTable">الجدول كامل</button><button class="btn ghost" id="goCert">شهادة التطعيم</button></div>';
+  var gt=$('goTable'), gc=$('goCert');
+  if(gt) gt.onclick=function(){go('table');};
+  if(gc) gc.onclick=function(){go('cert');};
+}
+
+function tickCountdown(d){
+  var num=$('cntNum'), unit=$('cntUnit');
+  if(!num) return;
+  var now=new Date();
+  var due=new Date(d.due.getTime()); due.setHours(9,0,0,0);
+  var ms=due-now;
+  if(ms<=0){
+    var late=Math.floor(-ms/DAY);
+    num.textContent=ar(late+1);
+    unit.textContent=late<1?'(النهاردة)':'يوم فات';
+    return;
+  }
+  var days=Math.floor(ms/DAY), hrs=Math.floor((ms%DAY)/3600000);
+  if(days>=1){num.textContent=ar(days);unit.textContent=days===1?'يوم فاضل':'يوم فاضل';}
+  else{num.textContent=ar(hrs);unit.textContent='ساعة فاضلة';}
+}
+
+function renderTable(){
+  var c=cur(), body=$('tableBody'), pill=$('tableChild');
+  body.innerHTML='';
+  /* the default schedule is off: the live table dropped the 12-month visit (MMR and oral polio)
+     and the hepatitis B dose at birth, and a wrong date here is a medical error, not a design
+     bug. Nothing computed is shown until the schedule is checked against the health unit; the
+     doses the parent marked stay in storage untouched. */
+  if(!c){pill.textContent='';body.innerHTML='<div class="muted">ضيف طفل الأول.</div>';return;}
+  pill.textContent=c.name;
+  if (window.LQ_TAT3IM_SCHEDULE_OFF !== false) {
+    var marked = (c.doses || []).filter(function(d){ return d && d.doneDate; });
+    body.innerHTML = '<div class="muted" style="line-height:1.9">الجدول الافتراضي متوقف لحد ما يتم التأكد منه من الوحدة الصحية.<br>' +
+      'المسجّل عندك: <b>' + ar(marked.length) + '</b> جرعة.<br>' +
+      'لو حابب تسجّل جرعة، استخدم «تعديل الجرعات» — بياناتك كلها محفوظة.</div>';
+    return;
+  }
+  var ds=dosesOf(c);
+  var groups={};
+  ds.forEach(function(d){ (groups[d.grp]=groups[d.grp]||[]).push(d); });
+  var order=SCHEDULE.map(function(g){return g.lbl;}).concat(['مضافة']);
+  order.forEach(function(lbl){
+    var arr=groups[lbl]; if(!arr||!arr.length) return;
+    var wrap=el('div','agegroup');
+    var head=el('div','agehead','<h3>'+lbl+'</h3><span class="tag n">'+ar(arr.length)+'</span>');
+    wrap.appendChild(head);
+    arr.forEach(function(d){
+      var s=statusOf(d);
+      var row=el('div','dose'+(d.doneDate?' done':'')+(d.late?' over':''));
+      var info=el('div','info','<div class="t">'+esc(d.n)+'</div><div class="s">'+
+        (d.doneDate?('اتعمل '+fmtShort(d.doneDate)):fmtShort(d.due))+
+        (d.note?' · '+esc(d.note):'')+'</div>');
+      var tag=el('span','tag '+s.c,s.t);
+      var chk=el('button','chk', d.doneDate
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>');
+      chk.setAttribute('aria-label','تعليم '+d.n);
+      chk.onclick=function(){ d.doneDate?unmark(c,d):mark(c,d); };
+      row.appendChild(info); row.appendChild(tag); row.appendChild(chk);
+      wrap.appendChild(row);
+    });
+    body.appendChild(wrap);
+  });
+}
+
+function renderKidsList(){
+  var box=$('kidsList'); box.innerHTML='';
+  var kc=$('kidsCount'); if(kc){ kc.textContent=st.children.length?ar(st.children.length):''; kc.style.display=st.children.length?'':'none'; }
+  if(!st.children.length){box.innerHTML='<div class="muted">مفيش أطفال مسجلين لسه.</div>';return;}
+  st.children.forEach(function(c){
+    var ds=dosesOf(c), done=ds.filter(function(d){return !!d.doneDate;}).length;
+    var row=el('div','dose');
+    var info=el('div','info','<div class="t">'+esc(c.name)+'</div><div class="s">'+fmtDate(parseISO(c.dob))+' · '+ageText(parseISO(c.dob))+' · '+ar(done)+'/'+ar(ds.length)+' تطعيم</div>');
+    var pick=el('button','tag '+(c.id===st.active?'g':'n'), c.id===st.active?'الحالي':'اختيار');
+    pick.onclick=function(){st.active=c.id;save();renderAll();toast('اتحوّل لـ'+c.name);};
+    var del=el('button','chk','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>');
+    del.setAttribute('aria-label','حذف '+c.name);
+    del.onclick=function(){
+      if(!confirm('تحذف '+c.name+' وكل سجله؟ مفيش رجوع.')) return;
+      st.children=st.children.filter(function(x){return x.id!==c.id;});
+      if(st.active===c.id) st.active=st.children.length?st.children[0].id:null;
+      save();renderAll();toast('اتحذف');
+    };
+    row.appendChild(info);row.appendChild(pick);row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+function certData(c){
+  var ds=dosesOf(c).filter(function(d){return !!d.doneDate;});
+  ds.sort(function(a,b){return a.doneDate-b.doneDate;});
+  return ds;
+}
+function renderCert(){
+  var c=cur(), pv=$('certPreview'), hint=$('certHint');
+  if(!c){pv.innerHTML='<div class="muted">ضيف طفل الأول.</div>';hint.textContent='';return;}
+  var ds=certData(c);
+  if(!ds.length){
+    pv.innerHTML='<div class="muted">لسه مفيش تطعيمات متعلّمة «تم». علّم التطعيمات من الجدول والشهادة هتتكوّن لوحدها.</div>';
+    hint.textContent='';return;
+  }
+  var rows=ds.map(function(d){return '<tr><td>'+esc(d.n)+'</td><td>'+esc(d.grp)+'</td><td>'+fmtShort(d.doneDate)+'</td></tr>';}).join('');
+  pv.innerHTML=certHTML(c,rows);
+  hint.textContent='«حفظ PDF» بيفتح نافذة الطباعة: اختار «حفظ كـPDF» وهيطلع مقاس A4.';
+}
+function certHTML(c,rows){
+  return '<div class="cert">'+
+    '<h2>سجل تطعيمات — غير رسمي</h2>'+
+    '<div class="sub">من إدخال ولي الأمر على تطبيق «تطعيمات الطفل» · مش وثيقة رسمية</div>'+
+    '<div class="who">اسم الطفل: '+esc(c.name)+'<br>تاريخ الميلاد: '+fmtDate(parseISO(c.dob))+' ('+ageText(parseISO(c.dob))+')<br>تاريخ الشهادة: '+fmtDate(today0())+'</div>'+
+    '<table><thead><tr><th>التطعيم</th><th>العمر</th><th>تاريخ الإعطاء</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="sig"><span>توقيع ولي الأمر: ....................</span><span>التاريخ: '+fmtShort(today0())+'</span></div>'+
+    '<div class="src">الجدول استرشادي — راجع كراسة التطعيمات والوحدة الصحية. البيانات دي مسجّلة بمعرفة ولي الأمر على التطبيق ومش بديل عن الكراسة الرسمية.</div>'+
+  '</div>';
+}
+
+/* ---------- actions ---------- */
+function mark(c,d){
+  c.done[d.k]=iso(today0());
+  save();renderAll();
+  toast('تم تسجيل '+d.n);
+  if(window.__mhTat3imBridge) try{window.__mhTat3imBridge.push();}catch(e){}
+}
+function unmark(c,d){
+  if(!confirm('تشيل علامة «تم» من '+d.n+'؟')) return;
+  delete c.done[d.k];
+  save();renderAll();toast('اتشالت العلامة');
+}
+
+function go(scr){
+  var secs=document.querySelectorAll('section.scr');
+  for(var i=0;i<secs.length;i++) secs[i].classList.toggle('on',secs[i].id==='sc-'+scr);
+  var btns=document.querySelectorAll('#tabs button');
+  for(var j=0;j<btns.length;j++) btns[j].classList.toggle('on',btns[j].getAttribute('data-s')===scr);
+  window.scrollTo(0,0);
+  if(scr==='cert') renderCert();
+  if(scr==='table') renderTable();
+  if(scr==='kids') renderKidsList();
+}
+
+/* edit doses */
+function openEdit(){
+  var c=cur();
+  if(!c){toast('ضيف طفل الأول');go('kids');return;}
+  var lines=[];
+  SCHEDULE.forEach(function(g){
+    lines.push('<div class="agehead"><h3>'+g.lbl+'</h3></div>');
+    g.items.forEach(function(it){
+      var on=!c.off[it.k];
+      lines.push('<div class="dose"><div class="info"><div class="t">'+esc(it.n)+'</div></div>'+
+        '<button class="tag '+(on?'g':'n')+'" data-k="'+it.k+'">'+(on?'مشمول':'مشيل')+'</button></div>');
+    });
+  });
+  var custom=(c.custom||[]).map(function(it,i){
+    return '<div class="dose"><div class="info"><div class="t">'+esc(it.n)+'</div><div class="s">عند '+ar(it.age)+' شهر</div></div>'+
+      '<button class="tag r" data-del="'+i+'">حذف</button></div>';
+  }).join('');
+  var box=el('div','card');
+  box.innerHTML='<div class="chead"><h2>تعديل الجرعات</h2></div>'+
+    '<div class="muted">شيل أي جرعة مش موجودة في كراسة طفلك، أو ضيف جرعة زيادة.</div>'+
+    '<div style="display:flex;flex-direction:column;gap:8px">'+lines.join('')+'</div>'+
+    '<div class="chead" style="margin-top:6px"><h2>جرعات مضافة</h2></div>'+
+    '<div style="display:flex;flex-direction:column;gap:8px">'+(custom||'<div class="muted">مفيش.</div>')+'</div>'+
+    '<label class="f">اسم الجرعة<input type="text" id="cusName" placeholder="مثال: تطعيم الإنفلونزا"></label>'+
+    '<label class="f">عند عمر (بالشهور)<input type="number" id="cusAge" min="0" max="216" inputmode="numeric" value="6"></label>'+
+    '<button class="btn primary wide" id="cusAdd">إضافة الجرعة</button>'+
+    '<button class="btn ghost wide" id="editClose">قفل</button>';
+  var pv=$('certPreview');
+  var host=document.querySelector('#sc-table .card');
+  var old=document.getElementById('editCard');
+  if(old) old.remove();
+  box.id='editCard';
+  host.parentNode.insertBefore(box,host);
+  box.querySelectorAll('button[data-k]').forEach(function(b){
+    b.onclick=function(){
+      var k=b.getAttribute('data-k');
+      if(c.off[k]) delete c.off[k]; else c.off[k]=1;
+      save();renderAll();openEdit();
+    };
+  });
+  box.querySelectorAll('button[data-del]').forEach(function(b){
+    b.onclick=function(){ c.custom.splice(+b.getAttribute('data-del'),1); save();renderAll();openEdit(); };
+  });
+  $('cusAdd').onclick=function(){
+    var n=($('cusName').value||'').trim();
+    var a=parseInt($('cusAge').value,10);
+    if(!n){toast('اكتب اسم الجرعة');return;}
+    if(isNaN(a)||a<0||a>216){toast('العمر بالشهور غلط');return;}
+    c.custom.push({k:'x'+uid(),n:n,age:a});
+    save();renderAll();openEdit();toast('اتضافت');
+  };
+  $('editClose').onclick=function(){box.remove();};
+}
+
+/* certificate PDF + image */
+function buildPrint(){
+  var c=cur(); if(!c) return false;
+  var ds=certData(c);
+  if(!ds.length){toast('مفيش تطعيمات متعلّمة');return false;}
+  var rows=ds.map(function(d){return '<tr><td>'+esc(d.n)+'</td><td>'+esc(d.grp)+'</td><td>'+fmtShort(d.doneDate)+'</td></tr>';}).join('');
+  $('printArea').innerHTML=certHTML(c,rows);
+  return true;
+}
+function certImage(){
+  var c=cur(); if(!c){toast('ضيف طفل الأول');return;}
+  var ds=certData(c);
+  if(!ds.length){toast('مفيش تطعيمات متعلّمة');return;}
+  var W=1240,H=1754, pad=90;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  var x=cv.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  x.strokeStyle='#0f766e'; x.lineWidth=6; x.strokeRect(28,28,W-56,H-56);
+  x.fillStyle='#0f766e'; x.fillRect(28,28,W-56,10);
+  x.textAlign='center'; x.direction='rtl';
+  x.fillStyle='#12211f'; x.font='800 52px Cairo, Tahoma, sans-serif';
+  x.fillText('سجل تطعيمات — غير رسمي',W/2,150);
+  x.fillStyle='#5b6d69'; x.font='700 26px Cairo, Tahoma, sans-serif';
+  x.fillText('من إدخال ولي الأمر على تطبيق «تطعيمات الطفل» · مش وثيقة رسمية',W/2,200);
+  x.textAlign='right'; x.fillStyle='#12211f'; x.font='800 30px Cairo, Tahoma, sans-serif';
+  var y=290;
+  x.fillText('اسم الطفل: '+c.name, W-pad, y); y+=46;
+  x.fillText('تاريخ الميلاد: '+fmtDate(parseISO(c.dob))+'  ('+ageText(parseISO(c.dob))+')', W-pad, y); y+=46;
+  x.fillText('تاريخ الشهادة: '+fmtDate(today0()), W-pad, y); y+=50;
+  /* table */
+  var colW=[W-pad*2-260-200, 200, 260];
+  var x0=W-pad;
+  function line(yy){ x.strokeStyle='#dfe7e5'; x.lineWidth=2; x.beginPath(); x.moveTo(pad,yy); x.lineTo(W-pad,yy); x.stroke(); }
+  x.fillStyle='#f2f7f6'; x.fillRect(pad,y,colW[0]+colW[1]+colW[2],56);
+  x.fillStyle='#12211f'; x.font='800 26px Cairo, Tahoma, sans-serif'; x.textAlign='center';
+  var cx=x0;
+  ['التطعيم','العمر','تاريخ الإعطاء'].forEach(function(t,i){
+    x.fillText(t, cx-colW[i]/2, y+38);
+    cx-=colW[i];
+  });
+  y+=56; line(y);
+  x.font='700 24px Cairo, Tahoma, sans-serif';
+  ds.forEach(function(d){
+    if(y>H-260) return;
+    y+=50;
+    x.fillStyle='#12211f'; x.textAlign='center';
+    var cxx=x0;
+    [d.n,d.grp,fmtShort(d.doneDate)].forEach(function(t,i){
+      var max=colW[i]-24, txt=String(t);
+      while(x.measureText(txt).width>max && txt.length>4) txt=txt.slice(0,-2)+'…';
+      x.fillText(txt, cxx-colW[i]/2, y-14);
+      cxx-=colW[i];
+    });
+    line(y);
+  });
+  x.textAlign='right'; x.fillStyle='#5b6d69'; x.font='700 24px Cairo, Tahoma, sans-serif';
+  x.fillText('توقيع ولي الأمر: ....................', W-pad, H-160);
+  
+  x.fillStyle='#8d9c98'; x.font='700 19px Cairo, Tahoma, sans-serif';
+  wrapText(x,'الجدول استرشادي — راجع كراسة التطعيمات والوحدة الصحية. البيانات دي مسجّلة بمعرفة ولي الأمر على التطبيق ومش بديل عن الكراسة الرسمية.', W-pad, H-110, W-pad*2, 28);
+
+  cv.toBlob(function(blob){
+    if(!blob){toast('مش قادر أطلع الصورة');return;}
+    var name='شهادة-تطعيم-'+(c.name||'')+'.png';
+    var file=null;
+    try{ file=new File([blob],name,{type:'image/png'}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'شهادة تطعيم'}).catch(function(){});
+      return;
+    }
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=name; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    toast('اتحفظت صورة في التنزيلات');
+  },'image/png');
+}
+function wrapText(ctx,text,x,y,maxW,lh){
+  var words=String(text).split(' '), line='', yy=y;
+  for(var i=0;i<words.length;i++){
+    var t=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(t).width>maxW && line){ ctx.fillText(line,x,yy); line=words[i]; yy+=lh; }
+    else line=t;
+  }
+  if(line) ctx.fillText(line,x,yy);
+}
+
+/* reminders */
+function remindOn(){return !!(st.set&&st.set.remind);}
+function setRemind(v){
+  st.set=st.set||{}; st.set.remind=!!v; save();
+  $('remToggle').classList.toggle('on',!!v);
+  if(v && 'Notification' in window && Notification.permission==='default'){
+    Notification.requestPermission().catch(function(){});
+  }
+  if(v) checkReminder(true);
+}
+function nextReminderTargets(){
+  var out=[];
+  st.children.forEach(function(c){
+    var ds=dosesOf(c);
+    for(var i=0;i<ds.length;i++){
+      if(ds[i].doneDate) continue;
+      var dd=dayDiff(today0(),ds[i].due);
+      if(dd<=1 && dd>=-7) out.push({c:c,d:ds[i],dd:dd});
+      break;
+    }
+  });
+  return out;
+}
+function checkReminder(force){
+  if(!remindOn()) return;
+  var t=nextReminderTargets();
+  if(!t.length) return;
+  var line=t.map(function(o){
+    var when=o.dd<0?('فات '+ar(-o.dd)+' يوم'):(o.dd===0?'النهاردة':'بكرة');
+    return o.d.name+' — '+when+' ('+o.c.name+')';
+  }).join(' · ');
+  if('Notification' in window && Notification.permission==='granted'){
+    try{ new Notification('تطعيم مستحق', {body:line, tag:'tat3im-'+iso(today0())}); }catch(e){}
+  }
+  if(force) toast(line);
+}
+
+/* export / import */
+function exportData(){
+  var blob=new Blob([JSON.stringify(st,null,1)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='tat3im-backup-'+iso(new Date())+'.json';
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast('اتصدّرت نسخة');
+}
+function importData(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var d=JSON.parse(String(fr.result));
+      if(!d||!Array.isArray(d.children)) throw 0;
+      if(!confirm('استيراد '+d.children.length+' طفل؟ البيانات الحالية هتتستبدل.')) return;
+      st.children=d.children; st.active=d.active||null; st.set=d.set||{remind:true};
+      load(); save(); renderAll(); toast('اتستوردت');
+    }catch(e){ toast('الملف مش صالح'); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- render all ---------- */
+function renderAll(){
+  renderKidsBar(); renderHome(); renderTable(); renderKidsList(); renderCert();
+  $('remToggle').classList.toggle('on',remindOn());
+}
+
+/* ---------- wire ---------- */
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){ go(b.getAttribute('data-s')); };
+});
+$('addChild').onclick=function(){
+  var n=($('newName').value||'').trim();
+  var dobv=$('newDob').value;
+  if(!n){toast('اكتب اسم الطفل');return;}
+  if(!dobv){toast('اختار تاريخ الميلاد');return;}
+  var d=parseISO(dobv);
+  if(isNaN(d.getTime())){toast('تاريخ الميلاد غلط');return;}
+  if(d>new Date()){toast('تاريخ الميلاد في المستقبل');return;}
+  var c={id:uid(),name:n,dob:dobv,done:{},off:{},custom:[]};
+  st.children.push(c); st.active=c.id; save();
+  $('newName').value=''; $('newDob').value='';
+  renderAll(); go('home'); toast('اتضاف '+n);
+};
+$('editDoses').onclick=openEdit;
+$('certPdf').onclick=function(){ if(buildPrint()) window.print(); };
+$('certImg').onclick=certImage;
+$('remToggle').onclick=function(){ setRemind(!remindOn()); };
+$('resetBtn').onclick=function(){
+  if(!confirm('تصفير كل البيانات؟ كل الأطفال والتطعيمات هتتمسح.')) return;
+  st={v:1,active:null,children:[],set:{remind:remindOn()}};
+  save(); renderAll(); toast('اتصفّرت');
+};
+$('expBtn').onclick=exportData;
+$('impBtn').onclick=function(){ $('impFile').click(); };
+$('impFile').onchange=function(e){ if(e.target.files&&e.target.files[0]) importData(e.target.files[0]); e.target.value=''; };
+
+/* ---------- native reminder plan (APK bridge reads this) ---------- */
+window.__mhTat3imPlan=function(){
+  if(!remindOn()) return [];
+  var out=[];
+  st.children.forEach(function(c){
+    var ds=dosesOf(c).filter(function(d){return !d.doneDate;});
+    ds.slice(0,3).forEach(function(d){
+      var at=new Date(d.due.getTime());
+      at.setDate(at.getDate()-1); at.setHours(9,0,0,0);
+      if(at.getTime()<=Date.now()) return;
+      out.push({id:c.id+'-'+d.k,at:at.getTime(),title:'تطعيم بكرة',body:d.n+' — '+c.name});
+    });
+  });
+  out.sort(function(a,b){return a.at-b.at;});
+  return out.slice(0,40);
+};
+
+/* ---------- boot ---------- */
+load();
+renderAll();
+setInterval(function(){
+  var c=cur(); if(!c) return;
+  var ds=dosesOf(c), nd=null;
+  for(var i=0;i<ds.length;i++){ if(!ds[i].doneDate){ nd=ds[i]; break; } }
+  if(nd) tickCountdown(nd);
+}, 30000);
+setTimeout(function(){ checkReminder(false); }, 1200);
+if('serviceWorker' in navigator) addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+})();
+</script>
+</body>
+</html>

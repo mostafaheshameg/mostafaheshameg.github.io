@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ضربات الجزاء | لعبة كورة مصرية</title>
+<meta name="description" content="لعبة ضربات جزاء مصرية: اسحب الكورة وشوّت في الجون، والحارس بيزيد صعوبة كل ما تسجل أكتر. سجل أعلى نتيجة وتحدى نفسك. شغالة من غير نت.">
+<meta property="og:title" content="ضربات الجزاء | لعبة كورة مصرية">
+<meta property="og:description" content="اسحب وشوّت ضربات الجزاء، اغلب الحارس، وسجل أطول سلسلة أهداف. لعبة خفيفة شغالة من غير نت.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mostafaheshameg.github.io/apps/penalty/">
+<meta property="og:locale" content="ar_EG">
+<meta name="theme-color" content="#0b6b3a">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --green:#0b6b3a; --green2:#0d7f44; --line:#e8f5ec;
+    --gold:#f6c445; --red:#e14b4b; --ink:#123321;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    background:linear-gradient(180deg,#0a5c33 0%,#0b6b3a 55%,#084a28 100%);
+    color:#fff; min-height:100dvh; display:flex; flex-direction:column;
+    align-items:center; user-select:none; -webkit-user-select:none;
+    touch-action:manipulation; overscroll-behavior:none;
+  }
+  .wrap{width:100%; max-width:480px; display:flex; flex-direction:column; min-height:100dvh;}
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 12px; gap:8px;
+  }
+  header h1{font-size:1.25rem; margin:0; display:flex; align-items:center; gap:6px;}
+  .icon-btn{
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25);
+    color:#fff; font-size:1.1rem; border-radius:12px; width:44px; height:44px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .icon-btn:active{transform:scale(.94);}
+  .scorebar{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:0 12px 8px;
+  }
+  .stat{
+    background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.15);
+    border-radius:12px; padding:6px 4px; text-align:center;
+  }
+  .stat .num{font-size:1.2rem; font-weight:700; color:var(--gold); line-height:1.1;}
+  .stat .lbl{font-size:.68rem; opacity:.85;}
+  /* الملعب */
+  .pitch{
+    position:relative; margin:0 12px; flex:1; min-height:320px;
+    border-radius:18px 18px 0 0; overflow:hidden;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 24px,transparent 24px 48px),
+      linear-gradient(180deg,#12934f 0%,#0f8346 100%);
+    border:2px solid rgba(255,255,255,.35); border-bottom:none;
+  }
+  /* المرمى */
+  .goal{
+    position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    width:86%; height:34%;
+    background:
+      repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 12px),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1px,transparent 1px 12px),
+      rgba(255,255,255,.10);
+    border:3px solid #fff; border-bottom:none; border-radius:6px 6px 0 0;
+  }
+  .keeper{
+    position:absolute; top:6%; left:50%; width:64px; height:84px;
+    transform:translateX(-50%);
+    transition:transform .28s cubic-bezier(.2,.9,.3,1.2), top .28s;
+    z-index:3; pointer-events:none;
+  }
+  .keeper svg{width:100%; height:100%; color:#fff; filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));}
+  svg{width:1em; height:1em; vertical-align:-.12em;}
+  .icon-btn svg{width:22px; height:22px;}
+  header h1 svg{width:1.05em; height:1.05em;}
+  .hint svg{width:1em; height:1em; vertical-align:-.15em;}
+  .msg .ic{width:1em; height:1em; margin-inline-end:.35em; vertical-align:-.12em;}
+  .ic{display:inline-flex; align-items:center; justify-content:center; width:1em; height:1em;}
+  .ic svg{width:100%; height:100%;}
+  .ball{
+    position:absolute; bottom:8%; left:50%; width:44px; height:44px;
+    transform:translateX(-50%); z-index:4; pointer-events:none;
+    transition:transform .34s cubic-bezier(.25,.7,.35,1), width .34s, height .34s;
+  }
+  .ball svg{width:100%; height:100%; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));}
+  .spot{
+    position:absolute; bottom:calc(8% + 18px); left:50%; transform:translateX(-50%);
+    width:70px; height:3px; background:rgba(255,255,255,.5); border-radius:2px;
+  }
+  .pen-arc{
+    position:absolute; bottom:26%; left:50%; transform:translateX(-50%);
+    width:60%; height:60px; border:2px dashed rgba(255,255,255,.35);
+    border-top:none; border-radius:0 0 120px 120px;
+  }
+  .aimline{
+    position:absolute; bottom:calc(8% + 22px); left:50%; width:3px; height:0;
+    background:linear-gradient(0deg,var(--gold),transparent);
+    transform-origin:bottom center; z-index:2; pointer-events:none; opacity:0;
+  }
+  .msg{
+    position:absolute; top:40%; left:50%; transform:translate(-50%,-50%);
+    font-size:1.6rem; font-weight:800; text-shadow:0 2px 6px rgba(0,0,0,.5);
+    opacity:0; transition:opacity .2s; z-index:5; text-align:center; width:90%;
+    pointer-events:none;
+  }
+  .msg.show{opacity:1;}
+  .hint{
+    position:absolute; bottom:2%; width:100%; text-align:center;
+    font-size:.8rem; opacity:.85; z-index:2; pointer-events:none;
+  }
+  .misses{display:flex; gap:4px; justify-content:center; padding:6px 0 0;}
+  .misses span{display:inline-flex; width:17px; height:17px; color:rgba(255,255,255,.28);}
+  .misses span svg{width:100%; height:100%;}
+  .misses span.used{color:#ff9a9a;}
+  /* بطولة الركلات */
+  .tour{display:flex; flex-direction:column; gap:6px; padding:8px 12px 0;}
+  .tour-btn{
+    min-height:46px; border-radius:12px; border:1px solid rgba(246,196,69,.55);
+    background:rgba(246,196,69,.16); color:#fff; font:inherit; font-weight:800; font-size:.95rem;
+    cursor:pointer; padding:8px 10px;
+  }
+  .tour-btn:active{transform:scale(.985);}
+  .tour-btn .ic{width:1.1em; height:1.1em; margin-inline-end:.4em; vertical-align:-.18em;}
+  .tour-line .ic{width:1em; height:1em; margin-inline-end:.3em; vertical-align:-.15em; color:var(--gold);}
+  .tour-line{font-size:.76rem; opacity:.92; text-align:center; min-height:18px;}
+  footer{
+    padding:12px; text-align:center; font-size:.75rem; opacity:.9; line-height:1.7;
+  }
+  .desc{font-size:.75rem; opacity:.85; padding:0 14px 6px; text-align:center; line-height:1.65;}
+  /* نافذة الشرح */
+  .modal{
+    position:fixed; inset:0; background:rgba(0,0,0,.6); display:none;
+    align-items:center; justify-content:center; z-index:50; padding:16px;
+  }
+  .modal.open{display:flex;}
+  .card{
+    background:#fff; color:var(--ink); border-radius:16px; padding:18px;
+    max-width:340px; width:100%; text-align:right; line-height:1.9; font-size:.92rem;
+  }
+  .card h2{margin:0 0 8px; font-size:1.1rem; color:var(--green);}
+  .card ul{margin:0; padding:0 18px 0 0;}
+  .card button{
+    margin-top:12px; width:100%; padding:12px; border:none; border-radius:12px;
+    background:var(--green); color:#fff; font-size:1rem; font-weight:700; cursor:pointer;
+  }
+  .flash{animation:flash .5s;}
+  @keyframes flash{0%{filter:brightness(2);}100%{filter:none;}}
+</style>
+
+<style id="pn-identity">
+@font-face{font-family:'PN';src:url('../fonts/Baloo_Bhaijaan_2-ar.woff2') format('woff2');font-weight:400 800;font-display:swap}
+body{font-family:'PN',"Segoe UI",Tahoma,Arial,sans-serif}
+header{padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;background:rgba(0,0,0,.18);border-bottom:1px solid rgba(255,255,255,.12)}
+header h1{font-size:1.15rem;font-weight:700;letter-spacing:-.2px}
+.icon-btn{border-radius:13px;background:rgba(255,255,255,.16)}
+.scorebar{gap:8px;padding:10px 12px}
+.stat{background:rgba(0,0,0,.28);border-radius:14px;padding:8px 4px;border-color:rgba(255,255,255,.14)}
+.stat .num{font-size:1.35rem;font-weight:700}
+.stat .lbl{font-size:.75rem;font-weight:600;opacity:.9}
+.hint{font-size:.8rem;line-height:1.7;background:rgba(0,0,0,.22);border-radius:12px;padding:8px 12px;margin:8px 12px 0;display:flex;align-items:center;gap:6px;justify-content:center}
+.msg{font-size:.95rem}
+.btn,.again,.cta{border-radius:14px}
+button{font-family:inherit}
+</style>
+<style id="dgfix">.tour-line{font-size:13.5px}</style><style id="pn-dim">.scorebar.dim .stat{opacity:.45}</style><style id="pch">@media (max-width:360px){header{gap:6px;padding-left:10px;padding-right:10px}header>div{gap:6px!important}.icon-btn{width:40px;height:40px}}</style><style>/* footer-fix */
+footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
+footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
+.mh-moreapps{flex:0 0 auto;white-space:nowrap}
+.mh-moreapps a{white-space:nowrap}
+@media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9H10L8.7 9.8 12 7.4z"/><path d="M12 3v4.4M3.7 9.4l5 .5M20.3 9.4l-5 .5M7.4 20.3l2.6-6.6M16.6 20.3l-2.6-6.6"/></svg> ضربات الجزاء</h1>
+    <div style="display:flex;gap:8px;">
+      <button class="icon-btn" id="soundBtn" aria-label="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 9.2a4.5 4.5 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg></button>
+      <button class="icon-btn" id="helpBtn" aria-label="طريقة اللعب" style="font-weight:800; font-size:1.15rem">؟</button>
+      <button class="icon-btn" id="shareBtn" aria-label="تحدي صاحبك"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg></button>
+    </div>
+  </header>
+
+  <div class="scorebar">
+    <div class="stat"><div class="num" id="score">٠</div><div class="lbl">أهداف</div></div>
+    <div class="stat"><div class="num" id="streak">٠</div><div class="lbl">سلسلة</div></div>
+    <div class="stat"><div class="num" id="best">٠</div><div class="lbl">الأفضل</div></div>
+    <div class="stat"><div class="num" id="level">١</div><div class="lbl">المستوى</div></div>
+  </div>
+
+  <p id="statCap" style="display:none;margin:6px 12px 0;text-align:center;font-size:.78rem;color:rgba(255,255,255,.85);font-weight:600;">أرقامك هتظهر هنا بعد أول بطولة</p>
+
+  <div class="seqrow" id="seq" aria-label="نتايج الركلات"></div>
+
+  <div class="pitch" id="pitch">
+    <div class="goal" id="goal"></div>
+    <div class="keeper" id="keeper"><svg viewBox="0 0 64 84" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="17" r="8.5"/><path d="M32 26v23"/><path d="M32 30L13 19M32 30l19-11"/><path d="M32 49L21 76M32 49l11 27"/></svg></div>
+    <div class="pen-arc"></div>
+    <div class="aimline" id="aimline"></div>
+    <div class="spot"></div>
+    <div class="ball" id="ball">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#222" stroke-width="3"/><polygon points="50,28 70,42 62,66 38,66 30,42" fill="#222"/><line x1="50" y1="28" x2="50" y2="6" stroke="#222" stroke-width="3"/><line x1="70" y1="42" x2="92" y2="32" stroke="#222" stroke-width="3"/><line x1="62" y1="66" x2="76" y2="88" stroke="#222" stroke-width="3"/><line x1="38" y1="66" x2="24" y2="88" stroke="#222" stroke-width="3"/><line x1="30" y1="42" x2="8" y2="32" stroke="#222" stroke-width="3"/></svg>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="hint">اسحب من الكورة ناحية الجون وشوّت <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5V6M6 12l6-6 6 6"/></svg></div>
+  </div>
+  <div class="misses" id="misses"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span></div>
+
+  <div class="tour">
+    <button class="tour-btn" id="tourStart"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4.4a5 5 0 0 1-10 0V4z"/><path d="M7 5.6H4.2v1.5a3 3 0 0 0 3 3M17 5.6h2.8v1.5a3 3 0 0 1-3 3"/><path d="M12 13.4V17M8.7 21h6.6M9.3 21c0-2.1 1.2-4 2.7-4s2.7 1.9 2.7 4"/></svg></span> ابدأ بطولة الركلات</button>
+    <div style="text-align:center;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.85);margin:4px 0 0;">بطولة من ٥ ركلات</div>
+    <div class="tour-line" id="tourLine"></div>
+  </div>
+
+  <p class="desc">لعبة ضربات جزاء مصرية خفيفة: اسحب الكورة ناحية المرمى عشان تشوّت، والحارس بيقرأ لعبك ويزيد صعوبة كل مستوى. سجّل أطول سلسلة أهداف، وأعلى نتيجة بتتحفظ على موبايلك. وفيه بطولة من ٥ ركلات بتصعّب مع كل جولة. بتشتغل من غير نت.</p>
+
+  <style id="pn-foot">
+    footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 12px 20px;line-height:1.6;text-align:center;}
+    footer>span,footer>a{display:block;margin:0!important;padding:5px 8px!important;font-size:.75rem;line-height:1.6;white-space:normal;}
+    footer>a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor;}
+  </style>
+  <footer>
+    <span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span>
+    <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a>
+    <span>قد يعرض التطبيق إعلانات من طرف ثالث</span>
+  <div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
+</div>
+
+<div class="modal" id="howto">
+  <div class="card">
+    <h2>طريقة اللعب <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9H10L8.7 9.8 12 7.4z"/><path d="M12 3v4.4M3.7 9.4l5 .5M20.3 9.4l-5 .5M7.4 20.3l2.6-6.6M16.6 20.3l-2.6-6.6"/></svg></h2>
+    <ul>
+      <li>اسحب من الكورة ناحية الجون وشوّت.</li>
+      <li>طول السحب بيحدد القوة.</li>
+      <li>غيّر زاويتك.. الحارس بيتوقّع.</li>
+    </ul>
+    <button id="closeHowto" style="min-height:44px">يلا نلعب</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var pitch=document.getElementById('pitch'), ball=document.getElementById('ball'),
+      keeper=document.getElementById('keeper'), msg=document.getElementById('msg'),
+      aimline=document.getElementById('aimline'),
+      elScore=document.getElementById('score'), elStreak=document.getElementById('streak'),
+      elBest=document.getElementById('best'), elLevel=document.getElementById('level'),
+      elMisses=document.getElementById('misses'),
+      elTourBtn=document.getElementById('tourStart'), elTourLine=document.getElementById('tourLine'),
+      soundBtn=document.getElementById('soundBtn'), helpBtn=document.getElementById('helpBtn'),
+      howto=document.getElementById('howto'), closeHowto=document.getElementById('closeHowto');
+  var shareBtn=document.getElementById('shareBtn');
+
+  var LS_BEST='pen_best', LS_SOUND='pen_sound', LS_SEEN='pen_seen';
+  var chal=0; try{ var mch=location.search.match(/[?&]ch=(\d{1,6})/); if(mch) chal=parseInt(mch[1],10)||0; }catch(e){}
+  function chalBest(){ var b=0; try{ b=parseInt(localStorage.getItem(LS_BEST)||'0',10)||0; }catch(e){} return b; }
+  function chalAnnounce(){
+    if(!chal) return;
+    say('صاحبك جاب '+chal+' هدف، عدّيه','#ffd166');
+    setTimeout(function(){ try{ if(!busy) msg.classList.add('show'); }catch(e){} },950);
+    setTimeout(function(){ try{ msg.classList.remove('show'); }catch(e){} },3800);
+  }
+  function shareChal(){
+    var b=chalBest(); if(score>b) b=score;
+    var u=location.origin+location.pathname+(b>0?'?ch='+b:'');
+    var tx=b>0?('جبت '+toAr(b)+' هدف في ضربات الجزاء، تقدر تغلبني؟\n'+u):('جرب ضربات الجزاء، اسحب وشوّت، وشوف تقدر تجيب كام هدف\n'+u);
+    try{ if(navigator.share){ navigator.share({text:tx}).catch(function(){}); return; } }catch(e){}
+    window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank','noopener');
+  }
+  if(shareBtn) shareBtn.addEventListener('click',shareChal);
+  try{ if(closeHowto) closeHowto.addEventListener('click',function(){ setTimeout(chalAnnounce,320); }); }catch(e){}
+  setTimeout(function(){ try{ if(!howto.classList.contains('open')) chalAnnounce(); }catch(e){} },1200);
+  var score=0, streak=0, misses=0, busy=false, soundOn=true;
+  var seq=[];
+  function drawSeq(){var w=document.getElementById('seq');if(!w)return;var h='';for(var i=0;i<seq.length;i++){h+='<i class="'+(seq[i]?'g':'x')+(i===seq.length-1?' new':'')+'">'+(seq[i]?'✓':'✗')+'</i>';}w.innerHTML=h;}
+  var LS_TOUR='pen_tour';
+  var tourOn=false, tourRound=0, tourBest=0, casual=null;
+
+  /* أرقام عربية-هندية في كل الشاشات: النصوص الثابتة والمتغيرة والرسايل */
+  var ARD='٠١٢٣٤٥٦٧٨٩';
+
+  var SVG={
+    ball:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9H10L8.7 9.8 12 7.4z"/><path d="M12 3v4.4M3.7 9.4l5 .5M20.3 9.4l-5 .5M7.4 20.3l2.6-6.6M16.6 20.3l-2.6-6.6"/></svg>',
+    trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4.4a5 5 0 0 1-10 0V4z"/><path d="M7 5.6H4.2v1.5a3 3 0 0 0 3 3M17 5.6h2.8v1.5a3 3 0 0 1-3 3"/><path d="M12 13.4V17M8.7 21h6.6M9.3 21c0-2.1 1.2-4 2.7-4s2.7 1.9 2.7 4"/></svg>',
+    keeper:'<svg viewBox="0 0 64 84" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="17" r="8.5"/><path d="M32 26v23"/><path d="M32 30L13 19M32 30l19-11"/><path d="M32 49L21 76M32 49l11 27"/></svg>',
+    snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 9.2a4.5 4.5 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg>',
+    mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M16 9.6l5 4.8M21 9.6l-5 4.8"/></svg>'
+  };
+  function iconEl(name){
+    var w=document.createElement('span'); w.className='ic';
+    w.innerHTML=SVG[name]||''; return w;
+  }
+  function toAr(s){ return String(s).replace(/[0-9]/g,function(d){ return ARD[+d]; }); }
+  var ARSKIP='input,textarea,select,script,style,.code,[data-noar],[dir="ltr"],footer';
+  function arFix(root){
+    try{
+      if(!root) return;
+      var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n,list=[];
+      while(n=w.nextNode()){
+        if(n.nodeValue&&/[0-9]/.test(n.nodeValue)){
+          var p=n.parentNode;
+          if(p&&p.closest&&p.closest(ARSKIP)) continue;
+          list.push(n);
+        }
+      }
+      for(var i=0;i<list.length;i++) list[i].nodeValue=toAr(list[i].nodeValue);
+    }catch(e){}
+  }
+
+  try{
+    elBest.textContent=toAr(localStorage.getItem(LS_BEST)||'0');
+    tourBest=parseInt(localStorage.getItem(LS_TOUR)||'0',10)||0;
+    soundOn=localStorage.getItem(LS_SOUND)!=='off';
+  }catch(e){}
+  soundBtn.innerHTML=SVG[soundOn?'snd':'mute'];
+
+  /* الصوت: WebAudio من غير ملفات */
+  var actx=null;
+  function ac(){
+    if(!soundOn) return null;
+    if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+    if(actx && actx.state==='suspended'){ actx.resume(); }
+    return actx;
+  }
+  function tone(freq,dur,type,vol,when){
+    var c=ac(); if(!c) return;
+    var t=c.currentTime+(when||0);
+    var o=c.createOscillator(), g=c.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.15,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  }
+  function noise(dur,vol){
+    var c=ac(); if(!c) return;
+    var n=c.sampleRate*dur, buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<n;i++){ d[i]=(Math.random()*2-1)*(1-i/n); }
+    var s=c.createBufferSource(); s.buffer=buf;
+    var g=c.createGain(); g.gain.value=vol||0.12;
+    var f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900;
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+  }
+  var sndKick=function(){ tone(90,0.12,'square',0.25); noise(0.08,0.08); };
+  var sndGoal=function(){ tone(523,0.12,'sine',0.18,0); tone(659,0.12,'sine',0.18,0.1); tone(784,0.25,'sine',0.2,0.2); noise(0.7,0.10); };
+  var sndSave=function(){ tone(300,0.15,'sawtooth',0.12,0); tone(200,0.3,'sawtooth',0.12,0.12); };
+  var sndMiss=function(){ tone(220,0.2,'triangle',0.14,0); tone(160,0.35,'triangle',0.14,0.15); };
+  var sndEnd=function(){ tone(392,0.2,'sine',0.15,0); tone(330,0.2,'sine',0.15,0.18); tone(262,0.4,'sine',0.15,0.36); };
+
+  soundBtn.addEventListener('click',function(){
+    soundOn=!soundOn;
+    soundBtn.innerHTML=SVG[soundOn?'snd':'mute'];
+    try{ localStorage.setItem(LS_SOUND,soundOn?'on':'off'); }catch(e){}
+    if(soundOn) sndKick();
+  });
+
+  function showHowto(){ howto.classList.add('open'); }
+  helpBtn.addEventListener('click',showHowto);
+  closeHowto.addEventListener('click',function(){
+    howto.classList.remove('open');
+    try{ localStorage.setItem(LS_SEEN,'1'); }catch(e){}
+  });
+  try{ if(!localStorage.getItem(LS_SEEN)) showHowto(); }catch(e){ showHowto(); }
+
+  function level(){ return 1+Math.floor(score/5); }
+
+  function say(text,color,ic){
+    msg.textContent='';
+    if(ic) msg.appendChild(iconEl(ic));
+    msg.appendChild(document.createTextNode(toAr(text)));
+    msg.style.color=color||'#fff';
+    msg.classList.add('show');
+    setTimeout(function(){ msg.classList.remove('show'); },900);
+  }
+
+  function statsHint(){
+    var bar=document.querySelector('.scorebar'), cap=document.getElementById('statCap');
+    var none=(!tourOn && score===0 && streak===0 && (typeof tourBest!=='number'||tourBest===0));
+    if(bar) bar.classList.toggle('dim',!!none);
+    if(cap) cap.style.display=none?'block':'none';
+  }
+  function updateStats(){
+    statsHint();
+    if(tourOn){
+      elScore.textContent=toAr(score); elStreak.textContent=toAr(streak);
+      elLevel.textContent=toAr(tourRound); elBest.textContent=toAr(tourBest);
+      return;
+    }
+    elScore.textContent=toAr(score); elStreak.textContent=toAr(streak); elLevel.textContent=toAr(level());
+    var best=0; try{ best=parseInt(localStorage.getItem(LS_BEST)||'0',10)||0; }catch(e){}
+    if(score>best){ best=score; try{ localStorage.setItem(LS_BEST,String(best)); }catch(e){} elBest.classList.add('flash'); setTimeout(function(){elBest.classList.remove('flash');},500); }
+    elBest.textContent=toAr(best);
+    var spans=elMisses.children;
+    for(var i=0;i<spans.length;i++){ spans[i].className=i<misses?'used':''; }
+  }
+
+  function resetBall(){
+    ball.style.transition='none';
+    ball.style.transform='translateX(-50%)';
+    ball.style.width='44px'; ball.style.height='44px';
+    void ball.offsetWidth;
+    ball.style.transition='';
+  }
+  function resetKeeper(){
+    keeper.style.transition='none';
+    keeper.style.transform='translateX(-50%) rotate(0deg)';
+    void keeper.offsetWidth;
+    keeper.style.transition='';
+  }
+
+  /* السحب للتصويب */
+  var startX=0,startY=0,dragging=false;
+  pitch.addEventListener('pointerdown',function(e){
+    if(busy||howto.classList.contains('open')) return;
+    dragging=true; startX=e.clientX; startY=e.clientY;
+    try{ pitch.setPointerCapture(e.pointerId); }catch(err){}
+    aimline.style.opacity='1';
+  });
+  pitch.addEventListener('pointermove',function(e){
+    if(!dragging) return;
+    var dx=e.clientX-startX, dy=startY-e.clientY;
+    var len=Math.min(Math.hypot(dx,dy),140);
+    var ang=Math.atan2(dx,Math.max(dy,10))*180/Math.PI;
+    aimline.style.height=(40+len)+'px';
+    aimline.style.transform='translateX(-50%) rotate('+(-ang)+'deg)';
+  });
+  pitch.addEventListener('pointerup',function(e){
+    if(!dragging) return;
+    dragging=false; aimline.style.opacity='0'; aimline.style.height='0';
+    var dx=e.clientX-startX, dy=startY-e.clientY;
+    if(dy<18){ return; } /* سحبة صغيرة أوي، متتحسبش */
+    shoot(dx,dy);
+  });
+  pitch.addEventListener('pointercancel',function(){ dragging=false; aimline.style.opacity='0'; aimline.style.height='0'; });
+
+  /* ===== عدالة الحارس: بيقرا عادتك مش التسديدة الحالية ===== */
+  var LS_ZONES='pen_zones';
+  function zoneHist(){ try{ var h=JSON.parse(localStorage.getItem(LS_ZONES)||'[]'); return Array.isArray(h)?h.slice(-8):[]; }catch(e){ return []; } }
+  function pushZone(z){ try{ var h=zoneHist(); h.push(z); localStorage.setItem(LS_ZONES,JSON.stringify(h.slice(-8))); }catch(e){} }
+  function kDive(lvl){
+    var h=zoneHist(), guessP=Math.min(0.28+(lvl||1)*0.06,0.72);
+    if(h.length>=2 && Math.random()<guessP){
+      var c=[0,0,0];
+      for(var i=0;i<h.length;i++){ if(h[i]>=0&&h[i]<3) c[h[i]]++; }
+      var best=0;
+      for(var j=1;j<3;j++){ if(c[j]>c[best]) best=j; }
+      return best;
+    }
+    return [0,1,2][Math.floor(Math.random()*3)];
+  }
+  function fairOdds(lvl){
+    var readP=Math.round(Math.min(0.28+(lvl||1)*0.06,0.72)*100);
+    var saveP=Math.round(Math.min(0.55+(lvl||1)*0.05,0.85)*100);
+    return {readP:readP, saveP:saveP};
+  }
+
+  function shoot(dx,dy){
+    busy=true;
+    var rect=pitch.getBoundingClientRect();
+    var power=Math.min(Math.hypot(dx,dy)/160,1.35);       /* 0 .. 1.35 */
+    var dirX=Math.max(-1,Math.min(1,dx/90));              /* -1 .. 1 */
+    var zone=dirX<-0.33?0:(dirX>0.33?2:1);                /* يمين/نص/شمال بالنسبة للجون */
+
+    var lvl=tourOn?tourRound:level();
+    /* الحارس مش بيشوف التسديدة الحالية، بيقرا عادتك من آخر شوطاتك */
+    var kZone=kDive(lvl);
+    pushZone(zone);
+
+    var targetX=rect.width*0.5 + dirX*rect.width*0.36 - rect.width*0.5; /* بالنسبة لمركز الكورة */
+    var targetY=-(rect.height*0.55);
+    var tooWeak=power<0.22, tooStrong=power>1.18, tooWide=Math.abs(dirX)>0.92;
+
+    sndKick();
+    /* حركة الكورة */
+    ball.style.transform='translate(calc(-50% + '+targetX+'px), '+targetY+'px) rotate('+(dirX*300)+'deg)';
+    ball.style.width='30px'; ball.style.height='30px';
+    /* حركة الحارس */
+    var kOff=(kZone-1)*rect.width*0.28;
+    keeper.style.transform='translate(calc(-50% + '+kOff+'px), -6px) rotate('+((kZone-1)*-18)+'deg)';
+
+    setTimeout(function(){
+      var saved=false, out=false, goal=false;
+      if(tooWide||tooStrong){ out=true; }
+      else if(tooWeak){ saved=true; }
+      else if(kZone===zone){ /* الحارس في الناحية الصح */
+        var saveP=Math.min(0.55+lvl*0.05,0.85) - (power>0.95?0.30:0);
+        saved=Math.random()<saveP;
+        goal=!saved;
+      } else { goal=true; }
+
+      if(goal){
+        score++; streak++; sndGoal();
+        say(streak>=5?'جون عالمي! '+streak+' ورا بعض':'جوووول!','#f6c445','ball');
+      } else if(saved){
+        streak=0; misses++; sndSave();
+        say('الحارس طلعها!','#ffd1d1','keeper');
+      } else {
+        streak=0; misses++; sndMiss();
+        say(tooStrong?'طارت فوق العارضة!':'جنب القائم!','#ffd1d1');
+      }
+      seq.push(goal?1:0); drawSeq();
+      updateStats();
+
+      if(tourOn){
+        if(tourRound>=5){ setTimeout(endTour,900); }
+        else {
+          tourRound++; misses=0;
+          setTimeout(function(){ tourRender(); updateStats(); resetBall(); resetKeeper(); busy=false; },950);
+        }
+        return;
+      }
+
+      if(misses>=3){
+        setTimeout(endGame,900);
+      } else {
+        setTimeout(function(){ resetBall(); resetKeeper(); busy=false; },950);
+      }
+    },380);
+  }
+
+  function endGame(){
+    sndEnd();
+    say('انتهت الجولة! نتيجتك: '+score,'#fff');
+    if(chal>0&&score>chal)setTimeout(function(){say('عدّيت صاحبك ✓ جاب '+chal,'#ffd166');},2700);
+    setTimeout(function(){
+      score=0; streak=0; misses=0; seq=[]; drawSeq(); updateStats();
+      resetBall(); resetKeeper(); busy=false;
+      say('جولة جديدة، يلا!','#fff');
+    },1600);
+  }
+
+  /* ===== بطولة الركلات: ٥ ركلات، الحارس بيصعّب كل جولة ===== */
+  function tourRender(){
+    elTourLine.textContent='';
+    if(tourOn){
+      elTourLine.appendChild(document.createTextNode(toAr('الجولة '+tourRound+' من 5 · أهدافك '+score)));
+    } else if(tourBest>0){
+      elTourLine.appendChild(iconEl('trophy'));
+      elTourLine.appendChild(document.createTextNode(toAr('أفضل بطولة: '+tourBest+' من 5')));
+    } else {
+      elTourLine.appendChild(document.createTextNode('لسه مفيش بطولة. ابدأ أول بطولة وهتلاقي نتيجتك هنا.'));
+    }
+  }
+  function startTour(){
+    if(tourOn||busy) return;
+    casual={score:score,streak:streak,misses:misses};
+    tourOn=true; tourRound=1; score=0; streak=0; misses=0; seq=[]; drawSeq();
+    elTourBtn.textContent='اقفل البطولة';
+    elMisses.style.display='none';
+    resetBall(); resetKeeper(); tourRender(); updateStats();
+    say('يلا، أول ركلة!','#f6c445','trophy');
+  }
+  function endTour(){
+    var g=score, better=g>tourBest;
+    if(better){ tourBest=g; try{ localStorage.setItem(LS_TOUR,String(g)); }catch(e){} }
+    tourOn=false; tourRound=0; seq=[]; drawSeq();
+    elTourBtn.innerHTML='<span class="ic">'+SVG.trophy+'</span> ابدأ بطولة الركلات';
+    elMisses.style.display='';
+    score=casual?casual.score:0; streak=casual?casual.streak:0; misses=casual?casual.misses:0;
+    resetBall(); resetKeeper(); busy=false; tourRender(); updateStats();
+    sndEnd();
+    say(better?('أحسن بطولة لحد دلوقتي! '+g+' من 5'):('خلصت البطولة: '+g+' من 5'),'#f6c445','trophy');
+  }
+  function cancelTour(){
+    tourOn=false; tourRound=0; seq=[]; drawSeq();
+    elTourBtn.innerHTML='<span class="ic">'+SVG.trophy+'</span> ابدأ بطولة الركلات';
+    elMisses.style.display='';
+    score=casual?casual.score:0; streak=casual?casual.streak:0; misses=casual?casual.misses:0;
+    resetBall(); resetKeeper(); busy=false; tourRender(); updateStats();
+    say('قفلت البطولة');
+  }
+  elTourBtn.addEventListener('click',function(){ if(tourOn) cancelTour(); else startTour(); });
+
+  updateStats();
+  tourRender();
+
+  /* شبكة أمان: أي رقم لاتيني يظهر بعد كده (رسالة، عدّاد، أي حاجة) بيتحول */
+  try{
+    var mo=new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){
+        var m=ms[i];
+        if(m.type==='characterData'){
+          var t=m.target;
+          if(t&&t.parentNode&&t.parentNode.closest&&!t.parentNode.closest(ARSKIP)&&/[0-9]/.test(t.nodeValue||'')) t.nodeValue=toAr(t.nodeValue);
+        } else {
+          for(var j=0;j<m.addedNodes.length;j++){
+            var nd=m.addedNodes[j];
+            if(nd.nodeType===1) arFix(nd);
+            else if(nd.nodeType===3&&nd.parentNode) arFix(nd.parentNode);
+          }
+        }
+      }
+    });
+    mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+    arFix(document.body);
+  }catch(e){}
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="/mh-digits.js?v=25" defer></script>
+<script src="../mh-ads.js" defer></script>
+
+<style id="pn-howto-link-css">
+#pnHowto{margin:14px auto 4px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;min-height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+#pnHowto:active{background:rgba(255,255,255,.12)}
+</style>
+<script id="pn-howto-link">
+(function(){
+  function go(){
+    var f=document.querySelector('footer');
+    if(!f||document.getElementById('pnHowto'))return;
+    var b=document.createElement('button');
+    b.id='pnHowto';b.type='button';b.innerHTML='<span aria-hidden="true">؟</span> طريقة اللعب';
+    b.addEventListener('click',function(){var h=document.getElementById('helpBtn');if(h)h.click();});
+    f.parentNode.insertBefore(b,f);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
+
+<style id="pn-fair-css">
+#pnFair{margin:10px auto 2px;max-width:420px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.78rem;color:rgba(255,255,255,.78)}
+#pnFair .pf{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 11px;white-space:nowrap}
+#pnFair .pf b{color:#f6c445;font-weight:800}
+
+  .seqrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 12px 0;min-height:28px}
+  .seqrow i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;line-height:1;font-family:inherit}
+  .seqrow i.g{background:#e6f7ec;color:#12703f;border:1px solid #b7e3c8}
+  .seqrow i.x{background:#fdeaea;color:#a11d1d;border:1px solid #f3c4c4}
+  .seqrow i.new{animation:popSeq .28s ease}
+  @keyframes popSeq{from{transform:scale(.4);opacity:.2}to{transform:scale(1);opacity:1}}
+</style>
+<script id="pn-fair-js">
+(function(){
+  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+  function lvlNow(){
+    var el=document.getElementById('level');
+    if(!el) return 1;
+    var t=(el.textContent||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
+    var v=parseInt(t,10);
+    return isNaN(v)||v<1?1:v;
+  }
+  function names(l){ if(l<=2) return 'مبتدئ'; if(l<=4) return 'متوسط'; if(l<=7) return 'محترف'; return 'عالمي'; }
+  function mount(){
+    var bar=document.querySelector('.scorebar');
+    if(!bar||document.getElementById('pnFair')) return;
+    var d=document.createElement('div');
+    d.id='pnFair';
+    d.setAttribute('aria-live','polite');
+    bar.parentNode.insertBefore(d,bar.nextSibling);
+    var help=document.querySelector('.howto ol, .howto ul');
+    if(help){
+      var li=document.createElement('li');
+      li.textContent='الحارس مش بيشوف تسديدتك: بيقرا آخر ٨ شوطات بتوعك، فغيّر الناحية كل ركلة.';
+      help.appendChild(li);
+    }
+    tick();
+  }
+  function tick(){
+    var d=document.getElementById('pnFair');
+    if(!d) return;
+    var l=lvlNow();
+    var readP=Math.round(Math.min(0.28+l*0.06,0.72)*100);
+    var saveP=Math.round(Math.min(0.55+l*0.05,0.85)*100);
+    var html='<span class="pf">مستوى الحارس: <b>'+names(l)+'</b></span>'+
+             '<span class="pf">بيقرا ناحيتك: <b>'+ar(readP)+'٪</b></span>'+
+             '<span class="pf">بيصد لو خمّن صح: <b>'+ar(saveP)+'٪</b></span>';
+    if(d.getAttribute('data-v')!==html){ d.innerHTML=html; d.setAttribute('data-v',html); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
+  setInterval(tick,900);
+})();
+</script>
+<script src="/mh-notify.js?v=4" defer></script>
+<script src="/mh-admin.js?v=2" defer></script>
+<script>
+(function(){
+  try{
+    var KEY='inst.v1:'+location.pathname;
+    if(localStorage.getItem(KEY))return;
+    if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return;
+    if(window.navigator.standalone)return;
+    var evt=null,bar=null,done=false,timer=null,hx=0,hy=0;
+    function lum(c){var m=(c||'').match(/[\d.]+/g);if(!m||m.length<3)return 1;return (0.299*+m[0]+0.587*+m[1]+0.114*+m[2])/255;}
+    function clear(){if(timer){clearInterval(timer);timer=null;}}
+    function remove(flag){
+      if(flag){try{localStorage.setItem(KEY,'1');}catch(e){}}
+      done=true;clear();
+      if(bar&&bar.parentNode)bar.parentNode.removeChild(bar);
+      bar=null;
+    }
+    function covered(){
+      var e=document.elementFromPoint(Math.round(window.innerWidth/2),22);
+      var n=e,g=0;
+      while(n&&n!==document.documentElement&&g++<8){
+        var cs=getComputedStyle(n);
+        if(cs.position==='fixed'&&(+cs.zIndex||0)>=30&&n.getBoundingClientRect().height>window.innerHeight*0.4)return true;
+        n=n.parentElement;
+      }
+      return false;
+    }
+    function visible(){
+      if(!bar||!bar.parentNode)return false;
+      var r=bar.getBoundingClientRect();
+      if(r.width<40||r.height<20||r.top<0||r.top>window.innerHeight)return false;
+      var e=document.elementFromPoint(Math.round(r.left+r.width/2),Math.round(r.top+r.height/2));
+      return !!e&&(e===bar||bar.contains(e));
+    }
+    function host(){
+      var b=document.body,cs=getComputedStyle(b);
+      if(cs.display.indexOf('flex')===0&&cs.flexDirection.indexOf('row')===0){
+        var c=b.firstElementChild;
+        while(c&&(c.tagName==='SCRIPT'||c.tagName==='STYLE'))c=c.nextElementSibling;
+        if(c){var cp=getComputedStyle(c).position;if(cp!=='fixed'&&cp!=='absolute')return c;}
+      }
+      return b;
+    }
+    function set(el,css){el.style.cssText=css;}
+    function avoid(){
+      if(!bar||!bar.parentNode)return;
+      bar.style.marginTop='8px';
+      var r=bar.getBoundingClientRect(),maxB=0,vh=window.innerHeight;
+      var all=document.getElementsByTagName('*');
+      for(var i=0;i<all.length;i++){
+        var el=all[i];
+        if(el===bar||bar.contains(el))continue;
+        var cs=getComputedStyle(el),ps=cs.position;
+        if(ps!=='fixed'&&ps!=='absolute')continue;
+        if(cs.pointerEvents==='none'||cs.visibility==='hidden'||+cs.opacity===0)continue;
+        var q=el.getBoundingClientRect();
+        if(q.width<2||q.height<2)continue;
+        if(q.height>vh*0.4||q.bottom>vh*0.5)continue;
+        if(q.bottom<=0||q.top>=r.bottom)continue;
+        if(q.right<=r.left||q.left>=r.right)continue;
+        if(q.bottom>maxB)maxB=q.bottom;
+      }
+      if(maxB>0){var d=Math.ceil(maxB+8-r.top);if(d>0)bar.style.marginTop=(8+d)+'px';}
+    }
+    function blocked(){
+      var x=hx,y=hy;
+      if(bar&&bar.style.display!=='none'){
+        var r=bar.getBoundingClientRect();
+        if(r.width>2&&r.height>2){x=Math.round(r.left+r.width/2);y=Math.round(r.top+r.height/2);hx=x;hy=y;}
+      }
+      if(!x)return false;
+      var e=document.elementFromPoint(x,y);
+      if(!e)return false;
+      if(bar&&(e===bar||bar.contains(e)))return false;
+      var n=e,g=0;
+      while(n&&n!==document.documentElement&&g++<12){
+        var cs=getComputedStyle(n);
+        if(cs.position==='fixed'&&n.getBoundingClientRect().height>window.innerHeight*0.4)return true;
+        n=n.parentElement;
+      }
+      return false;
+    }
+    function make(){
+      var dark=lum(getComputedStyle(document.body).backgroundColor)<0.5;
+      var d=document.createElement('div');
+      d.id='instbar';d.setAttribute('dir','rtl');
+      set(d,'display:flex;align-items:center;gap:8px;margin:6px 10px;padding:6px 10px;border-radius:12px;'+
+        'box-sizing:border-box;max-width:calc(100% - 20px);flex:0 0 auto;align-self:stretch;width:auto;min-width:0;height:auto;'+
+        'position:relative;z-index:2;font-family:inherit;font-weight:500;font-size:12px;line-height:1.45;'+
+        (dark?'background:var(--card,var(--paper,#232a44));color:var(--ink,#eef1ff);border:1px solid var(--line,#3a4368);':'background:var(--card,var(--paper,#f2f6f5));color:var(--ink,#1d3b33);border:1px solid var(--line,#d5e4df);'));
+      var t=document.createElement('span');
+      set(t,'flex:1;min-width:0;text-align:right;font-family:inherit;font-weight:500;font-size:12px;line-height:1.45;');
+      t.textContent='ثبّت التطبيق، يفتح من غير نت';
+      var go=document.createElement('button');
+      go.type='button';go.textContent='ثبّت';
+      set(go,'flex:0 0 auto;border:0;border-radius:10px;padding:5px 12px;cursor:pointer;background:var(--accent,var(--acc,var(--green,#0e8f74)));color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1.4;');
+      var x=document.createElement('button');
+      x.type='button';x.setAttribute('aria-label','إغلاق');x.textContent='✕';
+      set(x,'flex:0 0 auto;border:0;background:transparent;cursor:pointer;padding:4px 2px;font-family:inherit;font-weight:400;font-size:15px;line-height:1;'+(dark?'color:#aab3d6;':'color:#5d6f6a;'));
+      d.appendChild(t);d.appendChild(go);d.appendChild(x);
+      go.onclick=function(){
+        try{
+          evt.prompt();
+          var p=evt.userChoice;
+          if(p&&p.then)p.then(function(){remove(true);});else remove(true);
+        }catch(e){remove(true);}
+      };
+      x.onclick=function(){remove(true);};
+      return d;
+    }
+    function show(){
+      if(done||bar)return;
+      bar=make();
+      var h=host();
+      h.insertBefore(bar,h.firstChild);
+      avoid();setTimeout(avoid,400);
+    }
+    function tick(){
+      if(done)return clear();
+      if(!bar){if(!covered())show();return;}
+      if(blocked()){if(bar.style.display!=='none')bar.style.display='none';return;}
+      if(bar.style.display==='none'){bar.style.display='';avoid();}
+      if(visible()){try{localStorage.setItem(KEY,'1');}catch(e){}clear();}
+    }
+    function start(){
+      if(done||timer)return;
+      tick();
+      timer=setInterval(tick,700);
+      setTimeout(function(){if(timer&&bar&&!visible())remove(false);},180000);
+    }
+    window.addEventListener('resize',function(){if(bar)avoid();});
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();evt=e;setTimeout(start,4000);});
+    window.addEventListener('appinstalled',function(){remove(true);});
+  }catch(e){}
+})();
+</script>
+<script src="/mh-tools.js"></script>
+</body>
+</html>

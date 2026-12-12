@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="/mh-digits.js?v=25"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سفرة، خطة أكل الأسبوع وقايمة المشتريات</title>
+<meta name="description" content="خطّط أكل الأسبوع كله في دقايق: فطار وغدا وعشا من أكل البيت المصري، والتطبيق يطلّعلك قايمة مشتريات جاهزة مقسّمة على أقسام السوق. يشتغل بدون نت.">
+<meta name="theme-color" content="#c2410c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سفرة">
+<style>
+@font-face{font-family:Alexandria;src:url("../fonts/Alexandria-ar.woff2") format("woff2");font-display:swap;font-weight:100 900}
+:root{--bg:#faf7f3;--card:#fff;--ink:#241a12;--ink2:#6d5f52;--line:#ece2d6;--accent:#c2410c;--soft:#fdeee2;--ok:#0f766e;--oksoft:#e4f4f1;--warn:#b45309;--warnsoft:#fdf1e0;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body{min-height:100dvh;display:flex;flex-direction:column;padding:12px 14px 18px;gap:12px}
+header.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand h1{font-size:19px;margin:0;font-weight:800}
+.hbtns{display:flex;gap:8px}
+.ibtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.ibtn svg{width:19px;height:19px}
+.ibtn.icononly{padding:0;width:42px;justify-content:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.chead{display:flex;align-items:center;gap:8px}
+.chead h2{font-size:15px;margin:0;font-weight:800;flex:1}
+.pill{font-size:12px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 10px;white-space:nowrap;border:0;font-family:inherit}
+.pill.cta{background:var(--accent);color:#fff;cursor:pointer}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity;scroll-behavior:smooth;padding-inline-end:14px}
+.days::-webkit-scrollbar{display:none;width:0;height:0}
+.dchip{scroll-snap-align:center}
+.dchip{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dchip.today:not(.on){border-color:var(--accent);color:var(--accent)}
+.slot{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;text-align:right;font-family:inherit;width:100%}
+.slot + .slot{margin-top:8px}
+.slot .lb{font-size:12px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:9px;padding:5px 8px;min-width:48px;text-align:center;flex:0 0 auto}
+.slot .dv{flex:1;min-width:0;font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .dv.empty{color:var(--ink2);font-weight:700;font-size:13.5px}
+.slot .x{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp h3{font-size:12.5px;margin:0;font-weight:800;color:var(--ink2)}
+.it{display:flex;align-items:center;gap:9px;padding:8px 4px;border-bottom:1px dashed var(--line)}
+.it:last-child{border-bottom:0}
+.it .cb{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);background:#fff;flex:0 0 auto;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.it .cb.on{background:var(--ok);border-color:var(--ok)}
+.it .cb.on::after{content:"";width:11px;height:6px;border-right:2.4px solid #fff;border-bottom:2.4px solid #fff;transform:rotate(45deg) translate(-1px,-1px)}
+.it .nm{flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it.done .nm{text-decoration:line-through;color:var(--ink2)}
+.it .ct{font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.empty{font-size:13.5px;color:var(--ink2);line-height:1.8;margin:2px 0}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);cursor:pointer;padding:0 14px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:var(--soft);border-color:var(--soft);color:var(--accent)}
+.btn.sm{min-height:38px;font-size:13px;border-radius:10px;padding:0 12px}
+.modal{position:fixed;inset:0;background:rgba(36,26,18,.45);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:12px}
+.modal.on{display:flex}
+.sheet{background:#fff;border-radius:20px;width:100%;max-width:520px;max-height:88dvh;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.shead{display:flex;align-items:center;gap:8px}
+.shead h3{font-size:16px;margin:0;font-weight:800;flex:1}
+.xbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;line-height:1;color:var(--ink2);cursor:pointer}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:13px;color:var(--ink2);font-weight:800}
+.fld input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.pick{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;text-align:right}
+.pick.on{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.pick .pg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick .pi{font-size:11px;color:var(--ink2);font-weight:700}
+.srow{display:flex;gap:10px}
+.srow .btn{flex:1}
+.note{font-size:12.5px;color:var(--ink2);line-height:1.8}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#241a12;color:#fff;font-size:13px;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.undo{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px}
+.toast.undo .ub{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#241a12;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1 1 120px}
+.cost{font-size:13.5px;font-weight:800;color:var(--ok);background:var(--oksoft);border-radius:12px;padding:9px 12px;margin:0}
+footer.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;color:var(--ink2);font-size:12px;text-align:center}
+footer.site-foot a{color:inherit;display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px}
+.mh-moreapps a{color:var(--accent);font-weight:800}
+</style>
+<style>/* footer-fix */
+footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
+footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
+.mh-moreapps{flex:0 0 auto;white-space:nowrap}
+.mh-moreapps a{white-space:nowrap}
+@media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icon-192.png" alt=""><h1>سفرة</h1></div>
+  <div class="hbtns">
+    <button id="accBtn" class="ibtn" type="button" aria-label="الحساب">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20c1.2-3.5 4-5.3 7.4-5.3s6.2 1.8 7.4 5.3"/></svg>
+      <span id="accTxt">دخول</span>
+    </button>
+    <button id="setBtn" class="ibtn icononly" type="button" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h8M17 7h3M4 12h3M12 12h8M4 17h9M18 17h2"/><circle cx="15" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="chead"><h2>خطة الأسبوع</h2><button class="pill" id="weekPill" type="button">اختار أول أكلة</button></div>
+  <div class="days" id="days"></div>
+  <div id="remind" class="cost" hidden style="display:none"></div>
+  <div id="slots"></div>
+  <div class="acts" style="margin-top:2px"><button class="btn sm" type="button" id="shareImg">مشاركة الخطة كصورة</button></div>
+</section>
+
+<section class="card">
+  <div class="chead"><h2>قايمة المشتريات</h2><button class="pill" id="copyPill" type="button" hidden>انسخ القايمة</button><span class="pill" id="listPill" hidden></span></div>
+  <div id="list"></div>
+  <p class="cost" id="costLine" hidden></p>
+  <div class="acts" id="listActs" hidden>
+    <button class="btn sm" type="button" id="waPill">ابعت واتساب</button>
+    <button class="btn sm" type="button" id="pdfPill">طباعة / PDF</button>
+  </div>
+  <p class="empty" id="listEmpty" hidden>لسه مفيش أكلات في الخطة. اختار أكلة من فوق والقايمة هتتكوّن لوحدها.</p>
+</section>
+
+<footer class="site-foot">
+  <span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span>
+  <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a>
+  <span>قد يعرض التطبيق إعلانات من طرف ثالث</span>
+  <div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div>
+</footer>
+
+<div id="mb" class="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast"></div>
+
+<script src="/auth.js?v=13"></script>
+<script>
+(function(){
+  var KEY='sofra.v1';
+  var D=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  var DAYS=['السبت','الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة'];
+  var SLOTS={f:'فطار',g:'غدا',a:'عشا'};
+  var CATS=['خضار وفاكهة','لحوم وفراخ وسمك','ألبان وبيض','بقالة وحبوب','خبز ومخبوزات','زيوت وتوابل'];
+  var INGCAT={
+    'طماطم':'خضار وفاكهة','بصل':'خضار وفاكهة','بصل أخضر':'خضار وفاكهة','ثوم':'خضار وفاكهة','بطاطس':'خضار وفاكهة','بامية':'خضار وفاكهة','ملوخية':'خضار وفاكهة','كرنب':'خضار وفاكهة','جزر':'خضار وفاكهة','كوسة':'خضار وفاكهة','باذنجان':'خضار وفاكهة','فلفل':'خضار وفاكهة','خيار':'خضار وفاكهة','ليمون':'خضار وفاكهة','بقدونس':'خضار وفاكهة','كزبرة':'خضار وفاكهة','شبت':'خضار وفاكهة','سبانخ':'خضار وفاكهة','جرجير':'خضار وفاكهة','تفاح':'خضار وفاكهة','موز':'خضار وفاكهة',
+    'لحمة':'لحوم وفراخ وسمك','لحمة مفرومة':'لحوم وفراخ وسمك','فراخ':'لحوم وفراخ وسمك','كبدة':'لحوم وفراخ وسمك','سمك':'لحوم وفراخ وسمك','بسطرمة':'لحوم وفراخ وسمك','سجق':'لحوم وفراخ وسمك','تونة':'لحوم وفراخ وسمك','جمبري':'لحوم وفراخ وسمك',
+    'بيض':'ألبان وبيض','لبن':'ألبان وبيض','زبادي':'ألبان وبيض','جبنة بيضاء':'ألبان وبيض','جبنة رومي':'ألبان وبيض','جبنة شيدر':'ألبان وبيض','قشطة':'ألبان وبيض','زبدة':'ألبان وبيض',
+    'رز':'بقالة وحبوب','مكرونة':'بقالة وحبوب','عدس':'بقالة وحبوب','فول':'بقالة وحبوب','دقيق':'بقالة وحبوب','شعرية':'بقالة وحبوب','سكر':'بقالة وحبوب','مربى':'بقالة وحبوب','زيتون':'بقالة وحبوب','مخلل':'بقالة وحبوب',
+    'عيش بلدي':'خبز ومخبوزات','عيش فينو':'خبز ومخبوزات','عيش توست':'خبز ومخبوزات','رقاق':'خبز ومخبوزات','جلاش':'خبز ومخبوزات',
+    'زيت':'زيوت وتوابل','سمنة':'زيوت وتوابل','كمون':'زيوت وتوابل','شطة':'زيوت وتوابل','بهارات':'زيوت وتوابل','ملح':'زيوت وتوابل','خل':'زيوت وتوابل','عسل':'زيوت وتوابل','طحينة':'زيوت وتوابل','شاي':'زيوت وتوابل'
+  };
+  var DISHES=[
+    ['فول مدمس','f',['فول','زيت','كمون','عيش بلدي','طماطم','بصل']],
+    ['طعمية','f',['فول','بقدونس','كزبرة','بصل','ثوم','دقيق','زيت']],
+    ['بيض بالبسطرمة','f',['بيض','بسطرمة','سمنة','عيش بلدي']],
+    ['شكشوكة','f',['بيض','طماطم','بصل','فلفل','زيت']],
+    ['جبنة بيضاء بالطماطم','f',['جبنة بيضاء','طماطم','خيار','عيش بلدي']],
+    ['فطير مشلتت','f',['دقيق','سمنة','عسل']],
+    ['زبادي وخيار','f',['زبادي','خيار','عيش بلدي']],
+    ['بيض مسلوق وسلطة','f',['بيض','خيار','طماطم','عيش بلدي']],
+    ['توست بالجبنة','f',['عيش توست','جبنة شيدر','زبدة']],
+    ['كشري','g',['رز','مكرونة','عدس','بصل','طماطم','شطة','زيت']],
+    ['ملوخية بالفراخ','g',['ملوخية','فراخ','ثوم','رز','سمنة']],
+    ['بامية باللحمة','g',['بامية','لحمة','طماطم','ثوم','رز']],
+    ['مسقعة','g',['باذنجان','لحمة مفرومة','طماطم','بصل','زيت']],
+    ['محشي كرنب','g',['كرنب','رز','لحمة مفرومة','طماطم','شبت','بقدونس']],
+    ['رز بالخلطة','g',['رز','شعرية','بهارات','سمنة']],
+    ['صيادية سمك','g',['سمك','رز','بصل','كمون','زيت']],
+    ['كبدة إسكندراني','g',['كبدة','فلفل','ثوم','عيش فينو','زيت']],
+    ['فتة','g',['رز','عيش بلدي','لحمة','ثوم','خل']],
+    ['بفتيك','g',['لحمة','بصل','بهارات','زيت','بطاطس']],
+    ['شوربة عدس','g',['عدس','بصل','جزر','كمون','ليمون']],
+    ['مكرونة بالبشاميل','g',['مكرونة','لحمة مفرومة','لبن','دقيق','زبدة','جبنة رومي']],
+    ['رقاق باللحمة','g',['رقاق','لحمة مفرومة','بصل','سمنة']],
+    ['طاجن بطاطس بالفراخ','g',['بطاطس','فراخ','طماطم','بصل','زيت']],
+    ['سمك بوري مشوي','g',['سمك','ليمون','كمون','زيت']],
+    ['كفتة','g',['لحمة مفرومة','بصل','بقدونس','بهارات','بيض']],
+    ['عيش وجبنة','a',['عيش بلدي','جبنة بيضاء','خيار','زيتون']],
+    ['ساندوتش طعمية','a',['فول','بقدونس','عيش بلدي','طماطم']],
+    ['بطاطس في الفرن','a',['بطاطس','زيت','بهارات','ملح']],
+    ['شوربة خضار','a',['جزر','كوسة','بصل','ملح']],
+    ['سلطة تونة','a',['تونة','خيار','طماطم','ليمون','زيت','عيش بلدي']],
+    ['مكرونة بالصلصة','a',['مكرونة','طماطم','بصل','ثوم','زيت']],
+    ['بيض مقلي','a',['بيض','زيت','عيش بلدي']]
+  ];
+
+  function ar(x){return String(x).replace(/[0-9]/g,function(c){return D[+c]});}
+  function dishCount(n){return mhPlural(n,'أكلة واحدة','أكلتين','أكلات','أكلة');}
+  function pad(n){return (n<10?'0':'')+n;}
+  function dkey(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function catOf(n){return INGCAT[n]||'بقالة وحبوب';}
+
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.plan)return {plan:o.plan,custom:o.custom||[],checked:o.checked||{},prices:o.prices||{},history:o.history||{},remind:!!o.remind};}catch(e){}return {plan:{},custom:[],checked:{},prices:{},history:{},remind:false};}
+  var st=load();
+  function persist(){
+    try{
+      if(!st.history)st.history={};
+      var wk=dkey(weekStart());
+      if(st.plan&&Object.keys(st.plan).length)st.history[wk]=JSON.parse(JSON.stringify(st.plan));
+      localStorage.setItem(KEY,JSON.stringify(st));
+    }catch(e){}
+  }
+  function save(){persist();try{if(window.MHAuth&&MHAuth.save)MHAuth.save();}catch(e){}}
+  var tEl=null;
+  function toast(m){var el=document.getElementById('toast');if(!el)return;el.classList.remove('undo');el.textContent=m;el.classList.add('on');if(tEl)clearTimeout(tEl);tEl=setTimeout(function(){el.classList.remove('on');},2200);}
+  function toastUndo(m,cb){
+    var el=document.getElementById('toast');if(!el)return;
+    el.innerHTML='<span>'+esc(m)+'</span><button class="ub" type="button" id="undoBtn">تراجع</button>';
+    el.classList.add('on');el.classList.add('undo');
+    if(tEl)clearTimeout(tEl);
+    tEl=setTimeout(function(){el.classList.remove('on');el.classList.remove('undo');},5200);
+    var b=document.getElementById('undoBtn');
+    if(b)b.addEventListener('click',function(){el.classList.remove('on');el.classList.remove('undo');cb();});
+  }
+
+  function weekStart(){var d=new Date();var dow=(d.getDay()+1)%7;d.setDate(d.getDate()-dow);d.setHours(0,0,0,0);return d;}
+  function weekDays(){var s=weekStart(),out=[];for(var i=0;i<7;i++)out.push(new Date(s.getTime()+i*864e5));return out;}
+  function dishByName(n){
+    for(var i=0;i<DISHES.length;i++)if(DISHES[i][0]===n)return {name:DISHES[i][0],slot:DISHES[i][1],ings:DISHES[i][2]};
+    for(var j=0;j<st.custom.length;j++)if(st.custom[j].name===n)return {name:st.custom[j].name,slot:st.custom[j].slot||'g',ings:st.custom[j].ings};
+    return null;
+  }
+  function slotDish(dk,slot){var d=st.plan[dk];return d&&d[slot]?dishByName(d[slot]):null;}
+
+  var sel=null;
+  function render(){
+    var ds=weekDays(),today=dkey();
+    if(!sel||ds.map(dkey).indexOf(sel)<0)sel=today;
+    var chips='';
+    ds.forEach(function(d,i){
+      var k=dkey(d);
+      chips+='<button class="dchip'+(k===sel?' on':'')+(k===today?' today':'')+'" type="button" data-day="'+k+'">'+DAYS[i]+(k===today?' · اليوم':'')+'</button>';
+    });
+    var dEl=document.getElementById('days');
+    dEl.innerHTML=chips;
+    var onChip=dEl.querySelector('.dchip.on');
+    if(onChip&&dEl.scrollWidth>dEl.clientWidth+1){
+      var cr=dEl.getBoundingClientRect(),br=onChip.getBoundingClientRect();
+      var delta=br.left-cr.left-(cr.width-br.width)/2;
+      try{dEl.scrollBy({left:delta,behavior:'auto'});}catch(e){dEl.scrollLeft+=delta;}
+    }
+    var slots='';
+    Object.keys(SLOTS).forEach(function(s){
+      var d=slotDish(sel,s);
+      slots+='<div class="slot" data-slot="'+s+'"><span class="lb">'+SLOTS[s]+'</span><span class="dv'+(d?'':' empty')+'">'+(d?esc(d.name):'اختار أكلة')+'</span>'+(d?'<button class="x" type="button" data-clear="'+s+'" aria-label="شيل">✕</button>':'')+'</div>';
+    });
+    document.getElementById('slots').innerHTML=slots;
+    var count=0;ds.forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){if(p[s])count++;});});
+    var wp=document.getElementById('weekPill');
+    if(count){wp.textContent=dishCount(count);wp.classList.remove('cta');}
+    else{wp.textContent='اختار أول أكلة';wp.classList.add('cta');}
+    renderList();checkReminder();
+  }
+
+  var lastListText='';
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+    var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+  function renderList(){
+    var ds=weekDays(),need={},order=[];
+    ds.forEach(function(d){
+      var p=st.plan[dkey(d)]||{};
+      Object.keys(SLOTS).forEach(function(s){
+        if(!p[s])return;
+        var dish=dishByName(p[s]);if(!dish)return;
+        dish.ings.forEach(function(n){if(!need[n]){need[n]=0;order.push(n);}need[n]++;});
+      });
+    });
+    var box=document.getElementById('list'),html='',total=order.length,done=0;
+    CATS.forEach(function(c){
+      var items=order.filter(function(n){return catOf(n)===c;});
+      if(!items.length)return;
+      html+='<div class="grp"><h3>'+c+'</h3>';
+      items.forEach(function(n){
+        var on=!!st.checked[n];if(on)done++;
+        html+='<div class="it'+(on?' done':'')+'"><button class="cb'+(on?' on':'')+'" type="button" data-ing="'+esc(n)+'" aria-label="'+esc(n)+'"></button><span class="nm">'+esc(n)+'</span><span class="ct">'+dishCount(need[n])+'</span></div>';
+      });
+      html+='</div>';
+    });
+    box.innerHTML=html;
+    var lines=['قايمة مشتريات سفرة',''];
+    CATS.forEach(function(c){
+      var items=order.filter(function(n){return catOf(n)===c;});
+      if(!items.length)return;
+      lines.push(c);
+      items.forEach(function(n){lines.push('• '+n+'، '+dishCount(need[n]));});
+      lines.push('');
+    });
+    lastListText=total?lines.join('\n').trim():'';
+    var cost=0,anyPrice=false;
+    ds.forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){if(!p[s])return;var pr=st.prices&&st.prices[p[s]];if(pr){cost+=+pr||0;anyPrice=true;}});});
+    var cl=document.getElementById('costLine');
+    if(anyPrice&&total){cl.hidden=false;cl.textContent='تقديري '+ar(Math.round(cost))+' ج.م';}else{cl.hidden=true;}
+    var acts=document.getElementById('listActs');acts.hidden=!total;acts.style.display=total?'':'none';
+    var cp=document.getElementById('copyPill');
+    cp.hidden=!total;cp.style.display=total?'':'none';
+    document.getElementById('listEmpty').hidden=!!total;
+    var lp=document.getElementById('listPill');
+    lp.hidden=!total;lp.style.display=total?'':'none';
+    lp.textContent=total?(ar(done)+' من '+ar(total)):'';
+  }
+
+  function printList(){
+    if(!lastListText){toast('القايمة فاضية');return;}
+    var w=null;
+    try{w=window.open('','_blank');}catch(e){}
+    if(!w){toast('المتصفح منع نافذة الطباعة');return;}
+    w.document.write('<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>قايمة مشتريات سفرة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:20px;line-height:1.9;color:#241a12}h1{font-size:20px;margin:0 0 12px}pre{font-family:inherit;white-space:pre-wrap;font-size:15px}</style></head><body><h1>قايمة مشتريات سفرة</h1><pre>'+esc(lastListText)+'</pre></body></html>');
+    w.document.close();
+    setTimeout(function(){try{w.focus();w.print();}catch(e){}},500);
+  }
+  document.getElementById('waPill').addEventListener('click',function(){
+    if(!lastListText){toast('القايمة فاضية');return;}
+    var u='https://wa.me/?text='+encodeURIComponent(lastListText);
+    var w=null;try{w=window.open(u,'_blank');}catch(e){}
+    if(!w)toast('المتصفح منع الفتح، جرّب تاني');
+  });
+  document.getElementById('pdfPill').addEventListener('click',printList);
+  document.getElementById('copyPill').addEventListener('click',function(){
+    if(!lastListText){return;}
+    copyText(lastListText).then(function(){toast('اتنسخت القايمة');}).catch(function(){toast('النسخ مش متاح هنا');});
+  });
+
+  /* ---------- sheets ---------- */
+  function openModal(){document.getElementById('mb').classList.add('on');}
+  function closeModal(){document.getElementById('mb').classList.remove('on');}
+  function openPicker(slot){
+    var list=DISHES.filter(function(d){return d[1]===slot;}).map(function(d){return d[0];});
+    st.custom.filter(function(c){return !c.slot||c.slot===slot;}).forEach(function(c){list.push(c.name);});
+    var cur=slotDish(sel,slot);
+    var html='<div class="shead"><h3>'+SLOTS[slot]+' يوم '+DAYS[weekDays().map(dkey).indexOf(sel)]+'</h3><button class="xbtn" type="button" data-x="1" aria-label="إغلاق">✕</button></div>'
+      +'<div class="fld"><label for="q">دوّر على أكلة</label><input id="q" type="search" placeholder="اكتب اسم الأكلة" autocomplete="off"></div>'
+      +'<div class="days" id="pf" style="gap:6px">'
+      +'<button class="dchip on" type="button" data-pf="all">الكل</button>'
+      +'<button class="dchip" type="button" data-pf="fast">سريعة في ٢٠ دقيقة</button>'
+      +'<button class="dchip" type="button" data-pf="have">مكوناتك</button>'
+      +'</div>'
+      +'<div class="fld"><label>الأكلات</label><div id="plist" style="display:flex;flex-direction:column;gap:8px">'+list.map(function(n){
+          return '<button class="pick'+(cur&&cur.name===n?' on':'')+'" type="button" data-pick="'+esc(n)+'"><span class="pg">'+esc(n)+'</span></button>';
+        }).join('')+'</div></div>'
+      +'<button class="btn ghost" type="button" data-custom="1">أكلة من عندك</button>';
+    document.getElementById('sheet').innerHTML=html;
+    document.getElementById('sheet').setAttribute('data-slot',slot);
+    openModal();
+  }
+  function openCustom(slot){
+    document.getElementById('sheet').innerHTML=
+      '<div class="shead"><h3>أكلة من عندك</h3><button class="xbtn" type="button" data-x="1" aria-label="إغلاق">✕</button></div>'
+      +'<div class="fld"><label for="cn">اسم الأكلة</label><input id="cn" type="text" placeholder="مثال: محشي ورق عنب" autocomplete="off"></div>'
+      +'<div class="fld"><label for="ci">المكوّنات</label><input id="ci" type="text" placeholder="ورق عنب، رز، لحمة مفرومة" autocomplete="off"><span class="note">اكتب المكوّنات بينها فاصلة، وهنضيفها لقايمة المشتريات.</span></div>'
+      +'<div class="srow"><button class="btn pri" type="button" data-savec="1">حفظ وضيف للخطة</button><button class="btn" type="button" data-x="1">إلغاء</button></div>';
+    document.getElementById('sheet').setAttribute('data-slot',slot);
+    openModal();
+  }
+  function openSettings(){
+    var acc=null;try{acc=(window.MHAuth&&MHAuth.user)?MHAuth.user():null;}catch(e){}
+    document.getElementById('sheet').innerHTML=
+      '<div class="shead"><h3>الإعدادات</h3><button class="xbtn" type="button" data-x="1" aria-label="إغلاق">✕</button></div>'
+      +'<div class="fld"><label>الحساب</label><p class="note">'+(acc?('داخل بحساب '+esc(acc.email||'حسابك')+'. خطتك بتتزامن بين أجهزتك.'):'من غير حساب خطتك محفوظة على الجهاز بس. لو دخلت، الخطة والمشتريات بيتزامنوا بين موبايلك وأي جهاز تاني.')+'</p>'
+      +'<div class="srow">'+(acc?'<button class="btn" type="button" data-signout="1">خروج</button>':'<button class="btn pri" type="button" data-signin="1">دخول أو حساب جديد</button>')+'</div></div>'
+      +'<div class="fld"><label>القايمة</label><p class="note">امسح علامات اللي اشتريته عشان تبدأ أسبوع جديد على نضافة.</p>'
+      +'<div class="srow"><button class="btn" type="button" data-cleartick="1">امسح علامات المشتريات</button></div></div>'
+      +'<div class="fld"><label>نسخة احتياطية</label><p class="note">صدّر خطتك كلها في ملف، وتقدر ترجّعها على أي جهاز تاني.</p>'
+      +'<div class="srow"><button class="btn" type="button" data-export="1">صدّر ملف</button><button class="btn" type="button" data-importbtn="1">استورد ملف</button></div>'
+      +'<input id="impFile" type="file" accept="application/json,.json" hidden>'
+      +'</div>'
+      +'<div class="fld"><label>تذكير أسبوعي</label><p class="note">نبّهك آخر الأسبوع لو خطة الأسبوع الجاي لسه ناقصة.</p>'
+      +'<div class="srow"><button class="btn" type="button" data-remind="1">'+(st.remind?'التذكير شغال · اقفله':'فعّل التذكير')+'</button></div></div>'
+      +'<div class="fld"><label>خطط قديمة</label><p class="note">ارجع استخدم خطة أسبوع فات بدل ما تعيدها من الأول.</p>'
+      +'<div class="srow"><button class="btn" type="button" data-history="1">خطط الأسبوع اللي فات</button></div></div>'
+      +'<div class="fld"><label>أسعار تقديرية</label><p class="note">حدّد سعر تقريبي لأي أكلة في خطتك، والتطبيق يجمعلك التكلفة التقديرية تحت القايمة.</p>'
+      +'<div style="display:flex;flex-direction:column;gap:8px">'+priceRows()+'</div></div>'
+      +'<div class="fld"><label>الخطة</label><p class="note">تمسح كل أكلات الأسبوع. المشتريات اللي علّمت عليها مش هتتأثر.</p>'
+      +'<div class="srow"><button class="btn" type="button" data-clearplan="1" style="color:#b42318">امسح خطة الأسبوع</button></div></div>';
+    openModal();
+  }
+
+  function planDishes(){
+    var out=[],seen={};
+    weekDays().forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){var n=p[s];if(n&&!seen[n]){seen[n]=1;out.push(n);}});});
+    return out;
+  }
+  function priceRows(){
+    var ds=planDishes();
+    if(!ds.length)return '<p class="note">لسه مفيش أكلات في الخطة.</p>';
+    return ds.map(function(n){var v=st.prices&&st.prices[n]?st.prices[n]:'';return '<div class="srow" style="align-items:center"><span style="flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(n)+'</span><input type="number" inputmode="numeric" min="0" step="5" data-price="'+esc(n)+'" value="'+esc(v)+'" placeholder="ج.م" style="width:96px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-family:inherit;font-size:14px;text-align:center"></div>';}).join('');
+  }
+  function exportBackup(){
+    var data=JSON.stringify({v:1,app:'sofra',plan:st.plan,custom:st.custom,checked:st.checked,prices:st.prices||{}},null,1);
+    try{
+      var b=new Blob([data],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sofra-backup.json';
+      document.body.appendChild(a);a.click();a.remove();
+      toast('اتصدّر الملف');
+    }catch(e){toast('التصدير مش متاح هنا');}
+  }
+  function importBackup(file){
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(String(r.result||''));
+        if(!d||typeof d!=='object'||!d.plan||typeof d.plan!=='object')throw 0;
+        st.plan=d.plan;st.custom=d.custom||[];st.checked=d.checked||{};st.prices=d.prices||{};
+        save();closeModal();render();toast('اتستوردت الخطة');
+      }catch(e){toast('الملف مش صالح');}
+    };
+    r.readAsText(file);
+  }
+  var FAST=['فول مدمس','طعمية','بيض بالبسطرمة','شكشوكة','جبنة بيضاء بالطماطم','زبادي وخيار','بيض مسلوق وسلطة','توست بالجبنة','عيش وجبنة','ساندوتش طعمية','بطاطس في الفرن','شوربة خضار','سلطة تونة','مكرونة بالصلصة','بيض مقلي'];
+  function planIngs(){
+    var have={};
+    weekDays().forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){var dish=p[s]&&dishByName(p[s]);if(dish)dish.ings.forEach(function(n){have[n]=1;});});});
+    return have;
+  }
+  function applyPickFilter(mode){
+    var have=planIngs();
+    var items=document.querySelectorAll('#plist .pick');
+    for(var i=0;i<items.length;i++){
+      var n=items[i].getAttribute('data-pick');
+      var dish=dishByName(n);
+      var ok=true;
+      if(mode==='fast')ok=FAST.indexOf(n)>-1;
+      else if(mode==='have'){ok=false;if(dish&&dish.ings.length){var c=0;dish.ings.forEach(function(x){if(have[x])c++;});ok=c>0;}}
+      items[i].style.display=ok?'':'none';
+    }
+    var shown=document.querySelectorAll('#plist .pick');
+    var vis=0;for(var j=0;j<shown.length;j++)if(shown[j].style.display!=='none')vis++;
+    var em=document.getElementById('pfEmpty');
+    if(!em){em=document.createElement('p');em.id='pfEmpty';em.className='empty';em.textContent='مفيش نتايج في الفلتر ده. جرّب «الكل».';document.getElementById('plist').parentNode.appendChild(em);}
+    em.hidden=!!vis;
+  }
+  function openHistory(){
+    var cur=dkey(weekStart());
+    var keys=Object.keys(st.history||{}).filter(function(k){return k!==cur&&st.history[k]&&Object.keys(st.history[k]).length;}).sort().reverse();
+    var rows=keys.length?keys.map(function(k){
+      var p=st.history[k],c=0;
+      Object.keys(p).forEach(function(d){Object.keys(SLOTS).forEach(function(s){if(p[d]&&p[d][s])c++;});});
+      var d0=new Date(k+'T00:00:00');
+      var lbl=d0.getDate()+'/'+(d0.getMonth()+1);
+      return '<div class="srow" style="align-items:center"><span style="flex:1;min-width:0;font-size:13.5px;font-weight:800">أسبوع '+ar(lbl)+' · '+dishCount(c)+'</span><button class="btn sm" type="button" data-reuse="'+k+'">استخدم تاني</button></div>';
+    }).join(''):'<p class="note">لسه مفيش خطط قديمة. أول ما تخلص أسبوع وتدخل اللي بعده، خطة الأسبوع اللي فات هتظهر هنا.</p>';
+    document.getElementById('sheet').innerHTML='<div class="shead"><h3>خطط قديمة</h3><button class="xbtn" type="button" data-x="1" aria-label="إغلاق">✕</button></div>'
+      +'<div class="fld"><label>خطط الأسابيع اللي فاتت</label><div style="display:flex;flex-direction:column;gap:8px">'+rows+'</div></div>';
+    document.getElementById('sheet').setAttribute('data-slot','');
+    openModal();
+  }
+  function reuseWeek(k){
+    var src=st.history&&st.history[k];if(!src){toast('الخطة مش موجودة');return;}
+    var srcDays=Object.keys(src).sort();
+    var nowDays=weekDays().map(dkey);
+    var next={};
+    srcDays.slice(0,7).forEach(function(d,i){if(nowDays[i])next[nowDays[i]]=JSON.parse(JSON.stringify(src[d]));});
+    st.plan=next;save();closeModal();render();toast('اترجعت خطة الأسبوع ده');
+  }
+  function shareImage(){
+    var ds=weekDays(),rows=[];
+    ds.forEach(function(d,i){var p=st.plan[dkey(d)]||{};var t=[SLOTS.f,SLOTS.g,SLOTS.a].map(function(s,ix){var n=p[['f','g','a'][ix]];return n?n:'-';}).join(' · ');rows.push([DAYS[i],t]);});
+    var W=1080,rowH=118,H=260+rows.length*rowH+120;
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var g=cv.getContext('2d');if(!g){toast('الصورة مش متاحة هنا');return;}
+    g.fillStyle='#faf7f3';g.fillRect(0,0,W,H);
+    g.fillStyle='#c2410c';g.fillRect(0,0,W,150);
+    g.fillStyle='#fff';g.font='bold 58px Tahoma,Arial';g.textAlign='right';g.fillText('خطة الأسبوع',W-56,96);
+    g.fillStyle='#241a12';g.font='bold 44px Tahoma,Arial';
+    rows.forEach(function(r,i){
+      var y=250+i*rowH;
+      g.fillStyle=i%2?'#ffffff':'#f6efe7';g.fillRect(48,y-64,W-96,rowH-14);
+      g.fillStyle='#c2410c';g.font='bold 40px Tahoma,Arial';g.fillText(r[0],W-72,y-8);
+      g.fillStyle='#241a12';g.font='36px Tahoma,Arial';g.fillText(r[1],W-330,y-8);
+    });
+    g.fillStyle='#6d5f52';g.font='32px Tahoma,Arial';g.textAlign='center';
+    g.fillText('سفرة · mostafaheshameg.github.io/apps/sofra',W/2,H-56);
+    var done=false;
+    var send=function(blob){
+      if(done)return;done=true;
+      try{
+        var f=new File([blob],'sofra-week.png',{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'خطة الأسبوع'}).catch(function(){});return;}
+      }catch(e){}
+      try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sofra-week.png';document.body.appendChild(a);a.click();a.remove();toast('اتنزّلت صورة الخطة');}catch(e){toast('المشاركة مش متاحة هنا');}
+    };
+    try{cv.toBlob(send,'image/png');}catch(e){toast('الصورة مش متاحة هنا');}
+  }
+  function checkReminder(){
+    var el=document.getElementById('remind');if(!el)return;
+    var show=false;
+    if(st.remind){
+      var ds=weekDays(),filled=0;
+      ds.forEach(function(d){var p=st.plan[dkey(d)]||{};Object.keys(SLOTS).forEach(function(s){if(p[s])filled++;});});
+      var today=new Date();
+      show=(filled<3)&&(today.getDay()===5||today.getDay()===6);
+    }
+    if(!show){el.hidden=true;el.style.display='none';return;}
+    el.hidden=false;el.style.display='';
+    el.textContent='خطة الأسبوع الجاي ناقصة. اختار كام أكلة واللستة هتتكوّن لوحدها.';
+    try{if(window.Notification&&Notification.permission==='granted')new Notification('سفرة',{body:'خطة الأسبوع الجاي ناقصة'});}catch(e){}
+  }
+  /* ---------- events ---------- */
+  document.getElementById('days').addEventListener('click',function(e){
+    var b=e.target.closest('[data-day]');if(!b)return;
+    sel=b.getAttribute('data-day');render();
+  });
+  document.getElementById('slots').addEventListener('click',function(e){
+    var x=e.target.closest('[data-clear]');
+    if(x){
+      var s=x.getAttribute('data-clear');
+      if(st.plan[sel]){delete st.plan[sel][s];if(!Object.keys(st.plan[sel]).length)delete st.plan[sel];}
+      save();render();toast('اتشالت من الخطة');return;
+    }
+    var sl=e.target.closest('[data-slot]');
+    if(sl)openPicker(sl.getAttribute('data-slot'));
+  });
+  document.getElementById('list').addEventListener('click',function(e){
+    var b=e.target.closest('[data-ing]');if(!b)return;
+    var n=b.getAttribute('data-ing');
+    if(st.checked[n])delete st.checked[n];else st.checked[n]=1;
+    save();renderList();
+  });
+  document.getElementById('sheet').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-x')){closeModal();return;}
+    var slot=document.getElementById('sheet').getAttribute('data-slot');
+    var pk=b.getAttribute('data-pick');
+    if(pk){
+      var prev=(st.plan[sel]||{})[slot]||null;
+      if(!st.plan[sel])st.plan[sel]={};
+      st.plan[sel][slot]=pk;
+      save();closeModal();render();
+      toastUndo('اتضافت للخطة',function(){
+        if(prev){if(!st.plan[sel])st.plan[sel]={};st.plan[sel][slot]=prev;}
+        else if(st.plan[sel]){delete st.plan[sel][slot];if(!Object.keys(st.plan[sel]).length)delete st.plan[sel];}
+        save();render();toast('رجعت زي ما كانت');
+      });
+      return;
+    }
+    if(b.hasAttribute('data-custom')){openCustom(slot);return;}
+    if(b.hasAttribute('data-savec')){
+      var nm=(document.getElementById('cn').value||'').trim();
+      var ig=(document.getElementById('ci').value||'').trim();
+      if(!nm){toast('اكتب اسم الأكلة');return;}
+      var ings=ig?ig.split(/[،,]/).map(function(x){return x.trim();}).filter(Boolean):[];
+      st.custom.push({name:nm,slot:slot,ings:ings});
+      if(!st.plan[sel])st.plan[sel]={};
+      st.plan[sel][slot]=nm;
+      save();closeModal();render();toast('اتحفظت واتضافت');return;
+    }
+    if(b.hasAttribute('data-signin')){try{MHAuth.open();closeModal();}catch(e){toast('الدخول مش متاح دلوقتي');}return;}
+    if(b.hasAttribute('data-signout')){try{MHAuth.signOut();}catch(e){}closeModal();toast('خرجت من الحساب');return;}
+    if(b.hasAttribute('data-remind')){
+      st.remind=!st.remind;
+      try{if(st.remind&&window.Notification&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
+      save();checkReminder();closeModal();toast(st.remind?'التذكير اتفعّل':'التذكير اتقفل');return;
+    }
+    if(b.hasAttribute('data-history')){openHistory();return;}
+    var rk=b.getAttribute('data-reuse');
+    if(rk){reuseWeek(rk);return;}
+    var pf=b.getAttribute('data-pf');
+    if(pf){
+      var chips=document.querySelectorAll('#pf .dchip');
+      for(var ci=0;ci<chips.length;ci++)chips[ci].classList.toggle('on',chips[ci]===b);
+      applyPickFilter(pf);return;
+    }
+    if(b.hasAttribute('data-export')){exportBackup();return;}
+    if(b.hasAttribute('data-importbtn')){var f=document.getElementById('impFile');if(f)f.click();return;}
+    if(b.hasAttribute('data-cleartick')){st.checked={};save();closeModal();renderList();toast('اتمسحت العلامات');return;}
+    if(b.hasAttribute('data-clearplan')){
+      if(!confirm('تمسح خطة الأسبوع كلها؟'))return;
+      st.plan={};save();closeModal();render();toast('اتمسحت الخطة');return;
+    }
+  });
+  document.getElementById('sheet').addEventListener('input',function(e){
+    if(e.target.id!=='q')return;
+    var q=String(e.target.value||'').trim();
+    var items=document.querySelectorAll('#plist .pick');
+    for(var i=0;i<items.length;i++){
+      var t=items[i].textContent||'';
+      items[i].style.display=(!q||t.indexOf(q)>-1)?'':'none';
+    }
+  });
+  document.getElementById('sheet').addEventListener('input',function(e){
+    var pr=e.target.getAttribute&&e.target.getAttribute('data-price');
+    if(!pr)return;
+    var v=String(e.target.value||'').replace(/[^0-9]/g,'');
+    if(!st.prices)st.prices={};
+    if(v)st.prices[pr]=+v;else delete st.prices[pr];
+    persist();renderList();
+  });
+  document.getElementById('sheet').addEventListener('change',function(e){
+    if(e.target.id!=='impFile')return;
+    var f=e.target.files&&e.target.files[0];
+    if(f)importBackup(f);
+  });
+  document.getElementById('mb').addEventListener('click',function(e){if(e.target.id==='mb')closeModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+  document.getElementById('weekPill').addEventListener('click',function(){
+    if(!this.classList.contains('cta'))return;
+    var p=st.plan[sel]||{},slot=null;
+    Object.keys(SLOTS).forEach(function(s){if(!slot&&!p[s])slot=s;});
+    openPicker(slot||'f');
+  });
+  document.getElementById('shareImg').addEventListener('click',shareImage);
+  document.getElementById('setBtn').addEventListener('click',openSettings);
+  function accLabel(u){var el=document.getElementById('accTxt');if(el)el.textContent=u?'حسابي':'دخول';}
+  document.getElementById('accBtn').addEventListener('click',function(){
+    var u=null;try{u=MHAuth.user&&MHAuth.user();}catch(e){}
+    if(u){openSettings();return;}
+    try{MHAuth.open();}catch(e){toast('الدخول مش متاح دلوقتي');}
+  });
+
+  if(window.MHAuth){
+    try{
+      var sl2=document.createElement('div');sl2.style.display='none';document.body.appendChild(sl2);
+      MHAuth.init({appId:'sofra',getData:function(){return {v:1,plan:st.plan,custom:st.custom};},applyData:function(d){
+        if(!d||!d.plan)return;
+        st.plan=d.plan;st.custom=d.custom||[];
+        persist();render();
+      },container:sl2});
+      MHAuth.onChange(function(u){accLabel(u||(MHAuth.user&&MHAuth.user()));});
+      accLabel(MHAuth.user&&MHAuth.user());
+    }catch(e){}
+  }
+
+  render();
+  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+})();
+</script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{"release_date":"2026-12-04",
+  "name": "ميّه",
+  "short_name": "ميّه",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f6f9",
+  "theme_color": "#0369a1",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "description": "سجّل كوبايات الميّه اللي شربتها كل يوم. جميع الحقوق محفوظة للمؤلف",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 مصطفى هشام. جميع الحقوق محفوظة."
+}

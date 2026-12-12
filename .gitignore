@@ -1,0 +1,9 @@
+apps/laqta/chunks/match-*.json
+apps/laqta/chunks/rows-*.json
+apps/laqta/match-*.json
+apps/laqta/rows-*.json
+apps/laqta/dsc/*.json
+apps/laqta/dsc/*.json.gz
+apps/laqta/chunks/c-*.json
+.lq-stamp
+.lq-target

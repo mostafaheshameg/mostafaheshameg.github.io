@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة العزيمة</title>
+<meta name="description" content="عزومة واقفة؟ احسب كمية الرز واللحمة والعيش والمياه على عدد الضيوف بالظبط. من غير نت.">
+<meta name="theme-color" content="#b45309">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
+<meta property="og:title" content="حاسبة العزيمة">
+<meta property="og:description" content="كمية الأكل على عدد الضيوف، بالكيلو والرغيف والزجاجة.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--ink:#1b1512;--ink2:#6b5d52;--ink3:#9a8b7e;--line:#ece1d3;--accent:#b45309;--accent-soft:#fdf0e0;--pos:#0b7a52;--pos-soft:#e2f4ec;--r:18px;--tap:44px}
+@media (prefers-color-scheme:dark){:root{--bg:#12100e;--card:#1c1916;--ink:#f3ece4;--ink2:#c0b3a6;--ink3:#8d8074;--line:#2c2621;--accent:#f0a44a;--accent-soft:#2a2015;--pos:#3ddc9a;--pos-soft:#0f2b22}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",system-ui,Tahoma,Arial,sans-serif;line-height:1.6;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header.top{padding:calc(env(safe-area-inset-top) + 18px) 0 6px;display:flex;align-items:center;gap:10px}
+header.top .lg{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+h1{font-size:20px;margin:0;font-weight:800;flex:1;min-width:0}
+.optbtn{height:var(--tap);padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.lead{font-size:13.5px;color:var(--ink2);margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.card h2 small{font-size:12px;color:var(--ink3);font-weight:400}
+.stepper{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.stepper:last-of-type{border-bottom:0}
+.stepper .lb{flex:1;min-width:0;font-size:15px}
+.stepper .lb small{display:block;color:var(--ink3);font-size:12px;font-weight:400}
+.stepper button{width:var(--tap);height:var(--tap);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;font:inherit;font-size:22px;line-height:1;cursor:pointer;flex:none}
+.stepper button:active{background:var(--accent-soft)}
+.stepper .val{min-width:46px;text-align:center;font-size:18px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:var(--tap);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.tg{display:flex;align-items:center;gap:8px;min-height:var(--tap);border:1px solid var(--line);border-radius:14px;padding:0 12px;font-size:14px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.tg input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.tg.on{border-color:var(--accent);background:var(--accent-soft)}
+.total{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+.total b{font-size:26px;font-weight:800}
+.total span{font-size:13px;color:var(--ink2)}
+.list .ln{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.list .ln:last-child{border-bottom:0}
+.list .ln .n{flex:1;min-width:0;color:var(--ink2)}
+.list .ln .q{font-weight:800;white-space:nowrap}
+.list .ln .q small{font-weight:400;color:var(--ink3);font-size:12px;margin-inline-start:3px}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{min-height:var(--tap);border-radius:14px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 16px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.full{width:100%}
+.row .btn{flex:1}
+.note{font-size:12.5px;color:var(--ink3);margin:10px 0 0}
+.pin{display:block;width:100%;height:46px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit;box-sizing:border-box}
+.item{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.item:last-of-type{border-bottom:0}
+.item .op{flex:1;min-width:0;display:block;background:none;border:0;font:inherit;color:var(--ink);text-align:inherit;cursor:pointer;padding:11px 0;min-height:var(--tap)}
+.item .t{display:block;min-width:0}.item .t b{display:block;font-size:15px}.item .t small{color:var(--ink3);font-size:12.5px}
+.item .del{width:var(--tap);height:var(--tap);flex:none;background:none;border:0;color:var(--ink3);font-size:22px;line-height:1;cursor:pointer;border-radius:12px}
+.item .del:active{background:var(--accent-soft)}
+.empty{font-size:14px;color:var(--ink3);text-align:center;padding:18px 0}
+#sc{position:fixed;inset:0;background:rgba(15,10,6,.45);display:none;z-index:60;align-items:flex-end}
+#sc.on{display:flex}
+#sc .sheet{background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+#sc h3{margin:0 0 12px;font-size:17px}
+#sc label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 6px}
+#sc input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit}
+.toast{position:fixed;inset:auto 0 calc(84px + env(safe-area-inset-bottom)) 0;display:flex;justify-content:center;pointer-events:none;z-index:80}
+.toast>div{background:#241d18;color:#fff;font-size:14px;padding:10px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:auto}
+.toast button{background:none;border:0;color:#f0a44a;font:inherit;font-weight:700;margin-inline-start:10px;cursor:pointer}
+.site-foot{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;color:var(--ink3);font-size:12.5px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.site-foot>span{display:block;width:100%}
+.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:0 -8px;color:inherit;text-decoration:none;opacity:.85}
+@media(max-width:360px){.wrap{padding:0 10px}h1{font-size:18px}.toggles{grid-template-columns:1fr}}
+</style>
+<style>/* footer-fix */
+footer a,footer.site a,footer.site-foot a,.site-foot a{margin:0;padding:0 10px;min-height:44px;display:inline-flex;align-items:center}
+footer>*,footer.site>*,footer.site-foot>*,.site-foot>*{min-width:0}
+.mh-moreapps{flex:0 0 auto;white-space:nowrap}
+.mh-moreapps a{white-space:nowrap}
+@media (max-width:340px){footer,footer.site,footer.site-foot,.site-foot{font-size:10px;gap:3px 8px}}
+@media(max-width:360px){header.top .lg{display:none}header.top h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <span class="lg" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="32" cy="40" rx="18" ry="6.5" stroke="#b45309" stroke-width="5"/><path d="M16 36a16 6 0 0 1 32 0" fill="#b45309" opacity=".18"/><path d="M24 24v-6M32 23v-8M40 24v-6" stroke="#b45309" stroke-width="4.4" stroke-linecap="round"/></svg></span>
+  <h1>حاسبة العزيمة</h1>
+  <button class="optbtn" id="btnSaved" type="button">عزوماتي</button>
+</header>
+<p class="lead">قول عدد الضيوف ونوع الأكل، وطلّع كمية الرز واللحمة والعيش والمياه على المزاج.</p>
+
+<div class="card">
+  <h2>الضيوف <small id="guestSum">٠ فرد</small></h2>
+  <div class="stepper" data-g="m">
+    <div class="lb">رجالي <small>أكلة جامدة</small></div>
+    <button type="button" data-step="1" aria-label="أكتر">+</button>
+    <div class="val" id="vm">٠</div>
+    <button type="button" data-step="-1" aria-label="أقل">−</button>
+  </div>
+  <div class="stepper" data-g="w">
+    <div class="lb">ستات <small>أكلة متوسطة</small></div>
+    <button type="button" data-step="1" aria-label="أكتر">+</button>
+    <div class="val" id="vw">٠</div>
+    <button type="button" data-step="-1" aria-label="أقل">−</button>
+  </div>
+  <div class="stepper" data-g="k">
+    <div class="lb">أطفال <small>نص الكمية</small></div>
+    <button type="button" data-step="1" aria-label="أكتر">+</button>
+    <div class="val" id="vk">٠</div>
+    <button type="button" data-step="-1" aria-label="أقل">−</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>نوع الأكل</h2>
+  <div class="chips" id="meals">
+    <button type="button" class="chip on" data-meal="rice">أرز ولحمة</button>
+    <button type="button" class="chip" data-meal="fattah">فتة</button>
+    <button type="button" class="chip" data-meal="grill">مشويات</button>
+    <button type="button" class="chip" data-meal="chicken">فراخ</button>
+    <button type="button" class="chip" data-meal="fish">سمك</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>معاها إيه؟</h2>
+  <div class="toggles" id="extras">
+    <label class="tg on"><input type="checkbox" data-ex="salad" checked>سلطة وطحينة</label>
+    <label class="tg on"><input type="checkbox" data-ex="bread" checked>عيش</label>
+    <label class="tg on"><input type="checkbox" data-ex="water" checked>مياه</label>
+    <label class="tg on"><input type="checkbox" data-ex="sweet" checked>حلو</label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>الكمية المطلوبة <small id="mealName">أرز ولحمة</small></h2>
+  <div class="total"><b id="totQty">٠ فرد</b><span id="totLbl">لسه مفيش ضيوف</span></div>
+  <div class="list" id="out"></div>
+  <div class="row">
+    <button class="btn" id="btnShare" type="button">ابعت القايمة</button>
+    <button class="btn ghost" id="btnSave" type="button">احفظ العزومة</button>
+  </div>
+  <div id="costBox" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+    <div style="font-weight:800;font-size:15px;margin-bottom:8px">تكلفة تقديرية</div>
+    <div style="display:flex;gap:10px">
+      <label style="flex:1;font-size:12.5px;color:var(--ink3);font-weight:700">سعر كيلو الرز<input id="prRice" class="pin" inputmode="decimal" placeholder="ج.م"></label>
+      <label style="flex:1;font-size:12.5px;color:var(--ink3);font-weight:700"><span id="prLbl">سعر كيلو اللحمة</span><input id="prProt" class="pin" inputmode="decimal" placeholder="ج.م"></label>
+    </div>
+    <div id="costOut" class="note"></div>
+  </div>
+  <p class="note" id="noteTxt"></p>
+</div>
+
+<div class="card" id="bkpCard">
+  <h2>نسخة احتياطية</h2>
+  <p class="note" style="margin:0 0 12px">احفظ ضيوفك وأكلتك في ملف، وارجعها في أي وقت أو على موبايل تاني.</p>
+  <div class="row">
+    <button class="btn ghost" id="bkpSave" type="button">احفظ نسخة</button>
+    <button class="btn ghost" id="bkpRestore" type="button">رجّع نسخة</button>
+  </div>
+  <input id="bkpFile" type="file" accept="application/json,.json" style="display:none">
+</div>
+
+<footer class="site-foot">
+  <span>© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</span>
+  <a href="/terms.html" target="_blank" rel="noopener">الشروط والخصوصية</a>
+  <span>قد يعرض التطبيق إعلانات من طرف ثالث</span>
+<div class="mh-moreapps"><a href="https://mostafaheshameg.github.io/apps/">شوف باقي التطبيقات</a></div></footer>
+</div>
+
+<div id="sc"><div class="sheet" id="sh"></div></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="azima.v1";
+var st={g:{m:0,w:0,k:0},meal:"rice",ex:{salad:1,bread:1,water:1,sweet:1},saved:[],price:{}};
+var AR="٠١٢٣٤٥٦٧٨٩";
+function adg(v){return String(v).replace(/[0-9]/g,function(d){return AR.charAt(+d);});}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function fdate(iso){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));if(!m)return String(iso||"");return adg(+m[3])+" "+MON[(+m[2])-1]+" "+adg(m[1]);}
+function num(n,d){var m=Math.pow(10,d||0);return Math.round((+n||0)*m)/m;}
+function kg(g){var v=num(g/1000,2);return (v%1?v.toFixed(2).replace(/0$/,""):String(v));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
+  try{if(window.MHAuth)MHAuth.save();}catch(e){}}
+
+var MEALS={rice:{n:"أرز ولحمة",rice:1,prot:"لحمة",pg:250},fattah:{n:"فتة",rice:.8,prot:"لحمة",pg:220},grill:{n:"مشويات",rice:.55,prot:"لحمة",pg:330},chicken:{n:"فراخ",rice:.8,prot:"فراخ",pg:380},fish:{n:"سمك",rice:.8,prot:"سمك",pg:320}};
+var W={m:1,w:.75,k:.5},RICE_G=120;
+function pnum(v){var n=parseFloat(String(v==null?"":v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/٫/g,".").replace(/[^0-9.]/g,""));return isFinite(n)&&n>=0?n:NaN;}
+function money0(n){return adg(Math.round(n).toLocaleString("en-US")).replace(/,/g,"٬");}
+
+function calc(){
+  var g=st.g,tot=g.m+g.w+g.k,meal=MEALS[st.meal]||MEALS.rice;
+  var wsum=g.m*W.m+g.w*W.w+g.k*W.k;
+  var out=[];
+  if(tot>0){
+    var riceG=wsum*RICE_G*(meal.rice||1);
+    out.push({n:"رز (نيء)",q:kg(riceG),u:"كيلو"});
+    var protG=wsum*(meal.pg||250);
+    out.push({n:meal.prot,q:kg(protG),u:"كيلو"});
+    var gheeG=wsum*18;
+    out.push({n:"سمنة أو زيت",q:kg(gheeG),u:"كيلو"});
+    out.push({n:"بصل وبهارات",q:kg(wsum*40),u:"كيلو"});
+    if(st.ex.salad) out.push({n:"سلطة وطحينة",q:kg(wsum*110),u:"كيلو"});
+    if(st.ex.bread) out.push({n:"عيش",q:String(Math.ceil(wsum*3/5)*5),u:"رغيف"});
+    if(st.ex.water) out.push({n:"مياه",q:String(num(wsum*1+1,1)),u:"لتر"});
+    if(st.ex.sweet) out.push({n:"حلو",q:kg(wsum*100),u:"كيلو"});
+  }
+  var cost=null;
+  if(tot>0){var pr=+st.price.rice,pp=+st.price[meal.prot];
+    if(pr>0&&pp>0){var cr=wsum*RICE_G*(meal.rice||1)/1000*pr,cp=wsum*(meal.pg||250)/1000*pp;cost={rice:cr,prot:cp,sum:cr+cp};}}
+  return {tot:tot,wsum:wsum,meal:meal,out:out,cost:cost};
+}
+
+function render(){
+  document.getElementById("vm").textContent=adg(st.g.m);
+  document.getElementById("vw").textContent=adg(st.g.w);
+  document.getElementById("vk").textContent=adg(st.g.k);
+  var c=calc();
+  document.getElementById("guestSum").textContent=adg(c.tot)+" فرد";
+  document.getElementById("mealName").textContent=c.meal.n;
+  document.getElementById("totQty").textContent=c.tot?adg(c.tot)+" فرد":"٠ فرد";
+  document.getElementById("totLbl").textContent=c.tot?("لـ "+c.meal.n):"لسه مفيش ضيوف";
+  var out=document.getElementById("out");
+  if(!c.out.length){out.innerHTML='<div class="empty">زوّد عدد الضيوف فوق وهتلاقي الكمية هنا.</div>';}
+  else{
+    out.innerHTML=c.out.map(function(r){
+      return '<div class="ln"><span class="n">'+esc(r.n)+'</span><span class="q">'+adg(r.q)+' <small>'+esc(r.u)+'</small></span></div>';
+    }).join("");
+  }
+  document.getElementById("noteTxt").textContent="الأرقام تقديرية للفرد الراجل: حوالي "+adg(c.meal.pg)+" جم "+c.meal.prot+" و"+adg(Math.round(RICE_G*(c.meal.rice||1)))+" جم رز للفرد في "+c.meal.n+". الستات "+adg(Math.round(W.w*100))+"٪ والعيال "+adg(Math.round(W.k*100))+"٪ منه. زوّد شوية لو الأكل بيخلص بسرعة.";
+  document.getElementById("prLbl").textContent="سعر كيلو ال"+c.meal.prot;
+  var pi=document.getElementById("prRice"),pq=document.getElementById("prProt");
+  if(document.activeElement!==pi)pi.value=st.price.rice>0?adg(st.price.rice):"";
+  if(document.activeElement!==pq)pq.value=st.price[c.meal.prot]>0?adg(st.price[c.meal.prot]):"";
+  var co=document.getElementById("costOut");
+  if(c.cost)co.innerHTML='حوالي <b><bdi>'+money0(c.cost.sum)+' ج.م</bdi></b> للرز و'+esc(c.meal.prot)+' بس (رز <bdi>'+money0(c.cost.rice)+'</bdi> + '+esc(c.meal.prot)+' <bdi>'+money0(c.cost.prot)+'</bdi>). مش شاملة باقي الأصناف.<br>يعني حوالي <b><bdi>'+money0(c.cost.sum/c.tot)+' ج.م</bdi></b> للفرد.';
+  else co.textContent=c.tot?"اكتب سعر كيلو الرز وسعر كيلو ال"+c.meal.prot+" وهتظهر التكلفة. الأسعار بتتحفظ على جهازك.":"";
+  var ms=document.getElementById("meals").querySelectorAll("[data-meal]");
+  for(var i=0;i<ms.length;i++) ms[i].classList.toggle("on",ms[i].getAttribute("data-meal")===st.meal);
+  var ex=document.getElementById("extras").querySelectorAll("[data-ex]");
+  for(var j=0;j<ex.length;j++){
+    ex[j].checked=!!st.ex[ex[j].getAttribute("data-ex")];
+    ex[j].parentNode.classList.toggle("on",!!st.ex[ex[j].getAttribute("data-ex")]);
+  }
+}
+
+function summary(){
+  var c=calc();
+  var lines=["عزومة لـ "+adg(c.tot)+" فرد · "+c.meal.n];
+  c.out.forEach(function(r){lines.push("• "+r.n+": "+adg(r.q)+" "+r.u);});
+  if(c.cost)lines.push("تكلفة تقديرية للرز و"+c.meal.prot+": حوالي "+money0(c.cost.sum)+" ج.م، يعني حوالي "+money0(c.cost.sum/c.tot)+" ج.م للفرد");
+  return lines.join("\n");
+}
+
+function bkpDate(){var d=new Date(),z=function(n){return ("0"+n).slice(-2);};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());}
+function bkpSave(){var blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="azima-backup-"+bkpDate()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);if(!document.getElementById("sc").classList.contains("on"))toast("النسخة نزلت");}
+function bkpRow(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+k+'</span><b>'+v+'</b></div>';}
+function bkpCheck(o){
+  if(!o||typeof o!=="object"||Array.isArray(o))return {ok:false,msg:"الملف ده مش نسخة من حاسبة العزيمة"};
+  var g=o.g;
+  if(!g||typeof g!=="object"||Array.isArray(g))return {ok:false,msg:"الملف ده مش نسخة من حاسبة العزيمة"};
+  var bad=false;
+  ["m","w","k"].forEach(function(k){if(g[k]!==undefined&&typeof g[k]!=="number")bad=true;});
+  if(o.saved!==undefined&&!Array.isArray(o.saved))bad=true;
+  if(bad)return {ok:false,msg:"في بيانات ناقصة أو مش مظبوطة في الملف"};
+  var m=+g.m||0,w=+g.w||0,kd=+g.k||0;
+  var rows=bkpRow("رجالة",adg(m))+bkpRow("ستات",adg(w))+bkpRow("عيال",adg(kd))+bkpRow("إجمالي الضيوف",adg(m+w+kd));
+  rows+=bkpRow("الأكلة",esc((MEALS[o.meal]||MEALS.rice).n));
+  rows+=bkpRow("عزومات محفوظة",adg(Array.isArray(o.saved)?o.saved.length:0));
+  return {ok:true,rows:rows};
+}
+function bkpToast(t,act,fn){var e=document.createElement("div");e.className="toast";e.innerHTML='<div>'+esc(t)+' <button type="button">'+esc(act)+'</button></div>';document.body.appendChild(e);e.querySelector("button").addEventListener("click",function(){e.remove();fn&&fn();});setTimeout(function(){e.remove();},4500);}
+function cleanPrice(p){var r={};if(p&&typeof p==="object"&&!Array.isArray(p))["rice","لحمة","فراخ","سمك"].forEach(function(k){var v=+p[k];if(v>0&&isFinite(v))r[k]=v;});return r;}
+function bkpApply(o){
+  var snap=JSON.stringify(st);
+  st={g:{m:+o.g.m||0,w:+o.g.w||0,k:+o.g.k||0},meal:(typeof o.meal==="string"&&MEALS[o.meal])?o.meal:"rice",ex:{salad:0,bread:0,water:0,sweet:0},saved:Array.isArray(o.saved)?o.saved:[],price:cleanPrice(o.price)};
+  if(o.ex&&typeof o.ex==="object")for(var k in st.ex)st.ex[k]=o.ex[k]?1:0;
+  save();render();closeSheet();
+  bkpToast("النسخة رجعت","تراجع",function(){st=JSON.parse(snap);save();render();});
+}
+function bkpAsk(o){
+  var c=bkpCheck(o);if(!c.ok){toast(c.msg);return;}
+  window.__bkpO=o;
+  document.querySelectorAll(".toast").forEach(function(e){e.remove();});
+  openSheet('<h3>استرجاع نسخة</h3><div style="margin:6px 0">'+c.rows+'</div><p class="note">اللي في التطبيق هيتستبدل باللي في الملف، وتقدر ترجعه بالتراجع بعدين.</p><div class="row"><button class="btn" id="bkpOk" type="button">استبدل</button><button class="btn ghost" id="bkpNo" type="button">إلغاء</button></div>');
+}
+function bkpRestore(file){
+  var rd=new FileReader();
+  rd.onload=function(){var o;try{o=JSON.parse(rd.result);}catch(e){toast("الملف تالف أو مش نسخة احتياطية، مش قادر أقراه");return;}bkpAsk(o);};
+  rd.onerror=function(){toast("مش قادر أقرا الملف");};
+  rd.readAsText(file);
+}
+document.addEventListener("input",function(e){
+  var t=e.target;if(!t||(t.id!=="prRice"&&t.id!=="prProt"))return;
+  var k=t.id==="prRice"?"rice":(MEALS[st.meal]||MEALS.rice).prot,v=pnum(t.value);
+  if(isNaN(v)||v<=0)delete st.price[k];else st.price[k]=v;
+  save();render();
+});
+document.addEventListener("click",function(e){
+  if(e.target.closest("#bkpSave")){bkpSave();return;}
+  if(e.target.closest("#bkpRestore")){var f=document.getElementById("bkpFile");if(f)f.click();return;}
+  if(e.target.closest("#bkpOk")){if(window.__bkpO)bkpApply(window.__bkpO);return;}
+  if(e.target.closest("#bkpNo")){closeSheet();return;}
+});
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="bkpFile"){var f=e.target.files&&e.target.files[0];if(f)bkpRestore(f);e.target.value="";}
+});
+function toast(t){
+  var e=document.createElement("div");e.className="toast";
+  e.innerHTML="<div>"+esc(t)+"</div>";document.body.appendChild(e);
+  setTimeout(function(){e.remove();},2100);
+}
+
+function openSheet(html){document.getElementById("sh").innerHTML=html;document.getElementById("sc").classList.add("on");}
+function closeSheet(){document.getElementById("sc").classList.remove("on");}
+
+function savedList(){
+  var h='<h3>عزوماتي</h3>';
+  if(!st.saved.length){h+='<div class="empty">لسه محفظتش عزومة. ظبّط الأرقام واضغط «احفظ العزومة».</div>';}
+  else{
+    h+=st.saved.slice().reverse().map(function(s){
+      return '<div class="item"><button type="button" class="op" data-open="'+s.id+'"><span class="t"><b>'+esc(s.name||"عزومة")+'</b><small>'+adg(s.tot)+' فرد · '+esc((MEALS[s.meal]||MEALS.rice).n)+' · '+esc(fdate(s.d))+'</small></span></button><button type="button" class="del" data-del="'+s.id+'" aria-label="امسح العزومة">×</button></div>';
+    }).join("");
+  }
+  h+='<div class="row"><button class="btn ghost full" type="button" id="shClose">قفل</button></div>';
+  openSheet(h);
+  document.getElementById("shClose").onclick=closeSheet;
+}
+
+function saveName(){
+  var c=calc();
+  if(!c.tot){toast("حدّد عدد الضيوف الأول");return;}
+  openSheet('<h3>اسم العزومة</h3><label>اسم أو مناسبة (اختياري)</label><input id="nmIn" maxlength="40" placeholder="مثلا: غدا الجمعة"><div class="row"><button class="btn" type="button" id="nmOk">احفظ</button><button class="btn ghost" type="button" id="nmNo">لأ</button></div>');
+  var inp=document.getElementById("nmIn");setTimeout(function(){inp.focus();},80);
+  document.getElementById("nmNo").onclick=closeSheet;
+  document.getElementById("nmOk").onclick=function(){
+    var c2=calc(),n=inp.value.trim().slice(0,40);
+    st.saved.push({id:uid(),name:n,d:today(),tot:c2.tot,meal:st.meal,g:{m:st.g.m,w:st.g.w,k:st.g.k},ex:{salad:st.ex.salad?1:0,bread:st.ex.bread?1:0,water:st.ex.water?1:0,sweet:st.ex.sweet?1:0}});
+    if(st.saved.length>40) st.saved=st.saved.slice(-40);
+    save();closeSheet();toast("اتحفظت");
+  };
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target,x;
+  if((x=t.closest("[data-step]"))){
+    var wrap=x.closest("[data-g]"),g=wrap.getAttribute("data-g"),d=parseInt(x.getAttribute("data-step"),10);
+    st.g[g]=Math.max(0,Math.min(200,(st.g[g]||0)+d));save();render();return;
+  }
+  if((x=t.closest("[data-meal]"))){st.meal=x.getAttribute("data-meal");save();render();return;}
+  if(t.id==="btnSaved"){savedList();return;}
+  if(t.id==="btnSave"){saveName();return;}
+  if(t.id==="btnShare"){
+    var c=calc();
+    if(!c.tot){toast("حدّد عدد الضيوف الأول");return;}
+    var tx=summary();
+    if(navigator.share){navigator.share({text:tx}).catch(function(){});}
+    else window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");
+    return;
+  }
+  if(t.id==="sc"){closeSheet();return;}
+  if((x=t.closest("[data-del]"))){
+    var id=x.getAttribute("data-del");
+    st.saved=st.saved.filter(function(s){return s.id!==id;});save();savedList();return;
+  }
+  if((x=t.closest("[data-open]"))){
+    var s=st.saved.filter(function(z){return z.id===x.getAttribute("data-open");})[0];
+    if(!s)return;
+    st.g={m:s.g.m||0,w:s.g.w||0,k:s.g.k||0};st.meal=s.meal||"rice";
+    st.ex={salad:s.ex&&s.ex.salad?1:0,bread:s.ex&&s.ex.bread?1:0,water:s.ex&&s.ex.water?1:0,sweet:s.ex&&s.ex.sweet?1:0};
+    save();render();closeSheet();toast("اتفتحت: "+(s.name||"عزومة"));return;
+  }
+});
+document.getElementById("extras").addEventListener("change",function(e){
+  var k=e.target.getAttribute("data-ex");if(!k)return;
+  st.ex[k]=e.target.checked?1:0;save();render();
+});
+
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object"){applyData(o);return;}}
+  }catch(e){}
+  st.g={m:8,w:4,k:3};
+  render();
+}
+function applyData(o){
+  if(!o||typeof o!=="object")return;
+  if(o.g) st.g={m:Math.max(0,+o.g.m||0),w:Math.max(0,+o.g.w||0),k:Math.max(0,+o.g.k||0)};
+  if(o.meal&&MEALS[o.meal]) st.meal=o.meal;
+  if(o.ex) st.ex={salad:o.ex.salad?1:0,bread:o.ex.bread?1:0,water:o.ex.water?1:0,sweet:o.ex.sweet?1:0};
+  if(Array.isArray(o.saved)) st.saved=o.saved.slice(-40);
+  if(o.price!==undefined) st.price=cleanPrice(o.price);
+  render();
+}
+
+window.addEventListener("online",function(){try{if(window.MHAuth)MHAuth.save();}catch(e){}});
+
+load();
+render();
+window.__azima={applyData:applyData,getData:function(){return st;}};
+if(window.MHAuth){
+  try{
+    var slot=document.createElement("div");slot.style.display="none";document.body.appendChild(slot);
+    MHAuth.init({appId:"azima",getData:function(){return {g:st.g,meal:st.meal,ex:st.ex,saved:st.saved};},applyData:applyData,container:slot});
+  }catch(e){}
+}
+})();
+</script>
+<script src="/auth.js?v=13"></script>
+<script src="/mh-admin.js?v=2"></script>
+<script src="/mh-notify.js?v=4" defer></script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script><script src="../mh-ads.js" defer></script>
+<script src="/mh-digits.js?v=25" defer></script>
+
+<script src="/mh-share.js?v=3" defer></script>
+<script>
+(function(){
+  try{
+    var KEY='inst.v1:'+location.pathname;
+    if(localStorage.getItem(KEY))return;
+    if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return;
+    if(window.navigator.standalone)return;
+    var evt=null,bar=null,done=false,timer=null,hx=0,hy=0;
+    function lum(c){var m=(c||'').match(/[\d.]+/g);if(!m||m.length<3)return 1;return (0.299*+m[0]+0.587*+m[1]+0.114*+m[2])/255;}
+    function clear(){if(timer){clearInterval(timer);timer=null;}}
+    function remove(flag){
+      if(flag){try{localStorage.setItem(KEY,'1');}catch(e){}}
+      done=true;clear();
+      if(bar&&bar.parentNode)bar.parentNode.removeChild(bar);
+      bar=null;
+    }
+    function covered(){
+      var e=document.elementFromPoint(Math.round(window.innerWidth/2),22);
+      var n=e,g=0;
+      while(n&&n!==document.documentElement&&g++<8){
+        var cs=getComputedStyle(n);
+        if(cs.position==='fixed'&&(+cs.zIndex||0)>=30&&n.getBoundingClientRect().height>window.innerHeight*0.4)return true;
+        n=n.parentElement;
+      }
+      return false;
+    }
+    function visible(){
+      if(!bar||!bar.parentNode)return false;
+      var r=bar.getBoundingClientRect();
+      if(r.width<40||r.height<20||r.top<0||r.top>window.innerHeight)return false;
+      var e=document.elementFromPoint(Math.round(r.left+r.width/2),Math.round(r.top+r.height/2));
+      return !!e&&(e===bar||bar.contains(e));
+    }
+    function host(){
+      var b=document.body,cs=getComputedStyle(b);
+      if(cs.display.indexOf('flex')===0&&cs.flexDirection.indexOf('row')===0){
+        var c=b.firstElementChild;
+        while(c&&(c.tagName==='SCRIPT'||c.tagName==='STYLE'))c=c.nextElementSibling;
+        if(c){var cp=getComputedStyle(c).position;if(cp!=='fixed'&&cp!=='absolute')return c;}
+      }
+      return b;
+    }
+    function set(el,css){el.style.cssText=css;}
+    function avoid(){
+      if(!bar||!bar.parentNode)return;
+      bar.style.marginTop='8px';
+      var r=bar.getBoundingClientRect(),maxB=0,vh=window.innerHeight;
+      var all=document.getElementsByTagName('*');
+      for(var i=0;i<all.length;i++){
+        var el=all[i];
+        if(el===bar||bar.contains(el))continue;
+        var cs=getComputedStyle(el),ps=cs.position;
+        if(ps!=='fixed'&&ps!=='absolute')continue;
+        if(cs.pointerEvents==='none'||cs.visibility==='hidden'||+cs.opacity===0)continue;
+        var q=el.getBoundingClientRect();
+        if(q.width<2||q.height<2)continue;
+        if(q.height>vh*0.4||q.bottom>vh*0.5)continue;
+        if(q.bottom<=0||q.top>=r.bottom)continue;
+        if(q.right<=r.left||q.left>=r.right)continue;
+        if(q.bottom>maxB)maxB=q.bottom;
+      }
+      if(maxB>0){var d=Math.ceil(maxB+8-r.top);if(d>0)bar.style.marginTop=(8+d)+'px';}
+    }
+    function blocked(){
+      var x=hx,y=hy;
+      if(bar&&bar.style.display!=='none'){
+        var r=bar.getBoundingClientRect();
+        if(r.width>2&&r.height>2){x=Math.round(r.left+r.width/2);y=Math.round(r.top+r.height/2);hx=x;hy=y;}
+      }
+      if(!x)return false;
+      var e=document.elementFromPoint(x,y);
+      if(!e)return false;
+      if(bar&&(e===bar||bar.contains(e)))return false;
+      var n=e,g=0;
+      while(n&&n!==document.documentElement&&g++<12){
+        var cs=getComputedStyle(n);
+        if(cs.position==='fixed'&&n.getBoundingClientRect().height>window.innerHeight*0.4)return true;
+        n=n.parentElement;
+      }
+      return false;
+    }
+    function make(){
+      var dark=lum(getComputedStyle(document.body).backgroundColor)<0.5;
+      var d=document.createElement('div');
+      d.id='instbar';d.setAttribute('dir','rtl');
+      set(d,'display:flex;align-items:center;gap:8px;margin:6px 10px;padding:6px 10px;border-radius:12px;'+
+        'box-sizing:border-box;max-width:calc(100% - 20px);flex:0 0 auto;align-self:stretch;width:auto;min-width:0;height:auto;'+
+        'position:relative;z-index:2;font-family:inherit;font-weight:500;font-size:12px;line-height:1.45;'+
+        (dark?'background:var(--card,var(--paper,#232a44));color:var(--ink,#eef1ff);border:1px solid var(--line,#3a4368);':'background:var(--card,var(--paper,#f2f6f5));color:var(--ink,#1d3b33);border:1px solid var(--line,#d5e4df);'));
+      var t=document.createElement('span');
+      set(t,'flex:1;min-width:0;text-align:right;font-family:inherit;font-weight:500;font-size:12px;line-height:1.45;');
+      t.textContent='ثبّت التطبيق، يفتح من غير نت';
+      var go=document.createElement('button');
+      go.type='button';go.textContent='ثبّت';
+      set(go,'flex:0 0 auto;border:0;border-radius:10px;padding:5px 12px;cursor:pointer;background:var(--accent,var(--acc,var(--green,#0e8f74)));color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1.4;');
+      var x=document.createElement('button');
+      x.type='button';x.setAttribute('aria-label','إغلاق');x.textContent='✕';
+      set(x,'flex:0 0 auto;border:0;background:transparent;cursor:pointer;padding:4px 2px;font-family:inherit;font-weight:400;font-size:15px;line-height:1;'+(dark?'color:#aab3d6;':'color:#5d6f6a;'));
+      d.appendChild(t);d.appendChild(go);d.appendChild(x);
+      go.onclick=function(){
+        try{
+          evt.prompt();
+          var p=evt.userChoice;
+          if(p&&p.then)p.then(function(){remove(true);});else remove(true);
+        }catch(e){remove(true);}
+      };
+      x.onclick=function(){remove(true);};
+      return d;
+    }
+    function show(){
+      if(done||bar)return;
+      bar=make();
+      var h=host();
+      h.insertBefore(bar,h.firstChild);
+      avoid();setTimeout(avoid,400);
+    }
+    function tick(){
+      if(done)return clear();
+      if(!bar){if(!covered())show();return;}
+      if(blocked()){if(bar.style.display!=='none')bar.style.display='none';return;}
+      if(bar.style.display==='none'){bar.style.display='';avoid();}
+      if(visible()){try{localStorage.setItem(KEY,'1');}catch(e){}clear();}
+    }
+    function start(){
+      if(done||timer)return;
+      tick();
+      timer=setInterval(tick,700);
+      setTimeout(function(){if(timer&&bar&&!visible())remove(false);},180000);
+    }
+    window.addEventListener('resize',function(){if(bar)avoid();});
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();evt=e;setTimeout(start,4000);});
+    window.addEventListener('appinstalled',function(){remove(true);});
+  }catch(e){}
+})();
+</script>
+<script src="/mh-tools.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- © ٢٠٢٦ Mostafa Hesham, all rights reserved -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© ٢٠٢٦ Mostafa Hesham, all rights reserved">
+<meta name="theme-color" content="#107c41">
+<meta name="description" content="الماكسل — مكتبة دوال إكسل بالعربي: شرح الاستخدام والمكونات وطريقة الكتابة لكل دالة، مع تمارين وامتحان لكل قسم.">
+<meta property="og:title" content="الماكسل — مكتبة دوال إكسل">
+<meta property="og:description" content="شرح كل دوال إكسل بالعربي مع تمارين تفاعلية وامتحان لكل قسم.">
+<title>الماكسل — مكتبة دوال إكسل</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+
+:root{--green:#107c41;--green2:#0c5c30;--mint:#e7f4ec;--ink:#1b2b22;--ink2:#5a6b60;--line:#d5e2d9;--bg:#f4f7f4;--card:#fff;--accent:#ffb020;--danger:#c42b1c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:0 12px 90px}
+header.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header.top img{width:34px;height:34px;border-radius:8px}
+header.top h1{font-size:16px;flex:1;min-width:0;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.auth-btn{background:#fff;color:var(--green2);border:0;border-radius:10px;padding:6px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.auth-btn.ghost{background:#ffffff22;color:#fff;border:1px solid #ffffff55}
+.hero{background:linear-gradient(160deg,#107c41,#0a4d27);color:#fff;border-radius:0 0 22px 22px;padding:22px 18px 26px;text-align:center}
+.hero h2{font-size:21px;margin-bottom:6px}
+.hero p{font-size:14px;opacity:.9;line-height:1.7}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 1px 3px rgba(16,60,35,.06)}
+.card h3{font-size:16px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--ink2);line-height:1.8}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:13px;cursor:pointer;margin-top:10px;text-align:center}
+.btn.g{background:var(--mint);color:var(--green2)}
+.btn.warn{background:var(--danger)}
+.btn[disabled]{opacity:.5}
+.entry{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 14px;margin-top:10px;cursor:pointer;box-shadow:0 1px 3px rgba(16,60,35,.06)}.entry .eicon{width:44px;height:44px;border-radius:14px;background:var(--mint);color:var(--green2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}.entry h4{font-size:15px;margin-bottom:2px}.entry .st{margin-inline-start:auto;color:var(--green2);font-weight:800;font-size:18px}.entry.lock{opacity:.55;cursor:default}.pbar{height:8px;background:var(--mint);border-radius:8px;margin-top:8px;overflow:hidden}.pbar>div{height:100%;background:var(--green);border-radius:8px}.lesson{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;cursor:pointer}
+.lesson .num{width:38px;height:38px;border-radius:50%;background:var(--mint);color:var(--green2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.lesson.done .num{background:var(--green);color:#fff}
+.lesson h4{font-size:15px}
+.lesson .lv{font-size:11px;color:var(--ink2)}
+.lesson .st{margin-inline-start:auto;font-size:18px}
+.points{padding-inline-start:18px;font-size:14px;line-height:2;color:var(--ink)}
+.points b{color:var(--green2)}
+.taskbox{background:var(--mint);border:1px dashed var(--green);border-radius:12px;padding:10px;margin-top:10px;font-size:14px;line-height:1.9}
+.fbar{display:flex;gap:6px;align-items:center;margin-top:10px;direction:ltr}
+.fbar .addr{width:44px;text-align:center;font-weight:800;color:var(--green2);background:var(--mint);border:1px solid var(--line);border-radius:8px;padding:9px 0;font-size:13px;flex:none}
+.fbar input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:15px/1 Consolas,monospace;direction:ltr;text-align:left;min-width:0}
+.gridwrap{overflow-x:auto;margin-top:8px;direction:ltr;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.grid{border-collapse:collapse;table-layout:fixed}
+table.grid th{background:#f0f4f1;color:#5a6b60;font-size:11px;font-weight:700;border:1px solid var(--line);width:52px;min-width:52px;height:24px}
+table.grid th.rn{width:28px;min-width:28px}
+table.grid td{border:1px solid var(--line);height:34px;font-size:13px;padding:0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:cell;background:#fff}
+table.grid td.n{text-align:right}
+.gh{font-size:11.5px;color:var(--ink2,#5a6b60);margin:4px 2px 0}
+table.grid td.sel{outline:2px solid var(--green);outline-offset:-2px;background:#f3faf5}
+table.grid td.fx{color:var(--green2);font-weight:600}
+table.grid td.given{background:#eef3ef;cursor:not-allowed}
+.lt{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.feedback{border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.8;display:none}
+.feedback.ok{display:block;background:#e5f6ec;border:1px solid #8fd6aa;color:#14532d}
+.feedback.bad{display:block;background:#fdeceb;border:1px solid #f2b8b2;color:#7a1d12}
+.row2{display:flex;gap:8px}.row2 .btn{margin-top:8px}
+footer.site-foot{position:fixed;bottom:0;left:0;right:0;background:#0d3520;color:#cfe6d8;font-size:11px;display:flex;justify-content:center;gap:14px;padding:8px;z-index:30}
+footer.site-foot a{color:#9fd4b4;text-decoration:none}
+.back{background:none;border:0;color:#fff;font:inherit;font-size:18px;cursor:pointer}
+.lesson .num.fni{background:var(--mint);color:var(--green2);font-weight:800;font-size:18px}.lvh{display:flex;justify-content:space-between;margin:18px 4px 0;font-weight:800;color:var(--green2);font-size:14px}.lesson.exam{border-style:dashed}.lesson.lock{opacity:.55;cursor:default}.qopt{display:block;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px;margin-top:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.qopt.on{border-color:var(--green);background:var(--mint)}.cin{display:block;width:100%;margin-top:10px;padding:11px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:16px}.chip{display:inline-block;background:var(--mint);color:var(--green2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
+.kbd{direction:ltr;display:inline-block;background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:12px Consolas,monospace}
+
+</style>
+</head>
+<body>
+<header class="top">
+<button class="back" id="back" style="display:none">→</button>
+<img src="icon.svg" alt="الماكسل">
+<h1 id="ttl">الماكسل</h1>
+</header>
+<div class="wrap" id="app"><div class="card"><h2>الماكسل — مكتبة دوال إكسل</h2><p>شرح كل دوال إكسل بالعربي: الاستخدام والمكونات وطريقة الكتابة، مع تمارين تفاعلية وامتحان لكل قسم.</p><noscript><p>الصفحة محتاجة تفعيل JavaScript.</p></noscript></div></div>
+<footer class="site-foot"><span dir="ltr">© ٢٠٢٦ Mostafa Hesham, all rights reserved</span></footer>
+<script>window.MAXL_STANDALONE=1;</script>
+<script src="fx.js"></script>
+<script src="fx_fin.js"></script>
+<script src="fx_eng.js"></script>
+<script src="fx_math.js"></script>
+<script src="fx_stat.js"></script>
+<script src="fx_misc.js"></script>
+<script src="maxl.js"></script>
+</body>
+</html>

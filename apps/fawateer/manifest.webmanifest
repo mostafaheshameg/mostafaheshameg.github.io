@@ -1,0 +1,23 @@
+{"release_date":"2026-12-06",
+  "name": "فواتير — فواتير البيت وميعادها",
+  "short_name": "فواتير",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f1",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "description": "فواتير البيت المتكررة: ميعادها، اللي اتدفع، إجمالي الشهر، وفحص فاتورة الكهربا أو الميه من قراية العداد.",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved"
+}

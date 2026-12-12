@@ -1,0 +1,20 @@
+{"release_date":"2026-12-03",
+  "name": "سعر الكيلو",
+  "short_name": "سعر الكيلو",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#334155",
+  "description": "قارن بين عبوتين أو تلاتة من نفس الحاجة واعرف أنهي أرخص بالكيلو أو باللتر أو بالقطعة. حساب بس، من غير نت.",
+  "author": "Mostafa Hesham",
+  "copyright": "© 2026 Mostafa Hesham, all rights reserved",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

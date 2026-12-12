@@ -1,0 +1,15 @@
+Copyright (c) 2026 Mostafa Hesham. All rights reserved.
+
+This repository and everything published from it - the pages, the applications,
+their code, design, text and images - are the property of Mostafa Hesham.
+
+No permission is granted to copy, modify, redistribute, sublicense or use any
+part of it, in whole or in part, without prior written permission from the
+copyright holder. Viewing the published pages in a browser is permitted.
+
+Third-party components keep their own licenses:
+- Firebase JS SDK (Apache License 2.0), loaded from gstatic.com by the sign-in module.
+- Quran text, translations and recitations used by the Quran app are provided by
+  their respective sources under their own terms.
+
+Contact: mostafaheshameg@gmail.com
