@@ -132,6 +132,30 @@ const READ_WALK = `(() => {
   };
 })()`;
 
+/* devices first, then what sits under or around them. «تلفزيون» answered with seven TV units
+ * and no screen, and «ايفون» with a folio case, because the engine counts any title holding the
+ * type word as a device. This reads the top of the grid and the line that splits the blocks. */
+const READ_ORDER = `(() => {
+  const g = document.getElementById('grid');
+  const kids = [...g.children];
+  const sep = g.querySelector('.accsep');
+  const cards = kids.filter(k => k.classList.contains('card'));
+  /* only the cards above the line are the device block: the first accessory after it is the
+     line doing its job, not a failure */
+  const before = [];
+  for (const k of kids) {
+    if (k === sep) break;
+    if (k.classList.contains('card')) before.push(((k.querySelector('.nm') || k).textContent || '').replace(/\\s+/g,' ').trim().slice(0, 60));
+  }
+  return {
+    cards: cards.length,
+    sepAt: sep ? kids.indexOf(sep) : -1,
+    first: before.slice(0, 6),
+    top: cards.slice(0, 3).map(k => ((k.querySelector('.nm') || k).textContent || '').replace(/\\s+/g,' ').trim().slice(0, 50))
+  };
+})()`;
+const ACCESSORY_TITLE = /(جراب|كفر|ستاند|شاحن|كابل|حامل|وحده|وحدات|ترابيزه|طاوله|رفوف|دولاب|هيدفون|سماعه|باور بانك|protector|kickstand|folio|tv unit|tv stand|charger|cable|holder|stand|case|cover|mount)/i;
+
 function counterNum(t) {
   const ar = '٠١٢٣٤٥٦٧٨٩';
   let d = '';
@@ -190,6 +214,40 @@ async function readScreen(cdp, handle, totalRef) {
   const ready = hasNum && (counterNum(st.counter) >= need || st.empty) && queryAnswered && steady;
   if (ready && !handle.settledAt) handle.settledAt = Date.now();
   return !!(handle.settledAt && Date.now() - handle.settledAt > 900);   // hold still before reading
+}
+
+async function orderCheck(cdp) {
+  const out = [];
+  for (const q of ['ايفون', 'تلفزيون']) {
+    const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+    const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+    const errs = [];
+    const prev = cdp.onEvent;
+    cdp.onEvent = (m) => {
+      prev(m);
+      if (m.sessionId !== sessionId) return;
+      if (m.method === 'Runtime.exceptionThrown') errs.push('exception');
+      if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errs.push('console.error');
+    };
+    await cdp.send('Runtime.enable', {}, sessionId);
+    await cdp.send('Page.enable', {}, sessionId);
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?q=' + encodeURIComponent(q) }, sessionId);
+    const read = async () => {
+      const r = await cdp.send('Runtime.evaluate', { expression: READ_ORDER, returnByValue: true }, sessionId);
+      return (r.result && r.result.value) || { cards: 0, sepAt: -1, first: [] };
+    };
+    let last = null, still = 0, st = null;
+    for (let i = 0; i < 45; i++) {
+      await sleep(400);
+      st = await read();
+      const key = st.cards + '|' + st.sepAt + '|' + st.first.join(',');
+      if (key === last) { if (++still >= 3) break; } else { last = key; still = 0; }
+    }
+    try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+    cdp.onEvent = prev;
+    out.push({ q, states: st ? [st] : [], errs });
+  }
+  return out;
 }
 
 async function walkCheck(cdp) {
@@ -299,6 +357,18 @@ async function walkCheck(cdp) {
       if (!r.settled) abort(sc.name + ' never finished rendering');
       try { await cdp.send('Target.closeTarget', { targetId: h.targetId }); } catch (e) {}
     }
+    /* the order: devices on top for the two queries that exposed it */
+    const ord = await orderCheck(cdp);
+    for (const r of ord) {
+      if (!r.states.length) { abort(r.q + ' — the order screen never settled'); continue; }
+      const st = r.states[r.states.length - 1];
+      console.log('  ' + r.q + ' الترتيب: ' + st.cards + ' كارت · الفاصل عند ' + st.sepAt + ' · الأجهزة: ' + JSON.stringify(st.first.slice(0,3)));
+      if (!(st.sepAt > 0)) abort(r.q + ' — no «إكسسوارات وأغطية» line after the devices (sepAt=' + st.sepAt + ')');
+      const bad = st.first.filter(t => ACCESSORY_TITLE.test(t));
+      if (bad.length) abort(r.q + ' — an accessory is in the first cards: «' + bad[0] + '»');
+      if (r.errs.length) abort(r.q + ' — ' + r.errs[0]);
+    }
+
     /* the walk: five presses on «ايفون», judging the line and the button after every one */
     const w = await walkCheck(cdp);
     if (w.errs.length) abort('ايفون عرض المزيد — ' + w.errs[0]);
