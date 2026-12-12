@@ -127,7 +127,8 @@ const READ_WALK = `(() => {
   return {
     counter: gc ? gc.textContent.replace(/\\s+/g,' ').trim() : '',
     cards: document.querySelectorAll('#grid .card').length,
-    btn: vis
+    btn: vis,
+    sep: !!document.querySelector('#grid .accsep')
   };
 })()`;
 
@@ -304,6 +305,9 @@ async function walkCheck(cdp) {
     if (!w.states.length) abort('ايفون عرض المزيد — the page never settled');
     const last = w.states[w.states.length - 1];
     if (!(last.cards >= 40)) abort('ايفون عرض المزيد drew ' + last.cards + ' cards');
+    /* devices first, then the covers: the line that says so has to be on the screen by the
+       time the accessory block is in */
+    if (last.cards >= 100 && !last.sep) abort('ايفون عرض المزيد — no «إكسسوارات وأغطية» line after ' + last.cards + ' cards');
     if (w.presses < 1) abort('ايفون عرض المزيد — «عرض المزيد» never appeared');
     for (const st of w.states) {
       const den = /من\s*([0-9٠-٩٬,]+)/.exec(st.counter);
