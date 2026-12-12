@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "domino-v272-v202612120308";
+const VERSION = "domino-v272-v202612120339";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/auth.js?v=13", "/mh-extras.js?v=12", "/mh-notify.js?v=3", "/mh-admin.js"];
 const RUNTIME = "domino-rt-v211";
 
