@@ -6,8 +6,8 @@
 <link rel="canonical" href="https://mostafaheshameg.github.io/apps/laqta/">
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
-<meta property="og:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0904">
+<meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0921">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -15,8 +15,8 @@
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
-<meta name="twitter:description" content="٤٠٩٬٤٧٧ عرض من ١٬٢٠٨ متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0904">
+<meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0921">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,7 +166,7 @@ a{color:inherit;text-decoration:none}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   overflow-wrap:break-word;word-break:normal;min-height:2.9em;
 }
-/* two lines, each a complete price: «٢١٠ ج.م» then «٤١٥ ج.م» struck. The currency never
+/* two lines, each a complete price: «210 ج.م» then «415 ج.م» struck. The currency never
    travels on its own, so it cannot land on the other line */
 .prow{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin-top:auto}
 .nvtag{font-size:10px;font-weight:700;color:var(--ink-3);border:1px solid var(--line);border-radius:6px;padding:1px 5px;margin-top:2px}
@@ -467,7 +467,7 @@ a{color:inherit;text-decoration:none}
   <section class="sec" id="bestpages">
     <div class="sec-h">
       <h2>أرخص الأقسام</h2>
-      <span class="sub">٢٢ صفحة</span>
+      <span class="sub">22 صفحة</span>
     </div>
     <!-- plain links to the static pages, absolute and mid-page: the search engines cannot fetch
          this domain's sitemaps yet, and a link at the bottom of the footer carries less weight
@@ -519,7 +519,7 @@ a{color:inherit;text-decoration:none}
       <h2 id="cheaptitle">الأرخص دلوقتي</h2>
       <span class="sub" id="cheapcount"></span>
     </div>
-    <p class="cheapnote">مرتّب بالقيمة: خصم حقيقي + سعر معقول — مش أرخص سعر مطلق (مفيش قطع غيار ولا حاجات بـ١٠ جنيه)، ومش نسبة الخصم لوحدها. عايز أرخص سعر مطلق؟ غيّر الترتيب لـ«الأرخص».</p>
+    <p class="cheapnote">مرتّب بالقيمة: خصم حقيقي + سعر معقول — مش أرخص سعر مطلق (مفيش قطع غيار ولا حاجات بـ10 جنيه)، ومش نسبة الخصم لوحدها. عايز أرخص سعر مطلق؟ غيّر الترتيب لـ«الأرخص».</p>
     <div id="cheaphero"></div>
     <div id="cheaprows"></div>
     <div class="more-wrap" id="cheapmorewrap" hidden><button id="cheapmore" type="button">عرض المزيد</button></div>
@@ -534,7 +534,7 @@ a{color:inherit;text-decoration:none}
   <section class="sec" id="cats">
     <div class="sec-h">
       <h2>الأقسام</h2>
-      <span class="sub">٨ أقسام</span>
+      <span class="sub">8 أقسام</span>
     </div>
     <div class="cats" id="catgrid"></div>
   </section>
@@ -623,7 +623,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e0904"></script>
+<script src="search.js?v=20261212e0921"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -634,13 +634,13 @@ try { buildStoresAll(); fixStoreNames(DATA.items); fixStoreNames(CHEAP.items || 
 /* the unknown-store notice lives after STORES is built (see checkStoreParam) */
 const AR = '٠١٢٣٤٥٦٧٨٩';
 const APPV = 'v82';
-const ar = s => String(s).replace(/[0-9]/g, d => AR[+d]);
+/* the app reads in latin digits: 5 is a five, not a ring that a reader takes for a zero */
+const ar = s => String(s);
 function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
   const v = Math.round(n*100)/100;
   const parts = String(v).split('.');
-  const int = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
-  return ar(int) + (parts[1] ? '٫' + ar(parts[1]) : '');
+  return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (parts[1] ? '.' + parts[1] : '');
 }
 function dateAr(iso){
   const d = new Date(iso);
@@ -674,7 +674,7 @@ catbar.innerHTML = pills.map(p =>
 catbar.addEventListener('click', e => {
   const b = e.target.closest('.pill'); if (!b) return;
   activeCat = b.dataset.cat; shown = 40;
-  /* a price chip belongs to the section it was tapped in: «حتى ١٥٠» in أزياء is not a
+  /* a price chip belongs to the section it was tapped in: «حتى 150» in أزياء is not a
      statement about كتب, and carrying it over emptied the next section */
   band = 'all'; bandLo = null; bandHi = null; bandPending = false;
   dropStoreOnBrowse();
@@ -693,7 +693,7 @@ document.getElementById('catgrid').innerHTML = LIVE_CATS.map(id =>
 document.getElementById('catgrid').addEventListener('click', e => {
   const b = e.target.closest('.cat'); if (!b) return;
   activeCat = b.dataset.cat; shown = 40;
-  /* a price chip belongs to the section it was tapped in: «حتى ١٥٠» in أزياء is not a
+  /* a price chip belongs to the section it was tapped in: «حتى 150» in أزياء is not a
      statement about كتب, and carrying it over emptied the next section */
   band = 'all'; bandLo = null; bandHi = null; bandPending = false;
   dropStoreOnBrowse();
@@ -876,7 +876,7 @@ function runBrowse(){
   const cat = activeCat, st = activeStore, key = cat + '|' + st + '|' + sortKey;
   const mode = SORTMODE[sortKey] || '';
   /* a price band has to be walked in price order: the default slot order is the discount end,
-     where nothing sits under 150, so «حتى ١٥٠» answered «مفيش نتايج» on a section holding
+     where nothing sits under 150, so «حتى 150» answered «مفيش نتايج» on a section holding
      thousands of cheap items. LQ.cat(cat,'cheap') is price-ascending (measured). */
   const bandIdx = (bandLo !== null || bandHi !== null) ? BANDS.findIndex(b => b[0] === band) : 0;
   const priceWalk = bandIdx > 0 && cat !== 'all';
@@ -884,10 +884,10 @@ function runBrowse(){
   try { slots = cat !== 'all' ? LQ.cat(cat, priceWalk ? 'cheap' : mode) : (st !== 'all' ? LQ.store(st, mode) : null); } catch (e) { slots = null; }
   /* an empty list is the record table still arriving, not an empty section: the price order is
      built after the rows, so the first tap of a chip in a cold tab got [] and the walk had no
-     ids to load — that is the frame that showed «٠ من ٢٢٬٦٦٧» over an empty grid */
+     ids to load — that is the frame that showed «0 من 22,667» over an empty grid */
   if (!slots || !slots.length) {
     /* the record table may still be downloading: wait for it instead of showing an empty section.
-       brBusy has to be set before this branch, or the counter reads «٠ نتيجة» for the seconds
+       brBusy has to be set before this branch, or the counter reads «0 نتيجة» for the seconds
        the shop is still loading and the screen looks empty when it is not */
     brBusy = true; brKey = key; render();
     if (brTries++ < 60) { setTimeout(() => { if (brKey !== key || true) runBrowse(); }, 250); return; }
@@ -917,12 +917,12 @@ function runBrowse(){
       /* four short contiguous runs instead of one strided sample across the band: adjacent ids
          sit in the same row page, so they arrive together. A stride of 200 picks one id per page
          and the loader gave up after eight cards */
-      /* 400 was the whole window, and a section whose rows are sparse answered «حتى ٥٠٠» with
+      /* 400 was the whole window, and a section whose rows are sparse answered «حتى 500» with
          seventeen cards: most of the 400 ids resolve to nothing, so the walk ran out of ids
          before the screen filled. The window is bigger now and it is walked until the screen
          holds forty, not until a fixed number of ids has been spent. */
       /* the band's own count is the window's starting size, not its end: walking exactly the
-         band's rows and stopping left رياضة's «حتى ٣٥٠» on 38 cards of 566 because a few ids came
+         band's rows and stopping left رياضة's «حتى 350» on 38 cards of 566 because a few ids came
          back with no row at all. The window reaches past the band so the screen can still fill. */
       /* the window is measured in ids, and a section's slot list carries ids that resolve to no
          row at all: a 4000-id window meant sixty-seven batches of sixty, each one waiting out its
@@ -932,7 +932,7 @@ function runBrowse(){
          on the screen or the section has no more ids, with eight seconds as the safety net so a
          section of dead ids shows what it has instead of hanging on «بنجهّز العدّ…» */
       /* eight seconds was the whole budget, and a slow row loader spends 2.5 of them on one
-         batch: fashion's «حتى ٥٥٠» stopped at 15 cards of 25,047 while sports reached 35 with
+         batch: fashion's «حتى 550» stopped at 15 cards of 25,047 while sports reached 35 with
          the same code, because sports answers in a fraction of a second. The walk now keeps
          going to forty cards with a longer safety net, and the first batch renders as soon as
          it lands, so the screen fills in under three seconds and the rest arrives on its own */
@@ -978,7 +978,7 @@ function runBrowse(){
           brItems = picked.slice();
           /* a batch that comes back empty is a cold row table, not an empty band: asking for the
              same ids once more is exactly what «عرض المزيد» did, and it is why the second tap
-             filled the grid while the first one left it blank with «٠ من ٢٢٬٦٦٧» on the counter */
+             filled the grid while the first one left it blank with «0 من 22,667» on the counter */
           if (!got && dryTries < 4 && Date.now() < deadline) { dryTries++; brBusy = true; bandBusy = true; render(); setTimeout(() => takeMore(from), 350); return; }
           dryTries = 0;
           /* the loader answers before every id in the batch is readable — asking for three
@@ -987,12 +987,12 @@ function runBrowse(){
              up; the window is what bounds the work, not a count of ids spent. */
           /* the walk stops on the cards on the screen, not on the rows it read: one shop's sixty
              rows collapse to fifteen distinct offers, and counting rows ended the walk at fifteen
-             cards with «معروض ١٥ من ٢٥٬٠٤٧» while the section held thousands */
+             cards with «معروض 15 من 25,047» while the section held thousands */
           render();
           const more = drawnCards < 40 && from + 60 < brSlots.length && Date.now() < deadline;
           /* while the walk is still going the screen says it is preparing, never «مفيش حاجة» */
           brBusy = more; bandBusy = more;
-          /* a temporary trace for the band chip: the reviewer's screen said «معروض ١٥ من ٢٥٬٠٤٧»
+          /* a temporary trace for the band chip: the reviewer's screen said «معروض 15 من 25,047»
              while the grid held forty cards, and nothing in the code explains a 15. One line per
              walk, console only, so the next report carries the numbers instead of a guess */
           try { if (!more) console.info('lq band walk', { band: band, i0: i0, i1: i1, pub: pub, window: brSlots.length, picked: picked.length, drawn: drawnCards, total: brTotal, attempt: attempt, ms: Date.now() - (deadline - 20000) }); } catch (e) {}
@@ -1000,7 +1000,7 @@ function runBrowse(){
           if (more) takeMore(from + 60);
           /* nothing at all came back and the band says it holds rows: that is a cold row table,
              not an empty band. Keep the chip on «بنجهّز العدّ…» and try the same window again,
-             instead of falling to «مفيش حاجة» with «٠ من ٥٦٤» over an empty grid */
+             instead of falling to «مفيش حاجة» with «0 من 564» over an empty grid */
           else if (!picked.length && brTotal > 0 && attempt < 30) {
             brBusy = true; bandBusy = true; render();
             /* the window was measured while the section's slots were not there yet: calling draw()
@@ -1051,9 +1051,9 @@ function runBrowse(){
       bandPending = false; bandBusy = true;
       /* the published count says how many rows the band holds, not where it starts: the count
          was measured on the build's own ordering, and the client's price order carries a block
-         of rows at the edge price that the count does not see. In fashion the ٢٬٠٠٠–٤٬٠٠٠ chip
-         began at a row priced ١٬٩٩٩ and the next ١٬٥٠٠ rows were ١٬٩٩٩ too, so every one of them
-         was filtered out and the first frame said «٠ من ١٨٬١٤٧». The list is price-ascending,
+         of rows at the edge price that the count does not see. In fashion the 2,000–4,000 chip
+         began at a row priced 1,999 and the next 1,500 rows were 1,999 too, so every one of them
+         was filtered out and the first frame said «0 من 18,147». The list is price-ascending,
          so walk forward in strides until a row at or above the floor turns up, then draw. */
       const seekFrom = (i0, want, done) => {
         let i = i0, jumps = 0;
@@ -1133,7 +1133,7 @@ function runBrowse(){
     brSlots = rr.length ? rr : ordered;
     /* the chips come from the rows the grid is actually holding (setBandsFromPrices in
        render), never from the head of the section: the head is ordered by discount, so its
-       prices read «حتى ٣٬٠٠٠» on a section whose real floor is 150, and the chip the user
+       prices read «حتى 3,000» on a section whose real floor is 150, and the chip the user
        had just tapped was relabelled under his finger. */
     /* with a price band on, the filter runs over the cards already drawn, so a narrow band
        can look empty on a section that has plenty: load a wider window before filtering */
@@ -1170,7 +1170,7 @@ function runBrowse(){
    all. It has 731 of them and none under 1500. One line, built from the query itself: the device
    it named, and a way to see the same thing with the price cap removed. */
 function capAlt(q){
-  const latin = String(q || '').trim().replace(/[\u0660-\u0669]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const latin = String(q || '').trim().replace(/[\u0660-\u0669]/g, d => String('0123456789'.indexOf(d)));
   const m = latin.match(/^(.*?\S)\s+([0-9]{2,6})$/);
   if (!m) return null;
   const head = m[1].trim(), cap = Number(m[2]);
@@ -1222,7 +1222,7 @@ function accFilter(list, q){
   if (!kept) return src;
   /* a sort is the order the reader asked for: it is not re-cut here */
   if (sortSet || !DEVRE.test(nq) || ACCRE.test(nq)) return kept;
-  /* accessories are ordered after the device, never dropped: dropping them answered «٩٨٢»
+  /* accessories are ordered after the device, never dropped: dropping them answered «982»
      and then handed over 70 cards, because a device word sits in every cover and case title.
      The precision filter still holds — only the cards it removed as accessories come back,
      at the end, behind the line that names them */
@@ -1422,7 +1422,7 @@ let BANDS = [['all','كل الأسعار',0,1e9]];
    is a choice the reader makes and can see, not something the default sort does quietly */
 let discOnly = false;
 /* the price row is the user's own range: he types «من / إلى» and every view filters on those
-   two numbers. four fixed cuts (٥٠ · ١٥٠ · ٣٠٠) were right for groceries and empty in a
+   two numbers. four fixed cuts (50 · 150 · 300) were right for groceries and empty in a
    section whose cheapest card is 5,750 */
 let bandMin = null, bandMax = null, listTotal = 0, rngT = 0;
 const ARD = '٠١٢٣٤٥٦٧٨٩';
@@ -1444,7 +1444,7 @@ let view = URLP.get('view') === 'cheap' ? 'cheap' : 'home';
 if (view === 'cheap' && !sortSet) sortKey = 'value';
 let band = 'all';
 /* a chip is a pair of numbers, not a slot number: the chips are rebuilt from whatever section
-   the user opened, so «b1» meant «حتى ١٥٠» on the home screen and «حتى ٣٠٠٠» in أزياء */
+   the user opened, so «b1» meant «حتى 150» on the home screen and «حتى 3000» in أزياء */
 let bandLo = null, bandHi = null;
 let BR_RESTART = 0;     /* how many times a band tap has rebuilt the browse waiting for slots */
 let BR_HEAD = 0;        /* how many times a browse has re-read its head waiting for the row table */
@@ -1455,7 +1455,7 @@ function applySort(list){
   const s = SORTS.find(x => x.k === sortKey) || SORTS[0];
   /* a sort orders the rows, it never removes one: «أكبر توفير» used to drop every row without
      a printable old price, which hid whole shops (kenzz: 10,457 rows, zero discounts, drawn as
-     «٠ نتيجة») and every undiscounted product under the default order. A saving is a position,
+     «0 نتيجة») and every undiscounted product under the default order. A saving is a position,
      not a condition. The «عليه خصم بس» chip is the filter, and the user turns it on. */
   if (discOnly) list = list.filter(it => saveOf(it) > 0);
   /* a card with no picture never leads: it sorts after every card that has one */
@@ -1489,7 +1489,7 @@ function paintSort(){
   if (bandrow && !bandrow.querySelector('.rngin')) paintRange();
   else paintRangeLabel();
 }
-/* two numbers the user writes himself, in the same shape as the outfit budget (٣٠٠–٩٠٠) */
+/* two numbers the user writes himself, in the same shape as the outfit budget (300–900) */
 function paintChips(){
   if (!bandrow) return;
   bandrow.querySelectorAll('[data-band]').forEach(b => b.remove());
@@ -1505,7 +1505,7 @@ function paintRange(){
     '<button class="srt' + (b[0] === band ? ' on' : '') + '" data-band="' + b[0] + '" data-lo="' + b[2] + '" data-hi="' + b[3] + '">' + b[1] + '</button>').join('');
   bandrow.innerHTML = chips +
     '<span class="rnglbl">من</span>' +
-    '<input class="rngin" id="rngmin" type="text" inputmode="numeric" autocomplete="off" aria-label="أقل سعر بالجنيه" placeholder="٠" value="' + (bandMin === null ? '' : ar(bandMin)) + '">' +
+    '<input class="rngin" id="rngmin" type="text" inputmode="numeric" autocomplete="off" aria-label="أقل سعر بالجنيه" placeholder="0" value="' + (bandMin === null ? '' : ar(bandMin)) + '">' +
     '<span class="rnglbl">إلى</span>' +
     '<input class="rngin" id="rngmax" type="text" inputmode="numeric" autocomplete="off" aria-label="أعلى سعر بالجنيه" placeholder="بلا حد" value="' + (bandMax === null ? '' : ar(bandMax)) + '">' +
     '<button class="srt" id="rngclear"' + (rangeActive() ? '' : ' hidden') + '>مسح المدى</button>' +
@@ -1521,9 +1521,14 @@ function paintRangeLabel(){
   if (ia && lo) ia.placeholder = money(lo);
   if (ib && hi) ib.placeholder = money(hi);
   if (!sum) return;
+  /* a chip band («حتى 1500») is a range the page honours: stating only the prices of the few
+     cards that survived it read «من 5 لـ 5» on a screen that holds 5 to 1500 */
+  const chipOn = (bandLo !== null || bandHi !== null);
+  const lo2 = chipOn ? Math.max(bandLo === null ? 0 : bandLo, lo || 0) : lo;
+  const hi2 = chipOn ? ((bandHi === null || bandHi >= 1e8) ? hi : bandHi) : hi;
   sum.textContent = rangeActive()
     ? ('المدى: من ' + money(rangeLo()) + ' لـ' + (bandMax === null ? ' ما فوق' : money(bandMax)) + ' ج.م')
-    : (lo ? ('الأسعار في النتايج: من ' + money(lo) + ' لـ' + money(hi) + ' ج.م') : 'اكتب المدى اللي يناسبك');
+    : (lo2 ? ('الأسعار في النتايج: من ' + money(lo2) + ' لـ ' + money(hi2) + ' ج.م') : 'اكتب المدى اللي يناسبك');
 }
 function readRange(){
   const a = document.getElementById('rngmin'), b = document.getElementById('rngmax');
@@ -1808,7 +1813,7 @@ function dealOff(it){
 }
 /* the counter has to describe the screen, and cards also arrive on paths that never re-reach
    the counter line (a page landing while the engine is still busy): count the cards in the DOM
-   whenever the grid changes, and correct only the leading number so «من ٣٣٦» survives. */
+   whenever the grid changes, and correct only the leading number so «من 336» survives. */
 function syncCountToGrid(){
   try {
     const gc = document.getElementById('gridcount');
@@ -1816,17 +1821,17 @@ function syncCountToGrid(){
     if (!gc || !g) return;
     const n = g.querySelectorAll('.card').length;
     const t = gc.textContent || '';
-    const m = /^معروض ([\u0660-\u0669\u06f0-\u06f9\d٬٫]+)/.exec(t);
+    const m = /^معروض ([\u0660-\u0669\u06f0-\u06f9\d,.]+)/.exec(t);
     if (!n || !m) return;
     const want = ar(n);
     if (m[1] !== want) {
       const nt = t.replace(m[1], want);
       /* a line queued in paintCountEl that changes more than the drawn number (the total it
          states, or the wording after it) is what the render just worked out. Cancelling it
-         here to patch the number left «معروض ٧٠ من ٩٨٢» on screen with no button under it,
+         here to patch the number left «معروض 70 من 982» on screen with no button under it,
          because the honest line that should have replaced it was thrown away */
       const st = cntState.get(gc);
-      const shape = (x) => String(x).replace(/^معروض ([\u0660-\u0669\u06f0-\u06f9\d٬٫]+)/, 'معروض #');
+      const shape = (x) => String(x).replace(/^معروض ([\u0660-\u0669\u06f0-\u06f9\d,.]+)/, 'معروض #');
       if (st && st.pending && st.pending !== nt && shape(st.pending) !== shape(nt)) return;
       gc.textContent = nt;
       if (st) { clearTimeout(st.timer); st.timer = null; st.pending = nt; st.shown = nt; }
@@ -1842,7 +1847,7 @@ try {
   }
 } catch (e) {}
 
-/* a counter that jumps from ٤٢٩ to ٣٤ in front of the user reads as a broken app. a number is
+/* a counter that jumps from 429 to 34 in front of the user reads as a broken app. a number is
    held back for a moment and shown only when it has settled; a loading word («بنجهّز…») or a
    message with no digits shows at once, because it is not a count. */
 const cntState = new WeakMap();
@@ -2236,7 +2241,7 @@ function render(){
     try { window.__lqStoreDebug = { key, brKey, store: activeStore, items: brItems.length, slots: brSlots.length, total: brTotal, busy: brBusy, list: list.length, firstS: brItems[0] && brItems[0].s }; } catch (e) {}
   } else {
     list = applySort(DATA.items.filter(it => true));
-    /* the home grid reads its own prices: the grocery bands (حتى ٥٠ · ٥٠–١٥٠) belong to food */
+    /* the home grid reads its own prices: the grocery bands (حتى 50 · 50–150) belong to food */
     /* the chips need a price spread: the first feed page is 40 cards, and its quintiles can
        collapse to one edge. Read the cheap list too, which carries every section's floor. */
     if (!query) { try { setBandsFromPrices((DATA.items || []).map(x => x.p).concat((CHEAP.items || []).map(x => x.p))); } catch (e) {} }
@@ -2254,7 +2259,7 @@ function render(){
     if (vk !== window.__bandKey) {
       /* the section's edges arrive with the manifest, so they are ready before a single card is
          loaded: waiting for forty cards (and for no chip to be lit) left رياضة wearing أزياء's
-         chips — ١٠٠/٢٠٠/٣٠٠/٥٥٠ — and every tap inside them came back empty */
+         chips — 100/200/300/550 — and every tap inside them came back empty */
       if (activeCat !== 'all' && setBandsFromEdges(activeCat)) window.__bandKey = vk;
       else if (!query && bandLo === null && bandHi === null && list.length >= 40) {
         window.__bandKey = vk;
@@ -2263,7 +2268,7 @@ function render(){
     }
   } catch (e) {}
   /* the «من/إلى» hint names the market in front of the user before he types a number:
-     «من ١٩٩ لـ ٥٩٬٩٩٩» tells him where the prices live, a blank box tells him nothing */
+     «من 199 لـ 59,999» tells him where the prices live, a blank box tells him nothing */
   try {
     let lo = Infinity, hi = 0;
     for (const it of list) { const v = +it.p; if (v > 0) { if (v < lo) lo = v; if (v > hi) hi = v; } }
@@ -2334,7 +2339,7 @@ function render(){
     if (cb) cb.onclick = () => clearStoreFilter();
     grid.innerHTML = '';
     const gc0 = document.getElementById('gridcount');
-    if (gc0) gc0.textContent = brBusy ? 'بنجهّز…' : ('معروض ٠ نتيجة' + (activeCat !== 'all' ? ' في ' + (CATNAME[activeCat] || 'القسم') : ' عند ' + storeName(activeStore)));
+    if (gc0) gc0.textContent = brBusy ? 'بنجهّز…' : ('معروض 0 نتيجة' + (activeCat !== 'all' ? ' في ' + (CATNAME[activeCat] || 'القسم') : ' عند ' + storeName(activeStore)));
     const mw0 = document.getElementById('morewrap'); if (mw0) mw0.hidden = true;
     return;
   }
@@ -2355,7 +2360,7 @@ function render(){
   const stillWorking = !BOOT_SHOWN && !list.length && !rangeKnown && (query
     ? (!engineGaveUp && (engineBusy || (engineLoaded < engineAll.length && engineLoaded < 2000)))
     /* a band chip tapped before the section finished loading left the grid empty with
-       «مفيش حاجة» and «معروض ٠ من ٥٦٤» while the walk was still running: the pending flag
+       «مفيش حاجة» and «معروض 0 من 564» while the walk was still running: the pending flag
        has to count as work in progress, or the first tap on a cold section reads as empty */
     : (brBusy || bandBusy || bandPending || !brKey));
   if (stillWorking) {
@@ -2399,7 +2404,7 @@ function render(){
   const gc = document.getElementById('gridcount');
   if (query && engineThin) { paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' نتيجة'); }
   /* a price chip narrows the grid exactly like «من/إلى» does: leaving it in the general
-     branch printed the whole catalogue («معروض ٤٠ من ٤٠٧٬٧٠٠») over a grid that was all
+     branch printed the whole catalogue («معروض 40 من 407,700») over a grid that was all
      under 150 */
   else if (rangeActive() || bandLo !== null || bandHi !== null) {
     /* a chip asks a question about the section, not about the rows loaded so far: the
@@ -2425,18 +2430,18 @@ function render(){
         '<div class="endnote" style="grid-column:1/-1;text-align:center;margin:18px 0 6px;font-size:12px;color:#9aa3ad;direction:rtl">دي كل النتايج</div>');
     }
     /* with a store filter on, the index total belongs to the whole catalogue: counting it
-       here said «٠ من ٢٬١١٩» while the grid was empty on purpose */
+       here said «0 من 2,119» while the grid was empty on purpose */
     /* a counter that vanishes at zero leaves the user without the one line that explains the screen */
     /* drawnCards can lag a page behind the grid: read what is actually on screen, or the counter
-       said «معروض ٢ من ٢٬٥٧٤» next to forty cards */
+       said «معروض 2 من 2,574» next to forty cards */
     try { drawnCards = grid.querySelectorAll('.card').length || drawnCards; } catch (e) {}
     paintCountEl(gc, activeStore !== 'all'
       ? (list.length ? ('معروض ' + ar(drawnCards) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
-        : (brBusy ? ('بنجيب عروض ' + storeName(activeStore) + '…') : ('معروض ٠ نتيجة عند ' + storeName(activeStore))))
+        : (brBusy ? ('بنجيب عروض ' + storeName(activeStore) + '…') : ('معروض 0 نتيجة عند ' + storeName(activeStore))))
       : activeCat !== 'all'
         ? (list.length ? ('معروض ' + ar(drawnCards) + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم'))
-          : (brBusy ? 'بنجهّز…' : ('معروض ٠ نتيجة في ' + (CATNAME[activeCat] || 'القسم'))))
-        : (!list.length ? ((!DATA.items.length && !query) ? 'بنجهّز الأسعار…' : 'معروض ٠ نتيجة')
+          : (brBusy ? 'بنجهّز…' : ('معروض 0 نتيجة في ' + (CATNAME[activeCat] || 'القسم'))))
+        : (!list.length ? ((!DATA.items.length && !query) ? 'بنجهّز الأسعار…' : 'معروض 0 نتيجة')
           : (engineBusy && vis.length < 40 && engineTotal > vis.length)
             /* the denominator is the index's own row count: a shop listing the same product
                twice is two rows and one card, so the big number says «عرض» and the drawn
@@ -2447,7 +2452,7 @@ function render(){
                «عرض المزيد» button */
             ? ('معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : engineTotal) + (discOnly ? ' عرض عليه خصم' : ' عرض'))
             /* the denominator of a query is the index's own count, never the catalogue's: the
-               fallback to list.length printed «معروض ٤٠ من ٣٤٥٬٩٢٢» over a mobile search that has
+               fallback to list.length printed «معروض 40 من 345,922» over a mobile search that has
                492 rows, because the home screen's list is still what is in memory */
             : (function () {
                 const den = discOnly ? list.length : engineTotal;
@@ -2468,7 +2473,7 @@ function render(){
     });
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const where = activeCat !== 'all' ? 'في القسم' : 'عند المتجر';
-    /* a section with 131k rows takes ten seconds to walk: saying «٠ نتيجة» in that window is
+    /* a section with 131k rows takes ten seconds to walk: saying «0 نتيجة» in that window is
        the one line that makes the user leave. while it is still walking, say so */
     /* the second number is products, not rows: the grid draws one card per product, so a shop
        that lists the same model twice cannot be counted twice in the line under the grid */
@@ -2476,10 +2481,10 @@ function render(){
       ? DATA.storeDistinct[activeStore] : (brTotal || list.length);
     gc.textContent = list.length
       ? ('معروض ' + ar(drawnCards) + ' من ' + money(denom) + ' ' + where)
-      : ((brBusy || !brKey) ? ('بنجهّز ' + where + '…') : ('معروض ٠ نتيجة ' + where));
+      : ((brBusy || !brKey) ? ('بنجهّز ' + where + '…') : ('معروض 0 نتيجة ' + where));
   } else {
-    /* «٤٠ عرض» on the home page read as a catalogue of forty products while the header
-       said ٣٤٧٬٣٣٠: the drawn number always names what it is out of */
+    /* «40 عرض» on the home page read as a catalogue of forty products while the header
+       said 347,330: the drawn number always names what it is out of */
     /* the counter states what the grid can show: with «عليه خصم بس» on, the denominator is the
        filtered count, never the catalogue's 346k over a grid of discounted rows */
     gc.textContent = 'معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : catTotal()) + (discOnly ? ' عرض عليه خصم' : ' عرض');
@@ -2894,7 +2899,7 @@ function openProduct(id){
     /* the frame hugs the picture: a 4:5 box filled edge to edge beats a wide box with white
        bars on both sides, because the product is the only thing on the card worth looking at */
     const im = new Image(); im.crossOrigin = 'anonymous';
-    /* ٣٢px at least between the picture and the title, which is why the frame stops short */
+    /* 32px at least between the picture and the title, which is why the frame stops short */
     const maxW = W - 112, maxH = 700, top = 200;
     im.onload = () => {
       const r = Math.min(maxW / im.width, maxH / im.height);
@@ -3004,7 +3009,7 @@ document.getElementById('loadmore').addEventListener('click', () => {
     const want = engineItems.length + 40, cap = Math.min(engineAll.length, 2000);
     const done = () => {
       shown = Math.min(engineItems.length, shown + 40);
-      /* «معروض ٧٠ من ٩٨٢» was a lie the button then denied: the index counts every row that
+      /* «معروض 70 من 982» was a lie the button then denied: the index counts every row that
          carries the word, cases and covers included, and only the products that survive the
          filter are drawn. The walk has just read the last slot, so the drawn cards are the
          answer — state that, and let the end of the list say it is the end */
@@ -3035,10 +3040,10 @@ document.getElementById('loadmore').addEventListener('click', () => {
 let PROMO = Object.create(null), promoAsked = 0;
 /* the products sitting at the lowest price we have ever recorded, and how long that record is:
    the badge prints the window it was given, so a four-day record says four days and the same
-   code says «٣٠ يوم» the day the record is thirty days old */
+   code says «30 يوم» the day the record is thirty days old */
 let LOW = Object.create(null), LOWDAYS = 0, LOWTEXT = '', lowAsked = 0;
 function lowText(days){
-  if (days >= 30) return 'أقل سعر في ٣٠ يوم';
+  if (days >= 30) return 'أقل سعر في 30 يوم';
   if (days >= 2) return 'أقل سعر في آخر ' + ar(days) + ' يوم';
   return 'أقل سعر سجّلناه';
 }
@@ -3210,7 +3215,7 @@ document.getElementById('sttopgrid').addEventListener('click', e => {
   if (t) {
     /* a store card promises that store's own offers, so it filters by the store id. Typing the
        name into the product search was wrong: the index holds product titles, not store names,
-       so «Furvive» searched to «٠ نتيجة» while its card claimed ٢٬٠١٦ عرض. */
+       so «Furvive» searched to «0 نتيجة» while its card claimed 2,016 عرض. */
     openStoreFilter(t.getAttribute('data-store'));
     return;
   }
@@ -3332,8 +3337,8 @@ function storeOfferCount(id){
   return c;
 }
 let allShown = 40, allQ = '', allBand = 'all', allDisc = false;
-const SBANDS = [['all','كل الأسعار',0,1e9],['s1','حتى ٢٥٠',0,250],['s2','٢٥٠–٥٠٠',250,500],
-                ['s3','٥٠٠–١٠٠٠',500,1000],['s4','١٠٠٠–٢٠٠٠',1000,2000],['s5','٢٠٠٠+',2000,1e9]];
+const SBANDS = [['all','كل الأسعار',0,1e9],['s1','حتى 250',0,250],['s2','250–500',250,500],
+                ['s3','500–1000',500,1000],['s4','1000–2000',1000,2000],['s5','2000+',2000,1e9]];
 function openStores(){
   allShown = 40; allQ = ''; allDisc = false;
   renderStoresSheet();
@@ -3358,7 +3363,7 @@ function renderStoresSheet(){
       '<button class="gbtn" style="width:auto;margin:0" data-store="' + x.s + '">شوف</button></div>';
   }).join('');
   const bandChips = SBANDS.map(b => '<button class="srt' + (b[0] === allBand ? ' on' : '') + '" data-band2="' + b[0] + '">' + b[1] + '</button>').join('') +
-    '<button class="srt' + (allDisc ? ' on' : '') + '" data-disc="20">خصم ٢٠٪ أو أكتر</button>';
+    '<button class="srt' + (allDisc ? ' on' : '') + '" data-disc="20">خصم 20٪ أو أكتر</button>';
   openSheet('كل المتاجر (' + ar(list.length) + ')',
     '<input class="gsearch" id="allq" placeholder="دوّر على متجر بالاسم" value="' + allQ + '">' +
     '<div class="sortrow" style="margin-bottom:10px">' + bandChips + '</div>' + rows +
@@ -3538,7 +3543,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e0904"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e0921"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
