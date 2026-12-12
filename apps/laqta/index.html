@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1405">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1418">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1405">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1418">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,8 +116,8 @@ a{color:inherit;text-decoration:none}
 .storechip b{font-weight:800;color:var(--ink)}
 .storechip[hidden]{display:none}
 .stlink{cursor:pointer;text-decoration:none}
-.cwhen{font-size:10px;line-height:1.5;color:#4ade80;margin-top:2px;direction:rtl}
-.cwhen.old{color:#8b98a5}
+.catupd{font-size:11.5px;color:var(--ink-3);margin:0 2px 8px;direction:rtl}
+.catupd[hidden]{display:none}
 .bchip{align-self:flex-start;margin:6px 0 0;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;cursor:pointer}
 .bchip:active{background:var(--brand-soft);color:var(--brand)}
 .storechip .stvisit{margin-inline-start:auto;background:var(--brand);color:#fff;font:800 11px 'Cairo',sans-serif;padding:5px 10px;border-radius:9px;text-decoration:none}
@@ -485,6 +485,7 @@ a{color:inherit;text-decoration:none}
     <div id="lqprog" hidden aria-hidden="true"></div>
     <div class="storechip" id="brandchip" hidden><span id="brandchipsub"></span><button type="button" id="brandchipclear">امسح الماركة</button></div>
     <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
+<div class="catupd" id="catupd" hidden></div>
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
@@ -754,7 +755,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1405"></script>
+<script src="search.js?v=20261212e1418"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -969,6 +970,7 @@ storebar.addEventListener('click', e => {
 const STORE_BY_NAME = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_NAME[st.sn || st.n || st.id] = {id: st.id, c: st.c || '#334155', u: st.u || ''}; });
 let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0, engineGaveUp = false, engineGiveUpT = 0, engineDeadlineQ = '';
+let engineStartTs = 0;
 /* set once the walk has read every slot of the query: from then on the drawn cards are the
    answer, and the index row count must not be stated next to them */
 let engineWalked = false;
@@ -1628,6 +1630,7 @@ function runEngine(q){
   const ids = slots.slice(0, 60);
   engineAll = slots; engineLoaded = ids.length;
   engineBusy = true;
+  engineStartTs = Date.now();
   /* the count is settled the moment the engine answers, seconds before the cards land:
      show it now instead of leaving the user on «بنجهّز البحث…» until the last record */
   engineTotal = slots.length;
@@ -2176,7 +2179,7 @@ function syncCountToGrid(){
     const gc = document.getElementById('gridcount');
     const g = document.getElementById('grid');
     if (!gc || !g) return;
-    const n = g.querySelectorAll('.card').length;
+    const n = g.querySelectorAll('.card:not(.sk)').length;
     const t = gc.textContent || '';
     const m = /^معروض ([\u0660-\u0669\u06f0-\u06f9\d,.]+)/.exec(t);
     if (!n || !m) return;
@@ -2285,9 +2288,7 @@ function cardHTML(it){
       promoLine(it) +
       (query && brandOf(it.t) ? '<span class="bchip" role="button" tabindex="0" data-brand="' + escH(brandOf(it.t)) + '">' + escH(brandLabel(brandOf(it.t))) + '</span>' : '') +
       '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i><span class="stlink" data-store="' + (it.s || '') + '">' + it.sn + '</span></div>' +
-      /* the date we last read the shop's price, on the card itself: the sheet had it and the
-         card did not, which is exactly where a reader decides whether to trust the number */
-      '<div class="cwhen' + (confirmFresh() ? '' : ' old') + '">' + whenText(DATA.updated) + '</div>' +
+
     '</div>' +
   '</button>';
 }
@@ -2708,6 +2709,12 @@ function render(){
   /* the build tag lives in the console: a «v46» printed on the page reads as a bug to anyone
      who sees it, and it told the user nothing */
   if (window.console && console.info) console.info('laqta build', APPV);
+  const cu = document.getElementById('catupd');
+  if (cu) {
+    const t = whenText(DATA.updated);
+    cu.hidden = !t || !list.length;
+    cu.textContent = t ? ('الكتالوج اتحدّث ' + t.replace(/^اتأكدنا /, '').replace(/^آخر تأكيد: /, '')) : '';
+  }
   const emptyEl = document.getElementById('empty');
   if (query && engineBusy && !list.length && !engineGaveUp) {
     grid.innerHTML = '';
@@ -2726,7 +2733,7 @@ function render(){
   const vis = BOOT_SHOWN ? BOOT_SHOWN : list.slice(0, shown);
   grid.innerHTML = cardsHTML(vis);
   /* the counter counts what is on the screen: a card the renderer drops is not "معروض" */
-  drawnCards = grid.querySelectorAll('.card').length;
+  drawnCards = grid.querySelectorAll('.card:not(.sk)').length;
   paintAccSec();
   const mw = document.getElementById('morewrap');
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
@@ -2735,6 +2742,11 @@ function render(){
     ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000)))
     : (list.length <= shown && brItems.length >= brSlots.length);
   /* the empty line has to name the cause: «بالاسم ده» on a screen where nothing was typed reads broken */
+  /* the waiting cells belong to a search that is still running: once it has answered with
+     nothing, they are eight empty boxes on a screen that has nothing to show */
+  /* «zero cards on screen» closes the waiting state at once, busy or not: a section that holds
+     none of the results would otherwise keep eight empty boxes for ever under «بنجهّز» */
+  if (!list.length && grid.querySelector('.card.sk') && (!engineBusy || (Date.now() - engineStartTs) > 1500)) grid.innerHTML = '';
   if (!engineFailed && !list.length && activeStore !== 'all') {
     emptyEl.innerHTML = 'مفيش نتايج عند ' + (activeCat !== 'all' ? (storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»') : 'المتجر ده')
       + '<div style="margin-top:10px"><button type="button" id="lqclearstore" style="background:#1b2027;color:#f2efe6;border:1px solid #2a3038;border-radius:10px;padding:9px 16px;font:600 13px system-ui">امسح الفلتر</button></div>';
@@ -2771,7 +2783,11 @@ function render(){
     /* the line explains the wait and the skeleton fills the screen: an empty grid for forty
        seconds on a cold browser is what made the app look dead */
     emptyEl.textContent = query ? searchProgress() : 'بنجهّز القسم…'; emptyEl.hidden = false;
-    if (!grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
+    /* eight waiting cells under «معروض 0 نتيجة» are a screen that lies: with a section chosen and
+       nothing in it yet, say what is happening and leave the boxes out */
+    const skOk = !(query && activeCat !== 'all' && !list.length);
+    if (skOk && !grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
+    else if (!skOk && grid.querySelector('.card.sk')) grid.innerHTML = '';
   }
   else {
   const alt = (query && !rangeActive() && activeStore === 'all' && activeCat === 'all') ? capAlt(query) : null;
@@ -2854,7 +2870,7 @@ function render(){
     /* a counter that vanishes at zero leaves the user without the one line that explains the screen */
     /* drawnCards can lag a page behind the grid: read what is actually on screen, or the counter
        said «معروض 2 من 2,574» next to forty cards */
-    try { drawnCards = grid.querySelectorAll('.card').length || drawnCards; } catch (e) {}
+    try { drawnCards = grid.querySelectorAll('.card:not(.sk)').length || drawnCards; } catch (e) {}
     paintCountEl(gc, activeStore !== 'all'
       ? (list.length ? ('معروض ' + ar(drawnCards) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
         : (brBusy ? ('بنجيب عروض ' + storeName(activeStore) + '…') : ('معروض 0 نتيجة عند ' + storeName(activeStore))))
@@ -2885,7 +2901,9 @@ function render(){
                 return 'معروض ' + ar(drawnCards) + (den ? ' من ' + money(den) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة') +
                   (walked ? ' · الباقي مش نتايج مطابقة' : '');
               })()));
-    if (ACC_SPLIT) paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' جهاز');
+    /* a split result states the devices on the screen and the section's own total, never a
+       denominator that adds covers to phones */
+    if (ACC_SPLIT) paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' جهاز' + (engineTotal ? ' · القسم فيه ' + money(engineTotal) + ' عرض' : ''));
     /* a device word with no device in the range: say that plainly, and let the accessories the
        range does hold stay on the screen under the line instead of vanishing */
     try {
@@ -3996,7 +4014,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1405"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1418"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
