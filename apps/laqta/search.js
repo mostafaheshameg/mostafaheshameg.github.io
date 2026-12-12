@@ -1297,6 +1297,23 @@ var LQ = {
   rowsReady: function(){ return !!(Sh.rb); },
   state: function(){ var mw=0,kw; try{ for(kw in (Sh.miss||{})) mw++; }catch(e){} return {ready:!!Sh.ready, loading:!!Sh.loading, fail:!!Sh.fail, tries:Sh.tries||0, fails:Sh.fails||0, missWords:mw}; },
   search: function(q, mode, store){ try{ return ShQ(q, mode||'', store); }catch(e){ return null; } },
+  /* how many of THIS query's rows sit in each section. A section chip that shows the catalogue's
+     own size («أزياء 130,449») promises a page the search does not have; the row table already
+     carries each slot's section, so the count is read from it and needs no product payload. */
+  catCounts: function(slots, cb){
+    var run = function(){
+      var out = Object.create(null);
+      if(!slots || !Sh.dv){ if(cb)cb(out); return; }
+      for(var i=0;i<slots.length;i++){
+        var r = null;
+        try { r = ShRec(slots[i]); } catch(e) { r = null; }
+        if(!r) continue;
+        out[r.cat] = (out[r.cat]||0) + 1;
+      }
+      if(cb)cb(out);
+    };
+    if(Sh.dv) run(); else ShRows(run);
+  },
   plan: function(){ return Sh.plan || null; },
   acc: function(list, q){ try { return QAcc(list, q); } catch(e) { return list; } },
   cat: function(name, order){ try { return ShCat(name, order); }catch(e){ return null; } },

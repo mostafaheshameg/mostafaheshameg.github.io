@@ -89,7 +89,7 @@ def main():
         pass
     # one file at a time: the store feeds are 181 MB together, and holding them all at once is
     # what got this killed the first time
-    counts, best40 = {}, {}
+    counts, best40, real_id = {}, {}, {}
     for f in os.listdir(os.path.join(APP, 'store')):
         if not f.endswith('.json'):
             continue
@@ -102,6 +102,11 @@ def main():
         if not isinstance(items, list):
             continue
         counts[slug] = len(items)
+        # the real id can also sit on a row the «best 40» list dropped
+        for _r in items[:50]:
+            if isinstance(_r, dict) and _r.get('s'):
+                real_id[slug] = _r['s']
+                break
         good = [r for r in items if (r.get('pct') or 0) > 0 and (r.get('p') or 0) > 0]
         good.sort(key=lambda r: -(r.get('pct') or 0))
         best40[slug] = good[:40]
@@ -111,6 +116,7 @@ def main():
     ranked = sorted(((k, v) for k, v in counts.items() if v >= MIN), key=lambda kv: -kv[1])
     made = 0
     made_slugs = []
+    alias = {}
     for slug, n_items in ranked:
         best = best40.get(slug) or []
         if not best:
@@ -129,10 +135,15 @@ def main():
                          % (esc(href), ext, esc(img), esc(r.get('t')), money(r.get('p')),
                             ('<s>%s</s>' % money(old)) if old and float(old) > float(r.get('p') or 0) else ''))
         name = names.get(slug, slug)
+        # the app resolves ?store= against the store's own id. A file named after anything else
+        # («hyperone-0», «dream2») sent a value the app refuses, and the reader landed on
+        # «المتجر ده مش موجود» with the whole catalogue under it. The rows carry the real id.
+        store_id = next((r.get('s') for r in (best or []) if isinstance(r, dict) and r.get('s')), None) or real_id.get(slug) or slug
+        alias[slug] = store_id
         body = ('<p>أحدث عروض %s في مصر: %d عرض بسعر قبل وبعد ونسبة الخصم. آخر تحديث %s.</p>\n'
                 '<a class="btn" href="%s/?store=%s">افتح عروض %s في التطبيق</a>\n'
                 '<h2>أقوى العروض</h2>\n<div class="grid">%s</div>'
-                % (esc(name), len(tiles), stamp(), SITE, esc(slug), esc(name), ''.join(tiles)))
+                % (esc(name), len(tiles), stamp(), SITE, esc(store_id), esc(name), ''.join(tiles)))
         html = page('عروض %s النهاردة — أسعار وتخفيضات | لقطة' % name,
                     'أحدث عروض %s في مصر: %d عرض بسعر قبل وبعد ونسبة الخصم. آخر تحديث %s.' % (name, len(tiles), stamp()),
                     '%s/store/%s/' % (SITE, slug),
@@ -145,6 +156,11 @@ def main():
         made += 1
         made_slugs.append(slug)
     # the index page: every store that has a page, alphabetically
+    # a link that used to work keeps working: an id the catalogue renamed still resolves
+    for old, new in (('kenzae', 'kanzae'), ('kenzo', 'kenzz'), ('dream2', 'dream2000')):
+        alias.setdefault(old, new)
+    with open(os.path.join(APP, 'store_alias.json'), 'w', encoding='utf-8') as fh:
+        json.dump({k: v for k, v in alias.items() if k != v}, fh, ensure_ascii=False, separators=(',', ':'))
     items = sorted(((names.get(slug, slug), slug, counts[slug]) for slug in made_slugs), key=lambda t: t[0])
     li = ''.join('<li><a href="%s/store/%s/">%s</a> <span class="n">%d عرض</span></li>' % (SITE, esc(slug), esc(nm), n)
                  for nm, slug, n in items)

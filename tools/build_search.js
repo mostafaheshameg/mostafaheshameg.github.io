@@ -254,7 +254,7 @@ const DEDUPE_STATS = {};
    sat in أزياء, a Samsung 43" TV in أجهزة منزلية, an Apple AirTag in أزياء, and Polo jeans in
    أجهزة منزلية — every one of them because the shop's category was inherited by the row. */
 const STRONG=[
-  ['auto', /(seat\s+toledo|spoiler|condenser|bumper|brake|clutch|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام)/i],
+  ['auto', /(seat\s+toledo|spoiler|condenser|bumper|brake|clutch|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام|بستم|سلندر|مجنتك|pneumatic|hydraulic|كمبروسر|خرطوم)/i],
   ['phones', /(\btv\b|تلفزيون|تليفزيون|شاشه|شاشة|لابتوب|لاب\s*توب|\bموبايل\b|هاتف|airtag|سماعه|سماعة|راوتر|\brouter\b|ايفون|iphone)/i],
   ['fashion', /(\bjeans?\b|\bshirts?\b|\bdress(es)?\b|\bjackets?\b|بنطلون|قميص|فستان|جاكيت)/i],
 ];
@@ -280,7 +280,9 @@ const STRONG=[
    عربة أطفال) and says nothing adult (رجالي · نسائي · حريمي · men's · women's), or when the
    shop itself is a children's shop (four rows in five are kids). Everything else goes back to
    the section the shop files most of its other rows under. */
-const KIDS_SIG=/(طفل|اطفال|أطفال|بيبي|بيبى|رضاع|عربيه اطفال|عربة أطفال|مدرسه|مدرسة|حضانه|حضانة|baby|kids?|junior|children|toddler|infant|newborn)/i;
+/* a bookshop labels its children's shelf by age («Age 5+», «Young Adults»), not by the word
+   «child»: 8,098 rows from مكتبة البلسام would have left the section for that reason alone */
+const KIDS_SIG=/(طفل|اطفال|أطفال|بيبي|بيبى|رضاع|عربيه اطفال|عربة أطفال|مدرسه|مدرسة|حضانه|حضانة|baby|kids?|junior|children|toddler|infant|newborn|young\s+adult|age[sd]?\s*\d|\b\d{1,2}\s*\+|سن\s*\d|من\s*سن)/i;
 /* an explicit adult marker beats even «the whole shop is a children's shop»: «LEGO Ages 18+»
    and a scooter «for adults» were still landing in أطفال because the shop was a toy shop */
 const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حريمى|men'?s|women'?s|ladies|lady|gentlemen|\badults?\b|for\s+adults?|ages?\s*1[89]\s*\+|18\s*\+|للبالغين|للبالغ|للكبار)/i;
@@ -299,7 +301,11 @@ const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حري�
     const sig=KIDS_SIG.test(t), adult=ADULT_SIG.test(t);
     if((sig&&!adult)||(shopIsKids&&!adult)){kept++;continue;}
     let best='other',bn=0;
-    if(st) for(const k in st.cat){ if(k==='kids'||k===best&&false)continue; if(st.cat[k]>bn){bn=st.cat[k];best=k;} }
+    /* a toy that cannot be in أطفال because its title says «for adults» is still a toy: sending
+       it to the shop's biggest section put «LEGO for Adults» in أزياء, which reads worse than
+       leaving it in kids. Toys go to «أخرى». */
+    const TOY=/(lego|\btoys?\b|لعبه|لعبة|العاب|ألعاب|puzzle|بازل|مكعبات|\bgame\b)/i;
+    if(!TOY.test(t) && st) for(const k in st.cat){ if(k==='kids')continue; if(st.cat[k]>bn){bn=st.cat[k];best=k;} }
     d.c=best; moved++;
   }
   console.log('kids strict: kept '+kept+' · moved out '+moved);

@@ -518,6 +518,19 @@ async function sectionSwitchCheck(cdp) {
   };
   const click = async (re) => cdp.send('Runtime.evaluate', { expression: "(()=>{const b=[...document.getElementById('catbar').children].find(x=>" + re + ".test(x.textContent));if(!b)return false;b.click();return true;})()", returnByValue: true }, sessionId);
   const first = await read();
+  /* the chips speak for the search: a section with nothing in it shows zero and is dimmed,
+     and a chip that claims results must have some when it is tapped */
+  const chips = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.getElementById('catbar').children].map(e=>({t:e.textContent.trim(),n:parseInt((e.querySelector('.n')||{}).textContent.replace(/[^0-9]/g,''),10)||0,op:+(e.style.opacity||1)})))()", returnByValue: true }, sessionId);
+  const chipList = (chips.result && chips.result.value) || [];
+  const catSizes = await cdp.send('Runtime.evaluate', { expression: "(()=>{const m=window.DATA&&DATA.catCounts?DATA.catCounts:{};let s=0;for(const k in m)s+=m[k];return s;})()", returnByValue: true }, sessionId);
+  const catalogue = (catSizes.result && catSizes.result.value) || 0;
+  const claimed = chipList.filter((c) => c.n > 0);
+  if (!claimed.length) abort('شرايح الأقسام — كل الأقسام صفر على «ايفون»');
+  if (catalogue > 0 && claimed.length === chipList.length && chipList.every((c) => c.n >= catalogue))
+    abort('شرايح الأقسام — الأرقام دي مقاس الكتالوج مش نتايج البحث');
+  const zeroChip = chipList.find((c) => c.n === 0);
+  if (zeroChip && zeroChip.op >= 1) abort('شرايح الأقسام — شريحة صفر مش مبهتة: «' + zeroChip.t + '»');
+  console.log('  شرايح البحث: ' + claimed.map((c) => c.t).slice(0, 4).join(' · '));
   await click('/أزياء/');
   await sleep(7000);
   const empty = await read();

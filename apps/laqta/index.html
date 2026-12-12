@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1812">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1907">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1812">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1907">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -764,7 +764,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1812"></script>
+<script src="search.js?v=20261212e1907"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -886,6 +886,10 @@ function checkStoreParam(){
     } catch (e) {}
     /* the three-second toast was gone before a reader looked up: a store link that does not
        exist keeps a line on the screen for a few seconds so the message is actually read */
+    /* a link to a shop the catalogue does not have used to show «المتجر ده مش موجود» over the
+       whole 375k-row catalogue: the message and the grid contradicted each other and the page
+       looked like it worked. An unknown id is a dead end and says so, with one way out. */
+    try { showStoreMissing(fromUrl); return; } catch (e) { console.error('laqta: store missing', e); }
     noteLine('المتجر ده مش موجود — بنعرض كل المتاجر');
     try {
       if (!document.getElementById('stMissing')) {
@@ -902,14 +906,41 @@ function checkStoreParam(){
   } catch (e) { console.error('laqta: checkStoreParam', e); }
 }
 function storeFromUrl(){
-  /* a shared «?store=<id>» link and the «#/s/<id>» the 892 static store pages link to */
+  /* a shared «?store=<id>» link and the «#/s/<id>» the static store pages link to */
   let id = '';
   try { const m = /^#\/s\/([^\/?#]+)/.exec(location.hash || ''); if (m) id = decodeURIComponent(m[1]); } catch (e) {}
   if (!id) { try { id = (new URLSearchParams(location.search).get('store') || '').trim(); } catch (e) {} }
+  /* a shop the catalogue renamed still answers to its old name: «kenzae» was «kanzae» until
+     today, and every link shared before the rename has to keep landing on the shop */
+  if (id && STORE_ALIAS[id]) id = STORE_ALIAS[id];
   return id;
 }
+let STORE_ALIAS = Object.create(null);
 /* the row on screen is the top 24 shops, so it is the wrong list to check a link against:
    a real shop with 589 products is not in it. Ask the whole catalogue. */
+function showStoreMissing(id){
+  const wrap = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const gc = document.getElementById('gridcount');
+  const mw = document.getElementById('morewrap');
+  if (gc) gc.textContent = 'المتجر مش موجود';
+  if (mw) mw.hidden = true;
+  const box = document.getElementById('stMissingBox') || (() => {
+    const b = document.createElement('div');
+    b.id = 'stMissingBox';
+    b.setAttribute('style', 'grid-column:1/-1;text-align:center;direction:rtl;padding:26px 16px;font:600 14px/1.8 system-ui,-apple-system,sans-serif;color:#c9d1d9');
+    const grid = document.getElementById('grid');
+    if (grid && grid.parentNode) grid.parentNode.insertBefore(b, grid);
+    return b;
+  })();
+  box.innerHTML = '<div style="font-size:15px;font-weight:800;margin-bottom:6px">المتجر مش موجود</div>' +
+    '<div style="color:#9aa3ad;font-size:12.5px;margin-bottom:14px">اللينك ده لمتجر مش في الكتالوج (' + escH(id) + ')</div>' +
+    '<a href="./stores/" style="display:inline-block;padding:9px 16px;border-radius:10px;background:#1f6feb;color:#fff;text-decoration:none;font-weight:700">شوف كل المتاجر</a> ' +
+    '<a href="./" style="display:inline-block;padding:9px 16px;border-radius:10px;border:1px solid #30363d;color:#c9d1d9;text-decoration:none;font-weight:700">الرئيسية</a>';
+  box.hidden = false;
+  if (wrap) wrap.innerHTML = '';
+  if (empty) empty.hidden = true;
+}
 function storeExists(id){
   if (!id) return false;
   /* STORES_ALL is declared further down boot: asking for it before it exists throws */
@@ -1573,6 +1604,28 @@ function brandOf(t){
   return out;
 }
 function brandLabel(b){ return b ? b.replace(/\b[a-z]/g, c => c.toUpperCase()) : ''; }
+/* the section bar while a search is running: each chip carries that section's share of the
+   answer, and a section with nothing in it is dimmed instead of inviting a dead tap */
+function paintCatbarCounts(counts){
+  if (!catbar || !counts) return;
+  for (const el of catbar.children) {
+    const id = el.getAttribute('data-cat');
+    const num = el.querySelector('.n');
+    if (!num) continue;
+    const n = id === 'all' ? Object.keys(counts).reduce((a, k) => a + (counts[k] || 0), 0) : (counts[id] || 0);
+    num.textContent = money(n);
+    el.style.opacity = n === 0 ? '.45' : '';
+  }
+}
+function clearCatbarCounts(){
+  if (!catbar) return;
+  for (const el of catbar.children) {
+    const id = el.getAttribute('data-cat');
+    const num = el.querySelector('.n');
+    if (num) num.textContent = money(id === 'all' ? TOTAL : (DATA.catCounts[id] || 0));
+    el.classList.remove('empty');
+  }
+}
 function paintBrandChip(){
   const el = document.getElementById('brandchip'); if (!el) return;
   const on = !!activeBrand && !!query;
@@ -1696,6 +1749,15 @@ function runEngine(q){
       setTimeout(settle, 1800);
       setTimeout(settle, 4000);
       syncPlan(list);
+      /* the chips speak for this query: counted once, from the row table, then left alone */
+      try {
+        LQ.catCounts(slots, (cc) => {
+          if (query !== q) return;
+          const byCat = {};
+          Object.keys(cc || {}).forEach(k => { const c = DATA.cats[Number(k)]; if (c && c.id) byCat[c.id] = (byCat[c.id] || 0) + cc[k]; });
+          paintCatbarCounts(byCat);
+        });
+      } catch (e) { console.error('laqta: catCounts', e); }
       planNote(q); engineTotalLocked = true; render();
       searchFirstDone = true; startHomeExtras();
       /* the first press of «عرض المزيد» should not wait on the wire: pull the next slice
@@ -2111,7 +2173,7 @@ document.getElementById('searchwrap') && document.getElementById('searchwrap').a
 document.getElementById('q').addEventListener('input', e => {
   const nq = e.target.value.trim();
   /* a new query must not keep showing the previous query's cards or counter */
-  if (nq !== query) { engineItems = []; engineTotal = 0; engineDenom = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; ACC_SPLIT = false; ACC_LIST = []; }
+  if (nq !== query) { if (!nq) { try { clearCatbarCounts(); } catch (e) {} } engineItems = []; engineTotal = 0; engineDenom = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; ACC_SPLIT = false; ACC_LIST = []; }
   /* an empty search box has no cards to filter, so the brand goes with the query: a brand kept
      behind an empty box would still narrow the engine while nothing on screen said so */
   if (!nq && activeBrand) { activeBrand = null; paintBrandChip(); syncUrl(); }
@@ -4081,7 +4143,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1812"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1907"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
@@ -4094,8 +4156,10 @@ function loadCatalogue(){
     pick(CATBASE + 'manifest-lite.json', CATBASE + 'manifest.json'),
     pick('feed-lite.json', 'feed.json'),
     fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
-    fetch(catV('dupes.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
-  ]).then(([man, feed, cheap, dupes]) => {
+    fetch(catV('dupes.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch(catV('store_alias.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(([man, feed, cheap, dupes, aliasMap]) => {
+    STORE_ALIAS = aliasMap || Object.create(null);
     if (!man || !feed) throw new Error('catalogue unavailable');
     DUPES = dupes || {};
     DATA.cats = man.cats || [];
