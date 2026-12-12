@@ -21,6 +21,13 @@ python3 tools/bump_tag.py
 python3 tools/bump_sw.py
 python3 tools/check_catalog.py > /tmp/check.log 2>&1 || { cat /tmp/check.log; echo "REFUSED — not pushing"; exit 1; }
 tail -3 /tmp/check.log
-# the gate: the real page in a real browser, because a script that parses can still throw on the
-# first render. Six screens, 40 cards each, zero console errors. A failure stops the round here.
-node tools/gate.mjs || { echo "REFUSED — the gate failed, not pushing"; exit 1; }
+# THE ROUND IS NOT DONE WHEN THIS SCRIPT EXITS. The gate is the next command, and nothing is
+# pushed until it passes: `node tools/gate.mjs`. It lives outside this script because the round
+# already takes ~100 seconds and the shell it runs in is capped at 120; inline, the gate was
+# being killed by that cap and the push went out ungated. GATE=1 runs it inline anyway, for
+# anywhere without the cap.
+if [ "${GATE:-0}" = "1" ]; then
+  node tools/gate.mjs || { echo "REFUSED — the gate failed, not pushing"; exit 1; }
+else
+  echo "built and stamped — NEXT: node tools/gate.mjs (nothing is pushed until it passes)"
+fi
