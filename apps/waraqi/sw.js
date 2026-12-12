@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "waraqi-v54-v202612120823";
+const VERSION = "waraqi-v54-v202612120830";
 const RUNTIME = "waraqi-rt-v22";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./badge-96.png", "/auth.js?v=13", "../fonts/Markazi_Text-ar.woff2"];
 

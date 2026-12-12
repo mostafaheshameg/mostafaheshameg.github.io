@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="/mh-digits.js?v=25"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قارن الكيلو</title>
+<meta name="description" content="قارن سعر الكيلو أو اللتر بين عرضين: اكتب السعر والوزن، والتطبيق يقولك أنهي أرخص بقد إيه في المية. من غير نت.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="author" content="Mostafa Hesham">
+<meta name="copyright" content="© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="لقطة">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="قارن الكيلو">
+<meta property="og:description" content="عرضين بسعرين وأوزان مختلفة؟ اعرف أنهي أرخص فعلاً بالكيلو أو اللتر.">
+<meta property="og:url" content="https://mostafaheshameg.github.io/apps/kilo/">
+<meta property="og:image" content="https://mostafaheshameg.github.io/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3Eكجم%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'KL';src:url('../fonts/Kufam-ar.woff2') format('woff2');font-weight:400 700;font-display:swap}
+:root{--bg:#f4f9f8;--card:#fff;--ink:#10221f;--ink2:#5a6f6b;--ink3:#93a5a1;--line:#e2ecea;--accent:#0f766e;--accent-soft:#e2f2ef;--win:#0f7a54;--win-soft:#e6f5ee;--resbg:#0f766e;--winbg:#0f7a54;--r:20px}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1514;--card:#12201e;--ink:#eaf5f3;--ink2:#a9c0bb;--ink3:#7b918d;--line:#1f302d;--accent:#2dd4bf;--accent-soft:#0f2b28;--win:#4ade80;--win-soft:#10291f;--resbg:#0e3b36;--winbg:#0c3a2a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'KL',system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:14.5px;line-height:1.8;padding-bottom:calc(env(safe-area-inset-bottom) + 26px);font-variant-numeric:tabular-nums}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+.top{padding:calc(env(safe-area-inset-top) + 18px) 0 10px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:21px;font-weight:700;margin:0;flex:1;letter-spacing:-.2px}
+.back{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink2);text-decoration:none;font-size:12px;font-weight:700}
+.lead{color:var(--ink2);font-size:12.5px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 10px;font-weight:700;color:var(--ink2)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+label{display:block;font-size:11.5px;color:var(--ink3);margin-bottom:4px;font-weight:700}
+input,select{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.units{display:flex;gap:6px;flex-wrap:wrap}
+.unit{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.unit.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.res{background:var(--resbg);border:0;color:#fff;border-radius:14px;padding:10px 14px;margin-top:10px;overflow:hidden}
+.res.win{background:var(--winbg);box-shadow:inset 0 0 0 1.5px var(--win)}
+.big{display:block;font-size:21px;font-weight:700;letter-spacing:-.3px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.small{display:block;font-size:12px;opacity:.85;line-height:1.7}
+.diff{margin-top:8px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.16);border-radius:11px;padding:7px 11px;line-height:1.6}
+.hint{font-size:12px;color:var(--ink3);margin:6px 0 0}
+.clear{width:100%;min-height:48px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+footer{color:var(--ink3);font-size:11.5px;text-align:center;margin-top:18px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>قارن الكيلو</h1>
+    <a class="back" href="/apps/">التطبيقات</a>
+  </div>
+  <p class="lead">عرضين بسعرين وأوزان مختلفة؟ اكتب الاتنين، والتطبيق يحوّلهم لسعر الكيلو (أو اللتر) ويقولك مين أرخص بقد إيه.</p>
+
+  <div class="card" id="cA">
+    <h2>العرض الأول</h2>
+    <div class="row">
+      <div><label for="pA">السعر (ج.م)</label><input id="pA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="٠"></div>
+      <div><label for="qA">الكمية</label><input id="qA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="٠"></div>
+    </div>
+    <div class="units" data-for="A">
+      <button type="button" class="unit on" data-u="g">جرام</button>
+      <button type="button" class="unit" data-u="kg">كيلو</button>
+      <button type="button" class="unit" data-u="ml">مللي</button>
+      <button type="button" class="unit" data-u="l">لتر</button>
+      <button type="button" class="unit" data-u="pc">قطعة</button>
+    </div>
+    <div class="res" id="rA" hidden>
+      <div class="side"><span class="big" id="uA">—</span><span class="small" id="sA"></span></div>
+      <div class="diff" id="dA" hidden></div>
+    </div>
+  </div>
+
+  <div class="card" id="cB">
+    <h2>العرض التاني</h2>
+    <div class="row">
+      <div><label for="pB">السعر (ج.م)</label><input id="pB" type="number" inputmode="decimal" min="0" step="0.01" placeholder="٠"></div>
+      <div><label for="qB">الكمية</label><input id="qB" type="number" inputmode="decimal" min="0" step="0.01" placeholder="٠"></div>
+    </div>
+    <div class="units" data-for="B">
+      <button type="button" class="unit on" data-u="g">جرام</button>
+      <button type="button" class="unit" data-u="kg">كيلو</button>
+      <button type="button" class="unit" data-u="ml">مللي</button>
+      <button type="button" class="unit" data-u="l">لتر</button>
+      <button type="button" class="unit" data-u="pc">قطعة</button>
+    </div>
+    <div class="res" id="rB" hidden>
+      <div class="side"><span class="big" id="uB">—</span><span class="small" id="sB"></span></div>
+      <div class="diff" id="dB" hidden></div>
+    </div>
+  </div>
+
+  <button type="button" class="clear" id="clear">امسح وابدأ من جديد</button>
+  <p class="hint" id="hint">الحساب بيتعمل على الجهاز، مفيش حاجة بتتبعت.</p>
+  <footer>لقطة · أسعار المتاجر في مكان واحد</footer>
+</div>
+
+<script>
+(function(){
+  var U = { g:{f:1000, n:'كيلو', s:'ج/كجم'}, kg:{f:1, n:'كيلو', s:'ج/كجم'},
+            ml:{f:1000, n:'لتر', s:'ج/لتر'}, l:{f:1, n:'لتر', s:'ج/لتر'},
+            pc:{f:1, n:'قطعة', s:'ج/قطعة'} };
+  var unit = { A:'g', B:'g' };
+
+  function ar(n){
+    var s = (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+    s = s.replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+    return s.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+  /* price per kilo (or litre, or piece): the only number that compares two offers */
+  function per(price, qty, u){
+    if (!(price > 0) || !(qty > 0)) return null;
+    var k = U[u];
+    return (price / qty) * k.f;
+  }
+  function read(id){ var v = parseFloat(document.getElementById(id).value); return isFinite(v) ? v : 0; }
+
+  function paint(){
+    var a = per(read('pA'), read('qA'), unit.A);
+    var b = per(read('pB'), read('qB'), unit.B);
+    var sameKind = (U[unit.A].n === U[unit.B].n);
+    [['A', a, 'pA', 'qA'], ['B', b, 'pB', 'qB']].forEach(function(t){
+      var box = document.getElementById('r' + t[0]);
+      var big = document.getElementById('u' + t[0]);
+      var sub = document.getElementById('s' + t[0]);
+      var diff = document.getElementById('d' + t[0]);
+      box.classList.remove('win');
+      diff.hidden = true;
+      if (t[1] === null){ box.hidden = true; return; }
+      box.hidden = false;
+      big.textContent = ar(t[1]) + ' ' + U[unit[t[0]]].s;
+      sub.textContent = ar(read('p' + t[0])) + ' ج.م / ' + ar(read('q' + t[0])) + ' ' + (unit[t[0]] === 'kg' ? 'كجم' : unit[t[0]] === 'l' ? 'لتر' : unit[t[0]] === 'g' ? 'جم' : unit[t[0]] === 'ml' ? 'مل' : 'قطعة');
+    });
+    if (a !== null && b !== null && sameKind){
+      var cheap = a < b ? 'A' : b < a ? 'B' : null;
+      if (!cheap){
+        ['A','B'].forEach(function(k){ document.getElementById('r' + k).classList.add('win');
+          var d = document.getElementById('d' + k); d.hidden = false; d.textContent = 'الاتنين بنفس السعر للوحدة'; });
+        return;
+      }
+      var win = document.getElementById('r' + cheap);
+      var lose = document.getElementById('r' + (cheap === 'A' ? 'B' : 'A'));
+      win.classList.add('win');
+      var hi = Math.max(a, b), lo = Math.min(a, b);
+      var pct = Math.round((hi - lo) / hi * 100);
+      var dw = document.getElementById('d' + cheap);
+      dw.hidden = false;
+      dw.textContent = 'أرخص بـ ' + ar(pct) + '٪ · بتوفر ' + ar(hi - lo) + ' ج في كل ' + U[unit.A].n;
+    }
+    document.getElementById('hint').textContent = (a !== null && b !== null && !sameKind)
+      ? 'الوحدتين مختلفين (' + U[unit.A].n + ' و' + U[unit.B].n + ') — السعر للوحدة مش بيتقارن كده.'
+      : 'الحساب بيتعمل على الجهاز، مفيش حاجة بتتبعت.';
+  }
+
+  document.querySelectorAll('.units').forEach(function(box){
+    box.addEventListener('click', function(ev){
+      var b = ev.target.closest('.unit'); if (!b) return;
+      var who = box.getAttribute('data-for');
+      unit[who] = b.getAttribute('data-u');
+      box.querySelectorAll('.unit').forEach(function(x){ x.classList.toggle('on', x === b); });
+      paint();
+    });
+  });
+  ['pA','qA','pB','qB'].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('input', paint);
+  });
+  document.getElementById('clear').addEventListener('click', function(){
+    ['pA','qA','pB','qB'].forEach(function(id){ document.getElementById(id).value = ''; });
+    paint();
+  });
+  paint();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>
