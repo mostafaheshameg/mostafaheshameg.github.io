@@ -599,13 +599,20 @@ function buildCards(deals, slotOf, slotStore, nRows) {
   };
   /* the cards a store really publishes: a page holds a null for every slot no live row owns,
      so a count taken from the slots overstates what the shop can show */
+  /* a store's pages are written once its LAST DEAL has been placed, not when its last slot is
+     reached: the deals come in deal order, the slots in slot order, and flushing at the last
+     slot wrote the store's pages early. The deals that came after it opened fresh pages and
+     overwrote the file, so 25,224 live rows (5.1%: hyperone 4,794 of 8,761; avenue 74 of 76;
+     clarae 145 of 147) had a null card and the store view drew two cards under «من 147». */
+  const dealsLeft = Object.create(null);
+  deals.forEach((d, i) => { const st = slotStore[slotOf[i]] || ''; dealsLeft[st] = (dealsLeft[st] || 0) + 1; });
   deals.forEach((d, i) => {
     const s = slotOf[i], st = slotStore[s] || '', key = st + '-' + pageOf[s];
     const ps = pages[st] = pages[st] || Object.create(null);
     if (!ps[key]) ps[key] = new Array(CARD_PAGE).fill(null);
     ps[key][posOf[s]] = cardRecord(d);
     cardCount[st] = (cardCount[st] || 0) + 1;
-    if (s === storeEnd[st]) flushStore(st);
+    if (--dealsLeft[st] === 0) flushStore(st);
   });
   for (const st in pages) flushStore(st);
   let gone = 0;
