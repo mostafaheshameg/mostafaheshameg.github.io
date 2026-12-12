@@ -117,6 +117,20 @@ const READ = `(() => {
   };
 })()`;
 
+/* «عرض المزيد» is where the counter and the list can drift apart: the button went away while
+ * the counter still said «معروض ٧٠ من ٩٨٢», so the page told the reader there were 982 results
+ * and then refused to show the rest. This reader sees the button and the line together. */
+const READ_WALK = `(() => {
+  const gc = document.getElementById('gridcount');
+  const b = document.getElementById('loadmore');
+  const vis = !!(b && b.offsetParent !== null && getComputedStyle(b).display !== 'none');
+  return {
+    counter: gc ? gc.textContent.replace(/\\s+/g,' ').trim() : '',
+    cards: document.querySelectorAll('#grid .card').length,
+    btn: vis
+  };
+})()`;
+
 function counterNum(t) {
   const ar = '٠١٢٣٤٥٦٧٨٩';
   let d = '';
@@ -175,6 +189,48 @@ async function readScreen(cdp, handle, totalRef) {
   const ready = hasNum && (counterNum(st.counter) >= need || st.empty) && queryAnswered && steady;
   if (ready && !handle.settledAt) handle.settledAt = Date.now();
   return !!(handle.settledAt && Date.now() - handle.settledAt > 900);   // hold still before reading
+}
+
+async function walkCheck(cdp) {
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  const errs = [];
+  const onEv = (m) => {
+    if (m.sessionId !== sessionId) return;
+    if (m.method === 'Runtime.exceptionThrown') errs.push('exception: ' + (((m.params.exceptionDetails || {}).exception || {}).description || m.params.exceptionDetails.text || '').split('\n')[0].slice(0, 120));
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errs.push('console.error');
+  };
+  const prev = cdp.onEvent;
+  cdp.onEvent = (m) => { prev(m); onEv(m); };
+  await cdp.send('Runtime.enable', {}, sessionId);
+  await cdp.send('Page.enable', {}, sessionId);
+  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?q=' + encodeURIComponent('ايفون') }, sessionId);
+  const read = async () => {
+    const r = await cdp.send('Runtime.evaluate', { expression: READ_WALK, returnByValue: true }, sessionId);
+    return (r.result && r.result.value) || { counter: '', cards: 0, btn: false };
+  };
+  /* a line that has stopped moving for a second is the line the reader sees */
+  const settle = async () => {
+    let last = null, still = 0;
+    for (let i = 0; i < 45; i++) {
+      await sleep(400);
+      const st = await read();
+      const key = st.counter + '|' + st.cards;
+      if (key === last) { if (++still >= 3) return st; } else { last = key; still = 0; }
+    }
+    return read();
+  };
+  const states = [await settle()];
+  let presses = 0;
+  for (let k = 0; k < 5; k++) {
+    if (!states[states.length - 1].btn) break;
+    await cdp.send('Runtime.evaluate', { expression: "document.getElementById('loadmore').click()" }, sessionId);
+    presses++;
+    states.push(await settle());
+  }
+  try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+  cdp.onEvent = prev;
+  return { states, presses, errs };
 }
 
 (async () => {
@@ -242,6 +298,22 @@ async function readScreen(cdp, handle, totalRef) {
       if (!r.settled) abort(sc.name + ' never finished rendering');
       try { await cdp.send('Target.closeTarget', { targetId: h.targetId }); } catch (e) {}
     }
+    /* the walk: five presses on «ايفون», judging the line and the button after every one */
+    const w = await walkCheck(cdp);
+    if (w.errs.length) abort('ايفون عرض المزيد — ' + w.errs[0]);
+    if (!w.states.length) abort('ايفون عرض المزيد — the page never settled');
+    const last = w.states[w.states.length - 1];
+    if (!(last.cards >= 40)) abort('ايفون عرض المزيد drew ' + last.cards + ' cards');
+    if (w.presses < 1) abort('ايفون عرض المزيد — «عرض المزيد» never appeared');
+    for (const st of w.states) {
+      const den = /من\s*([0-9٠-٩٬,]+)/.exec(st.counter);
+      const denN = den ? counterNum(den[1]) : NaN;
+      /* the one state the reader must never see: the button gone while the line still
+         claims results that are not on the screen */
+      if (!st.btn && denN && denN > st.cards) abort('ايفون عرض المزيد — button gone while the line says «' + st.counter + '» over ' + st.cards + ' cards');
+      if (st.btn && denN && denN < st.cards) abort('ايفون عرض المزيد — line says «' + st.counter + '» with ' + st.cards + ' cards');
+    }
+    console.log('  ايفون عرض المزيد: ' + w.presses + ' press(es) · ' + w.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + last.counter + '»');
   } catch (e) {
     abort('gate harness failed: ' + (e && e.message ? e.message : String(e)));
   } finally {
