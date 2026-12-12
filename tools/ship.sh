@@ -1,8 +1,14 @@
 #!/bin/sh
-# The only path that pushes. It runs the gate on the tree publish.sh stamped and refuses to work
-# on any other tree, so a push cannot happen without the six screens being rendered first.
+# The only path that pushes. Two targets:
+#   main  — the whole repo, site at the root (what Pages serves today)
+#   pages — a site-only branch at its root (~272 MB instead of 476), which Pages can serve once
+#           the source is switched. Rolling back is then a setting change, not a commit: main
+#           keeps a complete, working site at its root the whole time.
+# Either way the gate runs on the exact tree that will be uploaded, and publish.sh must have
+# stamped the tree first.
 set -e
 cd "$(dirname "$0")/.."
+TARGET=$(cat .lq-target 2>/dev/null || echo main)
 [ -f .lq-stamp ] || { echo "ABORT: no stamp — run tools/publish.sh first"; exit 1; }
 STAMP=$(head -1 .lq-stamp)
 WHEN=$(sed -n 2p .lq-stamp)
@@ -12,13 +18,43 @@ if [ "$CUR" != "$STAMP" ]; then
   echo "ABORT: the tree changed after the stamp ($STAMP -> $CUR) — publish again"
   exit 1
 fi
+TAG=$(grep -o '2026[0-9]\{4\}e[0-9]\{4\}' apps/laqta/index.html | head -1)
+PAT=$(cat /tmp/pat.txt)
+REMOTE="https://x-access-token:$PAT@github.com/mostafaheshameg/mostafaheshameg.github.io.git"
+
+if [ "$TARGET" = "pages" ]; then
+  WT=/tmp/lq-pages
+  git worktree remove --force "$WT" >/dev/null 2>&1 || true
+  rm -rf "$WT"
+  git worktree add -f "$WT" pages >/dev/null
+  # the site, without the build inputs the app never fetches: chunk sources, discount shards,
+  # the store JSON the catalogue check reads, the index dumps and the slot list
+  # --exclude '.git' covers both the directory here and the file a worktree keeps: deleting that
+  # file broke the worktree and the cleanup that follows
+  rsync -a --delete --exclude '.git' --exclude 'tools/' --exclude 'docs/' \
+    --exclude 'apps/laqta/dsc/' --exclude 'apps/laqta/chunks/c-*.json.br' \
+    --exclude 'apps/laqta/chunks/match-*.json' --exclude 'apps/laqta/chunks/rows-*.json' \
+    --exclude 'apps/laqta/chunks/mp/slots.txt' --exclude 'apps/laqta/store/*.json' \
+    ./ "$WT"/
+  SITE_MB=$(find "$WT" -type f -printf '%s\n' | awk '{s+=$1} END {printf "%.0f", s/1048576}')
+  echo "ship: gate on the pages tree ($SITE_MB MB, built $WHEN)"
+  GATE_ROOT="$WT" node tools/gate.mjs || { echo "ABORT: the gate failed — not pushing"; exit 1; }
+  if [ "$1" = "--dry" ]; then echo "DRY: would commit and push $SITE_MB MB to pages"; rm -rf "$WT"; git worktree prune; exit 0; fi
+  ( cd "$WT" && git add -A >/dev/null && \
+    git -c user.name="Mostafa" -c user.email="mostafaheshameg@users.noreply.github.com" \
+        commit -q -m "site $TAG" && \
+    git push -q "$REMOTE" HEAD:pages )
+  rm -rf "$WT"; git worktree prune
+  echo "PUSHED to pages · tag $TAG · $SITE_MB MB"
+  exit 0
+fi
+
 echo "ship: gate on the stamped tree $STAMP (built $WHEN)"
 node tools/gate.mjs || { echo "ABORT: the gate failed — not pushing"; exit 1; }
-TAG=$(grep -o '2026[0-9]\{4\}e[0-9]\{4\}' apps/laqta/index.html | head -1)
+if [ "$1" = "--dry" ]; then echo "DRY: would push to main"; exit 0; fi
 git -c user.name="Mostafa" -c user.email="mostafaheshameg@users.noreply.github.com" \
     commit -q -m "laqta publish $TAG: gated round"
-PAT=$(cat /tmp/pat.txt)
 git fetch -q origin
 git rebase -q origin/main
-git push -q "https://x-access-token:$PAT@github.com/mostafaheshameg/mostafaheshameg.github.io.git" HEAD:main
+git push -q "$REMOTE" HEAD:main
 echo "PUSHED $(git rev-parse --short HEAD) tag $TAG"

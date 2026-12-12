@@ -1,5 +1,5 @@
 /* دفتر الحساب - offline first */
-const VERSION = "daftar-v109-v202612120543";
+const VERSION = "daftar-v109-v202612120554";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./badge-96.png", "./icon-512.png", "./icon-maskable-512.png", "/mh-admin.js?v=1"];
 const RUNTIME = "daftar-rt-v46";
 
