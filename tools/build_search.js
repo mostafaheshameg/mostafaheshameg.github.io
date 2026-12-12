@@ -352,7 +352,11 @@ function writeShards(enc, rows, nRows, pageOf, posOf) {
 // page file is only written when its bytes changed. A round touches a few dozen stores, so a
 // rebuild rewrites a few megabytes instead of the whole catalogue, and git only sees those.
 // rows.bin carries store + page + position, so the page goes straight to one page per card.
-const CARD_PAGE = 50;
+/* one card page per (store, page): a cold visit fetched 134 of them for one search, and the
+   bytes were small — the cost was the round trips. A page holds 255 rows now (the position is a
+   Uint8Array, so 255 is the ceiling), which cuts the files by five without moving a byte more
+   than the reader was already downloading. */
+const CARD_PAGE = 255;
 function cardRecord(d) {
   const rec = { id: d.id, t: d.t };
   if (d.o > d.p) rec.o = d.o;

@@ -316,11 +316,23 @@ def main():
     # a store the manifest counts higher than its card pages can serve: the page asks for
     # cp-<store>-<n>.json files that were never written and the store is cut off silently
     # (dream2000: 6,306 rows against 54 pages, because its rows were split over two ids)
+    # the page size is the one the build recorded, never a number copied into this check: the
+    # pages went from 50 rows to 255 and a hardcoded 50 refused a perfectly good round
+    per_page = int(((man.get('counts', {}).get('cards') or {}).get('page')) or 0)
+    if not per_page:
+        try:
+            per_page = int((json.load(open(os.path.join(CH, 'mp', 'pmap.json'), encoding='utf-8'))
+                            .get('cards') or {}).get('page') or 0)
+        except Exception:
+            per_page = 0
+    if not per_page:
+        print('\nREFUSED — the manifest does not say how many rows a card page holds', file=sys.stderr)
+        return 1
     short = []
     for sid, n in (man.get('counts', {}).get('store') or {}).items():
         pages = len(glob.glob(os.path.join(CH, "mp", "cp", "cp-%s-*.json" % sid)))
-        if pages * 50 < n:
-            short.append((n - pages * 50, sid, n, pages))
+        if pages * per_page < n:
+            short.append((n - pages * per_page, sid, n, pages))
     if short:
         short.sort(reverse=True)
         print('\nREFUSED — %d store(s) have more rows than card pages:' % len(short), file=sys.stderr)
