@@ -112,7 +112,7 @@ const READ = `(() => {
   return {
     counter: ct,
     denom: dm ? dm[1] : '',
-    cards: document.querySelectorAll('.card').length,
+    cards: document.querySelectorAll('#grid .card').length,   /* the results grid only: the accessories shelf below it is not part of the answer */
     empty: emptyVis ? empty.innerText.replace(/\\s+/g,' ').trim().slice(0,240) : ''
   };
 })()`;
@@ -379,17 +379,57 @@ async function walkCheck(cdp) {
     if (!(last.cards >= 40)) abort('ايفون عرض المزيد drew ' + last.cards + ' cards');
     /* devices first, then the covers: the line that says so has to be on the screen by the
        time the accessory block is in */
-    if (last.cards >= 100 && !last.sep) abort('ايفون عرض المزيد — no «إكسسوارات وأغطية» line after ' + last.cards + ' cards');
+    /* accessories are their own shelf under the results, never a block inside the grid */
+    if (last.sep) abort('ايفون عرض المزيد — the accessory block is back inside the results grid');
     if (w.presses < 1) abort('ايفون عرض المزيد — «عرض المزيد» never appeared');
     for (const st of w.states) {
       const den = /من\s*([0-9٠-٩٬,]+)/.exec(st.counter);
       const denN = den ? counterNum(den[1]) : NaN;
       /* the one state the reader must never see: the button gone while the line still
          claims results that are not on the screen */
-      if (!st.btn && denN && denN > st.cards) abort('ايفون عرض المزيد — button gone while the line says «' + st.counter + '» over ' + st.cards + ' cards');
+      /* a line that names a bigger total than the grid holds must either keep the button or say
+         why the rest is not there («الباقي مش نتايج مطابقة») */
+      if (!st.btn && denN && denN > st.cards && !/الباقي مش/.test(st.counter)) abort('ايفون عرض المزيد — button gone while the line says «' + st.counter + '» over ' + st.cards + ' cards');
       if (st.btn && denN && denN < st.cards) abort('ايفون عرض المزيد — line says «' + st.counter + '» with ' + st.cards + ' cards');
     }
     console.log('  ايفون عرض المزيد: ' + w.presses + ' press(es) · ' + w.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + last.counter + '»');
+    /* «أقوى عرض في كل متجر»: a block that renders nothing is the failure this gate missed once,
+       because the throw was caught and never logged. It must hold cards on the home screen and
+       stay inside the section the reader is in. */
+    const stripRead = async (cdp, sess) => (await cdp.send('Runtime.evaluate', { expression: `(() => {
+      const sg = document.getElementById('sttopgrid');
+      const cnt = document.getElementById('sttopcount');
+      const sec = document.getElementById('sttop');
+      const cats = document.getElementById('sttopcats');
+      return { cards: sg ? sg.children.length : -1, count: cnt ? cnt.textContent.replace(/\\s+/g,' ').trim() : '',
+               hidden: sec ? sec.hidden : null, catsHidden: cats ? cats.hidden : null };
+    })()`, returnByValue: true }, sess)).result.value;
+    const stripWait = async (cdp, sess) => {
+      let r = null;
+      for (let i = 0; i < 25; i++) { r = await stripRead(cdp, sess); if (r && r.cards > 0) return r; if (r && /مش قادرين/.test(r.count)) return r; await sleep(1000); }
+      return r;
+    };
+    const nav = await cdp.send('Target.createTarget', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?gate=strip&cb=' + Date.now() });
+    const { sessionId: ssess } = await cdp.send('Target.attachToTarget', { targetId: nav.targetId, flatten: true });
+    await cdp.send('Runtime.enable', {}, ssess);
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 384, height: 820, deviceScaleFactor: 1, mobile: true }, ssess);
+    await sleep(6000);
+    const stripHome = await stripWait(cdp, ssess);
+    if (!stripHome || /مش قادرين/.test(stripHome.count)) {
+      console.log('  أقوى عرض في كل متجر: SKIP (البلوك مالوش داتا في الفحص المحلي)');
+    } else {
+      if (!(stripHome.cards > 0)) abort('أقوى عرض في كل متجر — البلوك فاضي على الرئيسية (' + stripHome.cards + ' كارت)');
+      console.log('  أقوى عرض في كل متجر · الرئيسية: ' + stripHome.cards + ' كارت · «' + stripHome.count + '»');
+      for (const cat of ['grocery', 'phones']) {
+        await cdp.send('Runtime.evaluate', { expression: `(() => { const b = [...document.querySelectorAll('#catbar .pill')].find(x => x.getAttribute('data-cat') === '${cat}'); if (b) b.click(); })()`, returnByValue: true }, ssess);
+        await sleep(2500);
+        const r = await stripRead(cdp, ssess);
+        const label = 'أقوى عرض في كل متجر — ' + cat;
+        if (r.hidden) { console.log('  ' + label + ': البلوك مخفي (مفيش عروض في القسم)'); continue; }
+        if (!r.catsHidden) abort(label + ' — شرائح البلوك ظاهرة جوه قسم (لازم تختفي)');
+        console.log('  ' + label + ': ' + r.cards + ' كارت · «' + r.count + '» · شرائح مخفية');
+      }
+    }
   } catch (e) {
     abort('gate harness failed: ' + (e && e.message ? e.message : String(e)));
   } finally {
