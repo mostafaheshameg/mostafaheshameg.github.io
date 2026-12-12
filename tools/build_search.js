@@ -82,7 +82,9 @@ const CANON={'dream2':'dream2000'};
    a mirror, not a second shop. */
 const STORE_BLOCK = new Set(['elclan', 'canvae']);
 /* listings held out until their link and price are confirmed (hayati: data 185, link opens another book at 150) */
-const ITEM_BLOCK = new Set(['sh41a945ee','sh017504bc','b3123a97f']);
+const ITEM_BLOCK = new Set(['sh41a945ee','sh017504bc','b3123a97f','sh09a062c4','sh697b6c81','shfe4e2632','sh4a69cb58']);
+/* reviewed from the source page and confirmed normal products (books, perfumes, earbuds, mouse pad, RC toy): the adult filter must not take them again */
+const ADULT_OK_IDS = new Set(['sh0fe467d7','sh9777c959','sh0535b3f9','she7f35e08','shcebbfaec','sh542b8b5e','be984a8e0','r3fafcd79','sh8eb9a1dd']);
 let STORE_BLOCKED = 0;
 let PRICE_CRAZY = 0;   /* 4,294,967,295 piastres is a uint32 overflow, not a price */
 /* name-level category corrections, applied to every row that enters the build: a shop that
@@ -102,6 +104,7 @@ const ADULT_IDS = new Set();
 const ADULT_CAT = [];
 function isAdult(r){
   if (!r || !r.t) return false;
+  if (r.id && ADULT_OK_IDS.has(String(r.id))) return false;
   if (!ADULT.test(String(r.t))) return false;
   ADULT_BLOCKED++;
   /* one blocked product, one row out of the total: the same id is read from a shard and from a

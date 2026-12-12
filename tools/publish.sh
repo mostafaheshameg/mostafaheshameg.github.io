@@ -42,6 +42,8 @@ python3 tools/bump_sw.py
 step bump_sw
 python3 tools/check_catalog.py > /tmp/check.log 2>&1 || { cat /tmp/check.log; echo "REFUSED — not pushing"; exit 1; }
 step check_catalog
+python3 tools/fix_store_buttons.py --check > /tmp/storebtn.log 2>&1 || { cat /tmp/storebtn.log; echo "REFUSED — a static store page button sends a store id the registry does not have"; exit 1; }
+step store_buttons
 tail -3 /tmp/check.log
 # THE ROUND IS NOT DONE WHEN THIS SCRIPT EXITS, and this script never pushes. It stamps the tree
 # it just built; tools/ship.sh refuses to run on any other tree, runs the gate on it, and only then
