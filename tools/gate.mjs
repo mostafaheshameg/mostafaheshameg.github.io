@@ -112,7 +112,7 @@ const READ = `(() => {
   return {
     counter: ct,
     denom: dm ? dm[1] : '',
-    cards: document.querySelectorAll('#grid .card').length,   /* the results grid only: the accessories shelf below it is not part of the answer */
+    cards: document.querySelectorAll('#grid .card:not(.sk)').length,   /* real cards only: a waiting cell is not a result */
     empty: emptyVis ? empty.innerText.replace(/\\s+/g,' ').trim().slice(0,240) : ''
   };
 })()`;
@@ -126,7 +126,7 @@ const READ_WALK = `(() => {
   const vis = !!(b && b.offsetParent !== null && getComputedStyle(b).display !== 'none');
   return {
     counter: gc ? gc.textContent.replace(/\\s+/g,' ').trim() : '',
-    cards: document.querySelectorAll('#grid .card').length,
+    cards: document.querySelectorAll('#grid .card:not(.sk)').length,
     btn: vis,
     sep: !!document.querySelector('#grid .accsep')
   };
@@ -356,6 +356,9 @@ async function walkCheck(cdp) {
         if (!dn && !/جهاز/.test(r.counter)) abort(sc.name + ' states no total for the query: «' + r.counter + '»');
         else if (dn && dn === totalRef) abort(sc.name + ' states the whole catalogue (' + dn + ') as the query total');
       }
+      /* the counter and the grid must agree: «معروض 8» over zero cards is the defect this gate
+         is here to catch */
+      if (r.drawn > 0 && r.cards !== r.drawn && !r.empty) abort(sc.name + ' — counter says ' + r.drawn + ' and the grid holds ' + r.cards);
       if (sc.needEmpty && !/مفيش/.test(r.empty)) abort(sc.name + ' shows no empty message');
       if (sc.needAlt && !/من غير السعر/.test(r.empty)) abort(sc.name + ' names no way out of the price cap');
       if (!r.settled) abort(sc.name + ' never finished rendering');
