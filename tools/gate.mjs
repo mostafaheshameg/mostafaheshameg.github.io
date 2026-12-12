@@ -577,7 +577,7 @@ async function clsCheck(cdp) {
   await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cb=' + Date.now() }, sessionId);
   /* the catalogue now comes from the CDN: the measure is the search, not the first paint of a
      page that is still pulling its index */
-  await sleep(22000);
+  await sleep(17000);
   await cdp.send('Runtime.evaluate', { expression: "window.__cls=[];window.__po=new PerformanceObserver(l=>{for(const e of l.getEntries()){if(e.hadRecentInput)continue;window.__cls.push(e.value);}});window.__po.observe({type:'layout-shift',buffered:false});'ok'", returnByValue: true }, sessionId);
   await cdp.send('Runtime.evaluate', { expression: "(()=>{const q=document.getElementById('q');q.focus();q.value='ايفون';q.dispatchEvent(new Event('input',{bubbles:true}));return 1;})()", returnByValue: true }, sessionId);
   await sleep(9000);
@@ -597,7 +597,7 @@ async function kidsCheck(cdp) {
   await cdp.send('Page.enable', {}, sessionId);
   await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cat=kids' }, sessionId);
   let titles = [];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 26; i++) {
     await sleep(500);
     const r = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.querySelectorAll('#grid .card:not(.sk) .ctitle')].slice(0,100).map(e=>e.textContent.trim()))()", returnByValue: true }, sessionId);
     const t = (r.result && r.result.value) || [];
