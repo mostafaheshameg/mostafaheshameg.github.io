@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "sayyara-v4-v202612121234";
+const VERSION = "sayyara-v4-v202612121255";
 const RUNTIME = "sayyara-rt-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 

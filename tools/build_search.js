@@ -433,12 +433,16 @@ function writeStoresTop(deals, nowMs){
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(out, 'utf8')); } catch (e) { prev = null; }
   const prevBy = Object.create(null), recent = Object.create(null);
-  if (prev && Array.isArray(prev.items)) prev.items.forEach(x => { if (x && x.s) prevBy[x.s] = x; });
+  if (prev && Array.isArray(prev.items)) prev.items.forEach(x => { if (x && x.s) prevBy[x.s + '|' + (x.c || '')] = x; });
   if (prev && prev.recent && typeof prev.recent === 'object') {
     Object.keys(prev.recent).forEach(s => { if (Array.isArray(prev.recent[s])) recent[s] = prev.recent[s].slice(0, TOP_MEMORY); });
   }
   // a file written before «recent» existed still carries yesterday's pick: start the memory with it
   Object.keys(prevBy).forEach(s => { if (!recent[s]) recent[s] = [prevBy[s].id]; });
+  /* one pick per store AND per section, not one per store: the strip is read inside a section,
+     and a shop's strongest offer is usually fashion — 681 of 870 rows were fashion, and
+     «سوبرماركت» had 13. A store may hold one offer in each section, and the strip still shows
+     one card per shop on «كل المتاجر» (the page folds the rest by shop name). */
   const cand = Object.create(null);
   for (const d of deals) {
     if (!d || !d.id || !d.s || !d.img) continue;
@@ -448,23 +452,25 @@ function writeStoresTop(deals, nowMs){
     if (!isFinite(p) || p < TOP_MIN_PRICE) continue;
     const pct = (d.pct && d.pct > 0) ? Math.round(d.pct) : (o > p ? Math.round((1 - p / o) * 100) : 0);
     if (!(pct >= TOP_MIN_PCT)) continue;
-    (cand[d.s] = cand[d.s] || []).push({ pct: pct, p: p, d: d });
+    const key = d.s + '|' + (d.c || '');
+    (cand[key] = cand[key] || []).push({ pct: pct, p: p, d: d });
   }
   const items = [];
   const nextRecent = Object.create(null);
-  Object.keys(cand).forEach(s => {
-    const list = cand[s].sort((a, b) => (b.pct - a.pct) || (b.p - a.p));
-    const seen = recent[s] || [];
-    const prevId = prevBy[s] ? String(prevBy[s].id) : '';
+  Object.keys(cand).forEach(key => {
+    const s = key.split('|')[0];
+    const list = cand[key].sort((a, b) => (b.pct - a.pct) || (b.p - a.p));
+    const seen = recent[key] || recent[s] || [];
+    const prevId = prevBy[key] ? String(prevBy[key].id) : '';
     // a strong offer that is still live keeps its place: only an offer that ended or whose
     // discount fell is replaced, and then by the next best this store has not shown yet
     const prevLive = prevId ? list.find(x => String(x.d.id) === prevId) : null;
     let pick = (prevLive && prevLive.pct >= TOP_STRONG_PCT) ? prevLive : list.find(x => seen.indexOf(String(x.d.id)) < 0);
     // every offer this store has was already on the strip: show the strongest again and let the
     // memory start over, so the next build can move on
-    if (!pick) { pick = list[0]; nextRecent[s] = []; }
-    else nextRecent[s] = [String(pick.d.id)].concat(seen.filter(id => id !== String(pick.d.id))).slice(0, TOP_MEMORY);
-    const d = pick.d, pv = prevBy[s];
+    if (!pick) { pick = list[0]; nextRecent[key] = []; }
+    else nextRecent[key] = [String(pick.d.id)].concat(seen.filter(id => id !== String(pick.d.id))).slice(0, TOP_MEMORY);
+    const d = pick.d, pv = prevBy[key];
     const chg = (!pv || String(pv.id) !== String(d.id) || Math.abs(Number(pv.p) - pick.p) > 0.001
       || Number(pv.pct) !== pick.pct) ? 1 : 0;
     items.push({ s: s, id: d.id, t: d.t, p: Math.round(pick.p * 100) / 100, o: Number(d.o) || 0,
