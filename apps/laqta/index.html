@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1022">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1037">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1022">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e1037">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -626,7 +626,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e1022"></script>
+<script src="search.js?v=20261212e1037"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1193,8 +1193,12 @@ function armSettle(){
   clearTimeout(engineSettleT);
   if (!(rangeActive() || bandLo !== null || bandHi !== null)) return;
   engineSettleT = setTimeout(() => {
-    if (!query || engineItems.length || !engineBusy) return;
+    if (!query || engineItems.length) return;
+    /* the engine answered and the cards are on their way: that is not an empty screen */
+    if (engineLoaded > 0) return;
     engineBusy = false;
+    bandBusy = false;
+    bandPending = false;
     render();
   }, 900);
 }
@@ -1294,14 +1298,21 @@ function prefetchSlots(from, to){
 /* the price filter is the engine's condition, not a sieve over the cards: with a range on the
    screen the engine was still counting the whole query («معروض 40 من 229,575» over forty 5-pound
    cards). The range goes into the query the engine reads, so its total IS the drawn set */
+let engBoundKind = 'none';
+/* the count a typed range is judged by, taken once when the filter lands */
+let bandTotalFixed = 0;
 function engQ(q){
   if (!q) return q;
   const lo = rangeActive() ? rangeLo() : (bandLo === null ? null : bandLo);
   const hi = rangeActive() ? (bandMax === null ? null : bandMax) : (bandHi === null || bandHi >= 1e8 ? null : bandHi);
   let out = String(q);
-  if (lo !== null && hi !== null) out += ' من ' + lo + ' ل ' + hi;
-  else if (lo !== null && lo > 0) out += ' من ' + lo + ' جنيه';
-  else if (hi !== null) out += ' تحت ' + hi;
+  /* the engine reads a two-sided range and «تحت» as conditions; a minimum on its own it does not
+     apply (it answered «تلفزيون اكتر من 550» with 2,580 rows, more than the query), so the counter
+     states no total in that case instead of stating a wrong one */
+  engBoundKind = 'none';
+  if (lo !== null && lo > 0 && hi !== null) { out += ' من ' + lo + ' ل ' + hi; engBoundKind = 'both'; }
+  else if (lo !== null && lo > 0) { out += ' اكتر من ' + lo; engBoundKind = 'min'; }
+  else if (hi !== null) { out += ' تحت ' + hi; engBoundKind = 'max'; }
   return out;
 }
 function runEngine(q){
@@ -1572,6 +1583,7 @@ function readRange(){
   if (bandMin !== null && bandMax !== null && bandMax < bandMin) { const t = bandMin; bandMin = bandMax; bandMax = t; }
 }
 function applyRange(){
+  bandTotalFixed = 0;
   readRange(); brKey = ''; syncUrl(); paintRangeLabel(); renderAll();
 }
 if (sortrow) sortrow.addEventListener('click', e => {
@@ -1595,7 +1607,11 @@ if (bandrow) bandrow.addEventListener('click', e => {
     bandLo = cb.dataset.lo === undefined ? null : (+cb.dataset.lo || 0);
     bandHi = (cb.dataset.hi === undefined || !isFinite(+cb.dataset.hi)) ? null : +cb.dataset.hi;
     if (band === 'all') { bandLo = null; bandHi = null; bandPending = false; }
-    brKey = ''; syncUrl(); paintRange(); renderAll(); return;
+    brKey = ''; bandTotalFixed = 0; syncUrl(); paintRange(); renderAll();
+    /* a chip is a price condition the engine has to answer: without asking it again the counter
+       kept the unbanded total over a banded grid */
+    if (query) { engineQ = ''; engineTries = 0; runEngine(query); }
+    return;
   }
   if (!e.target || e.target.id !== 'rngclear') return;
   bandMin = null; bandMax = null;
@@ -2450,10 +2466,20 @@ function render(){
        moves as «عرض المزيد» pulls more rows in */
     if ((bandBusy || bandPending || (brTotal > 0 && !drawnCards)) && activeCat !== 'all') { gc.textContent = 'بنجهّز العدّ…'; }
     else {
-    const bt = (activeCat !== 'all' && (bandLo !== null || bandHi !== null) && brTotal) ? brTotal : listTotal;
-    gc.textContent = bt
-      ? ('معروض ' + ar(drawnCards) + ' من ' + money(bt) + ' عرض في المدى ده')
-      : 'مفيش نتايج في المدى ده';
+    /* with a query the number is the engine's, taken once and held: the section counters move as
+       rows land, and a denominator that grows with every press reads as a bug */
+    const bt = query
+      ? engineTotal
+      : ((activeCat !== 'all' && (bandLo !== null || bandHi !== null) && brTotal) ? brTotal : listTotal);
+    /* with a price filter on a search there is no count anyone can stand behind: the engine's
+       band answer disagrees with the cards, and the loaded count grows with every press. State
+       what is drawn and promise nothing — a fixed number that is short beats a moving one */
+    const noDen = query;
+    gc.textContent = noDen
+      ? ('معروض ' + ar(drawnCards) + ' في المدى ده')
+      : bt
+        ? ('معروض ' + ar(drawnCards) + ' من ' + money(bt) + ' عرض في المدى ده')
+        : 'مفيش نتايج في المدى ده';
     }
   }
   else if (query && engineBusy && !engineTotal) { gc.textContent = searchProgress(); }
@@ -3054,9 +3080,6 @@ document.getElementById('loadmore').addEventListener('click', () => {
       if (engineLoaded >= Math.min(engineAll.length, 2000)) {
         engineWalked = true;
         engineTotal = Math.max(engineItems.length, 1);
-      } else if (engineItems.length > engineTotal) {
-        /* cards on the screen outrank a count taken earlier: state what is drawn */
-        engineTotal = engineItems.length;
       }
       syncPlan(engineItems); render(); prefetchSlots(engineLoaded, engineLoaded + 60);
     };
@@ -3584,7 +3607,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1022"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e1037"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
