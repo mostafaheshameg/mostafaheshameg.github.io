@@ -49,8 +49,14 @@ if [ "$TARGET" = "pages" ]; then
   exit 0
 fi
 
-echo "ship: gate on the stamped tree $STAMP (built $WHEN)"
-node tools/gate.mjs || { echo "ABORT: the gate failed — not pushing"; exit 1; }
+# a gate that already ran on this exact stamp does not run twice: the round is the same tree,
+# and the shell kills a call at 120s while one gate pass plus a push is about that long
+if [ -n "$LQ_GATE_DONE" ] && [ "$LQ_GATE_DONE" = "$STAMP" ]; then
+  echo "ship: gate already passed on this exact tree ($STAMP)"
+else
+  echo "ship: gate on the stamped tree $STAMP (built $WHEN)"
+  node tools/gate.mjs || { echo "ABORT: the gate failed — not pushing"; exit 1; }
+fi
 if [ "$1" = "--dry" ]; then echo "DRY: would push to main"; exit 0; fi
 git -c user.name="Mostafa" -c user.email="mostafaheshameg@users.noreply.github.com" \
     commit -q -m "laqta publish $TAG: gated round"

@@ -232,6 +232,44 @@ for f in files:
                          'at': json.load(open(f, encoding='utf-8')).get('label') or ''})
 rec['files'] = rec['files'][-400:]
 man['refresh'] = rec
+# the store line, the store pages and the section counters read counts.store. It was stamped by
+# an older build, so 84 shops kept showing a number the catalogue no longer held (their sum said
+# 350,992 while the chunk files held 375,549 rows). A refresh changes rows, so the count is
+# recounted here from the rows themselves, every time one lands.
+store_counts = {}
+total_rows = 0
+for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br')) + glob.glob(os.path.join(CH, 'c-*.json'))):
+    try:
+        raw = open(f, 'rb').read()
+        if f.endswith('.br'):
+            raw = brotli.decompress(raw)
+        rows = json.loads(raw.decode('utf-8'))
+    except Exception:
+        continue
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        total_rows += 1
+        s_id = str(r.get('s') or '')
+        store_counts[s_id] = store_counts.get(s_id, 0) + 1
+man.setdefault('counts', {})['store'] = store_counts
+man['counts']['chunkRows'] = total_rows
+man['total'] = total_rows
+for c in man.get('chunks', []):
+    f = os.path.join(CH, c.get('f', ''))
+    for cand in (f + '.br', f):
+        if os.path.exists(cand):
+            try:
+                raw = open(cand, 'rb').read()
+                if cand.endswith('.br'):
+                    raw = brotli.decompress(raw)
+                c['n'] = len(json.loads(raw.decode('utf-8')))
+            except Exception:
+                pass
+            break
+print('store counts recomputed:', len(store_counts), 'stores · sum(count)', sum(store_counts.values()), '· rows', total_rows)
+if sum(store_counts.values()) != total_rows:
+    print('WARN: sum(count) != rows — a row with no store id')
 with open(man_p, 'w', encoding='utf-8') as fh:
     json.dump(man, fh, ensure_ascii=False, separators=(',', ':'))
 print('manifest refresh files', len(rec['files']))

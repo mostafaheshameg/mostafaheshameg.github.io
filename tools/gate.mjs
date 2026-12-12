@@ -314,8 +314,18 @@ async function walkCheck(cdp, opts) {
   try {
     const man = JSON.parse(fs.readFileSync(ROOT + '/apps/laqta/chunks/manifest.json', 'utf8'));
     const sum = (man.chunks || []).reduce((a, e) => a + (e.n || 0), 0);
-    if (sum !== man.total) abort('الكتالوج: مجموع n في الـchunks = ' + sum + ' والمانيفست total = ' + man.total);
-    else console.log('  الكتالوج: sum(n) = total = ' + man.total);
+    /* the chunk files are the input and the index is the catalogue: a build refuses rows the
+       chunks still carry (duplicates, blocked rows), so the chunks may hold more — never fewer.
+       Every number the app prints comes from the index, so it is the index that must add up. */
+    if (sum < man.total) abort('الكتالوج: مجموع n في الـchunks = ' + sum + ' أقل من total = ' + man.total);
+    else console.log('  الكتالوج: total = ' + man.total + ' · صفوف الملفات ' + sum + ' (فرق ' + (sum - man.total) + ' صف مش في الفهرس)');
+    /* the store line, the store pages and the section counters read counts.store: a count left
+       behind by an older build showed 84 shops a number the catalogue no longer held, and their
+       sum said 350,992 while the chunks held 375,549 rows */
+    const stCounts = (man.counts && man.counts.store) || {};
+    const stSum = Object.keys(stCounts).reduce((a, k) => a + (Number(stCounts[k]) || 0), 0);
+    if (stSum !== man.total) abort('المتاجر: مجموع count = ' + stSum + ' والكتالوج ' + man.total);
+    else console.log('  المتاجر: sum(count) = total = ' + stSum + ' · ' + Object.keys(stCounts).length + ' متجر');
   } catch (e) {
     abort('ماقدرتش أقرا المانيفست: ' + (e && e.message));
   }
@@ -411,6 +421,18 @@ async function walkCheck(cdp, opts) {
     }
     console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
     if (wb.presses < 1) abort('فلتر الماركة — «عرض المزيد» مااشتغلش ولا مرة');
+    /* the section bar inside the results */
+    const ss = await sectionSwitchCheck(cdp);
+    if (ss.first.pills < 2) abort('شريط الأقسام مش ظاهر في نتائج البحث');
+    if (/القسم فيه/.test(ss.empty.counter) && ss.empty.cards === 0) abort('تبديل القسم — العدّاد بيوعد بقسم تاني: «' + ss.empty.counter + '» على صفر كارت');
+    if (ss.empty.cards === 0 && !/مفيش/.test(ss.empty.counter)) abort('تبديل القسم — صفر كارت من غير سبب مكتوب: «' + ss.empty.counter + '»');
+    if (ss.back.cards > 0) {
+      const m = /معروض\s*([0-9٠-٩٬,]+)/.exec(ss.back.counter);
+      const n = m ? counterNum(m[1]) : NaN;
+      if (!isNaN(n) && n !== ss.back.cards) abort('تبديل القسم — العدّاد «' + ss.back.counter + '» والكروت ' + ss.back.cards);
+    }
+    console.log('  شريط الأقسام في البحث: ' + ss.first.pills + ' قسم · «' + ss.empty.counter + '» · «' + ss.back.counter + '»');
+
     /* a page that jumps under the reader's finger reads as broken, whatever the cards say */
     const cls = await clsCheck(cdp);
     if (cls.sum >= 0.1) abort('CLS في نتايج البحث ' + cls.sum + ' (الحد 0.1) · ' + cls.n + ' إزاحة');
@@ -421,10 +443,42 @@ const KID_ELECTRONICS = /(شاشه|شاشة|تلفزيون|تليفزيون|لا
 const KID_ADULT = /(رجالي|رجالى|نسائي|نسائى|حريمي|حريمى|men'?s|women'?s|ladies)/i;
     const kidTitles = await kidsCheck(cdp);
     const kidBad = kidTitles.filter((t) => KID_ELECTRONICS.test(t) || KID_ADULT.test(t));
-    if (kidTitles.length < 20) abort('أطفال — القسم رجّع ' + kidTitles.length + ' عنوان بس');
+    if (kidTitles.length < 100) abort('أطفال — القسم رجّع ' + kidTitles.length + ' عنوان بس (المطلوب 100)');
     if (kidBad.length) abort('أطفال — ' + kidBad.length + ' من ' + kidTitles.length + ' منتج مش بتاع أطفال: «' + kidBad[0] + '»');
+    /* an explicit adult marker never belongs in the children's section, whatever the shop is */
+    const KID_ADULT_ONLY = /(\badults?\b|for\s+adults?|ages?\s*1[89]|18\s*\+|للبالغين|للبالغ|للكبار)/i;
+    const kidAdult = kidTitles.filter((t) => KID_ADULT_ONLY.test(t));
+    if (kidAdult.length) abort('أطفال — ' + kidAdult.length + ' منتج فيه إشارة بالغين: «' + kidAdult[0] + '»');
     console.log('  أطفال: ' + kidTitles.length + ' عنوان اتقروا · ' + kidBad.length + ' غريب');
 
+
+/* ---------- a section is a filter inside the results, not a trip home ----------
+ * tapping «أزياء» under a search printed «معروض 0 جهاز · القسم فيه 989» over an empty grid: the
+ * number belonged to the section the reader had left. The bar is the reader's filter, so it has
+ * to answer for the section it is on. */
+async function sectionSwitchCheck(cdp) {
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  await cdp.send('Runtime.enable', {}, sessionId);
+  await cdp.send('Page.enable', {}, sessionId);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sessionId);
+  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?q=' + encodeURIComponent('ايفون') }, sessionId);
+  await sleep(13000);
+  const read = async () => {
+    const r = await cdp.send('Runtime.evaluate', { expression: "(()=>{const g=document.getElementById('gridcount');const cb=document.getElementById('catbar');return {counter:(g?g.textContent:'').replace(/\\s+/g,' ').trim(),cards:document.querySelectorAll('#grid .card:not(.sk)').length,pills:cb?cb.children.length:0,on:cb&&cb.querySelector('.pill.on')?cb.querySelector('.pill.on').textContent.trim():''};})()", returnByValue: true }, sessionId);
+    return (r.result && r.result.value) || { counter: '', cards: 0, pills: 0, on: '' };
+  };
+  const click = async (re) => cdp.send('Runtime.evaluate', { expression: "(()=>{const b=[...document.getElementById('catbar').children].find(x=>" + re + ".test(x.textContent));if(!b)return false;b.click();return true;})()", returnByValue: true }, sessionId);
+  const first = await read();
+  await click('/أزياء/');
+  await sleep(7000);
+  const empty = await read();
+  await click('/إلكترونيات/');
+  await sleep(8000);
+  const back = await read();
+  try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+  return { first, empty, back };
+}
 
 /* ---------- the page may not jump while the reader types ----------
  * CLS on a search was 0.737: the store strip's reserved height collapsed the moment the query
@@ -459,9 +513,10 @@ async function kidsCheck(cdp) {
   let titles = [];
   for (let i = 0; i < 40; i++) {
     await sleep(500);
-    const r = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.querySelectorAll('#grid .card:not(.sk) .ctitle')].slice(0,50).map(e=>e.textContent.trim()))()", returnByValue: true }, sessionId);
+    const r = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.querySelectorAll('#grid .card:not(.sk) .ctitle')].slice(0,100).map(e=>e.textContent.trim()))()", returnByValue: true }, sessionId);
     const t = (r.result && r.result.value) || [];
-    if (t.length >= 20 && t.join('|') === titles.join('|')) { titles = t; break; }
+    if (t.length < 100) await cdp.send('Runtime.evaluate', { expression: "(()=>{const b=document.getElementById('loadmore');if(b&&b.offsetParent!==null)b.click();return 1;})()", returnByValue: true }, sessionId);
+    if (t.length >= 20 && t.join('|') === titles.join('|') && t.length >= 100) { titles = t; break; }
     titles = t;
   }
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}

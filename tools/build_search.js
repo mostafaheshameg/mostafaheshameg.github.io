@@ -257,7 +257,9 @@ const DEDUPE_STATS = {};
    shop itself is a children's shop (four rows in five are kids). Everything else goes back to
    the section the shop files most of its other rows under. */
 const KIDS_SIG=/(طفل|اطفال|أطفال|بيبي|بيبى|رضاع|عربيه اطفال|عربة أطفال|مدرسه|مدرسة|حضانه|حضانة|baby|kids?|junior|children|toddler|infant|newborn)/i;
-const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حريمى|men'?s|women'?s|ladies|lady|gentlemen)/i;
+/* an explicit adult marker beats even «the whole shop is a children's shop»: «LEGO Ages 18+»
+   and a scooter «for adults» were still landing in أطفال because the shop was a toy shop */
+const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حريمى|men'?s|women'?s|ladies|lady|gentlemen|\badults?\b|for\s+adults?|ages?\s*1[89]\s*\+|18\s*\+|للبالغين|للبالغ|للكبار)/i;
 (function kidsStrict(){
   const prof=new Map();
   for(const d of deals){ const s=String(d.s||''); let o=prof.get(s);
@@ -807,8 +809,13 @@ if(process.argv.includes('--write')){
     /* the chunk files no longer hold the blocked rows (they were filtered out of the catalogue
        itself), so the total is exactly what the chunks add up to. Subtracting the block here as
        well took the same rows off twice. */
-    man.total = (man.chunks||[]).reduce(function(a,e){ return a + (e.n||0); }, 0);
-    man.counts.chunkRows = man.total;
+    /* the chunk files are the input: they still carry the rows this build refuses to index (a
+       duplicate offer, a blocked row), so their sum is not the catalogue the reader sees. The
+       index is the catalogue, and every number the app prints — the total, the store counts, the
+       section counts — is counted from it, so they always add up. */
+    const chunkSum = (man.chunks||[]).reduce(function(a,e){ return a + (e.n||0); }, 0);
+    man.counts.chunkRows = chunkSum;
+    man.total = deals.length;
     /* the stamp is the build's own clock, in Cairo time, so «آخر تحديث» is never a day old */
     const now=new Date(Date.now()+2*3600*1000).toISOString().slice(0,16);
     man.updated=now+'+02:00';
