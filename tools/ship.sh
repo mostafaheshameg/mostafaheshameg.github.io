@@ -14,7 +14,7 @@ if [ "$CUR" != "$STAMP" ]; then
 fi
 echo "ship: gate on the stamped tree $STAMP (built $WHEN)"
 node tools/gate.mjs || { echo "ABORT: the gate failed — not pushing"; exit 1; }
-TAG=$(grep -o '2026[0-9]\{6\}e[0-9]\{4\}' apps/laqta/index.html | head -1)
+TAG=$(grep -o '2026[0-9]\{4\}e[0-9]\{4\}' apps/laqta/index.html | head -1)
 git -c user.name="Mostafa" -c user.email="mostafaheshameg@users.noreply.github.com" \
     commit -q -m "laqta publish $TAG: gated round"
 PAT=$(cat /tmp/pat.txt)
