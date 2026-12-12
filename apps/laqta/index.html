@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0928">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0951">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0928">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261212e0951">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -624,7 +624,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261212e0928"></script>
+<script src="search.js?v=20261212e0951"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1528,7 +1528,7 @@ function paintRangeLabel(){
   const lo2 = chipOn ? Math.max(bandLo === null ? 0 : bandLo, lo || 0) : lo;
   const hi2 = chipOn ? ((bandHi === null || bandHi >= 1e8) ? hi : bandHi) : hi;
   sum.textContent = rangeActive()
-    ? ('المدى: من ' + money(rangeLo()) + ' لـ' + (bandMax === null ? ' ما فوق' : money(bandMax)) + ' ج.م')
+    ? ('المدى: من ' + money(rangeLo()) + ' لـ ' + (bandMax === null ? 'ما فوق' : money(bandMax)) + ' ج.م')
     : (lo2 ? ('الأسعار في النتايج: من ' + money(lo2) + ' لـ ' + money(hi2) + ' ج.م') : 'اكتب المدى اللي يناسبك');
 }
 function readRange(){
@@ -2373,9 +2373,11 @@ function render(){
   else {
   const alt = (query && !rangeActive() && activeStore === 'all' && activeCat === 'all') ? capAlt(query) : null;
   if (alt) {
-    emptyEl.innerHTML = 'مفيش ' + escH(alt.q) + ' في النطاق ده<div style="margin-top:10px">' +
-      '<a href="#" id="lqnocap" style="color:#1b2027;font:700 13px system-ui;text-decoration:underline">' +
-      'فيه ' + money(alt.n) + ' ' + escH(alt.q) + ' بسعر أعلى — شوفهم من غير السعر</a></div>';
+    /* a link that is only a colour reads as part of the sentence, and an Arabic underline lands
+       through the middle of the words: this is a button, and it says what it does */
+    emptyEl.innerHTML = 'مفيش ' + escH(alt.q) + ' في النطاق ده' +
+      '<div style="margin-top:10px"><button type="button" id="lqnocap" style="background:#1b2027;color:#f2efe6;border:0;border-radius:10px;padding:9px 16px;font:600 13px system-ui;cursor:pointer">' +
+      'شوف ' + money(alt.n) + ' ' + escH(alt.q) + ' من غير السعر</button></div>';
     const a = document.getElementById('lqnocap');
     if (a) a.onclick = function (ev) {
       ev.preventDefault();
@@ -3544,7 +3546,7 @@ loadStoreTop();
 const CATBASE = 'chunks/';
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e0928"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261212e0951"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
