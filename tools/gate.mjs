@@ -411,6 +411,11 @@ async function walkCheck(cdp, opts) {
     }
     console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
     if (wb.presses < 1) abort('فلتر الماركة — «عرض المزيد» مااشتغلش ولا مرة');
+    /* a page that jumps under the reader's finger reads as broken, whatever the cards say */
+    const cls = await clsCheck(cdp);
+    if (cls.sum >= 0.1) abort('CLS في نتايج البحث ' + cls.sum + ' (الحد 0.1) · ' + cls.n + ' إزاحة');
+    else console.log('  CLS في نتايج البحث: ' + cls.sum + ' · ' + cls.n + ' إزاحة');
+
     /* the children's section, read from the screen the reader taps */
 const KID_ELECTRONICS = /(شاشه|شاشة|تلفزيون|تليفزيون|لابتوب|لاب توب|لابتب|موبايل|هاتف|تابلت|كاميرا|بلايستيشن|بلاي ستيشن|monitor|television|\btv\b|laptop|notebook|smartphone|tablet|camera|playstation|keyboard|كيبورد|لوحة مفاتيح)/i;
 const KID_ADULT = /(رجالي|رجالى|نسائي|نسائى|حريمي|حريمى|men'?s|women'?s|ladies)/i;
@@ -420,6 +425,26 @@ const KID_ADULT = /(رجالي|رجالى|نسائي|نسائى|حريمي|حر�
     if (kidBad.length) abort('أطفال — ' + kidBad.length + ' من ' + kidTitles.length + ' منتج مش بتاع أطفال: «' + kidBad[0] + '»');
     console.log('  أطفال: ' + kidTitles.length + ' عنوان اتقروا · ' + kidBad.length + ' غريب');
 
+
+/* ---------- the page may not jump while the reader types ----------
+ * CLS on a search was 0.737: the store strip's reserved height collapsed the moment the query
+ * started and dragged the counter and the sections with it. The measure is the same one the
+ * browser reports (layout-shift without recent input), taken on a real search. */
+async function clsCheck(cdp) {
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  await cdp.send('Runtime.enable', {}, sessionId);
+  await cdp.send('Page.enable', {}, sessionId);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sessionId);
+  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cb=' + Date.now() }, sessionId);
+  await sleep(12000);
+  await cdp.send('Runtime.evaluate', { expression: "window.__cls=[];window.__po=new PerformanceObserver(l=>{for(const e of l.getEntries()){if(e.hadRecentInput)continue;window.__cls.push(e.value);}});window.__po.observe({type:'layout-shift',buffered:false});'ok'", returnByValue: true }, sessionId);
+  await cdp.send('Runtime.evaluate', { expression: "(()=>{const q=document.getElementById('q');q.focus();q.value='ايفون';q.dispatchEvent(new Event('input',{bubbles:true}));return 1;})()", returnByValue: true }, sessionId);
+  await sleep(9000);
+  const r = await cdp.send('Runtime.evaluate', { expression: "(()=>{const s=window.__cls||[];return {sum:+s.reduce((a,b)=>a+b,0).toFixed(3),n:s.length};})()", returnByValue: true }, sessionId);
+  try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+  return (r.result && r.result.value) || { sum: 0, n: 0 };
+}
 
 /* ---------- kids is a children's section, not a copy of a shop's filing ----------
  * «أطفال» held a 34-inch gaming monitor, a Lenovo Legion keyboard and a men's jacket because

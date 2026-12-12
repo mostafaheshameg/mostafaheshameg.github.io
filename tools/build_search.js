@@ -203,6 +203,17 @@ const match=Object.create(null);
    while rendering, so the card count could change between two renders of the same screen and
    the page never settled. A row that repeats an offer (same shop, same price, same flattened
    title) is marked in dupes.json and never gets a slot. */
+/* every row the index answers with must exist in a chunk file, or the engine promises a card
+   the grid can never draw: 2,226 rows came in from the discount shards and were indexed while
+   the chunk files never carried them, so «من 218» stood over 202 cards and sixteen ids opened
+   nothing. The index is a view of the catalogue files, not a superset of them. */
+(function(){
+  const inChunks=new Set();
+  (man.chunks||[]).forEach(c=>{ try{ readJsonAny(path.join(UP,c.f)).forEach(r=>{ if(r&&r.id) inChunks.add(String(r.id)); }); }catch(e){} });
+  let cut=0;
+  for(let i=deals.length-1;i>=0;i--){ if(!inChunks.has(String(deals[i].id))){ deals.splice(i,1); cut++; } }
+  console.log('rows dropped (not in any chunk file): '+cut+' · chunk ids '+inChunks.size);
+})();
 const DUPES_OUT = Object.create(null);
 /* the one number the round reports and the gate checks: rows in, rows removed, rows left */
 const DEDUPE_STATS = {};
@@ -361,6 +372,18 @@ console.log('lex variants folded in: slots', lexWordsSlot, 'words,', lexAddedSlo
 
 // slots arrive in deal order, which is not slot order, and the delta encoding needs ascending rows
 for(const w in match){if(match[w].length>1)match[w].sort((a,b)=>a-b);}
+/* a posting whose slot has no row can never become a card: the engine counted it in the total
+   and the grid could not draw it («من 218» over 202 cards, sixteen ids nobody could reach).
+   The index answers only with rows that exist. */
+(function(){
+  let dropped=0;
+  for(const w in match){
+    const cur=match[w];
+    const keep=cur.filter(v=>rows[(v/3)|0]!==undefined);
+    if(keep.length!==cur.length){dropped+=cur.length-keep.length;match[w]=keep;}
+  }
+  console.log('postings dropped (slot has no row):',dropped);
+})();
 // shipped format: match = { word: [d0, d1, ...] }, d = (rowDelta*3 + pos); first delta is from row 0. pos 0 first title word, 1 other title word, 2 category name only
 const enc={};for(const w in match){let prev=0;enc[w]=match[w].map(v=>{const ix=(v/3)|0,p=v%3;const o=(ix-prev)*3+p;prev=ix;return o;});}
 const encBig={};for(const w in matchBig){let prev=0;encBig[w]=matchBig[w].map(v=>{const ix=(v/3)|0,p=v%3;const o=(ix-prev)*3+p;prev=ix;return o;});}
