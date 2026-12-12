@@ -1,5 +1,5 @@
 /* Nono shell - offline first. Bump VERSION on every deploy. */
-const VERSION = "nono-v11-v202612121352";
+const VERSION = "nono-v11-v202612121405";
 const RUNTIME = "nono-v6";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "/auth.js?v=13", "/mh-digits.js?v=25", "../fonts/Alexandria-ar.woff2"];
 self.addEventListener("install", (e) => {
