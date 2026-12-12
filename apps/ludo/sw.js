@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "ludo-v63-v202612121109";
+const VERSION = "ludo-v63-v202612121116";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const RUNTIME = "ludo-rt-v53";
 
