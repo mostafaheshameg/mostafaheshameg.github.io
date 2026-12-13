@@ -421,8 +421,52 @@ async function walkCheck(cdp, opts) {
       if (/القسم فيه/.test(st.counter)) abort('فلتر الماركة — رجع مسار القسم المنفصل: «' + st.counter + '»');
     }
     console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
+    /* the pictures on the «ايفون» screen: no blocked host, no broken icon */
+    const ic = await imgCheck(cdp);
+    console.log('  صور ايفون: ' + ic.cards + ' كارت · ' + ic.loaded + ' صورة ظاهرة · ' + ic.noimg + ' من غير صورة · ' + ic.broken + ' مكسورة');
+    if (ic.blocked.length) abort('صورة من متجر بيرفض الـhotlink لسه بتتحمّل: ' + ic.blocked[0]);
+    if (ic.broken > 0) abort('صور مكسورة على الشاشة: ' + ic.broken + ' من ' + ic.imgs);
     if (wb.presses < 1) abort('فلتر الماركة — «عرض المزيد» مااشتغلش ولا مرة');
-    /* ---------- a section holds its own products ----------
+    /* ---------- every card picture is a picture ----------
+ * a shop that answers 403 to a hotlinked image (2b.com.eg does) left a broken icon on the card:
+ * the fallback existed but nothing swapped the src. The check is mechanical — no image may point
+ * at a host known to refuse hotlinks, and after a retry every card is either drawn or in its
+ * no-image state, never a broken icon.
+ */
+async function imgCheck(cdp) {
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  await cdp.send('Runtime.enable', {}, sessionId);
+  await cdp.send('Page.enable', {}, sessionId);
+  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?q=' + encodeURIComponent('ايفون') }, sessionId);
+  for (let i = 0; i < 30; i++) {
+    await sleep(600);
+    const r = await cdp.send('Runtime.evaluate', { expression: "document.querySelectorAll('#grid .card:not(.sk)').length", returnByValue: true }, sessionId);
+    if ((r.result.value || 0) >= 20) break;
+  }
+  await cdp.send('Runtime.evaluate', { expression: "(()=>{document.querySelectorAll('#grid img').forEach(i=>{i.loading='eager';});return 1;})()", returnByValue: true }, sessionId);
+  await sleep(8000);
+  const r = await cdp.send('Runtime.evaluate', { expression: `(() => {
+    const cards = [...document.querySelectorAll('#grid .card:not(.sk)')];
+    let imgs = 0, loaded = 0, broken = 0, noimg = 0, blocked = [];
+    for (const c of cards) {
+      const th = c.querySelector('.thumb');
+      if (th && th.classList.contains('noimg')) noimg++;
+      const im = c.querySelector('img');
+      if (!im) continue;
+      imgs++;
+      const src = im.getAttribute('data-src') || im.src || '';
+      if (/2b\\.com\\.eg/i.test(src)) blocked.push(src.slice(0, 60));
+      if (im.complete && im.naturalWidth > 0) loaded++;
+      else broken++;
+    }
+    return { cards: cards.length, imgs, loaded, broken, noimg, blocked: blocked.slice(0, 3) };
+  })()`, returnByValue: true }, sessionId);
+  try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+  return (r.result && r.result.value) || { cards: 0, imgs: 0, loaded: 0, broken: 0, noimg: 0, blocked: [] };
+}
+
+/* ---------- a section holds its own products ----------
      * the classification was inherited from the shop, so a 43" Samsung TV sat in أجهزة منزلية,
      * an Apple AirTag and Polo jeans in أزياء. Fifty rows from every section are read from the
      * built catalogue: a row whose title carries a strong signal for another section, and none
