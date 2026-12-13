@@ -190,8 +190,8 @@
   },
   {
    "c": "kids",
-   "re": "(pebble\\s*360|cabriofix|car\\s*seat|\\u0643\\u0631\\u0633\\u064a \\u0633\\u064a\\u0627\\u0631\\u0629 \\u0644\\u0644\\u0627\\u0637\\u0641\\u0627\\u0644)",
-   "why": "a child car seat is a children's product: the Maxi-Cosi Pebble and CabrioFix rows sat in cars"
+   "re": "(pebble\\s*360|cabriofix|child car seat|baby car seat|\\u0643\\u0631\\u0633\\u064a \\u0633\\u064a\\u0627\\u0631\\u0629 \\u0644\\u0644\\u0627\\u0637\\u0641\\u0627\\u0644)",
+   "why": "a child car seat is a children's product: the Maxi-Cosi Pebble and CabrioFix rows sat in cars. The pattern needs a child word, so an adult seat cushion stays a car accessory"
   },
   {
    "c": "fashion",
@@ -295,6 +295,11 @@
    ],
    "re": "(bcaa|whey|creatine|pre[\\s-]?workout|testosterone|multivitamin|vitamin\\s*[a-db12]|\\bomega\\s*3\\b)",
    "why": "a sports supplement is a health product: the nutrition shops' BCAA, whey and creatine rows sat in fashion. Scoped to the nutrition shops and the product words, because بروتين also means the protein in a hair mask"
+  },
+  {
+   "c": "auto",
+   "re": "(car\\s*seat\\s*(cushion|cover|pad)|seat\\s*belt\\s*(decoration|silencer|cover|pad))",
+   "why": "a seat cushion and a seat-belt decoration are car accessories: two hypermarket rows drifted into groceries"
   }
  ]
 }
