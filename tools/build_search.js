@@ -1,5 +1,7 @@
 // usage: node build_search.js [--write]   builds match/rows from up/dsc in manifest storeDiscShards order
 const fs=require('fs'),zlib=require('zlib'),path=require('path');
+/* the host each shop answers on most often; set before the card pages and pmap are written */
+var HOSTOF = Object.create(null);
 const {norm}=require('./search_core.js');
 const UP=process.env.LAQTA_UP||'/downloads/deals/up';
 const DSD=process.env.LAQTA_DSC||(UP+'/dsc');
@@ -514,7 +516,7 @@ function writeShards(enc, rows, nRows, pageOf, posOf) {
     byChar.get(k)[w] = enc[w];
   }
   const keep = new Set();
-  const pmap = { v: 3, stride: SHARD_STRIDE, rows: nRows, live: deals.length, tombstones: nRows - deals.length, stores: stores, cats: catIds, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' }, slices: { v: 1, block: SLICE_BLOCK, pre: 'sb-' } };
+  const pmap = { v: 3, stride: SHARD_STRIDE, rows: nRows, live: deals.length, tombstones: nRows - deals.length, stores: stores, hosts: stores.map(x => HOSTOF[x] || ''), cats: catIds, shards: {}, cards: { page: CARD_PAGE, dir: 'mp/cp' }, slices: { v: 1, block: SLICE_BLOCK, pre: 'sb-' } };
   let shardBytes = 0, biggest = ['', 0];
   for (const [k, obj] of byChar) {
     const name = 'm-' + k + '.json';
@@ -558,6 +560,17 @@ function writeShards(enc, rows, nRows, pageOf, posOf) {
    Uint8Array, so 255 is the ceiling), which cuts the files by five without moving a byte more
    than the reader was already downloading. */
 const CARD_PAGE = 255;
+/* the host a shop answers on most often; a row on another of its domains carries its own */
+function setHosts(deals) {
+  const best = Object.create(null);
+  for (const d of deals) {
+    const hm = /^https?:\/\/([^\/?#]+)/i.exec(String(d.u || ''));
+    if (!hm) continue;
+    const st = String(d.s || ''), h = hm[1].toLowerCase(), k = st + '|' + h;
+    const c = (best[k] = (best[k] || 0) + 1);
+    if (!HOSTOF[st] || c > (best[st + '|' + HOSTOF[st]] || 0)) HOSTOF[st] = h;
+  }
+}
 function cardRecord(d) {
   const rec = { id: d.id, t: d.t };
   if (d.o > d.p) rec.o = d.o;
@@ -567,9 +580,21 @@ function cardRecord(d) {
   /* pp, pc and x were carried here and read by nothing: the grid never draws a promo price, a
      promo code or an extra line, so they were bytes on every card page for no screen */
   if (d.nv) rec.nv = 1;
+  /* the row's own product link. the grid reads rows from the search record table, which carries
+     no link at all, so every buy button on a browse card was a dead one. the shop's host is
+     written once per shop in pmap.json and the card keeps only the path; a row that answers on
+     another of the shop's domains carries its own host. */
+  if (d.u) {
+    const lm = /^https?:\/\/([^\/?#]+)(\/[\s\S]*)$/i.exec(String(d.u));
+    if (lm) {
+      rec.u = lm[2];
+      if (String(lm[1]).toLowerCase() !== String(HOSTOF[String(d.s || '')] || '')) rec.h = String(lm[1]).toLowerCase();
+    }
+  }
   return JSON.stringify(rec);
 }
 function buildCards(deals, slotOf, slotStore, nRows) {
+  setHosts(deals);
   const dir = path.join(UP, 'mp', 'cp');
   fs.mkdirSync(dir, { recursive: true });
   // page and position come from the slot's place among its own store's slots, never from the deal

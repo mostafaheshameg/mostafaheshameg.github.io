@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "nobt-v2-v202612130624";
+const VERSION = "nobt-v2-v202612130647";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 const RUNTIME = "nobt-rt-v1";
 
