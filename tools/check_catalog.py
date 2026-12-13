@@ -23,6 +23,49 @@ BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 CH = os.path.join(BASE, 'chunks')
 
 
+def cat_drift():
+    """rows whose chunk category differs from the category byte rows.bin holds for that slot.
+
+    rows.bin is written by tools/build_search.js and is what the section list, the search filter
+    and the card label all read; the chunk files ship the row's own c. slots.txt gives the id of
+    every slot, so slot i in slots.txt is record i in rows.bin.
+    """
+    pm_p = os.path.join(CH, 'mp', 'pmap.json')
+    rb_p = os.path.join(CH, 'mp', 'rows.bin')
+    sl_p = os.path.join(CH, 'mp', 'slots.txt')
+    if not (os.path.exists(pm_p) and os.path.exists(rb_p) and os.path.exists(sl_p)):
+        return []
+    pm = json.load(open(pm_p, encoding='utf-8'))
+    cats = pm.get('cats') or []
+    n = int(pm.get('rows') or 0)
+    raw = open(rb_p, 'rb').read()
+    if len(raw) < n * 12:
+        return [('?', '?', 'rows.bin is %d bytes, pmap says %d rows' % (len(raw), n))]
+    slots = [l.split('\t')[0] for l in open(sl_p, encoding='utf-8').read().split('\n') if l]
+    if len(slots) < n:
+        return [('?', '?', 'slots.txt holds %d ids, pmap says %d rows' % (len(slots), n))]
+    want = {}
+    for i in range(n):
+        o = 12 * i
+        if raw[o] == 255:
+            continue
+        c = raw[o + 3]
+        want[slots[i]] = cats[c] if c < len(cats) else str(c)
+    out = []
+    for f in sorted(glob.glob(os.path.join(CH, 'c-*.json*'))):
+        if f.endswith('.gz') and os.path.exists(f[:-3] + '.br'):
+            continue
+        for r in rows_of(f):
+            if not isinstance(r, dict):
+                continue
+            w = want.get(r.get('id'))
+            if w is not None and r.get('c') != w:
+                out.append((r.get('c'), w, r.get('id')))
+                if len(out) > 5000:
+                    return out
+    return out
+
+
 def rows_of(path):
     """dsc shards and catalogue chunks ship brotli-packed (.json.br); gz and plain still work."""
     for _suf in ('.br', '.gz'):
@@ -340,6 +383,19 @@ def main():
             print('  %s: %d rows, %d pages (%d short)' % (sid, n, pages, d), file=sys.stderr)
         return 1
     print('OK — every row keeps its id, store, category and price')
+    # one decision per row: rows.bin decides the section and the search filter, the chunks carry
+    # the category the card shows. They disagreed on 21,366 rows until tools/unify_cats.py became
+    # a step of the round, and a section list that contradicts its own cards is the bug the reader
+    # reports as «منتج في القسم الغلط». A publish is refused while any row disagrees.
+    drift = cat_drift()
+    if drift:
+        print('\nREFUSED — %d row(s) carry a different section in the chunks than in rows.bin:' % len(drift),
+              file=sys.stderr)
+        for cat_chunk, cat_bin, rid in drift[:10]:
+            print('  %s: chunk says %s, rows.bin says %s' % (rid, cat_chunk, cat_bin), file=sys.stderr)
+        print('  run: python3 tools/unify_cats.py --apply', file=sys.stderr)
+        return 1
+    print('OK — the chunks and rows.bin name the same section for every row')
     print('OK — every store fits its card pages (%d stores)' % len((man.get('counts', {}).get('store') or {})))
     return 0
 
