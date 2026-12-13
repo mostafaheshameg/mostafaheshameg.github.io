@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261213e2210">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261213e2219">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261213e2210">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261213e2219">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -764,7 +764,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261213e2210"></script>
+<script src="search.js?v=20261213e2219"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1687,6 +1687,12 @@ function paintCatbarCounts(counts){
 }
 /* the pill numbers belong to the answer on screen: ask the engine for the section split of this
    query and paint it, so the bar never falls back to the catalogue totals under a search */
+function paintCatbarFromRows(){
+  if (!query || !engineItems || !engineItems.length) return;
+  const byCat = Object.create(null);
+  for (let i = 0; i < engineItems.length; i++) { const c = engineItems[i] && engineItems[i].c; if (c) byCat[c] = (byCat[c] || 0) + 1; }
+  if (Object.keys(byCat).length) paintCatbarCounts(byCat);
+}
 function paintPillsForQuery(){
   if (!query || !engineAll.length || !window.LQ || !LQ.catCounts) return;
   if (CAT_PAINTED === query) return;
@@ -2416,7 +2422,7 @@ function imgURL(u, w){
 /* a shop that answers 403 to a hotlinked image (2b.com.eg does) used to leave a broken icon on
    the card for ever: the fallback existed but nothing swapped the src. One second chance through
    the worker's /img proxy, then the card takes its no-image state instead of a broken picture. */
-function imgFail(el){
+window.imgFail = function (el){
   try {
     const src = el.getAttribute('data-src') || el.getAttribute('src') || '';
     if (src && !el.getAttribute('data-fb')) {
@@ -2428,7 +2434,7 @@ function imgFail(el){
   } catch (e) {}
   try { const t = el.closest('.thumb'); if (t) t.classList.add('noimg'); } catch (e) {}
   try { el.style.visibility = 'hidden'; } catch (e) {}
-}
+};
 function imgHTML(u, o){
   o = o || {};
   const w = o.w || 400, one = imgURL(u, w), two = imgURL(u, 2 * w);
@@ -3082,6 +3088,10 @@ function render(){
        in and nothing is left to show, "34 of 426" is a lie, so say "34" */
     const morePossible = shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000);
     searchExhausted = !morePossible;
+    /* once every slot has been read, the chips' numbers come from the cards that exist, not
+       from the engine's slot count: «إلكترونيات ٤٥٧» over ١٤٤ كارت is a number the reader can
+       never reach, and it is printed on the button he taps next */
+    if (!morePossible) paintCatbarFromRows();
     if (!morePossible && !document.querySelector('#grid .endnote')) {
       grid.insertAdjacentHTML('beforeend',
         '<div class="endnote" style="grid-column:1/-1;text-align:center;margin:18px 0 6px;font-size:12px;color:#9aa3ad;direction:rtl">دي كل النتايج</div>');
@@ -4304,7 +4314,7 @@ const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.gi
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261213e2210"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261213e2219"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
