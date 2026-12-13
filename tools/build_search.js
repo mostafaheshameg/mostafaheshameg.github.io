@@ -249,7 +249,20 @@ const DEDUPE_STATS = {};
        different product links, and folding them deleted a real offer: under three words a row
        is never a dedupe candidate and stays exactly as the shop listed it. */
     if (nt.split(' ').filter(Boolean).length < 3) { shortKept++; continue; }
-    const k = String(d.s || '') + '|' + Math.round(Number(d.p) || 0) + '|' + nt;
+    /* a row is only a repeat of another when the shop, the product link and the price all
+       match: rgb-merch lists fourteen different designs under the same generic title and the
+       design lives in the link, so a title-and-price key folded fourteen real offers into one
+       card. the link keeps whatever tells a size or a SKU apart (its path, its query); only a
+       trailing slash and the letter case are ignored. no link, no fold. */
+    const raw = String(d.u || '').trim();
+    const lm = /^(https?:\/\/)([^\/?#]+)([\s\S]*)$/i.exec(raw);
+    /* only the host is case-folded: the path and the query are left exactly as the shop wrote
+       them, because their case can point somewhere else. an empty link or a «#» placeholder is
+       not a product link at all, and such a row is never folded. */
+    const link = (!raw || raw === '#' || !lm) ? ''
+      : lm[1].toLowerCase() + lm[2].toLowerCase() + lm[3].replace(/\/+$/, '');
+    if (!link) { shortKept++; continue; }
+    const k = String(d.s || '') + '|' + Math.round(Number(d.p) || 0) + '|' + link + '|' + nt;
     const hk = h32(k, 2166136261) * 67108864 + h32(k, 7);
     if (seen.has(hk)) { DUPES_OUT[d.id] = 1; deals.splice(i, 1); cut++; continue; }
     seen.add(hk);
