@@ -1,16 +1,109 @@
 {
  "why": "name-level corrections that hold on every rebuild: the section a row lands in was decided by the store's own breadcrumb, and a shop that files its bras under «صحة وجمال» put underwear in beauty. Each rule is a word-boundary pattern on the title; the first match wins and the row keeps its own category when nothing matches.",
  "rules": [
-  {"c": "fashion", "re": "\\b(lingerie|bralette|bra|bras|panty|panties|thong|bodysuit|body ?suit|corset|nightgown|babydoll)\\b", "why": "underwear is clothing, not beauty"},
-  {"c": "fashion", "re": "(لانجيري|حمالة صدر|حمالات صدر|برا |كورسيه|قميص نوم|بادي سوت)", "why": "same in Arabic"},
-  {"c": "fashion", "re": "\\b(baseball|snapback|trucker|bucket|sun|sports) ?cap\\b|\\bcap\\b.*\\b(cream|black|white|navy|beige|pink|red|blue|green)\\b|\\bscript graphic cap\\b", "why": "caps are headwear"},
-  {"c": "fashion", "re": "(كاب |كاب\\b|طاقية|قبعة)", "why": "caps in Arabic"},
-  {"c": "home", "re": "\\bbed\\b|\\bbeds\\b|\\bheadboard\\b|\\bmattress\\b|\\bbedding\\b", "why": "furniture, not clothing"},
-  {"c": "home", "re": "(سرير|مرتبة|مراتب|لوح سرير)", "why": "same in Arabic"},
-  {"c": "kids", "re": "\\blego\\b|\\bduplo\\b|\\bplaymobil\\b|\\bplush\\b|\\bplushie\\b|\\btoy\\b|\\btoys\\b", "why": "toys belong to kids"},
-  {"c": "kids", "re": "(ليجو|لعبة|ألعاب|دمية|عرايس)", "why": "toys in Arabic"},
-  {"c": "kids", "re": "\\bbaby ?brezza\\b|\\bformula pro\\b|\\bbottle warmer\\b|\\bsterilizer\\b", "why": "baby feeding gear"},
-  {"c": "phones", "re": "\\b(keyboard|synthesizer|synth|digital piano|arranger|portable keyboard)\\b|\\bCT-S\\d+\\b|\\bPSR-[EF]\\d+", "why": "musical instruments are electronics"},
-  {"c": "phones", "re": "(أورج|اورج|كيبورد موسيقي|آلة موسيقية|بيانو)", "why": "instruments in Arabic"}
+  {
+   "c": "books",
+   "s": [
+    "albals",
+    "egyboo",
+    "bookbu",
+    "egbook",
+    "bookha",
+    "biblio",
+    "shorouk",
+    "booksp"
+   ],
+   "from": [
+    "phones",
+    "fashion",
+    "auto",
+    "home",
+    "other",
+    "beauty",
+    "kids",
+    "sports",
+    "grocery",
+    "pets"
+   ],
+   "re": "(\\btv\\b|\\u062a\\u0644\\u0641\\u0632\\u064a\\u0648\\u0646|\\u062a\\u0644\\u064a\\u0641\\u0632\\u064a\\u0648\\u0646|\\u0634\\u0627\\u0634\\u0647|\\u0634\\u0627\\u0634\\u0629|\\u0644\\u0627\\u0628\\u062a\\u0648\\u0628|\\u0645\\u0648\\u0628\\u0627\\u064a\\u0644|\\u0647\\u0627\\u062a\\u0641|airtag|\\u0633\\u0645\\u0627\\u0639\\u0647|\\u0631\\u0627\\u0648\\u062a\\u0631|\\u0627\\u064a\\u0641\\u0648\\u0646|iphone|jeans?|shirts?|dress(es)?|jackets?|\\u0628\\u0646\\u0637\\u0644\\u0648\\u0646|\\u0642\\u0645\\u064a\\u0635|\\u0641\\u0633\\u062a\\u0627\\u0646|\\u062c\\u0627\\u0643\\u064a\\u062a|seat\\s+toledo|spoiler|condenser|(front|rear)\\s+bumper|bumper\\s+(cover|bracket|mount|support|reinforcement|grille|lip|fog)|brake|clutch|\\u0627\\u0643\\u0635\\u062f\\u0627\\u0645|\\u0628\\u0633\\u062a\\u0645|\\u0633\\u0644\\u0646\\u062f\\u0631|tv\\s*(unit|table|console|rack|bench)|media\\s*unit|wall\\s*unit)",
+   "why": "a bookshop's book is a book whatever its title says: 136 rows (magazines about television, «قميص الدين والدولة», «هاتف المغيب», «قصة القميص الأحمر») were moved out of كتب by a single word in the title. Reviewed one by one: every one is a book or a magazine, and no bookshop accessory is in the set"
+  },
+  {
+   "c": "fashion",
+   "re": "\\b(lingerie|bralette|bra|bras|panty|panties|thong|bodysuit|body ?suit|corset|nightgown|babydoll)\\b",
+   "why": "underwear is clothing, not beauty"
+  },
+  {
+   "c": "fashion",
+   "re": "(لانجيري|حمالة صدر|حمالات صدر|برا |كورسيه|قميص نوم|بادي سوت)",
+   "why": "same in Arabic"
+  },
+  {
+   "c": "fashion",
+   "re": "\\b(baseball|snapback|trucker|bucket|sun|sports) ?cap\\b|\\bcap\\b.*\\b(cream|black|white|navy|beige|pink|red|blue|green)\\b|\\bscript graphic cap\\b",
+   "why": "caps are headwear"
+  },
+  {
+   "c": "fashion",
+   "re": "(كاب |كاب\\b|طاقية|قبعة)",
+   "why": "caps in Arabic"
+  },
+  {
+   "c": "home",
+   "re": "\\bbed\\b|\\bbeds\\b|\\bheadboard\\b|\\bmattress\\b|\\bbedding\\b",
+   "why": "furniture, not clothing"
+  },
+  {
+   "c": "home",
+   "re": "(سرير|مرتبة|مراتب|لوح سرير)",
+   "why": "same in Arabic"
+  },
+  {
+   "c": "kids",
+   "re": "\\blego\\b|\\bduplo\\b|\\bplaymobil\\b|\\bplush\\b|\\bplushie\\b|\\btoy\\b|\\btoys\\b",
+   "why": "toys belong to kids"
+  },
+  {
+   "c": "kids",
+   "re": "(ليجو|لعبة|ألعاب|دمية|عرايس)",
+   "why": "toys in Arabic"
+  },
+  {
+   "c": "kids",
+   "re": "\\bbaby ?brezza\\b|\\bformula pro\\b|\\bbottle warmer\\b|\\bsterilizer\\b",
+   "why": "baby feeding gear"
+  },
+  {
+   "c": "phones",
+   "re": "\\b(keyboard|synthesizer|synth|digital piano|arranger|portable keyboard)\\b|\\bCT-S\\d+\\b|\\bPSR-[EF]\\d+",
+   "why": "musical instruments are electronics"
+  },
+  {
+   "c": "phones",
+   "re": "(أورج|اورج|كيبورد موسيقي|آلة موسيقية|بيانو)",
+   "why": "instruments in Arabic"
+  },
+  {
+   "c": "phones",
+   "re": "(id-cooling|\\bcase fan\\b|cpu (air |liquid )?cooler|cpu cooler|liquid cooler|\\bheatpipe\\b|argb (fan|pwm|triple)|\\bfan kit\\b|thermal paste|thermal pad)",
+   "why": "a PC fan, a CPU cooler and a thermal pad are electronics: 288 rows, 169 of them sitting in fashion/other/auto because the shop files them under its clothing or parts shelf"
+  },
+  {
+   "c": "books",
+   "s": [
+    "egyboo",
+    "bookbu",
+    "egbook",
+    "bookha",
+    "biblio",
+    "shorouk",
+    "booksp"
+   ],
+   "from": [
+    "auto"
+   ],
+   "re": ".",
+   "why": "the source reads «العربية» in an Arabic book title as a car and files the book under auto: 22 rows from bookshops. Only a row the source already put in auto is moved, so a bookshop's real accessories keep their section"
+  }
  ]
 }

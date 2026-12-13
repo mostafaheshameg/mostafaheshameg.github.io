@@ -93,8 +93,13 @@ let PRICE_CRAZY = 0;   /* 4,294,967,295 piastres is a uint32 overflow, not a pri
    files its bras under «صحة وجمال» should not put underwear in beauty. First match wins. */
 let CATFIX=[];
 try{ CATFIX=(JSON.parse(fs.readFileSync(path.join(__dirname,'cat_fix.json'),'utf8')).rules||[])
-  .map(r=>({c:r.c,re:new RegExp(r.re,'i')})); }catch(e){ CATFIX=[]; }
-function catFix(r){ if(!r||!r.t)return r; const t=String(r.t); for(const x of CATFIX){ if(x.re.test(t)){ r.c=x.c; return r; } } return r; }
+  .map(r=>({c:r.c,re:new RegExp(r.re,'i'),s:(r.s?(Array.isArray(r.s)?r.s:[r.s]):null),from:(r.from||null)})); }catch(e){ CATFIX=[]; }
+/* a rule can name the shops it holds for (s) and the sections it is allowed to move a row out of
+   (from): a bookshop's books sit in auto because the source reads «العربية» as a car, while the
+   same shop's real accessories must keep their own section */
+function catFix(r){ if(!r||!r.t)return r; const t=String(r.t), st=String(r.s||''), cur=String(r.c||'');
+  for(const x of CATFIX){ if(x.s&&x.s.indexOf(st)<0)continue; if(x.from&&x.from.indexOf(cur)<0)continue;
+    if(x.re.test(t)){ r.c=x.c; return r; } } return r; }
 /* no adult products in this catalogue at all, in any section. This is an offers app that
    opens in a home in Egypt: «Black Leather Bondage Adult Sexy Toys BDSM» was filed under
    أطفال, and that is not a category mistake, it is the thing that gets an app pulled. The
@@ -287,13 +292,20 @@ const STRONG=[
      in this catalogue it is the wall bracket (NB P5 32-65 Inch Full Motion TV Stand), an
      accessory, and 63 rows would have gone to the home section as furniture. */
   ['home', /(tv\s*(unit|table|console|rack|bench)|media\s*unit|wall\s*unit|(وحدة|وحدات|ترابيزة|ترابيزه|طاولة|طاوله|رف|رفوف|مكتب|دولاب|كونسول)\s*(تلفزيون|تليفزيون|تلفزيونه))/i],
-  ['auto', /(seat\s+toledo|spoiler|condenser|bumper|brake|clutch|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام|بستم|سلندر|مجنتك|pneumatic|hydraulic|كمبروسر|خرطوم)/i],
+  /* «Bumper Colouring» and «Bumper Dough Playdough Set» are not car parts: the bare word needs a
+     car part next to it, or a front/rear in front of it */
+  ['auto', /(seat\s+toledo|spoiler|condenser|\b(front|rear)\s+bumper\b|bumper\s+(cover|bracket|mount|support|reinforcement|grille|lip|fog)|brake|clutch|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام|بستم|سلندر|مجنتك|pneumatic|hydraulic|كمبروسر|خرطوم)/i],
   ['phones', /(\btv\b|تلفزيون|تليفزيون|شاشه|شاشة|لابتوب|لاب\s*توب|\bموبايل\b|هاتف|airtag|سماعه|سماعة|راوتر|\brouter\b|ايفون|iphone)/i],
   ['fashion', /(\bjeans?\b|\bshirts?\b|\bdress(es)?\b|\bjackets?\b|بنطلون|قميص|فستان|جاكيت)/i],
 ];
+/* a bookshop sells books whatever its titles say: «سلوكي على الهاتف» and «قصة القميص الأحمر» are
+   books, and the phone/shirt words in them moved 18 of them out of كتب. A row a bookshop files
+   under كتب stays there; the shop's other rows are still classified by content. */
+const BOOKSHOPS=new Set(['albals','egyboo','bookbu','egbook','bookha','biblio','shorouk','booksp']);
 (function contentFirst(){
   let moved=0; const byCat={};
   for(const d of deals){
+    if(String(d.c||'')==='books' && BOOKSHOPS.has(String(d.s||''))) continue;
     const t=String(d.t||'');
     let win=null;
     for(const pair of STRONG){ if(pair[1].test(t)){ win=pair[0]; break; } }
