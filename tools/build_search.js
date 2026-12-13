@@ -282,6 +282,11 @@ const DEDUPE_STATS = {};
    sat in أزياء, a Samsung 43" TV in أجهزة منزلية, an Apple AirTag in أزياء, and Polo jeans in
    أجهزة منزلية — every one of them because the shop's category was inherited by the row. */
 const STRONG=[
+  /* furniture named after the television is furniture, not a screen: the bare «tv» word put
+     every «Tv Unit» and every «ترابيزة تلفزيون» into electronics. «tv stand» is NOT in this rule:
+     in this catalogue it is the wall bracket (NB P5 32-65 Inch Full Motion TV Stand), an
+     accessory, and 63 rows would have gone to the home section as furniture. */
+  ['home', /(tv\s*(unit|table|console|rack|bench)|media\s*unit|wall\s*unit|(وحدة|وحدات|ترابيزة|ترابيزه|طاولة|طاوله|رف|رفوف|مكتب|دولاب|كونسول)\s*(تلفزيون|تليفزيون|تلفزيونه))/i],
   ['auto', /(seat\s+toledo|spoiler|condenser|bumper|brake|clutch|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام|بستم|سلندر|مجنتك|pneumatic|hydraulic|كمبروسر|خرطوم)/i],
   ['phones', /(\btv\b|تلفزيون|تليفزيون|شاشه|شاشة|لابتوب|لاب\s*توب|\bموبايل\b|هاتف|airtag|سماعه|سماعة|راوتر|\brouter\b|ايفون|iphone)/i],
   ['fashion', /(\bjeans?\b|\bshirts?\b|\bdress(es)?\b|\bjackets?\b|بنطلون|قميص|فستان|جاكيت)/i],

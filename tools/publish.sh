@@ -24,6 +24,10 @@ python3 tools/stamp_index.py
 step stamp_index
 python3 apps/laqta/tools/build_search_v2.py
 step build_search_v2
+# the shards are a copy of rows.bin and the section pills read their category byte from them: a
+# rows.bin rebuilt without this refuses the round instead of shipping numbers nobody can reach
+python3 tools/check_index_stamp.py
+step check_index_stamp
 python3 tools/build_idmap.py --slots apps/laqta/chunks/mp/slots.txt --out apps/laqta/chunks/p --live "${LIVE_ROWS:-409477}"
 step build_idmap
 python3 tools/mkog.py

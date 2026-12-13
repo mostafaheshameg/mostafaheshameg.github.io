@@ -19,7 +19,7 @@ Nothing is written unless the whole tree validates: every word placed exactly on
 posting accounted for, at least 90% of the live rows in rows.bin reached, every split prefix
 carrying a complete s3, and split.json naming only prefixes that exist.
 """
-import argparse, json, math, os, sys
+import argparse, hashlib, json, math, os, sys
 
 BLOCK = 32768      # slice block, the engine's SLICE_BLOCK
 STRIDE = 12        # bytes per row record
@@ -220,6 +220,31 @@ def main():
                 bad.append('s3/' + k + '.json')
     if bad:
         sys.exit('verify failed (%s) - fix and run again' % ', '.join(bad[:5]))
+    # the shards are a copy of rows.bin, and a stale copy is invisible: the section pills and the
+    # category filters read the category byte out of these slices, so a rows.bin rebuilt without
+    # this step leaves every category change hidden behind the old numbers. record which rows.bin
+    # this tree was built from; check_index_stamp.py refuses the publish when the two disagree.
+    try:
+        h = hashlib.md5()
+        with open(os.path.join(args.mp, 'rows.bin'), 'rb') as f:
+            for b in iter(lambda: f.read(1 << 20), b''):
+                h.update(b)
+        manp = os.path.join(args.out, 'manifest.json')
+        man = json.load(open(manp, encoding='utf-8')) if os.path.exists(manp) else {}
+        cats = (man.get('counts') or {}).get('cat') or {}
+        rules = ''
+        for rp in ('tools/cat_fix.json', 'tools/build_search.js'):
+            try:
+                rules += open(rp, encoding='utf-8').read()
+            except Exception:
+                pass
+        stamp = {'rows_md5': h.hexdigest(), 'rows': sum(cats.values()), 'updated': man.get('updated', ''),
+                 'cats_md5': hashlib.md5(json.dumps(cats, sort_keys=True).encode()).hexdigest(),
+                 'rules_md5': hashlib.md5(rules.encode()).hexdigest()}
+        with open(os.path.join(args.out, 's2', 'index_stamp.json'), 'w', encoding='utf-8') as f:
+            json.dump(stamp, f, ensure_ascii=False, sort_keys=True)
+    except Exception as e:
+        print('index stamp not written:', e)
     print('written %d  unchanged %d  bytes written %d  split.json %d bytes  OK'
           % (o.written, o.kept, o.bytes, len(sj)))
     return 0
