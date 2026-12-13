@@ -732,6 +732,14 @@ async function sectionSwitchCheck(cdp) {
      and a chip that claims results must have some when it is tapped */
   const chips = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.getElementById('catbar').children].map(e=>({t:e.textContent.trim(),n:parseInt((e.querySelector('.n')||{}).textContent.replace(/[^0-9]/g,''),10)||0,op:+(e.style.opacity||1)})))()", returnByValue: true }, sessionId);
   const chipList = (chips.result && chips.result.value) || [];
+  /* the bar answers for the answer on screen: «الكل» first, then the section that found the most.
+     «سامسونج» used to put إلكترونيات 4,909 after a section with 8 products. */
+  if (chipList.length > 2) {
+    if (!/^الكل/.test(chipList[0].t)) abort('شرايح الأقسام — «الكل» مش الأول: «' + chipList[0].t + '»');
+    for (let i = 2; i < chipList.length; i++)
+      if (chipList[i].n > chipList[i - 1].n)
+        abort('شرايح الأقسام — الترتيب مش بالأكثر نتايج: «' + chipList[i].t + '» بعد «' + chipList[i - 1].t + '»');
+  }
   const catSizes = await cdp.send('Runtime.evaluate', { expression: "(()=>{const m=window.DATA&&DATA.catCounts?DATA.catCounts:{};let s=0;for(const k in m)s+=m[k];return s;})()", returnByValue: true }, sessionId);
   const catalogue = (catSizes.result && catSizes.result.value) || 0;
   const claimed = chipList.filter((c) => c.n > 0);
