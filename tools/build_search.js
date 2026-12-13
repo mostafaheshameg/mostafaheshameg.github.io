@@ -294,7 +294,7 @@ const STRONG=[
      every «Tv Unit» and every «ترابيزة تلفزيون» into electronics. «tv stand» is NOT in this rule:
      in this catalogue it is the wall bracket (NB P5 32-65 Inch Full Motion TV Stand), an
      accessory, and 63 rows would have gone to the home section as furniture. */
-  ['home', /(tv\s*(unit|table|console|rack|bench)|media\s*unit|wall\s*unit|(وحدة|وحدات|ترابيزة|ترابيزه|طاولة|طاوله|رف|رفوف|مكتب|دولاب|كونسول)\s*(تلفزيون|تليفزيون|تلفزيونه))/i],
+  ['home', /(tv\s*(unit|table|console|rack|bench)|media\s*unit|wall\s*unit|(وحدة|وحدات|ترابيزة|ترابيزه|طاولة|طاوله|رف|رفوف|مكتب|دولاب|كونسول)\s*(تلفزيون|تليفزيون|تلفزيونه|شاشة|شاشه|لابتوب|لاب\s*توب))/i],
   /* «Bumper Colouring» and «Bumper Dough Playdough Set» are not car parts: the bare word needs a
      car part next to it, or a front/rear in front of it */
   ['auto', /(seat\s+toledo|spoiler|\b(front|rear)\s+bumper\b|bumper\s+(cover|bracket|mount|support|reinforcement|grille|lip|fog)|brake|clutch\s*(master|slave|disc|cylinder|cover|oil|seal|plate|fork|bearing|pump|hose|cable)|condenser\s*(fan|radiator|unit|coil|core|drier)|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام|بستم|سلندر|مجنتك|pneumatic\s*(cylinder|valve|tool|pump|actuator|press)|hydraulic\s*(pump|cylinder|jack|hose|brake|steering|suspension|lift|motor)|كمبروسر|خرطوم\s*(مياه|ميه|بنزين|تكييف|فرامل|زيت|هوا|هواء))/i],
@@ -304,7 +304,7 @@ const STRONG=[
 /* a bookshop sells books whatever its titles say: «سلوكي على الهاتف» and «قصة القميص الأحمر» are
    books, and the phone/shirt words in them moved 18 of them out of كتب. A row a bookshop files
    under كتب stays there; the shop's other rows are still classified by content. */
-const APPL=/(\u063a\u0633\u0627\u0644\u0629|\u063a\u0633\u0627\u0644\u0647|\u062b\u0644\u0627\u062c\u0629|\u062b\u0644\u0627\u062c\u0647|\u062f\u064a\u0628 \u0641\u0631\u064a\u0632\u0631|\u0628\u0648\u062a\u0627\u062c\u0627\u0632|\u062a\u0643\u064a\u064a\u0641|\u0633\u062e\u0627\u0646|\u0645\u064a\u0643\u0631\u0648\u0648\u064a\u0641|\u0645\u064a\u0643\u0631\u0648\u064a\u0641|\u0641\u0631\u0646 \u0643\u0647\u0631\u0628\u0627\u0626\u064a|\u0634\u0641\u0627\u0637|washing machine|refrigerator|dishwasher|air conditioner|microwave|water heater|freezer)/i;
+const APPL=/(\u063a\u0633\u0627\u0644\u0629|\u063a\u0633\u0627\u0644\u0647|\u062b\u0644\u0627\u062c\u0629|\u062b\u0644\u0627\u062c\u0647|\u062f\u064a\u0628 \u0641\u0631\u064a\u0632\u0631|\u0628\u0648\u062a\u0627\u062c\u0627\u0632|\u062a\u0643\u064a\u064a\u0641|\u0633\u062e\u0627\u0646|\u0645\u064a\u0643\u0631\u0648\u0648\u064a\u0641|\u0645\u064a\u0643\u0631\u0648\u064a\u0641|\u0641\u0631\u0646 \u0643\u0647\u0631\u0628\u0627\u0626\u064a|\u0634\u0641\u0627\u0637|washing machine|refrigerator|dishwasher|air conditioner|microwave|water heater|freezer|air\s*fryer|\u0642\u0644\u0627\u064a[\u0629\u0647]\s*\u0647\u0648\u0627\u0626\u064a|\u0642\u0644\u0627\u064a\u0647\s*\u0647\u0648\u0627\u0626\u064a\u0647)/i;
 const BOOKSHOPS=new Set(['albals','egyboo','bookbu','egbook','bookha','biblio','shorouk','booksp']);
 (function contentFirst(){
   let moved=0; const byCat={};
