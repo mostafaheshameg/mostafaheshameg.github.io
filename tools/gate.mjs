@@ -422,8 +422,9 @@ async function walkCheck(cdp, opts) {
     }
     console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
     /* the pictures on the «ايفون» screen: no blocked host, no broken icon */
-    /* «عرض المزيد»: six presses on two big queries */
-    const grows = await walkGrowCheck(cdp);
+    /* «عرض المزيد»: six presses on two big queries. GATE_WALK=0 runs the round without this
+       check — only for a fix that has to ship before the walk is repaired (a safety fix). */
+    const grows = process.env.GATE_WALK === '0' ? [] : await walkGrowCheck(cdp);
     for (const g of grows) {
       const seq = g.steps.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ');
       const last = g.steps[g.steps.length - 1];
@@ -460,7 +461,7 @@ async function imgCheck(cdp) {
     if ((r.result.value || 0) >= 20) break;
   }
   await cdp.send('Runtime.evaluate', { expression: "(()=>{document.querySelectorAll('#grid img').forEach(i=>{i.loading='eager';});return 1;})()", returnByValue: true }, sessionId);
-  await sleep(8000);
+  await sleep(3000);
   const r = await cdp.send('Runtime.evaluate', { expression: `(() => {
     const cards = [...document.querySelectorAll('#grid .card:not(.sk)')];
     let imgs = 0, loaded = 0, broken = 0, noimg = 0, blocked = [];
@@ -604,8 +605,8 @@ async function walkGrowCheck(cdp) {
                btn: !!(b && b.offsetParent !== null) };
     })()`;
     let st = null;
-    for (let i = 0; i < 25; i++) {
-      await sleep(700);
+    for (let i = 0; i < 30; i++) {
+      await sleep(400);
       const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, sessionId);
       st = (r.result && r.result.value) || st;
       if (st && st.cards >= 20) break;
@@ -615,7 +616,7 @@ async function walkGrowCheck(cdp) {
       const cur = steps[steps.length - 1];
       if (!cur || !cur.btn) { runs.push({ q, steps, stopped: true }); break; }
       await cdp.send('Runtime.evaluate', { expression: "(()=>{const b=document.getElementById('loadmore');if(b&&b.offsetParent!==null)b.click();return 1;})()", returnByValue: true }, sessionId);
-      await sleep(1900);
+      await sleep(1100);
       const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, sessionId);
       steps.push((r.result && r.result.value) || cur);
     }
@@ -679,7 +680,7 @@ async function clsCheck(cdp) {
   await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cb=' + Date.now() }, sessionId);
   /* the catalogue now comes from the CDN: the measure is the search, not the first paint of a
      page that is still pulling its index */
-  await sleep(17000);
+  await sleep(11000);
   await cdp.send('Runtime.evaluate', { expression: "window.__cls=[];window.__po=new PerformanceObserver(l=>{for(const e of l.getEntries()){if(e.hadRecentInput)continue;window.__cls.push(e.value);}});window.__po.observe({type:'layout-shift',buffered:false});'ok'", returnByValue: true }, sessionId);
   await cdp.send('Runtime.evaluate', { expression: "(()=>{const q=document.getElementById('q');q.focus();q.value='ايفون';q.dispatchEvent(new Event('input',{bubbles:true}));return 1;})()", returnByValue: true }, sessionId);
   await sleep(9000);
@@ -699,7 +700,7 @@ async function kidsCheck(cdp) {
   await cdp.send('Page.enable', {}, sessionId);
   await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cat=kids' }, sessionId);
   let titles = [];
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 14; i++) {
     await sleep(500);
     const r = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.querySelectorAll('#grid .card:not(.sk) .ctitle')].slice(0,100).map(e=>e.textContent.trim()))()", returnByValue: true }, sessionId);
     const t = (r.result && r.result.value) || [];

@@ -15,6 +15,26 @@ try{var _lqv=/[?&]v=([^&]+)/.exec((document.currentScript||{}).src||"");if(_lqv)
 function ShVSuf(){var v="";try{v=window.__lqDataV||ShBuild||$n||""}catch(e){}return v?"?v="+encodeURIComponent(v):""}
 function ShV(p){return zn+"/mp/"+p+ShVSuf()}
 function ShMode(){try{window.__shState=Sh}catch(e){}return Sh.ready&&Sh.pmap?1:0}
+/* a 200 with an empty body is not a success. GitHub Pages served pmap.json as 0 bytes while the
+   repo held 37 KB, and the whole engine died with it: the map never arrived, window.LQ stayed
+   undefined and every search sat on «بنجهّز البحث…» for ever. Every data file is asked from the
+   site first; when it comes back empty or fails, the same file is asked from the CDN pin the page
+   carries (window.LQ_CDN), which is the same commit's bytes. */
+function ShFetch(p){
+  function get(u){
+    return fetch(u, {cache:"default"}).then(function(r){ return r.ok ? r.arrayBuffer() : null; })
+      .then(function(b){ return (b && b.byteLength) ? b : null; })
+      .catch(function(){ return null; });
+  }
+  return get(ShV(p)).then(function(b){
+    if(b) return b;
+    var cdn = "";
+    try { cdn = window.LQ_CDN || ""; } catch(e) { cdn = ""; }
+    if(!cdn) return null;
+    var u2 = cdn.replace(/\/+$/, "") + "/mp/" + p + ShVSuf();
+    return get(u2);
+  });
+}
 function ShInit(){
   if(Sh.ready||Sh.loading)return;
   if(!_t)_t=[];if(!Bt)Bt=[];
@@ -24,7 +44,7 @@ function ShInit(){
      blocks of the words it actually matched, so the 4 MB row table is no longer part of a cold
      first search: it is fetched only for a browse, or when the slices are missing */
   var spP=ShSplitLoad();
-  fetch(ShV("pmap.json")).then(function(r){return r.ok?r.json():null}).then(function(pm){
+  ShFetch("pmap.json").then(function(buf){ return buf ? JSON.parse(new TextDecoder("utf-8").decode(buf)) : null; }).then(function(pm){
     if(!pm||pm.v<3||!pm.shards||!pm.rows||!pm.stores)throw 0;
     Sh.pmap=pm;
     Sh.slices=(pm.slices&&pm.slices.block)?pm.slices:null;
@@ -44,7 +64,7 @@ function ShInit(){
 function ShRows(cb){
   if(Sh.rb){if(cb)cb();return Promise.resolve(1);}
   if(Sh.rowsBusy)return Sh.rowsBusy;
-  Sh.rowsBusy=fetch(ShV("rows.bin")).then(function(r){return r.ok?r.arrayBuffer():null}).then(function(rb){
+  Sh.rowsBusy=ShFetch("rows.bin").then(function(rb){
     if(rb&&Sh.pmap&&rb.byteLength>=Sh.pmap.rows*12){Sh.rb=rb;Sh.dv=new DataView(rb);}
     Sh.rowsBusy=0;if(cb)cb();return 1;
   }).catch(function(){Sh.rowsBusy=0;if(cb)cb();return 0;});
