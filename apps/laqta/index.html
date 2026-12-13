@@ -8,7 +8,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261213e1635">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261213e1734">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261213e1635">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261213e1734">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -764,7 +764,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261213e1635"></script>
+<script src="search.js?v=20261213e1734"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -774,7 +774,7 @@ function boot(){
 try { buildStoresAll(); fixStoreNames(DATA.items); fixStoreNames(CHEAP.items || []); } catch (e) {}
 /* the unknown-store notice lives after STORES is built (see checkStoreParam) */
 const AR = '٠١٢٣٤٥٦٧٨٩';
-const APPV = '20261213x0735';
+const APPV = '20261213x0802';
 /* the app reads in latin digits: 5 is a five, not a ring that a reader takes for a zero */
 const ar = s => String(s);
 function money(n){
@@ -819,15 +819,25 @@ catbar.innerHTML = pills.map(p =>
 function pullForSection(){
   if (!query || activeCat === 'all') return;
   if (!(window.LQ && LQ.loadDeep) || !engineAll.length) return;
-  if (engineLoaded >= Math.min(engineAll.length, 2000)) return;
+  if (engineLoaded >= engineAll.length) return;
   const inSection = list => (list || []).filter(it => it && it.c === activeCat).length;
-  if (inSection(engineItems) >= 40) return;
+  /* how many rows this section holds in the answer: the pill carries it, and it is the target the
+     walk stops on. without a readable number the walk runs to the end of the answer */
+  const want = (function () {
+    try {
+      const b = [...document.querySelectorAll('#catbar .pill')].find(x => (x.dataset || {}).cat === activeCat);
+      const n = b && b.querySelector('.n') ? Number(String(b.querySelector('.n').textContent).replace(/[^0-9]/g, '')) : 0;
+      return n > 0 ? n : 0;
+    } catch (e) { return 0; }
+  })();
+  const enough = n => (want ? n >= want : n >= 40);
+  if (enough(inSection(engineItems)) && engineLoaded >= Math.min(engineAll.length, 2000)) return;
   try {
-    LQ.loadDeep(engineAll, { cap: 2000, batch: 160, inflight: 3, onTick: at => {
+    LQ.loadDeep(engineAll, { cap: engineAll.length, batch: 200, inflight: 3, onTick: at => {
       if (activeCat === 'all' || !query) return 0;
       const nxt = accFilter(engineCollect(engineAll.slice(0, at)), query);
       engineLoaded = at; engineItems = nxt; syncPlan(nxt); render();
-      return (inSection(nxt) >= 40 || at >= Math.min(engineAll.length, 2000)) ? 0 : 1;
+      return (enough(inSection(nxt)) || at >= engineAll.length) ? 0 : 1;
     } }, () => { try { syncPlan(engineItems); render(); } catch (e) {} });
   } catch (e) { console.error('laqta: pullForSection', e); }
 }
@@ -1518,7 +1528,12 @@ const DEVW = /(لابتوب|لاب توب|لابتب|شاشه|تلفزيون|ت�
 /* an accessory word anywhere makes it an accessory, UNLESS the first word of the title is a
    device word: «لابتوب HP مع شنطة» is a laptop, «j5 Create JTS223 Laptop Stand» is a stand
    (the device word is there, but «j5» is the first word), «شنطة لاب توب» is a bag */
+/* furniture named after the screen it holds is furniture, not an accessory: «Rindle TV Unit»
+   was shelved as «إكسسوار وأغطية» because «unit» is in the accessory list and the brand came
+   first, so the tv word never reached the device test */
+const TVFURN = /(tv\s*(unit|table|console|rack|bench)|media\s*unit|wall\s*unit|(وحدة|وحدات|ترابيزة|ترابيزه|طاولة|طاوله|رف|رفوف|مكتب|دولاب|كونسول)\s*(تلفزيون|تليفزيون|تلفزيونه))/i;
 function isAccTitle(t){
+  if (TVFURN.test(String(t||''))) return false;
   const n = normAr(t).trim();
   if (!ACCSPLIT.test(n)) return false;
   /* a garment is not an accessory: a fashion row keeps its English accessory words out of the
@@ -1540,6 +1555,21 @@ function accFilter(list, q){
   const nq = normAr(q);
   /* grocery has no accessories: a coffee «capsule black sleeve» is a product, not a case */
   if (activeCat === 'grocery' || src.every(it => it && it.c === 'grocery')) return kept || src;
+  /* a section the reader picked splits by what the title IS, not by what the precision filter
+     thought of it: that filter is tuned for «الكل», and in a section it put TV units and tables
+     on the accessory shelf (181 of 347 in «TV Unit» + منزل) and left «عرض المزيد» with nowhere
+     to go. Here every row of the section lands somewhere: real accessories on the shelf, the
+     rest in the grid, so the pill's number stays reachable */
+  if (activeCat !== 'all' && query) {
+    const dev = [], acc = [];
+    for (let i = 0; i < srcAll.length; i++) {
+      const it = srcAll[i];
+      if (!it) continue;
+      (isAccTitle(it.t) ? acc : dev).push(it);
+    }
+    ACC_LIST = acc; ACC_SPLIT = !!acc.length; accBoundary = -1;
+    return dev;
+  }
   if (!kept) return src;
   /* a brand filter is the search path, not a list of its own: splitting it into «devices» and
      «covers», and then cutting it with the precision filter, left «ايفون» + Apple at 70 cards
@@ -1548,7 +1578,14 @@ function accFilter(list, q){
      other search: the brand is the filter, nothing narrows it a second time. */
   if (activeBrand) return srcAll;
   /* a sort is the order the reader asked for: it is not re-cut here */
-  if (sortSet || !DEVRE.test(nq) || ACCRE.test(nq)) return kept;
+  /* in «الكل» the old rule holds: a query that is not a device word keeps only the precision
+     filter's answer. A section the reader picked is different: its pill counts every row in it,
+     and returning `kept` alone dropped the rest with no shelf and no counter («سامسونج» +
+     أجهزة منزلية: 32 cards under «111», «عرض المزيد» gone). A section always splits, and the
+     rows the filter removed land on the shelf where they are named as what they are, instead of
+     passing for devices (a vacuum motor and a phone case were drawn as home appliances) */
+  if (sortSet) return kept;
+  if (activeCat === 'all' && (!DEVRE.test(nq) || ACCRE.test(nq))) return kept;
   /* accessories are ordered after the device, never dropped: dropping them answered «982»
      and then handed over 70 cards, because a device word sits in every cover and case title.
      The precision filter still holds — only the cards it removed as accessories come back,
@@ -2926,8 +2963,10 @@ function render(){
   const mw = document.getElementById('morewrap');
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
      cards on screen with what the query can still give, not with what is loaded */
+  /* same rule as morePossible: the 2000-slot budget ends an «الكل» list, not a section's own
+     rows, so a section picked under a search keeps its «عرض المزيد» until its rows run out */
   if (mw) mw.hidden = query
-    ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000)))
+    ? (!vis.length || !(shown < engineItems.length || (engineLoaded < engineAll.length && (engineLoaded < 2000 || activeCat !== 'all'))))
     : (list.length <= shown && brItems.length >= brSlots.length);
   /* the empty line has to name the cause: «بالاسم ده» on a screen where nothing was typed reads broken */
   /* the waiting cells belong to a search that is still running: once it has answered with
@@ -3047,7 +3086,11 @@ function render(){
     const nst = new Set(vis.map(x => x.s)).size;
     /* the big number is only honest while more cards can still arrive: once every slot is
        in and nothing is left to show, "34 of 426" is a lie, so say "34" */
-    const morePossible = shown < engineItems.length || (engineLoaded < engineAll.length && engineLoaded < 2000);
+    /* the 2000-slot cap is a wire budget for a whole answer, never the end of a section: a
+       section picked under a search keeps pulling until its own rows run out («سامسونج» + منزل
+       stopped at 32 cards with no «عرض المزيد» because the cap had been reached) */
+    const morePossible = shown < engineItems.length
+      || (engineLoaded < engineAll.length && (engineLoaded < 2000 || activeCat !== 'all'));
     searchExhausted = !morePossible;
     if (!morePossible && !document.querySelector('#grid .endnote')) {
       grid.insertAdjacentHTML('beforeend',
@@ -3693,7 +3736,10 @@ document.getElementById('loadmore').addEventListener('click', () => {
   if (query && engineAll.length > engineLoaded) {
     /* a type filter can eat a whole chunk, so "more" keeps pulling slots until 40 new
        cards survive, up to the 2000-slot ceiling the first page uses */
-    const want = engineItems.length + 40, cap = Math.min(engineAll.length, 2000);
+    /* same rule as the section pull: the 2000-slot budget ends an «الكل» list, not a section's
+       own rows. It stopped «سامسونج» + منزل at 76 cards with «عرض المزيد» still on screen,
+       pressing it doing nothing (the slice started past the cap and came back empty) */
+    const want = engineItems.length + 40, cap = (activeCat !== 'all') ? engineAll.length : Math.min(engineAll.length, 2000);
     const done = () => {
       shown = Math.min(engineItems.length, shown + 40);
       /* «معروض 70 من 982» was a lie the button then denied: the index counts every row that
@@ -4246,11 +4292,11 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@becb8c11a8/apps/laqta/chunks/';
+const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@07d4ac3dae/apps/laqta/chunks/';
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261213e1635"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261213e1734"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
