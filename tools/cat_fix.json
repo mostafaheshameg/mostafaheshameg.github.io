@@ -104,6 +104,30 @@
    ],
    "re": ".",
    "why": "the source reads «العربية» in an Arabic book title as a car and files the book under auto: 22 rows from bookshops. Only a row the source already put in auto is moved, so a bookshop's real accessories keep their section"
+  },
+  {
+   "c": "kids",
+   "re": "(play\\s*dough|playdough|dough kit|kinetic sand)",
+   "why": "a playdough set is a children's product wherever the shop files it: Funskool Bumper Dough Playdough Set sat in the cars section because of the word Bumper"
+  },
+  {
+   "c": "books",
+   "s": [
+    "bookha"
+   ],
+   "from": [
+    "phones"
+   ],
+   "re": "بعيدا عن الشاشة",
+   "why": "one row from bookha stayed in phones after the bookshop rule: the book Ba3idan 3an al-shasha"
+  },
+  {
+   "c": "home",
+   "from": [
+    "phones"
+   ],
+   "re": "(غسالة|غساله|ثلاجة|ثلاجه|ديب فريزر|بوتاجاز|تكييف|سخان|ميكروويف|ميكرويف|فرن كهربائي|شفاط|washing machine|refrigerator|dishwasher|air conditioner|microwave|water heater|freezer)",
+   "why": "a dishwasher, a cooker and a washing machine are home appliances, not electronics: 300 rows sat in the phones section (raneen 103, dream2000 78, kenzz 27, jumia 22). Scoped to rows the source already put in phones so no home row is second-guessed"
   }
  ]
 }

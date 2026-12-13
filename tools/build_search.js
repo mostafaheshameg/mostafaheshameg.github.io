@@ -15,6 +15,9 @@ function inputsPrint(){
   /* the build's own code is an input too: a rule change must rebuild even when the feeds did
      not move, or the round ships yesterday's index with today's rules in it. */
   try { parts.push('code:' + require('crypto').createHash('sha1').update(fs.readFileSync(__filename)).digest('hex').slice(0, 12)); } catch (e) {}
+  /* the rule file is an input too: a new cat_fix rule must rebuild even when no feed moved, or a
+     rule written at 20:10 ships nothing until something else changes */
+  try { parts.push('rules:' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(__dirname,'cat_fix.json'))).digest('hex').slice(0, 12)); } catch (e) {}
   for (const f of fs.readdirSync(UP).sort()) {
     if (!/^(c-[a-z0-9-]+\.json|.*\.json\.br)$/.test(f)) continue;
     try { const st = fs.statSync(UP + '/' + f); parts.push(f + ':' + st.size + ':' + Math.round(st.mtimeMs)); } catch (e) {}
@@ -301,12 +304,19 @@ const STRONG=[
 /* a bookshop sells books whatever its titles say: «سلوكي على الهاتف» and «قصة القميص الأحمر» are
    books, and the phone/shirt words in them moved 18 of them out of كتب. A row a bookshop files
    under كتب stays there; the shop's other rows are still classified by content. */
+const APPL=/(\u063a\u0633\u0627\u0644\u0629|\u063a\u0633\u0627\u0644\u0647|\u062b\u0644\u0627\u062c\u0629|\u062b\u0644\u0627\u062c\u0647|\u062f\u064a\u0628 \u0641\u0631\u064a\u0632\u0631|\u0628\u0648\u062a\u0627\u062c\u0627\u0632|\u062a\u0643\u064a\u064a\u0641|\u0633\u062e\u0627\u0646|\u0645\u064a\u0643\u0631\u0648\u0648\u064a\u0641|\u0645\u064a\u0643\u0631\u0648\u064a\u0641|\u0641\u0631\u0646 \u0643\u0647\u0631\u0628\u0627\u0626\u064a|\u0634\u0641\u0627\u0637|washing machine|refrigerator|dishwasher|air conditioner|microwave|water heater|freezer)/i;
 const BOOKSHOPS=new Set(['albals','egyboo','bookbu','egbook','bookha','biblio','shorouk','booksp']);
 (function contentFirst(){
   let moved=0; const byCat={};
   for(const d of deals){
     if(String(d.c||'')==='books' && BOOKSHOPS.has(String(d.s||''))) continue;
     const t=String(d.t||'');
+    /* a dishwasher with a digital screen is still a dishwasher: the appliance word decides before
+       the word شاشة can pull the row back into electronics */
+    if(APPL.test(t)){ const cur0=String(d.c||'');
+      /* only a row the source files as electronics or as an appliance is settled here: a toy
+         washing machine in أطفال and a غسالة in أزيار keep their section */
+      if(cur0==='phones'||cur0==='home'){ if(cur0!=='home'){ d.c='home'; moved++; byCat[cur0+'->home']=(byCat[cur0+'->home']||0)+1; } continue; } }
     let win=null;
     for(const pair of STRONG){ if(pair[1].test(t)){ win=pair[0]; break; } }
     if(!win) continue;
