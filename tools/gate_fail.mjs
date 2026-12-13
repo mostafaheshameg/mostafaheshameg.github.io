@@ -40,7 +40,11 @@ try{
   const pin=/DATA_CDN\s*=\s*'([^']+)'/.exec(fs.readFileSync('/home/sandbox/repo/apps/laqta/index.html','utf8'))[1];
   for(const f of ['manifest.json','idx.json','mp/rows.bin','mp/pmap.json','store_alias.json','cheap.json']){
     const loc=crypto.createHash('md5').update(fs.readFileSync('/home/sandbox/repo/apps/laqta/chunks/'+f)).digest('hex');
-    let rem='none';try{const r=await fetch(pin+f);if(r.ok)rem=crypto.createHash('md5').update(Buffer.from(await r.arrayBuffer())).digest('hex');}catch(e){}
+    /* the pin is checked on the source of truth, not on the CDN: jsDelivr refuses a package it
+       considers too large (403 «Package size exceeded»), and a gate that reads the CDN then fails
+       on a CDN policy instead of on our data. raw.githubusercontent serves the pinned commit. */
+    const raw=pin.replace('https://cdn.jsdelivr.net/gh/','https://raw.githubusercontent.com/').replace('@','/');
+    let rem='none';try{const r=await fetch(raw+f);if(r.ok)rem=crypto.createHash('md5').update(Buffer.from(await r.arrayBuffer())).digest('hex');}catch(e){}
     ok(loc===rem,'same data version on pin and own copy: '+f);}
  }
  if(FAILS.length){console.log('GATE_FAIL failed: '+FAILS.length);process.exitCode=1;}else{console.log('gate_fail OK');}

@@ -128,6 +128,32 @@
    ],
    "re": "(غسالة|غساله|ثلاجة|ثلاجه|ديب فريزر|بوتاجاز|تكييف|سخان|ميكروويف|ميكرويف|فرن كهربائي|شفاط|washing machine|refrigerator|dishwasher|air conditioner|microwave|water heater|freezer)",
    "why": "a dishwasher, a cooker and a washing machine are home appliances, not electronics: 300 rows sat in the phones section (raneen 103, dream2000 78, kenzz 27, jumia 22). Scoped to rows the source already put in phones so no home row is second-guessed"
+  },
+  {
+   "c": "books",
+   "s": [
+    "albals",
+    "egyboo",
+    "bookbu",
+    "egbook",
+    "bookha",
+    "biblio",
+    "shorouk",
+    "booksp"
+   ],
+   "from": [
+    "phones",
+    "fashion",
+    "auto",
+    "home",
+    "other",
+    "beauty",
+    "sports",
+    "grocery",
+    "pets"
+   ],
+   "re": "(\\bbumper\\b|colou?ring|\\bكتاب\\b|\\bقصة\\b|\\bقصص\\b|\\bرواية\\b|\\u0633لسلة(?!\\s*\\u0645\\u0641\\u0627\\u062a\\u064a\\u062d)|\\bمجلد\\b)",
+   "why": "in a bookshop Bumper is a colouring-book series and a series name is a book, not a car part: Bumper Action Colouring, Lion King Bumper Colouring and the series rows sat in cars and other. A keychain (silsilat mafateeh) is excluded by the lookahead. A row the bookshop files under kids stays in kids: a children's book belongs on the children's shelf, and the kids section has its own rules"
   }
  ]
 }
