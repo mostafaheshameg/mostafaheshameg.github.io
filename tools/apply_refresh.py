@@ -83,14 +83,12 @@ def merge(rows):
             if pc is not None:
                 r['pct'] = pc
         elif u.get('p') is not None:
-            # a file that carries only the new price used to leave the old percentage in place,
-            # so a shop that raised its prices kept a discount it no longer offers: recompute it
-            # from what the row holds now, and drop the struck-through price when there is none
-            pc = newpct(r.get('o'), r['p'])
-            if pc is not None:
-                r['pct'] = pc
-                if pc <= 0:
-                    r['o'] = r['p']
+            # the badge is only honest when the struck-through price was read in the same round as
+            # the price. A file that carries the new price alone left yesterday's struck price in
+            # place, and the page then claimed 42% while the shop showed 9%. No struck price this
+            # round means no badge: the row's own o becomes its price and the percentage is zero.
+            r['o'] = r['p']
+            r['pct'] = 0
         if u.get('cat_path'):
             r['cat_path'] = u['cat_path']
         if u.get('last_verified'):
