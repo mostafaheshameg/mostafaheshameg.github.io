@@ -264,6 +264,37 @@
     "auto"
    ],
    "why": "a steam cleaner is a home appliance"
+  },
+  {
+   "c": "beauty",
+   "from": [
+    "fashion"
+   ],
+   "re": "(eau de parfum|eau de toilette|\\bEDP\\b|\\bEDT\\b|\\bperfume\\b|\\bparfum\\b|عطر|برفيوم)",
+   "why": "a perfume is a beauty product: 3,336 of them sat in fashion, 3,097 of them from one perfume shop"
+  },
+  {
+   "c": "home",
+   "from": [
+    "fashion"
+   ],
+   "re": "(dining chair|armchair|side table|dressing table|coffee table|\\bsofa\\b|\\bchair\\b|كرسي|كنبة|طاولة|ترابيزة)",
+   "why": "a chair, a sofa and a side table are furniture: 294 rows sat in fashion, 195 of them from one furniture shop"
+  },
+  {
+   "c": "beauty",
+   "from": [
+    "fashion"
+   ],
+   "s": [
+    "wayupsports",
+    "mfsupp",
+    "powers",
+    "myfitn",
+    "anwar"
+   ],
+   "re": "(bcaa|whey|creatine|pre[\\s-]?workout|testosterone|multivitamin|vitamin\\s*[a-db12]|\\bomega\\s*3\\b)",
+   "why": "a sports supplement is a health product: the nutrition shops' BCAA, whey and creatine rows sat in fashion. Scoped to the nutrition shops and the product words, because بروتين also means the protein in a hair mask"
   }
  ]
 }

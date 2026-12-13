@@ -297,7 +297,7 @@ const STRONG=[
   ['home', /(tv\s*(unit|table|console|rack|bench)|media\s*unit|wall\s*unit|(وحدة|وحدات|ترابيزة|ترابيزه|طاولة|طاوله|رف|رفوف|مكتب|دولاب|كونسول)\s*(تلفزيون|تليفزيون|تلفزيونه))/i],
   /* «Bumper Colouring» and «Bumper Dough Playdough Set» are not car parts: the bare word needs a
      car part next to it, or a front/rear in front of it */
-  ['auto', /(seat\s+toledo|spoiler|condenser|\b(front|rear)\s+bumper\b|bumper\s+(cover|bracket|mount|support|reinforcement|grille|lip|fog)|brake|clutch|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام|بستم|سلندر|مجنتك|pneumatic\s*(cylinder|valve|tool|pump|actuator|press)|hydraulic\s*(pump|cylinder|jack|hose|brake|steering|suspension|lift|motor)|كمبروسر|خرطوم\s*(مياه|ميه|بنزين|تكييف|فرامل|زيت|هوا|هواء))/i],
+  ['auto', /(seat\s+toledo|spoiler|\b(front|rear)\s+bumper\b|bumper\s+(cover|bracket|mount|support|reinforcement|grille|lip|fog)|brake|clutch\s*(master|slave|disc|cylinder|cover|oil|seal|plate|fork|bearing|pump|hose|cable)|condenser\s*(fan|radiator|unit|coil|core|drier)|فلتر\s*(زيت|هوا|هواء)|طقم\s*دبرياج|اكصدام|إكصدام|بستم|سلندر|مجنتك|pneumatic\s*(cylinder|valve|tool|pump|actuator|press)|hydraulic\s*(pump|cylinder|jack|hose|brake|steering|suspension|lift|motor)|كمبروسر|خرطوم\s*(مياه|ميه|بنزين|تكييف|فرامل|زيت|هوا|هواء))/i],
   ['phones', /(\btv\b|تلفزيون|تليفزيون|شاشه|شاشة|لابتوب|لاب\s*توب|\bموبايل\b|هاتف|airtag|سماعه|سماعة|راوتر|\brouter\b|ايفون|iphone)/i],
   ['fashion', /(\bjeans?\b|\bshirts?\b|\bdress(es)?\b|\bjackets?\b|بنطلون|قميص|فستان|جاكيت)/i],
 ];
