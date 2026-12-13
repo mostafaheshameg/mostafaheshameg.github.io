@@ -47,7 +47,7 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br'))):
             continue
         if i not in slots:     # no row-table slot: the card could not be drawn
             continue
-        rows[i] = {'c': r.get('c') or '', 's': r.get('s') or '', 'p': r.get('p') or 0}
+        rows[i] = r
 
 cats = {}
 for r in rows.values():
@@ -63,5 +63,22 @@ tmp = OUT + '.tmp'
 with open(tmp, 'w', encoding='utf-8') as fh:
     json.dump(body, fh, ensure_ascii=False, separators=(',', ':'))
 os.replace(tmp, OUT)
+
+# the cards themselves, in the shape the page's own card renderer takes: the shelf is drawn from
+# this file, not from the engine. The engine's id table does not know the catalogue's ids (every
+# one of the day's 276 ids came back from LQ.slotOf as -1), so a shelf built on it drew the boot
+# cards under a counter that promised today's rows. A self-contained file cannot drift like that.
+CARDS = os.path.join(CH, 'new-cards.json')
+items = []
+for i in sorted(rows):
+    r = rows[i]
+    items.append({'id': i, 't': r.get('t') or '', 'p': r.get('p') or 0, 'o': r.get('o') or None,
+                  'img': r.get('img') or '', 'u': r.get('u') or '', 's': r.get('s') or '',
+                  'c': r.get('c') or '', 'last_verified': r.get('last_verified') or r.get('v') or ''})
+tmp = CARDS + '.tmp'
+with open(tmp, 'w', encoding='utf-8') as fh:
+    json.dump({'d': today, 'n': len(items), 'items': items}, fh, ensure_ascii=False, separators=(',', ':'))
+os.replace(tmp, CARDS)
+print('new-cards.json', len(items), 'cards', round(os.path.getsize(CARDS) / 1024, 1), 'KB')
 print('new.json', today, len(rows), 'rows', round(os.path.getsize(OUT) / 1024, 1), 'KB',
       json.dumps(cats, ensure_ascii=False, sort_keys=True))
