@@ -40,6 +40,10 @@ step mk_low
 # so their content is the current cheapest twenty and Google sees them change day to day
 python3 tools/gen_best.py
 step gen_best
+# the share description carries the counter's numbers, read from the manifest: the link
+# preview said «409,477 عرض من 1,208 متجر» for weeks after the catalogue moved on
+python3 tools/gen_ogmeta.py
+step gen_ogmeta
 # «جديد النهاردة»: the ids first seen today, written from the chunks every publish so the chip
 # counts today's rows, not the day the last import happened
 python3 tools/gen_new_today.py

@@ -330,6 +330,21 @@ async function walkCheck(cdp, opts) {
   } catch (e) {
     abort('ماقدرتش أقرا المانيفست: ' + (e && e.message));
   }
+  /* the link preview is the first thing anyone sees when the site is shared: its numbers have
+     to be the counter's numbers, read from the same manifest */
+  try {
+    const man = JSON.parse(fs.readFileSync(ROOT + '/apps/laqta/chunks/manifest.json', 'utf8'));
+    const html = fs.readFileSync(ROOT + '/apps/laqta/index.html', 'utf8');
+    const m = /<meta property="og:description" content="([^"]*)"/.exec(html);
+    const desc = m ? m[1] : '';
+    const total = man.total || 0;
+    const nstores = Object.keys((man.counts && man.counts.store) || {}).filter((k) => ((man.counts.store[k]) || 0) > 0).length;
+    const nums = (desc.match(/[0-9][0-9,]*/g) || []).map((x) => Number(x.replace(/,/g, '')));
+    if (!desc) abort('og:description مش موجود في الصفحة');
+    else if (!nums.includes(total)) abort('og:description فيه «' + desc.slice(0, 60) + '» ومجموع الكتالوج ' + total);
+    else if (!nums.includes(nstores)) abort('og:description فيه «' + desc.slice(0, 60) + '» وعدد المتاجر ' + nstores);
+    else console.log('  og:description: ' + total + ' عرض · ' + nstores + ' متجر (مطابق للمانيفست)');
+  } catch (e) { abort('og:description — ' + (e && e.message)); }
   const jsCount = syntaxCheck();
   if (fails.length) {                       // a page whose script does not parse cannot render: stop here
     fails.forEach((f) => console.log('ABORT: ' + f));
@@ -429,13 +444,16 @@ async function walkCheck(cdp, opts) {
       const seq = g.steps.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ');
       const last = g.steps[g.steps.length - 1];
       console.log('  عرض المزيد — ' + g.q + ': ' + seq + ' · last «' + last.counter + '»');
-      if (last.cards <= g.steps[0].cards) abort('عرض المزيد — ' + g.q + ' مازادش ولا كارت بعد ٦ دوسات (' + g.steps[0].cards + ')');
+      if (last.cards <= g.steps[0].cards) abort('عرض المزيد — ' + g.q + ' مازادش ولا كارت (' + g.steps[0].cards + ')');
       if (!last.btn && g.steps.length < 7) {
         /* the button went away before six presses: either the results really ended, or the walk
-           stopped early — the line has to say which, and it may not still promise a total */
-        const nums = (String(last.counter).match(/[0-9٠-٩][0-9٠-٩٬,]*/g) || []).map(counterNum).filter((x) => !isNaN(x));
-        const promised = nums.length ? Math.max.apply(null, nums) : NaN;
-        if (promised > last.cards) abort('عرض المزيد — ' + g.q + ': الزر اختفى عند ' + last.cards + ' والعدّاد لسه بيوعد بـ' + promised + ': «' + last.counter + '»');
+           stopped early. Either way the line may not promise more than the grid holds — the
+           number that counts is the one after «معروض», not every digit on the line («والباقي
+           ٩٤٣ إكسسوار تحت» is a fact, not a promise). */
+        const m2 = /معروض\s*([0-9٠-٩][0-9٠-٩٬,]*)/.exec(String(last.counter));
+        const drawn2 = m2 ? counterNum(m2[1]) : NaN;
+        if (!isNaN(drawn2) && drawn2 > last.cards) abort('عرض المزيد — ' + g.q + ': الزر اختفى عند ' + last.cards + ' والعدّاد بيقول معروض ' + drawn2 + ': «' + last.counter + '»');
+        if (/القسم فيه/.test(last.counter) && !last.btn) abort('عرض المزيد — ' + g.q + ': الزر اختفى والعدّاد لسه بيوعد بحجم القسم: «' + last.counter + '»');
       }
     }
     const ic = await imgCheck(cdp);
@@ -605,8 +623,8 @@ async function walkGrowCheck(cdp) {
                btn: !!(b && b.offsetParent !== null) };
     })()`;
     let st = null;
-    for (let i = 0; i < 30; i++) {
-      await sleep(400);
+    for (let i = 0; i < 24; i++) {
+      await sleep(300);
       const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, sessionId);
       st = (r.result && r.result.value) || st;
       if (st && st.cards >= 20) break;
@@ -616,9 +634,17 @@ async function walkGrowCheck(cdp) {
       const cur = steps[steps.length - 1];
       if (!cur || !cur.btn) { runs.push({ q, steps, stopped: true }); break; }
       await cdp.send('Runtime.evaluate', { expression: "(()=>{const b=document.getElementById('loadmore');if(b&&b.offsetParent!==null)b.click();return 1;})()", returnByValue: true }, sessionId);
-      await sleep(1100);
+      await sleep(800);
       const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, sessionId);
       steps.push((r.result && r.result.value) || cur);
+    }
+    /* the counter holds a number for a moment before it prints it: a read taken the instant the
+       button goes away catches the line from before the last press. Let it settle, then judge */
+    if (!steps[steps.length - 1].btn) {
+      await sleep(1600);
+      const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, sessionId);
+      const fin = (r.result && r.result.value) || steps[steps.length - 1];
+      if (fin.cards >= steps[steps.length - 1].cards) steps[steps.length - 1] = fin;
     }
     runs.push({ q, steps, stopped: !steps[steps.length - 1].btn });
   }
