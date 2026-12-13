@@ -422,6 +422,21 @@ async function walkCheck(cdp, opts) {
     }
     console.log('  فلتر الماركة Apple: ' + wb.presses + ' press(es) · ' + wb.states.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ') + ' · last «' + wb.states[wb.states.length - 1].counter + '»');
     /* the pictures on the «ايفون» screen: no blocked host, no broken icon */
+    /* «عرض المزيد»: six presses on two big queries */
+    const grows = await walkGrowCheck(cdp);
+    for (const g of grows) {
+      const seq = g.steps.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ');
+      const last = g.steps[g.steps.length - 1];
+      console.log('  عرض المزيد — ' + g.q + ': ' + seq + ' · last «' + last.counter + '»');
+      if (last.cards <= g.steps[0].cards) abort('عرض المزيد — ' + g.q + ' مازادش ولا كارت بعد ٦ دوسات (' + g.steps[0].cards + ')');
+      if (!last.btn && g.steps.length < 7) {
+        /* the button went away before six presses: either the results really ended, or the walk
+           stopped early — the line has to say which, and it may not still promise a total */
+        const nums = (String(last.counter).match(/[0-9٠-٩][0-9٠-٩٬,]*/g) || []).map(counterNum).filter((x) => !isNaN(x));
+        const promised = nums.length ? Math.max.apply(null, nums) : NaN;
+        if (promised > last.cards) abort('عرض المزيد — ' + g.q + ': الزر اختفى عند ' + last.cards + ' والعدّاد لسه بيوعد بـ' + promised + ': «' + last.counter + '»');
+      }
+    }
     const ic = await imgCheck(cdp);
     console.log('  صور ايفون: ' + ic.cards + ' كارت · ' + ic.loaded + ' صورة ظاهرة · ' + ic.noimg + ' من غير صورة · ' + ic.broken + ' مكسورة');
     if (ic.blocked.length) abort('صورة من متجر بيرفض الـhotlink لسه بتتحمّل: ' + ic.blocked[0]);
@@ -566,6 +581,49 @@ const KID_ADULT = /(رجالي|رجالى|نسائي|نسائى|حريمي|حر�
     if (kidAdult.length) abort('أطفال — ' + kidAdult.length + ' منتج فيه إشارة بالغين: «' + kidAdult[0] + '»');
     console.log('  أطفال: ' + kidTitles.length + ' عنوان اتقروا · ' + kidBad.length + ' غريب');
 
+
+/* ---------- «عرض المزيد» keeps going on a big query ----------
+ * «ايفون» offered 70 cards of 1,013 and «سامسونج» 48 of 5,224, then the button vanished: the
+ * reader pressed it and found nothing, which reads as an app with nothing left. Six presses on
+ * two big queries, and the grid has to grow every time; a button that disappears while results
+ * remain is a failed round.
+ */
+async function walkGrowCheck(cdp) {
+  const runs = [];
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  await cdp.send('Runtime.enable', {}, sessionId);
+  await cdp.send('Page.enable', {}, sessionId);
+  for (const q of ['ايفون', 'سامسونج']) {
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?q=' + encodeURIComponent(q) }, sessionId);
+    const READ = `(() => {
+      const gc = document.getElementById('gridcount');
+      const b = document.getElementById('loadmore');
+      return { counter: gc ? gc.textContent.replace(/\\s+/g,' ').trim() : '',
+               cards: document.querySelectorAll('#grid .card:not(.sk)').length,
+               btn: !!(b && b.offsetParent !== null) };
+    })()`;
+    let st = null;
+    for (let i = 0; i < 25; i++) {
+      await sleep(700);
+      const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, sessionId);
+      st = (r.result && r.result.value) || st;
+      if (st && st.cards >= 20) break;
+    }
+    const steps = [st];
+    for (let press = 0; press < 6; press++) {
+      const cur = steps[steps.length - 1];
+      if (!cur || !cur.btn) { runs.push({ q, steps, stopped: true }); break; }
+      await cdp.send('Runtime.evaluate', { expression: "(()=>{const b=document.getElementById('loadmore');if(b&&b.offsetParent!==null)b.click();return 1;})()", returnByValue: true }, sessionId);
+      await sleep(1900);
+      const r = await cdp.send('Runtime.evaluate', { expression: READ, returnByValue: true }, sessionId);
+      steps.push((r.result && r.result.value) || cur);
+    }
+    runs.push({ q, steps, stopped: !steps[steps.length - 1].btn });
+  }
+  try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+  return runs;
+}
 
 /* ---------- a section is a filter inside the results, not a trip home ----------
  * tapping «أزياء» under a search printed «معروض 0 جهاز · القسم فيه 989» over an empty grid: the
