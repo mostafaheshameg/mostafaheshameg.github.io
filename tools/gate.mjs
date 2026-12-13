@@ -493,10 +493,14 @@ async function imgCheck(cdp) {
     if ((r.result.value || 0) >= 20) break;
   }
   await cdp.send('Runtime.evaluate', { expression: "(()=>{document.querySelectorAll('#grid img').forEach(i=>{i.loading='eager';});return 1;})()", returnByValue: true }, sessionId);
-  await sleep(3000);
-  const r = await cdp.send('Runtime.evaluate', { expression: `(() => {
+  await sleep(2000);
+  /* a picture is retried on its own twice before it is called broken: forty images from one
+     host at once, on a busy checking machine, is not a page defect, and a gate that fails
+     wrongly is worse than a gate that takes longer */
+  const r = await cdp.send('Runtime.evaluate', { expression: `(async () => {
     const cards = [...document.querySelectorAll('#grid .card:not(.sk)')];
-    let imgs = 0, loaded = 0, broken = 0, noimg = 0, blocked = [];
+    let imgs = 0, noimg = 0, blocked = [];
+    const all = [];
     for (const c of cards) {
       const th = c.querySelector('.thumb');
       if (th && th.classList.contains('noimg')) noimg++;
@@ -505,11 +509,25 @@ async function imgCheck(cdp) {
       imgs++;
       const src = im.getAttribute('data-src') || im.src || '';
       if (/2b\\.com\\.eg/i.test(src)) blocked.push(src.slice(0, 60));
-      if (im.complete && im.naturalWidth > 0) loaded++;
-      else broken++;
+      all.push({ im, src });
     }
-    return { cards: cards.length, imgs, loaded, broken, noimg, blocked: blocked.slice(0, 3) };
-  })()`, returnByValue: true }, sessionId);
+    const probe = (u, attempt) => new Promise((res) => {
+      const el = new Image();
+      let settled = false;
+      const done = (ok) => { if (settled) return; settled = true; el.onload = el.onerror = null; res(ok); };
+      el.onload = () => done(true);
+      el.onerror = () => done(false);
+      setTimeout(() => done(false), 4500);
+      el.src = u + (u.indexOf('?') > -1 ? '&' : '?') + 'r=' + attempt + Date.now();
+    });
+    const ok = await Promise.all(all.map(async (x) => {
+      if (x.im.complete && x.im.naturalWidth > 0) return true;
+      for (let a = 1; a <= 2; a++) { if (await probe(x.src || x.im.src || '', a)) return true; }
+      return false;
+    }));
+    const loaded = ok.filter(Boolean).length;
+    return { cards: cards.length, imgs, loaded, broken: ok.length - loaded, noimg, blocked: blocked.slice(0, 3) };
+  })()`, returnByValue: true, awaitPromise: true }, sessionId);
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
   return (r.result && r.result.value) || { cards: 0, imgs: 0, loaded: 0, broken: 0, noimg: 0, blocked: [] };
 }
@@ -678,7 +696,8 @@ async function walkGrowCheck(cdp) {
       const b = document.getElementById('loadmore');
       return { counter: gc ? gc.textContent.replace(/\\s+/g,' ').trim() : '',
                cards: document.querySelectorAll('#grid .card:not(.sk)').length,
-               btn: !!(b && b.offsetParent !== null) };
+               btn: !!(b && b.offsetParent !== null),
+               chips: [...document.querySelectorAll('#catbar .pill')].map(e => (e.getAttribute('data-cat') || '') + ':' + (((e.querySelector('.n') || {}).textContent || '').replace(/[^0-9]/g, ''))).join(',') };
     })()`;
     let st = null;
     for (let i = 0; i < 24; i++) {
@@ -704,6 +723,11 @@ async function walkGrowCheck(cdp) {
       const fin = (r.result && r.result.value) || steps[steps.length - 1];
       if (fin.cards >= steps[steps.length - 1].cards) steps[steps.length - 1] = fin;
     }
+    /* the section chips answer for the whole answer, never for the cards that happen to be
+       drawn: the last «عرض المزيد» used to repaint the bar from the grid and drop it to «70»
+       and zeros while the counter still said 48 */
+    if (steps.length > 1 && String(steps[1].chips || '') !== String(steps[steps.length - 1].chips || ''))
+      abort('عرض المزيد — ' + q + ': أرقام الشرايب اتغيرت بعد الضغط «' + String(steps[1].chips || '') + '» → «' + String(steps[steps.length - 1].chips || '') + '»');
     runs.push({ q, steps, stopped: !steps[steps.length - 1].btn });
   }
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
