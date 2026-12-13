@@ -154,6 +154,24 @@
    ],
    "re": "(\\bbumper\\b|colou?ring|\\bكتاب\\b|\\bقصة\\b|\\bقصص\\b|\\bرواية\\b|\\u0633لسلة(?!\\s*\\u0645\\u0641\\u0627\\u062a\\u064a\\u062d)|\\bمجلد\\b)",
    "why": "in a bookshop Bumper is a colouring-book series and a series name is a book, not a car part: Bumper Action Colouring, Lion King Bumper Colouring and the series rows sat in cars and other. A keychain (silsilat mafateeh) is excluded by the lookahead. A row the bookshop files under kids stays in kids: a children's book belongs on the children's shelf, and the kids section has its own rules"
+  },
+  {
+   "c": "books",
+   "s": [
+    "albals",
+    "egyboo",
+    "bookbu",
+    "egbook",
+    "bookha",
+    "biblio",
+    "shorouk",
+    "booksp"
+   ],
+   "from": [
+    "auto"
+   ],
+   "re": "^(?!.*(اكصدام|إكصدام|فلتر|كاوتش|بطارية|زيت محرك|محرك|مقص|مساعد|تيل|طنبورة|ردياتير|brake|clutch|bumper|filter|tyre|tire|spark plug|engine))",
+   "why": "a bookshop row that landed in cars and carries no car part in its title is a book: the elephant-trunk book and the Khartoum book were held by the word khartoum, which is also a hose. A bookshop row that really is a car part keeps its section"
   }
  ]
 }
