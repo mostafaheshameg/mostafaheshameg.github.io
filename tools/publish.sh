@@ -44,6 +44,10 @@ step gen_best
 # preview said «409,477 عرض من 1,208 متجر» for weeks after the catalogue moved on
 python3 tools/gen_ogmeta.py
 step gen_ogmeta
+# the exact byte length of every data file: the engine refuses a short read instead of
+# trusting that it parsed
+python3 tools/gen_sizes.py
+step gen_sizes
 # «جديد النهاردة»: the ids first seen today, written from the chunks every publish so the chip
 # counts today's rows, not the day the last import happened
 python3 tools/gen_new_today.py

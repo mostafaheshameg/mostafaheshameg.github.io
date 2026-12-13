@@ -439,6 +439,20 @@ async function walkCheck(cdp, opts) {
     /* the pictures on the «ايفون» screen: no blocked host, no broken icon */
     /* «عرض المزيد»: six presses on two big queries. GATE_WALK=0 runs the round without this
        check — only for a fix that has to ship before the walk is repaired (a safety fix). */
+    /* «جديد النهاردة»: the chip's number and the shelf under it */
+    const nd = await newDayCheck(cdp);
+    if (nd.want > 0) {
+      const a = nd.after || {};
+      const m = /معروض\s*([0-9٠-٩٬,]+)\s*من\s*([0-9٠-٩٬,]+)/.exec(a.counter || '');
+      const drawn = m ? counterNum(m[1]) : NaN;
+      const den = m ? counterNum(m[2]) : NaN;
+      console.log('  جديد النهاردة: «' + ((nd.before || {}).label || '') + '» → «' + (a.counter || '(مفيش عدّاد)') + '» · كروت ' + (a.cards || 0));
+      if (!a.cards) abort('جديد النهاردة — الشريحة ماافتتحتش ولا كارت');
+      if (isNaN(den) || den !== nd.want) abort('جديد النهاردة — العدّاد «' + (a.counter || '') + '» والمقام لازم يكون ' + nd.want);
+      if (!isNaN(drawn) && drawn !== a.cards) abort('جديد النهاردة — العدّاد ' + drawn + ' والكروت ' + a.cards);
+    } else {
+      console.log('  جديد النهاردة: مفيش صفوف جديدة النهاردة — الشريحة مخفية (صح)');
+    }
     const grows = process.env.GATE_WALK === '0' ? [] : await walkGrowCheck(cdp);
     for (const g of grows) {
       const seq = g.steps.map((x) => x.cards + (x.btn ? '↗' : '■')).join(' → ');
@@ -600,6 +614,50 @@ const KID_ADULT = /(رجالي|رجالى|نسائي|نسائى|حريمي|حر�
     if (kidAdult.length) abort('أطفال — ' + kidAdult.length + ' منتج فيه إشارة بالغين: «' + kidAdult[0] + '»');
     console.log('  أطفال: ' + kidTitles.length + ' عنوان اتقروا · ' + kidBad.length + ' غريب');
 
+
+/* ---------- «جديد النهاردة» ----------
+ * the chip states how many rows the pipeline first saw today, and the shelf it opens has to hold
+ * them: a chip promising 289 over a grid of nine cards is the defect this check exists for. The
+ * number is read from the same file the page reads. On a day with no new rows the chip must be
+ * hidden — a chip that opens an empty shelf is worse than no chip.
+ */
+async function newDayCheck(cdp) {
+  let want = 0;
+  try { want = (JSON.parse(fs.readFileSync(ROOT + '/apps/laqta/chunks/new.json', 'utf8')).n) || 0; } catch (e) { want = 0; }
+  const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+  await cdp.send('Runtime.enable', {}, sessionId);
+  await cdp.send('Page.enable', {}, sessionId);
+  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cb=' + Date.now() }, sessionId);
+  const READ_ND = `(() => {
+    const w = document.getElementById('newday'), b = document.getElementById('newdaybtn');
+    const gc = document.getElementById('gridcount');
+    return { hidden: !w || w.hidden || !w.offsetParent, label: b ? b.textContent.replace(/\\s+/g,' ').trim() : '',
+             counter: gc ? gc.textContent.replace(/\\s+/g,' ').trim() : '',
+             cards: document.querySelectorAll('#grid .card:not(.sk)').length };
+  })()`;
+  let before = null;
+  for (let i = 0; i < 18; i++) {
+    await sleep(300);
+    const r = await cdp.send('Runtime.evaluate', { expression: READ_ND, returnByValue: true }, sessionId);
+    before = (r.result && r.result.value) || before;
+    if (before && before.cards >= 20) break;
+  }
+  if (want > 0 && before && before.hidden) abort('جديد النهاردة — الشريحة مخفية و new.json فيه ' + want + ' صف');
+  if (want === 0 && before && !before.hidden) abort('جديد النهاردة — الشريحة ظاهرة و new.json فاضي');
+  if (want > 0 && before && counterNum(before.label.replace(/[^0-9٠-٩,٬]/g, '')) !== want) abort('جديد النهاردة — الشريحة بتقول «' + before.label + '» والملف ' + want);
+  if (!want) { try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {} return { want, before, after: null }; }
+  await cdp.send('Runtime.evaluate', { expression: "(()=>{const b=document.getElementById('newdaybtn');if(b)b.click();return 1;})()", returnByValue: true }, sessionId);
+  let after = null;
+  for (let i = 0; i < 18; i++) {
+    await sleep(300);
+    const r = await cdp.send('Runtime.evaluate', { expression: READ_ND, returnByValue: true }, sessionId);
+    after = (r.result && r.result.value) || after;
+    if (after && after.cards > 0 && /جديد النهاردة/.test(after.counter)) break;
+  }
+  try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
+  return { want, before, after };
+}
 
 /* ---------- «عرض المزيد» keeps going on a big query ----------
  * «ايفون» offered 70 cards of 1,013 and «سامسونج» 48 of 5,224, then the button vanished: the

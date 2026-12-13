@@ -20,19 +20,37 @@ function ShMode(){try{window.__shState=Sh}catch(e){}return Sh.ready&&Sh.pmap?1:0
    undefined and every search sat on «بنجهّز البحث…» for ever. Every data file is asked from the
    site first; when it comes back empty or fails, the same file is asked from the CDN pin the page
    carries (window.LQ_CDN), which is the same commit's bytes. */
+var _lqSizes = null;
+/* the exact byte length of every data file, written by tools/gen_sizes.py on each publish: a
+   response cut short still parses sometimes, so «it parsed» is not the test any more */
+function ShSizes(){
+  if(_lqSizes) return Promise.resolve(_lqSizes);
+  return fetch(zn + "/sizes.json" + ShVSuf(), {cache:"default"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ _lqSizes = d || {}; return _lqSizes; })
+    .catch(function(){ _lqSizes = {}; return _lqSizes; });
+}
 function ShFetch(p){
+  var key = "mp/" + p;
   function get(u){
     return fetch(u, {cache:"default"}).then(function(r){ return r.ok ? r.arrayBuffer() : null; })
       .then(function(b){ return (b && b.byteLength) ? b : null; })
       .catch(function(){ return null; });
   }
-  return get(ShV(p)).then(function(b){
+  return Promise.all([get(ShV(p)), ShSizes()]).then(function(res){
+    var b = res[0], sizes = res[1] || {};
+    var want = sizes[key];
+    if(b && want && b.byteLength !== want) b = null;   /* a short read is a failure, not a file */
     if(b) return b;
     var cdn = "";
     try { cdn = window.LQ_CDN || ""; } catch(e) { cdn = ""; }
     if(!cdn) return null;
     var u2 = cdn.replace(/\/+$/, "") + "/mp/" + p + ShVSuf();
-    return get(u2);
+    return get(u2).then(function(b2){
+      var want2 = (res[1] || {})[key];
+      if(b2 && want2 && b2.byteLength !== want2) return null;
+      return b2;
+    });
   });
 }
 function ShInit(){

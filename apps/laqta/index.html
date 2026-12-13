@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0014">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0036">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0014">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0036">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -368,6 +368,10 @@ a{color:inherit;text-decoration:none}
 .more-wrap button:active{transform:scale(.98)}
 .catbar#storebar{padding-top:0}
 .catbar#storebar .pill{font-size:11.5px;padding:6px 11px}
+/* «جديد النهاردة» sits under the counter and above the grid: one chip, drawn in the same frame
+   as the cards under it so it never pushes them down */
+.newday{display:flex;gap:8px;margin:0 0 10px}
+.newday[hidden]{display:none}
 #fit{padding-bottom:0;overflow:hidden;display:flex;flex-direction:column}
 #fit .pbar{position:static;flex:none}
 #fit .fitwrap{flex:1;min-height:0;position:relative}
@@ -497,6 +501,7 @@ a{color:inherit;text-decoration:none}
     <div class="storechip" id="brandchip" hidden><span id="brandchipsub"></span><button type="button" id="brandchipclear">امسح الماركة</button></div>
     <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
 <div class="catupd" id="catupd" hidden></div>
+<div class="newday" id="newday" hidden><button type="button" class="pill" id="newdaybtn" aria-pressed="false">جديد النهاردة</button></div>
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
@@ -766,7 +771,7 @@ a{color:inherit;text-decoration:none}
   <div class="fitwrap"><iframe id="fitframe" title="نسّق لي طقم" loading="lazy"></iframe></div>
 </section>
 
-<script src="search.js?v=20261214e0014"></script>
+<script src="search.js?v=20261214e0036"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2818,6 +2823,52 @@ function noteLine(txt){
     setTimeout(() => { n.style.opacity = '0'; setTimeout(() => n.remove(), 250); }, 3200);
   } catch (e) {}
 }
+/* ---- «جديد النهاردة» ---- */
+/* the rows the pipeline first saw today. The chip's number comes from chunks/new.json, the cards
+   from chunks/new-cards.json, both written by tools/gen_new_today.py: the shelf is drawn from
+   that file, never from the engine, whose id table does not know the catalogue's ids. Every
+   function here is on window because the catalogue block and inline handlers call them. */
+function ndOn(){ return !!(window.__ND && window.__ND.on); }
+function ndN(){ return (window.__ND && window.__ND.n) || 0; }
+function ndCount(){ const d = window.__LQND; return (d && d.n) || 0; }
+function newDayPaint(){
+  const w = document.getElementById('newday'), b = document.getElementById('newdaybtn');
+  if (!w || !b) return;
+  const n = ndCount();
+  w.hidden = !n;
+  b.textContent = n ? ('جديد النهاردة ' + ar(n)) : 'جديد النهاردة';
+  b.setAttribute('aria-pressed', ndOn() ? 'true' : 'false');
+  b.classList.toggle('on', ndOn());
+}
+function setNewDay(on){
+  const clear = () => { window.__ND = null; brItems = []; brSlots = []; brCursor = 0; brMissed = []; };
+  if (!on || ndOn()) { clear(); newDayPaint(); renderAll(); return; }
+  /* every other filter steps aside: the chip answers «what is new», not «what is new inside the
+     last thing I tapped», and a second filter on top would make its number a guess */
+  query = ''; activeCat = 'all'; activeStore = 'all';
+  band = 'all'; bandLo = null; bandHi = null; bandPending = false;
+  const n = ndCount();
+  if (!n) { newDayPaint(); return; }   /* nothing new today: the chip is hidden, and a click on it opens nothing */
+  const draw = (d) => {
+    const items = ((d && d.items) || []).map(toCard);
+    brItems = items; brSlots = []; brCursor = 0; brMissed = [];
+    brTotal = items.length; shown = 40;
+    window.__ND = { on: true, n: (d && d.n) || items.length, items: items };
+    newDayPaint(); renderAll();
+  };
+  fetch(catV('chunks/new-cards.json'), {cache: 'default'})
+    .then(r => r.ok ? r.json() : null)
+    .then(draw)
+    .catch(() => { window.__ND = { on: true, n: n, items: [] }; newDayPaint(); renderAll(); });
+}
+try {
+  const ndb = document.getElementById('newdaybtn');
+  if (ndb) ndb.addEventListener('click', () => setNewDay(!ndOn()));
+  window.lqNewDayPaint = newDayPaint; window.lqSetNewDay = setNewDay;
+} catch (e) {}
+/* the count arrives with the catalogue: wait for it instead of depending on which block runs the
+   fetch, and paint once — a chip that appears and then corrects itself is a moving number */
+(function newDayWait(t){ if (t > 80) return; if (ndCount()) { try { newDayPaint(); } catch (e) {} return; } setTimeout(function () { newDayWait(t + 1); }, 250); })(0);
 function render(){
   /* a search result starts under the header: the tools banner and the «أرخص الأقسام» block are
      home furniture, and on a 384px screen they pushed the results and the empty message down */
@@ -2829,10 +2880,15 @@ function render(){
   } catch (e) {}
   paintStoreChip();
   let list;
+  /* any other filter switch ends the shelf: the chip and the counter describe one thing */
+  if (ndOn() && (query || activeCat !== 'all' || activeStore !== 'all')) { window.__ND = null; newDayPaint(); }
   if (query) {
     if (engineQ !== query) runEngine(query);
     const f = engineItems.filter(it => (activeCat === 'all' || it.c === activeCat) && (activeStore === 'all' || it.s === activeStore));
     list = sortSet ? applySort(f) : f;
+  } else if (ndOn()) {
+    /* today's cards are already in memory: the shelf sorts them like any other list */
+    list = applySort((window.__ND.items || []).slice());
   } else if (activeCat !== 'all' || activeStore !== 'all') {
     const key = activeCat + '|' + activeStore + '|' + sortKey;
     if (brKey !== key) runBrowse();
@@ -2919,6 +2975,7 @@ function render(){
       : (activeStore !== 'all' ? ('عند ' + storeName(activeStore))
         : (sortKey === 'cheap' ? 'الأرخص سعراً' : (sortKey === 'high' ? 'الأغلى سعراً'
           : (sortKey === 'save' ? 'أكبر توفير' : 'أقوى الخصومات')))));
+  if (ht && ndOn()) ht.textContent = 'جديد النهاردة';
   const stSec = document.getElementById('sttop');
   /* a section page shows that section: the store strip lists every section's offers */
   if (stSec) {
@@ -3055,7 +3112,10 @@ function render(){
      and a bar that keeps moving over «مفيش» says the screen is still working when it is done */
   if (pg) pg.hidden = !(query && engineBusy && !engineTotal && !engineGaveUp);
   const gc = document.getElementById('gridcount');
-  if (query && engineThin && !ACC_SPLIT) { paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' نتيجة'); }
+  if (ndOn() && !query) {
+    /* the denominator is the file's own count, never the cards read so far */
+    paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' من ' + money(ndN()) + ' جديد النهاردة');
+  } else if (query && engineThin && !ACC_SPLIT) { paintCountEl(gc, 'معروض ' + ar(drawnCards) + ' نتيجة'); }
   /* a price chip narrows the grid exactly like «من/إلى» does: leaving it in the general
      branch printed the whole catalogue («معروض 40 من 407,700») over a grid that was all
      under 150 */
@@ -3163,7 +3223,10 @@ function render(){
           : ('مفيش نتايج في ' + (CATNAME[activeCat] || 'القسم') + ' · جرّب «الكل»'))
       : morePossible
         ? ('معروض ' + ar(drawnCards) + ' جهاز' + (engineTotal ? ' · القسم فيه ' + money(engineTotal) + ' عرض' : ''))
-        : ('معروض ' + ar(drawnCards) + ' جهاز' + ((ACC_LIST && ACC_LIST.length) ? ' · والباقي ' + ar(ACC_LIST.length) + ' إكسسوار تحت' : '')));
+        /* no count for the accessories: it climbs from 683 to 943 while the pages land, and a
+           number that moves in the first fifteen seconds reads as a bug. The line says where
+           they are; the shelf itself carries the real number. */
+        : ('معروض ' + ar(drawnCards) + ' جهاز' + ((ACC_LIST && ACC_LIST.length) ? ' · والباقي إكسسوارات تحت' : '')));
     /* a device word with no device in the range: say that plainly, and let the accessories the
        range does hold stay on the screen under the line instead of vanishing */
     try {
@@ -4318,7 +4381,7 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@bf41d4aadf/apps/laqta/chunks/';
+const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@5f3d314c66/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -4326,7 +4389,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0014"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0036"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
@@ -4369,8 +4432,11 @@ function loadCatalogue(){
     pick('feed-lite.json', 'feed.json'),
     fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch(catV('dupes.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
-    fetch(catV('store_alias.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
-  ]).then(([man, feed, cheap, dupes, aliasMap]) => {
+    fetch(catV('store_alias.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
+    /* 3.6 KB, and it decides whether the «جديد النهاردة» chip exists at all */
+    fetch(catV('chunks/new.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(([man, feed, cheap, dupes, aliasMap, nd]) => {
+    try { window.__LQND = (nd && nd.n) ? { n: nd.n, d: nd.d, ids: nd.ids || [] } : null; } catch (e) {}
     STORE_ALIAS = aliasMap || Object.create(null);
     try { window.STORE_ALIAS = STORE_ALIAS; } catch (e) {}
     if (!man || !feed) throw new Error('catalogue unavailable');
@@ -4391,6 +4457,7 @@ function loadCatalogue(){
     DATA.updated = man.updated;
     DATA.items = feed.items || [];
     if (cheap && cheap.items) CHEAP = cheap;
+    try { newDayPaint(); } catch (e) {}
     boot();
   });
 }
