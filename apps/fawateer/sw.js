@@ -1,5 +1,5 @@
 /* App shell - offline first. Bump VERSION and RUNTIME on every deploy. */
-const VERSION = "fawateer-v25-v202612132109";
+const VERSION = "fawateer-v25-v202612132120";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "/mh-notify.js?v=4"];
 const RUNTIME = "fawateer-rt-v18";
 
