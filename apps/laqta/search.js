@@ -1377,5 +1377,25 @@ var LQ = {
   slotOf: function(id){ var i = _t ? _t.indexOf(id) : -1; return i; },
   cats: function(){ return (Sh.pmap&&Sh.pmap.cats)||{}; },
   pend: function(){ return Object.keys(Sh.pend||{}).length; },
-  resetPending: function(){ try{ for(var k in Sh.pend) delete Sh.pend[k]; for(var w in Sh.words) if(Sh.words[w]===null) delete Sh.words[w]; }catch(e){} }
+  /* Main 09:55: the dead state is per word, so clearing «pending» is not enough — the entry that
+     answers «still pending» for ever has to go, bucket and all, or the same word typed after the
+     box is cleared waits on a request that already died. Pass the query to forget its words. */
+  resetPending: function(q){ try{
+    for(var k in Sh.pend) delete Sh.pend[k];
+    for(var w in Sh.words) if(Sh.words[w]===null) delete Sh.words[w];
+    var nq = q ? j(Aq(String(q))) : '';
+    var ws = nq ? nq.split(' ').filter(Boolean) : [];
+    for(var i=0;i<ws.length;i++){
+      var w2 = ws[i];
+      try{ delete Sh.words[w2]; }catch(e){}
+      try{ delete Sh.miss[w2]; }catch(e){}
+      try{ delete Sh.rdone[w2]; }catch(e){}
+      try{ delete Sh.wkey[w2]; }catch(e){}
+      try{ delete Sh.retry[w2]; }catch(e){}
+      var bk = null; try{ bk = ShBucketKey(w2); }catch(e){ bk = null; }
+      if(bk && bk.k){ try{ delete Sh.done[bk.k]; }catch(e){} try{ delete Sh.pend[bk.k]; }catch(e){} try{ delete Sh.slinfo[bk.k]; }catch(e){} }
+      var lk = 'u' + w2.charCodeAt(0).toString(16);
+      try{ delete Sh.wq[lk]; }catch(e){}
+    }
+  }catch(e){} }
 };

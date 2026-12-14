@@ -812,8 +812,23 @@ async function walkGrowCheck(cdp) {
     /* the section chips answer for the whole answer, never for the cards that happen to be
        drawn: the last «عرض المزيد» used to repaint the bar from the grid and drop it to «70»
        and zeros while the counter still said 48 */
-    if (steps.length > 1 && String(steps[1].chips || '') !== String(steps[steps.length - 1].chips || ''))
-      abort('عرض المزيد — ' + q + ': أرقام الشرايب اتغيرت بعد الضغط «' + String(steps[1].chips || '') + '» → «' + String(steps[steps.length - 1].chips || '') + '»');
+    /* a chip may lose its number on purpose — a search shows a section's name alone until that
+       section's rows are in memory and the number is the one the grid will draw (Main 09:26).
+       What may never happen is a number that was shown and then changed, or fell to zero, while
+       the reader was pressing «عرض المزيد». */
+    if (steps.length > 1) {
+      const parse = (v) => {
+        const m = {};
+        String(v || '').split(',').forEach((kv) => { const [k, n] = kv.split(':'); if (k) m[k.trim()] = (n || '').trim(); });
+        return m;
+      };
+      const a = parse(steps[1].chips), b = parse(steps[steps.length - 1].chips);
+      for (const k in b) {
+        if (!b[k]) continue;                       /* hidden now: allowed */
+        if (a[k] && a[k] !== b[k]) abort('عرض المزيد — ' + q + ': رقم شريحة «' + k + '» اتغير من ' + a[k] + ' لـ' + b[k]);
+        if (b[k] === '0' || b[k] === '٠') abort('عرض المزيد — ' + q + ': رقم شريحة «' + k + '» نزل لصفر');
+      }
+    }
     runs.push({ q, steps, stopped: !steps[steps.length - 1].btn });
   }
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
@@ -840,28 +855,41 @@ async function sectionSwitchCheck(cdp) {
   const first = await read();
   /* the chips speak for the search: a section with nothing in it shows zero and is dimmed,
      and a chip that claims results must have some when it is tapped */
-  const chips = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.getElementById('catbar').children].map(e=>({t:e.textContent.trim(),n:parseInt((e.querySelector('.n')||{}).textContent.replace(/[^0-9]/g,''),10)||0,op:+(e.style.opacity||1)})))()", returnByValue: true }, sessionId);
+  const chips = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.getElementById('catbar').children].map(e=>{const raw=(e.querySelector('.n')||{}).textContent||'';return {t:e.textContent.trim(),shown:/[0-9]/.test(raw),n:parseInt(raw.replace(/[^0-9]/g,''),10)||0,op:+(e.style.opacity||1)}}))()", returnByValue: true }, sessionId);
   const chipList = (chips.result && chips.result.value) || [];
   /* the bar answers for the answer on screen: «الكل» first, then the section that found the most.
      «سامسونج» used to put إلكترونيات 4,909 after a section with 8 products. */
   if (chipList.length > 2) {
     if (!/^الكل/.test(chipList[0].t)) abort('شرايح الأقسام — «الكل» مش الأول: «' + chipList[0].t + '»');
-    for (let i = 2; i < chipList.length; i++)
-      if (chipList[i].n > chipList[i - 1].n)
-        abort('شرايح الأقسام — الترتيب مش بالأكثر نتايج: «' + chipList[i].t + '» بعد «' + chipList[i - 1].t + '»');
+    const numbered = chipList.filter((c) => c.shown);
+    for (let i = 1; i < numbered.length; i++)
+      if (numbered[i].n > numbered[i - 1].n)
+        abort('شرايح الأقسام — الترتيب مش بالأكثر نتايج: «' + numbered[i].t + '» بعد «' + numbered[i - 1].t + '»');
   }
   const catSizes = await cdp.send('Runtime.evaluate', { expression: "(()=>{const m=window.DATA&&DATA.catCounts?DATA.catCounts:{};let s=0;for(const k in m)s+=m[k];return s;})()", returnByValue: true }, sessionId);
   const catalogue = (catSizes.result && catSizes.result.value) || 0;
-  const claimed = chipList.filter((c) => c.n > 0);
-  if (!claimed.length) abort('شرايح الأقسام — كل الأقسام صفر على «ايفون»');
+  const claimed = chipList.filter((c) => c.shown && c.n > 0);
+  /* a fresh search may carry no numbers at all: a section's number is written only once that
+     section's rows are in memory and the number is the one the grid will draw (Main 09:26). What
+     must never happen is a number that contradicts the grid, or a bar where some chips claim a
+     count and others quietly do not. */
+  const hiddenAll = chipList.every((c) => !c.shown);
+  if (!claimed.length && !hiddenAll)
+    abort('شرايح الأقسام — أرقام مختلطة: شرائح برقم وشرائح من غير');
   if (catalogue > 0 && claimed.length === chipList.length && chipList.every((c) => c.n >= catalogue))
     abort('شرايح الأقسام — الأرقام دي مقاس الكتالوج مش نتايج البحث');
-  const zeroChip = chipList.find((c) => c.n === 0);
+  const zeroChip = chipList.find((c) => c.shown && c.n === 0);
   if (zeroChip && zeroChip.op >= 1) abort('شرايح الأقسام — شريحة صفر مش مبهتة: «' + zeroChip.t + '»');
   console.log('  شرايح البحث: ' + claimed.map((c) => c.t).slice(0, 4).join(' · '));
   await click('/أزياء/');
   await sleep(5500);
   const empty = await read();
+  /* the number the reader sees on the chip they just tapped is the number of cards the grid drew:
+     «أجهزة منزلية 118» over thirty cards was the whole complaint (Main 08:01 -> 09:26) */
+  const tapped = await cdp.send('Runtime.evaluate', { expression: "(()=>{const on=document.getElementById('catbar').querySelector('.pill.on');if(!on)return null;const raw=(on.querySelector('.n')||{}).textContent||'';return {shown:/[0-9]/.test(raw),n:parseInt(raw.replace(/[^0-9]/g,''),10)||0};})()", returnByValue: true }, sessionId);
+  const tc = (tapped.result && tapped.result.value) || null;
+  if (tc && tc.shown && empty.cards > 0 && tc.n !== empty.cards)
+    abort('شريحة القسم مش قد الكروت: الشريحة ' + tc.n + ' والكروت ' + empty.cards);
   await click('/إلكترونيات/');
   await sleep(6500);
   const back = await read();

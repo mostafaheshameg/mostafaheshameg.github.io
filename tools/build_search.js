@@ -415,12 +415,26 @@ const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|
      A smartwatch or a fitness band is a device and goes to إلكترونيات; every other watch is
      worn, so it belongs to أزياء. Only the two sections that were named are read. */
   const SMARTW=/(ساع[ةه]\s*ذكي[ةه]|smart\s*watch|smartwatch|fitness\s*(band|tracker)|smart\s*band)/i;
+  /* a stopwatch is a training tool, not something worn: «ساعة إيقاف» went to أزياء on the first
+     run of this rule and had to be put back (Main 09:26) */
+  const STOPW=/(إيقاف|ايقاف|ستوب|stop\s*watch|stopwatch|timer)/i;
   const WATCHW=/(ساع[ةه]|واتش|\bwatch\b)/i;
-  let wF=0, wP=0;
+  let wF=0, wP=0, wS=0;
   for(const d of deals){ const c0=String(d.c||''); if(c0!=='kids'&&c0!=='sports') continue;
     const t=String(d.t||''); if(!WATCHW.test(t)) continue;
+    if(STOPW.test(t)){ if(c0!=='sports'){ d.c='sports'; wS++; } continue; }
     if(SMARTW.test(t)){ d.c='phones'; wP++; } else { d.c='fashion'; wF++; } }
-  if(wF||wP) console.log('watch rule: '+wF+' to fashion · '+wP+' smartwatches to phones');
+  if(wF||wP||wS) console.log('watch rule: '+wF+' to fashion · '+wP+' smartwatches to phones · '+wS+' stopwatches to sports');
+  /* Main 09:27: a shirt is not an accessory. 64 rows of real clothing were sitting in إلكترونيات
+     (babyGap tees, kids' pyjamas, «ARMANI EXCHANGE Keyboard T-Shirt», a cable knit polo). The
+     nine rows that only wear a clothing word — knit Magsafe cases, Funko figures, a laptop bag,
+     a knitted sleeve — stay where they are. */
+  const CLOTHW=/(تيشيرت|تيشرت|قميص|بنطلون|كارديجان|بيجام|شورت|knit|shirt|pants|trouser|cardigan|pyjama|pajama|shorts)/i;
+  const NOTCLOTH=/(case|cover|magsafe|funko|handbag|bag|شنطة|حافظة|كفر)/i;
+  let cl=0;
+  for(const d of deals){ if(String(d.c||'')!=='phones') continue; const t=String(d.t||'');
+    if(!CLOTHW.test(t)||NOTCLOTH.test(t)) continue; d.c='fashion'; cl++; }
+  if(cl) console.log('clothing out of phones: '+cl+' rows');
   if(n||dev) console.log('id_cat applied after the heuristics: '+n+' rows · kids devices to phones: '+dev);
 })();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
