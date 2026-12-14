@@ -10,6 +10,21 @@
    "why": "LEGO Art/Icons/Botanicals are 18+ display sets, not toys for children (Main 06:08: Macaw Parrots 31211, Lucky Bamboo 10344) · placed first: the kids rule for LEGO (rule 7) matches first and would keep it in kids"
   },
   {
+   "c": "fashion",
+   "from": [
+    "sports",
+    "home",
+    "other",
+    "beauty",
+    "grocery",
+    "kids",
+    "auto",
+    "pets"
+   ],
+   "re": "(ballerina|slingback|stiletto|حذاء نسائي|حذاء حريمي|كعب عالي|باليرينا)",
+   "why": "a women's dress shoe is clothing wherever the shop filed it (Calvin Klein Slingback Ballerina sat in رياضة). Deliberately narrow: «women's shoes» also means running shoes, and those belong in رياضة"
+  },
+  {
    "c": "books",
    "s": [
     "albals",

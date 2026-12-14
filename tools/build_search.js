@@ -365,6 +365,29 @@ const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حري�
   }
   console.log('kids strict: kept '+kept+' · moved out '+moved);
 })();
+/* رياضة كانت بتاخد كل حاجة من متجر رياضي: ميزان حرارة وأجهزة استنشاق من متجر أدوات صحية،
+   عوامة مسبح، سكوتر. الصف بيفضل في رياضة لو عنوانه بيقول رياضة فعلاً، أو لو متجره متجر رياضي
+   (٦٠٪ من صفوفه رياضة)؛ غير كده بيرجع للقسم اللي متجره بيحط فيه معظم صفوفه. */
+const SPORT_SIG=/(رياض|جيم|\badidas\b|\bnike\b|\bpuma\b|\breebok\b|under\s*armour|\bvenum\b|\bspeedo\b|\bsneaker|\bshoes?\b|\btrainers?\b|\bgym\b|كرة|كوره|\bball\b|football|soccer|basket|ركض|جري|running|\brun\b|دراج|cycling|bicycle|\bbike\b|سيكل|يوجا|\byoga\b|ملاكمة|boxing|سباح|\bswim|كاياك|kayak|قارب|\bboat\b|تجديف|paddle|تنس|tennis|بليارد|\bfitness\b|فيتنس|تمارين|دامبل|dumbbell|barbell|كيتل|kettle|jump\s*rope|سكيت|skate|تزلج|مضرب|racket|\bgoal\b|مرمى|أثقال|اثقال|\bweight|تردميل|treadmill|مشاية|elliptical|كارديو|cardio|بروتين|protein|\bwhey\b|مسبح|\bpool\b|عوامة|\bfloat\b|تمارين)/i;
+(function sportsStrict(){
+  const prof=new Map();
+  for(const d of deals){const s=String(d.s||'');let o=prof.get(s);
+    if(!o){o={total:0,sports:0,cat:Object.create(null)};prof.set(s,o);} o.total++;
+    const c=String(d.c||''); o.cat[c]=(o.cat[c]||0)+1; if(c==='sports')o.sports++; }
+  let kept=0,moved=0;
+  for(const d of deals){
+    if(String(d.c||'')!=='sports')continue;
+    const t=String(d.t||'');
+    if(SPORT_SIG.test(t)){kept++;continue;}
+    const st=prof.get(String(d.s||''));
+    if(st&&st.total&&st.sports/st.total>=0.6){kept++;continue;}
+    /* what leaves رياضة goes somewhere it makes sense: a garment or a shoe is clothing, a pool
+       float or a nebulizer is not — «أخرى» is the honest answer for those, not the shop's shelf */
+    const CLOTH=/(shirt|tee\b|t-shirt|pants|trouser|short|dress|jacket|hoodie|sock|glove|كوتشي|حذاء|قميص|بنطلون|تيشرت|جاكيت|شراب)/i;
+    d.c = CLOTH.test(t) ? 'fashion' : 'other'; moved++;
+  }
+  console.log('sports strict: kept '+kept+' · moved out '+moved);
+})();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
 const slotIds=[],slotStore=[],slotMap=new Map();
 try{fs.readFileSync(SLOT_FILE,'utf8').split('\n').forEach(line=>{if(!line)return;const t=line.indexOf('\t');const id=t<0?line:line.slice(0,t);let st=t<0?'':line.slice(t+1);if(CANON[st])st=CANON[st];slotMap.set(id,slotIds.length);slotIds.push(id);slotStore.push(st);});}catch(e){}
