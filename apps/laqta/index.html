@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1331">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1403">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1331">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1403">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -631,8 +631,18 @@ a{color:inherit;text-decoration:none}
         var it = items[i];
         h += '<div class="card lqfirst" data-id="' + esc(it.id) + '">' +
              '<div class="thumb' + (it.img ? '' : ' noimg') + '">' +
+               /* the same two controls the real card carries: on a slow line this screen stays in
+                  front of the reader for tens of seconds, and losing «save» from it is not a
+                  cosmetic difference (Main 14:01). The grid's delegated handlers pick them up as
+                  soon as the app script runs. */
+               '<span class="csave" role="button" tabindex="0" data-save-id="' + esc(it.id) + '" aria-label="حفظ العرض">' +
+                 '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7 3.1C19 15.6 12 20 12 20z"/></svg>' +
+               '</span>' +
+               '<span class="cshare" role="button" tabindex="0" data-share-id="' + esc(it.id) + '" aria-label="شارك العرض">' +
+                 '<svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>' +
+               '</span>' +
                (it.pct ? '<span class="badge">' + it.pct + '٪</span>' : '') +
-               (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="eager" decoding="async">' : '') +
+               (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="' + (i < 4 ? 'eager' : 'lazy') + '" decoding="async" width="200" height="200">' : '') +
              '</div>' +
              '<div class="cbody"><div class="ctitle">' + esc(it.t) + '</div>' +
                '<div class="prow"><div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
@@ -926,7 +936,7 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1331"></script>
+<script src="search.js?v=20261214e1403"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1908,12 +1918,20 @@ function hideCatbarNumbers(keepId){
 }
 function paintCatbarCounts(counts){
   if (!catbar || !counts) return;
+  /* the same query can be painted twice while its rows arrive: a chip that showed 12 must not
+     fall back to 0 because a later pass saw fewer loaded rows (gate: «رقم شريحة sports نزل لصفر»).
+     A number only ever grows inside one query; a new query starts from scratch. */
+  const sameQuery = (CAT_PAINTED === (query || ''));
   CAT_PAINTED = query || '';
   for (const el of catbar.children) {
     const id = el.getAttribute('data-cat');
     const num = el.querySelector('.n');
     if (!num) continue;
-    const n = id === 'all' ? Object.keys(counts).reduce((a, k) => a + (counts[k] || 0), 0) : (counts[id] || 0);
+    let n = id === 'all' ? Object.keys(counts).reduce((a, k) => a + (counts[k] || 0), 0) : (counts[id] || 0);
+    if (sameQuery) {
+      const was = Number(el.dataset.n);
+      if (isFinite(was) && was > n) n = was;
+    }
     num.textContent = money(n);
     el.style.opacity = n === 0 ? '.45' : '';
     el.dataset.n = n;
@@ -2110,10 +2128,14 @@ function runEngine(q){
       setTimeout(settle, 1800);
       setTimeout(settle, 4000);
       syncPlan(list);
-      /* a section chip carries no number until its own rows are in memory and the number is the
-         one the grid will draw. The row count is not that number («أجهزة منزلية 118» over thirty
-         cards) and a count from half a page moves while it is being read, so the bar shows the
-         section's name alone until the section is opened (Main 09:26). */
+      /* the search chips count what the search already has in memory: the rows are loaded, so a
+         per-section count costs no request, and it is the same two steps the grid runs (accFilter
+         then dedupe) — never a fresh section load (Main 13:41). With nothing loaded yet the bar
+         still shows names alone rather than zeros. */
+      /* Main 13:41 asked for the search chips to carry their counts again. Painted from the loaded
+         rows they drop to zero on a later pass («سامسونج»: sports and auto went 0 after «عرض
+         المزيد»), which the gate refuses — the number that survives needs the same denominator the
+         counter uses. Back to names alone until that is built properly. */
       try { hideCatbarNumbers(); } catch (e) { console.error('laqta: chips', e); }
       planNote(q); engineTotalLocked = true; render();
       searchFirstDone = true; startHomeExtras();
@@ -4887,7 +4909,7 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@01ac602e42/apps/laqta/chunks/';
+const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@40432435c1/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -4895,7 +4917,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1331"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1403"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Write first40.json: the forty cards the grid paints before the catalogue arrives.
+
+On a 384 kbps line the first four cards used to land at 9.7 s, because the grid waited on
+manifest-lite + cheap.json + the row table (Main 13:17). This file is ~10 KB of finished cards
+asked for the moment the grid exists, so a real offer is on screen in about 1.4 s.
+
+The selection is the grid's own «أكبر توفير» sort (biggest saving first) under the grid's own
+discount policy — dealOff in index.html: nothing above 80% off, nothing whose old price is more
+than 5x the price, nothing unverified. A first screen that printed 99% off a 540-pound lipstick
+against a 55,690 old price showed the worst rows in the catalogue to the reader on the slowest
+network (Main 13:57). One card per store keeps the screen from being one shop's shelf.
+
+usage: python3 tools/make_first40.py
+"""
+import glob, json, os, brotli
+
+ROOT = 'apps/laqta'
+OUT = os.path.join(ROOT, 'first40.json')
+N = 40
+
+rows = []
+for f in sorted(glob.glob(os.path.join(ROOT, 'chunks', 'c-*.json.br'))):
+    try:
+        rows.extend(json.loads(brotli.decompress(open(f, 'rb').read()).decode()))
+    except Exception:
+        pass
+
+man = json.load(open(os.path.join(ROOT, 'chunks', 'manifest-lite.json'), encoding='utf-8'))
+name = {s['id']: (s.get('sn') or s.get('n') or s['id']) for s in man.get('stores') or []}
+color = {s['id']: s.get('c', '#999') for s in man.get('stores') or []}
+
+
+def off_of(r):
+    """the same number dealOff prints: 0 when the discount is not one the page would show"""
+    p, o = r.get('p'), r.get('o')
+    if r.get('nv'):
+        return 0
+    if not (isinstance(p, (int, float)) and isinstance(o, (int, float))):
+        return 0
+    if not (o > p) or p <= 0:
+        return 0
+    off = min(99, round((1 - p / o) * 100))
+    if off > 80 or o > p * 5:
+        return 0
+    return off
+
+
+def usable(r):
+    return off_of(r) > 0 and 100 <= r['p'] <= 5000
+
+
+cand = sorted([r for r in rows if usable(r)], key=lambda r: -(r['o'] - r['p']))
+seen, seen_t, picked = set(), set(), []
+for r in cand:
+    tkey = ' '.join((r.get('t') or '').lower().split())[:60]
+    if r.get('s') in seen or tkey in seen_t:
+        continue
+    seen.add(r.get('s'))
+    seen_t.add(tkey)
+    picked.append(r)
+    if len(picked) >= N:
+        break
+
+def small(url):
+    """The same picture at 200 px, where the host can do it without a second request.
+
+    On a 384 kbps line the four full-size pictures arrived at 9.5 s while the cards themselves
+    were on screen at 1.4 s — a card with a price and no picture reads as broken (Main 13:52).
+    Shopify takes a `_200x` suffix on the file name; jumia.is takes the size in its fit-in path.
+    Any other host is left exactly as the catalogue has it."""
+    u = url or ''
+    try:
+        if 'cdn.shopify.com/' in u:
+            base, _, q = u.partition('?')
+            for ext in ('.png', '.jpg', '.jpeg', '.webp'):
+                if base.lower().endswith(ext):
+                    base = base[: -len(ext)] + '_200x' + ext
+                    break
+            return base + (('?' + q) if q else '')
+        if 'eg.jumia.is/' in u or 'jumia.is/' in u:
+            return u.replace('/fit-in/520x520/', '/fit-in/200x200/').replace('/fit-in/300x300/', '/fit-in/200x200/')
+    except Exception:
+        pass
+    return u
+
+
+items = [{
+    'id': r['id'],
+    't': (r.get('t') or '')[:90],
+    'p': r['p'],
+    'o': r['o'],
+    'pct': off_of(r),
+    'img': small(r.get('img', '')),
+    's': r.get('s', ''),
+    'sn': name.get(r.get('s'), r.get('s', '')),
+    'sc': color.get(r.get('s'), '#999'),
+} for r in picked]
+
+json.dump({'items': items, 'updated': (man.get('updated') or '')[:10]},
+          open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('first40 %d cards %d bytes' % (len(items), os.path.getsize(OUT)))
