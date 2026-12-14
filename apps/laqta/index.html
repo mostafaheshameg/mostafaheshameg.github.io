@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1735">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1748">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1735">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1748">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -466,7 +466,8 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 /* «جديد في لقطة» used to be hidden until its json arrived, then take 48px out of the page:
    the studio measured that as 0.0445 (we measured 0.0445 on the same run, same 48px). It now
    holds its place from the first paint and only its number changes. */
-#newline{min-height:48px}
+/* the row reserves what it draws: the button is 48px plus the strip's own 8px bottom pad */
+#newline{min-height:56px}
 .meta-line{min-height:22px}
 #sortrow{min-height:78px}
 #bandrow{min-height:116px}
@@ -502,9 +503,11 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 .crow .cs{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink-2);margin-top:2px}
 .crow .cmp{display:block;font-size:9.5px;font-weight:700;color:var(--ok);margin-top:2px}
 .crow .ph.noimg::after{content:"";position:absolute;inset:0;background:no-repeat center/58% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A93A3' stroke-width='1.6'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 16l5-5 4 4 3-3 6 6'/%3E%3C/svg%3E")}
+.wrongprice{display:block;width:100%;box-sizing:border-box;margin:12px 0 6px;padding:11px 14px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:600 13px 'Cairo',system-ui;cursor:pointer}
+.wrongprice:active{transform:scale(.99)}
 /* «جديد في لقطة»: عدّاد فوق اللستة وكل تحسين برقم وتاريخ */
 .newline{padding:0 12px 8px}
-.newbtn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #e6e2da;background:#fff;border-radius:14px;padding:9px 12px;font:inherit;font-size:13px;color:#121615;cursor:pointer;text-align:right}
+.newbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;box-sizing:border-box;border:1px solid #e6e2da;background:#fff;border-radius:14px;padding:9px 12px;font:inherit;font-size:13px;color:#121615;cursor:pointer;text-align:right}
 .newbtn svg{width:16px;height:16px;fill:none;stroke:#0f766e;stroke-width:1.7;flex:none}
 .newbtn b{color:#0f766e}
 @media (prefers-color-scheme: dark){.newbtn b{color:#63D6A3}}
@@ -994,6 +997,7 @@ document.documentElement.classList.add('lq-boot');</script>
         <a class="buy js-buy" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M3 3h2.5l1 3"/></svg><span class="js-buytx">اشتري من المتجر</span></a>
         <button class="save js-save" aria-label="حفظ"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7 3.1C19 15.6 12 20 12 20z"/></svg></button>
       </div>
+      <button class="wrongprice" id="pwrong" type="button">السعر غلط؟ كلّمني على واتساب</button>
       <p class="notshop">إحنا بنجمع العروض. الشراء والدفع والشحن من المتجر نفسه — لقطة مش متجر.</p>
 
     </div>
@@ -1028,7 +1032,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1735"></script>
+<script src="search.js?v=20261214e1748"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2022,16 +2026,13 @@ function paintSearchChips(q){
   if (!query || !engineAll || !engineAll.length) { hideCatbarNumbers(); return; }
   const tok = 'q' + searchSeq;
   try {
-    LQ.catCounts(engineAll, cc => {
-      if (tok !== 'q' + searchSeq) return;
-      const byCat = {};
-      Object.keys(cc || {}).forEach(k => { const c = DATA.cats[Number(k)]; if (c && c.id) byCat[c.id] = (byCat[c.id] || 0) + cc[k]; });
-      /* a section with no row in this answer must not keep the catalogue total it was painted
-         with on the home screen: «أزياء 169,646» under a search that has none of them is the same
-         lie as a zero. Its name alone is the truth. */
-      try { hideCatbarNumbers(); } catch (e) {}
-      if (Object.keys(byCat).length) paintCatbarCounts(byCat);
-    });
+    /* one source of truth: the number on a chip is the number of CARDS the grid can draw in
+       that section — the same accFilter + dedupe the grid runs — never the raw rows the index
+       holds. «أجهزة منزلية ١» over an empty grid was a row the filter throws away (Main 17:40). */
+    const byCat = cardCountsForLoaded(q);
+    if (tok !== 'q' + searchSeq) return;
+    try { hideCatbarNumbers(); } catch (e) {}
+    if (byCat && Object.keys(byCat).length) paintCatbarCounts(byCat);
   } catch (e) { console.error('laqta: chips', e); }
 }
 function paintCatbarCounts(counts){
@@ -3769,7 +3770,7 @@ function render(){
       ? (list.length ? ('معروض ' + ar(drawnCards) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
         : (brBusy ? ('بنجيب عروض ' + storeName(activeStore) + '…') : ('معروض 0 نتيجة عند ' + storeName(activeStore))))
       : activeCat !== 'all'
-        ? (list.length ? ('معروض ' + ar(drawnCards) + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم') + catDenom())
+        ? (list.length ? ('معروض ' + ar(list.length) + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم'))
           : (brBusy ? 'بنجهّز…' : ('معروض 0 نتيجة في ' + (CATNAME[activeCat] || 'القسم'))))
         : (!list.length ? ((!DATA.items.length && !query) ? 'بنجهّز الأسعار…' : 'معروض 0 نتيجة')
           : (engineBusy && vis.length < 40 && engineTotal > vis.length)
@@ -4506,6 +4507,29 @@ document.getElementById('storechip').addEventListener('click', e => {
   if (e.target.closest('#storechipclear')) clearStoreFilter();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProduct(); });
+/* «السعر غلط؟»: one WhatsApp message with the product, the shop, the price and the link, so a
+   correction costs the reader one tap and reaches the person who runs the app. No server, no
+   form, nothing stored (Main 17:43). */
+const WA_NUMBER = '201125852365';
+function wrongPriceHref(){
+  const it = curItem;
+  if (!it) return '';
+  const url = location.origin + location.pathname + '?p=' + encodeURIComponent(it.id);
+  const lines = [
+    'السعر غلط في لقطة:',
+    'المنتج: ' + (it.t || ''),
+    'المتجر: ' + (it.sn || it.s || ''),
+    'السعر عندنا: ' + it.p + ' ج.م' + (it.o && it.o > it.p ? ' (قبل الخصم ' + it.o + ' ج.م)' : ''),
+    'الرابط: ' + url
+  ];
+  return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+}
+(function bindWrong(){
+  const b = document.getElementById('pwrong');
+  if (!b) return;
+  const go = () => { const h = wrongPriceHref(); if (h) window.open(h, '_blank', 'noopener'); };
+  b.addEventListener('click', go);
+})();
 document.querySelectorAll('.js-save').forEach(b => b.addEventListener('click', () => {
   const it = curItem; if (!it) return;
   savedToggle(it);
@@ -5161,7 +5185,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1735"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1748"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
