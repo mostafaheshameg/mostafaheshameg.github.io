@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0623">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0632">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0623">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0632">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -509,7 +509,7 @@ a{color:inherit;text-decoration:none}
     <nav class="topnav">
       <a href="#" class="on">الرئيسية</a>
       <a href="#cats">الأقسام</a>
-      <a href="#">المتاجر</a>
+      <a href="#sttop" id="navstores">المتاجر</a>
       <a href="#" id="navsaved">المفضلة</a>
     </nav>
   </div>
@@ -825,7 +825,7 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e0623"></script>
+<script src="search.js?v=20261214e0632"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -3648,7 +3648,18 @@ function openProduct(id){
   pi.parentElement.classList.remove('noimg');
   pi.onerror = () => { pi.parentElement.classList.add('noimg'); pi.removeAttribute('src'); };
   pi.referrerPolicy = 'no-referrer';
-  pi.src = imgURL(it.img, 800);
+  /* the sheet opened in 20ms and then waited 0.8-1.1s for a wider picture on a 384 kbps phone:
+     the card's own 400px file is already in the cache, so it goes up first and the 800px one
+     replaces it when it lands. Measured on live: 3 of 6 opens were over a second because of it. */
+  (function () {
+    const small = imgURL(it.img, 400), big = imgURL(it.img, 800);
+    pi.src = small;
+    if (big && big !== small) {
+      const pre = new Image();
+      pre.onload = () => { if (curId === it.id) pi.src = big; };
+      pre.src = big;
+    }
+  })();
   document.getElementById('ptitle').textContent = it.t;
   document.getElementById('pchips').innerHTML =
     (off ? '<span class="chip deal">خصم ' + ar(off) + '٪</span>' : '') +
@@ -4567,7 +4578,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0623"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0632"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
