@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1609">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1643">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1609">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1643">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1020,7 +1020,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1609"></script>
+<script src="search.js?v=20261214e1643"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1353,6 +1353,8 @@ storebar.addEventListener('click', e => {
 const STORE_BY_NAME = Object.create(null);
 (DATA.stores || []).forEach(st => { STORE_BY_NAME[st.sn || st.n || st.id] = {id: st.id, c: st.c || '#334155', u: st.u || ''}; });
 let engineItems = [], engineQ = '', engineBusy = false, engineTries = 0, engineTotal = 0, engineGaveUp = false, engineGiveUpT = 0, engineDeadlineQ = '';
+/* the answer holds no row for the section the reader is in: the search is over, not waiting */
+let secEmpty = false;
 let engineStartTs = 0;
 /* set once the walk has read every slot of the query: from then on the drawn cards are the
    answer, and the index row count must not be stated next to them */
@@ -2156,11 +2158,19 @@ function engQ(q){
   else if (hi !== null) { out += ' تحت ' + hi; engBoundKind = 'max'; }
   return out;
 }
+/* a search inside a section answers inside that section: the index returns every section's rows
+   for the word, and the first page used to draw them under a title that named the section the
+   reader was in — forty televisions under «سامسونج في أزياء» (Main 16:28). A section with no row
+   for the word now says so and offers «شوف في الكل» instead of borrowing another section's cards. */
+function secRows(rows){
+  if (activeCat === 'all' || !rows) return rows;
+  try { return rows.filter(it => it && it.c === activeCat); } catch (e) { return rows; }
+}
 function runEngine(q){
   if (!window.LQ) return;
   engineBoot();
   engineQ = q;
-  searchSeq++; CAT_PAINTED = '';
+  searchSeq++; CAT_PAINTED = ''; secEmpty = false;
   engineGaveUp = false;
   engineWalked = false;
   engineTotalLocked = false;
@@ -2213,20 +2223,20 @@ function runEngine(q){
   /* paint whatever has landed so far instead of waiting for all 60 pages */
   const tick = setInterval(() => {
     if (query !== q) { clearInterval(tick); return; }
-    const part = accFilter(engineCollect(ids), q);
+    const part = secRows(accFilter(engineCollect(ids), q));
     if (part.length !== engineItems.length) { engineItems = part; syncPlan(part); render(); }
   }, 150);
   /* the engine hands over each product page as it lands (v75's third argument), so the grid
      fills page by page instead of waiting for the last of nineteen */
   const onPage = () => {
     if (query !== q) return;
-    const part = accFilter(engineCollect(ids), q);
+    const part = secRows(accFilter(engineCollect(ids), q));
     if (part.length !== engineItems.length) { engineItems = part; syncPlan(part); render(); }
   };
   LQ.load(ids, () => {
     clearInterval(tick);
     if (query !== q) return;
-    let out = accFilter(engineCollect(ids), q);
+    let out = secRows(accFilter(engineCollect(ids), q));
     const finish = list => {
       engineItems = list; engineBusy = false;
       engineThin = list.length < 40 && engineLoaded >= Math.min(engineAll.length, 400);
@@ -2261,6 +2271,19 @@ function runEngine(q){
          while the browser is idle, after the first results are already on screen */
       prefetchSlots(engineLoaded, engineLoaded + 60);
     };
+    /* a section that the whole answer does not touch cannot be filled by pulling deeper: the
+       count is read from the answer the index already gave, and the screen says «مفيش نتايج في
+       أزياء» with «شوف في الكل» at once instead of walking 400 slots to find nothing */
+    if (activeCat !== 'all' && out.length < 40) {
+      try {
+        let secN = null;
+        LQ.catCounts(engineAll, cc => {
+          secN = 0;
+          Object.keys(cc || {}).forEach(k => { const c = DATA.cats[Number(k)]; if (c && c.id === activeCat) secN += cc[k]; });
+        });
+        if (secN === 0) { secEmpty = true; finish([]); return; }
+      } catch (e) { console.error('laqta: secN', e); }
+    }
     /* the type filter can eat most of a page: pull deeper in parallel batches until 40
        cards survive, up to 2000 slots. a normal query stops inside the first batch */
     if (!out.length || out.length < 40) {
@@ -2682,7 +2705,7 @@ document.getElementById('q').addEventListener('input', e => {
      tick, never called back, and the page sat on «بنجهّز البحث…» over those old cards for ever
      (Main 09:37: same word typed again after clearing the box). */
   if (nq !== query) { drawnCards = 0; try { grid.innerHTML = ''; } catch (e) {} }
-  if (nq !== query) { if (!nq) { try { clearCatbarCounts(); } catch (e) {} } engineItems = []; engineTotal = 0; engineDenom = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; ACC_SPLIT = false; ACC_LIST = []; }
+  if (nq !== query) { try { if (!nq) clearCatbarCounts(); else hideCatbarNumbers(); } catch (e) {} engineItems = []; engineTotal = 0; engineDenom = 0; engineQ = ''; engineTries = 0; engineBusy = !!nq; engineGaveUp = false; engineExactN = 0; engineExactSet = null; engineThin = false; ACC_SPLIT = false; ACC_LIST = []; }
   /* an empty search box has no cards to filter, so the brand goes with the query: a brand kept
      behind an empty box would still narrow the engine while nothing on screen said so */
   if (!nq && activeBrand) { activeBrand = null; paintBrandChip(); syncUrl(); }
@@ -3561,7 +3584,7 @@ function render(){
      still loading: keeping the skeleton up told him the filter did nothing */
   const rangeKnown = rangeActive() && (DATA.items.length || brItems.length || engineItems.length);
   const stillWorking = !BOOT_SHOWN && !list.length && !rangeKnown && (query
-    ? (!engineGaveUp && (engineBusy || (engineLoaded < engineAll.length && engineLoaded < 2000)))
+    ? (!secEmpty && !engineGaveUp && (engineBusy || (engineLoaded < engineAll.length && engineLoaded < 2000)))
     /* a band chip tapped before the section finished loading left the grid empty with
        «مفيش حاجة» and «معروض 0 من 564» while the walk was still running: the pending flag
        has to count as work in progress, or the first tap on a cold section reads as empty */
@@ -3613,7 +3636,10 @@ function render(){
       : (activeCat !== 'all'
         ? ('مفيش نتايج عند ' + storeName(activeStore) + ' في «' + (CATNAME[activeCat] || 'القسم') + '»')
         : 'مفيش نتايج عند المتجر ده'))
-    : (query ? (activeCat !== 'all' ? 'مفيش نتايج في القسم ده' : emptyQuery())
+    : (query ? (activeCat !== 'all'
+      ? ('مفيش نتايج في ' + (CATNAME[activeCat] || 'القسم') + ' للبحث ده' +
+         '<div style="margin-top:10px"><button type="button" id="lqallsec" style="background:#1b2027;color:#f2efe6;border:0;border-radius:10px;padding:9px 16px;font:600 13px system-ui;cursor:pointer">شوف في الكل</button></div>')
+      : emptyQuery())
       /* a band that holds rows is not an empty section: while its count is above zero and no card
          is up yet the screen is preparing, and «مفيش حاجة» waits for a real empty answer */
       : (activeCat !== 'all' ? (brTotal > 0 ? 'بنجهّز القسم…' : 'مفيش حاجة في القسم ده دلوقتي') : 'مفيش حاجة هنا دلوقتي'));
@@ -3630,6 +3656,13 @@ function render(){
         if (inp) { inp.value = b.dataset.tok || ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
       };
     });
+    const ab = document.getElementById('lqallsec');
+    if (ab) ab.onclick = function (ev) {
+      ev.preventDefault();
+      /* the same path a chip tap takes, so the totals, the url and the pull all follow */
+      const allPill = catbar && catbar.querySelector('[data-cat="all"]');
+      if (allPill) allPill.click();
+    };
     const hb = document.getElementById('lqhome');
     if (hb) hb.onclick = function (ev) {
       ev.preventDefault();
@@ -5031,7 +5064,7 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@9783b79d93/apps/laqta/chunks/';
+const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@4fcd9c5fe6/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -5039,7 +5072,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1609"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1643"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
