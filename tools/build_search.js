@@ -411,6 +411,16 @@ const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|
   let dev=0;
   for(const d of deals){ if(String(d.c||'')!=='kids') continue; const t=String(d.t||'');
     if(TOYK.test(t)) continue; if(DEVV.test(t)){ d.c='phones'; dev++; } }
+  /* Main 09:05: a watch is not a child's product either. A Casio Baby-G was sitting in أطفال.
+     A smartwatch or a fitness band is a device and goes to إلكترونيات; every other watch is
+     worn, so it belongs to أزياء. Only the two sections that were named are read. */
+  const SMARTW=/(ساع[ةه]\s*ذكي[ةه]|smart\s*watch|smartwatch|fitness\s*(band|tracker)|smart\s*band)/i;
+  const WATCHW=/(ساع[ةه]|واتش|\bwatch\b)/i;
+  let wF=0, wP=0;
+  for(const d of deals){ const c0=String(d.c||''); if(c0!=='kids'&&c0!=='sports') continue;
+    const t=String(d.t||''); if(!WATCHW.test(t)) continue;
+    if(SMARTW.test(t)){ d.c='phones'; wP++; } else { d.c='fashion'; wF++; } }
+  if(wF||wP) console.log('watch rule: '+wF+' to fashion · '+wP+' smartwatches to phones');
   if(n||dev) console.log('id_cat applied after the heuristics: '+n+' rows · kids devices to phones: '+dev);
 })();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
