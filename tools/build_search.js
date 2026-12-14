@@ -368,7 +368,9 @@ const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حري�
        it to the shop's biggest section put «LEGO for Adults» in أزياء, which reads worse than
        leaving it in kids. Toys go to «أخرى». */
     const TOY=/(lego|\btoys?\b|لعبه|لعبة|العاب|ألعاب|puzzle|بازل|مكعبات|\bgame\b)/i;
-    if(!TOY.test(t) && st) for(const k in st.cat){ if(k==='kids')continue; if(st.cat[k]>bn){bn=st.cat[k];best=k;} }
+    /* fixed order, not the map insertion order: a tie resolved by read order moved rows between sections when a price round rewrote one shard */
+    const CAT_ORDER=["grocery","phones","home","fashion","beauty","kids","sports","books","auto","pets","other"];
+    if(!TOY.test(t) && st) for(const k of CAT_ORDER){ if(k==='kids')continue; if(st.cat[k]>bn){bn=st.cat[k];best=k;} }
     d.c=best; moved++;
   }
   console.log('kids strict: kept '+kept+' · moved out '+moved);
