@@ -18,6 +18,7 @@ HIST = os.path.join(APP, 'hist')
 CAIRO = timezone(timedelta(hours=2))
 KEEP = 8            # points per product, the same cap the verifier uses
 TARGET = 24000      # rows to keep a daily point for: the visible ones, not the whole catalogue
+ALL = ('--all' in sys.argv) or os.environ.get('LAQTA_HIST_ALL') == '1'   # every priced row, once a day
 DRY = '--dry' in sys.argv
 
 
@@ -148,7 +149,11 @@ def main():
         rid = r.get('id')
         if rid:
             byid[str(rid)] = r
-    ids = [i for i in visible_ids(rs) if i in byid]
+    if ALL:
+        ids = [i for i, r in byid.items()
+               if isinstance(r.get('p'), (int, float)) and r['p'] > 0]
+    else:
+        ids = [i for i in visible_ids(rs) if i in byid]
     today = today_num()
     prefixes = {}
     for i in ids:

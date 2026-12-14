@@ -36,7 +36,7 @@ python3 tools/mk_lite.py
 step mk_lite
 # one price point a day for the rows a reader can see, then the lowest-price record is read from
 # the whole history: without the first step the badge covers only the rows a refresh touched
-python3 tools/hist_daily.py
+python3 tools/hist_daily.py --all
 step hist_daily
 python3 tools/mk_low.py
 step mk_low
