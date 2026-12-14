@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0641">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0653">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0641">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0653">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -481,6 +481,7 @@ a{color:inherit;text-decoration:none}
 .newbtn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #e6e2da;background:#fff;border-radius:14px;padding:9px 12px;font:inherit;font-size:13px;color:#121615;cursor:pointer;text-align:right}
 .newbtn svg{width:16px;height:16px;fill:none;stroke:#0f766e;stroke-width:1.7;flex:none}
 .newbtn b{color:#0f766e}
+@media (prefers-color-scheme: dark){.newbtn b{color:#63D6A3}}
 .nhead{padding:12px 4px 8px;font-size:12.5px;color:#5b6562}
 .nitem{display:flex;gap:10px;padding:12px 4px;border-bottom:1px solid #eceae4}
 .nitem .num{flex:none;width:28px;height:28px;border-radius:9px;background:#0f766e;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
@@ -488,6 +489,28 @@ a{color:inherit;text-decoration:none}
 .nitem .tx b{display:block;font-size:13.5px;line-height:1.5}
 .nitem .tx span{display:block;font-size:12px;color:#5b6562;line-height:1.6;margin-top:2px}
 .nitem .dt{flex:none;font-size:11px;color:#8b9490;align-self:flex-start;margin-top:3px}
+/* ---- الوضع الليلي: نفس الترتيب ونفس ألوان الخصم، بس على خلفية غامقة ----
+   بيتبع إعداد الجهاز (prefers-color-scheme) ومفيش زرار بيفتحه، فمفيش حالة بتتحفظ ومفيش رسم
+   بيتغير بعد التحميل. الألوان دي مقاسة: تباين النص على الخلفية لازم يعدّي 4.5:1 (AA). */
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1319; --surface:#151C25; --line:#27313D; --line-2:#1D2632;
+    --ink:#E9EFF7; --ink-2:#AFBAC8; --ink-3:#93A0AF;
+    /* العلامة مش بتنقلب فاتحة: الشرائح المختارة بتكتب أبيض فوق لون العلامة، وعلامة فاتحة مع
+       نص أبيض = نص مش مقروء */
+    --brand:#243B63; --brand-2:#2E4A79; --brand-soft:#16202D;
+    --deal:#FF93B5; --deal-soft:#3B1A27;
+    --ok:#63D6A3; --ok-soft:#12301F;
+  }
+  html{color-scheme:dark}
+  .tabbar{background:rgba(14,19,25,.94)}
+  .pbar{background:rgba(14,19,25,.92)}
+  .cta-fixed{background:rgba(14,19,25,.96)}
+  .newbtn{background:var(--surface);border-color:var(--line);color:var(--ink)}
+  .thumb .csave{background:rgba(21,28,37,.88)}
+  .thumb .csave svg{stroke:var(--ink-2)}
+  .howline svg{stroke:#63D6A3}
+}
 </style>
 <meta name="google-site-verification" content="gZIfnXJnUEjuyluBMmjZjXu5lYRU-HV3K0-kHZjC9vU" />
 </head>
@@ -825,7 +848,7 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e0641"></script>
+<script src="search.js?v=20261214e0653"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -4578,7 +4601,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0641"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0653"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

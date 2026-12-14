@@ -465,6 +465,16 @@ async function walkCheck(cdp, opts) {
       if (r.h > r.min + 4) abort('صف ' + r.id + ' بيكبر بعد الرسم: محجوز ' + r.min + 'px ومرسوم ' + r.h + 'px @' + r.w + ' — الرئيسية بتهتز');
     }
     if ((nw.reserves || []).length < 8) abort('فحص الحجز مالقاش الصفوف التمانية فوق الشبكة (' + (nw.reserves || []).length + ')');
+    if (nw.dark && nw.dark.ok) {
+      console.log('  الوضع الليلي: خلفية ' + nw.dark.body + ' · تباين السعر ' + nw.dark.price + ' · العنوان ' + nw.dark.title);
+      if (!(nw.dark.price >= 4.5)) abort('الوضع الليلي — تباين السعر ' + nw.dark.price + ' أقل من 4.5');
+      if (!(nw.dark.title >= 4.5)) abort('الوضع الليلي — تباين العنوان ' + nw.dark.title + ' أقل من 4.5');
+      const rgb = String(nw.dark.body).match(/[0-9]+/g) || [];
+      const lum = (Number(rgb[0]) + Number(rgb[1]) + Number(rgb[2])) / 3;
+      if (!(lum < 90)) abort('الوضع الليلي — الخلفية مش غامقة: ' + nw.dark.body);
+    } else {
+      abort('الوضع الليلي — مقدرتش أقيس التباين على الرئيسية');
+    }
     if (nw.want > 0 && nw.shown !== nw.want) abort('جديد في لقطة — العدّاد بيقول ' + nw.shown + ' والملف فيه ' + nw.want);
     if (nw.want > 0 && !nw.dated) abort('جديد في لقطة — بند من غير تاريخ');
     const grows = process.env.GATE_WALK === '0' ? [] : await walkGrowCheck(cdp);
@@ -543,8 +553,18 @@ async function newListCheck(cdp) {
     const arr = (rr.result && rr.result.value) || [];
     for (const x of arr) reserves.push(x);
   }
+  /* الوضع الليلي: نفس الصفحة، إعداد الجهاز على «غامق»، والنص لازم يفضل مقروء. التباين محسوب
+     من الألوان المحسوبة فعلاً (مش من الـCSS)، والحد 4.5:1 لنص عادي زي الأسعار والعناوين. */
+  let dark = null;
+  try {
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, sessionId);
+    await sleep(500);
+    const dr = await cdp.send('Runtime.evaluate', { expression: "(()=>{const L=c=>{const m=c.match(/[0-9.]+/g);if(!m)return null;const [r,g,b]=m.slice(0,3).map(Number).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*r+0.7152*g+0.0722*b};const R=(a,b)=>{const l1=L(a),l2=L(b);if(l1==null||l2==null)return null;const hi=Math.max(l1,l2),lo=Math.min(l1,l2);return +(((hi+0.05)/(lo+0.05)).toFixed(2))};const card=document.querySelector('#grid .card');const price=document.querySelector('#grid .price');const title=document.querySelector('#grid .ctitle');if(!card||!price||!title)return {ok:false,why:'مفيش كارت'};const cbg=getComputedStyle(card).backgroundColor;const body=getComputedStyle(document.body).backgroundColor;return {ok:true,body:body,price:R(getComputedStyle(price).color,cbg),title:R(getComputedStyle(title).color,cbg),dark:body.replace(/[^0-9,]/g,'')}})()", returnByValue: true }, sessionId);
+    dark = (dr.result && dr.result.value) || null;
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] }, sessionId);
+  } catch (e) { dark = null; }
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
-  return { want, shown, first, dated, cls: d.cls || 0, clsN: d.clsN || 0, reserves };
+  return { want, shown, first, dated, cls: d.cls || 0, clsN: d.clsN || 0, reserves, dark };
 }
 
 async function imgCheck(cdp) {
