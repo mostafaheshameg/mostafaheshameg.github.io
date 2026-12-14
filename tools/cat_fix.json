@@ -2,6 +2,14 @@
  "why": "name-level corrections that hold on every rebuild: the section a row lands in was decided by the store's own breadcrumb, and a shop that files its bras under «صحة وجمال» put underwear in beauty. Each rule is a word-boundary pattern on the title; the first match wins and the row keeps its own category when nothing matches.",
  "rules": [
   {
+   "c": "other",
+   "from": [
+    "kids"
+   ],
+   "re": "(\\blego\\b[^.]*\\b(art|icons|botanicals)\\b|\\b31211\\b|\\b10344\\b)",
+   "why": "LEGO Art/Icons/Botanicals are 18+ display sets, not toys for children (Main 06:08: Macaw Parrots 31211, Lucky Bamboo 10344) · placed first: the kids rule for LEGO (rule 7) matches first and would keep it in kids"
+  },
+  {
    "c": "books",
    "s": [
     "albals",
@@ -300,6 +308,56 @@
    "c": "auto",
    "re": "(car\\s*seat\\s*(cushion|cover|pad)|seat\\s*belt\\s*(decoration|silencer|cover|pad))",
    "why": "a seat cushion and a seat-belt decoration are car accessories: two hypermarket rows drifted into groceries"
+  },
+  {
+   "c": "sports",
+   "from": [
+    "kids"
+   ],
+   "re": "(urban|adult)(?![^.]*\\bkids\\b)[^.]*\\bscooter\\b",
+   "why": "an adult commuter scooter is not a child's toy; «For Kids» in the title keeps a kids scooter in kids (Main 06:08)"
+  },
+  {
+   "c": "fashion",
+   "from": [
+    "grocery",
+    "home",
+    "other",
+    "beauty",
+    "auto",
+    "pets"
+   ],
+   "re": "(\\bcardigan\\b|كارديجان)",
+   "why": "a cardigan is clothing wherever the shop filed it: grocery (PALMA), home (jumia/redcot/clue) and other (Main 06:08)"
+  },
+  {
+   "c": "home",
+   "from": [
+    "grocery",
+    "beauty",
+    "other"
+   ],
+   "re": "\\boil burner\\b",
+   "why": "Kiliim's oil burner is homeware, not grocery (Main 06:08). English only: «مبخر» also matches evaporated milk and oud perfume"
+  },
+  {
+   "c": "kids",
+   "from": [
+    "beauty",
+    "fashion",
+    "home",
+    "other"
+   ],
+   "re": "(barbie dreamhouse|\\bdollhouse\\b)",
+   "why": "a dollhouse is a toy: Barbie Dreamhouse from Ourkids sat in صحة وجمال (Main 06:08)"
+  },
+  {
+   "c": "fashion",
+   "from": [
+    "beauty"
+   ],
+   "re": "\\blace romper\\b",
+   "why": "a lace romper is clothing: Farawlaya's sat in صحة وجمال (Main 06:08)"
   }
  ]
 }
