@@ -455,6 +455,8 @@ async function walkCheck(cdp, opts) {
     }
     const nw = await newListCheck(cdp);
     console.log('  جديد في لقطة: ' + nw.shown + ' تحسين معروض من ' + nw.want + ' في الملف · أول بند «' + nw.first + '»');
+    console.log('  CLS في الرئيسية: ' + nw.cls + ' · ' + nw.clsN + ' إزاحة');
+    if (nw.cls > 0.1) abort('الرئيسية بتهتز — انزياح ' + nw.cls + ' في ' + nw.clsN + ' إزاحة (المساحة المحجوزة مش مطابقة)');
     if (nw.want > 0 && nw.shown !== nw.want) abort('جديد في لقطة — العدّاد بيقول ' + nw.shown + ' والملف فيه ' + nw.want);
     if (nw.want > 0 && !nw.dated) abort('جديد في لقطة — بند من غير تاريخ');
     const grows = process.env.GATE_WALK === '0' ? [] : await walkGrowCheck(cdp);
@@ -488,14 +490,19 @@ async function walkCheck(cdp, opts) {
 /* ---------- «جديد في لقطة» is a list of things that shipped ----------
  * a numbered improvement list that names something the app does not do is worse than no list:
  * the count on the line, the count in the header and the file itself have to be the same number,
- * and every row carries its own number and date.
+ * and every row carries its own number and date. The same page visit measures the home page's
+ * layout shift: the sort row and the price range arrive after the first paint, and the space
+ * reserved for them has to match what lands or the page reads as an app that shakes.
  */
 async function newListCheck(cdp) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   await cdp.send('Runtime.enable', {}, sessionId);
   await cdp.send('Page.enable', {}, sessionId);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sessionId);
   await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cb=' + Date.now() }, sessionId);
+  await sleep(200);
+  await cdp.send('Runtime.evaluate', { expression: "window.__cls=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries()){if(e.hadRecentInput)continue;window.__cls.push(e.value);}}).observe({type:'layout-shift',buffered:true})}catch(e){};'ok'", returnByValue: true }, sessionId);
   let want = 0;
   try {
     const r = await cdp.send('Runtime.evaluate', { expression: "fetch('whatsnew.json?v=' + Date.now(), {cache:'no-store'}).then(r=>r.json()).then(d=>(d.items||[]).length)", returnByValue: true, awaitPromise: true }, sessionId);
@@ -511,7 +518,7 @@ async function newListCheck(cdp) {
   const opened1 = await cdp.send('Runtime.evaluate', { expression: "(()=>{const b=document.getElementById('newopen');if(!b)return 0;b.click();return 1})()", returnByValue: true }, sessionId);
   opened = !!(opened1.result && opened1.result.value);
   await sleep(1500);
-  const rd = await cdp.send('Runtime.evaluate', { expression: "(()=>{const n=document.getElementById('nview');const rows=[...document.querySelectorAll('#nbody .nitem')];const head=(document.querySelector('#nbody .nhead')||{}).textContent||'';return {open:!!(n&&n.classList.contains('open')),rows:rows.length,head:head.replace(/\\s+/g,' ').trim(),nums:rows.map(r=>(r.querySelector('.num')||{}).textContent||''),dates:rows.map(r=>(r.querySelector('.dt')||{}).textContent||'')}})()", returnByValue: true }, sessionId);
+  const rd = await cdp.send('Runtime.evaluate', { expression: "(()=>{const n=document.getElementById('nview');const rows=[...document.querySelectorAll('#nbody .nitem')];const head=(document.querySelector('#nbody .nhead')||{}).textContent||'';const s=window.__cls||[];return {open:!!(n&&n.classList.contains('open')),rows:rows.length,head:head.replace(/\\s+/g,' ').trim(),nums:rows.map(r=>(r.querySelector('.num')||{}).textContent||''),dates:rows.map(r=>(r.querySelector('.dt')||{}).textContent||''),cls:+s.reduce((a,b)=>a+b,0).toFixed(4),clsN:s.length}})()", returnByValue: true }, sessionId);
   const d = (rd.result && rd.result.value) || {};
   shown = d.rows || 0;
   first = (d.head || '').slice(0, 40);
@@ -519,7 +526,7 @@ async function newListCheck(cdp) {
   if (want > 0 && !opened) abort('جديد في لقطة — سطر «جديد في لقطة» مش موجود على الرئيسية');
   if (want > 0 && !d.open) abort('جديد في لقطة — الضغط على السطر مافتحش الشاشة');
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
-  return { want, shown, first, dated };
+  return { want, shown, first, dated, cls: d.cls || 0, clsN: d.clsN || 0 };
 }
 
 async function imgCheck(cdp) {
