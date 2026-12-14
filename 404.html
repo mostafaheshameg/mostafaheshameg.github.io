@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الصفحة مش موجودة</title>
 <meta name="robots" content="noindex">
+<script>
+/* A shared link has to land on the thing it names, even when no static page exists for it.
+   GitHub Pages answers any missing path with this file, so /apps/laqta/p/<id>/ for one of the
+   493,000 products without a generated page used to drop the reader here and lose the id.
+   The path is matched strictly (catalogue ids, section slugs, store slugs) and every value is
+   passed through encodeURIComponent — never pasted into the URL as-is. */
+(function () {
+  var base = '/apps/laqta/';
+  var p = location.pathname;
+  var m = p.match(/\/apps\/laqta\/p\/([A-Za-z0-9_-]{4,40})\/?$/);
+  if (m) { location.replace(base + '?p=' + encodeURIComponent(m[1])); return; }
+  m = p.match(/\/apps\/laqta\/(?:c|cat)\/([a-z]{2,12})\/?$/);
+  if (m) { location.replace(base + '?cat=' + encodeURIComponent(m[1])); return; }
+  m = p.match(/\/apps\/laqta\/(?:store|s)\/([A-Za-z0-9_-]{2,60})\/?$/);
+  if (m) { location.replace(base + '?store=' + encodeURIComponent(m[1])); return; }
+})();
+</script>
 <style>
   html,body{margin:0;height:100%}
   body{display:grid;place-items:center;background:#f5f3ef;color:#121615;
