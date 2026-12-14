@@ -457,6 +457,14 @@ async function walkCheck(cdp, opts) {
     console.log('  جديد في لقطة: ' + nw.shown + ' تحسين معروض من ' + nw.want + ' في الملف · أول بند «' + nw.first + '»');
     console.log('  CLS في الرئيسية: ' + nw.cls + ' · ' + nw.clsN + ' إزاحة');
     if (nw.cls > 0.1) abort('الرئيسية بتهتز — انزياح ' + nw.cls + ' في ' + nw.clsN + ' إزاحة (المساحة المحجوزة مش مطابقة)');
+    /* كل صف فوق الشبكة لازم يكون محجوز بارتفاعه النهائي: الصف اللي بيترسم بعد أول رسم بيدفع
+       اللي تحته، والانزياح مش بيتقاس على السيرفر المحلي لأن البيانات بتوصل قبل أول رسم.
+       المقارنة هنا ثابتة: min-height في CSS مقابل الارتفاع اللي الصف واقف عليه فعلًا. */
+    for (const r of (nw.reserves || [])) {
+      console.log('  محجوز ' + r.id + ': ' + r.min + 'px محجوز · ' + r.h + 'px مرسوم @' + r.w + 'px');
+      if (r.h > r.min + 4) abort('صف ' + r.id + ' بيكبر بعد الرسم: محجوز ' + r.min + 'px ومرسوم ' + r.h + 'px @' + r.w + ' — الرئيسية بتهتز');
+    }
+    if ((nw.reserves || []).length < 6) abort('فحص الحجز مالقاش الصفوف الستة فوق الشبكة (' + (nw.reserves || []).length + ')');
     if (nw.want > 0 && nw.shown !== nw.want) abort('جديد في لقطة — العدّاد بيقول ' + nw.shown + ' والملف فيه ' + nw.want);
     if (nw.want > 0 && !nw.dated) abort('جديد في لقطة — بند من غير تاريخ');
     const grows = process.env.GATE_WALK === '0' ? [] : await walkGrowCheck(cdp);
@@ -525,8 +533,18 @@ async function newListCheck(cdp) {
   dated = (d.dates || []).every((x) => /\d{4}-\d{2}-\d{2}/.test(x));
   if (want > 0 && !opened) abort('جديد في لقطة — سطر «جديد في لقطة» مش موجود على الرئيسية');
   if (want > 0 && !d.open) abort('جديد في لقطة — الضغط على السطر مافتحش الشاشة');
+  /* الصفوف اللي فوق الشبكة: ارتفاعها المرسوم مايزيدش عن المحجوز في CSS، على الموبايل والشاشة
+     الواسعة. القياس بعد ما البيانات تستقر، فالرقم المرسوم هو اللي بيوصل فعلاً. */
+  const reserves = [];
+  for (const vw of [390, 1280]) {
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: vw, height: 844, deviceScaleFactor: 2, mobile: vw < 700 }, sessionId);
+    await sleep(400);
+    const rr = await cdp.send('Runtime.evaluate', { expression: "(()=>{const ids=[['#catbar','#catbar'],['#storebar','#storebar'],['.meta-line','meta-line'],['#newline','newline'],['#sortrow','sortrow'],['#bandrow','bandrow']];return ids.map(([sel,id])=>{const e=document.querySelector(sel);if(!e)return {id:id,min:-1,h:-1,w:" + vw + "};const cs=getComputedStyle(e);const mh=parseFloat(cs.minHeight)||0;return {id:id,min:Math.round(mh),h:Math.round(e.getBoundingClientRect().height),w:" + vw + "};});})()", returnByValue: true }, sessionId);
+    const arr = (rr.result && rr.result.value) || [];
+    for (const x of arr) reserves.push(x);
+  }
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
-  return { want, shown, first, dated, cls: d.cls || 0, clsN: d.clsN || 0 };
+  return { want, shown, first, dated, cls: d.cls || 0, clsN: d.clsN || 0, reserves };
 }
 
 async function imgCheck(cdp) {
