@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1725">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1735">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1725">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1735">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -806,6 +806,14 @@ document.documentElement.classList.add('lq-boot');</script>
     <span class="fgo">‹</span>
   </button>
 
+  <section class="sec" id="seen" hidden>
+    <div class="sec-h">
+      <h2>شوفتها قبل كده</h2>
+      <span class="sub">آخر اللي فتحته</span>
+    </div>
+    <div class="grid" id="seengrid"></div>
+  </section>
+
   <section class="sec" id="bestpages">
     <div class="sec-h">
       <h2>أرخص الأقسام</h2>
@@ -1020,7 +1028,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1725"></script>
+<script src="search.js?v=20261214e1735"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2636,7 +2644,7 @@ function setBandsFromPrices(ps){
 function minOf(id){ const s = CHEAP.stores && CHEAP.stores[id]; return (s && s.min) ? s.min : null; }
 function catMin(id){ const c = CHEAP.cats && CHEAP.cats[id]; return (c && c.min) ? c.min : null; }
 function renderAll(){
-  if (STORE_MISSING) { const g0 = document.getElementById('grid'); if (g0) g0.innerHTML = ''; const m0 = document.getElementById('morewrap'); if (m0) m0.hidden = true; return; } render(); if (view === 'cheap') renderCheap(); searchEndState(); }
+  if (STORE_MISSING) { const g0 = document.getElementById('grid'); if (g0) g0.innerHTML = ''; const m0 = document.getElementById('morewrap'); if (m0) m0.hidden = true; return; } render(); if (view === 'cheap') renderCheap(); searchEndState(); try { renderSeen(); } catch (e) {} }
 /* the section buttons belong to the home screen: during a search they point at nothing, and a
    button that only does nothing is worse than no button. This runs last so nothing re-shows them */
 let searchExhausted = false;
@@ -3944,6 +3952,50 @@ grid.addEventListener('click', e => {
   openProduct(b.dataset.id);
 });
 
+/* «شوفتها قبل كده»: the last eight products this browser opened, from localStorage only — no
+   request, no account, and nothing leaves the phone. The cards are the grid's own card, so a
+   heart and a share work exactly as they do in the grid (Main 16:30). */
+const SKEY_SEEN = 'lq-seen-v1';
+function seenIds(){
+  try { const a = JSON.parse(localStorage.getItem(SKEY_SEEN) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; }
+  catch (e) { return []; }
+}
+function seenPush(id){
+  try {
+    if (!id) return;
+    const a = seenIds().filter(x => x !== id);
+    a.unshift(String(id));
+    localStorage.setItem(SKEY_SEEN, JSON.stringify(a.slice(0, 8)));
+  } catch (e) {}
+}
+function renderSeen(){
+  const box = document.getElementById('seen'), g = document.getElementById('seengrid');
+  if (!box || !g) return;
+  try {
+    /* the row belongs to the home screen: under a search or a section it would be a second,
+       unexplained grid */
+    const onHome = !query && activeCat === 'all' && activeStore === 'all' && view === 'home';
+    const items = onHome ? seenIds().map(id => { try { return itemById(id); } catch (e) { return null; } }).filter(Boolean) : [];
+    /* one card is not a row, and a card whose row has not arrived is not a card */
+    if (items.length < 2) { box.hidden = true; if (g.innerHTML) g.innerHTML = ''; return; }
+    const html = items.map(it => cardHTML(it)).join('');
+    if (g.innerHTML !== html) g.innerHTML = html;
+    box.hidden = false;
+  } catch (e) { box.hidden = true; }
+}
+document.getElementById('seengrid').addEventListener('click', e => {
+  const sh = e.target.closest('.cshare');
+  if (sh) { const sid = sh.getAttribute('data-share-id'); e.preventDefault(); e.stopPropagation(); shareOffer(itemById(sid)); return; }
+  const sv = e.target.closest('.csave');
+  if (sv) {
+    e.preventDefault(); e.stopPropagation();
+    const it = itemById(sv.getAttribute('data-save-id'));
+    if (it) { const on = savedToggle(it); sv.classList.toggle('on', on); noteLine(on ? 'اتحفظ في محفوظاتي' : 'اتشال من محفوظاتي'); }
+    return;
+  }
+  const b = e.target.closest('.card'); if (!b) return;
+  openProduct(b.dataset.id);
+});
 document.getElementById('secshare').addEventListener('click', e => { e.preventDefault(); shareSection(); });
 document.getElementById('accmore').addEventListener('click', () => { accShown += 24; paintAccSec(); });
 document.getElementById('accgrid').addEventListener('click', e => {
@@ -4142,6 +4194,7 @@ function itemById(id){
 function openProduct(id){
   const it = itemById(id);
   if (!it) { noteLine('المنتج ده مش متاح دلوقتي — جرّب تحدّث الصفحة'); return; }
+  try { seenPush(it.id); } catch (e) {}
   curItem = it; curId = it.id;
   loadTryOn();
   document.querySelectorAll('.js-save').forEach(x => x.classList.toggle('on', savedHas(id)));
@@ -4814,7 +4867,7 @@ function openSheet(title, html){
   gtitle.textContent = title; gbody.innerHTML = html;
   gv.classList.add('open'); gv.setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden';
 }
-function closeSheet(){ gv.classList.remove('open'); gv.setAttribute('aria-hidden','true'); document.body.style.overflow = ''; }
+function closeSheet(){ gv.classList.remove('open'); gv.setAttribute('aria-hidden','true'); document.body.style.overflow = ''; try { renderSeen(); } catch (e) {} }
 document.getElementById('gback').addEventListener('click', closeSheet);
 document.getElementById('gclose').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
@@ -5108,7 +5161,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1725"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1735"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
