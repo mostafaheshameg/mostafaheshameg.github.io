@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0615">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0623">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0615">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0623">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,6 +264,13 @@ a{color:inherit;text-decoration:none}
 .pinfo{padding:0 var(--gutter)}
 #lqprog{height:3px;border-radius:3px;margin:0 0 8px;background:linear-gradient(90deg,transparent,var(--ink-3),transparent) no-repeat;background-size:40% 100%;animation:lqrun 1.15s linear infinite}
 @keyframes lqrun{0%{background-position:-40% 0}100%{background-position:140% 0}}
+.thumb .csave{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);display:grid;place-items:center;z-index:3;cursor:pointer}
+.thumb .csave svg{width:16px;height:16px;fill:none;stroke:#5b6562;stroke-width:1.8}
+.thumb .csave.on svg{fill:#e11d48;stroke:#e11d48}
+/* a stranger landing on the page could not tell what it does: one line, static, in the HTML from
+   the first paint so it costs no shift */
+.howline{display:flex;gap:8px;align-items:center;margin:0 16px 10px;padding:9px 12px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-size:12px;color:var(--ink-3);line-height:1.6}
+.howline svg{width:15px;height:15px;flex:none;fill:none;stroke:#0f766e;stroke-width:1.8}
 .emptytry{margin-top:10px;font-size:12.5px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .emptytry .etok{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 12.5px 'Cairo',system-ui;cursor:pointer}
 .emptyact{margin-top:10px}
@@ -503,7 +510,7 @@ a{color:inherit;text-decoration:none}
       <a href="#" class="on">الرئيسية</a>
       <a href="#cats">الأقسام</a>
       <a href="#">المتاجر</a>
-      <a href="#">المفضلة</a>
+      <a href="#" id="navsaved">المفضلة</a>
     </nav>
   </div>
 </header>
@@ -534,6 +541,10 @@ a{color:inherit;text-decoration:none}
     <div class="storechip" id="brandchip" hidden><span id="brandchipsub"></span><button type="button" id="brandchipclear">امسح الماركة</button></div>
     <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
 <div class="catupd" id="catupd"></div>
+<div class="howline" id="howline">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+  <span>بنلف على متاجر مصر ونجمع عروضهم في مكان واحد · السعر من المتجر نفسه · وبيتحدّث كل يوم</span>
+</div>
 <div class="plannote" id="plannote" hidden></div>
 <div class="newday" id="newday"><button type="button" class="pill" id="newdaybtn" aria-pressed="false">جديد النهاردة</button></div>
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
@@ -814,7 +825,7 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e0615"></script>
+<script src="search.js?v=20261214e0623"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2534,6 +2545,11 @@ function cardHTML(it){
   const off = dealOff(it);
   return '<button class="card" data-id="' + it.id + '">' +
     '<div class="thumb' + (it.img ? '' : ' noimg') + '" data-sn="' + (it.sn || '') + '">' +
+      /* the heart sits on the picture, not inside the sheet: saving an offer used to mean opening
+         it first, and the entry in the nav pointed at «#» */
+      '<span class="csave' + (savedIds().has(it.id) ? ' on' : '') + '" role="button" tabindex="0" data-save-id="' + it.id + '" aria-label="حفظ العرض">' +
+        '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7 3.1C19 15.6 12 20 12 20z"/></svg>' +
+      '</span>' +
       (off && !hideBadge ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
       (PROMO[it.id] ? '<span class="badge2">خصم إضافي</span>' : '') +
       (LOW[it.id] && LOWTEXT ? '<span class="badge3">' + LOWTEXT + '</span>' : '') +
@@ -3414,6 +3430,13 @@ function openStoreFilter(id){
   if (g && g.scrollIntoView) g.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 grid.addEventListener('click', e => {
+  const sv = e.target.closest('.csave');
+  if (sv) {
+    e.preventDefault(); e.stopPropagation();
+    const it = itemById(sv.getAttribute('data-save-id'));
+    if (it) { const on = savedToggle(it); sv.classList.toggle('on', on); noteLine(on ? 'اتحفظ في محفوظاتي' : 'اتشال من محفوظاتي'); }
+    return;
+  }
   const bc = e.target.closest('.bchip');
   if (bc) { e.preventDefault(); e.stopPropagation(); setBrand(bc.getAttribute('data-brand') === activeBrand ? null : bc.getAttribute('data-brand')); return; }
   const sl = e.target.closest('.stlink');
@@ -3588,7 +3611,9 @@ function loadTwins(it){
     .catch(() => {});
 }
 
-function openProduct(id){
+/* one place that answers «which row is this id»: the product view and the card's own heart both
+   need it, and a heart that saves a different object than the sheet opens is worse than no heart */
+function itemById(id){
   /* the browse grid draws from brItems: leaving it out of this chain made every section
      and store card a dead tap with no error anywhere */
   const stHit = (function () {   /* stores-top.json is the only place these cards carry their buy link */
@@ -3610,6 +3635,10 @@ function openProduct(id){
          if (sl < 0) return null;
          const d = LQ.deal(sl); return d ? toCard(d) : null;
        })() : null);
+  return it || null;
+}
+function openProduct(id){
+  const it = itemById(id);
   if (!it) { noteLine('المنتج ده مش متاح دلوقتي — جرّب تحدّث الصفحة'); return; }
   curItem = it; curId = it.id;
   loadTryOn();
@@ -4267,13 +4296,23 @@ document.getElementById('gclose').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 const SKEY = 'lq-saved-v1';
+/* the nav said «المفضلة» and pointed at «#»: a link that looks like a way in and does nothing */
+(function () {
+  const ns = document.getElementById('navsaved');
+  if (ns) ns.addEventListener('click', (e) => { e.preventDefault(); openSaved(); });
+})();
 function savedList(){ try { const v = JSON.parse(localStorage.getItem(SKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function savedHas(id){ return savedList().some(x => x.id === id); }
+/* the grid asks «is this one saved» for every card it draws: parsing the list forty times per
+   render is what made the heart expensive, so the ids are read once and dropped on any change */
+let _savedSet = null;
+function savedIds(){ if (!_savedSet) { _savedSet = new Set(savedList().map(x => x.id)); } return _savedSet; }
 function savedToggle(it){
   const list = savedList();
   const i = list.findIndex(x => x.id === it.id);
   if (i >= 0) list.splice(i, 1); else list.unshift(it);
   try { localStorage.setItem(SKEY, JSON.stringify(list.slice(0, 200))); } catch (e) {}
+  _savedSet = null;
   document.querySelectorAll('.js-save').forEach(x => x.classList.toggle('on', savedHas(curId)));
   return i < 0;
 }
@@ -4283,6 +4322,7 @@ function openSaved(){
   openSheet('محفوظاتي', list.map(x =>
     '<div class="grow"><div><b>' + (x.t || '') + '</b><div class="sm">' + money(x.p) + ' ج.م' +
     (dealOff(x) ? ' بدل ' + money(x.o) : '') + (x.sn ? ' · ' + x.sn : '') + '</div></div>' +
+    '<button class="gbtn" style="width:auto;margin:0" data-share="' + x.id + '">شارك</button>' +
     '<button class="gbtn" style="width:auto;margin:0" data-unsave="' + x.id + '">شيل</button></div>').join(''));
 }
 function openAccount(){
@@ -4335,6 +4375,17 @@ function renderStoresSheet(){
 }
 gbody.addEventListener('click', e => {
   const u = e.target.closest('[data-unsave]');
+  const sh = e.target.closest('[data-share]');
+  if (sh) {
+    const it = savedList().find(x => x.id === sh.dataset.share);
+    if (it) {
+      const u = location.origin + location.pathname + '?p=' + encodeURIComponent(it.id);
+      const txt = (it.t || '') + ' — ' + money(it.p) + ' ج.م' + (it.sn ? ' عند ' + it.sn : '');
+      if (navigator.share) { try { navigator.share({ title: 'لقطة', text: txt, url: u }).catch(() => {}); } catch (err) {} }
+      else { try { navigator.clipboard.writeText(txt + ' ' + u); noteLine('اتنسخ اللينك'); } catch (err) { noteLine(u); } }
+    }
+    return;
+  }
   if (u) { const id = u.dataset.unsave; const list = savedList().filter(x => x.id !== id); try { localStorage.setItem(SKEY, JSON.stringify(list)); } catch (err) {} openSaved(); return; }
   const st = e.target.closest('[data-store]');
   if (st) { closeSheet(); activeStore = st.dataset.store; activeCat = 'all'; setView('home', true); renderAll(); return; }
@@ -4516,7 +4567,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0615"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0623"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
