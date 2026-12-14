@@ -34,6 +34,10 @@ python3 tools/mkog.py
 step mkog
 python3 tools/mk_lite.py
 step mk_lite
+# one price point a day for the rows a reader can see, then the lowest-price record is read from
+# the whole history: without the first step the badge covers only the rows a refresh touched
+python3 tools/hist_daily.py
+step hist_daily
 python3 tools/mk_low.py
 step mk_low
 # the first screen: forty finished cards the grid paints before the catalogue lands
