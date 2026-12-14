@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1038">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1055">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1038">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1055">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -860,7 +860,7 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1038"></script>
+<script src="search.js?v=20261214e1055"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2071,10 +2071,10 @@ function runEngine(q){
           engineLoaded = at; engineItems = nxt; syncPlan(nxt); render();
           /* the deep load stops on the cards on the screen: sixty rows can collapse to
              thirty-nine products after the dedupe, and counting rows ended the search short */
-          /* the cards on the screen may belong to the previous question (or to the home shelf):
-             counting them stopped this walk on its first tick and the page never finished the
-             search it had just started. Count what this query has produced. */
-          return (nxt.length >= 40) ? 0 : 1;
+          /* the cards of the previous question are cleared when a new one starts (see the search
+             box handler), so this counts this question's cards only — and the first screen stays
+             a full forty instead of stopping on the filtered count */
+          return (drawnCards >= 40) ? 0 : 1;
         } }, () => {
           if (query !== q) return;
           finish(accFilter(engineCollect(slots.slice(0, engineLoaded)), q));
@@ -2482,10 +2482,29 @@ document.getElementById('q').addEventListener('input', e => {
   if (!nq && activeBrand) { activeBrand = null; paintBrandChip(); syncUrl(); }
   query = nq; shown = 40;
   /* the counter belongs to the question on the screen: an empty box is the whole catalogue, and
-     it must say so at once instead of holding the last search's «40 من 26» for twenty seconds */
+     it must say so at once instead of holding the last search's «40 من 26» for twenty seconds.
+     This runs for every way of emptying the box — backspace, paste, the clear button — because it
+     is the input handler, not the button, that decides what the line says. */
   try { const gc1 = document.getElementById('gridcount'); if (gc1) cntState.delete(gc1); } catch (e) {}
   renderAll();
-  try { if (!nq) syncCountToGrid(); } catch (e) {}
+  if (!nq) {
+    /* a late tick from the search that was just abandoned still reaches the counter line: say the
+       catalogue total again once it has had its say, and once more when the last one lands */
+    const sayCatalogue = () => {
+      try {
+        if (document.getElementById('q').value) return;
+        const gc2 = document.getElementById('gridcount');
+        if (!gc2) return;
+        const n = document.querySelectorAll('#grid .card:not(.sk)').length;
+        cntState.delete(gc2);
+        gc2.textContent = 'معروض ' + ar(n) + ' من ' + money(TOTAL) + ' عرض';
+      } catch (e) {}
+    };
+    sayCatalogue();
+    setTimeout(sayCatalogue, 80);
+    setTimeout(sayCatalogue, 500);
+    setTimeout(sayCatalogue, 1500);
+  }
 });
 
 function demoteNoImg(root){
@@ -4749,7 +4768,7 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@2b817cd499/apps/laqta/chunks/';
+const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@17375b209e/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -4757,7 +4776,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1038"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1055"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
