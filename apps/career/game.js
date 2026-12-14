@@ -313,7 +313,7 @@ function startCareer(mode, name, pos, clubIdx){
     st.squad = genSquad('eg', c[1]);
   } else {
     st.c = {rep:Math.round(c[1]-10), budget:Math.round(c[1]*0.4), squad:genSquad('eg', c[1]),
-            tac:{f:'4-3-3', m:'متوازن'}, conf:60, target:boardTarget(c[1]), hist:[]};
+            tac:{f:'4-3-3', m:'متوازن'}, conf:60, target:boardTarget('eg', c[1]), hist:[]};
   }
   st.log.push({s:1, t:'بدأت في '+c[0]+' في '+(mode==='player'?'مسيرة لاعب':'مسيرة مدرب')});
   saveSt();
@@ -801,7 +801,7 @@ function viewSeason(){
     h += '<div class="rule"></div><div class="muted">اختار تركيز التدريب في الصيف</div><div class="sel" id="trainSel">';
     var tr = [['sho','تسديد'],['pas','تمرير'],['dri','مهارة'],['def','دفاع'],['phy','بدني']];
     for(var i=0;i<tr.length;i++) h += '<button data-t="'+tr[i][0]+'" class="'+(p.train===tr[i][0]?'on':'')+'">'+tr[i][1]+'</button>';
-    h += '</div><div class="tiny" style="margin-top:6px">التركيز بيزوّد +٢ في الصفة دي قبل الموسم الجديد.</div>';
+    h += '</div><div class="tiny" style="margin-top:6px">التركيز بيزوّد +٣ في الصفة دي قبل الموسم الجديد.</div>';
   } else {
     var c = st.c;
     h += '<div class="stats">'+
@@ -820,7 +820,7 @@ function viewSeason(){
     for(var k=0;k<offs.length;k++){
       var o = offs[k];
       h += '<div class="offer'+(k===0?' top':'')+'">'+
-        '<div class="oh"><div class="crest" style="background:'+o.color+'">'+esc(o.name.charAt(0))+'</div>'+
+        '<div class="oh"><div class="crest" style="background:'+o.color+'">'+esc(initial(o.name))+'</div>'+
         '<b>'+esc(o.name)+'<small>'+esc(o.league)+' · قوة '+ar(o.str)+'</small></b></div>';
       if(st.mode==='player') h += '<div class="tiny">مرتب أسبوعي '+ar(o.wage)+' ألف · قيمة '+ar(o.value)+' مليون</div>';
       h += '<button class="btn small" data-off="'+k+'" style="width:100%;margin-top:8px">'+(st.mode==='player'?'انتقل للنادي ده':'اقبل التدريب')+'</button>';
