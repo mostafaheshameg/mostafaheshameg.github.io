@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1940">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e2001">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1940">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e2001">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1038,7 +1038,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1940"></script>
+<script src="search.js?v=20261214e2001"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -4071,9 +4071,18 @@ grid.addEventListener('click', e => {
    request, no account, and nothing leaves the phone. The cards are the grid's own card, so a
    heart and a share work exactly as they do in the grid (Main 16:30). */
 const SKEY_SEEN = 'lq-seen-v1';
+/* every card asks whether it has been opened: reading and parsing the store forty times a render
+   was pure overhead, so the list is read once and kept for a moment */
+let SEEN_CACHE = null, SEEN_TS = 0;
 function seenIds(){
-  try { const a = JSON.parse(localStorage.getItem(SKEY_SEEN) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; }
-  catch (e) { return []; }
+  const now = Date.now();
+  if (SEEN_CACHE && now - SEEN_TS < 1000) return SEEN_CACHE;
+  try {
+    const a = JSON.parse(localStorage.getItem(SKEY_SEEN) || '[]');
+    SEEN_CACHE = Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+  } catch (e) { SEEN_CACHE = []; }
+  SEEN_TS = now;
+  return SEEN_CACHE;
 }
 function seenPush(id){
   try {
@@ -4081,6 +4090,7 @@ function seenPush(id){
     const a = seenIds().filter(x => x !== id);
     a.unshift(String(id));
     localStorage.setItem(SKEY_SEEN, JSON.stringify(a.slice(0, 8)));
+    SEEN_CACHE = null; SEEN_TS = 0;
   } catch (e) {}
 }
 function seenHas(id){
@@ -4767,7 +4777,8 @@ let PROMO = Object.create(null), promoAsked = 0;
 let LOW = Object.create(null), LOWDAYS = 0, LOWTEXT = '', lowAsked = 0;
 function lowText(days){
   if (days >= 30) return 'أقل سعر في 30 يوم';
-  if (days >= 2) return 'أقل سعر في آخر ' + ar(days) + ' يوم';
+  if (days === 2) return 'أقل سعر في آخر يومين';
+  if (days >= 2) return 'أقل سعر في آخر ' + ar(days) + ' أيام';
   return 'أقل سعر سجّلناه';
 }
 function loadLow(){
@@ -5320,7 +5331,7 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@8ea3c4b07c/apps/laqta/chunks/';
+const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@49316663fb/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -5328,7 +5339,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1940"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e2001"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
