@@ -47,20 +47,23 @@ def off_of(r):
 
 
 def usable(r):
-    return off_of(r) > 0 and 100 <= r['p'] <= 5000
+    return off_of(r) > 0
 
 
-cand = sorted([r for r in rows if usable(r)], key=lambda r: -(r['o'] - r['p']))
-seen, seen_t, picked = set(), set(), []
-for r in cand:
-    tkey = ' '.join((r.get('t') or '').lower().split())[:60]
-    if r.get('s') in seen or tkey in seen_t:
-        continue
-    seen.add(r.get('s'))
-    seen_t.add(tkey)
-    picked.append(r)
-    if len(picked) >= N:
-        break
+def grid_key(r):
+    """The grid's own default order (search.js `jt`, no sort chosen): amazon last, then the
+    biggest discount first, ties left in catalogue order. first40 has to use this exact order,
+    because the reader watched four cards they could see get replaced by four different ones
+    once the catalogue landed (Main 15:37)."""
+    amz = 1 if String_is_amazon(r) else 0
+    return (amz, -off_of(r))
+
+
+def String_is_amazon(r):
+    return str(r.get('s') or '') == 'amazon'
+
+
+picked = sorted([r for r in rows if usable(r)], key=grid_key)[:N]
 
 def small(url):
     """The same picture at 200 px, where the host can do it without a second request.
