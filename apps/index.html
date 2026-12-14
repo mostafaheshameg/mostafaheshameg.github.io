@@ -121,6 +121,7 @@ a.app-link .pg{grid-area:pg;justify-self:start;align-self:start;margin-top:2px}
 <div class="nores" id="nores">مفيش تطبيق بالاسم ده. جرّب كلمة تانية أو اختار تصنيف من فوق.</div>
 
 
+    <div class="app"><a class="app-link" href="career/"><div class="ico"><img alt="" src="career/icon.svg"></div><div class="meta"><div class="name">أنت اللاعب</div><div class="desc">مسيرة كورة: ابدأ لاعب في نادي صغير أو مدرب لفريقك، مواسم وانتقالات وجدول دوري. شغالة من غير نت.</div></div><span class="tag">جديد</span></a></div>
     <div class="app"><a class="app-link" href="kilo/"><div class="ico"><img alt="" src="kilo/icon.svg"></div><div class="meta"><div class="name">قارن الكيلو</div><div class="desc">عرضين بسعرين وأوزان مختلفة؟ التطبيق يحوّلهم لسعر الكيلو أو اللتر ويقولك مين أرخص بقد إيه. شغال من غير نت.</div></div><span class="tag">جديد</span></a></div>
     <div class="app"><a class="app-link" href="nobt/"><div class="ico"><img alt="" src="nobt/icon.svg"></div><div class="meta"><div class="name">نوبتجية</div><div class="desc">اكتب دورة الشيفت مرة واحدة والتطبيق يرسم الشهر كله: صباحي ومسائي وليلي وراحة بمواعيدها وعدّاد الأيام. شغال من غير نت.</div></div><span class="tag">جديد</span></a></div>
     <div class="app"><a class="app-link" href="sayyara/"><div class="ico"><img alt="" src="sayyara/icon.svg"></div><div class="meta"><div class="name">صيانة العربية</div><div class="desc">سجل صيانة عربيتك: الزيت والفلاتر والفرامل، واللي جاي على كام كيلومتر. شغال من غير نت.</div></div><span class="tag">جديد</span></a></div>
@@ -685,7 +686,7 @@ try{ MHAuth.init({ appId:"hub", getData:function(){ return {}; }, applyData:func
 
 <script>
 (function(){
-var CAT={'':'tools',fawateer:'money',aqsati:'money',duyun:'money',taqseet:'money',bayt:'money',qisma:'money',daftar:'money',araba:'money',gamaeya:'money',mouna:'money',sarkilo:'money',
+var CAT={'':'tools',career:'games',fawateer:'money',aqsati:'money',duyun:'money',taqseet:'money',bayt:'money',qisma:'money',daftar:'money',araba:'money',gamaeya:'money',mouna:'money',sarkilo:'money',
 sihha:'health',mayya:'health',
 adhan:'deen',zakat:'deen',qada:'deen',khatma:'deen','../quran':'deen',
 match:'games',ludo:'games',penalty:'games',domino:'games',fatteh:'games',tawaqqa:'games','../studio':'games',
@@ -718,6 +719,7 @@ english:'انجليزي انجلش كلمات نطق قاموس',
 kitabi:'كتاب كتب قراءة قرايه صفحات قرأت اقرأ مكتبة رواية',
 excel:'اكسل دوال جداول',
 daragat:'درجات نسبة امتحان مجموع',
+career:'كورة لاعب مدرب مسيرة انتقالات دوري نادي',
 match:'كورة ماتش',
 ludo:'لودو',
 penalty:'جزاء كورة',
@@ -727,7 +729,7 @@ tawaqqa:'توقعات كورة ماتش نقاط',
 '../studio':'العاب ستوديو',
 backup:'نسخة احتياطية باك اب حفظ نقل بيانات'
 };
-var RANK=['aqsati','duyun','taqseet','bayt','fawateer','tawaqqa','sarkilo','gamaeya','qisma','daftar','araba','mouna','wasselha','sihha','mayya','adhan','zakat','qada','khatma','../quran','waraqi','azima','match','ludo','penalty','domino','fatteh','english','kitabi','excel','daragat','numoo','../studio'];
+var RANK=['career','aqsati','duyun','taqseet','bayt','fawateer','tawaqqa','sarkilo','gamaeya','qisma','daftar','araba','mouna','wasselha','sihha','mayya','adhan','zakat','qada','khatma','../quran','waraqi','azima','match','ludo','penalty','domino','fatteh','english','kitabi','excel','daragat','numoo','../studio'];
 var list=document.getElementById('list');
 var cards=[].slice.call(document.querySelectorAll('.app'));
 function hrefOf(c){var a=c.querySelector('a[href]');if(!a)return '';return a.getAttribute('href').replace(/^\.\//,'').replace(/\/+$/,'');}
