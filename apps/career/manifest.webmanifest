@@ -1,0 +1,15 @@
+{
+  "name": "أنت اللاعب وأنت المدرب",
+  "short_name": "أنت اللاعب",
+  "description": "لعبة مسيرة كورة: ابدأ لاعب في نادي صغير واتدرج للأندية الكبيرة، أو ابدأ مدرب وقود فريقك للقب.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#081310",
+  "theme_color": "#0a1512",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
