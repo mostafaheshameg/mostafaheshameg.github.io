@@ -2847,11 +2847,6 @@
    "why": "pipeline reclass 2026-12-14"
   },
   {
-   "id": "noo634c642f",
-   "c": "other",
-   "why": "adult-only marker in the kids first page"
-  },
-  {
    "id": "noo20ccb5d0",
    "c": "kids",
    "why": "pipeline reclass 2026-12-14"
@@ -3168,8 +3163,8 @@
   },
   {
    "id": "shb51e4cee",
-   "c": "other",
-   "why": "adult-only marker in the kids first page"
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sha74cfc51",
@@ -21539,737 +21534,737 @@
   {
    "id": "sha1e4ebd3",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh6daab4b4",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shdcf702f0",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sha58ed7d4",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh3947023a",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh4fb48a21",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shc1e7c7ae",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh753c690c",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh89064203",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sh06c14207",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shb6b94116",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh0c0284a1",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shc0547a6c",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh563789d4",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh88f562ac",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh10d44218",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh41ea0b21",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh76a9faa0",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shb88ffd39",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh6cd3d850",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shc0dede4a",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shff1a51dc",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shc1e49949",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh37c1f331",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh9e58b1e6",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh7ae702b8",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh50cb0e23",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh245d57b5",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shd872b5a3",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shc69e9922",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sha8614126",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shc31b6ea2",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shbd074d93",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh60206aca",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh23c85ea2",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh67915fd8",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh14f996b3",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh94b90939",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh59d0e69c",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shdf5d12df",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shd610eb09",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shaf2580e9",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shd76ed5e9",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh4117ef5c",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh6a1a8137",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh8f91de42",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "she3a4e097",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shf0697d0f",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "she12d91de",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh495f4d11",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh273cd3b7",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh66528aa8",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh84463c63",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh52bba4f6",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shf7ad2188",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh5b686754",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "she0c87c87",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh8029b48f",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh73c08e2e",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shf41ee9f2",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh1b57558f",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh67808e8e",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh77e16727",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh2fff98d8",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh9f1eae71",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh976e6eb4",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh740a667a",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh5a6a8833",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "she1fbfc5c",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh6baa7889",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shb99d09d2",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh833e11ab",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh69d9441a",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh9ab1a16e",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh84217200",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh3b0313f4",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh8e3a393b",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh1b8b5cdf",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh9fd57b21",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shbefd05cb",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh12044a38",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shd357a012",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sha7bce126",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shfd1cf8f1",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh95f0a6f2",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh08ca1153",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shaa2a5d28",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "wud1856710",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "glo2d0e0175",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh324094e8",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh4e22a756",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh1e4f9d87",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "ra629ff2b",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "jf9eeb62b",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shde07d6e6",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh1f478e9b",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh491c01ea",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh8b8f3cca",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh7c9c99c6",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "h0a1f4cb8",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shacb0ed9d",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh073b5d5b",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shfeeee98d",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh6c01b023",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shf30cab46",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh27b6f3e3",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh6bcc03ab",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh3c691db6",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh11cd4f0d",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh40aa4b1b",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh70836e21",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "j72f9ebd7",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "j6ff06912",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "j1d55a6d0",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "r1eafe5b0",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "rc37fe11b",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "r11567b3a",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "r0186c385",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "rb5df905c",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "sh6d4f4150",
    "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
    "id": "shfe0e5e2b",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "h62d49d03",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sb3ec1225",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sfc5ca8dd",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "s2f92ff12",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sdec1357d",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "e372f7050",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "e4eeb7d01",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "e23cccfe9",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "ea16a84e4",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "ea126cc6f",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "ec125d76c",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "edee8045c",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sc98a7950",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sdd9e550b",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "se6dc3904",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "s0f12f8e0",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "s95516647",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "s5a191f1e",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "s380c22a2",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sb96f611f",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "se8c17739",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sab9d0465",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "s3f6c3b1f",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "scb29417b",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "s4cb4eea5",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "s97f3dd09",
-   "c": "kids",
-   "why": "Main 11:27 lego/switch/nintendo toys (electrical+network switches excluded)"
+   "c": "phones",
+   "why": "Main 11:56 console + console games are electronics"
   },
   {
    "id": "sh2daa6bb9",
@@ -23237,19 +23232,199 @@
    "why": "Main 11:27 gaming peripherals (chairs/desks/water coolers excluded)"
   },
   {
-   "id": "shccf3edf1",
-   "c": "other",
-   "why": "adult-only marker in the kids first page"
+   "id": "she458adb7",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
-   "id": "shdd5ba3a7",
-   "c": "other",
-   "why": "adult-only marker in the kids first page"
+   "id": "sh5167d7e8",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   },
   {
-   "id": "sh40f312d6",
-   "c": "other",
-   "why": "adult-only marker in the kids first page"
+   "id": "sh8a3cd646",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shc7e938b0",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh56a5b0a6",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh58563f40",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh6c4dbc0f",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh6eec5167",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh6f4ac916",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh845b5d20",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh85c6967a",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh92d3f2f7",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sha3238378",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shac4c4c55",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shb58e10d3",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shc74042c2",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shf7c032e1",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh0f2c3617",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh0fac2dfb",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh1aec10d6",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh38818c08",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh4c50e7a8",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "she04d66cb",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh658439ca",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh775daa77",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh8038c45c",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh63451f95",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shc967c1e9",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh9b2314da",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shba101422",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh38cb6b6f",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh5516f085",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh6149f171",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sha154f66b",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shdaaf6984",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh749f0c94",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "sh843cd9af",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shae3cc6b6",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
+  },
+  {
+   "id": "shd62bfdd7",
+   "c": "kids",
+   "why": "Main 11:54 building toy, 18+ is not an adult marker"
   }
  ]
 }

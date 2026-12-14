@@ -713,8 +713,12 @@ const KID_ADULT = /(رجالي|رجالى|نسائي|نسائى|حريمي|حر�
     if (kidTitles.length < 100) abort('أطفال — القسم رجّع ' + kidTitles.length + ' عنوان بس (المطلوب 100)');
     if (kidBad.length) abort('أطفال — ' + kidBad.length + ' من ' + kidTitles.length + ' منتج مش بتاع أطفال: «' + kidBad[0] + '»');
     /* an explicit adult marker never belongs in the children's section, whatever the shop is */
+    /* Main 11:54: «kids & adults» and «Age 18 Month» are not adult markers, and a LEGO/Technic/Icons/
+       Botanicals set marked 18+ is a building toy with no hobby section to live in — it stays in أطفال. */
     const KID_ADULT_ONLY = /(\badults?\b|for\s+adults?|ages?\s*1[89]|18\s*\+|للبالغين|للبالغ|للكبار)/i;
-    const kidAdult = kidTitles.filter((t) => KID_ADULT_ONLY.test(t));
+    const KID_ADULT_STRIP = /(kids?\s*(&|and|\/|,)\s*adults?|adults?\s*(&|and)\s*kids?|age\s*18\s*month|للصغار\s*والكبار|للكبار\s*والصغار)/ig;
+    const KID_BUILDING_TOY = /(lego|technic|icons|botanicals)/i;
+    const kidAdult = kidTitles.filter((t) => !KID_BUILDING_TOY.test(t) && KID_ADULT_ONLY.test(t.replace(KID_ADULT_STRIP, ' ')));
     if (kidAdult.length) abort('أطفال — ' + kidAdult.length + ' منتج فيه إشارة بالغين: «' + kidAdult[0] + '»');
     console.log('  أطفال: ' + kidTitles.length + ' عنوان اتقروا · ' + kidBad.length + ' غريب');
 
