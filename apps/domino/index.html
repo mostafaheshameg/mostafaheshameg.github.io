@@ -832,7 +832,16 @@ function startDaily(){var k=dkey(),st=seeded("dom-"+k,function(){return DM.creat
  G={mode:"local",st:st,me:0,names:names(2,false),lvl:"med",screen:"game",msg:"تحدي النهارده: نفس القطع لكل اللاعبين",timer:null,counted:false,daily:k};S.lvl="med";try{history.pushState({mhg:1},"");}catch(e){}saveMatch();tick();drawGame();}
 document.documentElement.classList.toggle("gran",!!S.gran);
 function startLocal(){try{S.cfg={n:cfg.n,teams:!!cfg.teams,lvl:cfg.lvl,short:!!cfg.short,long:!!cfg.long};save();}catch(e){}var st=DM.create(cfg.n,cfg.teams);if(cfg.short)st.target=Math.round(st.target/2);else if(cfg.long&&cfg.n===2&&!cfg.teams)st.target=151;G={mode:"local",st:st,me:0,names:names(cfg.n,cfg.teams),lvl:cfg.lvl,screen:"game",msg:"",timer:null,counted:false,prac:cfg.prac?1:0,blitz:cfg.blitz?1:0};S.lvl=cfg.lvl;try{history.pushState({mhg:1},"");}catch(e){}saveMatch();if(!S.hint){S.hint=1;save();if(!(S.played>0))setTimeout(function(){tut(0);},300);}tick();drawGame();setTimeout(predAsk,400);}
-function startFamily(){var n=cfg.n,nm=[],i;for(i=0;i<n;i++){var d="لاعب "+(i+1),v=null;try{v=prompt("اسم اللاعب "+(i+1),d);}catch(e){}v=(v||"").replace(/^\s+|\s+$/g,"").slice(0,12);nm.push(v||d);}
+/* شاشة أسماء اللاعبين جوه اللعبة. كانت prompt بتاع المتصفح، وده أول حاجة اللاعب بيشوفها
+   فبتقول «موقع قديم» (Main 23:02). نفس تصميم باقي الشاشات: خانات اسم + «ابدأ». */
+function startFamily(){var n=cfg.n,rows="",i;
+ for(i=0;i<n;i++){rows+='<input class="in pname" id="pn'+i+'" type="text" maxlength="12" autocomplete="off" placeholder="لاعب '+(i+1)+'" value="لاعب '+(i+1)+'" style="margin-bottom:8px;text-align:right">';}
+ $("#app").innerHTML='<div class="wrap">'+head("لعبة العيلة","home")+
+  '<div class="card"><h3>أسماء اللاعبين</h3><div class="sub" style="margin:0 0 10px">'+n+' لاعبين على نفس الموبايل، من غير نت. الموبايل بيلف بينكم والقطع بتتخبّى بين كل دور.</div>'+rows+'</div>'+
+  '<div class="ststart"><button class="btn" data-act="famstart">ابدأ</button></div>'+foot()+'</div>';
+ var f=document.getElementById("pn0");if(f)setTimeout(function(){try{f.focus();f.select();}catch(e){}},150);}
+function famStart(){var n=cfg.n,nm=[],i;
+ for(i=0;i<n;i++){var el=document.getElementById("pn"+i);var v=((el&&el.value)||"").replace(/^\s+|\s+$/g,"").slice(0,12);nm.push(v||("لاعب "+(i+1)));}
  var st=DM.create(n,cfg.teams);if(cfg.short)st.target=Math.round(st.target/2);G={mode:"local",pp:1,st:st,me:st.turn,names:nm,lvl:cfg.lvl,screen:"game",msg:"لعبة العيلة: عدّوا الموبايل بينكم",timer:null,counted:false};try{history.pushState({mhg:1},"");}catch(e){}drawGame();}
 function ppCurtain(){var o=$("#ppov");if(!G||!G.pp||!G.st||G.st.phase!=="play"){if(o)o.remove();return;}var st=G.st,key=st.round+":"+st.turn;if(G.ppK===key){if(o)o.remove();return;}
  if(!o){o=document.createElement("div");o.id="ppov";o.className="ov";o.style.background="#0b1d14";o.style.zIndex=99;document.body.appendChild(o);}
@@ -1250,6 +1259,7 @@ document.addEventListener("click",function(e){if(window.__dd&&Date.now()-window.
  else if(a==="sameRoom"){cfg.same=!cfg.same;roomMenu();}
  else if(a==="react")reactPicker();
  else if(a==="family"){startFamily();}
+ else if(a==="famstart"){famStart();}
  else if(a==="ppok"){if(G&&G.pp){G.ppK=G.st.round+":"+G.st.turn;ppCurtain();}}
  else if(a==="gran"){S.gran=S.gran?0:1;save();document.documentElement.classList.toggle("gran",!!S.gran);toast(S.gran?"وضع الجد شغّال: قطع أكبر، لعب أهدى، بدون أصوات":"وضع الجد اتقفل");home();}
  else if(a==="tts"){S.tts=S.tts?0:1;save();if(S.tts){ttsSay("dbl");toast("الصوت ده صوت تليفونك، مش تسجيل. ممكن يبان آلي.");}home();}
