@@ -12,3 +12,9 @@
 `.githooks/pre-push` بيشغّل `node tools/ui-gate.mjs --local .` قبل أي push، وأي exit 1 يرفض الرفع.
 لتفعيله على أي نسخة من الريبو: `git config core.hooksPath .githooks`
 للتجاوز في حالة استثنائية فقط: `git push --no-verify`
+
+## بناء الفهرس — أين تُقرأ الأقسام
+- `build_search.js` بيقرا `cat_fix.json` (قواعد على العنوان، أول تطابق بيفوز) وبعدها `id_cat.json`.
+- **`id_cat.json` آخر كلمة في البناء**: بيُقرا بعد كل القواعد التخمينية (`contentFirst`, `kidsStrict`, `sports strict`) لأن دول تخمين من الاسم، والملف ده قرار على الصف نفسه. شيله = ٤٬٢٥٥ صف بيرجعوا لأقسام غلط (٢٬١٩٦ لعبة رجعوا «أخرى»، ١٧٤٢ هاردوير رجعوا أزياء).
+- ترتيب الدورة: `apply_cfix` (لو في ملف قسم جديد) → `pack_chunks`/`pack_dsc` → `node tools/build_search.js --write` → `apps/laqta/tools/build_search_v2.py` → `python3 tools/unify_cats.py --apply` (لازم MATCH True) → `publish.sh`.
+- `apply_cfix.py` بياخد `[{id,c}]` أو `{rows:[{id,c}]}`. ملفات الـpipeline بتيجي `{id,from,to}` فحوّل `to` → `c` قبل التطبيق.

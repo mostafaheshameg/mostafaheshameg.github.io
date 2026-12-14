@@ -18,6 +18,8 @@ function inputsPrint(){
   /* the rule file is an input too: a new cat_fix rule must rebuild even when no feed moved, or a
      rule written at 20:10 ships nothing until something else changes */
   try { parts.push('rules:' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(__dirname,'cat_fix.json'))).digest('hex').slice(0, 12)); } catch (e) {}
+  /* the id file is an input too, for the same reason */
+  try { parts.push('idcat:' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(__dirname,'id_cat.json'))).digest('hex').slice(0, 12)); } catch (e) {}
   for (const f of fs.readdirSync(UP).sort()) {
     if (!/^(c-[a-z0-9-]+\.json|.*\.json\.br)$/.test(f)) continue;
     try { const st = fs.statSync(UP + '/' + f); parts.push(f + ':' + st.size + ':' + Math.round(st.mtimeMs)); } catch (e) {}
@@ -100,7 +102,13 @@ try{ CATFIX=(JSON.parse(fs.readFileSync(path.join(__dirname,'cat_fix.json'),'utf
 /* a rule can name the shops it holds for (s) and the sections it is allowed to move a row out of
    (from): a bookshop's books sit in auto because the source reads «العربية» as a car, while the
    same shop's real accessories must keep their own section */
-function catFix(r){ if(!r||!r.t)return r; const t=String(r.t), st=String(r.s||''), cur=String(r.c||'');
+/* a row the pipeline has looked at beats every title rule: the rule file guesses from a name,
+   the id file is a decision about that product. It is read here so a rebuild cannot undo it
+   (the 2026-12-14 reclass of 4,099 rows was thrown away by the title rules until it was). */
+let IDCAT=new Map();
+try{ const j=JSON.parse(fs.readFileSync(path.join(__dirname,'id_cat.json'),'utf8')); for(const r of (Array.isArray(j)?j:(j.rows||[]))){ if(r&&r.id&&r.c) IDCAT.set(r.id,r.c); } }catch(e){ IDCAT=new Map(); }
+function catFix(r){ if(!r)return r; const forced=IDCAT.get(r.id); if(forced){ r.c=forced; return r; }
+  if(!r.t)return r; const t=String(r.t), st=String(r.s||''), cur=String(r.c||'');
   for(const x of CATFIX){ if(x.s&&x.s.indexOf(st)<0)continue; if(x.from&&x.from.indexOf(cur)<0)continue;
     if(x.re.test(t)){ r.c=x.c; return r; } } return r; }
 /* no adult products in this catalogue at all, in any section. This is an offers app that
@@ -387,6 +395,21 @@ const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|
     d.c = CLOTH.test(t) ? 'fashion' : 'other'; moved++;
   }
   console.log('sports strict: kept '+kept+' · moved out '+moved);
+})();
+/* the id file is the last word. The heuristics above are name-level guesses and they moved a
+   verified toy back to «أخرى» (the kids rule wants the word «طفل» in the title, and a LEGO box
+   does not carry it), which is how 2,196 of 2,237 rows the pipeline had already checked never
+   reached أطفال. A decision about the row beats a guess about its name, so this runs last. */
+(function idCatLast(){ let n=0; for(const d of deals){ const f=IDCAT.get(d.id); if(f && String(d.c||'')!==f){ d.c=f; n++; } }
+  /* Main 08:26: a screen, a keyboard or a cable is not a child's product, however the shop filed
+     it. One rule over the whole section, not a row-by-row edit. A toy that happens to be called
+     «كاميرا أطفال» or «تابلت تعليمي» stays: the toy word outranks the device word. */
+  const DEVV=/(شاشه|شاشة|مونيتور|monitor|لابتوب|لاب\s*توب|laptop|كيبورد|keyboard|ماوس|mouse|تلفزيون|تلفاز|\btv\b|كابل|cable|hdmi|راوتر|router|كاميرا|camera|هارد|hard\s*disk|\bssd\b|بروسيسور|processor|\bram\b)/i;
+  const TOYK=/(لعبه|لعبة|تعليمي|educational|\btoy\b)/i;
+  let dev=0;
+  for(const d of deals){ if(String(d.c||'')!=='kids') continue; const t=String(d.t||'');
+    if(TOYK.test(t)) continue; if(DEVV.test(t)){ d.c='phones'; dev++; } }
+  if(n||dev) console.log('id_cat applied after the heuristics: '+n+' rows · kids devices to phones: '+dev);
 })();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
 const slotIds=[],slotStore=[],slotMap=new Map();
