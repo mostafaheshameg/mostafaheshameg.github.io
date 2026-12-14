@@ -23,6 +23,10 @@ POOL = 400                  # candidates kept per section before the final pick
 
 man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
 cats = [(c['id'], c.get('n') or c['id']) for c in man.get('cats') or []]
+# «أرخص المنزل» reads badly on the /best/ pages: the section is «المنزل», the pages are about
+# things for it. Main 21:50 renamed the section; keep these pages in their own words.
+BEST_NAME = {'home': 'حاجات البيت'}
+cats = [(cid, BEST_NAME.get(cid, cn)) for cid, cn in cats]
 store_name = {s['id']: (s.get('sn') or s.get('n') or s['id']) for s in man.get('stores') or []}
 stamp = (man.get('updated') or '')[:10] or datetime.now().strftime('%Y-%m-%d')
 year = stamp[:4]
