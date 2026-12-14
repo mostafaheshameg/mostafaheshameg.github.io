@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1928">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1940">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1928">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1940">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -503,6 +503,7 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 .crow .cs{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink-2);margin-top:2px}
 .crow .cmp{display:block;font-size:9.5px;font-weight:700;color:var(--ok);margin-top:2px}
 .crow .ph.noimg::after{content:"";position:absolute;inset:0;background:no-repeat center/58% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A93A3' stroke-width='1.6'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 16l5-5 4 4 3-3 6 6'/%3E%3C/svg%3E")}
+.badge.seen{background:#334155;color:#fff;inset-inline-start:auto;inset-inline-end:auto;inset-inline-end:8px;top:auto;bottom:8px;opacity:.92}
 .wrongprice{display:block;width:100%;box-sizing:border-box;margin:12px 0 6px;padding:11px 14px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:600 13px 'Cairo',system-ui;cursor:pointer}
 .wrongprice:active{transform:scale(.99)}
 /* «جديد في لقطة»: عدّاد فوق اللستة وكل تحسين برقم وتاريخ */
@@ -671,6 +672,11 @@ document.documentElement.classList.add('lq-boot');</script>
                  '<svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>' +
                '</span>' +
                (it.pct ? '<span class="badge">' + it.pct + '٪</span>' : '') +
+      /* the lowest price we have recorded for this row, from hist/low.json — the same badge the
+         grid draws, so the first screen and the grid never disagree (Main 13:16) */
+      (LOW[it.id] && LOWTEXT ? '<span class="badge3">' + LOWTEXT + '</span>' : '') +
+      /* a card the reader has already opened, from the local list only */
+      (seenHas(it.id) ? '<span class="badge seen">شوفته</span>' : '') +
                (it.img ? '<img src="' + esc(wpOrigin(it.img)) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '"' + (i < 3 ? ' fetchpriority="high"' : '') + ' decoding="async" width="200" height="200">' : '') +
              '</div>' +
              '<div class="cbody"><div class="ctitle">' + esc(it.t) + '</div>' +
@@ -1032,7 +1038,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1928"></script>
+<script src="search.js?v=20261214e1940"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -3113,6 +3119,7 @@ function cardHTML(it){
       (off && !hideBadge ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
       (PROMO[it.id] ? '<span class="badge2">خصم إضافي</span>' : '') +
       (LOW[it.id] && LOWTEXT ? '<span class="badge3">' + LOWTEXT + '</span>' : '') +
+      (seenHas(it.id) ? '<span class="badge seen">شوفته</span>' : '') +
       (it.img ? imgHTML(it.img, {w:400, sizes:'170px', eager: (EAGER_LEFT-- > 0), onerr:'imgFail(this)'}) : '') +
     '</div>' +
     '<div class="cbody">' +
@@ -4076,6 +4083,9 @@ function seenPush(id){
     localStorage.setItem(SKEY_SEEN, JSON.stringify(a.slice(0, 8)));
   } catch (e) {}
 }
+function seenHas(id){
+  try { return seenIds().indexOf(String(id)) > -1; } catch (e) { return false; }
+}
 function renderSeen(){
   const box = document.getElementById('seen'), g = document.getElementById('seengrid');
   if (!box || !g) return;
@@ -4118,6 +4128,10 @@ document.getElementById('accgrid').addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b) return;
   openProduct(b.dataset.id);
 });
+/* the lowest-price record is 17 KB and it is what the «أقل سعر» badge is read from: it used to
+   load only when a sheet opened, so the grid could not say it. After the first screen has
+   landed, never before (Main 13:16). */
+try { setTimeout(() => { try { loadLow(); } catch (e) {} }, 2000); } catch (e) {}
 document.getElementById('meta').innerHTML =
   '<b>' + money(TOTAL) + '</b> عرض · <b>' + money(DATA.storeCount || 0) + '</b> متجر في الكتالوج · آخر تحديث ' + dateAr(DATA.updated);
 document.getElementById('footupd').textContent = dateAr(DATA.updated);
@@ -4587,8 +4601,9 @@ function closeProduct(){
   cta.classList.remove('show');
   document.body.style.overflow = '';
   /* the row of recently opened products is behind this button: the reader came back to the home
-     screen and the product they just looked at belongs at the front of it (Main 18:38) */
-  try { renderSeen(); } catch (e) {}
+     screen and the product they just looked at belongs at the front of it, with the «شوفته» mark
+     on its own card (Main 18:38, 18:50) */
+  try { renderSeen(); render(); } catch (e) {}
 }
 document.getElementById('pback').addEventListener('click', closeProduct);
 /* a deploy can land while the tab is open. say it once per version, never mid-scroll and
@@ -4762,6 +4777,7 @@ function loadLow(){
     for (const id of d.ids) LOW[id] = 1;
     LOWDAYS = +d.days || 0;
     LOWTEXT = lowText(LOWDAYS);
+    window.__low = { n: Object.keys(LOW).length, text: LOWTEXT, sample: Object.keys(LOW).slice(0,3) };
     try { render(); renderCheap(); } catch (e) {}
   }).catch(() => {});
 }
@@ -5312,7 +5328,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1928"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1940"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
