@@ -658,7 +658,7 @@ async function imgCheck(cdp) {
         await cdp.send('Runtime.enable', {}, sessionId);
         await cdp.send('Page.enable', {}, sessionId);
         await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?cat=fashion' }, sessionId);
-        await sleep(14000);
+        await sleep(12000);
         const r = await cdp.send('Runtime.evaluate', { expression: "(()=>[...document.querySelectorAll('#accgrid .ctitle')].slice(0,50).map(e=>e.textContent.trim()))()", returnByValue: true }, sessionId);
         const shelf = (r.result && r.result.value) || [];
         try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
@@ -840,10 +840,10 @@ async function sectionSwitchCheck(cdp) {
   if (zeroChip && zeroChip.op >= 1) abort('شرايح الأقسام — شريحة صفر مش مبهتة: «' + zeroChip.t + '»');
   console.log('  شرايح البحث: ' + claimed.map((c) => c.t).slice(0, 4).join(' · '));
   await click('/أزياء/');
-  await sleep(7000);
+  await sleep(5500);
   const empty = await read();
   await click('/إلكترونيات/');
-  await sleep(8000);
+  await sleep(6500);
   const back = await read();
   try { await cdp.send('Target.closeTarget', { targetId }); } catch (e) {}
   return { first, empty, back };

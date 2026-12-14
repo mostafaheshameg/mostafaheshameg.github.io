@@ -1142,7 +1142,10 @@ function ShQ(q, mode, store) {
      tables and 10 "افراد"), and an empty page is the worst answer we can give. Only when the
      page really came out empty, and only with no price filter to preserve, drop the word whose
      removal leaves the most results and answer with those, marked as near results. */
-  if (!out.length && !Sh.strictTry && !p.min && !p.max && !p.t && groups.length > 1) {
+  /* fewer than ten matches for a two-word query is a dead end for the reader: the words meet in
+     three titles while the section holds hundreds. The exact matches stay on top and the nearest
+     ones follow, and the line says «نتايج قريبة» so nobody reads them as exact. */
+  if (out.length < 10 && !Sh.strictTry && !p.min && !p.max && !p.t && groups.length > 1) {
     var sbestN = 0, sdrop = [], sk2, sk3, sk4, sgg, smm, sn;
     for (sk2 = 0; sk2 < groups.length; sk2++) {
       sgg = groups.slice(0, sk2).concat(groups.slice(sk2 + 1));
@@ -1172,9 +1175,18 @@ function ShQ(q, mode, store) {
       }
       Sh.plan = plan;
       if (sub && sub.length) {
-        plan.n = sub.length; plan.total = sub.length; plan.near = 1; plan.widened = 0;
-        plan.note = 'مفيش نتايج مطابقة — دي أقرب نتايج';
-        out = sub;
+        if (!out.length) {
+          plan.n = sub.length; plan.total = sub.length; plan.near = 1; plan.widened = 0;
+          plan.note = 'مفيش نتايج مطابقة — دي أقرب نتايج';
+          out = sub;
+        } else {
+          var seen = {}, merged = [], mi, mk;
+          for (mi = 0; mi < out.length; mi++) { mk = out[mi]; if (!seen[mk]) { seen[mk] = 1; merged.push(mk); } }
+          for (mi = 0; mi < sub.length; mi++) { mk = sub[mi]; if (!seen[mk]) { seen[mk] = 1; merged.push(mk); } }
+          plan.n = merged.length; plan.total = merged.length; plan.near = 1; plan.widened = 0;
+          plan.note = '';
+          out = merged;
+        }
       }
     }
   }
