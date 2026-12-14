@@ -1371,6 +1371,9 @@ var LQ = {
   load: function(slots, cb, onTick){ try{ ShLoad(slots, cb, onTick); }catch(e){ cb(); } },
   loadDeep: function(slots, opts, cb){ try{ ShLoadDeep(slots, opts, cb); }catch(e){ try{cb&&cb()}catch(e2){} } },
   deal: function(slot){ var id=_t[slot]; return id===undefined?null:(h[id]||null); },
+  /* the offer the shop has taken down: the row is still in the catalogue and the card still
+     draws, but it says «العرض خلص» instead of pretending the price is live */
+  oos: function(id){ try { return !!(p && id && p[id]); } catch (e) { return false; } },
   /* the page links to a product by its id (?p=<id>), while deal() takes a row number: this is
      the one conversion the page needs. It can only answer for rows whose card page is already
      in memory, which is every card the page has drawn */
