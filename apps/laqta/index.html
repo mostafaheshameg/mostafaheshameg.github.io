@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1910">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1919">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1910">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1919">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1032,7 +1032,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1910"></script>
+<script src="search.js?v=20261214e1919"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1919,7 +1919,10 @@ function accFilter(list, q){
      other search: the brand is the filter, nothing narrows it a second time. */
   if (activeBrand) return srcAll;
   /* a sort is the order the reader asked for: it is not re-cut here */
-  if (sortSet || !DEVRE.test(nq) || ACCRE.test(nq)) return kept;
+  /* a brand query is a device query: «سامسونج» is not a device word, so the split never ran and
+     the accessories that came back with the brand variants landed on no shelf at all — the block
+     that says «والباقي إكسسوارات تحت» was left empty (Main 19:16) */
+  if (sortSet || (!DEVRE.test(nq) && !hasBrandTok) || ACCRE.test(nq)) return kept;
   /* accessories are ordered after the device, never dropped: dropping them answered «982»
      and then handed over 70 cards, because a device word sits in every cover and case title.
      The precision filter still holds — only the cards it removed as accessories come back,
@@ -3912,7 +3915,11 @@ function render(){
        while it still has pages to read, the section's size stays as context. */
     if (ACC_SPLIT) paintCountEl(gc, activeCat !== 'all'
       ? (drawnCards
-          ? ('معروض ' + ar(drawnCards) + ' جهاز في ' + (CATNAME[activeCat] || 'القسم') + catDenom())
+          /* the section's own size is context only while the walk can still reach it: once every
+             slot has been read, a number the reader cannot get to is a promise the button already
+             denied. The line then says what is drawn and where the rest went (Main 19:16). */
+          ? ('معروض ' + ar(drawnCards) + ' جهاز في ' + (CATNAME[activeCat] || 'القسم')
+              + (morePossible ? catDenom() : ((ACC_LIST && ACC_LIST.length) ? ' · والباقي إكسسوارات تحت' : '')))
           : ('مفيش نتايج في ' + (CATNAME[activeCat] || 'القسم') + ' · جرّب «الكل»'))
       : morePossible
         ? ('معروض ' + ar(drawnCards) + ' جهاز' + (engineTotal ? ' · القسم فيه ' + money(engineTotal) + ' عرض' : ''))
@@ -5295,7 +5302,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1910"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1919"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
