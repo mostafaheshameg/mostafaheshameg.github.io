@@ -1,3 +1,20 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>لقطة</title>
-<meta name="robots" content="noindex"><link rel="canonical" href="https://mostafaheshameg.github.io/apps/laqta/">
-<script>location.replace("https://mostafaheshameg.github.io/apps/laqta/")</script></head><body><p>بنوديك على لقطة… <a href="https://mostafaheshameg.github.io/apps/laqta/">اضغط هنا</a></p></body></html>
+<meta name="robots" content="noindex">
+<script>
+/* A shared link has to land on the thing it names, even when no static page exists for it.
+   GitHub Pages serves this file for any missing path, so /p/<id>/ for one of the 493,000
+   products without a generated page used to drop the reader on the home page and lose the id.
+   The path is matched strictly (9-character catalogue ids, known section slugs, store slugs)
+   and the id is passed through encodeURIComponent — never pasted into the URL as-is. */
+(function () {
+  var base = 'https://mostafaheshameg.github.io/apps/laqta/';
+  var p = location.pathname;
+  var m = p.match(/\/apps\/laqta\/p\/([A-Za-z0-9_-]{4,40})\/?$/);
+  if (m) { location.replace(base + '?p=' + encodeURIComponent(m[1])); return; }
+  m = p.match(/\/apps\/laqta\/(?:c|cat)\/([a-z]{2,12})\/?$/);
+  if (m) { location.replace(base + '?cat=' + encodeURIComponent(m[1])); return; }
+  m = p.match(/\/apps\/laqta\/(?:store|s)\/([A-Za-z0-9_-]{2,60})\/?$/);
+  if (m) { location.replace(base + '?store=' + encodeURIComponent(m[1])); return; }
+  location.replace(base);
+})();
+</script></head><body><p>بنوديك على لقطة… <a href="https://mostafaheshameg.github.io/apps/laqta/">اضغط هنا</a></p></body></html>
