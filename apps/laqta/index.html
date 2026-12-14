@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1201">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1216">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1201">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1216">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -274,6 +274,10 @@ a{color:inherit;text-decoration:none}
 .thumb .csave{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);display:grid;place-items:center;z-index:3;cursor:pointer}
 .thumb .csave svg{width:16px;height:16px;fill:none;stroke:#5b6562;stroke-width:1.8}
 .thumb .csave.on svg{fill:#e11d48;stroke:#e11d48}
+/* «شارك» على الكارت نفسه: الحفظ على الشمال فوق، الخصم الإضافي على اليمين فوق، وأرخص سعر تحت
+   على الشمال — فالمكان الفاضي الوحيد على الصورة هو اليمين تحت */
+.thumb .cshare{position:absolute;bottom:6px;inset-inline-end:6px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);display:grid;place-items:center;z-index:3;cursor:pointer}
+.thumb .cshare svg{width:15px;height:15px;fill:none;stroke:#5b6562;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* a stranger landing on the page could not tell what it does: one line, static, in the HTML from
    the first paint so it costs no shift */
 .howline{display:flex;gap:8px;align-items:center;margin:0 16px 10px;padding:9px 12px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-size:12px;color:var(--ink-3);line-height:1.6}
@@ -525,6 +529,8 @@ a{color:inherit;text-decoration:none}
   .newbtn{background:var(--surface);border-color:var(--line);color:var(--ink)}
   .thumb .csave{background:rgba(21,28,37,.88)}
   .thumb .csave svg{stroke:var(--ink-2)}
+  .thumb .cshare{background:rgba(21,28,37,.88)}
+  .thumb .cshare svg{stroke:var(--ink-2)}
   .howline svg{stroke:#63D6A3}
 }
 </style>
@@ -869,7 +875,7 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1201"></script>
+<script src="search.js?v=20261214e1216"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2710,14 +2716,29 @@ function confirmFresh(){
   const d = new Date(String(DATA.updated || ''));
   return !isNaN(d.getTime()) && (Date.now() - d.getTime()) < 48 * 3600 * 1000;
 }
+/* one offer, one link: the card's share button hands the phone's own share sheet the same
+   ?p=<id> URL the product sheet uses, with the price in the text so the message reads as an
+   offer and not a bare link (Main 11:58). No share sheet (desktop Chrome, some in-app
+   browsers) falls back to copying the link. */
+function shareOffer(it){
+  if (!it) return;
+  const u = 'https://mostafaheshameg.github.io/apps/laqta/?p=' + encodeURIComponent(it.id);
+  const txt = money(it.p) + ' ج.م' + (dealOff(it) ? ' بدل ' + money(it.o) + ' ج.م' : '') + ' — ' + (it.sn || '');
+  const title = (it.t || 'عرض') + ' — لقطة';
+  if (navigator.share) { try { navigator.share({ title: title, text: txt, url: u }).catch(function () {}); } catch (e) {} return; }
+  try { navigator.clipboard.writeText(u); noteLine('اتنسخ لينك العرض'); } catch (e) { noteLine(u); }
+}
 function cardHTML(it){
   const off = dealOff(it);
-  return '<button class="card" data-id="' + it.id + '">' +
+  return '<div class="card" role="button" tabindex="0" data-id="' + it.id + '">' +
     '<div class="thumb' + (it.img ? '' : ' noimg') + '" data-sn="' + (it.sn || '') + '">' +
       /* the heart sits on the picture, not inside the sheet: saving an offer used to mean opening
          it first, and the entry in the nav pointed at «#» */
       '<span class="csave' + (savedIds().has(it.id) ? ' on' : '') + '" role="button" tabindex="0" data-save-id="' + it.id + '" aria-label="حفظ العرض">' +
         '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7 3.1C19 15.6 12 20 12 20z"/></svg>' +
+      '</span>' +
+      '<span class="cshare" role="button" tabindex="0" data-share-id="' + it.id + '" aria-label="شارك العرض">' +
+        '<svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>' +
       '</span>' +
       (off && !hideBadge ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
       (PROMO[it.id] ? '<span class="badge2">خصم إضافي</span>' : '') +
@@ -2736,7 +2757,7 @@ function cardHTML(it){
       '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i><span class="stlink" data-store="' + (it.s || '') + '">' + it.sn + '</span></div>' +
 
     '</div>' +
-  '</button>';
+  '</div>';
 }
 /* ---- one card per real offer, using the catalogue's own duplicate map ----
    never by title: 88% of same-store/same-title/same-price rows are real
@@ -3613,7 +3634,14 @@ function openStoreFilter(id){
   const g = document.getElementById('grid');
   if (g && g.scrollIntoView) g.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
+grid.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const c = e.target.closest && e.target.closest('.card');
+  if (c && !e.target.closest('.csave') && !e.target.closest('.cshare')) { e.preventDefault(); openProduct(c.dataset.id); }
+});
 grid.addEventListener('click', e => {
+  const sh = e.target.closest('.cshare');
+  if (sh) { e.preventDefault(); e.stopPropagation(); shareOffer(itemById(sh.getAttribute('data-share-id'))); return; }
   const sv = e.target.closest('.csave');
   if (sv) {
     e.preventDefault(); e.stopPropagation();
@@ -3631,6 +3659,8 @@ grid.addEventListener('click', e => {
 
 document.getElementById('accmore').addEventListener('click', () => { accShown += 24; paintAccSec(); });
 document.getElementById('accgrid').addEventListener('click', e => {
+  const sh = e.target.closest('.cshare');
+  if (sh) { e.preventDefault(); e.stopPropagation(); shareOffer(itemById(sh.getAttribute('data-share-id'))); return; }
   const bc = e.target.closest('.bchip');
   if (bc) { e.preventDefault(); e.stopPropagation(); setBrand(bc.getAttribute('data-brand') === activeBrand ? null : bc.getAttribute('data-brand')); return; }
   const b = e.target.closest('.card'); if (!b) return;
@@ -4785,7 +4815,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1201"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1216"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
