@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1313">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1331">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1313">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1331">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -602,6 +602,53 @@ a{color:inherit;text-decoration:none}
 <div class="plannote" id="plannote" hidden></div>
 <div class="newday" id="newday"><button type="button" class="pill" id="newdaybtn" aria-pressed="false">جديد النهاردة</button></div>
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
+<script>
+/* ---- first screen, before the catalogue ----
+   On a 384 kbps line the grid used to wait on manifest-lite + cheap.json + the row table and the
+   first four cards landed at 9.7 s (Main 13:17). This file is 10 KB of finished cards, asked for
+   the moment the grid exists — before the big script below has even parsed — so the reader sees
+   real offers while the catalogue is still coming. render() replaces them with the live grid. */
+(function () {
+  var g = document.getElementById('grid');
+  if (!g || !window.fetch) return;
+  var t0 = (window.performance && performance.now) ? performance.now() : 0;
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function money(n) {
+    if (typeof n !== 'number' || !isFinite(n)) return '—';
+    var v = Math.round(n * 100) / 100, parts = String(v).split('.');
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (parts[1] ? '.' + parts[1] : '');
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  fetch('first40.json?v=' + (window.LQ_BUILD || '20261214'), { cache: 'default' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      var items = (d && d.items) || [];
+      if (!items.length || !g) return;
+      /* the catalogue got there first: its grid is the real one */
+      if (g.querySelector('.card[data-id]')) return;
+      var h = '';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        h += '<div class="card lqfirst" data-id="' + esc(it.id) + '">' +
+             '<div class="thumb' + (it.img ? '' : ' noimg') + '">' +
+               (it.pct ? '<span class="badge">' + it.pct + '٪</span>' : '') +
+               (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="eager" decoding="async">' : '') +
+             '</div>' +
+             '<div class="cbody"><div class="ctitle">' + esc(it.t) + '</div>' +
+               '<div class="prow"><div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
+               (it.o > it.p ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
+               '</div>' +
+               '<div class="storeline"><i class="sdot" style="background:' + esc(it.sc || '#999') + '"></i>' +
+               '<span class="stlink" data-store="' + esc(it.s) + '">' + esc(it.sn) + '</span></div>' +
+             '</div></div>';
+      }
+      g.innerHTML = h;
+      window.__LQFIRST = 1;
+      window.__LQFIRSTMS = Math.round(((window.performance && performance.now) ? performance.now() : 0) - t0);
+    })
+    .catch(function () {});
+})();
+</script>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
     <!-- accessories are a second shelf, not part of the answer: inside the grid they made
@@ -879,7 +926,7 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1313"></script>
+<script src="search.js?v=20261214e1331"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -3331,7 +3378,9 @@ function render(){
   const vis = BOOT_SHOWN ? BOOT_SHOWN : list.slice(0, shown);
   grid.innerHTML = cardsHTML(vis);
   /* the counter counts what is on the screen: a card the renderer drops is not "معروض" */
-  drawnCards = grid.querySelectorAll('.card:not(.sk)').length;
+  /* the first screen's cards are not the answer: counting them made «عرض المزيد» think forty
+     results were already drawn and refuse to load any (gate: «ايفون مازادش ولا كارت») */
+  drawnCards = grid.querySelectorAll('.card:not(.sk):not(.lqfirst)').length;
   paintAccSec();
   const mw = document.getElementById('morewrap');
   /* the page holds only the slots it has loaded so far, so "more" has to compare the
@@ -3384,7 +3433,7 @@ function render(){
     /* eight waiting cells under «معروض 0 نتيجة» are a screen that lies: with a section chosen and
        nothing in it yet, say what is happening and leave the boxes out */
     const skOk = !(query && activeCat !== 'all' && !list.length);
-    if (skOk && !grid.querySelector('.card.sk')) grid.innerHTML = skelHTML(8);
+    if (skOk && !grid.querySelector('.card.sk') && !grid.querySelector('.card[data-id]')) grid.innerHTML = skelHTML(8);
     else if (!skOk && grid.querySelector('.card.sk')) grid.innerHTML = '';
   }
   else {
@@ -4846,7 +4895,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1313"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1331"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
