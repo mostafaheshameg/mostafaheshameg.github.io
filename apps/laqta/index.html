@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e2025">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e2033">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e2025">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e2033">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,12 +176,14 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
   font-size:12px;font-weight:700;color:#7b8698;text-align:center;padding:0 10px;
 }
 .badge{
-  position:absolute;top:8px;inset-inline-start:8px;
+  /* the discount keeps the top corner the eye looks for; the two state badges moved to the other
+     side so nothing sits over the share button (Main 20:27) */
+  position:absolute;top:8px;left:auto;right:8px;
   background:var(--deal);color:#fff;font-size:11px;font-weight:700;
   padding:3px 7px;border-radius:6px;line-height:1.35;letter-spacing:.2px;
 }
 .badge2{position:absolute;top:8px;inset-inline-end:8px;background:#0f766e;color:#fff;font-size:10px;font-weight:700;padding:3px 6px;border-radius:6px;line-height:1.35;white-space:nowrap}
-.badge3{position:absolute;inset-inline-start:6px;bottom:6px;background:#0d3b2e;color:#7ef0c0;border:1px solid #1f6b52;border-radius:8px;padding:2px 6px;font:700 10px system-ui;direction:rtl;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge3{position:absolute;left:8px;right:auto;top:8px;bottom:auto;background:#0d3b2e;color:#7ef0c0;border:1px solid #1f6b52;border-radius:8px;padding:2px 6px;font:700 10px system-ui;direction:rtl;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gbody{padding:14px 14px 90px;overflow:auto;height:calc(100% - 56px)}
 .grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--surface)}
 .grow b{font-size:13px}
@@ -291,7 +293,7 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 .thumb .csave.on svg{fill:#e11d48;stroke:#e11d48}
 /* «شارك» على الكارت نفسه: الحفظ على الشمال فوق، الخصم الإضافي على اليمين فوق، وأرخص سعر تحت
    على الشمال — فالمكان الفاضي الوحيد على الصورة هو اليمين تحت */
-.thumb .cshare{position:absolute;bottom:6px;inset-inline-end:6px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);display:grid;place-items:center;z-index:3;cursor:pointer}
+.thumb .cshare{position:absolute;bottom:6px;right:6px;left:auto;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);display:grid;place-items:center;z-index:3;cursor:pointer}
 .thumb .cshare svg{width:15px;height:15px;fill:none;stroke:#5b6562;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* a stranger landing on the page could not tell what it does: one line, static, in the HTML from
    the first paint so it costs no shift */
@@ -503,7 +505,10 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 .crow .cs{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink-2);margin-top:2px}
 .crow .cmp{display:block;font-size:9.5px;font-weight:700;color:var(--ok);margin-top:2px}
 .crow .ph.noimg::after{content:"";position:absolute;inset:0;background:no-repeat center/58% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A93A3' stroke-width='1.6'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 16l5-5 4 4 3-3 6 6'/%3E%3C/svg%3E")}
-.badge.seen{background:#334155;color:#fff;inset-inline-start:auto;inset-inline-end:auto;inset-inline-end:8px;top:auto;bottom:8px;opacity:.92}
+/* «شوفته» sits under «أقل سعر» on the same side; when the card is too narrow for both, the price
+   badge wins and this one goes (Main 20:27) */
+.badge.seen{background:#334155;color:#fff;left:8px;right:auto;top:34px;bottom:auto;opacity:.92}
+@media (max-width:359px){.badge.seen{display:none}}
 .wrongprice{display:block;width:100%;box-sizing:border-box;margin:12px 0 6px;padding:11px 14px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:600 13px 'Cairo',system-ui;cursor:pointer}
 .wrongprice:active{transform:scale(.99)}
 /* «جديد في لقطة»: عدّاد فوق اللستة وكل تحسين برقم وتاريخ */
@@ -1038,7 +1043,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e2025"></script>
+<script src="search.js?v=20261214e2033"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -5339,7 +5344,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e2025"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e2033"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
