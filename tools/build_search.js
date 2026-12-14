@@ -900,7 +900,13 @@ if(process.argv.includes('--write')){
        dedupe key: the model code when the title carries one, else the whole normalised title */
     try {
       const UNIT=/^\d+(GB|TB|MB|ML|L|KG|G|W|MAH|HZ|P|IN)$/i;
-      const normAr=x=>String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+      /* a handful of words the catalogue really writes two ways (measured on 496,769 titles:
+   تليفزيون 812 vs تلفزيون 1,121 · ستانليس 38 vs ستانلس 2,471 · سبلت 58 vs سبليت 1,159). Folding
+   them here makes both spellings land in the same index words, which is what makes the two
+   queries answer the same thing (Main 13:16). Only pure spelling variants belong in this list —
+   a word with a different meaning never does. */
+const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت'],['بلوتوث','بلوتوث']];
+const normAr=x=>{let v=String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');for(const [a,b] of VARAR) if(a!==b) v=v.split(a).join(b);return v;};
       const keyOf=d=>{ const t=normAr(d.t||'').trim().replace(/\s+/g,' ');
         const cand=(t.match(/\b[a-z]{1,5}\d{2,}[a-z0-9]{1,10}\b|\b\d{2,}[a-z]{1,6}[a-z0-9]{0,10}\b/g)||[]);
         const mm=cand.find(x=>!UNIT.test(x)); return mm?('m:'+mm):((t.split(' ').length<3)?('s:'+String(d.s||'')+'|'+String(d.u||d.id||'')+'|'+Math.round(d.p||0)+'|'+t):('t:'+t)); };
