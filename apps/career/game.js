@@ -88,11 +88,16 @@ function genName(lgId){
 
 /* ---------------- قيم ومرتبات ---------------- */
 function valueM(r, age){
-  var base = Math.pow(Math.max(r-40,1)/10, 3) * 12;
+  var base = Math.pow(Math.max(r-40,1)/10, 3) * 3;
   var f = age<=21 ? 1.25 : age<=26 ? 1.15 : age<=29 ? 0.95 : age<=32 ? 0.6 : 0.3;
   return Math.max(0.3, Math.round(base*f*10)/10);
 }
 function wageK(r, v){ return Math.round(v*1.4 + r*0.8); }
+function initial(name){
+  var s = String(name||'');
+  if(s.indexOf('ال')===0 && s.length>3) s = s.slice(2);
+  return s.charAt(0);
+}
 /* ---------------- الحالة والحفظ ---------------- */
 var KEY='career_v1';
 var st=null, view='start', tmp={};
@@ -547,7 +552,7 @@ function renderHdr(){
     ? (st.p.pos+' · تقييم '+ar(overallOf(st.p)))
     : ('مدرب · سمعة '+ar(st.c.rep));
   hd.innerHTML =
-    '<div class="crest">'+esc(clubName(st,st.club).charAt(0))+'</div>'+
+    '<div class="crest">'+esc(initial(clubName(st,st.club)))+'</div>'+
     '<div class="who"><b>'+esc(clubName(st,st.club))+'</b><span>'+esc(leagueById(st.lg).name)+' · '+esc(sub)+'</span></div>'+
     '<button class="iconbtn" id="btnMenu">القائمة</button>';
   el('btnMenu').onclick = function(){ go('menu'); };
@@ -615,9 +620,9 @@ function viewHome(){
   }
   h += '<div class="card fade"><h2><span class="dot"></span>الجولة '+ar(st.round+1)+' من '+ar(st.fx.length)+' · موسم '+ar(st.season)+'</h2>';
   h += '<div class="next">'+
-       '<div class="side"><div class="crest" style="background:'+clubColor(st,st.club)+'">'+esc(clubName(st,st.club).charAt(0))+'</div><small>'+esc(clubName(st,st.club))+'</small></div>'+
+       '<div class="side"><div class="crest" style="background:'+clubColor(st,st.club)+'">'+esc(initial(clubName(st,st.club)))+'</div><small>'+esc(clubName(st,st.club))+'</small></div>'+
        '<div class="vs"><b>'+ (opp.home?'على أرضك':'بره أرضك') +'</b><span>'+esc(opp.name)+' · قوة '+ar(opp.str)+'</span></div>'+
-       '<div class="side"><div class="crest" style="background:'+clubColor(st,opp.idx)+'">'+esc(opp.name.charAt(0))+'</div><small>'+esc(opp.name)+'</small></div>'+
+       '<div class="side"><div class="crest" style="background:'+clubColor(st,opp.idx)+'">'+esc(initial(opp.name))+'</div><small>'+esc(opp.name)+'</small></div>'+
        '</div>';
   if(st.mode==='player'){
     if(st.p.inj>0){
@@ -686,9 +691,10 @@ function viewMatch(){
   var win = l.hg>l.ag, draw = l.hg===l.ag;
   var h = '<div class="card fade"><div class="matchbox">'+
     '<div class="tiny">الجولة '+ar(l.round)+' · '+ (l.home?'على أرضك':'بره أرضك') +'</div>'+
-    '<div class="score" style="margin:8px 0">'+ar(l.hg)+' <small>:</small> '+ar(l.ag)+'</div>'+
-    '<div class="muted">'+esc(myName)+' ضد '+esc(l.oppName)+'</div>'+
-    '<div style="margin-top:8px"><span class="chip '+(win?'g':(draw?'y':'r'))+'">'+(win?'فوز':(draw?'تعادل':'خسارة'))+'</span></div>'+
+    '<div class="scoreline"><span class="t">'+esc(myName)+'</span>'+
+      '<span class="sc"><b>'+ar(l.hg)+'</b><i>:</i><b>'+ar(l.ag)+'</b></span>'+
+      '<span class="t">'+esc(l.oppName)+'</span></div>'+
+    '<div style="margin-top:6px"><span class="chip '+(win?'g':(draw?'y':'r'))+'">'+(win?'فوز':(draw?'تعادل':'خسارة'))+'</span></div>'+
     '</div>';
   if(l.kind==='player'){
     if(l.skipped){
@@ -713,29 +719,36 @@ function viewMatch(){
 function feedLines(l){
   var out = [], used = {};
   function minute(){ var m, g=0; do { m=ri(1,90); g++; } while(used[m] && g<50); used[m]=1; return m; }
+  function oppScorer(){ return pick(FR_F)+' '+pick(FR_L); }
   var mates = (st.squad||[]).map(function(x){ return x.n; });
-  var mate = mates.length ? pick(mates) : 'زميلك';
-  var oppMate = pick(FR_F)+' '+pick(FR_L);
+  function mate(){ return mates.length ? pick(mates) : 'زميلك'; }
   var my = clubName(st, st.club);
   var i;
   if(l.kind==='player'){
     for(i=0;i<l.goals;i++) out.push({m:minute(), cls:'goal you', t:pick([
       'جون! '+st.name+' بياخدها على صدره ويحطها في الشبكة.',
       'جون! '+st.name+' بيستلم بين الخطوط ويسددها في الزاوية.',
-      'جون! '+st.name+' بيسبق المدافع ويسجل من نص فرصة.'
+      'جون! '+st.name+' بيسبق المدافع ويسجل من نص فرصة.',
+      'جون! رأسية من '+st.name+' والكرة على يمين الحارس.',
+      'جون! '+st.name+' بيسحبها من بره المنطقة وتدخل.'
     ])});
     for(i=0;i<l.assists;i++) out.push({m:minute(), cls:'you', t:pick([
-      'صناعة! عرضية '+st.name+' بتوصل لـ'+mate+' اللي بيحولها جون.',
-      'صناعة! '+st.name+' بيمرر في العمق و'+mate+' بيكملها في الشباك.'
+      'صناعة! عرضية '+st.name+' بتوصل لـ'+mate()+' اللي بيحولها جون.',
+      'صناعة! '+st.name+' بيمرر في العمق و'+mate()+' بيكملها في الشباك.',
+      'صناعة! تمريرة بينية من '+st.name+' و'+mate()+' لوحده قدام المرمى.'
     ])});
     var others = l.hg - l.goals - l.assists;
-    for(i=0;i<others;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+my+'! '+mate+' بيستغل التشتيت ويسجل.'});
-    for(i=0;i<l.ag;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+l.oppName+'! '+oppMate+' بيستغل المساحة ويسجل.'});
+    for(i=0;i<others;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+my+'! '+mate()+' بيستغل التشتيت ويسجل.'});
+    for(i=0;i<l.ag;i++) out.push({m:minute(), cls:'goal', t:pick([
+      'جون لـ'+l.oppName+'! '+oppScorer()+' بيستغل المساحة ويسجل.',
+      'جون لـ'+l.oppName+'! '+oppScorer()+' بيسجل من ضربة ثابتة.',
+      'جون لـ'+l.oppName+'! '+oppScorer()+' بيستغل غلطة في التمرير.'
+    ])});
     if(l.rating>=8) out.push({m:88, cls:'you', t:'الجمهور بيصفق لـ'+st.name+'، ده أحسن ماتش ليه من فترة.'});
     else if(l.rating>0 && l.rating<5.8) out.push({m:84, cls:'', t:'ماتش صعب لـ'+st.name+'، المدرب بيبص على البدلاء.'});
   } else {
-    for(i=0;i<l.hg;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+my+'! '+mate+' بيحوّل العرضية براسه.'});
-    for(i=0;i<l.ag;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+l.oppName+'! '+oppMate+' بيستغل غلطة الدفاع.'});
+    for(i=0;i<l.hg;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+my+'! '+mate()+' بيحوّل العرضية براسه.'});
+    for(i=0;i<l.ag;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+l.oppName+'! '+oppScorer()+' بيستغل غلطة الدفاع.'});
     if(l.hg===l.ag && l.hg===0) out.push({m:75, cls:'', t:'ماتش مقفول، فرص قليلة على المرميين.'});
   }
   out.sort(function(a,b){ return a.m-b.m; });
