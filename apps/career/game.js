@@ -720,7 +720,8 @@ function feedLines(l){
   var out = [], used = {};
   function minute(){ var m, g=0; do { m=ri(1,90); g++; } while(used[m] && g<50); used[m]=1; return m; }
   function oppScorer(){ return pick(FR_F)+' '+pick(FR_L); }
-  var mates = (st.squad||[]).map(function(x){ return x.n; });
+  var sq = (st.mode==='player' ? st.squad : (st.c && st.c.squad)) || [];
+  var mates = sq.map(function(x){ return x.n; });
   function mate(){ return mates.length ? pick(mates) : 'زميلك'; }
   var my = clubName(st, st.club);
   var i;
@@ -738,7 +739,7 @@ function feedLines(l){
       'صناعة! تمريرة بينية من '+st.name+' و'+mate()+' لوحده قدام المرمى.'
     ])});
     var others = l.hg - l.goals - l.assists;
-    for(i=0;i<others;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+my+'! '+mate()+' بيستغل التشتيت ويسجل.'});
+    for(i=0;i<others;i++) out.push({m:minute(), cls:'goal', t:pick(['جون! '+my+' بيسجل من عرضية '+mate()+'.','جون لـ'+my+'! '+mate()+' بيستغل التشتيت ويسجل.'])});
     for(i=0;i<l.ag;i++) out.push({m:minute(), cls:'goal', t:pick([
       'جون لـ'+l.oppName+'! '+oppScorer()+' بيستغل المساحة ويسجل.',
       'جون لـ'+l.oppName+'! '+oppScorer()+' بيسجل من ضربة ثابتة.',
@@ -747,8 +748,8 @@ function feedLines(l){
     if(l.rating>=8) out.push({m:88, cls:'you', t:'الجمهور بيصفق لـ'+st.name+'، ده أحسن ماتش ليه من فترة.'});
     else if(l.rating>0 && l.rating<5.8) out.push({m:84, cls:'', t:'ماتش صعب لـ'+st.name+'، المدرب بيبص على البدلاء.'});
   } else {
-    for(i=0;i<l.hg;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+my+'! '+mate()+' بيحوّل العرضية براسه.'});
-    for(i=0;i<l.ag;i++) out.push({m:minute(), cls:'goal', t:'جون لـ'+l.oppName+'! '+oppScorer()+' بيستغل غلطة الدفاع.'});
+    for(i=0;i<l.hg;i++) out.push({m:minute(), cls:'goal', t:pick(['جون! '+my+' بيسجل براسية من عرضية '+mate()+'.','جون لـ'+my+'! '+mate()+' بيحوّل العرضية براسه.'])});
+    for(i=0;i<l.ag;i++) out.push({m:minute(), cls:'goal', t:'جون! '+l.oppName+' بيسجل عن طريق '+oppScorer()+'.'});
     if(l.hg===l.ag && l.hg===0) out.push({m:75, cls:'', t:'ماتش مقفول، فرص قليلة على المرميين.'});
   }
   out.sort(function(a,b){ return a.m-b.m; });
