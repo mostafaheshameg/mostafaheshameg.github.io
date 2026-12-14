@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0518">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0528">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0518">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e0528">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,7 +119,7 @@ a{color:inherit;text-decoration:none}
 .storechip b{font-weight:800;color:var(--ink)}
 .storechip[hidden]{display:none}
 .stlink{cursor:pointer;text-decoration:none}
-.catupd{font-size:11.5px;color:var(--ink-3);margin:0 2px 8px;direction:rtl}
+.catupd{font-size:11.5px;color:var(--ink-3);margin:0 2px 8px;direction:rtl;min-height:17px}
 .catupd[hidden]{display:none}
 .bchip{align-self:flex-start;margin:6px 0 0;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;cursor:pointer}
 .bchip:active{background:var(--brand-soft);color:var(--brand)}
@@ -370,7 +370,10 @@ a{color:inherit;text-decoration:none}
 .catbar#storebar .pill{font-size:11.5px;padding:6px 11px}
 /* «جديد النهاردة» sits under the counter and above the grid: one chip, drawn in the same frame
    as the cards under it so it never pushes them down */
-.newday{display:flex;gap:8px;margin:0 0 10px}
+/* both lines arrive with the data, ~9.8s after the first paint on a 384 kbps phone, and each
+   pushed the grid down (measured 0.4015: catupd 17px + newday 34px). They hold their height from
+   the first paint; whether the chip is there at all is decided at build time (tools/inline_newday.py). */
+.newday{display:flex;gap:8px;margin:0 0 10px;min-height:34px}
 .newday[hidden]{display:none}
 #fit{padding-bottom:0;overflow:hidden;display:flex;flex-direction:column}
 #fit .pbar{position:static;flex:none}
@@ -526,8 +529,8 @@ a{color:inherit;text-decoration:none}
     <div id="lqprog" hidden aria-hidden="true"></div>
     <div class="storechip" id="brandchip" hidden><span id="brandchipsub"></span><button type="button" id="brandchipclear">امسح الماركة</button></div>
     <div class="storechip" id="storechip" hidden><span id="storechipsub"></span><a class="stvisit" id="storechipvisit" hidden target="_blank" rel="noopener">زور المتجر</a><button type="button" id="storechipclear">امسح الفلتر</button></div>
-<div class="catupd" id="catupd" hidden></div>
-<div class="newday" id="newday" hidden><button type="button" class="pill" id="newdaybtn" aria-pressed="false">جديد النهاردة</button></div>
+<div class="catupd" id="catupd"></div>
+<div class="newday" id="newday"><button type="button" class="pill" id="newdaybtn" aria-pressed="false">جديد النهاردة</button></div>
 <div class="grid" id="grid"><div class="empty" id="bootline" style="grid-column:1/-1">بنجهّز الأسعار…</div></div>
     <div class="empty" id="empty" hidden>مفيش نتايج بالاسم ده</div>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
@@ -806,7 +809,7 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e0518"></script>
+<script src="search.js?v=20261214e0528"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -4476,7 +4479,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0518"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e0528"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

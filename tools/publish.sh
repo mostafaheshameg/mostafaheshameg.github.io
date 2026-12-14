@@ -52,6 +52,10 @@ step gen_sizes
 # counts today's rows, not the day the last import happened
 python3 tools/gen_new_today.py
 step gen_new_today
+# the chip's place in the HTML follows the same file: a chip that unhides after the first paint
+# takes 34px out of the home page and pushes the grid down (measured 0.40 of the viewport at 384kbps)
+python3 tools/inline_newday.py
+step inline_newday
 python3 tools/bump_tag.py
 step bump_tag
 python3 tools/bump_sw.py

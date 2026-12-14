@@ -464,7 +464,7 @@ async function walkCheck(cdp, opts) {
       console.log('  محجوز ' + r.id + ': ' + r.min + 'px محجوز · ' + r.h + 'px مرسوم @' + r.w + 'px');
       if (r.h > r.min + 4) abort('صف ' + r.id + ' بيكبر بعد الرسم: محجوز ' + r.min + 'px ومرسوم ' + r.h + 'px @' + r.w + ' — الرئيسية بتهتز');
     }
-    if ((nw.reserves || []).length < 6) abort('فحص الحجز مالقاش الصفوف الستة فوق الشبكة (' + (nw.reserves || []).length + ')');
+    if ((nw.reserves || []).length < 8) abort('فحص الحجز مالقاش الصفوف التمانية فوق الشبكة (' + (nw.reserves || []).length + ')');
     if (nw.want > 0 && nw.shown !== nw.want) abort('جديد في لقطة — العدّاد بيقول ' + nw.shown + ' والملف فيه ' + nw.want);
     if (nw.want > 0 && !nw.dated) abort('جديد في لقطة — بند من غير تاريخ');
     const grows = process.env.GATE_WALK === '0' ? [] : await walkGrowCheck(cdp);
@@ -539,7 +539,7 @@ async function newListCheck(cdp) {
   for (const vw of [390, 1280]) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: vw, height: 844, deviceScaleFactor: 2, mobile: vw < 700 }, sessionId);
     await sleep(400);
-    const rr = await cdp.send('Runtime.evaluate', { expression: "(()=>{const ids=[['#catbar','#catbar'],['#storebar','#storebar'],['.meta-line','meta-line'],['#newline','newline'],['#sortrow','sortrow'],['#bandrow','bandrow']];return ids.map(([sel,id])=>{const e=document.querySelector(sel);if(!e)return {id:id,min:-1,h:-1,w:" + vw + "};const cs=getComputedStyle(e);const mh=parseFloat(cs.minHeight)||0;return {id:id,min:Math.round(mh),h:Math.round(e.getBoundingClientRect().height),w:" + vw + "};});})()", returnByValue: true }, sessionId);
+    const rr = await cdp.send('Runtime.evaluate', { expression: "(()=>{const ids=[['#catbar','#catbar'],['#storebar','#storebar'],['.meta-line','meta-line'],['#newline','newline'],['#sortrow','sortrow'],['#bandrow','bandrow'],['#catupd','catupd'],['#newday','newday']];return ids.map(([sel,id])=>{const e=document.querySelector(sel);if(!e)return {id:id,min:-1,h:-1,w:" + vw + "};const cs=getComputedStyle(e);const mh=parseFloat(cs.minHeight)||0;return {id:id,min:Math.round(mh),h:Math.round(e.getBoundingClientRect().height),w:" + vw + "};});})()", returnByValue: true }, sessionId);
     const arr = (rr.result && rr.result.value) || [];
     for (const x of arr) reserves.push(x);
   }
