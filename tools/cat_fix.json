@@ -2,6 +2,22 @@
  "why": "name-level corrections that hold on every rebuild: the section a row lands in was decided by the store's own breadcrumb, and a shop that files its bras under «صحة وجمال» put underwear in beauty. Each rule is a word-boundary pattern on the title; the first match wins and the row keeps its own category when nothing matches.",
  "rules": [
   {
+   "c": "sports",
+   "from": [
+    "other"
+   ],
+   "re": "(مكمل|كرياتين|creatine|بروتين|protein|\\bwhey\\b|واي\\b|أحماض أمينية|احماض امينيه|amino|قبل التمرين|pre[\\s-]?workout|\\bbcaa\\b|دمبل|dumbbell|\\bbar\\b|بار حديد|بار رياضي|بنش|\\bbench\\b|كيس ملاكمة|كيس ملاكمه|punching|شريط تمرين|مطاط|resistance band|\\brope\\b|حبل|أثقال|اثقال|weight|لياقة|لياقه|fitness|تمرين|تمارين|\\bgym\\b|جيم|تايكوندو|taekwondo|كاراتيه|karate|ملاكمة|ملاكمه|boxing|واقي|واقى|protective|تزلج|skate|سباحة|سباحه|swim|عوامة|عوامه|\\bfloat\\b|صفارة|صفاره|whistle|سدادات أذن|سدادات اذن|earplug|دراجة|دراجه|cycling|bicycle|\\bbike\\b|رياض|magnesium|supplement|knee\\s*wraps?|أحماض أمينية|\\bsled\\b|muscleseed|\\bmuscle\\s*(blast|tech|mass)\\b)",
+   "why": "Main 07:19: مكملات وأدوات التمرين رياضة صريحة — الرجوع من «أخرى» بعد ما نقلتهم قاعدة واسعة — من «أخرى» بس: القاعدة بترجّع اللي نقلته قاعدة واسعة، مش بتسحب من أقسام تانية"
+  },
+  {
+   "c": "fashion",
+   "from": [
+    "other"
+   ],
+   "re": "(ليقنز|leggings|جوجرز|joggers|jogger|تانك|tank|تيشيرت|t-shirt|tee\\b|قميص|shirt|هودي|hoodie|سويت شيرت|sweatshirt|بنطلون|pants|trouser|شورت|short|جاكيت|jacket|جيرسي|jersey|سويت|suit|شراب|sock|جوانتي|glove|كاب|\\bcap\\b|knit polo|polo shirt|طقم رجالي|طقم نسائي|حذاء|احذية|أحذية|shoes?|sneaker|trainer|كوتشي|سالومون|salomon|أسيكس|asics|سكيتشرز|skechers|\\bnike\\b|\\badidas\\b|\\bpuma\\b|\\breebok\\b|under\\s*armour|\\bvenum\\b|\\bspeedo\\b|crewneck|\\bbikini\\b|swimwear|wrist strap)",
+   "why": "Main 07:19: لبس أو حذاء يروح أزياء مش «أخرى»، حتى لو رياضي — من «أخرى» بس: القاعدة بترجّع اللي نقلته قاعدة واسعة، مش بتسحب من أقسام تانية"
+  },
+  {
    "c": "other",
    "from": [
     "kids"
