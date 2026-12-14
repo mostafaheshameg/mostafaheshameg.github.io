@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1708">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1719">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1708">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1719">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -668,7 +668,7 @@ document.documentElement.classList.add('lq-boot');</script>
                  '<svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>' +
                '</span>' +
                (it.pct ? '<span class="badge">' + it.pct + '٪</span>' : '') +
-               (it.img ? '<img src="' + esc(it.img) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '"' + (i < 3 ? ' fetchpriority="high"' : '') + ' decoding="async" width="200" height="200">' : '') +
+               (it.img ? '<img src="' + esc(wpOrigin(it.img)) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '"' + (i < 3 ? ' fetchpriority="high"' : '') + ' decoding="async" width="200" height="200">' : '') +
              '</div>' +
              '<div class="cbody"><div class="ctitle">' + esc(it.t) + '</div>' +
                '<div class="prow"><div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
@@ -1020,7 +1020,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1708"></script>
+<script src="search.js?v=20261214e1719"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -2880,8 +2880,15 @@ function paintCountEl(el, t){
 /* a card is a 170px thumbnail, but the page asked the shops' CDNs for the original upload:
    40 cards pulled 3.3 MB, one photo alone 836 KB. A Shopify CDN file takes a width
    parameter; every other host keeps the URL it gave us. */
+/* a picture behind WordPress's i0.wp.com proxy answers 400 under a grid's worth of parallel
+   requests (the same file loads alone, and the origin host always answers). The proxy is a
+   resize, not a different picture: read the file from the shop itself (Main 16:28). */
+function wpOrigin(u){
+  const m = String(u || '').match(/^https?:\/\/i[0-9]\.wp\.com\/(.+?)(?:\?|$)/);
+  return m ? ('https://' + m[1]) : String(u || '');
+}
 function imgURL(u, w){
-  u = String(u || '');
+  u = wpOrigin(u);
   if (!u || !w) return u;
   try {
     const h = new URL(u, location.href);
@@ -5079,7 +5086,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1708"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1719"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for

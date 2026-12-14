@@ -13,7 +13,7 @@ network (Main 13:57). One card per store keeps the screen from being one shop's 
 
 usage: python3 tools/make_first40.py
 """
-import glob, json, os, brotli
+import glob, json, os, re, brotli
 
 ROOT = 'apps/laqta'
 OUT = os.path.join(ROOT, 'first40.json')
@@ -65,7 +65,14 @@ def String_is_amazon(r):
 
 picked = sorted([r for r in rows if usable(r)], key=grid_key)[:N]
 
+def wp_origin(url):
+    """i0.wp.com 400s under a grid of parallel requests; the shop's own file is the same picture"""
+    m = re.match(r'^https?://i[0-9]\.wp\.com/(.+?)(?:\?|$)', url or '')
+    return ('https://' + m.group(1)) if m else (url or '')
+
+
 def small(url):
+    url = wp_origin(url)
     """The same picture at 200 px, where the host can do it without a second request.
 
     On a 384 kbps line the four full-size pictures arrived at 9.5 s while the cards themselves
