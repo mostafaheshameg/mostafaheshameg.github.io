@@ -100,8 +100,10 @@ h1,h2,h3,.num,.btn,.big,.score{font-family:'CB',system-ui,sans-serif;font-weight
 .tbl tr.down td{color:var(--red)}
 .tbl td.pts{font-family:'CB';font-weight:800}
 .matchbox{text-align:center;padding:6px 0 2px}
-.score{font-size:40px;line-height:1.1;letter-spacing:2px;direction:ltr}
-.score small{font-size:15px;color:var(--ink3);letter-spacing:0;font-family:'CT'}
+.scoreline{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 4px}
+.scoreline .t{flex:1;font-family:'CB';font-size:13px;line-height:1.35;text-align:center}
+.scoreline .sc{display:flex;align-items:center;gap:7px;font-family:'CB';font-size:32px;line-height:1}
+.scoreline .sc i{font-style:normal;font-size:15px;opacity:.45}
 .feed{margin:14px 0 0;padding:0;list-style:none}
 .feed li{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;line-height:1.6}
 .feed li .min{font-family:'CB';font-size:11px;color:var(--ink3);flex:none;width:30px;padding-top:2px;direction:ltr;text-align:left}
@@ -152,7 +154,7 @@ input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
   <footer class="foot" id="foot">
     <div>لعبة غير رسمية وغير تابعة لأي نادي أو دوري. أسماء الأندية والدوريات مذكورة كنص عادي فقط، من غير شعارات أو صور.</div>
     <div style="margin-top:6px"><a href="/apps/">التطبيقات</a> · <a href="/terms.html">الشروط والخصوصية</a></div>
-    <div style="margin-top:6px"><span dir="ltr">© 2026 Mostafa Hesham, all rights reserved</span></div>
+    <div style="margin-top:6px">© ٢٠٢٦ مصطفى هشام. جميع الحقوق محفوظة.</div>
   </footer>
 </div>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50,target:'#adslot'}</script>
