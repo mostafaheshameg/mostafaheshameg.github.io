@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1028">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1038">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1028">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261214e1038">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -860,13 +860,28 @@ a{color:inherit;text-decoration:none}
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261214e1028"></script>
+<script src="search.js?v=20261214e1038"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
 /* jumia SKU -> JForce link. The SKU is the number the product URL ends with
    («…-133722233.html»), which is the key this file is written with. */
 let AFF = Object.create(null);
+/* the last word is the click itself: whatever the href says, a jumia product with an affiliate
+   link opens through JForce. A file that lands late, a link painted by another path, a card drawn
+   before the map arrived — none of them can cost the commission. */
+try {
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    if (!/jumia\./.test(href)) return;
+    const better = affUrl(null, href);
+    if (!better || better === href) return;
+    e.preventDefault();
+    try { window.open(better, '_blank', 'noopener'); } catch (err) { location.href = better; }
+  }, true);
+} catch (e) {}
 function affUrl(it, u){
   try {
     const url = String(u || '');
@@ -2465,7 +2480,12 @@ document.getElementById('q').addEventListener('input', e => {
   /* an empty search box has no cards to filter, so the brand goes with the query: a brand kept
      behind an empty box would still narrow the engine while nothing on screen said so */
   if (!nq && activeBrand) { activeBrand = null; paintBrandChip(); syncUrl(); }
-  query = nq; shown = 40; renderAll();
+  query = nq; shown = 40;
+  /* the counter belongs to the question on the screen: an empty box is the whole catalogue, and
+     it must say so at once instead of holding the last search's «40 من 26» for twenty seconds */
+  try { const gc1 = document.getElementById('gridcount'); if (gc1) cntState.delete(gc1); } catch (e) {}
+  renderAll();
+  try { if (!nq) syncCountToGrid(); } catch (e) {}
 });
 
 function demoteNoImg(root){
@@ -4149,7 +4169,10 @@ document.getElementById('loadmore').addEventListener('click', () => {
       syncPlan(engineItems); render();
       /* the rows just read change what each section can draw: the bar is recounted, not left at
          the number the first page produced */
-      try { paintPillsForQuery(true); } catch (e) {}
+        try { paintPillsForQuery(true); } catch (e) {}
+      /* the line must be able to change the moment the answer is here: a queued «بنجهّز البحث…»
+         kept the counter on that sentence while thirty-six cards sat under it */
+      try { const gc0 = document.getElementById('gridcount'); if (gc0) { cntState.delete(gc0); } } catch (e) {}
       prefetchSlots(engineLoaded, engineLoaded + 60);
     };
     const step = () => {
@@ -4734,7 +4757,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1028"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261214e1038"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
@@ -4789,6 +4812,14 @@ function loadCatalogue(){
     if (!man || !feed) throw new Error('catalogue unavailable');
     DUPES = dupes || {};
     AFF = (aff && typeof aff === 'object') ? aff : Object.create(null);
+    /* the sheet may have been painted before this file landed: put the affiliate link on the
+       button the reader is looking at, without waiting for the next product */
+    try {
+      document.querySelectorAll('.js-buy').forEach(a => {
+        const better = affUrl(null, a.getAttribute('href'));
+        if (better && better !== a.getAttribute('href')) a.setAttribute('href', better);
+      });
+    } catch (e) {}
     DATA.cats = man.cats || [];
     DATA.stores = man.stores || [];
     DATA.total = man.total || 0;
