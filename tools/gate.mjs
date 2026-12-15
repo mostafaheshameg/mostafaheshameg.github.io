@@ -1040,6 +1040,66 @@ async function kidsCheck(cdp) {
       console.log('  شرائح السعر: ' + bands.length + ' شريحة تصاعدية بلا تكرار');
     }
 
+    /* the product sheet: nothing above ever opens one, and the two lines a shopper reads first
+       live only here — the twins line and «نبّهني لما السعر ينزل». A sheet that draws a wrong
+       price, a twins line in an unknown shape or a button that saves nothing is invisible to
+       every other check in this file. */
+    try {
+      const { targetId: ptarget } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+      const { sessionId: psess } = await cdp.send('Target.attachToTarget', { targetId: ptarget, flatten: true });
+      await cdp.send('Runtime.enable', {}, psess);
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, psess);
+      const pev = async (x) => {
+        try { const r = await cdp.send('Runtime.evaluate', { expression: x, returnByValue: true }, psess); return r.result ? r.result.value : null; }
+        catch (e) { return null; }
+      };
+      await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/' }, psess);
+      await sleep(9000);
+      /* a shopper opens a sheet by tapping a card; the ?p= deep link is checked by its own live
+         probe, and this harness is offline against the repo */
+      const tapped = await pev("(() => { const c = document.querySelector('.card[data-id]'); if (!c) return null; c.click(); return c.getAttribute('data-id'); })()");
+      await sleep(2000);
+      const sheet = await pev(`(() => {
+        const v = document.getElementById('pview');
+        const row = document.getElementById('ptwinsrow'), tw = document.getElementById('ptwins');
+        const b = document.getElementById('pnudge');
+        return { open: !!(v && v.classList.contains('open')),
+                 twinsHidden: row ? !!row.hidden : true, twins: tw ? tw.textContent : '',
+                 nudge: b ? b.textContent.trim() : null,
+                 price: (document.getElementById('pprice') || {}).textContent || '' };
+      })()`);
+      if (!tapped) abort('شيت المنتج — مفيش كارت يتدوس في الشبكة');
+      else if (!sheet || !sheet.open) abort('شيت المنتج ما فتحش بعد دوسة الكارت (' + tapped + ')');
+      else {
+        if (!/[0-9]/.test(sheet.price)) abort('شيت المنتج — السعر مش رقم: «' + sheet.price + '»');
+        if (!sheet.twinsHidden) {
+          const TW = /^(ده أرخص سعر ليه|نفس السعر في متجر تاني|نفس السعر في [0-9,]+ متاجر|فيه أرخص منه في متجر تاني · أرخصهم [0-9,.]+ ج\.م)$/;
+          if (!TW.test(String(sheet.twins).trim())) abort('سطر «نفس المنتج» بصياغة غريبة: «' + sheet.twins + '»');
+          else console.log('  شيت المنتج: ' + sheet.price + ' · نفس المنتج: «' + sheet.twins + '»');
+        } else {
+          console.log('  شيت المنتج: ' + sheet.price + ' · نفس المنتج: مخفي (المنتج مالوش توأم)');
+        }
+        if (!sheet.nudge) abort('شيت المنتج — زر «نبّهني لما السعر ينزل» مش موجود');
+        else if (!/نبّهني لما السعر ينزل/.test(sheet.nudge)) abort('زر «نبّهني» بنص غلط: «' + sheet.nudge + '»');
+        else {
+          await pev("document.getElementById('pnudge').click()");
+          await sleep(400);
+          const on = await pev(`(() => { let n = 0; try { n = Object.keys(JSON.parse(localStorage.getItem('lq_nudge') || '{}')).length; } catch (e) {} return JSON.stringify({ t: document.getElementById('pnudge').textContent.trim(), n: n }); })()`);
+          const o = on ? JSON.parse(on) : { t: '', n: 0 };
+          if (o.n !== 1) abort('زر «نبّهني» — الدوسة ما حفظتش ولا تنبيه (المخزون: ' + o.n + ')');
+          else if (!/متابع/.test(o.t)) abort('زر «نبّهني» — النص ما اتغيّرش بعد الدوسة: «' + o.t + '»');
+          await pev("document.getElementById('pnudge').click()");
+          await sleep(400);
+          const off = await pev(`(() => { let n = 0; try { n = Object.keys(JSON.parse(localStorage.getItem('lq_nudge') || '{}')).length; } catch (e) {} return JSON.stringify({ t: document.getElementById('pnudge').textContent.trim(), n: n }); })()`);
+          const f = off ? JSON.parse(off) : { t: '', n: 9 };
+          if (f.n !== 0) abort('زر «نبّهني» — الإلغاء ما شالش التنبيه (المخزون: ' + f.n + ')');
+          else console.log('  زر «نبّهني»: بيتحفظ · بيتلغى · ' + (o.n === 1 && f.n === 0 ? 'نضيف' : 'مش نضيف'));
+        }
+      }
+    } catch (e) {
+      abort('شيت المنتج — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
+    }
+
   } catch (e) {
     abort('gate harness failed: ' + (e && e.message ? e.message : String(e)));
   } finally {
