@@ -4,12 +4,19 @@
 const RUNTIME = "laqta-rt-v65";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./logos/amazon.webp", "./logos/jumia.webp", "./logos/ikea.svg", "./logos/btech.webp", "./logos/rayashop.webp", "./logos/hyperone.webp", "./logos/elaraby.svg", "./logos/dream2000.webp", "./logos/noon.webp", "./logos/2b.webp", "./logos/shorouk.webp", "./logos/unionaire.webp", "./logos/cairosales.webp"];
 let VERSION = "laqta-shell";
+/* the page is one inline bundle, not app.<hash>.js, so the app-hash rule never fired and the
+   shell cache kept one name for ever: every later fix (a stylesheet, a .jz shard, the fixes
+   script) stayed behind the old copy. The build stamp on the page's own ?v= tags moves on every
+   publish, so it names the cache instead — and the shell files are network-first below, which
+   is what actually guarantees a fix lands. */
 const verReady = (async () => {
   try {
     const r = await fetch("./index.html", { cache: "no-store" });
     const t = await r.text();
+    const stamp = t.match(/\?v=(20[0-9]{6}[a-z]?[0-9]{4})/);
     const m = t.match(/app\.[0-9a-f]{6,12}\.js/);
-    if (m) VERSION = "laqta-" + m[0].slice(4, -3);
+    if (stamp) VERSION = "laqta-" + stamp[1];
+    else if (m) VERSION = "laqta-" + m[0].slice(4, -3);
   } catch (e) {}
   return VERSION;
 })();
@@ -79,8 +86,11 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(fresh(req).then((res) => put(req, res)).catch(() => caches.match(keyFor(req))));
     return;
   }
+  /* shell files — stylesheets, the fixes script, twins/*.jz — are network-first with the cache
+     as the offline answer: cache-first kept a file the browser had already seen for ever, and a
+     fix that never reaches the phone is the same as a fix that was never shipped */
   if (sameOrigin) {
-    e.respondWith(caches.match(keyFor(req)).then((hit) => hit || fresh(req).then((res) => put(req, res)).catch(() => hit)));
+    e.respondWith(fresh(req).then((res) => put(req, res)).catch(() => caches.match(keyFor(req))));
     return;
   }
   e.respondWith(caches.match(keyFor(req)).then((hit) => hit || fetch(req).then((res) => put(req, res)).catch(() => hit)));

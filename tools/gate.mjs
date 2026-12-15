@@ -1172,6 +1172,30 @@ async function kidsCheck(cdp) {
           else console.log('  «نبّهني»: اتقارن عند الفتح (' + bp.bumped + '→' + af.p + ') · service worker متسجّل (' + swReg + ')');
           await pev("localStorage.removeItem('lq_nudge')");
         }
+
+        /* the last search comes back on the next open: a chip that is hidden, 0×0 or dead is the
+           whole feature missing, and the reader has no way to tell it apart from «no history» */
+        await pev("localStorage.setItem('lq_lastq', JSON.stringify({ q: 'سامسونج', t: Date.now() }))");
+        await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/' }, psess);
+        await sleep(10000);
+        const lq = await pev(`(() => {
+          const b = document.getElementById('lastq');
+          if (!b) return JSON.stringify({ exists: false });
+          const r = b.getBoundingClientRect();
+          return JSON.stringify({ exists: true, hidden: !!b.hidden, txt: b.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height) });
+        })()`);
+        const lqv = lq ? JSON.parse(lq) : { exists: false };
+        if (!lqv.exists) abort('«آخر بحث» — الشريحة مش موجودة في الصفحة');
+        else if (lqv.hidden) abort('«آخر بحث» — الشريحة مخفية بعد التحميل');
+        else if (!(lqv.w > 60 && lqv.h > 20)) abort('«آخر بحث» — الشريحة مقاسها ' + lqv.w + '×' + lqv.h);
+        else if (!/سامسونج/.test(lqv.txt)) abort('«آخر بحث» — النص غلط: «' + lqv.txt + '»');
+        else {
+          const tappedQ = await pev("(() => { document.getElementById('lastq').click(); return document.getElementById('q').value; })()");
+          await sleep(2500);
+          if (tappedQ !== 'سامسونج') abort('«آخر بحث» — الدوسة ما حطتش الكلمة في البحث: «' + tappedQ + '»');
+          else console.log('  «آخر بحث»: شريحة ' + lqv.w + '×' + lqv.h + ' «' + lqv.txt + '» · الدوسة بتعيد البحث');
+        }
+        await pev("localStorage.removeItem('lq_lastq')");
       }
     } catch (e) {
       abort('شيت المنتج — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
