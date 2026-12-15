@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261215e0401">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261215e0423">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261215e0401">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261215e0423">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1018,6 +1018,8 @@ document.documentElement.classList.add('lq-boot');</script>
         <div class="prow-i nudge" id="psharerow"><button id="pimgdl" type="button">مشاركة الكارت كصورة</button></div>
         <div class="prow-i"><span>السعر قبل الخصم</span><b id="pwas"></b></div>
         <div class="prow-i"><span>آخر تحديث للسعر</span><b id="pupd"></b></div>
+        <div class="prow-i" id="phistrow" hidden><span>أقل سعر مسجّل</span><b id="phistmin"></b></div>
+        <div class="prow-i" id="phistrrow" hidden><span>آخر ٣٠ يوم</span><b id="phistrange"></b></div>
       </div>
       <p class="pnote">السعر والخصم بيتحدّثوا من صفحة المتجر نفسها. لو الرقم مختلف عند المتجر، هو اللي بيمشي.</p>
       <div class="cta cta-inline">
@@ -1059,7 +1061,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261215e0401"></script>
+<script src="search.js?v=20261215e0423"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -3152,8 +3154,98 @@ function shareOffer(it){
   shareLink(u, (it.t || 'عرض') + ' — لقطة', txt);
 }
 /* the section itself: ?cat=<id> is the link the app already opens on that section */
+/* «شارك القسم كصورة»: the same card the product share draws, for a whole section — a 2×2 of
+   what is on screen with its prices, the section name and the count. A shop group wants the
+   picture, not a link. Where the browser cannot share files, the picture opens in the same
+   preview box the product card uses. */
+function sectionCardBox(blob){
+  let box = document.getElementById('pimgbox');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'pimgbox';
+    box.setAttribute('style', 'position:fixed;inset:0;background:#0b0f14ee;z-index:80;display:none;align-items:center;justify-content:center;padding:16px');
+    box.innerHTML = '<div style="max-width:min(92vw,420px);text-align:center">'
+      + '<img id="pimgprev" alt="صورة القسم" style="width:100%;border-radius:14px;display:block">'
+      + '<div style="display:flex;gap:8px;margin-top:10px">'
+      + '<a id="pimgget" download="laqta-section.png" style="flex:1;background:#16233f;color:#fff;border-radius:12px;padding:12px;font:800 14px system-ui;text-decoration:none">حمّل الصورة</a>'
+      + '<button type="button" id="pimgclose" style="flex:0 0 auto;background:#1b2027;color:#f2efe6;border:1px solid #2a3038;border-radius:12px;padding:12px 16px;font:700 14px system-ui">إغلاق</button>'
+      + '</div></div>';
+    document.body.appendChild(box);
+    box.querySelector('#pimgclose').onclick = () => { box.style.display = 'none'; };
+    box.addEventListener('click', (e) => { if (e.target === box) box.style.display = 'none'; });
+  }
+  const u = URL.createObjectURL(blob);
+  const prev = box.querySelector('#pimgprev'), get = box.querySelector('#pimgget');
+  if (prev) prev.src = u;
+  if (get) get.href = u;
+  box.style.display = 'flex';
+}
+function drawSectionCard(){
+  if (activeCat === 'all') return false;
+  const nm = CATNAME[activeCat] || 'القسم';
+  const cards = [...document.querySelectorAll('#grid .card')].slice(0, 4).map(cd => {
+    const im = cd.querySelector('img');
+    const pr = cd.querySelector('.price');
+    return { img: im ? (im.getAttribute('src') || '') : '', price: pr ? pr.textContent.trim() : '' };
+  });
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  const RTL = 'system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
+  c.fillStyle = '#f5f3ef'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#16233f'; c.fillRect(0, 0, W, 170);
+  c.textAlign = 'right';
+  c.fillStyle = '#ffffff'; c.font = '800 62px ' + RTL; c.fillText('لقطة', W - 56, 106);
+  c.font = '600 26px ' + RTL; c.fillStyle = '#c8d3e6'; c.fillText('عروض وتخفيضات مصر', W - 56, 146);
+  c.fillStyle = '#121615'; c.font = '800 56px ' + RTL; c.fillText(nm, W - 56, 268);
+  const n = (DATA.catCounts && DATA.catCounts[activeCat]) || 0;
+  if (n) { c.fillStyle = '#067647'; c.font = '700 34px ' + RTL; c.fillText(money(n) + ' عرض في القسم', W - 56, 322); }
+  const cw = 470, ch = 420, gap = 30, x0 = 56, y0 = 380;
+  const pos = [[x0 + cw + gap, y0], [x0, y0], [x0 + cw + gap, y0 + ch + gap], [x0, y0 + ch + gap]];
+  let left = cards.length;
+  const finishNow = () => {
+    c.textAlign = 'center';
+    c.fillStyle = '#6b7280'; c.font = '700 30px ' + RTL;
+    c.fillText('mostafaheshameg.github.io/apps/laqta', W / 2, H - 46);
+    c.textAlign = 'right';
+    try {
+      cv.toBlob(function (blob) {
+        if (!blob) { noteLine('مش عارف أجهّز الصورة'); return; }
+        let file = null;
+        try { file = new File([blob], 'laqta-' + String(activeCat) + '.png', { type: 'image/png' }); } catch (e) { file = null; }
+        const u = 'https://mostafaheshameg.github.io/apps/laqta/?cat=' + encodeURIComponent(activeCat);
+        const txt = nm + (n ? ' · ' + money(n) + ' عرض' : '') + ' — لقطة';
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            navigator.share({ files: [file], title: 'لقطة — ' + nm, text: txt + ' ' + u })
+              .catch(function (err) { if (!(err && err.name === 'AbortError')) sectionCardBox(blob); });
+            return;
+          } catch (e) {}
+        }
+        sectionCardBox(blob);
+      }, 'image/png');
+    } catch (e) { noteLine('مش عارف أجهّز الصورة'); }
+  };
+  if (!left) { finishNow(); return true; }
+  cards.forEach((cd, i) => {
+    const [x, y] = pos[i];
+    c.fillStyle = '#ffffff'; c.fillRect(x, y, cw, ch);
+    c.fillStyle = '#121615'; c.font = '800 36px ' + RTL; c.textAlign = 'right';
+    if (cd.price) c.fillText(cd.price, x + cw - 4, y + ch + 52);
+    if (!cd.img) { if (--left === 0) finishNow(); return; }
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try { const r = Math.min(cw / im.width, ch / im.height); const w = im.width * r, h = im.height * r; c.drawImage(im, x + (cw - w) / 2, y + (ch - h) / 2, w, h); } catch (e) {} if (--left === 0) finishNow(); };
+    im.onerror = () => { if (--left === 0) finishNow(); };
+    im.src = cd.img;
+  });
+  return true;
+}
+try { window.__lqSectionCard = drawSectionCard; } catch (e) {}
+
 function shareSection(){
   if (activeCat === 'all') return;
+  /* the picture first: a section shared as a link is a blue line in a group chat */
+  try { if (drawSectionCard()) return; } catch (e) {}
   const u = 'https://mostafaheshameg.github.io/apps/laqta/?cat=' + encodeURIComponent(activeCat);
   const nm = CATNAME[activeCat] || 'القسم';
   const n = (DATA.catCounts && DATA.catCounts[activeCat]) || 0;
@@ -3717,7 +3809,10 @@ function loadTwinBits(){
         const fix = function () {
           if (!twinOnly || !TWINTOTAL) return;
           const t = gcEl.textContent || '';
-          if (/ من [0-9,\u0660-\u0669]+/.test(t)) gcEl.textContent = t.replace(/ من [0-9,\u0660-\u0669]+/, ' من ' + money(TWINTOTAL));
+          const next = t.replace(/ من [0-9,\u0660-\u0669]+/, ' من ' + money(TWINTOTAL));
+          /* writing the same string still replaces the text node, which fires this observer
+             again: the first version looped for ever and froze the page on the chip's click */
+          if (next !== t) gcEl.textContent = next;
         };
         window.__lqTwinObs = new MutationObserver(fix);
         window.__lqTwinObs.observe(gcEl, { childList: true, characterData: true, subtree: true });
@@ -4617,6 +4712,56 @@ try { window.__lqNudgeCheck = nudgeCheck; } catch (e) {}
 
 /* one place that answers «which row is this id»: the product view and the card's own heart both
    need it, and a heart that saves a different object than the sheet opens is worse than no heart */
+/* «كان بكام آخر ٣٠ يوم»: one small gzip per id prefix (hist/<xx>.jz), the same shape as the
+   twins shard — the sheet asks for its own file and never waits on it. A price with no history
+   (a row that arrived today) leaves the two rows hidden rather than printing a zero. */
+let histSeq = 0;
+function loadHist(it){
+  const rowA = document.getElementById('phistrow'), rowB = document.getElementById('phistrrow');
+  const minEl = document.getElementById('phistmin'), rangeEl = document.getElementById('phistrange');
+  if (rowA) rowA.hidden = true;
+  if (rowB) rowB.hidden = true;
+  if (minEl) minEl.textContent = '';
+  if (rangeEl) rangeEl.textContent = '';
+  const id = String((it && it.id) || '');
+  if (id.length < 3) return;
+  const seq = ++histSeq;
+  const v = PAGEV ? ('?v=' + PAGEV) : '';
+  const unzip = r => {
+    if (!r || !r.ok || !r.body || typeof DecompressionStream === 'undefined') return null;
+    try { return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text().then(t => JSON.parse(t)).catch(() => null); }
+    catch (e) { return null; }
+  };
+  const get = p => fetch('hist/' + p + '.jz' + v).then(unzip).catch(() => null);
+  const pre = id.slice(0, 2);
+  const partOf = n => { let x = 0; try { x = parseInt(id.slice(-2), 16) || 0; } catch (e) { x = 0; } return x % n; };
+  get(pre)
+    .then(m => {
+      if (seq !== histSeq || !m) return null;
+      return m._parts ? get(pre + '-' + partOf(m._parts)) : m;
+    })
+    .then(map => {
+      if (seq !== histSeq || !map) return;
+      const pts = map[id];
+      if (!pts || !pts.length) return;
+      const today = Math.floor(Date.now() / 864e5);
+      const win = pts.filter(p => p && p[0] >= today - 30 && Number(p[1]) > 0);
+      const use = win.length ? win : pts.filter(p => p && Number(p[1]) > 0);
+      if (!use.length) return;
+      let lo = use[0], hi = use[0];
+      for (const p of use) { if (Number(p[1]) < Number(lo[1])) lo = p; if (Number(p[1]) > Number(hi[1])) hi = p; }
+      const dayOf = d => { try { const dt = new Date(Number(d) * 864e5); return dt.getDate() + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][dt.getMonth()]; } catch (e) { return ''; } };
+      if (minEl && rowA) { minEl.textContent = money(Number(lo[1])) + ' ج.م · ' + dayOf(lo[0]); rowA.hidden = false; }
+      if (rangeEl && rowB) {
+        const same = Number(lo[1]) === Number(hi[1]);
+        rangeEl.textContent = same ? (money(Number(lo[1])) + ' ج.م · سعر ثابت')
+                                   : ('من ' + money(Number(lo[1])) + ' لـ ' + money(Number(hi[1])) + ' ج.م · ' + use.length + ' قراءة');
+        rowB.hidden = false;
+      }
+    })
+    .catch(() => {});
+}
+
 function itemById(id){
   /* the browse grid draws from brItems: leaving it out of this chain made every section
      and store card a dead tap with no error anywhere */
@@ -4696,6 +4841,7 @@ function openProduct(id){
   /* the twins line loads after the sheet is already on screen: it never blocks the open */
   try { loadTwins(it); } catch (e) {}
   try { paintNudge(it); } catch (e) {}
+  try { loadHist(it); } catch (e) {}
   try { nudgeCheck(); } catch (e) {}
   document.getElementById('pupd').textContent = dateAr(DATA.updated);
   (function(){
@@ -5673,7 +5819,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261215e0401"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261215e0423"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
