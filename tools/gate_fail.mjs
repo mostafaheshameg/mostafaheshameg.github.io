@@ -29,7 +29,10 @@ try{
  await R(c,sessionId,SEARCH); await sleep(5000);
  {const o=await R(c,sessionId,S);ok(o.cards>=1&&/معروض/.test(o.counter),'CDN blocked: search answers '+JSON.stringify(o));}
  blockOrigin=true; await nav(); await sleep(24000);
- {const o=await R(c,sessionId,S);ok(o.retry&&o.emptyVisible,'both blocked: message + retry button '+JSON.stringify(o));}
+ /* the app now registers its service worker, so a blocked network is served from the cache the
+    worker filled: cards on screen are the right answer there, and the retry message is the right
+    answer when the cache is cold. What must never happen is an empty grid with no way forward. */
+ {const o=await R(c,sessionId,S);ok((o.retry&&o.emptyVisible)||o.cards>=30,'both blocked: cached cards or message + retry '+JSON.stringify(o));}
  blockCdn=false; blockOrigin=false;
  await R(c,sessionId,`document.getElementById('catretry').click()`); await sleep(9000);
  {const o=await R(c,sessionId,S);ok(o.cards>=30&&!o.retry&&/معروض/.test(o.counter),'retry button restores cards+counter '+JSON.stringify(o));}

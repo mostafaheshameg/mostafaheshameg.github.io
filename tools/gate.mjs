@@ -1058,14 +1058,19 @@ async function kidsCheck(cdp) {
       /* a shopper opens a sheet by tapping a card; the ?p= deep link is checked by its own live
          probe, and this harness is offline against the repo */
       const tapped = await pev("(() => { const c = document.querySelector('.card[data-id]'); if (!c) return null; c.click(); return c.getAttribute('data-id'); })()");
-      await sleep(2000);
+      await sleep(2500);
       const sheet = await pev(`(() => {
         const v = document.getElementById('pview');
         const row = document.getElementById('ptwinsrow'), tw = document.getElementById('ptwins');
         const b = document.getElementById('pnudge');
+        const nr = document.getElementById('pnudgerow');
+        const sb2 = document.getElementById('pimgdl');
+        const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
         return { open: !!(v && v.classList.contains('open')),
                  twinsHidden: row ? !!row.hidden : true, twins: tw ? tw.textContent : '',
                  nudge: b ? b.textContent.trim() : null,
+                 nudgeHidden: nr ? !!nr.hidden : true, nudgeBox: box(b), nudgeRowBox: box(nr),
+                 shareBox: box(sb2),
                  price: (document.getElementById('pprice') || {}).textContent || '' };
       })()`);
       if (!tapped) abort('شيت المنتج — مفيش كارت يتدوس في الشبكة');
@@ -1079,6 +1084,13 @@ async function kidsCheck(cdp) {
         } else {
           console.log('  شيت المنتج: ' + sheet.price + ' · نفس المنتج: مخفي (المنتج مالوش توأم)');
         }
+        /* an element that exists in the DOM and is hidden, or is 0×0, is not on the screen the
+           shopper sees: hideEmptyRows runs 60ms and 400ms after the sheet draws, so every check
+           here is taken well after it and reads the box, not just the node */
+        if (sheet.nudgeHidden) abort('شيت المنتج — صف «نبّهني» مخفي بعد الرسم (hideEmptyRows)');
+        else if (!sheet.nudgeRowBox || sheet.nudgeRowBox.h < 20) abort('شيت المنتج — صف «نبّهني» مقاسه ' + JSON.stringify(sheet.nudgeRowBox));
+        else if (!sheet.nudgeBox || sheet.nudgeBox.w < 100 || sheet.nudgeBox.h < 20) abort('شيت المنتج — زر «نبّهني» مقاسه ' + JSON.stringify(sheet.nudgeBox));
+        else if (!sheet.shareBox || sheet.shareBox.w < 100 || sheet.shareBox.h < 20) abort('شيت المنتج — زر المشاركة مقاسه ' + JSON.stringify(sheet.shareBox));
         if (!sheet.nudge) abort('شيت المنتج — زر «نبّهني لما السعر ينزل» مش موجود');
         else if (!/نبّهني لما السعر ينزل/.test(sheet.nudge)) abort('زر «نبّهني» بنص غلط: «' + sheet.nudge + '»');
         else {
@@ -1094,6 +1106,71 @@ async function kidsCheck(cdp) {
           const f = off ? JSON.parse(off) : { t: '', n: 9 };
           if (f.n !== 0) abort('زر «نبّهني» — الإلغاء ما شالش التنبيه (المخزون: ' + f.n + ')');
           else console.log('  زر «نبّهني»: بيتحفظ · بيتلغى · ' + (o.n === 1 && f.n === 0 ? 'نضيف' : 'مش نضيف'));
+        }
+
+        /* the share card: the picture the user sends to WhatsApp. The share sheet cannot open in
+           a headless run, so navigator.share is stubbed and the harness reads the file it was
+           handed — a card that never reaches share, or a 2 KB sliver, is a broken share button. */
+        const btnInfo = await pev(`(() => {
+          window.__lqShared = null;
+          try {
+            navigator.canShare = function () { return true; };
+            navigator.share = function (d) {
+              const f = d && d.files && d.files[0];
+              window.__lqShared = { n: (d && d.files ? d.files.length : 0), type: f ? f.type : '', size: f ? f.size : 0 };
+              return Promise.resolve();
+            };
+          } catch (e) {}
+          const b = document.getElementById('pimgdl');
+          if (!b) return JSON.stringify({ btn: null });
+          const label = b.textContent.trim();
+          b.click();
+          return JSON.stringify({ btn: label });
+        })()`);
+        await sleep(6000);
+        const sharedRaw = await pev("JSON.stringify(window.__lqShared)");
+        const sh = sharedRaw ? JSON.parse(sharedRaw) : null;
+        const sb = btnInfo ? JSON.parse(btnInfo) : { btn: null };
+        if (!sb.btn) abort('شيت المنتج — زر «مشاركة الكارت كصورة» مش موجود');
+        else if (!/مشاركة/.test(sb.btn)) abort('زر المشاركة بنص غلط: «' + sb.btn + '»');
+        else if (!sh || sh.n !== 1) abort('زر المشاركة — مفيش ملف وصل للشير (' + sharedRaw + ')');
+        else if (sh.type !== 'image/png') abort('زر المشاركة — نوع الملف ' + sh.type);
+        else if (!(sh.size > 20000)) abort('زر المشاركة — الصورة صغيرة أوى (' + sh.size + ' بايت)');
+        else console.log('  زر المشاركة: PNG ' + Math.round(sh.size / 1024) + ' كيلو وصل للشير');
+
+        /* «نبّهني» end to end: a watch must be compared every time the app opens, and the
+           notification needs a registered worker. The harness saves a watch, pushes its stored
+           price up by 100, reloads the home screen and reads the store back — a comparison that
+           never runs leaves the fake price in place. */
+        await pev(`(() => { const b = document.getElementById('pnudge'); if (b && !/متابع/.test(b.textContent)) b.click(); return 1; })()`);
+        await sleep(500);
+        const bumped = await pev(`(() => {
+          const m = JSON.parse(localStorage.getItem('lq_nudge') || '{}');
+          const k = Object.keys(m)[0]; if (!k) return JSON.stringify({ k: null });
+          const real = m[k].p; m[k].p = real + 100;
+          localStorage.setItem('lq_nudge', JSON.stringify(m));
+          return JSON.stringify({ k: k, real: real, bumped: m[k].p });
+        })()`);
+        const bp = bumped ? JSON.parse(bumped) : { k: null };
+        if (!bp.k) abort('«نبّهني» — المتابعة ما اتحفظتش قبل اختبار المقارنة');
+        else {
+          await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/' }, psess);
+          await sleep(11000);
+          const after = await pev(`(() => {
+            const m = JSON.parse(localStorage.getItem('lq_nudge') || '{}');
+            const k = Object.keys(m)[0];
+            window.__swReg = null;
+            try { navigator.serviceWorker.getRegistrations().then((r) => { window.__swReg = r.length; }).catch(() => {}); } catch (e) {}
+            return JSON.stringify({ k: k || null, p: k ? m[k].p : null });
+          })()`);
+          await sleep(1500);
+          const swReg = await pev("window.__swReg");
+          const af = after ? JSON.parse(after) : { k: null, p: null };
+          if (af.k !== bp.k) abort('«نبّهني» — المتابعة اختفت بعد إعادة تحميل الرئيسية');
+          else if (af.p !== bp.real) abort('«نبّهني» — السعر ما اتقارنش عند الفتح: متسجل ' + af.p + ' والمفروض ' + bp.real);
+          else if (!(swReg >= 1)) abort('«نبّهني» — مفيش service worker متسجّل (' + swReg + ')');
+          else console.log('  «نبّهني»: اتقارن عند الفتح (' + bp.bumped + '→' + af.p + ') · service worker متسجّل (' + swReg + ')');
+          await pev("localStorage.removeItem('lq_nudge')");
         }
       }
     } catch (e) {
