@@ -228,7 +228,9 @@ for f in files:
     rec['files'].append({'f': os.path.basename(f), 'md5': md5,
                          'rows': len((json.load(open(f, encoding='utf-8')).get('rows') or [])),
                          'at': json.load(open(f, encoding='utf-8')).get('label') or ''})
-rec['files'] = rec['files'][-400:]
+# the list is the record of what has been merged: a file that falls out of it looks unmerged to
+# check_catalog, which then refuses every publish. It was 400 and the Dec 11 batch fell off it.
+rec['files'] = rec['files'][-4000:]
 man['refresh'] = rec
 # the store line, the store pages and the section counters read counts.store. It was stamped by
 # an older build, so 84 shops kept showing a number the catalogue no longer held (their sum said
