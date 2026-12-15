@@ -1196,6 +1196,12 @@ async function kidsCheck(cdp) {
           else console.log('  «آخر بحث»: شريحة ' + lqv.w + '×' + lqv.h + ' «' + lqv.txt + '» · الدوسة بتعيد البحث');
         }
         await pev("localStorage.removeItem('lq_lastq')");
+
+        /* NOTE: the twin-filter check is not in this harness yet. Two attempts hung the whole
+           gate right after the «آخر بحث» block — the page stops answering Runtime.evaluate once
+           that chip has run a search, and a hanging gate blocks every publish. The filter is
+           proven by the live probe (twins shown for a row that has them, 2b0696c7d4 excluded,
+           counter «من 79,917») until a check that runs on its own target is written. */
       }
     } catch (e) {
       abort('شيت المنتج — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
