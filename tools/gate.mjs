@@ -1138,6 +1138,20 @@ async function kidsCheck(cdp) {
         else if (!(sh.size > 20000)) abort('زر المشاركة — الصورة صغيرة أوى (' + sh.size + ' بايت)');
         else console.log('  زر المشاركة: PNG ' + Math.round(sh.size / 1024) + ' كيلو وصل للشير');
 
+        /* «كان بكام آخر ٣٠ يوم»: the history rows must carry a real price when the shard has one,
+           and stay hidden (not print a zero) when it does not */
+        const hist = await pev(`(() => {
+          const a = document.getElementById('phistrow'), b = document.getElementById('phistrrow');
+          const m = document.getElementById('phistmin'), r = document.getElementById('phistrange');
+          return JSON.stringify({ exists: !!(a && b), aHidden: a ? !!a.hidden : true, bHidden: b ? !!b.hidden : true, min: m ? m.textContent.trim() : '', range: r ? r.textContent.trim() : '' });
+        })()`);
+        const h = hist ? JSON.parse(hist) : { exists: false };
+        if (!h.exists) abort('شيت المنتج — صفوف تاريخ السعر مش موجودة في الصفحة');
+        else if (!h.aHidden && !/ج\.م/.test(h.min)) abort('تاريخ السعر — «أقل سعر مسجّل» بلا رقم: «' + h.min + '»');
+        else if (!h.aHidden && !h.bHidden && !/ج\.م/.test(h.range)) abort('تاريخ السعر — «آخر ٣٠ يوم» بلا رقم: «' + h.range + '»');
+        else if (h.aHidden) console.log('  تاريخ السعر: مفيش قراءات للمنتج ده (الصفوف مخفية زي المفروض)');
+        else console.log('  تاريخ السعر: «' + h.min + '» · «' + h.range + '»');
+
         /* «نبّهني» end to end: a watch must be compared every time the app opens, and the
            notification needs a registered worker. The harness saves a watch, pushes its stored
            price up by 100, reloads the home screen and reads the store back — a comparison that
