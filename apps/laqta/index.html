@@ -4400,9 +4400,12 @@ function renderSeen(){
     /* the row belongs to the home screen: under a search or a section it would be a second,
        unexplained grid */
     const onHome = !query && activeCat === 'all' && activeStore === 'all' && view === 'home';
-    const items = onHome ? seenIds().map(id => { try { return itemById(id); } catch (e) { return null; } }).filter(Boolean) : [];
+    let items = onHome ? seenIds().map(id => { try { return itemById(id); } catch (e) { return null; } }).filter(Boolean) : [];
     /* one card is not a row, and a card whose row has not arrived is not a card */
     if (items.length < 2) { box.hidden = true; if (g.innerHTML) g.innerHTML = ''; return; }
+    /* the row is the grid's two columns: an odd number leaves a hole the width of a card under
+       the last one, so the row is cut to an even count (three opened products draw two cards) */
+    if (items.length % 2) items = items.slice(0, items.length - 1);
     const html = items.map(it => cardHTML(it)).join('');
     if (g.innerHTML !== html) g.innerHTML = html;
     box.hidden = false;

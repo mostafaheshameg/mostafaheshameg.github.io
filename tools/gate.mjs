@@ -1266,6 +1266,78 @@ async function kidsCheck(cdp) {
         } catch (e) {
           abort('الفلتر — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
         }
+
+        /* «شوفتها قبل كده» and «أقل سعر»: the only place the price record and the reader's own
+           trail are ever shown. A seen row that draws an odd card leaves a hole the width of a
+           card, an image that never gets its «rd» is a blank card, and a badge that claims a low
+           price the sheet does not record is a lie — none of it is visible to any other check. */
+        try {
+          const NAV = { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/' };
+          await cdp.send('Page.navigate', NAV, psess);
+          await sleep(10000);
+          const lwRaw = await pev('JSON.stringify(window.__low || null)');
+          const lw = lwRaw ? JSON.parse(lwRaw) : null;
+          const bd = JSON.parse((await pev(`(() => {
+            const cards = [...document.querySelectorAll('#grid .card[data-id]')];
+            const first = cards.find(c => c.querySelector('.badge3'));
+            return JSON.stringify({
+              n: cards.length,
+              badged: cards.filter(c => c.querySelector('.badge3')).length,
+              id: first ? first.dataset.id : null,
+              price: first ? ((first.querySelector('.prow .price') || {}).textContent || '') : ''
+            });
+          })()`)) || '{}');
+          if (!lw) abort('«أقل سعر» — hist/low.json ما وصلش الصفحة (window.__low فاضي)');
+          else if (!(lw.n > 1000)) abort('«أقل سعر» — السجل فيه ' + lw.n + ' منتج بس');
+          else if (!/أقل سعر/.test(lw.text || '')) abort('«أقل سعر» — نص الشارة غريب: «' + lw.text + '»');
+          else if (!(bd.badged > 0)) abort('«أقل سعر» — ولا كارت في أول ' + bd.n + ' عليه الشارة');
+          else if (!bd.id) abort('«أقل سعر» — مفيش كارت عليه الشارة يتفتح');
+          else {
+            const num = (s) => { const m = String(s).replace(/,/g, '').match(/[0-9]+(?:\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; };
+            await pev("(() => { const c = document.querySelector('.card[data-id=\"" + bd.id + "\"]'); if (c) c.click(); return 1; })()");
+            await sleep(2600);
+            const sh = JSON.parse((await pev(`(() => {
+              const v = document.getElementById('pview');
+              const r = document.getElementById('phistrow'), m = document.getElementById('phistmin');
+              const p = document.getElementById('pprice');
+              return JSON.stringify({ open: !!(v && v.classList.contains('open')),
+                minHidden: r ? !!r.hidden : true, min: m ? m.textContent : '', price: p ? p.textContent : '' });
+            })()`)) || '{}');
+            const cp = num(bd.price), mp = num(sh.min);
+            if (!sh.open) abort('«أقل سعر» — الشيت ما فتحش على الكارت اللي عليه الشارة (' + bd.id + ')');
+            else if (sh.minHidden) abort('«أقل سعر» — الشارة موجودة وصف «أقل سعر مسجّل» مخفي (' + bd.id + ')');
+            else if (cp === null || mp === null) abort('«أقل سعر» — مفيش رقم أقارن بيه: كارت «' + bd.price + '» وسجل «' + sh.min + '»');
+            else if (Math.abs(cp - mp) > 1) abort('«أقل سعر» — الشارة بتقول أقل سعر والكارت ' + cp + ' والسجل ' + mp + ' (' + bd.id + ')');
+            else console.log('  «أقل سعر»: ' + lw.n + ' منتج · «' + lw.text + '» · ' + bd.badged + '/' + bd.n + ' كارت · الكارت ' + cp + ' = السجل ' + mp);
+          }
+          await pev("(() => { const b = document.getElementById('pback'); if (b) b.click(); return 1; })()");
+          await sleep(1800);
+          const three = await pev("JSON.stringify([...document.querySelectorAll('#grid .card[data-id]')].slice(0,3).map(c => c.dataset.id))");
+          const tids = three ? JSON.parse(three) : [];
+          if (tids.length < 3) abort('«شوفتها قبل كده» — مش لاقي ٣ كروت في الشبكة أختبر بيهم');
+          await pev("localStorage.setItem('lq-seen-v1', JSON.stringify(" + JSON.stringify(tids) + "))");
+          await cdp.send('Page.navigate', NAV, psess);
+          await sleep(11000);
+          const sv = JSON.parse((await pev(`(() => {
+            const b = document.getElementById('seen'), g = document.getElementById('seengrid');
+            if (!b || !g) return JSON.stringify({ exists: false });
+            const r = b.getBoundingClientRect();
+            return JSON.stringify({ exists: true, hidden: !!b.hidden,
+              cards: g.querySelectorAll('.card[data-id]').length,
+              rd: g.querySelectorAll('img.rd').length,
+              w: Math.round(r.width), h: Math.round(r.height) });
+          })()`)) || '{}');
+          if (!sv.exists) abort('«شوفتها قبل كده» — القسم مش موجود في الصفحة');
+          else if (sv.hidden) abort('«شوفتها قبل كده» — القسم مخفي وفيه ٣ منتجات مفتوحة');
+          else if (!(sv.cards >= 2)) abort('«شوفتها قبل كده» — ' + sv.cards + ' كارت بس');
+          else if (sv.cards % 2) abort('«شوفتها قبل كده» — عدد فردي (' + sv.cards + ') بيسيب خانة فاضية');
+          else if (!(sv.rd >= sv.cards)) abort('«شوفتها قبل كده» — صور مخفية: ' + sv.rd + ' من ' + sv.cards);
+          else if (!(sv.w > 300 && sv.h > 120)) abort('«شوفتها قبل كده» — القسم مقاسه ' + sv.w + '×' + sv.h);
+          else console.log('  «شوفتها قبل كده»: ' + sv.cards + ' كارت من ٣ مفتوحة · صور ' + sv.rd + ' · ' + sv.w + '×' + sv.h);
+          await pev("localStorage.removeItem('lq-seen-v1')");
+        } catch (e) {
+          abort('«شوفتها قبل كده» — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
+        }
       }
     } catch (e) {
       abort('شيت المنتج — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
