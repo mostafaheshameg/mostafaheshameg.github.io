@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261215e0307">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261215e0317">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261215e0307">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261215e0317">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -614,6 +614,7 @@ document.documentElement.classList.add('lq-boot');</script>
 </div>
 <div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
 <div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر"></div>
+<div class="sortrow" id="twinrow" role="group" aria-label="فلتر المتاجر" hidden><button type="button" class="pill" id="twinchip">متوفر في أكتر من متجر</button></div>
 
 <main class="wrap">
 
@@ -1058,7 +1059,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261215e0307"></script>
+<script src="search.js?v=20261215e0317"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -3573,6 +3574,7 @@ if (QCLR) {
   });
 }
 try { document.getElementById('q').addEventListener('input', paintClearBtn); } catch (e) {}
+try { document.getElementById('twinchip').addEventListener('click', function () { twinOnly = !twinOnly; shown = 40; paintTwinChip(); render(); }); } catch (e) {}
 /* «يمكن تقصد»: البحث بيقف على شاشة فاضية لما الكلمة فيها غلطة كتابة (سامسونجج · تلفزون ·
    ايفوون · لابتب كلهم صفر نتيجة، مقيس على اللايف 23:34). الحل من غير أي ملف بيانات جديد:
    نجرّب نسخ قريبة من الكلمة — نشيل الحرف المكرر، نبدّل (ة/ه · ي/ى · أ/إ/آ→ا)، ونشيل حرف
@@ -3665,6 +3667,36 @@ try {
     try { inp.blur(); } catch (e) {}
   });
 } catch (e) {}
+/* «متوفر في أكتر من متجر»: one bit per catalogue slot in twins/idx.bin (70 KB), loaded once
+   after the first screen. A filter that draws an empty grid while its file is still in flight is
+   the failure to avoid, so the chip only appears once the index is in hand. */
+let twinOnly = false, TWINBITS = null;
+function twinHas(id){
+  if (!TWINBITS) return false;
+  try {
+    const sl = (window.LQ && LQ.slotOf) ? LQ.slotOf(id) : -1;
+    if (sl < 0) return false;
+    return !!(TWINBITS[sl >> 3] & (1 << (sl & 7)));
+  } catch (e) { return false; }
+}
+function paintTwinChip(){
+  const b = document.getElementById('twinchip');
+  const row = document.getElementById('twinrow');
+  if (row) row.hidden = !TWINBITS;
+  if (!b) return;
+  b.classList.toggle('on', !!twinOnly);
+  b.textContent = twinOnly ? 'متوفر في أكتر من متجر · شغّال' : 'متوفر في أكتر من متجر';
+}
+function loadTwinBits(){
+  if (TWINBITS) { paintTwinChip(); return; }
+  const v = PAGEV ? ('?v=' + PAGEV) : '';
+  fetch('twins/idx.bin' + v).then(r => (r && r.ok) ? r.arrayBuffer() : null).then(buf => {
+    if (!buf) return;
+    TWINBITS = new Uint8Array(buf);
+    paintTwinChip();
+  }).catch(() => {});
+}
+try { window.__lqLoadTwinBits = loadTwinBits; } catch (e) {}
 function render(){
   /* a search result starts under the header: the tools banner and the «أرخص الأقسام» block are
      home furniture, and on a 384px screen they pushed the results and the empty message down */
@@ -3725,6 +3757,8 @@ function render(){
   /* the «عليه خصم بس» chip filters every view, searches included: a sort must never be the
      thing that hides a product, so the only filter is the one the reader can see and switch off */
   if (discOnly) list = list.filter(it => saveOf(it) > 0);
+  /* the same shape as «عليه خصم بس»: a visible chip the reader can switch off */
+  if (twinOnly) list = list.filter(it => twinHas(it.id));
   /* the chips must describe the section the user opened, not the home screen's prices: they were
      drawn from DATA.items (the home feed) and stayed there after a section browse */
   try {
@@ -5609,7 +5643,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261215e0307"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261215e0317"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
@@ -5697,6 +5731,7 @@ function loadCatalogue(){
     /* «نبّهني»: the watch is compared every time the app opens — this is the first moment the
        catalogue is in memory and the comparison can mean anything */
     try { if (window.__lqNudgeCheck) window.__lqNudgeCheck(); } catch (e) {}
+    try { if (window.__lqLoadTwinBits) window.__lqLoadTwinBits(); } catch (e) {}
     try { if (window.__lqPaintLastQ) window.__lqPaintLastQ(); } catch (e) {}
     /* and the worker that shows the notification was never registered: sw.js shipped with the
        push listener, the click handler and the offline cache, and the browser had no worker at
