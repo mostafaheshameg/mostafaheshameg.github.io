@@ -1040,6 +1040,23 @@ async function kidsCheck(cdp) {
       console.log('  شرائح السعر: ' + bands.length + ' شريحة تصاعدية بلا تكرار');
     }
 
+    /* the section share card: a section shared from the sheet must hand the share sheet a real
+       PNG, not the link it used to send */
+    try {
+      await cdp.send('Runtime.evaluate', { expression: "(()=>{const p=[...document.querySelectorAll('#catbar .pill')].find(x=>x.dataset.cat&&x.dataset.cat!=='all'); if(p)p.click(); return 1;})()" }, ssess);
+      await sleep(3500);
+      await cdp.send('Runtime.evaluate', { expression: "(() => { window.__sc=null; try { navigator.canShare=function(){return true;}; navigator.share=function(d){ const f=d.files&&d.files[0]; window.__sc={n:(d.files?d.files.length:0),type:f?f.type:'',size:f?f.size:0}; return Promise.resolve(); }; } catch(e){} const b=document.getElementById('secshare'); if(b) b.click(); return 1; })()" }, ssess);
+      await sleep(8000);
+      const scRaw = (await cdp.send('Runtime.evaluate', { expression: "JSON.stringify(window.__sc)", returnByValue: true }, ssess)).result.value;
+      const sc = scRaw ? JSON.parse(scRaw) : null;
+      if (!sc || sc.n !== 1) abort('مشاركة القسم — مفيش ملف وصل للشير (' + scRaw + ')');
+      else if (sc.type !== 'image/png') abort('مشاركة القسم — نوع الملف ' + sc.type);
+      else if (!(sc.size > 20000)) abort('مشاركة القسم — الصورة صغيرة أوى (' + sc.size + ' بايت)');
+      else console.log('  مشاركة القسم: PNG ' + Math.round(sc.size / 1024) + ' كيلو وصل للشير');
+    } catch (e) {
+      abort('مشاركة القسم — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
+    }
+
     /* the product sheet: nothing above ever opens one, and the two lines a shopper reads first
        live only here — the twins line and «نبّهني لما السعر ينزل». A sheet that draws a wrong
        price, a twins line in an unknown shape or a button that saves nothing is invisible to
