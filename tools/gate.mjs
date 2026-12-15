@@ -1228,11 +1228,44 @@ async function kidsCheck(cdp) {
         }
         await pev("localStorage.removeItem('lq_lastq')");
 
-        /* NOTE: the twin-filter check is not in this harness yet. Two attempts hung the whole
-           gate right after the «آخر بحث» block — the page stops answering Runtime.evaluate once
-           that chip has run a search, and a hanging gate blocks every publish. The filter is
-           proven by the live probe (twins shown for a row that has them, 2b0696c7d4 excluded,
-           counter «من 79,917») until a check that runs on its own target is written. */
+        /* «متوفر في أكتر من متجر» on its own tab: the chip appears when the index lands, taking
+           it removes rows and switches the counter to the twin total, and switching it off gives
+           every row back. Its own target, so nothing this page did earlier can be blamed — an
+           earlier version ran here after a search and froze the whole gate, because the observer
+           that rewrote the counter looped for ever (the page is fixed; the check is isolated). */
+        try {
+          const { targetId: ttarget } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+          const { sessionId: tsess } = await cdp.send('Target.attachToTarget', { targetId: ttarget, flatten: true });
+          await cdp.send('Runtime.enable', {}, tsess);
+          await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, tsess);
+          const tev = async (x) => { try { const r = await cdp.send('Runtime.evaluate', { expression: x, returnByValue: true }, tsess); return r.result ? r.result.value : null; } catch (e) { return null; } };
+          await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/' }, tsess);
+          await sleep(9000);
+          let ready = false;
+          for (let i = 0; i < 12 && !ready; i++) {
+            ready = await tev("(() => { const r = document.getElementById('twinrow'); const b = document.getElementById('twinchip'); if (!r || !b) return false; const q = b.getBoundingClientRect(); return !r.hidden && q.width > 60 && q.height > 20; })()");
+            if (!ready) await sleep(900);
+          }
+          const counts = async () => await tev("(() => JSON.stringify({ cards: document.querySelectorAll('.card[data-id]').length, counter: (document.getElementById('gridcount') || {}).textContent || '', txt: (document.getElementById('twinchip') || {}).textContent || '' }))()");
+          const b0 = JSON.parse((await counts()) || '{"cards":0,"counter":"","txt":""}');
+          if (!ready) abort('فلتر المتاجر — الشريحة ما ظهرتش بعد تحميل الفهرس');
+          else {
+            await tev("document.getElementById('twinchip').click()");
+            await sleep(2500);
+            const on = JSON.parse((await counts()) || '{"cards":0,"counter":"","txt":""}');
+            await tev("document.getElementById('twinchip').click()");
+            await sleep(2500);
+            const off = JSON.parse((await counts()) || '{"cards":0,"counter":"","txt":""}');
+            if (!(on.cards > 0)) abort('الفلتر — الشبكة فاضية وهو شغّال');
+            else if (!(on.cards < b0.cards)) abort('الفلتر — مقلّلش الكروت: ' + b0.cards + '→' + on.cards);
+            else if (!/79,917/.test(on.counter)) abort('الفلتر — العدّاد لسه بيقول كتالوج كامل: «' + on.counter + '»');
+            else if (!/شغّال/.test(on.txt)) abort('الفلتر — نص الشريحة مش بيقول إنه شغّال: «' + on.txt + '»');
+            else if (off.cards !== b0.cards) abort('الفلتر — مارجّعش الكروت بعد الإطفاء: ' + b0.cards + '→' + off.cards);
+            else console.log('  فلتر المتاجر: ' + b0.cards + '→' + on.cards + ' كارت · «' + on.counter + '» · ورجع ' + off.cards);
+          }
+        } catch (e) {
+          abort('الفلتر — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
+        }
       }
     } catch (e) {
       abort('شيت المنتج — الفحص وقع: ' + (e && e.message ? e.message : String(e)));
