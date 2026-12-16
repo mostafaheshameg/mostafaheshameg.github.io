@@ -73,6 +73,13 @@ def merge(rows):
         cur, new = _ts(r.get('last_verified') or r.get('v')), _ts(u.get('last_verified'))
         if cur and new and cur > new:
             continue
+        # a refresh row can carry a list or null-only value where a price belongs: the noon batch
+        # on 16/12 10:40 sent `"o": [null]` for two rows and mkog crashed the publish with
+        # «float() argument must be … not 'list'». A price that is not a number is not a price.
+        for k in ('p', 'o'):
+            v = u.get(k)
+            if isinstance(v, (list, dict)) or (isinstance(v, str) and not v.strip().replace('.', '', 1).isdigit()):
+                u[k] = None
         before = (r.get('p'), r.get('o'), r.get('last_verified'))
         if u.get('p') is not None:
             r['p'] = u['p']
