@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,769 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261216e0814">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261216e0830">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261216e0814">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261216e0830">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1061,7 +1061,7 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
-<script src="search.js?v=20261216e0814"></script>
+<script src="search.js?v=20261216e0830"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -1170,6 +1170,12 @@ function orderCatbar(){
    the reader can always reach the rest from the search itself (Main 19:26) */
 const SECWALK_CARDS = 200;
 const SECWALK_MAX = 2000;
+/* the ceiling belongs to the walk, not to the section: a section whose rows sit past slot 2000
+   stopped at 61 cards under a chip that said 118, and «عرض المزيد» hid because the walk called
+   itself finished (Main 16/12 08:20: «٤٣ منتج مش واصلين»). Each press of the button raises the
+   ceiling by one more block, so the chip's number is always reachable and nothing is pulled
+   before the reader asks for it. */
+let secWalkCap = SECWALK_MAX;
 function pullForSection(){
   if (!query || activeCat === 'all') return;
   if (!(window.LQ && LQ.loadDeep) || !engineAll.length) return;
@@ -1178,16 +1184,16 @@ function pullForSection(){
      (Main 18:50) */
   /* a section walks five pages and stops: pulling the whole answer cost 250 requests and 3.7 MB
      for nineteen cards on a weak line, which is worse than the missing cards (Main 19:26) */
-  if (engineLoaded >= Math.min(engineAll.length, SECWALK_MAX)) return;
+  if (engineLoaded >= Math.min(engineAll.length, secWalkCap)) return;
   const inSection = list => (list || []).filter(it => it && it.c === activeCat).length;
   if (inSection(engineItems) >= SECWALK_CARDS) return;
   try {
-    LQ.loadDeep(engineAll, { cap: Math.min(engineAll.length, SECWALK_MAX), batch: 160, inflight: 3, onTick: at => {
+    LQ.loadDeep(engineAll, { cap: Math.min(engineAll.length, secWalkCap), batch: 160, inflight: 3, onTick: at => {
       if (activeCat === 'all' || !query) return 0;
       const nxt = secRows(accFilter(engineCollect(engineAll.slice(0, at)), query));
       engineLoaded = at; engineItems = nxt; syncPlan(nxt); render();
       /* the first screen of a section still stops at 40 cards; «عرض المزيد» keeps going */
-      return (nxt.length >= SECWALK_CARDS || at >= Math.min(engineAll.length, SECWALK_MAX)) ? 0 : 1;
+      return (nxt.length >= SECWALK_CARDS || at >= Math.min(engineAll.length, secWalkCap)) ? 0 : 1;
     } }, () => { try { syncPlan(engineItems); render(); paintPillsForQuery(true); } catch (e) {} });
   } catch (e) { console.error('laqta: pullForSection', e); }
 }
@@ -5234,15 +5240,17 @@ document.getElementById('loadmore').addEventListener('click', () => {
     /* a type filter can eat a whole chunk, so "more" keeps pulling slots until 40 new
        cards survive, up to the 2000-slot ceiling the first page uses */
     /* a section walks the whole answer: «عرض المزيد» stops only when the slots run out */
+    if (activeCat !== 'all' && catTotal() > drawnCards)
+      secWalkCap = Math.min(engineAll.length, secWalkCap + SECWALK_MAX);
     const want = engineItems.length + 40, cap = (activeCat !== 'all')
-      ? Math.min(engineAll.length, SECWALK_MAX) : Math.min(engineAll.length, 2000);
+      ? Math.min(engineAll.length, secWalkCap) : Math.min(engineAll.length, 2000);
     const done = () => {
       shown = Math.min(engineItems.length, shown + 40);
       /* «معروض 70 من 982» was a lie the button then denied: the index counts every row that
          carries the word, cases and covers included, and only the products that survive the
          filter are drawn. The walk has just read the last slot, so the drawn cards are the
          answer — state that, and let the end of the list say it is the end */
-      if (engineLoaded >= Math.min(engineAll.length, 2000)) {
+      if (engineLoaded >= Math.min(engineAll.length, (activeCat !== 'all') ? secWalkCap : 2000)) {
         /* the last slot has been read. The total stays the engine's: rewriting it to the drawn
            count turned «معروض 70 من 982» into «معروض 70 من 70» the moment the reader pressed
            «عرض المزيد», and the number they had just read was suddenly wrong */
@@ -5847,7 +5855,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261216e0814"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261216e0830"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
