@@ -852,8 +852,8 @@ async function sectionSwitchCheck(cdp) {
   await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/?q=' + encodeURIComponent('ايفون') }, sessionId);
   await sleep(13000);
   const read = async () => {
-    const r = await cdp.send('Runtime.evaluate', { expression: "(()=>{const g=document.getElementById('gridcount');const cb=document.getElementById('catbar');return {counter:(g?g.textContent:'').replace(/\\s+/g,' ').trim(),cards:document.querySelectorAll('#grid .card:not(.sk)').length,pills:cb?cb.children.length:0,on:cb&&cb.querySelector('.pill.on')?cb.querySelector('.pill.on').textContent.trim():''};})()", returnByValue: true }, sessionId);
-    return (r.result && r.result.value) || { counter: '', cards: 0, pills: 0, on: '' };
+    const r = await cdp.send('Runtime.evaluate', { expression: "(()=>{const g=document.getElementById('gridcount');const cb=document.getElementById('catbar');const mw=document.getElementById('morewrap');return {counter:(g?g.textContent:'').replace(/\\s+/g,' ').trim(),cards:document.querySelectorAll('#grid .card:not(.sk)').length,pills:cb?cb.children.length:0,on:cb&&cb.querySelector('.pill.on')?cb.querySelector('.pill.on').textContent.trim():'',btn:!!(mw&&!mw.hidden)};})()", returnByValue: true }, sessionId);
+    return (r.result && r.result.value) || { counter: '', cards: 0, pills: 0, on: '', btn: false };
   };
   const click = async (re) => cdp.send('Runtime.evaluate', { expression: "(()=>{const b=[...document.getElementById('catbar').children].find(x=>" + re + ".test(x.textContent));if(!b)return false;b.click();return true;})()", returnByValue: true }, sessionId);
   const first = await read();
@@ -892,8 +892,18 @@ async function sectionSwitchCheck(cdp) {
      «أجهزة منزلية 118» over thirty cards was the whole complaint (Main 08:01 -> 09:26) */
   const tapped = await cdp.send('Runtime.evaluate', { expression: "(()=>{const on=document.getElementById('catbar').querySelector('.pill.on');if(!on)return null;const raw=(on.querySelector('.n')||{}).textContent||'';return {shown:/[0-9]/.test(raw),n:parseInt(raw.replace(/[^0-9]/g,''),10)||0};})()", returnByValue: true }, sessionId);
   const tc = (tapped.result && tapped.result.value) || null;
-  if (tc && tc.shown && empty.cards > 0 && tc.n !== empty.cards)
-    abort('شريحة القسم مش قد الكروت: الشريحة ' + tc.n + ' والكروت ' + empty.cards);
+  /* Main 16/12 07:44: a section slice may stop short of its chip only when the line names both
+     numbers («معروض 31 من 118 في المنزل») and the rest is reachable — the button or the
+     accessories shelf. A chip number the screen never explains is the defect the manager saw. */
+  if (tc && tc.shown && empty.cards > 0 && tc.n !== empty.cards) {
+    const both = /معروض\s*[0-9٠-٩٬,]+\s*من\s*([0-9٠-٩٬,]+)/.exec(empty.counter || '');
+    const named = both ? counterNum(both[1]) : NaN;
+    const reach = /والباقي إكسسوارات/.test(empty.counter || '') || empty.btn;
+    if (!both || named !== tc.n || !reach)
+      abort('شريحة القسم مش قد الكروت: الشريحة ' + tc.n + ' والكروت ' + empty.cards
+        + ' · العدّاد «' + (empty.counter || '') + '» · الزر ' + (empty.btn ? 'ظاهر' : 'مخفي'));
+    console.log('  شريحة القسم: الشريحة ' + tc.n + ' والكروت ' + empty.cards + ' · «' + empty.counter + '»');
+  }
   await click('/إلكترونيات/');
   await sleep(6500);
   const back = await read();
