@@ -46,7 +46,10 @@ for (a,b),k in moves.most_common(12): print('   %s -> %s  %d' % (a,b,k))
 after=collections.Counter()
 for f in glob.glob(base+'/chunks/c-*.json.br'):
     for r in json.loads(brotli.decompress(open(f,'rb').read()).decode()):
-        if isinstance(r,dict): after[r.get('c')]+=1
+        # a row marked unavailable (av 0) is deliberately not in rows.bin: it stays in the chunk
+        # as the record that the shop dropped it (Main 16/12 09:11) and must not make the two
+        # counts disagree.
+        if isinstance(r,dict) and not (r.get('av')==0 or r.get('av') is False): after[r.get('c')]+=1
 print('chunks after', dict(after))
 rbcat=collections.Counter(id2cat.values())
 print('rows.bin    ', dict(rbcat))

@@ -89,6 +89,14 @@ def merge(rows):
             # round means no badge: the row's own o becomes its price and the percentage is zero.
             r['o'] = r['p']
             r['pct'] = 0
+        # a shop that dropped a product keeps the row but leaves the list: `av: 0` is the flag
+        # the index already honours (build_search skips `r.av===0`). Main 16/12 09:11: the row
+        # stays, it is only marked unavailable.
+        if u.get('av') is not None:
+            r['av'] = u['av']
+        if u.get('note'):
+            r['gone_note'] = str(u['note'])
+            r['gone_at'] = str(u.get('last_verified') or '')[:10]
         if u.get('cat_path'):
             r['cat_path'] = u['cat_path']
         if u.get('last_verified'):
