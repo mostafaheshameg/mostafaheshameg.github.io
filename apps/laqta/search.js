@@ -866,6 +866,10 @@ function ShWantedStore(){
   return v&&v!=='all'?v:null;
 }
 function ShQ(q, mode, store) {
+  /* the section bytes come down with the first keystroke, not after the cards: on a slow link the
+     answer's own card payloads (85 of them for «ايفون») queued ahead of it and the chips stayed
+     empty long after the grid was full (Main 20:30 17/12) */
+  try { ShCats(); } catch (e) {}
   var g = QGroups(q), p = g.p, groups = g.groups, plan = { q: q, t: p.t, min: p.min, max: p.max, hard: p.hard, band: null, orig: null !== p.t ? [p.t - 100, p.t + 100] : [p.min, p.max], widened: 0, near: 0, n: 0, tk: g.tk, mode: mode || "", src: "slots" };
   Sh.plan = plan;
   try { window.__lqAccNote = null; plan.note = null; } catch (e) {}
