@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261217e2045">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261217e2058">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261217e2045">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261217e2058">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -585,7 +585,7 @@ document.documentElement.classList.add('lq-boot');</script>
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/><circle cx="11" cy="11" r="2.6"/></svg>
       <span>لقطة</span>
     </a>
-    <div class="search">
+    <form class="search" onsubmit="return false">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
       <input id="q" type="search" placeholder="دوّر على منتج أو الصق لينك…" autocomplete="off" aria-label="بحث">
       <!-- item 18 (Main 09:37): one tap puts the box and the page back to the home shelf, so the
@@ -593,7 +593,7 @@ document.documentElement.classList.add('lq-boot');</script>
       <button type="button" id="qclear" class="qclear" hidden aria-label="امسح البحث">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
-    </div>
+    </form>
     <button class="iconbtn" aria-label="فلتر">
       <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
     </button>
@@ -1077,8 +1077,8 @@ document.documentElement.classList.add('lq-boot');</script>
  * host: the first response that is ok wins, and a refusal costs one retry.
  */
 (function(){
-  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/2097051ac1/apps/laqta/chunks/';
-  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@2097051ac1/apps/laqta/chunks/';
+  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/f85d0c389c/apps/laqta/chunks/';
+  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@f85d0c389c/apps/laqta/chunks/';
   var BIG=/^(?:mp\/|hist\/|dsc\/|grp\/|manifest(?:-lite)?\.json|feed(?:-lite)?\.json|first\.json|new-cards\.json|sizes\.json)/;
   function rel(u){
     if(typeof u!=='string') return null;
@@ -1113,7 +1113,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261217e2045';
+  var done=false, url='search.js?v=20261217e2058';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
@@ -6053,7 +6053,7 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/2097051ac1/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/f85d0c389c/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -6061,7 +6061,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261217e2045"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261217e2058"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
