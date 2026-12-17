@@ -37,6 +37,12 @@ for f in files:
             patch[r['id']] = r
 print('refresh rows', len(patch), '· remove rows', len(remove_ids), 'from', len(files), 'file(s)')
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from price_guard import verdict as price_verdict   # a price the catalogue cannot back up is held
+
+HELD = []          # rows this round refused to publish, for review
+
+
 def newpct(o, p):
     try:
         o = float(o); p = float(p)
@@ -82,6 +88,13 @@ def merge(rows):
                 u[k] = None
         before = (r.get('p'), r.get('o'), r.get('last_verified'))
         if u.get('p') is not None:
+            # Main 17:31 17/12: a price that jumps to under 20% of the one the catalogue holds, or
+            # that hangs a 90% badge on a struck price with no reading behind it, is a broken read
+            # far more often than an offer. It is held here instead of published.
+            why = price_verdict(u['p'], r.get('p'), u.get('o') if u.get('o') is not None else r.get('o'), None)
+            if why:
+                HELD.append({'id': r.get('id'), 's': r.get('s'), 'p': u['p'], 'was': r.get('p'), 'why': why})
+                continue
             r['p'] = u['p']
         if u.get('o') is not None:
             r['o'] = u['o']
@@ -230,6 +243,21 @@ for f in sorted(glob.glob(os.path.join(DSC, '*.json.br'))):
                 fh.write(brotli.compress(blob, quality=9, lgwin=24))
 print('chunks files changed', files_changed, '· dsc shards changed', dsc_changed)
 
+def _report_holds():
+    if not HELD:
+        return
+    uniq = {(h['id'], h['p']): h for h in HELD}
+    print('held %d row(s) for review — a price the catalogue cannot back up:' % len(uniq))
+    for h in list(uniq.values())[:12]:
+        print('  ', h['id'], h['s'], h['was'], '->', h['p'], '·', h['why'])
+    try:
+        json.dump(list(uniq.values()), open('/tmp/price_holds.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('  holds written to /tmp/price_holds.json')
+    except Exception:
+        pass
+
+
+_report_holds()
 if DRY:
     sys.exit(0)
 man_p = os.path.join(CH, 'manifest.json')
@@ -288,3 +316,14 @@ if sum(store_counts.values()) != total_rows:
 with open(man_p, 'w', encoding='utf-8') as fh:
     json.dump(man, fh, ensure_ascii=False, separators=(',', ':'))
 print('manifest refresh files', len(rec['files']))
+
+if HELD:
+    print('held %d row(s) for review — a price the catalogue cannot back up:' % len(HELD))
+    for h in HELD[:12]:
+        print('  ', h['id'], h['s'], h['was'], '->', h['p'], '·', h['why'])
+    try:
+        json.dump(HELD, open('/tmp/price_holds.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('  holds written to /tmp/price_holds.json')
+    except Exception:
+        pass
+
