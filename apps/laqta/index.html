@@ -3171,17 +3171,14 @@ function imgURL(u, w){
   if (!u) return u;
   try {
     const h = new URL(u, location.href);
-    /* 2b answers 403 to every address but its own, so the card asked for a picture the reader
-       could never see and only recovered on the second chance, after the empty box was drawn.
-       Its images go through the worker's /img proxy from the start: a 3.4 KB 300px webp instead
-       of the shop's 200 KB original. Every other shop keeps its own URL. */
-    if (/(^|\.)2b\.com\.eg$/i.test(h.hostname)) {
-      return 'https://laqta-push.mostafaheshameg.workers.dev/img?u=' + encodeURIComponent(u);
-    }
-    if (!w) return u;
-    if (!/(^|\.)shopify\.com$/i.test(h.hostname)) return u;
-    h.searchParams.set('width', String(w));
-    return h.toString();
+    if (h.protocol !== 'http:' && h.protocol !== 'https:') return u;
+    if (/laqta-push\.mostafaheshameg\.workers\.dev$/i.test(h.hostname)) return u;
+    /* Main 19:09: the worker's /img answers AVIF and the same shop photo came back smaller on
+       every host measured — a Shopify file 100 KB → 57 KB, a noon file 25 KB → 10 KB, an IKEA
+       file 54 KB → 8 KB — at the same speed or faster. Every card picture goes through it now,
+       not just 2b's (2b answers 403 to everything else). A host the proxy cannot read falls to
+       wsrv.nl in imgFail, and a dead proxy leaves the card's no-image state, not a broken icon. */
+    return 'https://laqta-push.mostafaheshameg.workers.dev/img?u=' + encodeURIComponent(u);
   } catch (e) { return u; }
 }
 /* a shop that answers 403 to a hotlinked image (2b.com.eg does) used to leave a broken icon on
