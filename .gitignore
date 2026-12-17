@@ -8,3 +8,5 @@ apps/laqta/chunks/c-*.json
 .lq-stamp
 .lq-target
 tools/quarantine/
+apps/laqta/chunks/
+apps/laqta/p/
