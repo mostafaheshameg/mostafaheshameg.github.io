@@ -12,12 +12,21 @@ d = json.load(open(P, encoding='utf-8'))
 items = sorted(d.get('items') or [], key=lambda i: -int(i.get('n') or 0))[:10]
 total = len(d.get('items') or [])
 
+MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+
+def day_ar(iso):
+    try:
+        y, m, d = str(iso).split('-')
+        return '%d %s' % (int(d), MONTHS[int(m) - 1])
+    except Exception:
+        return str(iso or '')
+
 rows = []
 for it in items:
     t = html.escape(str(it.get('t', '')))
     s = html.escape(str(it.get('s', '') or ''))
-    day = html.escape(str(it.get('d', '') or ''))
-    rows.append('<li><span class="n">%d</span><div><b>%s</b>%s</div><i>%s</i></li>' % (
+    day = html.escape(day_ar(it.get('d', '')))
+    rows.append('<li><span class="n">%d</span><div style="flex:1"><b>%s</b>%s</div><i>%s</i></li>' % (
         int(it.get('n') or 0), t, ('<p>%s</p>' % s) if s else '', day))
 
 page = """<!doctype html>
@@ -41,7 +50,7 @@ li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 li .n{flex:none;width:30px;height:30px;border-radius:9px;background:var(--brand);color:var(--ink2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
 li b{display:block;font-size:14.5px}
 li p{margin:2px 0 0;color:var(--ink2);font-size:13px}
-li i{display:block;margin-top:4px;color:#7d7669;font-size:11px;font-style:normal}
+li i{flex:none;color:#7d7669;font-size:11px;font-style:normal;white-space:nowrap;margin-top:3px}
 footer{padding:18px 16px 34px;text-align:center}
 footer a{color:var(--ok);text-decoration:none;font-weight:700}
 </style>
