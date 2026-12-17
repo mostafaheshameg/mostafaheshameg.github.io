@@ -40,6 +40,9 @@ step mk_lite
 # one section byte per row: the pills count from it instead of waiting for rows.bin
 python3 tools/mk_cats.py
 step mk_cats
+# one store's card pages in 40-row chunks so a search fetches a card, not a 255-row page
+python3 tools/split_cp.py --store jumia --rows 40
+step split_cp
 # one price point a day for the rows a reader can see, then the lowest-price record is read from
 # the whole history: without the first step the badge covers only the rows a refresh touched
 python3 tools/hist_daily.py --all
