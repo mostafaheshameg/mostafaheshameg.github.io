@@ -3132,9 +3132,17 @@ function wpOrigin(u){
 }
 function imgURL(u, w){
   u = wpOrigin(u);
-  if (!u || !w) return u;
+  if (!u) return u;
   try {
     const h = new URL(u, location.href);
+    /* 2b answers 403 to every address but its own, so the card asked for a picture the reader
+       could never see and only recovered on the second chance, after the empty box was drawn.
+       Its images go through the worker's /img proxy from the start: a 3.4 KB 300px webp instead
+       of the shop's 200 KB original. Every other shop keeps its own URL. */
+    if (/(^|\.)2b\.com\.eg$/i.test(h.hostname)) {
+      return 'https://laqta-push.mostafaheshameg.workers.dev/img?u=' + encodeURIComponent(u);
+    }
+    if (!w) return u;
     if (!/(^|\.)shopify\.com$/i.test(h.hostname)) return u;
     h.searchParams.set('width', String(w));
     return h.toString();
@@ -3150,6 +3158,13 @@ window.imgFail = function (el){
       el.setAttribute('data-fb', '1');
       el.removeAttribute('srcset');
       el.src = 'https://laqta-push.mostafaheshameg.workers.dev/img?u=' + encodeURIComponent(src);
+      return;
+    }
+    /* the worker is one address; a second one keeps a broken proxy from emptying the grid */
+    if (src && el.getAttribute('data-fb') === '1') {
+      el.setAttribute('data-fb', '2');
+      el.removeAttribute('srcset');
+      el.src = 'https://wsrv.nl/?url=' + encodeURIComponent(String(src).replace(/^https?:\/\//, '')) + '&w=340&output=webp';
       return;
     }
   } catch (e) {}
