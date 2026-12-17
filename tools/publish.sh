@@ -20,6 +20,9 @@ else
 fi
 node tools/mkacc.mjs --root apps/laqta/chunks --engine apps/laqta/search.js --out apps/laqta/chunks/mp/acc.bin
 step mkacc
+# «جديد في اللقطة» grows from the New: lines of the commits that shipped something
+python3 tools/mk_whatsnew.py
+step mk_whatsnew
 python3 tools/stamp_index.py
 step stamp_index
 python3 apps/laqta/tools/build_search_v2.py
