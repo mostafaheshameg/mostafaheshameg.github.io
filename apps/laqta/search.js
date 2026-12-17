@@ -1239,7 +1239,7 @@ var ShSTOP={"الشتا":1,"القشره":1,"بسعر":1,"تحت":1,"شتا":1,"
    A card then costs its own chunk instead of the whole 255-row page. The list lives here, not in
    pmap: the engine's init walks that map and refuses an unknown key (it took the index down once).
    The chunks ship with the site as well as the pin, so the «CDN blocked» path still answers. */
-var ShCPSPLIT={"jumia":1}, ShCPCHUNK=40;
+var ShCPSPLIT={"jumia":1,"noon":1,"dream2000":1,"2b":1,"rayashop":1,"ennap":1}, ShCPCHUNK=40;
 function ShLoad(slots,cb,onTick){
   if(!ShMode()){cb();return;}
   var byPage=Object.create(null),i;

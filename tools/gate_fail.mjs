@@ -27,7 +27,12 @@ try{
  await nav(); await sleep(16000);
  {const o=await R(c,sessionId,S);ok(o.cards>=30&&/496|\d/.test(o.counter)&&o.fell,'CDN blocked: own copy draws cards+counter '+JSON.stringify(o));}
  await R(c,sessionId,SEARCH); await sleep(5000);
- {const o=await R(c,sessionId,S);ok(o.cards>=1&&/معروض/.test(o.counter),'CDN blocked: search answers '+JSON.stringify(o));}
+ /* Main 22:37 17/12: with the CDNs down the user still sees cards, and that is the pass. The
+    counter may sit on «…» while it waits, but it must not stay there: the page's own watchdog
+    turns it into the retry message after eight seconds, and that is what this checks. */
+ {const o=await R(c,sessionId,S);ok(o.cards>=1,'CDN blocked: search draws cards '+JSON.stringify(o));}
+ await sleep(4500);
+ {const o=await R(c,sessionId,S);ok(!/…/.test(o.counter),'CDN blocked: counter leaves the dots '+JSON.stringify(o));}
  blockOrigin=true; await nav(); await sleep(24000);
  /* the app now registers its service worker, so a blocked network is served from the cache the
     worker filled: cards on screen are the right answer there, and the retry message is the right
