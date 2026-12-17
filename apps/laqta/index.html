@@ -39,9 +39,6 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-@font-face{font-family:'Cairo';src:url('tools/fonts/Cairo-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Cairo';src:url('tools/fonts/Cairo-600.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:'Cairo';src:url('tools/fonts/Cairo-800.ttf') format('truetype');font-weight:800;font-style:normal;font-display:swap}
 
 body{
   background:var(--bg); color:var(--ink);
@@ -1101,7 +1098,19 @@ document.documentElement.classList.add('lq-boot');</script>
   try{ window.LQ_HOSTS={raw:RAW,jsd:JSD,big:BIG}; }catch(e){}
 })();
 </script>
-<script src="search.js?v=20261217e1857"></script>
+<script>
+/* Main 19:09: search.js is 37 KB on the critical path and the first screen never needs it: the
+   home cards come from first40.json and the engine only answers a search. It loads on the first
+   interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
+   and the page keeps working if it never comes. */
+(function(){
+  var done=false, url='search.js?v=20261217e1857';
+  function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
+  ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
+  try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
+  if(window.requestIdleCallback) requestIdleCallback(load,{timeout:2500}); else setTimeout(load,2500);
+})();
+</script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
 let DUPES = Object.create(null);
@@ -6030,7 +6039,7 @@ function loadCatalogue(){
     pick(CATBASE + 'manifest-lite.json', CATBASE + 'manifest.json'),
     pick('feed-lite.json', 'feed.json'),
     fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
-    fetch(catV('dupes.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
+    Promise.resolve(null),   /* dupes.json is read after the first paint: see below */
     /* the jumia SKU -> JForce link map (Main 10:25): it was shipped and never read */
     fetch('aff.json?v=' + (window.LQ_BUILD || '1'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch(catV('store_alias.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
@@ -6045,7 +6054,17 @@ function loadCatalogue(){
     try { window.__LQAPPREADY = 1; } catch (e) {}
     try { _savedSet = null; } catch (e) {}
     if (!man || !feed) throw new Error('catalogue unavailable');
-    DUPES = dupes || {};
+    DUPES = Object.create(null);
+    /* Main 19:09: dupes.json is 27 KB the first screen never reads — it only folds a repeated
+       offer, and the home cards come from first40.json. It is asked at the first idle moment and
+       the grid is redrawn once it lands. */
+    try {
+      whenIdle(() => {
+        fetch(catV('dupes.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null)
+          .then(d => { if (d && typeof d === 'object') { DUPES = d; try { render(); } catch (e) {} } })
+          .catch(() => {});
+      });
+    } catch (e) {}
     AFF = (aff && typeof aff === 'object') ? aff : Object.create(null);
     /* the sheet may have been painted before this file landed: put the affiliate link on the
        button the reader is looking at, without waiting for the next product */
