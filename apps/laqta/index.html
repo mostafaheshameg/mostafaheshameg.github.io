@@ -699,7 +699,10 @@ document.documentElement.classList.add('lq-boot');</script>
       (LOW[it.id] && LOWTEXT ? '<span class="badge3" title="' + LOWTEXT + '" aria-label="' + LOWTEXT + '">أقل سعر</span>' : '') +
       /* a card the reader has already opened, from the local list only */
       (seenHas(it.id) ? '<span class="badge seen">شوفته</span>' : '') +
-               (it.img ? '<img src="' + esc(wpOrigin(it.img)) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '"' + (i < 3 ? ' fetchpriority="high"' : '') + ' decoding="async" width="200" height="200">' : '') +
+               /* Main 19:18: two pictures on the page still came straight from 2b, which answers 403 to every
+         other address — this strip built its own <img> instead of going through imgURL. It goes
+         through the same picture path as every card now, with the same fallback. */
+               (it.img ? '<img src="' + esc(imgURL(it.img, 400)) + '" data-src="' + esc(it.img) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '"' + (i < 3 ? ' fetchpriority="high"' : '') + ' decoding="async" width="200" height="200" referrerpolicy="no-referrer" onerror="imgFail(this)">' : '') +
              '</div>' +
              '<div class="cbody"><div class="ctitle">' + esc(it.t) + '</div>' +
                '<div class="prow"><div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
@@ -5257,7 +5260,15 @@ function openProduct(id){
     };
     const direct = it.img || '';
     im.onerror = () => {
-      if (im.src && im.src.indexOf('/img?u=') >= 0 && direct) { im.onerror = null; im.src = direct; return; }
+      /* Main 19:18: when the worker refused, this fell back to the shop's own URL — for 2b that
+         is a 403 to every address but its own, so the card went back to a broken picture. The
+         second chance is wsrv.nl, which fetches with its own address; the shop URL is never asked
+         from the browser again. */
+      if (im.src && im.src.indexOf('/img?u=') >= 0 && direct) {
+        im.onerror = null;
+        im.src = 'https://wsrv.nl/?url=' + encodeURIComponent(String(direct).replace(/^https?:\/\//, '')) + '&w=340&output=webp';
+        return;
+      }
       c.fillStyle = '#e7e3dc'; c.fillRect(56, top, maxW, maxH); finish();
     };
     im.src = direct ? ('https://laqta-push.mostafaheshameg.workers.dev/img?u=' + encodeURIComponent(direct)) : '';
