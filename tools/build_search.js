@@ -1009,8 +1009,31 @@ const normAr=x=>{let v=String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640
        index is the catalogue, and every number the app prints — the total, the store counts, the
        section counts — is counted from it, so they always add up. */
     const chunkSum = (man.chunks||[]).reduce(function(a,e){ return a + (e.n||0); }, 0);
-    man.counts.chunkRows = chunkSum;
+    /* Main 18:48: the manifest said total 496,768 while its own chunks added up to 496,769. The
+       one row is 2ba13c1321 (2b, 17,999) marked av:0 — out of stock, kept in the chunk file so a
+       returning product keeps its row, and refused by the index, so the reader can never see it.
+       A row the index refuses is not part of the catalogue: chunkRows counts the rows that can
+       reach the index, and the excluded one is written down instead of left as a gap. */
+    let outOfStock = 0;
+    (man.chunks||[]).forEach(function(e){
+      try {
+        const br=path.join(UP,String(e.f||'').replace(/\.json$/,'.json.br'));
+        const plain=path.join(UP,e.f);
+        let buf=null;
+        if(fs.existsSync(br)) buf=zlib.brotliDecompressSync(fs.readFileSync(br));
+        else if(fs.existsSync(plain)) buf=fs.readFileSync(plain);
+        if(buf){
+          const rows=JSON.parse(buf.toString('utf8'));
+          (Array.isArray(rows)?rows:[]).forEach(function(r){ if(r && r.av===0) outOfStock++; });
+        }
+      } catch(err){}
+    });
+    man.counts.outOfStock = outOfStock;
+    man.counts.chunkRows = chunkSum - outOfStock;
     man.total = deals.length;
+    /* the same subtraction on the field that reports the gap: a row kept out of the index on
+       purpose is not a row the build lost */
+    man.counts.chunkNotIndexed = man.counts.chunkRows - man.total;
     /* the stamp is the build's own clock, in Cairo time, so «آخر تحديث» is never a day old */
     const now=new Date(Date.now()+2*3600*1000).toISOString().slice(0,16);
     man.updated=now+'+02:00';
