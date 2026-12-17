@@ -4264,11 +4264,11 @@ function render(){
               + ((ACC_LIST && ACC_LIST.length) ? ' · والباقي إكسسوارات تحت' : ''))
           : ('مفيش نتايج في ' + (CATNAME[activeCat] || 'القسم') + ' · جرّب «الكل»'))
       : morePossible
-        ? ('معروض ' + ar(drawnCards) + ' جهاز' + (engineTotal ? ' · القسم فيه ' + money(engineTotal) + ' عرض' : ''))
+        ? ('معروض ' + ar(drawnCards) + (engineTotal ? ' من ' + money(engineTotal) : '') + ' نتيجة' + (query ? ' عن «' + String(query).trim() + '»' : ''))
         /* no count for the accessories: it climbs from 683 to 943 while the pages land, and a
            number that moves in the first fifteen seconds reads as a bug. The line says where
            they are; the shelf itself carries the real number. */
-        : ('معروض ' + ar(drawnCards) + ' جهاز' + ((ACC_LIST && ACC_LIST.length) ? ' · والباقي إكسسوارات تحت' : '')));
+        : ('معروض ' + ar(drawnCards) + ' نتيجة' + (query ? ' عن «' + String(query).trim() + '»' : '') + ((ACC_LIST && ACC_LIST.length) ? ' · والباقي إكسسوارات تحت' : '')));
     /* a device word with no device in the range: say that plainly, and let the accessories the
        range does hold stay on the screen under the line instead of vanishing */
     try {
