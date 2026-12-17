@@ -1061,6 +1061,46 @@ document.documentElement.classList.add('lq-boot');</script>
   <div class="gbody" id="nbody"></div>
 </section>
 
+<script>
+/* Main 17:30: the small slices come from jsDelivr's edge and the heavy ones from raw.
+ * A size index for 8,300 files would cost 250 KB, so the split follows where the weight is:
+ * mp/cp alone is 122 MB in 1,761 files over 40 KB, while s2 and s3 average 3-4 KB a file.
+ * This wrapper leaves every request on its own path first (the site serves the same commit and
+ * answers fastest when it is up) and only re-asks the same file from the CDN that its size
+ * belongs on when the own copy fails, then from the other CDN. Nothing waits on the second
+ * host: the first response that is ok wins, and a refusal costs one retry.
+ */
+(function(){
+  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/d872174358/apps/laqta/chunks/';
+  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@d872174358/apps/laqta/chunks/';
+  var BIG=/^(?:mp\/|hist\/|dsc\/|grp\/|manifest(?:-lite)?\.json|feed(?:-lite)?\.json|first\.json|new-cards\.json|sizes\.json)/;
+  function rel(u){
+    if(typeof u!=='string') return null;
+    var m=/^(?:\.\.\/)+chunks\/(.+)$/.exec(u)||/^chunks\/(.+)$/.exec(u);
+    return m?m[1]:null;
+  }
+  var of=window.fetch;
+  if(!of) return;
+  window.fetch=function(u,o){
+    var r=rel(u);
+    if(!r||window.LQ_SINGLE) return of.call(this,u,o);
+    var hosts=BIG.test(r)?[RAW,JSD]:[JSD,RAW];
+    var chain=[u,hosts[0]+r,hosts[1]+r], self=this;
+    function at(i){
+      return of.call(self,chain[i],o).then(function(res){
+        if(res&&(res.ok||res.status===206)) return res;
+        if(i+1<chain.length) return at(i+1);
+        return res;
+      },function(err){
+        if(i+1<chain.length) return at(i+1);
+        throw err;
+      });
+    }
+    return at(0);
+  };
+  try{ window.LQ_HOSTS={raw:RAW,jsd:JSD,big:BIG}; }catch(e){}
+})();
+</script>
 <script src="search.js?v=20261217e1533"></script>
 <script>
 let DATA={items:[],updated:null,cats:[],catCounts:{},stores:[],total:0};
