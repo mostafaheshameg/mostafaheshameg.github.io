@@ -1273,7 +1273,14 @@ function ShLoad(slots,cb,onTick){
     };
     var hit=Sh.pages[key];
     if(hit)return finish(hit);
-    fetch(ShV("cp/cp-"+key+".json")).then(function(r){return r.ok?r.json():null}).then(function(o){Sh.pages[key]=o||[];finish(o||[]);}).catch(function(){Sh.pages[key]=[];finish([]);});
+    /* one page, one request: a second render pass asked for the same store page before the first
+       answer landed, and «ايفون» spent 83 requests on 68 pages because of it (Main 22:00 17/12:
+       112 requests for one search). The promise is kept while it is in flight and every waiter
+       finishes from it. */
+    if(!Sh.cpb)Sh.cpb=Object.create(null);
+    if(Sh.cpb[key]){ Sh.cpb[key].then(function(o){finish(o||[]);}); return; }
+    Sh.cpb[key]=fetch(ShV("cp/cp-"+key+".json")).then(function(r){return r.ok?r.json():null}).then(function(o){Sh.pages[key]=o||[];return o||[];}).catch(function(){Sh.pages[key]=[];return [];});
+    Sh.cpb[key].then(function(o){finish(o||[]);});
   });
 }
 function Aq(x){var t=j(x||'');t=t.replace(/(^|\s)(جنيه|جنيهات|جنينه|ج م|egp|le|فقط|سعر|بسعر|بحد|اقصي|اقصي)(\s|$)/g,' ');return t.replace(/\s+/g,' ').trim();}
