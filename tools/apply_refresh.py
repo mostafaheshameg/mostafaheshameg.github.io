@@ -91,7 +91,9 @@ def merge(rows):
             # Main 17:31 17/12: a price that jumps to under 20% of the one the catalogue holds, or
             # that hangs a 90% badge on a struck price with no reading behind it, is a broken read
             # far more often than an offer. It is held here instead of published.
-            why = price_verdict(u['p'], r.get('p'), u.get('o') if u.get('o') is not None else r.get('o'), None)
+            # only the drop rule here: the badge is computed after this point, so a struck price
+            # that is simply bigger than the new price is not evidence of anything yet
+            why = price_verdict(u['p'], r.get('p'), None, None)
             if why:
                 HELD.append({'id': r.get('id'), 's': r.get('s'), 'p': u['p'], 'was': r.get('p'), 'why': why})
                 continue
