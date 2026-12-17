@@ -1,7 +1,7 @@
 /* لقطة — offline first. The shell cache name is read from the deployed bundle
    (app.<hash>.js in index.html) at install, so every new bundle gets a fresh cache
    and the previous one is dropped. Nothing to remember to bump by hand. */
-const RUNTIME = "laqta-rt-v65";
+const RUNTIME = "laqta-rt-v66";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./logos/amazon.webp", "./logos/jumia.webp", "./logos/ikea.svg", "./logos/btech.webp", "./logos/rayashop.webp", "./logos/hyperone.webp", "./logos/elaraby.svg", "./logos/dream2000.webp", "./logos/noon.webp", "./logos/2b.webp", "./logos/shorouk.webp", "./logos/unionaire.webp", "./logos/cairosales.webp"];
 let VERSION = "laqta-shell";
 /* the page is one inline bundle, not app.<hash>.js, so the app-hash rule never fired and the
@@ -39,7 +39,11 @@ const MAXDATA = 60;
 function keyFor(req) {
   try {
     const u = new URL(req.url);
-    if (u.pathname.indexOf("/mp/") < 0) u.search = "";
+    /* every picture the app draws carries its identity in the query (wsrv: ?url=...&w=340,
+       the worker: /img?u=...): dropping the query keyed every image in the app to one entry, so
+       the first picture cached was painted on every product (Main 20:26 17/12). Only the app's
+       own shell files lose their cache-busting ?v=, and never a /mp/ data file. */
+    if (u.origin === self.location.origin && u.pathname.indexOf("/mp/") < 0 && !/\/img$/.test(u.pathname)) u.search = "";
     return u.href;
   } catch (e) { return req.url; }
 }
