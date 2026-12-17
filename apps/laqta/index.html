@@ -3123,8 +3123,15 @@ function paintCountEl(el, t){
   t = String(t == null ? '' : t);
   /* with the twin filter on, the denominator is what the filter can show: «معروض 20 من 79,917»
      — the catalogue total under a filtered list is a number the reader cannot reach */
+  /* Main 17:31: inside a section that substitution printed the whole catalogue's twin total
+     under a section line — «معروض 27 من 79,917 في المنزل», a list the reader is not looking at.
+     The number the filter can show inside a section is a per-section twin count the page does
+     not hold, so inside a section the line keeps the section's own wording and drops the
+     denominator instead of printing a number that belongs to a different list. */
   if (twinOnly && TWINBITS && TWINTOTAL > 0) {  /* the total is TWINBITS.length */
-    t = t.replace(/ من [0-9,٠-٩]+/, ' من ' + money(TWINTOTAL));
+    t = (activeCat === 'all')
+      ? t.replace(/ من [0-9,٠-٩]+/, ' من ' + money(TWINTOTAL))
+      : t.replace(/ من [0-9,٠-٩]+/, '');
   }
   const st = cntState.get(el) || { shown: '', pending: '', timer: null };
   cntState.set(el, st);
@@ -3902,7 +3909,13 @@ function loadTwinBits(){
         const fix = function () {
           if (!twinOnly || !TWINTOTAL) return;
           const t = gcEl.textContent || '';
-          const next = t.replace(/ من [0-9,\u0660-\u0669]+/, ' من ' + money(TWINTOTAL));
+          /* Main 17:31: inside a section this wrote the catalogue's twin total under a section
+             line — «معروض 9 من 79,917 في القسم», a list the reader is not looking at. The section's
+             own twin count is not on the page, so inside a section the denominator is dropped
+             instead of borrowed; outside one the twin total is exactly what the filter shows. */
+          const next = (activeCat === 'all')
+            ? t.replace(/ من [0-9,\u0660-\u0669]+/, ' من ' + money(TWINTOTAL))
+            : t.replace(/ من [0-9,\u0660-\u0669]+/, '');
           /* writing the same string still replaces the text node, which fires this observer
              again: the first version looped for ever and froze the page on the chip's click */
           if (next !== t) gcEl.textContent = next;
