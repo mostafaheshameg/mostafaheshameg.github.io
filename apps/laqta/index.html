@@ -1232,16 +1232,33 @@ const SECWALK_MAX = 2000;
    before the reader asks for it. */
 let secWalkCap = SECWALK_MAX;
 function pullForSection(){
-  if (!query || activeCat === 'all') return;
-  if (!(window.LQ && LQ.loadDeep) || !engineAll.length) return;
+  /* Main 19:55: tapping a section chip clears the section's answer and sets engineBusy, and the
+     walk that was supposed to clear it returned at its first line — a small answer is already
+     read, so there was nothing to walk. The counter then sat on «بنجهّز البحث…» for ever over
+     seven drawn cards. Every way out of this function now settles the section it was asked for:
+     collect what is already in memory, clear the flag, redraw. */
+  const settle = () => {
+    try {
+      if (query && activeCat !== 'all' && window.LQ && engineAll.length) {
+        const upto = engineLoaded || engineAll.length;
+        engineItems = secRows(accFilter(engineCollect(engineAll.slice(0, upto)), query));
+        syncPlan(engineItems);
+      }
+    } catch (e) { console.error('laqta: settle section', e); }
+    engineBusy = false;
+    try { renderAll(); } catch (e) {}
+    try { paintPillsForQuery(true); } catch (e) {}
+  };
+  if (!query || activeCat === 'all') { engineBusy = false; try { renderAll(); } catch (e) {} return; }
+  if (!(window.LQ && LQ.loadDeep) || !engineAll.length) { settle(); return; }
   /* a section is not capped at 2000 slots: its rows can sit anywhere in the answer, and the
      early return here kept «سامسونج» in أجهزة منزلية at 30 cards while the chip said 118
      (Main 18:50) */
   /* a section walks five pages and stops: pulling the whole answer cost 250 requests and 3.7 MB
      for nineteen cards on a weak line, which is worse than the missing cards (Main 19:26) */
-  if (engineLoaded >= Math.min(engineAll.length, secWalkCap)) return;
+  if (engineLoaded >= Math.min(engineAll.length, secWalkCap)) { settle(); return; }
   const inSection = list => (list || []).filter(it => it && it.c === activeCat).length;
-  if (inSection(engineItems) >= SECWALK_CARDS) return;
+  if (inSection(engineItems) >= SECWALK_CARDS) { settle(); return; }
   try {
     LQ.loadDeep(engineAll, { cap: Math.min(engineAll.length, secWalkCap), batch: 160, inflight: 3, onTick: at => {
       if (activeCat === 'all' || !query) return 0;
@@ -1249,7 +1266,7 @@ function pullForSection(){
       engineLoaded = at; engineItems = nxt; syncPlan(nxt); render();
       /* the first screen of a section still stops at 40 cards; «عرض المزيد» keeps going */
       return (nxt.length >= SECWALK_CARDS || at >= Math.min(engineAll.length, secWalkCap)) ? 0 : 1;
-    } }, () => { try { syncPlan(engineItems); render(); paintPillsForQuery(true); } catch (e) {} });
+    } }, () => { engineBusy = false; try { syncPlan(engineItems); render(); paintPillsForQuery(true); } catch (e) {} });
   } catch (e) { console.error('laqta: pullForSection', e); }
 }
 catbar.addEventListener('click', e => {
@@ -1270,6 +1287,19 @@ catbar.addEventListener('click', e => {
   syncUrl(); renderAll();
   try { nudgeCheck(); } catch (e) {}
   setTimeout(pullForSection, 60);
+  /* Main 19:55: a chip tapped during a search could leave «بنجهّز البحث…» on the line for ever
+     over cards that were already drawn. Nothing may sit on that sentence while there are cards
+     under it: after two and a half seconds the line is rebuilt from the state on the screen. */
+  setTimeout(() => {
+    try {
+      const g = document.getElementById('gridcount');
+      if (!g || !/بنجهّز البحث…/.test(g.textContent || '')) return;
+      if (!document.querySelector('#grid .card')) return;
+      cntState.delete(g);
+      engineBusy = false;
+      renderAll();
+    } catch (e) {}
+  }, 1200);
 });
 
 document.getElementById('catgrid').innerHTML = LIVE_CATS.map(id =>
