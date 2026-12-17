@@ -1441,10 +1441,30 @@ window.addEventListener('hashchange', () => {
    without a browser driver. */
 try {
   const q0 = new URLSearchParams(location.search).get('q');
-  if (q0) setTimeout(() => {
-    const inp = document.getElementById('q');
-    if (inp) { inp.value = q0; inp.dispatchEvent(new Event('input', { bubbles: true })); }
-  }, 60);
+  if (q0) {
+    /* Main 17:31: a direct link drew section names with no numbers for about nineteen seconds
+       while typing the same word in the box answered at once. The link typed into the box before
+       the engine had a slice to answer from, so it ran the cold path and the warm answer arrived
+       later as a correction. It types once now, and types again the moment the engine says it is
+       ready: the same search as the box, on the same path, with one answer. */
+    const typeIn = () => {
+      const inp = document.getElementById('q');
+      if (!inp) return false;
+      inp.value = q0;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    };
+    setTimeout(typeIn, 60);
+    let tries = 0;
+    const warm = () => {
+      let ok = false;
+      try { ok = !!(window.LQ && LQ.ready && LQ.ready()); } catch (e) { ok = false; }
+      if (ok) { typeIn(); return; }
+      if (++tries > 80) return;
+      setTimeout(warm, 250);
+    };
+    setTimeout(warm, 400);
+  }
 } catch (e) {}
 function paintStores(){
   storebar.innerHTML =
