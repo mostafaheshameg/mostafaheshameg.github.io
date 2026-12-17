@@ -24,6 +24,12 @@
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Main 19:31: the first picture lands about a second after the first card, and part of that is
+     DNS/TLS to three hosts the grid does not name until the cards arrive. The connection opens
+     while the catalogue is still being read instead. -->
+<link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+<link rel="preconnect" href="https://f.nooncdn.com" crossorigin>
+<link rel="preconnect" href="https://laqta-push.mostafaheshameg.workers.dev" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -2221,11 +2227,26 @@ function catDenom(){
     if (activeCat === 'all' || !catbar) return '';
     const el = [...catbar.children].find(x => x.getAttribute('data-cat') === activeCat);
     const n = el ? Number(el.dataset.n || 0) : 0;
-    return (n > 0 && n > drawnCards) ? (' · من ' + money(n) + ' عرض') : '';
+    /* Main 19:31: «معروض 3 نتيجة في المنزل · من 82,579 عرض» put two units on one line. The
+       section's own size is a fact about the section, not about the cards, so it is said in the
+       section's own words and the line keeps one unit. */
+    return (n > 0 && n > drawnCards) ? (' · القسم فيه ' + money(n)) : '';
   } catch (e) { return ''; }
 }
 /* no number is better than a number that lies or one that moves: a chip whose section has not
    been counted yet shows its name only */
+/* Main 19:31: a chip said 24 while the line under the grid said «معروض 7 نتيجة» with no
+   denominator, so the two numbers looked like a contradiction. The chip's number is the answer's
+   own count for that section, counted by the engine over the whole query; the line takes the
+   same number, so the reader sees one fact twice instead of two numbers that disagree. */
+function searchCatDenom(){
+  try {
+    if (activeCat === 'all' || !catbar) return '';
+    const el = [...catbar.children].find(x => x.getAttribute('data-cat') === activeCat);
+    const n = el ? Number(el.dataset.n || 0) : 0;
+    return (isFinite(n) && n > 0) ? ' من ' + money(n) : '';
+  } catch (e) { return ''; }
+}
 function hideCatbarNumbers(keepId){
   if (!catbar) return;
   for (const el of catbar.children) {
@@ -4296,7 +4317,7 @@ function render(){
       ? (list.length ? ('معروض ' + ar(drawnCards) + (morePossible ? '' : ' من ' + ar(list.length)) + ' نتيجة عند ' + storeName(activeStore))
         : (brBusy ? ('بنجيب عروض ' + storeName(activeStore) + '…') : ('معروض 0 نتيجة عند ' + storeName(activeStore))))
       : activeCat !== 'all'
-        ? (list.length ? ('معروض ' + ar(drawnCards) + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم') + catDenom())
+        ? (list.length ? ('معروض ' + ar(drawnCards) + searchCatDenom() + ' نتيجة في ' + (CATNAME[activeCat] || 'القسم'))
           : (brBusy ? 'بنجهّز…' : ('معروض 0 نتيجة في ' + (CATNAME[activeCat] || 'القسم') + catDenom())))
         : (!list.length ? ((!DATA.items.length && !query) ? 'بنجهّز الأسعار…' : 'معروض 0 نتيجة')
           : (engineBusy && vis.length < 40 && engineTotal > vis.length)
