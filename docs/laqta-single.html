@@ -4362,7 +4362,8 @@ document.getElementById('q').addEventListener('input', e => {
         if (!gc2) return;
         const n = document.querySelectorAll('#grid .card:not(.sk)').length;
         cntState.delete(gc2);
-        gc2.textContent = 'معروض ' + ar(n) + ' من ' + money(TOTAL) + ' عرض';
+        var tot = (typeof DATA !== 'undefined' && DATA && DATA.total) ? DATA.total : TOTAL;
+        gc2.textContent = 'معروض ' + ar(n) + (tot ? ' من ' + money(tot) + ' عرض' : ' عرض');
       } catch (e) {}
     };
     sayCatalogue();
@@ -5647,7 +5648,7 @@ function render(){
             /* a pasted query skips the per-keystroke renders, so this branch could be the last one
                drawn: it has to state both numbers itself, never the total alone next to a
                «عرض المزيد» button */
-            ? ('معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : (engineDenom || engineTotal)) + (discOnly ? ' عرض عليه خصم' : ' عرض'))
+            ? ('معروض ' + ar(drawnCards) + (function(){ var d = discOnly ? (list.length || engineDenom || engineTotal) : (engineDenom || engineTotal); return d ? ' من ' + money(d) : ''; })() + (discOnly ? ' عرض عليه خصم' : ' عرض'))
             /* the denominator of a query is the index's own count, never the catalogue's: the
                fallback to list.length printed «معروض 40 من 345,922» over a mobile search that has
                492 rows, because the home screen's list is still what is in memory */
@@ -5657,7 +5658,7 @@ function render(){
                    221 over 218 cards that exist), and a total the walk can never reach is a
                    promise the reader is left holding */
                 if (activeBrand) return 'معروض ' + ar(drawnCards) + ' نتيجة · ماركة ' + brandLabel(activeBrand);
-                const den = discOnly ? list.length : (engineDenom || engineTotal);
+                const den = discOnly ? (list.length || engineDenom || engineTotal) : (engineDenom || engineTotal);
                 /* the total is the engine's, fixed at the first page: pressing «عرض المزيد»
                    adds cards and must not rewrite the number the reader already read. When the
                    walk has read every slot, the rest of that total are rows the filter drops
@@ -5778,7 +5779,10 @@ function render(){
        said 347,330: the drawn number always names what it is out of */
     /* the counter states what the grid can show: with «عليه خصم بس» on, the denominator is the
        filtered count, never the catalogue's 346k over a grid of discounted rows */
-    gc.textContent = 'معروض ' + ar(drawnCards) + ' من ' + money(discOnly ? list.length : catTotal()) + (discOnly ? ' عرض عليه خصم' : ' عرض');
+    /* catTotal() is 0 unless a section is chosen, so the home screen printed «معروض 40 من 0 عرض»:
+       with no section the denominator is the catalogue itself, the same number the header shows */
+    var cd = discOnly ? (list.length || 0) : (catTotal() || TOTAL);
+    gc.textContent = 'معروض ' + ar(drawnCards) + (cd ? ' من ' + money(cd) : '') + (discOnly ? ' عرض عليه خصم' : ' عرض');
   }
   revealImgs(grid, 4);
   demoteNoImg(grid);
@@ -7323,7 +7327,7 @@ loadStoreTop();
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@d872174358/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/d872174358/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
