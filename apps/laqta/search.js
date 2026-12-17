@@ -88,6 +88,18 @@ function ShRows(cb){
   }).catch(function(){Sh.rowsBusy=0;if(cb)cb();return 0;});
   return Sh.rowsBusy;
 }
+/* one section byte per row (chunks/mp/cats.bin): the pills count the answer's sections from it
+   instead of waiting for the 12-bytes-a-row table. Main 20:14 17/12: the numbers arrived 18
+   seconds after the cards because rows.bin was still downloading on a slow link. */
+function ShCats(cb){
+  if(Sh.cv){ if(cb)cb(); return 1; }
+  if(Sh.catsBusy){ if(cb)Sh.catsBusy.then(function(){cb&&cb();},function(){cb&&cb();}); return 1; }
+  Sh.catsBusy=ShFetch("cats.bin").then(function(b){
+    if(b&&Sh.pmap&&b.byteLength>=Sh.pmap.rows)Sh.cv=new Uint8Array(b);
+    Sh.catsBusy=0; if(cb)cb(); return 1;
+  }).catch(function(){ Sh.catsBusy=0; if(cb)cb(); return 0; });
+  return 1;
+}
 function ShRec(s){
   var hit=Sh.recs[s];
   if(hit!==undefined)return hit;
@@ -108,12 +120,35 @@ function ShSliceBlock(k,n){
   var info=Sh.slinfo[k];
   if(!info||info.blocks[n]||info.loading[n])return;
   info.loading[n]=1;
-  fetch(ShBucketUrl(k,info.dir,'-'+n+'.bin')).then(function(r){return r.ok?r.arrayBuffer():null}).then(function(ab){
+  /* Main 20:12: a word's postings arrive as 32 KB blocks, one request each, and a cold search
+     pays for the number of requests, not for the bytes. A build may ship the same blocks as one
+     file per bucket (<key>.all.bin, block n at n*BL); the map says so with slices.merged, and
+     then one request answers every block of that bucket. The per-block files stay the fallback —
+     a build without merged files, or a bucket that has none, reads exactly as before. */
+  function take(buf){
     info.loading[n]=0;
-    if(!ab){Sh.slices=null;ShRows();try{ga()}catch(e){};return;}
-    info.blocks[n]=new Uint8Array(ab);
+    if(!buf){Sh.slices=null;ShRows();try{ga()}catch(e){};return;}
+    info.blocks[n]=buf;
     try{ga()}catch(e){}
-  }).catch(function(){info.loading[n]=0;Sh.slices=null;ShRows();try{ga()}catch(e){}});
+  }
+  function byBlock(){
+    fetch(ShBucketUrl(k,info.dir,'-'+n+'.bin')).then(function(r){return r.ok?r.arrayBuffer():null}).then(function(ab){
+      take(ab?new Uint8Array(ab):null);
+    }).catch(function(){take(null)});
+  }
+  if(Sh.slices&&Sh.slices.merged){
+    if(!info.allP){
+      info.allP=fetch(ShBucketUrl(k,info.dir,'.all.bin')).then(function(r){return r.ok?r.arrayBuffer():null})
+        .then(function(ab){return ab?new Uint8Array(ab):null}).catch(function(){return null});
+    }
+    info.allP.then(function(all){
+      if(!all){byBlock();return;}
+      var BL=info.BL||32768, from=n*BL, to=Math.min(all.length,from+BL);
+      take(all.subarray(from,to));
+    });
+    return;
+  }
+  byBlock();
 }
 function ShWordRecs(w){
   if(Sh.rdone[w])return 1;
@@ -1362,7 +1397,21 @@ var LQ = {
       }
       if(cb)cb(out);
     };
-    if(Sh.dv) run(); else ShRows(run);
+    /* the section byte of every row, straight out of cats.bin: the same byte the record carries,
+       one twelfth of the download, so the chips can speak before the row table lands */
+    var byCat = function(){
+      var out = Object.create(null);
+      if(!slots || !Sh.cv){ if(cb)cb(out); return; }
+      var cv = Sh.cv, L = cv.length, k, c;
+      for(var i=0;i<slots.length;i++){
+        k = (slots[i]/3|0);
+        if(k<L){ c = cv[k]; out[c] = (out[c]||0) + 1; }
+      }
+      if(cb)cb(out);
+    };
+    if(Sh.cv){ byCat(); return; }
+    if(Sh.dv){ run(); return; }
+    ShCats(function(){ if(Sh.cv) byCat(); else if(Sh.dv) run(); else ShRows(run); });
   },
   plan: function(){ return Sh.plan || null; },
   acc: function(list, q){ try { return QAcc(list, q); } catch(e) { return list; } },

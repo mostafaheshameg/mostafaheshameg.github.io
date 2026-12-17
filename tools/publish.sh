@@ -34,6 +34,9 @@ python3 tools/mkog.py
 step mkog
 python3 tools/mk_lite.py
 step mk_lite
+# one section byte per row: the pills count from it instead of waiting for rows.bin
+python3 tools/mk_cats.py
+step mk_cats
 # one price point a day for the rows a reader can see, then the lowest-price record is read from
 # the whole history: without the first step the badge covers only the rows a refresh touched
 python3 tools/hist_daily.py --all
