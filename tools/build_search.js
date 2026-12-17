@@ -436,6 +436,12 @@ const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|
     if(!CLOTHW.test(t)||NOTCLOTH.test(t)) continue; d.c='fashion'; cl++; }
   if(cl) console.log('clothing out of phones: '+cl+' rows');
   if(n||dev) console.log('id_cat applied after the heuristics: '+n+' rows · kids devices to phones: '+dev);
+  /* Main 21:03 17/12: a decision in the id file is final. The rules above are guesses about a
+     name and they were pulling 105 rows the pipeline had already checked back out of أطفال
+     (happyb toys that read like phones or like clothes: 97 to phones, 8 to fashion). Re-applying
+     the file after every rule is what makes «the id file is the last word» true. */
+  let n2=0; for(const d of deals){ const f=IDCAT.get(d.id); if(f && String(d.c||'')!==f){ d.c=f; n2++; } }
+  if(n2) console.log('id_cat re-applied after the rules: '+n2+' rows');
 })();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
 const slotIds=[],slotStore=[],slotMap=new Map();
