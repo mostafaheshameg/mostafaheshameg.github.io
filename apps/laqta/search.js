@@ -1235,6 +1235,11 @@ function ShQ(q, mode, store) {
   return out;
 }
 var ShSTOP={"الشتا":1,"القشره":1,"بسعر":1,"تحت":1,"شتا":1,"شتاء":1,"شتوي":1,"صيف":1,"صيفي":1,"ضد":1,"فوق":1,"قشره":1,"لحد":1,"لغايه":1,"للشتا":1};
+/* Main 22:15 17/12: stores whose card pages were split into 40-row chunks by tools/split_cp.py.
+   A card then costs its own chunk instead of the whole 255-row page. The list lives here, not in
+   pmap: the engine's init walks that map and refuses an unknown key (it took the index down once).
+   The chunks ship with the site as well as the pin, so the «CDN blocked» path still answers. */
+var ShCPSPLIT={"jumia":1}, ShCPCHUNK=40;
 function ShLoad(slots,cb,onTick){
   if(!ShMode()){cb();return;}
   var byPage=Object.create(null),i;
@@ -1245,8 +1250,11 @@ function ShLoad(slots,cb,onTick){
     if(!r||r.pct===255)continue;
     var nm=(Sh.pmap.stores&&Sh.pmap.stores[r.store])||"";
     var key=nm+"-"+r.page;
+    var chunkN=ShCPSPLIT[nm]?ShCPCHUNK:0;
+    var cpos=r.pos;
+    if(chunkN){ key=nm+"-"+r.page+"#"+(Math.floor(r.pos/chunkN)); cpos=r.pos%chunkN; }
     if(!byPage[key])byPage[key]=[];
-    byPage[key].push({slot:s,pos:r.pos,rec:r,store:nm});
+    byPage[key].push({slot:s,pos:cpos,rec:r,store:nm});
   }
   var keys=Object.keys(byPage);
   if(!keys.length){cb();return;}
@@ -1279,7 +1287,8 @@ function ShLoad(slots,cb,onTick){
        finishes from it. */
     if(!Sh.cpb)Sh.cpb=Object.create(null);
     if(Sh.cpb[key]){ Sh.cpb[key].then(function(o){finish(o||[]);}); return; }
-    Sh.cpb[key]=fetch(ShV("cp/cp-"+key+".json")).then(function(r){return r.ok?r.json():null}).then(function(o){Sh.pages[key]=o||[];return o||[];}).catch(function(){Sh.pages[key]=[];return [];});
+    var _u = key.indexOf('#')>=0 ? (function(){ var q=key.split('#'); return ShV("cp/cq-"+q[0]+"-"+q[1]+".json"); })() : ShV("cp/cp-"+key+".json");
+    Sh.cpb[key]=fetch(_u).then(function(r){return r.ok?r.json():null}).then(function(o){Sh.pages[key]=o||[];return o||[];}).catch(function(){Sh.pages[key]=[];return [];});
     Sh.cpb[key].then(function(o){finish(o||[]);});
   });
 }
