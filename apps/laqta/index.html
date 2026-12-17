@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e0002">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e0109">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e0002">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e0109">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1140,7 +1140,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261218e0002';
+  var done=false, url='search.js?v=20261218e0109';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
@@ -4404,7 +4404,7 @@ function render(){
             /* a pasted query skips the per-keystroke renders, so this branch could be the last one
                drawn: it has to state both numbers itself, never the total alone next to a
                «عرض المزيد» button */
-            ? ('معروض ' + ar(drawnCards) + (function(){ var d = discOnly ? (list.length || engineDenom || engineTotal) : (engineDenom || engineTotal); return d ? ' من ' + money(d) : ''; })() + (discOnly ? ' عرض عليه خصم' : ' عرض'))
+            ? ('معروض ' + ar(drawnCards) + (function(){ var d = discOnly ? (list.length || engineDenom || engineTotal) : (engineDenom || engineTotal); return d ? ' من ' + money(d) : ''; })() + (discOnly ? ' نتيجة عليها خصم' : ' نتيجة') + (query ? ' عن «' + String(query).trim() + '»' : ''))
             /* the denominator of a query is the index's own count, never the catalogue's: the
                fallback to list.length printed «معروض 40 من 345,922» over a mobile search that has
                492 rows, because the home screen's list is still what is in memory */
@@ -4430,7 +4430,7 @@ function render(){
                    loaded slots as «the end» turned «160 من 218» into «160 من 160» halfway
                    through, and the reader was told a different total on every press */
                 const denOk = (!morePossible && den && drawnCards < den) ? drawnCards : den;
-                return 'معروض ' + ar(drawnCards) + (denOk ? ' من ' + money(denOk) + (discOnly ? ' عرض عليه خصم' : ' عرض') : ' نتيجة');
+                return 'معروض ' + ar(drawnCards) + (denOk ? ' من ' + money(denOk) + (discOnly ? ' نتيجة عليها خصم' : ' نتيجة') : ' نتيجة') + (query ? ' عن «' + String(query).trim() + '»' : '');
               })()));
     /* a split result states the devices on the screen and the section's own total, never a
        denominator that adds covers to phones */
@@ -5051,6 +5051,12 @@ function itemById(id){
 function openProduct(id){
   const it = itemById(id);
   if (!it) { noteLine('المنتج ده مش متاح دلوقتي — جرّب تحدّث الصفحة'); return; }
+  /* Main 01:05 18/12: the sheet is drawn inside the page and the URL never moved, so the phone's
+     back button left the app instead of closing the product — a reader who opened a product from
+     «إلكترونيات» pressed back and lost the section. Opening the sheet pushes one history entry, so
+     back closes it; a second product opened on top of an open sheet replaces that entry instead of
+     stacking one per tap. */
+  const wasOpen = pv.classList.contains('open');
   try { seenPush(it.id); } catch (e) {}
   curItem = it; curId = it.id;
   loadTryOn();
@@ -5355,8 +5361,14 @@ function openProduct(id){
   requestAnimationFrame(() => cta.classList.add('show'));
   pv.scrollTop = 0;
   document.body.style.overflow = 'hidden';
+  try {
+    if (wasOpen) history.replaceState({ lqProduct: it.id }, '');
+    else { history.pushState({ lqProduct: it.id }, ''); lqPushed = 1; }
+  } catch (e) {}
 }
-function closeProduct(){
+let lqPushed = 0;
+function closeProduct(fromPop){
+  const wasOpen = pv.classList.contains('open');
   pv.classList.remove('open'); pv.setAttribute('aria-hidden','true');
   cta.classList.remove('show');
   document.body.style.overflow = '';
@@ -5364,8 +5376,20 @@ function closeProduct(){
      screen and the product they just looked at belongs at the front of it, with the «شوفته» mark
      on its own card (Main 18:38, 18:50) */
   try { renderSeen(); render(); } catch (e) {}
+  /* the pushed entry goes with the sheet: closing it with «‹» or Escape must leave the history the
+     way it was, or a second back would step over the page the reader came from */
+  if (wasOpen && !fromPop && lqPushed) { lqPushed = 0; try { history.back(); } catch (e) {} }
 }
 document.getElementById('pback').addEventListener('click', closeProduct);
+/* the phone's own back button lands here, not on a new page: the sheet closes and the section,
+   the query and the scroll position behind it stay exactly as they were */
+window.addEventListener('popstate', function () {
+  try {
+    if (!pv.classList.contains('open')) { lqPushed = 0; return; }
+    lqPushed = 0;
+    closeProduct(true);
+  } catch (e) {}
+});
 /* a deploy can land while the tab is open. say it once per version, never mid-scroll and
    never on top of an open product page */
 let lastScrollT = 0;
@@ -6101,7 +6125,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261218e0002"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261218e0109"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
