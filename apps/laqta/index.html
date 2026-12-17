@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261217e2132">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261217e2143">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261217e2132">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261217e2143">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -612,7 +612,7 @@ document.documentElement.classList.add('lq-boot');</script>
 <div class="newline" id="newline">
   <button class="newbtn" id="newopen" type="button">
     <svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.8-4.9 2.8 1-5.6L4 9.4l5.6-.7z"/></svg>
-    <span id="newtxt">جديد في لقطة</span>
+    <span id="newtxt">جديد في لقطة · <b>41</b> تحسين</span>
   </button>
 </div>
 <div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
@@ -1113,7 +1113,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261217e2132';
+  var done=false, url='search.js?v=20261217e2143';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
@@ -3276,7 +3276,7 @@ function imgHTML(u, o){
     ' srcset="' + one + ' ' + w + 'w, ' + two + ' ' + (2 * w) + 'w" sizes="' + (o.sizes || '170px') + '"' : '';
   /* the first cards on a screen are the ones the reader is looking at: lazy on all of them meant
      the browser waited for layout to decide, and the top row arrived after the fold was drawn */
-  return '<img src="' + one + '" data-src="' + String(u || '') + '"' + set + (tiny ? ' style="background-image:url(\'' + tiny + '\');background-size:cover;background-position:center"' : '') + ' alt="" loading="' + (o.eager ? 'eager' : 'lazy') + '"' + (o.eager ? ' fetchpriority="high"' : '') + ' decoding="async" width="' + (o.iw || 170) + '" height="' + (o.ih || 170) + '"' +
+  return '<img src="' + one + '" data-src="' + String(u || '') + '"' + set + (tiny ? ' style="background-image:url(\'' + tiny + '\');background-size:cover;background-position:center"' : (u ? ' data-lqip="https://wsrv.nl/?url=' + encodeURIComponent(String(u)) + '&w=20&output=webp&q=40"' : '')) + ' alt="" loading="' + (o.eager ? 'eager' : 'lazy') + '"' + (o.eager ? ' fetchpriority="high"' : '') + ' decoding="async" width="' + (o.iw || 170) + '" height="' + (o.ih || 170) + '"' +
     ' referrerpolicy="no-referrer" onerror="' + (o.onerr || 'imgFail(this)') + '">';
 }
 const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -6072,7 +6072,7 @@ try { window.LQ_CDN = DATA_CDN; } catch (e) {}
 const CATBASE = (window.LQTA_DATA_LOCAL ? 'chunks/' : DATA_CDN);
 /* the catalogue files are cached for ten minutes by the CDN, so their URL has to change with
    the build: the page reads its own build stamp off the search.js tag it loaded */
-const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261217e2132"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
+const PAGEV = (() => { try { const t = document.querySelector('script[src*="search.js?v=20261217e2143"]'); const m = t && /[?&]v=([^&]+)/.exec(t.src); return m ? m[1] : ''; } catch (e) { return ''; } })();
 const catV = u => u + (PAGEV ? ((u.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(PAGEV)) : '');
 function loadCatalogue(){
   /* the first screen needs the categories, the store names and forty cards. It was paying for
@@ -6251,6 +6251,29 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFit(); 
    app ships several times a day, and the reload landed in the middle of someone's work. The new
    worker still claims the page, so the next visit and every file fetched from here on come from
    the current build; the page that is already open finishes on the engine it started with. */
+</script>
+<script>
+/* Main 21:30 17/12: the 20px placeholder is worth a request only where the reader can see it. The
+   first twelve cards of a render carry it inline; every card after that carries the address in
+   data-lqip and gets its background when it comes within 300px of the screen. */
+(function () {
+  var lq = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
+    for (var i = 0; i < es.length; i++) { var e = es[i]; if (!e.isIntersecting) continue; paint(e.target); try { lq.unobserve(e.target); } catch (x) {} }
+  }, { rootMargin: '300px' }) : null;
+  function paint(el) {
+    var u = el.getAttribute && el.getAttribute('data-lqip'); if (!u) return;
+    try { el.style.backgroundImage = 'url("' + u + '")'; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; } catch (x) {}
+    el.removeAttribute('data-lqip');
+  }
+  function scan(n) {
+    if (!n || n.nodeType !== 1) return;
+    if (n.matches && n.matches('img[data-lqip]')) (lq ? lq.observe(n) : paint(n));
+    if (!n.querySelectorAll) return;
+    var list = n.querySelectorAll('img[data-lqip]');
+    for (var i = 0; i < list.length; i++) (lq ? lq.observe(list[i]) : paint(list[i]));
+  }
+  try { new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var add = ms[i].addedNodes; for (var j = 0; j < add.length; j++) scan(add[j]); } }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+})();
 </script>
 <script src="laqta-fixes.js" defer></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ad962f6d633c4af8a4f23cbd46f99d50"}'></script>

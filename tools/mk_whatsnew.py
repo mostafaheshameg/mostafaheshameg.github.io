@@ -37,7 +37,21 @@ for rec in log.split('\x1e'):
         top += 1
         added.append({'n': top, 'd': day.strip(), 't': t, 's': ''})
 
+def stamp_count(n):
+    """Main 21:42 17/12: the strip must never be read without its number. whatsnew.json lands after
+    the first paint, so index.html carries the count inline and the file corrects it later."""
+    import re as _re
+    P2 = 'apps/laqta/index.html'
+    h = open(P2, encoding='utf-8').read()
+    h2 = _re.sub(r'(<span id="newtxt">جديد في لقطة)(?: · <b>\d+</b> تحسين)?(</span>)',
+                 r'\g<1> · <b>%d</b> تحسين\g<2>' % n, h, count=1)
+    if h2 != h:
+        open(P2, 'w', encoding='utf-8').write(h2)
+        print('whatsnew: index.html carries %d in the strip' % n)
+    return h2 != h
+
 if not added:
+    stamp_count(len(items))
     print('whatsnew: nothing new (%d items)' % len(items))
     sys.exit(0)
 
@@ -50,3 +64,4 @@ if DRY:
     sys.exit(0)
 json.dump(d, open(P, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('whatsnew: +%d items, now %d' % (len(added), len(items)))
+stamp_count(len(items))
