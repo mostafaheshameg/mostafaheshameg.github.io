@@ -2998,6 +2998,11 @@ document.getElementById('q').addEventListener('input', e => {
      behind an empty box would still narrow the engine while nothing on screen said so */
   if (!nq && activeBrand) { activeBrand = null; paintBrandChip(); syncUrl(); }
   query = nq; shown = 40;
+  /* Main 19:31: a second query in the same session can take twenty to thirty seconds to settle,
+     and for that whole time the line under the grid kept saying what the last query said. It says
+     «بنجهّز البحث…» from the first keystroke now, so the wait is visible instead of looking like
+     an answer that never changes. */
+  if (nq) { try { const gcI = document.getElementById('gridcount'); if (gcI) { cntState.delete(gcI); gcI.textContent = 'بنجهّز البحث…'; } } catch (e) {} }
   /* clearing the box in the same session brings «آخر بحث» back: the chip is painted at boot and
      on a new search, and an empty box is exactly when it belongs on screen */
   if (!nq) { try { if (window.__lqPaintLastQ) window.__lqPaintLastQ(); } catch (e) {} }
