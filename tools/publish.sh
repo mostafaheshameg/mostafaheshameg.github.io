@@ -23,6 +23,8 @@ step mkacc
 # «جديد في اللقطة» grows from the New: lines of the commits that shipped something
 python3 tools/mk_whatsnew.py
 step mk_whatsnew
+python3 tools/mk_whatsnew_page.py
+step mk_whatsnew_page
 python3 tools/stamp_index.py
 step stamp_index
 python3 apps/laqta/tools/build_search_v2.py
