@@ -6056,7 +6056,7 @@ function loadCatalogue(){
   return Promise.all([
     pick(CATBASE + 'manifest-lite.json', CATBASE + 'manifest.json'),
     pick('feed-lite.json', 'feed.json'),
-    fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
+    Promise.resolve(null),   /* cheap.json (56 KB) is read after the first paint: see below */
     Promise.resolve(null),   /* dupes.json is read after the first paint: see below */
     /* the jumia SKU -> JForce link map (Main 10:25): it was shipped and never read */
     fetch('aff.json?v=' + (window.LQ_BUILD || '1'), {cache: 'default'}).then(r => r.ok ? r.json() : null).catch(() => null),
@@ -6107,7 +6107,16 @@ function loadCatalogue(){
     DATA.storeCount = Object.keys((man.counts && man.counts.store) || {}).length || (DATA.stores || []).length;
     DATA.updated = man.updated;
     DATA.items = feed.items || [];
-    if (cheap && cheap.items) CHEAP = cheap;
+    /* Main 19:34: cheap.json is 56 KB and the first screen never reads it — it answers the
+       «الأرخص» view only. It is asked at the first idle moment and the view is redrawn if the
+       reader is already on it. */
+    try {
+      whenIdle(() => {
+        fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null)
+          .then(c => { if (c && c.items) { CHEAP = c; try { if (sortKey === 'value' || (typeof view !== 'undefined' && view === 'cheap')) render(); } catch (e) {} } })
+          .catch(() => {});
+      });
+    } catch (e) {}
     try { newDayPaint(); } catch (e) {}
     boot();
     /* «نبّهني»: the watch is compared every time the app opens — this is the first moment the
