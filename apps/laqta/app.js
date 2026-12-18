@@ -3885,6 +3885,86 @@ function loadTwins(it){
    against the catalogue it already loaded. A price that went down fires a system notification
    through the service worker the app already has; nothing leaves the device. */
 const NUDGE_KEY = 'lq_nudge';
+/* Main 21:09 18/12: «نبّهني» was local-only - it wrote localStorage and fired nothing, and the
+   server subscription code lived in search.js where nobody called it. A price alert that needs
+   the app open is not an alert. This talks to the push worker directly: permission, a real
+   subscription, and a POST /subscribe that carries the product being watched. */
+const PUSH_G = 'https://laqta-push.mostafaheshameg.workers.dev';
+const PUSH_KEY_FALLBACK = 'BINJGBWLYqz745j55f2c-hw_VNQ-oZYKitBjczDD2guhwCRaFv3veO45Ta173eodIxzmbA1IihQQ4B6nsCGfAtE';
+let PUSH_KEY = null;
+function pushB64(s){
+  s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const raw = atob(s), out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function pushSay(t){
+  try {
+    const el = document.getElementById('toast');
+    if (el && el.firstChild) {
+      el.firstChild.textContent = t;
+      el.classList.add('on');
+      setTimeout(() => el.classList.remove('on'), 2400);
+    }
+  } catch (e) {}
+}
+function pushSupported(){
+  return ('serviceWorker' in navigator) && ('PushManager' in window) && (typeof Notification !== 'undefined');
+}
+function pushKey(){
+  if (PUSH_KEY) return Promise.resolve(PUSH_KEY);
+  /* Main 21:28 18/12: sw.js answers every external GET cache-first, keyed by the full URL, so a
+     phone that asked /vapid while it returned an empty key would keep the empty answer for ever.
+     cache:'no-store' does not help - caches.match ignores the cache mode. */
+  return fetch(PUSH_G + '/vapid?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      const k = j && (j.key || j.publicKey || j.public_key || (typeof j === 'string' ? j : ''));
+      PUSH_KEY = (k && String(k).length > 40) ? String(k) : PUSH_KEY_FALLBACK;
+      return PUSH_KEY;
+    })
+    .catch(() => { PUSH_KEY = PUSH_KEY_FALLBACK; return PUSH_KEY; });
+}
+function pushSub(){
+  return navigator.serviceWorker.ready.then(reg =>
+    reg.pushManager.getSubscription().then(sub => sub ||
+      pushKey().then(k => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushB64(k) })))
+  );
+}
+function pushPost(sub, extra){
+  const body = Object.assign({
+    subscription: sub && sub.toJSON ? sub.toJSON() : sub,
+    alerts: nudgeAll(),
+    ua: (navigator.userAgent || '').slice(0, 120)
+  }, extra || {});
+  return fetch(PUSH_G + '/subscribe', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+  }).then(r => r.ok ? r.json().catch(() => ({ ok: true })) : { ok: false, status: r.status })
+    .catch(() => ({ ok: false, offline: true }));
+}
+/* one watch on the server, keyed by the product: the reader taps «نبّهني» and this is what makes
+   the notification arrive while the app is closed */
+function pushWatch(it){
+  if (!pushSupported() || Notification.permission !== 'granted') return;
+  pushSub().then(sub => pushPost(sub, { target: String(it.id), price: Number(it.p) || 0, title: it.t || '' }))
+    .catch(() => {});
+}
+function pushNotify(){
+  if (!pushSupported()) { pushSay('المتصفح ده مش بيدعم الإشعارات'); return Promise.resolve(false); }
+  if (Notification.permission === 'denied') { pushSay('الإشعارات مرفوضة من إعدادات المتصفح'); return Promise.resolve(false); }
+  const ask = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+  return ask.then(perm => {
+    if (perm !== 'granted') { pushSay('لازم توافق على الإشعارات'); return false; }
+    return pushSub().then(sub => pushPost(sub, {})).then(r => {
+      const ok = !!(r && r.ok);
+      try { localStorage.setItem('lq_push_v1', ok ? 'on' : 'fail'); } catch (e) {}
+      pushSay(ok ? 'الإشعارات اتفعّلت — هتوصلك حتى والتطبيق مقفول' : 'السيرفر رفض الاشتراك، جرّب تاني');
+      return ok;
+    });
+  }).catch(() => { pushSay('مش عرفنا نفعّل الإشعارات'); return false; });
+}
+try { window.LQ = window.LQ || {}; window.LQ.notify = pushNotify; window.LQ.pushWatch = pushWatch; } catch (e) {}
 /* the last search the reader ran, offered back on the next open: the app is used to answer one
    question, and the question is usually the same one as yesterday */
 function paintLastQ(){
@@ -3930,6 +4010,7 @@ function paintNudge(it){
     else {
       m[id] = { p: Number(it.p) || 0, t: it.t || '', s: it.sn || '', u: it.u || '', d: (DATA && DATA.updated) || '' };
       nudgeAsk();
+      try { pushWatch(it); } catch (e) {}
     }
     nudgeSave(m);
     paintNudge(it);
