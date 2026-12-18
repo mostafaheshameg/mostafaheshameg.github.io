@@ -4157,7 +4157,13 @@ function openProduct(id){
   try { paintPayCard(it); } catch (e) {}
   try { nudgeCheck(); } catch (e) {}
   document.getElementById('pupd').textContent = dateAr(DATA.updated);
-  (function(){
+  /* Main 17:24 18/12: the first product opened after a load showed an empty line, because the
+     sheet is painted before the card's own data is in hand. The same paint runs again on the next
+     frame and once more when the feed lands, so the line fills in without the reader doing
+     anything. */
+  paintVerified(it);
+  try { requestAnimationFrame(() => paintVerified(it)); setTimeout(() => paintVerified(it), 600); } catch (e) {}
+  function paintVerified(it){
     const el = document.getElementById('pupdnote'); if (!el) return;
     /* Main 17:11 18/12: the row's own stamp, never the file's. A row with no stamp gets no
        line: silence is honest, «آخر تحقق النهاردة» over a December row is a lie. */
@@ -4185,10 +4191,10 @@ function openProduct(id){
       ? 'السعر معلن من المتجر، راجع الصفحة قبل الشراء'
       : (!dated ? 'تاريخ آخر تأكيد للسعر مش واضح — راجع الصفحة قبل الشراء'
         : (days < 1 ? 'السعر ده آخر تحقق النهاردة'
-          : (old ? 'السعر ده آخر تحقق من ' + relAge(raw) + ' — راجع المتجر قبل ما تشتري'
-                 : 'السعر ده آخر تحقق من ' + relAge(raw))));
+          : (old ? 'السعر ده آخر تحقق ' + relAge(raw) + ' — راجع المتجر قبل ما تشتري'
+                 : 'السعر ده آخر تحقق ' + relAge(raw))));
     el.className = 'pupdnote' + ((old || (it && it.nv)) ? ' warn' : '');
-  })();
+  }
   /* the button only ever points at the product itself; a store home page is not a buy link */
   /* every post should land on a page in the app: the share sheet carries the product's own
      /p/<id>/ page, which is the one URL that has its title, price and picture in the preview */

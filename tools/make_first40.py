@@ -105,6 +105,9 @@ items = [{
     's': r.get('s', ''),
     'sn': name.get(r.get('s'), r.get('s', '')),
     'sc': color.get(r.get('s'), '#999'),
+    # Main 17:24 18/12: the first product a reader opens is the one whose «آخر تحقق» line was
+    # blank, because these cards carried no date. The row's own stamp travels with the card now.
+    'v': str(r.get('last_verified') or r.get('v') or ''),
 } for r in picked]
 
 json.dump({'items': items, 'updated': (man.get('updated') or '')[:10]},
