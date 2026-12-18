@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1131">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1139">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1131">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1139">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -141,7 +141,9 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 .storechip b{font-weight:800;color:var(--ink)}
 .storechip[hidden]{display:none}
 .stlink{cursor:pointer;text-decoration:none}
-.catupd{font-size:11.5px;color:var(--ink-3);margin:0 2px 8px;direction:rtl;min-height:17px}
+/* Main 11:30 18/12: the «الكتالوج اتحدّث النهاردة …» line repeated the footer's own freshness
+   sentence and sat above the first card. The footer carries it; this line is retired. */
+.catupd{display:none}
 .catupd[hidden]{display:none}
 .bchip{align-self:flex-start;margin:6px 0 0;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;cursor:pointer}
 .bchip:active{background:var(--brand-soft);color:var(--brand)}
@@ -172,6 +174,9 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
    hold the exact box the real rows take (measured on the live page: storebar 44, sortrow 40,
    bandrow 76; on a phone the chips wrap to two rows). Each rule only applies while the element is
    still empty, so the real content removes it and nothing moves. */
+/* Main 11:37 18/12: the chip row is a horizontal scroller and its first and last chip were half
+   outside the screen. The padding is on the scroller itself, so a chip never sits on the edge. */
+.catbar{scroll-padding-inline:14px;padding-inline:14px}
 .catbar:empty,.sortrow:empty{min-height:44px;border-radius:999px;background:linear-gradient(100deg,#eceff3 30%,#f6f8fa 50%,#eceff3 70%);background-size:200% 100%;animation:skp 1.2s linear infinite}
 #bandrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #bandrow::-webkit-scrollbar{display:none}
@@ -214,6 +219,10 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
   font-size:12.5px;font-weight:600;line-height:1.55;color:var(--ink);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   overflow-wrap:break-word;word-break:normal;min-height:2.9em;
+  /* Main 11:37 18/12: «Tommy Hilfiger - Women's …Relaxed Fit» put the ellipsis in the middle of a
+     Latin title because the page's base direction is RTL. plaintext lets each title pick its own
+     direction from its first strong character, so the cut lands at the end of the second line. */
+  unicode-bidi:plaintext;
 }
 /* two lines, each a complete price: «210 ج.م» then «415 ج.م» struck. The currency never
    travels on its own, so it cannot land on the other line */
@@ -1221,7 +1230,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261218e1131';
+  var done=false, url='search.js?v=20261218e1139';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
