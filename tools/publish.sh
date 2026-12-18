@@ -6,6 +6,8 @@ T0=$(date +%s)
 step() { now=$(date +%s); echo "  [$((now - T0))s] $1"; T0=$now; }
 export LAQTA_UP=apps/laqta/chunks LAQTA_DSC=apps/laqta/dsc
 # build inputs ship packed: a writer that emitted plain JSON gets packed before the build
+python3 tools/oldprice_flag.py
+step oldprice_flag
 python3 tools/pack_chunks.py
 step pack_chunks
 python3 tools/pack_dsc.py
