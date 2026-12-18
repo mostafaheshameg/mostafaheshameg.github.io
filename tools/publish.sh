@@ -60,6 +60,7 @@ step hist_daily
 python3 tools/mk_low.py
 step mk_low
 # the first screen: forty finished cards the grid paints before the catalogue lands
+python3 tools/mk_first.py
 python3 tools/make_first40.py
 step make_first40
 # static «أرخص ٢٠» pages per section, plain HTML for the search engines: rebuilt every publish
