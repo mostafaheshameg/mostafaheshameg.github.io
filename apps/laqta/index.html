@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1205">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1239">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1205">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1239">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,7 +178,9 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
    outside the screen. The padding is on the scroller itself, so a chip never sits on the edge. */
 /* Main 11:37 18/12: the chip row is wider than the screen, so a chip is always cut at the left
    edge — that reads as a broken layout. The fade says «more chips this way» instead. */
-.catbar{scroll-padding-inline:14px;padding-inline:14px;-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
+/* Main 12:38 18/12: the chip row scrolled sideways and always cut a chip at the left edge; a
+   fade only made it look intentional. The chips wrap instead, so every one of them is whole. */
+.catbar{flex-wrap:wrap;overflow:visible;padding-inline:14px;row-gap:6px}
 .catbar:empty,.sortrow:empty{min-height:44px;border-radius:999px;background:linear-gradient(100deg,#eceff3 30%,#f6f8fa 50%,#eceff3 70%);background-size:200% 100%;animation:skp 1.2s linear infinite}
 #bandrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #bandrow::-webkit-scrollbar{display:none}
@@ -840,6 +842,18 @@ document.documentElement.classList.add('lq-boot');</script>
         .catch(function () {});
     }
   } catch (e) {}
+  /* Main 12:38 18/12: the six price chips took two rows under the first card. They live behind one
+     button now: the reader who wants a price band opens it, everyone else sees the cards sooner. */
+  try {
+    var bt = document.getElementById('bandtoggle'), br = document.getElementById('bandrow');
+    if (bt && br) bt.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var open = br.hidden;
+      br.hidden = !open;
+      bt.setAttribute('aria-expanded', open ? 'true' : 'false');
+      bt.classList.toggle('on', open);
+    });
+  } catch (e) {}
   /* the chips are in the page now: before app.js takes over, a tap is a plain link to that section */
   try {
     var cb = document.getElementById('catbar');
@@ -871,7 +885,8 @@ document.documentElement.classList.add('lq-boot');</script>
   </button>
 </div>
 <div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
-<div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر"></div>
+<button type="button" class="pill" id="bandtoggle" aria-expanded="false" aria-controls="bandrow">فلتر الأسعار</button>
+    <div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر" hidden></div>
 <div class="sortrow" id="twinrow" role="group" aria-label="فلتر المتاجر" hidden><button type="button" class="pill" id="twinchip">متوفر في أكتر من متجر</button></div>
 
     </div>
@@ -1235,7 +1250,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261218e1205';
+  var done=false, url='search.js?v=20261218e1239';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}

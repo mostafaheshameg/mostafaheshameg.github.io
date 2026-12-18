@@ -2,13 +2,21 @@
 """Merge JForce affiliate links into apps/laqta/aff.json.
 
 Main 11:13 18/12: every purchase through laqta must count, and JForce hands out a short jmia.io
-link per SKU. Each delivery arrives as /downloads/jforce-links-<date>-<id>.json, a list of
-{sku, url}. This merges every one of them, keeps the old entries, and is idempotent: the same file
-applied twice changes nothing. It runs inside publish.sh, so a delivery lands in the next round
-without anyone asking.
+link per product. Main 12:15 18/12: JForce also issues one link for a whole section or a whole
+official shop, and a single section link covers thousands of rows.
 
-An existing sku keeps the link it already has: a short link that has already been shared must not
-change under a reader's finger. A new sku is added.
+The file keeps its original shape — sku → link — and carries the two wider maps under
+__categories and __stores, which cannot collide with a numeric sku. Each delivery arrives as
+/downloads/jforce-links-<date>-<id>.json and may contain:
+
+    [{"sku": "135167181", "url": "https://jmia.io/TsRP5Ld"}]                      (today's shape)
+    [{"type": "product",  "sku": "...", "url": "..."}]
+    [{"type": "category", "cat": "fashion", "url": "..."}]
+    [{"type": "store",    "store": "jumia", "url": "..."}]
+
+A row without `type` and with a sku is a product. Merging is idempotent and never replaces a link
+that is already there: a short link that has already been shared must not change under a
+reader's finger.
 """
 import glob
 import json
@@ -28,9 +36,15 @@ except Exception:
     aff = {}
 if not isinstance(aff, dict):
     aff = {}
+cats = aff.get('__categories')
+if not isinstance(cats, dict):
+    cats = {}
+stores = aff.get('__stores')
+if not isinstance(stores, dict):
+    stores = {}
 
 before = len(aff)
-added = 0
+added_p = added_c = added_s = 0
 files = []
 for pat in PATTERNS:
     files.extend(sorted(glob.glob(pat)))
@@ -45,14 +59,36 @@ for f in files:
     for r in rows:
         if not isinstance(r, dict):
             continue
-        sku = str(r.get('sku') or '').strip()
         url = str(r.get('url') or '').strip()
-        if not sku or 'jmia.io' not in url:
+        if 'jmia.io' not in url:
             continue
-        if sku not in aff:
-            aff[sku] = url
-            added += 1
+        kind = str(r.get('type') or '').strip().lower()
+        if not kind:
+            kind = 'product' if r.get('sku') else ''
+        if kind == 'product':
+            sku = str(r.get('sku') or '').strip()
+            if sku and sku not in aff:
+                aff[sku] = url
+                added_p += 1
+        elif kind == 'category':
+            cat = str(r.get('cat') or r.get('category') or '').strip()
+            if cat and cat not in cats:
+                cats[cat] = url
+                added_c += 1
+        elif kind == 'store':
+            st = str(r.get('store') or r.get('s') or '').strip()
+            if st and st not in stores:
+                stores[st] = url
+                added_s += 1
 
-if added:
+if cats:
+    aff['__categories'] = cats
+if stores:
+    aff['__stores'] = stores
+
+if added_p or added_c or added_s:
     json.dump(aff, open(AFF, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
-print('aff.json: %d links (+%d new, %d files read)' % (len(aff), added, len(files)))
+
+print('aff.json: %d product links (+%d) · %d categories (+%d) · %d stores (+%d) · %d files'
+      % (sum(1 for k in aff if not k.startswith('__')), added_p,
+         len(cats), added_c, len(stores), added_s, len(files)))

@@ -25,10 +25,21 @@ function affUrl(it, u){
     if (!url) return u;
     const jumia = (it && String(it.s || '') === 'jumia') || /(^|\.)jumia\./.test(url);
     if (!jumia) return u;
+    /* Main 12:15 18/12: JForce issues affiliate links for a whole section or a whole shop as well
+       as for a single product, and one section link covers thousands of rows. The order is
+       product, then the row's section, then the row's shop, then the shop's own link: a link that
+       names the exact product always wins. aff.json keeps its old shape (sku → link) and carries
+       the two wider maps under __categories and __stores, which cannot collide with a numeric sku. */
     const m = /(\d{6,})(?:\.html)?(?:[?#].*)?$/.exec(url);
-    if (!m) return u;
-    const hit = AFF[m[1]];
-    return hit || u;
+    const bySku = m ? AFF[m[1]] : null;
+    if (bySku) return bySku;
+    try {
+      const cat = it && it.c ? String(it.c) : '';
+      const st = it && it.s ? String(it.s) : '';
+      if (cat && AFF.__categories && AFF.__categories[cat]) return AFF.__categories[cat];
+      if (st && AFF.__stores && AFF.__stores[st]) return AFF.__stores[st];
+    } catch (e) {}
+    return u;
   } catch (e) { return u; }
 }
 let CHEAP={items:[],stores:{},cats:{},total:0};
