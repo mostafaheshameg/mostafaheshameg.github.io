@@ -2,6 +2,149 @@
  "why": "name-level corrections that hold on every rebuild: the section a row lands in was decided by the store's own breadcrumb, and a shop that files its bras under «صحة وجمال» put underwear in beauty. Each rule is a word-boundary pattern on the title; the first match wins and the row keeps its own category when nothing matches.",
  "rules": [
   {
+   "c": "phones",
+   "from": [
+    "kids",
+    "sports",
+    "other",
+    "fashion",
+    "home",
+    "beauty",
+    "auto"
+   ],
+   "why": "Main 07:44 18/12: a smart watch or fitness band is electronics, not clothing and not sports gear",
+   "re": "(ساعة ذكية|ساعه ذكيه|smart ?watch|smartwatch|سوار ذكي|سوار ذكى|fitness band|بند لياقة)"
+  },
+  {
+   "c": "sports",
+   "from": [
+    "kids",
+    "other",
+    "fashion",
+    "home",
+    "beauty",
+    "auto",
+    "phones"
+   ],
+   "why": "Main 07:44 18/12: sports is equipment — dumbbells, mats, rackets, ropes, inhalers — not clothes",
+   "re": "(دمبل|dumbbell|بار حديد|barbell|مضرب|\\bracket\\b|سجادة يوغا|yoga mat|جيمبال|\\bjump ?rope\\b|حبل قفز|جهاز استنشاق|inhaler|كيس ملاكمة|punching bag|أثقال|اثقال|كيتل بل|kettlebell|بنش|\\bbench press\\b)"
+  },
+  {
+   "c": "fashion",
+   "from": [
+    "kids",
+    "sports",
+    "other",
+    "home",
+    "beauty",
+    "auto",
+    "grocery",
+    "phones",
+    "books",
+    "pets"
+   ],
+   "why": "Main 07:44 18/12: any shoe, garment or bag is fashion wherever the shop filed it (the biggest single error: 28% of the sports sample and 28% of the other sample were clothing)",
+   "re": "(حذاء|أحذية|احذيه|جزمة|جزمه|شوز|سنيكر|sneaker|\\bshoes?\\b|\\bboots?\\b|صندل|شبشب|slipper|تيشيرت|تيشرت|\\bt-shirt\\b|قميص|\\bshirt\\b|بلوفر|بلوڤر|سويتر|\\bsweater\\b|هودي|\\bhoodie\\b|سويتشيرت|sweatshirt|جاكيت|\\bjacket\\b|معطف|\\bcoat\\b|بنطلون|\\bpants\\b|trousers|جينز|\\bjeans\\b|شورت|\\bshorts\\b|فستان|\\bdress\\b|جيبة|\\bskirt\\b|بدلة|\\bsuit\\b|بيجامة|بيجامه|pajama|ملابس|\\bclothes\\b|clothing|شنطة|شنطه|حقيبة|حقيبه|\\bhandbag\\b|\\btote\\b|backpack|حزام|\\bbelt\\b|كاب|\\bcap\\b|قبعة|قبعه|\\bhat\\b|جوارب|\\bsocks\\b|وشاح|\\bscarf\\b|نظارة شمس|sunglasses|محفظة|محفظه|wallet|ليجن|legging|فستان|عباية|عبايه|abaya|جلباب|جلابية)"
+  },
+  {
+   "c": "beauty",
+   "from": [
+    "other",
+    "kids",
+    "home",
+    "grocery",
+    "fashion",
+    "sports"
+   ],
+   "why": "Main 07:44 18/12: «other» is the last resort — a perfume or a cream names its own section",
+   "re": "(عطر|perfume|\\bparfum\\b|كريم|\\bcream\\b|سيروم|serum|مكياج|makeup|شامبو|shampoo|بلسم|conditioner|ماسك شعر|hair mask|غسول|cleanser|مزيل عرق|deodorant)"
+  },
+  {
+   "c": "home",
+   "from": [
+    "other",
+    "kids",
+    "sports",
+    "beauty",
+    "fashion"
+   ],
+   "why": "Main 07:44 18/12: a blender, fan or pan names its own section instead of landing in «other»",
+   "re": "(خلاط|blender|مروحة|مروحه|\\bfan\\b|طنجرة|طنجره|مقلاة|مقلاه|مكنسة|vacuum|غلاية|kettle|مكواة)"
+  },
+  {
+   "c": "books",
+   "from": [
+    "other",
+    "kids",
+    "home",
+    "fashion"
+   ],
+   "why": "Main 07:44 18/12: a book names its own section instead of landing in «other»",
+   "re": "(كتاب|\\bbook\\b|رواية|روايه|\\bnovel\\b|موسوعة|encyclopedia)"
+  },
+  {
+   "c": "phones",
+   "from": [
+    "kids"
+   ],
+   "why": "Main 07:41 18/12: a replacement battery and charger for a hoverboard is an electronic part",
+   "re": "(بطارية ليثيوم|lithium battery|شاحن.*هوفر|hoverboard.*(battery|charger))"
+  },
+  {
+   "c": "other",
+   "from": [
+    "kids"
+   ],
+   "why": "Main 07:41 18/12: a display set built for adults (LEGO Icons, Technic, Botanical) is not a kids' toy",
+   "re": "(lego\\s*(icons|technic|botanical|creator expert|architecture|ideas)|\\b10280\\b|بازل للكبار)"
+  },
+  {
+   "c": "home",
+   "from": [
+    "kids",
+    "other",
+    "grocery",
+    "fashion"
+   ],
+   "why": "Main 07:41 18/12: a thermal tumbler or a Turkish coffee machine is a home item",
+   "re": "(ترمس|tumbler|كوب حراري|coffee machine|ماكينة قهوة|ماكينه قهوه|coffee maker)"
+  },
+  {
+   "c": "grocery",
+   "from": [
+    "beauty",
+    "other",
+    "home",
+    "kids"
+   ],
+   "why": "Main 07:41 18/12: honey and other food is grocery, not health and beauty",
+   "re": "(عسل|\\bhoney\\b|زيت زيتون|olive oil|مربى|jam|تمر |dates|طحينة|tahini|مكسرات|nuts)"
+  },
+  {
+   "c": "fashion",
+   "from": [
+    "home",
+    "kids",
+    "other",
+    "beauty",
+    "sports"
+   ],
+   "why": "Main 07:41 18/12: a sweater, t-shirt or shoe is clothing wherever the shop filed it",
+   "re": "(بلوفر|بلوڤر|سويتر|sweater|تيشيرت|تيشرت|\\bt-shirt\\b|قميص|shirt|حذاء|جزمة|shoes|sneakers|فستان|dress|بنطلون|pants|trousers)"
+  },
+  {
+   "c": "phones",
+   "from": [
+    "kids",
+    "other",
+    "home",
+    "fashion",
+    "sports"
+   ],
+   "why": "Main 07:41 18/12: a console game or console accessory is electronics, never a kids' toy",
+   "re": "(playstation|\\bps[45]\\b|\\bps4|\\bps5|xbox|nintendo|switch game|جرافيك كارد|graphics card|جهاز تحكم|دراع العاب|دوارة قيادة|عجلة قيادة|racing wheel|جهاز مزج صوت|audio mixer|maono)"
+  },
+  {
    "c": "sports",
    "from": [
     "other"
