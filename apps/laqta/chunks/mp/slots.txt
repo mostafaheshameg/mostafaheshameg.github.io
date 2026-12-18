@@ -562678,3 +562678,7 @@ wo44f73334	ekitch
 wo2aa4ab67	ekitch
 woaa7fc3a6	ekitch
 wo24d929c7	ekitch
+j4e04cf5e	jumia
+j392b2838	jumia
+je9360f5d	jumia
+je46dd64f	jumia
