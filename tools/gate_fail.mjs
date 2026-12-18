@@ -47,7 +47,14 @@ try{
  {const o=await R(c,sessionId,S);ok(o.cards>=1&&(/معروض/.test(o.counter)||/مش قادر/.test(o.counter)||!/…/.test(o.counter)),'after retry: fresh search works '+JSON.stringify(o));}
 
  {const crypto=await import('crypto');const fs=await import('fs');
-  const pin=/DATA_CDN\s*=\s*'([^']+)'/.exec(fs.readFileSync('/home/sandbox/repo/apps/laqta/index.html','utf8'))[1];
+  /* the pin lives in the app script since Main 09:15 18/12 split the 310 KB inline block into
+     app.js: read the page first, then the script it loads, so the gate follows the pin wherever
+     the declaration sits. */
+  const _pinSrc = ['/home/sandbox/repo/apps/laqta/index.html', '/home/sandbox/repo/apps/laqta/app.js']
+    .map(f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } }).join('\n');
+  const _pinM = /DATA_CDN\s*=\s*'([^']+)'/.exec(_pinSrc);
+  if (!_pinM) { console.log('ERR no DATA_CDN in the page or in app.js'); process.exit(1); }
+  const pin = _pinM[1];
   for(const f of ['manifest.json','idx.json','mp/rows.bin','mp/pmap.json','store_alias.json','cheap.json']){
     const loc=crypto.createHash('md5').update(fs.readFileSync('/home/sandbox/repo/apps/laqta/chunks/'+f)).digest('hex');
     /* the pin is checked on the source of truth, not on the CDN: jsDelivr refuses a package it
