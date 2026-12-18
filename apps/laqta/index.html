@@ -186,6 +186,9 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 #catbar .pill{padding:7px 11px;font-size:12px}
 #catbar .pill .n{display:none}
 .catbar:empty,.sortrow:empty{min-height:44px;border-radius:999px;background:linear-gradient(100deg,#eceff3 30%,#f6f8fa 50%,#eceff3 70%);background-size:200% 100%;animation:skp 1.2s linear infinite}
+.moved{font-size:12px;font-weight:700;margin:2px 0 6px;direction:rtl}
+.moved.down{color:#0a7d33}
+.moved.up{color:#b3261e}
 #filterrow{display:flex;gap:6px;align-items:center;padding:0 14px 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 #filterrow::-webkit-scrollbar{display:none}
 #filterrow .pill{white-space:nowrap;padding:6px 10px;font-size:12px}
@@ -1166,6 +1169,7 @@ document.documentElement.classList.add('lq-boot');</script>
       <div class="pprice">
         <div class="row">
           <div class="big" id="pprice"></div>
+          <div id="pmoved"></div>
           <div class="was" id="pold"></div>
           <div id="lqtry-slot"></div>
         </div>

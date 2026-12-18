@@ -2388,8 +2388,10 @@ function cardHTML(it){
         (off && !hideBadge ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
       '</div>' +
       promoLine(it) +
+      moveLine(it) +
       (query && brandOf(it.t) ? '<span class="bchip" role="button" tabindex="0" data-brand="' + escH(brandOf(it.t)) + '">' + escH(brandLabel(brandOf(it.t))) + '</span>' : '') +
       '<div class="storeline"><i class="sdot" style="background:' + it.sc + '"></i><span class="stlink" data-store="' + (it.s || '') + '">' + it.sn + '</span></div>' +
+      (seenPriceSet(it.id, it.p), '') +
 
     '</div>' +
   '</div>';
@@ -3563,6 +3565,41 @@ function seenPush(id){
     SEEN_CACHE = null; SEEN_TS = 0;
   } catch (e) {}
 }
+/* Main 13:48 18/12 (needs research, «خصم حقيقي؟»): the strongest line we can show a reader is
+   what the price did since THEY last looked. The seen list above holds ids only, so the price each
+   id carried when it was last drawn lives beside it. A price is written after its line is built,
+   never during: the line compares against the stored value, then the store moves on. */
+const SKEY_SEENP = 'lq-seenp-v1';
+let SEENP = null;
+function seenPrices(){
+  if (SEENP) return SEENP;
+  try {
+    const d = JSON.parse(localStorage.getItem(SKEY_SEENP) || '{}');
+    SEENP = (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+  } catch (e) { SEENP = {}; }
+  return SEENP;
+}
+function seenPriceSet(id, p){
+  try {
+    if (!id || !(p > 0)) return;
+    const m = seenPrices();
+    if (m[id] === p) return;
+    m[id] = p;
+    const keys = Object.keys(m);
+    if (keys.length > 600) { const drop = keys.slice(0, keys.length - 600); drop.forEach(k => delete m[k]); }
+    localStorage.setItem(SKEY_SEENP, JSON.stringify(m));
+  } catch (e) {}
+}
+function moveLine(it){
+  try {
+    const prev = seenPrices()[it.id];
+    if (!(prev > 0) || !(it.p > 0) || prev === it.p) return '';
+    const d = Math.round(prev - it.p);
+    if (d > 0) return '<div class="moved down">نزل ' + money(d) + ' ج.م من آخر مرة شفته</div>';
+    if (d < 0) return '<div class="moved up">زاد ' + money(-d) + ' ج.م عن آخر مرة شفته</div>';
+    return '';
+  } catch (e) { return ''; }
+}
 function seenHas(id){
   try { return seenIds().indexOf(String(id)) > -1; } catch (e) { return false; }
 }
@@ -4012,6 +4049,11 @@ function openProduct(id){
   const hx = (it.sc || '#334155').replace('#','');
   const rr = parseInt(hx.slice(0,2),16)||0, gg = parseInt(hx.slice(2,4),16)||0, bb = parseInt(hx.slice(4,6),16)||0;
   logo.style.color = (0.299*rr + 0.587*gg + 0.114*bb) > 165 ? '#0E1726' : '#fff';
+  try {
+    const mv = document.getElementById('pmoved');
+    if (mv) mv.innerHTML = moveLine(it);
+    seenPriceSet(it.id, it.p);
+  } catch (e) {}
   document.getElementById('pstore').textContent = it.sn;
   document.getElementById('pprice').innerHTML = money(it.p) + '<small>ج.م</small>';
   const oldOk = dealOff(it) > 0, sv = oldOk ? dealSave(it) : 0;
