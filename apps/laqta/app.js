@@ -2024,7 +2024,7 @@ function demoteNoImg(root){
 /* the grid's waiting state: the same cells the cards will fill, not a blank page */
 function skelHTML(n){
   let h = '';
-  for (let i = 0; i < n; i++) h += '<div class="card sk"><div class="sk-img"></div><div class="sk-l"></div><div class="sk-l s"></div><div class="sk-p"></div></div>';
+  for (let i = 0; i < n; i++) h += '<div class="card sk"><div class="thumb sk-img"></div><div class="cbody"><div class="ctitle sk-t"></div><div class="prow sk-p2"></div><div class="storeline sk-s2"></div></div></div>';
   return h;
 }
 function revealImgs(root, eagerN){
