@@ -18,14 +18,24 @@ APP = 'apps/laqta'
 
 man = json.load(open(os.path.join(CH, 'manifest.json'), encoding='utf-8'))
 c = man.get('counts') or {}
+# Main 09:10 18/12: the first screen pays for this file before it can draw. Three fields on every
+# store were dead weight, measured on 18/12: `n` is byte-identical to `sn` for all 1,173 stores,
+# `count` equals `rows` for 1,171, and `desc` is read nowhere in the page. counts.store was the
+# same number as stores[].count for all 1,173, so the page rebuilds that map itself.
+_STRIP = ('n', 'rows', 'desc')
+_stores = []
+for _s in (man.get('stores') or []):
+    if not isinstance(_s, dict):
+        continue
+    _stores.append({k: v for k, v in _s.items() if k not in _STRIP})
 lite = {
     'updated': man.get('updated'),
     'total': man.get('total'),
     'cats': man.get('cats') or [],
-    'stores': man.get('stores') or [],
+    'stores': _stores,
     # storeDistinct: the denominator of a store's counter (products, not rows). It was missing here,
     # so the app never saw it and every store counter said rows («2 من 76» over 24 cards)
-    'counts': {'cat': c.get('cat') or {}, 'store': c.get('store') or {}, 'storeDistinct': c.get('storeDistinct') or {}},
+    'counts': {'cat': c.get('cat') or {}, 'storeDistinct': c.get('storeDistinct') or {}},
 }
 out_man = os.path.join(CH, 'manifest-lite.json')
 json.dump(lite, open(out_man, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
