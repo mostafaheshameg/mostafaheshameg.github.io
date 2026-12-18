@@ -4991,11 +4991,24 @@ if (URLP.get('p')) {
 }
 /* the index is what a visitor waits for: start it on the first paint instead of waiting
    for a keystroke, and hold the home extras (promo, stores-top) until it has answered */
-startSearchEarly();
-deferHomeExtras();
+/* Main 09:15 18/12: measured on the live page, the first paint was also asking for the search
+   index (idx.bin, 299 KB) and the store strip (stores-top.json, 196 KB) — half a megabyte the
+   first card does not need. Both wait for the first cards now, or for the reader's first touch,
+   or 2.5 s at the outside; on a 400 kbps line that is most of the first three seconds. */
+function afterFirstScreen(fn){
+  let done = false;
+  const run = () => { if (done) return; done = true; try { fn(); } catch (e) {} };
+  ['pointerdown','keydown','touchstart','focusin'].forEach(e => document.addEventListener(e, run, {once:true, passive:true}));
+  const tick = setInterval(() => {
+    try { if (document.querySelector('#grid .card[data-id]')) { clearInterval(tick); setTimeout(run, 250); } } catch (e) {}
+  }, 150);
+  setTimeout(() => { try { clearInterval(tick); } catch (e) {} run(); }, 2500);
+}
+afterFirstScreen(() => { startSearchEarly(); });
+afterFirstScreen(() => { deferHomeExtras(); });
 /* the store offers sit in the first screen: fetch them at first paint instead of waiting for
    the search index to finish (203 KB is not a reason to leave the home page without them) */
-loadStoreTop();
+afterFirstScreen(() => { loadStoreTop(); });
 }
 
 /* ---- real catalogue: manifest + feed ---- */
