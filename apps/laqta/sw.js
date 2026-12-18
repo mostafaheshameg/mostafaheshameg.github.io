@@ -59,11 +59,25 @@ function trim(c) {
     return Promise.all(keys.slice(0, keys.length - MAXDATA).map((k) => c.delete(k)));
   }).catch(() => {});
 }
+/* Main 10:21 18/12: one navigation came back as 9,470 characters instead of 98,452 — a cut
+   connection that still carried status 200 — and this worker cached it, so that reader would have
+   been served the broken page on every visit after it. A page is only cached when it is whole. */
+function wholeHtml(body) { return /<\/html>\s*$/i.test(String(body || '')); }
 function put(req, res) {
   if (!res || (res.status !== 200 && res.type !== "opaque")) return res;
-  const copy = res.clone();
   const name = cacheFor(req);
   const key = keyFor(req);
+  const ct = (res.headers && res.headers.get("content-type")) || "";
+  if (/text\/html/i.test(ct)) {
+    const copy = res.clone();
+    copy.text().then((body) => {
+      if (!wholeHtml(body)) return;
+      const hdrs = new Headers(res.headers);
+      caches.open(name).then((c) => c.delete(key).then(() => c.put(key, new Response(body, { status: 200, headers: hdrs })))).catch(() => {});
+    }).catch(() => {});
+    return res;
+  }
+  const copy = res.clone();
   caches.open(name).then((c) => c.delete(key).then(() => c.put(key, copy)).then(() => (name === RUNTIME ? trim(c) : null))).catch(() => {});
   return res;
 }
@@ -81,7 +95,12 @@ self.addEventListener("fetch", (e) => {
   }
   if (req.mode === "navigate") {
     e.respondWith(fresh(req).then((res) => put(req, res))
-      .catch(() => caches.match(keyFor(req)).then((hit) => hit || caches.match("./index.html")).then((hit) => hit || caches.match("./"))));
+      .catch(() => caches.match(keyFor(req)).then((hit) => hit || caches.match("./index.html")).then((hit) => hit || caches.match("./"))
+        .then((hit) => {
+          if (!hit) return hit;
+          /* a page cached before this fix may be the cut copy: check it before serving it */
+          return hit.clone().text().then((body) => (wholeHtml(body) ? hit : fresh(req))).catch(() => hit);
+        })));
     return;
   }
   const sameOrigin = new URL(req.url).origin === self.location.origin;
