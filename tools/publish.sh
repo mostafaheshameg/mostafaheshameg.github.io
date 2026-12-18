@@ -27,6 +27,10 @@ python3 tools/mk_whatsnew_page.py
 step mk_whatsnew_page
 python3 tools/inline_first.py
 step inline_first
+python3 tools/cat_first.py
+step cat_first
+python3 tools/inline_cats.py
+step inline_first
 python3 tools/stamp_index.py
 step stamp_index
 python3 apps/laqta/tools/build_search_v2.py
