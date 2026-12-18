@@ -928,7 +928,7 @@ const GARMENT = /(knit|sweater|jumper|cardigan|shirt|t-?shirt|tee|jeans|trouser|
 const DEVRE = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
 /* three words the catalogue writes two ways; folded here so the section match, the counter and
    the engine all see one spelling (تليفزيون → تلفزيون, ستانليس → ستانلس, سبلت → سبليت) */
-const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت']];
+const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت']["iphone","ايفون"],["samsung","سامسونج"],["lenovo","لينوفو"],["toshiba","توشيبا"],["huawei","هواوي"],["xiaomi","شاومي"],["oppo","اوبو"],["realme","ريلمي"],["nokia","نوكيا"],["infinix","انفنكس"],["tefal","تيفال"],["philips","فيليبس"],];
 function varFold(v){ let t=String(v||''); for(const p of VARAR) t=t.split(p[0]).join(p[1]); return t; }
 function normAr(x){ let v=varFold(String(x||'')).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); return v; }
 /* a phone search must not answer with phone cases: drop accessory titles when the
@@ -1594,6 +1594,7 @@ let BANDS = [['all','كل الأسعار',0,1e9]];
 /* a visible filter, off by default: the order must never hide a product, so «discounted only»
    is a choice the reader makes and can see, not something the default sort does quietly */
 let discOnly = false;
+var dropOnly = false;
 /* the price row is the user's own range: he types «من / إلى» and every view filters on those
    two numbers. four fixed cuts (50 · 150 · 300) were right for groceries and empty in a
    section whose cheapest card is 5,750 */
@@ -1667,7 +1668,8 @@ function paintSort(){
   const onKey = sortKey;
   if (sortrow) sortrow.innerHTML = SORTS.map(s =>
     '<button class="srt' + (s.k === onKey ? ' on' : '') + '" data-sort="' + s.k + '">' + s.n + '</button>').join('') +
-    '<button class="srt' + (discOnly ? ' on' : '') + '" data-disc="1" aria-pressed="' + (discOnly ? 'true' : 'false') + '">عليه خصم بس</button>';
+    '<button class="srt' + (discOnly ? ' on' : '') + '" data-disc="1" aria-pressed="' + (discOnly ? 'true' : 'false') + '">عليه خصم بس</button>' +
+    '<button class="srt' + (dropOnly ? ' on' : '') + '" data-drop="1" aria-pressed="' + (dropOnly ? 'true' : 'false') + '">نزل سعره</button>';
   if (bandrow && !bandrow.querySelector('.rngin')) paintRange();
   else paintRangeLabel();
 }
@@ -1727,6 +1729,13 @@ function applyRange(){
 if (sortrow) sortrow.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.disc) { discOnly = !discOnly; paintSort(); shown = 40; renderAll(); return; }
+  if (b.dataset.drop) {
+    const turn = () => { dropOnly = !dropOnly; paintSort(); shown = 40; renderAll(); };
+    if (!STATS) { loadStats(); const t0 = Date.now(); const wait = setInterval(() => {
+      if (STATS || Date.now() - t0 > 4000) { clearInterval(wait); turn(); }
+    }, 120); } else turn();
+    return;
+  }
   if (!b.dataset.sort) return;
   sortKey = b.dataset.sort; sortSet = true; paintSort(); syncUrl(); if (query) { engineQ = ''; engineTries = 0; } renderAll();
 });
@@ -3010,6 +3019,9 @@ function render(){
   if (discOnly) list = list.filter(it => saveOf(it) > 0);
   /* the same shape as «عليه خصم بس»: a visible chip the reader can switch off */
   if (twinOnly) list = list.filter(it => twinHas(it.id));
+  /* Main 14:48 18/12: «نزل سعره» — our own record says the price really came down, so the
+     chip works on a first visit with nothing stored in the browser. */
+  if (dropOnly) list = list.filter(it => STATS && STATS[it.id] >= 5);
   /* the chips must describe the section the user opened, not the home screen's prices: they were
      drawn from DATA.items (the home feed) and stayed there after a section browse */
   try {
@@ -3656,12 +3668,24 @@ try { setTimeout(() => { try { loadLow(); loadStats(); } catch (e) {} }, 2000); 
 /* Main 13:09 18/12: one line for the title and the meta — «معروض 40 من 496,768 · تحديث 11:11 ص» —
    instead of four stacked lines above the cards. The store count is on the footer and in the
    sections page; here it only pushed the first card down. */
-document.getElementById('meta').innerHTML = '· تحديث ' + (function () {
-  const d = new Date(String(DATA.updated || ''));
-  if (isNaN(d.getTime())) return dateAr(DATA.updated);
-  let h = d.getHours(); const m = d.getMinutes(); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12;
-  return ar(h) + ':' + (m < 10 ? '0' : '') + ar(m) + ' ' + ap;
-})();
+/* Main 15:41 18/12: a relative age instead of an absolute clock — «من ٣ دقايق» says the page is
+   alive, «تحديث 2:25 م» makes a page that refreshes every ten minutes look stale. */
+function relAge(iso){
+  const d = new Date(String(iso || ''));
+  if (isNaN(d.getTime())) return dateAr(iso);
+  const mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+  if (mins < 1) return 'دلوقتي';
+  if (mins === 1) return 'من دقيقة';
+  if (mins === 2) return 'من دقيقتين';
+  if (mins < 60) return 'من ' + ar(mins) + ' دقايق';
+  const hrs = Math.round(mins / 60);
+  if (hrs === 1) return 'من ساعة';
+  if (hrs === 2) return 'من ساعتين';
+  if (hrs < 24) return 'من ' + ar(hrs) + ' ساعات';
+  const days = Math.round(hrs / 24);
+  return days === 1 ? 'من يوم' : 'من ' + ar(days) + ' أيام';
+}
+document.getElementById('meta').innerHTML = '· تحديث ' + relAge(DATA.updated);
 document.getElementById('footupd').textContent = freshLine(DATA.updated);
 
 /* «جديد في لقطة»: لستة مرقّمة للتحسينات اللي نزلت فعلًا، مع عدّاد فوقها وتاريخ لكل بند.
@@ -5173,7 +5197,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/1e36a681cf/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/ae8afb89bb/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
