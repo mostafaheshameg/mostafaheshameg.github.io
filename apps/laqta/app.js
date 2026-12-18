@@ -928,7 +928,7 @@ const GARMENT = /(knit|sweater|jumper|cardigan|shirt|t-?shirt|tee|jeans|trouser|
 const DEVRE = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
 /* three words the catalogue writes two ways; folded here so the section match, the counter and
    the engine all see one spelling (تليفزيون → تلفزيون, ستانليس → ستانلس, سبلت → سبليت) */
-const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت']];
+const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت']["iphone","ايفون"],["samsung","سامسونج"],["lenovo","لينوفو"],["toshiba","توشيبا"],["huawei","هواوي"],["xiaomi","شاومي"],["oppo","اوبو"],["realme","ريلمي"],["nokia","نوكيا"],["infinix","انفنكس"],["tefal","تيفال"],["philips","فيليبس"],];
 function varFold(v){ let t=String(v||''); for(const p of VARAR) t=t.split(p[0]).join(p[1]); return t; }
 function normAr(x){ let v=varFold(String(x||'')).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); return v; }
 /* a phone search must not answer with phone cases: drop accessory titles when the
