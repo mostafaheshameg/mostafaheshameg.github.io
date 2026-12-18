@@ -1598,6 +1598,7 @@ let bandLo = null, bandHi = null;
 let BR_RESTART = 0;     /* how many times a band tap has rebuilt the browse waiting for slots */
 let BR_HEAD = 0;        /* how many times a browse has re-read its head waiting for the row table */
 let BOOT_CARDS = [];    /* the first screen's cards, painted before the catalogue and the row table */
+let BOOT_CARDS_CAT = 'all';   /* which section those cards belong to (Main 10:12 18/12) */
 let bandBusy = false;   /* the band's true count is still being measured */
 let bandPending = false; /* a chip was just tapped and its rows are not in yet */
 function applySort(list){
@@ -3068,7 +3069,7 @@ function render(){
   /* a cold cache used to sit on an empty grid for ten seconds while the catalogue and the row
      table came down. first.json carries ready-made cards, so the first twenty are on screen
      from one 124 KB file and everything else fills in behind them */
-  const BOOT_SHOWN = (!list.length && !query && activeCat === 'all' && !rangeActive() && BOOT_CARDS.length) ? BOOT_CARDS : null;
+  const BOOT_SHOWN = (!list.length && !query && (activeCat === 'all' ? BOOT_CARDS_CAT === 'all' : BOOT_CARDS_CAT === activeCat) && !rangeActive() && BOOT_CARDS.length) ? BOOT_CARDS : null;
   try { const hs = document.getElementById('homesec'); if (hs) hs.classList.toggle('q', !!query); } catch (e) {}
   const vis = BOOT_SHOWN ? BOOT_SHOWN : list.slice(0, shown);
   grid.innerHTML = cardsHTML(vis);
@@ -4679,9 +4680,21 @@ try {
   fetch(catV('chunks/first.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).then(list => {
     if (!list || !list.length || BOOT_CARDS.length) return;
     if (query || activeCat !== 'all') return;
-    BOOT_CARDS = list.slice(0, 20).map(toCard);
+    BOOT_CARDS = list.slice(0, 20).map(toCard); BOOT_CARDS_CAT = 'all';
     try { renderAll(); } catch (e) { try { render(); } catch (e2) {} }
   }).catch(() => {});
+  /* Main 10:00 18/12: a section waited for the row table before it drew anything (7.8 s on
+     400 kbps). Its own ten cards are 2.6 KB in a file of their own, so the section paints a first
+     screen at once and the full grid replaces it when the engine answers. */
+  if (activeCat !== 'all' && !query) {
+    fetch(catV('catfirst/' + activeCat + '.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
+      if (!d || !d.items || !d.items.length) return;
+      if (query || activeCat !== (d.cat || activeCat)) return;
+      if (document.querySelector('#grid .card[data-id]')) return;
+      BOOT_CARDS = d.items.map(toCard); BOOT_CARDS_CAT = activeCat;
+      try { renderAll(); } catch (e) { try { render(); } catch (e2) {} }
+    }).catch(() => {});
+  }
 } catch (e) {}
     /* snN is the normalised store name, computed once here so the filter is a plain substring */
     /* match the registry search string AND the name shown on the card: a store whose registry
