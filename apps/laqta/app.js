@@ -928,7 +928,7 @@ const GARMENT = /(knit|sweater|jumper|cardigan|shirt|t-?shirt|tee|jeans|trouser|
 const DEVRE = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
 /* three words the catalogue writes two ways; folded here so the section match, the counter and
    the engine all see one spelling (تليفزيون → تلفزيون, ستانليس → ستانلس, سبلت → سبليت) */
-const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت']["iphone","ايفون"],["samsung","سامسونج"],["lenovo","لينوفو"],["toshiba","توشيبا"],["huawei","هواوي"],["xiaomi","شاومي"],["oppo","اوبو"],["realme","ريلمي"],["nokia","نوكيا"],["infinix","انفنكس"],["tefal","تيفال"],["philips","فيليبس"],];
+const VARAR=[["تليفزيون","تلفزيون"],["ستانليس","ستانلس"],["سبلت","سبليت"],["بلوتوث","بلوتوث"],["iphone","ايفون"],["samsung","سامسونج"],["lenovo","لينوفو"],["toshiba","توشيبا"],["huawei","هواوي"],["xiaomi","شاومي"],["oppo","اوبو"],["realme","ريلمي"],["nokia","نوكيا"],["infinix","انفنكس"],["tefal","تيفال"],["philips","فيليبس"]];
 function varFold(v){ let t=String(v||''); for(const p of VARAR) t=t.split(p[0]).join(p[1]); return t; }
 function normAr(x){ let v=varFold(String(x||'')).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); return v; }
 /* a phone search must not answer with phone cases: drop accessory titles when the
@@ -5197,7 +5197,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/ae8afb89bb/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/4cb4b2cb53/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
