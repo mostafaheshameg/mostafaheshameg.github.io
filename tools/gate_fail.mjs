@@ -4,13 +4,16 @@ const CDP=9521, sleep=ms=>new Promise(r=>setTimeout(r,ms));
 class C{constructor(w){this.w=w;this.i=0;this.p=new Map();w.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id&&this.p.has(m.id)){const{res,rej}=this.p.get(m.id);this.p.delete(m.id);m.error?rej(new Error(m.error.message)):res(m.result);}});}
  send(m,p={},s){const id=++this.i;const o={id,method:m,params:p};if(s)o.sessionId=s;this.w.send(JSON.stringify(o));return new Promise((res,rej)=>this.p.set(id,{res,rej}));}}
 console.log('step 1: gate started');
+var ERRS=[], NET=[];
 let FAILS=[];
 /* Main 13:43 18/12: a stuck await used to hang the gate for ever with no output. A watchdog
    now ends it with a clear message instead of a silent freeze. */
 let WD=null;
 const armWD=()=>{clearTimeout(WD);WD=setTimeout(()=>{console.log('FAIL gate watchdog: no progress in 120s — last step above');process.exit(2);},120000);};
 armWD();
-const ok=(c,m)=>{armWD();console.log((c?'ok   ':'FAIL ')+m);if(!c)FAILS.push(m)};
+const ok=(c,m)=>{armWD();console.log((c?'ok   ':'FAIL ')+m);if(!c){FAILS.push(m);
+  try{if(typeof ERRS!=='undefined'&&ERRS.length)console.log('  page errors:',JSON.stringify(ERRS.slice(-3)));
+      if(typeof NET!=='undefined'&&NET.length)console.log('  net tail:',JSON.stringify(NET.slice(-10)));}catch(e){}}};
 const chrome=spawn('google-chrome',['--headless=new','--disable-gpu','--no-sandbox','--no-first-run','--remote-debugging-port='+CDP,'--user-data-dir=/tmp/brl-'+process.pid,'about:blank'],{stdio:'ignore'});
 let ws;
 const R=async(c,s,ex)=>{const r=await c.send('Runtime.evaluate',{expression:ex,returnByValue:true,awaitPromise:true,timeout:120000},s);return r.exceptionDetails?('EXC '+(r.exceptionDetails.exception&&r.exceptionDetails.exception.description||r.exceptionDetails.text)):r.result.value;};
@@ -24,19 +27,35 @@ try{
  await c.send('Runtime.enable',{},sessionId); await c.send('Page.enable',{},sessionId);
  await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true},sessionId);
 
- await c.send('Fetch.enable',{patterns:[{urlPattern:'*'}]},sessionId);
+ /* Main 15:14 18/12: intercept only the host this gate actually blocks. Pattern '*'
+    paused every request — including the hundreds that now go to raw — and each pause went
+    through an async listener, which stalled the page: cards read 0 while nothing was wrong
+    with the site. The gate blocks jsDelivr; it has no business pausing the rest. */
+ await c.send('Fetch.enable',{patterns:[{urlPattern:'*cdn.jsdelivr.net*'}]},sessionId);
  let blockCdn=true, blockOrigin=false, hits={cdn:0,origin:0};
  ws.addEventListener('message',async e=>{const m=JSON.parse(e.data);if(m.method==='Fetch.requestPaused'){const u=m.params.request.url;const isCdn=u.includes('cdn.jsdelivr.net');const isMan=/\/chunks\/manifest(-lite)?\.json/.test(u)&&!isCdn;
    if(isCdn&&blockCdn){hits.cdn++;await c.send('Fetch.failRequest',{requestId:m.params.requestId,errorReason:'ConnectionRefused'},sessionId);}
    else if(isMan&&blockOrigin){hits.origin++;await c.send('Fetch.failRequest',{requestId:m.params.requestId,errorReason:'ConnectionRefused'},sessionId);}
    else await c.send('Fetch.continueRequest',{requestId:m.params.requestId},sessionId);}});
+ /* Main 15:17 18/12: when a check fails, the reason has to be in the log. The page's own
+    exceptions and its last network outcomes are recorded here and printed on a failure. */
+ ws.addEventListener('message',e=>{try{const m=JSON.parse(e.data);
+   if(m.method==='Runtime.exceptionThrown'){const d=m.params.exceptionDetails;ERRS.push((d.exception&&d.exception.description||d.text||'').slice(0,200));}
+   if(m.method==='Network.requestWillBeSent'){NET.push('> '+m.params.request.url.slice(0,110));}
+   if(m.method==='Network.responseReceived'){NET.push('  '+m.params.response.status+' '+m.params.response.url.slice(0,110));}
+   if(m.method==='Network.loadingFailed'){NET.push('  X '+(m.params.errorText||'')+' '+(m.params.requestId||''));}
+   if(NET.length>60)NET.splice(0,NET.length-60);
+ }catch(err){}});
+ try{await c.send('Network.enable',{},sessionId);}catch(e){}
  const S=`(()=>{const g=document.getElementById('gridcount');const e=document.getElementById('empty');return {cards:document.querySelectorAll('#grid .card:not(.skel)').length,counter:g?g.textContent.trim().slice(0,40):null,emptyVisible:!!(e&&!e.hidden),retry:!!document.getElementById('catretry'),fell:!!window.__lqFellBack}})()`;
  const SEARCH=`(()=>{const i=document.querySelector('input[type=search],#q,input[type=text]');i.value='ايفون';i.dispatchEvent(new Event('input',{bubbles:true}));return !!i})()`;
  console.log('step 4: attached');
  const nav=async()=>{await c.send('Page.navigate',{url:'http://127.0.0.1:8981/apps/laqta/?cb='+Date.now()},sessionId);};
  console.log('step 5: navigating');
  await nav(); console.log('step 6: navigated'); await sleep(16000);
- {const o=await R(c,sessionId,S);ok(o.cards>=30&&/496|\d/.test(o.counter)&&o.fell,'CDN blocked: own copy draws cards+counter '+JSON.stringify(o));}
+ {const o=await R(c,sessionId,S);
+  if(!(o.cards>=30)){const d=await R(c,sessionId,`(()=>{try{return JSON.stringify({ready:document.readyState,fell:!!window.__lqFellBack,lq:!!(window.LQ&&LQ.state),loading:(window.LQ&&LQ.state&&LQ.state().loading),grid:document.getElementById('grid').children.length,first:document.getElementById('grid').innerHTML.slice(0,120),appjs:!!document.querySelector('script[src*=app.js]')})}catch(e){return 'ERR '+e.message}})()`);console.log('  diag:',d);}
+  ok(o.cards>=30&&/496|\d/.test(o.counter)&&o.fell,'CDN blocked: own copy draws cards+counter '+JSON.stringify(o));}
  await R(c,sessionId,SEARCH); await sleep(5000);
  /* Main 22:37 17/12: with the CDNs down the user still sees cards, and that is the pass. The
     counter may sit on «…» while it waits, but it must not stay there: the page's own watchdog
