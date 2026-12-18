@@ -129,6 +129,10 @@ def merge(rows):
         # catalogue instead of guessing a shop name from the store id.
         if u.get('seller'):
             r['sl'] = str(u['seller']).strip()[:60]
+        # Main 00:54 19/12: «بيبيعه» may only speak when the seller came off the product page.
+        # `sl` alone cannot tell a page read from a list read, so the source rides with it.
+        if u.get('seller_src'):
+            r['sls'] = str(u['seller_src']).strip()[:10]
         if (r.get('p'), r.get('o'), r.get('last_verified')) != before:
             n += 1
     return n
