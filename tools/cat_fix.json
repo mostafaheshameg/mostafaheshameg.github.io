@@ -2,6 +2,147 @@
  "why": "name-level corrections that hold on every rebuild: the section a row lands in was decided by the store's own breadcrumb, and a shop that files its bras under «صحة وجمال» put underwear in beauty. Each rule is a word-boundary pattern on the title; the first match wins and the row keeps its own category when nothing matches.",
  "rules": [
   {
+   "c": "pets",
+   "from": [
+    "kids",
+    "fashion",
+    "home",
+    "other",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports",
+    "auto",
+    "pets"
+   ],
+   "why": "Main 08:00 18/12: a cat house, a cage or animal food is a pet product, not a children's toy",
+   "re": "(بيت قطط|بيت قطه|بيت الكلب|قفص (?:قطط|طيور|كلاب|ارانب)|اقفاص|طعام (?:قطط|كلاب)|اكل قطط|اكل كلاب|cat (?:house|tree|bed|litter)|dog (?:house|cage|bed)|pet (?:house|cage|food)|عظمه للكلاب)"
+  },
+  {
+   "c": "other",
+   "from": [
+    "kids",
+    "fashion",
+    "home",
+    "other",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports",
+    "auto",
+    "pets"
+   ],
+   "why": "Main 08:00 18/12: only an explicit 18+/Adult/Collector/Display/UCS set or a console game leaves kids",
+   "re": "(18\\+|\\badult\\b|للكبار|collector|\\bucs\\b|display set|display model|playstation|\\bps[45]\\b|xbox|nintendo switch)"
+  },
+  {
+   "c": "kids",
+   "from": [
+    "kids",
+    "fashion",
+    "home",
+    "other",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports",
+    "auto",
+    "pets"
+   ],
+   "why": "Main 08:00 18/12: a toy with an age 6+/7+/8+/9+/10+/12+/14+ on it, or any building set, puzzle, doll, playset or ride-on, is a children's product",
+   "re": "(\\b(?:6|7|8|9|10|11|12|13|14)\\+|\\bages? (?:6|7|8|9|10|11|12|13|14)|لعبة|ألعاب|العاب|\\btoys?\\b|\\blego\\b|بازل|jigsaw|\\bpuzzle\\b|دمية|دميه|\\bdoll\\b|playset|play set|action figure|funko|\\bfigurine\\b|مكعبات|building blocks|\\bbricks?\\b|عربة أطفال|عربيه اطفال|stroller|\\brc\\b|ريموت كنترول|remote control|ride[ -]?on|سكوتر|scooter)"
+  },
+  {
+   "c": "home",
+   "from": [
+    "kids",
+    "fashion",
+    "home",
+    "other",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports",
+    "auto",
+    "pets"
+   ],
+   "why": "Main 08:00 18/12: a shoe rack, a shoe cabinet, a decor frame or a kitchen whisk is a home product; the shoe itself is the only fashion word",
+   "re": "((?:خزانة|خزانه|رف|حامل|منظم|جراب|ادراج)\\s*(?:احذية|أحذية|احذيه|جزم|جزمة|جزمه)|shoe (?:rack|cabinet|organizer|box)|(?:مضرب|خفاق|خافق)\\s*(?:مطبخ|بيض|يدوي)|(?:غسالة|غساله|ثلاجة|ثلاجه|ديب فريزر|مروحة|مروحه|خلاط|محضر طعام|ماكينة قهوة|مكنسة|مكواة|سخان|تكييف|بوتاجاز|فرن|ميكروويف|غلاية)|(?:washing machine|refrigerator|fridge|blender|coffee machine|vacuum|iron|heater|air conditioner|oven|microwave|kettle)|(?:اطار|إطار|برواز)\\s*(?:ديكور|صور)|(?:عجلة|عجله)\\s*ديكور|wall (?:clock|frame)|photo frame)"
+  },
+  {
+   "c": "sports",
+   "from": [
+    "kids",
+    "fashion",
+    "home",
+    "other",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports",
+    "auto",
+    "pets"
+   ],
+   "why": "Main 08:00 18/12: an exercise bike or an exercise wheel is sports equipment, and a tennis or badminton racket is too; a kitchen whisk is not",
+   "re": "((?:عجلة|عجله|دراجة|دراجه|جهاز)\\s*(?:تمرين|رياضة|رياضه)|مشاية كهربائية|مشايه|اوربتراك|اوربت تراك|إليبتيكال|elliptical|exercise (?:bike|wheel)|treadmill|(?:مضرب|مضارب)\\s*(?:تنس|بادمنتون|سكواش|بينج|طاولة)|tennis racket|badminton|dumbbell|دمبل|اثقال|أثقال|kettlebell|بار حديد|barbell|سجادة يوغا|yoga mat|كيس ملاكمة|punching bag|حبل قفز|jump rope)"
+  },
+  {
+   "c": "fashion",
+   "from": [
+    "kids",
+    "fashion",
+    "home",
+    "other",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports",
+    "auto",
+    "pets"
+   ],
+   "why": "Main 08:00 18/12: the shoe, the garment or the bag itself is fashion — never a cabinet, a rack or an appliance",
+   "re": "(حذاء|احذية|أحذية|احذيه|جزمة|جزمه|شوز|سنيكر|sneaker|\\bshoes?\\b|\\bboots?\\b|تيشيرت|قميص|shirt|بلوفر|sweater|هودي|hoodie|جاكيت|jacket|بنطلون|pants|فستان|dress|عباية|عبايه|abaya|بيجامة|pyjama|ملابس|clothes|شنطة|شنطه|حقيبة|حقيبه|handbag|tote|\\bbag\\b|كاب|\\bcap\\b|حزام|belt)"
+  },
+  {
+   "c": "other",
+   "from": [
+    "kids",
+    "fashion",
+    "home",
+    "other",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports"
+   ],
+   "why": "Main 07:56 18/12: an explicit adult/collector set or a console game is not a children's toy",
+   "re": "(18\\+|adult|للكبار|collector|display set|display model|playstation|\\bps[45]\\b|xbox|nintendo)"
+  },
+  {
+   "c": "kids",
+   "from": [
+    "fashion",
+    "other",
+    "home",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports",
+    "auto",
+    "pets"
+   ],
+   "why": "Main 07:56 18/12: a toy, building set, puzzle, doll, playset or ride-on is a children's product",
+   "re": "(لعبة|ألعاب|العاب|\\btoys?\\b|\\blego\\b|بازل|jigsaw|\\bpuzzle\\b|دمية|دميه|\\bdoll\\b|playset|play set|action figure|funko|\\bfigurine\\b|مكعبات|building blocks|\\bbricks?\\b|عربة أطفال|عربيه اطفال|stroller|\\brc\\b|ريموت كنترول|remote control|ride[ -]?on|سكوتر|scooter)"
+  },
+  {
    "c": "phones",
    "from": [
     "kids",
@@ -89,14 +230,6 @@
    ],
    "why": "Main 07:41 18/12: a replacement battery and charger for a hoverboard is an electronic part",
    "re": "(بطارية ليثيوم|lithium battery|شاحن.*هوفر|hoverboard.*(battery|charger))"
-  },
-  {
-   "c": "other",
-   "from": [
-    "kids"
-   ],
-   "why": "Main 07:41 18/12: a display set built for adults (LEGO Icons, Technic, Botanical) is not a kids' toy",
-   "re": "(lego\\s*(icons|technic|botanical|creator expert|architecture|ideas)|\\b10280\\b|بازل للكبار)"
   },
   {
    "c": "home",
