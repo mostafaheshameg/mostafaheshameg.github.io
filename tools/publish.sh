@@ -43,6 +43,8 @@ python3 tools/build_idmap.py --slots apps/laqta/chunks/mp/slots.txt --out apps/l
 step build_idmap
 python3 tools/mkog.py
 step mkog
+python3 tools/merge_aff.py
+step merge_aff
 python3 tools/mk_lite.py
 step mk_lite
 # one section byte per row: the pills count from it instead of waiting for rows.bin
