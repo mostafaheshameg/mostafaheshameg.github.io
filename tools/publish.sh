@@ -45,6 +45,8 @@ python3 tools/mkog.py
 step mkog
 python3 tools/merge_aff.py
 step merge_aff
+python3 tools/mk_feed.py
+step mk_feed
 python3 tools/mk_lite.py
 step mk_lite
 # one section byte per row: the pills count from it instead of waiting for rows.bin

@@ -106,9 +106,10 @@ print('bands:', ', '.join('%s %d bands %s' % (c, len(bands[c]['edges']) + 1, ban
 feed = json.load(open(os.path.join(APP, 'feed.json'), encoding='utf-8'))
 items = (feed.get('items') or [])[:240]
 for _it in items:
-    _v = rowv.get(_it.get('id'))
+    _v = rowv.get(_it.get('id')) or _it.get('last_verified')
     if _v:
         _it['v'] = _v
+        _it['last_verified'] = str(_v)
 fl = {'updated': feed.get('updated'), 'total': feed.get('total'), 'items': items}
 out_feed = os.path.join(APP, 'feed-lite.json')
 json.dump(fl, open(out_feed, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
