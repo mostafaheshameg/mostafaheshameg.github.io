@@ -28,8 +28,21 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br'))):
             continue
         pct = r.get('pct') or 0
         best.setdefault(c, []).append((pct, p, r))
+# Main 10:51 18/12: the first ten cards of «أزياء» were sweets — rows a grocery shop files in
+# fashion. A section's first screen must look like the section, so a row whose shop is mostly
+# something else comes last: the share of that shop's rows in this section decides.
+share = {}
 for c, lst in best.items():
-    lst.sort(key=lambda x: (-x[0], x[1]))
+    for pct, p, r in lst:
+        st = str(r.get('s') or '')
+        share[(c, st)] = share.get((c, st), 0) + 1
+shop_total = {}
+for c, lst in best.items():
+    for pct, p, r in lst:
+        st = str(r.get('s') or '')
+        shop_total[st] = shop_total.get(st, 0) + 1
+for c, lst in best.items():
+    lst.sort(key=lambda x: (-(share.get((c, str(x[2].get('s') or '')), 0) / max(shop_total.get(str(x[2].get('s') or ''), 1), 1) >= 0.5), -x[0], x[1]))
     items = []
     for pct, p, r in lst[:N]:
         items.append({

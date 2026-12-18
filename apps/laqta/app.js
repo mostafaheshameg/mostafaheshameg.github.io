@@ -5021,21 +5021,9 @@ function afterFirstScreen(fn){
   }, 150);
   setTimeout(() => { try { clearInterval(tick); } catch (e) {} run(); }, 2500);
 }
-/* Main 10:40 18/12: a section opened on ?cat= was still 11.5 s on 400 kbps because this fetch
-   sat inside the store-strip callback — it waited for stores-top.json (196 KB) before it even
-   started. It runs first now, on its own: 2.6 KB, ten cards, then everything else. */
-try {
-  if (activeCat !== 'all' && !query) {
-    const want = activeCat;
-    fetch(catV('catfirst/' + want + '.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
-      if (!d || !d.items || !d.items.length) return;
-      if (query || activeCat !== want) return;
-      if (document.querySelector('#grid .card[data-id]')) return;
-      BOOT_CARDS = d.items.map(toCard); BOOT_CARDS_CAT = want;
-      try { renderAll(); } catch (e) { try { render(); } catch (e2) {} }
-    }).catch(() => {});
-  }
-} catch (e) {}
+/* Main 10:51 18/12: the section's first ten cards are painted by the page itself now (index.html,
+   before this file arrives), so there is nothing to fetch here at boot. A chip tapped inside a
+   running app still paints them, in the click handler above. */
 afterFirstScreen(() => { startSearchEarly(); });
 afterFirstScreen(() => { deferHomeExtras(); });
 /* the store offers sit in the first screen: fetch them at first paint instead of waiting for
