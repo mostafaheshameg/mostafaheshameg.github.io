@@ -10,7 +10,7 @@ manifest so the publish can refuse a round that left one behind.
 usage: python3 tools/apply_refresh.py FILE [FILE…] [--dry-run]
 """
 import glob, gzip, hashlib, json, os, sys
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import brotli
 
 CH = 'apps/laqta/chunks'
@@ -277,6 +277,11 @@ for f in files:
 # check_catalog, which then refuses every publish. It was 400 and the Dec 11 batch fell off it.
 rec['files'] = rec['files'][-4000:]
 man['refresh'] = rec
+# Main 06:41 18/12: the stamp that says when the catalogue was last refreshed was written only by
+# verify_prices.py, so a round that merged price files left `updated` hours old and the app
+# advertised stale prices. A merge that changed rows IS a refresh: the stamp moves here.
+if files_changed or dsc_changed:
+    man['updated'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M+02:00')
 # the store line, the store pages and the section counters read counts.store. It was stamped by
 # an older build, so 84 shops kept showing a number the catalogue no longer held (their sum said
 # 350,992 while the chunk files held 375,549 rows). A refresh changes rows, so the count is
