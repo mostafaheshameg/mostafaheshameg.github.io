@@ -3616,8 +3616,15 @@ document.getElementById('accgrid').addEventListener('click', e => {
    load only when a sheet opened, so the grid could not say it. After the first screen has
    landed, never before (Main 13:16). */
 try { setTimeout(() => { try { loadLow(); } catch (e) {} }, 2000); } catch (e) {}
-document.getElementById('meta').innerHTML =
-  '<b>' + money(TOTAL) + '</b> عرض · <b>' + money(DATA.storeCount || 0) + '</b> متجر في الكتالوج · آخر تحديث ' + dateAr(DATA.updated);
+/* Main 13:09 18/12: one line for the title and the meta — «معروض 40 من 496,768 · تحديث 11:11 ص» —
+   instead of four stacked lines above the cards. The store count is on the footer and in the
+   sections page; here it only pushed the first card down. */
+document.getElementById('meta').innerHTML = '· تحديث ' + (function () {
+  const d = new Date(String(DATA.updated || ''));
+  if (isNaN(d.getTime())) return dateAr(DATA.updated);
+  let h = d.getHours(); const m = d.getMinutes(); const ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12;
+  return ar(h) + ':' + (m < 10 ? '0' : '') + ar(m) + ' ' + ap;
+})();
 document.getElementById('footupd').textContent = freshLine(DATA.updated);
 
 /* «جديد في لقطة»: لستة مرقّمة للتحسينات اللي نزلت فعلًا، مع عدّاد فوقها وتاريخ لكل بند.
