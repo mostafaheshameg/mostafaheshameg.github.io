@@ -4008,6 +4008,60 @@ function itemById(id){
        })() : null);
   return it || null;
 }
+/* Main 13:52 18/12 («اعرف قبل ما تدفع»): the shop's own policy, quoted, never guessed. Every
+   field comes from policies.json, which was built from the shops' official pages on 2026-12-18.
+   A field the research could not confirm says «مش متأكدين» and is shown like any other: hiding it
+   would read as «no problem here». The card never says «مضمون» — that word is a promise we cannot
+   keep — and it never replaces the buy button. */
+let POLICIES = null, polAsked = 0;
+const POL_ROWS = [
+  ['return_days', 'مدة الإرجاع'],
+  ['refund_type', 'الاسترداد'],
+  ['return_shipping_payer', 'شحن الإرجاع'],
+  ['shipping_fee', 'رسوم الشحن'],
+  ['delivery_time', 'مدة التوصيل'],
+  ['cod', 'الدفع عند الاستلام'],
+  ['tax_invoice', 'فاتورة ضريبية'],
+  ['warranty', 'الضمان']
+];
+function loadPolicies(cb){
+  if (POLICIES) { try { cb && cb(); } catch (e) {} return; }
+  if (polAsked) return;
+  polAsked = 1;
+  fetch('policies.json', {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
+    POLICIES = (d && typeof d === 'object') ? d : {};
+    try { cb && cb(); } catch (e) {}
+  }).catch(() => { POLICIES = {}; });
+}
+function payCardHTML(it){
+  if (!POLICIES) return '';
+  const shop = String((it && it.s) || '');
+  const p = POLICIES[shop];
+  if (!p) return '';
+  const rows = POL_ROWS.map(([k, label]) => {
+    const v = p[k] == null ? '' : String(p[k]).trim();
+    if (!v) return '';
+    return '<div class="payrow"><b>' + label + '</b><span>' + escH(v) + '</span></div>';
+  }).join('');
+  if (!rows) return '';
+  const url = p.policy_url ? String(p.policy_url) : '';
+  const link = /^https?:\/\//.test(url)
+    ? '<a class="paylink" href="' + escH(url) + '" target="_blank" rel="noopener nofollow">صفحة السياسة عند المتجر</a>'
+    : '';
+  return '<div class="payhead">اعرف قبل ما تدفع</div>' + rows + link +
+    '<div class="payfoot">السياسة دي بتاريخ ١٨ ديسمبر ٢٠٢٦ وبتتغير — راجع صفحة المتجر</div>';
+}
+function paintPayCard(it){
+  const box = document.getElementById('paycard');
+  if (!box) return;
+  const paint = () => {
+    const html = payCardHTML(it);
+    box.innerHTML = html;
+    box.hidden = !html;
+  };
+  if (POLICIES) { paint(); return; }
+  loadPolicies(paint);
+}
 function openProduct(id){
   const it = itemById(id);
   if (!it) { noteLine('المنتج ده مش متاح دلوقتي — جرّب تحدّث الصفحة'); return; }
@@ -4075,6 +4129,7 @@ function openProduct(id){
   try { loadTwins(it); } catch (e) {}
   try { paintNudge(it); } catch (e) {}
   try { loadHist(it); } catch (e) {}
+  try { paintPayCard(it); } catch (e) {}
   try { nudgeCheck(); } catch (e) {}
   document.getElementById('pupd').textContent = dateAr(DATA.updated);
   (function(){

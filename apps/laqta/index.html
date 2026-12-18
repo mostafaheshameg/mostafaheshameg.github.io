@@ -361,6 +361,13 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 .chip.deal{background:var(--deal-soft);border-color:#F3CBD9;color:var(--deal)}
 .chip.ok{background:var(--ok-soft);border-color:#CBE7D8;color:var(--ok)}
 .ptitle{font-size:16px;font-weight:700;line-height:1.7;margin:0 0 12px;letter-spacing:-.1px}
+.payhead{font-size:13px;font-weight:800;margin-bottom:8px}
+.payrow{display:flex;gap:8px;font-size:12px;line-height:1.65;padding:5px 0;border-bottom:1px solid #eef1f5}
+.payrow b{flex:none;min-width:88px;color:#5b6472;font-weight:700}
+.payrow span{flex:1}
+.paylink{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#0b62d6}
+.payfoot{font-size:11px;color:#8a93a1;margin-top:8px}
+.paycard{border:1px solid #e6e9ef;border-radius:14px;padding:12px 14px;margin:12px 0;direction:rtl;background:#fbfcfd}
 .pstore{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .pstore .lg{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;flex:none}
 .pstore .nm{font-size:12.5px;font-weight:700}
@@ -1182,6 +1189,7 @@ document.documentElement.classList.add('lq-boot');</script>
           <span></span>
         </div>
       </div>
+      <div class="paycard" id="paycard" hidden></div>
       <div class="prows">
         <div class="prow-i"><span>القسم</span><b id="pcat"></b></div>
         <div class="prow-i" id="pcmprow" hidden><span>أرخص في المتاجر</span><b id="pcmp"></b></div>
