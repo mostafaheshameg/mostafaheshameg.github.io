@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1003">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1009">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1003">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1009">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -795,17 +795,10 @@ document.documentElement.classList.add('lq-boot');</script>
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) { paintFirst(d, false); })
     .catch(function () {});
-  /* Main 10:00 18/12: a section used to wait 7.8 s for the whole catalogue. Its own ten cards are
-     2.6 KB, so the section paints its first screen at once and the full grid replaces them. */
-  try {
-    var q2 = new URLSearchParams(location.search), cat = q2.get('cat');
-    if (cat && !q2.get('q')) {
-      fetch('catfirst/' + encodeURIComponent(cat) + '.json?v=' + (window.LQ_BUILD || '1'), { cache: 'default' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { if (d && d.items && d.items.length) paintFirst(d, true); })
-        .catch(function () {});
-    }
-  } catch (e) {}
+  /* Main 10:08 18/12: the section's own ten cards are held back for now. Painting them before
+     app.js booted left the section page showing «معروض 0 نتيجة في القسم» — app.js started its own
+     section load with the grid already filled. The chips stay inline; the section cards go back to
+     the app's own path until the two are reconciled. */
   /* the chips are in the page now: before app.js takes over, a tap is a plain link to that section */
   try {
     var cb = document.getElementById('catbar');
@@ -1182,7 +1175,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261218e1003';
+  var done=false, url='search.js?v=20261218e1009';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
