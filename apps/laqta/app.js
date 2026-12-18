@@ -481,6 +481,9 @@ function toCard(d){
              instead of the product — the exact complaint that came back twice. No link means no
              button, not a wrong button. */
           u: d.u || '', lv: d.last_verified || d.v || '',
+          /* Main 00:54 19/12: «مين بيبيع؟» answers only from a seller read off the product page.
+             `sls` is that source; a row read from a list keeps it and stays silent. */
+          sl: d.sl || '', sls: d.sls || '',
           /* 2b.com.eg answers 403 to every hotlinked image: its pictures are dropped here, so the
              card shows the no-image state instead of a broken icon that no retry can fix */
           img: IMG_BLOCKED.test(String(d.img || '')) ? '' : (d.img || '')};
@@ -4339,7 +4342,26 @@ function openProduct(id){
      frame and once more when the feed lands, so the line fills in without the reader doing
      anything. */
   paintVerified(it);
+  paintSeller(it);
   try { requestAnimationFrame(() => paintVerified(it)); setTimeout(() => paintVerified(it), 600); } catch (e) {}
+  /* Main 00:54 19/12: the seller line is the answer to «اللي وصلني مش اللي طلبت». It shows only
+     when the seller was read off the product page (`sls === "page"`); a list-read seller is not
+     printed, and nothing is printed in its place. */
+  function paintSeller(it){
+    const txt = (it && it.sls === 'page' && it.sl) ? ('بيبيعه: ' + String(it.sl)) : '';
+    let el = document.getElementById('pseller');
+    if (!txt) { if (el) el.hidden = true; return; }
+    if (!el) {
+      const n = document.getElementById('pupdnote');
+      if (!n || !n.parentNode) return;
+      el = document.createElement('div');
+      el.id = 'pseller';
+      el.style.cssText = 'margin-top:5px;font-size:11.5px;color:#cfd6dd';
+      n.parentNode.insertBefore(el, n.nextSibling);
+    }
+    el.textContent = txt;
+    el.hidden = false;
+  }
   function paintVerified(it){
     const el = document.getElementById('pupdnote'); if (!el) return;
     /* Main 17:11 18/12: the row's own stamp, never the file's. A row with no stamp gets no
