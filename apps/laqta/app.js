@@ -4171,11 +4171,18 @@ function openProduct(id){
     } catch (e) {}
     /* a stamp the page cannot read is not a fresh price: a row stamped «13:60» used to look
        like it was verified a moment ago. An unreadable date counts as old. */
-    const old = !dated || ageH > 24;
+    /* Main 16:57 18/12: the catalogue carries 186,699 rows last checked on 12 December and the
+       pipeline reads about eighty products every forty-five minutes, so full coverage is not a
+       promise anyone can keep. What we CAN keep is telling the reader how old the number is: a
+       day-old price is a fact, a week-old price is a claim that needs checking. */
+    const days = dated ? Math.floor(ageH / 24) : 0;
+    const old = !dated || days >= 3;
     el.textContent = (it && it.nv)
       ? 'السعر معلن من المتجر، راجع الصفحة قبل الشراء'
       : (!dated ? 'تاريخ آخر تأكيد للسعر مش واضح — راجع الصفحة قبل الشراء'
-        : ('السعر ده اتأكد ' + when + (old ? ' · ممكن يكون اتغير من ساعتها' : '')));
+        : (days < 1 ? 'السعر ده آخر تحقق النهاردة'
+          : (old ? 'السعر ده آخر تحقق من ' + relAge(raw) + ' — راجع المتجر قبل ما تشتري'
+                 : 'السعر ده آخر تحقق من ' + relAge(raw))));
     el.className = 'pupdnote' + ((old || (it && it.nv)) ? ' warn' : '');
   })();
   /* the button only ever points at the product itself; a store home page is not a buy link */
