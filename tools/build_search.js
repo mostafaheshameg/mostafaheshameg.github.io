@@ -859,8 +859,12 @@ function writeStoresTop(deals, nowMs){
     const d = pick.d, pv = prevBy[key];
     const chg = (!pv || String(pv.id) !== String(d.id) || Math.abs(Number(pv.p) - pick.p) > 0.001
       || Number(pv.pct) !== pick.pct) ? 1 : 0;
+    /* Main 09:41 18/12: ten rows on the strip carried an IKEA picture that answers 404 through
+       wsrv and then a blocked-by-ORB placeholder on the card. A dead host does not get a second
+       chance here: the row keeps its text and loses the picture. */
+    const img = /ikea\.com/i.test(String(d.img || '')) ? '' : d.img;
     items.push({ s: s, id: d.id, t: d.t, p: Math.round(pick.p * 100) / 100, o: Number(d.o) || 0,
-                 pct: pick.pct, img: d.img, c: d.c || '', u: d.u || '', v: d.v || '', chg: chg });
+                 pct: pick.pct, img: img, c: d.c || '', u: d.u || '', v: d.v || '', chg: chg });
   });
   items.sort((a, b) => (b.chg - a.chg) || (b.pct - a.pct) || (a.p - b.p));
   const body = { updated: new Date(nowMs).toISOString(), built_ms: nowMs, stores: items.length,
