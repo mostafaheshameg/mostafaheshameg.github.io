@@ -484,4 +484,76 @@
   setTimeout(sweep, 900);
   setTimeout(sweep, 2200);
   setTimeout(sweep, 4000);
+  /* §3  Search cache: the last five searches painted from localStorage in the frame after the
+     keystroke, then replaced by the engine's own cards. Keyed by the data pin, so a new pin drops
+     every entry (an old price is worse than a short wait); an entry older than an hour says
+     «بيتحدّث» while the fresh answer lands. Main 07:31 18/12. */
+  (function () {
+    var KEY = 'lq.qc.v2', MAX = 5, STALE = 3600000;
+    function pin() {
+      try {
+        var h = (window.LQ_HOSTS && window.LQ_HOSTS.raw) || '';
+        var m = /([0-9a-f]{10,40})\//.exec(h);
+        return m ? m[1] : '';
+      } catch (e) { return ''; }
+    }
+    function read() { try { var d = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; } }
+    function write(l) { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX))); } catch (e) {} }
+    function find(q) {
+      var p = pin(); if (!p || !q) return null;
+      var l = read();
+      for (var i = 0; i < l.length; i++) { var e = l[i]; if (e && e.pin === p && e.q === q && e.html) return e; }
+      return null;
+    }
+    function save(q, html, counter) {
+      var p = pin(); if (!p || !q || !html) return;
+      var l = read().filter(function (e) { return !(e && e.pin === p && e.q === q); });
+      l.unshift({ q: q, pin: p, at: Date.now(), html: html, counter: counter });
+      write(l);
+    }
+    function dropOldPins() {
+      var p = pin(); if (!p) return;
+      var l = read(), keep = l.filter(function (e) { return e && e.pin === p; });
+      if (keep.length !== l.length) write(keep);
+    }
+    function box() { return document.getElementById('q'); }
+    function grid() { return document.getElementById('grid'); }
+    function counter() { return document.getElementById('gridcount'); }
+    var painted = '';
+    function paint() {
+      var b = box(), g = grid(), c = counter();
+      if (!b || !g || !c) return;
+      var q = String(b.value || '').trim();
+      if (!q || painted === q) return;
+      if (g.querySelector('.card')) return;      /* the engine already drew this query */
+      var e = find(q); if (!e) return;
+      painted = q;
+      g.innerHTML = e.html;
+      var age = Date.now() - (e.at || 0);
+      c.textContent = (e.counter || '') + (age > STALE ? ' · بيتحدّث' : '');
+    }
+    function tick() { setTimeout(paint, 60); }
+    document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'q') tick(); }, true);
+    var t = null;
+    function maybeSave() {
+      var b = box(), g = grid(), c = counter();
+      if (!b || !g || !c) return;
+      var q = String(b.value || '').trim();
+      var txt = c.textContent || '';
+      if (!q || !/^\u0645\u0639\u0631\u0648\u0636 [0-9\u0660-\u0669]/.test(txt)) return;
+      if (!g.querySelector('.card:not(.sk)')) return;
+      if (String(q) !== q) return;
+      save(q, g.innerHTML, txt);
+      painted = q;
+    }
+    function arm() { clearTimeout(t); t = setTimeout(maybeSave, 900); }
+    function start() {
+      var g = grid();
+      if (g && window.MutationObserver) new MutationObserver(arm).observe(g, { childList: true });
+      var c = counter();
+      if (c && window.MutationObserver) new MutationObserver(arm).observe(c, { childList: true, characterData: true, subtree: true });
+      dropOldPins(); tick();
+    }
+    if (document.readyState !== 'loading') start(); else document.addEventListener('DOMContentLoaded', start);
+  })();
 })();
