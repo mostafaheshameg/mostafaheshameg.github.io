@@ -46,6 +46,10 @@ if not isinstance(stores, dict):
 before = len(aff)
 added_p = added_c = added_s = 0
 files = []
+# sku -> why: its link opens a section page, not a product (Main 20:26 18/12)
+DROP = {'134153679'}
+dropped = set()
+
 for pat in PATTERNS:
     files.extend(sorted(glob.glob(pat)))
 
@@ -67,6 +71,12 @@ for f in files:
             kind = 'product' if r.get('sku') else ''
         if kind == 'product':
             sku = str(r.get('sku') or '').strip()
+            # Main 20:26 18/12: a delivery can carry a sku that is dead on the shop. Editing the
+            # raw delivery file is not the answer - it comes back with the next merge - so a dead
+            # sku is named here once and never enters aff.json again.
+            if sku in DROP:
+                dropped.add(sku)
+                continue
             if sku and sku not in aff:
                 aff[sku] = url
                 added_p += 1
@@ -86,7 +96,12 @@ if cats:
 if stores:
     aff['__stores'] = stores
 
-if added_p or added_c or added_s:
+# a sku already sitting in the map from an earlier round goes too, not only the ones in the files
+for _sku in list(DROP):
+    if aff.pop(_sku, None) is not None:
+        dropped.add(_sku)
+
+if added_p or added_c or added_s or dropped:
     json.dump(aff, open(AFF, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 
 print('aff.json: %d product links (+%d) · %d categories (+%d) · %d stores (+%d) · %d files'
