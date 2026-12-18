@@ -3945,16 +3945,39 @@ function pushPost(sub, extra){
 }
 /* one watch on the server, keyed by the product: the reader taps «نبّهني» and this is what makes
    the notification arrive while the app is closed */
-function pushWatch(it){
-  if (!pushSupported() || Notification.permission !== 'granted') return;
-  pushSub().then(sub => pushPost(sub, { target: String(it.id), price: Number(it.p) || 0, title: it.t || '' }))
-    .catch(() => {});
+/* resolves with {ok, why}: ok only when the server took the subscription for this product.
+   why is 'perm' (the reader never allowed notifications) or 'net' (the POST did not land). */
+function pushFollow(it){
+  if (!pushSupported()) return Promise.resolve({ ok: false, why: 'net' });
+  if (Notification.permission === 'denied') return Promise.resolve({ ok: false, why: 'perm' });
+  const ask = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+  return ask.then(perm => {
+    if (perm !== 'granted') return { ok: false, why: 'perm' };
+    return pushSub()
+      .then(sub => pushPost(sub, { target: String(it.id), price: Number(it.p) || 0, title: it.t || '' }))
+      .then(r => ({ ok: !!(r && r.ok), why: 'net' }))
+      .catch(() => ({ ok: false, why: 'net' }));
+  }).catch(() => ({ ok: false, why: 'net' }));
 }
+function pushWatch(it){ pushFollow(it).catch(() => {}); }
 /* the server keeps the alerts list from the last POST: a watch the reader removed must leave it
    too, or the phone keeps buzzing about a product they stopped following */
 function pushSyncAlerts(){
   if (!pushSupported() || Notification.permission !== 'granted') return;
   pushSub().then(sub => pushPost(sub, {})).catch(() => {});
+}
+function pushOn(){
+  try {
+    if (!pushSupported() || Notification.permission !== 'granted') return false;
+    return localStorage.getItem('lq_push_v1') === 'on';
+  } catch (e) { return false; }
+}
+function pushStateLine(){
+  if (!pushSupported()) return 'الإشعارات: مش مدعومة في المتصفح ده';
+  if (Notification.permission === 'denied') return 'الإشعارات: مقفولة من إعدادات المتصفح — لازم تسمح بها من هناك';
+  if (Notification.permission !== 'granted') return 'الإشعارات: مقفولة — دوس «فعّل الإشعارات»';
+  return pushOn() ? 'الإشعارات: مفعّلة — هتوصلك حتى والتطبيق مقفول'
+                  : 'الإشعارات: مسموح بها بس مش مسجّلة — دوس «فعّل الإشعارات»';
 }
 function pushNotify(){
   if (!pushSupported()) { pushSay('المتصفح ده مش بيدعم الإشعارات'); return Promise.resolve(false); }
@@ -4009,17 +4032,34 @@ function paintNudge(it){
   const on = nudgeHas(it.id);
   b.classList.toggle('on', on);
   b.textContent = on ? 'متابع · هنقولك لو نزل — إلغاء' : 'نبّهني لما السعر ينزل';
+  /* Main 21:47 18/12: the button used to say «متابع» the moment it was tapped, whatever happened
+     next - a refused permission, a subscription the server never took. A watch that does not
+     exist must never look like one that does. «متابع» is painted only after the server answers
+     OK; anything else says so and leaves the button where it was. */
   b.onclick = function () {
     const m = nudgeAll();
     const id = String(it.id);
-    if (m[id]) { delete m[id]; try { pushSyncAlerts(); } catch (e) {} }
-    else {
-      m[id] = { p: Number(it.p) || 0, t: it.t || '', s: it.sn || '', u: it.u || '', d: (DATA && DATA.updated) || '' };
-      nudgeAsk();
-      try { pushWatch(it); } catch (e) {}
+    if (m[id]) {
+      delete m[id];
+      nudgeSave(m);
+      paintNudge(it);
+      try { pushSyncAlerts(); } catch (e) {}
+      return;
     }
-    nudgeSave(m);
-    paintNudge(it);
+    b.textContent = 'بنسجّلك…';
+    pushFollow(it).then(function (res) {
+      if (res && res.ok) {
+        const mm = nudgeAll();
+        mm[id] = { p: Number(it.p) || 0, t: it.t || '', s: it.sn || '', u: it.u || '', d: (DATA && DATA.updated) || '' };
+        nudgeSave(mm);
+        paintNudge(it);
+        return;
+      }
+      paintNudge(it);
+      pushSay(res && res.why === 'perm'
+        ? 'التنبيه مش متفعّل — لازم تسمح بالإشعارات من إعدادات المتصفح'
+        : 'مقدرناش نسجّلك، جرّب تاني');
+    }).catch(function () { paintNudge(it); pushSay('مقدرناش نسجّلك، جرّب تاني'); });
   };
 }
 function nudgeCheck(){
@@ -5087,7 +5127,8 @@ function openAccount(){
     '<div class="grow"><div><b>' + ((user && user.name) || 'مستخدم لقطة') + '</b>' +
     '<div class="sm">' + ((user && user.email) || 'من غير حساب مسجّل') + '</div></div></div>' +
     '<button class="gbtn" id="acc-saved">محفوظاتي (' + ar(n) + ')</button>' +
-    '<button class="gbtn" id="acc-notif">الإشعارات</button>' +
+    '<div class="grow" id="acc-notifstate"><div class="sm">' + pushStateLine() + '</div></div>' +
+    '<button class="gbtn" id="acc-notif">' + (pushOn() ? 'الإشعارات مفعّلة' : 'فعّل الإشعارات') + '</button>' +
     '<button class="gbtn" id="acc-about">عن التطبيق · الإصدار ' + (window.LQ_BUILD || '2026.12') + '</button>' +
     '<button class="gbtn" id="acc-clear">مسح البيانات المحفوظة</button>');
 }
@@ -5150,7 +5191,18 @@ gbody.addEventListener('click', e => {
   if (dc) { allDisc = !allDisc; allShown = 40; renderStoresSheet(); return; }
   if (e.target.id === 'allmore') { allShown += 40; renderStoresSheet(); return; }
   if (e.target.id === 'acc-saved') { openSaved(); return; }
-  if (e.target.id === 'acc-notif') { try { if (window.LQ && LQ.notify) LQ.notify(); } catch (err) {} gbody.insertAdjacentHTML('afterbegin', '<div class="grow"><div class="sm">الإشعارات بتتفعّل من إعدادات المتصفح لو مش مفعّلة.</div></div>'); return; }
+  if (e.target.id === 'acc-notif') {
+    /* Main 21:47 18/12: the reader sees one sentence that is true right now, in the same place
+       as the button that changes it - never a «متابع» they cannot see the basis of. */
+    const run = (window.LQ && LQ.notify) ? LQ.notify() : Promise.resolve(false);
+    Promise.resolve(run).then(function () {
+      const st = document.getElementById('acc-notifstate');
+      if (st) st.innerHTML = '<div class="sm">' + pushStateLine() + '</div>';
+      const b = document.getElementById('acc-notif');
+      if (b) b.textContent = pushOn() ? 'الإشعارات مفعّلة' : 'فعّل الإشعارات';
+    }).catch(function () {});
+    return;
+  }
   if (e.target.id === 'acc-about') { gbody.insertAdjacentHTML('afterbegin', '<div class="grow"><div class="sm">لقطة — عروض وتخفيضات مصر · الإصدار ' + (window.LQ_BUILD || '2026.12') + '</div></div>'); return; }
   if (e.target.id === 'acc-clear') { try { localStorage.removeItem(SKEY); localStorage.removeItem('lq-user'); } catch (err) {} openAccount(); return; }
 });
