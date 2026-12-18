@@ -443,17 +443,41 @@ const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|
   let n2=0; for(const d of deals){ const f=IDCAT.get(d.id); if(f && String(d.c||'')!==f){ d.c=f; n2++; } }
   if(n2) console.log('id_cat re-applied after the rules: '+n2+' rows');
 })();
-/* Main 08:23 18/12: a toy, a puzzle, a figure, a building set or a board game is a children's
-   product. This runs last, after the shop section and after the id file, so nothing undoes it.
-   Only an explicit 18+/Adult/Collector/UCS/Display set stays out, and a gaming mouse, a gaming
-   laptop or a console is not a toy. */
-const TOYKIDS=/(لعبة|لعبه|ألعاب|العاب|\btoys?\b|\blego\b|بازل|jigsaw|\bpuzzle\b|دمية|دميه|\bdoll\b|playset|play\s?set|action figure|funko|\bfigurine\b|مجسم|مكعبات|building blocks|\bbricks?\b|board game|لعبة لوحية|مكعب روبيك|rubik)/i;
-const TOYNOT=/(18\+|\badult\b|للكبار|collector|\bucs\b|display set|ماوس|لابتوب|لاب\s*توب|كيبورد|لوحة مفاتيح|شاشة|شاشه|مونيتور|سماعة|سماعه|هيدست|headset|\bgaming\b|جيمنج|playstation|xbox|nintendo|\bps[45]\b|دراع|يد تحكم|controller|بطارية|battery)/i;
-(function toyLast(){ let n=0; const byCat={};
-  for(const d of deals){ if(String(d.c||'')==='kids') continue; const t=String(d.t||'');
-    if(!TOYKIDS.test(t)||TOYNOT.test(t)) continue;
-    const c0=String(d.c||''); d.c='kids'; n++; byCat[c0]=(byCat[c0]||0)+1; }
-  if(n) console.log('toy last: '+n+' rows · '+Object.keys(byCat).map(k=>k+':'+byCat[k]).join(' '));
+/* Main 08:39 18/12: one ordered chain, not a pile of keyword rules. Every step can be cancelled
+   by the step before it, and the order is fixed here so a rebuild cannot shuffle it:
+   1 the id file (a human decision) — untouched by everything below
+   2 explicit negation: perfume, make-up, cream, serum, shampoo are صحة وجمال even when the title
+     says Toy or Kids («Moschino Toy 2 Bubble Gum» is a perfume, not a toy)
+   3 the clear product word: a shoe or a garment is أزياء (unless it is sports equipment), an
+     appliance is المنزل, a phone or a charger is إلكترونيات, honey or detergent is سوبرماركت
+   4 a toy, a puzzle, a figure, a building set is أطفال
+   5 the shop's own section, only when nothing above spoke
+   6 أخرى last */
+const NEG_BEAUTY=/(عطر|عطور|برفان|بارفان|\bparfum\b|\bedt\b|\bedp\b|eau de (?:parfum|toilette)|\bperfume\b|مسك\b|دهن عود|ماكياج|مكياج|\bmakeup\b|\bmake-up\b|أحمر شفاه|احمر شفاه|\blipstick\b|كريم|\bcream\b|سيروم|\bserum\b|شامبو|\bshampoo\b|ماسكارا|\bmascara\b|\bblush\b|\bfoundation\b|\blotion\b|غسول|\bcleanser\b|تونر|\btoner\b|\bdeodorant\b|مزيل عرق)/i;
+const APPAREL=/(حذاء|احذية|أحذية|احذيه|جزمة|جزمه|شوز|سنيكر|شبشب|صندل|\bsneakers?\b|\bshoes?\b|\bsandals?\b|\bslippers?\b|\bboots?\b|بلوفر|تيشيرت|تيشرت|قميص|بنطلون|جاكيت|هودي|فستان|عباية|بيجامة|ملابس|شنطة|حقيبة|حزام|\bsweater\b|\bhoodie\b|\bt-?shirt\b|\bshirts?\b|\bpants?\b|\bjeans?\b|\bjackets?\b|\bdress(?:es)?\b|\babaya\b|\bbags?\b|\bhandbag\b|\bbelt\b)/i;
+const SPORT_EQ=/(دمبل|dumbbell|بار حديد|barbell|كيتل|kettlebell|سجادة يوغا|yoga mat|مضرب (?:تنس|بادمنتون|سكواش)|tennis racket|badminton|treadmill|مشاية|عجلة تمرين|عجله تمرين|exercise bike|كيس ملاكمة|punching bag|حبل قفز|jump rope|أثقال|اثقال|\bweights?\b)/i;
+const APPLIANCE=/(غسالة|غساله|ثلاجة|ثلاجه|ديب فريزر|خلاط|محضر طعام|مروحة|مروحه|مكواة|مكواه|حلل|طقم حلل|بوتاجاز|فرن|ميكروويف|غلاية|سخان|تكييف|مكنسة|washing machine|refrigerator|freezer|blender|fan\b|iron\b|cookware|oven|microwave|kettle|heater|air conditioner|vacuum)/i;
+const ELECTRONICS=/(موبايل|هاتف|لابتوب|لاب\s*توب|تابلت|سماعة|سماعه|شاحن|باور بانك|شاشة|شاشه|\biphone\b|\bsamsung\b|\blaptop\b|\btablet\b|\bheadphones?\b|\bearbuds?\b|\bcharger\b|power ?bank|\bmonitor\b|\btv\b|تلفزيون|تليفزيون)/i;
+const GROCERY=/(عسل|معلبات|مشروب|مشروبات|عصير|منظف|منظفات|مكرونة|مكرونه|أرز|ارز|سكر|زيت زيتون|\bhoney\b|\bcanned\b|\bjuice\b|\bdetergent\b|\bpasta\b|\brice\b|\bsugar\b|\bolive oil\b)/i;
+const TOYCH=/(لعبة|لعبه|ألعاب|العاب|\btoys?\b|\blego\b|بازل|jigsaw|\bpuzzle\b|دمية|دميه|\bdoll\b|playset|play\s?set|action figure|funko|\bfigurine\b|مجسم|مكعبات|building blocks|\bbricks?\b|board game|لعبة لوحية|مكعب روبيك|rubik)/i;
+const TOY_NOT=/(ماوس|لابتوب|لاب\s*توب|كيبورد|لوحة مفاتيح|شاشة|شاشه|مونيتور|سماعة|سماعه|هيدست|headset|\bgaming\b|جيمنج|playstation|xbox|nintendo|\bps[45]\b|دراع|يد تحكم|controller|بطارية|battery)/i;
+(function finalChain(){ const moved={};
+  for(const d of deals){
+    if(IDCAT.get(d.id)) continue;              /* 1 — a human decision is final */
+    const t=String(d.t||''), c0=String(d.c||'');
+    let to=null;
+    if(NEG_BEAUTY.test(t)) to='beauty';        /* 2 — explicit negation beats every word below */
+    else if(SPORT_EQ.test(t)) to='sports';     /* 3 — sports equipment before «shoe is fashion» */
+    else if(APPAREL.test(t)) to='fashion';
+    else if(APPLIANCE.test(t)) to='home';
+    else if(ELECTRONICS.test(t)) to='phones';
+    else if(GROCERY.test(t)) to='grocery';
+    else if(TOYCH.test(t) && !TOY_NOT.test(t)) to='kids';   /* 4 */
+    if(!to || to===c0) continue;
+    d.c=to; const k=c0+'->'+to; moved[k]=(moved[k]||0)+1;
+  }
+  const n=Object.values(moved).reduce((a,b)=>a+b,0);
+  if(n) console.log('final chain: '+n+' rows · '+Object.keys(moved).sort().map(k=>k+':'+moved[k]).join(' '));
 })();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
 const slotIds=[],slotStore=[],slotMap=new Map();
