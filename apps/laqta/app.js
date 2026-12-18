@@ -2373,6 +2373,25 @@ function shareSection(){
   const n = (DATA.catCounts && DATA.catCounts[activeCat]) || 0;
   shareLink(u, nm + ' — لقطة', 'عروض ' + nm + ' على لقطة' + (n ? ' · ' + money(n) + ' عرض' : ''));
 }
+/* Main 15:10 18/12: a Jumia row whose price was not confirmed in the last day cannot carry a
+   discount claim. Measured on a sample of 20: 9 of them were more than 5% off their live price,
+   one read 899 against a live 199. The price itself still shows — a price is a fact, a percentage
+   is a promise — but the badge and the struck-through old price wait for a fresh check. */
+const FRESH_MS = 24 * 3600 * 1000;
+function priceFresh(it){
+  try {
+    const raw = (it && (it.v || it.last_verified)) || '';
+    if (!raw) return false;
+    const d = new Date(String(raw).length <= 10 ? raw + 'T00:00:00+02:00' : raw);
+    if (isNaN(d.getTime())) return false;
+    return (Date.now() - d.getTime()) < FRESH_MS;
+  } catch (e) { return false; }
+}
+function claimOK(it){
+  if (!it) return false;
+  if (String(it.s || '') !== 'jumia') return true;
+  return priceFresh(it);
+}
 function cardHTML(it){
   const off = dealOff(it);
   return '<div class="card" role="button" tabindex="0" data-id="' + it.id + '">' +
@@ -2385,10 +2404,10 @@ function cardHTML(it){
       '<span class="cshare" role="button" tabindex="0" data-share-id="' + it.id + '" aria-label="شارك العرض">' +
         '<svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>' +
       '</span>' +
-      (off && !hideBadge ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
+      (off && !hideBadge && claimOK(it) ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
       (PROMO[it.id] ? '<span class="badge2">خصم إضافي</span>' : '') +
-      (LOW[it.id] && LOWTEXT ? '<span class="badge3" title="' + LOWTEXT + '" aria-label="' + LOWTEXT + '">أقل سعر</span>' : '') +
-      statsBadge(it.id) +
+      (LOW[it.id] && LOWTEXT && claimOK(it) ? '<span class="badge3" title="' + LOWTEXT + '" aria-label="' + LOWTEXT + '">أقل سعر</span>' : '') +
+      (claimOK(it) ? statsBadge(it.id) : '') +
       (seenHas(it.id) ? '<span class="badge seen">شوفته</span>' : '') +
       (it.img ? imgHTML(it.img, {w:400, sizes:'170px', eager: (EAGER_LEFT-- > 0), lqip: (LQIP_LEFT-- > 0), onerr:'imgFail(this)'}) : '') +
     '</div>' +
@@ -2397,7 +2416,7 @@ function cardHTML(it){
       '<div class="prow">' +
         '<div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
         (it.nv ? '<span class="nvtag">سعر معلن</span>' : '') +
-        (off && !hideBadge ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
+        (off && !hideBadge && claimOK(it) ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
       '</div>' +
       promoLine(it) +
       moveLine(it) +
@@ -4108,8 +4127,9 @@ function openProduct(id){
     }
   })();
   document.getElementById('ptitle').textContent = it.t;
+  const claim = claimOK(it);
   document.getElementById('pchips').innerHTML =
-    (off ? '<span class="chip deal">خصم ' + ar(off) + '٪</span>' : '') +
+    (off && claim ? '<span class="chip deal">خصم ' + ar(off) + '٪</span>' : '') +
     '<span class="chip ok">متوفر دلوقتي</span>' +
     '<span class="chip">السعر من المتجر نفسه</span>';
   const logo = document.getElementById('plogo');
@@ -4125,7 +4145,7 @@ function openProduct(id){
   } catch (e) {}
   document.getElementById('pstore').textContent = it.sn;
   document.getElementById('pprice').innerHTML = money(it.p) + '<small>ج.م</small>';
-  const oldOk = dealOff(it) > 0, sv = oldOk ? dealSave(it) : 0;
+  const oldOk = dealOff(it) > 0 && claimOK(it), sv = oldOk ? dealSave(it) : 0;
   document.getElementById('pold').textContent = oldOk ? money(it.o) : '';
   document.getElementById('pwas').textContent = oldOk ? money(it.o) + ' ج.م' : '—';
   document.querySelector('#psaveamt span').textContent = sv > 0 ? 'توفير ' + money(sv) + ' ج.م' : '';
@@ -5187,7 +5207,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/beb6b9a6ea/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/5141bc90b1/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */

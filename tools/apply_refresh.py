@@ -124,6 +124,11 @@ def merge(rows):
         if u.get('last_verified'):
             r['v'] = u['last_verified']
             r['last_verified'] = u['last_verified']
+        # Main 15:06 18/12: the pipeline now records who sells the row, read from the same page it
+        # reads the price from. Kept on the row as `sl` so «مين بيبيع؟» can answer from the
+        # catalogue instead of guessing a shop name from the store id.
+        if u.get('seller'):
+            r['sl'] = str(u['seller']).strip()[:60]
         if (r.get('p'), r.get('o'), r.get('last_verified')) != before:
             n += 1
     return n

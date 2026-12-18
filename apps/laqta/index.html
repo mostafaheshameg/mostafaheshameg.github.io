@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1444">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1505">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1444">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1505">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -662,7 +662,7 @@ document.documentElement.classList.add('lq-boot');</script>
   </div>
 </header>
 
-<nav class="catbar" id="catbar" aria-label="الأقسام"><button class="pill" data-cat="all" data-n="496768">الكل<span class="n">496,768</span></button><button class="pill" data-cat="fashion" data-n="183926">أزياء<span class="n">183,926</span></button><button class="pill" data-cat="home" data-n="80360">المنزل<span class="n">80,360</span></button><button class="pill" data-cat="books" data-n="66948">كتب<span class="n">66,948</span></button><button class="pill" data-cat="beauty" data-n="48949">صحة وجمال<span class="n">48,949</span></button><a class="pill more" href="#cats">المزيد</a></nav>
+<nav class="catbar" id="catbar" aria-label="الأقسام"><button class="pill" data-cat="all" data-n="496768">الكل<span class="n">496,768</span></button><button class="pill" data-cat="fashion" data-n="184523">أزياء<span class="n">184,523</span></button><button class="pill" data-cat="home" data-n="80421">المنزل<span class="n">80,421</span></button><button class="pill" data-cat="books" data-n="67078">كتب<span class="n">67,078</span></button><button class="pill" data-cat="beauty" data-n="48994">صحة وجمال<span class="n">48,994</span></button><a class="pill more" href="#cats">المزيد</a></nav>
 <div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
 <div class="filterrow" id="filterrow"><button type="button" class="pill" id="bandtoggle" aria-expanded="false" aria-controls="bandrow">فلتر الأسعار</button><button type="button" class="pill" id="twinchip" hidden>متوفر في أكتر من متجر</button></div>
 
@@ -695,7 +695,7 @@ document.documentElement.classList.add('lq-boot');</script>
 <div class="newline" id="newline">
   <button class="newbtn" id="newopen" type="button">
     <svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.8-4.9 2.8 1-5.6L4 9.4l5.6-.7z"/></svg>
-    <span id="newtxt">جديد في لقطة · <b>51</b> تحسين</span>
+    <span id="newtxt">جديد في لقطة · <b>52</b> تحسين</span>
   </button>
 </div>
 <nav class="catbar" id="storebar" aria-label="المتاجر"></nav>
@@ -1253,8 +1253,8 @@ document.documentElement.classList.add('lq-boot');</script>
  * host: the first response that is ok wins, and a refusal costs one retry.
  */
 (function(){
-  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/beb6b9a6ea/apps/laqta/chunks/';
-  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@beb6b9a6ea/apps/laqta/chunks/';
+  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/5141bc90b1/apps/laqta/chunks/';
+  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@5141bc90b1/apps/laqta/chunks/';
   var BIG=/^(?:mp\/|hist\/|dsc\/|grp\/|manifest(?:-lite)?\.json|feed(?:-lite)?\.json|first\.json|new-cards\.json|sizes\.json)/;
   function rel(u){
     if(typeof u!=='string') return null;
@@ -1273,7 +1273,10 @@ document.documentElement.classList.add('lq-boot');</script>
     /* Main 13:02 18/12: raw is first for every file. jsDelivr refuses a repo over 50 MB whenever it
        tries to warm a new version, so it can only be a fallback now; the site's own copy stays
        behind both. */
-    var hosts=[RAW,JSD];
+    /* Main 15:04 18/12: jsDelivr is gone from the chain. The repo is over its 50 MB limit and it
+       refuses while it warms a new version, so a host that fails on its own schedule has no place
+       in a load path. raw first, the site's own copy second, nothing else. */
+    var hosts=[RAW];
     /* Main 21:47 17/12: the data files live on the pin, not in the site tree any more (720 MB of
        tree was failing the Pages build). Asking the site first would spend one 404 per file, so
        the chain starts at the CDN that file's size belongs on, falls to the other one, and only
@@ -1283,7 +1286,7 @@ document.documentElement.classList.add('lq-boot');</script>
        last, so this only drops the site copy from their chain for good — a card page can never be
        answered by a stale copy in the tree, and a blocked CDN still has the other one. */
     var cardPage=/^mp\/cp\/(?:cp|cq)-/.test(r);
-    var chain=cardPage?[hosts[0]+r,hosts[1]+r]:[hosts[0]+r,hosts[1]+r,u], self=this;
+    var chain=[hosts[0]+r,u], self=this;
     /* Main 23:30 17/12: the open-request count is what the watchdog reads, so it cannot be an
        arithmetic counter that a missed decrement leaves stuck for ever (a page that had finished
        its search still read 127). It is a set of live tokens, each dropped exactly once, in the
@@ -1323,7 +1326,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261218e1444';
+  var done=false, url='search.js?v=20261218e1505';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
