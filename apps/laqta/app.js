@@ -2377,6 +2377,7 @@ function cardHTML(it){
       (off && !hideBadge ? '<span class="badge">' + ar(off) + '٪</span>' : '') +
       (PROMO[it.id] ? '<span class="badge2">خصم إضافي</span>' : '') +
       (LOW[it.id] && LOWTEXT ? '<span class="badge3" title="' + LOWTEXT + '" aria-label="' + LOWTEXT + '">أقل سعر</span>' : '') +
+      statsBadge(it.id) +
       (seenHas(it.id) ? '<span class="badge seen">شوفته</span>' : '') +
       (it.img ? imgHTML(it.img, {w:400, sizes:'170px', eager: (EAGER_LEFT-- > 0), lqip: (LQIP_LEFT-- > 0), onerr:'imgFail(this)'}) : '') +
     '</div>' +
@@ -3651,7 +3652,7 @@ document.getElementById('accgrid').addEventListener('click', e => {
 /* the lowest-price record is 17 KB and it is what the «أقل سعر» badge is read from: it used to
    load only when a sheet opened, so the grid could not say it. After the first screen has
    landed, never before (Main 13:16). */
-try { setTimeout(() => { try { loadLow(); } catch (e) {} }, 2000); } catch (e) {}
+try { setTimeout(() => { try { loadLow(); loadStats(); } catch (e) {} }, 2000); } catch (e) {}
 /* Main 13:09 18/12: one line for the title and the meta — «معروض 40 من 496,768 · تحديث 11:11 ص» —
    instead of four stacked lines above the cards. The store count is on the footer and in the
    sections page; here it only pushed the first card down. */
@@ -4584,6 +4585,27 @@ function lowText(days){
   if (days === 2) return 'أقل سعر يومين';
   if (days >= 2) return 'أقل سعر ' + ar(days) + ' أيام';
   return 'أقل سعر';
+}
+/* Main 14:40 18/12: «أعلى X% من متوسطه» — our own record, so it works on a first visit. mk_low
+   writes hist/stats.json.gz as {id: percent under the product's own average}, only for rows at
+   least 5% under it (2,659 rows, 18 KB gzipped). It loads after the cards, never before them. */
+let STATS = null, statsAsked = 0;
+function loadStats(){
+  if (statsAsked) return; statsAsked = 1;
+  fetch(catV('hist/stats.json.gz'), {cache: 'default'}).then(r => {
+    if (!r || !r.ok || !r.body || typeof DecompressionStream === 'undefined') return null;
+    try { return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); } catch (e) { return null; }
+  }).then(d => {
+    if (!d || typeof d !== 'object') return;
+    STATS = d;
+    try { render(); } catch (e) {}
+  }).catch(() => {});
+}
+function statsBadge(id){
+  if (!STATS) return '';
+  const pct = STATS[id];
+  if (!(pct >= 5)) return '';
+  return '<span class="badge4" title="أقل من متوسط سعره">تحت المتوسط ' + ar(pct) + '٪</span>';
 }
 function loadLow(){
   if (lowAsked) return; lowAsked = 1;
