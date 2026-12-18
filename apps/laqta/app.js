@@ -485,7 +485,7 @@ function toCard(d){
              card shows the no-image state instead of a broken icon that no retry can fix */
           img: IMG_BLOCKED.test(String(d.img || '')) ? '' : (d.img || '')};
 }
-const SORTMODE = {save:'save', disc:'pct', cheap:'cheap', high:'exp', value:''};
+const SORTMODE = {save:'save', disc:'pct', cheap:'cheap', high:'exp'};
 /* a category or a store is a browse, not a text search: read every row of it from the
    same record table the engine uses, then load the first cards */
 let brItems = [], brSlots = [], brCursor = 0, brMissed = [], brTotal = 0, brBusy = false, brKey = '', brTries = 0, engineFailed = false;
@@ -1580,13 +1580,25 @@ function saveOf(it){
   if ((1 - p / o) * 100 > 80) return 0;
   return Math.min(20000, o - p);
 }
+/* Main 18:35 18/12: two orders that mean two different things, and the reader can tell them
+   apart from the name. «أكبر توفير» is the percentage — 70% off reads faster than «وفّر 300».
+   «أوفر مبلغ» is the money kept, capped at 20,000 so one bad old price cannot own the top.
+   «أفضل قيمة» is gone: it sorted on a `v` field no card ever carries, so the button was the
+   default order wearing another name. */
+function pctOff(it){
+  const o = +it.o, p = +it.p;
+  if (!(o > 0) || !(p > 0) || o <= p) return 0;
+  if (it.nv) return 0;
+  if (o > p * 5) return 0;
+  const d = 1 - p / o;
+  if (d > 0.8) return 0;
+  return d;
+}
+/* a real saving, not «8 pounds off a 13-pound bar»: under 20 pounds kept sinks below the rest */
+function realSave(it){ return saveOf(it) >= 20 ? 1 : 0; }
 const SORTS = [
-  /* «أكبر توفير» = the money kept, not the percentage: a 5-pound item at 90% off is not a
-     better find than a 900-pound one at 30% off. Capped at 20,000 so one bad old price
-     cannot own the whole top of the page */
-  {k:'save',  n:'أكبر توفير', f:(a,b)=>(saveOf(b)-saveOf(a)) || ((b.o ? (b.o-b.p)/b.o : 0) - (a.o ? (a.o-a.p)/a.o : 0))},
-  {k:'value', n:'أفضل قيمة', f:(a,b)=>(b.v||0)-(a.v||0)},
-  {k:'disc',  n:'أكبر خصم', f:(a,b)=>((b.o ? 1-b.p/b.o : 0)-(a.o ? 1-a.p/a.o : 0))},
+  {k:'save',  n:'أكبر توفير', f:(a,b)=>(realSave(b)-realSave(a)) || (pctOff(b)-pctOff(a)) || (saveOf(b)-saveOf(a))},
+  {k:'disc',  n:'أوفر مبلغ',  f:(a,b)=>(saveOf(b)-saveOf(a)) || (pctOff(b)-pctOff(a))},
   {k:'cheap', n:'الأرخص',   f:(a,b)=>a.p-b.p},
   {k:'high',  n:'الأغلى',   f:(a,b)=>b.p-a.p}
 ];
@@ -1617,7 +1629,7 @@ let sortKey = SORTS.some(x => x.k === URLP.get('sort')) ? URLP.get('sort') : 'sa
 try { activeBrand = (URLP.get('brand') || '').trim() || null; } catch (e) {}
 let sortSet = !!URLP.get('sort');
 let view = URLP.get('view') === 'cheap' ? 'cheap' : 'home';
-if (view === 'cheap' && !sortSet) sortKey = 'value';
+if (view === 'cheap' && !sortSet) sortKey = 'cheap';
 let band = 'all';
 /* a chip is a pair of numbers, not a slot number: the chips are rebuilt from whatever section
    the user opened, so «b1» meant «حتى 150» on the home screen and «حتى 3000» in أزياء */
@@ -1636,7 +1648,24 @@ function applySort(list){
      not a condition. The «عليه خصم بس» chip is the filter, and the user turns it on. */
   if (discOnly) list = list.filter(it => saveOf(it) > 0);
   /* a card with no picture never leads: it sorts after every card that has one */
-  return list.slice().sort((a, b) => ((a.img ? 0 : 1) - (b.img ? 0 : 1)) || s.f(a, b));
+  const sorted = list.slice().sort((a, b) => ((a.img ? 0 : 1) - (b.img ? 0 : 1)) || s.f(a, b));
+  return diversify(sorted);
+}
+/* Main 18:34 18/12: no shop owns the first screen. One store may hold at most half of the first
+   forty cards; anything over that keeps its place in the order but moves below the fortieth, so
+   the screen never reads as one shop's shelf and no product is dropped. */
+function diversify(list){
+  const CAP = 20, HEAD = 40;
+  const out = [], over = [], cnt = Object.create(null);
+  for (let i = 0; i < list.length; i++){
+    const it = list[i];
+    const st = String((it && it.s) || '');
+    const n = cnt[st] || 0;
+    if (out.length < HEAD && n >= CAP) { over.push(it); continue; }
+    cnt[st] = n + 1;
+    out.push(it);
+  }
+  return over.length ? out.concat(over) : out;
 }
 function syncUrl(){
   try{
@@ -1921,9 +1950,9 @@ function renderCheap(){
   document.getElementById('cheapempty').hidden = list.length > 0;
   document.getElementById('cheapmorewrap').hidden = list.length <= cheapShown;
   const ct = document.getElementById('cheaptitle');
-  if (ct) ct.textContent = sortKey === 'save' ? 'أكبر توفير' : sortKey === 'value' ? 'أرخص العروض اللي تستاهل'
+  if (ct) ct.textContent = sortKey === 'save' ? 'أكبر توفير'
       : sortKey === 'cheap' ? 'الأرخص سعراً'
-      : sortKey === 'high' ? 'الأغلى سعراً' : 'أكبر خصم';
+      : sortKey === 'high' ? 'الأغلى سعراً' : 'أوفر مبلغ';
   revealImgs(cheaprows, 3);
 }
 if (cheaprows) cheaprows.addEventListener('click', e => { const b = e.target.closest('.crow'); if (b) openProduct(b.dataset.id); });
@@ -1939,7 +1968,7 @@ function setView(v, silent){
   if (fit) fit.hidden = (v === 'cheap');
   document.querySelectorAll('.tabbar .tab').forEach(t =>
     t.classList.toggle('on', t.dataset.view === (v === 'cheap' ? 'cheap' : 'home')));
-  if (v === 'cheap' && !sortSet) sortKey = 'value';
+  if (v === 'cheap' && !sortSet) sortKey = 'cheap';
   paintSort(); syncUrl();
   if (v === 'cheap') renderCheap(); else render();
   if (!silent) window.scrollTo(0, 0);
@@ -5323,7 +5352,7 @@ function loadCatalogue(){
     try {
       whenIdle(() => {
         fetch(catV('cheap.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null)
-          .then(c => { if (c && c.items) { CHEAP = c; try { if (sortKey === 'value' || (typeof view !== 'undefined' && view === 'cheap')) render(); } catch (e) {} } })
+          .then(c => { if (c && c.items) { CHEAP = c; try { if (typeof view !== 'undefined' && view === 'cheap') render(); } catch (e) {} } })
           .catch(() => {});
       });
     } catch (e) {}

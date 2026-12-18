@@ -50,20 +50,45 @@ def usable(r):
     return off_of(r) > 0
 
 
+def real_save(r):
+    """Main 18:35 18/12: a saving of a few pounds is not a find. Under 20 pounds kept the card
+    sinks below every card that keeps 20 or more, however loud its percentage."""
+    p, o = r.get('p'), r.get('o')
+    if not (isinstance(p, (int, float)) and isinstance(o, (int, float))):
+        return 0
+    return 1 if (o - p) >= 20 else 0
+
+
 def grid_key(r):
-    """The grid's own default order (search.js `jt`, no sort chosen): amazon last, then the
-    biggest discount first, ties left in catalogue order. first40 has to use this exact order,
-    because the reader watched four cards they could see get replaced by four different ones
-    once the catalogue landed (Main 15:37)."""
+    """The grid's own default order (search.js `jt`, no sort chosen): amazon last, then a real
+    saving (20 pounds or more kept), then the biggest percentage. first40 has to use this exact
+    order, because the reader watched four cards they could see get replaced by four different
+    ones once the catalogue landed (Main 15:37)."""
     amz = 1 if String_is_amazon(r) else 0
-    return (amz, -off_of(r))
+    return (amz, -real_save(r), -off_of(r))
 
 
 def String_is_amazon(r):
     return str(r.get('s') or '') == 'amazon'
 
 
-picked = sorted([r for r in rows if usable(r)], key=grid_key)[:N]
+def diversify(cards, cap=20, head=40):
+    """Main 18:34 18/12: one shop may hold at most half of the first forty cards. Anything over
+    the cap keeps its order but moves below the fortieth, so the screen is never one shop's
+    shelf and no product is dropped."""
+    out, over, cnt = [], [], {}
+    for r in cards:
+        st = str(r.get('s') or '')
+        n = cnt.get(st, 0)
+        if len(out) < head and n >= cap:
+            over.append(r)
+            continue
+        cnt[st] = n + 1
+        out.append(r)
+    return out + over
+
+
+picked = diversify(sorted([r for r in rows if usable(r)], key=grid_key))[:N]
 
 def wp_origin(url):
     """i0.wp.com 400s under a grid of parallel requests; the shop's own file is the same picture"""
