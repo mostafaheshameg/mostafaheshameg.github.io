@@ -10,7 +10,7 @@ import json, os, glob, brotli
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CH = os.path.join(ROOT, 'apps/laqta/chunks')
 OUT = os.path.join(ROOT, 'apps/laqta/catfirst')
-N = 10
+N = 40
 
 os.makedirs(OUT, exist_ok=True)
 best = {}
