@@ -180,6 +180,22 @@ catbar.addEventListener('click', e => {
   /* the strip above the grid is a block inside this section: redraw it for the new section */
   try { renderStoreTop(); } catch (err) { console.error('laqta: renderStoreTop', err); }
   syncUrl(); renderAll();
+  /* Main 10:21 18/12: a tap on a chip has to show that section's ten cards at once, the same way
+     a page opened directly on ?cat= does — measured 11.22 s without it, because the tap waited for
+     the row table. The file is 2.6 KB and the full grid replaces it when the engine answers. */
+  try {
+    BOOT_CARDS = []; BOOT_CARDS_CAT = 'all';
+    if (!query && activeCat !== 'all') {
+      const want = activeCat;
+      fetch(catV('catfirst/' + want + '.json'), {cache: 'default'}).then(r => r.ok ? r.json() : null).then(d => {
+        if (!d || !d.items || !d.items.length) return;
+        if (activeCat !== want || query) return;
+        if (document.querySelector('#grid .card[data-id]')) return;
+        BOOT_CARDS = d.items.map(toCard); BOOT_CARDS_CAT = want;
+        try { renderAll(); } catch (e) { try { render(); } catch (e2) {} }
+      }).catch(() => {});
+    }
+  } catch (e) {}
   try { nudgeCheck(); } catch (e) {}
   setTimeout(pullForSection, 60);
   /* Main 19:55: a chip tapped during a search could leave «بنجهّز البحث…» on the line for ever
