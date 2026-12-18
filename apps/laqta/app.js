@@ -4046,7 +4046,12 @@ function paintNudge(it){
   if (!b || !it) return;
   const on = nudgeHas(it.id);
   b.classList.toggle('on', on);
-  b.textContent = on ? 'متابع · هنقولك لو نزل — إلغاء' : 'نبّهني لما السعر ينزل';
+  /* Main 22:28 18/12: the reader should never have to wonder which price the alert compares
+     against. The number we watch is the one stored with the watch. */
+  const watched = on ? Number((nudgeAll()[String(it.id)] || {}).p) || 0 : 0;
+  b.textContent = on
+    ? (watched > 0 ? 'متابع · هنقولك لو نزل عن ' + money(watched) + ' ج.م — إلغاء' : 'متابع · هنقولك لو نزل — إلغاء')
+    : 'نبّهني لما السعر ينزل';
   /* Main 21:47 18/12: the button used to say «متابع» the moment it was tapped, whatever happened
      next - a refused permission, a subscription the server never took. A watch that does not
      exist must never look like one that does. «متابع» is painted only after the server answers
