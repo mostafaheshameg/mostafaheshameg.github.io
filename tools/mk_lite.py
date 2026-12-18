@@ -58,6 +58,11 @@ def nice_edge(v):
     return int(-(-v // 5000) * 5000)
 
 by_cat = {}
+# Main 17:11 18/12: the product sheet said «آخر تحقق النهاردة» on rows frozen since 10 December,
+# because the row carried no date of its own and the page fell back to the file's. Every row's own
+# stamp is collected here and written onto the feed item, so the sheet can tell the truth or say
+# nothing at all.
+rowv = {}
 for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br'))):
     try:
         rows = json.loads(brotli.decompress(open(f, 'rb').read()).decode('utf-8'))
@@ -66,6 +71,9 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br'))):
     for r in rows:
         if not isinstance(r, dict):
             continue
+        _v = r.get('last_verified') or r.get('v')
+        if _v:
+            rowv[r.get('id')] = str(_v)
         c = r.get('c')
         p = r.get('p')
         if not c or not isinstance(p, (int, float)) or p <= 0:
@@ -97,6 +105,10 @@ print('bands:', ', '.join('%s %d bands %s' % (c, len(bands[c]['edges']) + 1, ban
 
 feed = json.load(open(os.path.join(APP, 'feed.json'), encoding='utf-8'))
 items = (feed.get('items') or [])[:240]
+for _it in items:
+    _v = rowv.get(_it.get('id'))
+    if _v:
+        _it['v'] = _v
 fl = {'updated': feed.get('updated'), 'total': feed.get('total'), 'items': items}
 out_feed = os.path.join(APP, 'feed-lite.json')
 json.dump(fl, open(out_feed, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

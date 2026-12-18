@@ -4159,7 +4159,11 @@ function openProduct(id){
   document.getElementById('pupd').textContent = dateAr(DATA.updated);
   (function(){
     const el = document.getElementById('pupdnote'); if (!el) return;
-    const raw = (it && it.lv) || DATA.updated || '';
+    /* Main 17:11 18/12: the row's own stamp, never the file's. A row with no stamp gets no
+       line: silence is honest, «آخر تحقق النهاردة» over a December row is a lie. */
+    const raw = (it && (it.v || it.lv)) || '';
+    if (!raw) { el.hidden = true; return; }
+    el.hidden = false;
     let when = raw, ageH = 0, dated = false;
     try {
       const dt = new Date(raw.length <= 10 ? raw + 'T00:00:00+02:00' : raw);

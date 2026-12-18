@@ -22,5 +22,8 @@ new = time.strftime('%Y%m%d') + 'e' + time.strftime('%H%M')
 if new == old:
     new = old[:-1] + str((int(old[-1]) + 1) % 10)
 s = s.replace(old, new)
+# Main 17:11 18/12: the app.js src carried a tag of its own that this loop never touched, so a
+# returning reader kept the old script for ever. Every ?v= on a script gets the new tag.
+s = re.sub(r'(app\.js|search\.js|sw\.js|laqta-fixes\.js)\?v=20\d{6}e\d+', lambda m: m.group(1) + '?v=' + new, s)
 open(a.index, 'w', encoding='utf-8').write(s)
 print('tag', old, '->', new, 'in', len(m), 'places')
