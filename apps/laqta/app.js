@@ -4026,6 +4026,21 @@ function nudgeAsk(){
     if (Notification.permission === 'default') Notification.requestPermission().catch(() => {});
   } catch (e) {}
 }
+/* Main 21:58 18/12: silence reads as «التطبيق بايظ». Whatever stopped the watch is written in a
+   small line under the button, and it stays there until something changes it. */
+function nudgeMsg(txt){
+  let el = document.getElementById('pnudgemsg');
+  if (!el) {
+    const b = document.getElementById('pnudge');
+    if (!b || !b.parentNode) return;
+    el = document.createElement('div');
+    el.id = 'pnudgemsg';
+    el.style.cssText = 'margin-top:6px;font-size:11px;line-height:1.5;color:#ff6b6b';
+    b.parentNode.insertBefore(el, b.nextSibling);
+  }
+  el.textContent = txt || '';
+  el.hidden = !txt;
+}
 function paintNudge(it){
   const b = document.getElementById('pnudge');
   if (!b || !it) return;
@@ -4053,13 +4068,14 @@ function paintNudge(it){
         mm[id] = { p: Number(it.p) || 0, t: it.t || '', s: it.sn || '', u: it.u || '', d: (DATA && DATA.updated) || '' };
         nudgeSave(mm);
         paintNudge(it);
+        nudgeMsg('');
         return;
       }
       paintNudge(it);
-      pushSay(res && res.why === 'perm'
+      nudgeMsg(res && res.why === 'perm'
         ? 'التنبيه مش متفعّل — لازم تسمح بالإشعارات من إعدادات المتصفح'
         : 'مقدرناش نسجّلك، جرّب تاني');
-    }).catch(function () { paintNudge(it); pushSay('مقدرناش نسجّلك، جرّب تاني'); });
+    }).catch(function () { paintNudge(it); nudgeMsg('مقدرناش نسجّلك، جرّب تاني'); });
   };
 }
 function nudgeCheck(){
@@ -5382,7 +5398,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/a8e10e0d17/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/ad122be2a1/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
