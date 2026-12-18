@@ -2,6 +2,23 @@
  "why": "name-level corrections that hold on every rebuild: the section a row lands in was decided by the store's own breadcrumb, and a shop that files its bras under «صحة وجمال» put underwear in beauty. Each rule is a word-boundary pattern on the title; the first match wins and the row keeps its own category when nothing matches.",
  "rules": [
   {
+   "c": "kids",
+   "from": [
+    "fashion",
+    "home",
+    "other",
+    "beauty",
+    "books",
+    "grocery",
+    "phones",
+    "sports",
+    "auto",
+    "pets"
+   ],
+   "why": "Main 08:09 18/12: children's clothing and baby gear stay in kids — 13,029 rows left kids for fashion and that was wrong; fashion is for adult clothing",
+   "re": "(بيبي|\\bbaby\\b|أطفال|اطفال|كيدز|\\bkids?\\b|kid's|toddler|infant|newborn|مولود|بناتي|بنات|ولادي|اولاد|عربة أطفال|عربيه اطفال|سرير أطفال|سرير الطفل|حفاضات|diaper|\\bages? (?:0|1|2|3|4|5|6|7|8|9|10|11|12|13|14)\\b)"
+  },
+  {
    "c": "pets",
    "from": [
     "kids",
