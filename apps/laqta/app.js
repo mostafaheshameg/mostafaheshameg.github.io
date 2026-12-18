@@ -110,7 +110,8 @@ const CATS_BY_SIZE = LIVE_CATS.slice().sort((a, b) => (DATA.catCounts[b] || 0) -
 const pills = [{id:'all', n:'الكل', c:TOTAL}].concat(CATS_BY_SIZE.map(id => ({id, n:CATNAME[id], c:DATA.catCounts[id]})));
 catbar.innerHTML = pills.map(p =>
   '<button class="pill' + (p.id===activeCat?' on':'') + '" data-cat="' + p.id + '" data-n="' + (p.c || 0) + '">' + p.n + '<span class="n">' + money(p.c) + '</span></button>'
-).join('');
+).join('') + '<a class="pill more" href="#cats">المزيد</a>';
+/* Main 12:48 18/12: one scrolling row with «المزيد» at its end instead of four wrapped rows */
 /* one order for both states: «الكل» first, then the section with the most results. It reads the
    number off data-n, not the printed text, so a comma or a formatted number cannot reorder it. */
 function orderCatbar(){
@@ -5047,7 +5048,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/b326fbf358/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/191068a8e6/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */

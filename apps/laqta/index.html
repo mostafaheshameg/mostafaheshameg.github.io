@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1245">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1254">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1245">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1254">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,13 +178,12 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
    outside the screen. The padding is on the scroller itself, so a chip never sits on the edge. */
 /* Main 11:37 18/12: the chip row is wider than the screen, so a chip is always cut at the left
    edge — that reads as a broken layout. The fade says «more chips this way» instead. */
-/* Main 12:38 18/12: the chip row scrolled sideways and always cut a chip at the left edge; a
-   fade only made it look intentional. The chips wrap instead, so every one of them is whole. */
-.catbar{flex-wrap:wrap;overflow:visible;padding-inline:14px;row-gap:6px}
-/* Main 12:38 18/12: twelve chips at their old width wrapped to four rows and pushed the first card
-   down to 441 px. The count is on the section's own line already, so the chips carry the name only
-   and get narrow enough for two rows. */
-#catbar .pill{padding:7px 10px;font-size:12px}
+/* Main 12:48 18/12: wrapping the twelve chips to four rows pushed the first card to 399 px. One
+   row that scrolls sideways, with «المزيد» at its end, keeps the cards high and every chip whole. */
+.catbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-inline:14px;scroll-padding-inline:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.catbar::-webkit-scrollbar{display:none}
+.catbar>*{flex:0 0 auto}
+#catbar .pill{padding:7px 11px;font-size:12px}
 #catbar .pill .n{display:none}
 .catbar:empty,.sortrow:empty{min-height:44px;border-radius:999px;background:linear-gradient(100deg,#eceff3 30%,#f6f8fa 50%,#eceff3 70%);background-size:200% 100%;animation:skp 1.2s linear infinite}
 #bandrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -642,7 +641,7 @@ document.documentElement.classList.add('lq-boot');</script>
   </div>
 </header>
 
-<nav class="catbar" id="catbar" aria-label="الأقسام"><button class="pill" data-cat="all" data-n="496768">الكل<span class="n">496,768</span></button><button class="pill" data-cat="fashion" data-n="184523">أزياء<span class="n">184,523</span></button><button class="pill" data-cat="home" data-n="80421">المنزل<span class="n">80,421</span></button><button class="pill" data-cat="books" data-n="67078">كتب<span class="n">67,078</span></button><button class="pill" data-cat="beauty" data-n="48994">صحة وجمال<span class="n">48,994</span></button><button class="pill" data-cat="phones" data-n="47606">إلكترونيات<span class="n">47,606</span></button><button class="pill" data-cat="kids" data-n="29150">أطفال<span class="n">29,150</span></button><button class="pill" data-cat="grocery" data-n="21214">سوبرماركت<span class="n">21,214</span></button><button class="pill" data-cat="other" data-n="9436">أخرى<span class="n">9,436</span></button><button class="pill" data-cat="pets" data-n="4365">حيوانات أليفة<span class="n">4,365</span></button><button class="pill" data-cat="sports" data-n="2745">رياضة<span class="n">2,745</span></button><button class="pill" data-cat="auto" data-n="1236">سيارات<span class="n">1,236</span></button></nav>
+<nav class="catbar" id="catbar" aria-label="الأقسام"><button class="pill" data-cat="all" data-n="496768">الكل<span class="n">496,768</span></button><button class="pill" data-cat="fashion" data-n="183926">أزياء<span class="n">183,926</span></button><button class="pill" data-cat="home" data-n="80360">المنزل<span class="n">80,360</span></button><button class="pill" data-cat="books" data-n="66948">كتب<span class="n">66,948</span></button><button class="pill" data-cat="beauty" data-n="48949">صحة وجمال<span class="n">48,949</span></button><button class="pill" data-cat="phones" data-n="47603">إلكترونيات<span class="n">47,603</span></button><button class="pill" data-cat="kids" data-n="30020">أطفال<span class="n">30,020</span></button><button class="pill" data-cat="grocery" data-n="21212">سوبرماركت<span class="n">21,212</span></button><button class="pill" data-cat="other" data-n="9436">أخرى<span class="n">9,436</span></button><button class="pill" data-cat="pets" data-n="4335">حيوانات أليفة<span class="n">4,335</span></button><button class="pill" data-cat="sports" data-n="2743">رياضة<span class="n">2,743</span></button><button class="pill" data-cat="auto" data-n="1236">سيارات<span class="n">1,236</span></button><a class="pill more" href="#cats">المزيد</a></nav>
 <main class="wrap">
 
   <section class="sec" id="homesec">
@@ -849,15 +848,21 @@ document.documentElement.classList.add('lq-boot');</script>
   } catch (e) {}
   /* Main 12:38 18/12: the six price chips took two rows under the first card. They live behind one
      button now: the reader who wants a price band opens it, everyone else sees the cards sooner. */
+  /* Main 12:48 18/12: this listener was attached while the page was still parsing, before
+     #bandtoggle existed, so the button did nothing. It is delegated on the document now. */
   try {
-    var bt = document.getElementById('bandtoggle'), br = document.getElementById('bandrow');
-    if (bt && br) bt.addEventListener('click', function (ev) {
+    document.addEventListener('click', function (ev) {
+      var bt = ev.target && ev.target.closest ? ev.target.closest('#bandtoggle') : null;
+      if (!bt) return;
       ev.preventDefault();
+      var br = document.getElementById('bandrow');
+      if (!br) return;
       var open = br.hidden;
       br.hidden = !open;
       bt.setAttribute('aria-expanded', open ? 'true' : 'false');
       bt.classList.toggle('on', open);
-    });
+      if (open) { try { br.scrollIntoView({block: 'nearest'}); } catch (e) {} }
+    }, true);
   } catch (e) {}
   /* the chips are in the page now: before app.js takes over, a tap is a plain link to that section */
   try {
@@ -881,6 +886,8 @@ document.documentElement.classList.add('lq-boot');</script>
          read as filters, so they live under the first screen of cards now; the ids are the
          same, so everything that draws them keeps working. -->
     <div id="filtersbelow">
+<div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
+<div class="sortrow" id="twinrow" role="group" aria-label="فلتر المتاجر" hidden><button type="button" class="pill" id="twinchip">متوفر في أكتر من متجر</button></div>
 <nav class="catbar" id="storebar" aria-label="المتاجر"></nav>
 <div class="meta-line"><span id="meta"></span></div>
 <div class="newline" id="newline">
@@ -889,10 +896,8 @@ document.documentElement.classList.add('lq-boot');</script>
     <span id="newtxt">جديد في لقطة · <b>47</b> تحسين</span>
   </button>
 </div>
-<div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
 <button type="button" class="pill" id="bandtoggle" aria-expanded="false" aria-controls="bandrow">فلتر الأسعار</button>
     <div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر" hidden></div>
-<div class="sortrow" id="twinrow" role="group" aria-label="فلتر المتاجر" hidden><button type="button" class="pill" id="twinchip">متوفر في أكتر من متجر</button></div>
 
     </div>
 
@@ -1192,8 +1197,8 @@ document.documentElement.classList.add('lq-boot');</script>
  * host: the first response that is ok wins, and a refusal costs one retry.
  */
 (function(){
-  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/b326fbf358/apps/laqta/chunks/';
-  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@b326fbf358/apps/laqta/chunks/';
+  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/191068a8e6/apps/laqta/chunks/';
+  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@191068a8e6/apps/laqta/chunks/';
   var BIG=/^(?:mp\/|hist\/|dsc\/|grp\/|manifest(?:-lite)?\.json|feed(?:-lite)?\.json|first\.json|new-cards\.json|sizes\.json)/;
   function rel(u){
     if(typeof u!=='string') return null;
@@ -1205,7 +1210,11 @@ document.documentElement.classList.add('lq-boot');</script>
   window.fetch=function(u,o){
     var r=rel(u);
     if(!r||window.LQ_SINGLE) return of.call(this,u,o);
-    var hosts=BIG.test(r)?[RAW,JSD]:[JSD,RAW];
+    /* Main 12:52 18/12: jsDelivr now answers 403 for this whole repo («Package size exceeded the
+       configured limit of 50 MB»), so it can no longer be the first host for any file: every small
+       slice started with a refusal and paid a retry. raw is first for everything now, jsDelivr is
+       only a last resort, and the site's own copy stays behind both. */
+    var hosts=[RAW,JSD];
     /* Main 21:47 17/12: the data files live on the pin, not in the site tree any more (720 MB of
        tree was failing the Pages build). Asking the site first would spend one 404 per file, so
        the chain starts at the CDN that file's size belongs on, falls to the other one, and only
@@ -1255,7 +1264,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261218e1245';
+  var done=false, url='search.js?v=20261218e1254';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
