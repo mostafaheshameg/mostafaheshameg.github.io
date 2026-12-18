@@ -951,7 +951,7 @@ if(process.argv.includes('--write')){
    them here makes both spellings land in the same index words, which is what makes the two
    queries answer the same thing (Main 13:16). Only pure spelling variants belong in this list —
    a word with a different meaning never does. */
-const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت'],['بلوتوث','بلوتوث']];
+const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت'],['بلوتوث','بلوتوث'], ["iphone","ايفون"], ["samsung","سامسونج"], ["lenovo","لينوفو"], ["toshiba","توشيبا"], ["huawei","هواوي"], ["xiaomi","شاومي"], ["oppo","اوبو"], ["realme","ريلمي"], ["nokia","نوكيا"], ["infinix","انفنكس"], ["tefal","تيفال"], ["philips","فيليبس"]];
 const normAr=x=>{let v=String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');for(const [a,b] of VARAR) if(a!==b) v=v.split(a).join(b);return v;};
       const keyOf=d=>{ const t=normAr(d.t||'').trim().replace(/\s+/g,' ');
         const cand=(t.match(/\b[a-z]{1,5}\d{2,}[a-z0-9]{1,10}\b|\b\d{2,}[a-z]{1,6}[a-z0-9]{0,10}\b/g)||[]);

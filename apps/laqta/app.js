@@ -928,7 +928,7 @@ const GARMENT = /(knit|sweater|jumper|cardigan|shirt|t-?shirt|tee|jeans|trouser|
 const DEVRE = /(موبايل|تليفون|هاتف|ايفون|iphone|سامسونج|samsung|شاومي|xiaomi|هواوي|هونر|ريلمي|اوبو|لاب توب|لابتوب|تلفزيون|شاشه|طابعه|راوتر|سرير|ثلاجه|كمبيوتر|كاميرا|ميكروويف|ساعه|سخان|تكييف|غساله|مكنسه|مروحه|بوتاجاز|خلاط|مكواه|فريزر|سماعه|تابلت|ايباد|بلايستيشن)/;
 /* three words the catalogue writes two ways; folded here so the section match, the counter and
    the engine all see one spelling (تليفزيون → تلفزيون, ستانليس → ستانلس, سبلت → سبليت) */
-const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت']];
+const VARAR=[['تليفزيون','تلفزيون'],['ستانليس','ستانلس'],['سبلت','سبليت']["iphone","ايفون"],["samsung","سامسونج"],["lenovo","لينوفو"],["toshiba","توشيبا"],["huawei","هواوي"],["xiaomi","شاومي"],["oppo","اوبو"],["realme","ريلمي"],["nokia","نوكيا"],["infinix","انفنكس"],["tefal","تيفال"],["philips","فيليبس"],];
 function varFold(v){ let t=String(v||''); for(const p of VARAR) t=t.split(p[0]).join(p[1]); return t; }
 function normAr(x){ let v=varFold(String(x||'')).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); return v; }
 /* a phone search must not answer with phone cases: drop accessory titles when the
@@ -1659,6 +1659,7 @@ function syncUrl(){
     history.replaceState(null, '', u);
   }catch(e){}
 }
+let dropOnly = false;
 const sortrow = document.getElementById('sortrow');
 const bandrow = document.getElementById('bandrow');
 function paintSort(){
@@ -1667,7 +1668,8 @@ function paintSort(){
   const onKey = sortKey;
   if (sortrow) sortrow.innerHTML = SORTS.map(s =>
     '<button class="srt' + (s.k === onKey ? ' on' : '') + '" data-sort="' + s.k + '">' + s.n + '</button>').join('') +
-    '<button class="srt' + (discOnly ? ' on' : '') + '" data-disc="1" aria-pressed="' + (discOnly ? 'true' : 'false') + '">عليه خصم بس</button>';
+    '<button class="srt' + (discOnly ? ' on' : '') + '" data-disc="1" aria-pressed="' + (discOnly ? 'true' : 'false') + '">عليه خصم بس</button>' +
+    '<button class="srt' + (dropOnly ? ' on' : '') + '" data-drop="1" aria-pressed="' + (dropOnly ? 'true' : 'false') + '">نزل سعره</button>';
   if (bandrow && !bandrow.querySelector('.rngin')) paintRange();
   else paintRangeLabel();
 }
@@ -1727,6 +1729,15 @@ function applyRange(){
 if (sortrow) sortrow.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.disc) { discOnly = !discOnly; paintSort(); shown = 40; renderAll(); return; }
+  if (b.dataset.drop) {
+    /* the chip needs our record before it can filter: on a cold page it asks for it first,
+       then turns itself on, so a tap is never a dead button */
+    const turn = () => { dropOnly = !dropOnly; paintSort(); shown = 40; renderAll(); };
+    if (!STATS) { loadStats(); const t0 = Date.now(); const wait = setInterval(() => {
+      if (STATS || Date.now() - t0 > 4000) { clearInterval(wait); turn(); }
+    }, 120); } else turn();
+    return;
+  }
   if (!b.dataset.sort) return;
   sortKey = b.dataset.sort; sortSet = true; paintSort(); syncUrl(); if (query) { engineQ = ''; engineTries = 0; } renderAll();
 });
@@ -3010,6 +3021,9 @@ function render(){
   if (discOnly) list = list.filter(it => saveOf(it) > 0);
   /* the same shape as «عليه خصم بس»: a visible chip the reader can switch off */
   if (twinOnly) list = list.filter(it => twinHas(it.id));
+  /* Main 14:48 18/12: «نزل سعره» — the reader's own chip for «the price really came down», read
+     from our record (hist/stats.json.gz), so it works on a first visit with nothing stored. */
+  if (dropOnly) list = list.filter(it => STATS && STATS[it.id] >= 5);
   /* the chips must describe the section the user opened, not the home screen's prices: they were
      drawn from DATA.items (the home feed) and stayed there after a section browse */
   try {
@@ -5173,7 +5187,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/665e715582/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/beb6b9a6ea/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
