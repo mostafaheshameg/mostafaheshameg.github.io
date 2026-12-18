@@ -443,6 +443,18 @@ const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|
   let n2=0; for(const d of deals){ const f=IDCAT.get(d.id); if(f && String(d.c||'')!==f){ d.c=f; n2++; } }
   if(n2) console.log('id_cat re-applied after the rules: '+n2+' rows');
 })();
+/* Main 08:23 18/12: a toy, a puzzle, a figure, a building set or a board game is a children's
+   product. This runs last, after the shop section and after the id file, so nothing undoes it.
+   Only an explicit 18+/Adult/Collector/UCS/Display set stays out, and a gaming mouse, a gaming
+   laptop or a console is not a toy. */
+const TOYKIDS=/(لعبة|لعبه|ألعاب|العاب|\btoys?\b|\blego\b|بازل|jigsaw|\bpuzzle\b|دمية|دميه|\bdoll\b|playset|play\s?set|action figure|funko|\bfigurine\b|مجسم|مكعبات|building blocks|\bbricks?\b|board game|لعبة لوحية|مكعب روبيك|rubik)/i;
+const TOYNOT=/(18\+|\badult\b|للكبار|collector|\bucs\b|display set|ماوس|لابتوب|لاب\s*توب|كيبورد|لوحة مفاتيح|شاشة|شاشه|مونيتور|سماعة|سماعه|هيدست|headset|\bgaming\b|جيمنج|playstation|xbox|nintendo|\bps[45]\b|دراع|يد تحكم|controller|بطارية|battery)/i;
+(function toyLast(){ let n=0; const byCat={};
+  for(const d of deals){ if(String(d.c||'')==='kids') continue; const t=String(d.t||'');
+    if(!TOYKIDS.test(t)||TOYNOT.test(t)) continue;
+    const c0=String(d.c||''); d.c='kids'; n++; byCat[c0]=(byCat[c0]||0)+1; }
+  if(n) console.log('toy last: '+n+' rows · '+Object.keys(byCat).map(k=>k+':'+byCat[k]).join(' '));
+})();
 const SLOT_FILE=path.join(UP,'mp','slots.txt');
 const slotIds=[],slotStore=[],slotMap=new Map();
 try{fs.readFileSync(SLOT_FILE,'utf8').split('\n').forEach(line=>{if(!line)return;const t=line.indexOf('\t');const id=t<0?line:line.slice(0,t);let st=t<0?'':line.slice(t+1);if(CANON[st])st=CANON[st];slotMap.set(id,slotIds.length);slotIds.push(id);slotStore.push(st);});}catch(e){}
