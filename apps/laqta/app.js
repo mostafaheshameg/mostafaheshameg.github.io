@@ -3950,6 +3950,12 @@ function pushWatch(it){
   pushSub().then(sub => pushPost(sub, { target: String(it.id), price: Number(it.p) || 0, title: it.t || '' }))
     .catch(() => {});
 }
+/* the server keeps the alerts list from the last POST: a watch the reader removed must leave it
+   too, or the phone keeps buzzing about a product they stopped following */
+function pushSyncAlerts(){
+  if (!pushSupported() || Notification.permission !== 'granted') return;
+  pushSub().then(sub => pushPost(sub, {})).catch(() => {});
+}
 function pushNotify(){
   if (!pushSupported()) { pushSay('المتصفح ده مش بيدعم الإشعارات'); return Promise.resolve(false); }
   if (Notification.permission === 'denied') { pushSay('الإشعارات مرفوضة من إعدادات المتصفح'); return Promise.resolve(false); }
@@ -4006,7 +4012,7 @@ function paintNudge(it){
   b.onclick = function () {
     const m = nudgeAll();
     const id = String(it.id);
-    if (m[id]) { delete m[id]; }
+    if (m[id]) { delete m[id]; try { pushSyncAlerts(); } catch (e) {} }
     else {
       m[id] = { p: Number(it.p) || 0, t: it.t || '', s: it.sn || '', u: it.u || '', d: (DATA && DATA.updated) || '' };
       nudgeAsk();
