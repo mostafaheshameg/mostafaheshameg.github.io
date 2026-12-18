@@ -106,7 +106,7 @@ const LIVE_CATS = CATORDER.filter(id => (DATA.catCounts[id] || 0) > 0);
 const CATS_BY_SIZE = LIVE_CATS.slice().sort((a, b) => (DATA.catCounts[b] || 0) - (DATA.catCounts[a] || 0));
 const pills = [{id:'all', n:'الكل', c:TOTAL}].concat(CATS_BY_SIZE.map(id => ({id, n:CATNAME[id], c:DATA.catCounts[id]})));
 /* Main 13:26 18/12: six chips and «المزيد» fit one row on a phone; the rest are a tap away. */
-catbar.innerHTML = pills.slice(0, 6).map(p =>
+catbar.innerHTML = pills.slice(0, 5).map(p =>
   '<button class="pill' + (p.id===activeCat?' on':'') + '" data-cat="' + p.id + '" data-n="' + (p.c || 0) + '">' + p.n + '<span class="n">' + money(p.c) + '</span></button>'
 ).join('') + '<a class="pill more" href="#cats">المزيد</a>';
 /* Main 12:48 18/12: one scrolling row with «المزيد» at its end instead of four wrapped rows */
@@ -5096,7 +5096,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/871d848066/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/881a08d078/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */

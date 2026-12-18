@@ -25,7 +25,7 @@ def money(n):
 
 html = ''.join(
     '<button class="pill" data-cat="%s" data-n="%d">%s<span class="n">%s</span></button>' % (cid, cnt, name, money(cnt))
-    for cid, name, cnt in pills[:6]
+    for cid, name, cnt in pills[:5]
 )
 # Main 12:48 18/12: the chip row scrolls on one line, so the last chip is a way to the full list
 html += '<a class="pill more" href="#cats">المزيد</a>'
