@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="496,768 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1127">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1131">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1127">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261218e1131">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,6 +173,9 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
    bandrow 76; on a phone the chips wrap to two rows). Each rule only applies while the element is
    still empty, so the real content removes it and nothing moves. */
 .catbar:empty,.sortrow:empty{min-height:44px;border-radius:999px;background:linear-gradient(100deg,#eceff3 30%,#f6f8fa 50%,#eceff3 70%);background-size:200% 100%;animation:skp 1.2s linear infinite}
+#bandrow{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#bandrow::-webkit-scrollbar{display:none}
+#bandrow>*{flex:0 0 auto}
 #bandrow:empty{min-height:76px;border-radius:14px}
 .meta-line:has(> span:empty){min-height:17px;width:58%;border-radius:8px;background:linear-gradient(100deg,#eceff3 30%,#f6f8fa 50%,#eceff3 70%);background-size:200% 100%;animation:skp 1.2s linear infinite}
 @keyframes skp{0%{background-position:100% 0}100%{background-position:-100% 0}}
@@ -622,18 +625,6 @@ document.documentElement.classList.add('lq-boot');</script>
 </header>
 
 <nav class="catbar" id="catbar" aria-label="الأقسام"><button class="pill" data-cat="all" data-n="496768">الكل<span class="n">496,768</span></button><button class="pill" data-cat="fashion" data-n="183926">أزياء<span class="n">183,926</span></button><button class="pill" data-cat="home" data-n="80360">المنزل<span class="n">80,360</span></button><button class="pill" data-cat="books" data-n="66948">كتب<span class="n">66,948</span></button><button class="pill" data-cat="beauty" data-n="48949">صحة وجمال<span class="n">48,949</span></button><button class="pill" data-cat="phones" data-n="47603">إلكترونيات<span class="n">47,603</span></button><button class="pill" data-cat="kids" data-n="30020">أطفال<span class="n">30,020</span></button><button class="pill" data-cat="grocery" data-n="21212">سوبرماركت<span class="n">21,212</span></button><button class="pill" data-cat="other" data-n="9436">أخرى<span class="n">9,436</span></button><button class="pill" data-cat="pets" data-n="4335">حيوانات أليفة<span class="n">4,335</span></button><button class="pill" data-cat="sports" data-n="2743">رياضة<span class="n">2,743</span></button><button class="pill" data-cat="auto" data-n="1236">سيارات<span class="n">1,236</span></button></nav>
-<nav class="catbar" id="storebar" aria-label="المتاجر"></nav>
-<div class="meta-line"><span id="meta"></span></div>
-<div class="newline" id="newline">
-  <button class="newbtn" id="newopen" type="button">
-    <svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.8-4.9 2.8 1-5.6L4 9.4l5.6-.7z"/></svg>
-    <span id="newtxt">جديد في لقطة · <b>47</b> تحسين</span>
-  </button>
-</div>
-<div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
-<div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر"></div>
-<div class="sortrow" id="twinrow" role="group" aria-label="فلتر المتاجر" hidden><button type="button" class="pill" id="twinchip">متوفر في أكتر من متجر</button></div>
-
 <main class="wrap">
 
   <section class="sec" id="homesec">
@@ -852,6 +843,25 @@ document.documentElement.classList.add('lq-boot');</script>
     <div class="more-wrap" id="morewrap" hidden><button id="loadmore" type="button">عرض المزيد</button></div>
     <!-- accessories are a second shelf, not part of the answer: inside the grid they made
          «معروض 40» sit over 44 cards -->
+    <!-- Main 11:30 18/12: the store row, the meta line, the two «new» rows and the price
+         bands sat above the first card and pushed it to 662 px on an 844 px screen. They
+         read as filters, so they live under the first screen of cards now; the ids are the
+         same, so everything that draws them keeps working. -->
+    <div id="filtersbelow">
+<nav class="catbar" id="storebar" aria-label="المتاجر"></nav>
+<div class="meta-line"><span id="meta"></span></div>
+<div class="newline" id="newline">
+  <button class="newbtn" id="newopen" type="button">
+    <svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.2 5.6.7-4.1 3.9 1 5.6-4.9-2.8-4.9 2.8 1-5.6L4 9.4l5.6-.7z"/></svg>
+    <span id="newtxt">جديد في لقطة · <b>47</b> تحسين</span>
+  </button>
+</div>
+<div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
+<div class="sortrow" id="bandrow" role="group" aria-label="نطاق السعر"></div>
+<div class="sortrow" id="twinrow" role="group" aria-label="فلتر المتاجر" hidden><button type="button" class="pill" id="twinchip">متوفر في أكتر من متجر</button></div>
+
+    </div>
+
     <section id="accsec" hidden>
       <div class="sec-h"><h2>إكسسوارات وأغطية</h2><span class="sub" id="acccount"></span></div>
       <div class="grid" id="accgrid"></div>
@@ -1211,7 +1221,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261218e1127';
+  var done=false, url='search.js?v=20261218e1131';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
