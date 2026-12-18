@@ -304,7 +304,13 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br')) + glob.glob(os.path.j
         store_counts[s_id] = store_counts.get(s_id, 0) + 1
 man.setdefault('counts', {})['store'] = store_counts
 man['counts']['chunkRows'] = total_rows
-man['total'] = total_rows
+# Main 07:09 18/12: the chunk files can hold a row the build refuses to render (a tombstone, or an
+# id another store claimed first), so stamping total from them made the sections add up to one less
+# than the total on the same screen. The section counts are the source of truth; the chunk row
+# count is only a fallback for a manifest that has no section counts yet.
+_cat = (man.get('counts') or {}).get('cat') or {}
+_cat_sum = sum(v for v in _cat.values() if isinstance(v, int))
+man['total'] = _cat_sum if _cat_sum else total_rows
 for c in man.get('chunks', []):
     f = os.path.join(CH, c.get('f', ''))
     for cand in (f + '.br', f):
