@@ -366,27 +366,33 @@ const KIDS_SIG=/(طفل|اطفال|أطفال|بيبي|بيبى|رضاع|عرب�
    and a scooter «for adults» were still landing in أطفال because the shop was a toy shop */
 const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حريمى|men'?s|women'?s|ladies|lady|gentlemen|\badults?\b|for\s+adults?|ages?\s*1[89]\s*\+|18\s*\+|للبالغين|للبالغ|للكبار)/i;
 (function kidsStrict(){
+  /* Main 13:25 19/12: the vote counts only rows whose own title decided a section, and a row
+     whose title decides nothing is not voted at all. Such a row then takes the store's dominant
+     section when that store is single-section (70% of its signalled rows in one section), and
+     «أخرى» otherwise. Nothing in this branch reads `c`: a section read from the row is the
+     previous build's answer, and a vote over its own output has no fixed point. */
   const prof=new Map();
-  for(const d of deals){ const s=String(d.s||''); let o=prof.get(s);
-    if(!o){o={total:0,kids:0,cat:Object.create(null)};prof.set(s,o);} o.total++;
-    const c=SHARD_C.get(String(d.id))||''; o.cat[c]=(o.cat[c]||0)+1; if(c==='kids')o.kids++; }
+  for(const d of deals){ const s=String(d.s||''); const sig=titleSection(d);
+    let o=prof.get(s); if(!o){o={n:0,cat:Object.create(null)};prof.set(s,o);}
+    if(!sig) continue; o.n++; o.cat[sig]=(o.cat[sig]||0)+1; }
+  const dom=o=>{ let best='other',bn=0; for(const k in o.cat){ if(o.cat[k]>bn){bn=o.cat[k];best=k;} }
+    return {best:best, share:(o.n?bn/o.n:0)}; };
   let kept=0,moved=0,allKidsStores=0;
   for(const d of deals){
     if(String(d.c||'')!=='kids')continue;
     const st=prof.get(String(d.s||''));
-    const shopIsKids = !!(st && st.total && st.kids/st.total>=0.8);
+    const shopIsKids = !!(st && st.n && (st.cat.kids||0)/st.n>=0.8);
     if(shopIsKids && !allKidsStores)allKidsStores=1;
     const t=String(d.t||'');
     const sig=KIDS_SIG.test(t), adult=ADULT_SIG.test(t);
     if((sig&&!adult)||(shopIsKids&&!adult)){kept++;continue;}
-    let best='other',bn=0;
     /* a toy that cannot be in أطفال because its title says «for adults» is still a toy: sending
        it to the shop's biggest section put «LEGO for Adults» in أزياء, which reads worse than
        leaving it in kids. Toys go to «أخرى». */
     const TOY=/(lego|\btoys?\b|لعبه|لعبة|العاب|ألعاب|puzzle|بازل|مكعبات|\bgame\b)/i;
-    /* fixed order, not the map insertion order: a tie resolved by read order moved rows between sections when a price round rewrote one shard */
-    const CAT_ORDER=["grocery","phones","home","fashion","beauty","kids","sports","books","auto","pets","other"];
-    if(!TOY.test(t) && st) for(const k of CAT_ORDER){ if(k==='kids')continue; if(st.cat[k]>bn){bn=st.cat[k];best=k;} }
+    const dm=st?dom(st):{best:'other',share:0};
+    let best='other';
+    if(!TOY.test(t) && dm.share>=0.7) best=dm.best;
     d.c=best; moved++;
   }
   console.log('kids strict: kept '+kept+' · moved out '+moved);
@@ -396,21 +402,27 @@ const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حري�
    (٦٠٪ من صفوفه رياضة)؛ غير كده بيرجع للقسم اللي متجره بيحط فيه معظم صفوفه. */
 const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|protein|\bwhey\b|أحماض|amino|قبل التمرين|pre[\s-]?workout|\bbcaa\b|دمبل|dumbbell|بنش|\bbench\b|كيس ملاكمة|punching|شريط تمرين|مطاط|resistance|\brope\b|حبل|أثقال|اثقال|\bweight|لياقة|fitness|تمرين|تايكوندو|taekwondo|كاراتيه|karate|ملاكمة|boxing|واقي|protective|تزلج|skate|سباح|swim|عوامة|\bfloat\b|صفارة|whistle|سدادات|earplug|دراج|cycling|bicycle|\bbike\b|\badidas\b|\bnike\b|\bpuma\b|\breebok\b|under\s*armour|\bvenum\b|\bspeedo\b|\bsneaker|\bshoes?\b|\btrainers?\b|\bgym\b|كرة|كوره|\bball\b|football|soccer|basket|ركض|جري|running|\brun\b|دراج|cycling|bicycle|\bbike\b|سيكل|يوجا|\byoga\b|ملاكمة|boxing|سباح|\bswim|كاياك|kayak|قارب|\bboat\b|تجديف|paddle|تنس|tennis|بليارد|\bfitness\b|فيتنس|تمارين|دامبل|dumbbell|barbell|كيتل|kettle|jump\s*rope|سكيت|skate|تزلج|مضرب|racket|\bgoal\b|مرمى|أثقال|اثقال|\bweight|تردميل|treadmill|مشاية|elliptical|كارديو|cardio|بروتين|protein|\bwhey\b|مسبح|\bpool\b|عوامة|\bfloat\b|تمارين)/i;
 (function sportsStrict(){
+  /* Main 13:25 19/12: same vote as أطفال — only a row whose title decided a section votes, and
+     a row whose title decides nothing takes the store's dominant section when the store is
+     single-section (70%), «أخرى» otherwise. Never `c`. */
   const prof=new Map();
-  for(const d of deals){const s=String(d.s||'');let o=prof.get(s);
-    if(!o){o={total:0,sports:0,cat:Object.create(null)};prof.set(s,o);} o.total++;
-    const c=SHARD_C.get(String(d.id))||''; o.cat[c]=(o.cat[c]||0)+1; if(c==='sports')o.sports++; }
+  for(const d of deals){const s=String(d.s||'');const sig=titleSection(d);
+    let o=prof.get(s); if(!o){o={n:0,cat:Object.create(null)};prof.set(s,o);}
+    if(!sig) continue; o.n++; o.cat[sig]=(o.cat[sig]||0)+1; }
+  const dom=o=>{ let best='other',bn=0; for(const k in o.cat){ if(o.cat[k]>bn){bn=o.cat[k];best=k;} }
+    return {best:best, share:(o.n?bn/o.n:0)}; };
   let kept=0,moved=0;
   for(const d of deals){
     if(String(d.c||'')!=='sports')continue;
     const t=String(d.t||'');
     if(SPORT_SIG.test(t)){kept++;continue;}
     const st=prof.get(String(d.s||''));
-    if(st&&st.total&&st.sports/st.total>=0.6){kept++;continue;}
+    if(st&&st.n&&(st.cat.sports||0)/st.n>=0.6){kept++;continue;}
     /* what leaves رياضة goes somewhere it makes sense: a garment or a shoe is clothing, a pool
        float or a nebulizer is not — «أخرى» is the honest answer for those, not the shop's shelf */
     const CLOTH=/(shirt|tee\b|t-shirt|pants|trouser|short|dress|jacket|hoodie|sock|glove|كوتشي|حذاء|قميص|بنطلون|تيشرت|جاكيت|شراب)/i;
-    d.c = CLOTH.test(t) ? 'fashion' : 'other'; moved++;
+    const dm=st?dom(st):{best:'other',share:0};
+    d.c = CLOTH.test(t) ? 'fashion' : (dm.share>=0.7 ? dm.best : 'other'); moved++;
   }
   console.log('sports strict: kept '+kept+' · moved out '+moved);
 })();
@@ -737,6 +749,12 @@ function cardRecord(d) {
   /* pp, pc and x were carried here and read by nothing: the grid never draws a promo price, a
      promo code or an extra line, so they were bytes on every card page for no screen */
   if (d.nv) rec.nv = 1;
+  /* Main 13:36 19/12: «آخر تحقق» was in the DOM on every product page and empty on every one of
+     them: the card carried id,t,o,m,u and no date, so the sheet had nothing to print. The row's
+     own stamp rides here now (the catalogue's `last_verified`, else `v`), and a row with no stamp
+     still gets no line — the sheet prints silence, never a made-up date. */
+  { const dv = d.last_verified || d.v;
+    if (dv && /^\d{4}-\d{2}-\d{2}/.test(String(dv))) rec.v = String(dv).slice(0, 16); }
   /* Main 13:38 19/12: «مين بيبيع؟» on the product page. The catalogue row carries the seller as
      `seller` with `seller_src`, not sl/sls. The card carries it only when it was read off the
      product page: a seller read off a list is a guess, and the sheet stays silent instead. */
