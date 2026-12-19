@@ -4582,8 +4582,15 @@ function openProductWith(id, it){
   /* Main 00:54 19/12: the seller line is the answer to «اللي وصلني مش اللي طلبت». It shows only
      when the seller was read off the product page (`sls === "page"`); a list-read seller is not
      printed, and nothing is printed in its place. */
+  /* Main 15:14 19/12: a line that repeats the line above it is worse than no line. «بيبيعه: جوميا»
+     under «جوميا · السعر من المتجر نفسه» tells the reader nothing, costs a row, and teaches them
+     to skip the block — so when the seller is the shop itself the line goes away. It shows only
+     when the seller is somebody else, which is the fact the reader needs: is this a third party
+     or the shop? Same colour as the date line, same importance. */
   function paintSeller(it){
-    const txt = (it && it.sls === 'page' && it.sl) ? ('بيبيعه: ' + String(it.sl)) : '';
+    const sl = (it && it.sls === 'page' && it.sl) ? String(it.sl).trim() : '';
+    const same = sl && String(it.sn || '').trim() && sl.toLowerCase() === String(it.sn || '').trim().toLowerCase();
+    const txt = (sl && !same) ? ('بيبيعه: ' + sl) : '';
     let el = document.getElementById('pseller');
     if (!txt) { if (el) el.hidden = true; return; }
     if (!el) {
@@ -4591,7 +4598,7 @@ function openProductWith(id, it){
       if (!n || !n.parentNode) return;
       el = document.createElement('div');
       el.id = 'pseller';
-      el.style.cssText = 'margin-top:5px;font-size:11.5px;color:#cfd6dd';
+      el.style.cssText = 'margin-top:5px;font-size:11.5px;color:var(--ink-3)';
       n.parentNode.insertBefore(el, n.nextSibling);
     }
     el.textContent = txt;
@@ -5686,7 +5693,7 @@ afterFirstScreen(() => { loadJumiaDeals(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/b7b16162475afc6f17e48e911862d11606ad46e2/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/fd67387b105cf6df48d4dd9f98b51f52eda4bf32/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
