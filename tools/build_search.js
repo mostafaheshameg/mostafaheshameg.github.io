@@ -447,6 +447,31 @@ const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|
   }
   console.log('sports strict: kept '+kept+' · moved out '+moved);
 })();
+/* Main 16:34 19/12: a shop's own category path decides the section, directly. The first version
+   learned the map from rows where a title also decided, which made it return whatever the title
+   vote already said — a no-op by design, ~12 rows moved out of 13,012. The map is a human
+   decision in tools/catmap.json now: a market like jumia is not a single-section shop, so the
+   store vote means nothing there and the row's own path is the only real category we have.
+   A row with no usable path keeps the title/store vote exactly as before. `product-page` and
+   `ldjson` are the source of the read, not a category: treated as no path, fixed at the source. */
+const CATMAP = (function(){ try { return JSON.parse(fs.readFileSync(path.join(__dirname,'catmap.json'),'utf8')); } catch(e){ return {byTop:{},byTop2:{},junk:[]}; } })();
+(function catPathDecides(){
+  const junk = new Set((CATMAP.junk||[]).map(x=>String(x).toLowerCase()));
+  const byTop = CATMAP.byTop||{}, byTop2 = CATMAP.byTop2||{};
+  let rows=0, moved=0, noPath=0;
+  for(const d of deals){
+    const raw = String(d.cat_path||'').trim();
+    if(!raw) continue;
+    const parts = raw.split('>').map(x=>x.trim()).filter(Boolean);
+    if(!parts.length || junk.has(parts[0].toLowerCase())) { noPath++; continue; }
+    const two = parts.length>1 ? (parts[0]+' > '+parts[1]) : '';
+    const sec = (two && byTop2[two]) || byTop[parts[0]] || '';
+    if(!sec) { noPath++; continue; }
+    rows++;
+    if(String(d.c||'')!==sec){ d.c=sec; moved++; }
+  }
+  console.log('cat_path decides: rows '+rows+' · moved '+moved+' · no usable path '+noPath);
+})();
 /* the id file is the last word. The heuristics above are name-level guesses and they moved a
    verified toy back to «أخرى» (the kids rule wants the word «طفل» in the title, and a LEGO box
    does not carry it), which is how 2,196 of 2,237 rows the pipeline had already checked never
@@ -1122,7 +1147,7 @@ const normAr=x=>{let v=String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640
        returning product keeps its row, and refused by the index, so the reader can never see it.
        A row the index refuses is not part of the catalogue: chunkRows counts the rows that can
        reach the index, and the excluded one is written down instead of left as a gap. */
-    let outOfStock = 0;
+    let outOfStock = 0, gone = 0;
     (man.chunks||[]).forEach(function(e){
       try {
         const br=path.join(UP,String(e.f||'').replace(/\.json$/,'.json.br'));
@@ -1132,11 +1157,15 @@ const normAr=x=>{let v=String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640
         else if(fs.existsSync(plain)) buf=fs.readFileSync(plain);
         if(buf){
           const rows=JSON.parse(buf.toString('utf8'));
-          (Array.isArray(rows)?rows:[]).forEach(function(r){ if(r && r.av===0) outOfStock++; });
+          /* Main 16:28 19/12: a row the shop removed is hidden like an out-of-stock row, but its
+             reason is its own: `gone` is counted separately so the two can be told apart if the
+             product comes back. Mixing them would lose that. */
+          (Array.isArray(rows)?rows:[]).forEach(function(r){ if(r && r.av===0) outOfStock++; if(r && r.gone) gone++; });
         }
       } catch(err){}
     });
-    man.counts.outOfStock = outOfStock;
+    man.counts.outOfStock = outOfStock - gone;
+    man.counts.gone = gone;
     man.counts.chunkRows = chunkSum - outOfStock;
     man.total = deals.length;
     /* the same subtraction on the field that reports the gap: a row kept out of the index on

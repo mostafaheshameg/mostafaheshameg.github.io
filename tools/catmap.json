@@ -1,0 +1,27 @@
+{
+  "_note": "Main 16:34 19/12: a shop's own category path decides the section directly when the row carries one. This is a human decision made once, not a function learned from the titles: learning it from the titles made the hybrid a no-op (the map returned whatever the title vote already said). Level 2 wins where level 1 is too coarse. 'product-page' and 'ldjson' are where the path was read, not categories: they are a data bug at the source and are treated as no path here.",
+  "byTop": {
+    "Fashion": "fashion",
+    "Home & Office": "home",
+    "Phones & Tablets": "phones",
+    "Health & Beauty": "beauty",
+    "Electronics": "phones",
+    "Gaming": "phones",
+    "Baby Products": "kids",
+    "Grocery": "grocery",
+    "Sporting Goods": "sports",
+    "Computing": "phones",
+    "Automobile": "auto",
+    "Toys & Games": "kids",
+    "Household Cleaning": "home",
+    "Garden & Outdoors": "home",
+    "Industrial & Scientific": "other",
+    "Pet Supplies": "pets"
+  },
+  "byTop2": {
+    "Fashion > Kid's Fashion": "kids",
+    "Fashion > Baby": "kids",
+    "Fashion > Kids' Fashion": "kids"
+  },
+  "junk": ["product-page", "ldjson"]
+}
