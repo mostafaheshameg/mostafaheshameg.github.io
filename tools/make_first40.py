@@ -88,7 +88,16 @@ def diversify(cards, cap=20, head=40):
     return out + over
 
 
-picked = diversify(sorted([r for r in rows if usable(r)], key=grid_key))[:N]
+# Main 04:11 19/12 (defect 1): first40 has to come from the SAME pool the grid sorts when the
+# catalogue lands. It used to be picked from all 496k rows while the grid sorted feed-lite's 240,
+# and only 1 of the 40 survived the swap — the reader watched every card change. feed-lite is
+# written before this file in publish, so its 240 items are the grid's first list.
+_lite = json.load(open(os.path.join(ROOT, 'feed-lite.json'), encoding='utf-8'))
+_pool = _lite.get('items') if isinstance(_lite, dict) else _lite
+picked = diversify(sorted([r for r in _pool if usable(r)], key=grid_key))[:N]
+if len(picked) < N:   # a thin feed must never leave the first screen short
+    seen = {r.get('id') for r in picked}
+    picked += [r for r in sorted([r for r in rows if usable(r)], key=grid_key) if r.get('id') not in seen][:N - len(picked)]
 
 def wp_origin(url):
     """i0.wp.com 400s under a grid of parallel requests; the shop's own file is the same picture"""

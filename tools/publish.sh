@@ -67,6 +67,11 @@ step mk_low
 python3 tools/mk_first.py
 python3 tools/make_first40.py
 step make_first40
+# Main 04:12 19/12: inline_first runs at line 30, before feed-lite and before this file, so the
+# page shipped the PREVIOUS build's forty cards while first40.json carried the new ones — one more
+# reason the first screen changed under the reader. Inline again, now that the forty are current.
+python3 tools/inline_first.py
+step inline_first_after_first40
 # static «أرخص ٢٠» pages per section, plain HTML for the search engines: rebuilt every publish
 # so their content is the current cheapest twenty and Google sees them change day to day
 python3 tools/gen_best.py

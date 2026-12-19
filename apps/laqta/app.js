@@ -52,7 +52,10 @@ function money(n){
   if (typeof n !== 'number' || !isFinite(n)) return '—';
   const v = Math.round(n*100)/100;
   const parts = String(v).split('.');
-  return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (parts[1] ? '.' + parts[1] : '');
+  /* Main 03:59 19/12: 848 catalogue rows carry a fractional price (carrefour 379, noon 256,
+     jumia 213) and «303.2» is not how a price is written — two decimals or none, never one. */
+  const frac = parts[1] ? (parts[1] + '00').slice(0, 2) : '';
+  return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (frac ? '.' + frac : '');
 }
 /* Main 08:36 18/12: the footer says the prices are fresh today, with the hour, from the same
    manifest `updated` the rest of the page uses — a prices app has to say it without a click. */
@@ -2105,9 +2108,12 @@ function dealOff(it){
   const p = +it.p, o = +it.o;
   if (!(o > p) || !isFinite(o) || !isFinite(p)) return 0;
   const off = Math.min(99, Math.round((1 - p/o) * 100));
-  /* above 80% the "old" price is a misread far more often than a bargain (a 3,819 oven
-     listed at 45,045 is not 92% off), so the row shows its price alone: no badge, no
-     «قبل الخصم», no saving, and it drops out of the biggest-discount / biggest-saving sorts */
+  /* THE 80% RULE (Main 04:07 19/12 — keep it, it is documented on purpose): above 80% the
+     "old" price is a misread far more often than a bargain (a 3,819 oven listed at 45,045 is not
+     92% off), so the row shows its price alone: no badge, no «قبل الخصم», no saving, and it drops
+     out of the biggest-discount / biggest-saving sorts. The badge is never clipped to 80 — a row
+     over the line shows nothing at all. 297 rows sat above it on 19/12 (kiliim 77, homepr 70,
+     source 22, binoki 13, bumble 12), every one of them a bad read at the source. */
   if (off > 80 || o > p * 5) return 0;
   return off;
 }
@@ -2834,7 +2840,12 @@ if (QCLR) {
   });
 }
 try { document.getElementById('q').addEventListener('input', paintClearBtn); } catch (e) {}
-try { document.getElementById('twinchip').addEventListener('click', function () { twinOnly = !twinOnly; shown = 40; paintTwinChip(); render(); }); } catch (e) {}
+try { document.getElementById('twinchip').addEventListener('click', function () {
+  /* Main 03:21 19/12: the first press is what starts the 319 KB fetch; the press that turns the
+     filter on is the one that finds the index already in hand. */
+  if (!TWINBITS) { try { loadTwinBits(true); } catch (e) {} return; }
+  twinOnly = !twinOnly; shown = 40; paintTwinChip(); render();
+}); } catch (e) {}
 /* «يمكن تقصد»: البحث بيقف على شاشة فاضية لما الكلمة فيها غلطة كتابة (سامسونجج · تلفزون ·
    ايفوون · لابتب كلهم صفر نتيجة، مقيس على اللايف 23:34). الحل من غير أي ملف بيانات جديد:
    نجرّب نسخ قريبة من الكلمة — نشيل الحرف المكرر، نبدّل (ة/ه · ي/ى · أ/إ/آ→ا)، ونشيل حرف
@@ -2927,10 +2938,16 @@ try {
     try { inp.blur(); } catch (e) {}
   });
 } catch (e) {}
-/* «متوفر في أكتر من متجر»: one bit per catalogue slot in twins/idx.bin (70 KB), loaded once
-   after the first screen. A filter that draws an empty grid while its file is still in flight is
-   the failure to avoid, so the chip only appears once the index is in hand. */
+/* «متوفر في أكتر من متجر»: twins/idx.bin is 319,668 bytes — 79,917 sorted 32-bit FNV-1a hashes,
+   4 bytes each — and sorted hashes do not compress, so it is ~305 KB over the wire. The 70 KB this
+   comment used to claim was the first version: one bit per catalogue slot, replaced when LQ.slotOf's
+   numbering turned out not to match the order the index was built in.
+   Main 03:21 19/12: it is fetched on the first press of the chip, not for every visitor. The chip
+   is on screen from the first paint and says what it is doing: «بنجهّز الفلتر…» while the file is
+   in flight (the spinner is the progress signal — the «…» was dropped, it sat oddly in RTL),
+   «مش متاح دلوقتي» if the fetch failed (the next press tries again). */
 let twinOnly = false, TWINBITS = null, TWINTOTAL = 0;
+let twinState = 'idle';  /* idle | loading | ready | err */
 /* the index is sorted FNV-1a hashes of the ids that have a twin. The first version was one bit
    per catalogue slot, and LQ.slotOf's numbering is not the order the index was built in
    (496,769 rows against 562,680 lines), so the filter kept random products — a number that went
@@ -2945,22 +2962,34 @@ function twinHas(id){
 }
 function paintTwinChip(){
   const b = document.getElementById('twinchip');
-  /* Main 13:26 18/12: the twin chip shares a row with «فلتر الأسعار» now, so it hides itself
-     instead of hiding a wrapper that no longer exists. */
-  if (b) b.hidden = !TWINBITS;
   if (!b) return;
+  /* Main 03:21 19/12: the chip no longer hides while the index is missing — the press on it is the
+     only way the fetch starts, so hiding it would leave the filter with no door. */
+  b.hidden = false;
   b.classList.toggle('on', !!twinOnly);
+  b.classList.toggle('busy', twinState === 'loading');
+  b.setAttribute('aria-busy', twinState === 'loading' ? 'true' : 'false');
+  if (twinState === 'err') { b.textContent = 'مش متاح دلوقتي'; return; }
+  if (twinState === 'loading') { b.textContent = 'بنجهّز الفلتر'; return; }
   b.textContent = twinOnly ? 'متوفر في أكتر من متجر · شغّال' : 'متوفر في أكتر من متجر';
 }
-function loadTwinBits(){
-  if (TWINBITS) { paintTwinChip(); return; }
+function loadTwinBits(wantOn){
+  if (TWINBITS) {
+    twinState = 'ready';
+    if (wantOn && !twinOnly) { twinOnly = true; shown = 40; try { render(); } catch (e) {} }
+    paintTwinChip(); return;
+  }
+  if (twinState === 'loading') return;
+  twinState = 'loading'; paintTwinChip();
   const v = PAGEV ? ('?v=' + PAGEV) : '';
   fetch('twins/idx.bin' + v).then(r => (r && r.ok) ? r.arrayBuffer() : null).then(buf => {
-    if (!buf) return;
+    if (!buf) { twinState = 'err'; paintTwinChip(); return; }
     TWINBITS = new Uint32Array(buf);
     /* one entry per twin id, so the file itself carries the total: no second request, and no
        window where the filter is on while the denominator is still unknown */
     TWINTOTAL = TWINBITS.length;
+    twinState = 'ready';
+    if (wantOn) { twinOnly = true; shown = 40; }
     paintTwinChip();
     /* the counter is written from several places, some of them straight to textContent: watch the
        element instead of chasing every writer, so «من 79,917» holds whichever branch painted it */
@@ -2986,9 +3015,9 @@ function loadTwinBits(){
       }
     } catch (e) {}
     if (twinOnly) render();
-  }).catch(() => {});
+  }).catch(() => { twinState = 'err'; paintTwinChip(); });
 }
-try { window.__lqLoadTwinBits = loadTwinBits; } catch (e) {}
+try { window.__lqLoadTwinBits = loadTwinBits; window.__lqPaintTwinChip = paintTwinChip; } catch (e) {}
 function render(){
   /* a search result starts under the header: the tools banner and the «أرخص الأقسام» block are
      home furniture, and on a 384px screen they pushed the results and the empty message down */
@@ -3709,15 +3738,18 @@ function relAge(iso){
   if (mins < 1) return 'دلوقتي';
   if (mins === 1) return 'من دقيقة';
   if (mins === 2) return 'من دقيقتين';
-  if (mins < 60) return 'من ' + ar(mins) + ' دقايق';
+  /* Main 03:33 19/12: «من ٣٢ دقائق» is not Arabic — 11 and up take the singular, 3-10 take
+     «دقايق». The same rule was wrong for hours and days below. */
+  if (mins < 60) return 'من ' + ar(mins) + (mins <= 10 ? ' دقايق' : ' دقيقة');
   const hrs = Math.round(mins / 60);
   if (hrs === 1) return 'من ساعة';
   if (hrs === 2) return 'من ساعتين';
-  if (hrs < 24) return 'من ' + ar(hrs) + ' ساعات';
+  if (hrs < 24) return 'من ' + ar(hrs) + (hrs <= 10 ? ' ساعات' : ' ساعة');
   const days = Math.round(hrs / 24);
-  return days === 1 ? 'من يوم' : 'من ' + ar(days) + ' أيام';
+  if (days === 1) return 'من يوم';
+  return 'من ' + ar(days) + (days <= 10 ? ' أيام' : ' يوم');
 }
-document.getElementById('meta').innerHTML = '· تحديث ' + relAge(DATA.updated);
+document.getElementById('meta').innerHTML = '· آخر تحديث ' + relAge(DATA.updated);
 document.getElementById('footupd').textContent = freshLine(DATA.updated);
 
 /* «جديد في لقطة»: لستة مرقّمة للتحسينات اللي نزلت فعلًا، مع عدّاد فوقها وتاريخ لكل بند.
@@ -5425,7 +5457,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/49c5d9d85a/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/7f9e3b7acf/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -5543,7 +5575,9 @@ function loadCatalogue(){
     /* «نبّهني»: the watch is compared every time the app opens — this is the first moment the
        catalogue is in memory and the comparison can mean anything */
     try { if (window.__lqNudgeCheck) window.__lqNudgeCheck(); } catch (e) {}
-    try { if (window.__lqLoadTwinBits) window.__lqLoadTwinBits(); } catch (e) {}
+    /* Main 03:21 19/12: no automatic fetch of twins/idx.bin — 319 KB for a filter most visitors
+       never press. The chip starts it on the first press. */
+    try { if (window.__lqPaintTwinChip) window.__lqPaintTwinChip(); } catch (e) {}
     try { if (window.__lqPaintLastQ) window.__lqPaintLastQ(); } catch (e) {}
     /* and the worker that shows the notification was never registered: sw.js shipped with the
        push listener, the click handler and the offline cache, and the browser had no worker at
