@@ -30,10 +30,12 @@ for _s in (man.get('stores') or []):
     _stores.append({k: v for k, v in _s.items() if k not in _STRIP})
 lite = {
     'updated': man.get('updated'),
-    # Main 06:17 19/12: the counter says «معروض 40 من X» — X is the catalogue, and the catalogue
-    # is what the shards hold. `total` is the search index, one row short when two identical
-    # offers fold together, and the reader was shown the smaller number.
-    'total': (man.get('counts') or {}).get('chunkRows') or man.get('total'),
+    # Main 15:22 19/12: `total` is the sum of the sections the app actually shows. It was the
+    # shard count (497,211) while the sections added up to 497,195, and the 16 hidden
+    # out-of-stock rows made the header disagree with the chips by exactly those 16 — two
+    # numbers for the same thing on one screen. A row that is hidden is not counted.
+    # counts.outOfStock stays as its own number, for watching, not for the total.
+    'total': sum((((man.get('counts') or {}).get('cat')) or {}).values()) or (man.get('counts') or {}).get('chunkRows') or man.get('total'),
     'cats': man.get('cats') or [],
     'stores': _stores,
     # storeDistinct: the denominator of a store's counter (products, not rows). It was missing here,

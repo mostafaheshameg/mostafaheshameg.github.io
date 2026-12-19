@@ -13,6 +13,7 @@
  * usage: node tools/gate5.mjs
  */
 import { spawn, spawnSync } from 'child_process';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -181,6 +182,18 @@ try {
   await go('whatsnew.html', 4000);
   const word2 = await ev(`(()=>/عمولة/.test(document.body.innerText||''))()`);
   if (!word2) ok('صفحة الجديد: مفيش «عمولة»'); else bad('صفحة الجديد فيها كلمة «عمولة»');
+
+  /* 6 — the header and the chips must say the same thing. Main 15:22 19/12: `total` counted the
+     shard rows (497,211) while the sections added up to 497,195, because 16 out-of-stock rows are
+     hidden from the sections but were still counted in the total. Two numbers for one thing on
+     one screen costs trust faster than one wrong number. A hidden row is not counted. */
+  try {
+    const lite = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/laqta/chunks/manifest-lite.json'), 'utf8'));
+    const cc = (lite.counts && lite.counts.cat) || {};
+    const sum = Object.values(cc).reduce((a, b) => a + (b || 0), 0);
+    if (Number(lite.total) === sum) ok('manifest-lite: total = مجموع الأقسام (' + sum + ')');
+    else bad('manifest-lite: total ' + lite.total + ' ≠ مجموع الأقسام ' + sum);
+  } catch (e) { bad('manifest-lite: مش مقروء — ' + e.message); }
 
   /* 5 — the shards */
   const sh = spawnSync('node', ['tools/gate_shards.mjs'], { cwd: ROOT, encoding: 'utf8' });
