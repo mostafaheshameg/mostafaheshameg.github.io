@@ -180,6 +180,7 @@ const hostByStore=new Map();
 function storeNameFromHost(h){
   return h ? String(h).replace(/^www\./,'').replace(/\.(com|net|org|eg|store|shop|co|io|me|info|online)(\.[a-z]{2})?$/i,'') : '';
 }
+let priceUnverified = 0;
 (man.chunks||[]).forEach(c=>{
   readJsonAny(path.join(UP,c.f)).forEach(r=>{
     if(r&&CANON[r.s]) r.s=CANON[r.s];
@@ -191,10 +192,14 @@ function storeNameFromHost(h){
     if(!(Number(r.p)>=5))return;   /* a broken price, not a product */
     const v=Date.parse(r.v||'');
     if(isFinite(v)&&(nowMs-v)/86400000>STALE_DAYS)return;
+    /* Main 15:28 19/12: a row whose old price was thrown away as junk (>70% off, a broken
+       read of the previous price) carries `price_unverified`. It is counted here so the manifest
+       says how many rows ship without a discount rather than inheriting a stale number. */
+    if(r.price_unverified) priceUnverified++;
     if(isAdult(r)) return; have.add(r.id);deals.push(catFix(r));plainAdded++;
   });
 });
-console.log('plain rows added',plainAdded);
+console.log('plain rows added',plainAdded,'· price unverified',priceUnverified);
 // a store can have no discount shard and still have rows. kenzz (10,457) and mazaya (118) are
 // like that, and every one of their rows was written with store index 0 - "1010sh" - so the page
 // asked for card pages cp-1010sh-147... that never existed and search fell back to the home cards.
@@ -964,6 +969,9 @@ if(process.argv.includes('--write')){
     const catCount={}; catIds.forEach(c=>{catCount[c]=0;});
     deals.forEach(d=>{ const c=String(d.c||''); catCount[c]=(catCount[c]||0)+1; });
     man.counts.cat=catCount;
+    /* counted from the same rows this build just wrote: a number inherited from an earlier round
+       says nothing about the file being shipped */
+    man.counts.priceUnverified = deals.filter(d=>d.price_unverified).length;
     /* `total` and the category counts must come from the same rows: verify_prices counts every
        row in the chunk files, and a chunk still holds rows this build refuses to render (an
        out-of-stock row kept as a tombstone, an id another store claimed first). That made the
