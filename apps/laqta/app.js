@@ -1580,6 +1580,9 @@ let engineThin = false;
    owned the top of that page because their raw difference was counted */
 function saveOf(it){
   if (it && it.nv) return 0;   /* no saving to claim from an unconfirmed price */
+  /* Main 06:06 19/12: `ob` marks a row whose old price is the shop's permanent decoration
+     (tools/oldprice_marks.py). It keeps its real price and loses the claim. */
+  if (it && it.ob) return 0;
   const o = +it.o, p = +it.p;
   if (!(o > 0) || !(p > 0) || o <= p) return 0;
   if (o > p * 5) return 0;
@@ -1595,6 +1598,7 @@ function pctOff(it){
   const o = +it.o, p = +it.p;
   if (!(o > 0) || !(p > 0) || o <= p) return 0;
   if (it.nv) return 0;
+  if (it.ob) return 0;   /* Main 06:06 19/12: see saveOf */
   if (o > p * 5) return 0;
   const d = 1 - p / o;
   if (d > 0.8) return 0;
@@ -2105,6 +2109,10 @@ function dealOff(it){
   /* a discount computed from a price the shop has not confirmed is a claim we cannot back:
      an unverified row shows its price alone, with the «سعر معلن» tag and nothing else */
   if (it && it.nv) return 0;
+  /* Main 06:06 19/12: `ob` — the shop's old price is a permanent decoration (ofive, dstore,
+     iravin, tiehou and any store the build's own detection flags). Real price, no badge, no
+     «قبل الخصم», and out of every discount and saving sort. The raw `o` stays in the row. */
+  if (it && it.ob) return 0;
   const p = +it.p, o = +it.o;
   if (!(o > p) || !isFinite(o) || !isFinite(p)) return 0;
   const off = Math.min(99, Math.round((1 - p/o) * 100));
@@ -5468,7 +5476,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/7f9e3b7acf/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/4f36d3e140/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */

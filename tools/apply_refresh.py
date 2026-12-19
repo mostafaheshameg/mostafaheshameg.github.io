@@ -86,6 +86,11 @@ def merge(rows):
             v = u.get(k)
             if isinstance(v, (list, dict)) or (isinstance(v, str) and not v.strip().replace('.', '', 1).isdigit()):
                 u[k] = None
+        # Main 06:17 19/12: a row the data line flags as a bad old price keeps that flag, and the
+        # build's store rule adds to it (ob = store rule OR pipeline flag) — never the other way
+        # round. It rides as `obp` so the store step can recompute its own `obs` without erasing it.
+        if u.get('oldprice_bad'):
+            r['obp'] = 1
         before = (r.get('p'), r.get('o'), r.get('last_verified'))
         if u.get('p') is not None:
             # Main 17:31 17/12: a price that jumps to under 20% of the one the catalogue holds, or

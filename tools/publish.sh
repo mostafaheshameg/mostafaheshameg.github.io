@@ -12,6 +12,11 @@ python3 tools/pack_chunks.py
 step pack_chunks
 python3 tools/pack_dsc.py
 step pack_dsc
+# the store-level old-price mark, after the chunks are packed because it rewrites the packed
+# shards: ob = (the store's own rule) OR (the pipeline's obp flag). Wired in on 19/12 after a
+# write/read/byte-compare round-trip passed on all 1,802 packed files.
+python3 tools/oldprice_marks.py
+step oldprice_marks
 # build_search is the long step (75s of the round) and the shell kills a call at 120s, so a
 # round can run it on its own first and then ask for the rest: LAQTA_SKIP=build_search
 if [ "$LAQTA_SKIP" != "build_search" ]; then

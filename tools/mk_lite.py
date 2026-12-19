@@ -30,7 +30,10 @@ for _s in (man.get('stores') or []):
     _stores.append({k: v for k, v in _s.items() if k not in _STRIP})
 lite = {
     'updated': man.get('updated'),
-    'total': man.get('total'),
+    # Main 06:17 19/12: the counter says «معروض 40 من X» — X is the catalogue, and the catalogue
+    # is what the shards hold. `total` is the search index, one row short when two identical
+    # offers fold together, and the reader was shown the smaller number.
+    'total': (man.get('counts') or {}).get('chunkRows') or man.get('total'),
     'cats': man.get('cats') or [],
     'stores': _stores,
     # storeDistinct: the denominator of a store's counter (products, not rows). It was missing here,

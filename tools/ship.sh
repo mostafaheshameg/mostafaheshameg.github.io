@@ -59,6 +59,8 @@ if [ -n "$LQ_GATE_DONE" ] && [ "$LQ_GATE_DONE" = "$STAMP" ]; then
   echo "ship: gate already passed on this exact tree ($STAMP)"
 else
   echo "ship: gate on the stamped tree $STAMP (built $WHEN)"
+  # Main 06:14 19/12: every shard must decode and add up before anything else looks at the tree.
+  node tools/gate_shards.mjs || { echo "ABORT: shard gate failed — not pushing"; exit 1; }
   node tools/gate.mjs || { echo "ABORT: the gate failed — not pushing"; exit 1; }
 fi
 # failure/rollback + data-version gate (its own call, ~65 s): run `node tools/gate_fail.mjs && head -1 .lq-stamp > /tmp/lq-fail-ok`

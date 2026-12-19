@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="497,031 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261219e0558">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261219e0633">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261219e0558">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261219e0633">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,7 +214,9 @@ html.lq-boot #sttop,html.lq-boot #cats,html.lq-boot #bestpages,html.lq-boot .che
 @media (max-width:560px){.catbar:empty{min-height:88px}#bandrow:empty{min-height:150px}#sortrow:empty{min-height:44px}}
 @media (prefers-reduced-motion: reduce){.catbar:empty,.sortrow:empty,.meta-line:has(> span:empty){animation:none}}
 @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
-.thumb{position:relative;aspect-ratio:1/1;background:#F1F3F7;overflow:hidden}
+.thumb{position:relative;aspect-ratio:1/1;background:#DDE1E8;overflow:hidden}
+/* Main 06:06 19/12: the space a picture has not filled yet is GREY, not white — white reads as a
+   product with no picture or a broken one, grey reads as «still coming». */
 /* one frame for every card picture: a square that the photo fills. Images arrive at every shape
    a shop felt like sending, and an unconstrained one moves the page under the reader's finger
    while he scrolls or taps. Same ratio everywhere, the picture covers it. */
@@ -667,7 +669,7 @@ document.documentElement.classList.add('lq-boot');</script>
   </div>
 </header>
 
-<nav class="catbar" id="catbar" aria-label="الأقسام"><button class="pill" data-cat="all" data-n="497031">الكل<span class="n">497,031</span></button><button class="pill" data-cat="fashion" data-n="184542">أزياء<span class="n">184,542</span></button><button class="pill" data-cat="home" data-n="80485">المنزل<span class="n">80,485</span></button><button class="pill" data-cat="books" data-n="67078">كتب<span class="n">67,078</span></button><button class="pill" data-cat="beauty" data-n="49016">صحة وجمال<span class="n">49,016</span></button><a class="pill more" href="#cats">المزيد</a></nav>
+<nav class="catbar" id="catbar" aria-label="الأقسام"><button class="pill" data-cat="all" data-n="497031">الكل<span class="n">497,031</span></button><button class="pill" data-cat="fashion" data-n="183946">أزياء<span class="n">183,946</span></button><button class="pill" data-cat="home" data-n="80427">المنزل<span class="n">80,427</span></button><button class="pill" data-cat="books" data-n="66948">كتب<span class="n">66,948</span></button><button class="pill" data-cat="beauty" data-n="48971">صحة وجمال<span class="n">48,971</span></button><a class="pill more" href="#cats">المزيد</a></nav>
 <div class="sortrow" id="sortrow" role="group" aria-label="ترتيب العروض"></div>
 <div class="filterrow" id="filterrow"><button type="button" class="pill" id="bandtoggle" aria-expanded="false" aria-controls="bandrow">فلتر الأسعار</button><button type="button" class="pill" id="twinchip">متوفر في أكتر من متجر</button></div>
 
@@ -1260,8 +1262,8 @@ document.documentElement.classList.add('lq-boot');</script>
  * host: the first response that is ok wins, and a refusal costs one retry.
  */
 (function(){
-  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/7f9e3b7acf/apps/laqta/chunks/';
-  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@7f9e3b7acf/apps/laqta/chunks/';
+  var RAW='https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/4f36d3e140/apps/laqta/chunks/';
+  var JSD='https://cdn.jsdelivr.net/gh/mostafaheshameg/mostafaheshameg.github.io@4f36d3e140/apps/laqta/chunks/';
   var BIG=/^(?:mp\/|hist\/|dsc\/|grp\/|manifest(?:-lite)?\.json|feed(?:-lite)?\.json|first\.json|new-cards\.json|sizes\.json)/;
   function rel(u){
     if(typeof u!=='string') return null;
@@ -1280,6 +1282,11 @@ document.documentElement.classList.add('lq-boot');</script>
     /* Main 13:02 18/12: raw is first for every file. jsDelivr refuses a repo over 50 MB whenever it
        tries to warm a new version, so it can only be a fallback now; the site's own copy stays
        behind both. */
+    /* Main 06:06 19/12: JSD is TESTED, not left dangling — on the 4f36d3e140 pin both
+       chunks/boot.json and aff.json answered 200 from cdn.jsdelivr.net on 19/12 06:05. The 403 the
+       data line sees happens while jsDelivr warms a new version and clears itself; and because the
+       chain is raw -> jsDelivr -> the site's own copy, a jsDelivr failure costs one request, not
+       the file. */
     var hosts=[RAW,JSD];
     /* Main 21:47 17/12: the data files live on the pin, not in the site tree any more (720 MB of
        tree was failing the Pages build). Asking the site first would spend one 404 per file, so
@@ -1330,7 +1337,7 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261219e0558';
+  var done=false, url='search.js?v=20261219e0633';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
@@ -1376,7 +1383,7 @@ document.documentElement.classList.add('lq-boot');</script>
   scan();
 })();
 </script>
-<script defer src="app.js?v=20261219e0558"></script>
+<script defer src="app.js?v=20261219e0633"></script>
 <script src="laqta-fixes.js" defer></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ad962f6d633c4af8a4f23cbd46f99d50"}'></script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script>
