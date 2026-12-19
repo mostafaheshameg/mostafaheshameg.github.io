@@ -15,6 +15,12 @@ step pack_dsc
 # the store-level old-price mark, after the chunks are packed because it rewrites the packed
 # shards: ob = (the store's own rule) OR (the pipeline's obp flag). Wired in on 19/12 after a
 # write/read/byte-compare round-trip passed on all 1,802 packed files.
+# Main 11:13 19/12: one timestamp shape in every file the app reads — YYYY-MM-DDTHH:MM:SS+HH:MM.
+# The old +0200 offsets (and timestamps with no seconds) read as «no date» to any strict parser,
+# which makes the daily «verified in the last 24 hours» number wrong. Normalise first, so every
+# counter below sees real dates.
+python3 tools/normalize_dates.py
+step normalize_dates
 python3 tools/oldprice_marks.py
 step oldprice_marks
 # Main 08:58 19/12: this step is NOT optional. A round was published with a stale index on top
@@ -116,6 +122,14 @@ step gen_sizes
 # the round: 497151 shards against 497150 in the manifest).
 python3 tools/recount_chunkrows.py
 step recount_chunkrows
+# Main 11:53 19/12: generators that run after the first normalise pass write the old shape again
+# (stores-top.json shipped 8 of them). Normalise once more, last, then refuse anything left.
+python3 tools/normalize_dates.py
+step normalize_dates_final
+# Main 11:13 19/12: a timestamp in a shape nothing can parse stops the build here, not in a
+# counter three days later.
+python3 tools/check_dates.py
+step check_dates
 # «جديد النهاردة»: the ids first seen today, written from the chunks every publish so the chip
 # counts today's rows, not the day the last import happened
 python3 tools/gen_new_today.py

@@ -13,6 +13,12 @@ unconfirmed or decorated old price). No padding, no undiscounted rows.
 usage: python3 tools/mk_jumia_deals.py
 """
 import glob, json, os, re, sys
+from datetime import datetime
+try:
+    from zoneinfo import ZoneInfo
+    CAIRO = ZoneInfo('Africa/Cairo')
+except Exception:
+    CAIRO = None
 
 try:
     import brotli
@@ -63,7 +69,10 @@ def main():
     # Main 11:12 19/12: ordered by the money kept, not the percentage — a 20,000 EGP saving is a
     # better offer than 100 EGP off, whatever the percentage says.
     items.sort(key=lambda x: (-x['save'], -x['pct'], str(x['id'])))
-    doc = {'updated': None, 'n': len(items), 'items': items}
+    # Main 12:03 19/12: every file the app reads says when it was generated, in the one timestamp
+    # shape (YYYY-MM-DDTHH:MM:SS+HH:MM). Not shown on screen; it is how a stale file is spotted.
+    now = datetime.now(CAIRO) if CAIRO else datetime.now()
+    doc = {'updated': now.replace(microsecond=0).isoformat(), 'n': len(items), 'items': items}
     tmp = OUT + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
