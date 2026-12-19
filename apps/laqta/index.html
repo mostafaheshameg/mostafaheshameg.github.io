@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="لقطة">
 <meta property="og:title" content="لقطة — عروض وتخفيضات مصر">
 <meta property="og:description" content="497,031 عرض من 1,173 متجر مصري، بأسعار متحدّثة كل يوم. قارن واختار الأرخص.">
-<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261219e0542">
+<meta property="og:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261219e0558">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mostafaheshameg.github.io/apps/laqta/">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="لقطة — عروض وتخفيضات مصر">
 <meta name="twitter:description" content="409,477 عرض من 1,208 متجر مصري، بأسعار متحدّثة كل يوم.">
-<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261219e0542">
+<meta name="twitter:image" content="https://mostafaheshameg.github.io/apps/laqta/og.jpg?v=20261219e0558">
 <meta name="theme-color" content="#F4F6F8">
 <title>لقطة — عروض وتخفيضات مصر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -734,6 +734,8 @@ document.documentElement.classList.add('lq-boot');</script>
   /* Main 09:37 18/12: the forty offers are inside this page, so the first card is painted while the
      HTML is still parsing — no app.js, no manifest, no request. The network copy is only a refresh
      for a page cached before the data changed. */
+  /* Main 05:55 19/12: a transparent pixel stands in for a card that is not on screen yet. */
+  var LZ_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   function paintFirst(d, own) {
       var items = (d && d.items) || [];
       if (!items.length || !g) return;
@@ -777,7 +779,7 @@ document.documentElement.classList.add('lq-boot');</script>
                /* Main 19:18: two pictures on the page still came straight from 2b, which answers 403 to every
          other address — this strip built its own <img> instead of going through imgURL. It goes
          through the same picture path as every card now, with the same fallback. */
-               (it.img ? '<img src="' + esc(typeof imgURL === 'function' ? imgURL(it.img, 400) : it.img) + '" data-src="' + esc(it.img) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '"' + (i < 3 ? ' fetchpriority="high"' : '') + ' decoding="async" width="200" height="200" referrerpolicy="no-referrer" onerror="imgFail(this)">' : '') +
+               (it.img ? '<img ' + (i < 6 ? 'src="' + esc(typeof imgURL === 'function' ? imgURL(it.img, 400) : it.img) + '"' : 'src="' + LZ_PX + '" data-lz="' + esc(typeof imgURL === 'function' ? imgURL(it.img, 400) : it.img) + '"') + ' data-src="' + esc(it.img) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '"' + (i < 3 ? ' fetchpriority="high"' : '') + ' decoding="async" width="200" height="200" referrerpolicy="no-referrer" onerror="imgFail(this)">' : '') +
              '</div>' +
              '<div class="cbody"><div class="ctitle">' + esc(it.t) + '</div>' +
                '<div class="prow"><div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
@@ -1328,14 +1330,53 @@ document.documentElement.classList.add('lq-boot');</script>
    interaction with the box (or on idle, so a reader who lands and waits still gets a warm engine),
    and the page keeps working if it never comes. */
 (function(){
-  var done=false, url='search.js?v=20261219e0542';
+  var done=false, url='search.js?v=20261219e0558';
   function load(){ if(done) return; done=true; var s=document.createElement('script'); s.src=url; document.head.appendChild(s); }
   ['pointerdown','keydown','touchstart','focusin'].forEach(function(e){ document.addEventListener(e,load,{once:true,passive:true}); });
   try { var inp=document.getElementById('q'); if(inp){ ['focus','input','pointerdown'].forEach(function(e){ inp.addEventListener(e,load,{once:true}); }); } } catch(e){}
   if(window.requestIdleCallback) requestIdleCallback(load,{timeout:2500}); else setTimeout(load,2500);
 })();
 </script>
-<script defer src="app.js?v=20261219e0542"></script>
+<script>
+/* Main 05:55 19/12: pictures load when their card comes within 300px of the screen, not when the
+   page is parsed. Measured on the live site before this: 43 image requests, all of them started
+   inside the first 3 seconds, with six cards on screen. `loading="lazy"` did not hold — the
+   browser drops the hint on a fast connection — so the deferral is ours now: a card that is not
+   eager carries data-lz and this swaps it in. A MutationObserver covers every render path
+   (first paint, grid, filters, search results, store pages) with one watcher; a browser without
+   IntersectionObserver gets every picture at once, exactly as before. */
+(function(){
+  var PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  function swap(i){
+    var s = i.getAttribute('data-lz');
+    if (s && i.getAttribute('src') !== s) i.src = s;
+    var ss = i.getAttribute('data-lzs'); if (ss) i.srcset = ss;
+    var sz = i.getAttribute('data-sizes'); if (sz) i.sizes = sz;
+    i.removeAttribute('data-lz'); i.removeAttribute('data-lzs'); i.removeAttribute('data-sizes');
+  }
+  var io = null;
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { swap(e.target); io.unobserve(e.target); } });
+    }, {rootMargin: '300px 0px'});
+  }
+  function scan(){
+    var list = document.querySelectorAll('img[data-lz]');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el.__lzo) continue;
+      el.__lzo = 1;
+      if (io) io.observe(el); else swap(el);
+    }
+  }
+  window.LQ_LZ = {scan: scan, swap: swap, PX: PX};
+  try {
+    if (document.body) new MutationObserver(function(){ scan(); }).observe(document.body, {childList: true, subtree: true});
+  } catch (e) {}
+  scan();
+})();
+</script>
+<script defer src="app.js?v=20261219e0558"></script>
 <script src="laqta-fixes.js" defer></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ad962f6d633c4af8a4f23cbd46f99d50"}'></script>
 <script>window.MH_ADS={key:'ebabed2c3ae0be44af2ed68e857d0a75',w:320,h:50}</script>

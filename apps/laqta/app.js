@@ -2261,9 +2261,18 @@ function imgHTML(u, o){
   const tiny = (u && o.lqip) ? 'https://wsrv.nl/?url=' + encodeURIComponent(String(u)) + '&w=20&output=webp&q=40' : '';
   const set = (one !== String(u || '') || two !== String(u || '')) ?
     ' srcset="' + one + ' ' + w + 'w, ' + two + ' ' + (2 * w) + 'w" sizes="' + (o.sizes || '170px') + '"' : '';
-  /* the first cards on a screen are the ones the reader is looking at: lazy on all of them meant
-     the browser waited for layout to decide, and the top row arrived after the fold was drawn */
-  return '<img src="' + one + '" data-src="' + String(u || '') + '"' + set + (tiny ? ' style="background-image:url(\'' + tiny + '\');background-size:cover;background-position:center"' : (u ? ' data-lqip="https://wsrv.nl/?url=' + encodeURIComponent(String(u)) + '&w=20&output=webp&q=40"' : '')) + ' alt="" loading="' + (o.eager ? 'eager' : 'lazy') + '"' + (o.eager ? ' fetchpriority="high"' : '') + ' decoding="async" width="' + (o.iw || 170) + '" height="' + (o.ih || 170) + '"' +
+  /* Main 05:55 19/12: the first screen asked for forty pictures at once — measured on the live
+     site, all 43 image requests started inside the first 3 seconds while only six cards were on
+     screen. `loading="lazy"` is a hint the browser drops on a fast connection, so the deferral is
+     explicit now: only the eager cards carry a real src, the rest carry data-lz and the observer
+     in index.html swaps it in when the card comes within 300px of the screen. The width/height
+     and the .thumb aspect-ratio already hold the space, so nothing jumps. */
+  const eager = !!o.eager || !('IntersectionObserver' in window) || !window.LQ_LZ;
+  const PX = (window.LQ_LZ && window.LQ_LZ.PX) || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const imgAttrs = eager
+    ? (' src="' + one + '"' + set)
+    : (' src="' + PX + '" data-lz="' + one + '"' + (set ? ' data-lzs="' + one + ' ' + w + 'w, ' + two + ' ' + (2 * w) + 'w" data-sizes="' + (o.sizes || '170px') + '"' : ''));
+  return '<img' + imgAttrs + ' data-src="' + String(u || '') + '"' + (tiny ? ' style="background-image:url(\'' + tiny + '\');background-size:cover;background-position:center"' : (u ? ' data-lqip="https://wsrv.nl/?url=' + encodeURIComponent(String(u)) + '&w=20&output=webp&q=40"' : '')) + ' alt="" loading="' + (eager ? 'eager' : 'lazy') + '"' + (eager ? ' fetchpriority="high"' : '') + ' decoding="async" width="' + (o.iw || 170) + '" height="' + (o.ih || 170) + '"' +
     ' referrerpolicy="no-referrer" onerror="' + (o.onerr || 'imgFail(this)') + '">';
 }
 const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -2563,7 +2572,9 @@ let EAGER_LEFT = 6;   /* the first six cards of a render load eagerly, the rest 
 /* Main 21:30 17/12: the 20px placeholder cost 139 extra requests on a phone line. It is worth a
    request only where the reader is looking: the first twelve cards of a render carry it, the
    rest keep the plain grey they had. */
-let LQIP_LEFT = 12;
+let LQIP_LEFT = 2;   /* Main 05:55 19/12: a 20px preview is still a request. Six eager pictures plus
+                        two previews is the first screen; the rest hold their grey until they are
+                        within 300px, then load the real one. */
 function cardsHTML(vis){
   EAGER_LEFT = 6;
   LQIP_LEFT = 12;
