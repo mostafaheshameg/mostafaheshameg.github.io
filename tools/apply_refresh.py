@@ -90,6 +90,16 @@ def merge(rows):
         u = patch.get(r.get('id'))
         if not u:
             continue
+        # Main 12:19 19/12: the data line sends a product the shop has run out of as
+        # {id, s, av:0, oos:true} — no price, no picture, no title. It is a deliberate shape, not a
+        # half-written row: mark the row unavailable and leave everything it already knows intact,
+        # so the page can still say what the product was and what it last cost.
+        if u.get('oos') or u.get('av') in (0, False):
+            if r.get('av') != 0 or not r.get('oos'):
+                r['av'] = 0
+                r['oos'] = 1
+                n += 1
+            continue
         # an older round must never overwrite a fresher read: the files are applied oldest
         # first, and a row already verified later than this file keeps what it has
         cur, new = _ts(r.get('last_verified') or r.get('v')), _ts(u.get('last_verified'))
@@ -215,7 +225,9 @@ for _f in glob.glob(os.path.join(CH, 'c-*.json.br')) + glob.glob(os.path.join(CH
     _m = os.path.basename(_f).split('-')
     if len(_m) > 2:
         CATS.add(_m[1])
-new_ids = [i for i in patch if i not in found_ids]
+# Main 12:19 19/12: an out-of-stock row names a product we already hold; one whose id is not in
+# the catalogue is not a new product and must not be created as a half-empty one
+new_ids = [i for i in patch if i not in found_ids and not (patch[i].get('oos') or patch[i].get('av') in (0, False))]
 adds, thin = [], []
 for pid in new_ids:
     r = patch[pid]

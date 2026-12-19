@@ -22,6 +22,11 @@ if (!files.length) fail('no shards found in ' + CH);
    product page can still say it is gone; the index leaves it out, so the two counts only line up
    once those rows are taken off the shard side too. Counted, printed, never hidden. */
 let rows = 0, bytes = 0, uncompressed = 0, gone = 0;
+/* Main 12:14 19/12: the data line reports unavailable products at the shops while the catalogue
+   holds none — 972 Carrefour rows and not one marked. Either the line drops them before they
+   reach us (fine: the reader never sees them) or the flag never lands (not fine: the page says
+   «متوفر» on something that is gone). Counted on every publish so the answer stays visible. */
+const goneBy = new Map();
 for (const f of files) {
   const p = path.join(CH, f);
   const buf = fs.readFileSync(p);
@@ -40,7 +45,14 @@ for (const f of files) {
   /* a shard whose compressed size is within 2% of its text is plain JSON wearing a .br name */
   if (buf.length > txt.length * 0.98) { uncompressed++; console.log(`  plain? ${f} ${buf.length}B vs ${txt.length}B text`); }
   rows += arr.length;
-  for (const r of arr) if (r && (r.av === 0 || r.av === false)) gone++;
+  for (const r of arr) {
+    if (!r) continue;
+    if (r.av === 0 || r.av === false) {
+      gone++;
+      const st = String(r.s || '?');
+      goneBy.set(st, (goneBy.get(st) || 0) + 1);
+    }
+  }
 }
 /* Main 08:30 19/12: print the smallest shard and its size every run — a shard that is small for
    no reason should be visible in the log before it becomes a failure. */
@@ -59,4 +71,9 @@ const live = rows - gone;
 console.log(`shards ${files.length} · rows ${rows} (${gone} withdrawn) · ${(bytes / 1048576).toFixed(1)} MB packed · manifest chunkRows ${expected} · indexed ${man.total}`);
 if (expected !== null && rows !== expected) fail(`shard rows ${rows} ≠ manifest chunkRows ${expected} (${rows - expected})`);
 if (expected !== null && typeof man.total === 'number' && man.total !== live) fail(`index rows ${man.total} ≠ chunkRows ${expected} − ${gone} withdrawn = ${live} (${man.total - live})`);
+{
+  const top = [...goneBy.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (gone) console.log(`  out of stock: ${gone} row(s) · ${top.map(([k, n]) => k + ' ' + n).join(' · ')}`);
+  else console.log('  out of stock: 0 rows — no row in the catalogue is marked unavailable (check the writer before trusting an availability number)');
+}
 console.log('gate_shards OK');
