@@ -5603,7 +5603,7 @@ afterFirstScreen(() => { loadJumiaDeals(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/46f3b841cb77c251f7a1f2179224fbd139361320/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/8b76da997279d55214cf7f1d3da1e853b68dc539/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */

@@ -136,6 +136,11 @@ function isAdult(r){
 const catIds=man.cats.map(c=>c.id);
 const stores=Object.keys(man.counts.storeDiscShards);
 const deals=[];
+/* Main 12:53 19/12: the store-profile votes below used to count the section THIS build had
+   already changed, so each round voted on the previous round's answer and ~600 rows moved
+   between sections every build with no data change (fashion 183,989 <-> 184,585). The vote now
+   reads the section the shards carried, taken once, before any pass touches a row. */
+const SHARD_C=new Map();
 /* the flattened title: diacritics, punctuation, dash shapes, Arabic digits and spacing are what
    a shop varies by accident. Computed here once per row so the browser never has to. */
 function normKeyJs(v){
@@ -314,6 +319,7 @@ const STRONG=[
    under كتب stays there; the shop's other rows are still classified by content. */
 const APPL=/(\u063a\u0633\u0627\u0644\u0629|\u063a\u0633\u0627\u0644\u0647|\u062b\u0644\u0627\u062c\u0629|\u062b\u0644\u0627\u062c\u0647|\u062f\u064a\u0628 \u0641\u0631\u064a\u0632\u0631|\u0628\u0648\u062a\u0627\u062c\u0627\u0632|\u062a\u0643\u064a\u064a\u0641|\u0633\u062e\u0627\u0646|\u0645\u064a\u0643\u0631\u0648\u0648\u064a\u0641|\u0645\u064a\u0643\u0631\u0648\u064a\u0641|\u0641\u0631\u0646 \u0643\u0647\u0631\u0628\u0627\u0626\u064a|\u0634\u0641\u0627\u0637|washing machine|refrigerator|dishwasher|air conditioner|microwave|water heater|freezer|air\s*fryer|\u0642\u0644\u0627\u064a[\u0629\u0647]\s*\u0647\u0648\u0627\u0626\u064a|\u0642\u0644\u0627\u064a\u0647\s*\u0647\u0648\u0627\u0626\u064a\u0647)/i;
 const BOOKSHOPS=new Set(['albals','egyboo','bookbu','egbook','bookha','biblio','shorouk','booksp']);
+for(const d of deals) SHARD_C.set(String(d.id), String(d.c||''));
 (function contentFirst(){
   let moved=0; const byCat={};
   for(const d of deals){
@@ -353,7 +359,7 @@ const ADULT_SIG=/(رجالي|رجالى|نسائي|نسائى|حريمي|حري�
   const prof=new Map();
   for(const d of deals){ const s=String(d.s||''); let o=prof.get(s);
     if(!o){o={total:0,kids:0,cat:Object.create(null)};prof.set(s,o);} o.total++;
-    const c=String(d.c||''); o.cat[c]=(o.cat[c]||0)+1; if(c==='kids')o.kids++; }
+    const c=SHARD_C.get(String(d.id))||''; o.cat[c]=(o.cat[c]||0)+1; if(c==='kids')o.kids++; }
   let kept=0,moved=0,allKidsStores=0;
   for(const d of deals){
     if(String(d.c||'')!=='kids')continue;
@@ -383,7 +389,7 @@ const SPORT_SIG=/(رياض|جيم|مكمل|كرياتين|creatine|بروتين|
   const prof=new Map();
   for(const d of deals){const s=String(d.s||'');let o=prof.get(s);
     if(!o){o={total:0,sports:0,cat:Object.create(null)};prof.set(s,o);} o.total++;
-    const c=String(d.c||''); o.cat[c]=(o.cat[c]||0)+1; if(c==='sports')o.sports++; }
+    const c=SHARD_C.get(String(d.id))||''; o.cat[c]=(o.cat[c]||0)+1; if(c==='sports')o.sports++; }
   let kept=0,moved=0;
   for(const d of deals){
     if(String(d.c||'')!=='sports')continue;

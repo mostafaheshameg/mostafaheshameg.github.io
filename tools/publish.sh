@@ -30,6 +30,11 @@ node tools/build_search.js --write
 step build_search
 # the index files its own section for 889 rows from the same rules the chunks carry: the round
 # reconciles them here, right after the index is built, or the publish refuses later on
+# Main 12:44 19/12: (ج) is the fix — one derivation shared by build_search and unify_cats — and it
+# is not done yet. Check-only mode was tried first and the publish refused at the later gate:
+# 889 rows carry a different section in the chunks than in rows.bin, because the two rules really
+# are different. Until the shared module lands, unify_cats keeps writing the engine's answer back
+# so the tree can ship; recount_cats then makes the published numbers describe the shipped tree.
 python3 tools/unify_cats.py --apply > /tmp/unify.log 2>&1 || { cat /tmp/unify.log; echo "REFUSED — unify_cats failed"; exit 1; }
 grep -q "MATCH True" /tmp/unify.log || { cat /tmp/unify.log; echo "REFUSED — chunks and rows.bin disagree on a section"; exit 1; }
 step unify_cats
@@ -122,6 +127,11 @@ step gen_sizes
 # the round: 497151 shards against 497150 in the manifest).
 python3 tools/recount_chunkrows.py
 step recount_chunkrows
+# Main 12:33 19/12: the section numbers flipped between two states every other build — ~835
+# products moving back and forth while the total stood still — because build_search stamped them
+# from the index before unify_cats moved the rows. Counted from the shards, last.
+python3 tools/recount_cats.py
+step recount_cats
 # Main 11:53 19/12: generators that run after the first normalise pass write the old shape again
 # (stores-top.json shipped 8 of them). Normalise once more, last, then refuse anything left.
 python3 tools/normalize_dates.py
