@@ -2648,6 +2648,13 @@ function storeName(id){
 function paintStoreChip(){
   const el = document.getElementById('storechip'); if (!el) return;
   const on = activeStore !== 'all';
+  /* Main 08:52 19/12: an old store link («kenzae», «hyperone-0») names a shop id the catalogue
+     no longer uses; the alias map turns it into the current id. Resolve it here, at the one
+     place every store view passes through, so the link lands on the shop and not on nothing. */
+  try {
+    const al = (window.STORE_ALIAS || STORE_ALIAS || {});
+    if (activeStore !== 'all' && al && al[activeStore]) activeStore = al[activeStore];
+  } catch (e) {}
   el.hidden = !on;
   if (!on) return;
   const sub = document.getElementById('storechipsub');
@@ -5476,7 +5483,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/4f36d3e140/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/8b1ccc27dad366d9606b222491634f750fed7db9/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -5536,6 +5543,22 @@ function loadCatalogue(){
     try { window.__LQND = (nd && nd.n) ? { n: nd.n, d: nd.d, ids: nd.ids || [] } : null; } catch (e) {}
     STORE_ALIAS = aliasMap || Object.create(null);
     try { window.STORE_ALIAS = STORE_ALIAS; } catch (e) {}
+    /* Main 08:39 19/12: the map lands after storeFromUrl already read the URL, so an old link
+       («#/s/kenzae» → «kanzae») stayed on a shop id with no rows and drew an empty screen.
+       The map is here now: resolve the store in the URL again and, if it changed, show it. */
+    try {
+      const before = activeStore;
+      const again = storeFromUrl();
+      /* Main 08:58 19/12: the alias target is a shop the catalogue HAS rows for but the registry
+         (DATA.stores, built from the manifest) does not name — «kanzae» has 23 rows and no entry,
+         so requiring the registry kept the old id and the link stayed empty. The map is the
+         authority here: if it renames the id, use the new one. */
+      if (again && again !== before) {
+        activeStore = again;
+        try { paintStores(); paintStoreChip(); } catch (e) {}
+        renderAll();
+      }
+    } catch (e) { console.error('laqta: store alias after catalogue', e); }
     /* the catalogue is here: the waiting strips may take their place */
     try { document.documentElement.classList.remove('lq-boot'); document.body.classList.remove('lq-boot'); } catch (e) {}
     try { window.__LQAPPREADY = 1; } catch (e) {}

@@ -18,6 +18,16 @@ if [ "$CUR" != "$STAMP" ]; then
   echo "ABORT: the tree changed after the stamp ($STAMP -> $CUR) — publish again"
   exit 1
 fi
+# Main 07:57 19/12: GitHub refuses a push that carries a file over 100 MB, and it refuses it at
+# the end — after the whole round has been built and stamped. A generated artefact that ran away
+# (new-cards.json at 128 MB) cost a full cycle and a rejected data push. Look at the tree that
+# will be pushed, before anything is pushed.
+BIG=$(git ls-tree -r --long "$STAMP" | awk '$4 > 104857600 {print $4, $5}' | head -5)
+if [ -n "$BIG" ]; then
+  echo "ABORT: a file in this tree is over 100 MB — GitHub will refuse the push:"
+  echo "$BIG"
+  exit 1
+fi
 TAG=$(grep -o '2026[0-9]\{4\}e[0-9]\{4\}' apps/laqta/index.html | head -1)
 PAT=$(cat /tmp/pat.txt)
 REMOTE="https://x-access-token:$PAT@github.com/mostafaheshameg/mostafaheshameg.github.io.git"

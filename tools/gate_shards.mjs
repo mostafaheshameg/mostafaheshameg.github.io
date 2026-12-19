@@ -26,6 +26,10 @@ for (const f of files) {
   const p = path.join(CH, f);
   const buf = fs.readFileSync(p);
   bytes += buf.length;
+  /* Main 08:16 19/12: a shard was written as 0 bytes mid-round and every reader after it died
+     on «brotli: decoder failed» — three steps later, in mkog.py, with no name in the message.
+     A shard with no bytes, or too few to hold even one row, is a broken file: say which one. */
+  if (buf.length < 64) fail(`${f}: ${buf.length} bytes — an empty or truncated shard (a writer was cut off mid-write)`);
   let txt;
   try { txt = zlib.brotliDecompressSync(buf).toString('utf8'); }
   catch (e) { fail(`${f}: not a brotli stream (${buf.length} bytes) — ${e.message}`); }
@@ -38,10 +42,21 @@ for (const f of files) {
   rows += arr.length;
   for (const r of arr) if (r && (r.av === 0 || r.av === false)) gone++;
 }
+/* Main 08:30 19/12: print the smallest shard and its size every run — a shard that is small for
+   no reason should be visible in the log before it becomes a failure. */
+const smallest = files.map(f => [f, fs.statSync(path.join(CH, f)).size]).sort((a, b) => a[1] - b[1])[0];
+if (smallest) console.log(`  smallest shard ${smallest[0]} ${smallest[1]} bytes`);
 const stray = fs.readdirSync(CH).filter(f => /^c-.*\.json$/.test(f));
 if (stray.length) fail('uncompressed shard files present: ' + stray.slice(0, 3).join(', '));
 if (uncompressed) fail(`${uncompressed} shard(s) look uncompressed`);
+/* Main 08:16 19/12: the shards ARE the catalogue and the index is what a reader can reach, so
+   the two are checked against the numbers that describe each one:
+     shards  = counts.chunkRows           (every row in the catalogue)
+     index   = counts.chunkRows - withdrawn  (a withdrawn row has no slot)
+   Subtracting the withdrawn rows from the shard side and comparing that to chunkRows was wrong:
+   it failed a healthy tree by exactly the number of withdrawn rows. */
 const live = rows - gone;
 console.log(`shards ${files.length} · rows ${rows} (${gone} withdrawn) · ${(bytes / 1048576).toFixed(1)} MB packed · manifest chunkRows ${expected} · indexed ${man.total}`);
-if (expected !== null && live !== expected) fail(`shard rows ${live} (${rows} minus ${gone} withdrawn) ≠ manifest chunkRows ${expected} (${live - expected})`);
+if (expected !== null && rows !== expected) fail(`shard rows ${rows} ≠ manifest chunkRows ${expected} (${rows - expected})`);
+if (expected !== null && typeof man.total === 'number' && man.total !== live) fail(`index rows ${man.total} ≠ chunkRows ${expected} − ${gone} withdrawn = ${live} (${man.total - live})`);
 console.log('gate_shards OK');

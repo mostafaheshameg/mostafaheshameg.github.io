@@ -92,6 +92,7 @@ try{
        on a CDN policy instead of on our data. raw.githubusercontent serves the pinned commit. */
     const raw=pin.replace('https://cdn.jsdelivr.net/gh/','https://raw.githubusercontent.com/').replace('@','/');
     let rem='none';try{const r=await fetch(raw+f);if(r.ok)rem=crypto.createHash('md5').update(Buffer.from(await r.arrayBuffer())).digest('hex');}catch(e){}
+    if(loc!==rem) console.log('  diff '+f+' local='+loc+' pin='+rem+' pinUrl='+raw+f);
     ok(loc===rem,'same data version on pin and own copy: '+f);}
  }
  if(FAILS.length){console.log('GATE_FAIL failed: '+FAILS.length);process.exitCode=1;}else{console.log('gate_fail OK');}

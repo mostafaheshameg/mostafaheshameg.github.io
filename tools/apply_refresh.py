@@ -15,6 +15,22 @@ import brotli
 
 CH = 'apps/laqta/chunks'
 DSC = 'apps/laqta/dsc'
+
+def _write_shard(path, blob):
+    """Write a shard so a cut-off process can never leave an empty one behind.
+
+    Main 08:16 19/12: c-home-49.json.br came out 0 bytes during a round — the file was opened
+    'wb' (which truncates first) and the process died before the bytes landed, so the tree held
+    an empty shard and every reader after it failed with «brotli: decoder failed». Write beside
+    it and rename: a reader sees the old file or the new one, never half of one.
+    """
+    tmp = path + '.tmp'
+    with open(tmp, 'wb') as fh:
+        fh.write(blob)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
 DRY = '--dry-run' in sys.argv
 files = [a for a in sys.argv[1:] if not a.startswith('--')]
 if not files:
@@ -127,7 +143,13 @@ def merge(rows):
         if u.get('cat_path'):
             r['cat_path'] = u['cat_path']
         if u.get('last_verified'):
-            r['v'] = u['last_verified']
+            # Main 07:56 19/12: `v` is the moment the pipeline FIRST saw the product, and the
+            # «جديد النهاردة» chip counts rows whose `v` is today. Overwriting it on every price
+            # re-check made every verified row «new»: a 361,470-row round turned the chip into
+            # 362,059 cards and a 128 MB new-cards.json, which GitHub refuses (>100 MB). A
+            # re-check moves `last_verified` only; `v` is written once, when the row is new.
+            if not r.get('v'):
+                r['v'] = u['last_verified']
             r['last_verified'] = u['last_verified']
         # Main 15:06 18/12: the pipeline now records who sells the row, read from the same page it
         # reads the price from. Kept on the row as `sl` so «مين بيبيع؟» can answer from the
@@ -162,7 +184,7 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json')) + glob.glob(os.path.join
             if not DRY:
                 blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
                 if packed:
-                    open(f, 'wb').write(brotli.compress(blob, quality=9, lgwin=24))
+                    _write_shard(f, brotli.compress(blob, quality=9, lgwin=24))
                 else:
                     open(f, 'w', encoding='utf-8').write(blob.decode('utf-8'))
     for r in rows:
@@ -177,7 +199,7 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json')) + glob.glob(os.path.join
         if not DRY:
             blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
             if packed:
-                open(f, 'wb').write(brotli.compress(blob, quality=9, lgwin=24))
+                _write_shard(f, brotli.compress(blob, quality=9, lgwin=24))
             else:
                 open(f, 'w', encoding='utf-8').write(blob.decode('utf-8'))
     print('  %s rows %d changed %d' % (os.path.basename(f), hit, n))
@@ -227,7 +249,7 @@ for cat, rows_new in by_cat.items():
     existing.extend(rows_new)
     if not DRY:
         blob = json.dumps(existing, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-        open(f, 'wb').write(brotli.compress(blob, quality=9, lgwin=24))
+        _write_shard(f, brotli.compress(blob, quality=9, lgwin=24))
     print('  added %d to %s' % (len(rows_new), os.path.basename(f)))
     files_changed += 1
 
@@ -242,8 +264,7 @@ for f in sorted(glob.glob(os.path.join(DSC, '*.json.br'))):
             dsc_changed += 1
             if not DRY:
                 blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-                with open(f, 'wb') as fh:
-                    fh.write(brotli.compress(blob, quality=9, lgwin=24))
+                _write_shard(f, brotli.compress(blob, quality=9, lgwin=24))
     for r in rows:
         if isinstance(r, dict) and r.get('id'):
             found_ids.add(r['id'])
@@ -255,8 +276,7 @@ for f in sorted(glob.glob(os.path.join(DSC, '*.json.br'))):
         dsc_changed += 1
         if not DRY:
             blob = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-            with open(f, 'wb') as fh:
-                fh.write(brotli.compress(blob, quality=9, lgwin=24))
+            _write_shard(f, brotli.compress(blob, quality=9, lgwin=24))
 print('chunks files changed', files_changed, '· dsc shards changed', dsc_changed)
 
 def _report_holds():
