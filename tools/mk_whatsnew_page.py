@@ -21,10 +21,17 @@ def day_ar(iso):
     except Exception:
         return str(iso or '')
 
+# the page is read by the user: a commit line about commission links must never surface here
+def neutral(txt):
+    t = str(txt or '')
+    for a, b in (('لينك عمولة', 'لينك شراء'), ('عمولة', 'شراء'), ('العمولة', 'الشراء')):
+        t = t.replace(a, b)
+    return t
+
 rows = []
 for it in items:
-    t = html.escape(str(it.get('t', '')))
-    s = html.escape(str(it.get('s', '') or ''))
+    t = html.escape(neutral(it.get('t', '')))
+    s = html.escape(neutral(it.get('s', '') or ''))
     day = html.escape(day_ar(it.get('d', '')))
     rows.append('<li><span class="n">%d</span><div style="flex:1"><b>%s</b>%s</div><i>%s</i></li>' % (
         int(it.get('n') or 0), t, ('<p>%s</p>' % s) if s else '', day))

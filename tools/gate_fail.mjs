@@ -96,4 +96,10 @@ try{
     ok(loc===rem,'same data version on pin and own copy: '+f);}
  }
  if(FAILS.length){console.log('GATE_FAIL failed: '+FAILS.length);process.exitCode=1;}else{console.log('gate_fail OK');}
-}catch(e){console.log('ERR',e.message);process.exitCode=1;}finally{try{server.kill('SIGKILL');}catch(e){} try{ws&&ws.close();}catch(e){} try{chrome.kill('SIGKILL');}catch(e){}}
+}catch(e){console.log('ERR',e.message);process.exitCode=1;}finally{try{server.kill('SIGKILL');}catch(e){} try{ws&&ws.close();}catch(e){} try{chrome.kill('SIGKILL');}catch(e){}
+  /* Main 10:47 19/12: the run printed «gate_fail OK» and then the 120 s watchdog fired before the
+     event loop drained, so ship.sh read exit 2 and refused a tree that had passed. The verdict is
+     final once it is printed: clear the watchdog and exit on it. */
+  clearTimeout(WD);
+  process.exit(FAILS.length?1:0);
+}

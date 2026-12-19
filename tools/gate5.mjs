@@ -163,6 +163,25 @@ try {
   if (p.open && p.price) ok('المنتج: «' + p.title + '» · ' + p.price); else bad('المنتج: ' + JSON.stringify(p));
   if (!errText().length) ok('المنتج: صفر إيرور'); else bad('المنتج: ' + JSON.stringify(errText()));
 
+  /* 7 — the commission counter. Main 11:06 19/12: this number measures real reach, not intent —
+     a boost that only changes what is labelled must not move it. Today it is 0 of 40: the
+     commission sits on 142 Jumia SKUs, 29 of them discounted, and none of those reach the top 40
+     on their own merit. The shelf is the honest way in, so it is counted separately. */
+  await go('?cb=' + Date.now(), 10000);
+  const aff = await ev(`(()=>{const cs=[...document.querySelectorAll('#grid .card[data-id]')].slice(0,40);
+    const n=cs.filter(c=>c.getAttribute('data-aff')==='1').length;
+    const sh=document.getElementById('jumiashelf');
+    return {n:n, of:cs.length, shelf:(sh && !sh.hidden) ? sh.querySelectorAll('.card[data-id]').length : 0};})()`);
+  console.log('COUNT أول ٤٠ كارت فيهم عمولة: ' + aff.n + '/' + aff.of + ' · رف جوميا: ' + aff.shelf + ' عرض');
+  if (aff.shelf >= 1) ok('رف «عروض جوميا» ظاهر بـ' + aff.shelf + ' عرض'); else bad('رف «عروض جوميا» فاضي أو مخفي');
+  /* Main 11:12 19/12: the reader must never see how the app earns — the word never appears in
+     any page a visitor can open. This is a rule, so it is a check, not a habit. */
+  const word = await ev(`(()=>/عمولة/.test(document.body.innerText||''))()`);
+  if (!word) ok('الصفحة الرئيسية: مفيش «عمولة»'); else bad('الصفحة الرئيسية فيها كلمة «عمولة»');
+  await go('whatsnew.html', 4000);
+  const word2 = await ev(`(()=>/عمولة/.test(document.body.innerText||''))()`);
+  if (!word2) ok('صفحة الجديد: مفيش «عمولة»'); else bad('صفحة الجديد فيها كلمة «عمولة»');
+
   /* 5 — the shards */
   const sh = spawnSync('node', ['tools/gate_shards.mjs'], { cwd: ROOT, encoding: 'utf8' });
   if (sh.status === 0) ok('gate_shards: ' + (sh.stdout.trim().split('\n').pop() || 'green'));

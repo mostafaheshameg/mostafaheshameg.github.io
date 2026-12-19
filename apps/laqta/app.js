@@ -2483,9 +2483,15 @@ function shareSection(){
   const n = (DATA.catCounts && DATA.catCounts[activeCat]) || 0;
   shareLink(u, nm + ' — لقطة', 'عروض ' + nm + ' على لقطة' + (n ? ' · ' + money(n) + ' عرض' : ''));
 }
-function cardHTML(it){
+function cardHTML(it, opt){
+  opt = opt || {};
   const off = dealOff(it);
-  return '<div class="card" role="button" tabindex="0" data-id="' + it.id + '">' +
+  /* Main 11:06 19/12: data-aff marks the card whose buy button carries our commission link, so
+     the publish gate can count how many of the first forty actually earn — the number that was
+     0/40 before this. It is a marker, not a ranking: nothing here changes the order. */
+  const affM = /(\d{6,})(?:\.html)?(?:[?#].*)?$/.exec(String(it.u || ''));
+  const affMark = (String(it.s || '') === 'jumia' && affM && AFF[affM[1]]) ? ' data-aff="1"' : '';
+  return '<div class="card" role="button" tabindex="0" data-id="' + it.id + '"' + affMark + '>' +
     '<div class="thumb' + (it.img ? '' : ' noimg') + '" data-sn="' + (it.sn || '') + '">' +
       /* the heart sits on the picture, not inside the sheet: saving an offer used to mean opening
          it first, and the entry in the nav pointed at «#» */
@@ -2508,6 +2514,9 @@ function cardHTML(it){
         '<div class="price">' + money(it.p) + '<small>ج.م</small></div>' +
         (it.nv ? '<span class="nvtag">سعر معلن</span>' : '') +
         (off && !hideBadge ? '<div class="old">' + money(it.o) + '<small>ج.م</small></div>' : '') +
+        /* Main 11:12 19/12: on the «عروض جوميا» shelf the reader sees what they keep in money, not
+           only a percentage: «توفير ١٬٢٠٠ ج.م» beside the old price. */
+        (opt.shelf && off ? '<div class="saveline">توفير ' + money(it.o - it.p) + ' ج.م</div>' : '') +
       '</div>' +
       promoLine(it) +
       moveLine(it) +
@@ -2665,6 +2674,12 @@ let accShown = 12;
    different from what is already on the screen. */
 let accKey = '';
 function paintAccSec(){
+  /* the commission shelf follows the same rule as the accessory shelf: home only, and only once
+     it has something to show */
+  try {
+    const js = document.getElementById('jumiashelf');
+    if (js && js.dataset.ready === '1') js.hidden = !!query;
+  } catch (e) {}
   const sec = document.getElementById('accsec'), sg = document.getElementById('accgrid');
   if (!sec || !sg) return;
   /* Main 07:19 19/12: the accessory shelf is a home-screen shelf. During a search it entered the
@@ -5224,9 +5239,32 @@ try {
 let storeTopAsked = 0;
 /* ---- first-paint priority: the search index goes first, the home extras queue behind ---- */
 let searchFirstDone = false, homeExtrasStarted = false;
+/* Main 11:06 19/12: the commission sits on 142 Jumia SKUs and only 29 of them are discounted, so
+   none of them reached the first screen: the default order rewards a big discount and these run
+   16-69%. This shelf shows those 29 under their own name. It is a labelled shelf, not a claim
+   about the biggest saving, and it never shows an undiscounted row — the name says «عروض». */
+function loadJumiaDeals(){
+  if (window.__lqJumiaBusy) return;
+  window.__lqJumiaBusy = 1;
+  fetch(catV('jumia-deals.json'), {cache: 'default'})
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      const items = (d && d.items) || [];
+      const sec = document.getElementById('jumiashelf');
+      const grid = document.getElementById('jumiagrid');
+      if (!sec || !grid) return;
+      if (!items.length) { sec.hidden = true; return; }
+      grid.innerHTML = items.map(x => cardHTML(x, { shelf: true })).join('');
+      const note = document.getElementById('jumianote');
+      if (note) note.textContent = ar(items.length) + ' عرض · مرتبة بالمبلغ الموفَّر';
+      sec.dataset.ready = '1';
+      sec.hidden = !!query;
+    })
+    .catch(() => {});
+}
 function startHomeExtras(){
   if (homeExtrasStarted) return; homeExtrasStarted = true;
-  loadPromo(); loadStoreTop(); loadLow();
+  loadPromo(); loadStoreTop(); loadLow(); loadJumiaDeals();
 }
 function deferHomeExtras(){
   let n = 0;
@@ -5555,6 +5593,9 @@ afterFirstScreen(() => { deferHomeExtras(); });
 /* the store offers sit in the first screen: fetch them at first paint instead of waiting for
    the search index to finish (203 KB is not a reason to leave the home page without them) */
 afterFirstScreen(() => { loadStoreTop(); });
+/* the commission shelf is 11 KB and belongs to the first screen, not to the extras that wait for a
+   search to finish: loaded with the store strip, so a reader sees it without typing anything */
+afterFirstScreen(() => { loadJumiaDeals(); });
 }
 
 /* ---- real catalogue: manifest + feed ---- */
@@ -5562,7 +5603,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/cd398addeb138b1efbff28cc653bd17bd3f79ae6/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/5d9b981e9f095393d51748681904927b54f353da/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
