@@ -34,7 +34,17 @@ for f in sorted(glob.glob(base+'/chunks/c-*.json.br')):
         total+=1
         c2=id2cat.get(r.get('id'))
         if c2 is None: nomap+=1; continue
+        # Main 14:30 19/12: EVERY row gets `c0` on the first pass, not only the rows that change.
+        # A rule cascade that starts from the previous round's answer for most rows is not a fixed
+        # point: أطفال kept 14,146 rows in one round and 13,279 in the next with the same data.
+        # Freezing every row's starting section is what makes the chain reproducible.
+        if not r.get('c0'): r['c0']=r.get('c'); dirty=True
         if c2!=r.get('c'):
+            # Main 14:30 19/12: the value being replaced is the SOURCE's own section on the first
+            # pass; keep it as `c0` so build_search starts every later round from the same place
+            # instead of from last round's answer. That feedback loop is what moved 3,716 rows
+            # between أطفال and أخرى with no data change.
+            if not r.get('c0'): r['c0']=r.get('c')
             moves[(r.get('c'),c2)]+=1; changed+=1; r['c']=c2; dirty=True
     if APPLY and dirty:
         buf=brotli.compress(json.dumps(rows,ensure_ascii=False,separators=(',',':')).encode(),quality=9)

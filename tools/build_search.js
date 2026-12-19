@@ -319,6 +319,12 @@ const STRONG=[
    under كتب stays there; the shop's other rows are still classified by content. */
 const APPL=/(\u063a\u0633\u0627\u0644\u0629|\u063a\u0633\u0627\u0644\u0647|\u062b\u0644\u0627\u062c\u0629|\u062b\u0644\u0627\u062c\u0647|\u062f\u064a\u0628 \u0641\u0631\u064a\u0632\u0631|\u0628\u0648\u062a\u0627\u062c\u0627\u0632|\u062a\u0643\u064a\u064a\u0641|\u0633\u062e\u0627\u0646|\u0645\u064a\u0643\u0631\u0648\u0648\u064a\u0641|\u0645\u064a\u0643\u0631\u0648\u064a\u0641|\u0641\u0631\u0646 \u0643\u0647\u0631\u0628\u0627\u0626\u064a|\u0634\u0641\u0627\u0637|washing machine|refrigerator|dishwasher|air conditioner|microwave|water heater|freezer|air\s*fryer|\u0642\u0644\u0627\u064a[\u0629\u0647]\s*\u0647\u0648\u0627\u0626\u064a|\u0642\u0644\u0627\u064a\u0647\s*\u0647\u0648\u0627\u0626\u064a\u0647)/i;
 const BOOKSHOPS=new Set(['albals','egyboo','bookbu','egbook','bookha','biblio','shorouk','booksp']);
+/* Main 14:30 19/12: every rule below starts from the row's section as the SOURCE said it, never
+   from the answer this build wrote last round. `c0` is that frozen source answer: unify_cats
+   records it the first time it overwrites `c`, and from then on every round starts from the same
+   place, so the numbers are a fixed point instead of a two-cycle. A row with no `c0` yet (first
+   round after this change) starts from its current `c`, which freezes at that value. */
+for(const d of deals){ if(d.c0) d.c = String(d.c0); }
 for(const d of deals) SHARD_C.set(String(d.id), String(d.c||''));
 /* Main 13:12 19/12: the store-profile votes must be a pure function of the titles. A section
    read from the row is the previous build's answer, so the vote counted its own output and the

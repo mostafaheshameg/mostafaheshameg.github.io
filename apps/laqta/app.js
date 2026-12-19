@@ -4485,8 +4485,25 @@ function paintPayCard(it){
   if (POLICIES) { paint(); return; }
   loadPolicies(paint);
 }
+/* Main 14:32 19/12: a product sheet has one source. Every open — home, shelf, search, «الأرخص», a
+   cold `?p=` link — resolves the card record by id and draws it through the same toCard and the
+   same updDate. Three builders meant three answers: the sheet showed a date from the home grid,
+   nothing from a search result, nothing from a cold link. LQ.deal stays for the search grid (the
+   short card, which shows no date anyway) and never opens a sheet. The cost is one request when
+   the record is not already in hand, which is cheaper than a price with no date on it. */
 function openProduct(id){
-  const it = itemById(id);
+  const it0 = itemById(id);
+  if (it0 && (it0.lv || it0.upd || it0.v)) { openProductWith(id, it0); return; }
+  lqColdCard(id).then(function (card) {
+    if (card) openProductWith(id, card);
+    else if (it0) openProductWith(id, it0);
+    else noteLine('المنتج ده مش متاح دلوقتي — جرّب تحدّث الصفحة');
+  }).catch(function () {
+    if (it0) openProductWith(id, it0);
+    else noteLine('المنتج ده مش متاح دلوقتي — جرّب تحدّث الصفحة');
+  });
+}
+function openProductWith(id, it){
   if (!it) { noteLine('المنتج ده مش متاح دلوقتي — جرّب تحدّث الصفحة'); return; }
   /* Main 01:05 18/12: the sheet is drawn inside the page and the URL never moved, so the phone's
      back button left the app instead of closing the product — a reader who opened a product from
@@ -5669,7 +5686,7 @@ afterFirstScreen(() => { loadJumiaDeals(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/458d341b82816fbd59a50bcf99c991106d1ee62d/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/0f42a962f0457c34505de5cc9fd79683e3ea6fa1/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
