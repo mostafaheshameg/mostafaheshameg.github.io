@@ -2898,8 +2898,13 @@ function lqColdCard(id){
             /* the card page is only trusted for the id that was asked for: a record that answers a
                different id would put another product's link on this card */
             if (!rec || !rec.id || rec.id !== id) return null;
+            /* Main 14:17 19/12: a shared `?p=` link is the surface the reader meets first, and it
+               showed a price with no «آخر تحقق» and no seller while the same product opened from a
+               card showed both: this path rebuilt the card from the card page and dropped `v` and
+               `sl`. The card page carries them now, so they ride along. */
             return toCard({ id: rec.id, t: rec.t || '', p: price / 100, o: rec.o || null,
-                            img: rec.m || '', s: nm,
+                            img: rec.m || '', s: nm, v: rec.v || '',
+                            sl: rec.sl || '', sls: rec.sls || '',
                             u: rec.u ? 'https://' + (rec.h || host) + rec.u : '' });
           });
         });
@@ -5664,7 +5669,7 @@ afterFirstScreen(() => { loadJumiaDeals(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/d19f9d73a6165c27e11aa4caa2cabd056b3fa709/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/458d341b82816fbd59a50bcf99c991106d1ee62d/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
