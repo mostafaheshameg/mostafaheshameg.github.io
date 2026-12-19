@@ -62,9 +62,12 @@ def main():
             continue
         if not r.get('img'):
             continue
+        # Main 13:17 19/12: an offer with no age is a price the reader cannot judge — the row's
+        # own verification date rides along (upd when the pipeline sends it, last_verified now).
+        upd = r.get('upd') or r.get('last_verified') or ''
         items.append({'id': r.get('id'), 't': r.get('t'), 'p': p, 'o': o, 'pct': pct,
                       'img': r.get('img'), 's': 'jumia', 'sn': r.get('sn') or 'جوميا',
-                      'u': r.get('u'), 'save': round(o - p)})
+                      'u': r.get('u'), 'save': round(o - p), 'upd': upd})
 
     # Main 11:12 19/12: ordered by the money kept, not the percentage — a 20,000 EGP saving is a
     # better offer than 100 EGP off, whatever the percentage says.

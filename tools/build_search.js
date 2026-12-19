@@ -320,6 +320,16 @@ const STRONG=[
 const APPL=/(\u063a\u0633\u0627\u0644\u0629|\u063a\u0633\u0627\u0644\u0647|\u062b\u0644\u0627\u062c\u0629|\u062b\u0644\u0627\u062c\u0647|\u062f\u064a\u0628 \u0641\u0631\u064a\u0632\u0631|\u0628\u0648\u062a\u0627\u062c\u0627\u0632|\u062a\u0643\u064a\u064a\u0641|\u0633\u062e\u0627\u0646|\u0645\u064a\u0643\u0631\u0648\u0648\u064a\u0641|\u0645\u064a\u0643\u0631\u0648\u064a\u0641|\u0641\u0631\u0646 \u0643\u0647\u0631\u0628\u0627\u0626\u064a|\u0634\u0641\u0627\u0637|washing machine|refrigerator|dishwasher|air conditioner|microwave|water heater|freezer|air\s*fryer|\u0642\u0644\u0627\u064a[\u0629\u0647]\s*\u0647\u0648\u0627\u0626\u064a|\u0642\u0644\u0627\u064a\u0647\s*\u0647\u0648\u0627\u0626\u064a\u0647)/i;
 const BOOKSHOPS=new Set(['albals','egyboo','bookbu','egbook','bookha','biblio','shorouk','booksp']);
 for(const d of deals) SHARD_C.set(String(d.id), String(d.c||''));
+/* Main 13:12 19/12: the store-profile votes must be a pure function of the titles. A section
+   read from the row is the previous build's answer, so the vote counted its own output and the
+   numbers had no fixed point: 183,989 -> 184,585 -> 183,989 on the same tree. This decides a
+   section from the title alone and never looks at c. */
+function titleSection(d){
+  const t=String(d.t||'');
+  if(APPL.test(t)) return 'home';
+  for(const pair of STRONG){ if(pair[1].test(t)) return pair[0]; }
+  return null;
+}
 (function contentFirst(){
   let moved=0; const byCat={};
   for(const d of deals){

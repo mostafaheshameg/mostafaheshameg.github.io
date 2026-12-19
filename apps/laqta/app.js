@@ -2483,6 +2483,20 @@ function shareSection(){
   const n = (DATA.catCounts && DATA.catCounts[activeCat]) || 0;
   shareLink(u, nm + ' — لقطة', 'عروض ' + nm + ' على لقطة' + (n ? ' · ' + money(n) + ' عرض' : ''));
 }
+/* Main 13:17 19/12: an offer with no age is a price the reader cannot judge — the first card they
+   see has to say when it was checked. Real dates only: no date on the row, no line on the card. */
+function updLine(it){
+  const v = it && (it.upd || it.last_verified);
+  if (!v) return '';
+  const d = new Date(String(v));
+  if (isNaN(d.getTime())) return '';
+  const now = new Date();
+  const midnight = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((midnight(now) - midnight(d)) / 86400000);
+  const txt = days <= 0 ? 'النهاردة' : days === 1 ? 'امبارح'
+    : (ar(d.getDate()) + ' ' + MONTHS_AR[d.getMonth()]);
+  return '<div class="updline">آخر تحقق: ' + txt + '</div>';
+}
 function cardHTML(it, opt){
   opt = opt || {};
   const off = dealOff(it);
@@ -2517,6 +2531,7 @@ function cardHTML(it, opt){
         /* Main 11:12 19/12: on the «عروض جوميا» shelf the reader sees what they keep in money, not
            only a percentage: «توفير ١٬٢٠٠ ج.م» beside the old price. */
         (opt.shelf && off ? '<div class="saveline">توفير ' + money(it.o - it.p) + ' ج.م</div>' : '') +
+        (opt.shelf ? updLine(it) : '') +
       '</div>' +
       promoLine(it) +
       moveLine(it) +
@@ -4098,6 +4113,27 @@ function pushPost(sub, extra){
   }).then(r => r.ok ? r.json().catch(() => ({ ok: true })) : { ok: false, status: r.status })
     .catch(() => ({ ok: false, offline: true }));
 }
+/* Main 13:20 19/12: the resync path was dead — search.js defines it and nothing calls it, so a
+   subscription deleted on the server (410) left the browser believing it was still registered:
+   the reader thinks they are subscribed and nothing ever arrives. This asks the server whether
+   the endpoint it holds is still the one this browser has, and registers again when it is not. */
+function pushResync(){
+  if (!pushSupported() || Notification.permission !== 'granted') return Promise.resolve(false);
+  return navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription()).then(sub => {
+    if (!sub) return pushSub().then(s => pushPost(s, {})).then(r => !!(r && r.ok)).catch(() => false);
+    const body = {
+      subscription: sub.toJSON ? sub.toJSON() : sub,
+      alerts: nudgeAll(),
+      ua: (navigator.userAgent || '').slice(0, 120)
+    };
+    return fetch(PUSH_G + '/sync', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+    }).then(r => {
+      if (r.status === 404) return pushSub().then(s => pushPost(s, {})).then(x => !!(x && x.ok));
+      return r.ok;
+    }).catch(() => false);
+  }).catch(() => false);
+}
 /* one watch on the server, keyed by the product: the reader taps «نبّهني» and this is what makes
    the notification arrive while the app is closed */
 /* resolves with {ok, why}: ok only when the server took the subscription for this product.
@@ -4138,6 +4174,9 @@ function pushNotify(){
   if (!pushSupported()) { pushSay('المتصفح ده مش بيدعم الإشعارات'); return Promise.resolve(false); }
   if (Notification.permission === 'denied') { pushSay('الإشعارات مرفوضة من إعدادات المتصفح'); return Promise.resolve(false); }
   const ask = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+  /* Main 13:20 19/12: the moment the reader allows notifications, tell the server the whole
+     picture (subscription + the alerts already saved) instead of leaving an empty record */
+  ask.then(p => { if (p === 'granted') setTimeout(() => { try { pushResync().catch(() => {}); } catch (e) {} }, 800); }).catch(() => {});
   return ask.then(perm => {
     if (perm !== 'granted') { pushSay('لازم توافق على الإشعارات'); return false; }
     return pushSub().then(sub => pushPost(sub, {})).then(r => {
@@ -4149,6 +4188,14 @@ function pushNotify(){
   }).catch(() => { pushSay('مش عرفنا نفعّل الإشعارات'); return false; });
 }
 try { window.LQ = window.LQ || {}; window.LQ.notify = pushNotify; window.LQ.pushWatch = pushWatch; } catch (e) {}
+try { window.LQ = window.LQ || {}; window.LQ.pushResync = pushResync; } catch (e) {}
+/* once per load, after the service worker is ready, and only for a reader who already allowed
+   notifications — never a prompt, never a request on a browser without the push API */
+try {
+  if (pushSupported() && Notification.permission === 'granted') {
+    setTimeout(() => { try { pushResync().catch(() => {}); } catch (e) {} }, 2500);
+  }
+} catch (e) {}
 /* the last search the reader ran, offered back on the next open: the app is used to answer one
    question, and the question is usually the same one as yesterday */
 function paintLastQ(){
@@ -5603,7 +5650,7 @@ afterFirstScreen(() => { loadJumiaDeals(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/8b76da997279d55214cf7f1d3da1e853b68dc539/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/f8e884cdc531a5ea6b7450f4b5e6541800fa3a4b/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
