@@ -42,6 +42,11 @@ step unify_cats
 # sizes.json describes the previous round's files — it read split.json, pmap.json, sizes.json and
 # stopped: «index never became ready» twice, with the shards themselves fine. Sizes first, then
 # the bitset; the late gen_sizes call still runs so the shipped sizes match the shipped bytes.
+# Main 15:02 19/12: «الأرخص» carried no date at all (0/400), so its card had no «آخر تحقق» line
+# while every other surface had one. The row's own date is stamped here from the shards before
+# the sizes are measured, so the shipped file and its size describe the same bytes.
+python3 tools/cheap_dates.py --write
+step cheap_dates
 python3 tools/gen_sizes.py
 step gen_sizes_pre_mkacc
 node tools/mkacc.mjs --root apps/laqta/chunks --engine apps/laqta/search.js --out apps/laqta/chunks/mp/acc.bin
