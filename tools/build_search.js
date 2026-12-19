@@ -24,6 +24,16 @@ function inputsPrint(){
     if (!/^(c-[a-z0-9-]+\.json|.*\.json\.br)$/.test(f)) continue;
     try { const st = fs.statSync(UP + '/' + f); parts.push(f + ':' + st.size + ':' + Math.round(st.mtimeMs)); } catch (e) {}
   }
+  /* Main 16:17 19/12: the discount shards are an input too, and they were not in this fingerprint.
+     A patch that rewrote 4,884 rows in apps/laqta/dsc changed nothing the build could see, so the
+     round said «inputs unchanged» and shipped the old prices with a green gate. An input the
+     fingerprint cannot see is an input that silently does not ship. */
+  try {
+    for (const f of fs.readdirSync(DSD).sort()) {
+      if (!/\.json(\.br|\.gz)?$/.test(f)) continue;
+      const st = fs.statSync(DSD + '/' + f); parts.push('dsc/' + f + ':' + st.size + ':' + Math.round(st.mtimeMs));
+    }
+  } catch (e) {}
   return require('crypto').createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 16);
 }
 const INPUTS = inputsPrint();
