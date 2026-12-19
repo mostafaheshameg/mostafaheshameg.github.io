@@ -2,6 +2,23 @@
 # One publish round. The catalogue check gates the push for real: its exit status is the
 # pipeline's, not tail's, so a refusal stops the round instead of printing and moving on.
 set -e
+# Main 15:50 19/12: two rounds overlapped and the second one's recount wrote the manifest after
+# the first one's datacommit, so gate_fail failed on a pin that was already pushed. The fix is
+# structural, not a habit: a round takes a lock, and a round that finds the lock taken exits
+# immediately instead of waiting or interleaving.
+LOCK=/tmp/lq-publish.lock
+if ! mkdir "$LOCK" 2>/dev/null; then
+  OWNER=$(cat "$LOCK/pid" 2>/dev/null || echo '?')
+  if [ -n "$OWNER" ] && kill -0 "$OWNER" 2>/dev/null; then
+    echo "REFUSED — دورة نشر شغالة (pid $OWNER). اتخطيت."
+    exit 1
+  fi
+  echo "publish: clearing a stale lock left by pid $OWNER"
+  rm -rf "$LOCK"
+  mkdir "$LOCK" 2>/dev/null || { echo "REFUSED — مفيش قفل"; exit 1; }
+fi
+echo $$ > "$LOCK/pid"
+trap 'rm -rf "$LOCK"' EXIT INT TERM
 T0=$(date +%s)
 step() { now=$(date +%s); echo "  [$((now - T0))s] $1"; T0=$now; }
 export LAQTA_UP=apps/laqta/chunks LAQTA_DSC=apps/laqta/dsc
@@ -171,4 +188,8 @@ tail -3 /tmp/check.log
 git add -A >/dev/null 2>&1 || true
 STAMP=$(git write-tree)
 printf '%s\n%s\n' "$STAMP" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .lq-stamp
-echo "STAMP $STAMP — built and stamped. Nothing is pushed without: sh tools/ship.sh"
+# Main 16:10 19/12: the gate cannot run here — gate_fail compares the tree against the PIN, and
+# the pin is created after this script. The whole round is tools/round.sh: publish, data commit,
+# pin, stamp, gate5, gate_fail, ship, all under set -e. A red gate writes no marker and ship.sh
+# refuses without one for this exact stamp.
+echo "STAMP $STAMP — built and stamped. Finish the round with: sh tools/round.sh"
