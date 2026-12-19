@@ -306,6 +306,9 @@ function storeFromUrl(){
   let id = '';
   try { const m = /^#\/s\/([^\/?#]+)/.exec(location.hash || ''); if (m) id = decodeURIComponent(m[1]); } catch (e) {}
   if (!id) { try { id = (new URLSearchParams(location.search).get('store') || '').trim(); } catch (e) {} }
+  /* Main 09:41 19/12: the short form people paste («?s=ikea») is the same link as ?store= —
+     it drew the home screen, which reads as a link that lost its shop. */
+  if (!id) { try { id = (new URLSearchParams(location.search).get('s') || '').trim(); } catch (e) {} }
   /* a shop the catalogue renamed still answers to its old name: «kenzae» was «kanzae» until
      today, and every link shared before the rename has to keep landing on the shop */
   /* the alias file is loaded by the catalogue loader, which has its own scope: the map has to
@@ -320,6 +323,26 @@ function storeFromUrl(){
   }
   return id;
 }
+/* Main 08:39 19/12: the map lands after storeFromUrl already read the URL, so an old link
+   («#/s/kenzae» → «kanzae») stayed on a shop id with no rows and drew an empty screen. The
+   catalogue loader runs outside this block and cannot touch activeStore, so it calls this. */
+function reapplyStoreAlias(){
+  try {
+    const before = activeStore;
+    const again = storeFromUrl();
+    /* Main 08:58 19/12: the alias target is a shop the catalogue HAS rows for but the registry
+       (DATA.stores, built from the manifest) does not name — «kanzae» has 23 rows and no entry,
+       so requiring the registry kept the old id and the link stayed empty. The map is the
+       authority here: if it renames the id, use the new one. */
+    if (again && again !== before) {
+      activeStore = again;
+      shown = 40;
+      try { paintStores(); paintStoreChip(); } catch (e) {}
+      renderAll();
+    }
+  } catch (e) { console.error('laqta: store alias after catalogue', e); }
+}
+try { window.__lqReapplyStoreAlias = reapplyStoreAlias; } catch (e) {}
 let STORE_ALIAS = Object.create(null);
 /* the row on screen is the top 24 shops, so it is the wrong list to check a link against:
    a real shop with 589 products is not in it. Ask the whole catalogue. */
@@ -435,10 +458,16 @@ try {
     setTimeout(warm, 400);
   }
 } catch (e) {}
+/* Main 07:15 19/12: rebuilt on every render(), which emptied the row for a frame and collapsed
+   the whole filter block with it (measured: storebar 0→310, then filtersbelow 310→0). Same
+   markup, same screen: only write when what it would draw is different. */
+let storesKey = '';
 function paintStores(){
-  storebar.innerHTML =
-    '<button class="pill' + (activeStore === 'all' ? ' on' : '') + '" data-store="all">كل المتاجر<span class="n">' + money(TOTAL) + '</span></button>' +
+  const html0 = '<button class="pill' + (activeStore === 'all' ? ' on' : '') + '" data-store="all">كل المتاجر<span class="n">' + money(TOTAL) + '</span></button>' +
     STORES.map(s => '<button class="pill' + (activeStore === s.id ? ' on' : '') + '" data-store="' + s.id + '">' + (s.sn || s.n || s.id) + '<span class="n">' + money(s.count || 0) + '</span>' + (minOf(s.id) ? '<span class="from">من ' + money(minOf(s.id)) + ' ج.م</span>' : '') + '</button>').join('');
+  if (html0 === storesKey) return;
+  storesKey = html0;
+  storebar.innerHTML = html0;
 }
 paintStores();
 /* the shop named in the link (?store=<id> or #/s/<id>) is applied here, with the row and the
@@ -469,7 +498,12 @@ let engineWalked = false;
 let engineTotalLocked = false;
 /* how many cards at the head of the engine list really are the brand the user named, and their ids */
 let engineExactN = 0, engineExactSet = null;
-function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} if (!LQ.ready()) LQ.init(); } loadBrands(); }
+/* Main 07:29 19/12: window.LQ exists from the moment this file runs — line 4080 hangs notify and
+   pushWatch on it — but LQ.ready / init / root arrive with search.js, which loads on the first
+   interaction. Calling LQ.ready() before that threw «LQ.ready is not a function» in the console
+   of every visitor; the page still worked because search.js defines them when it lands and this
+   runs again on the next focus or input. Guard the call and keep the retry. */
+function engineBoot(){ if (window.LQ) { try { LQ.root('chunks'); } catch (e) {} try { if (!LQ.ready()) LQ.init(); } catch (e) {} } loadBrands(); }
 try { if (window.LQ) LQ.root('chunks'); } catch (e) {}
 const IMG_BLOCKED = /^https?:\/\/([a-z0-9-]+\.)*2b\.com\.eg\//i;
 function toCard(d){
@@ -1908,10 +1942,22 @@ function renderAll(){
    button that only does nothing is worse than no button. This runs last so nothing re-shows them */
 let searchExhausted = false;
 function searchEndState(){
-  if (!query) return;
+  if (!query) {
+    /* back on the home screen: the two chips belong to it, so let them say their own thing */
+    newDayPaint();
+    const nl0 = document.getElementById('newline');
+    if (nl0) nl0.hidden = !(((NW && NW.items) || []).length);
+    return;
+  }
   ['sttopmorewrap', 'cheapmorewrap'].forEach(id => {
     const w = document.getElementById(id); if (w) w.hidden = true;
   });
+  /* «جديد النهاردة» and «جديد في لقطة» are home-only: on a search screen they say nothing and
+     the reader never asked for them. Drawing them and then hiding them was 144px that jumped
+     under the reader mid-search (measured CLS 0.34-0.73 on «ايفون», limit 0.1). They are not
+     drawn at all now, and the guards below keep the async loads from bringing them back. */
+  const nd0 = document.getElementById('newday'); if (nd0) nd0.hidden = true;
+  const nl1 = document.getElementById('newline'); if (nl1) nl1.hidden = true;
   if (searchExhausted) {
     const w = document.getElementById('morewrap'); if (w) w.hidden = true;
   }
@@ -2602,12 +2648,24 @@ function cardsHTML(vis){
 }
 /* the accessories block: one shelf under the results, its own count, never inside the grid */
 let accShown = 12;
+/* Main 07:15 19/12: render() runs many times while a search fills in, and this painted the
+   shelf on every pass — it entered the page and left it again (measured: accsec 0→745→0, one of
+   the two remaining layout shifts on «ايفون»). It now paints only when the list it would draw is
+   different from what is already on the screen. */
+let accKey = '';
 function paintAccSec(){
   const sec = document.getElementById('accsec'), sg = document.getElementById('accgrid');
   if (!sec || !sg) return;
-  const list = (query && !sortSet) ? ACC_LIST : [];
-  sec.hidden = !list.length;
-  if (!list.length) { sg.innerHTML = ''; accShown = 12; return; }
+  /* Main 07:19 19/12: the accessory shelf is a home-screen shelf. During a search it entered the
+     page and left it again as ACC_LIST filled in (measured 0→745→0, the 0.48 run), so it is not
+     drawn in a search at all — same rule as the two chips above the grid. */
+  const list = (!query && !sortSet) ? ACC_LIST : [];
+  const want = !list.length;
+  if (sec.hidden !== want) sec.hidden = want;
+  if (!list.length) { if (sg.innerHTML) sg.innerHTML = ''; accShown = 12; accKey = ''; return; }
+  const key = list.length + ':' + accShown + ':' + list.slice(0, accShown).map(x => x.id).join(',');
+  if (key === accKey) return;
+  accKey = key;
   const c = document.getElementById('acccount');
   if (c) c.textContent = ar(list.length) + ' إكسسوار وأغطية';
   sg.innerHTML = list.slice(0, accShown).map(cardHTML).join('');
@@ -2649,13 +2707,12 @@ function paintStoreChip(){
   const el = document.getElementById('storechip'); if (!el) return;
   const on = activeStore !== 'all';
   /* Main 08:52 19/12: an old store link («kenzae», «hyperone-0») names a shop id the catalogue
-     no longer uses; the alias map turns it into the current id. Resolve it here, at the one
-     place every store view passes through, so the link lands on the shop and not on nothing. */
+     no longer uses; the alias map turns it into the current id. */
   try {
     const al = (window.STORE_ALIAS || STORE_ALIAS || {});
     if (activeStore !== 'all' && al && al[activeStore]) activeStore = al[activeStore];
   } catch (e) {}
-  el.hidden = !on;
+  if (el.hidden !== !on) el.hidden = !on;   /* a write on every render is a write the reader pays for */
   if (!on) return;
   const sub = document.getElementById('storechipsub');
   if (sub) sub.innerHTML = 'بتشوف نتايج <b>' + storeName(activeStore) + '</b> بس' + (query ? ' في «' + query + '»' : '');
@@ -2817,7 +2874,7 @@ function newDayPaint(){
   const w = document.getElementById('newday'), b = document.getElementById('newdaybtn');
   if (!w || !b) return;
   const n = ndCount();
-  w.hidden = !n;
+  w.hidden = !n || !!query;   /* a search screen has no «جديد النهاردة» chip */
   b.textContent = n ? ('جديد النهاردة ' + ar(n)) : 'جديد النهاردة';
   b.setAttribute('aria-pressed', ndOn() ? 'true' : 'false');
   b.classList.toggle('on', ndOn());
@@ -3788,7 +3845,7 @@ function nvPaint(){
   const txt = document.getElementById('newtxt');
   if (txt) txt.innerHTML = 'جديد في لقطة · <b>' + money(items.length) + '</b> تحسين';
   const line = document.getElementById('newline');
-  if (line) line.hidden = !items.length;
+  if (line) line.hidden = !items.length || !!query;   /* home-only, like the chip above */
   if (!body) return;
   const head = '<div class="nhead">' + money(items.length) + ' تحسين · آخر تحديث ' + (NW && NW.updated ? dateAr(NW.updated) : '—') + '</div>';
   body.innerHTML = head + items.map(it =>
@@ -5483,7 +5540,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/8b1ccc27dad366d9606b222491634f750fed7db9/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/5cda1a46d8336badcc2ae558f8d2f48940018ec0/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
@@ -5543,22 +5600,9 @@ function loadCatalogue(){
     try { window.__LQND = (nd && nd.n) ? { n: nd.n, d: nd.d, ids: nd.ids || [] } : null; } catch (e) {}
     STORE_ALIAS = aliasMap || Object.create(null);
     try { window.STORE_ALIAS = STORE_ALIAS; } catch (e) {}
-    /* Main 08:39 19/12: the map lands after storeFromUrl already read the URL, so an old link
-       («#/s/kenzae» → «kanzae») stayed on a shop id with no rows and drew an empty screen.
-       The map is here now: resolve the store in the URL again and, if it changed, show it. */
-    try {
-      const before = activeStore;
-      const again = storeFromUrl();
-      /* Main 08:58 19/12: the alias target is a shop the catalogue HAS rows for but the registry
-         (DATA.stores, built from the manifest) does not name — «kanzae» has 23 rows and no entry,
-         so requiring the registry kept the old id and the link stayed empty. The map is the
-         authority here: if it renames the id, use the new one. */
-      if (again && again !== before) {
-        activeStore = again;
-        try { paintStores(); paintStoreChip(); } catch (e) {}
-        renderAll();
-      }
-    } catch (e) { console.error('laqta: store alias after catalogue', e); }
+    /* Main 08:39 19/12: the map is here now, so resolve the store in the URL again. The state
+       lives in the app's own block, so the work happens there through this hook. */
+    try { if (window.__lqReapplyStoreAlias) window.__lqReapplyStoreAlias(); } catch (e) { console.error('laqta: store alias after catalogue', e); }
     /* the catalogue is here: the waiting strips may take their place */
     try { document.documentElement.classList.remove('lq-boot'); document.body.classList.remove('lq-boot'); } catch (e) {}
     try { window.__LQAPPREADY = 1; } catch (e) {}

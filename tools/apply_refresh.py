@@ -337,7 +337,11 @@ for f in sorted(glob.glob(os.path.join(CH, 'c-*.json.br')) + glob.glob(os.path.j
         s_id = str(r.get('s') or '')
         store_counts[s_id] = store_counts.get(s_id, 0) + 1
 man.setdefault('counts', {})['store'] = store_counts
-man['counts']['chunkRows'] = total_rows
+# Main 10:00 19/12: the shard files are rewritten later in the round (the withdrawn-row pass),
+# so counting them here left chunkRows one short of what gate_shards reads off the tree. The
+# manifest's own per-file counts are written from the files that ship: derive it from those.
+_ch_n = sum((c.get('n') or 0) for c in (man.get('chunks') or []) if isinstance(c, dict))
+man['counts']['chunkRows'] = _ch_n or total_rows
 # Main 07:09 18/12: the chunk files can hold a row the build refuses to render (a tombstone, or an
 # id another store claimed first), so stamping total from them made the sections add up to one less
 # than the total on the same screen. The section counts are the source of truth; the chunk row

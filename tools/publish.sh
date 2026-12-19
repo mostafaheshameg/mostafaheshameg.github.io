@@ -87,6 +87,11 @@ step gen_best
 # preview said «409,477 عرض من 1,208 متجر» for weeks after the catalogue moved on
 python3 tools/gen_ogmeta.py
 step gen_ogmeta
+# Main 09:39 19/12: the first call at line 41 runs before mk_lite, so the pills shipped the
+# PREVIOUS round's counts (497,091 against the catalogue's 497,150). Inline again here, where
+# manifest-lite is the same snapshot og:description was just written from.
+python3 tools/inline_cats.py
+step inline_cats_final
 # the exact byte length of every data file: the engine refuses a short read instead of
 # trusting that it parsed
 # Main 08:58 19/12: the alias map the app reads for old store links is written here, and this

@@ -59,13 +59,30 @@ def real_save(r):
     return 1 if (o - p) >= 20 else 0
 
 
+def save_money(r):
+    """The money kept, capped the way app.js saveOf caps it: one bad old price cannot own the top."""
+    p, o = r.get('p'), r.get('o')
+    if r.get('nv') or r.get('ob'):
+        return 0
+    if not (isinstance(p, (int, float)) and isinstance(o, (int, float))):
+        return 0
+    if not (o > p) or p <= 0 or o > p * 5:
+        return 0
+    if (1 - p / o) * 100 > 80:
+        return 0
+    return min(20000, o - p)
+
+
 def grid_key(r):
-    """The grid's own default order (search.js `jt`, no sort chosen): amazon last, then a real
-    saving (20 pounds or more kept), then the biggest percentage. first40 has to use this exact
-    order, because the reader watched four cards they could see get replaced by four different
-    ones once the catalogue landed (Main 15:37)."""
+    """The grid's own default order, copied key for key from app.js SORTS 'save'
+    («أكبر توفير»): a real saving (20 pounds or more kept), then the biggest percentage, then
+    the money kept. Main 09:45 19/12: the third key was missing here, so three cards that tie on
+    the first two — 1,200 kept, 800 kept, 780 kept, all at 80% — came out in a different order in
+    the page than in the grid, and the reader watched the first three cards change under them
+    (measured: HTML k44625458·kad61c762·ke3077840 against the grid ke3077840·k44625458·kad61c762).
+    first40 has to be the same order, because it is the same screen a second later."""
     amz = 1 if String_is_amazon(r) else 0
-    return (amz, -real_save(r), -off_of(r))
+    return (amz, -real_save(r), -off_of(r), -save_money(r))
 
 
 def String_is_amazon(r):

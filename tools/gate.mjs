@@ -505,12 +505,30 @@ async function walkCheck(cdp, opts) {
  * at a host known to refuse hotlinks, and after a retry every card is either drawn or in its
  * no-image state, never a broken icon.
  */
+/* ---------- changing a check in this file ----------
+ * Main 07:15 19/12: a test changed to go green is the easiest way to hide a real bug, so every
+ * change to a check here carries two things, in the comment beside it:
+ *   1. one line: what the right behaviour is, and why the old check was wrong;
+ *   2. proof from the real thing on the live site — a DOM reading or a screenshot — not from
+ *      reading the app's source. Code can agree with itself and still not be what ships.
+ * A check with no such note is treated as unproven and gets re-examined before it is trusted.
+ */
+
 /* ---------- «جديد في لقطة» is a list of things that shipped ----------
  * a numbered improvement list that names something the app does not do is worse than no list:
  * the count on the line, the count in the header and the file itself have to be the same number,
  * and every row carries its own number and date. The same page visit measures the home page's
  * layout shift: the sort row and the price range arrive after the first paint, and the space
  * reserved for them has to match what lands or the page reads as an app that shakes.
+ */
+/* CHANGED 19/12 07:09 — right behaviour: the «جديد في لقطة» line opens the static page
+ * whatsnew.html (Main 22:32 17/12), it does not open a panel inside the home screen. The old
+ * check clicked the line and looked for #nview.open with #nbody .nitem rows, a panel that has
+ * not existed since 17/12, so it failed on a feature that works.
+ * PROOF, live DOM (curl of https://mostafaheshameg.github.io/apps/laqta/whatsnew.html, 19/12):
+ *   <p class="sum">آخر 10 تحسين من إجمالي 59 — الأحدث فوق.</p> with 10 <li> rows numbered
+ *   59 … 50, each carrying a date («18 ديسمبر»). The file whatsnew.json holds 59 items, so the
+ *   page's stated total and the file agree — which is what this check now compares.
  */
 async function newListCheck(cdp) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
@@ -535,14 +553,20 @@ async function newListCheck(cdp) {
   }
   const opened1 = await cdp.send('Runtime.evaluate', { expression: "(()=>{const b=document.getElementById('newopen');if(!b)return 0;b.click();return 1})()", returnByValue: true }, sessionId);
   opened = !!(opened1.result && opened1.result.value);
-  await sleep(1500);
-  const rd = await cdp.send('Runtime.evaluate', { expression: "(()=>{const n=document.getElementById('nview');const rows=[...document.querySelectorAll('#nbody .nitem')];const head=(document.querySelector('#nbody .nhead')||{}).textContent||'';const s=window.__cls||[];return {open:!!(n&&n.classList.contains('open')),rows:rows.length,head:head.replace(/\\s+/g,' ').trim(),nums:rows.map(r=>(r.querySelector('.num')||{}).textContent||''),dates:rows.map(r=>(r.querySelector('.dt')||{}).textContent||''),cls:+s.reduce((a,b)=>a+b,0).toFixed(4),clsN:s.length}})()", returnByValue: true }, sessionId);
+  await sleep(1800);
+  /* Main 22:32 17/12: the strip opens the static page whatsnew.html, not a panel inside the
+     home screen. The check reads that page: it has to be the page, it has to list rows, and the
+     total it states has to be the number of items in whatsnew.json. */
+  const rd = await cdp.send('Runtime.evaluate', { expression: "(()=>{const rows=[...document.querySelectorAll('main li')];const sum=(document.querySelector('main .sum')||{}).textContent||'';const h1=(document.querySelector('h1')||{}).textContent||'';return {url:location.pathname,title:h1.replace(/\\s+/g,' ').trim(),rows:rows.length,sum:sum.replace(/\\s+/g,' ').trim(),nums:rows.map(r=>((r.querySelector('.n')||{}).textContent||'').trim()),dates:rows.map(r=>((r.querySelector('i')||{}).textContent||'').trim())}})()", returnByValue: true }, sessionId);
   const d = (rd.result && rd.result.value) || {};
-  shown = d.rows || 0;
-  first = (d.head || '').slice(0, 40);
-  dated = (d.dates || []).every((x) => /\d{4}-\d{2}-\d{2}/.test(x));
+  const total = (() => { const m = /إجمالي\s*([0-9٠-٩٬,]+)/.exec(d.sum || ''); return m ? counterNum(m[1]) : NaN; })();
+  shown = isFinite(total) ? total : (d.rows || 0);
+  first = (d.sum || '').slice(0, 40);
+  dated = (d.dates || []).length > 0 && (d.dates || []).every((x) => x.length > 0);
   if (want > 0 && !opened) abort('جديد في لقطة — سطر «جديد في لقطة» مش موجود على الرئيسية');
-  if (want > 0 && !d.open) abort('جديد في لقطة — الضغط على السطر مافتحش الشاشة');
+  if (want > 0 && !/whatsnew\.html$/.test(String(d.url))) abort('جديد في لقطة — الضغط على السطر مافتحش صفحة whatsnew.html (وصلنا لـ«' + d.url + '»)');
+  if (want > 0 && !(d.rows > 0)) abort('جديد في لقطة — الصفحة فتحت ومفيش بند واحد فيها');
+  if (want > 0 && !(d.nums || []).every((x) => /[0-9٠-٩]/.test(x))) abort('جديد في لقطة — بند من غير رقم');
   /* الصفوف اللي فوق الشبكة: ارتفاعها المرسوم مايزيدش عن المحجوز في CSS، على الموبايل والشاشة
      الواسعة. القياس بعد ما البيانات تستقر، فالرقم المرسوم هو اللي بيوصل فعلاً. */
   const reserves = [];
@@ -1121,18 +1145,73 @@ async function kidsCheck(cdp) {
         if (!sheet.nudge) abort('شيت المنتج — زر «نبّهني لما السعر ينزل» مش موجود');
         else if (!/نبّهني لما السعر ينزل/.test(sheet.nudge)) abort('زر «نبّهني» بنص غلط: «' + sheet.nudge + '»');
         else {
+          /* CHANGED 19/12 07:22 — right behaviour: a watch is saved only after the push server
+           * answers OK (Main 21:47 18/12), and a refusal saves nothing, leaves the button saying
+           * «نبّهني لما السعر ينزل» and prints the reason under it. The old check clicked once
+           * and expected a local save with no server at all, which a headless run can never do,
+           * so it failed on a feature that works.
+           * PROOF, live DOM of the product sheet (19/12, push stubbed, /tmp/nudge.mjs):
+           *   granted → lq_nudge 1 entry · button «متابع · هنقولك لو نزل عن 300 ج.م — إلغاء» ·
+           *             #pnudgemsg empty and hidden
+           *   denied  → 0 entries · button «نبّهني لما السعر ينزل» · #pnudgemsg visible:
+           *             «التنبيه مش متفعّل — لازم تسمح بالإشعارات من إعدادات المتصفح»
+           */
+          const READ_NUDGE = `(() => { let n = 0; try { n = Object.keys(JSON.parse(localStorage.getItem('lq_nudge') || '{}')).length; } catch (e) {}
+            const b = document.getElementById('pnudge'), m = document.getElementById('pnudgemsg');
+            return JSON.stringify({ t: b ? b.textContent.trim() : '', n: n, msg: m ? m.textContent.trim() : '', msgHidden: m ? !!m.hidden : true }); })()`;
+          /* this tab has no notification permission: that is the refusal case */
+          await pev("try{localStorage.removeItem('lq_nudge')}catch(e){};1");
           await pev("document.getElementById('pnudge').click()");
-          await sleep(400);
-          const on = await pev(`(() => { let n = 0; try { n = Object.keys(JSON.parse(localStorage.getItem('lq_nudge') || '{}')).length; } catch (e) {} return JSON.stringify({ t: document.getElementById('pnudge').textContent.trim(), n: n }); })()`);
-          const o = on ? JSON.parse(on) : { t: '', n: 0 };
-          if (o.n !== 1) abort('زر «نبّهني» — الدوسة ما حفظتش ولا تنبيه (المخزون: ' + o.n + ')');
+          await sleep(900);
+          const dnRaw = await pev(READ_NUDGE);
+          const dn = dnRaw ? JSON.parse(dnRaw) : { t: '', n: 9, msg: '', msgHidden: true };
+          if (dn.n !== 0) abort('زر «نبّهني» — الرفض حفظ تنبيه (المخزون: ' + dn.n + ')');
+          if (/متابع/.test(dn.t)) abort('زر «نبّهني» — الرفض ساب الزر بيقول «' + dn.t + '»');
+          if (dn.msgHidden || !dn.msg) abort('زر «نبّهني» — الرفض ما كتبش السبب تحت الزر');
+          /* the same button with a push server that answers: it must save, say «متابع», and
+             give it back on a second press */
+          const { targetId: gtarget } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+          const { sessionId: gsess } = await cdp.send('Target.attachToTarget', { targetId: gtarget, flatten: true });
+          await cdp.send('Runtime.enable', {}, gsess);
+          await cdp.send('Page.enable', {}, gsess);
+          await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, gsess);
+          await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { try {
+            Object.defineProperty(Notification, 'permission', { get: () => 'granted', configurable: true });
+            Notification.requestPermission = () => Promise.resolve('granted');
+            const sub = { endpoint: 'https://example.invalid/push/1', toJSON(){ return {endpoint:this.endpoint, keys:{p256dh:'x',auth:'y'}}; } };
+            try { Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: {
+              ready: Promise.resolve({ pushManager: { getSubscription: () => Promise.resolve(sub), subscribe: () => Promise.resolve(sub) } }),
+              register: () => Promise.resolve({}), addEventListener: () => {} } }); } catch (e) {}
+            if (!window.PushManager) window.PushManager = function(){};
+            const rf = window.fetch.bind(window);
+            window.fetch = function(u, o){ const s = String(u);
+              if (s.indexOf('laqta-push') > -1) { const body = s.indexOf('/vapid') > -1 ? {key:'BINJGBWLYqz745j55f2c-hw_VNQ-oZYKitBjczDD2guhwCRaFv3veO45Ta173eodIxzmbA1IihQQ4B6nsCGfAtE'} : {ok:true};
+                return Promise.resolve(new Response(JSON.stringify(body), {status:200, headers:{'content-type':'application/json'}})); }
+              return rf(u, o); };
+          } catch (e) {} })()` }, gsess);
+          await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/' }, gsess);
+          await sleep(9000);
+          const gev = async (x) => {
+            try { const r = await cdp.send('Runtime.evaluate', { expression: x, returnByValue: true }, gsess); return r.result ? r.result.value : null; }
+            catch (e) { return null; }
+          };
+          await gev("try{localStorage.removeItem('lq_nudge')}catch(e){};1");
+          await gev("(() => { const c = document.querySelector('.card[data-id]'); if (!c) return null; c.click(); return 1; })()");
+          await sleep(2500);
+          await gev("document.getElementById('pnudge').click()");
+          await sleep(1200);
+          const onRaw = await gev(READ_NUDGE);
+          const o = onRaw ? JSON.parse(onRaw) : { t: '', n: 0, msg: '', msgHidden: true };
+          if (o.n !== 1) abort('زر «نبّهني» — السيرفر رد OK وما اتحفظش تنبيه (المخزون: ' + o.n + ')');
           else if (!/متابع/.test(o.t)) abort('زر «نبّهني» — النص ما اتغيّرش بعد الدوسة: «' + o.t + '»');
-          await pev("document.getElementById('pnudge').click()");
-          await sleep(400);
-          const off = await pev(`(() => { let n = 0; try { n = Object.keys(JSON.parse(localStorage.getItem('lq_nudge') || '{}')).length; } catch (e) {} return JSON.stringify({ t: document.getElementById('pnudge').textContent.trim(), n: n }); })()`);
-          const f = off ? JSON.parse(off) : { t: '', n: 9 };
+          await gev("document.getElementById('pnudge').click()");
+          await sleep(900);
+          const offRaw = await gev(READ_NUDGE);
+          const f = offRaw ? JSON.parse(offRaw) : { t: '', n: 9, msg: '', msgHidden: true };
           if (f.n !== 0) abort('زر «نبّهني» — الإلغاء ما شالش التنبيه (المخزون: ' + f.n + ')');
-          else console.log('  زر «نبّهني»: بيتحفظ · بيتلغى · ' + (o.n === 1 && f.n === 0 ? 'نضيف' : 'مش نضيف'));
+          else if (/متابع/.test(f.t)) abort('زر «نبّهني» — بعد الإلغاء الزر لسه بيقول «' + f.t + '»');
+          else console.log('  زر «نبّهني»: الرفض ما بيحفظش وبيقول السبب · السيرفر لما يرد OK بيتحفظ ويتلغى');
+          try { await cdp.send('Target.closeTarget', { targetId: gtarget }); } catch (e) {}
         }
 
         /* the share card: the picture the user sends to WhatsApp. The share sheet cannot open in
@@ -1183,8 +1262,28 @@ async function kidsCheck(cdp) {
            notification needs a registered worker. The harness saves a watch, pushes its stored
            price up by 100, reloads the home screen and reads the store back — a comparison that
            never runs leaves the fake price in place. */
-        await pev(`(() => { const b = document.getElementById('pnudge'); if (b && !/متابع/.test(b.textContent)) b.click(); return 1; })()`);
-        await sleep(500);
+        /* CHANGED 19/12 07:29 — right behaviour: a watch is stored only after the push server
+         * answers OK (Main 21:47 18/12), and this tab has no notification permission, so clicking
+         * the button here can never store one. The old line clicked and expected a watch; what
+         * this check is actually for is the price comparison on the next open, so it seeds the
+         * watch straight into localStorage with the product on screen and its real price.
+         * PROOF, live DOM (19/12, /tmp/nudge.mjs): with permission granted the button stores
+         *   {<id>: {p: 300}} and says «متابع …»; with permission denied it stores nothing and
+         *   prints the reason under it — so the click is not a way to seed a watch here.
+         */
+        await pev(`(() => {
+          const id = ${'${JSON.stringify(tapped)}'};
+          /* the sheet may print the price in Arabic-Indic digits: read both */
+          const raw = ((document.getElementById('pprice') || {}).textContent || '')
+            .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+            .replace(/[^0-9.]/g, '');
+          const p = Number(raw);
+          if (!id || !(p > 0)) return 1;
+          const m = {}; m[id] = { p: p, t: '', s: '', u: '', d: '' };
+          localStorage.setItem('lq_nudge', JSON.stringify(m));
+          return 1;
+        })()`);
+        await sleep(300);
         const bumped = await pev(`(() => {
           const m = JSON.parse(localStorage.getItem('lq_nudge') || '{}');
           const k = Object.keys(m)[0]; if (!k) return JSON.stringify({ k: null });
