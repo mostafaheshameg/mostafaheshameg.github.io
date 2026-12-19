@@ -737,6 +737,10 @@ function cardRecord(d) {
   /* pp, pc and x were carried here and read by nothing: the grid never draws a promo price, a
      promo code or an extra line, so they were bytes on every card page for no screen */
   if (d.nv) rec.nv = 1;
+  /* Main 13:38 19/12: «مين بيبيع؟» on the product page. The catalogue row carries the seller as
+     `seller` with `seller_src`, not sl/sls. The card carries it only when it was read off the
+     product page: a seller read off a list is a guess, and the sheet stays silent instead. */
+  if (d.seller && String(d.seller_src || '') === 'page') { rec.sl = String(d.seller); rec.sls = 'page'; }
   /* the row's own product link. the grid reads rows from the search record table, which carries
      no link at all, so every buy button on a browse card was a dead one. the shop's host is
      written once per shop in pmap.json and the card keeps only the path; a row that answers on

@@ -1999,7 +1999,7 @@ function cheapRow(it, i){
       '<span class="cp"><span class="p">' + money(it.p) + '<small>ج.م</small></span>' +
       (off ? '<span class="o">' + money(it.o) + '</span><span class="pc">' + ar(off) + '٪</span>' : '') +
       '</span>' +
-      '<span class="cs"><i class="sdot" style="background:' + (it.sc || '#334155') + '"></i>' + it.sn + '</span>' + multi +
+      '<span class="cs"><i class="sdot" style="background:' + (it.sc || '#334155') + '"></i>' + it.sn + '</span>' + multi + updLine(it) +
     '</span></button>';
 }
 function renderCheap(){
@@ -2485,8 +2485,22 @@ function shareSection(){
 }
 /* Main 13:17 19/12: an offer with no age is a price the reader cannot judge — the first card they
    see has to say when it was checked. Real dates only: no date on the row, no line on the card. */
+/* Main 13:36 19/12: one place reads a row's date. The product page read `v`/`lv` while the
+   catalogue cards carry `upd`, so «آخر تحقق» was in the DOM on every product page and empty on
+   every one of them. The order is the same everywhere: upd, then last_verified, then lv, then v.
+   A value that is not a date (cheap.json's `v` is a number) is not a date: no line, not a wrong
+   one. */
+function updDate(it){
+  if (!it) return '';
+  const cand = [it.upd, it.last_verified, it.lv, it.v];
+  for (let i = 0; i < cand.length; i++) {
+    const s = cand[i] ? String(cand[i]) : '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s;
+  }
+  return '';
+}
 function updLine(it){
-  const v = it && (it.upd || it.last_verified);
+  const v = updDate(it);
   if (!v) return '';
   const d = new Date(String(v));
   if (isNaN(d.getTime())) return '';
@@ -4565,7 +4579,7 @@ function openProduct(id){
     const el = document.getElementById('pupdnote'); if (!el) return;
     /* Main 17:11 18/12: the row's own stamp, never the file's. A row with no stamp gets no
        line: silence is honest, «آخر تحقق النهاردة» over a December row is a lie. */
-    const raw = (it && (it.v || it.lv)) || '';
+    const raw = updDate(it);
     if (!raw) { el.hidden = true; return; }
     el.hidden = false;
     let when = raw, ageH = 0, dated = false;
@@ -5650,7 +5664,7 @@ afterFirstScreen(() => { loadJumiaDeals(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/f8e884cdc531a5ea6b7450f4b5e6541800fa3a4b/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/2506dfb83cfbb308d93abee3646f2be9e5f31d19/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
