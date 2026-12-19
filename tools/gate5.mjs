@@ -20,6 +20,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8761;
 const CDP_PORT = 9361;
 const CHROME = process.env.CHROME_BIN || 'google-chrome';
+/* LQ_BASE=https://mostafaheshameg.github.io/apps/laqta/ runs the same five checks on the live
+   site instead of the tree — the only run that proves what a reader actually gets. */
+const LIVE = process.env.LQ_BASE || '';
+const BASE = LIVE || ('http://127.0.0.1:' + PORT + '/apps/laqta/');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class CDP {
@@ -57,7 +61,7 @@ let fails = 0;
 const ok = (m) => console.log('OK   ' + m);
 const bad = (m) => { fails++; console.log('FAIL ' + m); };
 
-const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+const server = LIVE ? { kill() {} } : spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
 const profile = '/tmp/gate5-profile-' + process.pid;
 const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run',
   '--remote-debugging-port=' + CDP_PORT, '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
@@ -68,7 +72,7 @@ let sessionId = null, cdp = null;
 
 async function go(q, wait) {
   errors = [];
-  await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + PORT + '/apps/laqta/' + q }, sessionId);
+  await cdp.send('Page.navigate', { url: BASE + q }, sessionId);
   await sleep(wait);
 }
 async function ev(expr) {
@@ -136,6 +140,19 @@ try {
     }
     if (!errText().length) ok(label + ': صفر إيرور'); else bad(label + ': ' + JSON.stringify(errText()));
   }
+
+  /* 3b — a shared search link, opened cold: cards and no empty screen.
+     Main 10:36 19/12: this is the bug the big gate called «LQ.search is not a function» and we
+     took for a harness fault. It was real: ?q= boots before search.js defines LQ.search, the
+     engine threw, and the reader kept an empty screen under a promise that never came true. */
+  await go('?q=nike', 10000);
+  const q = await ev(`(()=>{const e=document.getElementById('empty');
+    return {cards:document.querySelectorAll('#grid .card[data-id]').length,
+      emptyHidden:e?e.hidden:true, emptyText:e?e.textContent.replace(/\\s+/g,' ').trim().slice(0,40):'',
+      count:(document.getElementById('gridcount')||{}).textContent||''};})()`);
+  if (q.cards > 0 && q.emptyHidden) ok('?q=nike → ' + q.count);
+  else bad('?q=nike → ' + JSON.stringify(q));
+  if (!errText().length) ok('?q=nike: صفر إيرور'); else bad('?q=nike: ' + JSON.stringify(errText()));
 
   /* 4 — a product page from a link */
   await go('?p=ke3077840', 9000);

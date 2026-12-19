@@ -27,6 +27,12 @@ step build_search
 python3 tools/unify_cats.py --apply > /tmp/unify.log 2>&1 || { cat /tmp/unify.log; echo "REFUSED — unify_cats failed"; exit 1; }
 grep -q "MATCH True" /tmp/unify.log || { cat /tmp/unify.log; echo "REFUSED — chunks and rows.bin disagree on a section"; exit 1; }
 step unify_cats
+# Main 10:41 19/12: mkacc loads the real engine, and the engine refuses to become ready while
+# sizes.json describes the previous round's files — it read split.json, pmap.json, sizes.json and
+# stopped: «index never became ready» twice, with the shards themselves fine. Sizes first, then
+# the bitset; the late gen_sizes call still runs so the shipped sizes match the shipped bytes.
+python3 tools/gen_sizes.py
+step gen_sizes_pre_mkacc
 node tools/mkacc.mjs --root apps/laqta/chunks --engine apps/laqta/search.js --out apps/laqta/chunks/mp/acc.bin
 step mkacc
 # «جديد في اللقطة» grows from the New: lines of the commits that shipped something
@@ -101,6 +107,11 @@ python3 tools/gen_store_pages.py
 step gen_store_pages
 python3 tools/gen_sizes.py
 step gen_sizes
+# Main 10:00 19/12: chunkRows describes the shard files, so it is counted from them here — last,
+# after every write. Counting it mid-round left it one row short of the tree (gate_shards refused
+# the round: 497151 shards against 497150 in the manifest).
+python3 tools/recount_chunkrows.py
+step recount_chunkrows
 # «جديد النهاردة»: the ids first seen today, written from the chunks every publish so the chip
 # counts today's rows, not the day the last import happened
 python3 tools/gen_new_today.py

@@ -1451,6 +1451,16 @@ function runEngine(q){
      engine's own default (cheapest first) under a chip that still read «أكبر توفير» */
   const mode = forceMode !== null ? forceMode : (SORTMODE[sortKey] || '');
   engineModeUsed = mode;
+  /* Main 10:36 19/12: a shared ?q= link boots before search.js has defined LQ.search, and this
+     line threw «LQ.search is not a function» — the engine never retried, so the reader sat on
+     an empty screen under a promise that the results would appear on their own. Wait for the
+     function (a 200 ms poll on the counter that already exists) instead of calling it blind. */
+  if (!(window.LQ && typeof LQ.search === 'function')) {
+    engineBusy = true;
+    engineTries++;
+    if (engineTries < 500) { setTimeout(() => { if (query === q) runEngine(q); }, 200); return; }
+    engineGaveUp = true; render(); return;
+  }
   const slots = LQ.search(engQ(q), mode, storeArg);
   if (slots === null) {
     engineBusy = true;
@@ -1460,6 +1470,7 @@ function runEngine(q){
        was still downloading on a cold browser. keep saying «بنجهّز البحث…» and keep asking */
     if (engineTries >= 60) { engineBusy = true; render(); }
     if (engineTries < 500) setTimeout(() => { if (query === q) runEngine(q); }, 200);
+    else { engineGaveUp = true; render(); }
     return;
   }
   engineTries = 0;
@@ -3243,10 +3254,21 @@ function render(){
     cu.textContent = t ? ('الكتالوج اتحدّث ' + t.replace(/^اتأكدنا /, '').replace(/^آخر تأكيد: /, '')) : '';
   }
   const emptyEl = document.getElementById('empty');
-  if (query && engineBusy && !list.length && !engineGaveUp) {
+  /* Main 10:36 19/12: «النتايج هتظهر لوحدها» was a promise the page could not keep — when the
+     engine never answered, the reader waited on it for ever. While it is preparing, say only
+     that it is preparing; when it has given up, say so and give a way out. */
+  if (query && engineBusy && engineGaveUp && !list.length) {
     grid.innerHTML = '';
     emptyEl.hidden = false;
-    emptyEl.textContent = query ? 'بنجهّز البحث… أول مرة بس — النتايج هتظهر لوحدها' : 'بنجهّز البحث… أول مرة بس';
+    emptyEl.textContent = 'مش قادر أحمّل البحث، جرّب تحدّث الصفحة';
+    document.getElementById('gridcount').textContent = 'مش قادر أحمّل البحث';
+    const mw1 = document.getElementById('morewrap'); if (mw1) mw1.hidden = true;
+    return;
+  }
+  if (query && engineBusy && !list.length) {
+    grid.innerHTML = '';
+    emptyEl.hidden = false;
+    emptyEl.textContent = 'بنجهّز البحث…';
     document.getElementById('gridcount').textContent = 'بنجهّز البحث…';
     const mw0 = document.getElementById('morewrap'); if (mw0) mw0.hidden = true;
     return;
@@ -5540,7 +5562,7 @@ afterFirstScreen(() => { loadStoreTop(); });
    repository and jsDelivr serves it, so the site branch stays small enough to publish. The ref
    is the commit, not the branch name: jsDelivr caches a branch for hours and would serve the
    previous round's slices under the new index. */
-const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/5cda1a46d8336badcc2ae558f8d2f48940018ec0/apps/laqta/chunks/';
+const DATA_CDN = 'https://raw.githubusercontent.com/mostafaheshameg/mostafaheshameg.github.io/cd398addeb138b1efbff28cc653bd17bd3f79ae6/apps/laqta/chunks/';
 
 /* the engine falls back to this pin when the site answers 200 with an empty body (Pages did
    exactly that on 2026-12-13 and the whole search died with it) */
